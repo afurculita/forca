@@ -1,0 +1,13 @@
+# Architecture decision records
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](ADR-0001-use-chromium.md) | Use Chromium as the browser base | Accepted |
+| [0002](ADR-0002-one-brand-two-surfaces.md) | One platform and brand, two surfaces | Accepted, brand provisional |
+| [0003](ADR-0003-dunton-owns-canonical-project.md) | Dunton owns canonical Project state | Accepted |
+| [0004](ADR-0004-profile-project-view-run.md) | Separate Profile, Project, View, and Run | Accepted |
+| [0005](ADR-0005-local-first-portable-folder.md) | Use a local-first portable folder/package | Accepted |
+| [0006](ADR-0006-steward-and-isolated-workers.md) | Resident Steward plus isolated Worker Runs | Accepted |
+| [0007](ADR-0007-native-runtime-and-capability-broker.md) | Use a shared native Runtime and capability broker | Accepted |
+| [0008](ADR-0008-integrate-agent-harnesses.md) | Integrate agent harnesses rather than rebuild them | Accepted |
+| [0009](ADR-0009-dunton-brand-and-dpps-namespace.md) | Use Dunton and the DPPS namespace | Accepted |

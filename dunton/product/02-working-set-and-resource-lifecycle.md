@@ -1,0 +1,59 @@
+# Working Set and resource lifecycle
+
+## Principle
+
+A Project may retain thousands of Resources while keeping only a small Working Set open.
+
+## Resource states
+
+| State | Meaning |
+|---|---|
+| App | Durable application surface |
+| Working | Needed for the current task |
+| Reference | Useful but not currently open |
+| Waiting | Monitored for an external change |
+| Evidence | Supports or contradicts a claim/decision |
+| Output | Project artifact or result |
+| Transient | Disposable exploration |
+| Archived | Historical Project material |
+
+## Closing behavior
+
+Closing a tab removes the View, not necessarily the Resource.
+
+Dunton can ask or infer:
+
+- discard transient page;
+- keep as Reference;
+- capture a snapshot;
+- attach as Evidence;
+- convert to Waiting/monitor;
+- archive the exploration branch.
+
+## Working Set selection
+
+The Steward considers:
+
+- current task and open decisions;
+- last meaningful user actions;
+- pinned Apps;
+- Run results awaiting review;
+- deadlines and blockers;
+- source recency and changes;
+- user corrections.
+
+It should explain unexpected inclusions or removals.
+
+## Causal trails
+
+Navigation creates `opened_from` relationships. Research branches can be collapsed, summarized, archived, or promoted without losing lineage.
+
+## Auto-cleanup
+
+Cleanup is intent-aware rather than purely time-based:
+
+- archive duplicates after capturing the relevant evidence;
+- retain an old page if it supports an unresolved decision;
+- discard an abandoned search branch;
+- remove implementation references when the associated task is complete;
+- preserve generated artifacts and their source graph.

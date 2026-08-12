@@ -1,0 +1,42 @@
+{
+  "schema_version": "0.1",
+  "project_id": "0198a2f0-1b2c-7d3e-8f40-112233445566",
+  "run_id": "0198a2f0-1b2c-7d3e-8f40-11223344557d",
+  "base_project_revision": "x-example:41",
+  "proposed_at": "2026-08-12T16:55:00Z",
+  "status": "proposed",
+  "entity_changes": [
+    {
+      "operation": "add",
+      "entity_ref": {
+        "entity_type": "task",
+        "entity_id": "0198a2f0-1b2c-7d3e-8f40-112233445577"
+      },
+      "record_path": ".dunton/tasks.ndjson",
+      "summary": "Add follow-up implementation task",
+      "accepted": false
+    }
+  ],
+  "file_changes": [
+    {
+      "operation": "modify",
+      "root_alias": "product-repo",
+      "relative_path": "src/projects/switcher.ts",
+      "base_revision": "git:example-base",
+      "result_revision": "git:example-result",
+      "patch_path": ".dunton/runs/0198a2f0-1b2c-7d3e-8f40-11223344557d/artifacts/switcher.patch",
+      "summary": "Implement Project switcher adapter",
+      "accepted": false
+    }
+  ],
+  "external_actions": [
+    {
+      "action_id": "0198a2f0-1b2c-7d3e-8f40-11223344557f",
+      "description": "Open a draft GitHub pull request for the Project switcher",
+      "target": "https://github.com/example/dunton",
+      "status": "ready_for_preview",
+      "preview_path": ".dunton/runs/0198a2f0-1b2c-7d3e-8f40-11223344557d/artifacts/pr-preview.md"
+    }
+  ],
+  "extensions": {}
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:view",
+  "title": "DPPS View",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "view_id",
+    "project_id",
+    "device_id",
+    "updated_at",
+    "open_resources"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "view_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "window_id": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "updated_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "selected_resource_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "open_resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resource_id",
+          "position"
+        ],
+        "properties": {
+          "resource_id": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "pane": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "layout": {
+      "type": "object"
+    },
+    "sidebar": {
+      "type": "object"
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

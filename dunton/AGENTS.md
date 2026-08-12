@@ -1,0 +1,30 @@
+# Instructions for agents working on Dunton
+
+Read [`DUNTON.md`](DUNTON.md) before proposing or implementing changes.
+
+## Priorities
+
+1. Preserve the distinction between **Profile**, **Project**, **View**, and **Run**.
+2. Treat the local portable Project as canonical; provider objects are bindings or projections.
+3. Keep durable data in documented, inspectable formats.
+4. Separate local read access, local write access, execution, credential use, and cloud egress.
+5. Prefer shared domain logic with surface-specific browser adapters.
+6. Prefer structured agent protocols over terminal scraping.
+7. Make all consequential actions reviewable and attributable.
+8. Preserve a calm, Arc-like daily interface despite a powerful underlying model.
+
+## Editing rules
+
+- Record durable architectural decisions as ADRs under `decisions/`.
+- Update the DPPS changelog and schemas together when changing the portable format.
+- Add migrations for breaking schema changes.
+- Keep provider-specific fields inside namespaced extension objects or bindings.
+- Do not introduce absolute paths, raw secrets, cookies, or hidden chain-of-thought into portable examples.
+- Validate examples with `python specs/dpps-v0.1/tools/validate_dpps.py`.
+
+## Current constraints
+
+- Chromium is the chosen browser base.
+- Dunton Browser and Dunton for Chrome are one platform, not independent products.
+- Dunton is the selected working public brand; trademark clearance remains a pre-launch and pre-filing gate.
+- DPPS v0.1 is draft and may change before implementation compatibility is promised.

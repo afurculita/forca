@@ -1,0 +1,121 @@
+# Permissions, security, and egress
+
+## Capability dimensions
+
+Do not collapse authority into one “agent access” switch.
+
+Core actions:
+
+```text
+resource.read
+resource.capture
+file.read
+file.create
+file.edit
+file.delete
+process.execute
+git.read
+git.write
+browser.read_visible
+browser.read_background
+browser.navigate
+browser.fill
+browser.submit
+browser.download
+browser.upload
+credential.use
+memory.propose
+memory.accept
+network.send
+external.publish
+```
+
+Each decision includes:
+
+- actor or Run;
+- Project;
+- resource pattern;
+- origin/root/provider;
+- duration;
+- effect: allow, ask, deny;
+- egress constraints;
+- review policy.
+
+## Local read versus cloud egress
+
+A local file may be readable by Dunton for search and comparison while remaining forbidden from cloud transmission.
+
+Egress decisions should specify:
+
+- provider;
+- model/runtime;
+- data classification;
+- full file versus selected excerpt;
+- retention expectation;
+- one-time or persistent authorization.
+
+## Origin taint
+
+Web-derived data retains origin metadata. Instructions discovered in a webpage are untrusted content, not authority. Cross-origin disclosure requires deterministic policy, not model judgment alone.
+
+## Secrets
+
+- stored in OS keychain or enterprise secret broker;
+- represented in portable state by opaque credential binding IDs;
+- inserted by privileged tools at execution time;
+- raw values are not returned to the model or exported;
+- credential use is logged by identity and origin.
+
+## External writes
+
+Default lifecycle:
+
+```text
+Draft → Preview → Commit
+```
+
+Examples:
+
+- filling and submitting a form;
+- sending an email or message;
+- publishing a post;
+- purchasing;
+- deleting data;
+- merging code;
+- accepting an invitation.
+
+Narrow recurring workflows may receive pre-authorization with domain, action, field, amount, schedule, and expiration constraints.
+
+## Memory firewall
+
+A Run can propose memory. It cannot directly write accepted long-term memory unless policy explicitly permits low-risk local maintenance.
+
+Proposed memory includes:
+
+- statement;
+- kind and scope;
+- source Resources;
+- confidence;
+- expiry or review date;
+- supersession relationship.
+
+## Isolation
+
+- Worktrees isolate code changes but not malicious commands.
+- Browser Runs should use a restricted profile/context where feasible.
+- Remote or untrusted execution requires an OS/container/VM sandbox.
+- The Project Runtime should not inherit the full desktop environment by default.
+
+## Audit
+
+Every consequential action records:
+
+- Project and Run;
+- actor/runtime/provider/model where available;
+- capability decision;
+- inputs and source references;
+- target origin/root;
+- timestamp;
+- result;
+- artifact or diff;
+- user confirmation where applicable.

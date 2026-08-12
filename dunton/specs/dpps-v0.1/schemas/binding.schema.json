@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:binding",
+  "title": "DPPS binding collection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "bindings"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "binding_id",
+          "type",
+          "role",
+          "provider",
+          "external_id",
+          "direction",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "binding_id": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "provider_project",
+              "agent_session",
+              "repository",
+              "service_object",
+              "mcp_server",
+              "identity",
+              "remote_executor",
+              "sync_remote"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "projection",
+              "executor",
+              "reference",
+              "sync_peer"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "external_type": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "external_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 8192
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "inbound",
+              "outbound",
+              "bidirectional"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "disconnected",
+              "error",
+              "archived"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "uniqueItems": true
+          },
+          "secret_ref": {
+            "type": "string",
+            "pattern": "^(keychain|secret-broker)://.+$"
+          },
+          "last_sync_at": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+          },
+          "created_at": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+          },
+          "updated_at": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "extensions": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+          }
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

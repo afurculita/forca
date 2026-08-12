@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.1",
+  "project_id": "0198a2f0-1b2c-7d3e-8f40-112233445566",
+  "bindings": [
+    {
+      "binding_id": "0198a2f0-1b2c-7d3e-8f40-112233445578",
+      "type": "agent_session",
+      "role": "executor",
+      "provider": "openai",
+      "external_type": "codex_app_server",
+      "external_id": "thread-example-001",
+      "direction": "bidirectional",
+      "status": "active",
+      "capabilities": [
+        "run.events",
+        "run.approvals",
+        "files.patch"
+      ],
+      "secret_ref": "keychain://dunton/openai/work",
+      "created_at": "2026-08-12T16:35:00Z",
+      "updated_at": "2026-08-12T16:55:00Z",
+      "extensions": {}
+    },
+    {
+      "binding_id": "0198a2f0-1b2c-7d3e-8f40-112233445579",
+      "type": "provider_project",
+      "role": "projection",
+      "provider": "openai",
+      "external_type": "chatgpt_project",
+      "external_id": "project-example-001",
+      "url": "https://chatgpt.com/g/example-project",
+      "direction": "manual",
+      "status": "active",
+      "capabilities": [
+        "selected_sources.export",
+        "artifact.import"
+      ],
+      "created_at": "2026-08-12T16:15:00Z",
+      "updated_at": "2026-08-12T16:15:00Z",
+      "extensions": {}
+    },
+    {
+      "binding_id": "0198a2f0-1b2c-7d3e-8f40-11223344557a",
+      "type": "repository",
+      "role": "reference",
+      "provider": "github",
+      "external_type": "repository",
+      "external_id": "example/dunton",
+      "url": "https://github.com/example/dunton",
+      "direction": "inbound",
+      "status": "active",
+      "capabilities": [
+        "metadata.read",
+        "pull_requests.read"
+      ],
+      "created_at": "2026-08-12T16:00:00Z",
+      "updated_at": "2026-08-12T16:00:00Z",
+      "extensions": {}
+    }
+  ],
+  "extensions": {}
+}

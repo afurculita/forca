@@ -1,0 +1,61 @@
+# Dunton
+
+> **The user is not browsing a collection of pages. The user is trying to accomplish something over days, weeks, or months. Dunton should remember and operate on that something.**
+
+Dunton is a working concept for a **project-native Chromium browser and Chrome extension**. It treats tabs as temporary views into durable work rather than as the work itself. A Dunton Project can span web pages, local files, repositories, connected services, conversations, decisions, automations, and agent runs.
+
+This folder captures the product brainstorming, architectural decisions, implementation plan, and the first draft of the **Dunton Portable Project Specification (DPPS) v0.1**.
+
+## Start here
+
+1. [`DUNTON.md`](DUNTON.md) — project constitution and current product thesis.
+2. [`brainstorming/00-executive-synthesis.md`](brainstorming/00-executive-synthesis.md) — concise synthesis of the entire discussion.
+3. [`architecture/00-system-overview.md`](architecture/00-system-overview.md) — proposed technical architecture.
+4. [`decisions/README.md`](decisions/README.md) — accepted decisions and open consequences.
+5. [`specs/dpps-v0.1/README.md`](specs/dpps-v0.1/README.md) — portable project specification.
+6. [`roadmap/00-implementation-sequence.md`](roadmap/00-implementation-sequence.md) — recommended build order.
+7. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
+8. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
+
+## Folder map
+
+```text
+dunton/
+├── DUNTON.md                  Canonical product constitution
+├── brainstorming/             Structured synthesis of the conversation
+├── architecture/              Technical architecture and domain model
+├── decisions/                 Architecture decision records
+├── product/                   Product and interaction specifications
+├── roadmap/                   Delivery sequence, metrics, and risks
+├── research/                  Source bibliography and revalidation notes
+└── specs/dpps-v0.1/           Portable Project Specification, schemas, examples
+```
+
+## Status
+
+- **Product status:** exploration and architecture definition.
+- **Specification status:** DPPS v0.1 is a draft suitable for prototyping, not yet a compatibility promise.
+- **Brand status:** “Dunton” is a working name until trademark, domain, and store-name clearance is completed.
+- **Engine direction:** Chromium.
+- **Delivery surfaces:** one shared platform exposed through Dunton Browser and Dunton for Chrome.
+
+## Non-negotiable principles
+
+- The **Project**, not the provider conversation, is the durable unit of work.
+- The user owns portable, inspectable project state.
+- Web pages and local files are first-class resources in the same project graph.
+- Profiles, Projects, Views, and Runs are separate concepts.
+- The resident agent is a **Steward**; consequential execution happens in reviewable, isolated Runs.
+- Local read permission and cloud-egress permission are separate capabilities.
+- ChatGPT, Claude, Codex, OpenCode, and other providers are replaceable projections or executors—not canonical stores.
+- Ordinary browsing must remain simpler and calmer than the underlying system.
+
+## Validation
+
+Validate the included DPPS examples with:
+
+```bash
+python specs/dpps-v0.1/tools/validate_dpps.py
+```
+
+The validator checks JSON schemas, NDJSON records, YAML automations, package invariants, and forbidden absolute paths in portable records.

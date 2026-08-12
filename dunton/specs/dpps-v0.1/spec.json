@@ -1,0 +1,13 @@
+{
+  "name": "Dunton Portable Project Specification",
+  "short_name": "DPPS",
+  "version": "0.1.0-draft",
+  "schema_version": "0.1",
+  "status": "draft",
+  "published_at": "2026-08-12T18:00:00+03:00",
+  "canonical_project_owner": "Dunton or another DPPS-conforming implementation",
+  "formats": [
+    "directory",
+    ".duntonproject zip"
+  ]
+}

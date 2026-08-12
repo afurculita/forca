@@ -1,0 +1,90 @@
+# Agent Gateway
+
+## Purpose
+
+The Agent Gateway lets Dunton select the best executor for a Run while preserving one Project model, permission experience, event stream, and review flow.
+
+## Normalized Run protocol
+
+```ts
+interface AgentRuntime {
+  capabilities(): Promise<RuntimeCapabilities>;
+  startRun(input: StartRunInput): Promise<RunHandle>;
+  resumeRun(runId: string): Promise<RunHandle>;
+  forkRun(runId: string): Promise<RunHandle>;
+  sendMessage(runId: string, message: string): Promise<void>;
+  approve(request: ApprovalDecision): Promise<void>;
+  interrupt(runId: string): Promise<void>;
+  events(runId: string): AsyncIterable<RunEvent>;
+  export(runId: string): Promise<PortableRun>;
+}
+```
+
+Normalized events:
+
+```text
+status
+message
+tool.started
+tool.completed
+permission.requested
+file.changed
+browser.changed
+artifact.created
+memory.proposed
+task.proposed
+external_action.proposed
+checkpoint
+error
+completed
+```
+
+The gateway records only visible, actionable information—not hidden private model reasoning.
+
+## Adapter hierarchy
+
+1. Structured native protocol or SDK.
+2. ACP.
+3. MCP specialist tool.
+4. JSON/headless CLI.
+5. PTY/terminal attachment as fallback.
+
+## Priority adapters
+
+### Codex
+
+Use a structured application-server interface for interactive Runs and SDK/headless modes for bounded background tasks.
+
+### Claude
+
+Use the supported Agent SDK or structured CLI/session integration for tools, hooks, permissions, subagents, skills, and MCP.
+
+### OpenCode
+
+Use a version-pinned local service/client adapter. Map its action/resource permissions and event stream into Dunton’s normalized model.
+
+### ACP
+
+Provide broad compatibility as Dunton’s Run model stabilizes. Keep browser-specific capabilities in Dunton extensions until standards cover them.
+
+### Herdr
+
+Discover and attach persistent terminal sessions. Import status, output, and attention without pretending the session is a complete Dunton Run unless enough structure is available.
+
+### Conductor
+
+Delegate optional remote coding Runs. Store the workspace ID and status as a binding; import outputs and diffs into Dunton review.
+
+## Executor selection
+
+A Run policy can choose based on:
+
+- task type;
+- local versus cloud requirement;
+- sensitivity and egress;
+- attached roots;
+- desired model/provider;
+- runtime availability;
+- cost budget;
+- required tools;
+- need for persistent or remote execution.
