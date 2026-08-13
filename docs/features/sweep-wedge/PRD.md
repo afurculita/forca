@@ -9,8 +9,8 @@ tags: [prd, browser-extension, native-messaging, notion]
 ---
 
 PRD for **Sweep this window into Brief** — the Phase 2 daily wedge from the
-[roadmap](../../roadmap.md), implementing the approved
-[architecture](../../architecture.md). Phase 1 (Arc native messaging)
+[roadmap](../../roadmap/research-copilot-wedge.md), implementing the approved
+[architecture](../../architecture/research-copilot-wedge.md). Phase 1 (Arc native messaging)
 **PASSED** 2026-08-07: Arc launches the host from its own
 `NativeMessagingHosts` directory with a pinned extension origin, and the host
 invokes codex-cli and Claude Code. Binding Phase-1 finding: Arc hands the host

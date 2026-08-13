@@ -23,6 +23,44 @@ or automatic web collector.
 The captured web resource, not the live tab, is durable. A closed tab never
 deletes Project work.
 
+## Installation and connection
+
+### Current development scaffold
+
+The current MVP is intentionally a development setup: load the extension
+unpacked, then use the Runtime installer to register only recognized selected
+browser targets. `--browser auto --dry-run` shows the exact files before any
+write. It uses an exact extension-origin allow-list and never reads browser
+profiles, cookies, history, or extension state.
+
+### Product installation flow
+
+For a consumer release, users install **Dunton Desktop**, not a separate
+Terminal helper. Dunton Desktop installs and updates the local Runtime, lets
+the user choose recognized Chromium browsers to connect, and opens each
+browser's approved Dunton extension installation flow. The browser remains in
+control of extension installation and confirmation.
+
+```text
+Install Dunton Desktop
+        ↓
+Choose browser connections and register the local Runtime
+        ↓
+Install Dunton for Chrome through the browser's approved flow
+        ↓
+The extension verifies its local Runtime and shows “Connected to Dunton Desktop”
+```
+
+An enterprise deployment may install both pieces through managed policy. A
+consumer installer must never silently sideload an extension, inspect browser
+profile data, or grant the extension wildcard native-host access. Dunton
+Browser later packages this entire experience and uses internal typed IPC
+instead of Native Messaging.
+
+See
+[ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md)
+for the installation and pairing architecture.
+
 ## Included in the shipped MVP scaffold
 
 - Chrome Manifest V3 side panel and New Tab Project Home.

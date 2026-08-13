@@ -24,4 +24,4 @@ downloads, pop-ups, security updates, and a default-browser experience.
 
 The extension MVP validates Dunton's Project semantics first. The resulting
 Browser host starts only after the validation gates in
-`dunton/architecture/07-browser-first-platform.md` are met.
+`docs/architecture/07-browser-first-platform.md` are met.

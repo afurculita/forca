@@ -63,6 +63,8 @@ Normalizes status, messages, tools, permissions, file changes, artifacts, checkp
 
 - Chrome extension UI.
 - Native Messaging to Runtime.
+- Dunton Desktop installs/updates the Runtime and selected per-user host
+  registrations; the browser independently confirms extension installation.
 - Local Project store.
 - Optional encrypted sync.
 - Optional separate Chromium Runner for isolated agent browsing.
@@ -72,6 +74,7 @@ Normalizes status, messages, tools, permissions, file changes, artifacts, checkp
 - Built-in Dunton component application.
 - Privileged browser services.
 - Native Runtime through typed IPC.
+- One packaged browser/Runtime installation; no Native Messaging pairing.
 - First-class Project/profile/view integration.
 
 ### Collaborative mode

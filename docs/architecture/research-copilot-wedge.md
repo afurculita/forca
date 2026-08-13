@@ -13,8 +13,8 @@ tags: [architecture, standalone, personal-research]
 
 > **Historical wedge note (2026-08-13):** This document captures the original
 > research-capture product slice. The canonical platform definition is now
-> [`../dunton/DUNTON.md`](../dunton/DUNTON.md), with the browser-first boundary
-> in [`../dunton/architecture/07-browser-first-platform.md`](../dunton/architecture/07-browser-first-platform.md).
+> [`../DUNTON.md`](../DUNTON.md), with the browser-first boundary
+> in [`../architecture/07-browser-first-platform.md`](../architecture/07-browser-first-platform.md).
 > Notion is a possible binding or export for the research workflow, not the
 > canonical owner of a Dunton Project.
 

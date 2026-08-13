@@ -20,6 +20,15 @@ A first-party Chromium browser that makes Projects browser primitives and can ow
 
 Both surfaces share the same account, Project Service, portable project model, local runtime, sync, memory, commands, skills, integrations, and agent gateway.
 
+### Installation boundary
+
+Dunton for Chrome cannot install the local Runtime itself. A future Dunton
+Desktop companion owns Runtime installation, updates, and narrowly scoped
+Native Messaging registration; it then guides the user through the browser's
+own extension-install flow. Dunton Browser packages those parts together and
+uses direct typed IPC instead of Native Messaging. See
+[ADR-0011](decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).
+
 ## Core object model
 
 - **Profile** — identity and security boundary: cookies, logins, autofill, certificates, extensions, and organizational policy.

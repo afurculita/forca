@@ -12,12 +12,13 @@ This folder captures the product brainstorming, architectural decisions, impleme
 2. [`brainstorming/00-executive-synthesis.md`](brainstorming/00-executive-synthesis.md) — concise synthesis of the entire discussion.
 3. [`architecture/00-system-overview.md`](architecture/00-system-overview.md) — proposed technical architecture.
 4. [`architecture/07-browser-first-platform.md`](architecture/07-browser-first-platform.md) — browser-first host, UI, and Runtime boundary.
-5. [`product/08-dunton-for-chrome-mvp.md`](product/08-dunton-for-chrome-mvp.md) — explicit extension MVP boundary.
-6. [`decisions/README.md`](decisions/README.md) — accepted decisions and open consequences.
-7. [`specs/dpps-v0.1/README.md`](specs/dpps-v0.1/README.md) — portable project specification.
-8. [`roadmap/00-implementation-sequence.md`](roadmap/00-implementation-sequence.md) — recommended build order.
-9. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
-10. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
+5. [`decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md`](decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md) — Desktop companion, browser install, and Runtime pairing.
+6. [`product/08-dunton-for-chrome-mvp.md`](product/08-dunton-for-chrome-mvp.md) — explicit extension MVP boundary.
+7. [`decisions/README.md`](decisions/README.md) — accepted decisions and open consequences.
+8. [`specs/dpps-v0.1/README.md`](specs/dpps-v0.1/README.md) — portable project specification.
+9. [`roadmap/00-implementation-sequence.md`](roadmap/00-implementation-sequence.md) — recommended build order.
+10. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
+11. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
 
 ## Folder map
 

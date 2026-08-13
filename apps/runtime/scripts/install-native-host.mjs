@@ -1,96 +1,128 @@
 #!/usr/bin/env node
 
-import { chmod, mkdir, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
+import { extensionIdFromManifestKey, normalizeExtensionIds } from "../../../packages/installer/src/extension-identity.js";
+import { discoverSupportedBrowsers, installNativeHost, resolveBrowserTargets } from "../../../packages/installer/src/native-host-installer.js";
 
-const HOST_NAME = "com.dunton.runtime";
 const argumentsByName = parseArguments(process.argv.slice(2));
-
-if (argumentsByName.help || !argumentsByName["extension-id"]) {
-  printUsage();
-  process.exit(argumentsByName.help ? 0 : 1);
-}
-
-const extensionId = argumentsByName["extension-id"];
-if (!/^[a-p]{32}$/.test(extensionId)) {
-  throw new Error("--extension-id must be the 32-character Chrome extension ID shown in chrome://extensions.");
-}
-
-const browser = argumentsByName.browser || "chrome";
-if (!["chrome", "arc", "both"].includes(browser)) {
-  throw new Error("--browser must be chrome, arc, or both.");
-}
-if (!["darwin", "linux"].includes(process.platform)) {
-  throw new Error("The MVP installer currently supports macOS and Linux. Add a Windows wrapper before installing there.");
-}
-
 const repositoryRoot = path.resolve(import.meta.dirname, "../../..");
-const hostModule = path.join(repositoryRoot, "apps", "runtime", "bin", "dunton-runtime-host.mjs");
-const installRoot = path.join(os.homedir(), ".dunton", "native-host");
-const wrapperPath = path.join(installRoot, "dunton-runtime-host");
-const manifest = {
-  name: HOST_NAME,
-  description: "Dunton local-first Project Runtime",
-  path: wrapperPath,
-  type: "stdio",
-  allowed_origins: [`chrome-extension://${extensionId}/`]
-};
+const homeDirectory = os.homedir();
 
-await mkdir(installRoot, { recursive: true });
-await writeFile(wrapperPath, `#!/bin/sh\nexec ${shellQuote(process.execPath)} ${shellQuote(hostModule)}\n`, "utf8");
-await chmod(wrapperPath, 0o755);
-
-for (const manifestDirectory of manifestDirectories(browser)) {
-  await mkdir(manifestDirectory, { recursive: true });
-  await writeFile(path.join(manifestDirectory, `${HOST_NAME}.json`), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
-  process.stdout.write(`Installed ${HOST_NAME} for ${manifestDirectory}\n`);
+if (argumentsByName.help) {
+  printUsage();
+  process.exit(0);
 }
 
-process.stdout.write("Reload the unpacked Dunton extension, then open its side panel.\n");
-
-function manifestDirectories(selectedBrowser) {
-  const home = os.homedir();
-  const directories = [];
-  if (selectedBrowser === "chrome" || selectedBrowser === "both") {
-    directories.push(
-      process.platform === "darwin"
-        ? path.join(home, "Library", "Application Support", "Google", "Chrome", "NativeMessagingHosts")
-        : path.join(home, ".config", "google-chrome", "NativeMessagingHosts")
-    );
-  }
-  if (selectedBrowser === "arc" || selectedBrowser === "both") {
-    if (process.platform !== "darwin") {
-      throw new Error("Arc Native Messaging installation is currently macOS-only.");
-    }
-    directories.push(path.join(home, "Library", "Application Support", "Arc", "User Data", "NativeMessagingHosts"));
-  }
-  return directories;
+const discoveredBrowsers = await discoverSupportedBrowsers({ homeDirectory });
+if (argumentsByName["list-browsers"]) {
+  printDetectedBrowsers(discoveredBrowsers);
+  process.exit(0);
 }
+
+const requestedBrowserSelection = argumentsByName.browser || "auto";
+const browserSelection = requestedBrowserSelection === "both" ? "chrome,arc" : requestedBrowserSelection;
+const browserTargets = resolveBrowserTargets(browserSelection, discoveredBrowsers);
+const extensionIds = await resolveExtensionIds(argumentsByName, repositoryRoot);
+const result = await installNativeHost({
+  homeDirectory,
+  repositoryRoot,
+  nodePath: process.execPath,
+  browserTargets,
+  extensionIds,
+  dryRun: Boolean(argumentsByName["dry-run"]),
+  force: Boolean(argumentsByName.force)
+});
+
+printResult(result);
 
 function parseArguments(values) {
-  const result = {};
+  const result = { "allow-extension-id": [] };
   for (let index = 0; index < values.length; index += 1) {
     const value = values[index];
     if (value === "--help" || value === "-h") {
       result.help = true;
       continue;
     }
+    if (["--dry-run", "--force", "--list-browsers"].includes(value)) {
+      result[value.slice(2)] = true;
+      continue;
+    }
     if (!value.startsWith("--")) throw new Error(`Unexpected argument: ${value}`);
     const key = value.slice(2);
     const next = values[index + 1];
     if (!next || next.startsWith("--")) throw new Error(`Missing value for ${value}`);
-    result[key] = next;
+    if (key === "allow-extension-id") result[key].push(next);
+    else result[key] = next;
     index += 1;
   }
   return result;
 }
 
-function shellQuote(value) {
-  return `'${value.replace(/'/g, "'\\\"'\\\"'")}'`;
+async function resolveExtensionIds(values, root) {
+  const requested = values["extension-id"] || "auto";
+  const automaticId = requested === "auto" ? await stableDevelopmentExtensionId(root) : null;
+  return normalizeExtensionIds([
+    ...(automaticId ? [automaticId] : [requested]),
+    ...values["allow-extension-id"]
+  ]);
+}
+
+async function stableDevelopmentExtensionId(root) {
+  const manifestPath = path.join(root, "apps", "extension", "manifest.json");
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  return extensionIdFromManifestKey(manifest.key);
+}
+
+function printDetectedBrowsers(browsers) {
+  if (!browsers.length) {
+    process.stdout.write("No recognized Chromium browsers were found in /Applications or ~/Applications.\n");
+    return;
+  }
+  process.stdout.write("Recognized installed Chromium browsers:\n");
+  for (const browser of browsers) {
+    const status = browser.hostStatus === "experimental" ? " · experimental host path" : "";
+    process.stdout.write(`- ${browser.key}: ${browser.name}${status}\n`);
+  }
+}
+
+function printResult(result) {
+  const verb = result.dryRun ? "Would register" : "Registered";
+  const ids = result.extensionIds.join(", ");
+  for (const registration of result.registrations) {
+    const experimental = registration.browser.hostStatus === "experimental" ? " (experimental browser target)" : "";
+    process.stdout.write(`${verb} ${registration.browser.name}${experimental}\n  ${registration.manifestPath}\n  ${registration.disposition}\n`);
+  }
+  process.stdout.write(`${result.dryRun ? "Would allow" : "Allowed"} extension ID${result.extensionIds.length === 1 ? "" : "s"}: ${ids}\n`);
+  process.stdout.write(`${result.dryRun ? "Would use" : "Using"} local Runtime wrapper: ${result.wrapperPath}\n`);
+  if (result.dryRun) {
+    process.stdout.write("Dry run only: no host manifests or wrapper were written.\n");
+    return;
+  }
+  process.stdout.write("Native Messaging registration is complete. Reload or re-add the unpacked extension in each browser; this does not install the extension or guarantee its side-panel UI in every Chromium browser.\n");
 }
 
 function printUsage() {
-  process.stdout.write(`Usage:\n  node apps/runtime/scripts/install-native-host.mjs --extension-id <Chrome extension ID> [--browser chrome|arc|both]\n`);
+  process.stdout.write(`Usage:
+  node apps/runtime/scripts/install-native-host.mjs [options]
+
+Options:
+  --browser <auto|browser[,browser...]>  Auto-detect recognized installed browsers (default: auto).
+  --extension-id <auto|id[,id...]>       Allow the pinned Dunton development ID (default: auto), or exact release IDs.
+  --allow-extension-id <id[,id...]>      Add a legacy/store ID during a migration; repeatable.
+  --dry-run                              Report the wrapper and host-manifest files without writing them.
+  --list-browsers                        List recognized installed browser bundles and exit.
+  --force                                Replace a conflicting com.dunton.runtime manifest after review.
+
+Recognized browser targets include chrome, chrome-beta, chrome-canary,
+chrome-for-testing, chromium, arc, dia (experimental), edge, edge-beta,
+edge-canary, brave, and vivaldi. The legacy alias --browser both means chrome,arc.
+
+Examples:
+  node apps/runtime/scripts/install-native-host.mjs --browser auto --dry-run
+  node apps/runtime/scripts/install-native-host.mjs --browser auto
+  node apps/runtime/scripts/install-native-host.mjs --browser chrome --extension-id abcdefghijklmnopabcdefghijklmnop
+`);
 }

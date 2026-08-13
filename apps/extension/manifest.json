@@ -3,6 +3,7 @@
   "name": "Dunton for Chrome (MVP)",
   "version": "0.1.1",
   "description": "Keep browser work in local, portable Dunton Projects.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4yIlqWWiQ3K2NgQkM4177ydL301ct7ctGGodTZeVEYBOWT5f48E/wf8IG5NQ9YakZm9Gp5ioet6Q+ztzukhSL3ursf2JGqhxX+vw/UNbPfH7bcaJkpqAEx2SVvXAROQwN3kkT/RDCUoFTVMVHZ1RCZzVTwQNfKWJDa476ttVaF9JZKSLY4vlMNyG3qrCZgdrpHIVURnjQZpq6qWYBkFCJXvEYn76SkUS5iTOoycB2E0gk301btaP2UgJZVGfGdLQVQVl1Vo4Dm9aWq5bqQB9ikgoFOsLojC8MpyuIplG5njrd61zfab1gD0Lx+KLCwrOR7Cj9zVZBwUvbYjtJtJrcwIDAQAB",
   "minimum_chrome_version": "116",
   "permissions": [
     "sidePanel",

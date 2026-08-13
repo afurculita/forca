@@ -32,9 +32,41 @@ Rust is preferred for the production Runtime because it is suitable for a long-l
 
 Native Messaging is the primary privileged channel. Large streaming data can later use an authenticated loopback transport negotiated through Native Messaging.
 
+#### Installation and pairing
+
+The extension cannot install the Runtime or write its own Native Messaging host
+manifest. A Dunton Desktop companion owns that privileged installation step:
+
+```text
+Dunton Desktop installer
+  ├── installs / updates the Runtime
+  ├── detects recognized browser applications, not browser-profile contents
+  ├── writes a per-user host manifest only for selected browser targets
+  └── opens the browser-approved extension install flow
+          ↓
+Dunton for Chrome
+  └── sends a versioned health request and displays its paired state
+```
+
+Host manifests list exact extension origins. The stable development ID is a
+convenience for unpacked builds; production Chrome Web Store and Edge Add-ons
+IDs are explicit release configuration, not an implicit wildcard. The host
+origin check is only the first boundary: every request remains subject to
+Runtime Project, capability, egress, and Run policy.
+
+The current CLI installer is a development tool that proves this flow. It can
+discover recognized installed browser applications and print a dry-run before
+writing any registration. It must be subsumed by Dunton Desktop onboarding for
+consumer release. See
+[ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).
+
 ### Dunton Browser
 
 Use a typed local IPC boundary—Chromium Mojo to a broker process, Unix domain sockets, named pipes, or a generated RPC layer—without exposing raw Runtime endpoints to arbitrary webpages.
+
+Dunton Browser packages the UI, browser core, Runtime integration, and updater
+as one product. It does not use Native Messaging or a separate extension
+pairing flow.
 
 ## Root broker
 

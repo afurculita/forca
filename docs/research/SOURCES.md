@@ -10,6 +10,9 @@ These links were discussed or cited during exploration. They are a bibliography,
 - Brave patching guidance: https://github.com/brave/brave-browser/wiki/Patching-Chromium
 - Chrome extension APIs: https://developer.chrome.com/docs/extensions/
 - Native Messaging: https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
+- Chrome extension distribution and consumer-install constraints: https://developer.chrome.com/docs/extensions/how-to/distribute/install-extensions
+- Chrome manifest `key` and stable unpacked development IDs: https://developer.chrome.com/docs/extensions/reference/manifest/key
+- Microsoft Edge Native Messaging and multi-store origin allow-lists: https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging
 - File System Access API: https://developer.chrome.com/docs/capabilities/web-apis/file-system-access
 
 ## Browsers and workspaces

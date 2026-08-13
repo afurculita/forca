@@ -2,33 +2,57 @@
 title: Dunton
 product: Dunton
 ecosystem: standalone
-vertical: personal-research
+vertical: browser-platform
 folder: apps/dunton
-status: concept
-stack: [mv3-extension, native-companion, notion]
-tags: [app, standalone, personal-research, concept]
+status: scaffolded
+stack: [mv3-extension, native-runtime, chromium, dpps]
+tags: [app, standalone, browser-platform, scaffolded]
 ---
 
-Dunton is a local-first browser research copilot that turns a full research
-window into a cited Notion Brief.
+Dunton is a project-native browser platform: a Chromium browser and browser
+extension in which every ongoing effort has its own context, memory, resources,
+identities, automations, local files, and resident agent. A tab is not the
+work — a tab is one temporary view into the work.
 
 ## Overview
 
-- **Goal:** preserve the useful findings trapped in browser tabs.
-- **Positioning:** an action-first HUD with a local Codex or Claude Code bridge,
-  source-linked Notion records, and no silent AI writes.
-- **Current wedge:** Sweep this window into an existing Brief.
+- **Goal:** make re-entry into dormant work fast; the Project, not the tab, is
+  the durable unit.
+- **Surfaces:** one platform, two surfaces — **Dunton for Chrome** (MV3
+  extension, low-friction wedge) and **Dunton Browser** (first-party Chromium,
+  later).
+- **Format:** Projects live in the portable, local-first **DPPS** folder/package
+  format ([docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/)); no provider owns
+  canonical state.
+- **Current state:** Dunton for Chrome MVP scaffold plus Native Messaging
+  Runtime host are implemented; see the docs-vs-code ledger in
+  [docs/STATUS.md](docs/STATUS.md).
 
 ## Key Files & Directories
 
 | Path | Purpose |
 | --- | --- |
-| [docs/product.md](docs/product.md) | Product strategy and validated user problem |
-| [docs/architecture.md](docs/architecture.md) | Approved native research copilot architecture |
-| [docs/roadmap.md](docs/roadmap.md) | Validation gates and product sequencing |
-| [docs/features/browser-action-hud/.work/discovery.md](docs/features/browser-action-hud/.work/discovery.md) | Claude's validated founder discovery |
-| [docs/plans/2026-08-07-dunton-foundation.md](docs/plans/2026-08-07-dunton-foundation.md) | App-foundation migration plan |
+| [docs/DUNTON.md](docs/DUNTON.md) | Product constitution — thesis, object model, principles, definition of done |
+| [docs/STATUS.md](docs/STATUS.md) | Current stage, docs-vs-code ledger, open decisions |
+| [docs/architecture/](docs/architecture/) | System overview, local Runtime, agent gateway, security, browser-first platform |
+| [docs/decisions/](docs/decisions/) | ADR log (ADR-0001…0011) |
+| [docs/roadmap/](docs/roadmap/) | Implementation sequence, success metrics, risks |
+| [docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/) | Dunton Portable Project Specification (draft) |
+| [docs/sitemap/](docs/sitemap/) | Extension (Dunton for Chrome) page-level sitemap — see its README for scope |
+| [docs/features/](docs/features/) | Per-feature discovery, PRDs, and issue breakdowns |
+| [docs/research/](docs/research/) | Competitive research rounds, sources, product matrix |
+| [apps/](apps/) | Implementation surfaces: extension, runtime, browser boundary |
+| [packages/](packages/) | protocol, project-store, runtime-core, installer, browser-contracts, ui/domain stubs |
 | [WORKLOG.md](WORKLOG.md) | Session-by-session product record |
+
+## Wedge-era documents
+
+Docs written for the earlier research-copilot wedge (Sweep, Notion Briefs,
+HUD) are integrated into the corpus as `research-copilot-*.md` files under
+[docs/product/](docs/product/), [docs/architecture/](docs/architecture/), and
+[docs/roadmap/](docs/roadmap/), each carrying a historical wedge note. Where
+they disagree with [docs/DUNTON.md](docs/DUNTON.md) and the ADRs, the platform
+corpus wins.
 
 ## Strategic Context
 

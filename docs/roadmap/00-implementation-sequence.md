@@ -13,8 +13,10 @@
 - **MVP scaffold (2026-08-13):** loadable MV3 side panel and New Tab Project
   Home; explicit current-page and selected-tab capture; local portable Project
   store; window-to-Project binding; Working Set restore; Native Messaging
-  protocol. Automated Runtime and protocol validation pass. Manual Chrome/Arc
-  installation remains the next validation step.
+  protocol. Automated Runtime and protocol validation pass. The companion
+  installer now derives a stable unpacked extension ID and can dry-run or write
+  narrow registrations for recognized installed Chromium browsers; per-browser
+  side-panel compatibility remains a manual gate.
 - extension shell and persistent side panel;
 - Project switcher and new-tab Project Home;
 - map Projects to tab groups/windows;
@@ -28,9 +30,13 @@
 ## Phase 2 — Native Dunton Runtime
 
 - **MVP scaffold (2026-08-13):** Native Messaging host and an installer that
-  allows only one installed extension origin. The Runtime writes local
-  DPPS-compatible folders and device-only view bindings without opening a
-  listening port.
+  allows one or more exact extension origins, including a stable unpacked
+  development identity. It discovers recognized browser applications without
+  reading profiles and supports a dry-run before per-user registration. The
+  Runtime writes local DPPS-compatible folders and device-only view bindings
+  without opening a listening port.
+- Package this installer as first-run Dunton Desktop onboarding; retain
+  browser-approved extension installation and a visible Runtime pairing state.
 - Native Messaging installer and handshake;
 - root attachment and capability policies;
 - local file search and previews;

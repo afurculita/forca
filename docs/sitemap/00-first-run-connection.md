@@ -6,14 +6,21 @@ covers: S-01, S-02, S-03
 status: draft
 ---
 
+> **Historical onboarding wedge — superseded for consumer release by
+> [ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).**
+> This page remains useful for developer and power-user recovery states, but a
+> consumer flow begins with Dunton Desktop installing the Runtime and guiding
+> the browser-approved extension install. The sidebar must not present
+> Terminal commands as the only consumer path.
+
 # 00 — First-Run & Connection States
 
 ## Purpose
 
-Get the user from "extension installed, nothing works" to "companion,
-Notion, and a provider all connected" — through terminal commands the HUD
-explains but cannot run itself. The HUD's job is orientation and copy-paste,
-not wizardry.
+Get a developer or power user from "extension installed, nothing works" to
+"companion, Notion, and a provider all connected" through visible recovery
+steps. The consumer product's primary path is Dunton Desktop onboarding; this
+legacy HUD describes the remaining terminal-oriented diagnostic fallback.
 
 ## Wireframe (docked sidebar, ~360px)
 

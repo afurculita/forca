@@ -11,7 +11,7 @@ Synced to product-spec.md §9 (2026-08-07).
 
 > **Historical wedge note (2026-08-13):** This roadmap tracks the original
 > research-brief workflow. The canonical platform implementation sequence is
-> [`../dunton/roadmap/00-implementation-sequence.md`](../dunton/roadmap/00-implementation-sequence.md).
+> [`../roadmap/00-implementation-sequence.md`](../roadmap/00-implementation-sequence.md).
 > Notion remains a potential export or binding for this workflow, rather than
 > the durable owner of a Dunton Project.
 

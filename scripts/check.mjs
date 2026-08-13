@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { extensionIdFromManifestKey } from "../packages/installer/src/extension-identity.js";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "..");
 const extensionRoot = path.join(repositoryRoot, "apps", "extension");
 const manifest = JSON.parse(await readFile(path.join(extensionRoot, "manifest.json"), "utf8"));
 
 assert.equal(manifest.manifest_version, 3, "The Dunton extension must remain Manifest V3.");
+assert.equal(typeof manifest.key, "string", "The unpacked extension needs a pinned public key for stable Native Messaging registration.");
+assert.equal(extensionIdFromManifestKey(manifest.key), "ofibbafcmgflgggjaaejeboaigmljjkh", "The Dunton extension's pinned development ID changed unexpectedly.");
 assert.ok(manifest.permissions.includes("sidePanel"), "The Project surface must use Chrome's Side Panel.");
 assert.ok(manifest.permissions.includes("nativeMessaging"), "The local Runtime bridge must be explicit.");
 assert.ok(!manifest.permissions.includes("cookies"), "Dunton must not request cookies.");
@@ -39,6 +42,8 @@ for (const sourceFile of [
   "apps/runtime/bin/dunton-runtime-host.mjs",
   "apps/runtime/scripts/install-native-host.mjs",
   "apps/runtime/scripts/selftest.mjs",
+  "packages/installer/src/extension-identity.js",
+  "packages/installer/src/native-host-installer.js",
   "packages/protocol/src/runtime-protocol.js",
   "packages/project-store/src/portable-project-store.js",
   "packages/runtime-core/src/runtime-service.js"

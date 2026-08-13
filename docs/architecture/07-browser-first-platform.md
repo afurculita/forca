@@ -94,6 +94,23 @@ separate compatibility gate.
 It must never imitate a tab strip or omnibox inside Chrome. It must not provide
 ambient agent control of logged-in user tabs.
 
+### Companion installation, not extension self-installation
+
+The extension cannot install its native host. Dunton Desktop is the product
+installer for the external-browser path: it installs and updates the local
+Runtime, lets the user opt into recognized browser registrations, then guides
+the user through the browser's own extension-install confirmation. On pairing,
+the extension sends a versioned health check and makes its connection state
+legible.
+
+No browser profile, history, cookies, or extension inventory is used for
+discovery. `auto` installation means a maintained list of recognized browser
+applications, never a claim to cover arbitrary Chromium forks. Each host
+manifest has an exact extension-origin allow-list. The current command-line
+tool is a development implementation of this future Dunton Desktop onboarding;
+it is not the intended consumer setup flow. See
+[ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).
+
 ### Dunton Browser — full browser experience
 
 The first-party browser owns its tab strip, omnibox, sidebar, link routing,

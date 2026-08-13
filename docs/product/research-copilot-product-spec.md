@@ -14,6 +14,15 @@ tags: [product-spec, dunton, personal-research]
 
 # Dunton Product Specification
 
+> **Historical wedge note (2026-08):** This specification describes the
+> research-copilot wedge (Sweep, Notion Briefs, HUD) that preceded the
+> project-native browser platform direction. The canonical product definition
+> is now [`../DUNTON.md`](../DUNTON.md) (ADR-0002/ADR-0003): Dunton owns
+> canonical Project state in the DPPS format, and Notion is not the durable
+> record. Feature and surface inventories here remain useful as raw material
+> for the extension surface but must be re-derived against the platform
+> corpus before implementation.
+
 This is the full-product specification: every feature across all roadmap
 phases, plus the complete surface inventory that feeds sitemap and design
 work. The sweep-wedge PRD remains the binding T1 contract (§8).

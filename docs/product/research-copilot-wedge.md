@@ -12,7 +12,7 @@ tags: [product-doc, standalone, personal-research]
 > **Historical wedge note (2026-08-13):** This page describes the initial
 > research-capture workflow. The portable local Dunton Project—not Notion—is
 > canonical in the current product constitution at
-> [`../dunton/DUNTON.md`](../dunton/DUNTON.md).
+> [`../DUNTON.md`](../DUNTON.md).
 
 Dunton is a personal research-capture copilot for the end of a browsing
 session. It turns a full research window into a cited addition to a chosen
