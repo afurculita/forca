@@ -10,6 +10,11 @@
 
 ## Phase 1 — Dunton for Chrome: Project semantics
 
+- **MVP scaffold (2026-08-13):** loadable MV3 side panel and New Tab Project
+  Home; explicit current-page and selected-tab capture; local portable Project
+  store; window-to-Project binding; Working Set restore; Native Messaging
+  protocol. Automated Runtime and protocol validation pass. Manual Chrome/Arc
+  installation remains the next validation step.
 - extension shell and persistent side panel;
 - Project switcher and new-tab Project Home;
 - map Projects to tab groups/windows;
@@ -22,6 +27,10 @@
 
 ## Phase 2 — Native Dunton Runtime
 
+- **MVP scaffold (2026-08-13):** Native Messaging host and an installer that
+  allows only one installed extension origin. The Runtime writes local
+  DPPS-compatible folders and device-only view bindings without opening a
+  listening port.
 - Native Messaging installer and handshake;
 - root attachment and capability policies;
 - local file search and previews;
@@ -53,6 +62,8 @@
 
 ## Phase 5 — Private Dunton Browser
 
+- prove the `BrowserHost` contract with a browser-first shell before any large
+  Chromium fork;
 - Chromium build and update pipeline;
 - custom vertical Project sidebar;
 - command bar;

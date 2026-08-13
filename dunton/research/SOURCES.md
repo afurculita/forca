@@ -26,6 +26,21 @@ These links were discussed or cited during exploration. They are a bibliography,
 - Perplexity Comet help: https://www.perplexity.ai/help-center/comet/
 - BrowserOS: https://www.browseros.com/
 
+## Browser-first architecture
+
+- Vivaldi architecture: https://vivaldi.com/blog/vivaldi-browser-vs-google-chrome/
+- Vivaldi Chromium integration: https://vivaldi.com/blog/vivaldi-code-integration/
+- Vivaldi extension compatibility: https://help.vivaldi.com/desktop/appearance-customization/extensions/
+- Arc privacy and Chromium base: https://resources.arc.net/hc/en-us/articles/19434846038935-Privacy-Security
+- Arc Profiles: https://resources.arc.net/hc/en-us/articles/19227964556183-Profiles-Separate-Work-Personal-Browsing
+- Dia product: https://www.diabrowser.com/
+- Dia security and controls: https://www.diabrowser.com/security
+- Chromium Profile architecture: https://www.chromium.org/developers/design-documents/profile-architecture/
+- Chromium multi-process architecture: https://www.chromium.org/developers/design-documents/multi-process-architecture/
+- Chromium Site Isolation: https://www.chromium.org/developers/design-documents/site-isolation/
+- Electron extension limits: https://www.electronjs.org/docs/latest/api/extensions/
+- Electron `WebContentsView`: https://www.electronjs.org/docs/latest/api/web-contents-view
+
 ## Provider Projects
 
 - ChatGPT Projects help: https://help.openai.com/en/articles/10169521-projects-in-chatgpt

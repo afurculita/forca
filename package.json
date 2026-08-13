@@ -1,0 +1,17 @@
+{
+  "name": "dunton-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first project-native browser platform scaffold.",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "sync:extension": "node scripts/sync-extension-assets.mjs",
+    "test": "node --test packages/protocol/test/runtime-protocol.test.mjs packages/project-store/test/portable-project-store.test.mjs packages/runtime-core/test/runtime-service.test.mjs",
+    "selftest:runtime": "node apps/runtime/scripts/selftest.mjs",
+    "validate:dpps": "python3 dunton/specs/dpps-v0.1/tools/validate_dpps.py dunton/specs/dpps-v0.1/examples/minimal && python3 dunton/specs/dpps-v0.1/tools/validate_dpps.py dunton/specs/dpps-v0.1/examples/software-product"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

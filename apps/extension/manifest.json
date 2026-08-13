@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Dunton for Chrome (MVP)",
+  "version": "0.1.0",
+  "description": "Keep browser work in local, portable Dunton Projects.",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "optional_permissions": [
+    "tabs",
+    "tabGroups"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open Dunton"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "commands": {
+    "open-dunton-panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+D",
+        "mac": "MacCtrl+Shift+D"
+      },
+      "description": "Open Dunton for the current browser window"
+    }
+  }
+}

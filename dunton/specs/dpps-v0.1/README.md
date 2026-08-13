@@ -56,14 +56,22 @@ DPPS is the minimum interoperability contract. Implementations may use databases
 
 ## Validate
 
+The reference validator uses the packages declared in
+[`requirements.txt`](requirements.txt). Install them into the Python environment
+you use for validation:
+
 ```bash
-python tools/validate_dpps.py
+python3 -m pip install -r requirements.txt
+```
+
+```bash
+python3 tools/validate_dpps.py
 ```
 
 Validate a different DPPS folder:
 
 ```bash
-python tools/validate_dpps.py /path/to/project
+python3 tools/validate_dpps.py /path/to/project
 ```
 
 Package a Project as a `.duntonproject` ZIP:

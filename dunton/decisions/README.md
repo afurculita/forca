@@ -11,3 +11,4 @@
 | [0007](ADR-0007-native-runtime-and-capability-broker.md) | Use a shared native Runtime and capability broker | Accepted |
 | [0008](ADR-0008-integrate-agent-harnesses.md) | Integrate agent harnesses rather than rebuild them | Accepted |
 | [0009](ADR-0009-dunton-brand-and-dpps-namespace.md) | Use Dunton and the DPPS namespace | Accepted |
+| [0010](ADR-0010-browser-core-and-shared-ui.md) | Separate browser core from shared Project UI | Accepted |

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dunton</title>
+    <link rel="stylesheet" href="sidepanel.css">
+  </head>
+  <body>
+    <main class="panel-shell">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow">DUNTON</p>
+          <h1>Keep the work, not just the tabs.</h1>
+        </div>
+        <span id="runtime-status" class="status-chip" aria-live="polite">Checking local Runtime…</span>
+      </header>
+
+      <section class="card" aria-labelledby="project-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THIS WINDOW</p>
+            <h2 id="project-heading">Dunton Project</h2>
+          </div>
+          <button id="refresh-button" class="icon-button" type="button" aria-label="Refresh Dunton">↻</button>
+        </div>
+        <label for="project-select">Project</label>
+        <div class="inline-control">
+          <select id="project-select" disabled>
+            <option value="">No Projects yet</option>
+          </select>
+          <button id="bind-project-button" type="button" disabled>Use here</button>
+        </div>
+        <p id="window-binding" class="hint">A Project is local work context. This only remembers the current window on this device.</p>
+      </section>
+
+      <details class="card create-project" open>
+        <summary>Create a Project</summary>
+        <form id="create-project-form">
+          <label for="project-name">Name</label>
+          <input id="project-name" name="name" maxlength="120" required placeholder="Browser foundation">
+          <label for="project-objective">What are you trying to accomplish?</label>
+          <textarea id="project-objective" name="objective" maxlength="2000" required placeholder="Decide the browser and extension architecture."></textarea>
+          <label for="project-mode">Kind</label>
+          <select id="project-mode" name="mode">
+            <option value="project">Project</option>
+            <option value="area">Area</option>
+            <option value="scratch">Scratch</option>
+          </select>
+          <button id="create-project-button" type="submit">Create local Project</button>
+        </form>
+      </details>
+
+      <section id="project-card" class="card project-card" hidden aria-labelledby="current-project-heading">
+        <p class="eyebrow">CURRENT PROJECT</p>
+        <h2 id="current-project-heading"></h2>
+        <p id="project-objective-display" class="objective"></p>
+        <p id="project-reentry" class="hint"></p>
+        <div class="action-stack">
+          <button id="capture-current-button" class="primary-action" type="button">Capture current page</button>
+          <button id="toggle-tabs-button" class="quiet-action" type="button">Choose tabs from this window</button>
+          <button id="restore-button" class="quiet-action" type="button">Restore Working Set</button>
+        </div>
+        <p class="privacy-note">Capture is explicit. Dunton does not read cookies, history, passwords, or form values.</p>
+      </section>
+
+      <section id="tab-picker" class="card" hidden aria-labelledby="tab-picker-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">EXPLICIT CAPTURE</p>
+            <h2 id="tab-picker-heading">Choose pages</h2>
+          </div>
+          <button id="close-tabs-button" class="icon-button" type="button" aria-label="Close tab picker">×</button>
+        </div>
+        <p class="hint">Chrome will ask before Dunton reads selected page text. Login, payment, admin, and form-heavy pages stay blocked.</p>
+        <div id="tab-list" class="tab-list"></div>
+        <button id="capture-selected-button" class="primary-action" type="button">Capture selected pages</button>
+      </section>
+
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

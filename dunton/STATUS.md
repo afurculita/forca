@@ -1,7 +1,7 @@
 # Status
 
 **Date:** 2026-08-13  
-**Stage:** Product architecture and portable-format definition  
+**Stage:** Browser/extension MVP scaffold; manual host validation next
 **DPPS:** v0.1.0-draft
 
 ## Accepted direction
@@ -15,6 +15,12 @@
 - Native Runtime for files, Git, local models, background work, and agent runtimes.
 - Resident Project Steward plus isolated Worker Runs.
 - Provider integrations through MCP, ACP, native SDKs/protocols, or explicit projections.
+- Shared Project UI separated from browser-core authority through typed
+  BrowserHost and Runtime contracts.
+- Dunton for Chrome MVP scaffold: MV3 side panel/New Tab, explicit capture,
+  Working Set restore, local portable Project store, and Native Messaging
+  Runtime. It is automated-test validated but not yet manually loaded in a
+  browser as part of this repository change.
 
 ## Open decisions
 
@@ -27,3 +33,6 @@
 - Scope of browser history captured into Projects by default.
 - Default privacy and cloud-egress posture for local indexes.
 - Whether DPPS should use JSON Schema alone or add a normative TypeScript/Rust model package.
+- Exact browser-host prototyping path before a Chromium distribution: Electron
+  is acceptable only as a replaceable host spike, not as the extension-compatible
+  default-browser foundation.

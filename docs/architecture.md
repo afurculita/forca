@@ -11,6 +11,13 @@ tags: [architecture, standalone, personal-research]
 **Date:** 2026-08-07  
 **Solution category:** clean & elegant
 
+> **Historical wedge note (2026-08-13):** This document captures the original
+> research-capture product slice. The canonical platform definition is now
+> [`../dunton/DUNTON.md`](../dunton/DUNTON.md), with the browser-first boundary
+> in [`../dunton/architecture/07-browser-first-platform.md`](../dunton/architecture/07-browser-first-platform.md).
+> Notion is a possible binding or export for the research workflow, not the
+> canonical owner of a Dunton Project.
+
 ## 1. Outcome
 
 Dunton turns active web research into durable, source-linked project knowledge
