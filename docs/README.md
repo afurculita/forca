@@ -23,16 +23,26 @@ This folder captures the product brainstorming, architectural decisions, impleme
 ## Folder map
 
 ```text
-dunton/
+docs/
 ├── DUNTON.md                  Canonical product constitution
+├── STATUS.md                  Current stage, docs-vs-code ledger, open decisions
+├── GLOSSARY.md                Canonical terminology
 ├── brainstorming/             Structured synthesis of the conversation
 ├── architecture/              Technical architecture and domain model
 ├── decisions/                 Architecture decision records
 ├── product/                   Product and interaction specifications
 ├── roadmap/                   Delivery sequence, metrics, and risks
-├── research/                  Source bibliography and revalidation notes
+├── research/                  Bibliography, revalidation notes, research rounds
+├── sitemap/                   Extension (Dunton for Chrome) page sitemap — see its README
+├── features/                  Per-feature discovery, PRDs, and issue breakdowns
+├── plans/                     Dated execution plans
+├── design-system/             Design-system context and canvas guides
 └── specs/dpps-v0.1/           Portable Project Specification, schemas, examples
 ```
+
+Files named `research-copilot-*.md` under `product/`, `architecture/`, and
+`roadmap/` are wedge-era documents kept for their raw material; each carries a
+historical note, and the platform corpus wins where they disagree.
 
 ## Status
 
@@ -58,7 +68,10 @@ dunton/
 Validate the included DPPS examples with:
 
 ```bash
-python specs/dpps-v0.1/tools/validate_dpps.py
+python3 specs/dpps-v0.1/tools/validate_dpps.py specs/dpps-v0.1/examples/minimal
 ```
+
+(or `bun run validate:dpps` from the app root, which validates both bundled
+examples).
 
 The validator checks JSON schemas, NDJSON records, YAML automations, package invariants, and forbidden absolute paths in portable records.

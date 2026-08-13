@@ -22,11 +22,11 @@ Now deriving the issue backlog with execution waves.
 ## Artifacts (latest)
 
 - apps/dunton/docs/sitemap/ — 25 page briefs + 5 support docs, 55/55 S-NN coverage, top-10 design priority
-- apps/dunton/docs/product-spec.md — v1.0 approved, 33 features T1-T5, §5.10 Surface Map back-link
-- apps/dunton/docs/roadmap.md — synced to spec §9 (four action IDs, tier moves)
+- apps/dunton/docs/product/research-copilot-product-spec.md — v1.0 approved, 33 features T1-T5, §5.10 Surface Map back-link
+- apps/dunton/docs/roadmap/research-copilot-wedge.md — synced to spec §9 (four action IDs, tier moves)
 - apps/dunton/docs/features/sweep-wedge/PRD.md — 36-story wedge PRD (516 lines)
 - apps/dunton/docs/features/sweep-wedge/decisions.md — FQ-1 Option C
-- apps/dunton/docs/architecture.md — approved architecture (typed action contract §4.2, write policy §3.3)
+- apps/dunton/docs/architecture/research-copilot-wedge.md — approved architecture (typed action contract §4.2, write policy §3.3)
 - apps/dunton/spike/native-messaging/ — working Arc↔host↔CLI proof
 
 ## Next action

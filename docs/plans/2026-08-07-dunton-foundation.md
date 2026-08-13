@@ -16,8 +16,8 @@
 
 - Create: `apps/dunton/README.md`
 - Create: `apps/dunton/WORKLOG.md`
-- Create: `apps/dunton/docs/product.md`
-- Create: `apps/dunton/docs/roadmap.md`
+- Create: `apps/dunton/docs/product/research-copilot-wedge.md`
+- Create: `apps/dunton/docs/roadmap/research-copilot-wedge.md`
 - Modify: `WORKSPACE.md`
 - Modify: `projects/standalone/README.md`
 
@@ -47,15 +47,15 @@ Add one matching concept row to `projects/standalone/README.md`.
 
 **Files:**
 
-- Move: `docs/features/native-research-copilot/README.md` → `apps/dunton/docs/architecture.md`
-- Modify: `apps/dunton/docs/architecture.md`
+- Move: `docs/features/native-research-copilot/README.md` → `apps/dunton/docs/architecture/research-copilot-wedge.md`
+- Modify: `apps/dunton/docs/architecture/research-copilot-wedge.md`
 
 - [x] **Step 1: Move the tracked design with Git history**
 
 Run:
 
 ```bash
-git mv docs/features/native-research-copilot/README.md apps/dunton/docs/architecture.md
+git mv docs/features/native-research-copilot/README.md apps/dunton/docs/architecture/research-copilot-wedge.md
 ```
 
 - [x] **Step 2: Make Dunton the architecture's canonical owner**
@@ -78,7 +78,7 @@ window sweep while continuing to prohibit automatic background tab collection.
 **Files:**
 
 - Preserve: `apps/dunton/docs/features/browser-action-hud/.work/discovery.md`
-- Modify: `apps/dunton/docs/product.md`
+- Modify: `apps/dunton/docs/product/research-copilot-wedge.md`
 
 - [x] **Step 1: Preserve and commit the founder-provided discovery unchanged**
 
@@ -95,9 +95,9 @@ daily research-tab accumulation and the end-of-session capture moment.
 **Files:**
 
 - Verify: `apps/dunton/README.md`
-- Verify: `apps/dunton/docs/product.md`
-- Verify: `apps/dunton/docs/architecture.md`
-- Verify: `apps/dunton/docs/roadmap.md`
+- Verify: `apps/dunton/docs/product/research-copilot-wedge.md`
+- Verify: `apps/dunton/docs/architecture/research-copilot-wedge.md`
+- Verify: `apps/dunton/docs/roadmap/research-copilot-wedge.md`
 - Verify: `WORKSPACE.md`
 - Verify: `projects/standalone/README.md`
 
@@ -107,8 +107,8 @@ Run:
 
 ```bash
 git diff --check
-rg -n 'TODO|TBD|FIXME|XXX' apps/dunton/README.md apps/dunton/WORKLOG.md apps/dunton/docs/product.md apps/dunton/docs/architecture.md apps/dunton/docs/roadmap.md
-test -f apps/dunton/docs/architecture.md
+rg -n 'TODO|TBD|FIXME|XXX' apps/dunton/README.md apps/dunton/WORKLOG.md apps/dunton/docs/product/research-copilot-wedge.md apps/dunton/docs/architecture/research-copilot-wedge.md apps/dunton/docs/roadmap/research-copilot-wedge.md
+test -f apps/dunton/docs/architecture/research-copilot-wedge.md
 test ! -e docs/features/native-research-copilot/README.md
 ```
 
@@ -131,6 +131,6 @@ and the intended source-document move.
 Run:
 
 ```bash
-git add apps/dunton/README.md apps/dunton/WORKLOG.md apps/dunton/docs/product.md apps/dunton/docs/architecture.md apps/dunton/docs/roadmap.md apps/dunton/docs/plans/2026-08-07-dunton-foundation.md apps/dunton/docs/features/browser-action-hud/.work/discovery.md WORKSPACE.md projects/standalone/README.md
+git add apps/dunton/README.md apps/dunton/WORKLOG.md apps/dunton/docs/product/research-copilot-wedge.md apps/dunton/docs/architecture/research-copilot-wedge.md apps/dunton/docs/roadmap/research-copilot-wedge.md apps/dunton/docs/plans/2026-08-07-dunton-foundation.md apps/dunton/docs/features/browser-action-hud/.work/discovery.md WORKSPACE.md projects/standalone/README.md
 git -c commit.gpgsign=false commit -m "docs(dunton): establish product foundation"
 ```

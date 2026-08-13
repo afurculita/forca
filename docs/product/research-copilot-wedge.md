@@ -47,18 +47,18 @@ Notion workspace to an AI.
 
 ## Evidence
 
-[Claude's validated discovery](features/browser-action-hud/.work/discovery.md)
+[Claude's validated discovery](../features/browser-action-hud/.work/discovery.md)
 records the observed daily or near-daily end-of-session capture gap and the
 importance of per-context awareness. The approved
-[architecture](architecture.md) narrows that vision to supported browser and
+[architecture](../architecture/research-copilot-wedge.md) narrows that vision to supported browser and
 local-agent boundaries.
 
 ## Field Learnings (2026-08 competitive research)
 
-Research round 00 ([landscape](research/00-ai-browser-landscape/landscape.md),
-[findings](research/00-ai-browser-landscape/findings.md)) and round 01
-([landscape](research/01-ai-research-and-agentic-extensions/landscape.md),
-[findings](research/01-ai-research-and-agentic-extensions/findings.md))
+Research round 00 ([landscape](../research/00-ai-browser-landscape/landscape.md),
+[findings](../research/00-ai-browser-landscape/findings.md)) and round 01
+([landscape](../research/01-ai-research-and-agentic-extensions/landscape.md),
+[findings](../research/01-ai-research-and-agentic-extensions/findings.md))
 confirmed the wedge and yielded proven patterns worth adopting:
 
 1. **Graduated approval modes** (Claude for Chrome: Manual / Auto / Skip +
@@ -79,7 +79,7 @@ confirmed the wedge and yielded proven patterns worth adopting:
    extraction and a strong one to planning) — applies to the native companion's
    provider adapters: extraction/cleanup legs need not use the same model as
    Brief synthesis. Reflected in the Phase 1 action contract
-   ([roadmap](roadmap.md)).
+   ([roadmap](../roadmap/research-copilot-wedge.md)).
 
 ## Long-Horizon Intent
 
@@ -90,8 +90,8 @@ a **productionized public product**. Two standing consequences:
 
 - **Watch the field.** Competing extensions and browser-native AI are tracked
   in the research watchlists with defined check cadences
-  ([round 00](research/00-ai-browser-landscape/watchlist-additions.md),
-  [round 01](research/01-ai-research-and-agentic-extensions/watchlist-additions.md));
+  ([round 00](../research/00-ai-browser-landscape/watchlist-additions.md),
+  [round 01](../research/01-ai-research-and-agentic-extensions/watchlist-additions.md));
   refresh them before each scope-planning session.
 - **Build personal, design productionizable.** The wedge stays
   founder-personal through the daily-sweep phases, but decisions that would

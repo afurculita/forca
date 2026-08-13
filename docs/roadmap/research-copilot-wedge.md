@@ -47,7 +47,7 @@ selected sources, project, optional Brief destination, provider, and approval
 mode. The provider
 field supports per-leg model assignment — a cheap model may handle
 extraction/cleanup while a stronger one writes the Brief synthesis (field
-learning 5 in [product.md](product.md)).
+learning 5 in [product.md](../product/research-copilot-wedge.md)).
 
 ## Phase 2 — Daily Wedge
 
@@ -112,8 +112,8 @@ actions, cross-browser, and public distribution remain here.
 Founder intent (2026-08): this phase is a "when", not an "if" — Dunton is
 meant to grow into the founder's primary extension for AI-assisted internet
 consumption and, eventually, a productionized public product. The research
-watchlists ([round 00](research/00-ai-browser-landscape/watchlist-additions.md),
-[round 01](research/01-ai-research-and-agentic-extensions/watchlist-additions.md))
+watchlists ([round 00](../research/00-ai-browser-landscape/watchlist-additions.md),
+[round 01](../research/01-ai-research-and-agentic-extensions/watchlist-additions.md))
 carry the check cadence for competing extensions.
 
 ## Known Risks

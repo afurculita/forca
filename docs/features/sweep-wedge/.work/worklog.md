@@ -31,12 +31,12 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
   features + full product spec, run /work:sitemap extensively, then
   /designing-with-claude (Claude Design canvas) and build a prototype with it.
 - L3.pick-issue parked; backlog will be re-triaged against final spec+design.
-- Next: fable subagent drafts apps/dunton/docs/product-spec.md (feature
+- Next: fable subagent drafts apps/dunton/docs/product/research-copilot-product-spec.md (feature
   catalog F-NN, tiered) with founder-question rounds for feature definition.
 
 ## 2026-08-07T18:06:54Z — design track: product-spec approved
 
-- apps/dunton/docs/product-spec.md v1.0, `approved — founder, 2026-08-07`
+- apps/dunton/docs/product/research-copilot-product-spec.md v1.0, `approved — founder, 2026-08-07`
   (713 lines): 33 features (T1:13, T2:4, T3:10, T4:2, T5:4), 55 surface
   states (S-01…S-55).
 - Founder question round resolved 4 FQs → decisions.md: MD export→T2,

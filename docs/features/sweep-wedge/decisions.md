@@ -15,7 +15,7 @@ relayed via founder-question protocol during L2.to-prd, founder answered
 ## 2026-08-07 — Product-spec feature definition (design track)
 
 Four spec-level decisions, founder-answered via question round during the
-product-spec draft (`apps/dunton/docs/product-spec.md`):
+product-spec draft (`apps/dunton/docs/product/research-copilot-product-spec.md`):
 
 1. **Markdown export → T2** (was T4/roadmap Phase 5). Phone-readable briefs
    ship right after the wedge. Evidence: discovery pain #3 (context trapped on

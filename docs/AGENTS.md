@@ -20,7 +20,8 @@ Read [`DUNTON.md`](DUNTON.md) before proposing or implementing changes.
 - Add migrations for breaking schema changes.
 - Keep provider-specific fields inside namespaced extension objects or bindings.
 - Do not introduce absolute paths, raw secrets, cookies, or hidden chain-of-thought into portable examples.
-- Validate examples with `python specs/dpps-v0.1/tools/validate_dpps.py`.
+- Validate examples with `bun run validate:dpps` (app root), or directly:
+  `python3 specs/dpps-v0.1/tools/validate_dpps.py <example-dir>`.
 
 ## Current constraints
 
