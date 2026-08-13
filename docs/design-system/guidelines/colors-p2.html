@@ -1,0 +1,15 @@
+<!-- @dsCard group="Colors" viewport="700x220" name="Source vs Generated (P2)" subtitle="Quoted material: italic on the warm source ground with [S#]. Generated: roman on the panel with status tags. Distinct at a glance, no edge bars." -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../styles.css"><style>
+body{padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--surface-panel)}
+.q{position:relative;background:var(--surface-source);border:1px solid var(--hair);border-radius:var(--r-card);padding:10px 14px 9px 34px;font:italic 400 13px/1.62 var(--font-body);color:var(--text-1)}
+.q::before{content:"\201C";position:absolute;left:11px;top:4px;font:600 26px/1 var(--font-display);font-style:normal;color:var(--text-3)}
+.q .cite{display:block;margin-top:6px;font:400 12px/1.35 var(--font-mono);font-style:normal;color:var(--text-3)}
+.q .cite b{font-weight:500;color:var(--accent-text)}
+.c{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--hair)}
+.c .tag{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;height:20px;padding:0 8px;border-radius:99px;font:500 11px/1 var(--font-mono);background:var(--signal-delta-dim);color:var(--signal-delta)}
+.c p{margin:0;font:400 13px/1.62 var(--font-body);color:var(--text-1)}
+.c .cites{font:500 11px/1 var(--font-mono);color:var(--accent-text)}
+</style></head><body>
+<div class="q">Rigid core rates a residential wear layer of 20 mil or higher.<span class="cite"><b>[S4]</b> Wear layer guide — flooringsupply.com</span></div>
+<div class="c"><span class="tag">◇ contradicted</span><p>SDK A benchmarks fastest for cold starts — but the benchmark favoring SDK A comes from SDK A's own blog.</p><span class="cites">[S2] [S5]</span></div>
+</body></html>

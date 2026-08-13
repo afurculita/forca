@@ -1,0 +1,19 @@
+/* Dunton motion — "the needle, with play": quick approach, a springy settle, one clear overshoot. Reduced motion always honored. */
+:root{
+/* signature ease: springy needle — visible overshoot, one settle */
+--ease-needle:cubic-bezier(.3,1.42,.36,1); /* @kind other */
+/* pop: stamps, badges, confetti bursts — bigger overshoot */
+--ease-pop:cubic-bezier(.34,1.7,.5,1); /* @kind other */
+--ease-exit:cubic-bezier(.4,0,.7,.1); /* @kind other */
+--ease-linear:linear; /* @kind other */
+/* durations: tap=hover/press, quick=reveals, move=rows/zones, morph=HUD open+layout, peak=receipt, celebrate=confetti */
+--t-tap:120ms; /* @kind other */
+--t-quick:200ms; /* @kind other */
+--t-move:300ms; /* @kind other */
+--t-morph:440ms; /* @kind other */
+--t-peak:700ms; /* @kind other */
+--t-celebrate:900ms; /* @kind other */
+}
+@media (prefers-reduced-motion:reduce){
+:root{--t-tap:1ms; /* @kind other */ --t-quick:1ms; /* @kind other */ --t-move:1ms; /* @kind other */ --t-morph:1ms; /* @kind other */ --t-peak:1ms; /* @kind other */ --t-celebrate:1ms; /* @kind other */ --ease-needle:linear; /* @kind other */ --ease-pop:linear; /* @kind other */}
+}

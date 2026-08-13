@@ -1,0 +1,13 @@
+<!-- @dsCard group="Colors" viewport="700x160" name="Signal Colors" subtitle="ok · warn · error · delta — always icon + text, never color alone. Delta marks contradiction, a first-class Dunton signal." -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../styles.css"><style>
+body{padding:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.g{border:1px solid var(--hair);border-radius:var(--r-inner);padding:10px;display:flex;flex-direction:column;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;height:20px;padding:0 8px;border-radius:99px;font:500 11px/1 var(--font-mono)}
+.g span.t{font:500 11px/1.4 var(--font-mono);color:var(--text-3)}
+.dot{width:8px;height:8px;border-radius:99px}
+</style></head><body>
+<div class="g"><span class="pill" style="background:var(--signal-ok-dim);color:var(--signal-ok)"><span class="dot" style="background:var(--signal-ok)"></span>saved</span><span class="t">--signal-ok<br>receipts, supported claims</span></div>
+<div class="g"><span class="pill" style="background:var(--signal-warn-dim);color:var(--signal-warn)"><span class="dot" style="background:var(--signal-warn)"></span>login page</span><span class="t">--signal-warn<br>sensitive, oversized, unverified</span></div>
+<div class="g"><span class="pill" style="background:var(--signal-error-dim);color:var(--signal-error)"><span class="dot" style="background:var(--signal-error)"></span>write failed</span><span class="t">--signal-error<br>failures — calm, named retry</span></div>
+<div class="g"><span class="pill" style="background:var(--signal-delta-dim);color:var(--signal-delta)"><span class="dot" style="background:var(--signal-delta)"></span>contradiction</span><span class="t">--signal-delta<br>conflict &amp; delta surfacing</span></div>
+</body></html>

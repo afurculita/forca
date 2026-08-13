@@ -1,0 +1,20 @@
+<!-- @dsCard group="Motion" viewport="700x190" name="Motion — The Needle" subtitle="cubic-bezier(.3,1.42,.36,1): quick approach, a springy settle. Pop for stamps and confetti. Durations 120–900ms; reduced-motion collapses to 1ms." -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../styles.css"><style>
+body{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.lane{display:flex;align-items:center;gap:12px}
+.lane .m{font:500 11px/1.3 var(--font-mono);color:var(--text-3);width:150px;flex:none}
+.rail{position:relative;flex:1;height:16px;border-bottom:1px solid var(--hair-strong)}
+.dot{position:absolute;top:4px;left:0;width:9px;height:9px;border-radius:99px;background:var(--accent)}
+@keyframes go{0%,12%{transform:translateX(0)}55%,100%{transform:translateX(460px)}}
+.a1{animation:go 2.4s var(--ease-needle) infinite}
+.a2{animation:go 2.4s var(--ease-exit) infinite}
+.a3{animation:go 2.4s var(--ease-pop) infinite}
+@media (prefers-reduced-motion:reduce){.a1,.a2,.a3{animation:none;transform:translateX(460px)}}
+.uses{font:var(--text-caption);color:var(--text-2);border-top:1px solid var(--hair);padding-top:10px}
+.uses b{font-weight:500;color:var(--text-1)}
+</style></head><body>
+<div class="lane"><span class="m">--ease-needle<br>enter, morph, settle</span><span class="rail"><span class="dot a1"></span></span></div>
+<div class="lane"><span class="m">--ease-exit<br>dismiss, collapse</span><span class="rail"><span class="dot a2"></span></span></div>
+<div class="lane"><span class="m">--ease-pop<br>stamps, badges, confetti</span><span class="rail"><span class="dot a3"></span></span></div>
+<div class="uses"><b>Choreography:</b> HUD open 440ms · layout morph 440ms · rows 300ms · receipt peak 700ms + confetti 900ms · hover 120ms. One element leads, the rest follow 40ms behind.</div>
+</body></html>
