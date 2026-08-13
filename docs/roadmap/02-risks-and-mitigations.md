@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Risks and mitigations
 
 | Risk | Mitigation |

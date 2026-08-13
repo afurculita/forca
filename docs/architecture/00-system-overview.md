@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # System overview
 
 ## Logical architecture

@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Success metrics
 
 ## North-star metric

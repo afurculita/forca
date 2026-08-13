@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Permissions, security, and egress
 
 ## Capability dimensions

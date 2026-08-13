@@ -36,3 +36,9 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - rederivation.md markers flipped to APPLIED (D/E headers gained the marker for consistency)
 - NOT committed — working tree only, founder reviews diff first
 - Status: code-complete (charter fulfilled: corpus amended per approved dispositions)
+
+## 2026-08-13T22:31:00+03:00 — committed
+
+- Commit a4507cc0cc on master: 15 files, 729 insertions / 8 deletions — the 10 amendment targets (carrying tonight's earlier consolidation edits on 9 shared files, disclosed to founder) + the 5 new wedge-rederivation files
+- 18 other dunton docs files remain uncommitted (earlier sessions' consolidation work, not this item's scope)
+- No push (Stage-2 founder-owned). Item remains code-complete; open follow-up: sweep-wedge re-brainstorm

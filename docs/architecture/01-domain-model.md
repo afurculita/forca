@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Domain model
 
 ## Profile

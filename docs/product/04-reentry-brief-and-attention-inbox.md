@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Re-entry Brief and Attention Inbox
 
 ## Re-entry Brief

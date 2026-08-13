@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Working Set and resource lifecycle
 
 ## Principle

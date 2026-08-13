@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Events, sync, and branching
 
 ## Hybrid durable model

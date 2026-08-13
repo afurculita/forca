@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Smart Routing
 
 ## Routing hierarchy

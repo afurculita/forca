@@ -24,6 +24,25 @@ architecture documented; per-browser UI validation ongoing
   only exact-origin registrations; consumer release will package that logic in
   Dunton Desktop and retain browser-approved extension installation.
 
+## Surface map
+
+Every doc in `product/`, `architecture/`, `roadmap/` (plus `DUNTON.md` and
+`sitemap/README.md`) carries a `surface:` frontmatter tag (founder decision,
+2026-08-13 — tags instead of splitting the corpus into per-surface trees):
+
+| Tag | Meaning | Docs |
+| --- | --- | --- |
+| `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07, architecture/00–07, roadmap/00–02 |
+| `extension` | Dunton for Chrome only | product/08, sitemap/ |
+| `browser` | Dunton Browser only | (none yet — browser-scoped docs live inside platform docs until the surface grows) |
+| `historical-wedge` | Superseded research-copilot era; raw material, not plan | product/research-copilot-\*, architecture/research-copilot-wedge, roadmap/research-copilot-wedge |
+
+Untagged folders: `decisions/` (ADRs are platform-scoped; ADR-0011 leans
+extension), `specs/dpps-v0.1/` (platform), `features/` (per-work-item, each
+charter states its own scope), `research/` (historical inputs). The wedge→
+platform feature re-derivation is tracked as the
+[`wedge-rederivation`](features/wedge-rederivation/README.md) work item.
+
 ## Docs vs code ledger
 
 Where each documented component actually stands on disk. Statuses:
