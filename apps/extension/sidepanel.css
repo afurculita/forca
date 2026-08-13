@@ -48,6 +48,9 @@ button, input, select, textarea { font: inherit; }
 .status-chip { flex: 0 0 auto; max-width: 126px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; text-align: center; }
 .status-chip.ready { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, var(--line)); }
 .status-chip.problem { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, var(--line)); }
+.runtime-details { padding: 0 2px; color: var(--muted); }
+.runtime-details summary { cursor: pointer; font-size: 12px; font-weight: 650; }
+.runtime-details p { margin-top: 6px; }
 label { display: grid; gap: 5px; font-size: 12px; font-weight: 650; }
 input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 8px 9px; color: var(--ink); background: transparent; }
 textarea { min-height: 68px; resize: vertical; }

@@ -213,6 +213,12 @@ function toSurfaceError(error) {
       message: "Dunton's local Runtime is not installed for this extension yet. Follow the extension README, then reload it."
     };
   }
+  if (/cannot access contents of url|cannot access a chrome:|missing host permission|requires host permission/i.test(message)) {
+    return {
+      code: "capture_permission_required",
+      message: "To capture this page, click Dunton's toolbar button while this normal web page is active, then use Capture current page. Chrome grants that page access only for this explicit action."
+    };
+  }
   return { code: error?.code || "request_failed", message };
 }
 

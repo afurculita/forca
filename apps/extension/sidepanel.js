@@ -1,5 +1,6 @@
 const state = {
   runtimeReady: false,
+  runtimeError: null,
   windowId: null,
   projects: [],
   project: null,
@@ -13,6 +14,8 @@ const runtimeStatus = element("runtime-status");
 const projectCard = element("project-card");
 const tabPicker = element("tab-picker");
 const notice = element("notice");
+const runtimeDetails = element("runtime-details");
+const runtimeDetailMessage = element("runtime-detail-message");
 
 element("refresh-button").addEventListener("click", () => refresh());
 bindButton.addEventListener("click", () => bindSelectedProject());
@@ -25,40 +28,61 @@ element("restore-button").addEventListener("click", () => restoreWorkingSet());
 
 await refresh();
 
-async function refresh() {
-  clearNotice();
+async function refresh({ preserveNotice = false } = {}) {
+  if (!preserveNotice) clearNotice();
   setBusy(true);
   try {
-    const [{ windowId }, health, projectsResponse] = await Promise.all([
-      request("browser.current_window"),
+    const [health, projectsResponse] = await Promise.all([
       runtime("health.check"),
       runtime("projects.list")
     ]);
     state.runtimeReady = true;
-    state.windowId = windowId;
+    state.runtimeError = null;
     state.projects = projectsResponse.projects;
-    const bindingResponse = await runtime("views.get_binding", { windowRef: String(windowId) });
-    renderProjectSelect(bindingResponse.binding?.projectId || "");
-    await loadBoundProject(bindingResponse.binding?.projectId);
     runtimeStatus.textContent = `Local Runtime · ${health.projectCount} Project${health.projectCount === 1 ? "" : "s"}`;
     runtimeStatus.className = "status-chip ready";
+    runtimeDetails.hidden = true;
+
+    await refreshWindowBinding();
   } catch (error) {
     state.runtimeReady = false;
+    state.runtimeError = error.message;
+    state.windowId = null;
     state.projects = [];
     state.project = null;
     projectCard.hidden = true;
     renderProjectSelect("");
     runtimeStatus.textContent = "Runtime needs setup";
     runtimeStatus.className = "status-chip problem";
+    runtimeDetailMessage.textContent = `${error.message} Extension ID: ${chrome.runtime.id}.`;
+    runtimeDetails.hidden = false;
     setNotice(error.message, "error");
   } finally {
     setBusy(false);
   }
 }
 
+async function refreshWindowBinding() {
+  try {
+    const { windowId } = await request("browser.current_window");
+    state.windowId = windowId;
+    const bindingResponse = await runtime("views.get_binding", { windowRef: String(windowId) });
+    renderProjectSelect(bindingResponse.binding?.projectId || "");
+    await loadBoundProject(bindingResponse.binding?.projectId);
+  } catch (error) {
+    state.windowId = null;
+    state.project = null;
+    projectCard.hidden = true;
+    renderProjectSelect("");
+    element("window-binding").textContent = "The local Runtime is ready, but this browser window is not available yet. Reopen Dunton from its toolbar button, then press Refresh.";
+    runtimeDetailMessage.textContent = `${error.message} Extension ID: ${chrome.runtime.id}.`;
+    runtimeDetails.hidden = false;
+  }
+}
+
 async function createProject(event) {
   event.preventDefault();
-  if (!state.runtimeReady) return;
+  if (!requireRuntime()) return;
   const form = new FormData(event.currentTarget);
   setBusy(true);
   try {
@@ -67,10 +91,17 @@ async function createProject(event) {
       objective: form.get("objective"),
       mode: form.get("mode")
     });
-    await runtime("views.bind_project", { windowRef: String(state.windowId), projectId: response.project.projectId });
+    if (state.windowId !== null) {
+      await runtime("views.bind_project", { windowRef: String(state.windowId), projectId: response.project.projectId });
+    }
     event.currentTarget.reset();
-    setNotice(`Created “${response.project.name}” locally.`, "success");
-    await refresh();
+    setNotice(
+      state.windowId === null
+        ? `Created “${response.project.name}” locally. Reopen Dunton from its toolbar button to bind it to this window.`
+        : `Created “${response.project.name}” locally.`,
+      "success"
+    );
+    await refresh({ preserveNotice: true });
   } catch (error) {
     setNotice(error.message, "error");
   } finally {
@@ -80,7 +111,11 @@ async function createProject(event) {
 
 async function bindSelectedProject() {
   const projectId = projectSelect.value;
-  if (!projectId || !state.runtimeReady) return;
+  if (!requireRuntime() || !requireWindow()) return;
+  if (!projectId) {
+    setNotice("Choose a Dunton Project first.", "error");
+    return;
+  }
   setBusy(true);
   try {
     await runtime("views.bind_project", { windowRef: String(state.windowId), projectId });
@@ -94,7 +129,7 @@ async function bindSelectedProject() {
 }
 
 async function captureCurrentPage() {
-  if (!state.project) return;
+  if (!requireRuntime() || !requireProject()) return;
   setBusy(true);
   try {
     const result = await request("browser.capture_current", { projectId: state.project.projectId });
@@ -108,7 +143,7 @@ async function captureCurrentPage() {
 }
 
 async function showTabPicker() {
-  if (!state.project) return;
+  if (!requireRuntime() || !requireProject()) return;
   clearNotice();
   try {
     const granted = await chrome.permissions.request({ permissions: ["tabs"] });
@@ -132,7 +167,7 @@ function closeTabPicker() {
 }
 
 async function captureSelectedTabs() {
-  if (!state.project) return;
+  if (!requireRuntime() || !requireProject()) return;
   const selected = [...document.querySelectorAll("input[name='capture-tab']:checked")]
     .map((input) => Number(input.value));
   if (!selected.length) {
@@ -164,7 +199,7 @@ async function captureSelectedTabs() {
 }
 
 async function restoreWorkingSet() {
-  if (!state.project) return;
+  if (!requireRuntime() || !requireProject()) return;
   setBusy(true);
   try {
     const { resources } = await runtime("projects.restore_working_set", { projectId: state.project.projectId });
@@ -206,7 +241,8 @@ function renderProjectSelect(boundProjectId) {
     projectSelect.add(option);
   }
   projectSelect.disabled = !state.runtimeReady || state.projects.length === 0;
-  bindButton.disabled = projectSelect.disabled;
+  bindButton.disabled = projectSelect.disabled || state.windowId === null;
+  bindButton.title = state.windowId === null ? "Reopen Dunton from its toolbar button, then press Refresh." : "";
 }
 
 function renderTabs() {
@@ -239,7 +275,7 @@ function setBusy(busy) {
     control.disabled = busy;
   });
   projectSelect.disabled = busy || !state.runtimeReady || state.projects.length === 0;
-  bindButton.disabled = busy || !state.runtimeReady || state.projects.length === 0;
+  bindButton.disabled = busy || !state.runtimeReady || state.projects.length === 0 || state.windowId === null;
 }
 
 function setNotice(message, kind) {
@@ -254,7 +290,11 @@ function clearNotice() {
 
 async function request(type, payload = {}) {
   const response = await chrome.runtime.sendMessage({ type, ...payload });
-  if (!response?.ok) throw new Error(response?.error?.message || "Dunton could not complete that action.");
+  if (!response?.ok) {
+    const error = new Error(response?.error?.message || "Dunton could not complete that action.");
+    error.code = response?.error?.code;
+    throw error;
+  }
   return response.data;
 }
 
@@ -269,4 +309,22 @@ function originPattern(value) {
   } catch {
     return null;
   }
+}
+
+function requireRuntime() {
+  if (state.runtimeReady) return true;
+  setNotice(state.runtimeError || "Dunton's local Runtime is not ready. Press Refresh after checking the Runtime connection details.", "error");
+  return false;
+}
+
+function requireWindow() {
+  if (state.windowId !== null) return true;
+  setNotice("Reopen Dunton from its toolbar button on this browser window, then press Refresh.", "error");
+  return false;
+}
+
+function requireProject() {
+  if (state.project) return true;
+  setNotice("Choose or create a Dunton Project for this window first.", "error");
+  return false;
 }
