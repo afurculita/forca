@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Shared platform: extension and browser
 
 ## Goal
@@ -39,7 +43,7 @@ Maps Project concepts onto:
 - tabs;
 - tab groups;
 - windows;
-- side panel;
+- side panel and user-invoked HUD overlay (via scripting);
 - sessions;
 - scripting;
 - optional host permissions;

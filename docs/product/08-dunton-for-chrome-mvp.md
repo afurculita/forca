@@ -1,3 +1,7 @@
+---
+surface: extension
+---
+
 # Dunton for Chrome MVP
 
 ## The promise
@@ -11,7 +15,8 @@ or automatic web collector.
 
 ## MVP user loop
 
-1. Open the Dunton side panel from Chrome's toolbar.
+1. Summon the Dunton HUD overlay on the current page (hotkey or toolbar), or
+   open the side panel from Chrome's toolbar.
 2. Create or select a Project and visibly bind it to the current window.
 3. Capture the current page, or explicitly choose a small set of tabs in that
    window.
@@ -74,6 +79,10 @@ for the installation and pairing architecture.
 - Runtime health indicator and clear recovery instructions when the local
   companion is not installed.
 
+The HUD overlay — the primary presentation surface per the 2026-08-13
+wedge-rederivation decision — is in MVP scope but not yet part of the
+scaffold.
+
 ## Explicit non-goals
 
 - No browser automation or agent control of user tabs.
@@ -96,11 +105,19 @@ for the installation and pairing architecture.
 | `nativeMessaging` | communicate only with the local Dunton Runtime | after explicit user action |
 | `tabs` | list selected tabs and their metadata | optional; requested for selected-tab capture |
 | exact `http`/`https` origins | extract selected tab content | optional; requested for selected origins only |
+| `commands` + `activeTab` + `scripting` | user-invoked HUD overlay injected into the current page | on each explicit hotkey/toolbar invocation |
 
 The extension never requests `cookies`, `history`, `bookmarks`, `downloads`,
 `debugger`, `webRequest`, `management`, `clipboardRead`, `file://`, or static
 `<all_urls>` access. Selected-tab permissions are released after capture or
 when the chooser closes.
+
+The HUD overlay changes one property of the original posture: extension UI
+now enters the visited page. Injection happens only on an explicit user
+invocation and is torn down with the overlay; keeping the overlay alive
+across navigations on a site requires an optional, revocable per-origin host
+grant. There are still no persistent `<all_urls>` permissions and no
+background content scripts.
 
 ## Capture safety
 

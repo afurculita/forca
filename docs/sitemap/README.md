@@ -1,7 +1,12 @@
+---
+surface: extension
+---
+
 # Dunton for Chrome — extension sitemap
 
 This sitemap covers **only the extension surface (Dunton for Chrome)** — the
-MV3 side panel, New Tab Project Home, and companion pairing flows. It does not
+HUD overlay (primary), MV3 side panel, New Tab Project Home, and
+companion pairing flows. It does not
 describe Dunton Browser; browser-surface planning starts from
 [`../architecture/07-browser-first-platform.md`](../architecture/07-browser-first-platform.md).
 

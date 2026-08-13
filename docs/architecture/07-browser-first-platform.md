@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Browser-first platform architecture
 
 ## Decision in one sentence
@@ -85,9 +89,9 @@ broker that turns intent into a reviewed command.
 ### Dunton for Chrome — adoption and Project layer
 
 Chrome owns browser chrome, profiles, tab lifecycle, downloads, and extension
-permissions. The extension contributes a calm side panel, a New Tab Project
-Home, explicit web-resource capture, Project re-entry, and a Native Messaging
-bridge to the local Runtime. Chrome is the first supported host; Arc Native
+permissions. The extension contributes a user-summoned HUD overlay (the primary surface),
+a calm side panel, a New Tab Project Home, explicit web-resource capture,
+Project re-entry, and a Native Messaging bridge to the local Runtime. Chrome is the first supported host; Arc Native
 Messaging passed a transport spike, but its Side Panel behavior remains a
 separate compatibility gate.
 

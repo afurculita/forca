@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Extension versus browser capabilities
 
 | Capability | Dunton for Chrome | Dunton Browser |
@@ -8,6 +12,7 @@
 | Cross-tab context | Strong | Complete |
 | Map Project to tab group/window | Approximation | Native |
 | Custom vertical sidebar | Side panel only | Full |
+| HUD overlay (primary surface) | User-invoked page injection | Native overlay |
 | Replace omnibox/command surface | No | Full |
 | Project-aware history/downloads | Partial | Full |
 | Link routing before normal navigation | Partial | Full |

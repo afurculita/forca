@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Implementation sequence
 
 ## Phase 0 — Product and format foundation
@@ -17,7 +21,11 @@
   installer now derives a stable unpacked extension ID and can dry-run or write
   narrow registrations for recognized installed Chromium browsers; per-browser
   side-panel compatibility remains a manual gate.
-- extension shell and persistent side panel;
+- **Scope addition (2026-08-13):** the HUD overlay is in MVP scope as the
+  primary presentation surface (wedge-rederivation decisions.md); not yet in
+  the scaffold.
+- extension shell with the HUD overlay as the primary surface, plus the
+  persistent side panel;
 - Project switcher and new-tab Project Home;
 - map Projects to tab groups/windows;
 - Resource-versus-Tab separation;
@@ -55,6 +63,7 @@
 - file diff and artifact review;
 - partial Project merge;
 - durable Run resumption.
+- cited research-synthesis Run over captured web Resources (sweep/compare) with per-claim citations;
 
 ## Phase 4 — Multi-runtime gateway
 
@@ -90,6 +99,7 @@
 - Skills and hooks;
 - external action staging;
 - browser diff/replay.
+- synthesis delta, countercase, source-health classification, and decision revisit surfacing;
 
 ## Phase 7 — Collaboration and remote execution
 

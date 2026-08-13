@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Consolidated feature backlog
 
 This is a product inventory, not a commitment to build every feature. Items are grouped by conceptual layer and should be prioritized through user evidence.
@@ -66,6 +70,27 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - successful-work detection and Skill creation;
 - budget and autonomy controls.
 
+## Research synthesis
+
+Wedge-derived (research-copilot F-NN attributions); per-claim citation and
+review posture inherits the Draft → Preview → Commit security principle.
+
+- cited multi-source synthesis Runs: sweep a window's captured tabs, or
+  compare a selected set, into a durable synthesis artifact (answer, cited
+  claims, open questions) appended to the Project [F-01, F-15];
+- per-claim citations on every synthesis output — each claim traceable to a
+  source Resource, excerpt, and timestamp [F-01, F-14, F-15];
+- synthesis delta against prior findings: what each new synthesis adds,
+  confirms, or contradicts, using supports/contradicts relationships
+  [F-17, F-22];
+- countercase generation: on demand, argue against the Project's current
+  conclusion from its own sources, listing weak assumptions [F-18];
+- source-health classification as Resource metadata — manufacturer claim,
+  independent review, forum anecdote, retailer copy, stale fact — shown
+  wherever sources appear [F-20];
+- decision confidence and revisit dates on Decision records, with due
+  revisits surfaced through the Attention Inbox [F-21, F-25].
+
 ## Runs
 
 - start from current page, selection, Resource, issue, file, or task;
@@ -113,6 +138,20 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - Conductor remote execution;
 - explicit ChatGPT/Claude Project binding and selected-context export;
 - import provider outputs as artifacts, decisions, tasks, or proposed memories.
+- optional Project mirroring to configurable destinations — a pluggable
+  binding mechanism with per-Project destination configuration; destinations
+  include a Notion workspace or page, a local folder, Superhuman Docs,
+  Google Drive, and other providers over time; every destination is a
+  binding/projection of Project state, never the durable record (ADR-0003)
+  [F-06, F-08, F-26];
+
+## Presentation surfaces
+
+- multiple presentation surfaces sharing identical Project controls: HUD
+  overlay (primary), side panel, New Tab Project Home, and future surfaces
+  [F-02];
+- adaptive layout switching between overlay, docked, and drawer forms on
+  narrow pages [F-02].
 
 ## Browser-specific features
 

@@ -27,6 +27,12 @@ Dunton for Chrome mounts the shared UI in Chrome's side panel and New Tab
 surface. Dunton Browser embeds it as a privileged internal component. Neither
 surface may fake browser chrome that its host does not own.
 
+**Amendment (2026-08-13):** Dunton for Chrome additionally mounts the shared
+UI in a user-invoked HUD overlay injected into the visited page — the primary
+presentation surface (wedge-rederivation decisions.md). Side-panel and New
+Tab mounting remain; neither surface may fake browser chrome its host does
+not own.
+
 ## Consequences
 
 ### Positive

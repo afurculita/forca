@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Project switcher
 
 ## Goals
@@ -37,7 +41,7 @@ Possible mappings:
 - dedicated window per Project;
 - tab group per Project;
 - hybrid: active Project as a group in the current work window, dormant Projects stored in Dunton state;
-- extension side panel and new-tab Project selector.
+- HUD overlay, extension side panel, and new-tab Project selector.
 
 The MVP should test which mapping best balances speed, clutter, and Chrome limitations.
 

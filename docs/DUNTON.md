@@ -1,3 +1,7 @@
+---
+surface: platform
+---
+
 # Dunton Project Constitution
 
 ## Product thesis
@@ -99,6 +103,7 @@ Dunton must not depend on undocumented two-way synchronization with a consumer p
 - Project memory writes are proposed, source-backed, inspectable, and scoped.
 - A Git worktree prevents edit collisions; it is not a security sandbox.
 - Agents receive the least authority required for a Run.
+- Agent-produced research claims carry source citations.
 
 ## Product principles
 
