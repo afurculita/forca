@@ -41,12 +41,14 @@ docs/
 ├── features/                  Per-feature discovery, PRDs, and issue breakdowns
 ├── plans/                     Dated execution plans
 ├── design-system/             Design-system context and canvas guides
+├── archive/                   Superseded material retained for provenance
 └── specs/dpps-v0.1/           Portable Project Specification, schemas, examples
 ```
 
-Files named `research-copilot-*.md` under `product/`, `architecture/`, and
-`roadmap/` are wedge-era documents kept for their raw material; each carries a
-historical note, and the platform corpus wins where they disagree.
+The earlier research-copilot wedge (Sweep, Notion Briefs, HUD) is preserved in
+[archive/research-copilot/](archive/research-copilot/) as historical source
+material. It is not current architecture or an implementation plan; the
+platform corpus wins where it differs.
 
 ## Status
 

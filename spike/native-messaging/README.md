@@ -1,6 +1,7 @@
 # Dunton Phase-1 spike — Arc native messaging
 
-Proves the two Phase-1 gate claims from [../../docs/roadmap/research-copilot-wedge.md](../../docs/roadmap/research-copilot-wedge.md):
+Proves the two Phase-1 gate claims recorded in the
+[archived roadmap](../../docs/archive/research-copilot/roadmap.md):
 
 1. An MV3 extension in **Arc on macOS** can reach a local native-messaging host.
 2. That host, launched from the browser's restricted environment, can invoke the
@@ -45,5 +46,6 @@ would — validates the protocol and CLI invocation before the Arc leg.
 ## Verdict recording
 
 Whatever happens, append the outcome to `../../WORKLOG.md` and tick or fail the
-Phase-1 gate in `../../docs/roadmap/research-copilot-wedge.md`. If Arc fails: the next step per the
-roadmap is a loopback-daemon spike (with its own auth story), **not** Chrome-first.
+Phase-1 gate in the [archived roadmap](../../docs/archive/research-copilot/roadmap.md).
+If Arc fails: the next step per that historical roadmap is a loopback-daemon
+spike (with its own auth story), **not** Chrome-first.

@@ -41,18 +41,17 @@ work — a tab is one temporary view into the work.
 | [docs/sitemap/](docs/sitemap/) | Extension (Dunton for Chrome) page-level sitemap — see its README for scope |
 | [docs/features/](docs/features/) | Per-feature discovery, PRDs, and issue breakdowns |
 | [docs/research/](docs/research/) | Competitive research rounds, sources, product matrix |
+| [docs/archive/research-copilot/](docs/archive/research-copilot/) | Superseded research-copilot wedge documents and provenance |
 | [apps/](apps/) | Implementation surfaces: extension, runtime, browser boundary |
 | [packages/](packages/) | protocol, project-store, runtime-core, installer, browser-contracts, ui/domain stubs |
 | [WORKLOG.md](WORKLOG.md) | Session-by-session product record |
 
 ## Wedge-era documents
 
-Docs written for the earlier research-copilot wedge (Sweep, Notion Briefs,
-HUD) are integrated into the corpus as `research-copilot-*.md` files under
-[docs/product/](docs/product/), [docs/architecture/](docs/architecture/), and
-[docs/roadmap/](docs/roadmap/), each carrying a historical wedge note. Where
-they disagree with [docs/DUNTON.md](docs/DUNTON.md) and the ADRs, the platform
-corpus wins.
+The earlier research-copilot wedge (Sweep, Notion Briefs, HUD) is preserved in
+[docs/archive/research-copilot/](docs/archive/research-copilot/) for provenance
+and feature re-derivation. It is not current architecture or an implementation
+plan; [docs/DUNTON.md](docs/DUNTON.md) and the ADRs are authoritative.
 
 ## Strategic Context
 

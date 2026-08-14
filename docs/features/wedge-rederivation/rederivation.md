@@ -12,7 +12,7 @@ tags: [synthesis, disposition-table, historical-wedge, feature-backlog]
 # Wedge re-derivation — disposition table
 
 Synthesis artifact for the `wedge-rederivation` work item. Maps every
-research-copilot wedge feature (F-01…F-33, `product/research-copilot-product-spec.md`
+research-copilot wedge feature (F-01…F-33, `archive/research-copilot/product-spec.md`
 §4) onto the platform corpus under the charter's translation rules, as
 **corrected by founder direction 2026-08-13** (decisions.md, "Surface & Notion
 direction"):

@@ -39,11 +39,11 @@ automation) ≈ Brief Delta (F-17).
 ## Inputs
 
 - Historical-wedge docs (all tagged `surface: historical-wedge`):
-  [product spec](../../product/research-copilot-product-spec.md) (33 features
-  §4, 55-surface inventory §5), [product wedge](../../product/research-copilot-wedge.md),
-  [architecture wedge](../../architecture/research-copilot-wedge.md) (typed
+  [product spec](../../archive/research-copilot/product-spec.md) (33 features
+  §4, 55-surface inventory §5), [product wedge](../../archive/research-copilot/product.md),
+  [architecture wedge](../../archive/research-copilot/architecture.md) (typed
   action contract §4.2, write policy §3.3),
-  [roadmap wedge](../../roadmap/research-copilot-wedge.md)
+  [roadmap wedge](../../archive/research-copilot/roadmap.md)
 - [sweep-wedge PRD](../sweep-wedge/PRD.md) (36 user stories) +
   [decisions.md](../sweep-wedge/decisions.md) (FQ-1…FQ-4 resolutions)
 - Extension sitemap ([docs/sitemap/](../../sitemap/), 25 page briefs)

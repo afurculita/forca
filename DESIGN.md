@@ -673,7 +673,7 @@ mapping `[data-theme]` / class themes plus `data-density`.
 - Platform corpus: [`docs/DUNTON.md`](docs/DUNTON.md) (product semantics win
   over the wedge-era brief)
 - Wedge-era product spec (design-time DNA):
-  [`docs/product/research-copilot-product-spec.md`](docs/product/research-copilot-product-spec.md)
+  [`docs/archive/research-copilot/product-spec.md`](docs/archive/research-copilot/product-spec.md)
 - Brand brief (the binding product DNA for this identity):
   [`docs/design-system/project-context.md`](docs/design-system/project-context.md)
 - Claude Design export ("Handoff to Claude Code" form):

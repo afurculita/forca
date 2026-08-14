@@ -27,16 +27,18 @@ architecture documented; per-browser UI validation ongoing
 
 ## Surface map
 
-Every doc in `product/`, `architecture/`, `roadmap/` (plus `DUNTON.md` and
-`sitemap/README.md`) carries a `surface:` frontmatter tag (founder decision,
-2026-08-13 — tags instead of splitting the corpus into per-surface trees):
+Every current doc in `product/`, `architecture/`, and `roadmap/` (plus
+`DUNTON.md` and `sitemap/README.md`) carries a `surface:` frontmatter tag
+(founder decision, 2026-08-13 — tags instead of splitting the active corpus
+into per-surface trees). Archived wedge material retains its tag for
+provenance:
 
 | Tag | Meaning | Docs |
 | --- | --- | --- |
 | `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07 and 10, architecture/00–10, roadmap/00–02 |
 | `extension` | Dunton for Chrome only | product/08, sitemap/ |
 | `browser` | Dunton Browser only | product/09 (Profile Bindings, Browser Contexts, and safe link routing) |
-| `historical-wedge` | Superseded research-copilot era; raw material, not plan | product/research-copilot-\*, architecture/research-copilot-wedge, roadmap/research-copilot-wedge |
+| `historical-wedge` | Superseded research-copilot era; raw material, not plan | [archive/research-copilot/](archive/research-copilot/) |
 
 Untagged folders: `decisions/` (ADRs are platform-scoped; ADR-0011 leans
 extension), `specs/dpps-v0.1/` (platform), `features/` (per-work-item, each
