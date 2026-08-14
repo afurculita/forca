@@ -39,7 +39,7 @@ work — a tab is one temporary view into the work.
 | [docs/roadmap/](docs/roadmap/) | Implementation sequence, success metrics, risks |
 | [docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/) | Dunton Portable Project Specification (draft) |
 | [docs/sitemap/](docs/sitemap/) | Extension (Dunton for Chrome) page-level sitemap — see its README for scope |
-| [docs/features/](docs/features/) | Per-feature discovery, PRDs, and issue breakdowns |
+| [docs/features/README.md](docs/features/README.md) | Dependency-ordered delivery charters, discovery, PRDs, and issue breakdowns |
 | [docs/research/](docs/research/) | Competitive research rounds, sources, product matrix |
 | [docs/archive/research-copilot/](docs/archive/research-copilot/) | Superseded research-copilot wedge documents and provenance |
 | [apps/](apps/) | Implementation surfaces: extension, runtime, browser boundary |

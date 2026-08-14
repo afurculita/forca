@@ -3,7 +3,7 @@ title: Dunton — Wedge Re-Derivation Charter
 type: charter
 app: dunton
 feature: wedge-rederivation
-status: planned
+status: completed
 date: 2026-08-13
 surface: platform
 tags: [charter, re-derivation, historical-wedge, feature-backlog]
@@ -80,10 +80,9 @@ automation) ≈ Brief Delta (F-17).
    `blocked`, wedge-era scope) — retire, re-scope onto platform rails, or
    hold.
 
-## Starting this work item
+## Completion and handoff
 
-Charter-only by design (no `.work/` until picked up). Run
-`/work:start wedge-rederivation dunton` — thinking-phase work (fable), natural
-entry **L1.synthesize** (unifying existing research into corpus amendments);
-`L2.to-prd` only if the founder wants the output shaped as a PRD instead.
-Implementation is out of scope — this item ends at approved corpus amendments.
+The 33-row re-derivation and approved corpus amendments are complete. Its live
+handoff is [Sweep — cited research synthesis](../sweep-wedge/README.md), which
+uses the approved v2 design rather than the old wedge implementation. This item
+has no remaining implementation work.

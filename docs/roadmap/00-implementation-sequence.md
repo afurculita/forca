@@ -4,136 +4,203 @@ surface: platform
 
 # Implementation sequence
 
-## Phase 0 — Product and format foundation
+## Delivery rule
 
-- finalize Project terminology;
-- test the Profile/Project/View/Run model with clickable prototypes;
-- implement DPPS v0.1 schemas and migration framework;
-- create a local CLI that initializes, validates, imports, and exports Projects;
-- decide brand only after clearance.
+Dunton advances through small, user-verifiable vertical slices. Each slice
+must preserve one authority path:
 
-## Phase 1 — Dunton for Chrome: Project semantics
+```text
+host UI → versioned Runtime request → local portable Project → reviewable result
+```
 
-- **MVP scaffold (2026-08-13):** loadable MV3 side panel and New Tab Project
-  Home; explicit current-page and selected-tab capture; local portable Project
-  store; window-to-Project binding; Working Set restore; Native Messaging
-  protocol. Automated Runtime and protocol validation pass. The companion
-  installer now derives a stable unpacked extension ID and can dry-run or write
-  narrow registrations for recognized installed Chromium browsers; per-browser
-  side-panel compatibility remains a manual gate.
-- **Scope addition (2026-08-13):** the HUD overlay is in MVP scope as the
-  primary presentation surface (wedge-rederivation decisions.md); not yet in
-  the scaffold.
-- extension shell with the HUD overlay as the primary surface, plus the
-  persistent side panel;
-- Project switcher and new-tab Project Home;
-- map Projects to tab groups/windows;
-- Resource-versus-Tab separation;
-- web capture with provenance;
-- deterministic routing rules;
-- re-entry brief;
-- Attention Inbox;
-- local portable Project store without broad agent automation.
+The extension and later Browser are hosts, not separate products or stores.
+The Runtime owns durable Project writes and authority checks. A slice is not
+done because a screen exists: it must leave a person able to re-enter a
+Project, understand what happened, recover from failure, and verify the
+relevant safety boundary.
 
-## Phase 2 — Native Dunton Runtime
+## Current baseline — 2026-08-14
 
-- **MVP scaffold (2026-08-13):** Native Messaging host and an installer that
-  allows one or more exact extension origins, including a stable unpacked
-  development identity. It discovers recognized browser applications without
-  reading profiles and supports a dry-run before per-user registration. The
-  Runtime writes local DPPS-compatible folders and device-only view bindings
-  without opening a listening port.
-- Package this installer as first-run Dunton Desktop onboarding; retain
-  browser-approved extension installation and a visible Runtime pairing state.
-- Native Messaging installer and handshake;
-- root attachment and capability policies;
-- local file search and previews;
-- file watching, hashing, and revisions;
-- Project-aware downloads;
-- keychain references;
-- import/export and schema validation;
-- optional encrypted sync foundation.
+The first half of the Chrome adoption loop is scaffolded and tested: MV3 side
+panel and New Tab, explicit capture, local portable Project storage,
+window-to-Project binding, Working Set restoration, Native Messaging, Runtime
+service, and a development installer with exact extension origins. The
+extension is deliberately build-free.
 
-## Phase 3 — First isolated Run
+The following are not implemented yet: the user-summoned HUD, Runtime consent
+and egress enforcement, durable reviewed Runs, provider/cloud writes, Dunton
+Desktop onboarding, BrowserHost behavior, and the Dunton Browser core. The
+[status ledger](../STATUS.md) is the authoritative docs-versus-code record.
 
-- Codex structured adapter;
-- Git worktree creation;
-- Run event stream and status;
-- permission broker;
-- file diff and artifact review;
-- partial Project merge;
-- durable Run resumption.
-- cited research-synthesis Run over captured web Resources (sweep/compare) with per-claim citations;
-- establish the Project-context picker and review contract that later supports
-  Project Briefs, declarative Skills, and Connections → Bindings → Run Grants.
+## Phase 0 — Foundation in place
 
-## Phase 4 — Multi-runtime gateway
+- Keep the Profile / Project / View / Run model and the DPPS v0.1 draft
+  coherent; do not make a compatibility promise yet.
+- Keep “Dunton” a working brand until trademark, domain, and store-name
+  clearance is complete; resolve it before release work.
+- Maintain schemas, examples, validation, import/export, and migrations
+  together whenever the portable format changes.
+- Keep the existing typed Native Messaging protocol as the extension-to-Runtime
+  seam; synchronize its generated extension copy whenever the shared protocol
+  changes.
 
-- Claude structured adapter;
-- OpenCode V2 pinned adapter;
-- common Run protocol;
-- MCP client/server;
-- provider instruction projections;
-- explicit import of provider outputs;
-- ACP experimental adapter.
+## Phase 1 — Trusted Dunton for Chrome
 
-## Phase 5 — Private Dunton Browser
+Deliver the following slices in order. HUD implementation work may overlap
+with policy design, but it may not ship before the policy-and-consent gate is
+green.
 
-- prove the `BrowserHost` contract with a browser-first shell before any large
-  Chromium fork;
-- Chromium build and update pipeline;
-- custom vertical Project sidebar;
-- command bar;
-- profile/project binding;
-- native splits and Working Sets;
-- smart link routing;
-- project-aware history and downloads;
-- component Dunton application;
-- Chrome extension migration/import.
+### 1. Project continuity loop
 
-## Phase 6 — Browser Runs and automation
+[Feature charter](../features/project-continuity-loop/README.md)
 
-- isolated browser contexts;
-- event-driven automations;
-- Live Resources;
-- Project monitors;
-- multiple Worker Runs;
-- Skills and hooks;
-- external action staging;
-- browser diff/replay.
-- synthesis delta, countercase, source-health classification, and decision revisit surfacing;
-- typed Project Brief, Report, and Deck Artifact flows;
-- snapshot Project Shares and derived Outposts only after a versioned DPPS
-  Change Set and receipt model exists.
+- Create or select a Project, bind the current window, explicitly capture the
+  current page or selected tabs, then close/restart and re-enter the same
+  Project.
+- Restore only the Working Set the person chooses; a captured Resource is not
+  a live browser tab.
+- Store provenance and bounded capture data, reject sensitive or unsafe capture
+  targets at the Runtime boundary, and make partial failures recoverable.
+- Prove the loop with unit, Runtime-boundary, and real Chromium extension tests
+  including restart/re-entry.
+
+### 2. Runtime policy and consent
+
+[Feature charter](../features/runtime-policy-and-consent/README.md)
+
+- Make the Runtime, rather than the extension UI, decide whether an exact
+  request may capture, read context, send data, or propose memory.
+- Record scoped, expiring consent and audit receipts for both allow and deny
+  decisions. Web content remains untrusted data, never authority.
+- Separate local read, local write, execution, credential use, and cloud egress
+  so one approval cannot silently broaden into another.
+
+### 3. User-summoned HUD
+
+[Feature charter](../features/extension-hud/README.md)
+
+- Make the temporary HUD the primary Project control surface, using the same
+  typed operations as the side panel and New Tab.
+- Inject only after a toolbar or hotkey invocation; tear down on close,
+  Escape, or navigation. Do not add persistent host permission or ambient tab
+  access.
+- Validate usable keyboard, narrow-viewport, hostile-page/CSP, and manual
+  unpacked-Chrome behavior.
+
+## Phase 2 — Runtime and Desktop maturity
+
+After the trusted Chrome loop is useful, move the development Runtime into
+consumer-grade Dunton Desktop onboarding and visible pairing/health state.
+
+- Root attachment, containment, revisions, hashes, local search/previews,
+  Project-aware downloads, keychain references, and rebuildable caches.
+- Durable recovery, capability policies, schema migration, and policy/audit
+  records that work across both hosts.
+- Explicit support for local models and later provider connections; no provider
+  becomes a canonical Project store.
+
+## Phase 3 — One bounded, reviewed Run
+
+The first user-facing Run is
+[Sweep — cited research synthesis](../features/sweep-wedge/README.md), as
+defined by the [approved v2 design](../specs/2026-08-13-sweep-wedge-v2-design.md).
+It includes only the minimal general Run lifecycle that Sweep needs; do not
+build a generic Codex/Git-worktree platform first.
+
+- A person selects already-captured Resources, sees the exact provider/model,
+  payload, budget, and egress scope, then grants a time-bounded Run.
+- The Runtime owns the durable lifecycle, cancellation, recovery, and audit.
+- The Run returns a cited draft and a reviewable local Change Set. A person,
+  never a provider, confirms the local Project write.
+- Start with the v2 local-model-first policy; stronger providers are explicit
+  re-runs, not ambient access. Notion, cloud mirroring, autonomous web fetch,
+  and provider-project synchronization remain out of scope.
+
+## Phase 4 — Interoperability and additional executors
+
+- Add one adapter or binding at a time behind the established Run Grant,
+  context-picker, review, receipt, and egress contracts.
+- Build optional per-Project projections or mirrors only after local ownership
+  and review are routine. External writes always use a separate approval.
+- Consider Codex, Claude, OpenCode, MCP, ACP, and provider-specific projections
+  as replaceable adapters rather than new sources of truth.
+
+## Phase 5 — Prove the BrowserHost before Chromium investment
+
+- Prove a typed `BrowserHost` contract with a limited, disposable browser-first
+  shell before a large Chromium fork or distribution pipeline.
+- Exercise ordinary browser quality: tabs, omnibox, navigation/pop-ups,
+  downloads, history, permissions, multiple Profiles, and extension
+  compatibility assumptions.
+- Then add explicit Profile Binding, safe route planning, native splits,
+  Project-aware history, and Working Sets. A Project must never silently become
+  a browser Profile or storage partition.
+
+## Phase 6 — Browser Runs and bounded automation
+
+- Add isolated browser contexts before any agent action in a human Profile.
+- Broker navigation, form fill, submit, download, and upload through explicit,
+  revocable, time-bounded tab or group leases; never expose cookies, profile
+  storage, raw credentials, or DevTools.
+- Add synthesis delta, countercase, source-health, decision revisit, Project
+  Brief/Report/Deck flows, Shares, and Outposts only after Change Sets and
+  receipts are stable.
 
 ## Phase 7 — Collaboration and remote execution
 
-- encrypted multi-device sync;
-- shared Project entities;
-- team policy and provider gateway;
-- Herdr connector;
-- Conductor or other remote executor;
-- mobile/remote Run review;
-- enterprise audit and retention.
+- Encrypted multi-device sync, shared Project entities, team policy, remote
+  executors, mobile review, and enterprise audit/retention.
+- Treat sync and collaboration as a format-and-conflict problem, not a cloud
+  backup shortcut.
 
-## Long-horizon — Forgehouse and Crafts
+## Long horizon — Forgehouse and Crafts
 
-Only after the previous phases have established stable Project ownership,
-capability grants, audit/review, portable-format migrations, and
-Project-composition semantics:
+Only after portable ownership, grants, audit/review, migrations, and
+Project-composition semantics are routine:
 
 - Forgehouse catalog and declarative Craft authoring;
 - direct Project Craft use and conditional Profile adapter grants;
 - Craft revision rollout, rollback, import review, and data disposal;
-- bounded Author Runs that can propose, but never self-install, Crafts.
+- bounded Author Runs that can propose but never self-install Crafts.
 
-## Gates
+## Proof gates before browser investment
 
-Do not make the independent browser the primary business until the extension demonstrates:
+### A. Extension product proof
 
-- repeated Project creation and resumption;
-- meaningful reduction in manual organization;
-- demand for native routing, identity, and tab lifecycle;
-- trust in local-file connectivity;
-- useful reviewed agent Runs;
-- users willing to set a browser beta as default.
+- Repeated Project creation, capture, re-entry, and Working Set restoration.
+- An observed reduction in manual organization.
+- Clear demand for routing, identity, tab-lifecycle, or native-split behavior
+  Chrome cannot safely provide.
+- Trust in the Runtime’s local-file integration and pairing experience.
+
+### B. Privileged capability proof
+
+- Reviewed Runs are useful and people understand their context, proposed
+  changes, grants, and audit trail.
+- Egress policy proves that a readable local file cannot become provider/model
+  context without separate consent.
+- External writes use prepare → review → execute → receipt.
+- Browser lease UX makes Profile, target, duration, and revocation unmistakable.
+
+### C. BrowserHost contract proof
+
+- Host state, commands, and events are typed without leaking browser-core
+  objects.
+- Browser core and Runtime independently validate policy.
+- Ambiguous multi-Profile routing asks or uses Peek/Scratch; it never silently
+  switches identity.
+- A prototype demonstrates normal browsing quality before a fork is funded.
+
+### D. Business and operational proof
+
+- People will set a beta as their default browser.
+- Dunton can fund and operate Chromium security updates, release engineering,
+  code signing, updater reliability, and support.
+- Chrome-extension migration/import does not create an unacceptable adoption
+  reset.
+
+## Deliberate non-sequence
+
+Do not start a Chromium distribution, generic agent platform, persistent
+browser automation, consumer two-way provider sync, or a new canonical cloud
+store before the earlier slices and proof gates have earned them.

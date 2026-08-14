@@ -2,27 +2,25 @@
 work_item: sweep-wedge
 app: dunton
 lane: full
-status: in-progress
+status: blocked
 phase: L1.specify
-next: L2.to-prd
-blocked-by: ~
+next: L1.specify
+blocked-by: "Phase 1 prerequisites: project-continuity-loop, runtime-policy-and-consent, extension-hud"
 created: 2026-08-07T17:34:32Z
-updated: 2026-08-14T10:25:00+03:00
+updated: 2026-08-14T22:35:47+03:00
 ---
 
 # sweep-wedge — STATE
 
 ## Lifecycle status
 
-RE-DERIVED ON PLATFORM RAILS (2026-08-14). The wedge-era PRD (36 stories,
-Notion/HUD-CLI model) and its 16 parked issues are SUPERSEDED by the
-approved v2 design spec: sweep-wedge v2 = the cited-synthesis experience
-(RS-1/RS-2) on Dunton for Chrome — one verb (Sweep), HUD invokes → side
-panel reviews → full-page escalation, capture-all-swept-pages, local-model-
-first via the Runtime gateway, explicit confirm-before-save. Decided via
-the wedge-rederivation item + a founder brainstorm (5 decisions recorded in
-the spec). Implementation targets roadmap Phase 3 — deliberately parked
-until then, not blocked.
+QUEUED BEHIND EXPLICIT DEPENDENCIES (2026-08-14). This is a workflow dependency
+gate, not a product-design blocker. The wedge-era PRD (36 stories,
+Notion/HUD-CLI model) and its 16 parked issues are superseded by the approved
+v2 design: cited synthesis (RS-1/RS-2) on Dunton for Chrome — one verb
+(Sweep), HUD invokes → side panel reviews → full-page escalation,
+capture-all-swept-pages, local-model-first via the Runtime gateway, and
+explicit confirm-before-save.
 
 ## Artifacts (latest)
 
@@ -38,8 +36,7 @@ until then, not blocked.
 
 ## Next action
 
-Parked until roadmap Phase 3 (Runs + captured Resources + review surface).
-Then: `writing-plans` from the v2 spec (or L2.to-prd if a PRD shape is
-wanted first) and a fresh issue derivation — do NOT resume the parked
-wedge-era issues/ or the old L2.backlog state. Founder-side in the
-meantime: run the Claude Design canvas on the synced v2 briefs.
+Complete the named Phase 1 charters and their acceptance gates. Then reset
+this item to `in-progress` at `L1.specify`, use the v2 design/current charter
+to derive a fresh plan and issue tree, and do **not** resume the parked
+wedge-era issues or old L2.backlog state.

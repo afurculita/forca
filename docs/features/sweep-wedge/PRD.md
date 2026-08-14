@@ -3,10 +3,15 @@ title: Dunton — Sweep Wedge PRD
 type: prd
 app: dunton
 feature: sweep-wedge
-status: draft
+status: superseded
+superseded_by: ../../specs/2026-08-13-sweep-wedge-v2-design.md
 date: 2026-08-07
 tags: [prd, browser-extension, native-messaging, notion]
 ---
+
+> **Historical PRD — superseded.** This 36-story Arc/Notion/CLI proposal is
+> retained as research input. Do not implement or derive issues from it; use
+> the [current Sweep charter](README.md) and its linked v2 design instead.
 
 PRD for **Sweep this window into Brief** — the original Phase 2 daily wedge
 recorded in the [archived roadmap](../../archive/research-copilot/roadmap.md)

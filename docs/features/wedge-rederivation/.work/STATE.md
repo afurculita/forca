@@ -7,7 +7,7 @@ phase: L1.synthesize
 next: ~
 blocked-by: ~
 created: 2026-08-13T21:24:24+03:00
-updated: 2026-08-13T22:28:00+03:00
+updated: 2026-08-14T22:35:47+03:00
 ---
 
 # wedge-rederivation — STATE
@@ -19,8 +19,8 @@ features mapped: 11 absorbed · 15 transformed · 7 re-proposed · 0 dropped.
 Five founder decisions taken during synthesis (see decisions.md): RS-1…RS-6
 adopted, Phase 3/6 split, citations as DUNTON.md invariant, HUD-in-MVP as
 primary surface, Notion-mirror option, sweep-wedge re-enters brainstorming.
-Corpus files untouched — all amendments staged as verbatim-ready drafts in
-rederivation.md awaiting founder review before an application pass.
+The approved corpus amendments and archival application are complete; the live
+handoff is the v2 Sweep design and its dependency-gated charter.
 
 ## Artifacts (latest)
 
@@ -33,9 +33,5 @@ rederivation.md awaiting founder review before an application pass.
 
 ## Next action
 
-Amendments APPLIED (2026-08-13 22:28): all 15 drafts landed across 10 corpus
-files, validator green (`node scripts/check.mjs`), 107 insertions / 8
-deletions, zero drift outside drafted hunks. Uncommitted — founder reviews
-the working-tree diff, then commit on request (pathspec: the 10 corpus
-files plus this feature folder). Separate follow-up available: sweep-wedge
-re-brainstorm on platform rails per decisions.md.
+Complete. Do not reopen this item for Sweep implementation; start from the
+current Sweep charter after its named Phase 1 dependencies pass.

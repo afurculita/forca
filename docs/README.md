@@ -17,12 +17,13 @@ This folder captures the product brainstorming, architectural decisions, impleme
 7. [`decisions/README.md`](decisions/README.md) — accepted decisions and open consequences.
 8. [`specs/dpps-v0.1/README.md`](specs/dpps-v0.1/README.md) — portable project specification.
 9. [`roadmap/00-implementation-sequence.md`](roadmap/00-implementation-sequence.md) — recommended build order.
-10. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
-11. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
-12. [`product/09-browser-contexts-and-routing.md`](product/09-browser-contexts-and-routing.md) — proposed browser-only Profile Binding, context, and safe link-routing experience.
-13. [`product/10-outcome-led-project-home.md`](product/10-outcome-led-project-home.md) — outcome-led work products, Forgehouse, and the simple vocabulary for sharing and experiments.
-14. [`architecture/09-project-composition.md`](architecture/09-project-composition.md) — explicit Project Shares, Outposts, and Change Sets.
-15. [`architecture/10-context-and-capability-layers.md`](architecture/10-context-and-capability-layers.md) — Connections, memory, Quick actions, Skills, Crafts, and Run Grants.
+10. [`features/README.md`](features/README.md) — dependency-ordered implementation work.
+11. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
+12. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
+13. [`product/09-browser-contexts-and-routing.md`](product/09-browser-contexts-and-routing.md) — proposed browser-only Profile Binding, context, and safe link-routing experience.
+14. [`product/10-outcome-led-project-home.md`](product/10-outcome-led-project-home.md) — outcome-led work products, Forgehouse, and the simple vocabulary for sharing and experiments.
+15. [`architecture/09-project-composition.md`](architecture/09-project-composition.md) — explicit Project Shares, Outposts, and Change Sets.
+16. [`architecture/10-context-and-capability-layers.md`](architecture/10-context-and-capability-layers.md) — Connections, memory, Quick actions, Skills, Crafts, and Run Grants.
 
 ## Folder map
 
@@ -38,7 +39,7 @@ docs/
 ├── roadmap/                   Delivery sequence, metrics, and risks
 ├── research/                  Bibliography, revalidation notes, research rounds
 ├── sitemap/                   Extension (Dunton for Chrome) page sitemap — see its README
-├── features/                  Per-feature discovery, PRDs, and issue breakdowns
+├── features/                  Delivery charters, discovery, PRDs, and issue breakdowns
 ├── plans/                     Dated execution plans
 ├── design-system/             Design-system context and canvas guides
 ├── archive/                   Superseded material retained for provenance
