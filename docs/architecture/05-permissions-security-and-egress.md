@@ -106,7 +106,10 @@ Proposed memory includes:
 ## Isolation
 
 - Worktrees isolate code changes but not malicious commands.
-- Browser Runs should use a restricted profile/context where feasible.
+- Browser Runs should use a disposable or restricted Browser Context by
+  default. A human Profile may be used only through a user-granted,
+  time-bounded, reviewable lease to the selected tab or group; Profile storage,
+  credentials, and a raw DevTools endpoint are never ambient agent authority.
 - Remote or untrusted execution requires an OS/container/VM sandbox.
 - The Project Runtime should not inherit the full desktop environment by default.
 

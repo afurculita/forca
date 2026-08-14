@@ -30,7 +30,9 @@ Badges should aggregate rather than show noisy counts unless expanded.
 
 - direct native sidebar switch;
 - previous View restored immediately;
-- Project Profile/container activated;
+- the resolved local Browser Context activated; a Profile change is named and
+  visible, and happens without a confirmation only for an existing explicit
+  user binding;
 - background Project Runs continue;
 - relevant command/history context changes with the Project.
 

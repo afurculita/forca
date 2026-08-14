@@ -12,7 +12,8 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - Area, Project, and Scratch modes;
 - objective, definition of done, status, constraints, terminology;
 - Project icon, color, keyboard slot, and attention state;
-- one default Profile plus later origin-specific identity bindings;
+- one default Profile with visible, device-local Project Profile Bindings and
+  later origin-specific identity bindings;
 - Project templates;
 - Project lifecycle and waiting conditions;
 - Project timeline and revision history.
@@ -28,6 +29,8 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - project-aware external-link routing;
 - rule explanation and correction;
 - route by domain, path, source Project, account, identity, or semantic intent.
+- conflict-safe Profile handoff with one-time choice, explicit remembered rule,
+  Peek, and undo;
 
 ## Resources and Working Set
 
@@ -165,6 +168,8 @@ review posture inherits the Draft → Preview → Commit security principle.
 - isolated agent browser contexts;
 - browser-level permission broker;
 - extension importer;
+- explicit Profile migration assistant with preview, per-item outcomes, and no
+  automatic credential/session copying;
 - default browser and protocol routing;
 - stable/beta/nightly updates and crash recovery.
 

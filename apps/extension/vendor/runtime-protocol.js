@@ -18,7 +18,14 @@ export const REQUEST_TYPES = Object.freeze([
   "views.get_binding",
   "views.bind_project",
   "resources.capture",
-  "projects.restore_working_set"
+  "projects.restore_working_set",
+  "workshop.drafts.create",
+  "workshop.list",
+  "workshop.modules.install",
+  "workshop.modules.set_state",
+  "workshop.tasks.list",
+  "workshop.tasks.create",
+  "workshop.tasks.set_status"
 ]);
 
 const REQUEST_TYPE_SET = new Set(REQUEST_TYPES);
@@ -95,6 +102,8 @@ function normalizePayload(type, payload) {
       };
     case "projects.get":
     case "projects.restore_working_set":
+    case "workshop.list":
+    case "workshop.tasks.list":
       return { projectId: assertUuid(payload.projectId, "projectId") };
     case "views.get_binding":
       return { windowRef: assertBoundedString(payload.windowRef, "windowRef", 128) };
@@ -114,6 +123,39 @@ function normalizePayload(type, payload) {
         sources: sources.map(normalizeCapturedSource)
       };
     }
+    case "workshop.drafts.create":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        request: assertBoundedString(payload.request, "Workshop request", 2_000)
+      };
+    case "workshop.modules.install":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        draftId: assertUuid(payload.draftId, "draftId")
+      };
+    case "workshop.modules.set_state":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        moduleId: assertUuid(payload.moduleId, "moduleId"),
+        state: assertEnum(payload.state, ["enabled", "disabled"], "Workshop module state")
+      };
+    case "workshop.tasks.create":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        moduleId: assertUuid(payload.moduleId, "moduleId"),
+        title: assertBoundedString(payload.title, "Task title", 2_000)
+      };
+    case "workshop.tasks.set_status":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        moduleId: assertUuid(payload.moduleId, "moduleId"),
+        taskId: assertUuid(payload.taskId, "taskId"),
+        status: assertEnum(
+          payload.status,
+          ["inbox", "todo", "in_progress", "blocked", "review", "done", "cancelled"],
+          "Task status"
+        )
+      };
     default:
       throw new ProtocolError("unknown_request", "This Runtime request is not supported.");
   }

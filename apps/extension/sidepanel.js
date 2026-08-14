@@ -4,7 +4,12 @@ const state = {
   windowId: null,
   projects: [],
   project: null,
-  tabs: []
+  tabs: [],
+  workshop: {
+    drafts: [],
+    modules: [],
+    tasks: []
+  }
 };
 
 const element = (id) => document.getElementById(id);
@@ -25,6 +30,11 @@ element("toggle-tabs-button").addEventListener("click", () => showTabPicker());
 element("close-tabs-button").addEventListener("click", () => closeTabPicker());
 element("capture-selected-button").addEventListener("click", () => captureSelectedTabs());
 element("restore-button").addEventListener("click", () => restoreWorkingSet());
+element("workshop-form").addEventListener("submit", (event) => createWorkshopDraft(event));
+element("workshop-install-button").addEventListener("click", () => installWorkshopDraft());
+element("workshop-module-state-button").addEventListener("click", () => toggleWorkshopModule());
+element("workshop-task-form").addEventListener("submit", (event) => createWorkshopTask(event));
+element("workshop-task-list").addEventListener("click", (event) => updateWorkshopTask(event));
 
 await refresh();
 
@@ -50,7 +60,9 @@ async function refresh({ preserveNotice = false } = {}) {
     state.windowId = null;
     state.projects = [];
     state.project = null;
+    state.workshop = emptyWorkshop();
     projectCard.hidden = true;
+    element("workshop-card").hidden = true;
     renderProjectSelect("");
     runtimeStatus.textContent = "Runtime needs setup";
     runtimeStatus.className = "status-chip problem";
@@ -72,7 +84,9 @@ async function refreshWindowBinding() {
   } catch (error) {
     state.windowId = null;
     state.project = null;
+    state.workshop = emptyWorkshop();
     projectCard.hidden = true;
+    element("workshop-card").hidden = true;
     renderProjectSelect("");
     element("window-binding").textContent = "The local Runtime is ready, but this browser window is not available yet. Reopen Dunton from its toolbar button, then press Refresh.";
     runtimeDetailMessage.textContent = `${error.message} Extension ID: ${chrome.runtime.id}.`;
@@ -216,20 +230,230 @@ async function restoreWorkingSet() {
   }
 }
 
+async function createWorkshopDraft(event) {
+  event.preventDefault();
+  if (!requireRuntime() || !requireProject()) return;
+  const form = new FormData(event.currentTarget);
+  setBusy(true);
+  try {
+    const response = await runtime("workshop.drafts.create", {
+      projectId: state.project.projectId,
+      request: form.get("request")
+    });
+    event.currentTarget.reset();
+    setNotice(`“${response.draft.name}” is ready to review. It stays local until you add it.`, "success");
+    await loadBoundProject(state.project.projectId);
+  } catch (error) {
+    setNotice(error.message, "error");
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function installWorkshopDraft() {
+  if (!requireRuntime() || !requireProject()) return;
+  const draft = readyWorkshopDraft();
+  if (!draft) {
+    setNotice("Draft a tracker before adding it to this Project.", "error");
+    return;
+  }
+  setBusy(true);
+  try {
+    const response = await runtime("workshop.modules.install", {
+      projectId: state.project.projectId,
+      draftId: draft.draftId
+    });
+    setNotice(`“${response.module.name}” is now available in this Project.`, "success");
+    await loadBoundProject(state.project.projectId);
+  } catch (error) {
+    setNotice(error.message, "error");
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function toggleWorkshopModule() {
+  if (!requireRuntime() || !requireProject()) return;
+  const module = activeWorkshopModule();
+  if (!module) return;
+  const stateToSet = module.status === "enabled" ? "disabled" : "enabled";
+  setBusy(true);
+  try {
+    await runtime("workshop.modules.set_state", {
+      projectId: state.project.projectId,
+      moduleId: module.moduleId,
+      state: stateToSet
+    });
+    setNotice(stateToSet === "enabled" ? `“${module.name}” is available again.` : `“${module.name}” is disabled. Its tasks stay in this Project.`, "success");
+    await loadBoundProject(state.project.projectId);
+  } catch (error) {
+    setNotice(error.message, "error");
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function createWorkshopTask(event) {
+  event.preventDefault();
+  if (!requireRuntime() || !requireProject()) return;
+  const module = activeWorkshopModule();
+  if (!module || module.status !== "enabled") {
+    setNotice("Enable this tracker before adding an item.", "error");
+    return;
+  }
+  const form = new FormData(event.currentTarget);
+  setBusy(true);
+  try {
+    await runtime("workshop.tasks.create", {
+      projectId: state.project.projectId,
+      moduleId: module.moduleId,
+      title: form.get("title")
+    });
+    event.currentTarget.reset();
+    setNotice("Tracker item added locally.", "success");
+    await loadBoundProject(state.project.projectId);
+  } catch (error) {
+    setNotice(error.message, "error");
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function updateWorkshopTask(event) {
+  const button = event.target.closest("button[data-workshop-task-id]");
+  if (!button || !requireRuntime() || !requireProject()) return;
+  const module = activeWorkshopModule();
+  if (!module || module.status !== "enabled") {
+    setNotice("Enable this tracker before changing an item.", "error");
+    return;
+  }
+  setBusy(true);
+  try {
+    await runtime("workshop.tasks.set_status", {
+      projectId: state.project.projectId,
+      moduleId: module.moduleId,
+      taskId: button.dataset.workshopTaskId,
+      status: button.dataset.workshopTaskStatus
+    });
+    setNotice(button.dataset.workshopTaskStatus === "done" ? "Tracker item marked done." : "Tracker item reopened.", "success");
+    await loadBoundProject(state.project.projectId);
+  } catch (error) {
+    setNotice(error.message, "error");
+  } finally {
+    setBusy(false);
+  }
+}
+
 async function loadBoundProject(projectId) {
   if (!projectId) {
     state.project = null;
+    state.workshop = emptyWorkshop();
     projectCard.hidden = true;
+    element("workshop-card").hidden = true;
     element("window-binding").textContent = "Choose a Project to make this window's work durable.";
     return;
   }
-  const { project } = await runtime("projects.get", { projectId });
+  const [{ project }, workshop, { tasks }] = await Promise.all([
+    runtime("projects.get", { projectId }),
+    runtime("workshop.list", { projectId }),
+    runtime("workshop.tasks.list", { projectId })
+  ]);
   state.project = project;
+  state.workshop = { ...workshop, tasks };
   projectCard.hidden = false;
+  element("workshop-card").hidden = false;
   element("current-project-heading").textContent = project.name;
   element("project-objective-display").textContent = project.objective;
   element("project-reentry").textContent = `${project.reentry.workingResourceCount} working resource${project.reentry.workingResourceCount === 1 ? "" : "s"} · ${project.reentry.nextAction}`;
   element("window-binding").textContent = `This window is using “${project.name}” on this device.`;
+  renderWorkshop();
+}
+
+function renderWorkshop() {
+  const draft = readyWorkshopDraft();
+  const module = activeWorkshopModule();
+  const form = element("workshop-form");
+  const draftSection = element("workshop-draft");
+  const moduleSection = element("workshop-module");
+
+  element("workshop-mode").textContent = "Local recipe";
+  form.hidden = Boolean(module);
+  draftSection.hidden = !draft;
+  moduleSection.hidden = !module;
+
+  if (draft) renderWorkshopDraft(draft);
+  if (module) renderWorkshopModule(module);
+}
+
+function renderWorkshopDraft(draft) {
+  element("workshop-draft-heading").textContent = draft.name;
+  element("workshop-draft-source").textContent = draft.source.label;
+  element("workshop-draft-request").textContent = `Requested: ${draft.request}`;
+  element("workshop-surface-copy").textContent = "This Project’s Dunton side panel";
+  element("workshop-data-copy").textContent = "Tasks with a title and status";
+  element("workshop-automation-copy").textContent = draft.blueprint.automation.summary;
+
+  const capabilityList = element("workshop-capability-list");
+  capabilityList.replaceChildren();
+  for (const capability of draft.blueprint.capabilities) {
+    const item = document.createElement("li");
+    item.textContent = capability.label;
+    capabilityList.append(item);
+  }
+}
+
+function renderWorkshopModule(module) {
+  element("workshop-module-heading").textContent = module.name;
+  const enabled = module.status === "enabled";
+  element("workshop-module-status").textContent = enabled
+    ? "Project-local tracker · no schedule or external connection"
+    : "Disabled · tasks are retained locally and can be enabled again";
+  const stateButton = element("workshop-module-state-button");
+  stateButton.textContent = enabled ? "Disable" : "Enable";
+  stateButton.setAttribute("aria-label", `${enabled ? "Disable" : "Enable"} ${module.name}`);
+  element("workshop-task-form").hidden = !enabled;
+
+  const tasks = state.workshop.tasks.filter((task) => task.moduleId === module.moduleId);
+  const taskList = element("workshop-task-list");
+  taskList.replaceChildren();
+  for (const task of tasks) {
+    taskList.append(renderWorkshopTask(task));
+  }
+  element("workshop-empty-tasks").hidden = tasks.length !== 0 || !enabled;
+}
+
+function renderWorkshopTask(task) {
+  const row = document.createElement("div");
+  row.className = `workshop-task ${task.status === "done" ? "is-done" : ""}`;
+  const details = document.createElement("div");
+  const title = document.createElement("span");
+  title.className = "workshop-task-title";
+  title.textContent = task.title;
+  const status = document.createElement("span");
+  status.className = "workshop-task-status";
+  status.textContent = task.status.replaceAll("_", " ");
+  details.append(title, status);
+
+  const action = document.createElement("button");
+  action.type = "button";
+  action.className = "quiet-action compact-action";
+  action.dataset.workshopTaskId = task.taskId;
+  action.dataset.workshopTaskStatus = task.status === "done" ? "todo" : "done";
+  action.textContent = task.status === "done" ? "Reopen" : "Done";
+  row.append(details, action);
+  return row;
+}
+
+function readyWorkshopDraft() {
+  return [...state.workshop.drafts].reverse().find((draft) => draft.status === "ready") || null;
+}
+
+function activeWorkshopModule() {
+  return state.workshop.modules[0] || null;
+}
+
+function emptyWorkshop() {
+  return { drafts: [], modules: [], tasks: [] };
 }
 
 function renderProjectSelect(boundProjectId) {

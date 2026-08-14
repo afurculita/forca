@@ -7,7 +7,7 @@
   "scripts": {
     "check": "node scripts/check.mjs",
     "sync:extension": "node scripts/sync-extension-assets.mjs",
-    "test": "node --test packages/protocol/test/runtime-protocol.test.mjs packages/project-store/test/portable-project-store.test.mjs packages/runtime-core/test/runtime-service.test.mjs packages/installer/test/extension-identity.test.mjs packages/installer/test/native-host-installer.test.mjs",
+    "test": "node --test packages/protocol/test/runtime-protocol.test.mjs packages/project-store/test/portable-project-store.test.mjs packages/runtime-core/test/runtime-service.test.mjs packages/workshop-core/test/workshop-blueprint.test.mjs packages/installer/test/extension-identity.test.mjs packages/installer/test/native-host-installer.test.mjs",
     "selftest:runtime": "node apps/runtime/scripts/selftest.mjs",
     "validate:dpps": "python3 docs/specs/dpps-v0.1/tools/validate_dpps.py docs/specs/dpps-v0.1/examples/minimal && python3 docs/specs/dpps-v0.1/tools/validate_dpps.py docs/specs/dpps-v0.1/examples/software-product"
   },

@@ -2,6 +2,15 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, rename, writeFile, appendFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import {
+  TRACKER_KIND,
+  validateWorkshopDraft,
+  WORKSHOP_NAMESPACE,
+  WORKSHOP_SCHEMA_VERSION
+} from "../../workshop-core/src/workshop-blueprint.js";
+
+const WORKSHOP_DRAFT_LIMIT = 12;
+const WORKSHOP_MODULE_LIMIT = 12;
 
 export class ProjectStoreError extends Error {
   constructor(code, message) {
@@ -151,6 +160,207 @@ export class PortableProjectStore {
       .map(resourceSummary);
   }
 
+  /**
+   * Stores a validated, non-executable Workshop draft. A draft changes no
+   * Project data other than its own proposal metadata and is not runnable.
+   */
+  async saveWorkshopDraft({ projectId, draft }) {
+    const manifest = await this.readManifest(projectId);
+    const validatedDraft = validateWorkshopDraft(draft);
+    const workshop = readWorkshopState(manifest);
+    if (workshop.modules.some((module) => module.kind === validatedDraft.kind)) {
+      throw new ProjectStoreError("workshop_module_exists", "This Project already has that Workshop tool. Change or re-enable it from Workshop.");
+    }
+
+    const now = this.now();
+    const draftRecord = {
+      draft_id: randomUUID(),
+      status: "ready",
+      created_at: now,
+      updated_at: now,
+      ...validatedDraft
+    };
+    workshop.drafts = [
+      ...workshop.drafts.map((existing) => existing.status === "ready"
+        ? { ...existing, status: "superseded", updated_at: now }
+        : existing),
+      draftRecord
+    ].slice(-WORKSHOP_DRAFT_LIMIT);
+    writeWorkshopState(manifest, workshop, now);
+    await writeJsonAtomic(this.manifestPath(projectId), manifest);
+    await this.appendEvent(projectId, {
+      type: "workshop.draft_proposed",
+      actor: { type: "user", id: "local-user" },
+      targets: [{ entity_type: "workshop:draft", entity_id: draftRecord.draft_id }],
+      payload: {
+        kind: draftRecord.kind,
+        name: draftRecord.name,
+        source: draftRecord.source.kind,
+        egress_policy: draftRecord.blueprint.egress_policy
+      }
+    });
+    return workshopDraftView(draftRecord);
+  }
+
+  async listWorkshop(projectId) {
+    const manifest = await this.readManifest(projectId);
+    const workshop = readWorkshopState(manifest);
+    return {
+      drafts: workshop.drafts.map(workshopDraftView),
+      modules: workshop.modules.map(workshopModuleView)
+    };
+  }
+
+  /**
+   * Installs a previously reviewed draft as a Project-local module. The
+   * current first recipe is a native task tracker; no generated code is ever
+   * loaded by this operation.
+   */
+  async installWorkshopModule({ projectId, draftId }) {
+    const manifest = await this.readManifest(projectId);
+    const workshop = readWorkshopState(manifest);
+    const draftIndex = workshop.drafts.findIndex((draft) => draft.draft_id === draftId);
+    if (draftIndex < 0) {
+      throw new ProjectStoreError("workshop_draft_not_found", "That Workshop draft is no longer available.");
+    }
+    const draft = workshop.drafts[draftIndex];
+    if (draft.status !== "ready") {
+      throw new ProjectStoreError("workshop_draft_not_ready", "That Workshop draft is not ready to install.");
+    }
+    if (workshop.modules.some((module) => module.kind === draft.kind)) {
+      throw new ProjectStoreError("workshop_module_exists", "This Project already has that Workshop tool.");
+    }
+    if (workshop.modules.length >= WORKSHOP_MODULE_LIMIT) {
+      throw new ProjectStoreError("workshop_module_limit", "This Project has reached the first Workshop module limit.");
+    }
+
+    const now = this.now();
+    const module = {
+      module_id: randomUUID(),
+      draft_id: draft.draft_id,
+      kind: draft.kind,
+      name: draft.name,
+      request: draft.request,
+      source: copyJson(draft.source),
+      blueprint: copyJson(draft.blueprint),
+      version: 1,
+      status: "enabled",
+      installed_at: now,
+      updated_at: now
+    };
+    workshop.modules.push(module);
+    workshop.drafts[draftIndex] = {
+      ...draft,
+      status: "installed",
+      installed_module_id: module.module_id,
+      updated_at: now
+    };
+    writeWorkshopState(manifest, workshop, now);
+    await writeJsonAtomic(this.manifestPath(projectId), manifest);
+    await this.appendEvent(projectId, {
+      type: "workshop.module_installed",
+      actor: { type: "user", id: "local-user" },
+      targets: [{ entity_type: "workshop:module", entity_id: module.module_id }],
+      payload: { kind: module.kind, name: module.name, version: module.version }
+    });
+    return workshopModuleView(module);
+  }
+
+  async setWorkshopModuleState({ projectId, moduleId, state }) {
+    const manifest = await this.readManifest(projectId);
+    const workshop = readWorkshopState(manifest);
+    const module = workshop.modules.find((candidate) => candidate.module_id === moduleId);
+    if (!module) {
+      throw new ProjectStoreError("workshop_module_not_found", "That Workshop tool is no longer available.");
+    }
+    if (state !== "enabled" && state !== "disabled") {
+      throw new ProjectStoreError("invalid_workshop_module_state", "That Workshop tool state is not supported.");
+    }
+
+    if (module.status !== state) {
+      const now = this.now();
+      module.status = state;
+      module.updated_at = now;
+      writeWorkshopState(manifest, workshop, now);
+      await writeJsonAtomic(this.manifestPath(projectId), manifest);
+      await this.appendEvent(projectId, {
+        type: state === "enabled" ? "workshop.module_enabled" : "workshop.module_disabled",
+        actor: { type: "user", id: "local-user" },
+        targets: [{ entity_type: "workshop:module", entity_id: module.module_id }],
+        payload: { kind: module.kind, name: module.name }
+      });
+    }
+    return workshopModuleView(module);
+  }
+
+  async listWorkshopTasks(projectId) {
+    await this.readManifest(projectId);
+    const tasks = await readNdjson(this.taskPath(projectId));
+    return tasks
+      .filter((task) => task.extensions?.[WORKSHOP_NAMESPACE]?.kind === TRACKER_KIND)
+      .sort((left, right) => taskRank(left) - taskRank(right) || right.updated_at.localeCompare(left.updated_at))
+      .map(workshopTaskView);
+  }
+
+  async createWorkshopTask({ projectId, moduleId, title }) {
+    const manifest = await this.readManifest(projectId);
+    const module = requireEnabledTracker(manifest, moduleId);
+    const now = this.now();
+    const task = {
+      schema_version: "0.1",
+      task_id: randomUUID(),
+      project_id: projectId,
+      title,
+      status: "todo",
+      priority: "none",
+      created_at: now,
+      updated_at: now,
+      created_by: { type: "user", id: "local-user" },
+      extensions: {
+        [WORKSHOP_NAMESPACE]: {
+          module_id: module.module_id,
+          kind: TRACKER_KIND
+        }
+      }
+    };
+    await appendFile(this.taskPath(projectId), `${JSON.stringify(task)}\n`, "utf8");
+    touchManifest(manifest, now);
+    await writeJsonAtomic(this.manifestPath(projectId), manifest);
+    await this.appendEvent(projectId, {
+      type: "workshop.task_created",
+      actor: { type: "user", id: "local-user" },
+      targets: [{ entity_type: "task", entity_id: task.task_id }],
+      payload: { module_id: module.module_id, title: task.title, status: task.status }
+    });
+    return workshopTaskView(task);
+  }
+
+  async setWorkshopTaskStatus({ projectId, moduleId, taskId, status }) {
+    const manifest = await this.readManifest(projectId);
+    const module = requireEnabledTracker(manifest, moduleId);
+    const tasks = await readNdjson(this.taskPath(projectId));
+    const task = tasks.find((candidate) => candidate.task_id === taskId);
+    if (!task || task.extensions?.[WORKSHOP_NAMESPACE]?.module_id !== module.module_id) {
+      throw new ProjectStoreError("workshop_task_not_found", "That tracker task is no longer available.");
+    }
+
+    const now = this.now();
+    task.status = status;
+    task.updated_at = now;
+    if (status === "done") task.completed_at = now;
+    else delete task.completed_at;
+    await writeNdjsonAtomic(this.taskPath(projectId), tasks);
+    touchManifest(manifest, now);
+    await writeJsonAtomic(this.manifestPath(projectId), manifest);
+    await this.appendEvent(projectId, {
+      type: "workshop.task_status_changed",
+      actor: { type: "user", id: "local-user" },
+      targets: [{ entity_type: "task", entity_id: task.task_id }],
+      payload: { module_id: module.module_id, status: task.status }
+    });
+    return workshopTaskView(task);
+  }
+
   async appendEvent(projectId, event) {
     const timestamp = this.now();
     const record = {
@@ -199,6 +409,10 @@ export class PortableProjectStore {
     return path.join(this.projectDirectory(projectId), ".dunton", "resources.ndjson");
   }
 
+  taskPath(projectId) {
+    return path.join(this.projectDirectory(projectId), ".dunton", "tasks.ndjson");
+  }
+
   eventPath(projectId) {
     return path.join(this.projectDirectory(projectId), ".dunton", "events.ndjson");
   }
@@ -234,6 +448,108 @@ async function writeJsonAtomic(filePath, value) {
   const temporaryPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
   await writeFile(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
   await rename(temporaryPath, filePath);
+}
+
+async function writeNdjsonAtomic(filePath, records) {
+  await mkdir(path.dirname(filePath), { recursive: true });
+  const temporaryPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
+  const content = records.length ? `${records.map((record) => JSON.stringify(record)).join("\n")}\n` : "";
+  await writeFile(temporaryPath, content, "utf8");
+  await rename(temporaryPath, filePath);
+}
+
+function readWorkshopState(manifest) {
+  const raw = manifest.extensions?.[WORKSHOP_NAMESPACE];
+  if (raw === undefined) {
+    return {
+      schema_version: WORKSHOP_SCHEMA_VERSION,
+      drafts: [],
+      modules: []
+    };
+  }
+  if (!isPlainObject(raw) || raw.schema_version !== WORKSHOP_SCHEMA_VERSION || !Array.isArray(raw.drafts) || !Array.isArray(raw.modules)) {
+    throw new ProjectStoreError("invalid_workshop_state", "This Project's Workshop data is not valid.");
+  }
+  return copyJson(raw);
+}
+
+function writeWorkshopState(manifest, workshop, now) {
+  if (!isPlainObject(manifest.extensions)) {
+    throw new ProjectStoreError("invalid_project_extensions", "This Project's extension metadata is not valid.");
+  }
+  manifest.extensions[WORKSHOP_NAMESPACE] = copyJson(workshop);
+  touchManifest(manifest, now);
+}
+
+function touchManifest(manifest, now) {
+  manifest.updated_at = now;
+  manifest.revision = `local:${Date.now()}`;
+}
+
+function requireEnabledTracker(manifest, moduleId) {
+  const workshop = readWorkshopState(manifest);
+  const module = workshop.modules.find((candidate) => candidate.module_id === moduleId);
+  if (!module || module.kind !== TRACKER_KIND) {
+    throw new ProjectStoreError("workshop_module_not_found", "That Workshop tracker is no longer available.");
+  }
+  if (module.status !== "enabled") {
+    throw new ProjectStoreError("workshop_module_disabled", "Enable this Workshop tracker before changing its tasks.");
+  }
+  return module;
+}
+
+function workshopDraftView(draft) {
+  return {
+    draftId: draft.draft_id,
+    status: draft.status,
+    name: draft.name,
+    request: draft.request,
+    source: copyJson(draft.source),
+    blueprint: copyJson(draft.blueprint),
+    createdAt: draft.created_at,
+    updatedAt: draft.updated_at,
+    ...(draft.installed_module_id ? { installedModuleId: draft.installed_module_id } : {})
+  };
+}
+
+function workshopModuleView(module) {
+  return {
+    moduleId: module.module_id,
+    draftId: module.draft_id,
+    kind: module.kind,
+    name: module.name,
+    request: module.request,
+    source: copyJson(module.source),
+    blueprint: copyJson(module.blueprint),
+    version: module.version,
+    status: module.status,
+    installedAt: module.installed_at,
+    updatedAt: module.updated_at
+  };
+}
+
+function workshopTaskView(task) {
+  return {
+    taskId: task.task_id,
+    moduleId: task.extensions?.[WORKSHOP_NAMESPACE]?.module_id,
+    title: task.title,
+    status: task.status,
+    createdAt: task.created_at,
+    updatedAt: task.updated_at,
+    ...(task.completed_at ? { completedAt: task.completed_at } : {})
+  };
+}
+
+function taskRank(task) {
+  return task.status === "done" || task.status === "cancelled" ? 1 : 0;
+}
+
+function copyJson(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
 function toResourceRecord({ projectId, source, now }) {

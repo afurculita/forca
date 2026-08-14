@@ -19,6 +19,7 @@ This folder captures the product brainstorming, architectural decisions, impleme
 9. [`roadmap/00-implementation-sequence.md`](roadmap/00-implementation-sequence.md) — recommended build order.
 10. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
 11. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
+12. [`product/09-browser-contexts-and-routing.md`](product/09-browser-contexts-and-routing.md) — proposed browser-only Profile Binding, context, and safe link-routing experience.
 
 ## Folder map
 

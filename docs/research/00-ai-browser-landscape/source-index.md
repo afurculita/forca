@@ -148,7 +148,13 @@ quality notes.
 
 ### Adjacent-product boundary
 
+The Donut Browser sources below are a targeted post-round addendum reviewed on
+2026-08-14.
+
 - **BU1** — [Browser Use Desktop repository](https://github.com/browser-use/desktop) — Browser Use, current. The project's own boundary: keep a normal Chrome browser; Desktop provides the agent half rather than a complete browser replacement.
+- **DB1** — [Donut Browser](https://donutbrowser.com/) — Donut Browser, current. Local persistent profiles, profile groups, link routing, per-profile isolation, and privacy positioning.
+- **DB2** — [Import profiles](https://donutbrowser.com/docs/profile-import/) — Donut Browser, current. Explicit bulk migration, configuration, progress, duplicate handling, and per-item outcomes.
+- **DB3** — [MCP server](https://donutbrowser.com/docs/mcp/) — Donut Browser, current. Low-friction local integration setup; a UX comparator only, not authority to expose ambient Profile control.
 
 ### Arc Max
 

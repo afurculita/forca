@@ -69,6 +69,69 @@
         <p class="privacy-note">Capture is explicit. Dunton does not read cookies, history, passwords, or form values.</p>
       </section>
 
+      <section id="workshop-card" class="card workshop-card" hidden aria-labelledby="workshop-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">WORKSHOP</p>
+            <h2 id="workshop-heading">Add a Project tool</h2>
+          </div>
+          <span id="workshop-mode" class="status-chip">Local recipe</span>
+        </div>
+        <p class="hint">Describe a small tracker for this Project. This first recipe stays local: no model, browser action, connection, or schedule is enabled.</p>
+
+        <form id="workshop-form" class="workshop-form">
+          <label for="workshop-request">What should it help you keep?</label>
+          <textarea id="workshop-request" name="request" maxlength="2000" required placeholder="Track the sources I need to compare for kitchen flooring."></textarea>
+          <button id="workshop-draft-button" class="primary-action" type="submit">Draft a tracker</button>
+        </form>
+
+        <section id="workshop-draft" class="workshop-preview" hidden aria-labelledby="workshop-draft-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">READY TO REVIEW</p>
+              <h3 id="workshop-draft-heading"></h3>
+            </div>
+            <span id="workshop-draft-source" class="workshop-label"></span>
+          </div>
+          <p id="workshop-draft-request" class="workshop-request"></p>
+          <dl class="workshop-spec">
+            <div>
+              <dt>Appears in</dt>
+              <dd id="workshop-surface-copy"></dd>
+            </div>
+            <div>
+              <dt>Keeps</dt>
+              <dd id="workshop-data-copy"></dd>
+            </div>
+            <div>
+              <dt>Automation</dt>
+              <dd id="workshop-automation-copy"></dd>
+            </div>
+          </dl>
+          <p class="eyebrow">ALLOWED ACCESS</p>
+          <ul id="workshop-capability-list" class="workshop-capability-list"></ul>
+          <button id="workshop-install-button" class="primary-action" type="button">Add to this Project</button>
+        </section>
+
+        <section id="workshop-module" class="workshop-module" hidden aria-labelledby="workshop-module-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">INSTALLED TOOL</p>
+              <h3 id="workshop-module-heading"></h3>
+            </div>
+            <button id="workshop-module-state-button" class="quiet-action compact-action" type="button"></button>
+          </div>
+          <p id="workshop-module-status" class="hint"></p>
+          <form id="workshop-task-form" class="inline-control workshop-task-form">
+            <label class="sr-only" for="workshop-task-title">New task</label>
+            <input id="workshop-task-title" name="title" maxlength="2000" required placeholder="Add a task">
+            <button id="workshop-task-add-button" type="submit">Add</button>
+          </form>
+          <div id="workshop-task-list" class="workshop-task-list" aria-live="polite"></div>
+          <p id="workshop-empty-tasks" class="hint" hidden>No tracker items yet. Add the next useful one.</p>
+        </section>
+      </section>
+
       <section id="tab-picker" class="card" hidden aria-labelledby="tab-picker-heading">
         <div class="section-heading">
           <div>

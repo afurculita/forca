@@ -77,9 +77,13 @@ is enabled by default, available in every region, or safe for sensitive work.
 
 ## Exclusions and adjacent products
 
+The Donut Browser entry below is a targeted post-round addendum reviewed on
+2026-08-14; it does not change the AI-browser comparison snapshot above.
+
 | Product / category | Why it is not a row above | Sources |
 | --- | --- | --- |
 | Browser Use Desktop | Its README describes keeping a normal Chrome browser; it is the agent half, not a browser replacement. | BU1 |
+| Donut Browser | A profile-isolation and local-routing comparator, not an AI-browser product. Its profile, import, and MCP patterns inform Dunton’s browser-context UX but its anti-detection positioning is explicitly out of scope. | DB1–DB3 |
 | ChatGPT Agent / Operator, Project Mariner, Manus, Taya, Moimobi | Browser-control agents, hosted automation services, extensions, or social-account automation rather than a standalone desktop browser. | Scope assessment |
 | Genspark Chrome extension | An adjacent extension, not the standalone browser product compared above. | G1 |
 | Naver Whale / CLOVA | Not included in this comparative evidence set because the targeted scan did not capture sufficient current first-party documentation of a comparable embedded-AI browser surface. | Scope assessment |

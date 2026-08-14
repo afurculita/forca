@@ -52,7 +52,7 @@ access to a person's browser.
 | --- | --- | --- |
 | **Profile** | browser identity, cookies, passkeys, extensions, history, browser policy | Project contents or agent memory |
 | **Project** | portable resources, files, artifacts, decisions, tasks, evidence, local policy | raw cookies, passwords, device window geometry |
-| **Browser Context** | a concrete human, Project, or disposable Run browsing container | durable Project semantics |
+| **Browser Context** | a concrete, host-local browsing container: Profile-backed for a person; disposable or restricted for a Run | durable Project semantics, raw credential export, or a permanent claim on a Profile |
 | **Run** | selected model, task, budget, capability grants, outputs, and audit trail | a permanent claim over a Profile or Project |
 
 `View` remains the spatial/device boundary: a tab, split, sidebar state, or
@@ -83,6 +83,13 @@ The browser core validates each command and enforces browser-level security.
 The Project Runtime independently validates Project policy and records durable
 evidence. An agent reaches browser functionality only through a capability
 broker that turns intent into a reviewed command.
+
+Before a browser command opens a navigation, the browser core resolves a
+Profile-aware RoutePlan. It associates a Project with a local Profile Binding,
+Browser Context, placement, and rationale. Project membership is never itself a
+storage partition: a Profile can serve many Projects, and a Project does not
+silently create or switch a Profile. See
+[ADR-0012](../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
 
 ## Two hosts, one platform
 
@@ -122,6 +129,13 @@ pop-up behavior, profiles, downloads, browser contexts, splits, and permission
 prompts. It embeds the same Project UI as a privileged component and calls the
 same Project Runtime.
 
+When a person activates a Project, the browser restores or creates an eligible
+local Browser Context under the resolved Profile. It shows both the Project and
+Profile in browser chrome. An explicit user-created Profile Binding can make a
+cross-Profile route frictionless; an ambiguous or inferred route must ask or
+open in Peek/Scratch instead. This is the browser-only foundation for a safe
+default-browser handoff.
+
 The browser's long-term base is Chromium, not an Electron shell. Electron is
 valid for a disposable browser-host prototype, but Electron documents only a
 subset of Chrome extension APIs and does not aim to run arbitrary Chrome Web
@@ -160,7 +174,9 @@ each host without changing its authority boundary.
    storage contains only temporary UI state.
 4. A human Profile is never silently given to an agent. A Run receives a
    particular tab, group, or disposable Browser Context through a revocable,
-   time-bounded lease.
+   time-bounded lease. The default is a disposable/restricted context; a
+   human Profile is named in the approval and is never exposed as raw storage
+   or a DevTools endpoint.
 5. The browser core, not a model, mediates navigation, credentials, downloads,
    uploads, and external side effects.
 
@@ -170,7 +186,8 @@ each host without changing its authority boundary.
    portable local storage with Dunton for Chrome.
 2. Validate a browser-first shell behind the `BrowserHost` contract: ordinary
    tabs, omnibox, pop-ups, downloads, history, and multiple Profiles.
-3. Add Project-aware routing, native splits, and browser-context isolation.
+3. Add Profile-aware Project routing, native splits, Browser Context isolation,
+   and visible Profile Binding management.
 4. Add agent Browser Leases and visible Run surfaces only after the previous
    boundaries are demonstrably clear.
 5. Start a Chromium distribution only when users demonstrate willingness to
@@ -191,4 +208,7 @@ each host without changing its authority boundary.
 - Chromium multi-process architecture and Site Isolation:
   https://www.chromium.org/developers/design-documents/multi-process-architecture/
   and https://www.chromium.org/developers/design-documents/site-isolation/
+- Donut Browser’s local profile and link-routing pattern (adopted only as a
+  user-experience comparator, not for anti-detection):
+  https://donutbrowser.com/ and https://donutbrowser.com/docs/profile-import/
 - Electron extension-support limits: https://www.electronjs.org/docs/latest/api/extensions/

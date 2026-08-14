@@ -1,6 +1,7 @@
 # Status
 
-**Date:** 2026-08-13  
+**Date:** 2026-08-14
+
 **Stage:** Browser/extension MVP scaffold; companion installation and pairing
 architecture documented; per-browser UI validation ongoing
 **DPPS:** v0.1.0-draft
@@ -32,9 +33,9 @@ Every doc in `product/`, `architecture/`, `roadmap/` (plus `DUNTON.md` and
 
 | Tag | Meaning | Docs |
 | --- | --- | --- |
-| `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07, architecture/00–07, roadmap/00–02 |
+| `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07, architecture/00–08, roadmap/00–02 |
 | `extension` | Dunton for Chrome only | product/08, sitemap/ |
-| `browser` | Dunton Browser only | (none yet — browser-scoped docs live inside platform docs until the surface grows) |
+| `browser` | Dunton Browser only | product/09 (Profile Bindings, Browser Contexts, and safe link routing) |
 | `historical-wedge` | Superseded research-copilot era; raw material, not plan | product/research-copilot-\*, architecture/research-copilot-wedge, roadmap/research-copilot-wedge |
 
 Untagged folders: `decisions/` (ADRs are platform-scoped; ADR-0011 leans
@@ -58,7 +59,9 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | Portable Project store (DPPS-compatible, `~/.dunton/`) | ADR-0005 | implemented+tested — `packages/project-store/` |
 | Dev installer + browser discovery (exact origins) | ADR-0011 | implemented+tested — `packages/installer/` (CLI dev form; Dunton Desktop not started) |
 | Runtime service | ADR-0007 | implemented+tested — `packages/runtime-core/`; capability broker, consent, audit, and egress policy **not started** |
-| BrowserHost / Runtime typed contracts | ADR-0010, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` (types only) |
+| Declarative Workshop tracker | ADR-0013, [architecture/08](architecture/08-workshop.md) | implemented+tested — local deterministic tracker draft, explicit install/disable, portable Task records, and typed Runtime protocol. Bounded Author Runs, generic module blocks, connector policy, and scheduling are **not started**. |
+| BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` (types only; its Browser Context shape predates ADR-0012 and needs revision) |
+| Profile-bound Browser Contexts and safe link handoff | [product/09](product/09-browser-contexts-and-routing.md), ADR-0012 | spec only |
 | Shared Project UI | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/ui/` README only |
 | Domain model package | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/domain/` README only |
 | Dunton Browser core | ADR-0001, [architecture/07](architecture/07-browser-first-platform.md) | spec only — `apps/browser/` is an architecture-boundary README |

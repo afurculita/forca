@@ -18,3 +18,34 @@ test("returns a structured error instead of throwing across the native boundary"
   assert.equal(response.ok, false);
   assert.equal(response.error.code, "project_not_found");
 });
+
+test("turns a Workshop draft into a local tracker through the Runtime boundary", async () => {
+  const store = new PortableProjectStore({ dataDirectory: await mkdtemp(path.join(os.tmpdir(), "dunton-workshop-runtime-")) });
+  const runtime = new RuntimeService({ projectStore: store });
+  const project = await store.createProject({
+    name: "Product work",
+    objective: "Track the SDK evaluation decisions.",
+    mode: "project"
+  });
+
+  const proposed = await runtime.handle(createRequest("workshop.drafts.create", {
+    projectId: project.projectId,
+    request: "Create a research tracker for SDK evaluation."
+  }));
+  assert.equal(proposed.ok, true);
+  assert.equal(proposed.data.draft.name, "Research tracker");
+
+  const installed = await runtime.handle(createRequest("workshop.modules.install", {
+    projectId: project.projectId,
+    draftId: proposed.data.draft.draftId
+  }));
+  assert.equal(installed.ok, true);
+
+  const created = await runtime.handle(createRequest("workshop.tasks.create", {
+    projectId: project.projectId,
+    moduleId: installed.data.module.moduleId,
+    title: "Compare retention policies"
+  }));
+  assert.equal(created.ok, true);
+  assert.equal(created.data.task.status, "todo");
+});

@@ -46,7 +46,8 @@ for (const sourceFile of [
   "packages/installer/src/native-host-installer.js",
   "packages/protocol/src/runtime-protocol.js",
   "packages/project-store/src/portable-project-store.js",
-  "packages/runtime-core/src/runtime-service.js"
+  "packages/runtime-core/src/runtime-service.js",
+  "packages/workshop-core/src/workshop-blueprint.js"
 ]) {
   const result = spawnSync(process.execPath, ["--check", path.join(repositoryRoot, sourceFile)], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || `Syntax check failed for ${sourceFile}`);

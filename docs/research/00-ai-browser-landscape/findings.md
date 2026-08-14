@@ -113,6 +113,25 @@ native-messaging boundary remain a safer, purpose-specific shape.
 **Confidence:** high for the cited product capabilities, medium for the
 strategic extrapolation.
 
+### B-00-06 — Profile isolation and link handoff are useful browser primitives, not identity-masking features
+
+**Post-round addendum, reviewed 2026-08-14.**
+
+Donut Browser is an adjacent profile-management product rather than an
+AI-browser competitor. Its public documentation provides a useful interaction
+reference: local persistent profiles, clear profile selection for incoming
+links, grouped management, explicit migration, and low-friction local
+integration. Dunton should adopt those friction-reduction patterns only within
+its existing Profile → Project → View → Run model: Profile for identity,
+Project for durable work, Browser Context for a local container, and Run for
+bounded execution. Fingerprint spoofing, anti-detection, account-evasion, and
+ambient Profile control remain out of scope.
+
+**Confidence:** high for documented Donut features, medium for the product
+extrapolation. **Dunton implication:** make a safe Project/Profile route the
+default in Dunton Browser, but use an explicit, inspectable binding or a prompt
+for any identity change.
+
 ## Critical status corrections
 
 - **ChatGPT Atlas:** OpenAI says Atlas is scheduled to stop working on

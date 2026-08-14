@@ -13,3 +13,5 @@
 | [0009](ADR-0009-dunton-brand-and-dpps-namespace.md) | Use Dunton and the DPPS namespace | Accepted |
 | [0010](ADR-0010-browser-core-and-shared-ui.md) | Separate browser core from shared Project UI | Accepted |
 | [0011](ADR-0011-desktop-companion-installation-and-extension-pairing.md) | Use Dunton Desktop to install and pair the external-browser Runtime | Accepted |
+| [0012](ADR-0012-profile-bound-browser-contexts-and-routing.md) | Profile-bound Browser Contexts and safe link handoff | Proposed |
+| [0013](ADR-0013-declarative-project-workshop.md) | Keep Workshop capabilities declarative and Project-local | Accepted |

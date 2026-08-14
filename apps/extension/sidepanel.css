@@ -1,29 +1,37 @@
 :root {
   color-scheme: light dark;
-  --canvas: #f7f7f3;
-  --card: #ffffff;
-  --ink: #172334;
-  --muted: #667283;
-  --line: #dce1e5;
-  --accent: #275d88;
-  --accent-ink: #ffffff;
-  --success: #297654;
-  --warning: #a35a11;
-  --danger: #b14343;
+  --canvas: #fff7ec;
+  --card: #fffdf6;
+  --ink: #33291f;
+  --muted: #6b5b49;
+  --line: #dfd5c5;
+  --accent: #b23374;
+  --accent-ink: #fff9ef;
+  --success: #2e7d4a;
+  --warning: #8a6116;
+  --danger: #b23e33;
+  --review: #fff1c6;
+  --review-ink: #7a5a0a;
+  --status-ground: #ede7fe;
+  --status-ink: #5a36c9;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #15191e;
-    --card: #1d242c;
-    --ink: #ecf0f4;
-    --muted: #a8b4c1;
-    --line: #35414d;
-    --accent: #79b8eb;
-    --accent-ink: #102438;
-    --success: #75c99c;
-    --warning: #efac60;
-    --danger: #fb8e8e;
+    --canvas: #141311;
+    --card: #1b1a17;
+    --ink: #edebe3;
+    --muted: #a9a499;
+    --line: #343128;
+    --accent: #ed74ae;
+    --accent-ink: #2b0512;
+    --success: #82c795;
+    --warning: #ffc945;
+    --danger: #ff8a75;
+    --review: #2e2410;
+    --review-ink: #ffd97a;
+    --status-ground: #211a39;
+    --status-ink: #bca5ff;
   }
 }
 
@@ -34,7 +42,7 @@ body {
   min-width: 280px;
   background: var(--canvas);
   color: var(--ink);
-  font: 14px/1.45 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: 14px/1.45 "IBM Plex Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 button, input, select, textarea { font: inherit; }
@@ -76,3 +84,27 @@ details summary { cursor: pointer; font-weight: 700; }
 .notice { min-height: 18px; padding: 2px 2px 8px; }
 .notice.error { color: var(--danger); }
 .notice.success { color: var(--success); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.workshop-card { gap: 12px; }
+.workshop-card h3 { margin: 0; font-size: 15px; letter-spacing: -0.01em; }
+.workshop-form { display: grid; gap: 9px; }
+.workshop-preview, .workshop-module { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.workshop-preview { background: color-mix(in srgb, var(--review) 42%, transparent); margin: 0 -4px; padding: 12px 4px 0; }
+.workshop-label { align-self: start; padding: 4px 7px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 999px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .05em; }
+.workshop-request { margin: 0; color: var(--ink); font-style: italic; font-size: 12px; }
+.workshop-spec { display: grid; gap: 8px; margin: 0; }
+.workshop-spec div { display: grid; gap: 2px; }
+.workshop-spec dt { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.workshop-spec dd { margin: 0; color: var(--ink); font-size: 12px; }
+.workshop-capability-list { display: grid; gap: 5px; margin: -3px 0 0; padding: 0; list-style: none; }
+.workshop-capability-list li { padding: 6px 8px; border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); border-radius: 7px; color: var(--ink); font-size: 12px; }
+.compact-action { min-height: 28px; padding: 4px 8px; font-size: 12px; }
+.workshop-task-form { align-items: end; }
+.workshop-task-form input { min-width: 0; }
+.workshop-task-list { display: grid; border-top: 1px solid var(--line); }
+.workshop-task { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.workshop-task > div { min-width: 0; display: grid; gap: 2px; }
+.workshop-task-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 650; }
+.workshop-task-status { color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-variant-numeric: tabular-nums; text-transform: capitalize; }
+.workshop-task.is-done .workshop-task-title { color: var(--muted); text-decoration: line-through; }

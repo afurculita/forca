@@ -20,6 +20,12 @@ Portable reference connecting a Dunton Project to an external Project, conversat
 
 Review surface showing Resources, files, memory, tasks, decisions, View state, and external actions proposed by a Run.
 
+## Browser Context
+
+Concrete, host-local browsing container. A persistent human Browser Context is
+Profile-backed; an agent Browser Context is disposable or restricted by default.
+It may be associated with a Project but never becomes portable Project state.
+
 ## Browser Runner
 
 Separate browser process or context used for isolated agent browsing, especially when Dunton is running as a Chrome extension.
@@ -43,6 +49,12 @@ A Resource associated with changing external state and optional monitoring, such
 ## Profile
 
 Identity and security boundary containing cookies, logins, autofill, extensions, certificates, and organizational policy.
+
+## Profile Binding
+
+Device-local, opaque policy association from a Project or origin rule to a
+Profile. It informs routing but does not contain or export cookies, sessions,
+credentials, or a Profile directory.
 
 ## Project
 
