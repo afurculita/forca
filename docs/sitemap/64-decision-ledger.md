@@ -3,8 +3,15 @@ page: 64-decision-ledger
 section: decision-memory
 traces-to: F-21 (Decision Ledger); spec §5.7 S-45
 covers: S-45
-status: draft
+status: deferred
+lifecycle: deferred
+successor: ../roadmap/00-implementation-sequence.md#phase-6--browser-runs-and-bounded-automation
+phase: 6 (Project decision record)
 ---
+
+> **Deferred historical concept — not an implementation contract.** A future
+> local Project decision record must use reviewed Change Sets and explicit
+> local writes; it must not revive the Brief/Notion model.
 
 # 64 — Decision Ledger Entry
 

@@ -3,8 +3,15 @@ page: 63-source-health
 section: decision-memory
 traces-to: F-20 (Source Health); spec §5.7 S-44
 covers: S-44
-status: draft
+status: deferred
+lifecycle: deferred
+successor: ../roadmap/00-implementation-sequence.md#phase-6--browser-runs-and-bounded-automation
+phase: 6 (evidence-quality display)
 ---
+
+> **Deferred historical concept — not an implementation contract.** Phase 3
+> keeps capture provenance and citations; evidence-quality classification is
+> a later Phase 6 policy/display decision, re-derived for Project Resources.
 
 # 63 — Source Health Badges
 

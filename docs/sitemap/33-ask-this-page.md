@@ -4,9 +4,12 @@ section: action-flow
 traces-to: F-14 (Ask This Page, T2); spec §5.4 S-27, S-28, S-29
 covers: S-27, S-28, S-29
 status: deferred
+lifecycle: deferred
+successor: ../specs/2026-08-13-sweep-wedge-v2-design.md
+phase: post-3 (separate verb only if re-derived)
 ---
 
-> **Deferred — not in sweep-wedge v2** (Approach A,
+> **Deferred historical concept — not an implementation contract; not in sweep-wedge v2** (Approach A,
 > [specs/2026-08-13-sweep-wedge-v2-design.md](../specs/2026-08-13-sweep-wedge-v2-design.md));
 > tray-narrowing + a comparative question covers this case with the same
 > synthesis output shape.

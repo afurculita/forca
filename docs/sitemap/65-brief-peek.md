@@ -3,8 +3,15 @@ page: 65-brief-peek
 section: decision-memory
 traces-to: F-24 (Brief Peek, FQ-3 accepted); spec §5.7 S-48
 covers: S-48
-status: draft
+status: deferred
+lifecycle: deferred
+successor: ../product/08-dunton-for-chrome-mvp.md
+phase: post-3 (local Project re-entry view)
 ---
+
+> **Deferred historical concept — not an implementation contract.** Phase 1
+> owns Project re-entry. A future peek, if needed, reads a local Project and
+> never fetches or edits a provider-owned Brief.
 
 # 65 — Brief Peek
 

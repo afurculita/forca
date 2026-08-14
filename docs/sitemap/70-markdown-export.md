@@ -3,8 +3,15 @@ page: 70-markdown-export
 section: sharing-export
 traces-to: F-26 (Markdown AI-Brief Export, T2 per FQ-1); spec §5.8 S-50, S-51
 covers: S-50, S-51
-status: draft
+status: deferred
+lifecycle: deferred
+successor: ../roadmap/00-implementation-sequence.md#phase-4--interoperability-and-additional-executors
+phase: 4 (optional local export)
 ---
+
+> **Deferred historical concept — not an implementation contract.** A future
+> export operates from confirmed local Project artifacts after their review
+> contract exists; it must not depend on a Notion Brief or create sync claims.
 
 # 70 — Markdown AI-Brief Export
 

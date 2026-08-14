@@ -3,8 +3,16 @@ page: 01-guided-hub-setup
 section: onboarding
 traces-to: F-08 (Guided Notion Research Hub Setup, FQ-1 Option C); spec §5.1 S-04, S-05, S-06
 covers: S-04, S-05, S-06
-status: draft
+status: superseded
+lifecycle: superseded
+successor: ../roadmap/00-implementation-sequence.md#phase-4--interoperability-and-additional-executors
+phase: 4 (optional external projection)
 ---
+
+> **Historical Notion-projection concept — not an implementation contract.**
+> The portable local Project is canonical. Any optional external projection
+> belongs to Phase 4 and must be re-derived behind a separate approval; this
+> page preserves the former per-operation confirmation ideas only.
 
 # 01 — Guided Notion Hub Setup
 

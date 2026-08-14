@@ -1,32 +1,82 @@
 ---
 surface: extension
+status: current
 ---
 
-# Dunton for Chrome — extension sitemap
+# Dunton for Chrome sitemap
 
-This sitemap covers **only the extension surface (Dunton for Chrome)** — the
-HUD overlay (primary), MV3 side panel, New Tab Project Home, and
-companion pairing flows. It does not
-describe Dunton Browser; browser-surface planning starts from
-[`../architecture/07-browser-first-platform.md`](../architecture/07-browser-first-platform.md).
+This is the interaction-state map for **Dunton for Chrome**, the current MV3
+extension. It describes a local-first Project layer in Chrome: create or
+select a Project, bind a window, explicitly capture Resources, and return to
+the chosen Working Set. The extension is a host; the local Runtime validates
+requests and owns durable Project writes. It is not a browser shell, cloud
+workspace, Notion client, or agent control surface.
 
-Scope and status:
+The MVP contract is [Dunton for Chrome](../product/08-dunton-for-chrome-mvp.md).
+The durable model and authority boundaries are [domain model](../architecture/01-domain-model.md),
+[Runtime](../architecture/03-local-runtime.md), and
+[permissions and egress](../architecture/05-permissions-security-and-egress.md).
+For consumer installation and pairing, use [ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).
 
-- The canonical extension scope is
-  [`../product/08-dunton-for-chrome-mvp.md`](../product/08-dunton-for-chrome-mvp.md);
-  where a page here exceeds that scope, the MVP doc wins.
-- These pages were first drafted during the research-copilot wedge. Pages
-  10, 11, 20, 21, 30, 31, 32, and the new 36 are now **re-derived against
-  Project semantics** per the approved sweep-wedge v2 spec
-  ([`../specs/2026-08-13-sweep-wedge-v2-design.md`](../specs/2026-08-13-sweep-wedge-v2-design.md)):
-  one verb (Sweep), HUD invokes → side panel reviews → full-page
-  escalation, capture-all-swept-pages as Resources, local-model-first,
-  per-claim citations, explicit confirm-before-save, durable Runs. Pages
-  33 and 34 are deferred (not in v2; tray-narrowing + comparative question
-  covers compare) and 35 is superseded (Briefs no longer exist). The
-  remaining wedge-era pages (00, 40–70) still reference Notion, Briefs, or
-  wedge Sweep semantics and must be re-derived before implementation;
-  `01-guided-hub-setup.md` (guided Notion hub setup) remains historical.
-- `00-first-run-connection.md` is additionally superseded by
-  [ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md)
-  for installation and pairing.
+## Reading and implementation rule
+
+Every implemented extension state must declare the state contract below and
+cover: trigger, visible facts, permitted actions, preserved data, durable
+owner, recovery/next state, and keyboard/accessibility behavior. A UI may
+display a Runtime result; it may not treat an extension-local optimistic state
+as a completed Project write.
+
+Use [state contract](state-contract.md) with every page. The
+[Project continuity charter](../features/project-continuity-loop/README.md)
+defines the first delivery gate; the [implementation sequence](../roadmap/00-implementation-sequence.md)
+defines what is allowed next.
+
+## Canonical page catalog
+
+**Current design** means the page is the implementation contract for its named
+roadmap phase; it does not mean that the phase has shipped. Every canonical
+page uses the shared state contract and names its durable owner, recovery, and
+accessibility behavior.
+
+| Capability | Canonical pages | Roadmap phase | Purpose |
+| --- | --- | --- | --- |
+| Shared state vocabulary | [state contract](state-contract.md) | all | Required fields, authority boundary, durability, recovery, and accessibility rules for every state. |
+| Consumer connection | [02 — Desktop install and pairing](02-desktop-install-and-pairing.md) | 2 | Desktop-owned install/update, browser-approved extension installation, pair/health/repair. |
+| Project continuity | [03 — Project Home and window binding](03-project-home-and-window-binding.md), [04 — capture and re-entry](04-capture-resource-and-reentry.md), [05 — Working Set restore](05-working-set-restore.md) | 1 | Create/select/bind a local Project, capture explicitly, survive restart, and restore only the chosen Resources. |
+| User-summoned extension control | [10 — HUD layouts](10-hud-layouts.md), [11 — context pickers](11-context-pickers.md) | 1, after policy gate | Temporary Project HUD sharing the same Runtime operations as Home and side panel; no provider controls before a Run. |
+| Capture-to-Run review | [20 — source tray](20-source-tray.md), [21 — capture preview and guards](21-payload-inspector-guards.md), [22 — Run Grant and egress review](22-run-grant-and-egress-review.md) | 3 | Select already-captured Resources, see guard outcomes, and grant one exact bounded Run. |
+| Reviewed Sweep | [30 — Run progress](30-sweep-flow.md), [31 — cited draft review](31-draft-review.md), [32 — confirm and save](32-confirm-save.md), [36 — Project review page](36-project-review-page.md) | 3 | Durable Run lifecycle, citation review, separate human confirmation, and local Project write receipt. |
+| Recovery, health, and receipts | [40 — errors and recovery](40-errors-resilience.md), [41 — global status](41-global-status-family.md), [50 — activity and audit history](50-activity-history.md), [51 — settings and health](51-settings-health.md) | 1 onward | One truthful failure/status vocabulary, local receipts, diagnosis, and repair routes. |
+
+Supporting design notes ([design context](_design-context.md), [UX laws](_ux-laws-applied.md),
+[challenges](_challenges.md), and [design priority](_claude-design-priority.md))
+are non-canonical prompts. They cannot override the Product, Runtime, ADR, or
+state-contract sources above.
+
+## State coverage matrix
+
+| State family | States covered | Canonical pages |
+| --- | --- | --- |
+| Availability and pairing | Desktop absent/installing/updating; extension confirmation needed; checking; paired; rejected; unpaired; Runtime unavailable; incompatible; repair needed | 02, 40, 41, 51 |
+| Project and window binding | loading; no Projects; create validation/pending; list; selected; unbound; binding/rebinding pending; bound; stale/missing/migrated; Runtime write failure | 03, 10, 11, 40, 41 |
+| Capture and re-entry | unbound; current-page/selected-tab ready; browser permission needed/denied; sensitive or capped; previewing/validating; pending; saved; duplicate; partial; rejected; failed; reopened | 04, 10, 20, 21, 40 |
+| Working Set restore | re-entry ready; no set; selection; target choice; restoring; complete; partial; blocked; canceled; failed | 05, 40, 50 |
+| HUD shell | closed; invocation; injection unavailable; binding/capture/re-entry ready; narrow layout; Runtime degraded; Escape/close/navigation teardown | 10, 11, 40, 41 |
+| Policy and Run Grant | local-only/external review; exact Resources/payload; executor/model/budget; approve; deny; expired; revoked; receipt; no direct external write | 21, 22, 40, 41, 50, 51 |
+| Run execution and review | queued; capturing; executing; reconnecting; needs attention; ready; canceled/revoked; malformed; cited/uncited; discarded; re-run lineage | 30, 31, 36, 40, 50 |
+| Local change review | awaiting confirmation; saving; saved; already resolved; conflict/write failed; discarded | 32, 36, 40, 50 |
+| Global recovery and audit | healthy; notice; degraded; action required; blocked; recovering; local event/receipt views; health rows and multi-fault state | 40, 41, 50, 51 |
+| Accessibility and responsive behavior | initial/return focus; keyboard order; Escape/cancel; status announcements; modal handling; reduced motion; narrow/reflow; hostile-page containment | state contract and every canonical page |
+
+## Historical and future boundary
+
+The following pages are preserved as research or future design, not
+implementation contracts: [00 — first-run connection](00-first-run-connection.md),
+[01 — guided hub setup](01-guided-hub-setup.md), [33 — Ask this page](33-ask-this-page.md),
+[34 — compare tabs](34-compare-tabs.md), [35 — Add to Brief](35-add-to-brief.md),
+and [60–70 — later research views](60-brief-delta.md). Each has visible
+status/lifecycle metadata and a successor or phase boundary. The research
+copilot wedge and its Notion/Brief/provider flows remain historical provenance
+under `../archive/research-copilot/`; do not restore them through a sitemap
+page. Dunton Browser has a separate future host design and does not appear in
+this extension sitemap.

@@ -3,8 +3,15 @@ page: 60-brief-delta
 section: decision-memory
 traces-to: F-17 (Brief Delta), F-22 (Brief-Aware Additions); spec §5.7 S-40, S-46
 covers: S-40, S-46
-status: draft
+status: deferred
+lifecycle: deferred
+successor: ../roadmap/00-implementation-sequence.md#phase-6--browser-runs-and-bounded-automation
+phase: 6 (Project synthesis delta)
 ---
+
+> **Deferred historical concept — not an implementation contract.** Phase 6
+> may re-derive this as a Project artifact delta after reviewed Runs and
+> Change Sets are stable; it must not restore Brief/Notion authority.
 
 # 60 — Brief Delta & Relation Annotations
 

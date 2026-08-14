@@ -1,5 +1,13 @@
 # Dunton — Claude Design Canvas Run Guide (founder workflow)
 
+> **Historical canvas workflow.** This guide was written for the earlier
+> Arc/Notion research-copilot wedge and has not been re-derived for the current
+> Dunton Project model. Do not use its page order, visual assumptions, or
+> embedded copy to design the current extension. Start with
+> [`../sitemap/_design-context.md`](../sitemap/_design-context.md),
+> [`../sitemap/_claude-design-priority.md`](../sitemap/_claude-design-priority.md),
+> and the canonical sitemap briefs instead.
+
 Step-by-step runbook for running the Anthropic Claude Design canvas for
 Dunton. Fresh mode: no DESIGN.md exists — Claude Design **authors** the
 visual identity; you steer and pick. Produced by `/designing-with-claude`
@@ -12,7 +20,7 @@ re-invoke the skill for Phase 4 synthesis.
   Enterprise, admin enablement may be needed).
 - Files you will paste from (all under `apps/dunton/docs/`):
   - `design-system/project-context.md` — the brief (paste once, first).
-  - `sitemap/NN-*.md` — 25 page briefs; each ends with a Claude Design
+  - `sitemap/NN-*.md` — canonical page briefs; each ends with a Claude Design
     prompt (Goal/Layout/Content/Audience) and illustration prompts.
   - `sitemap/_challenges.md` — C1–C9 option details (already summarized
     in the brief §12; open when a round needs the full trade-offs).

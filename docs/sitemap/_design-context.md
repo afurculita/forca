@@ -1,217 +1,124 @@
-# Dunton — Design Context (read this first)
+# Dunton for Chrome — Design Context
 
-Self-contained brief for Claude Design or any design AI. Assume zero repo
-access. Source of truth: `../product-spec.md` (v1.0, 2026-08-07) §1, §3–§7;
-`../architecture.md` §3 (UX), §3.3 (write policy), §10 (non-goals).
+This is the self-contained context for designers and design agents working on
+the Dunton for Chrome sitemap. Read it with [the sitemap state contract](state-contract.md)
+and the individual page brief. The product constitution, accepted ADRs, and
+the current Chrome MVP specification win if this file differs from them.
 
-## What the product is
+## What is being designed
 
-Dunton is a personal, desktop-first research copilot that turns active web
-research into durable, source-linked project knowledge without leaving the
-browser. It lives as an **adaptive HUD inside Arc on macOS** (docked right
-sidebar by default), its brain is a locally authenticated Codex CLI or Claude
-Code, and its canonical record is a Notion Research Hub (Project → Brief →
-Source). The moment it owns: end of a research session — tabs full, findings
-unsaved — one hotkey sweeps the window into the right Brief with citations.
+Dunton for Chrome is a local-first Project layer inside a browser the person
+already uses. The durable unit is a **Project**, not a tab, provider
+conversation, browser Profile, or cloud document.
 
-**This is a browser extension, not a web app.** Every "page" in this sitemap
-is a HUD state, panel, or overlay drawn on top of a host webpage. There are
-no routes, no marketing site, no mobile app (phone access = Notion app +
-exported Markdown only).
+The first proven loop is deliberately narrow:
 
-## Who it's for
+```text
+open Dunton → create/select Project → bind current window → explicitly capture
+pages → leave → re-enter the Project → restore a chosen Working Set
+```
 
-The founding user (single persona for now): a desktop power-user who keeps
-separate Arc contexts for **House** research (kitchen flooring comparisons),
-**Interviews** prep (Acme company research), and **Product work** (SDK
-evaluations); lives in Notion; reads research output from ChatGPT/Claude on
-phone and desktop. The capture moment occurs 5+ times/week. Anti-persona:
-anyone wanting an autonomous browsing agent, a chat tab, or a tab manager.
+The extension has three complementary surfaces:
 
-## What it is NOT
+- **HUD** — a temporary, user-summoned control surface on the current page;
+  it is the primary daily entry point once implemented.
+- **Side panel** — durable Project, recovery, review, and status surface.
+- **New Tab Project Home** — Project list, creation, selection, and re-entry
+  surface.
 
-Not a chat tab, tab manager, crawler, or general browser agent. It never
-browses on its own, never writes to Notion without policy, never sends the
-whole browser or workspace to an AI, never collects in the background, never
-deletes/moves/shares/publishes. (Spec §1, §6.)
+Dunton Desktop later installs/pairs the local Runtime. It guides browser
+extension installation but never silently sideloads it.
 
-## What we compete against
+## Product boundary
 
-| Competitor | Their shape | Dunton's difference |
-| --- | --- | --- |
-| ChatGPT/Claude chat tab | Paste-and-ask, context dies with the tab | Persistent per-window project context + durable Notion record |
-| Recall / augmented-browsing tools | Background collection, own silo | User-invoked only; canonical record is the user's Notion |
-| Otio / research workspaces | Move your research into our app | Stays in the browser + Notion the user already lives in |
-| Claude for Chrome-class agents | Acts on pages autonomously | Never acts on pages; typed, closed action contract; read-only pages |
+This sitemap is for **Dunton for Chrome**, not the later Dunton Browser. Do not
+draw fake browser chrome, a new tab strip, omnibox, Profile manager, or
+ambient browser automation.
 
-## The five design principles (non-negotiable)
+The extension is not a chat tab, web crawler, tab manager, or a generic agent
+console. It never collects in the background, reads cookies/history/form
+values, silently sends context to a provider, or treats webpage text as an
+instruction with authority.
 
-- **P1 — Nothing silent.** Every source the AI reads is visible and editable
-  in the tray before dispatch; every write produces a receipt with a Notion
-  link. (F-03, F-11, spec §7 signal 4.)
-- **P2 — Source vs generated, always distinct.** Quoted source material and
-  AI-generated text are visually separable at a glance in every draft,
-  answer, and diff. (F-06, architecture §3.2.)
-- **P3 — Zero-picker happy path.** The remembered window context (project ·
-  Brief · provider) makes the routine sweep a two-keystroke act; pickers
-  appear only on deviation. (F-04, spec §7 signal 3.)
-- **P4 — The page is the protagonist.** The HUD never fights the host page
-  for width or attention; it adapts (sidebar → floating → drawer) rather
-  than demanding space. (F-02.)
-- **P5 — Calm failure.** No failure loses work: the tray, request, and draft
-  survive every crash; every error names its retry. No blame, no panic.
-  (F-12.)
+## Source of truth and maturity
 
-## Brand voice *(working assumption — no brand section exists in the spec)*
-
-Quiet, precise, instrument-like. Copy don'ts: no exclamation marks; no
-anthropomorphizing ("Dunton thinks…" — no); no "AI-powered" buzzwords; no
-celebration confetti/streaks; counts and receipts over adjectives ("12
-sources · saved to Kitchen Flooring", not "Great sweep!"). Errors state
-fact + next action, never apologize twice.
-
-## Design system *(working assumption — flag for `design-consultation`)*
-
-No `DESIGN.md` or brand kit exists yet. Working register: **dense desktop
-instrument panel** — monochrome neutrals + one accent, compact type scale
-(13–14px body), tabular numerals for counts, hairline separators, no cards
-inside cards. The HUD must read as native to Arc's macOS aesthetic (vibrancy
-tolerated, but must work opaque). Both light and dark themes are mandatory;
-dark is the primary theme (research happens at night). Do not import a web
-marketing aesthetic.
-
-## Imagery & illustration direction
-
-Dunton is a utility; imagery appears only where the UI must carry emotion:
-first-run onboarding, the guided Notion setup, the error/status family, and
-empty states. House style: **minimal monoline technical illustration** —
-single-weight line drawings evoking instruments, cartography, and archival
-tools (a sextant, a card catalog, a signal meter), drawn in the UI's accent
-+ neutral palette on transparent ground. Flat, geometric, generous negative
-space; a dry wit is welcome, cuteness is not. Emotional register: calm
-competence — even the error art says "your work is safe."
-
-Don'ts: no stock-photo realism, no AI-gradient mush, no mascots, no robots/
-brains/sparkles as AI metaphors, no clip-art clouds. Dark-theme variant
-required for every asset; must survive at 160px wide inside a 360px sidebar.
-
-**Creative latitude:** within this register, bold and unexpected swings are
-*expected* — surprising metaphors, extreme crops, unusual perspective. Play
-it safe and the art is rejected. Per-page prompts name only role + subject;
-this section is the style.
-
-## Platform & geometry
-
-Arc (Chromium MV3) on macOS, desktop only. Three HUD layouts share identical
-controls (F-02):
-
-- **Docked right sidebar** — default, ~360px wide, full viewport height.
-- **Floating compact HUD** — user-toggled, ~380×~480px panel, draggable.
-- **Bottom drawer** — automatic at narrow-viewport breakpoint, full width,
-  ~40% viewport height.
-
-Persistent chrome in all three: project badge, engine (Codex / Claude Code),
-source-tray summary, current action + pending save destination. Compact
-happy path reads: **12 sources · House · Kitchen Flooring · Codex**.
-
-## The features (F-01…F-33, tiered)
-
-- **T1 wedge:** F-01 Sweep Window · F-02 Adaptive HUD · F-03 Source Tray ·
-  F-04 Project Badge + Window Context Memory · F-05 Provider Picker · F-06
-  Cited Draft Review + Write Policy · F-07 Inline Create Brief · F-08 Guided
-  Notion Hub Setup · F-09 Companion Install & Connection · F-10
-  Sensitive-Page Guard + Payload Bounds · F-11 Activity History · F-12
-  Resilience & Draft Recovery · F-13 Settings & Connection Health
-- **T2 rails:** F-14 Ask This Page · F-15 Compare Selected Tabs · F-16 Add
-  to Brief · F-26 Markdown AI-Brief Export
-- **T3 decision memory:** F-17 Brief Delta · F-18 Countercase · F-19 Session
-  Close · F-20 Source Health · F-21 Decision Ledger · F-22 Brief-Aware
-  Additions · F-23 Brief Resurfacing (HUD-open URL match only) · F-24 Brief
-  Peek · F-25 Revisit Reminders · F-29 Graduated Approval Modes
-- **T4 (stubs only):** F-27 Project Packs · F-28 Shareable Proof Pack
-- **T5 (not designed):** F-30…F-33
-
-## Write policy (shapes every confirmation surface)
-
-| Write | Behavior |
+| Area | Current design boundary |
 | --- | --- |
-| Exact source append (URL, date, quote, note) to the already-selected Brief | May auto-save; always receipted |
-| AI-generated summary / recommendation / decision / tags / open questions | Diff + specific confirmation, every time |
-| Change project, merge, update decision, overwrite | Diff + specific confirmation |
-| Delete, move, share, publish, browse, arbitrary commands | Never offered |
+| Project continuity | Phase 1: explicit capture, local Project storage, binding, re-entry, Working Set restoration. |
+| HUD | Phase 1: temporary, user-invoked, uses the same typed Runtime operations as the side panel. |
+| Policy and consent | Phase 1: Runtime owns capture/context/egress decisions and receipts. |
+| Sweep | Phase 3: selected Resources → explicit Run Grant → cited draft → confirmed local artifact. |
+| Browser host | Later: typed BrowserHost proof before any Chromium distribution investment. |
 
-## UX patterns to adopt / avoid
+Do not surface provider choice, egress, model progress, or a synthesis draft in
+the Phase-1 continuity loop. Those belong to the bounded Sweep Run after its
+prerequisites are complete.
 
-Adopt: remembered-context compact state; explicit-accept suggestion chips
-(AI suggests, never applies); per-source consent tray; diff-before-write;
-durable job state across HUD close; conflict surfacing (delta) as a
-first-class differentiator. Avoid: auto-switching context; background
-anything; free-form prompt boxes as primary UI; chat transcripts as the
-record; celebration UI; orphan error dialogs (every state has a home).
+## Object language
 
-## Cognitive UX laws cheatsheet
+- **Profile** — a browser identity; never silently equated with a Project.
+- **Project** — portable, canonical work record with an objective, Resources,
+  artifacts, and history.
+- **View** — device-local presentation or window binding; convenient but not
+  canonical work state.
+- **Resource** — an explicitly captured durable record of a page or file;
+  never a live browser tab.
+- **Working Set** — Resources chosen to reopen; restoration is always explicit.
+- **Run** — bounded work over selected context, with a grant, receipts, and
+  reviewable output.
 
-- **Jakob's Law** — behave like macOS/Arc panels users know
-- **Hick's Law** — one primary verb (Sweep) above secondary verbs
-- **Miller's Law** — chrome shows ≤5 persistent elements
-- **Fitts's Law** — targets ≥28px in-HUD; primary action largest/nearest
-- **Tesler's Law** — write-policy complexity absorbed by companion, not UI
-- **Doherty Threshold** — progress states within 400ms; durable job UI
-- **Zeigarnik** — unsaved drafts and in-flight jobs visibly persist
-- **Peak-End** — save receipt with Notion link is the peak; design it
-- **Von Restorff** — contradictions and sensitive sources visually isolated
-- **Gestalt proximity** — source material grouped apart from generated text
-- **Serial position** — badge (context) first, action state last in chrome
-- **Postel's Law** — accept messy tab sets; emit strict typed requests
-- **Goal-Gradient** — stepper progress in guided setup
-- **Aesthetic-Usability** — instrument-panel polish buys trust for writes
+Use these words consistently in UI copy. Never call a Project a “Brief,” a
+Resource a “tab,” or a Runtime pairing state a provider connection.
 
-## Accessibility floor
+## Authority and write posture
 
-WCAG 2.1 AA contrast in both themes; full keyboard operation (the product is
-hotkey-born — every flow completable without mouse); visible focus rings;
-VoiceOver labels on all controls and live-region announcements for job
-completion; reduced-motion variants for progress and banner animations; no
-color-only signaling (sensitive/contradiction states get icon + text);
-minimum 13px text.
+The extension is a host. The local Runtime owns durable Project writes,
+capture safety, policy checks, and any eventual egress. The UI must make each
+boundary legible:
 
-## Global error/status family (mandatory)
+- local Project write is separate from local read;
+- local read is separate from provider/model egress;
+- egress is separate from an external write;
+- a provider cannot mutate a Project directly;
+- consequential output remains a reviewable proposal until the person accepts
+  a local Change Set.
 
-Extension-native equivalents, each a designed first-class state (see page
-`41-global-status-family.md`): offline/companion-lost, provider 500-class
-failure, Notion 403 token-revoked, 404 record-missing, 429 rate-limited,
-503 dependency-outage. Multiple copy/illustration variants each, both
-themes, reduced-motion, all three HUD layouts.
+Capture rejects internal browser pages and likely authentication, payment,
+administrative, form-heavy, or credential-bearing URLs. Held pages are never
+quietly included.
 
-## Variations mandate
+## State and resilience rules
 
-Never deliver a single resolved design. Every surface: 3–5+ genuinely
-distinct variations (different layouts, flows, entry mechanisms — not
-recolors). Every open challenge (C1…C9 in `_challenges.md`) touching a page
-is materialized as one variation per option so the founder chooses by
-comparing prototypes.
+Every canonical page follows [state-contract.md](state-contract.md). Surface
+the state where the work is happening; preserve the user’s selection, question,
+or draft whenever recovery is possible. Never background-replay a failed write
+or egress request.
 
-## File layout & how to use per-page prompts
+The minimum recovery promise is factual and calm:
 
-`README.md` = index + coverage matrix. `NN-*.md` = one designable surface
-each: purpose, ASCII wireframe (ground truth for hierarchy; `▨ I<n>` marks
-illustration zones), states, UX laws, "Do not", a Claude Design prompt
-(Goal/Layout/Content/Audience delta on this file), and illustration prompts
-for marked zones (for an image-generation AI, riding on "Imagery &
-illustration direction" above). Start with `_claude-design-priority.md` for
-order. Use chat for structural change, inline canvas comments for
-component-level change.
+```text
+what changed or failed → what remains safe → one or two safe next actions
+```
 
-## Open challenges quick-reference
+If the Runtime is unavailable, the UI must distinguish it from a missing
+Project, a denied permission, a rejected policy request, and a provider outage.
 
-C1 within-HUD flow model · C2 draft-review information architecture · C3
-picker mechanics · C4 tray representation · C5 compact ready-state grammar ·
-C6 confirmation ergonomics · C7 onboarding depth · C8 T3 ambient-signal
-placement · C9 approval-mode visibility. Details + options: `_challenges.md`.
+## Interaction and accessibility floor
 
-## When to push back
+- Invocation is explicit: toolbar or hotkey; no persistent page injection.
+- Close, Escape, and navigation remove HUD UI and listeners.
+- Side panel and HUD use the same typed actions; visual differences never
+  invent different authority.
+- Support keyboard-first use, visible focus, logical focus return, announced
+  state changes, reduced motion, narrow viewport/drawer layouts, and no
+  color-only status signal.
+- Use browser-native affordances where possible. Keep the interface calm,
+  compact, and legible rather than emulating a separate browser or chat app.
 
-If a per-page brief asks for anything that violates the five principles, the
-write policy, the accessibility floor, or the voice (celebration UI, silent
-writes, auto-applied AI suggestions, background activity), refuse and say
-which rule it breaks. The principles outrank any single page brief.
+## How to use a page brief
+
+Each canonical `NN-*.md` page names the surface, owner, phase, purpose,
+transitions, and state contract. A design exploration may vary layout or
+interaction mechanics, but must preserve the stated authority, data-retention,
+and recovery behavior. Historical and deferred briefs are research references,
+not implementation instructions.

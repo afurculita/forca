@@ -3,10 +3,13 @@ page: 00-first-run-connection
 section: onboarding
 traces-to: F-09 (Companion Install & Provider Connection); spec §5.1 S-01, S-02, S-03
 covers: S-01, S-02, S-03
-status: draft
+status: superseded
+lifecycle: superseded
+successor: ../product/08-dunton-for-chrome-mvp.md and ../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md
+phase: 2 (Desktop onboarding)
 ---
 
-> **Historical onboarding wedge — superseded for consumer release by
+> **Historical onboarding wedge — not an implementation contract. Superseded for consumer release by
 > [ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).**
 > This page remains useful for developer and power-user recovery states, but a
 > consumer flow begins with Dunton Desktop installing the Runtime and guiding

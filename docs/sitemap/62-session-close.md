@@ -3,8 +3,15 @@ page: 62-session-close
 section: decision-memory
 traces-to: F-19 (Session Close); spec §5.7 S-42, S-43
 covers: S-42, S-43
-status: draft
+status: deferred
+lifecycle: deferred
+successor: ../product/08-dunton-for-chrome-mvp.md
+phase: post-3 (Project re-entry enhancement)
 ---
+
+> **Deferred historical concept — not an implementation contract.** Phase 1
+> already owns trustworthy Project re-entry and Working Set restoration;
+> any later summary must be a local Project artifact, not a Brief workflow.
 
 # 62 — Session Close & Resume Banner
 

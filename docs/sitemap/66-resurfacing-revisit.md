@@ -3,8 +3,15 @@ page: 66-resurfacing-revisit
 section: decision-memory
 traces-to: F-23 (Brief Resurfacing, conservative variant), F-25 (Revisit Reminders); spec §5.7 S-47, S-49
 covers: S-47, S-49
-status: draft
+status: deferred
+lifecycle: deferred
+successor: ../roadmap/00-implementation-sequence.md#phase-6--browser-runs-and-bounded-automation
+phase: 6 (opt-in local Project reminders)
 ---
+
+> **Deferred historical concept — not an implementation contract.** Any later
+> resurfacing is local-Project-only, user-invoked or explicitly scheduled,
+> and must not add ambient collection or provider reads.
 
 # 66 — Related-Brief Banner & Revisit Chips
 

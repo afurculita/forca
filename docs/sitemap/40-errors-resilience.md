@@ -1,137 +1,86 @@
 ---
 page: 40-errors-resilience
 section: errors
-traces-to: F-12 (Resilience & Draft Recovery); spec §5.5 S-33, S-34, S-35, S-36
-covers: S-33, S-34, S-35, S-36
-status: draft
+status: current-platform-contract
+lifecycle: current
+successor: ../architecture/03-local-runtime.md and ../architecture/05-permissions-security-and-egress.md
+phase: 1 onward
 ---
 
-# 40 — Errors & Resilience (In-Flow)
+# 40 — Errors & Recovery
 
 ## Purpose
 
-The four in-flow failure states of the action pipeline. Design contract:
-every failure preserves user work — the tray survives, drafts persist,
-retries are explicit, nothing replays in the background. Calm failure (P5)
-is a feature, not a fallback. (Ambient/system-level status lives on page
-41.)
+This is the current failure contract for Dunton hosts. A host reports a
+typed Runtime result; it does not invent authority, retry privileged work, or
+hide a partial result. Every state answers three questions in order:
 
-## Wireframe — companion unreachable (S-33) · write failed (S-36)
+1. What exact boundary failed or declined the request?
+2. What local state is preserved?
+3. What explicit next action is safe?
+
+The Runtime is the source of truth for durable request, capture, grant, Run,
+and Project-write state. The HUD, side panel, New Tab, and later BrowserHost
+render the same state with surface-appropriate detail.
+
+## Shared error anatomy
 
 ```text
 ┌──────────────────────────────────────────┐
-│ ⚠ Companion unreachable                 │
-│ Your 12 sources are safe in the tray.    │
-│ The request was not sent.                │
-│ [ Retry ]  [ Switch engine ▾ ]           │
-│ ▸ Troubleshoot in Settings               │
-├──────────────────────────────────────────┤
-│ ⚠ Notion write failed                   │
-│ Draft kept locally — nothing was lost.   │
-│ ┌ draft: 12 sources + conclusion ──────┐ │
-│ │ (read-only preview, expandable)      │ │
-│ └──────────────────────────────────────┘ │
-│ [ Retry write ]      last try 15:44      │
-│ Dunton never retries in the background.  │
+│ Capture could not continue                │
+│ Runtime is unavailable; no page data was  │
+│ sent or saved.                            │
+│ Request: capture_01H… · local only        │
+│ [ Retry after reconnecting ] [ Details ]  │
 └──────────────────────────────────────────┘
 ```
 
-## Content (in vertical order — shared error anatomy)
+- **Fact first:** name the boundary and operation, never a generic “failed.”
+- **Preservation second:** state whether the selection, draft, captured
+  Resources, Run, or Change Set is durable. Never claim preservation until the
+  Runtime confirms it.
+- **One safe recovery:** Retry, reconnect, edit selection, request a new
+  grant, choose another executor, or discard. A retry is always user-initiated.
+- **Receipt/detail:** show a request or Run id, timestamp, and local diagnostic
+  reference; never show credentials, raw payload text, page secrets, or model
+  chain-of-thought.
 
-- Fact headline (what failed, no blame, no apology theater)
-- Preservation line — the first sentence after any failure states what is
-  safe (tray / draft / request)
-- Explicit recovery actions (Retry / Switch engine / Edit selection);
-  never more than two primary paths
-- Context link (settings for connection issues; history for write issues)
-- The no-background-replay guarantee, stated where relevant
+## In-flow state coverage
 
-## States
+| State | Meaning | Preserved | Safe action |
+| --- | --- | --- | --- |
+| `transport_unavailable` | Native Messaging Runtime cannot be reached. | Host selection and unsent request only; nothing is assumed written. | Reconnect/pair, then retry. |
+| `pairing_required` | Runtime exists but this extension/browser installation is not paired. | Unsent request. | Open Desktop pairing; no terminal-only consumer path. |
+| `protocol_incompatible` | Host and Runtime versions cannot safely exchange this request. | Unsent request and current UI state. | Update the named component; never downgrade a request silently. |
+| `runtime_restarting` | Runtime restart interrupted a non-durable operation. | A durable Run or stored draft only when the Runtime says it exists. | Reopen/retry; show recovery status rather than replaying. |
+| `project_unavailable` | Project folder is missing, locked, unreadable, or needs migration. | Other Projects and the unsent request. | Locate/repair/migrate or choose another Project; never create a replacement silently. |
+| `capture_rejected` | URL, page kind, query data, batch size, or content guard rejects capture. | Other eligible selections; rejected page is not stored. | Remove it, inspect why, or choose an allowed page. |
+| `capture_partial` | Some selected pages captured and others did not. | Successful Resources with provenance; failed rows retain only safe identifiers. | Retry only failed rows or continue with the captured set. |
+| `policy_denied` | A capability is not allowed by local policy. | Request intent; no privileged action occurred. | Read the policy reason or make a narrower request. |
+| `grant_required` / `grant_expired` | The requested local read, execution, credential use, or egress scope lacks a live grant. | Selection and draft; no broadening occurred. | Review exact scope and grant anew. |
+| `egress_blocked` | Data may not leave the device under the requested provider/model route. | Local Resources and draft. | Use a permitted local executor or explicitly request the required egress grant. |
+| `provider_unavailable` / `provider_rate_limited` | Chosen executor cannot run now. | Runtime-owned Run input and its last durable state. | Wait until the shown safe time, cancel, or explicitly choose another executor. |
+| `invalid_result` | Executor output fails the result schema or citation contract. | Original Run context and raw result only in protected diagnostics. | Re-run or change executor; no save control appears. |
+| `run_cancelled` / `run_timed_out` | A Run ended before a valid result. | Durable progress and completed capture records. | Resume only if the Run contract permits it; otherwise start a new Run. |
+| `changeset_conflict` | Proposed local write no longer applies to the current Project revision. | Reviewable Change Set and current Project. | Rebase/review again or discard; never force-write. |
+| `project_write_failed` | Confirmed local write could not commit. | Reviewable Change Set/draft when stated; Project remains unchanged. | Retry commit after repair or discard. |
 
-- **S-33 companion/provider unreachable** — tray preserved; Retry / switch
-  provider; distinguishes companion-down vs provider-down in the detail
-  line.
-- **S-34 invalid or incomplete model result** — draft area shows the
-  failure; **no save control rendered at all** (not disabled — absent);
-  Retry re-runs, "view raw result" for the curious.
-- **S-35 per-source extraction failure** — inside the job/draft flow: the
-  exact captured URL + timestamp, edit-selection / retry-source actions;
-  non-blocking for the other sources.
-- **S-36 Notion write failed** — local draft kept + explicit Retry; retry
-  success → normal S-26 receipt.
+## Invariants
 
-## UX laws
+- No background retry of capture, execution, egress, or Project writes.
+- A host cannot turn a denial into a different or broader request.
+- A partial capture never becomes an implied successful sweep; source-level
+  status is visible before a Run starts.
+- A malformed or uncited model result cannot render as a valid saveable result.
+- Closing a host does not cancel a Runtime-owned Run; reopening reports its
+  durable state. Closing a host does discard unsent UI-only input unless it was
+  explicitly saved as a draft.
+- Recovery messages are accessible: word + icon, announced state change, and
+  keyboard-reachable recovery action.
 
-- **P5 / error-recovery psychology** — preservation-first copy converts
-  failure into demonstrated trustworthiness; this is where daily-tool
-  loyalty is won.
-- **Hick's Law** — max two recovery actions per state.
-- **Zeigarnik** — kept drafts stay visibly pending (badge on chrome) until
-  saved or discarded.
-- **Von Restorff** — warning register distinct from both content registers
-  (source/generated) — a third, unmistakable voice.
+## Relationship to global status
 
-## Do not
-
-- Never render a disabled save on S-34 — absence, not disablement (spec:
-  "error, no save control").
-- Never auto-retry anything (F-12: no background replay).
-- No stacking multiple error banners; failures queue into one surface.
-- No "Something went wrong" — every state names its exact failure.
-
-## Open challenges
-
-- C1 (where errors render in the flow model).
-
-## Claude Design prompt
-
-> **Read `./_design-context.md` first** for Dunton background (voice, design
-> register, five principles, accessibility floor, persona). If the app's
-> Claude Design organization is already Published, that context is
-> auto-inherited — this prompt is a delta on top of it.
->
-> **Goal.** Design the four in-flow failure states so that each one's first
-> impression is "my work is safe", and each recovery is one explicit
-> action.
->
-> **Layout.** In-place within the sidebar action flow (replacing the job
-> card or draft area); shared error anatomy per wireframe: headline →
-> preservation line → actions → context link. Floating-HUD and drawer
-> compressions.
->
-> **Content.** S-33 `Companion unreachable / Your 12 sources are safe in
-> the tray`; S-34 invalid-result with absent save; S-35 per-source row
-> `forum.diy · captured 14:31 · extraction failed` with edit/retry; S-36
-> `Draft kept locally — nothing was lost` + `Dunton never retries in the
-> background`.
->
-> **Audience.** User mid-flow whose evening's research is at stake. Errors
-> announced assertively to VoiceOver; recovery actions keyboard-first; no
-> color-only severity signaling.
->
-> **States to design.** S-33 (companion vs provider variants), S-34, S-35
-> (single + multiple failed sources), S-36 (first failure + after-retry-
-> success transition to receipt), pending-draft chrome badge, both themes.
->
-> **Variations to explore.** 3–5+ distinct takes: (A) in-place replacement
-> as drawn, (B) error as a pinned strip above preserved content (draft
-> stays visible), (C) error-as-state-of-the-job-card (page 30 grammar
-> extended). Explore preservation-line treatments: sentence vs inventory
-> chips ("tray ✓ · draft ✓ · request ✗").
->
-> **UX-law anchors.** Hick (two actions max); Zeigarnik (pending drafts
-> visible until resolved).
->
-> **Do not.** No disabled-save on S-34; no auto-retry; no generic error
-> copy; no stacked banners.
->
-> **Iteration affordances.** Chat for structure; inline comments for
-> components.
->
-> **References to attach.** Wireframe above; `../product-spec.md` §4 F-12;
-> `../architecture.md` §8 resilience table.
-
-## Cross-references
-
-- Spec §4 F-12, §5.5; architecture §8
-- Related pages: 30-sweep-flow, 41-global-status-family, 51-settings-health
+Use this page inside an active flow. Use [41](41-global-status-family.md) for
+the ambient health state visible before a flow starts, [50](50-activity-history.md)
+for its local receipt, and [51](51-settings-health.md) for diagnosis and
+repair.

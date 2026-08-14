@@ -1,0 +1,60 @@
+---
+page: 03-project-home-and-window-binding
+section: project-continuity
+status: current-design
+phase: 1
+---
+
+# 03 — Project Home and window binding
+
+## Purpose
+
+Use the New Tab Project Home or side panel to create/select a portable local
+Project, then visibly bind the current Chrome window to it. This makes the
+capture destination intelligible without making a window, tab group, or
+browser profile part of Project identity.
+
+## State brief
+
+| Concern | Contract |
+| --- | --- |
+| Trigger | New Tab/side panel opens, a user invokes **Bind this window**, or a capture/HUD discovers an unbound or stale binding. |
+| Visible content | Runtime health; Project list with title/objective and safe Resource/Working Set summary; current-window binding fact; clear empty, loading, missing, and stale states. |
+| Allowed actions | Create a Project; select one; bind/rebind the current window; open its re-entry state; recover Runtime connection. Rebinding requires explicit confirmation of the destination; it never moves Resources between Projects. |
+| Preserved data | Project objective, Resources, Views/Working Sets, and provenance remain in the Runtime-backed portable Project. The device-local `window_id → project_id` mapping changes only after a successful Runtime receipt. |
+| Durable owner | Runtime owns Project creation/listing and the durable write. Binding is device-local Runtime state; extension panels only request/display it. |
+| Recovery / next state | `no Projects → create → selected`; `unbound → select/create → bound`; `stale/missing → explain → choose another Project or return home`; `unavailable → repair → reload canonical state`. |
+| Focus / accessibility | Opening Home focuses the Project heading or first action; create/select controls have explicit names; binding confirmation is keyboard-operable and returns focus to the bound-project status. |
+
+## Required states
+
+- **Loading / unavailable** — show that the Project list is being loaded from
+  the Runtime or name the connection problem; do not show an empty list as a
+  successful result until confirmed.
+- **No Projects** — explain that a Project stores work locally and offer one
+  primary **Create Project** action.
+- **Project list / selected Project** — selection is visible and does not bind
+  the window by implication; `selected` and `bound` are separate facts.
+- **Create pending / created** — validate required title/objective locally,
+  show **Creating**, then show the returned Project identity. A failure creates
+  no partial Project.
+- **Window unbound / bound** — unbound capture routes here; bound state names
+  both Project and current-window scope. A stale binding is never silently
+  redirected to another Project.
+- **Rebind confirmation / result** — state what future captures target; retain
+  the old Project's Resources unchanged; success enables capture/re-entry.
+- **Missing or archived Project** — explain the binding cannot be used and
+  require a new explicit selection rather than guessing a replacement.
+
+## Boundaries
+
+No Project inference from history, tabs, sites, people, provider accounts, or
+browser Profiles. No provider sync, agent Run, HUD layout, or browser-native
+routing belongs here. Tab-group mapping may later be a device-local convenience
+but must not change this contract.
+
+## Contract links
+
+- [state contract](state-contract.md)
+- [Project continuity charter](../features/project-continuity-loop/README.md)
+- [Chrome MVP](../product/08-dunton-for-chrome-mvp.md)

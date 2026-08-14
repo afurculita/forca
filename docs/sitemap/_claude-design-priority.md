@@ -1,74 +1,45 @@
-# Dunton — Claude Design Priority (Top 10)
+# Dunton for Chrome — Design Priority
 
-Hand these to Claude Design first, in order — earlier picks establish
-pattern grammars later picks (and all remaining pages) derive from. Send
-each page's `## Illustration prompts` blocks to an image-generation AI
-alongside `_design-context.md` → "Imagery & illustration direction".
+Design the current Project-continuity loop before Phase-3 Sweep. Earlier
+surfaces establish the component grammar and state behavior later pages reuse.
+Use each page brief with [`_design-context.md`](_design-context.md) and the
+[state contract](state-contract.md).
 
-## The top 10
+## Phase 1 — design first
 
-1. **10-hud-layouts** — the chrome. Three geometries, persistent chrome,
-   compact ready state. Every other surface inherits this frame; C1 and
-   C5 get resolved here by prototype comparison. Nothing else can be
-   judged before this exists.
-2. **31-draft-review** — the hardest information surface: the
-   source-vs-generated two-register grammar, claim provenance anatomy,
-   section rhythm. Pages 33, 34, 60, 61, 63 inherit it wholesale; C2
-   resolves here.
-3. **32-confirm-save** — the write-policy moment and the product's
-   peak-end (diff grammar, receipt grammar, duplicate prompt). C6
-   resolves here; pages 35, 64, 70 reuse its receipts and diffs.
-4. **20-source-tray** — the consent surface grammar: row anatomy,
-   sensitive isolation, budget meter. C4 resolves here; 21, 34, 63
-   build on it.
-5. **11-context-pickers** — picker + suggestion-chip grammar (C3).
-   Unlocks 13/14/15-class interactions everywhere pickers appear (35,
-   64, 70 destinations).
-6. **01-guided-hub-setup** — the wizard/stepper pattern + per-step
-   confirm card; first trust peak (S-06). Onboarding register for 00;
-   stepper grammar reused by any future multi-step flow.
-7. **34-compare-tabs** — the table/matrix language (dense data in
-   360px + drawer hero mode). Establishes how structured results render;
-   60's delta tables and 61's two-column variants derive.
-8. **41-global-status-family** — the error/status register and the
-   illustration family. 40's in-flow errors and every empty state
-   inherit the calm-failure voice and art system.
-9. **51-settings-health** — the settings/diagnostic register (health
-   rows, inline actions). 67's S-54 section and 50's panel chrome
-   derive.
-10. **66-resurfacing-revisit** — the ambient-signal system (C8): banner/
-    chip/digest grammar for all T3 HUD-open moments. 62's resume banner
-    and 65's entry points depend on its resolution.
+1. [02 — Desktop install and pairing](02-desktop-install-and-pairing.md) —
+   the trust/recovery register for local authority.
+2. [03 — Project Home and window binding](03-project-home-and-window-binding.md)
+   — Project list, empty state, creation, and the durable context choice.
+3. [04 — Capture, Resource, and re-entry](04-capture-resource-and-reentry.md)
+   — explicit capture, safety holds, receipt, and no-partial-write behavior.
+4. [05 — Working Set restore](05-working-set-restore.md) — deliberate reopen,
+   progress, partial failure, and re-entry success.
+5. [10 — HUD layouts](10-hud-layouts.md) — temporary invocation, focus,
+   teardown, and responsive geometry.
+6. [11 — Project context control](11-context-pickers.md) — bind/rebind and
+   context visibility without a picker maze.
+7. [40 — Errors and resilience](40-errors-resilience.md) — calm, local,
+   recoverable failure behavior.
+8. [41 — Global status family](41-global-status-family.md) — shared Runtime,
+   storage, policy, and future-provider state anatomy.
+9. [50 — Activity and audit history](50-activity-history.md) — receipts and
+   decisions remain inspectable.
+10. [51 — Settings and Runtime health](51-settings-health.md) — pairing,
+    repair, capability, and diagnostic rows.
 
-## Derivation map (remaining pages)
+## Phase 3 — design after the continuity grammar holds
 
-| Page | Derives from |
-| --- | --- |
-| 00-first-run-connection | 01 (onboarding register), 41 (status anatomy), 51 (checklist = health rows) |
-| 21-payload-inspector-guards | 20 (row → inspector), 41 (block-state anatomy) |
-| 30-sweep-flow | 10 (chrome/job placement per C1), 32 (receipt handoff) |
-| 33-ask-this-page | 31 (register grammar), 11 (input placement), 30 (job) |
-| 35-add-to-brief | 32 (receipt), 11 (destination picker), 20 (single-source tray) |
-| 40-errors-resilience | 41 (family voice), 30 (job-state errors), 32 (draft preservation) |
-| 50-activity-history | 51 (panel chrome), 32 (receipt→entry continuity), 67 (mode glyphs) |
-| 60-brief-delta | 31 (section slots), 34 (versus-anatomy), 63 (stale flags) |
-| 61-countercase | 31 (register), 60 (contradiction anatomy), 63 (badges) |
-| 62-session-close | 31/32 (draft+confirm), 66 (banner grammar) |
-| 63-source-health | 20 (row placement), 31 (provenance lines) — pure system page |
-| 64-decision-ledger | 32 (diff+confirm), 65 (ledger card rendering) |
-| 65-brief-peek | 31 (section rhythm), 63 (badges), 64 (ledger cards) |
-| 67-approval-modes | 51 (settings section), 30/32 (S-55 tag hosts) |
-| 70-markdown-export | 32 (confirm+receipt), 51 (folder setting) |
+1. [20 — Source tray](20-source-tray.md)
+2. [21 — Capture preview and sensitive guards](21-payload-inspector-guards.md)
+3. [22 — Run Grant and egress review](22-run-grant-and-egress-review.md)
+4. [30 — Sweep in progress](30-sweep-flow.md)
+5. [31 — Draft review](31-draft-review.md)
+6. [32 — Confirm and save](32-confirm-save.md)
+7. [36 — Project review page](36-project-review-page.md)
 
-## Suggested batches (after the top 10)
+## Deferred and historical briefs
 
-- **Batch 2 — complete the T1 spine:** 30, 21, 40, 00 (the wedge becomes
-  fully designable end-to-end).
-- **Batch 3 — T1 panels + lightest verb:** 50, 35, 63 (badge system
-  early — it back-propagates into tray/draft comps).
-- **Batch 4 — T2 rails:** 33, 70 (+ regenerate 34 comps if Batch 1
-  learnings moved the matrix).
-- **Batch 5 — T3 decision memory:** 60, 61, 62, 65, 64.
-- **Batch 6 — T3 policy:** 67 (+ 50/51 mode-column refresh).
-- **Deferred (design at T4 planning):** S-52 Project Pack action list,
-  S-53 Proof Pack composer — stubs in `README.md` § Deferred.
+Do not use a deferred or historical page as a design source for an active
+feature. They preserve questions and research only. The sitemap index lists
+their successor or future phase.

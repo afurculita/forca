@@ -38,7 +38,7 @@ docs/
 ├── product/                   Product and interaction specifications
 ├── roadmap/                   Delivery sequence, metrics, and risks
 ├── research/                  Bibliography, revalidation notes, research rounds
-├── sitemap/                   Extension (Dunton for Chrome) page sitemap — see its README
+├── sitemap/                   Extension state catalog, recovery matrix, and page briefs
 ├── features/                  Delivery charters, discovery, PRDs, and issue breakdowns
 ├── plans/                     Dated execution plans
 ├── design-system/             Design-system context and canvas guides

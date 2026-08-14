@@ -1,140 +1,98 @@
 ---
 page: 51-settings-health
 section: panels
-traces-to: F-13 (Settings & Connection Health, T1 — FQ-3 accepted); spec §5.6 S-39
-covers: S-39
-status: draft
+status: current-platform-contract
+lifecycle: current
+successor: ../product/08-dunton-for-chrome-mvp.md and ../architecture/05-permissions-security-and-egress.md
+phase: 1 onward; Desktop repair controls in Phase 2
 ---
 
-# 51 — Settings & Connection Health
+# 51 — Settings & Local Health
 
 ## Purpose
 
-The single home for every system state the architecture implies: companion
-version + transport, per-provider auth, Notion connection + schema
-validity, hotkey, export folder — with re-run-validation and
-re-test-connection actions. Without this panel each state becomes an
-orphan error dialog (the reason F-13 exists).
+Settings is the diagnostic and repair home for Dunton’s local platform. It
+separates **health facts** from **authority choices**: a green Runtime is not
+permission to capture, run a model, use a credential, or send data out.
+Browser hosts can show the panel, but Dunton Desktop owns pairing, Runtime
+installation/update, and repairs that need OS authority.
 
-## Wireframe — sidebar (S-39)
+## Panel model
 
 ```text
-┌──────────────────────────────────────────┐
-│ ← Settings                               │
-├──────────────────────────────────────────┤
-│ CONNECTION HEALTH                        │
-│ ● Companion   v1.4.2 · native msg   ✓   │
-│               [ re-test ]                │
-│ ● Notion      connected · schema ✓      │
-│               [ re-validate ]            │
-│ ● Codex       signed in             ✓   │
-│ ○ Claude Code not signed in         —   │
-│               how to connect ▸           │
-├──────────────────────────────────────────┤
-│ CONTROLS                                 │
-│ Hotkey        ⌥Space   change in Arc ▸  │
-│ Export folder ~/Sync/dunton    [ pick ]  │
-│ Layout        remember per window  ☑    │
-├──────────────────────────────────────────┤
-│ (T3) APPROVAL MODES → own section, S-54  │
-│      see page 67-approval-modes          │
-├──────────────────────────────────────────┤
-│ ABOUT · activity ▸ · local data ▸        │
-└──────────────────────────────────────────┘
+LOCAL HEALTH
+✓ Runtime transport   connected · protocol v1
+! This extension       pairing required          [ Pair in Desktop ]
+✓ Project store        Kitchen research · revision 42
+
+AUTHORITY & EXECUTION
+  Capture guards       2 pages excluded in this session
+  Grants               no active egress grant
+  Executors            local model unavailable   [ Diagnose ]
+
+DATA & ABOUT
+  Local Projects       /chosen location · inspect
+  Activity             open local receipts
+  Runtime              version · last self-check
 ```
 
-## Content (in vertical order)
+Rows use an icon, word, exact fact, last-check time where meaningful, and one
+safe action. A row never reports only color and never offers a speculative
+“fix all.”
 
-- **Connection health block** — one row per dependency (companion, Notion,
-  Codex, Claude Code): status glyph, fact detail (version/transport/schema
-  validity), inline action (re-test / re-validate / connect pointer)
-- **Controls block** — hotkey (pointer to the browser-native shortcut
-  setting — extensions can't set it), export folder (T2, F-26), layout
-  memory preference
-- **T3 slot** — approval-modes section (S-54; designed on page 67)
-- Footer: version/about, links to activity history and local-data info
+## Health rows and state coverage
+
+| Row | Healthy | Degraded/action-required states | Allowed action |
+| --- | --- | --- | --- |
+| Runtime transport | Connected; negotiated protocol version. | Unreachable, restarting, malformed frame, protocol incompatible. | Re-test; open Desktop repair/update. |
+| Host pairing | This extension/browser is paired to the named Runtime. | Required, revoked, host identity changed. | Start/revoke pairing in Desktop. |
+| Project store | Selected Project readable; current revision/schema known. | No Project selected, locked, missing, unreadable, migration required, recovery running. | Choose/locate, inspect, explicitly migrate or recover. |
+| Capture safeguards | Guard policy loaded; optional-origin permissions reported. | Current page blocked, permission declined, batch/content limit reached. | View reason; change selection/request only needed origin. |
+| Local policy | Policy version loaded and enforceable. | Policy unavailable, corrupt, or request denied. | Inspect reason; repair policy only through its approved flow. |
+| Grants | Current active grants summarized by capability/scope/expiry. | Required, expired, revoked, or no longer matches request. | Review a new exact request; revoke an active grant. |
+| Egress routes | Local route and explicitly configured remote routes described separately. | Remote network unavailable, endpoint rejected, egress blocked by policy. | Diagnose route or request scoped grant; never enter credentials in a host UI. |
+| Executors/providers | Installed local executor/version; optional remote executor availability. | Not configured, unauthenticated, rate limited, invalid response. | Open executor setup/diagnostic; choose another route only on a new Run. |
+| Run recovery | No stranded Runs, or active durable count is shown. | Attention required after timeout, cancellation, result validation, or recovery. | Open the exact Run; user chooses retry/cancel/discard. |
+| Activity/audit | Local receipt store readable. | History unavailable/corrupt or retention action pending. | Open details; run explicit repair. |
+| Updates | Host and Runtime compatibility known. | Update available, compatibility block. | Update named component; no silent protocol downgrade. |
 
 ## States
 
-- **S-39 all-healthy** — as drawn; calm, glanceable.
-- **Degraded rows** — any row in error links to its recovery surface (page
-  00 for auth, 01 for schema, 41 for system states); the row itself shows
-  the fact ("schema drifted: Sources missing 'Health'").
-- **Re-test / re-validate in flight** — inline spinner on the row only.
-- **Export folder unset** (pre-T2 or never used) — quiet unset state; F-26
-  flows prompt when first needed.
-- **Hotkey conflict** — informational note if Arc reports the shortcut
-  unassigned.
+- **All baseline-local:** Runtime, pairing, and selected Project store are
+  healthy. Optional executors may still be absent; do not label the whole
+  product unhealthy.
+- **No Runtime:** Capture/restore UI states make clear that no Runtime-backed
+  action can proceed. Pairing/installation route is present; user data is not
+  claimed saved.
+- **Paired but store issue:** connection remains healthy while one Project is
+  locked/missing/migrating. Other Projects are not implied broken.
+- **Policy/grant block:** show the capability and scope class that is refused,
+  not a provider-branded error. Provide inspect/request-new-grant, never a
+  toggle that silently broadens scope.
+- **Provider route issue:** distinguish local model unavailable, remote route
+  unreachable, auth/configuration issue, rate limit, and invalid result. Each
+  preserves the Project; only the affected execution route is unavailable.
+- **Recovery in progress:** show last confirmed durable revision/Run state and
+  a bounded check. On failure, route to [40](40-errors-resilience.md).
+- **Multiple issues:** order by action-required > degraded > notice; retain a
+  count and details so a high-priority pairing error does not conceal a store
+  recovery issue.
 
-## UX laws
+## Controls and non-controls
 
-- **Recognition over recall** — the four-row health block answers "why
-  isn't it working?" in one glance, replacing diagnostic memory.
-- **Miller's Law** — three sections max on screen (health / controls /
-  about); T3 adds one.
-- **Jakob's Law** — macOS System Settings register: rows, trailing
-  controls, no cards-in-cards.
+Settings may expose: local Project location/inspection, host pairing state,
+Runtime diagnostics, selected optional executor configuration, explicit grant
+review/revocation, UI preferences, and links to local audit history.
 
-## Do not
+Settings must not expose: browser-history import, persistent all-sites access,
+cookie/password/form-data access, raw secret fields in the extension, a global
+“allow AI” switch, or a cloud sync promise. Egress and credentials stay
+separate from local read/write permissions and are granted per request.
 
-- No settings for the write policy in v1 — the two-tier policy is not
-  user-configurable until F-29 (and then only via page 67's modes).
-- Never bury a failing dependency below the fold — degraded rows float to
-  top.
-- No hotkey capture field (browser owns it) — pointer only.
+## Relationship to global and in-flow state
 
-## Open challenges
-
-- C9: approval-mode section prominence (T3).
-
-## Claude Design prompt
-
-> **Read `./_design-context.md` first** for Dunton background (voice, design
-> register, five principles, accessibility floor, persona). If the app's
-> Claude Design organization is already Published, that context is
-> auto-inherited — this prompt is a delta on top of it.
->
-> **Goal.** One glanceable panel that answers "is everything connected and
-> valid?" with per-dependency facts and inline re-test/re-validate — plus
-> the few real controls (hotkey pointer, export folder, layout memory).
->
-> **Layout.** Full-body sidebar panel per wireframe; sections health →
-> controls → (T3 approval) → about. Drawer variant: two-column settings
-> table.
->
-> **Content.** Health rows: Companion v1.4.2 native-messaging ✓, Notion
-> connected + schema ✓, Codex signed in, Claude Code not signed in (with
-> connect pointer). Controls: hotkey ⌥Space pointer, export folder
-> `~/Sync/dunton`, layout memory toggle. Degraded example: "schema
-> drifted: Sources missing 'Health'".
->
-> **Audience.** Founder mid-diagnosis ("why isn't it working?"). Rows and
-> actions keyboard-operable; status never color-only (glyph + word);
-> VoiceOver reads row = dependency + status + detail.
->
-> **States to design.** S-39 healthy, degraded (each row's error variant),
-> re-test in flight, export-folder unset, hotkey-conflict note, with T3
-> approval section present, both themes.
->
-> **Variations to explore.** 3–5+ distinct takes: (A) settings-rows
-> register as drawn, (B) status-dashboard-first (health as instrument
-> cluster, controls below), (C) diagnostic-timeline (last check, next
-> check, per-row history). Materialize C9's options in the T3 section
-> placement.
->
-> **UX-law anchors.** Recognition over recall (health at a glance); Jakob
-> (System Settings register).
->
-> **Do not.** No write-policy toggles; no hotkey capture field; no buried
-> failures.
->
-> **Iteration affordances.** Chat for structure; inline comments for
-> components.
->
-> **References to attach.** Wireframe above; `../product-spec.md` §4 F-13;
-> page 67 for the S-54 section.
-
-## Cross-references
-
-- Spec §4 F-13, §5.6; architecture §9 (checks)
-- Related pages: 00-first-run-connection, 01-guided-hub-setup, 41-global-status-family, 67-approval-modes
+The compact family in [41](41-global-status-family.md) links here for
+diagnosis. This page tests and repairs dependencies; it does not auto-retry an
+in-flight capture, Run, or Project write. Those recoveries stay on
+[40](40-errors-resilience.md), with the durable receipt recorded in
+[50](50-activity-history.md).

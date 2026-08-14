@@ -1,166 +1,46 @@
 ---
 page: 11-context-pickers
-section: hud-chrome
-traces-to: specs/2026-08-13-sweep-wedge-v2-design.md §User flow 1 (provider chip remembered per window, successor of wedge US-12/US-13), §Decisions 2 (local-first); product/08 (window↔Project binding)
-covers: bound-Project context · per-window provider chip
-status: draft
+section: hud
+traces-to: product/08; features/extension-hud; features/runtime-policy-and-consent
+covers: Project binding, capture target, and future Run context handoff
+status: current
 ---
 
-# 11 — Window Context (Project Binding & Provider Chip)
+# 11 — Context pickers and binding
 
 ## Purpose
 
-The deviation surface for window context. v2 has **no pickers on the happy
-path**: the Project comes from the MVP's window↔Project binding (not a
-picker), and there are no Briefs, so the Brief picker is gone. What remains:
-the bound-Project badge (a status + a route to the MVP's binding surface,
-never a dropdown of destinations) and the **provider chip** — the one true
-picker — remembered per window, local model (Ollama) preselected, agent
-harnesses (Claude Code, Codex) as explicit stronger options.
+Phase 1 has one context decision: which local Project is bound to this Chrome
+window. This is deliberate. The HUD routes binding to Project Home or the side
+panel rather than pretending that a compact overlay is a general destination
+picker. It has no provider/model picker before a Phase-3 Run Grant exists.
 
-## Wireframe — bound-Project badge popover
+## State contract
 
-```text
-┌──────────────────────────────────────────┐
-│ ◪ House          ⚡ Ollama ▾    ⌗  ⚙  ✕  │
-│ ┌──────────────────────────────────────┐ │
-│ │ This window is bound to              │ │
-│ │ ◪ House                              │ │
-│ │ Sweeps capture into this Project.    │ │
-│ │ ────────────────────────────────     │ │
-│ │ ↗ Change binding… (Project Home)     │ │
-│ └──────────────────────────────────────┘ │
-└──────────────────────────────────────────┘
-   Unbound window: badge shows "No Project
-   bound" and the single affordance is the
-   MVP binding flow — sweep stays disabled.
-```
+| State | Trigger and visible state | Preserved data | Actions and recovery | Owner | Accessibility |
+| --- | --- | --- | --- | --- | --- |
+| No binding | New or unassigned window. | No page content; other Project data is unchanged. | Open Project Home; create/select a Project; cancel returns to unbound HUD. | Runtime binding record | Announce “No Project bound”; focus lands on Choose Project. |
+| Choosing Project | Explicit route to durable picker. | Window id and pre-existing Project selection. | Search/select/create only through the approved Project surface; back makes no change. | Runtime Project store | Dialog/page has labelled search and an Escape route. |
+| Binding pending | Person selected a Project. | Requested Project and window id. | Confirm, cancel, or resolve Runtime failure; never bind silently. | Runtime authority | Describe exact Project and window in confirmation. |
+| Bound | HUD shows Project name and re-entry state. | Durable binding plus Project records. | Open Project, capture explicitly, restore Working Set, or change binding. | Runtime Project store | Project badge is a status with a keyboard-accessible Change action. |
+| Rebinding | Person chooses Change binding. | Existing binding remains until confirmation. | Confirm replacement; cancel retains old binding. | Runtime authority | Warn that capture goes to the new Project; do not use color alone. |
+| Stale/missing Project | Binding points to unavailable/migrated local Project. | Binding id and recoverable Project metadata. | Repair by locate/import/select; no capture until resolved. | Runtime recovery | Error identifies the affected Project and recovery route. |
+| Future Run context | Phase-3 feature gate is on and selected Resources exist. | Project id, exact Resource ids, question, proposed executor—not page ambient state. | Continue to grant review on page 22 or return to tray; cancel discards only the pending request. | Runtime Run manager | Summary exposes count and exact selection before approval. |
 
-## Wireframe — provider chip (per-window)
+## Rules
 
-```text
-┌────────────────────────────────────┐
-│ Provider — this window             │
-│ ● ⚡ Ollama (local)      default   │
-│ ○ Claude Code           connected  │
-│ ○ Codex                 connected  │
-│ ──────────────────────────────     │
-│ Local model runs on your machine   │
-│ via the Runtime. Harnesses run     │
-│ through your own CLI sign-in.      │
-│ Remembered for this window.        │
-└────────────────────────────────────┘
-```
-
-## Content (in vertical order)
-
-- Badge popover: bound Project as fact ("Sweeps capture into this
-  Project"), plus a link out to the MVP binding surface — rebinding is not
-  an in-HUD act
-- Provider chip popover: radio semantics; local model listed first and
-  default; per-window memory (changing it sets the window's new default,
-  successor of wedge US-12/US-13)
-- Provider rows carry connection status; a disconnected provider row links
-  to settings/health (pages 00/51) instead of being selectable
-- No Brief picker, no project-suggestion chip — both are wedge-era
-  constructs with no v2 home
-
-## States
-
-- **Badge popover** — open/closed; pure status + one route out.
-- **Unbound window** — badge is the binding affordance; sweep disabled
-  until the MVP flow binds the window.
-- **Provider chip** — open/closed; selection persists per window; the next
-  sweep dispatches with the chosen provider.
-- **Provider disconnected** — row disabled with a reason; links to health.
-- **Re-run context** (from page 31's quality banner) — the chip pre-opens
-  on the stronger options; choosing one re-runs the same sources + question
-  as a new Run, and also becomes the window default.
-
-## UX laws
-
-- **Hick's Law** — one real picker (provider), three honest rows.
-- **Jakob's Law** — standard macOS popover/menu physics.
-- **Tesler's Law** — the binding complexity lives in the MVP flow; the HUD
-  shows only its result.
-- **Postel's Law** — a wrong binding is fixed by leaving to the binding
-  surface, never by a silent in-HUD destination switch.
-
-## Do not
-
-- Never offer a Project dropdown in the HUD — binding changes go through
-  the MVP's window↔Project binding surface only.
-- No Brief picker, no inline-create form — Briefs do not exist in v2.
-- Provider chip never exposes API-key fields — credentials are Runtime
-  brokerage; the extension never sees keys.
-- Never auto-switch provider (e.g. on slowness) — stronger providers are
-  explicit user acts.
-
-## Open challenges
-
-- C3: picker mechanics — popover vs panel takeover vs command palette
-  (now scoped to the provider chip alone).
-- C5: ready-state grammar decides what badge and chip anchor to.
-
-## Claude Design prompt
-
-> **Read `./_design-context.md` first** for Dunton background (voice, design
-> register, five principles, accessibility floor, persona). If the app's
-> Claude Design organization is already Published, that context is
-> auto-inherited — this prompt is a delta on top of it.
->
-> **Goal.** Make window context legible and correctable in ≤2 interactions:
-> the bound Project reads as fact (with one route to change it), and the
-> provider chip switches between a local model and stronger harnesses
-> without ceremony.
->
-> **Layout.** Popovers anchored to the chrome segments of page 10's sidebar;
-> must also work in floating HUD and bottom drawer (drawer: popovers become
-> bottom sheets).
->
-> **Content.** Badge: `House`, "Sweeps capture into this Project", "Change
-> binding… (Project Home)". Unbound: "No Project bound" + binding
-> affordance. Provider rows: `⚡ Ollama (local) — default`, `Claude Code —
-> connected`, `Codex — connected`, with "local model runs on your machine
-> via the Runtime; harnesses run through your own CLI sign-in; remembered
-> for this window".
->
-> **Constraints.** Zero pickers by default — these surfaces exist only for
-> deviation. HUD-primary: both anchor in HUD chrome. Permission-posture
-> honesty: local-vs-harness difference is a real privacy/egress difference —
-> the copy zone must let that read plainly, and credentials never appear in
-> the extension.
->
-> **Audience.** Keyboard-first; arrow-key navigation in the provider list;
-> VoiceOver announces the binding as status ("bound to House"), never as an
-> editable field.
->
-> **States to design.** Badge popover, unbound window, provider chip
-> (default local / harness selected / disconnected row), re-run-with-
-> stronger-provider entry, both themes.
->
-> **Variations to explore.** 3–5+ distinct takes. Materialize C3 for the
-> provider chip: (A) anchored popover as drawn, (B) full-HUD panel
-> takeover, (C) inline segmented control in the chrome row. Explore how
-> hard the local-vs-harness distinction reads (glyph vs grouped sections vs
-> explanatory footer).
->
-> **UX-law anchors.** Hick (one real picker); Tesler (binding complexity
-> absorbed by the MVP flow).
->
-> **Do not.** No Project dropdown; no Brief UI of any kind; no API-key
-> fields; no auto-applied provider switches.
->
-> **Iteration affordances.** Chat for structure; inline comments for
-> components.
->
-> **References to attach.** Wireframes above;
-> `../specs/2026-08-13-sweep-wedge-v2-design.md` §User flow 1,
-> §Architecture (credentials + egress); `../product/08-dunton-for-chrome-mvp.md`
-> (binding); `./_challenges.md` C3.
+- Project binding belongs to the local Runtime and is durable across extension
+  restart. It does not grant any provider, file, browser, or network access.
+- Capture target selection is separate from Project choice. The current page
+  remains unread until a capture action is approved.
+- Provider, model, budget, credential, and egress choices are unavailable in
+  Phase 1. When Runs ship, they are reviewed in the Run Grant flow—not stored
+  in a loose per-window preference.
+- Never present a cloud destination or a second, ambiguous document container
+  here; the local Project is the only destination.
 
 ## Cross-references
 
-- v2 spec §User flow 1, §Decisions 2, §Architecture ⑤; product/08
-- Related pages: 10-hud-layouts, 31-draft-review (re-run entry),
-  51-settings-health
+- [HUD layouts](10-hud-layouts.md)
+- [Run grant and egress review](22-run-grant-and-egress-review.md)
+- [Permissions and egress](../architecture/05-permissions-security-and-egress.md)

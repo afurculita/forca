@@ -1,155 +1,91 @@
-# Dunton — Cross-Cutting Design Challenges
+# Dunton for Chrome — Cross-Cutting Design Questions
 
-Open design decisions with explicit options and trade-offs. **No defaults
-are picked here** — UI/UX challenges (`ui-ux: yes`) are materialized as
-per-option prototype variations in the affected pages' Claude Design
-prompts, so the founder decides by comparing prototypes. Anything labeled
-*(working assumption)* is exactly that.
+These are design explorations, not product-policy decisions. Each variation
+must preserve the authority and recovery rules in the relevant page brief.
 
-Navigation-model exploration (sidebar-primary vs alternatives) lives in
-`README.md` § Primary navigation — architecture §3.1 binds the three-layout
-adaptive chrome, so it is not an open challenge; the challenges below are
-the genuine forks inside that chrome.
+## C1 — HUD geometry
 
----
+**A. Docked overlay** keeps Project context near the browser edge.
+**B. Floating panel** protects page width for reading.
+**C. Narrow drawer** keeps controls reachable on constrained viewports.
 
-## C1 — Within-HUD flow model
+Compare in [10 — HUD layouts](10-hud-layouts.md). All variants must preserve
+the same typed actions, keyboard model, close behavior, and no-injection-until-
+invoked rule.
 
-`ui-ux: yes` · `affects-pages: 10, 30, 31, 32, 33, 34, 40`
+## C2 — Project context selection
 
-How does one 360px column host arm → run → review → confirm?
+**A. Anchored picker** opens from the visible Project name.
+**B. Compact panel takeover** gives room for Project creation and filtering.
+**C. Keyboard-first chooser** accelerates a large Project list.
 
-- **A. Scrolling thread.** Actions append downward; history visible by
-  scrolling up. + Familiar (Zeigarnik-friendly, past states persist);
-  − risks chat-tab resemblance the product explicitly rejects (spec §1),
-  and long drafts push the verbs away.
-- **B. Staged swap.** The body swaps wholesale per phase; back affordance
-  returns. + Maximum space per phase, no scroll archaeology (Hick);
-  − state can feel teleport-y; where did my tray go mid-run?
-- **C. Fixed zones.** Persistent regions (context / tray / action area)
-  change state in place. + Spatial stability (Jakob, muscle memory);
-  − draft review cramped inside a fixed zone; zones idle when unused.
+Compare in [03 — Project Home](03-project-home-and-window-binding.md) and
+[11 — Project context control](11-context-pickers.md). A choice never silently
+rebinds a window.
 
-## C2 — Draft-review information architecture
+## C3 — Capture feedback
 
-`ui-ux: yes` · `affects-pages: 31, 33, 34, 60, 61`
+**A. Inline receipt** keeps the page context visible.
+**B. Side-panel handoff** favors durable Project inspection.
+**C. HUD summary with an explicit “Open Project” route** stays compact.
 
-What leads the cited draft: the synthesis, the evidence, or the write?
+Compare in [04 — Capture](04-capture-resource-and-reentry.md). All variants
+must distinguish captured Resource from live tab and preserve a failed request
+without a partial write.
 
-- **A. Answer-first.** Synthesis, then claims, then proposed write.
-  + Matches "what did we learn?" (serial position); − invites trusting
-  the answer without scanning evidence.
-- **B. Claims-first.** Evidence table leads; answer renders as a
-  synthesis footer. + Forces evidence contact — on-brand for a
-  trust-first tool; − slower to the point on routine sweeps.
-- **C. Write-preview-first.** "This is what would land in Notion";
-  expand for evidence. + Centers the write policy, shortest path to
-  confirm (Doherty); − buries open questions and contradictions.
+## C4 — Working Set restore
 
-## C3 — Picker interaction mechanics
+**A. Checklisted Resources** favors precise selection.
+**B. Compact grouped summary** favors fast routine restoration.
+**C. Full Project view** favors larger or partial restores.
 
-`ui-ux: yes` · `affects-pages: 11`
+Compare in [05 — Working Set restore](05-working-set-restore.md). Every
+variant needs restore target, pop-up/tab failure detail, retry, and cancel.
 
-- **A. Anchored popovers** per chrome segment. + Native macOS feel
-  (Jakob), context stays visible; − three separate mini-UIs.
-- **B. Full-panel takeover** per picker. + Room for filter/create flows;
-  − heavyweight for a 3-item project list.
-- **C. Single command palette** fuzzy-matching projects, Briefs, engines
-  in one field. + Fastest for keyboard users, one mechanism; − hides
-  structure; suggestion chip has no anchor.
+## C5 — Pairing recovery depth
 
-## C4 — Source-tray representation
+**A. Guided Desktop checklist** supports consumer onboarding.
+**B. Inline health row with repair route** supports a mostly-working setup.
+**C. Diagnostic detail drawer** supports version or registration failures.
 
-`ui-ux: yes` · `affects-pages: 20, 21, 34, 63`
+Compare in [02 — Desktop install and pairing](02-desktop-install-and-pairing.md)
+and [51 — Settings and Runtime health](51-settings-health.md). No variant may
+ask for secrets in the extension or imply a silent extension install.
 
-- **A. Vertical list rows.** + Scannable titles, natural remove/inspect
-  targets (Fitts); − 12 rows eat the sidebar.
-- **B. Favicon chip grid.** + Dense, whole tray visible at once; − titles
-  hidden, sensitive flags harder to isolate (Von Restorff strained).
-- **C. Grouped-by-origin accordion.** + Mirrors source-health thinking
-  (manufacturer vs forum), scales past 15 tabs; − one more interaction
-  before removal.
+## C6 — Run Grant review
 
-## C5 — Compact ready-state grammar
+**A. Compact scope card** is efficient for small source sets.
+**B. Source-first review** centers evidence and redaction.
+**C. Full-panel preflight** makes provider, budget, and expiry most explicit.
 
-`ui-ux: yes` · `affects-pages: 10, 11`
+Compare in [22 — Run Grant and egress review](22-run-grant-and-egress-review.md).
+Approval cannot broaden scope; denial and expiry remain first-class states.
 
-The `12 sources · House · Kitchen Flooring · Codex` line.
+## C7 — Cited draft review
 
-- **A. One-line dot-string.** + Minimal, the spec's own phrasing;
-  − four tap targets in one line strain Fitts at 360px.
-- **B. Segmented chips.** + Each segment a clear target/anchor for its
-  picker; − chip-soup risk, visual noise in chrome.
-- **C. Two-row context block.** + Room for badge prominence (identity
-  surfaces deserve weight) and full Brief names; − taller chrome, less
-  page for the drawer.
+**A. Answer-first** leads with the synthesis.
+**B. Claims-first** leads with evidence.
+**C. Provenance rail** keeps answer and source relationships visible together.
 
-## C6 — Confirmation ergonomics
+Compare in [31 — Draft review](31-draft-review.md) and
+[36 — Project review page](36-project-review-page.md). Unsupported claims are
+always visible and an invalid result never exposes save.
 
-`ui-ux: yes` · `affects-pages: 01, 32, 64, 70`
+## C8 — Confirmation ergonomics
 
-How diff + specific-confirmation physically appears.
+**A. Inline confirmation** preserves flow.
+**B. Focused modal** makes a consequential local write unmistakable.
+**C. Full-page review** supports large drafts without truncation.
 
-- **A. Inline stacked card.** + Flow continuity, no context loss;
-  − weakens the "stop and look" moment for material changes.
-- **B. Modal takeover with focus trap.** + Unmistakable specific
-  confirmation (write-policy weight made physical); − modal fatigue on a
-  daily tool breeds reflex-clicking — the exact failure the policy
-  guards against.
-- **C. Side-by-side before/after panes.** + Best diff comprehension;
-  − needs width the sidebar lacks (drawer/floating only).
+Compare in [32 — Confirm and save](32-confirm-save.md). Declining preserves the
+draft; failure never background-retries a save.
 
-## C7 — Onboarding depth
+## C9 — Status density
 
-`ui-ux: yes` · `affects-pages: 00, 01`
+**A. Local inline state** places recovery exactly where work stopped.
+**B. Shared compact status bar** supports broad Runtime health visibility.
+**C. Settings-only diagnostics** keeps routine UI quiet but may hide recovery.
 
-- **A. Full guided checklist.** + Never lost during a 4-dependency
-  terminal setup (Goal-Gradient); − ceremony for a technical founder.
-- **B. Progressive blocking.** Minimal UI; explain each dependency only
-  when first needed. + Fastest to first value; − first sweep hits three
-  sequential blocks — worst possible first impression of reliability.
-- **C. Terminal-first.** One composite command, HUD shows a single
-  status line. + Most respectful of the persona; − opaque when a middle
-  step fails.
-
-## C8 — T3 ambient-signal placement
-
-`ui-ux: yes` · `affects-pages: 10, 62, 65, 66`
-
-Resume banner + related-Brief banner + revisit chips may coincide on one
-HUD open.
-
-- **A. Stacked cards.** + Each signal fully legible with actions;
-  − three cards push the primary verb below the fold — signals start
-  taxing the tool's core act.
-- **B. Single digest strip.** One line ("resume · 1 revisit · related
-  findings ▾") expanding on tap. + Chrome stays calm (Miller);
-  − two interactions to any signal's action.
-- **C. Badge-count popover.** Signals live behind a chrome glyph with a
-  count. + Zero intrusion; − easy to never open; resurfacing loses its
-  moment (the feature's entire value is the moment).
-
-## C9 — Approval-mode visibility
-
-`ui-ux: yes` · `affects-pages: 32, 50, 51, 67`
-
-- **A. Always-visible tag** on every action/receipt state. + Maximum
-  policy honesty (P1); − chrome noise for confirm-everything users who
-  never change modes.
-- **B. On-deviation only.** Tag appears only when a site override or
-  non-default mode acted. + Signal equals information; − silent-default
-  periods erode the mental model of what "normal" is.
-- **C. Receipt-line only.** Mode recorded in receipts + history, absent
-  from live states. + Cleanest chrome; − user learns which mode acted
-  only after it acted — weakest for Auto trust-building.
-
----
-
-## Non-UI challenges (logged, not prototyped)
-
-- **C10 — Source-index cache scope** (`ui-ux: no`): how much of the
-  Notion source index is cached locally for F-23 URL matching, and its
-  staleness policy. Owner: architecture; affects S-47 accuracy copy only.
-- **C11 — Export filename collisions** (`ui-ux: no`): slug strategy for
-  one-file-per-Brief across projects with duplicate Brief names. Affects
-  S-51 copy only.
+Compare in [40 — Errors and resilience](40-errors-resilience.md),
+[41 — Global status family](41-global-status-family.md), and
+[51 — Settings and Runtime health](51-settings-health.md).

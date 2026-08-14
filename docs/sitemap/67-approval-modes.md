@@ -3,8 +3,16 @@ page: 67-approval-modes
 section: decision-memory
 traces-to: F-29 (Graduated Approval Modes, FQ-4 T3); spec §5.9 S-54, S-55
 covers: S-54, S-55
-status: draft
+status: deferred
+lifecycle: deferred
+successor: ../architecture/05-permissions-security-and-egress.md
+phase: post-3 (policy evolution)
 ---
+
+> **Deferred historical concept — not an implementation contract.** The
+> current platform uses per-capability, time-bounded grants and explicit
+> review. Any simplification into modes must be re-derived after those
+> Runtime-enforced controls exist.
 
 # 67 — Graduated Approval Modes
 

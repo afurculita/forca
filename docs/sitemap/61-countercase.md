@@ -3,8 +3,14 @@ page: 61-countercase
 section: decision-memory
 traces-to: F-18 (Countercase); spec §5.7 S-41
 covers: S-41
-status: draft
+status: deferred
+lifecycle: deferred
+successor: ../roadmap/00-implementation-sequence.md#phase-6--browser-runs-and-bounded-automation
+phase: 6 (optional Project Run)
 ---
+
+> **Deferred historical concept — not an implementation contract.** Re-derive
+> only after Phase 3 reviewed Runs and Phase 6 Project synthesis work exist.
 
 # 61 — Countercase
 

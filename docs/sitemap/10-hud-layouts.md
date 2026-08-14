@@ -1,179 +1,70 @@
 ---
 page: 10-hud-layouts
-section: hud-chrome
-traces-to: specs/2026-08-13-sweep-wedge-v2-design.md §User flow 1 (Summon) + 4 (Progress), §Scope (HUD-first invocation); product/08 (HUD-primary surface, window↔Project binding)
-covers: compact ready line · three HUD geometries · in-flight chrome
-status: draft
+section: hud
+traces-to: product/08; features/extension-hud; roadmap phase 1
+covers: user-summoned Project HUD and its Phase-1 states
+status: current
 ---
 
-# 10 — HUD Layouts & Compact Ready State
+# 10 — HUD layouts and Project continuity
 
 ## Purpose
 
-The primary surface (2026-08-13 decision). One hotkey opens an adaptive HUD
-whose three layouts — docked right sidebar (default), floating compact
-panel, bottom drawer — share identical controls and one persistent chrome:
-bound Project, source count, provider chip. Invoke, tray, question, and Run
-progress live here. Review does **not** — the side panel owns it (page 31).
-The compact ready state makes the routine sweep a zero-picker act: the
-Project comes from the MVP's window↔Project binding, the provider chip is
-remembered per window.
+The HUD is the primary, temporary control surface for Dunton for Chrome. It
+helps a person identify the Project bound to this window, capture the current
+page, and resume or restore a Working Set. It is **not** an ambient collector,
+provider picker, chat surface, or Run review. Provider choice and Sweep appear
+only when the Phase-3 Run capability is enabled.
 
-## Wireframe — docked sidebar over host page (~360px)
+## Layout contract
 
-```text
-┌──────────────────────────────┬──────────────────────────────────────────┐
-│                              │ ◪ House          ⚡ Ollama ▾    ⌗  ⚙  ✕  │
-│   host webpage               ├──────────────────────────────────────────┤
-│   (flooring retailer)        │ House (this window) · 12 sources         │
-│                              │ ▤ 12 tabs · 2 held · 96 KB      [expand] │
-│                              ├──────────────────────────────────────────┤
-│                              │ ┌ question (optional) ─────────────────┐ │
-│                              │ │ empty = "synthesize what these       │ │
-│                              │ │ pages say"                           │ │
-│                              │ └──────────────────────────────────────┘ │
-│                              │ ╔══════════════════════════════════════╗ │
-│                              │ ║ ⏎  Sweep window                      ║ │
-│                              │ ╚══════════════════════════════════════╝ │
-│                              │ (Run state line replaces the verb when   │
-│                              │  a Run exists — page 30; finished        │
-│                              │  drafts hand off to the side panel,      │
-│                              │  page 31)                                │
-└──────────────────────────────┴──────────────────────────────────────────┘
-```
-
-## Wireframe — floating HUD (~380×480) · bottom drawer
+Use one semantic control set in three responsive presentations: a right dock
+on wide pages, a floating panel when the person chooses it, and a bottom drawer
+on narrow pages. The page remains usable behind the overlay. The chrome is:
 
 ```text
-      ┌────────────────────────────┐   ┌──────────────────────────────────┐
-      │ ◪ House    ⚡ Ollama ▾ ⣿ ✕ │   │        host webpage (narrow)     │
-      │ House · 12 src · 2 held    │   ├──────────────────────────────────┤
-      │ ┌ question (optional) ───┐ │   │ ◪ House · 12 src · ⚡ Ollama  ✕  │
-      │ └────────────────────────┘ │   │ ┌ question (optional) ─────────┐ │
-      │ ╔════════════════════════╗ │   │ ╚══════════════════════════════╝ │
-      │ ║ ⏎ Sweep window         ║ │   │ ║ ⏎ Sweep window               ║ │
-      │ ╚════════════════════════╝ │   │ ╚══════════════════════════════╝ │
-      └────────────────────────────┘   └──────────────────────────────────┘
-        (draggable, page visible)         (tray reflows to chip row)
+Project binding · Runtime health · capture/status · layout · close
 ```
 
-## Content (in vertical order — identical across layouts)
+The body has one current task at a time: bind/rebind, capture, re-entry, or
+recovery. The side panel and New Tab remain the durable places for Project
+selection, history, and recovery. HUD controls call the same typed Runtime
+operations as those surfaces.
 
-- **Chrome row:** bound-Project badge (page 11), provider chip (page 11),
-  layout toggle ⌗, settings ⚙, close
-- **Context line:** `House (this window) · 12 sources` — binding + count;
-  zero pickers on the happy path
-- **Tray summary** (page 20) with expand affordance
-- **Question field (optional):** single field; empty means "synthesize what
-  these pages say" — never a chat composer
-- **Primary verb:** Sweep window — the only verb (v2 decision: one verb;
-  no Ask / Compare / Add / Export rows)
-- **Run state line** whenever a Run exists (page 30), including after
-  close/reopen — Runs are Runtime-owned and durable
+## State contract
 
-## States
+| State | Trigger and visible state | Preserved data | Allowed action and recovery | Owner | Accessibility |
+| --- | --- | --- | --- | --- | --- |
+| Closed | Default; HUD is absent. | None is read or injected. | Toolbar or hotkey opens it. | Extension invocation | Hotkey has an announced shortcut; no hidden focus target. |
+| Connecting | HUD opens while Runtime health is checked. | Current window id and existing binding only. | Wait, open health help, or close; never retry invisibly. | Runtime health | `status` announcement; close remains available. |
+| Unbound | Window has no Project binding. | Page is untouched; any unfinished local draft in other surfaces remains. | “Choose Project” routes to Project Home/side panel; capture is unavailable until bind succeeds. | Project/window binding in Runtime | Explain why capture is unavailable; keyboard route is first action. |
+| Bound ready | Project name, Working Set count, and capture readiness appear. | Project id and window binding; no page body yet. | Capture current page, open Project, restore Working Set, or close. | Runtime Project store | Project name is a labelled status; controls have visible text. |
+| Capturing | Explicit capture request is in progress. | Binding and user-selected request; completed Resources remain durable. | Cancel only before a durable request starts; show each failure and retry explicitly. | Runtime capture pipeline | Progress is announced without stealing focus. |
+| Re-entry | Project was reopened after browser/window restart. | Objective, captured Resources, and Working Set. | Inspect re-entry summary; restore chosen Working Set; do not restore automatically. | Runtime Project store | Restore list has selection counts and keyboard multi-select. |
+| Runtime unavailable | Native Runtime cannot accept the request. | No capture is claimed; current user choices stay in the HUD until closed. | Retry, open connection help, or close. | Runtime/Desktop | Assertive error plus a preservation statement; no color-only error. |
+| Closed by user/navigation | Close, Escape, navigation, or document teardown. | Durable Project records and in-flight Runtime work; no page listeners. | Reinvoke after navigation; recovery surfaces show durable results. | Extension lifecycle | Escape closes; focus returns to invoking control when possible. |
 
-- **Docked sidebar** — default on comfortable viewports.
-- **Floating HUD** — user-toggled when page width matters; draggable;
-  remembers position per window.
-- **Bottom drawer** — automatic at narrow-viewport breakpoint; controls
-  reflow horizontally, tray becomes a horizontal chip row.
-- **Compact ready** — window is bound to a Project and a provider is
-  remembered: zero pickers needed.
-- **Unbound window** — no window↔Project binding yet: the context line
-  becomes the MVP's binding affordance ("Bind this window to a Project"),
-  not a picker stack; sweep disabled until bound.
-- **Run in flight** — chrome shows the durable Run state (page 30) even
-  after close/reopen; a finished draft points at the side panel (page 31),
-  the HUD never renders the review itself.
+## Guardrails
 
-## UX laws
+- Injection occurs only after toolbar or hotkey invocation. It is removed on
+  close, Escape, and navigation; no background content script or persistent
+  host permission is introduced.
+- The resting HUD never reads page text, cookies, history, form values, or
+  credentials. Capture remains an explicit action.
+- A bound window is a convenience mapping, not a Project identity or browser
+  Profile. A captured Resource is durable; a live tab is not.
+- Phase-1 HUD must not display an available model/provider, Sweep action,
+  draft, or external destination. Those require a reviewed Run Grant.
 
-- **Jakob's Law** — sidebar behaves like a macOS/Arc panel; drawer like a
-  sheet; nothing invents novel window physics.
-- **Miller's Law** — ≤5 persistent chrome elements.
-- **Hick's Law** — exactly one verb; the question field is optional, not a
-  second decision.
-- **Fitts's Law** — the verb is the largest, nearest target; hotkey
-  bypasses pointing entirely.
-- **Serial position** — context first (binding), Run state last.
+## Handoff
 
-## Do not
-
-- The HUD never resizes or reflows the host page beyond the sidebar dock —
-  the page is the protagonist.
-- No layout may hide the chrome elements (binding, provider, tray summary,
-  Run state).
-- No free-form prompt box as the primary surface — one verb plus an
-  optional question, not chat.
-- Never render draft review inside the HUD — review is the side panel's
-  job (surface decision 5, v2 spec).
-
-## Open challenges
-
-- C1: within-HUD flow model — thread vs wizard vs zones.
-- C5: compact ready-state grammar — one-line vs chips vs two-row.
-
-## Claude Design prompt
-
-> **Read `./_design-context.md` first** for Dunton background (voice, design
-> register, five principles, accessibility floor, persona). If the app's
-> Claude Design organization is already Published, that context is
-> auto-inherited — this prompt is a delta on top of it.
->
-> **Goal.** Design the resting home of a research HUD that opens by hotkey
-> over any webpage and lets a routine sweep start with zero picker
-> interactions — Project bound to the window, provider remembered.
->
-> **Layout.** All three geometries with identical controls: docked right
-> sidebar ~360px (primary — wireframe is ground truth), floating ~380×480
-> draggable panel, full-width bottom drawer (~40% height). Show each overlaid
-> on a realistic host page (flooring retailer / engineering blog).
->
-> **Content.** Chrome: bound Project `House`, provider chip `⚡ Ollama`
-> (local), layout toggle, settings, close. Context line `House (this
-> window) · 12 sources`. Tray summary `12 tabs · 2 held · 96 KB`. Optional
-> question field with empty-state hint "synthesize what these pages say".
-> One verb: `Sweep window`. Run state line for the in-flight case.
->
-> **Constraints.** HUD is the primary surface: invoke, tray, question, and
-> progress live here; review never does (side panel). Permission-posture
-> honesty: the HUD reads nothing until Sweep is invoked — the resting state
-> must not imply ambient page reading; held-tab counts are shown, never
-> silently dropped. One verb only; no secondary verb rows.
->
-> **Audience.** Keyboard-first founder-persona. Everything reachable by
-> keyboard; focus order = context → tray → question → verb; VoiceOver
-> landmark per chrome region.
->
-> **States to design.** Docked, floating, drawer, compact-ready, unbound
-> window (binding affordance, not pickers), Run-in-flight chrome,
-> draft-ready handoff to side panel, both themes (dark primary).
->
-> **Variations to explore.** 3–5+ distinct takes. Materialize C1 as
-> variations: (A) single scrolling thread where states append downward,
-> (B) stepped stage that swaps content per phase, (C) fixed zones
-> (context / tray / action) with in-place state changes. Materialize C5:
-> (A) one-line dot-separated string, (B) segmented tappable chips, (C)
-> two-row context block. Cross at least two C1 × C5 combinations.
->
-> **UX-law anchors.** Miller (≤5 chrome elements); Fitts (single-verb
-> dominance); Jakob (native panel physics).
->
-> **Do not.** No chat-style input as home; no hiding chrome elements per
-> layout; no host-page interference beyond the dock; no review content in
-> the HUD; no implied ambient capture.
->
-> **Iteration affordances.** Chat for structure; inline comments for
-> components.
->
-> **References to attach.** Wireframes above;
-> `../specs/2026-08-13-sweep-wedge-v2-design.md` §User flow, §Architecture;
-> `./_challenges.md` C1, C5.
+For Phase 3, the same layout gains a clearly gated Run entry state only after
+the Runtime policy-and-consent gate and the Sweep feature are enabled. It must
+show the selected Resources and grant review before any model or network action.
 
 ## Cross-references
 
-- v2 spec §User flow 1 + 4, §Architecture ①; product/08 (HUD-primary,
-  window↔Project binding)
-- Related pages: 11-context-pickers, 20-source-tray, 30-sweep-flow,
-  31-draft-review
+- [Chrome MVP](../product/08-dunton-for-chrome-mvp.md)
+- [Extension HUD charter](../features/extension-hud/README.md)
+- [Project context picker](11-context-pickers.md)
+- [Source tray](20-source-tray.md)

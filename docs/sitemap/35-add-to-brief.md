@@ -4,9 +4,12 @@ section: action-flow
 traces-to: F-16 (Add to Brief, T2; `add_to_brief` contract ID per FQ-2); spec §5.4 S-32
 covers: S-32
 status: superseded
+lifecycle: superseded
+successor: ../product/08-dunton-for-chrome-mvp.md and ../specs/2026-08-13-sweep-wedge-v2-design.md
+phase: 1 capture; phase 3 explicit artifact save
 ---
 
-> **Superseded — Briefs no longer exist in sweep-wedge v2**
+> **Superseded historical concept — not an implementation contract. Briefs no longer exist in sweep-wedge v2**
 > ([specs/2026-08-13-sweep-wedge-v2-design.md](../specs/2026-08-13-sweep-wedge-v2-design.md));
 > the explicit-append value is carried by capture-all-swept-pages (page 20)
 > plus the confirm-and-save flow (page 32).
