@@ -77,3 +77,11 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
   (voice register, accent, third theme, vibrancy, C1×C5 coupling) resolve
   in-canvas. On export return, Phase 4 synthesizes DESIGN.md +
   packages/design-systems/src/dunton/ + prototype.
+
+## 2026-08-14T10:25:00+03:00 — re-derived: wedge PRD superseded by v2 spec
+
+- Platform pivot (ADR-0002/0003/0007, 2026-08-12) + wedge-rederivation item (2026-08-13) resolved this item's fate: re-brainstormed on platform rails per founder direction, not resumed
+- Founder brainstorm (2026-08-13/14) produced the approved v2 design spec: apps/dunton/docs/specs/2026-08-13-sweep-wedge-v2-design.md — identity = RS-1/RS-2 cited synthesis, one verb, HUD→side-panel→page surfaces, capture-all, local-first gateway Runs, confirm-before-save
+- PRD.md (36 stories) + issues/ (16 parked) are historical; FQ decisions carried via the rederivation disposition table; salvage (spike, sitemap briefs, Claude Design package) live inputs to v2
+- Sitemap re-derived (7 pages + new 36; 33/34 deferred, 35 superseded); Claude Design project uploads/ synced with v2 briefs + spec
+- Phase reset L2.backlog → L1.specify (v2 spec = the specify artifact); design-track blocker cleared; implementation parked until roadmap Phase 3
