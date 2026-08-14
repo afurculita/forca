@@ -1,5 +1,11 @@
 # Dunton Foundation Implementation Plan
 
+> **Historical execution record — completed 2026-08-07.** This plan preserves
+> the original foundation migration in its then-current file layout. It is not
+> current implementation guidance. Use the [Dunton Project Constitution](../DUNTON.md),
+> [current implementation sequence](../roadmap/00-implementation-sequence.md),
+> and [research-copilot archive](../archive/research-copilot/README.md) instead.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Establish Dunton as a concept-stage standalone app and co-locate its approved product, architecture, discovery, roadmap, and workspace catalog references.
