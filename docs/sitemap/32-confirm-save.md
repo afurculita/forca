@@ -1,97 +1,114 @@
 ---
 page: 32-confirm-save
 section: action-flow
-traces-to: F-06 (Write Policy), F-12 (duplicates); spec §5.4 S-23, S-24, S-25, S-26
-covers: S-23, S-24, S-25, S-26
+traces-to: specs/2026-08-13-sweep-wedge-v2-design.md §User flow 6 (Save — explicit confirm, always), §Data model (syn_ artifact: Run id · provider chain · question · source Resource links), §Error handling (save fails)
+covers: explicit confirm · synthesis artifact provenance · save receipt
 status: draft
 ---
 
-# 32 — Confirm, Receipts & Save Success
+# 32 — Confirm & Save (Synthesis Artifact)
 
 ## Purpose
 
-The write-policy moment. Exact source appends may auto-save (with a
-receipt); generated synthesis shows a diff and requires specific
-confirmation; duplicates prompt a choice; success ends with Notion links.
-This is the product's peak-end — the design must make "nothing lands
-unreviewed" feel effortless, not bureaucratic.
+The write moment. v2 confirms **always** — review-before-write with no
+approval-mode loosening. Two honest tiers, both factual: the swept pages
+were already captured as Project Resources at dispatch (a receipt, not a
+question), and the Synthesis artifact (`syn_…`) needs this explicit
+confirmation. The saved artifact records provenance — Run id, provider
+chain (requested → actually used), question, links to every source
+Resource — and the receipt points at the Project, nowhere else.
 
-## Wireframe — diff + confirm (S-23) → save success (S-26)
+## Wireframe — confirm → save success (side panel)
 
 ```text
 ┌──────────────────────────────────────────┐
-│ Confirm write → Kitchen Flooring         │
+│ Confirm save → House                     │
 ├──────────────────────────────────────────┤
-│ AUTO-SAVED (exact sources)          ✓12  │
-│ 12 source rows appended · receipt ▸      │
+│ CAPTURED AT SWEEP                   ✓12  │
+│ 12 Resources already in House · list ▸   │
 ├──────────────────────────────────────────┤
-│ NEEDS YOUR CONFIRMATION      ⟨generated⟩ │
-│ ┌ Brief: Conclusion ───────────────────┐ │
-│ │ − (empty)                            │ │
-│ │ + Engineered oak viable over UFH if  │ │
-│ │ + board ≤15mm; herringbone TBD       │ │
-│ ├ Brief: Open questions ───────────────┤ │
-│ │ + UFH compat for herringbone range   │ │
+│ SYNTHESIS — NEEDS YOUR CONFIRMATION      │
+│ ┌──────────────────────────────────────┐ │
+│ │ ⟨generated⟩ answer · 8 claims        │ │
+│ │ (1 uncited — will save flagged)      │ │
+│ │ · 2 open questions                   │ │
+│ ├ provenance ──────────────────────────┤ │
+│ │ Run rn_7c21 · Ollama (as requested)  │ │
+│ │ Question: "oak over UFH?"            │ │
+│ │ Sources: 12 Resource links           │ │
 │ └──────────────────────────────────────┘ │
 │ ╔══════════════════════════════════════╗ │
-│ ║ [ Confirm & write ]  [ Edit ] [ ✕ ]  ║ │
+│ ║ [ Confirm & save ]  [ Edit ] [ ✕ ]   ║ │
 │ ╚══════════════════════════════════════╝ │
 ├──────────────────────────────────────────┤
-│ ── after write ──                        │
-│ ✓ Saved to Kitchen Flooring              │
-│   12 sources · 1 conclusion · 1 question │
-│   ↗ Open Brief in Notion   ▸ history     │
+│ ── after save ──                         │
+│ ✓ Saved to House · syn_9f4a              │
+│   1 synthesis · 12 linked Resources      │
+│   ↗ Open in Project    ▸ history         │
 └──────────────────────────────────────────┘
 ```
 
 ## Content (in vertical order)
 
-- Destination header (Brief name always visible — never confirm into the
+- Destination header (Project name always visible — never confirm into the
   void)
-- **Auto-append receipt (S-24):** count + expandable list of exact source
-  rows already written, each with its Notion link; labeled as policy
-  ("exact sources auto-save")
-- **Diff block (S-23):** per-Brief-property diff (− existing / + proposed),
-  generated register; Confirm & write / Edit / dismiss
-- **Duplicate prompt (S-25):** inline row-level choice — "bank.com already
-  in this Brief: link existing ● / add new capture ○"
-- **Save success (S-26):** counts of what landed, Open-in-Notion link,
+- **Capture receipt:** count + expandable list of Resources captured at
+  dispatch, each linking to its Resource in the Project; labeled as what
+  already happened ("captured at sweep"), not as a pending decision
+- **Confirmation block:** the exact artifact to be written — answer, claim
+  count with uncited count called out ("will save flagged"), open
+  questions — plus its provenance panel: Run id, provider chain
+  (requested → actually used, e.g. after a re-run), question, source
+  Resource links
+- Actions: Confirm & save / Edit (inline text edit of the answer and
+  claims before confirm) / dismiss (draft persists)
+- **Save success:** artifact id, what landed, Open-in-Project link,
   activity-history link
 
 ## States
 
-- **S-23 diff + confirm** — required for any generated/material write; Edit
-  drops into inline text edit of the proposed addition before confirm.
-- **S-24 auto-append receipt** — appears even when nothing needs
-  confirmation (pure add_to_brief case, page 35).
-- **S-25 duplicate resolution** — per-source; choices remembered for the
-  batch, never globally.
-- **S-26 save success** — terminal; quiet, factual, linked. In Auto
-  approval mode (T3, page 67), S-26 carries the mode indicator (S-55).
-- **Confirm declined** — draft persists (F-12); nothing half-written.
+- **Confirm** — required for every synthesis save, no exceptions (v2 keeps
+  a single approval posture; graduated modes are a platform successor,
+  out of scope).
+- **Capture receipt** — always present after a sweep; expanding shows
+  per-Resource rows.
+- **Uncited claims present** — the confirmation block names the count;
+  saving stores them flagged; confirm is not blocked.
+- **Save success** — terminal; quiet, factual, linked into the Project.
+- **Confirm declined** — draft persists (side panel keeps it recoverable);
+  nothing half-written.
+- **Save fails / Runtime down** — draft retained locally with an explicit
+  Retry; never background replay; Runtime health indicator per the MVP
+  recovery flow (v2 §Error handling).
 
 ## UX laws
 
-- **Peak-End** — S-26 is the end of every successful session; it should be
+- **Peak-End** — save success ends every successful session; it should be
   the most polished 80px in the product.
-- **Tesler's Law** — the two-tier policy is complex; the UI shows only its
-  result: "already saved (exact)" vs "needs you (generated)".
-- **Hick's Law** — exactly one primary action per confirm block.
-- **Von Restorff** — the diff's + lines are the visual event.
+- **Tesler's Law** — the capture-at-dispatch vs confirm-to-save split is
+  policy complexity; the UI shows only its result: "already in your
+  Project (captured)" vs "needs you (synthesis)".
+- **Hick's Law** — exactly one primary action in the confirm block.
+- **Von Restorff** — the uncited-count callout is the visual event inside
+  the confirmation block.
 
 ## Do not
 
-- Never blend auto-saved and needs-confirmation content into one list —
-  the policy boundary is the design (F-06).
-- No "confirm all" that spans multiple material changes without showing
-  each diff.
-- No celebration animation on S-26 — a receipt, not a reward (voice).
-- Delete/move/share/publish controls never appear (spec §6).
+- Never blend the capture receipt and the confirmation block into one
+  list — captured-fact vs pending-decision is the design.
+- No save path that skips this confirm — v2 has no auto-save for
+  generated content and no approval-mode loosening.
+- No celebration animation on success — a receipt, not a reward (voice).
+- Receipts and links point at the Project (and history) only — no
+  third-party destinations, no Notion.
+- Never trim the provenance panel to "looks cleaner" — Run id, provider
+  chain, question, and Resource links are the artifact's credibility.
 
 ## Open challenges
 
-- C6: confirmation ergonomics — modal vs inline card vs side-by-side.
-- C9: approval-mode visibility on receipts and confirms.
+- C6: confirmation ergonomics — inline card vs modal vs side-by-side.
+- New: Edit scope — how much of a cited draft is editable before the
+  citations stop being honest? (Editing claim text vs answer only.)
 
 ## Claude Design prompt
 
@@ -100,47 +117,57 @@ unreviewed" feel effortless, not bureaucratic.
 > Claude Design organization is already Published, that context is
 > auto-inherited — this prompt is a delta on top of it.
 >
-> **Goal.** Make the write-policy boundary physically visible: exact
-> sources already saved with receipts, generated changes confirmed via
-> diff, duplicates resolved inline — ending in a quiet, linked receipt.
+> **Goal.** Make the save moment physically legible: Resources already
+> captured (receipt), synthesis awaiting explicit confirmation (with full
+> provenance), ending in a quiet receipt that points into the Project.
 >
-> **Layout.** Sidebar flow continuing from page 31; three stacked zones
-> (auto-saved / needs-confirmation / result) per wireframe. Drawer
-> adaptation with the diff as the expanded zone.
+> **Layout.** Side-panel flow continuing from page 31; three stacked zones
+> (capture receipt / confirmation block / result) per wireframe. Page 36
+> reuses the same confirm block at full width — design it as a portable
+> unit.
 >
-> **Content.** `Saved to Kitchen Flooring · 12 sources · 1 conclusion · 1
-> question`; property-level diff (Conclusion, Open questions); duplicate
-> row "bank.com already in this Brief — link existing / add new capture";
-> Open-in-Notion + history links.
+> **Content.** `Confirm save → House`; capture receipt `12 Resources
+> already in House`; confirmation block with `answer · 8 claims (1 uncited
+> — will save flagged) · 2 open questions` and provenance `Run rn_7c21 ·
+> Ollama (as requested) · question · 12 Resource links`; success `Saved to
+> House · syn_9f4a · Open in Project · history`.
+>
+> **Constraints.** Explicit confirm always — design no fast path around
+> it, and no approval-mode UI. Permission-posture honesty: the capture
+> receipt is a statement of what already happened at dispatch — it must
+> read as fact, not as something being asked now; uncited flags survive
+> into the saved artifact visibly. All links point at the Project.
 >
 > **Audience.** User at decision fatigue's end — minimize reading, never
-> minimize control. Diff readable at 360px; confirm keyboard-submittable;
-> VoiceOver reads diff as "removing… adding…".
+> minimize control. Confirm keyboard-submittable; VoiceOver reads the
+> uncited count and the provenance summary; readable at 360px.
 >
-> **States to design.** S-23 (first-write empty-diff and change-diff
-> variants), S-24, S-25, S-26, confirm-declined, edit-before-confirm, Auto-
-> mode receipt with S-55 indicator, both themes.
+> **States to design.** Confirm (clean and with-uncited variants), capture
+> receipt expanded, edit-before-confirm, confirm-declined, save success,
+> save-failed with Retry + Runtime health, both themes.
 >
 > **Variations to explore.** 3–5+ distinct takes. Materialize C6: (A)
 > inline stacked card as drawn, (B) modal takeover with focus trap, (C)
-> side-by-side before/after panes (drawer/wide only). Materialize C9 on
-> S-26: mode always visible vs only-on-deviation vs tucked in history.
-> Explore diff grammars: unified +/− vs property cards vs annotated
-> preview.
+> side-by-side artifact/provenance panes (page-36/wide only). Explore
+> provenance treatments: collapsed line vs fact table vs timeline. Explore
+> receipt grammars for success: single line vs mini-card with Resource
+> count.
 >
-> **UX-law anchors.** Peak-End (S-26); Tesler (policy complexity absorbed
-> into two labeled zones).
+> **UX-law anchors.** Peak-End (save success); Tesler (two labeled zones
+> absorb the policy split).
 >
-> **Do not.** No merged auto/confirm lists; no batch-confirm without
-> per-diff visibility; no confetti.
+> **Do not.** No merged receipt/confirm lists; no skippable confirm; no
+> confetti; no non-Project destinations; no hidden provenance.
 >
 > **Iteration affordances.** Chat for structure; inline comments for
 > components.
 >
-> **References to attach.** Wireframe above; `../architecture.md` §3.3
-> write-policy table; `./_challenges.md` C6, C9.
+> **References to attach.** Wireframe above;
+> `../specs/2026-08-13-sweep-wedge-v2-design.md` §User flow 6, §Data
+> model, §Error handling; `./_challenges.md` C6.
 
 ## Cross-references
 
-- Spec §4 F-06, §5.4; architecture §3.3
-- Related pages: 31-draft-review, 35-add-to-brief, 50-activity-history, 67-approval-modes
+- v2 spec §User flow 6, §Data model, §Architecture ⑦, §Error handling
+- Related pages: 31-draft-review, 36-project-review-page,
+  50-activity-history

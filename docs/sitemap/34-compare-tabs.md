@@ -3,8 +3,12 @@ page: 34-compare-tabs
 section: action-flow
 traces-to: F-15 (Compare Selected Tabs, T2); spec §5.4 S-30, S-31 (S-27 reserved state shared with page 33)
 covers: S-30, S-31
-status: draft
+status: deferred
 ---
+
+> **Deferred — not in sweep-wedge v2** (Approach A,
+> [specs/2026-08-13-sweep-wedge-v2-design.md](../specs/2026-08-13-sweep-wedge-v2-design.md));
+> tray-narrowing + a comparative question covers compare.
 
 # 34 — Compare Selected Tabs
 
