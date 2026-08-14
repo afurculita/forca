@@ -1,70 +1,106 @@
 ---
 page: 10-hud-layouts
 section: hud
-traces-to: product/08; features/extension-hud; roadmap phase 1
-covers: user-summoned Project HUD and its Phase-1 states
+traces-to: product/08; product/10; features/extension-hud; roadmap phase 1
+covers: user-summoned Project workbench, its Phase-1 states, and the gated Run handoff
 status: current
 ---
 
-# 10 — HUD layouts and Project continuity
+# 10 — HUD layouts and Project workbench
 
 ## Purpose
 
-The HUD is the primary, temporary control surface for Dunton for Chrome. It
-helps a person identify the Project bound to this window, capture the current
-page, and resume or restore a Working Set. It is **not** an ambient collector,
-provider picker, chat surface, or Run review. Provider choice and Sweep appear
-only when the Phase-3 Run capability is enabled.
+The HUD is Dunton for Chrome's primary, temporary **Project workbench**. It
+should feel powerful from the first open because it puts the bound Project's
+objective, durable context, re-entry facts, and safe next actions in one
+place—not because it becomes an unrestricted browser chatbot.
+
+It is user-summoned, uses the same typed Runtime operations as the side panel
+and New Tab, and disappears cleanly. A rich HUD means **durable Project and
+Runtime context**, never ambient page, account, history, or provider context.
+
+## Phase-1 workbench contract
+
+When a window is bound, the HUD may show only Runtime-confirmed, local facts:
+
+- Project name and objective;
+- device-local window-binding fact and Runtime health;
+- captured-Resource and Working Set counts, plus the re-entry next action;
+- the latest relevant local capture or restore receipt, if one exists; and
+- explicit actions: capture the current page, open the selected-tab capture
+  chooser, restore a chosen Working Set, open the Project, or change Project.
+
+The **next-step rail** groups those actions under the Project objective. It is
+not a free-form AI composer in Phase 1. A current-page title/origin may appear
+only inside the explicit capture confirmation; the resting workbench does not
+extract or display page body text.
+
+Empty Project context is a first-class, truthful state: show that no Resources
+or Working Set exist yet and route to explicit capture. Do not invent a
+summary, recommendation, recent browsing list, or model capability.
 
 ## Layout contract
 
-Use one semantic control set in three responsive presentations: a right dock
-on wide pages, a floating panel when the person chooses it, and a bottom drawer
-on narrow pages. The page remains usable behind the overlay. The chrome is:
+The same semantic control set has three responsive presentations: a compact
+right dock or expandable floating workbench on wide pages, and a bottom drawer
+on narrow pages. The page remains usable behind the overlay. The workbench
+hierarchy is:
 
 ```text
-Project binding · Runtime health · capture/status · layout · close
+Project identity + Runtime health + layout + close
+Project objective + re-entry / local receipt
+Durable context: captured Resources + Working Set
+Next-step rail: Capture · Select tabs · Resume · Open / change Project
 ```
 
-The body has one current task at a time: bind/rebind, capture, re-entry, or
-recovery. The side panel and New Tab remain the durable places for Project
-selection, history, and recovery. HUD controls call the same typed Runtime
-operations as those surfaces.
+One Runtime operation may be pending at a time, but the Project snapshot stays
+visible around it. The side panel and New Tab remain the durable places for
+Project selection, full history, repair, and large review. The HUD never gains
+a second authority or data store merely because it is larger.
+
+For a composition-led visual alternative, compare the proposed
+[10b — Project workbench variant](10b-hud-project-workbench.md). It may vary
+layout density and the treatment of a future intent slot, but cannot override
+this page's state, authority, or Phase-1 boundaries.
 
 ## State contract
 
 | State | Trigger and visible state | Preserved data | Allowed action and recovery | Owner | Accessibility |
 | --- | --- | --- | --- | --- | --- |
-| Closed | Default; HUD is absent. | None is read or injected. | Toolbar or hotkey opens it. | Extension invocation | Hotkey has an announced shortcut; no hidden focus target. |
-| Connecting | HUD opens while Runtime health is checked. | Current window id and existing binding only. | Wait, open health help, or close; never retry invisibly. | Runtime health | `status` announcement; close remains available. |
-| Unbound | Window has no Project binding. | Page is untouched; any unfinished local draft in other surfaces remains. | “Choose Project” routes to Project Home/side panel; capture is unavailable until bind succeeds. | Project/window binding in Runtime | Explain why capture is unavailable; keyboard route is first action. |
-| Bound ready | Project name, Working Set count, and capture readiness appear. | Project id and window binding; no page body yet. | Capture current page, open Project, restore Working Set, or close. | Runtime Project store | Project name is a labelled status; controls have visible text. |
-| Capturing | Explicit capture request is in progress. | Binding and user-selected request; completed Resources remain durable. | Cancel only before a durable request starts; show each failure and retry explicitly. | Runtime capture pipeline | Progress is announced without stealing focus. |
-| Re-entry | Project was reopened after browser/window restart. | Objective, captured Resources, and Working Set. | Inspect re-entry summary; restore chosen Working Set; do not restore automatically. | Runtime Project store | Restore list has selection counts and keyboard multi-select. |
-| Runtime unavailable | Native Runtime cannot accept the request. | No capture is claimed; current user choices stay in the HUD until closed. | Retry, open connection help, or close. | Runtime/Desktop | Assertive error plus a preservation statement; no color-only error. |
-| Closed by user/navigation | Close, Escape, navigation, or document teardown. | Durable Project records and in-flight Runtime work; no page listeners. | Reinvoke after navigation; recovery surfaces show durable results. | Extension lifecycle | Escape closes; focus returns to invoking control when possible. |
+| Closed | Default; HUD is absent. | Nothing is read or injected. | Toolbar or hotkey opens it. | Extension invocation | Hotkey has an announced shortcut; no hidden focus target. |
+| Connecting | HUD opens while Runtime health and the existing binding are checked. | Current window id and existing binding only. | Wait, open health help, or close; never retry invisibly. | Runtime health | `status` announces once; close remains available. |
+| Unbound | Window has no Project binding. | Page is untouched; unfinished work in another surface remains there. | **Choose Project** routes to Project Home/side panel; capture is unavailable until binding succeeds. | Project/window binding in Runtime | Explain why capture is unavailable; the keyboard route is first. |
+| Bound workbench | Project name/objective, binding, durable Resource/Working Set counts, re-entry fact, and next-step rail appear. | Project id and binding; no page body is read. | Capture current page, open selected-tab chooser, restore, open/change Project, or close. | Runtime Project store | Project/context regions have headings; every action has visible text. |
+| Empty Project context | Bound Project has no captured Resources or no Working Set. | Objective and binding remain. | Capture explicitly, open Project, or close; never imply a missing tab is durable. | Runtime Project store | State the empty fact in words and preserve normal focus order. |
+| Capture confirmation | Person chooses **Capture this page** or selected-tab capture. | Exact target/selection, safe browser-provided identity, and prior Project data. | Review scope, request the minimum browser permission when needed, confirm, cancel, or return. | Browser permission + Runtime capture policy | Confirmation names the exact target/effect; focus returns to its invoking action. |
+| Capturing | An explicit Runtime-approved capture is pending. | Binding and bounded request; completed Resources remain durable. | Cancel only before a durable request starts; show each failure and retry explicitly. | Runtime capture pipeline | Progress is announced without stealing focus. |
+| Local receipt / re-entry | Capture/restore completes, or a Project is reopened after restart. | Objective, captured Resources, Working Set, and Runtime receipt. | Inspect result; restore a chosen set; open Project; re-capture explicitly; do not restore automatically. | Runtime Project store | Completion names counts and receipt facts; restore selection supports keyboard multi-select. |
+| Runtime unavailable | Native Runtime cannot accept the request. | No capture/write is claimed; visible user choices stay until HUD closes. | Retry, open connection help, return to Project Home, or close. | Runtime/Desktop | Assertive error plus preservation statement; no color-only error. |
+| Phase-3 Run entry | Sweep and policy/consent capability are enabled after the [Source tray](20-source-tray.md) has selected exact captured Resources. | Project id, immutable Resource ids/snapshots, and any question remain bounded. | HUD displays the exact selection/count and **Review Run** opens the Run Grant; the Source tray owns selection. Cancel returns to the workbench. Typing or opening HUD never starts a Run. | Runtime Run manager | Scope, count, egress, and review route are explicit before approval. |
+| Closed by user/navigation | Close, Escape, navigation, or document teardown. | Durable Project records and Runtime-owned work; no page listeners. | Reinvoke after navigation; recovery surfaces show durable results. | Extension lifecycle | Escape closes; focus returns to the invoking control when possible. |
 
 ## Guardrails
 
-- Injection occurs only after toolbar or hotkey invocation. It is removed on
-  close, Escape, and navigation; no background content script or persistent
+- Injection occurs only after toolbar or hotkey invocation and is removed on
+  close, Escape, and navigation. No background content script or persistent
   host permission is introduced.
-- The resting HUD never reads page text, cookies, history, form values, or
-  credentials. Capture remains an explicit action.
+- The resting HUD reads no page text, current browsing activity, history,
+  bookmarks, cookies, downloads, form values, or credentials. Selected-tab
+  capture has its own explicit chooser and optional-origin permission.
 - A bound window is a convenience mapping, not a Project identity or browser
   Profile. A captured Resource is durable; a live tab is not.
-- Phase-1 HUD must not display an available model/provider, Sweep action,
-  draft, or external destination. Those require a reviewed Run Grant.
-
-## Handoff
-
-For Phase 3, the same layout gains a clearly gated Run entry state only after
-the Runtime policy-and-consent gate and the Sweep feature are enabled. It must
-show the selected Resources and grant review before any model or network action.
+- Phase 1 must not display an available model/provider, Sweep action, draft,
+  external destination, or free-form AI answer. A Project binding or capture
+  permission never grants a model, credential, egress, or external-write right.
+- Phase 3 may use the same spatial location for a question, but it transitions
+  through the [Run Grant](22-run-grant-and-egress-review.md) before any model
+  or network action.
 
 ## Cross-references
 
 - [Chrome MVP](../product/08-dunton-for-chrome-mvp.md)
+- [Outcome-led Project Home](../product/10-outcome-led-project-home.md)
 - [Extension HUD charter](../features/extension-hud/README.md)
 - [Project context picker](11-context-pickers.md)
+- [Project workbench variant](10b-hud-project-workbench.md)
 - [Source tray](20-source-tray.md)

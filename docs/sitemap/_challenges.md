@@ -9,9 +9,10 @@ must preserve the authority and recovery rules in the relevant page brief.
 **B. Floating panel** protects page width for reading.
 **C. Narrow drawer** keeps controls reachable on constrained viewports.
 
-Compare in [10 — HUD layouts](10-hud-layouts.md). All variants must preserve
-the same typed actions, keyboard model, close behavior, and no-injection-until-
-invoked rule.
+Compare in [10 — HUD layouts](10-hud-layouts.md) and the proposed
+[10b — Project workbench](10b-hud-project-workbench.md). Geometry may change
+density, but never the data source, typed actions, keyboard model, close
+behavior, or no-injection-until-invoked rule.
 
 ## C2 — Project context selection
 
@@ -89,3 +90,20 @@ draft; failure never background-retries a save.
 Compare in [40 — Errors and resilience](40-errors-resilience.md),
 [41 — Global status family](41-global-status-family.md), and
 [51 — Settings and Runtime health](51-settings-health.md).
+
+## C10 — Context-rich HUD density
+
+**A. Summary-first dock** leads with Project name, objective, and one next
+action; it minimizes page coverage.
+
+**B. Expandable workbench** exposes Project objective, Resource/Working Set
+counts, re-entry facts, local receipt, and an explicit action rail together.
+
+**C. Drawer sections** keeps the same facts in progressive disclosure on a
+narrow viewport.
+
+Compare in [10 — HUD layouts](10-hud-layouts.md) and
+[10b — Project workbench](10b-hud-project-workbench.md). Every option shows
+the same durable Project facts, keeps capture separately explicit, reads no
+live page/browser history/bookmarks automatically, and shows no provider or
+Run control before Phase 3.

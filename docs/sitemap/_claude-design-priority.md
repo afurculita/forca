@@ -15,8 +15,10 @@ Use each page brief with [`_design-context.md`](_design-context.md) and the
    — explicit capture, safety holds, receipt, and no-partial-write behavior.
 4. [05 — Working Set restore](05-working-set-restore.md) — deliberate reopen,
    progress, partial failure, and re-entry success.
-5. [10 — HUD layouts](10-hud-layouts.md) — temporary invocation, focus,
-   teardown, and responsive geometry.
+5. [10 — HUD layouts](10-hud-layouts.md) — temporary Project workbench,
+   durable-context boundaries, focus, teardown, and responsive geometry.
+   Compare [10b — proposed workbench variant](10b-hud-project-workbench.md)
+   when choosing compact versus full-workbench density; it does not add scope.
 6. [11 — Project context control](11-context-pickers.md) — bind/rebind and
    context visibility without a picker maze.
 7. [40 — Errors and resilience](40-errors-resilience.md) — calm, local,

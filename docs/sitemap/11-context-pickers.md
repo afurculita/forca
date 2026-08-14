@@ -11,8 +11,9 @@ status: current
 ## Purpose
 
 Phase 1 has one context decision: which local Project is bound to this Chrome
-window. This is deliberate. The HUD routes binding to Project Home or the side
-panel rather than pretending that a compact overlay is a general destination
+window. This is deliberate. Once bound, the HUD may present a read-only
+Project-context snapshot—objective, durable Resource/Working Set summary, and
+local re-entry/receipt facts—but it does not become a general destination
 picker. It has no provider/model picker before a Phase-3 Run Grant exists.
 
 ## State contract
@@ -23,9 +24,10 @@ picker. It has no provider/model picker before a Phase-3 Run Grant exists.
 | Choosing Project | Explicit route to durable picker. | Window id and pre-existing Project selection. | Search/select/create only through the approved Project surface; back makes no change. | Runtime Project store | Dialog/page has labelled search and an Escape route. |
 | Binding pending | Person selected a Project. | Requested Project and window id. | Confirm, cancel, or resolve Runtime failure; never bind silently. | Runtime authority | Describe exact Project and window in confirmation. |
 | Bound | HUD shows Project name and re-entry state. | Durable binding plus Project records. | Open Project, capture explicitly, restore Working Set, or change binding. | Runtime Project store | Project badge is a status with a keyboard-accessible Change action. |
+| HUD Project context | Bound HUD opens its workbench snapshot. | Project objective, durable Resource/Working Set counts, re-entry fact, and local receipt only. | Capture through a separate explicit confirmation, restore, open/change Project, or close. | Runtime Project store | Regions/headings distinguish objective, context, and actions; no color-only status. |
 | Rebinding | Person chooses Change binding. | Existing binding remains until confirmation. | Confirm replacement; cancel retains old binding. | Runtime authority | Warn that capture goes to the new Project; do not use color alone. |
 | Stale/missing Project | Binding points to unavailable/migrated local Project. | Binding id and recoverable Project metadata. | Repair by locate/import/select; no capture until resolved. | Runtime recovery | Error identifies the affected Project and recovery route. |
-| Future Run context | Phase-3 feature gate is on and selected Resources exist. | Project id, exact Resource ids, question, proposed executor—not page ambient state. | Continue to grant review on page 22 or return to tray; cancel discards only the pending request. | Runtime Run manager | Summary exposes count and exact selection before approval. |
+| Future Run context | Phase-3 feature gate is on and the [Source tray](20-source-tray.md) has selected captured Resources. | Project id, exact Resource ids, question, proposed executor—not page ambient state. | Source tray owns selection; continue to grant review on page 22 or return to tray. Cancel discards only the pending request. | Runtime Run manager | Summary exposes count and exact selection before approval. |
 
 ## Rules
 
@@ -33,6 +35,9 @@ picker. It has no provider/model picker before a Phase-3 Run Grant exists.
   restart. It does not grant any provider, file, browser, or network access.
 - Capture target selection is separate from Project choice. The current page
   remains unread until a capture action is approved.
+- HUD Project context is durable Project/Runtime data after explicit HUD
+  invocation. It is not live page context, current browsing activity, browser
+  history/bookmarks, a destination picker, or inferred Run context.
 - Provider, model, budget, credential, and egress choices are unavailable in
   Phase 1. When Runs ship, they are reviewed in the Run Grant flow—not stored
   in a loose per-window preference.

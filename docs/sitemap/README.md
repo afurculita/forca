@@ -43,7 +43,7 @@ accessibility behavior.
 | Shared state vocabulary | [state contract](state-contract.md) | all | Required fields, authority boundary, durability, recovery, and accessibility rules for every state. |
 | Consumer connection | [02 — Desktop install and pairing](02-desktop-install-and-pairing.md) | 2 | Desktop-owned install/update, browser-approved extension installation, pair/health/repair. |
 | Project continuity | [03 — Project Home and window binding](03-project-home-and-window-binding.md), [04 — capture and re-entry](04-capture-resource-and-reentry.md), [05 — Working Set restore](05-working-set-restore.md) | 1 | Create/select/bind a local Project, capture explicitly, survive restart, and restore only the chosen Resources. |
-| User-summoned extension control | [10 — HUD layouts](10-hud-layouts.md), [11 — context pickers](11-context-pickers.md) | 1, after policy gate | Temporary Project HUD sharing the same Runtime operations as Home and side panel; no provider controls before a Run. |
+| User-summoned extension control | [10 — HUD layouts](10-hud-layouts.md), [11 — context pickers](11-context-pickers.md) | 1; capture/policy gate before ship | A temporary, context-rich Project workbench using the same Runtime operations as Home and side panel. Its rich context is local Project/Runtime state only; provider controls remain Phase 3. |
 | Capture-to-Run review | [20 — source tray](20-source-tray.md), [21 — capture preview and guards](21-payload-inspector-guards.md), [22 — Run Grant and egress review](22-run-grant-and-egress-review.md) | 3 | Select already-captured Resources, see guard outcomes, and grant one exact bounded Run. |
 | Reviewed Sweep | [30 — Run progress](30-sweep-flow.md), [31 — cited draft review](31-draft-review.md), [32 — confirm and save](32-confirm-save.md), [36 — Project review page](36-project-review-page.md) | 3 | Durable Run lifecycle, citation review, separate human confirmation, and local Project write receipt. |
 | Recovery, health, and receipts | [40 — errors and recovery](40-errors-resilience.md), [41 — global status](41-global-status-family.md), [50 — activity and audit history](50-activity-history.md), [51 — settings and health](51-settings-health.md) | 1 onward | One truthful failure/status vocabulary, local receipts, diagnosis, and repair routes. |
@@ -53,6 +53,13 @@ Supporting design notes ([design context](_design-context.md), [UX laws](_ux-law
 are non-canonical prompts. They cannot override the Product, Runtime, ADR, or
 state-contract sources above.
 
+## Proposed layout variants
+
+[10b — Project workbench](10b-hud-project-workbench.md) is a non-canonical
+visual-density comparison: compact control card/dock versus a larger full
+Project workbench. It inherits the canonical HUD state and authority contract;
+choosing it changes presentation, not permissions, data sources, or scope.
+
 ## State coverage matrix
 
 | State family | States covered | Canonical pages |
@@ -61,7 +68,7 @@ state-contract sources above.
 | Project and window binding | loading; no Projects; create validation/pending; list; selected; unbound; binding/rebinding pending; bound; stale/missing/migrated; Runtime write failure | 03, 10, 11, 40, 41 |
 | Capture and re-entry | unbound; current-page/selected-tab ready; browser permission needed/denied; sensitive or capped; previewing/validating; pending; saved; duplicate; partial; rejected; failed; reopened | 04, 10, 20, 21, 40 |
 | Working Set restore | re-entry ready; no set; selection; target choice; restoring; complete; partial; blocked; canceled; failed | 05, 40, 50 |
-| HUD shell | closed; invocation; injection unavailable; binding/capture/re-entry ready; narrow layout; Runtime degraded; Escape/close/navigation teardown | 10, 11, 40, 41 |
+| HUD shell | closed; invocation; connecting; unbound; bound Project snapshot; empty Project context; capture confirmation/pending/receipt; re-entry; narrow layout; Runtime degraded; Phase-3-gated Run entry; Escape/close/navigation teardown | 10, 11, 40, 41 |
 | Policy and Run Grant | local-only/external review; exact Resources/payload; executor/model/budget; approve; deny; expired; revoked; receipt; no direct external write | 21, 22, 40, 41, 50, 51 |
 | Run execution and review | queued; capturing; executing; reconnecting; needs attention; ready; canceled/revoked; malformed; cited/uncited; discarded; re-run lineage | 30, 31, 36, 40, 50 |
 | Local change review | awaiting confirmation; saving; saved; already resolved; conflict/write failed; discarded | 32, 36, 40, 50 |

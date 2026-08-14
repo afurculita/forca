@@ -15,22 +15,31 @@ tags: [charter, chrome-extension, hud, project-ui, accessibility]
 
 ## Outcome
 
-The HUD is Dunton for Chrome's primary Project control surface: user-summoned,
+The HUD is Dunton for Chrome's primary Project workbench: user-summoned,
 temporary, accessible, and backed by the same approved Runtime contract as the
-side panel and New Tab.
+side panel and New Tab. It makes a bound Project's objective, durable context,
+re-entry state, and safe next actions immediately visible without becoming a
+browser chatbot or a second Project store.
 
 ## Why and constraints
 
 The HUD makes daily Project control immediate without pretending an extension
 owns browser chrome. It must appear only by explicit toolbar or hotkey action,
-stay contained to the current page, and disappear cleanly. The side panel stays
-the durable review and recovery surface; shared operations remain typed rather
-than being reimplemented per host.
+stay contained to the current page, and disappear cleanly. Its rich context is
+Runtime-confirmed Project state—not page body text, browsing history,
+bookmarks, cookies, form values, account data, or inferred context. The side
+panel stays the durable review and recovery surface; shared operations remain
+typed rather than being reimplemented per host.
 
 ## In scope
 
-- Toolbar/hotkey entry; current Project/picker, binding state, current-page
-  capture, Working Set/Resume summary, and close/teardown behavior.
+- Toolbar/hotkey entry; bound Project snapshot (objective, durable
+  Resource/Working Set summaries, re-entry facts, and local capture/restore
+  receipt), binding state, explicit current-page capture, selected-tab capture
+  handoff, and close/teardown behavior.
+- A visible next-step action rail: capture this page, choose selected tabs,
+  restore a chosen Working Set, open the Project, or change binding. It makes
+  no model request and writes nothing by itself.
 - Adaptive overlay, docked, and drawer layouts; keyboard focus, Escape, and
   narrow-viewport support.
 - Reuse of the existing service worker and Runtime contract; surface parity for
@@ -41,8 +50,9 @@ than being reimplemented per host.
 ## Explicit non-goals
 
 - Persistent host permissions, background collection, cross-navigation HUD
-  persistence, selected-window sweep/AI, fake tab strip or omnibox, and browser
-  automation.
+  persistence, page-body/browser-history/bookmark reads, selected-window
+  sweep/AI, free-form assistant answers, provider/model controls, fake tab
+  strip or omnibox, and browser automation.
 
 ## Acceptance criteria
 
@@ -52,6 +62,11 @@ than being reimplemented per host.
   history, or form values.
 - A capture request contains only the Runtime-approved exact current-page
   target.
+- Bound states show only Runtime-confirmed durable Project facts; a current
+  page's identity appears only in the explicit capture confirmation, never as
+  implicitly captured page context.
+- Empty, stale, and unavailable states state what is absent or preserved; they
+  do not invent a Project summary, recent browsing, or a suggested model task.
 - Narrow layouts remain usable without losing a pending selection.
 - HUD and side panel invoke identical typed operations.
 
@@ -59,12 +74,15 @@ than being reimplemented per host.
 
 Run `npm run check` and `npm test`, then record manual unpacked-Chrome results
 in `qa/`. HUD acceptance requires the policy-and-consent feature's gate to be
-green. Resolve the user-visible hotkey and visual defaults in feature design;
-do not use them to justify new browser privileges.
+green for Runtime-approved capture/policy operations; it does not enable a
+provider, model, or Run in Phase 1. Resolve the user-visible hotkey and visual
+defaults in feature design; do not use them to justify new browser privileges.
 
 ## Contract links
 
 - [Chrome MVP](../../product/08-dunton-for-chrome-mvp.md)
+- [HUD sitemap](../../sitemap/10-hud-layouts.md)
+- [Project-workbench variant](../../sitemap/10b-hud-project-workbench.md)
 - [browser-first platform](../../architecture/07-browser-first-platform.md)
 - [Runtime policy and consent](../runtime-policy-and-consent/README.md)
 - [wedge re-derivation decision](../wedge-rederivation/decisions.md)

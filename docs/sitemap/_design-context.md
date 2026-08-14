@@ -20,8 +20,9 @@ pages → leave → re-enter the Project → restore a chosen Working Set
 
 The extension has three complementary surfaces:
 
-- **HUD** — a temporary, user-summoned control surface on the current page;
-  it is the primary daily entry point once implemented.
+- **HUD** — a temporary, user-summoned Project workbench on the current page;
+  it is the primary daily entry point once implemented. It can present a large
+  snapshot of durable Project/Runtime facts and explicit local actions.
 - **Side panel** — durable Project, recovery, review, and status surface.
 - **New Tab Project Home** — Project list, creation, selection, and re-entry
   surface.
@@ -45,14 +46,14 @@ instruction with authority.
 | Area | Current design boundary |
 | --- | --- |
 | Project continuity | Phase 1: explicit capture, local Project storage, binding, re-entry, Working Set restoration. |
-| HUD | Phase 1: temporary, user-invoked, uses the same typed Runtime operations as the side panel. |
+| HUD | Phase 1: temporary, user-invoked Project workbench; shows durable Project/Runtime context and uses the same typed Runtime operations as the side panel. |
 | Policy and consent | Phase 1: Runtime owns capture/context/egress decisions and receipts. |
 | Sweep | Phase 3: selected Resources → explicit Run Grant → cited draft → confirmed local artifact. |
 | Browser host | Later: typed BrowserHost proof before any Chromium distribution investment. |
 
-Do not surface provider choice, egress, model progress, or a synthesis draft in
-the Phase-1 continuity loop. Those belong to the bounded Sweep Run after its
-prerequisites are complete.
+Do not surface provider choice, egress, model progress, a synthesis draft, or
+a free-form AI answer in the Phase-1 continuity loop. Those belong to the
+bounded Sweep Run after its prerequisites are complete.
 
 ## Object language
 
@@ -109,11 +110,16 @@ Project, a denied permission, a rejected policy request, and a provider outage.
 - Close, Escape, and navigation remove HUD UI and listeners.
 - Side panel and HUD use the same typed actions; visual differences never
   invent different authority.
+- HUD context is durable Project/Runtime state surfaced after invocation—not
+  ambient browser context. It may show objective, Resource/Working Set counts,
+  re-entry facts, and local receipts. It must not show page body text, current
+  browsing activity, history, bookmarks, account data, or inferred context.
 - Support keyboard-first use, visible focus, logical focus return, announced
   state changes, reduced motion, narrow viewport/drawer layouts, and no
   color-only status signal.
-- Use browser-native affordances where possible. Keep the interface calm,
-  compact, and legible rather than emulating a separate browser or chat app.
+- Use browser-native affordances where possible. Keep the interface calm and
+  legible rather than emulating a separate browser or chat app; a larger HUD is
+  acceptable when it makes Project context clearer without changing authority.
 
 ## How to use a page brief
 

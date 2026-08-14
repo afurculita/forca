@@ -1,0 +1,190 @@
+---
+page: 10b-hud-project-workbench
+section: hud
+traces-to: sitemap/10-hud-layouts; sitemap/state-contract; product/08; product/10; features/extension-hud
+status: proposed-design-variant
+authority: non-canonical
+---
+
+# 10b — Proposed HUD Project workbench variant
+
+> **Design exploration, not product authority.** This is a proposed
+> visual-density variant to compare with the canonical
+> [HUD layouts](10-hud-layouts.md). The canonical state machine, Runtime
+> contract, Project model, permissions, and phase boundaries remain
+> authoritative. Choosing a visual default does not change those contracts.
+
+## Purpose
+
+Make Dunton's first-open HUD feel materially more capable than a compact control
+card by putting the **current Project, its objective, bounded resource context,
+and safe next actions** visibly together. It is a temporary Project workbench,
+not an unrestricted chatbot, provider picker, browser chrome replacement, or
+ambient agent.
+
+The workbench should make a person immediately answer: *Which Project is this?*
+*What is safely in context?* and *What can I do here without granting a Run?*
+It preserves the canonical promise: explicitly bind a window, explicitly keep
+pages that matter, and return later without reconstructing context.
+
+## Baseline and decision framing
+
+Canonical `10-hud-layouts.md` defines the shared Project-workbench state
+machine: a durable Project snapshot surrounds one pending local operation, and
+the side panel/New Tab retain durable selection, history, and recovery. This
+variant keeps those authorities and typed Runtime operations, but makes the
+**presentation hierarchy** a larger, project-forward workbench instead of a
+compact control card.
+
+The decision is visual and interaction-level only:
+
+- **Keep:** the Project/Runtime authority split, explicit invocation, capture
+  contract, no ambient data access, Phase-1 scope, and side panel/New Tab as
+  durable review surfaces.
+- **Propose:** always-visible Project identity and objective in bound states,
+  a bounded context strip, a small action deck, and more reading room for
+  re-entry/receipt facts.
+- **Reserve:** the lower composition zone for a later, explicitly enabled Run
+  question. It is not rendered as a disabled or misleading chat field in
+  Phase 1.
+- **Do not imply:** that opening the workbench invokes an AI, sees all browser
+  or account context, changes a Project, or sends content anywhere.
+
+## Visual information architecture
+
+```text
+┌ Dunton · Connected to local Runtime ──────────────────────────────── [×] ┐
+│ Project                                                               │
+│ Kitchen renovation                                      [Open Project]│
+│ “Choose a durable kitchen plan and next contractor decision.”          │
+│ Window binding: this window · 4 saved resources · Working Set: 2      │
+├ Context ─────────────────────────────────────────────────────────────┤
+│ Current-page capture is ready                     [Review & capture]│
+│ Saved context: 4 resources · 2 in Working Set             [Restore…] │
+│ Only selected, captured Project material is durable context.          │
+├ Safe next step ──────────────────────────────────────────────────────┤
+│ [ Capture current page ] [ Restore Working Set ] [ Resume Project ]  │
+│ [ Select tabs ] [ Open Project ] [ Change Project ]                   │
+└ Escape closes · focus returns to toolbar/hotkey invoker ──────────────┘
+```
+
+The header is a truthful health and binding summary, never a claim of broad
+browser control. The Context section contains safe durable summaries only. The
+current page's browser-provided title/origin appears only in **Review &
+capture**, never as resting page context. The action deck varies by state.
+
+The Phase-3-only extension is shown separately in
+[One composition zone, later a Run Grant](#one-composition-zone-later-a-run-grant);
+it is not part of a Phase-1 mockup.
+
+## Precise state contract for this variant
+
+Every state renders the canonical fields: availability, Project, window binding,
+resource/set summary, operation, policy, durability, recovery, and accessibility.
+`confirmed` is shown only after a Runtime receipt.
+
+| State | Visible workbench | Exact permitted action / transition | Authority, durability, and accessibility |
+| --- | --- | --- | --- |
+| **Closed** | No HUD or injected listener/UI exists. | Toolbar or hotkey explicitly opens HUD. | Read/inject nothing before invocation. Hotkey is announced; no hidden focus target. |
+| **Connecting** | Header says “Checking Dunton Desktop”; skeleton never fabricates Project data; Close stays visible. | Wait, open connection help, or close. No invisible retry. | Runtime health is rechecked, not inferred from cache. `status` announces once; closing restores invoker focus when possible. |
+| **Unbound** | “This window is not assigned to a Project”; action deck shows **Choose Project** and Close. Capture and later Run entry are unavailable with an explanation. | Choose Project routes to canonical Project Home/side-panel picker; bind must succeed before capture. | Page untouched; an unfinished draft elsewhere remains there. Keyboard-first route; visible reason for unavailable controls. |
+| **Bound workbench** | Project name, objective, binding, saved-resource/Working-Set counts, current-page capture affordance, and safe action deck. | Capture current page; open selected-tab chooser; restore chosen Working Set; Resume/Open/change Project; close. | Runtime Project record is canonical; binding is device/window-local, never Project identity. Titles/counts are labelled text, not color. |
+| **Capture selection / receipt** | On request: exact current-page target, minimum browser permission if required, “Saving” pending state. On success: a receipt with resource title/count, timestamp, and “Saved to [Project]”. | Explicit Capture only; selected-tab capture remains a separate visible permission flow. Retry only the same bounded request after failure; cancel only if Runtime supports it. | Browser permission and Runtime validation are distinct. `pending` is not “Saved”; receipt makes `confirmed`. Page text is bounded, untrusted data; reject sensitive/internal/token-like contexts. Progress and result announce without stealing focus. |
+| **Re-entry** | Objective, what changed/saved count, and chosen Working Set summary; no automatic tab reopening. | Inspect the re-entry summary; select and restore Working Set; Open Project; close. | Runtime-backed Project/resources survive restart; closed tabs do not delete them. Keyboard multi-select reports selection count. |
+| **Runtime unavailable** | Clear unavailable/reconnect panel plus preserved Project summary if known; no misleading success. | Retry, open Desktop connection/repair help, return to Project Home, or close. | No capture/write claimed. Preserve visible user choices until close; assertive, non-color-only error and a precise recovery path. |
+| **Phase-3 gated Run entry** | Adds a question and **Review Run** only when policy-and-consent and Sweep are enabled and the [Source tray](20-source-tray.md) has selected exact captured Resources. Shows its selection/count and proposed bounded outcome. | Source tray owns selection; HUD may display its exact ids/count and open Run Grant review. The grant may request only the narrow capability/origin/egress needed. No Run begins from typing. | Requires Run ID, selected Resources, time-bounded grant, executor, egress scope, audit receipt, and review state. Provider/credential/execution/cloud authority never inherits from binding or capture. |
+| **Close / navigation** | Close button and Escape are always available; navigation tears down HUD. | Close, Escape, navigation, or document teardown removes UI/listeners; re-invoke on next page. | Durable Runtime work/records survive; transient overlay progress/layout do not. No cross-navigation persistence, background script, or retained page listener. |
+
+## Phase 1 action choices
+
+The bound workbench may show only the following existing or approved-scope
+choices. Their labels must make the consequence clear.
+
+| Choice | Phase-1 result |
+| --- | --- |
+| Choose Project / Open Project | Routes to canonical picker or Project Home; selection/binding remains a typed Runtime operation. |
+| Capture current page | Explicit, exact-current-page capture through approved browser permission and Runtime validation. |
+| Capture selected tabs | Opens the separate, visible chooser and its optional permissions; never sweeps a window. |
+| Restore Working Set | Lets the person choose saved Resources to reopen on request. |
+| Resume Project | Opens the re-entry summary/recovery surface; it does not generate a summary in the HUD. |
+| Connection help / Retry / Close | Recovery or teardown only. |
+
+No Phase-1 control offers chat, “Ask Dunton,” a composer, AI drafting,
+model/provider choice, Sweep, credentials, external destination, cloud/local
+model call, browser automation, or a Run preview that could be mistaken for
+authority.
+
+## One composition zone, later a Run Grant
+
+The visual location is deliberately reserved in Phase 1 rather than shown as a
+fake or disabled chat box. When the capability exists in Phase 3, it becomes an
+input to **Review Run**, not direct execution:
+
+```text
+intent + explicitly selected Project Resources
+  → Run Grant review (capability, target/origin, egress, budget, expiry)
+  → person grants → isolated Run → inspectable output/change review + receipt
+```
+
+The grant review makes the executor/provider (if any), selected Resources,
+time-bounded authority, egress scope, and audit outcome explicit. A Connection
+or Profile identity never becomes ambient Run authority, and untrusted webpage
+text cannot request capabilities or modify Project state.
+
+## Permission, durability, and accessibility constraints
+
+- HUD injection occurs only after toolbar/hotkey invocation, and it is removed
+  on Close, Escape, and navigation. No persistent `<all_urls>` grant, background
+  content script, cross-navigation HUD, fake tab strip, or ambient scanning.
+- Resting UI reads no page text, cookies, history, form values, credentials,
+  bookmarks, downloads, or browser Profile state. `activeTab`/scripting is used
+  only for the user-invoked current-page action; selected tabs/origins need their
+  own visible, revocable permission.
+- Capture stores only the approved bounded resource data and provenance. It is
+  durable only after a Runtime receipt; a live tab and a window binding are not
+  durable Project state. Never persist raw page text outside bounded
+  excerpt/content hash, cookies, credentials, form values, history, or
+  unreviewed external data.
+- Local Project/Runtime authority is preserved: HUD and side panel invoke the
+  same typed operations; the native Runtime alone confirms writes and health.
+  No provider egress is possible in Phase 1, and future local read, Project
+  write, execution, credentials, and cloud egress are separate approvals.
+- Use semantic, visibly labelled controls; status must not rely on color. On
+  opening, move focus into the workbench; support a predictable keyboard order,
+  Escape/Close, and focus restoration. Announce meaningful completion/failure
+  once, preserve usability at zoom/narrow viewports/reduced motion, and tolerate
+  hostile page CSS/CSP. Trap focus only for modal permission or recovery choices.
+
+## Comparison: compact control card vs. Project workbench
+
+| Dimension | Compact-control-card layout | Proposed full Project-workbench |
+| --- | --- | --- |
+| First impression | Fast, task-specific control surface. | Project identity, objective, and bounded context are visibly present from first open. |
+| Primary body | One current task: bind, capture, re-entry, or recovery. | Persistent Project header/context plus a state-specific action deck; only one operation may still be pending. |
+| Project awareness | Project name/count appears in Bound ready state. | Objective, binding, selected/saved context and Working Set are deliberately foregrounded. |
+| Safe capability | Capture, bind, restore, re-entry/recovery. | Same capabilities, with Project objective and durable context visibly framing the next action. |
+| Composer | No composer required. | Not rendered in Phase 1; the same lower spatial zone becomes a bounded question → Grant review in Phase 3, never chat. |
+| Risk | Lowest visual complexity and least chance of implying an agent. | Stronger “Dunton understands my work” feel, but demands disciplined labels and clearly gated Run semantics. |
+| Durable authority | Side panel/New Tab and Runtime own history, selection, recovery, and records. | Unchanged; HUD remains temporary and only visualizes Runtime-confirmed state. |
+
+## Recommendation and decision needed
+
+**Recommendation:** validate the full Project-workbench variant as the Phase-1
+HUD visual direction, provided implementation preserves the canonical state
+machine and does not render Run-era composition before it exists. It better
+expresses Dunton's Project-native advantage over a generic assistant while
+retaining the smallest trustworthy Chrome loop.
+
+**Decision needed:** choose whether Phase-1 should default to compact
+control-card/dock geometry or this full Project-workbench geometry. The state
+and authority contract stays unchanged either way; do not treat this proposal
+as a scope change.
+
+## Sources
+
+- [Canonical HUD layouts](10-hud-layouts.md)
+- [Shared UI state contract](state-contract.md)
+- [Outcome-led Project Home](../product/10-outcome-led-project-home.md)
+- [Dunton for Chrome MVP](../product/08-dunton-for-chrome-mvp.md)
+- [Extension HUD charter](../features/extension-hud/README.md)
+- [Dunton Project Constitution](../DUNTON.md)
