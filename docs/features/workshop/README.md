@@ -1,4 +1,9 @@
-# Workshop first build slice
+# Workshop tracker technical spike
+
+Forgehouse is the long-horizon person-facing name for future Crafts. The
+current source uses `Workshop` in its Runtime request names and DPPS extension
+namespace. This is an internal technical spike—not an early product feature or
+a commitment to expose Forgehouse authoring soon.
 
 ## Outcome
 
@@ -10,6 +15,33 @@ request → review → add to this Project → add task → mark done → disabl
 
 No IDE, extension packaging, command line, model invocation, cloud egress, or
 new browser permission is involved.
+
+## Long-horizon Forgehouse target model
+
+A person makes one reusable **Craft** in Forgehouse, then adds it to one or
+more Projects—like reusing the same browser extension while keeping the data
+and approvals in each place independent. A Profile is requested only if the
+Craft genuinely needs a browser identity, Connection, or Profile-local
+setting. That adapter grant is separate for each relevant Profile and Project
+use.
+
+```text
+Craft revision → explicit Project use → conditional Profile adapter grant → Project-local data
+```
+
+The Craft itself never receives all Profile or Project data merely because it
+is reusable. Project records remain local, and cross-Profile/cross-Project data
+access needs an explicit future portfolio-level design.
+
+This target is documented in [the Forgehouse architecture](../../architecture/08-workshop.md)
+and [ADR-0014](../../decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md).
+
+## Current technical boundary
+
+The tracker below is the first direct Project-local build. It proves the
+request → review → add to this Project → use lifecycle, but it does **not** yet
+provide a Craft catalog, reusable Project use, Profile adapter grants, or
+update rollout.
 
 ## In scope
 
@@ -48,10 +80,10 @@ new browser permission is involved.
 - Malformed, executable, or egress-capable blueprints are rejected by the
   Runtime boundary.
 
-## Handoff to the first Author Run
+## Long-horizon handoff to an Author Run
 
-Once Phase 3 provides a structured agent adapter and consent broker, replace
-the local recipe behind the `WorkshopAuthor` contract. The Author Run should
+Only after the long-horizon Forgehouse prerequisites are mature, replace the
+local recipe behind the `WorkshopAuthor` contract. The Author Run should
 receive the user's request, Project name/objective, and the typed block
 catalog; return a draft; and stop. The Runtime remains responsible for schema
-validation, preview, user approval, installation, and audit.
+validation, preview, user approval, Project use, and audit.

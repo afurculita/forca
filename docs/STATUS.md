@@ -33,7 +33,7 @@ Every doc in `product/`, `architecture/`, `roadmap/` (plus `DUNTON.md` and
 
 | Tag | Meaning | Docs |
 | --- | --- | --- |
-| `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07, architecture/00–08, roadmap/00–02 |
+| `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07 and 10, architecture/00–10, roadmap/00–02 |
 | `extension` | Dunton for Chrome only | product/08, sitemap/ |
 | `browser` | Dunton Browser only | product/09 (Profile Bindings, Browser Contexts, and safe link routing) |
 | `historical-wedge` | Superseded research-copilot era; raw material, not plan | product/research-copilot-\*, architecture/research-copilot-wedge, roadmap/research-copilot-wedge |
@@ -59,7 +59,10 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | Portable Project store (DPPS-compatible, `~/.dunton/`) | ADR-0005 | implemented+tested — `packages/project-store/` |
 | Dev installer + browser discovery (exact origins) | ADR-0011 | implemented+tested — `packages/installer/` (CLI dev form; Dunton Desktop not started) |
 | Runtime service | ADR-0007 | implemented+tested — `packages/runtime-core/`; capability broker, consent, audit, and egress policy **not started** |
-| Declarative Workshop tracker | ADR-0013, [architecture/08](architecture/08-workshop.md) | implemented+tested — local deterministic tracker draft, explicit install/disable, portable Task records, and typed Runtime protocol. Bounded Author Runs, generic module blocks, connector policy, and scheduling are **not started**. |
+| Workshop tracker (internal technical spike) | ADR-0013, [architecture/08](architecture/08-workshop.md) | implemented+tested — local deterministic tracker draft, explicit install/disable, portable Task records, and typed Runtime protocol. It is **not** an early Forgehouse product commitment; bounded Author Runs, generic module blocks, connector policy, and scheduling are **not started**. |
+| Forgehouse Craft catalog + Project use | ADR-0014, [architecture/08](architecture/08-workshop.md) | specified, very late — one Craft may be added independently to multiple Projects; conditional Profile adapter grants, catalog, rollout, and rollback come only after core Project, Run, capability, audit, portable-format, and composition systems mature. |
+| Typed work products and context layers | [product/10](product/10-outcome-led-project-home.md), [architecture/10](architecture/10-context-and-capability-layers.md) | specified — Project Brief/Report/Deck Artifact roles, Connections → Bindings → Run Grants, source-backed Project Memory, Quick actions, and declarative Skills are **not started**. |
+| Project Shares, Outposts, and Change Sets | ADR-0015, [architecture/09](architecture/09-project-composition.md) | proposed — snapshot sharing, derived Scratch Projects, generalized review/merge receipts, and DPPS format evolution are **not started**. |
 | BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` (types only; its Browser Context shape predates ADR-0012 and needs revision) |
 | Profile-bound Browser Contexts and safe link handoff | [product/09](product/09-browser-contexts-and-routing.md), ADR-0012 | spec only |
 | Shared Project UI | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/ui/` README only |

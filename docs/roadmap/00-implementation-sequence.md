@@ -64,6 +64,8 @@ surface: platform
 - partial Project merge;
 - durable Run resumption.
 - cited research-synthesis Run over captured web Resources (sweep/compare) with per-claim citations;
+- establish the Project-context picker and review contract that later supports
+  Project Briefs, declarative Skills, and Connections → Bindings → Run Grants.
 
 ## Phase 4 — Multi-runtime gateway
 
@@ -100,6 +102,9 @@ surface: platform
 - external action staging;
 - browser diff/replay.
 - synthesis delta, countercase, source-health classification, and decision revisit surfacing;
+- typed Project Brief, Report, and Deck Artifact flows;
+- snapshot Project Shares and derived Outposts only after a versioned DPPS
+  Change Set and receipt model exists.
 
 ## Phase 7 — Collaboration and remote execution
 
@@ -110,6 +115,17 @@ surface: platform
 - Conductor or other remote executor;
 - mobile/remote Run review;
 - enterprise audit and retention.
+
+## Long-horizon — Forgehouse and Crafts
+
+Only after the previous phases have established stable Project ownership,
+capability grants, audit/review, portable-format migrations, and
+Project-composition semantics:
+
+- Forgehouse catalog and declarative Craft authoring;
+- direct Project Craft use and conditional Profile adapter grants;
+- Craft revision rollout, rollback, import review, and data disposal;
+- bounded Author Runs that can propose, but never self-install, Crafts.
 
 ## Gates
 

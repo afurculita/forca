@@ -17,6 +17,10 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - Project templates;
 - Project lifecycle and waiting conditions;
 - Project timeline and revision history.
+- versioned Project Brief as the current shared understanding of a Project;
+- derived Scratch Projects (Outposts) with frozen base revisions and lineage;
+- Project Family Map as an optional View of lineage, Shares, Crafts, and
+  pending review rather than ambient shared context.
 
 ## Switching and navigation
 
@@ -44,6 +48,10 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - full Project search across web, local files, artifacts, memory, decisions, tasks, and Runs;
 - source snapshots and change detection;
 - Project-aware browser history and downloads.
+- one-way Project Share snapshots: selected Project Brief, Resources,
+  Artifacts, Decisions, Tasks, and source-backed Memory with provenance;
+- later source-published Follow updates with recipient review, never live
+  bidirectional synchronization.
 
 ## Local files
 
@@ -72,6 +80,9 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - proposed facts, memories, tasks, and decisions;
 - successful-work detection and Skill creation;
 - budget and autonomy controls.
+- prepare and refresh source-backed Project Briefs;
+- create Reports and Decks as versioned Artifacts from selected Project
+  material.
 
 ## Research synthesis
 
@@ -112,6 +123,32 @@ review posture inherits the Draft → Preview → Commit security principle.
 - partial merge, archive, discard, and fork;
 - validation evidence and artifact provenance;
 - cost, token, and duration budgets.
+- generalized Change Set review for Runs, Outposts, incoming Shares, and Craft
+  revisions, with individual decisions, conflicts, and merge receipts;
+- additive Outpost return flow; later three-way entity and file merge.
+
+## Context, Connections, and reuse
+
+- Profile Connections backed by device-local credential references;
+- explicit Project Bindings that select permitted external objects without
+  carrying credentials;
+- narrow, time-bounded, auditable Run Grants for Connection use;
+- source-backed Project Memory with propose/accept/review lifecycle;
+- optional local Profile Preferences with visible retention and reset controls;
+- Quick actions as authority-free phrase or prompt templates;
+- declarative Project Skills with inputs, outputs, validation, and requested
+  capabilities;
+- no arbitrary generated code, ambient browser authority, or silent connector
+  activation.
+
+## Very late — Forgehouse and Crafts
+
+- Forgehouse Crafts with direct Project use and conditional Profile adapter
+  grants, revision review, disable/rollback, and native declarative surfaces;
+- bounded Author Runs that propose declarative Crafts but never install or
+  authorize themselves;
+- only after stable Project ownership, capability grants, review/audit,
+  portable-format migrations, and Project-composition semantics exist.
 
 ## Automation and Live Resources
 

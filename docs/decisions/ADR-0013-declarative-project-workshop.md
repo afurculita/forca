@@ -18,7 +18,7 @@ or safe dynamic-code runtime.
 
 ## Decision
 
-Workshop will create **declarative Project-local capabilities**, not arbitrary
+The Workshop technical spike creates **declarative Project-local capabilities**, not arbitrary
 JavaScript plugins, Chrome extensions, shell scripts, or packages.
 
 - A user request becomes a non-executable Workshop draft.
@@ -30,8 +30,15 @@ JavaScript plugins, Chrome extensions, shell scripts, or packages.
   HTML, CSS, JavaScript, or browser/native authority is executed.
 - Installed definitions and their records are portable Project state. Imported
   definitions remain disabled until reviewed.
-- Workshop is Project-scoped in v0. A Profile- or organization-wide catalog
-  is a later distribution layer.
+- Workshop is Project-scoped in v0. ADR-0014 defines the later Forgehouse
+  distribution layer: reusable Crafts with direct Project use and conditional
+  Profile adapter grants. The v0 implementation remains Project-local until
+  that layer exists.
+
+This ADR defines a safe technical boundary, not an early-product schedule.
+Forgehouse and Crafts are intentionally deferred to a very late version, after
+the Project model, capability broker, review/audit systems, and portable-format
+evolution have matured.
 
 The first recipe is a local Project tracker built on existing DPPS Tasks. It
 can read, create, and update only its own Project Tasks; it has no egress,
@@ -65,4 +72,5 @@ automation, connection, credential, browser, or file capability.
 - [ADR-0006](ADR-0006-steward-and-isolated-workers.md)
 - [ADR-0007](ADR-0007-native-runtime-and-capability-broker.md)
 - [ADR-0008](ADR-0008-integrate-agent-harnesses.md)
-- [Workshop architecture](../architecture/08-workshop.md)
+- [ADR-0014](ADR-0014-forgehouse-crafts-and-profile-installs.md)
+- [Forgehouse architecture](../architecture/08-workshop.md)

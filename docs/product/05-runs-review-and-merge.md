@@ -80,6 +80,12 @@ External actions
 
 The user can accept changes individually or as a safe group.
 
+The same review surface should evolve into a **Change Set** for a Run, a
+returning Outpost, an incoming Project Share, or a Craft update. It always
+shows the source, expected base revision, selected items, conflicts, and the
+resulting receipt; it never makes one source type look automatically safer
+than another.
+
 ## Merge semantics
 
 - entity additions merge by stable ID;
@@ -88,6 +94,16 @@ The user can accept changes individually or as a safe group.
 - binary changes create new versions;
 - memories and decisions require explicit acceptance by default;
 - external actions require commit.
+- returning Outposts begin with selected additive changes; changes to existing
+  records require comparison against their frozen base revision.
+- Project Shares are accepted as attributed snapshots, not live cross-Project
+  access.
+- permission, Connection, automation, Craft-authority, and external-action
+  changes use dedicated approval flows rather than generic merge.
+
+A completed review creates a merge receipt containing the source, target,
+actor, timestamp, target revisions before/after, item decisions, and conflict
+resolutions.
 
 ## Resumption
 

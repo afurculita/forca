@@ -4,6 +4,26 @@ surface: platform
 
 # Permissions, security, and egress
 
+## Context layers
+
+The user-facing account list is **Connections**, not a blanket Tools switch.
+Authority passes through three distinct layers:
+
+```text
+Profile Connection → selected Project Binding → time-bounded Run Grant
+```
+
+- A Profile Connection authorizes an account and retains only Profile-local
+  credential references.
+- A Project Binding selects the external objects and allowed use relevant to
+  the Project; it is portable metadata, not a credential.
+- A Run Grant authorizes a named action and duration for one Run. It expires
+  and is audited.
+
+Availability in a Profile never implies agent permission. Skills and Crafts
+may request a Connection but cannot own one, create a Binding, or grant access
+to themselves.
+
 ## Capability dimensions
 
 Do not collapse authority into one “agent access” switch.
@@ -102,6 +122,13 @@ Proposed memory includes:
 - confidence;
 - expiry or review date;
 - supersession relationship.
+
+Project Memory is source-backed and portable. Optional Profile Preferences,
+such as writing style, are local and retention-controlled; they are not
+silently copied into a Project. Temporary Run Context and browser activity
+history are not durable memory by default. Broad activity capture must remain
+an explicit privacy-controlled product choice and must never silently become
+cloud context or accepted Project Memory.
 
 ## Isolation
 

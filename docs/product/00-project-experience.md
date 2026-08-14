@@ -51,11 +51,21 @@ Project Home is available when the user needs depth. It contains:
 - Project permissions and egress;
 - export and provider bindings.
 
+Its front door is outcome-led: **Ask Dunton — What needs to move forward?**
+The composer shows the current Project and selected sources. It can suggest
+preparing a Project Brief, writing an update, creating a Deck, comparing
+selected sources, or making successful work repeatable. It must not imply that
+all browser activity, accounts, or Projects are ambient context.
+
 ## Project modes
 
 - **Area:** ongoing context such as Work or Personal.
 - **Project:** goal-driven and potentially completable.
 - **Scratch:** temporary comparison or investigation that can be promoted or archived.
+
+An **Outpost** is a derived Scratch Project for a durable alternative
+direction. It can later be kept, archived, or brought home through a review of
+selected discoveries. A normal bounded agent experiment should remain a Run.
 
 The UI should infer sensible defaults and avoid forcing taxonomy during capture.
 

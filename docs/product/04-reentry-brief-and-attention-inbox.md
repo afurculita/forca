@@ -4,6 +4,18 @@ surface: platform
 
 # Re-entry Brief and Attention Inbox
 
+## Project Brief versus Resume
+
+A **Project Brief** is the durable, versioned Artifact that captures a
+Project's current understanding: objective, status, selected decisions and
+constraints, open items, and supporting material. It can be reviewed, shared
+with another Project, and used as a source for Reports and Decks.
+
+The small interruption-oriented surface below is a **Resume** (the existing
+Re-entry Brief). It is generated from the current Project state to help a
+person continue immediately. It does not create a second canonical Brief
+system.
+
 ## Re-entry Brief
 
 The brief answers:

@@ -42,6 +42,10 @@ uses direct typed IPC instead of Native Messaging. See
 
 Profiles are rare and long-lived. Projects are numerous and durable. Views are temporary. Runs are disposable or resumable branches of work.
 
+Context crosses one of these boundaries only through an explicit Project Share
+or a selected, time-bounded Run Grant. A Profile's identity and credentials
+never travel with Project context.
+
 ## Resident agent model
 
 Each Project may have a resident **Steward** that is always responsible but not always invoking a model.
@@ -65,12 +69,15 @@ A Dunton Project can include:
 - local files and folders;
 - Git repositories and worktrees;
 - downloads and generated artifacts;
+- Project Briefs, Reports, and Decks as versioned Artifacts;
 - connected objects from GitHub, Notion, Linear, email, calendar, Slack, and other services;
 - project instructions and a definition of done;
 - decisions, facts, terminology, tasks, and status;
 - live resources and monitored conditions;
 - agent Runs and their visible transcripts, actions, diffs, outputs, and provenance;
 - provider bindings to ChatGPT, Claude, Codex, OpenCode, or other systems.
+- selected incoming/outgoing Project Shares and, where relevant, Outpost
+  lineage and reviewed Change Sets.
 
 ## Storage and portability
 
@@ -101,6 +108,10 @@ Dunton must not depend on undocumented two-way synchronization with a consumer p
 - Cross-origin browser data retains origin and trust metadata.
 - External writes follow a Draft → Preview → Commit flow unless narrowly pre-authorized.
 - Project memory writes are proposed, source-backed, inspectable, and scoped.
+- A connected account is not ambient agent access: Profile Connection,
+  Project Binding, and Run Grant remain distinct approvals.
+- Project context is shared or returned only through an explicit, reviewable
+  Share or Change Set; accepted copies retain provenance.
 - A Git worktree prevents edit collisions; it is not a security sandbox.
 - Agents receive the least authority required for a Run.
 - Agent-produced research claims carry source citations.
@@ -115,6 +126,8 @@ Dunton must not depend on undocumented two-way synchronization with a consumer p
 6. **Provider independence.** The Project survives replacement of every model and agent harness.
 7. **Local-first, not local-only.** Users may opt into encrypted sync, collaboration, or cloud execution without losing local ownership.
 8. **Browser-native simplicity.** Dunton must not become a project-management application permanently occupying the browser.
+9. **Visible context boundaries.** Dunton offers the right selected context,
+   not a hidden global pool of every account, tab, and Project.
 
 ## Initial target user
 

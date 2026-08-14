@@ -51,6 +51,35 @@ base Project revision
 
 The review system can accept changes individually. Accepted changes create new canonical entity records and events.
 
+## Project composition and Change Sets
+
+The same review semantics later apply to more than Runs. A generalized
+**Change Set** can originate from a Run, an Outpost, an incoming Project Share,
+or a Craft update:
+
+```text
+source change
+        ↓
+Change Set with source/base revision and selected items
+        ↓
+per-item review, conflict handling, and merge receipt
+        ↓
+new target Project revision
+```
+
+An Outpost records its parent Project ID and frozen base revision. A Project
+Share records source Project, source revision, content hashes, sensitivity,
+and recipient acceptance. The initial return path is additive: records created
+in an Outpost can be accepted individually; edits to existing entities require
+base-revision comparison. Policies, permissions, automations, Connections,
+Craft authority, and external actions remain separate review flows.
+
+Every completed Change Set produces an idempotent merge receipt with source,
+target, base and resulting revisions, actor, timestamp, accepted/rejected
+items, conflicts, and linked events. DPPS v0.1 has not yet defined these
+generalized entities; this section is the target contract for a versioned
+format evolution.
+
 ## Device Views
 
 Views are device/window-specific and can sync separately from Project state. A Project can therefore be shown differently in two windows without a synchronization fight.

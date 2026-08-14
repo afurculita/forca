@@ -17,10 +17,14 @@ Profile
 ├── certificates
 ├── proxy/network policy
 ├── organization policy
-└── credential references
+├── credential references
+├── Profile-local Connections
+└── optional personal preferences and Quick actions
 ```
 
-A Profile may serve many Projects. A Project binds one default Profile in the MVP and may add origin-specific identity bindings later.
+A Profile may serve many Projects. A Project may use a default Profile for MVP
+routing and may add origin-specific identity bindings later. Neither condition
+gives a Project or Run ambient access to the Profile.
 
 ## Project
 
@@ -39,6 +43,9 @@ Core fields:
 - memory, decisions, tasks, terminology, and status;
 - automations, live resources, and attention;
 - Runs and artifacts;
+- Project Briefs, Reports, and Decks as typed Artifacts;
+- enabled Crafts, Project Skills, and Quick actions;
+- explicit Project Shares and optional Outpost lineage;
 - portability, sensitivity, and egress policy.
 
 ## View
@@ -124,6 +131,11 @@ proposed | accepted | superseded | expired | rejected
 
 Decisions remain distinct records because they need alternatives, rationale, consequences, and status.
 
+Profile Preferences are not Project Memory. They are optional local working or
+writing preferences with retention and reset controls. Run Context is also
+separate: it contains temporary selected material, observations, and tool
+results that expire or archive with the Run.
+
 ## Run
 
 Bounded execution branch.
@@ -143,9 +155,53 @@ Bounded execution branch.
 
 A generated or managed output with media type, revision, provenance, source Resources, and producing Run.
 
+Common user-facing Artifact roles are **Project Brief**, **Report**, and
+**Deck**. They share one provenance and revision model rather than separate
+storage systems. A Re-entry Brief is a materialized continuity view, not a
+second canonical Artifact type.
+
 ## Binding
 
 Connection from Dunton to an external Project, conversation, repository, service object, provider runtime, MCP server, or identity. Bindings store metadata and references, never raw secrets.
+
+A **Connection** is the Profile-local account authorization and credential
+reference used at runtime. A Binding can select allowed external objects and
+uses, but never contains the Connection's secret. A **Grant** is the
+time-bounded permission for one Run to use a Connection through a Binding.
+
+## Project Share
+
+A one-way, reviewed, attributed snapshot sent from one Project to another.
+It is selected durable context, not a live cross-Project capability grant.
+
+## Outpost
+
+A derived `Scratch` Project with a new Project ID, a frozen parent base
+revision, and lineage. It has the normal Project lifecycle and no inherited
+identity or authority.
+
+## Change Set
+
+A reviewable proposal entering a target Project from a Run, Outpost, Craft
+revision, or Project Share. It records its source, expected base state,
+selected changes, dispositions, conflicts, and merge receipt.
+
+## Quick action
+
+A Profile- or Project-scoped phrase, prompt template, or shortcut that starts
+an ordinary scoped request and carries no authority of its own.
+
+## Skill
+
+A reusable, declared procedure with inputs, outputs, validation, and requested
+capabilities. A Skill requests capabilities when it runs; it does not grant
+them.
+
+## Craft
+
+A versioned, declarative Forgehouse capability that can provide a reusable
+native surface, data model, and one or more Skills. Craft authority is always
+separately approved for its Project use and any required Profile adapter.
 
 ## Automation
 

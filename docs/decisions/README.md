@@ -15,3 +15,5 @@
 | [0011](ADR-0011-desktop-companion-installation-and-extension-pairing.md) | Use Dunton Desktop to install and pair the external-browser Runtime | Accepted |
 | [0012](ADR-0012-profile-bound-browser-contexts-and-routing.md) | Profile-bound Browser Contexts and safe link handoff | Proposed |
 | [0013](ADR-0013-declarative-project-workshop.md) | Keep Workshop capabilities declarative and Project-local | Accepted |
+| [0014](ADR-0014-forgehouse-crafts-and-profile-installs.md) | Make Forgehouse Crafts reusable with direct Project use and conditional Profile grants | Accepted |
+| [0015](ADR-0015-explicit-project-composition.md) | Compose Projects through explicit Shares, Outposts, and Change Sets | Proposed |

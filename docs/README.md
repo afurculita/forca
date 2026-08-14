@@ -20,6 +20,9 @@ This folder captures the product brainstorming, architectural decisions, impleme
 10. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
 11. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
 12. [`product/09-browser-contexts-and-routing.md`](product/09-browser-contexts-and-routing.md) — proposed browser-only Profile Binding, context, and safe link-routing experience.
+13. [`product/10-outcome-led-project-home.md`](product/10-outcome-led-project-home.md) — outcome-led work products, Forgehouse, and the simple vocabulary for sharing and experiments.
+14. [`architecture/09-project-composition.md`](architecture/09-project-composition.md) — explicit Project Shares, Outposts, and Change Sets.
+15. [`architecture/10-context-and-capability-layers.md`](architecture/10-context-and-capability-layers.md) — Connections, memory, Quick actions, Skills, Crafts, and Run Grants.
 
 ## Folder map
 
@@ -59,6 +62,8 @@ historical note, and the platform corpus wins where they disagree.
 - The user owns portable, inspectable project state.
 - Web pages and local files are first-class resources in the same project graph.
 - Profiles, Projects, Views, and Runs are separate concepts.
+- Context crosses Project boundaries only through an explicit Share or selected
+  Run Grant; connected accounts are never ambient agent context.
 - The resident agent is a **Steward**; consequential execution happens in reviewable, isolated Runs.
 - Local read permission and cloud-egress permission are separate capabilities.
 - ChatGPT, Claude, Codex, OpenCode, and other providers are replaceable projections or executors—not canonical stores.
