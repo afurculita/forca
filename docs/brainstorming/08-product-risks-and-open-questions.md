@@ -12,7 +12,7 @@ Mitigation: event-driven Steward, confidence thresholds, quiet mode, and a Proje
 
 ### Automatic routing feels unpredictable
 
-Mitigation: rules before inference, visible explanations, editable learned rules, and low-confidence fallback to Peek or Scratch.
+Mitigation: rules before inference, visible explanations, editable learned rules, and low-confidence fallback to Glance or Scratch.
 
 ### Local context feels like surveillance
 

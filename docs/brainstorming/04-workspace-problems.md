@@ -1,5 +1,17 @@
 # Problems with current browser workspaces
 
+## 0. Desktop agent workspaces fragment orientation
+
+Founder observation: ChatGPT Desktop, Claude App, and OpenWork offer powerful
+conversations, Projects, and local or agentic workflows, but moving among their
+separate workspaces can feel like crossing application silos rather than
+navigating one coherent working environment. People can lose track of which
+Project owns a conversation, what local context and permissions are in scope,
+and what an agent has completed.
+
+Dunton should preserve familiar browser navigation while making the Project the
+durable unit that carries this information together.
+
 ## 1. They represent collection, not intent
 
 A set of tabs does not encode the objective, constraints, status, definition of done, or unresolved decisions. An agent cannot reliably move a workspace forward if the workspace has no model of progress.

@@ -72,7 +72,13 @@ Publicly, Dunton should not be described as “Arc + Zen + Dia.” Those product
 
 A stronger description is:
 
-> **Dunton is a project-native browser and Chrome extension that remembers the context of ongoing work and lets people and agents act on it together.**
+> **Dunton is a project-native work environment centered on the web. It gives ongoing work a familiar browser home, where web activity, local roots, tools, and reviewable agent Runs belong to one portable Project.**
+
+Its competitive bet is neither more AI than a desktop agent application nor
+another AI browser. The browser is not a skin around an agent: it is the
+central working surface for both human and agent activity. The durable Project
+system connects that surface to local roots, tools, selected context,
+permissions, and agent status as people move among efforts.
 
 ## Initial audience
 

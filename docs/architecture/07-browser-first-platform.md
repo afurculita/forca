@@ -133,7 +133,7 @@ When a person activates a Project, the browser restores or creates an eligible
 local Browser Context under the resolved Profile. It shows both the Project and
 Profile in browser chrome. An explicit user-created Profile Binding can make a
 cross-Profile route frictionless; an ambiguous or inferred route must ask or
-open in Peek/Scratch instead. This is the browser-only foundation for a safe
+open in Glance/Scratch instead. This is the browser-only foundation for a safe
 default-browser handoff.
 
 The browser's long-term base is Chromium, not an Electron shell. Electron is

@@ -12,6 +12,24 @@ A tab is not the work. A tab is one temporary view into the work.
 
 Dunton is a **project-native Chromium browser and browser extension** in which every ongoing effort can have its own context, memory, resources, identities, automations, local files, and resident agent.
 
+## Strategic opportunity
+
+ChatGPT Desktop, Claude, and OpenWork demonstrate demand for powerful agentic
+and local work. The founder hypothesis is that moving among their separate
+chats, Projects, and workspaces too often costs orientation: people lose track
+of where work lives, which context belongs to it, what an agent can access, and
+how to resume it.
+
+Dunton attacks that navigation problem with a browser-shaped environment people
+already understand: tabs and history for immediate movement; pinned,
+spatially stable Projects and command switching for longer-lived work. A
+Project keeps selected context, local roots, provider bindings, permissions,
+and reviewable agent activity together. The browser is both a familiar host and
+a central working surface, not merely a wrapper around an agent. Web work is
+first-class whether a person is browsing, researching, creating, communicating,
+or asking an agent to help. Dunton is the durable, provider-neutral home for
+that work.
+
 ## Product surfaces
 
 ### Dunton for Chrome

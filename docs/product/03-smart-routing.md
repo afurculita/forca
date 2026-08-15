@@ -24,7 +24,7 @@ a new Profile merely because it targets a different Project.
 4. Link-origin inheritance.
 5. Active View fallback with its current Profile unchanged.
 6. Semantic Project classifier as a proposed route only.
-7. Ask or open in Scratch/Peek when confidence is low or a Profile conflict exists.
+7. Ask or open in Scratch/Glance when confidence is low or a Profile conflict exists.
 
 ## Rule examples
 
@@ -45,7 +45,7 @@ unknown shopping comparison        → Scratch
 - A saved user binding can route to another Profile and must be visibly
   announced with an undo. A classifier never changes Profile.
 - When a route would choose between two Profiles, Dunton asks once and offers
-  **Open once**, **Always open this site in…**, **Open in Peek**, and
+  **Open once**, **Always open this site in…**, **Open in Glance**, and
   **Cancel**. The resulting rule is inspectable, editable, and removable.
 
 ## User corrections
@@ -65,9 +65,28 @@ action:
   state: reference
 ```
 
-## Peek
+## Glance
 
-Ambiguous or likely transient links can open in a temporary Peek without polluting the current Project. The user or Steward can promote it to Working, Reference, Evidence, or another Project.
+**Glance** replaces the earlier browser-routing term **Peek**. It is a
+temporary, browser-host-local View for a provisional link—not a Scratch
+Project, Resource, or durable Project write.
+
+- An **Inline Glance** lets a person preview a link without replacing the
+  current View. It inherits the source Project and Profile unless a higher
+  priority explicit route applies.
+- A **Window Glance** handles an external app, OS/protocol, or quick-lookup
+  link in a compact temporary window, preserving the source application as the
+  user's main context.
+- A person can close, promote, or split a Glance. Promotion should preserve
+  the live browser page where possible; durable capture and Resource state
+  changes remain explicit separate actions.
+- Window Glances may be recoverable through a local browser archive. That
+  archive is not portable Project state.
+
+Glance never bypasses Profile safety. A route that would switch identity still
+asks or uses the current Profile under a temporary context. See the
+[Glance charter](../features/glance/README.md) and
+[browser contexts](09-browser-contexts-and-routing.md).
 
 ## Safety
 

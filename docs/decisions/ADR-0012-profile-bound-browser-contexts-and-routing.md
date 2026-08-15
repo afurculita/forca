@@ -33,7 +33,7 @@ or a portable Project could accidentally acquire browser session state.
 4. Resolve every browser navigation into a visible RoutePlan containing the
    Project, Profile Binding, Browser Context, placement, and rationale. An
    existing, explicit user binding may route across Profiles; ambiguous or
-   inferred routes must ask or use Peek/Scratch rather than silently changing
+   inferred routes must ask or use Glance/Scratch rather than silently changing
    identity.
 5. Treat system default-browser registration, Profile import, and local
    integrations as explicit, reversible browser onboarding. Dunton Desktop and

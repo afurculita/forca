@@ -222,7 +222,7 @@ Project-composition semantics are routine:
 - Host state, commands, and events are typed without leaking browser-core
   objects.
 - Browser core and Runtime independently validate policy.
-- Ambiguous multi-Profile routing asks or uses Peek/Scratch; it never silently
+- Ambiguous multi-Profile routing asks or uses Glance/Scratch; it never silently
   switches identity.
 - A prototype demonstrates normal browsing quality before a fork is funded.
 

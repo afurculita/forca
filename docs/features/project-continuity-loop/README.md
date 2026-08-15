@@ -52,9 +52,10 @@ ambient logged-in tab state.
 - A fresh extension and Runtime session reopen the same Project and bounded
   Resume state.
 - Restore opens only the Working Set the person selected.
-- The Runtime rejects internal, authentication, payment, administrative,
-  form-heavy, or token-query capture targets and stores no cookies or form
-  values.
+- Internal, authentication, payment, administrative, form-heavy, and
+  token-query capture targets are rejected — the Runtime independently
+  enforces every URL-derivable rule; the extension's extractor enforces the
+  DOM-derived form-heavy rule — and no cookies or form values are stored.
 - A Runtime failure gives an actionable recovery path and leaves no partial
   Project write.
 
@@ -64,7 +65,8 @@ Run `npm run check` and `npm test`; run `npm run selftest:runtime` when the
 Native Messaging path changes. Record a real unpacked-Chrome restart/re-entry
 result in `qa/`. Before implementation, resolve the canonical URL/deduplication
 rule and the precise window-versus-tab-group binding behavior in this feature's
-architecture or decisions artifact.
+architecture or decisions artifact. Both are resolved in
+[architecture.md](architecture.md) §2–§3.
 
 ## Contract links
 

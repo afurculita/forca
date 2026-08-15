@@ -149,7 +149,11 @@ Lesson:
 
 Agent execution should not pollute the user’s live tab set. Dunton needs isolated Runs or a separate Runner before the full browser is mature.
 
-## ChatGPT and Claude Projects
+## ChatGPT Desktop, Claude, and OpenWork
+
+This is a founder-led comparator, not a sourced feature inventory. These
+desktop agent applications validate the desire for persistent, scoped work,
+local-device capability, and agent execution around a continuing effort.
 
 Strong ideas:
 
@@ -161,8 +165,17 @@ Strong ideas:
 Ceiling:
 
 - provider-specific Projects are not universal work containers;
+- app-centered chat, Project, and workspace navigation can make concurrent
+  efforts harder to orient and switch among than browser-native navigation;
 - browser history, tabs, local roots, identities, external actions, and cross-provider Runs do not share one canonical format;
 - public APIs may not support reliable two-way consumer-Project synchronization.
+
+Lesson:
+
+Dunton should retain the browser's learned navigation grammar—tabs, history,
+pinning, command switching, and spatially stable Projects—while keeping the
+local roots, selected context, permissions, and reviewable agent work for an
+effort together.
 
 ## Coding harnesses
 

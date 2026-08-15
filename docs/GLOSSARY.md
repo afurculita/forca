@@ -79,6 +79,15 @@ Crafts. Its everyday action is **Make a helper** or **Add to Projects**. It
 uses a browser-extension-like reuse model while preserving separate Profile,
 Project, and Run authority.
 
+## Glance
+
+A temporary, browser-host-local View for a provisional link. **Inline Glance**
+previews a link over its source View; **Window Glance** receives an external
+application or quick-lookup link in a compact temporary window. A Glance may
+be closed, promoted to a normal View, or (for Window Glance) recovered from a
+local archive. It is not a Scratch Project, Resource, portable DPPS record, or
+Profile storage container.
+
 ## Grant
 
 A narrow, time-bounded, auditable Run permission to use a named Connection
@@ -235,7 +244,7 @@ arbitrary executable plugins.
 
 ## Smart Routing
 
-Deterministic and semantic system that directs new resources to the appropriate Project, state, Profile, or Peek.
+Deterministic and semantic system that directs new resources to the appropriate Project, state, Profile, or Glance.
 
 ## Steward
 

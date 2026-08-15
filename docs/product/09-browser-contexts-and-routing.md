@@ -56,7 +56,7 @@ A person should be able to:
   permission, or hand a tab to an agent;
 - let an external link land in the correct Project/Profile when they have
   already made that choice; and
-- use a temporary Peek or Scratch context when Dunton cannot safely infer the
+- use a temporary Glance or Scratch context when Dunton cannot safely infer the
   right destination.
 
 ## Primary experience
@@ -117,14 +117,45 @@ It resolves in this order:
 | 4 | Link-origin inheritance | Keep the source tab’s Project and Profile. |
 | 5 | Active View fallback | Use the active Project and current Profile; do not introduce a Profile change. |
 | 6 | Semantic Project classifier | Offer a suggestion; never use it to change Profile. |
-| 7 | Ambiguity or policy conflict | Ask, or open in a temporary Peek/Scratch context. |
+| 7 | Ambiguity or policy conflict | Ask, or open in a temporary Glance/Scratch context. |
 
 If a saved rule and a Project binding disagree, the route is a conflict, not a
 tie-breaker. The prompt offers **Open once**, **Always open this site in…**,
-**Open in Peek**, and **Cancel**. It shows the target Project and Profile,
+**Open in Glance**, and **Cancel**. It shows the target Project and Profile,
 whether the Profile already has a session for the origin, and exactly what
 would be remembered. The person can inspect, pause, edit, or remove every
 saved route.
+
+### Treat provisional links as Glances
+
+**Glance** is the browser-only, host-local replacement for the early planning
+term **Peek**. It is a temporary View, not a Scratch Project, a Resource, or a
+portable record. A RoutePlan may choose a Glance placement when the link is
+likely transient, arrives from another application, or cannot safely be added
+to a normal View yet.
+
+The browser supports two forms that share the same live-page lifecycle:
+
+| Form | Entry | Intended result |
+| --- | --- | --- |
+| Inline Glance | A person modifier-clicks a link or chooses an explicit preview action in an existing View. | Inspect without replacing the source View; close, promote, or compare in split. |
+| Window Glance | An external app, OS/protocol event, or global quick lookup opens a link. | Inspect without foregrounding the main Dunton workspace; close, promote, or later restore from a local archive. |
+
+For an external link, the default safe fallback is a Window Glance in the
+current Profile. A saved, explicit compatible rule may choose a different
+Project/Profile and placement, but an inferred route may not silently change
+identity. The Glance chrome shows the target origin, resolved Project/Profile,
+route rationale, and a one-time versus remembered choice where relevant.
+
+Promotion moves the existing browser page to a normal View or split whenever
+the host can preserve its session, redirect state, history, scroll position,
+and unsaved input. If it cannot, Dunton says so before losing meaningful state.
+Closing or archiving a Glance does not capture a Resource, classify a page, or
+write portable Project state. The Window Glance Archive is a browser-local,
+user-retained recovery surface only.
+
+See the [Glance charter](../features/glance/README.md) for scope, lifecycle,
+security requirements, and the BrowserHost proof gate.
 
 ### Be a user-chosen default browser
 
@@ -221,6 +252,9 @@ or Profile import. Those capabilities remain Dunton Browser-only.
   rule without user acceptance.
 - A routing conflict can be resolved with a one-time choice without changing
   future routing, or with a clearly scoped remembered choice.
+- An external link can open in a Window Glance without foregrounding the main
+  workspace; the person can safely close, promote, or restore it without
+  creating a durable Resource as a side effect.
 - Project export/import and DPPS records contain no raw Profile data or
   credentials.
 - A Run cannot access a human Profile without a fresh, visible browser lease.
@@ -231,8 +265,8 @@ or Profile import. Those capabilities remain Dunton Browser-only.
 
 1. **Context activation:** default Profile inheritance, visible Project/Profile
    chrome, Browser Context lifecycle, and Profile Binding data model.
-2. **Safe routing:** pre-navigation RoutePlan, external-link handoff, conflict
-   prompt, route explanation, and local activity/undo.
+2. **Safe routing:** pre-navigation RoutePlan, external-link handoff, Window
+   Glance, conflict prompt, route explanation, and local activity/undo.
 3. **Identity management:** Profile groups, explicit migration assistant,
    binding manager, and optional default-browser onboarding.
 4. **Scoped automation:** disposable Run contexts, leases, capability-scoped
@@ -248,4 +282,3 @@ or Profile import. Those capabilities remain Dunton Browser-only.
 - [Donut MCP documentation](https://donutbrowser.com/docs/mcp/) — low-friction
   local integration as a pattern, adapted here with Dunton’s stricter
   capability model.
-

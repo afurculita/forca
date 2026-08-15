@@ -29,12 +29,12 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - dormant Project re-entry;
 - custom command bar in Dunton Browser;
 - extension new-tab Project launcher;
-- Peek/transient window;
+- Glance: Inline link preview and a temporary external-link window;
 - project-aware external-link routing;
 - rule explanation and correction;
 - route by domain, path, source Project, account, identity, or semantic intent.
 - conflict-safe Profile handoff with one-time choice, explicit remembered rule,
-  Peek, and undo;
+  Glance, and undo;
 
 ## Resources and Working Set
 

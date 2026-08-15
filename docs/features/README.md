@@ -32,6 +32,14 @@ Site Lenses begin only after Sweep. They are a constrained, first-party
 presentation track; they are not an early Craft/plugin SDK or an expansion of
 the Phase 1 HUD's page-access authority.
 
+## Future browser work
+
+- [Glance](glance/README.md) formalizes the existing temporary **Peek**
+  routing fallback as a browser-only provisional-link View. It begins only
+  after BrowserHost, ordinary browser quality, Profile Binding, and safe route
+  planning are proven; it does not expand the Chrome extension's permissions
+  or capabilities.
+
 ## Completed or non-queue work
 
 - [Wedge re-derivation](wedge-rederivation/README.md) is completed provenance:

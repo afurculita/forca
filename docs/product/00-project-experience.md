@@ -12,6 +12,12 @@ The user clicks an icon, swipes, uses a numeric shortcut, or invokes the command
 
 If the Project was dormant, a small dismissible re-entry brief appears without blocking browsing.
 
+The shell uses familiar browser conventions: tabs and history for immediate
+navigation, pinning and a spatially stable Project rail for durable work, and a
+command bar for jumping. On every switch, the Project identity, selected
+context and local roots, and active or review-ready agent work remain legible;
+the user should not need to reconstruct which chat or window owns the work.
+
 ## Project sidebar
 
 ```text

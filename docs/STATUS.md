@@ -40,7 +40,7 @@ provenance:
 | --- | --- | --- |
 | `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07 and 10, architecture/00–11, roadmap/00–02 |
 | `extension` | Dunton for Chrome only | product/08, sitemap/ |
-| `browser` | Dunton Browser only | product/09 (Profile Bindings, Browser Contexts, and safe link routing) |
+| `browser` | Dunton Browser only | product/09 (Profile Bindings, Browser Contexts, safe link routing, and Glance) |
 | `historical-wedge` | Superseded research-copilot era; raw material, not plan | [archive/research-copilot/](archive/research-copilot/) |
 
 Untagged folders: `decisions/` (ADRs are platform-scoped; ADR-0011 leans
@@ -69,7 +69,7 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | Typed work products and context layers | [product/10](product/10-outcome-led-project-home.md), [architecture/10](architecture/10-context-and-capability-layers.md) | specified — Project Brief/Report/Deck Artifact roles, Connections → Bindings → Run Grants, source-backed Project Memory, Quick actions, and declarative Skills are **not started**. |
 | Project Shares, Outposts, and Change Sets | ADR-0015, [architecture/09](architecture/09-project-composition.md) | proposed — snapshot sharing, derived Scratch Projects, generalized review/merge receipts, and DPPS format evolution are **not started**. |
 | BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` (types only; its Browser Context shape predates ADR-0012 and needs revision) |
-| Profile-bound Browser Contexts and safe link handoff | [product/09](product/09-browser-contexts-and-routing.md), ADR-0012 | spec only |
+| Profile-bound Browser Contexts, safe link handoff, and Glance | [product/09](product/09-browser-contexts-and-routing.md), [Glance charter](features/glance/README.md), ADR-0012 | spec only |
 | Shared Project UI | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/ui/` README only |
 | Site Lenses (first-party reader and discussion adapters) | ADR-0016, [architecture/11](architecture/11-site-lenses.md) | specified, gated — no code; begins only after Sweep and uses an explicit, read-only host-local projection rather than ambient page access |
 | Domain model package | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/domain/` README only |
