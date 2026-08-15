@@ -1,7 +1,7 @@
 ---
 page: 11-context-pickers
 section: hud
-traces-to: product/08; features/extension-hud; features/runtime-policy-and-consent
+traces-to: product/08; product/11; features/extension-hud; features/runtime-policy-and-consent
 covers: Project binding, capture target, and future Run context handoff
 status: current
 ---
@@ -47,5 +47,6 @@ picker. It has no provider/model picker before a Phase-3 Run Grant exists.
 ## Cross-references
 
 - [HUD layouts](10-hud-layouts.md)
+- [Project workbench copilot](../../product/11-project-workbench.md)
 - [Run grant and egress review](22-run-grant-and-egress-review.md)
 - [Permissions and egress](../../architecture/05-permissions-security-and-egress.md)

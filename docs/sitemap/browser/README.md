@@ -17,6 +17,8 @@ and [architecture/07](../../architecture/07-browser-first-platform.md). The
 identity and routing model is
 [product/09](../../product/09-browser-contexts-and-routing.md) and
 [ADR-0012](../../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
+The host-neutral contract for its central Project surface is
+[Project workbench copilot](../../product/11-project-workbench.md).
 The provisional-link model is the
 [Glance charter](../../features/glance/README.md).
 
@@ -68,6 +70,7 @@ Two invariants govern the whole folder:
 
 Supporting, non-canonical: [design context](_design-context.md),
 [cross-cutting challenges](_challenges.md),
+[Project workbench layout variants](_project-workbench-layout-variants.md),
 [unified prototype](_unified-prototype.md),
 [design priority](_claude-design-priority.md),
 [canvas run guide](_canvas-run-guide.md).

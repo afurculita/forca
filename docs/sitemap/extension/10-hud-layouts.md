@@ -1,7 +1,7 @@
 ---
 page: 10-hud-layouts
 section: hud
-traces-to: product/08; product/10; features/extension-hud; roadmap phase 1
+traces-to: product/08; product/10; product/11; features/extension-hud; roadmap phase 1
 covers: user-summoned Project workbench, its Phase-1 states, and the gated Run handoff
 status: current
 ---
@@ -18,6 +18,9 @@ place—not because it becomes an unrestricted browser chatbot.
 It is user-summoned, uses the same typed Runtime operations as the side panel
 and New Tab, and disappears cleanly. A rich HUD means **durable Project and
 Runtime context**, never ambient page, account, history, or provider context.
+It is Chrome's temporary expression of the shared
+[Project workbench copilot](../../product/11-project-workbench.md), not a
+separate copilot with broader authority.
 
 ## Phase-1 workbench contract
 
@@ -99,6 +102,7 @@ this page's state, authority, or Phase-1 boundaries.
 ## Cross-references
 
 - [Chrome MVP](../../product/08-dunton-for-chrome-mvp.md)
+- [Project workbench copilot](../../product/11-project-workbench.md)
 - [Outcome-led Project Home](../../product/10-outcome-led-project-home.md)
 - [Extension HUD charter](../../features/extension-hud/README.md)
 - [Project context picker](11-context-pickers.md)

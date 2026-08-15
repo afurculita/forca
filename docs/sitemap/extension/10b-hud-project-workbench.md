@@ -1,7 +1,7 @@
 ---
 page: 10b-hud-project-workbench
 section: hud
-traces-to: sitemap/10-hud-layouts; sitemap/state-contract; product/08; product/10; features/extension-hud
+traces-to: sitemap/10-hud-layouts; sitemap/state-contract; product/08; product/10; product/11; features/extension-hud
 status: proposed-design-variant
 authority: non-canonical
 ---
@@ -12,7 +12,9 @@ authority: non-canonical
 > visual-density variant to compare with the canonical
 > [HUD layouts](10-hud-layouts.md). The canonical state machine, Runtime
 > contract, Project model, permissions, and phase boundaries remain
-> authoritative. Choosing a visual default does not change those contracts.
+> authoritative. This is a Chrome-HUD-only comparison: it does not choose the
+> Browser's central-workbench geometry. Choosing a visual default does not
+> change those contracts.
 
 ## Purpose
 
@@ -184,6 +186,7 @@ as a scope change.
 
 - [Canonical HUD layouts](10-hud-layouts.md)
 - [Shared UI state contract](state-contract.md)
+- [Project workbench copilot](../../product/11-project-workbench.md)
 - [Outcome-led Project Home](../../product/10-outcome-led-project-home.md)
 - [Dunton for Chrome MVP](../../product/08-dunton-for-chrome-mvp.md)
 - [Extension HUD charter](../../features/extension-hud/README.md)

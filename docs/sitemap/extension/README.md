@@ -13,6 +13,10 @@ requests and owns durable Project writes. It is not a browser shell, cloud
 workspace, Notion client, or agent control surface.
 
 The MVP contract is [Dunton for Chrome](../../product/08-dunton-for-chrome-mvp.md).
+The shared host-neutral contract is
+[Project workbench copilot](../../product/11-project-workbench.md): Chrome is
+its temporary, user-summoned expression; Dunton Browser is its persistent,
+central expression.
 The durable model and authority boundaries are [domain model](../../architecture/01-domain-model.md),
 [Runtime](../../architecture/03-local-runtime.md), and
 [permissions and egress](../../architecture/05-permissions-security-and-egress.md).
@@ -43,7 +47,7 @@ accessibility behavior.
 | Shared state vocabulary | [state contract](state-contract.md) | all | Required fields, authority boundary, durability, recovery, and accessibility rules for every state. |
 | Consumer connection | [02 — Desktop install and pairing](02-desktop-install-and-pairing.md) | 2 | Desktop-owned install/update, browser-approved extension installation, pair/health/repair. |
 | Project continuity | [03 — Project Home and window binding](03-project-home-and-window-binding.md), [04 — capture and re-entry](04-capture-resource-and-reentry.md), [05 — Working Set restore](05-working-set-restore.md) | 1 | Create/select/bind a local Project, capture explicitly, survive restart, and restore only the chosen Resources. |
-| User-summoned extension control | [10 — HUD layouts](10-hud-layouts.md), [11 — context pickers](11-context-pickers.md) | 1; capture/policy gate before ship | A temporary, context-rich Project workbench using the same Runtime operations as Home and side panel. Its rich context is local Project/Runtime state only; provider controls remain Phase 3. |
+| User-summoned extension control | [10 — HUD layouts](10-hud-layouts.md), [11 — context pickers](11-context-pickers.md) | 1; capture/policy gate before ship | The temporary Chrome expression of the shared [Project workbench](../../product/11-project-workbench.md), using the same Runtime operations as Home and side panel. Its rich context is local Project/Runtime state only; provider controls remain Phase 3. |
 | Capture-to-Run review | [20 — source tray](20-source-tray.md), [21 — capture preview and guards](21-payload-inspector-guards.md), [22 — Run Grant and egress review](22-run-grant-and-egress-review.md) | 3 | Select already-captured Resources, see guard outcomes, and grant one exact bounded Run. |
 | Reviewed Sweep | [30 — Run progress](30-sweep-flow.md), [31 — cited draft review](31-draft-review.md), [32 — confirm and save](32-confirm-save.md), [36 — Project review page](36-project-review-page.md) | 3 | Durable Run lifecycle, citation review, separate human confirmation, and local Project write receipt. |
 | Recovery, health, and receipts | [40 — errors and recovery](40-errors-resilience.md), [41 — global status](41-global-status-family.md), [50 — activity and audit history](50-activity-history.md), [51 — settings and health](51-settings-health.md) | 1 onward | One truthful failure/status vocabulary, local receipts, diagnosis, and repair routes. |
@@ -62,7 +66,10 @@ frame; [_unified-prototype.md](_unified-prototype.md) is its assembly contract.
 [10b — Project workbench](10b-hud-project-workbench.md) is a non-canonical
 visual-density comparison: compact control card/dock versus a larger full
 Project workbench. It inherits the canonical HUD state and authority contract;
-choosing it changes presentation, not permissions, data sources, or scope.
+choosing it changes Chrome-HUD presentation, not permissions, data sources, or
+scope. It does not choose or constrain the Browser's central-workbench
+geometry; compare [Browser layout variants](../browser/_project-workbench-layout-variants.md)
+there.
 
 ## State coverage matrix
 

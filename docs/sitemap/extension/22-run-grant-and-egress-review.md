@@ -1,7 +1,7 @@
 ---
 page: 22-run-grant-and-egress-review
 section: sweep
-traces-to: architecture/05-permissions-security-and-egress.md; features/runtime-policy-and-consent; specs/2026-08-13-sweep-wedge-v2-design.md
+traces-to: product/11; architecture/05-permissions-security-and-egress.md; features/runtime-policy-and-consent; specs/2026-08-13-sweep-wedge-v2-design.md
 covers: Resource scope, provider/model/budget, egress, grant lifecycle, and receipt
 status: phase-3
 ---
@@ -57,6 +57,7 @@ Result: proposed draft and local Change Set; save remains separately confirmed
 
 ## Cross-references
 
+- [Project workbench copilot](../../product/11-project-workbench.md)
 - [Source tray](20-source-tray.md)
 - [Sweep progress](30-sweep-flow.md)
 - [Permissions and egress](../../architecture/05-permissions-security-and-egress.md)
