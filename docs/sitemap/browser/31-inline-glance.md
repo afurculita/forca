@@ -1,0 +1,104 @@
+---
+page: 31-inline-glance
+section: glance
+status: proposed
+phase: 5
+delivery-sequence: 2
+---
+
+# 31 — Inline Glance
+
+## Purpose
+
+Preview a link over the current View without replacing it, for a deliberate
+in-context check. Inline Glance ships **second**, after Window Glance, and
+shares its lifecycle: dismiss, promote, or compare in a split.
+
+## State brief
+
+| Concern | Contract |
+| --- | --- |
+| Trigger | A modifier-click on a link, or an explicit preview action, inside an existing normal View. |
+| Visible content | The previewed page over the source View, with the source visibly present behind it; the target origin; and the inherited Project and Profile. |
+| Allowed actions | Read; dismiss; promote to a normal View; open in a split beside the source; navigate within the preview. |
+| Identity and route | Inherits the source View's Project and Profile unless a higher-priority explicit RoutePlan rule applies (tiers 1–3). Inheritance is tier 4 and therefore can never change identity. |
+| Preserved data | Nothing durable. The source View's own state — scroll, input, media — is untouched by the preview appearing over it. |
+| Durable owner | Browser core owns the overlay View and its lifecycle. |
+| Recovery / next state | `preview → dismiss → source View unchanged and focused`; `preview → promote → 32`; `preview → split → 15`. |
+| Focus / accessibility | Focus enters the preview; Escape dismisses it when nothing is in progress; focus returns precisely to the link that opened it. The source View must remain perceivable, not merely present in the DOM. |
+
+## Required states
+
+- **Preview open** — the source View is visibly retained; the person never
+  loses their place.
+- **Inherited identity** — the preview runs under the source's Project and
+  Profile; no announcement is needed because nothing changed.
+- **Explicit rule overrides inheritance** — a tier 1–3 rule may target
+  elsewhere; then the route is explained and, if identity changes, announced.
+- **Dismissed** — the source View returns focused and unchanged.
+- **Promoted / split** — hands off to [32](32-glance-promotion.md) or
+  [15](15-splits-and-layout.md).
+- **Interactive preview** — typed input, a download, a permission request, or
+  active media triggers the close safeguards
+  ([33](33-glance-close-safeguards.md)).
+- **Opt-in automatic preview** — in an approved Anchor context, Dunton *may
+  later* offer automatic preview for outbound links. It is opt-in, never a
+  default, and out of scope for the first release.
+
+## Boundaries
+
+An Inline Glance is not a reader, a Lens, a summarizer, or a tab. It performs
+no capture, classification, or model call. It never receives a stronger
+principal or looser target validation than an ordinary navigation — the Zen
+Browser Glance security advisory referenced in the charter is precisely a
+warning about that class of mistake. Dunton for Chrome cannot claim this
+behavior natively.
+
+## UX laws
+
+- **Law of Continuity / sense of place** — the person must never lose where
+  they were. The source View staying *perceivable* is the entire mechanism.
+- **Doherty Threshold** — a preview that takes longer to appear than a new tab
+  takes to load has no reason to exist.
+- **Fitts's Law** — dismissal must be effortless: Escape, click-away, and a real
+  target, all three.
+
+## Open challenges
+
+- **B8 — inline glance presentation** (primary): overlay card over a dimmed
+  source vs slide-in beside vs expand-from-link.
+- **B9 — promotion affordance**: the split path from a preview.
+- **B11 — split controls**: "compare in split" originates here.
+
+See [_challenges.md](_challenges.md).
+
+## Claude Design prompt
+
+> **Goal.** Check a link without leaving the page you are reading, and without
+> the check becoming a commitment.
+>
+> **Layout.** The source View must remain visibly present and recognizable —
+> not merely rendered underneath. Show the transition, not just the end state.
+>
+> **Content.** A long article with a citation link previewed mid-paragraph. Show
+> the preview open, the source still readable, and the three exits: dismiss,
+> promote, split.
+>
+> **Audience.** A reader following citations who loses their place every time a
+> link opens a new tab.
+>
+> **Variations.** One variation per **B8** option. For each, render the moment
+> of opening (the transition matters more here than in any other page) and the
+> moment of dismissal returning focus to the originating link.
+>
+> **Must hold.** Inherits the source Project and Profile — tier 4, so identity
+> can never change. Escape dismisses; focus returns exactly to the link.
+> No capture, no classification, no model call. Never a stronger principal than
+> an ordinary navigation.
+
+## Contract links
+
+- [state contract](state-contract.md)
+- [30 — Window Glance](30-window-glance.md)
+- [32 — Glance promotion](32-glance-promotion.md)
+- [Glance charter](../../features/glance/README.md)

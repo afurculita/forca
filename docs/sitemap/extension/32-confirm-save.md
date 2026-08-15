@@ -38,4 +38,4 @@ Preview → Commit flow and separate approval.
 
 - [Draft review](31-draft-review.md)
 - [Project review page](36-project-review-page.md)
-- [Permissions and egress](../architecture/05-permissions-security-and-egress.md)
+- [Permissions and egress](../../architecture/05-permissions-security-and-egress.md)

@@ -1,6 +1,10 @@
 # Instructions for agents working on Dunton
 
-Read [`DUNTON.md`](DUNTON.md) before proposing or implementing changes.
+Read [`DUNTON.md`](DUNTON.md) and [`BRAND.md`](BRAND.md) before proposing,
+designing, or implementing changes. `DUNTON.md` and accepted ADRs establish
+product truth; `BRAND.md` is the creative-direction guardrail within those
+constraints. Return to the brand check when making material creative or
+interaction decisions; do not treat it as a one-time read.
 
 ## Priorities
 

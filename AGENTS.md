@@ -1,8 +1,9 @@
 # Dunton — App guide
 
 Read this file, then [README.md](README.md), [docs/AGENTS.md](docs/AGENTS.md),
-[docs/DUNTON.md](docs/DUNTON.md), [docs/STATUS.md](docs/STATUS.md), and the
-touched feature charter before proposing or implementing Dunton work.
+[docs/DUNTON.md](docs/DUNTON.md), [docs/BRAND.md](docs/BRAND.md),
+[docs/STATUS.md](docs/STATUS.md), and the touched feature charter before
+proposing, designing, or implementing Dunton work.
 `docs/DUNTON.md` and accepted ADRs win over historical documents.
 
 ## Product boundary

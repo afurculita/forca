@@ -10,7 +10,7 @@ phase: 2 (Desktop onboarding)
 ---
 
 > **Historical onboarding wedge — not an implementation contract. Superseded for consumer release by
-> [ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).**
+> [ADR-0011](../../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).**
 > This page remains useful for developer and power-user recovery states, but a
 > consumer flow begins with Dunton Desktop installing the Runtime and guiding
 > the browser-approved extension install. The sidebar must not present

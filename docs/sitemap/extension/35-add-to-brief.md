@@ -10,7 +10,7 @@ phase: 1 capture; phase 3 explicit artifact save
 ---
 
 > **Superseded historical concept — not an implementation contract. Briefs no longer exist in sweep-wedge v2**
-> ([specs/2026-08-13-sweep-wedge-v2-design.md](../specs/2026-08-13-sweep-wedge-v2-design.md));
+> ([specs/2026-08-13-sweep-wedge-v2-design.md](../../specs/2026-08-13-sweep-wedge-v2-design.md));
 > the explicit-append value is carried by capture-all-swept-pages (page 20)
 > plus the confirm-and-save flow (page 32).
 

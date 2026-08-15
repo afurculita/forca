@@ -54,5 +54,5 @@ later host with typed local IPC.
 ## Contract links
 
 - [state contract](state-contract.md)
-- [ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md)
-- [Chrome MVP installation flow](../product/08-dunton-for-chrome-mvp.md)
+- [ADR-0011](../../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md)
+- [Chrome MVP installation flow](../../product/08-dunton-for-chrome-mvp.md)

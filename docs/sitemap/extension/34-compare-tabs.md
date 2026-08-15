@@ -10,7 +10,7 @@ phase: post-3 (separate verb only if re-derived)
 ---
 
 > **Deferred historical concept — not an implementation contract; not in sweep-wedge v2** (Approach A,
-> [specs/2026-08-13-sweep-wedge-v2-design.md](../specs/2026-08-13-sweep-wedge-v2-design.md));
+> [specs/2026-08-13-sweep-wedge-v2-design.md](../../specs/2026-08-13-sweep-wedge-v2-design.md));
 > tray-narrowing + a comparative question covers compare.
 
 # 34 — Compare Selected Tabs

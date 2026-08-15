@@ -1,0 +1,108 @@
+---
+page: 00-first-run-and-import
+section: shell-foundation
+status: proposed
+phase: 5
+---
+
+# 00 — First run and import
+
+## Purpose
+
+Get a person browsing in Dunton Browser immediately, with one Profile and one
+Project, and treat migration from another browser as a separate, explicitly
+invoked step rather than a condition of starting. Import is the most sensitive
+thing this product ever offers to do on a person's behalf, so it is designed as
+a reviewable batch with per-item results, not a progress bar with a checkmark.
+
+## State brief
+
+| Concern | Contract |
+| --- | --- |
+| Trigger | First launch of Dunton Browser, or **Import from another browser** invoked later from settings. |
+| Visible content | A working browser on first paint; the active Profile and Project by name and icon; an offer to import that states exactly which data types are available and which are selected. |
+| Allowed actions | Start browsing; create or name the first Project; open the import assistant; select data types; run the import; review results; skip entirely and never be asked again. |
+| Identity and route | First run uses the active default Profile. No Profile is created, and no Profile Binding is written, merely by completing onboarding. |
+| Preserved data | Import writes browser-local Profile data only. Nothing imported becomes a Project Resource, a portable DPPS record, or model context. |
+| Durable owner | Browser core owns Profile storage and the import itself. The Runtime owns the first Project record. The two are separate receipts. |
+| Recovery / next state | `offered → skipped → normal browsing`; `selected → running → per-item results`; a failed item is reported and retried alone, never by re-running the batch. |
+| Focus / accessibility | Focus starts in the browser, not in a modal. The import assistant is a deliberate surface with keyboard-operable selection, announced per-item completion, and focus return to the invoking control. |
+
+## Required states
+
+- **First paint** — an ordinary, usable browser. Onboarding is an offer beside
+  the work, never a wall in front of it.
+- **Import offered / declined** — declining is permanent and silent; the offer
+  does not reappear on later launches.
+- **Data-type selection** — each type is listed with what it means and its
+  sensitivity. The default selection is the least-sensitive set. Sessions,
+  cookies, passwords, and extensions are never selected by default and each
+  requires a separate confirmation.
+- **Preview** — what will be imported, from which source browser and Profile,
+  into which destination Profile, before anything is written.
+- **Running** — visible per-item progress, cancellable, with partial results
+  retained.
+- **Per-item results** — every type reports success, partial, or failure with a
+  reason. **A failure must not abort the remaining batch.**
+- **Nothing to import** — the source browser has no readable data; say so
+  plainly and return to browsing.
+
+## Boundaries
+
+Import never runs during Dunton Desktop discovery or extension pairing
+(ADR-0011, ADR-0012) — those flows must not read external browser Profile data
+at all. No Profile is created automatically. No credential or session is copied
+between Dunton Profiles as part of onboarding. Nothing on this page proposes
+default-browser registration; that is [01](01-default-browser-handoff.md), and
+it comes only after the routing model has been experienced.
+
+## UX laws
+
+- **Tesler's Law** — import complexity is irreducible; the only question is who
+  absorbs it. Absorb it in the preview and the results screen, never by hiding
+  which data types moved.
+- **Peak–End Rule** — the per-item results screen is what a person will
+  remember about trusting Dunton with their data. Design it as the peak, not as
+  a dismissible confirmation.
+- **Postel's Law** — be liberal in what source browsers and partial data you
+  accept, conservative in what you claim succeeded.
+
+## Open challenges
+
+- **B14 — onboarding and import register** (primary): full-screen wizard vs
+  inline non-blocking checklist vs post-hoc offer.
+- **B1 — shell geometry**: first paint must already show the winning shell.
+
+See [_challenges.md](_challenges.md).
+
+## Claude Design prompt
+
+> **Goal.** A person opens Dunton Browser for the first time and is browsing
+> within seconds, with migration offered as a reviewable choice rather than a
+> gate.
+>
+> **Layout.** Render first paint as a *working browser*, not a welcome screen.
+> The import assistant is a deliberate secondary surface with visible steps:
+> source → data types → preview → running → per-item results.
+>
+> **Content.** Real data-type rows with honest sensitivity labels (bookmarks,
+> history, saved passwords, cookies and sessions, extensions). Show the default
+> selection with the sensitive types **off**. Show a results screen containing
+> at least one failure alongside successes.
+>
+> **Audience.** Someone switching browsers who has been burned by an import
+> that silently did too much or too little.
+>
+> **Variations.** One full variation per **B14** option (A/B/C). For each, show
+> first paint, the data-type step, and the mixed-result screen.
+>
+> **Must hold.** First paint is a usable browser in every variation. Sensitive
+> types are never pre-selected. A failed item never aborts the batch — the
+> results screen must make that visually obvious.
+
+## Contract links
+
+- [state contract](state-contract.md)
+- [Browser contexts and routing](../../product/09-browser-contexts-and-routing.md)
+- [ADR-0012](../../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md)
+- [ADR-0011](../../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md)

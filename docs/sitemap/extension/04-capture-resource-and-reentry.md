@@ -59,5 +59,5 @@ Project policy.
 ## Contract links
 
 - [state contract](state-contract.md)
-- [Chrome capture safety](../product/08-dunton-for-chrome-mvp.md)
-- [Runtime](../architecture/03-local-runtime.md) and [permissions](../architecture/05-permissions-security-and-egress.md)
+- [Chrome capture safety](../../product/08-dunton-for-chrome-mvp.md)
+- [Runtime](../../architecture/03-local-runtime.md) and [permissions](../../architecture/05-permissions-security-and-egress.md)

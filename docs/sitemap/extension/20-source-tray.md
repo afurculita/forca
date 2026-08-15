@@ -41,4 +41,4 @@ does not inspect tabs in the background or send page content to a model.
 
 - [Capture preview and guards](21-payload-inspector-guards.md)
 - [Run Grant](22-run-grant-and-egress-review.md)
-- [Sweep design](../specs/2026-08-13-sweep-wedge-v2-design.md)
+- [Sweep design](../../specs/2026-08-13-sweep-wedge-v2-design.md)

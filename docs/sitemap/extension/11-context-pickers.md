@@ -48,4 +48,4 @@ picker. It has no provider/model picker before a Phase-3 Run Grant exists.
 
 - [HUD layouts](10-hud-layouts.md)
 - [Run grant and egress review](22-run-grant-and-egress-review.md)
-- [Permissions and egress](../architecture/05-permissions-security-and-egress.md)
+- [Permissions and egress](../../architecture/05-permissions-security-and-egress.md)

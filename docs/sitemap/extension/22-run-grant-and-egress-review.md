@@ -59,4 +59,4 @@ Result: proposed draft and local Change Set; save remains separately confirmed
 
 - [Source tray](20-source-tray.md)
 - [Sweep progress](30-sweep-flow.md)
-- [Permissions and egress](../architecture/05-permissions-security-and-egress.md)
+- [Permissions and egress](../../architecture/05-permissions-security-and-egress.md)

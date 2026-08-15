@@ -98,9 +98,9 @@ this page's state, authority, or Phase-1 boundaries.
 
 ## Cross-references
 
-- [Chrome MVP](../product/08-dunton-for-chrome-mvp.md)
-- [Outcome-led Project Home](../product/10-outcome-led-project-home.md)
-- [Extension HUD charter](../features/extension-hud/README.md)
+- [Chrome MVP](../../product/08-dunton-for-chrome-mvp.md)
+- [Outcome-led Project Home](../../product/10-outcome-led-project-home.md)
+- [Extension HUD charter](../../features/extension-hud/README.md)
 - [Project context picker](11-context-pickers.md)
 - [Project workbench variant](10b-hud-project-workbench.md)
 - [Source tray](20-source-tray.md)

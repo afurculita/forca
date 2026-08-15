@@ -184,7 +184,7 @@ as a scope change.
 
 - [Canonical HUD layouts](10-hud-layouts.md)
 - [Shared UI state contract](state-contract.md)
-- [Outcome-led Project Home](../product/10-outcome-led-project-home.md)
-- [Dunton for Chrome MVP](../product/08-dunton-for-chrome-mvp.md)
-- [Extension HUD charter](../features/extension-hud/README.md)
-- [Dunton Project Constitution](../DUNTON.md)
+- [Outcome-led Project Home](../../product/10-outcome-led-project-home.md)
+- [Dunton for Chrome MVP](../../product/08-dunton-for-chrome-mvp.md)
+- [Extension HUD charter](../../features/extension-hud/README.md)
+- [Dunton Project Constitution](../../DUNTON.md)

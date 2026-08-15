@@ -13,29 +13,31 @@ This folder captures the product brainstorming, architectural decisions, impleme
 ## Start here
 
 1. [`DUNTON.md`](DUNTON.md) — project constitution and current product thesis.
-2. [`brainstorming/00-executive-synthesis.md`](brainstorming/00-executive-synthesis.md) — concise synthesis of the entire discussion.
-3. [`architecture/00-system-overview.md`](architecture/00-system-overview.md) — proposed technical architecture.
-4. [`architecture/07-browser-first-platform.md`](architecture/07-browser-first-platform.md) — browser-first host, UI, and Runtime boundary.
-5. [`decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md`](decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md) — Desktop companion, browser install, and Runtime pairing.
-6. [`product/08-dunton-for-chrome-mvp.md`](product/08-dunton-for-chrome-mvp.md) — explicit extension MVP boundary.
-7. [`decisions/README.md`](decisions/README.md) — accepted decisions and open consequences.
-8. [`specs/dpps-v0.1/README.md`](specs/dpps-v0.1/README.md) — portable project specification.
-9. [`roadmap/00-implementation-sequence.md`](roadmap/00-implementation-sequence.md) — recommended build order.
-10. [`features/README.md`](features/README.md) — dependency-ordered implementation work.
-11. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
-12. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
-13. [`product/09-browser-contexts-and-routing.md`](product/09-browser-contexts-and-routing.md) — proposed browser-only Profile Binding, context, and safe link-routing experience.
-14. [`features/glance/README.md`](features/glance/README.md) — proposed browser-only temporary link handoff, preview, promotion, and archive behavior.
-15. [`product/10-outcome-led-project-home.md`](product/10-outcome-led-project-home.md) — outcome-led work products, Forgehouse, and the simple vocabulary for sharing and experiments.
-16. [`architecture/09-project-composition.md`](architecture/09-project-composition.md) — explicit Project Shares, Outposts, and Change Sets.
-17. [`architecture/10-context-and-capability-layers.md`](architecture/10-context-and-capability-layers.md) — Connections, memory, Quick actions, Skills, Crafts, and Run Grants.
-18. [`architecture/11-site-lenses.md`](architecture/11-site-lenses.md) — later, explicit source-anchored reading and navigation adapters for supported sites.
+2. [`BRAND.md`](BRAND.md) — platform-wide creative-direction north star.
+3. [`brainstorming/00-executive-synthesis.md`](brainstorming/00-executive-synthesis.md) — concise synthesis of the entire discussion.
+4. [`architecture/00-system-overview.md`](architecture/00-system-overview.md) — proposed technical architecture.
+5. [`architecture/07-browser-first-platform.md`](architecture/07-browser-first-platform.md) — browser-first host, UI, and Runtime boundary.
+6. [`decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md`](decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md) — Desktop companion, browser install, and Runtime pairing.
+7. [`product/08-dunton-for-chrome-mvp.md`](product/08-dunton-for-chrome-mvp.md) — explicit extension MVP boundary.
+8. [`decisions/README.md`](decisions/README.md) — accepted decisions and open consequences.
+9. [`specs/dpps-v0.1/README.md`](specs/dpps-v0.1/README.md) — portable project specification.
+10. [`roadmap/00-implementation-sequence.md`](roadmap/00-implementation-sequence.md) — recommended build order.
+11. [`features/README.md`](features/README.md) — dependency-ordered implementation work.
+12. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
+13. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
+14. [`product/09-browser-contexts-and-routing.md`](product/09-browser-contexts-and-routing.md) — proposed browser-only Profile Binding, context, and safe link-routing experience.
+15. [`features/glance/README.md`](features/glance/README.md) — proposed browser-only temporary link handoff, preview, promotion, and archive behavior.
+16. [`product/10-outcome-led-project-home.md`](product/10-outcome-led-project-home.md) — outcome-led work products, Forgehouse, and the simple vocabulary for sharing and experiments.
+17. [`architecture/09-project-composition.md`](architecture/09-project-composition.md) — explicit Project Shares, Outposts, and Change Sets.
+18. [`architecture/10-context-and-capability-layers.md`](architecture/10-context-and-capability-layers.md) — Connections, memory, Quick actions, Skills, Crafts, and Run Grants.
+19. [`architecture/11-site-lenses.md`](architecture/11-site-lenses.md) — later, explicit source-anchored reading and navigation adapters for supported sites.
 
 ## Folder map
 
 ```text
 docs/
 ├── DUNTON.md                  Canonical product constitution
+├── BRAND.md                   Platform-wide creative-direction north star
 ├── STATUS.md                  Current stage, docs-vs-code ledger, open decisions
 ├── GLOSSARY.md                Canonical terminology
 ├── brainstorming/             Structured synthesis of the conversation
@@ -44,7 +46,9 @@ docs/
 ├── product/                   Product and interaction specifications
 ├── roadmap/                   Delivery sequence, metrics, and risks
 ├── research/                  Bibliography, revalidation notes, research rounds
-├── sitemap/                   Extension state catalog, recovery matrix, and page briefs
+├── sitemap/                   Per-surface state catalogs, recovery matrices, and page briefs
+│   ├── extension/             Dunton for Chrome
+│   └── browser/               Dunton Browser
 ├── features/                  Delivery charters, discovery, PRDs, and issue breakdowns
 ├── plans/                     Dated execution plans
 ├── design-system/             Design-system context and canvas guides

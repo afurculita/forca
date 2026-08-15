@@ -40,4 +40,4 @@ repeats egress or a local merge.
 
 - [Run Grant](22-run-grant-and-egress-review.md)
 - [Draft review](31-draft-review.md)
-- [Sweep design error handling](../specs/2026-08-13-sweep-wedge-v2-design.md)
+- [Sweep design error handling](../../specs/2026-08-13-sweep-wedge-v2-design.md)

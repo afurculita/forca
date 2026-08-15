@@ -4,8 +4,8 @@
 > Arc/Notion research-copilot wedge and has not been re-derived for the current
 > Dunton Project model. Do not use its page order, visual assumptions, or
 > embedded copy to design the current extension. Start with
-> [`../sitemap/_design-context.md`](../sitemap/_design-context.md),
-> [`../sitemap/_claude-design-priority.md`](../sitemap/_claude-design-priority.md),
+> [`../sitemap/extension/_design-context.md`](../sitemap/extension/_design-context.md),
+> [`../sitemap/extension/_claude-design-priority.md`](../sitemap/extension/_claude-design-priority.md),
 > and the canonical sitemap briefs instead.
 
 Step-by-step runbook for running the Anthropic Claude Design canvas for
@@ -20,9 +20,9 @@ re-invoke the skill for Phase 4 synthesis.
   Enterprise, admin enablement may be needed).
 - Files you will paste from (all under `apps/dunton/docs/`):
   - `design-system/project-context.md` — the brief (paste once, first).
-  - `sitemap/NN-*.md` — canonical page briefs; each ends with a Claude Design
+  - `sitemap/extension/NN-*.md` — canonical page briefs; each ends with a Claude Design
     prompt (Goal/Layout/Content/Audience) and illustration prompts.
-  - `sitemap/_challenges.md` — C1–C9 option details (already summarized
+  - `sitemap/extension/_challenges.md` — C1–C9 option details (already summarized
     in the brief §12; open when a round needs the full trade-offs).
 - No upload bundle exists: Dunton has no committed brand assets or
   universe artwork (`apps/dunton/` has no `public/`). Everything travels
@@ -77,7 +77,7 @@ kit; do not proceed (Path A: do not hit Published).
 
 One page per round. **Per-round paste recipe:**
 
-1. Paste the page brief (`sitemap/NN-*.md`) whole — its ASCII wireframe
+1. Paste the page brief (`sitemap/extension/NN-*.md`) whole — its ASCII wireframe
    is hierarchy ground truth; `▨ I<n>` marks illustration zones.
 2. Its embedded Claude Design prompt is the instruction; add the round's
    variation directive from the table below.

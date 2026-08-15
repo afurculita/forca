@@ -12,11 +12,11 @@ the chosen Working Set. The extension is a host; the local Runtime validates
 requests and owns durable Project writes. It is not a browser shell, cloud
 workspace, Notion client, or agent control surface.
 
-The MVP contract is [Dunton for Chrome](../product/08-dunton-for-chrome-mvp.md).
-The durable model and authority boundaries are [domain model](../architecture/01-domain-model.md),
-[Runtime](../architecture/03-local-runtime.md), and
-[permissions and egress](../architecture/05-permissions-security-and-egress.md).
-For consumer installation and pairing, use [ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).
+The MVP contract is [Dunton for Chrome](../../product/08-dunton-for-chrome-mvp.md).
+The durable model and authority boundaries are [domain model](../../architecture/01-domain-model.md),
+[Runtime](../../architecture/03-local-runtime.md), and
+[permissions and egress](../../architecture/05-permissions-security-and-egress.md).
+For consumer installation and pairing, use [ADR-0011](../../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).
 
 ## Reading and implementation rule
 
@@ -27,8 +27,8 @@ display a Runtime result; it may not treat an extension-local optimistic state
 as a completed Project write.
 
 Use [state contract](state-contract.md) with every page. The
-[Project continuity charter](../features/project-continuity-loop/README.md)
-defines the first delivery gate; the [implementation sequence](../roadmap/00-implementation-sequence.md)
+[Project continuity charter](../../features/project-continuity-loop/README.md)
+defines the first delivery gate; the [implementation sequence](../../roadmap/00-implementation-sequence.md)
 defines what is allowed next.
 
 ## Canonical page catalog

@@ -85,8 +85,8 @@ defaults in feature design; do not use them to justify new browser privileges.
 ## Contract links
 
 - [Chrome MVP](../../product/08-dunton-for-chrome-mvp.md)
-- [HUD sitemap](../../sitemap/10-hud-layouts.md)
-- [Project-workbench variant](../../sitemap/10b-hud-project-workbench.md)
+- [HUD sitemap](../../sitemap/extension/10-hud-layouts.md)
+- [Project-workbench variant](../../sitemap/extension/10b-hud-project-workbench.md)
 - [browser-first platform](../../architecture/07-browser-first-platform.md)
 - [Runtime policy and consent](../runtime-policy-and-consent/README.md)
 - [wedge re-derivation decision](../wedge-rederivation/decisions.md)

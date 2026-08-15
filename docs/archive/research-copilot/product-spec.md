@@ -643,18 +643,18 @@ enumerate at T5 planning.
 
 **Status:** generated 2026-08-07 from product-spec.md (v1.0, 2026-08-07).
 
-Page-level specs: [`sitemap/`](../../sitemap/README.md) — 25 page files grouping
+Page-level specs: [`sitemap/extension/`](../../sitemap/extension/README.md) — 25 page files grouping
 the 55 states above across the extension HUD (docked sidebar / floating /
 bottom drawer) plus the mandated global status family. Navigation:
 sidebar-primary adaptive chrome per architecture §3.1; within-HUD forks
 (flow model, ready-state grammar, signal placement) held open as prototype
-variations in [`sitemap/_challenges.md`](../../sitemap/_challenges.md). Design
+variations in [`sitemap/extension/_challenges.md`](../../sitemap/extension/_challenges.md). Design
 handoff: top-10 in
-[`sitemap/_claude-design-priority.md`](../../sitemap/_claude-design-priority.md).
+[`sitemap/extension/_claude-design-priority.md`](../../sitemap/extension/_claude-design-priority.md).
 
 Coverage: 53/55 states in page files + S-52/S-53 as deferred T4 stubs =
 55/55 accounted; every T1–T3 feature (F-01…F-26, F-29) maps to ≥1 page —
-see the features × pages matrix in [`sitemap/README.md`](../../sitemap/README.md).
+see the features × pages matrix in [`sitemap/extension/README.md`](../../sitemap/extension/README.md).
 
 ## 6. Non-Goals (architecture §10, carried forward)
 

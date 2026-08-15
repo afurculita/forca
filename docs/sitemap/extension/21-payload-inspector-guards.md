@@ -40,4 +40,4 @@ and can never grant itself broader access.
 
 - [Source tray](20-source-tray.md)
 - [Run Grant](22-run-grant-and-egress-review.md)
-- [Chrome MVP capture safety](../product/08-dunton-for-chrome-mvp.md)
+- [Chrome MVP capture safety](../../product/08-dunton-for-chrome-mvp.md)

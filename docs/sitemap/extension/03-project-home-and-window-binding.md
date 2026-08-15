@@ -56,5 +56,5 @@ but must not change this contract.
 ## Contract links
 
 - [state contract](state-contract.md)
-- [Project continuity charter](../features/project-continuity-loop/README.md)
-- [Chrome MVP](../product/08-dunton-for-chrome-mvp.md)
+- [Project continuity charter](../../features/project-continuity-loop/README.md)
+- [Chrome MVP](../../product/08-dunton-for-chrome-mvp.md)

@@ -31,17 +31,25 @@ architecture documented; per-browser UI validation ongoing
 ## Surface map
 
 Every current doc in `product/`, `architecture/`, and `roadmap/` (plus
-`DUNTON.md` and `sitemap/README.md`) carries a `surface:` frontmatter tag
-(founder decision, 2026-08-13 — tags instead of splitting the active corpus
-into per-surface trees). Archived wedge material retains its tag for
+`DUNTON.md` and each `sitemap/*/README.md`) carries a `surface:` frontmatter
+tag (founder decision, 2026-08-13 — tags instead of splitting the active
+corpus into per-surface trees). Archived wedge material retains its tag for
 provenance:
 
 | Tag | Meaning | Docs |
 | --- | --- | --- |
 | `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07 and 10, architecture/00–11, roadmap/00–02 |
-| `extension` | Dunton for Chrome only | product/08, sitemap/ |
-| `browser` | Dunton Browser only | product/09 (Profile Bindings, Browser Contexts, safe link routing, and Glance) |
+| `extension` | Dunton for Chrome only | product/08, sitemap/extension/ |
+| `browser` | Dunton Browser only | product/09 (Profile Bindings, Browser Contexts, safe link routing, and Glance), sitemap/browser/, features/glance/ |
 | `historical-wedge` | Superseded research-copilot era; raw material, not plan | [archive/research-copilot/](archive/research-copilot/) |
+
+`sitemap/` is the one deliberate per-surface tree (founder decision,
+2026-08-15). A sitemap page *is* a screen in exactly one host, and the two
+surfaces need structurally different state contracts: the extension contract
+begins at an explicit user action, while the browser contract must resolve a
+RoutePlan **before** navigation and record which of browser core and Runtime
+validated each step. Tagging alone cannot keep two contradictory contracts
+apart in one folder. The shared corpus stays tagged, not split.
 
 Untagged folders: `decisions/` (ADRs are platform-scoped; ADR-0011 leans
 extension), `specs/dpps-v0.1/` (platform), `features/` (per-work-item, each

@@ -38,7 +38,7 @@ work — a tab is one temporary view into the work.
 | [docs/decisions/](docs/decisions/) | ADR log (ADR-0001…0011) |
 | [docs/roadmap/](docs/roadmap/) | Implementation sequence, success metrics, risks |
 | [docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/) | Dunton Portable Project Specification (draft) |
-| [docs/sitemap/](docs/sitemap/) | Extension state catalog and page briefs, including each canonical state and recovery path |
+| [docs/sitemap/](docs/sitemap/) | Per-surface state catalogs and page briefs — [extension/](docs/sitemap/extension/) and [browser/](docs/sitemap/browser/), each with its own state contract |
 | [docs/features/README.md](docs/features/README.md) | Dependency-ordered delivery charters, discovery, PRDs, and issue breakdowns |
 | [docs/research/](docs/research/) | Competitive research rounds, sources, product matrix |
 | [docs/archive/research-copilot/](docs/archive/research-copilot/) | Superseded research-copilot wedge documents and provenance |

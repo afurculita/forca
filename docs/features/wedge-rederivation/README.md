@@ -46,7 +46,7 @@ automation) ≈ Brief Delta (F-17).
   [roadmap wedge](../../archive/research-copilot/roadmap.md)
 - [sweep-wedge PRD](../sweep-wedge/PRD.md) (36 user stories) +
   [decisions.md](../sweep-wedge/decisions.md) (FQ-1…FQ-4 resolutions)
-- Extension sitemap ([docs/sitemap/](../../sitemap/), state-indexed page briefs)
+- Extension sitemap ([docs/sitemap/extension/](../../sitemap/extension/), state-indexed page briefs)
 - Platform corpus: [DUNTON.md](../../DUNTON.md), ADR-0001…0011,
   [product/07-feature-backlog.md](../../product/07-feature-backlog.md),
   [roadmap/00-implementation-sequence.md](../../roadmap/00-implementation-sequence.md),
