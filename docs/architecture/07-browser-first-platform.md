@@ -163,6 +163,15 @@ The MVP begins with no dependency-heavy build chain so it can be loaded directly
 into Chrome or Arc. Production UI can later be bundled from `packages/ui` into
 each host without changing its authority boundary.
 
+### Later Site Lenses
+
+A Site Lens is a user-invoked, host-local presentation adapter over one
+supported document. In Chrome it is an active-tab, temporary, reversible
+reader or augmentation; it cannot become persistent page access or fake browser
+chrome. In Dunton Browser the same contract may render richer reader and split
+Views, but browser core still owns navigation, Profiles, permissions, and
+Browser Contexts. See [Site Lenses](11-site-lenses.md).
+
 ## Security model
 
 1. Web pages are untrusted data. Their extracted text is labelled as such and

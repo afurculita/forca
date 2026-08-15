@@ -26,6 +26,9 @@ An ambitious long-term target is under fifteen seconds for well-maintained Proje
 - Projects reaching Done or a meaningful milestone.
 - Local Runtime installation and sustained use.
 - Export/import success and portability test rate.
+- For later Site Lenses: explicit activation and repeat use, source-anchor
+  follow rate, original-return rate, route/extraction confidence, and visual
+  regression/disable rate—without page-content telemetry by default.
 
 ## Browser metrics
 
@@ -44,3 +47,5 @@ An ambitious long-term target is under fifteen seconds for well-maintained Proje
 - Incidents involving wrong Project or identity.
 - Percentage of agent changes reviewed before merge.
 - Ability to explain every consequential action from audit state.
+- Lens access denials, sensitivity-classification errors, and confirmation that
+  Lens sessions do not create unexpected Project records or egress.

@@ -92,6 +92,24 @@ Dunton Portable Project Specification: the provider-neutral folder/package repre
 
 A Resource associated with changing external state and optional monitoring, such as a pull request, document, email thread, price page, or CI build.
 
+## Lens Page Projection
+
+Temporary, origin-tainted, source-anchored View state created by a
+user-invoked first-party Site Lens for one document epoch. It is not a Resource,
+Memory, Artifact, browsing-history record, or model input unless a person
+separately captures material or starts a reviewed Run.
+
+## Site Lens
+
+First-party, user-invoked, host-local presentation adapter that can make a
+supported public page easier to read or navigate. It has no authority of its
+own, is reversible, and is distinct from a Project, Run, Craft, or plugin.
+
+## Source Anchor
+
+A resolvable link from a Lens presentation element back to the original source
+section, comment, post, citation, or video timestamp in the active document.
+
 ## Outpost
 
 A derived Scratch Project for trying a different direction. It has a new

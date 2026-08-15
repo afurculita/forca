@@ -1,0 +1,88 @@
+# ADR-0016: Make Site Lenses explicit, source-anchored, host-local presentation adapters
+
+- **Status:** Accepted, later-stage
+- **Date:** 2026-08-15
+
+## Context
+
+Dunton should eventually make supported sites meaningfully more beautiful and
+easier to navigate. Wikiwand demonstrates the opportunity for Wikipedia; the
+many Hacker News readers demonstrate that information hierarchy, typography,
+and navigation can be as valuable as added intelligence.
+
+That ambition must not weaken Dunton's existing architecture. A Project is the
+canonical durable work boundary; a View is temporary spatial state; a Run is
+the bounded path for model use and consequential work. The Chrome MVP has no
+ambient page access, persistent content scripts, page-body access in the HUD,
+or automatic Project writes. Forgehouse/Crafts are also deliberately not a
+general plugin or arbitrary-code system.
+
+## Decision
+
+Dunton will treat a **Site Lens** as a constrained, first-party, host-local
+presentation adapter.
+
+- A Lens begins only when a person explicitly invokes it on a supported exact
+  page. It is never a background scanner, redirect-first destination, or
+  ambient browser assistant.
+- A Lens session is a temporary **View**. Its extractor creates an untrusted,
+  source-anchored `LensPageProjection` for one document epoch. It is discarded
+  on navigation or close unless a person separately saves material.
+- A Lens does not create a Project, change a Project, or gain a Profile
+  Binding, Connection, Run Grant, or browser capability. The Runtime/broker
+  alone authorizes `browser.read_visible`, `resource.capture`, `network.send`,
+  and durable writes with exact target, scope, duration, and audit receipts.
+- Lens descriptors may declare supported native renderer modules and requested
+  operations. They cannot grant themselves capabilities, execute remote code,
+  load arbitrary CSS/JavaScript, or make arbitrary network requests.
+- A captured Resource, note, clip, or saved output enters a Project only by an
+  explicit action. Visual preferences such as default density or a preferred
+  Wikipedia reader are Profile-local, inspectable, and resettable.
+- AI features such as article questions, generated timelines, argument
+  summaries, or claim context are bounded, cited Runs over selected captured
+  Resources. A Lens never transfers a live page to a model by itself.
+- Dunton for Chrome provides an active-tab, user-invoked, temporary and
+  reversible enhancement or reader view. Dunton Browser may offer richer
+  reader/split Views through the same contract, while browser core retains
+  navigation, Profile, and permission authority.
+
+The first product track is first-party only: Site Lens foundation, Wikipedia
+Reader, then Hacker News Discussion Reader. YouTube and X follow only after
+their respective temporal/media and sensitive-surface prerequisites. A
+community Lens SDK or marketplace is deferred until Forgehouse has mature
+catalog, revision, rollback, capability, and Profile-adapter controls.
+
+## Consequences
+
+### Positive
+
+- Dunton can deliver a visually ambitious web experience without making browser
+  data ambient Project or model context.
+- The same source-anchor and renderer contract can serve Wikipedia articles,
+  Hacker News threads, YouTube timestamps, and future browser-native layouts.
+- A person can always return to the original page and can understand which
+  material was only viewed versus explicitly saved.
+- First-party renderers can be deeply site-specific without becoming an
+  arbitrary extension ecosystem.
+
+### Trade-offs
+
+- Lens activation is less seamless than a persistent redirect or all-sites
+  extension, especially in Chrome.
+- The first Lens needs a new audited `browser.read_visible` policy path and
+  robust route sensitivity/fixture coverage before extraction can ship.
+- Site changes can break visual treatment or anchor resolution, so each
+  first-party Lens needs versioned fixtures, regression coverage, and a safe
+  local disable path.
+- Community-created adapters remain deferred even if there is early demand.
+
+## Related
+
+- [ADR-0004](ADR-0004-profile-project-view-run.md)
+- [ADR-0007](ADR-0007-native-runtime-and-capability-broker.md)
+- [ADR-0010](ADR-0010-browser-core-and-shared-ui.md)
+- [ADR-0013](ADR-0013-declarative-project-workshop.md)
+- [Permissions and egress](../architecture/05-permissions-security-and-egress.md)
+- [Browser-first platform](../architecture/07-browser-first-platform.md)
+- [Site Lenses architecture](../architecture/11-site-lenses.md)
+- [Site Lenses research](../research/02-site-lenses/findings.md)

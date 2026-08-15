@@ -4,7 +4,7 @@ type: feature-index
 app: dunton
 surface: platform
 status: active
-date: 2026-08-14
+date: 2026-08-15
 ---
 
 # Dunton delivery work
@@ -19,11 +19,18 @@ write the canonical local Project. Start from the first unmet dependency.
 | 2 | [Runtime policy and consent](runtime-policy-and-consent/README.md) | platform | Runtime independently validates scope, consent, audit, and egress. |
 | 3 | [Extension HUD](extension-hud/README.md) | Chrome extension | User-summoned HUD uses the same approved Runtime contract as the side panel. |
 | 4 | [Sweep — cited research synthesis](sweep-wedge/README.md) | extension + Runtime | A selected-resource Run returns a cited draft and only a reviewed local change can save it. |
+| 5 | [Site Lens foundation](site-lens-foundation/README.md) | platform | An explicit, source-anchored, read-only Lens session is policy-authorized and leaves no implicit Project state. |
+| 6 | [Wikipedia Reading Lens](wikipedia-reading-lens/README.md) | Chrome extension + Browser | A public article can be transformed locally and reversed without capture, egress, or persistent page access. |
+| 7 | [Hacker News Discussion Lens](hacker-news-discussion-lens/README.md) | Chrome extension + Browser | A public discussion becomes easier to read and navigate, with every view state reversible and source-linked. |
 
 The delivery order is also summarized in the
 [implementation sequence](../roadmap/00-implementation-sequence.md). A feature
 may be designed in parallel with an earlier dependency, but it may not ship
 until every dependency's exit gate has passed.
+
+Site Lenses begin only after Sweep. They are a constrained, first-party
+presentation track; they are not an early Craft/plugin SDK or an expansion of
+the Phase 1 HUD's page-access authority.
 
 ## Completed or non-queue work
 

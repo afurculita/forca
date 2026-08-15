@@ -116,6 +116,41 @@ build a generic Codex/Git-worktree platform first.
   re-runs, not ambient access. Notion, cloud mirroring, autonomous web fetch,
   and provider-project synchronization remain out of scope.
 
+## Phase 3A — Read-only Site Lenses
+
+Only after Sweep proves the selected-source, citation, egress, and review
+loop, add a first-party-only visual and navigational layer for supported public
+pages. A Lens is a host-local View capability—not a Project, Profile Binding,
+Run, or Craft—and it never becomes ambient page understanding.
+
+- Add a Runtime-authorized `browser.read_visible` operation for one exact,
+  active document, with origin, route sensitivity, duration, and audit receipt.
+- Produce an ephemeral, source-anchored `LensPageProjection` tagged as
+  untrusted web content. It is discarded on navigation or close unless a
+  person explicitly captures material into a Project.
+- Start with a reversible, local **Read with Dunton** / **Return to original**
+  flow. No background scanning, persistent site adaptation, page-to-model
+  transfer, adapter network access, account action, or Project write occurs
+  merely because a Lens opens.
+- Establish the [Site Lens foundation](../features/site-lens-foundation/README.md):
+  a first-party Lens registry, sensitive-route classifier, approved
+  renderer-module allow-list, extractor/fixture versions, and visual-regression
+  coverage. The registry never loads remote executable code or arbitrary CSS.
+- Ship the [Wikipedia Reading Lens](../features/wikipedia-reading-lens/README.md)
+  first for public article routes, then the
+  [Hacker News Discussion Lens](../features/hacker-news-discussion-lens/README.md)
+  for public story and comment routes.
+  Both prove visual and navigational quality before any AI summary feature.
+- Treat **YouTube** as a later temporal/media Lens after BrowserHost layout
+  proof and caption/licensing review. Treat **X** as later still, beginning on
+  public read-only routes only after sensitive-surface, reliability, and legal
+  review; DMs, drafts, composer, settings, and account/admin routes remain out
+  of scope.
+
+An optional CSS-only visual experiment may be explored after Phase 1 as design
+research, but it does not change the delivery queue, establish the Lens
+contract, or widen the Chrome MVP's permissions.
+
 ## Phase 4 — Interoperability and additional executors
 
 - Add one adapter or binding at a time behind the established Run Grant,

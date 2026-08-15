@@ -93,6 +93,9 @@ scaffold.
 - No automatic tab grouping, history import, project inference, or silent
   Project changes.
 - No fake browser chrome within Chrome.
+- No Site Lens extraction or recomposed reader in the first loop. A later Lens
+  is a separate, policy-authorized active-document feature; a CSS-only design
+  probe does not widen this MVP's permissions or establish a new authority path.
 - No cloud or local model call in the first loop. A future Run may propose a
   re-entry brief only after the capture and portability loop is trusted.
 

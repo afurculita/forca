@@ -52,7 +52,11 @@ typed rather than being reimplemented per host.
 - Persistent host permissions, background collection, cross-navigation HUD
   persistence, page-body/browser-history/bookmark reads, selected-window
   sweep/AI, free-form assistant answers, provider/model controls, fake tab
-  strip or omnibox, and browser automation.
+  strip or omnibox, browser automation, or Site Lens extraction/recomposition.
+
+Site Lenses are a later, separately chartered active-document capability. They
+may reuse the HUD as an explicit entry point, but they do not broaden this
+HUD's data-access or persistence contract.
 
 ## Acceptance criteria
 

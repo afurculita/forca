@@ -17,3 +17,4 @@
 | [0013](ADR-0013-declarative-project-workshop.md) | Keep Workshop capabilities declarative and Project-local | Accepted |
 | [0014](ADR-0014-forgehouse-crafts-and-profile-installs.md) | Make Forgehouse Crafts reusable with direct Project use and conditional Profile grants | Accepted |
 | [0015](ADR-0015-explicit-project-composition.md) | Compose Projects through explicit Shares, Outposts, and Change Sets | Proposed |
+| [0016](ADR-0016-site-lenses.md) | Make Site Lenses explicit, source-anchored, host-local presentation adapters | Accepted, later-stage |

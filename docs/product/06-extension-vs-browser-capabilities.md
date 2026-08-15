@@ -13,6 +13,7 @@ surface: platform
 | Map Project to tab group/window | Approximation | Native |
 | Custom vertical sidebar | Side panel only | Full |
 | HUD overlay (primary surface) | User-invoked page injection | Native overlay |
+| Site Lens presentation | Explicit active-tab, temporary and reversible reader/augmentation | Native reader/split Views under the same policy contract |
 | Replace omnibox/command surface | No | Full |
 | Project-aware history/downloads | Partial | Full |
 | Link routing before normal navigation | Partial | Full |

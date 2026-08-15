@@ -94,6 +94,8 @@ Normalizes status, messages, tools, permissions, file changes, artifacts, checkp
 - UI renderers do not receive ambient filesystem or credential authority.
 - Secrets never enter portable files.
 - Project and View state remain separable.
+- A Site Lens projection is untrusted, host-local View state until a person
+  explicitly captures material or accepts a reviewed Run output into a Project.
 - Runs can survive a UI restart.
 - Every external side effect is attributable to a user, automation, or Run.
 - Browser-specific APIs are hidden behind a product-oriented adapter.

@@ -119,3 +119,15 @@ All caches must be rebuildable from portable state plus attached roots.
 - persists Run metadata before starting external processes;
 - records capability requests and decisions;
 - can reconnect to supported agent runtimes after interruption.
+
+### Spawn environment discipline
+
+External processes (agent harnesses, CLIs, local models) are spawned with
+fixed absolute paths, fixed argument arrays, and an **explicit fixed
+`PATH`** — never the environment inherited from a browser-launched context.
+Evidence: the Phase-1 native-messaging spike (2026-08-07,
+[archived roadmap wedge Phase 1](../archive/research-copilot/roadmap.md)) found Arc
+hands native-messaging hosts a bare `PATH`
+(`/usr/bin:/bin:/usr/sbin:/sbin`), which breaks `#!/usr/bin/env`-style
+shebang wrappers. The constraint generalizes to every browser-launched
+Runtime entry point, and no spawn ever uses shell string interpolation.

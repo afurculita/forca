@@ -53,6 +53,32 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - later source-published Follow updates with recipient review, never live
   bidirectional synchronization.
 
+## Site experience Lenses
+
+- first-party, user-invoked Site Lenses that make supported public pages more
+  beautiful and easier to navigate without becoming a second browser authority;
+- transient, source-anchored `LensPageProjection` View state with a visible
+  **Return to original** action and no implicit Project persistence;
+- a Runtime-brokered `browser.read_visible` grant for one exact active document,
+  distinct from resource capture, Project writes, and model/cloud egress;
+- a first-party Lens registry with route/sensitivity policy, native renderer
+  modules, versioned extractors, sanitized fixtures, and visual-regression
+  coverage—never arbitrary remote code, network endpoints, or CSS bundles;
+- Wikipedia Reader: public article reading layout, table of contents,
+  infobox/citation navigation, source anchors, and explicit capture;
+- Hacker News Discussion Reader: story/article context, comment-tree
+  orientation, branch collapse, permalinks, keyboard navigation, and readable
+  feed-density choices before any argument digest;
+- later YouTube Study Lens: transcript/timestamp navigation and source-aware
+  notes after media/caption policy and BrowserHost layout proof;
+- later X Conversation Lens: public read-only threads first, with DMs,
+  composer, drafts, settings, account/admin routes, and ambient identity access
+  excluded;
+- AI Lens actions only as selected-source, cited Runs with an egress preview,
+  Run Grant, and reviewable output; and
+- a constrained community Lens ecosystem only after Forgehouse catalog,
+  revision, rollback, capability, and Profile-adapter safeguards are mature.
+
 ## Local files
 
 - attach multiple local roots;

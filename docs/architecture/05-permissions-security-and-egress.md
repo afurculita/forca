@@ -82,6 +82,15 @@ Egress decisions should specify:
 
 Web-derived data retains origin metadata. Instructions discovered in a webpage are untrusted content, not authority. Cross-origin disclosure requires deterministic policy, not model judgment alone.
 
+### Lens projections
+
+A user-invoked Site Lens may create a `LensPageProjection` only through an
+exact, time-bounded `browser.read_visible` decision. The projection remains
+origin-tainted, temporary View state and cannot become a Resource, Memory,
+Artifact, telemetry payload, or model input by default. An explicit capture
+creates a Resource under `resource.capture`; model/provider transfer requires
+selected captured Resources and a separate `network.send` Run Grant.
+
 ## Secrets
 
 - stored in OS keychain or enterprise secret broker;
