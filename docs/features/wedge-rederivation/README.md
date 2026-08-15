@@ -3,7 +3,7 @@ title: Dunton — Wedge Re-Derivation Charter
 type: charter
 app: dunton
 feature: wedge-rederivation
-status: completed
+delivery_status: completed
 date: 2026-08-13
 surface: platform
 tags: [charter, re-derivation, historical-wedge, feature-backlog]

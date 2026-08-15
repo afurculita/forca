@@ -3,10 +3,10 @@ title: Dunton — Wikipedia Reading Lens
 type: charter
 app: dunton
 feature: wikipedia-reading-lens
-status: planned
+delivery_status: planned
 date: 2026-08-15
 surface: platform
-phase: 3a
+roadmap_phase: 3a
 depends_on: [site-lens-foundation]
 tags: [charter, site-lenses, wikipedia, reader, accessibility, provenance]
 ---

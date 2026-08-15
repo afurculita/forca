@@ -3,10 +3,10 @@ title: Dunton — Hacker News Discussion Lens
 type: charter
 app: dunton
 feature: hacker-news-discussion-lens
-status: planned
+delivery_status: planned
 date: 2026-08-15
 surface: platform
-phase: 3a
+roadmap_phase: 3a
 depends_on: [site-lens-foundation, wikipedia-reading-lens]
 tags: [charter, site-lenses, hacker-news, discussion, navigation, provenance]
 ---

@@ -3,10 +3,10 @@ title: Dunton — Extension HUD
 type: charter
 app: dunton
 feature: extension-hud
-status: planned
+delivery_status: planned
 date: 2026-08-14
 surface: extension
-phase: 1
+roadmap_phase: 1
 depends_on: [project-continuity-loop, runtime-policy-and-consent]
 tags: [charter, chrome-extension, hud, project-ui, accessibility]
 ---

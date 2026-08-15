@@ -3,10 +3,10 @@ title: Dunton — Project continuity loop
 type: charter
 app: dunton
 feature: project-continuity-loop
-status: planned
+delivery_status: planned
 date: 2026-08-14
 surface: extension
-phase: 1
+roadmap_phase: 1
 depends_on: []
 tags: [charter, chrome-extension, project, capture, re-entry]
 ---

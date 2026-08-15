@@ -3,10 +3,10 @@ title: Dunton — Sweep cited research synthesis
 type: charter
 app: dunton
 feature: sweep-wedge
-status: queued
+delivery_status: queued
 date: 2026-08-14
 surface: extension
-phase: 3
+roadmap_phase: 3
 depends_on: [project-continuity-loop, runtime-policy-and-consent, extension-hud]
 tags: [charter, sweep, synthesis, run, citations, hud]
 ---

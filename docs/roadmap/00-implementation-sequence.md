@@ -4,6 +4,10 @@ surface: platform
 
 # Implementation sequence
 
+> **Ordering authority.** Exact delivery membership and order live in
+> [the feature index](../features/README.md). This document is non-authoritative
+> narrative, constraints, and rationale; /work:next never uses it for selection.
+
 ## Delivery rule
 
 Dunton advances through small, user-verifiable vertical slices. Each slice

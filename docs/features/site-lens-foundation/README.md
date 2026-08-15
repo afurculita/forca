@@ -3,10 +3,10 @@ title: Dunton — Site Lens foundation
 type: charter
 app: dunton
 feature: site-lens-foundation
-status: planned
+delivery_status: planned
 date: 2026-08-15
 surface: platform
-phase: 3a
+roadmap_phase: 3a
 depends_on: [project-continuity-loop, runtime-policy-and-consent, extension-hud, sweep-wedge]
 tags: [charter, site-lenses, browser-read, provenance, views, privacy]
 ---

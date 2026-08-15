@@ -1,5 +1,6 @@
 ---
 schema: harness/v2
+feature_queue: docs/features/README.md
 ---
 
 # Dunton Harness Overlay
@@ -12,9 +13,12 @@ Chrome → local Runtime → portable Project authority boundary. Use
 work, and keep historical wedge documents out of implementation scope unless a
 feature charter explicitly re-derives them.
 
-Use [the feature index](../docs/features/README.md) as the current delivery
-queue. Do not resume `sweep-wedge` until its named prerequisites are complete;
-its legacy PRD and issue tree are historical inputs, not executable backlog.
+`/work:next dunton` reads [the feature index](../docs/features/README.md) as
+the current delivery queue. The index owns membership and order; each charter
+owns only its `depends_on` graph and `delivery_status`; `.work/STATE.md` owns
+the mutable execution lifecycle. Do not resume `sweep-wedge` until its named
+prerequisites are complete; its legacy PRD and issue tree are historical inputs,
+not executable backlog.
 
 For an extension UI change, verify the real unpacked extension manually and
 write the result to the feature QA artifact. For Runtime, Native Messaging, or

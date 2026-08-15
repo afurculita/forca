@@ -13,6 +13,8 @@ This is the implementation queue for the current platform. Each charter is a
 vertical slice, not a separate product: its host uses the Runtime to read or
 write the canonical local Project. Start from the first unmet dependency.
 
+## Current delivery queue
+
 | Order | Work item | Surface | Exit gate |
 | --- | --- | --- | --- |
 | 1 | [Project continuity loop](project-continuity-loop/README.md) | Chrome extension | Explicit capture, re-entry, and chosen Working Set restore work across restart. |
@@ -23,10 +25,15 @@ write the canonical local Project. Start from the first unmet dependency.
 | 6 | [Wikipedia Reading Lens](wikipedia-reading-lens/README.md) | Chrome extension + Browser | A public article can be transformed locally and reversed without capture, egress, or persistent page access. |
 | 7 | [Hacker News Discussion Lens](hacker-news-discussion-lens/README.md) | Chrome extension + Browser | A public discussion becomes easier to read and navigate, with every view state reversible and source-linked. |
 
-The delivery order is also summarized in the
-[implementation sequence](../roadmap/00-implementation-sequence.md). A feature
-may be designed in parallel with an earlier dependency, but it may not ship
-until every dependency's exit gate has passed.
+The [implementation sequence](../roadmap/00-implementation-sequence.md) is
+non-authoritative narrative and rationale only. This table is the sole
+machine-read membership/order source: a feature may be designed in parallel
+with an earlier dependency, but it may not ship until every dependency's exit
+gate has passed.
+
+The harness reads this table for queue membership and order. Each linked charter
+owns `depends_on` and `delivery_status`; its `.work/STATE.md`, when enrolled,
+owns the current execution status. Do not duplicate any of those fields here.
 
 Site Lenses begin only after Sweep. They are a constrained, first-party
 presentation track; they are not an early Craft/plugin SDK or an expansion of

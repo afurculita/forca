@@ -3,10 +3,10 @@ title: Dunton — Runtime policy and consent
 type: charter
 app: dunton
 feature: runtime-policy-and-consent
-status: planned
+delivery_status: planned
 date: 2026-08-14
 surface: platform
-phase: 1
+roadmap_phase: 1
 depends_on: [project-continuity-loop]
 tags: [charter, runtime, consent, audit, egress, security]
 ---

@@ -3,10 +3,10 @@ title: Dunton — Glance
 type: charter
 app: dunton
 feature: glance
-status: proposed
+delivery_status: proposed
 date: 2026-08-15
 surface: browser
-phase: 5
+roadmap_phase: 5
 depends_on: [browser-contexts-and-routing]
 tags: [charter, browser, routing, external-links, views, profiles, privacy]
 ---
