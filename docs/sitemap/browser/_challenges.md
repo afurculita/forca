@@ -21,6 +21,16 @@ Options marked **`configurable`** are candidates to ship as a user preference
 rather than a single answer. Options marked **`safety-bound`** interact with an
 invariant and cannot be chosen on aesthetics alone — the constraint is named.
 
+**Every challenge below is a live tweak axis**, not a pile of loose frames. Each
+becomes a named axis in the Tweaks panel of the single unified prototype at the
+top of the canvas, with its options as selectable values — so a choice is made by
+flipping and watching every affected page re-render together.
+[_unified-prototype.md](_unified-prototype.md) is the axis registry: it holds each
+challenge's scope (`global` re-renders everything, `page-local` only its listed
+pages), current default, status, and the combination checks that catch options
+which are individually fine but jointly incoherent. This file owns the *ideas*;
+the registry owns the *mechanism* — scope and status live there and only there.
+
 ---
 
 ## B1 — Navigation shell geometry

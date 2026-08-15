@@ -37,6 +37,33 @@ about browser chrome: the extension must never draw a tab strip, omnibox, or
 Profile manager; the browser owns all three. Do not use a page brief from one
 folder as a design source for the other.
 
+## One unified prototype per surface
+
+Each surface gets **one** Claude Design prototype, pinned at the **top of its
+canvas**, containing **every page** in that surface's sitemap, with **every
+variant exposed as a live tweak axis** rather than as a separate frame. Design
+rounds fold into that single build; they never fork a second one.
+
+| Surface | Assembly contract |
+| --- | --- |
+| Dunton for Chrome | [extension/_unified-prototype.md](extension/_unified-prototype.md) |
+| Dunton Browser | [browser/_unified-prototype.md](browser/_unified-prototype.md) |
+
+Each contract holds the axis registry (one axis per cross-cutting challenge, with
+`global` vs `page-local` scope, current default, and status), the always-on axes,
+the page coverage table, the per-round fold-in rule, and the combination checks.
+
+The reason is that a choice made on one screen does not generalize on its own.
+Flipping an axis re-renders every page it affects, so the founder judges a
+decision by its consequence across the surface — and can catch two options that
+are individually strong but jointly incoherent, which no per-screen review
+surfaces. Options a founder would rather ship as a real user setting than resolve
+once are tagged `ship-as-preference` in the registry; that tagged list is the
+handoff to implementation.
+
+Surfaces do **not** share a prototype, for the same reason they do not share a
+state contract.
+
 ## Shared upstream sources
 
 Both sitemaps are downstream of the same platform corpus and lose to it on any

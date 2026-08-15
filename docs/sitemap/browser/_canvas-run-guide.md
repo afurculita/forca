@@ -24,18 +24,42 @@ Paste, in this order, at the start of a session:
    trade-offs for whichever challenges the round materializes.
 5. The page brief for the round.
 
+## The unified prototype is the deliverable
+
+There is **one** prototype for this surface, pinned at the **top of the canvas**,
+holding **every page** in this sitemap, with **every variant as a tweak axis**.
+Rounds add to it; they never fork a second build.
+[_unified-prototype.md](_unified-prototype.md) is its assembly contract — axis
+registry, scopes, page coverage, and the combination checks.
+
+A round is not finished when its variations exist as frames. It is finished when
+they are selectable values on their challenge's axis inside that one build, and
+the round's pages are ticked in the coverage table.
+
 ## Standing instructions for every round
 
+> Fold this round's work into the **single unified prototype at the top of the
+> canvas** — the build that holds every page of this sitemap. Do not create a
+> second prototype.
+>
 > Produce **one full variation per option** of each challenge named for this
 > round — concepts, not recolors — rendered in the current kit at real content
-> density. Show each variation in dark and light, at compact and comfortable
-> density, and at the narrowest supported window width. Never use Instrument
-> Sans or Instrument Serif. Identity is carried by name **and** icon; colour may
-> reinforce it but may never be its only carrier. Include a live Tweaks panel
-> with Theme, Density, and the round's challenge toggle.
+> density. Register each variation as a **selectable value on that challenge's
+> named axis** in the Tweaks panel, not as a standalone frame. `global` axes
+> re-render the whole prototype; `page-local` axes re-render only their listed
+> pages (scopes are in `_unified-prototype.md`).
+>
+> The Tweaks panel always carries **Theme**, **Density**, **Window width**, and
+> **Greyscale check** alongside the round's challenge axes. Greyscale is a
+> pass/fail gate, not a filter: identity must stay legible by name and icon with
+> hue removed.
+>
+> Never use Instrument Sans or Instrument Serif. Identity is carried by name
+> **and** icon; colour may reinforce it but may never be its only carrier.
 
 Iterate by chat for structural change and inline canvas comments for
-component-level change. **Record which option won before moving on** — later
+component-level change. **Record which option won before moving on** — set it as
+the axis default, keep the axis, and update its status in the registry. Later
 rounds inherit the picks.
 
 ## Round order

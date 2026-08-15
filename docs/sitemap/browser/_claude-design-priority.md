@@ -5,7 +5,9 @@
 The **engineering** priority order. For the **design exploration** order — which
 challenges each canvas round materializes and how many variations to ask for —
 use [_canvas-run-guide.md](_canvas-run-guide.md); that is the operative sequence
-for Claude Design work.
+for Claude Design work. Every round folds into the single unified prototype
+defined by [_unified-prototype.md](_unified-prototype.md), where each challenge is
+a live tweak axis rather than a set of loose frames.
 
 Founder decision (2026-08-15): the browser surface is explored **broadly and
 early**. Every page here gets multiple Claude Design variations so the picks can

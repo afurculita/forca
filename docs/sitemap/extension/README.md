@@ -49,9 +49,13 @@ accessibility behavior.
 | Recovery, health, and receipts | [40 — errors and recovery](40-errors-resilience.md), [41 — global status](41-global-status-family.md), [50 — activity and audit history](50-activity-history.md), [51 — settings and health](51-settings-health.md) | 1 onward | One truthful failure/status vocabulary, local receipts, diagnosis, and repair routes. |
 
 Supporting design notes ([design context](_design-context.md), [UX laws](_ux-laws-applied.md),
-[challenges](_challenges.md), and [design priority](_claude-design-priority.md))
-are non-canonical prompts. They cannot override the Product, Runtime, ADR, or
-state-contract sources above.
+[challenges](_challenges.md), [unified prototype](_unified-prototype.md), and
+[design priority](_claude-design-priority.md)) are non-canonical prompts. They
+cannot override the Product, Runtime, ADR, or state-contract sources above.
+
+All canonical pages go into **one** Claude Design prototype at the top of the
+canvas, with every C-option exposed as a live tweak axis rather than a separate
+frame; [_unified-prototype.md](_unified-prototype.md) is its assembly contract.
 
 ## Proposed layout variants
 

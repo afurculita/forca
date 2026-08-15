@@ -3,6 +3,15 @@
 These are design explorations, not product-policy decisions. Each variation
 must preserve the authority and recovery rules in the relevant page brief.
 
+**Every challenge below is a live tweak axis.** Each becomes a named axis in the
+Tweaks panel of the single unified prototype at the top of the canvas, with its
+options (A/B/C) as selectable values — so a choice is made by flipping and
+watching every affected page re-render together, not by comparing remembered
+frames. [_unified-prototype.md](_unified-prototype.md) is the axis registry: it
+holds each challenge's scope (`global` re-renders everything, `page-local` only
+its listed pages), current default, status, page coverage, and the combination
+checks. This file owns the *ideas*; the registry owns the *mechanism*.
+
 ## C1 — HUD geometry
 
 **A. Docked overlay** keeps Project context near the browser edge.

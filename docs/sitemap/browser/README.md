@@ -68,8 +68,19 @@ Two invariants govern the whole folder:
 
 Supporting, non-canonical: [design context](_design-context.md),
 [cross-cutting challenges](_challenges.md),
+[unified prototype](_unified-prototype.md),
 [design priority](_claude-design-priority.md),
 [canvas run guide](_canvas-run-guide.md).
+
+## One unified prototype
+
+All 34 pages go into **one** Claude Design prototype, pinned at the top of the
+canvas, with every variant from `_challenges.md` exposed as a live **tweak axis**
+rather than a separate frame. Rounds fold into that build; they never fork a
+second one. [_unified-prototype.md](_unified-prototype.md) is the assembly
+contract — axis registry with scopes and defaults, page coverage table, fold-in
+rule, and the combination checks that catch options which are individually fine
+but jointly incoherent.
 
 ## State coverage matrix
 
