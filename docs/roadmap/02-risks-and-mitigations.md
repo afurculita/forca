@@ -11,6 +11,7 @@ surface: platform
 | Agent suggestions become noise | Event-driven Steward; intervention budgets; quiet mode; attention thresholds |
 | Local access feels invasive | Explicit roots; local-only default; inspectable indexes; separate egress capability |
 | Provider adapter churn | Version pinning; structured protocols; adapter conformance tests; provider-independent state |
+| External-session observation is spoofed, stale, malformed, or silently retargeted after session-ID reuse | Keep it behind RFC-0002's D5-B compatibility/threat-model gate; require explicit local pairing, an allow-listed read-only data shape, source attribution, length-capped plain text, fixed local actions, freshness checks, and fail-closed detach/recovery |
 | Portability conflicts with performance | Canonical open records plus rebuildable materialized indexes |
 | Projects become permanent clutter | lifecycle, Scratch mode, completion prompts, archival, and re-entry quality metrics |
 | Automatic routing uses wrong identity | deterministic destination-space rules, identity-stable Windows, Profile-labelled chrome, and no silent resolver-selected cross-Profile route |

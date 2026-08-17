@@ -3,7 +3,7 @@ page: 17d-native-run-workspace-and-review
 section: shared-project-ui
 status: supplementary-contract
 authority: supplements-17-project-workbench-copilot
-traces-to: ADR-0008; ADR-0022; ADR-0023
+traces-to: RFC-0002; ADR-0008; ADR-0022; ADR-0023
 ---
 
 # 17d — Extension-parity conformance: Run workspace and review
@@ -31,6 +31,11 @@ It is not a VS Code window, an AHP client, or an Agent Desk. Under
 agent-host adapter is parked behind its own threat-model and stability gate;
 this page cannot be used to introduce a live session, terminal, host file
 explorer, host Changes view, or a second execution path.
+
+The future RFC-0002 Herdr observer is not an exception. It has no Run workspace
+or review entry here: an observed session is external evidence, never a
+retroactively governed Run. A person who needs governed work starts a new
+bounded Run with explicit context, grant, and review.
 
 ## State brief
 
@@ -117,6 +122,10 @@ explorer, host Changes view, or a second execution path.
   Environment attachment, a Run Grant, browser lease, filesystem write, or
   external write. Any later adapter has to pass ADR-0008's reopening gate and
   then acquire its own host proof while preserving these named boundaries.
+- An observed Herdr session cannot appear as a reconnectable Run, a live Agent
+  Screen, a provider output, or a reviewable result. The later local
+  read-only attachment may only route the person to Inspect or Open in Herdr;
+  it supplies no raw output, session control, Run Grant, or authority shortcut.
 
 ## Acceptance criteria
 

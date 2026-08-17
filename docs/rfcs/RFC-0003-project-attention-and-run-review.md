@@ -21,10 +21,11 @@ series: RFC-0003
 > add feature-queue membership, a Runtime API, a portable-schema change, or a
 > new surface-layout commitment.
 
-> **Numbering note:** An independently tracked RFC-0002 already covers observed
-> external agent sessions. This document was reviewed as RFC-0002 before that
-> collision was discovered and is now RFC-0003; the review disposition is
-> unchanged.
+> **Numbering note:** RFC-0002, **Project Attention Projection and Observed
+> External Agent Sessions**, is accepted through amendments and controls the
+> observed-session boundary. This document was reviewed as RFC-0002 before that
+> collision was discovered and is now RFC-0003; its retained review history
+> must not widen RFC-0002's accepted direction.
 
 ## Decision disposition
 
@@ -155,14 +156,23 @@ Background state may create an accessible, rate-limited notice, but it must
 not take focus or replace a person's current page. Opening a review has a
 clear return target and preserves the current View.
 
-### 4. External agent sessions are evidence until they are governed Runs
+### 4. Observed external sessions remain evidence, never Dunton Runs
 
-An integration can later contribute an explicitly bound, source-labelled
-session observation: status, timestamp, confidence, output reference, and
-attention reason. It must not silently become a complete Dunton Run or gain
-Project, local-file, browser, credential, egress, or external-write authority.
-If its source cannot be reverified, it degrades visibly to an unverified
-decision-required item rather than presenting stale progress as current.
+Only after RFC-0002's compatibility/threat-model gate and a later charter, an
+integration can contribute an explicitly selected, source-labelled,
+device-local, read-only observation: status, last-verified time, confidence,
+and a bounded attention reason. It excludes raw output, commands, paths,
+credentials, and arbitrary artifacts unless a separately specified,
+person-initiated capture action follows the ordinary provenance, consent, and
+review path.
+
+An observed external session can never be retroactively promoted into a
+Dunton Run or gain Project, local-file, browser, credential, egress, or
+external-write authority. Labels and reasons remain untrusted plain text with
+a fixed local `Inspect` or `Open in Herdr` action, never an action derived from
+external text. If its source cannot be reverified, it degrades visibly to an
+unverified decision-required item rather than presenting stale progress as
+current.
 
 This preserves the direction in [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md):
 Dunton owns Project context, orchestration, permission, provenance, and

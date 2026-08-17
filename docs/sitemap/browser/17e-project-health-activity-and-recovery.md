@@ -3,6 +3,7 @@ page: 17e-project-health-activity-and-recovery
 section: shared-project-ui
 status: supplementary-contract
 authority: supplements-17-project-workbench-copilot
+traces-to: RFC-0002
 ---
 
 # 17e — Extension-parity conformance: Project health, activity, and recovery
@@ -50,6 +51,15 @@ audit.
 - **Run attention / recovery** — a durable Run that needs review, reconnect,
   or cancellation links to [17d](17d-native-run-workspace-and-review.md), not to
   an unscoped conversation.
+- **Future observed-session health** — no health row or attachment exists
+  today. After RFC-0002's D5-B spike and a later charter, a user-selected
+  local Herdr observation may show source-attributed allow-listed status,
+  last-verified time, freshness/health, confidence, and a concrete reason.
+  Its actions are only Inspect, repair/reconnect the local attachment, detach,
+  or user-requested Open in Herdr when available. Missing, malformed,
+  unauthenticated, incompatible, stale, or identifier-reused data fails closed
+  to decision required with an unverified-since time; it never silently
+  retargets, displays raw output, or controls Herdr.
 - **Specified-future Vault/reconciliation recovery** — an unavailable editor,
   moved Project folder/root, invalid/protected edit, or stale-base conflict names the
   Project/base revision and preserves the canonical Project. It links to
@@ -80,6 +90,10 @@ audit.
   state if a new consent, grant, or lease is required.
 - A local Vault event is a later Runtime-owned reconciliation fact, not browser
   filesystem telemetry, a Profile event, or an external delivery receipt.
+- A future observed-session health fact is device-local adapter evidence, not a
+  Project Binding, Run receipt, provider log, output import, browser route, or
+  portable audit record. Local dismissal or detach never pauses, approves,
+  sends to, kills, or deletes the external session.
 
 ## Acceptance criteria
 

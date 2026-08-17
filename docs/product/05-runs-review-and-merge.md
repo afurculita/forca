@@ -170,7 +170,12 @@ resolutions.
 
 ## Resumption
 
-A Run should survive UI closure. Supported runtimes can reconnect through native session IDs; otherwise Dunton retains enough state to show that the external session is detached or unrecoverable.
+A Run should survive UI closure. Supported runtimes can reconnect through the
+native session ID of the exact Dunton-governed Run; otherwise Dunton retains
+enough state to show that the Run's executor session is detached or
+unrecoverable. A separately observed external session is not a Run-resumption
+path and follows the read-only attachment rules in
+[Re-entry Brief and Attention Inbox](04-reentry-brief-and-attention-inbox.md).
 
 Reconnecting an exact, still-live Run after UI closure restores observation of
 that Run; it is not a retry. Retrying a completed, failed, cancelled, or

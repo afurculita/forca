@@ -55,6 +55,7 @@ chain-of-thought.
 | Later Knowledge Domain event | Domain/Link or publication id; source/target owner; safe count/version; curator/policy receipt reference. | `available`, `pinned`, `candidate`, `published`, `superseded`, `withdrawn`, `access_changed`, `blocked` |
 | Later Destination Binding | Frozen Project/domain publication revision; target/adapter/mapping; safe item counts and disposition/redaction summary; external IDs/receipt reference, never credentials. | `previewed`, `approved`, `completed`, `partial`, `drift`, `conflict`, `paused`, `disconnected`, `retired` |
 | Store repair/migration | Project id, from/to schema/revision, explicit decision. | `started`, `completed`, `rolled_back`, `failed` |
+| Later observed-session attachment | Device-local adapter/source compatibility, opaque local association, safe source label, last-verified time, health/confidence, and local detach/repair fact; never output, command, path, credential, transcript, or Project/Run identifier derived from external text. | selected, paired, verified, stale, unavailable, detached, repaired |
 
 ## Views and states
 
@@ -75,6 +76,14 @@ chain-of-thought.
   history remains local with the Project; do not imply cloud sync.
 
 ## Invariants
+
+- A future observed-session row is device-local attachment history, not a
+  portable Binding, Run receipt, output import, or provider log. It must never
+  show raw external text or make an external completion result ready. Session
+  reuse, malformed data, endpoint loss, or failed verification stays visible as
+  unverified source health and cannot silently retarget the association.
+- Detach is a local Dunton event only: it never pauses, approves, sends to,
+  kills, or deletes the external Herdr session.
 
 - A grant/egress denial creates a receipt proving no privileged operation
   occurred; it never records the protected content that was withheld.

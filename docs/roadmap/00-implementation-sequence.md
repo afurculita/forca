@@ -173,6 +173,14 @@ contract, or widen the Chrome MVP's permissions.
 
 - Add one adapter or binding at a time behind the established Run Grant,
   context-picker, review, receipt, and egress contracts.
+- Herdr is not yet an adapter delivery item. RFC-0002 permits only its
+  non-product D5-B compatibility/threat-model spike: at most five working days
+  / 40 person-hours, with no product code, persistent adapter state,
+  user-facing surface, or queue entry. It must end with written evidence to
+  proceed to a later charter, remain parked, or abandon; even positive evidence
+  does not authorize an attachment. Any later attachment is person-selected,
+  device-local, and read-only—not a terminal controller, raw-output import, or
+  external-session-to-Run path.
 - Build optional per-Project Destination Bindings only after local ownership
   and review are routine: lossless DPPS export first, then explicit import or
   outbound projection with an adapter capability/fidelity plan, deterministic

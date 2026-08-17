@@ -4,7 +4,7 @@ section: project-and-profile-context
 status: proposed
 phase: 5
 delivery-sequence: 1
-traces-to: product/11; architecture/07; product/09; ADR-0008; ADR-0010; ADR-0012; ADR-0022; ADR-0023
+traces-to: product/11; architecture/07; product/09; RFC-0002; ADR-0008; ADR-0010; ADR-0012; ADR-0022; ADR-0023
 ---
 
 # 17 — Central Project workbench copilot
@@ -49,6 +49,14 @@ extension to be installed.
   attention names its source, last verified time, and evidence; an
   agent-reported completion remains an unverified claim, not a result. A page
   body is not read merely because its View is active.
+- **Future observed-session attention** — no card, terminal, or session
+  connection exists today. Only after RFC-0002's D5-B spike and a later charter
+  may a compact Project-attention item show a user-selected local Herdr
+  observation: its source-attributed label, allow-listed status, concrete
+  reason, freshness, and safe evidence route. Labels/reasons are literal
+  untrusted text; the workbench offers only the local typed Inspect action, or
+  user-requested Open in Herdr when that selected attachment supplies a route.
+  It never renders raw output or turns the session into a Run.
 - **Project Knowledge** — opens [16](16-project-knowledge.md) with the current
   Project. It can show durable counts and review-needed status, but it never
   turns the active page, live Thread, history, or Profile data into Knowledge
@@ -129,6 +137,14 @@ extension to be installed.
   [ADR-0008](../../decisions/ADR-0008-integrate-agent-harnesses.md) and, if
   reopened, must pass a new host/sitemap decision while preserving ADR-0023's
   Code Environment and bounded Coding-Run boundaries.
+- A future Herdr observation is narrower than an external-agent-host
+  integration. It is local, read-only, explicitly selected, and attached to one
+  Project only. It cannot discover or start a source, observe a remote/SSH/tunnel
+  source, send a message, pause, approve, interrupt, import output, inherit a
+  Run Grant, or be retroactively promoted into a Dunton Run. A stale, malformed,
+  unavailable, or identifier-reused source fails closed to decision required
+  with its unverified-since time; detach affects only Dunton's local
+  association.
 
 ## Acceptance criteria
 

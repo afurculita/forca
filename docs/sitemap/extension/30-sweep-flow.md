@@ -1,7 +1,7 @@
 ---
 page: 30-sweep-flow
 section: sweep
-traces-to: specs/2026-08-13-sweep-wedge-v2-design.md §User flow 3-4
+traces-to: specs/2026-08-13-sweep-wedge-v2-design.md §User flow 3-4; RFC-0002
 covers: durable Sweep Run execution, progress, cancellation, and recovery
 status: phase-3
 ---
@@ -37,6 +37,14 @@ repeats egress or a local merge.
 - Invalid structured output enters Needs attention and has no save action.
 - Compact HUD status must never replace the side-panel review or hide a
   material failure.
+
+- The Run-local Needs attention and Ready for review labels are workflow
+  states, not Project-attention reasons. A result enters Project result ready
+  only through the evidence floor named above.
+- A future observed external session cannot enter this state machine, reconnect
+  as this Run, supply Run output, or be retroactively promoted into it. Any
+  governed work informed by an external session starts as a new bounded Run
+  with its own explicit selected context and grant.
 
 ## Cross-references
 

@@ -64,6 +64,11 @@ facts. It is neither a portable core field nor an authority source; its
 presentation and evidence contract belongs in
 [Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md).
 
+A future observed external session is a separate device-local attachment to an
+external process. It contributes only source-labelled, read-only evidence to
+the attention projection; it is not a Project field, Binding, View, Run, or
+portable DPPS record, and it can never be promoted into a Run.
+
 ## View
 
 Device/window-specific spatial state.

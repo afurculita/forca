@@ -13,6 +13,7 @@ Runtime state rather than a collection of independent screens.
 
 | Field | Semantics |
 | --- | --- |
+| observed session | No extension value or screen exists today. Only after the RFC-0002 D5-B spike and a later charter may this be a device-local, read-only attachment of one user-selected local Herdr source/session to one Project. It is distinct from the Project-attention roll-up and a Run, never portable Project state or a Binding. |
 | `availability` | Whether the extension can reach a compatible, paired Runtime; never inferred from a stale UI cache. |
 | `project` | `none`, `selected`, `missing`, or `archived`; the portable Project record is canonical. |
 | `attention` | Derived Project-local attention for Home, re-entry, and later Run review: exactly `quiet`, `monitoring`, `working`, `decision required`, or `result ready`. It names source fact, reason, last verified time, and evidence/receipt. The canonical vocabulary, staleness rule, provenance precedence, and evidence floor are owned by [product/04](../../product/04-reentry-brief-and-attention-inbox.md); `blocked` is a reason under `decision required`, not a sixth attention state. |
@@ -44,6 +45,35 @@ Runtime-local and device-specific. Chrome receives only typed Project-file
 results, status, direct file-revision receipts, and review/conflict previews;
 it never gains a raw filesystem handle or a second Project store.
 
+## Future observed external-session boundary
+
+The D5-B spike is capped at five working days (40 person-hours) and creates no
+product code, persistent adapter state, user-facing surface, or queue entry.
+Until a later charter follows the spike and the existing policy, Run, receipt,
+and recovery gates, an observed session is not a valid extension state or
+screen.
+
+That later attachment may receive only an opaque local source/session reference,
+a user-visible label, adapter/source compatibility version, adapter-reported
+status, a bounded attention reason, last-verified time, freshness/health,
+confidence, and a safe external route. Labels are capped at 160 Unicode
+characters and reasons at 512; both render as literal plain text without links
+or Markdown and visibly name their adapter/source. The local typed item kind,
+not external text, determines the only actions: Inspect, or Open in Herdr when
+the selected attachment supplies that route. An attention reason names the
+concrete source condition and cannot repeat or near-mirror a Project roll-up.
+
+It may not automatically discover or pair with a source, start a session, or
+observe a remote, SSH, or tunnel source; show raw output, commands, paths,
+credentials, or arbitrary artifacts; control the external session; create a
+Project working/result-ready claim; or become, resume, or be promoted into a
+Dunton Run. After the gate, pairing/authentication is allowed only through an
+explicit person-selected local source and session. Missing, malformed,
+incompatible, unauthenticated, stale, or identifier-reused observations fail
+closed to a source-labelled decision required item with an unverified-since
+time; they never silently retarget. Detaching changes only Dunton's local
+association.
+
 ## Shared state families
 
 | Family | States and required behavior |
@@ -57,7 +87,7 @@ it never gains a raw filesystem handle or a second Project store.
 | Export and destinations | A portable DPPS package is the lossless exit path. The extension can start and display a Runtime-owned destination plan/receipt, but does not become a Notion client or cloud sync store. Scope, target, adapter/mapping, transformations/redactions/omissions, and egress are visible; remote edits enter a reviewed import/drift path and remote loss never changes local Project work. |
 | Project files | Browse one named attached location at a time through typed Runtime tree/listing, literal/glob search, capped UTF-8 text or bounded raster preview, and simple text comparison. Unsupported files name the location/path/reason and offer only safe handoff/recovery. Viewing/searching/previewing/comparing creates no Project Knowledge, Run, model context, egress, agent grant, or default durable Event. |
 | Open Project Vault | A specified-future Vault is the person-opened canonical local Project folder, with explicit Project-managed root scope and device-local Runtime watcher state. Automatic containment/hash/diff/classification is limited to that root: a clean known file-owned note or declared low-risk Markdown Artifact body may apply as a direct Runtime content revision plus local receipt; a new file is an adopt candidate; curated Artifact roles/provenance/status and semantic/protected, concurrent, move, or deletion cases retain Change Set/conflict/recovery review. It is not Export, Mirror, Import, a destination Binding, or a sync peer. |
-| External agent hosts | VS Code/AHP is not an extension state family or presentation surface. Its parked exploration may not add a client, connection, Agent Desk, live terminal/session, or alternate file/change/review path. If ADR-0008's reopening gate is eventually met, a separate host proof and sitemap decision must map any adapter result into the existing Project-file, Code Environment, Coding Run, grant, and review boundaries; it cannot bypass them. |
+| External agent hosts and observed sessions | VS Code/AHP is not an extension state family or presentation surface. Its parked exploration may not add a client, connection, Agent Desk, live terminal/session, or alternate file/change/review path. RFC-0002 also supplies no Herdr page or connection today: only a later charter after its bounded D5-B spike can add the separate read-only observed-session state above. Neither path can bypass Project-file, Code Environment, Coding Run, grant, or review boundaries. |
 | Policy | Explain the minimum request and its purpose before asking. Browser `activeTab`/selected-tab permission is separate from Runtime target validation. Local read, Project write, execution, credentials, and cloud egress never inherit from one another. The Phase-1 loop has no Run, provider, credential, or egress grant. |
 | Accessibility | Use semantic controls and visible labels; do not communicate status by color alone. Move focus into a newly opened surface, trap focus only for a modal permission/recovery decision, announce meaningful completion/failure once, support Escape/Close/cancel consistently, and return focus to the invoking control. Respect browser zoom, narrow viewports, reduced motion, and hostile-page CSS/CSP. |
 
@@ -69,6 +99,9 @@ explicit user action → browser permission (if needed) → Runtime validation
 ```
 
 - A local optimistic row may say **Saving**, never **Saved**.
+- A future observed-session attachment remains outside the Run contract. It
+  never inherits a Run Grant, starts a Run, accepts output, or treats an
+  external label/reason as instruction or a generated action.
 - A Runtime denial/rejection leaves the Project unchanged and names why.
 - A non-Run retry repeats only the same bounded request after the person asks
   again; it never adds tabs, permissions, payload, or egress. A Run retry is a

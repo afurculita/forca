@@ -1,7 +1,7 @@
 ---
 page: 10-hud-layouts
 section: hud
-traces-to: product/08; product/10; product/11; features/extension-hud; roadmap phase 1
+traces-to: product/08; product/10; product/11; RFC-0002; features/extension-hud; roadmap phase 1
 covers: user-summoned Project workbench, its Phase-1 states, and the gated Run handoff
 status: current
 ---
@@ -42,6 +42,11 @@ Empty Project context is a first-class, truthful state: show that no Resources
 or Working Set exist yet and route to explicit capture. Do not invent a
 summary, recommendation, recent browsing list, or model capability.
 
+RFC-0002 adds no observed-session state to the Phase-1 HUD. Its D5-B spike is
+research only. Only a later charter, after the existing policy, Run, receipt,
+and recovery gates, may let the HUD render a user-selected local Herdr
+observation as a compact Project-attention item.
+
 ## Layout contract
 
 The same semantic control set has three responsive presentations: a compact
@@ -75,6 +80,7 @@ this page's state, authority, or Phase-1 boundaries.
 | Unbound | Window has no Project binding. | Page is untouched; unfinished work in another surface remains there. | **Choose Project** routes to Project Home/side panel; capture is unavailable until binding succeeds. | Project/window binding in Runtime | Explain why capture is unavailable; the keyboard route is first. |
 | Bound workbench | Project name/objective, binding, durable Resource/Working Set counts, re-entry fact, and next-step rail appear. After the Phase-2 gate it may also show a compact Project Knowledge/review count. | Project id and binding; no page body is read. | Capture current page, open selected-tab chooser, restore, open/change Project, open Project Knowledge after its gate, or close. | Runtime Project store | Project/context regions have headings; every action has visible text. |
 | Phase-2 Knowledge intent | A user-invoked Project input can offer **Find** locally or prepare a visible **Change** draft; it names the bound Project, scope, sources, and proposed durable effect. | Input, local result cards, and unsubmitted draft stay temporary; no page body/history/account is read. | Open Knowledge, inspect candidates, save the exact person-authored low-risk result after confirmation, or route a semantic change to Review. | Runtime Project store | Mode, Project, scope, and direct-save versus review path are text labels; Escape preserves/returns the unsubmitted draft according to the invoked surface. |
+| Later observed-session attention | Only after RFC-0002 D5-B and a later charter. A compact, source-attributed, user-selected local Herdr observation may show allow-listed status, concrete reason, last-verified time, freshness, and a safe route. | Device-local association only; no Project output, Binding, Run, or browser state. | Inspect, or user-requested Open in Herdr when its selected source route is available; detach through its dedicated health flow. | Runtime adapter boundary | External label/reason is literal plain text; no link, Markdown, data-derived action, or focus-stealing notification. |
 | Empty Project context | Bound Project has no captured Resources or no Working Set. | Objective and binding remain. | Capture explicitly, open Project, or close; never imply a missing tab is durable. | Runtime Project store | State the empty fact in words and preserve normal focus order. |
 | Capture confirmation | Person chooses **Capture this page** or selected-tab capture. | Exact target/selection, safe browser-provided identity, and prior Project data. | Review scope, request the minimum browser permission when needed, confirm, cancel, or return. | Browser permission + Runtime capture policy | Confirmation names the exact target/effect; focus returns to its invoking action. |
 | Capturing | An explicit Runtime-approved capture is pending. | Binding and bounded request; completed Resources remain durable. | Cancel only before a durable request starts; show each failure and retry explicitly. | Runtime capture pipeline | Progress is announced without stealing focus. |
@@ -103,6 +109,11 @@ this page's state, authority, or Phase-1 boundaries.
 - Phase 3 may use the same spatial location for a question, but it transitions
   through the [Run Grant](22-run-grant-and-egress-review.md) before any model
   or network action.
+- A future observed session is not a provider control or Run control. The HUD
+  cannot discover or start it, observe a remote/SSH/tunnel source, show raw
+  output, send a message, pause, approve, interrupt, or turn it into a Dunton
+  Run. A stale, malformed, unavailable, or identifier-reused observation is
+  decision required with its unverified-since time, never a confident status.
 
 ## Cross-references
 
@@ -114,3 +125,4 @@ this page's state, authority, or Phase-1 boundaries.
 - [Project context picker](11-context-pickers.md)
 - [Project workbench variant](10b-hud-project-workbench.md)
 - [Source tray](20-source-tray.md)
+- [RFC-0002](../../rfcs/RFC-0002-project-attention-and-external-agent-sessions.md)

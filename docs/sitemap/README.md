@@ -69,6 +69,22 @@ Environment/Coding-Run boundary remain governed by
 [ADR-0022](../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md)
 and [ADR-0023](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
 
+### Observed external sessions
+
+[RFC-0002](../rfcs/RFC-0002-project-attention-and-external-agent-sessions.md)
+does not authorize a sitemap page, connection, or observer today. Its only
+allowed next step is the D5-B compatibility and threat-model spike, capped at
+five working days (40 person-hours); the spike creates no product code,
+persistent adapter state, user-facing surface, or delivery-queue item.
+
+Only a later charter, after that spike and the existing policy, Run, receipt,
+and recovery gates, may add a user-selected local Herdr observation. It is a
+device-local, read-only attachment of one selected session to one Project, not
+a portable Binding, a Dunton Run, or an alternate execution/review path. The
+first attachment may expose only its allow-listed status metadata and a safe
+source route. It may not discover or start a session, observe remote or tunnel
+sources, show raw output, control the session, or promote it into a Run.
+
 ## One unified prototype per surface
 
 Each surface gets **one** Claude Design prototype, pinned at the **top of its

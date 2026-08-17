@@ -25,9 +25,10 @@ architecture:
 > list, or an IDE clone the center of Dunton.
 
 The appropriate Dunton object remains the **Project**. A Cursor-like agent
-session maps to a bounded Dunton **Run** or to clearly labelled external-session
-evidence; it is not a new canonical Project object, an ambient authority, or a
-global task store.
+session is either a Dunton-started, bounded **Run** or clearly labelled
+external-session evidence; the latter is not a new canonical Project object,
+an ambient authority, a global task store, or a path to retroactive Run
+conversion.
 
 This note is a research record and design input. It does not change the product
 constitution, accepted ADRs, feature queue, DPPS, or implementation contracts.
@@ -162,7 +163,7 @@ The Dunton guardrails are therefore:
 - do not make a background completion steal focus;
 - do not show raw agent inventory as a badge or call it attention;
 - do not treat an external session transcript as a complete, trusted Dunton
-  Run; and
+  Run or a path to retroactive Run promotion; and
 - do not use a generic task or agent dashboard to flatten Project, Run, View,
   Profile, browsing-space, or authority boundaries.
 
@@ -174,7 +175,7 @@ is to make them concrete, coherent, and calm:
 | Cursor concept | Dunton-native mapping | Existing Dunton authority |
 | --- | --- | --- |
 | Agent overview | Derived Project/Run attention read model | [Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md) |
-| Agent session | Bounded Run or clearly labelled external-session evidence | [Dunton constitution](../DUNTON.md), [ADR-0006](../decisions/ADR-0006-steward-and-isolated-workers.md) |
+| Agent session | Dunton-governed Run or clearly labelled, device-local external-session evidence | [Dunton constitution](../DUNTON.md), [RFC-0002](../rfcs/RFC-0002-project-attention-and-external-agent-sessions.md) |
 | Demos, screenshots, diffs, PR review | Cited output, Artifacts, Change Set, and receipt | [Runs, review, and merge](../product/05-runs-review-and-merge.md) |
 | Local/cloud/worktree target | Code Environment + Runtime-local attachment + Run Grant | [ADR-0023](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md) |
 | Agent-first workspace + IDE | Quiet rail, focused workbench, and scoped deep review | [Project workbench](../product/11-project-workbench.md) |
@@ -195,23 +196,23 @@ The differentiator remains clear:
 | Uses agent sessions as the primary visible unit. | Keeps Project canonical; Runs are bounded execution and Views are temporary. |
 | Can optimize an IDE workflow. | Must preserve ordinary browsing, selected context, identity boundaries, and provider independence. |
 
-## Recommended sequence
+## Delivery discipline
 
-Cursor strengthens the current delivery order; it does not justify bypassing
-it.
+Cursor strengthens the current delivery order; it does not justify bypassing it
+or adding a queue item. The [feature index](../features/README.md) remains the
+only delivery-order authority.
 
-| Order | Dunton move | Why now / later |
+| Area | Accepted discipline |
 | --- | --- | --- |
-| 1 | Finish the Project continuity loop and its restart/re-entry proof. | Attention is not trustworthy if capture, Restore, and Runtime recovery are not trustworthy. |
-| 2 | Define and prototype a compact Project-local attention card: state, why it matters, freshness, evidence, and one safe next action. | This applies the strongest Cursor lesson without adding an agent platform. |
-| 3 | In the first reviewed Run, render a result/evidence summary above the existing detailed Thread, Change Set, and receipt. | The user should be able to review without reconstructing a transcript. |
-| 4 | After Run/consent/egress proof, consider an explicit Project Home aggregation of only actionable Project signals. | It must remain a labelled read model, never global context or a new task store. |
-| 5 | Evaluate a narrow, read-only external session adapter one harness at a time. | It must be a source of attributable status/evidence, not an authority shortcut. |
-| 6 | Research visual annotations through explicit captured Resources or Site Lenses. | Do not introduce DOM-aware or browser-control semantics before host, capture, and authority proof. |
+| Continuity, policy/consent, HUD, and Sweep | Preserve the established delivery queue. Complete its evidence before treating attention as a product surface. |
+| Project attention | A later charter may decide whether to implement the accepted deterministic projection from named facts; it stays a labelled read model, not a global task store. |
+| External-session evidence | RFC-0002 permits only the bounded D5-B compatibility/threat-model spike before a later charter may consider a user-selected, local, read-only attachment. It is never a portable Binding, raw-output import, controller, or Run-promotion path. |
+| Visual annotations | Research only through explicit captured Resources or the existing Site Lens track; do not introduce DOM-aware or browser-control semantics before host, capture, and authority proof. |
 
-The reviewed proposal and disposition in
-[RFC-0003](../rfcs/RFC-0003-project-attention-and-run-review.md) preserve these
-choices as review history. They do not add an item to the implementation queue.
+[RFC-0003](../rfcs/RFC-0003-project-attention-and-run-review.md) retains the
+attention review history. [RFC-0002](../rfcs/RFC-0002-project-attention-and-external-agent-sessions.md)
+controls observed external-session scope. Neither adds an implementation-queue
+item.
 
 ## What to validate with people
 

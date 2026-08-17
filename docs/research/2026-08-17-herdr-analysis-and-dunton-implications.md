@@ -24,9 +24,11 @@ stronger position is already present in the product architecture:
 > agent outputs, review, and re-entry.
 
 The appropriate product move is therefore: make Project re-entry and
-attention exceptionally clear, then attach Herdr as a narrow, provenance-rich
-external session source once Dunton has consent, audit, and Run boundaries.
-This is an extension of the existing plan, not a change of direction.
+attention exceptionally clear. The accepted direction preserves Dunton's
+existing delivery queue; only a later, bounded compatibility/threat-model
+spike can produce evidence for a separate charter to consider Herdr as a
+narrow external-session source. This is an extension of the existing plan, not
+a change of direction.
 
 ## What Herdr is and the evidence of momentum
 
@@ -116,9 +118,11 @@ adoption shape, not to copy the surface area.
 ## The Dunton opportunity
 
 Dunton's stated promise is more durable than Herdr's session view: a Project
-is the user-owned, portable record of work; browser tabs, provider chats, and
-agent sessions are temporary Views or bindings. Its central re-entry question
-is already the same human question Herdr answers at session level:
+is the user-owned, portable record of work; browser tabs and provider chats
+are temporary Views or bindings, while agent sessions are either governed Run
+execution or separately attached device-local observations. Its central
+re-entry question is already the same human question Herdr answers at session
+level:
 
 > What changed, what is blocked, what needs a decision, and what is the best
 > next action?
@@ -129,7 +133,7 @@ The difference is scope:
 | --- | --- |
 | “Which live agent session needs me?” | “What does this Project need from me, across sources, sessions, decisions, and review?” |
 | Optimizes terminal-agent continuity. | Optimizes durable Project continuity and recovery of orientation. |
-| Treats agent state as the primary object. | Treats the Project as canonical; providers and sessions are attached execution environments. |
+| Treats agent state as the primary object. | Treats the Project as canonical; providers are bindings/projections/executors, while an independently running session can only be a device-local observation. |
 | Can be a useful signal source. | Can explain the signal, preserve its provenance, and turn a chosen result into a bounded, reviewable action. |
 
 This is consistent with Dunton's [product constitution](../DUNTON.md),
@@ -138,9 +142,10 @@ and [Run review model](../product/05-runs-review-and-merge.md). It also
 matches the existing architecture: the
 [Agent Gateway](../architecture/04-agent-gateway.md) reserves a future,
 explicitly selected Herdr attachment for source-labelled status and attention.
-Raw output remains external until a person explicitly captures it through the
-ordinary provenance path; the session is never falsely treated as a complete
-Dunton Run.
+It remains contingent on RFC-0002's bounded compatibility/threat-model spike
+and a later feature charter. Raw output remains external until a separately
+specified person-initiated capture action follows the ordinary provenance path;
+the session is never treated as a Dunton Run.
 
 ## What to apply to Dunton
 
@@ -183,15 +188,21 @@ Herdr's status is useful but incomplete. Dunton should keep both:
 - **Project attention presentation:** what the human is trying to accomplish,
   the meaningful changes, decisions, concrete blocker reasons, and next
   action.
-- **Run/session state:** whether a particular bounded Run or attached external
-  session is working, blocked, waiting, reviewable, failed, or detached.
+- **Run/observation state:** whether a particular bounded Run has a
+  Runtime-confirmed lifecycle, or a separately attached external session has
+  adapter-reported status plus freshness/health.
 
-An attached Herdr session should retain its source, external session
-identifier, observed status, last verified time, attention reason, and optional
-external-output reference. It should not silently gain Dunton authority,
-browser context, filesystem access, or the semantic status of a fully declared
-Run. Its status may contribute a source-labelled `monitoring` or `decision
-required` presentation; it cannot itself establish `working` or `result ready`.
+If a later charter follows the required compatibility/threat-model spike, a
+Herdr attachment may retain only an opaque local source/session reference,
+user-visible label, adapter/source compatibility version, adapter-reported
+status, bounded attention reason, last-verified time, freshness/health,
+confidence, and a user-requested safe route back to Herdr. Labels and reasons
+are untrusted, length-capped plain text attributed to their adapter source;
+the typed item kind fixes `Inspect` or `Open in Herdr` as the action. The
+attachment cannot silently gain Dunton authority, browser context, filesystem
+access, raw output, or the semantic status of a fully declared Run. It may
+contribute a source-labelled `monitoring` or `decision required` presentation;
+it cannot itself establish `working` or `result ready`.
 
 This preserves Dunton's canonical Project boundary and makes status
 explainable when different providers report different levels of detail.
@@ -221,7 +232,8 @@ remaining more rigorous about context and authority:
 - attach, observe, and explain before attempting to control;
 - use structured integration protocols where available;
 - treat terminal parsing as a fallback and label its confidence;
-- require an explicit scoped grant before a session becomes a Run or can act;
+- a Run Grant can govern only a new Dunton-executed Run; it cannot convert an
+  already-running external session into a Run;
 - keep consequential changes reviewable and auditable;
 - keep Project state portable and provider-independent.
 
@@ -238,24 +250,17 @@ egress. Future adapters and Crafts should stay versioned and
 capability-scoped rather than loading arbitrary community code into a trusted
 Project environment.
 
-## Recommended sequence
+## Delivery discipline
 
 The existing sequence remains sound. Herdr strengthens it; it does not justify
-skipping it.
+skipping it or changing the authoritative queue.
 
-| Order | Recommendation | Why it comes here |
-| --- | --- | --- |
-| 1 | Finish the continuity loop's trust and quality gaps: Runtime-side URL enforcement, dedupe/atomic capture behavior, restart-safe binding reset, selected-resource restoration, and real Chrome restart QA. | A Project cannot become a trusted attention surface if its durable record is unreliable or unsafe. |
-| 2 | Implement the accepted deterministic Project Attention/Resume presentation contract from local evidence, with source links, last-verified time, one safe next action, and snooze/dismiss. | Delivers the Herdr insight while retaining Dunton's core re-entry wedge. |
-| 3 | Complete Runtime policy, consent, audit, and egress controls; then ship the user-summoned HUD. | Agent state and browser context need explicit, reviewable boundaries before adapters expand them. |
-| 4 | Deliver the planned narrow Sweep Run and its review/Change Set flow. | This is Dunton's first bounded, evidence-oriented Run — not a generic coding-agent platform. |
-| 5 | Add a read-only, device-local Herdr Session Binding through the Agent Gateway. | It imports useful status and attention without making opaque terminal sessions authoritative Dunton Runs. |
-
-The implementation details in row one are already documented in the
-[continuity-loop architecture](../features/project-continuity-loop/architecture.md);
-they should be completed rather than displaced by agent-dashboard work. The
-[implementation sequence](../roadmap/00-implementation-sequence.md) likewise
-explicitly avoids building a generic Codex/Git-worktree platform first.
+| Decision | Accepted discipline |
+| --- | --- |
+| Existing product work | Keep the established continuity → policy/consent → HUD → Sweep sequence. The [implementation sequence](../roadmap/00-implementation-sequence.md) remains the authority and explicitly avoids a generic agent platform first. |
+| Project Attention | The accepted deterministic projection is a later charter decision, not a new queue item in this research note. It can be evaluated independently of Herdr. |
+| Herdr evidence | A future authorization may run RFC-0002's D5-B compatibility/threat-model spike: no more than five working days (40 person-hours), no product code, persistent adapter state, user-facing observer, or queue entry. It must close with exactly one written result: evidence to proceed to a later charter, remain parked, or abandon. |
+| Herdr product attachment | Only a later feature charter, informed by a successful D5-B result and existing consent, Run, review, receipt, and recovery foundations, may consider a user-selected, local, read-only observation. It is not a portable Session Binding or a Run adoption path. |
 
 ## Guardrails: what not to copy
 
@@ -284,13 +289,15 @@ browser Project, test:
 2. Do they trust the attention reason and provenance enough to act on it?
 3. Which external session signals are truly useful: blocked, approval needed,
    an unverified completion claim, failure, or stale work?
-4. Does a narrow Herdr attachment reduce switching without causing users to
-   confuse an external session with a governed Dunton Run?
+4. If a later charter is justified, does a narrow Herdr observation reduce
+   switching without causing users to confuse an external session with a
+   governed Dunton Run?
 5. Does quiet/snooze keep the attention surface useful over repeated days?
 
 Useful Dunton measures are the existing dormant-Project re-entry time,
 attention-item acceptance versus dismissal, false-positive rate, time to
-unblock, and time from review-ready result to a human decision. Public stars,
+unblock, and time from a Runtime-confirmed `result ready` presentation to a
+human decision. Public stars,
 downloads, and plugin counts are market context only.
 
 ## Source and confidence notes

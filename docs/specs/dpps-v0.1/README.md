@@ -22,7 +22,9 @@ DPPS is the minimum interoperability contract. Implementations may use databases
 
 ## Core principles
 
-1. **The Project is canonical.** Provider Projects and agent sessions are bindings or projections.
+1. **The Project is canonical.** Provider Projects and Dunton-governed agent
+   sessions are bindings or projections. A person-attached observed external
+   session is device-local evidence, not a DPPS Binding or Run.
 2. **Local-first ownership.** The durable representation is inspectable and can exist as an ordinary folder.
 3. **Resources outlive Views.** Closing a tab does not delete the Project resource.
 4. **Open formats.** Markdown, JSON, NDJSON, YAML, native files, and diffs.

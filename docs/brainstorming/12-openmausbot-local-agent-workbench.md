@@ -59,8 +59,9 @@ state without each surface learning every provider protocol.
 
 ### Canonical events with raw evidence
 
-Dunton should retain provider-native events with provenance and expose a
-smaller canonical event stream to product surfaces:
+For a Run Dunton starts and governs, Dunton should retain provider-native
+events with provenance and expose a smaller canonical event stream to product
+surfaces:
 
 ```text
 Provider-native event
@@ -69,6 +70,13 @@ Dunton canonical Run event
         ↓ projected into
 Run Room, Activity, Re-entry Brief, Browser diff, Attention Inbox
 ```
+
+This pattern applies to governed Run adapters only. A future user-selected,
+device-local, read-only observed external session (such as Herdr) contributes
+only allow-listed status metadata to the attention projection. Its raw terminal
+output, commands, paths, credentials, and arbitrary artifacts remain excluded
+until a separately specified, person-initiated capture action follows the
+ordinary provenance, consent, and review path.
 
 ### Durable roles, live Run surfaces, and visible handoffs
 

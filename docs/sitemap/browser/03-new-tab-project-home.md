@@ -20,7 +20,7 @@ Profile is visible, which the extension can only approximate.
 | Concern | Contract |
 | --- | --- |
 | Trigger | A new tab opens, or the person navigates to Project Home from the sidebar or command bar. |
-| Visible content | Project list with title, objective, safe Resource/Working Set counts, and recent Thread summary where present; each Project's last-active or default named space and backing Profile when one exists; explicit provider Project Binding health where present; recent and favourite Projects first; Runtime health when degraded. |
+| Visible content | Project list with title, objective, safe Resource/Working Set counts, and recent Thread summary where present; each Project's last-active or default named space and backing Profile when one exists; explicit provider Project Binding health where present; recent and favourite Projects first; Runtime health when degraded; and, only when separately chartered, the compact derived Project-attention roll-up with a route to source, freshness, evidence, and one safe next action. |
 | Allowed actions | Create a Project; select one; activate it; open its Working Set or a recent Thread; open a Project-bound knowledge command; where the specified-future capability is available, browse its Project files or open its local Project Vault; connect/inspect an explicit provider Project Binding; recover a Runtime connection. |
 | Identity and route | Listing a Project reveals its last-active/default named space when one exists. **Selecting is not activating** — no Window, Browser Context, or navigation changes until the person activates. Activation either names its destination space visibly or asks/creates one; it never inherits an ambient Profile. |
 | Preserved data | Project records are Runtime-owned and portable. Recency, favourites, and list layout are browser-local. |
@@ -42,6 +42,13 @@ Profile is visible, which the extension can only approximate.
 - **Create pending / created** — validate title and objective locally, show
   **Creating**, then the returned identity. A failure creates no partial
   Project.
+- **Later derived Project attention** — only after its separately chartered
+  deterministic projection exists, a row may show one of the five canonical
+  roll-ups and expand only to the named source, concrete reason, last-verified
+  time, evidence, and safe next action. It is not a count badge, a second task
+  list, or an agent-session inventory. A stale or unverified source is
+  decision required with its unverified-since time, never confident monitoring,
+  working, or result ready.
 - **Specified-future Project files / Vault entry** — a selected Project may
   offer **Browse Project files** when the local Runtime/Desktop capability is
   available, and separately offer **Open Project Vault** for a local-editor
@@ -72,6 +79,13 @@ opens or focuses a named-space Window through
 ([13](13-project-activation-and-browser-context.md)) and, where the resolver
 chooses an identity-relevant destination, through the announcement contract
 ([23](23-cross-profile-announcement-and-undo.md)).
+
+RFC-0002 authorizes no observed-session card or connection here today. A later
+charter may let Project attention describe a user-selected local Herdr
+observation, but it remains device-local, read-only, and outside the Project
+Home action set except for its local Inspect or user-requested Open in Herdr
+route. It cannot add a terminal, raw output, control, discovery, remote source,
+portable Binding, or Run-promotion path.
 
 The specified-future **Browse Project files** entry opens a typed local read
 model for one named location, while **Open Project Vault** separately opens the

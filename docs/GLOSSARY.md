@@ -16,6 +16,14 @@ decisions, failures, changes, and external actions that genuinely require a
 person's attention, with the source, last verified time, evidence, and one
 safe next action. It is not a portable task/agent record or authority source.
 
+## Observed external session
+
+A future, person-selected, device-local, read-only attachment to an external
+process, initially contemplated for Herdr. It is evidence with source,
+freshness, and a typed safe action—not a Project, View, Run, or Binding—and it
+never gains authority, exports with a Project, controls the process, imports
+raw output by default, or retroactively becomes a Dunton Run.
+
 ## Binding
 
 Portable reference connecting a Dunton Project to an external Project, conversation, repository, identity, service object, MCP server, sync peer, or executor.
@@ -23,6 +31,9 @@ Portable reference connecting a Dunton Project to an external Project, conversat
 It may select external objects and policy relevant to a Project but never
 contains a credential. A Binding can use a Profile-local Connection only
 through an explicit Run Grant.
+
+An observed external session is not a Binding. Its endpoint, session identity,
+and observation stay device-local and are omitted from DPPS packages.
 
 A portable repository target is either a logical Root reference or a
 `repository` Binding reference. A repository Binding's canonical identity is a

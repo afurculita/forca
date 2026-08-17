@@ -27,7 +27,8 @@ A portable Run directory is:
 - capabilities;
 - isolation policy;
 - budgets;
-- external session reference;
+- an external executor correlation reference, when applicable, only for a
+  Dunton-governed Run;
 - result summary.
 
 ## 8.3 Run status
@@ -74,7 +75,12 @@ Hidden model reasoning is neither required nor expected.
 
 ## 8.6 Actions
 
-Actions record meaningful tool or browser operations, capability requirements, target, status, approval, and result. Raw command output MAY be referenced as an artifact rather than embedded.
+Actions record meaningful tool or browser operations, capability requirements,
+target, status, approval, and result. Raw command output from a
+Dunton-governed Run MAY be referenced as an explicitly captured Artifact rather
+than embedded, subject to the ordinary provenance, consent, and review path.
+Raw terminal output from an observed external session is excluded until a
+separately specified, person-initiated capture action exists.
 
 ## 8.7 Proposed changes
 
@@ -98,7 +104,16 @@ DPPS is compatible with:
 - durable terminal/session hosts;
 - remote execution services.
 
-Bindings store the external session identity. DPPS remains the durable result and provenance layer.
+For a Run Dunton starts and governs, its adapter may retain an external
+executor/session correlation reference. That correlation belongs only to the
+exact governed Run; it is not a portable claim over an independently running
+session and cannot retarget or upgrade one.
+
+An observed external session, including a future Herdr attachment, is a
+user-selected, device-local, read-only observation. It is not a DPPS Binding
+or Run, does not map events into a Run package, and does not export an endpoint,
+session identifier, terminal detail, output cursor, or raw output. DPPS remains
+the durable result and provenance layer.
 
 ## 8.9 Capability declaration
 

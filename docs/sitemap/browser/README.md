@@ -52,6 +52,14 @@ view, Agent Desk, or shortcut around Project-file, Run, or browser authority.
 The existing Code Environment/Coding-Run boundary is
 [ADR-0023](../../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
 
+**Herdr is also deliberately absent.**
+[RFC-0002](../../rfcs/RFC-0002-project-attention-and-external-agent-sessions.md)
+permits only a five-working-day (40 person-hour) D5-B compatibility and
+threat-model spike today. It creates no Browser page, connection, session
+screen, or adapter. Only a later charter may add a user-selected, local,
+read-only observation of one Herdr session for one Project; it cannot become a
+Dunton Run, an Agent Desk, a terminal, a portable Binding, or a control surface.
+
 These pages have three present-tense jobs:
 
 1. **Turn the drafted `BrowserHost` seam into a host proof.** ADR-0012's

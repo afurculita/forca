@@ -220,7 +220,8 @@ Dunton may:
 - expose Project context through MCP;
 - attach Project folders to local provider tools;
 - generate provider-specific instruction projections;
-- start and observe agent sessions through native APIs, SDKs, ACP, or controlled CLI adapters;
+- start and observe Dunton-governed Run sessions through native APIs, SDKs,
+  ACP, or controlled CLI adapters;
 - import explicit outputs as artifacts, decisions, facts, or proposed memories.
 
 An LLM conversation is a `conversation` Resource (called a **Thread** in the
@@ -230,6 +231,17 @@ binding; a provider session remains Profile-local, and importing or
 synchronizing provider data is never implicit.
 
 Dunton must not depend on undocumented two-way synchronization with a consumer provider Project.
+
+A separately gated **observed external session** is not a provider Binding or
+execution environment. A future Herdr attachment is explicitly selected,
+device-local, and read-only; it contributes only bounded, source-labelled
+observation to Project attention. It receives no Project context or authority,
+does not import raw terminal output by default, is never portable DPPS state,
+and can never retroactively become a Dunton Run. Its compatibility spike and
+any later delivery charter are governed by
+[RFC-0002](rfcs/RFC-0002-project-attention-and-external-agent-sessions.md),
+[Re-entry Brief and Attention Inbox](product/04-reentry-brief-and-attention-inbox.md),
+and [Agent Gateway](architecture/04-agent-gateway.md).
 
 **VS Code and Agent Host Protocol (AHP) are not currently Dunton
 integrations.** An ordinary **Open in editor** handoff stays editor-generic: it

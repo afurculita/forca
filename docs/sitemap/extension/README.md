@@ -60,6 +60,14 @@ UI, Agent Desk, or alternate path to Project files, Changes, review, or Run
 authority; [ADR-0023](../../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
 continues to govern the named code target and bounded Coding-Run boundary.
 
+**Herdr is also deliberately absent today.**
+[RFC-0002](../../rfcs/RFC-0002-project-attention-and-external-agent-sessions.md)
+authorizes only its five-working-day (40 person-hour) D5-B compatibility and
+threat-model spike, not an extension connection, session screen, or adapter.
+Only a later charter may add a user-selected, local, read-only observation of
+one Herdr session for one Project. It is not a portable Binding or Dunton Run,
+and it cannot discover, launch, control, or import raw output from a session.
+
 ## Canonical page catalog
 
 **Current design** means the page is the implementation contract for its named

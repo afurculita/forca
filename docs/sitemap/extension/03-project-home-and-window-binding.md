@@ -19,7 +19,7 @@ browser profile part of Project identity.
 | Concern | Contract |
 | --- | --- |
 | Trigger | New Tab/side panel opens, a user invokes **Bind this window**, or a capture/HUD discovers an unbound or stale binding. |
-| Visible content | Runtime health; Project list with title/objective and safe Resource/Working Set summary; current-window binding fact; clear empty, loading, missing, and stale states. |
+| Visible content | Runtime health; Project list with title/objective and safe Resource/Working Set summary; current-window binding fact; clear empty, loading, missing, and stale states; and, only after a separately chartered deterministic projection, compact derived Project attention with its source, freshness, evidence, and one safe next action. |
 | Allowed actions | Create a Project; select one; bind/rebind the current window; open its re-entry state; where the specified-future capability is available, browse its Project files or open its local Project Vault; recover Runtime connection. Rebinding requires explicit confirmation of the destination; it never moves Resources between Projects. |
 | Preserved data | Project objective, Resources, Views/Working Sets, and provenance remain in the Runtime-backed portable Project. The device-local `window_id → project_id` mapping changes only after a successful Runtime receipt. |
 | Durable owner | Runtime owns Project creation/listing and the durable write. Binding is device-local Runtime state; extension panels only request/display it. |
@@ -45,6 +45,12 @@ browser profile part of Project identity.
   the old Project's Resources unchanged; success enables capture/re-entry.
 - **Missing or archived Project** — explain the binding cannot be used and
   require a new explicit selection rather than guessing a replacement.
+- **Later derived Project attention** — this is outside Phase 1. A later
+  charter may show only the five canonical roll-ups and expand an item to its
+  named source, concrete reason, last-verified time, evidence, and safe next
+  action. It is not a task list, an agent-session inventory, or a new
+  Project-state field; stale or unverified facts render as decision required
+  with their unverified-since time.
 - **Later Share & sync entry** — once the Runtime destination contract exists,
   a selected Project may offer **Export Project** or **Mirror to…**. The entry
   opens [14](14-project-export-and-sync-destinations.md) and never writes a
@@ -62,6 +68,12 @@ No Project inference from history, tabs, sites, people, provider accounts, or
 browser Profiles. No provider sync, agent Run, HUD layout, or browser-native
 routing belongs here. Tab-group mapping may later be a device-local convenience
 but must not change this contract.
+
+RFC-0002 supplies no external-session connection or screen in this phase. Only
+after its capped D5-B spike and a later charter may a user-selected local,
+read-only Herdr observation contribute to the derived attention above. It
+cannot discover, launch, control, or import raw output from the session; it is
+never portable or a Dunton Run.
 
 A later Project-files/Vault entry is a typed Runtime/Desktop handoff, not an
 extension filesystem permission. Chrome receives neither an editor handle nor

@@ -15,7 +15,7 @@ If the Project was dormant, a small dismissible re-entry brief appears without b
 The shell uses familiar browser conventions: tabs and history for immediate
 navigation, pinning and a spatially stable Project rail for durable work, and a
 command bar for jumping. On every switch, the Project identity, selected
-context and local roots, and active or review-ready agent work remain legible;
+context and local roots, and active Runs or reviewable results remain legible;
 the user should not need to reconstruct which chat or window owns the work.
 
 ## Project sidebar
@@ -37,7 +37,7 @@ Portable Project Spec
 RUNS
 ✓ Competitive research                    Review
 ● Extension prototype                     Working
-! Naming decision                         Needs input
+! Naming decision                         Naming decision requested
 ```
 
 The sidebar should not expose the full resource graph by default.

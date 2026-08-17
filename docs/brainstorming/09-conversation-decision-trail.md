@@ -57,7 +57,9 @@ Decision: Dunton owns a local-first portable Project folder/package. Provider Pr
 
 MCP, ACP, provider SDKs, structured application servers, local sockets, and cloud executor APIs were assigned distinct roles.
 
-Decision: DPPS defines state, MCP exposes tools/context, and ACP/native protocols control agent sessions.
+Decision: DPPS defines state, MCP exposes tools/context, and ACP/native
+protocols control Dunton-governed agent sessions. A separately observed
+external session remains read-only evidence, not a control or Run-adoption path.
 
 ## 10. Current next step
 

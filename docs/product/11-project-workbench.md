@@ -234,6 +234,13 @@ Run result appear as reviewable Project facts; neither becomes a silent action.
   [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md), so an
   external Agent Host cannot supply a shortcut Files, Changes, or Agent Desk
   surface.
+- A future observed external-session item is distinct from the executor session
+  of a Dunton-governed Run: it is a user-selected, device-local, read-only
+  observation, never a portable Binding or Run. It exposes only the
+  allow-listed attention presentation from
+  [Re-entry Brief and Attention Inbox](04-reentry-brief-and-attention-inbox.md),
+  not raw terminal output, control actions, grants, or a path to retroactive
+  Run conversion.
 - Page content is untrusted data. It cannot request authority, choose a
   Profile, broaden selection, create a Binding, or alter a RoutePlan.
 - Browser core and the Runtime both validate consequential operations. A UI

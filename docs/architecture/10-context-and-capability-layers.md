@@ -57,6 +57,11 @@ Run Grant
 - A Skill or Craft may request a Connection. It never owns one, activates one,
   creates a Binding, or turns availability into permission.
 
+A future observed external session is deliberately outside the
+`Connection → Binding → Run Grant` path. It is a person-selected,
+device-local, read-only observation, not a portable Binding or a source of
+Connection, Grant, Run, browser, filesystem, credential, or egress authority.
+
 ### Destination Bindings
 
 A **Destination Binding** is a particular external Binding used to export,

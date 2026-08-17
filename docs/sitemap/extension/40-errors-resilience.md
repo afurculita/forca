@@ -71,6 +71,18 @@ render the same state with surface-appropriate detail.
 | `changeset_conflict` | Proposed local write no longer applies to the current Project revision. | Reviewable Change Set and current Project. | Rebase/review again or discard; never force-write. |
 | `project_write_failed` | Confirmed local write could not commit. | Reviewable Change Set/draft when stated; Project remains unchanged. | Retry commit after repair or discard. |
 
+## Future observed-session failure
+
+RFC-0002 creates no observer or error code now. After its D5-B spike and a
+later charter, a user-selected local Herdr observation that is missing,
+malformed, unauthenticated, incompatible, stale, disconnected, or
+identifier-reused fails closed. The attention presentation is decision required
+with a source label and unverified-since time; it is never shown as confident
+monitoring, working, or result ready and never silently retargets a replacement
+session. The only safe recovery is Inspect, local repair/reconnect, detach, or
+user-requested Open in Herdr when available. No recovery action sends,
+approves, pauses, interrupts, starts, or imports raw output from Herdr.
+
 ## Invariants
 
 - No background retry of capture, execution, egress, or Project writes.
@@ -85,6 +97,9 @@ render the same state with surface-appropriate detail.
 - A detected local Vault edit is not a Project write. Only a Runtime-confirmed
   reviewed reconciliation may commit it, and a host never receives raw
   filesystem handles or editor process state.
+- An observed external session is not a Run, output, transcript, or control
+  channel. A loss of its local attachment does not alter the external process,
+  and local detach never deletes or pauses it.
 - Closing a host does not cancel a Runtime-owned Run; reopening reports its
   durable state. Closing a host does discard unsent UI-only input unless it was
   explicitly saved as a draft.

@@ -99,15 +99,27 @@ Provide broad compatibility as Dunton’s Run model stabilizes. Keep browser-spe
 
 After a person explicitly selects a local source and session—and only after a
 compatibility and threat-model gate—a future adapter may attach it as a
-device-local, read-only observation. It may contribute source-labelled status,
-last-verified time, bounded attention reason, and a safe route back to the
-external source. Raw output remains outside canonical Project state until a
-person explicitly captures it through the ordinary provenance path.
+device-local, read-only observation. It may contribute only source-labelled
+status, last-verified time, a bounded attention reason, and a safe external
+route that opens the selected session in Herdr at the person's request. The
+first attachment imports no raw output. Raw output may enter Dunton only
+through a later, separately specified, person-initiated capture action using
+the ordinary provenance, consent, and review path.
+
+External-session labels and attention reasons are untrusted observation text.
+Dunton renders them as length-capped plain text, without links or Markdown,
+and visibly attributes each to its adapter/source. An observed-session item's
+next action is fixed by its local item kind: `Inspect`, or `Open in Herdr` when
+the selected source route is available. It is never derived from the reason
+text. An attention reason must not reuse or near-mirror a Project roll-up
+state name; for example, `review ready` is not an allowed reason for `result
+ready`.
 
 An observed session is external evidence, never a Dunton Run or authority
-shortcut. It cannot create a Project `working` state, which requires a
-Runtime-confirmed Run lifecycle, or `result ready`, which requires Runtime
-validation and an addressable receipt. See
+shortcut, and it can never be retroactively converted into one. It cannot
+create a Project `working` state, which requires a Runtime-confirmed Run
+lifecycle, or `result ready`, which requires Runtime validation and an
+addressable receipt. See
 [Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md).
 
 ### Conductor

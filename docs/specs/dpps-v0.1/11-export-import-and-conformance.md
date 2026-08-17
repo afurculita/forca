@@ -114,7 +114,9 @@ Unknown extension data MUST be preserved when possible.
 
 - produces Run manifests and visible events;
 - maps permissions and outputs;
-- records external session bindings;
+- records external executor/session correlation only for Dunton-governed Runs;
+- never records or exports a user-attached observed external session, its
+  endpoint/session identity, terminal details, or raw output; and
 - does not require hidden reasoning.
 
 ### Full Project Host

@@ -2,7 +2,10 @@
 
 ## Canonicality rule
 
-Dunton owns the canonical Project. ChatGPT Projects, Claude Projects, Codex threads, Claude Code sessions, OpenCode sessions, Herdr workspaces, and Conductor workspaces are bindings, projections, or executors.
+Dunton owns the canonical Project. ChatGPT Projects, Claude Projects, Codex
+threads, Claude Code sessions, OpenCode sessions, and Conductor workspaces are
+bindings, projections, or executors. A future Herdr observation is separate:
+it is device-local external evidence, not a Binding, executor, or Run.
 
 Do not build fragile provider-to-provider synchronization:
 
@@ -29,7 +32,9 @@ Exposes tools and context to agents and provider applications.
 
 ### ACP or native protocols
 
-Starts, steers, observes, resumes, and approves agent sessions.
+For Dunton-governed Runs, starts, steers, observes, resumes, and approves agent
+sessions. A person-selected observed external session is not controlled through
+this layer and cannot acquire a Run Grant retrospectively.
 
 Memorable distinction:
 
@@ -112,7 +117,15 @@ Herdr’s popularity is explained by:
 - agent neutrality;
 - local socket and CLI control.
 
-Dunton should borrow persistence and attention semantics. A Herdr connector can attach existing terminal agents to a Project without moving their runtime into Dunton.
+Dunton should borrow persistence and attention semantics, not Herdr's control
+surface. The accepted RFC-0002 direction is a future, person-selected,
+device-local, read-only observed-session attachment: status, freshness, a
+bounded source-labelled reason, and a safe route to inspect the selected
+session. It does not discover terminals, control Herdr, import raw output,
+receive Project context, create a portable Binding, or convert an existing
+process into a Dunton Run. It remains gated by the D5-B five-working-day /
+40-person-hour compatibility and threat-model spike, followed by a later
+feature charter.
 
 ## Conductor
 
@@ -136,11 +149,12 @@ Mature harnesses already implement:
 
 Dunton’s differentiator is understanding long-lived Project intent, web context, local resources, provenance, portability, and attention—not creating another universal coding harness.
 
-## Recommended integration order
+## Candidate integration order
 
 1. Codex structured adapter.
 2. Claude Agent SDK/structured adapter.
 3. OpenCode V2 pinned adapter.
 4. ACP compatibility layer.
-5. Herdr session connector.
+5. Herdr D5-B compatibility/threat-model spike only; a later charter may
+   decide whether to add the narrow observed-session attachment.
 6. Conductor cloud executor.

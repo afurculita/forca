@@ -60,6 +60,10 @@ the Phase 1 HUD's page-access authority.
   [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md) until its
   bounded research and objective protocol-stability gate are met; do not add
   either to this queue by treating a generic editor handoff as an integration.
+- RFC-0002's Herdr direction is also not delivery work. It permits only a
+  bounded, non-product D5-B compatibility/threat-model spike; no adapter,
+  persistent state, screen, or queue item exists until a later charter makes a
+  separate scheduling decision.
 - The old Sweep PRD and issue tree remain in
   [`sweep-wedge/`](sweep-wedge/) as historical research input. Do not resume
   them; the approved v2 design and current charter replace them.

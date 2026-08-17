@@ -55,6 +55,7 @@ safe action. A row never reports only color and never offers a speculative
 | Executors/providers | Installed local executor/version; optional remote executor availability. | Not configured, unauthenticated, rate limited, invalid response. | Open executor setup/diagnostic; choose another route only on a new Run. |
 | Later destinations | Each Destination Binding names target, adapter/mapping, last receipt, and pause state. | Connection revoked, target moved/deleted, mapping capability changed, drift/conflict, partial delivery. | Open the exact plan/receipt; reconnect, rebind, inspect, pause, or retire—never a global sync toggle. |
 | Run recovery | No stranded Runs, or active durable count is shown. | Attention required after timeout, cancellation, result validation, recovery, or an unverifiable source fact. | Open the exact Run; reconnect only if it is still live, otherwise propose a new bounded retry with fresh revision/policy checks, cancel, or discard. |
+| Later observed Herdr session | No row exists before RFC-0002 D5-B and a later charter. Afterwards, a person may explicitly select, pair/authenticate, and read one local source/session for one Project; it shows only source-attributed allow-listed status metadata and last verification. | Source/session missing, unauthenticated, incompatible, malformed, stale, disconnected, or identifier-reused. | Inspect, repair/reconnect the local attachment, detach, or user-requested Open in Herdr when available; never start, message, pause, approve, interrupt, or import raw output. |
 | Activity/audit | Local receipt store readable. | History unavailable/corrupt or retention action pending. | Open details; run explicit repair. |
 | Updates | Host and Runtime compatibility known. | Update available, compatibility block. | Update named component; no silent protocol downgrade. |
 
@@ -80,6 +81,11 @@ safe action. A row never reports only color and never offers a speculative
   problem from Project-store recovery, destination drift, a Profile issue, or
   a provider route. Preserve the canonical Project and route to the exact
   [Vault review](15-open-project-vault.md); do not treat it as background sync.
+- **Later observed-session issue:** this is not available now. When a later
+  charter authorizes it, an unverifiable observed session fails closed to
+  decision required with an unverified-since time and an attributed source
+  label. It never presents as a current Run, monitoring/working claim, or
+  result-ready outcome, and it never silently replaces a reused identifier.
 - **Multiple issues:** order by action-required > degraded > notice; retain a
   count and details so a high-priority pairing error does not conceal a store
   recovery issue.
@@ -100,6 +106,11 @@ Settings must not expose: browser-history import, persistent all-sites access,
 cookie/password/form-data access, raw secret fields in the extension, a global
 “allow AI” switch, or a cloud sync promise. Egress and credentials stay
 separate from local read/write permissions and are granted per request.
+
+Settings also must not turn an observed-session row into a terminal or
+agent-control panel. Labels/reasons remain literal source-attributed text; the
+row cannot execute external content, create a link-derived action, or reveal
+raw output, commands, paths, or credentials.
 
 ## Relationship to global and in-flow state
 

@@ -80,6 +80,40 @@ The five Project Home attention states are the sole icon vocabulary:
 | `decision required` | A bounded action cannot advance, needs review, or its source is no longer verifiable. | Show a concise reason and the relevant evidence/receipt. `blocked` is a reason in this state, not a sixth state. |
 | `result ready` | A reviewable outcome meets the evidence floor below. | Show the outcome, evidence, uncertainty, and available safe decision. |
 
+### Projection layers and source text
+
+A Project roll-up, attention item, Dunton Run, and observed external session
+are four distinct layers. A roll-up may summarize them, but it never flattens
+their source, lifecycle, or authority:
+
+| Layer | Purpose | Authority and durability |
+| --- | --- | --- |
+| Project roll-up | One compact answer to the Project's posture. | Derived from Project facts; it uses only the five states above and is not a canonical Project field. |
+| Attention item | A reason a person may need to act, with evidence and one safe next action. | Derived from a named source fact; routine events remain in the timeline. |
+| Dunton Run | A bounded, granted, reviewable execution branch. | Its lifecycle and audit record are durable under Dunton authority. |
+| Observed external session | A read-only local observation of an external process. | A device-local adapter attachment; the external process remains outside Dunton authority. |
+
+A bounded Run's `blocked` lifecycle may supply the concrete reason for a
+`decision required` item; it is not another Project state. A fresh observed
+external-session fact may support a source-labelled `monitoring` presentation,
+or `decision required` when it identifies a human decision, but it never
+establishes `working` or `result ready`. No item is admitted merely because
+background activity exists.
+
+An attention reason names the concrete source condition, not a Project
+roll-up state. It must not repeat or near-mirror a roll-up name: use `Change
+Set needs review`, not `review ready`, and `permission request awaiting
+response`, not `decision required`.
+
+For a later explicitly bound external-session attachment, adapter-supplied
+session labels and attention reasons are untrusted display text. Cap labels at
+160 Unicode characters and reasons at 512 before projection; render them as
+literal plain text, never links or Markdown, and visibly attribute them to
+the adapter source. The recommended next action is selected only from
+Dunton's local typed item kind: an observed-session item may offer `Inspect`
+or, for a Herdr attachment, `Open in Herdr`; it is never constructed from the
+external label or reason.
+
 Verified means Dunton can re-resolve the named source and, where applicable,
 its expected revision. If a source fact can no longer be verified, its
 presentation must visibly degrade to `decision required — unverified since

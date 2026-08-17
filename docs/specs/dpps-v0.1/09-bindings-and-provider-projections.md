@@ -111,4 +111,15 @@ MCP authorization is separate from DPPS storage.
 
 ## 9.9 ACP and native agent adapters
 
-An agent session binding records the runtime and external session/thread ID. The adapter maps events into the DPPS Run package. The external runtime may keep richer internal state.
+An `agent_session` Binding is a correlation reference for an exact
+Dunton-governed Run. It may record the selected runtime and its external
+session/thread ID only when Dunton has started and governs that Run;
+the adapter maps that Run's events into its DPPS Run package under the Run's
+existing grants, review, and receipt path. The external runtime may keep richer
+internal state.
+
+An independently running observed external session is not an `agent_session`
+Binding. A future Herdr attachment is user-selected, device-local, and
+read-only: it cannot enter portable DPPS state, export session identity or raw
+output, map itself into a Run package, or be retroactively promoted into a
+Dunton Run.

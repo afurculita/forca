@@ -2,30 +2,26 @@
 title: Project Attention Projection and Observed External Agent Sessions
 type: rfc
 surface: platform
-status: draft
+status: accepted-through-amendments
 date: 2026-08-17
-review: claude-review-requested
+review: claude-accepted-with-amendments-applied
 series: RFC-0002
 ---
 
 # RFC-0002: Project Attention Projection and Observed External Agent Sessions
 
-> **Status:** Draft — review requested. This RFC authorizes no new ADR, DPPS
-> change, delivery-queue change, or implementation. The Project attention
-> presentation baseline it references is now governed by
-> [Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md),
-> accepted through RFC-0003; this RFC remains draft for observed external-session
-> attachment and later delivery choices. Any new durable/portable model or
-> authority change still needs its own accepted decision and charter.
+> **Disposition:** Accepted through the 2026-08-17 amendments to
+> [Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md)
+> and [Agent Gateway](../architecture/04-agent-gateway.md). This RFC is retained
+> as review history; those owning product and architecture contracts control if
+> they differ.
 
-> **Reviewer response:** Select one option for each decision below, for example
-> **D1-A, D2-A, D3-A, D4-A, D5-A**; or record an objection against a specific
-> invariant or acceptance criterion. Recommended options are marked.
-
-> **Review scope after RFC-0003:** D1–D3 remain here as compatibility context
-> for a future external-session adapter; they do not reopen the accepted
-> attention presentation contract. D4–D5 remain the live decisions in this
-> draft.
+> **No ADR or queue change:** The accepted direction narrows a future external
+> observer while preserving existing Project, Runtime, and harness authority
+> boundaries. It adds no feature-queue membership, Runtime API, portable-schema
+> change, or product implementation. A later feature charter decides
+> scheduling; D5-B evidence can only support a later charter, never authorize
+> an adapter by itself.
 
 ## Executive proposal
 
@@ -44,9 +40,19 @@ This RFC separates two related but independent proposals:
    Herdr — that can contribute local, provenance-bearing signals to that
    projection.
 
-The recommended direction is to validate the first without depending on the
-second, and to defer any Herdr observer until Dunton's existing consent, Run,
-review, receipt, and recovery foundations are established.
+The accepted direction validates the first without depending on the second and
+defers any Herdr observer until Dunton's existing consent, Run, review,
+receipt, and recovery foundations are established.
+
+## Decision disposition
+
+| Decision | Accepted choice |
+| --- | --- |
+| D1 — Product direction | **A.** Preserve Project Attention independently; later evaluate a narrow read-only observer. |
+| D2 — Read-model persistence | **A.** Retain a Runtime-derived, materialized read model; local disposition is adequate initially. |
+| D3 — Status taxonomy | **A.** Keep the five existing Project roll-up states; reasons and health remain distinct. |
+| D4 — Delivery placement | **A.** Preserve the authoritative queue; a later feature charter decides scheduling. |
+| D5 — External-session scope | **A, gated by B.** A future user-selected, local, read-only attachment is possible only after the bounded D5-B spike produces evidence for a later charter. |
 
 ## Scope
 
@@ -96,7 +102,7 @@ The opportunity is therefore a refinement, not a new product pillar. The fast
 Dunton demonstration remains: return to a Project and know what to do. It is
 not: watch a grid of agents work.
 
-## Decision options
+## Review record: options considered
 
 ### D1 — Product direction
 
@@ -138,12 +144,38 @@ not: watch a grid of agents work.
 | B | A compatibility and threat-model spike only; make no product attachment promise yet. | Produces evidence before choosing an adapter shape. | Delays direct user value and may produce no reusable surface. |
 | C | Start, message, pause, approve, interrupt, or otherwise control Herdr sessions from Dunton. | More complete agent-management experience. | Requires a much stronger executor, permission, lifecycle, and recovery contract. It is future work, not an extension of this RFC. |
 
-### Recommended package
+### Accepted package
 
-Select **D1-A, D2-A, D3-A, D4-A, and D5-A** as the target direction, with a
-D5-B compatibility/threat-model spike required before any D5-A product
-attachment is chartered. This preserves the existing roadmap while making the
-future choice explicit.
+Claude accepted **D1-A, D2-A, D3-A, D4-A, and D5-A**, with the D5-B
+compatibility/threat-model spike required before any D5-A product attachment
+is chartered. This preserves the existing roadmap while making the future
+choice explicit.
+
+### D5-B gate — bounded compatibility and threat-model spike
+
+The only permitted next step is a non-product research spike capped at
+**five working days (40 person-hours)** from authorization. It must produce a
+written threat model and compatibility assessment, not a shipping adapter or a
+user-facing observer. No product code, persistent adapter state, user-facing
+surface, or feature-queue item may be created during the spike.
+
+The spike must establish:
+
+| Area | Required evidence |
+| --- | --- |
+| Local observation path | A documented, versioned local Herdr observation path and a compatibility matrix for the exact supported versions and capabilities. |
+| Pairing and authentication | How a person selects, pairs with, authenticates to, and revokes a local source/session without ambient discovery, a URI handler, or a tunnel becoming authority. |
+| Session identity and recovery | How identity, reconnect, disappearance, and identifier reuse are handled; reuse or ambiguity must fail closed without silent retargeting. |
+| Allow-list and untrusted fields | Which fields may enter the observer; how plugin-injectable status fields are constrained; and how labels/reasons are treated as untrusted text. |
+| Data boundaries | Proof that raw output, commands, paths, credentials, and arbitrary artifacts remain excluded unless separately captured through the ordinary provenance path. |
+| Freshness and failure | How stale, malformed, incompatible, unauthenticated, or disconnected observations visibly degrade or detach. |
+
+At the end of the fifth person-day, the spike closes with exactly one written
+outcome: **evidence to proceed to a later charter**, **remain parked**, or
+**abandon**. Unanswered material questions or an unbounded high-severity path
+are a no-go and leave D5-A unchartered. Extending the spike or beginning
+implementation requires new review; unfinished research cannot continue by
+default.
 
 ## Proposed model and invariants
 
@@ -152,7 +184,7 @@ future choice explicit.
 | Layer | Purpose | Authority and durability | Example states |
 | --- | --- | --- | --- |
 | Project roll-up | One compact answer to “what is the posture of this Project?” | Derived from Project facts; not a new canonical Project field in the recommended option. | quiet, monitoring, working, decision required, result ready |
-| Attention item | A reason the person may need to act, with evidence and one safe next action. | Derived from source facts; initial disposition may be Runtime-local. Routine events remain in the timeline. | permission needed, confirmed blocker, review ready, source unavailable |
+| Attention item | A reason the person may need to act, with evidence and one safe next action. | Derived from source facts; initial disposition may be Runtime-local. Routine events remain in the timeline. | permission needed, confirmed blocker, Change Set needs review, source unavailable |
 | Dunton Run | A bounded, granted, reviewable execution branch. | Durable Run lifecycle and audit record under Dunton authority. | queued, preparing, working, blocked, reviewing, completed |
 | Observed external session | A read-only local observation of an external process. | Device-local adapter attachment; external process remains outside Dunton authority. | adapter-reported status plus fresh, stale, unavailable, or detached health |
 
@@ -190,6 +222,12 @@ Every surfaced item needs:
 - evidence or a safe route to inspect the underlying source; and
 - one safe recommended next action.
 
+An attention reason names a concrete source condition, not a Project roll-up
+state. It must not reuse or near-mirror a roll-up name; `review ready`, for
+example, is not an allowed reason for `result ready`. The owning
+[Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md)
+defines the shared reason and external-text rules.
+
 Facts resolve by the product attention contract's provenance tiers: a lower
 tier never overrides a higher one, and genuine conflicts remain visible as
 discrepancies with their sources and timestamps. The Runtime may add
@@ -222,6 +260,13 @@ Allowed observation fields in the first product attachment are limited to:
 - a safe external route that opens the source in Herdr, if the user requests
   it.
 
+External-session labels and attention reasons are untrusted text. The Runtime
+caps them before projection and every surface renders them as literal plain
+text without links or Markdown, visibly attributed to their adapter/source.
+The recommended next action is fixed by Dunton's local typed item kind:
+`Inspect`, or `Open in Herdr` only when the selected attachment supplies that
+route. It is never constructed from an external label or reason.
+
 The initial attachment excludes raw terminal text, commands, paths, process
 identifiers, credentials, browser state, and arbitrary output. Those may not
 enter canonical Project state, an export, model context, or a Run Grant by
@@ -237,6 +282,10 @@ inheriting its authority.
 
 ### Attachment recovery, boundaries, and portability
 
+- In v1, one observed external session may attach to one Project at a time.
+  Moving it requires explicit detachment; multi-Project association is a
+  revisit condition after evidence demonstrates the need and its provenance
+  rules are reviewed.
 - Source endpoint, session identifier, terminal details, output cursor, host,
   and discovery data remain device-local. They are omitted from portable
   Project state and require explicit reattachment after import or relocation.
@@ -316,45 +365,49 @@ inheriting its authority.
 6. Fixture tests cover fresh monitoring, a decision-required blocked claim,
    an unverified completion claim, stale/unverified, incompatible, malformed,
    disconnected, and session-reuse cases.
+7. Fixture data proves that oversized, link- or Markdown-bearing,
+   state-name-mirroring, and plugin-injectable observation text is rejected or
+   normalized to the product contract; item actions remain the local typed
+   `Inspect` or `Open in Herdr` actions, never data-derived controls.
 
-## Changes required only after an accepted direction
+## Follow-on gates
 
-This RFC changes no document or implementation contract by itself. If the
-recommended package is accepted, the next artifacts should be deliberately
-separate:
+The disposition amends only the owning Attention and Agent Gateway contracts.
+It creates no implementation commitment. The next artifacts remain
+deliberately separate:
 
 1. A feature charter decides whether and when to implement the deterministic
    Attention projection without silently changing the feature queue.
 2. An ADR decides any durable or portable attention/disposition model only if
    evidence shows the derived local projection is insufficient.
-3. A Herdr compatibility/threat-model spike establishes pairing, API/version,
-   session identity, payload allow-list, source-health, and recovery facts.
+3. The required D5-B Herdr compatibility/threat-model spike establishes
+   pairing, API/version, session identity, payload allow-list, source-health,
+   and recovery facts. Its written outcome is evidence for a later charter,
+   remain parked, or abandon — not adapter authorization.
 4. A later Agent Gateway/feature charter can authorize a read-only attachment
    only after the spike and the existing policy, Run, receipt, and recovery
    gates are proven.
 5. Any session control, raw-output retention, remote observation, or
    external-session-to-Run relationship requires a separate proposal.
 
-## Questions for review
+## Review record
 
-1. Is D1-A sufficiently differentiated from an agent fleet dashboard, or
-   should D1-B defer Herdr entirely until more re-entry evidence exists?
-2. Does D2-A correctly keep attention as a deterministic read model rather
-   than a second canonical Brief or Project status system?
-3. Is D3-A's mapping clear enough to prevent Project posture, attention
-   reasons, Run lifecycle, and external-source health from becoming competing
-   state machines?
-4. Is the D4-A delivery gate conservative enough, especially the requirement
-   not to advance Herdr ahead of the trusted Chrome loop, policy/consent, HUD,
-   and Sweep?
-5. Is D5-A's local read-only allow-list narrow enough? What additional
-   pairing, authentication, compatibility, or prompt-injection evidence would
-   be required before it is safe to charter?
-6. Should an external session attach to only one Project at a time in the
-   initial design, or may a user explicitly associate it with multiple
-   Projects while retaining separate provenance?
-7. Are local snooze/dismiss semantics adequate before cross-device Project
-   collaboration exists, or is portable disposition an immediate product need?
+Claude's review accepted the package subject to the amendments above:
+
+1. **D1-A:** Project attention remains distinctly Project-first rather than an
+   agent fleet dashboard.
+2. **D2-A:** deterministic rebuild after restart is the proof for a derived
+   read model; portable disposition remains behind a later ADR.
+3. **D3-A:** the four layers and reason-name rule prevent competing state
+   machines.
+4. **D4-A:** the current queue remains intact; the later charter decides
+   scheduling.
+5. **D5-A gated by D5-B:** pairing/authentication, identity reuse,
+   plugin-injectable fields, and untrusted text require spike evidence.
+6. **One Project per observed session initially:** multi-association is a
+   revisit condition.
+7. **Local disposition is adequate initially:** portable disposition remains
+   gated by its own ADR.
 
 ## Related
 

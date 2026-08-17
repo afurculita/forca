@@ -19,6 +19,10 @@ architecture documented; per-browser UI validation ongoing
 - Project attention is an accepted, derived Project-local presentation of
   named facts—not a durable task/agent state or authority. Its five-state,
   freshness, evidence, and recovery rules add no implementation-queue item.
+- A future Herdr observed external session is separately gated by RFC-0002:
+  person-selected, device-local, read-only evidence only, never a portable
+  Binding or Run. The D5-B compatibility/threat-model spike has not run and
+  creates no product code, state, UI, or feature-queue item.
 - Provider integrations through MCP, ACP, native SDKs/protocols, or explicit projections.
 - Provider conversations are first-class Project Resources and tab-capable
   Browser Views; provider Projects remain explicit bindings/projections, not
@@ -132,7 +136,8 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | Site Lenses (first-party reader and discussion adapters) | ADR-0016, [architecture/11](architecture/11-site-lenses.md) | specified, gated — no code; begins only after Sweep and uses an explicit, read-only host-local projection rather than ambient page access |
 | Domain model package | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/domain/` README only |
 | Dunton Browser core | ADR-0001, [architecture/07](architecture/07-browser-first-platform.md) | spec only — `apps/browser/` is an architecture-boundary README; native shared-Project-UI parity is specified but unimplemented |
-| Agent Gateway + adapters (Codex, Claude SDK, OpenCode, ACP, …) | ADR-0008, [architecture/04](architecture/04-agent-gateway.md) | spec only — VS Code/AHP is explicitly parked behind ADR-0008's Phase 0 and stability gate; no companion, adapter, or Agent Host UI exists |
+| Agent Gateway + adapters (Codex, Claude SDK, OpenCode, ACP, …) | ADR-0008, [architecture/04](architecture/04-agent-gateway.md) | spec only — VS Code/AHP is explicitly parked behind ADR-0008's Phase 0 and stability gate; no companion, governed-Run adapter, observed-session adapter, or Agent Host UI exists |
+| Herdr observed-session attachment | [RFC-0002](rfcs/RFC-0002-project-attention-and-external-agent-sessions.md) | accepted boundary only — D5-B has not run; no adapter, pairing state, observation data, UI, DPPS field, or feature-queue work exists |
 | Provider Project bindings + LLM conversation tabs | ADR-0017, [browser sitemap 06](sitemap/browser/06-llm-conversation-tabs.md), [19](sitemap/browser/19-provider-project-binding.md) | specified, later-stage — no provider adapter, conversation persistence, or Browser core implementation yet |
 | Capability verbs, consent, audit, egress control | ADR-0007, [architecture/05](architecture/05-permissions-security-and-egress.md) | spec only |
 | Steward + isolated Worker Runs | ADR-0006 | spec only |

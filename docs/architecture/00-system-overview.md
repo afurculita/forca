@@ -38,11 +38,18 @@ surface: platform
                                │ Normalized Run Protocol
                                ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│ Agent adapters                                                  │
+│ Agent adapters for governed Runs                               │
 │                                                                 │
 │ Codex app-server   Claude Agent SDK   OpenCode V2                │
-│ ACP agents         Herdr connector    Conductor executor         │
+│ ACP agents                          Conductor executor          │
 │ Generic CLI/PTY fallback                                        │
+└─────────────────────────────────────────────────────────────────┘
+                               │
+                               │ Separate read-only observation path (later)
+                               ▼
+┌─────────────────────────────────────────────────────────────────┐
+│ User-selected Herdr observer → derived Project Attention only   │
+│ Device-local; not a Run adapter, Binding, or authority path     │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -63,6 +70,12 @@ Owns privileged native capabilities and long-running execution. It survives UI r
 ### Agent Gateway
 
 Normalizes status, messages, tools, permissions, file changes, artifacts, checkpoints, and completion across agent runtimes.
+
+Its Normalized Run Protocol applies only to Dunton-governed Runs. A future
+user-selected Herdr attachment is a separate, device-local, read-only
+observation source for derived Project Attention. It neither enters that
+protocol nor creates a portable Binding, Run, or authority path; raw output
+and terminal control remain outside its first attachment.
 
 ## Deployment modes
 

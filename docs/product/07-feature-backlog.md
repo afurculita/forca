@@ -247,9 +247,13 @@ review posture inherits the Draft → Preview → Commit security principle.
 - Claude Agent SDK adapter;
 - OpenCode V2 adapter;
 - ACP client;
-- normalized local driver contract with raw-event retention;
+- normalized local driver contract with raw-event retention for
+  Dunton-governed Run adapters;
 - local-model runtime/driver alongside provider and CLI adapters;
-- Herdr session attachment;
+- a later Herdr observed-session attachment only after RFC-0002's D5-B
+  compatibility/threat-model spike and a new feature charter: user-selected,
+  device-local, read-only status metadata only; no raw output, terminal
+  control, discovery, portable Binding, or external-session-to-Run conversion;
 - Conductor remote execution;
 - explicit ChatGPT/Claude Project binding and selected-context export;
 - first-class provider conversation Resources (Threads) that can open as
