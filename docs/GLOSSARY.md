@@ -10,7 +10,11 @@ A managed output produced by a person or Run, with media type, revision, sources
 
 ## Attention Inbox
 
-Project-oriented list of results, decisions, failures, changes, and external actions that genuinely require user attention.
+Project-local derived read model over named Project, Run, Change Set, policy,
+recovery, or explicitly bound external-session facts. It shows only results,
+decisions, failures, changes, and external actions that genuinely require a
+person's attention, with the source, last verified time, evidence, and one
+safe next action. It is not a portable task/agent record or authority source.
 
 ## Binding
 
@@ -457,7 +461,9 @@ View, never the Thread or Project.
 
 ## Steward
 
-Resident Project agent responsible for continuity, organization, monitoring, attention, and coordination of Worker Runs.
+Resident Project agent responsible for continuity, organization, monitoring,
+deriving attention presentations from named facts, and coordinating Worker
+Runs. It does not make attention presentation a durable authority record.
 
 ## View
 

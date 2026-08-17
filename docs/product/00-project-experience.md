@@ -42,6 +42,14 @@ RUNS
 
 The sidebar should not expose the full resource graph by default.
 
+The attention marks use the five-state Project contract in
+[Re-entry Brief and Attention Inbox](04-reentry-brief-and-attention-inbox.md).
+`✓` renders only for `result ready`: a Runtime-confirmed terminal Run plus an
+addressable Change Set or Artifact with a receipt validated against the
+expected revision. An agent completion claim alone is not enough. A blocked or
+unverified item instead names its reason and last verified time under
+`! decision required`.
+
 ## Project Home
 
 Project Home is available when the user needs depth. It contains:

@@ -136,10 +136,11 @@ This is consistent with Dunton's [product constitution](../DUNTON.md),
 [Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md),
 and [Run review model](../product/05-runs-review-and-merge.md). It also
 matches the existing architecture: the
-[Agent Gateway](../architecture/04-agent-gateway.md) already names a Herdr
-adapter that can attach persistent terminal sessions and import status, output,
-and attention **without falsely treating an external session as a complete
-Dunton Run**.
+[Agent Gateway](../architecture/04-agent-gateway.md) reserves a future,
+explicitly selected Herdr attachment for source-labelled status and attention.
+Raw output remains external until a person explicitly captures it through the
+ordinary provenance path; the session is never falsely treated as a complete
+Dunton Run.
 
 ## What to apply to Dunton
 
@@ -151,20 +152,25 @@ The most transferable Herdr lesson is an interaction rule:
 > why it matters, what evidence supports it, and what single action is
 > available now?
 
-For Dunton, that belongs first at the Project level. A compact Resume surface
-can derive a small set of states from deterministic local events before any
+For Dunton, that belongs first at the Project level. The accepted attention
+contract uses five states derived from deterministic local facts before any
 model is required:
 
 - **quiet** — no action is needed;
-- **working** — a bounded task is progressing;
-- **needs_input** — a decision, permission, or missing resource is required;
-- **result_ready** — an output is ready for review;
-- **blocked** — progress cannot continue, with an explicit reason.
+- **monitoring** — a named source is being observed without a current action;
+- **working** — a Runtime-confirmed Run lifecycle is active;
+- **decision required** — an action cannot advance, needs review, or its source
+  is no longer verifiable; `blocked` is a concrete reason in this state, not a
+  peer state; and
+- **result ready** — a reviewable outcome has passed the required Runtime,
+  revision, policy, Change Set/Artifact, and receipt checks.
 
-Each state should carry an evidence link, freshness, and one recommended
-action. Routine updates stay in the timeline; only action-worthy items enter
-the attention surface. Snooze/dismiss should be possible so “attention” does
-not become another noisy inbox.
+Each presentation carries an evidence link, last verified time, and one safe
+recommended action. A source that can no longer be verified visibly degrades
+to `decision required — unverified since <time>`; an agent-reported completion
+is an unverified claim, never `result ready`. Routine updates stay in the
+timeline; only action-worthy items enter the attention surface. Snooze/dismiss
+should be possible so “attention” does not become another noisy inbox.
 
 This directly advances Dunton's north-star measure: median time from entering
 a dormant Project to a first meaningful user action. See
@@ -174,15 +180,18 @@ a dormant Project to a first meaningful user action. See
 
 Herdr's status is useful but incomplete. Dunton should keep both:
 
-- **Project state:** what the human is trying to accomplish, the meaningful
-  changes, decisions, blockers, and next action.
+- **Project attention presentation:** what the human is trying to accomplish,
+  the meaningful changes, decisions, concrete blocker reasons, and next
+  action.
 - **Run/session state:** whether a particular bounded Run or attached external
   session is working, blocked, waiting, reviewable, failed, or detached.
 
 An attached Herdr session should retain its source, external session
-identifier, observed status, freshness, attention reason, and optional output
-reference. It should not silently gain Dunton authority, browser context,
-filesystem access, or the semantic status of a fully declared Run.
+identifier, observed status, last verified time, attention reason, and optional
+external-output reference. It should not silently gain Dunton authority,
+browser context, filesystem access, or the semantic status of a fully declared
+Run. Its status may contribute a source-labelled `monitoring` or `decision
+required` presentation; it cannot itself establish `working` or `result ready`.
 
 This preserves Dunton's canonical Project boundary and makes status
 explainable when different providers report different levels of detail.
@@ -237,7 +246,7 @@ skipping it.
 | Order | Recommendation | Why it comes here |
 | --- | --- | --- |
 | 1 | Finish the continuity loop's trust and quality gaps: Runtime-side URL enforcement, dedupe/atomic capture behavior, restart-safe binding reset, selected-resource restoration, and real Chrome restart QA. | A Project cannot become a trusted attention surface if its durable record is unreliable or unsafe. |
-| 2 | Add a deterministic Project Attention/Resume model from local evidence, with a small state set, source links, freshness, one next action, and snooze/dismiss. | Delivers the Herdr insight while retaining Dunton's core re-entry wedge. |
+| 2 | Implement the accepted deterministic Project Attention/Resume presentation contract from local evidence, with source links, last-verified time, one safe next action, and snooze/dismiss. | Delivers the Herdr insight while retaining Dunton's core re-entry wedge. |
 | 3 | Complete Runtime policy, consent, audit, and egress controls; then ship the user-summoned HUD. | Agent state and browser context need explicit, reviewable boundaries before adapters expand them. |
 | 4 | Deliver the planned narrow Sweep Run and its review/Change Set flow. | This is Dunton's first bounded, evidence-oriented Run — not a generic coding-agent platform. |
 | 5 | Add a read-only, device-local Herdr Session Binding through the Agent Gateway. | It imports useful status and attention without making opaque terminal sessions authoritative Dunton Runs. |
@@ -274,7 +283,7 @@ browser Project, test:
    15 seconds without reconstructing context?
 2. Do they trust the attention reason and provenance enough to act on it?
 3. Which external session signals are truly useful: blocked, approval needed,
-   result ready, failure, or stale work?
+   an unverified completion claim, failure, or stale work?
 4. Does a narrow Herdr attachment reduce switching without causing users to
    confuse an external session with a governed Dunton Run?
 5. Does quiet/snooze keep the attention surface useful over repeated days?

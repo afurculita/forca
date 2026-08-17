@@ -46,7 +46,7 @@ Core fields:
 - resources and relationships;
 - Working Set policy;
 - memory, decisions, tasks, terminology, and status;
-- automations, live resources, and attention;
+- automations and live resources;
 - Runs and artifacts;
 - Project Briefs, Reports, and Decks as typed Artifacts;
 - enabled Crafts, Project Skills, and Quick actions;
@@ -58,6 +58,11 @@ Core fields:
 - later, a primary Team affiliation and explicit read-only Knowledge Links to
   entitled Organization/Team Knowledge Domains;
 - portability, sensitivity, and egress policy.
+
+Project attention is a derived, Project-local read model over named Project
+facts. It is neither a portable core field nor an authority source; its
+presentation and evidence contract belongs in
+[Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md).
 
 ## View
 

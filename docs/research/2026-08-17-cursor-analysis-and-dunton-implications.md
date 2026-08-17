@@ -209,9 +209,9 @@ it.
 | 5 | Evaluate a narrow, read-only external session adapter one harness at a time. | It must be a source of attributable status/evidence, not an authority shortcut. |
 | 6 | Research visual annotations through explicit captured Resources or Site Lenses. | Do not introduce DOM-aware or browser-control semantics before host, capture, and authority proof. |
 
-The proposal in [RFC-0002](../rfcs/RFC-0002-project-attention-and-run-review.md)
-turns these choices into a reviewable decision set. It does not add an item to
-the implementation queue.
+The reviewed proposal and disposition in
+[RFC-0003](../rfcs/RFC-0003-project-attention-and-run-review.md) preserve these
+choices as review history. They do not add an item to the implementation queue.
 
 ## What to validate with people
 
@@ -223,8 +223,9 @@ builders who return to long-running Projects and who use one or more agents:
    transcript?
 2. Does an evidence-first result summary shorten review without increasing
    reversals or missed uncertainty?
-3. Do people distinguish `working`, `blocked`, `decision required`, and
-   `result ready` correctly when those states come from different sources?
+3. Do people distinguish `working`, `decision required` (including a concrete
+   `blocked` or `unverified since <time>` reason), and `result ready` correctly
+   when those states come from different sources?
 4. Does an explicit Project-local attention model stay quiet enough over days
    of routine activity?
 5. When (if ever) does a cross-Project aggregation help rather than turn

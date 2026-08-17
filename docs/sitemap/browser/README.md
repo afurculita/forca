@@ -26,6 +26,9 @@ identity and routing model is
 [ADR-0012](../../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
 The host-neutral contract for its central Project surface is
 [Project workbench copilot](../../product/11-project-workbench.md).
+The canonical Project-attention vocabulary, evidence floor, provenance
+precedence, staleness, and Run-retry rule live in
+[Re-entry Brief and Attention Inbox](../../product/04-reentry-brief-and-attention-inbox.md).
 Its Project-scoped library and reviewable intake contract is
 [Project Knowledge](../../product/12-project-knowledge.md).
 Its later Organization/Team collaboration contract is
@@ -123,7 +126,7 @@ but jointly incoherent.
 | --- | --- | --- |
 | Shell and ordinary browsing | first paint; navigation; pop-up; download; permission prompt; error page; session restore; narrow reflow; Runtime degraded; mixed web and Thread tabs; command local-search/change/Run handoff | 00, 02, 04, 05, 06, 07 |
 | Identity | active named space and backing Profile; resolver-selected cross-Profile route announced; Profile created; groups; resume; deletion; broken Profile or provider Binding | 02, 11, 12, 23, 40, 41, 19 |
-| Project context | no Project; list; selected; activated; first-space creation; restored View; created View; missing/archived; native workbench; Project Knowledge; Organization/Team Knowledge Link; local Project Vault; explicit provider Project mapping | 03, 10, 13, 14, 16, 17, 18, 19, 26 |
+| Project context | no Project; list; selected; activated; first-space creation; restored View; created View; missing/archived; native workbench; five-state derived attention (`quiet`, `monitoring`, `working`, `decision required`, `result ready`); Project Knowledge; Organization/Team Knowledge Link; local Project Vault; explicit provider Project mapping | 03, 10, 13, 14, 16, 17, 18, 19, 26 |
 | Project Knowledge | empty; browse/search; command local recall; direct change preview; proposal/review; accepted/rejected/superseded/expired; duplicate/related/stale/conflict; selected Run context; automation receipt/recovery; shared-domain availability/pin/publication/withdrawal | 07, 16, 17, 18, 17d, 17e |
 | Shared Project workbench | explicit capture confirmation and View picker; knowledge-command handoff; scoped composer; Source Tray/Run Grant/review; Runtime health, receipt, activity, and recovery | 07, 17, 17d, 17e |
 | Provider conversations | unbound; source selected; previewed; bound/reference-only; imported; open; focused; unavailable; externally missing; restored | 06, 19 |

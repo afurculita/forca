@@ -39,6 +39,10 @@ interface AgentRuntime {
 }
 ```
 
+`resumeRun` reconnects only to the exact still-live Run named by `runId`; it is
+not a retry mechanism. Retrying a terminal Run uses a new bounded `startRun`
+proposal with policy rechecked and a fresh base revision where one applies.
+
 Normalized events:
 
 ```text
@@ -93,7 +97,18 @@ Provide broad compatibility as Dunton’s Run model stabilizes. Keep browser-spe
 
 ### Herdr
 
-Discover and attach persistent terminal sessions. Import status, output, and attention without pretending the session is a complete Dunton Run unless enough structure is available.
+After a person explicitly selects a local source and session—and only after a
+compatibility and threat-model gate—a future adapter may attach it as a
+device-local, read-only observation. It may contribute source-labelled status,
+last-verified time, bounded attention reason, and a safe route back to the
+external source. Raw output remains outside canonical Project state until a
+person explicitly captures it through the ordinary provenance path.
+
+An observed session is external evidence, never a Dunton Run or authority
+shortcut. It cannot create a Project `working` state, which requires a
+Runtime-confirmed Run lifecycle, or `result ready`, which requires Runtime
+validation and an addressable receipt. See
+[Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md).
 
 ### Conductor
 

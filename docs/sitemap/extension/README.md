@@ -23,6 +23,9 @@ The shared host-neutral contract is
 [Project workbench copilot](../../product/11-project-workbench.md): Chrome is
 its temporary, user-summoned expression; Dunton Browser is its persistent,
 central expression.
+The canonical Project-attention vocabulary, evidence floor, provenance
+precedence, staleness, and Run-retry rule live in
+[Re-entry Brief and Attention Inbox](../../product/04-reentry-brief-and-attention-inbox.md).
 Later, a command-like Project input may offer the same local
 find/change/Ask intent contract in Project Home, side panel, or HUD. It is not
 Chrome's omnibox: it never fakes browser chrome, invokes a model by typing, or
@@ -111,7 +114,7 @@ there.
 | Export and destinations | unconfigured; scope selected; capability/fidelity plan; approval; active; receipt; drift/conflict; partial; paused; disconnected; target moved/deleted; retired | 14, 03, 12, 13, 40, 50, 51 |
 | Open Project Vault and native Project files | future gate/unavailable; named location; typed tree/listing; literal/glob search; capped text/bounded-image preview; text comparison; unsupported preview; canonical folder handoff; attached-root watch/scan; direct known-file revision receipt; new-file adoption candidate; semantic/protected review; concurrent conflict; move/delete/invalid recovery; moved editor/workspace; accepted/rejected/deferred receipt | 15, 03, 12, 14, 40, 50, 51 |
 | Policy and Run Grant | local-only/external review; exact Resources/payload; executor/model/budget; approve; deny; expired; revoked; receipt; no direct external write | 21, 22, 40, 41, 50, 51 |
-| Run execution and review | queued; capturing; executing; reconnecting; needs attention; ready; canceled/revoked; malformed; cited/uncited; discarded; re-run lineage | 30, 31, 36, 40, 50 |
+| Run execution and review | queued; capturing; executing; reconnecting to an exact live Run; needs attention; reviewable draft (not Project-attention `result ready` until its evidence floor); canceled/revoked; malformed; cited/uncited; discarded; new-Run retry lineage | 30, 31, 36, 40, 50 |
 | Local change review | awaiting confirmation; saving; saved; already resolved; conflict/write failed; discarded | 32, 36, 40, 50 |
 | Global recovery and audit | healthy; notice; degraded; action required; blocked; recovering; local event/receipt views; health rows and multi-fault state | 40, 41, 50, 51 |
 | Accessibility and responsive behavior | initial/return focus; keyboard order; Escape/cancel; status announcements; modal handling; reduced motion; narrow/reflow; hostile-page containment | state contract and every canonical page |

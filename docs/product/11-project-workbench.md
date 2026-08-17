@@ -63,6 +63,9 @@ enabled:
   always separate from the Project-owned counts and never treated as selected
   model context;
 - latest Runtime-confirmed capture, restore, policy, or Run receipt;
+- when attention is shown, its named source fact, last verified time,
+  provenance/evidence, and any discrepancy; an external-session observation or
+  agent claim cannot outrank a Runtime-confirmed record;
 - later, a compact Destination Binding/transfer attention fact—portable export,
   active mirror, drift, partial delivery, or recovery—whose detail opens a
   separate scope/mapping/receipt flow;
@@ -158,22 +161,26 @@ an available chat field in an earlier one.
 ## State contract
 
 The host sitemap owns the detailed state machine. These shared states must be
-represented wherever the workbench appears.
+represented wherever the workbench appears. They are workbench interaction
+states, not additional Project attention icons: attention follows the sole
+five-state contract in [Re-entry Brief and Attention Inbox](04-reentry-brief-and-attention-inbox.md).
+A blocked reason or source that becomes unverified renders under `decision
+required`, with its last verified time, rather than becoming another state.
 
 | State | Visible truth | Permitted transition | Durable owner |
 | --- | --- | --- | --- |
 | **No Project** | Ordinary browsing remains available in a named General space; no Project context is claimed. | Create/select a Project, create/select its first named space, or open Project Home. | Runtime confirms Project selection; Browser Core owns General-space routing. |
-| **Loading / Runtime unavailable** | What is unavailable, what remains local, and one repair path. | Retry the same request, repair, return, or close. | Runtime health; Browser remains usable. |
+| **Loading / Runtime unavailable** | What is unavailable, what remains local, and one repair path. | Retry the same non-Run request, repair, return, or close. | Runtime health; Browser remains usable. |
 | **Active Project, empty context** | Objective may exist; no Resources or Working Set are invented. | Explicit capture, choose a Project action, or leave. | Runtime Project store. |
 | **Active Project, continuity ready** | Objective, Resume, durable counts, and latest receipt. | Open a bounded local action or inspect more detail. | Runtime Project store; host owns View state. |
 | **Knowledge command** | The command input names Project/scope and whether it will find locally, prepare a change, or prepare a conversation. | Inspect candidates, edit a typed draft, save the exact person-authored result, or select sources for grant review. | Runtime owns records/receipts; command placement/draft is View state. |
 | **Explicit selection** | Exact durable Resource ids/count and intended use. | Change selection or proceed to review. | Runtime validates scope. |
 | **Intent awaiting grant** | Question/outcome, selected Resources, and proposed capability/egress are legible. | Review, grant, deny, or return. | Runtime policy and consent. |
-| **Run / review / receipt** | Run state, narrow scope, result or failure, and a reviewable receipt. | Inspect, cancel, retry the same scope, accept a reviewed change, or revoke a lease. | Runtime owns Run/results; Browser core owns browser effects. |
+| **Run / review / receipt** | Runtime-confirmed Run state, narrow scope, and result/failure evidence. `result ready` requires Runtime-confirmed terminal outcome plus an addressable Change Set or Artifact with a receipt validated against expected revision. | Inspect, cancel, propose a new bounded retry for the same safe scope with a fresh base revision, accept a reviewed change after Runtime policy/revision validation, or revoke a lease. The retry never resumes or retargets the old Run. | Runtime owns Run/results; Browser core owns browser effects. |
 | **Export / destination attention** | Frozen scope/revision, target, mapping/fidelity state, and last receipt or recovery. | Open the separate preview, inspect, pause, retry an identical safe operation, or detach. | Runtime owns package/projection/import records; host owns placement. |
 | **Vault file attention** | Relative path, last accepted revision, current local state, and whether a safe revision, review, conflict, or recovery is required. | Open folder/editor, compare, adopt, accept a reviewed change, relink/restore/detach, or return. | Runtime owns mappings/records/receipts; host owns placement. |
 | **Project files** | Named location, relative path, requested read operation, and typed tree/listing, search, preview, comparison, or explicit unsupported/unavailable result. | Browse, search, preview, compare, select an explicit later Run source, hand off to an editor, or return. | Runtime owns root/capability validation and typed result; host owns placement and transient selection. |
-| **Policy, route, or lease blocked** | The specific Project, named space/backing Profile, target, policy, or expiry reason is named. | Repair, choose a safe alternative, revoke, or return. | Browser core and Runtime validate independently. |
+| **Policy, route, or lease blocked** | The specific Project, named space/backing Profile, target, policy, or expiry reason is named. When it needs Project attention, this is the `decision required` presentation, not another attention state. | Repair, choose a safe alternative, revoke, or return. | Browser core and Runtime validate independently. |
 | **Re-entry after restart** | Runtime-backed facts are reloaded; old live tabs are not reconstructed as Project data. | Inspect or explicitly restore chosen Resources. | Runtime for Project data; host for Views. |
 
 ## Copilot, Steward, and Run are different things

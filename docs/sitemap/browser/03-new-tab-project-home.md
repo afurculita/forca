@@ -116,6 +116,9 @@ See [_challenges.md](_challenges.md).
 > and one missing Project. Show the five attention icon states — `○ quiet`,
 > `◔ monitoring`, `● working`, `! decision required`, `✓ result ready` — as an
 > aggregated signal, not a count badge per row.
+> A blocked Run, policy, recovery, or stale/unverified source renders its
+> concrete reason under `! decision required` with its last verified time; it
+> is not a sixth Project attention state.
 >
 > **Audience.** Someone with several long-running Projects who opens 60 tabs a
 > day and does not want to be greeted by a productivity system.

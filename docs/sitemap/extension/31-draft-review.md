@@ -19,11 +19,11 @@ open it as a Project page, discard it, or explicitly begin a new Run.
 
 | State | Trigger and visible state | Preserved data | Actions and recovery | Owner | Accessibility |
 | --- | --- | --- | --- | --- | --- |
-| Ready draft | Valid Run output arrives. | Run id, answer, claims, Resource citations, question, provider chain, receipt. | Expand citation, open full page, keep a source-linked finding as a proposal, confirm save, discard, or re-run. | Runtime Run manager + side panel | Structure uses answer/claims/sources landmarks. |
+| Ready draft | Valid Run output arrives. | Run id, answer, claims, Resource citations, question, provider chain, receipt. | Expand citation, open full page, keep a source-linked finding as a proposal, confirm save, discard, or propose a new bounded Run. This is not Project-attention `result ready` until the product evidence floor is met. | Runtime Run manager + side panel | Structure uses answer/claims/sources landmarks. |
 | Cited claim | Claim resolves to Resource id, excerpt, URL, and capture timestamp. | Citation mapping and source provenance. | Open source Resource/preview; return without losing reading position. | Runtime Project store | Citation is a labelled button/link, not hover-only. |
 | Uncited claim | Output schema accepts a claim without citations. | Claim and uncited flag. | Inspect, discard, or save flagged; never silently invent/drop evidence. | Runtime validation | Visible text badge and announced count. |
-| Local-quality notice | Local-model run finished. | Actual local executor/model and receipt. | Re-run with a stronger provider starts a new grant review using same explicit Resources/question. | Runtime gateway | Explain that rerun may send data externally. |
-| Invalid result | Output fails schema validation. | Raw result handling only under Runtime policy, request/receipt, failure code. | Re-run after grant review or switch executor; no save control. | Runtime validation | Assertive error; recovery focus; no disabled fake save. |
+| Local-quality notice | Local-model run finished. | Actual local executor/model and receipt. | A stronger-provider retry is a new bounded Run proposal with the same safe Resources/question and a fresh base revision where applicable; it starts new grant review and may send data externally. | Runtime gateway | Explain that rerun may send data externally. |
+| Invalid result | Output fails schema validation. | Raw result handling only under Runtime policy, request/receipt, failure code. | Propose a new bounded Run after grant review or switch executor; no save control. | Runtime validation | Assertive error; recovery focus; no disabled fake save. |
 | Discarded | Person discards draft. | Audit receipt and source Resources remain; no artifact is written. | Start a new Run later. | Runtime Run manager | Confirmation names what remains and what is removed. |
 | Saved | Confirm flow wrote an artifact. | Artifact id plus full provenance/receipt. | Open Project artifact/history; draft controls resolve everywhere. | Runtime Project store | Success announcement includes artifact title/id. |
 
@@ -32,7 +32,8 @@ open it as a Project page, discard it, or explicitly begin a new Run.
 - Citations point to captured Resources and their timestamps, never an assumed
   live webpage. A claim without support is honest about that fact.
 - “Re-run with stronger provider” is a new Run and always returns to page 22;
-  it cannot inherit external egress approval.
+  it cannot inherit external egress approval, resume the prior Run, or retain a
+  stale base revision.
 - The panel may link to the full Project review page for space, but has no
   different authority or save semantics.
 - A selected finding can enter Project Knowledge only as a source-linked

@@ -11,7 +11,9 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - create, rename, duplicate, archive, export, import, and merge Projects;
 - Area, Project, and Scratch modes;
 - objective, definition of done, status, constraints, terminology;
-- Project icon, color, keyboard slot, and attention state;
+- Project icon, color, keyboard slot, and derived five-state attention
+  presentation; blocked and unverified conditions render as reasons within
+  `decision required`, not separate icon states;
 - one or more named browsing spaces per Project, each visibly backed by one
   Profile; a Project's first browser action creates/selects a space rather
   than inheriting an active Profile;
@@ -139,6 +141,8 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - Working Set preparation;
 - monitored Live Resources;
 - attention threshold and quiet mode;
+- attention presentations sourced from named facts, including visible
+  `unverified since <time>` degradation and discrepancies;
 - proposed facts, memories, tasks, and decisions;
 - successful-work detection and Skill creation;
 - budget and autonomy controls.
@@ -174,7 +178,11 @@ review posture inherits the Draft → Preview → Commit security principle.
 - runtime chooser or automatic routing;
 - isolation: scoped, copy, worktree, browser context, container, VM, remote;
 - parallel Runs;
-- resumable status and background operation;
+- Runtime-confirmed active status and background operation; reconnecting the
+  exact still-live Run is a distinct recovery action;
+- retry as a new bounded Run proposal for the same safe scope, with a fresh
+  base revision where applicable and no resumption or retargeting of the old
+  Run;
 - permission requests;
 - Run Room;
 - visible transcript and tool activity;
@@ -183,7 +191,9 @@ review posture inherits the Draft → Preview → Commit security principle.
 - file/browser/Project diff;
 - staged external actions;
 - partial merge, archive, discard, and fork;
-- validation evidence and artifact provenance;
+- Runtime-confirmed terminal outcomes, validation evidence, addressable Change
+  Sets or Artifacts with receipts validated against expected revision, and
+  artifact provenance;
 - cost, token, and duration budgets.
 - generalized Change Set review for Runs, Outposts, incoming Shares, and Craft
   revisions, with individual decisions, conflicts, and merge receipts;

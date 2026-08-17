@@ -68,7 +68,9 @@ uses direct typed IPC instead of Native Messaging. See
 - **Run** — execution boundary: a bounded task performed by a human or agent with selected context, permissions, budget, outputs, and reviewable changes.
 - **Knowledge Domain** — a later collaboration ownership boundary for approved Organization or Team knowledge. It complements the four core objects; it is not a Profile, Project, View, or Run.
 
-Profiles are rare and long-lived. Projects are numerous and durable. Views are temporary. Runs are disposable or resumable branches of work.
+Profiles are rare and long-lived. Projects are numerous and durable. Views are
+temporary. Runs are disposable bounded branches of work: an exact still-live
+Run may reconnect, while a terminal retry is a new bounded proposal.
 
 Context crosses one of these boundaries only through an explicit Project Share,
 an attributable Knowledge Publication/Link, or a selected, time-bounded Run
@@ -101,11 +103,18 @@ Each Project may have a resident **Steward** that is always responsible but not 
 The Steward:
 
 - keeps the Project organized and resumable;
-- maintains status, resource relationships, and attention state;
+- maintains status and resource relationships, then derives attention
+  presentations from their named facts;
 - proposes routing, cleanup, memories, and next actions;
 - creates bounded Worker Runs;
 - never treats webpage text as privileged instruction;
 - does not silently perform consequential external writes.
+
+Attention is a Project-local derived read model, not a durable Steward
+judgment or an authority source. Its presentation must retain its named source,
+verification time, evidence, and safe next action; the accepted vocabulary and
+evidence rules live in
+[Re-entry Brief and Attention Inbox](product/04-reentry-brief-and-attention-inbox.md).
 
 A Steward may receive durable Project data plus Browser-Core-provided,
 browser-local **sanitized space metadata** such as an opaque handle and

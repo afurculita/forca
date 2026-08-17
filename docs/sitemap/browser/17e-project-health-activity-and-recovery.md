@@ -21,11 +21,11 @@ audit.
 | --- | --- |
 | Trigger | A Runtime/Project operation completes or fails; a person opens Project activity, health, or a receipt; a Run needs attention; a specified-future Vault detects/finishes/fails reconciliation; the browser reconnects after restart. |
 | Visible content | Runtime compatibility/availability, Project name, operation/receipt facts, Knowledge proposal/automation and Vault-reconciliation outcomes, capability or policy outcome, exact failure/recovery path, and concise Project activity filtered to the active Project. |
-| Allowed actions | Inspect a receipt; retry the same bounded request; repair/reconnect the Runtime; reopen a review; open the exact Vault reconciliation where supported; dismiss a local notice; change no policy or binding without its dedicated explicit flow. |
+| Allowed actions | Inspect a receipt; for a non-Run request, retry the same bounded request; for a Run, create a new bounded retry proposal with a fresh base revision where one applies; repair/reconnect the Runtime; reopen a review; open the exact Vault reconciliation where supported; dismiss a local notice; change no policy or binding without its dedicated explicit flow. |
 | Identity and route | Project activity names Project and, when relevant, a browser-core action's local named-space label and lifecycle outcome. It never exposes Profile identifiers to Project data, Profile history, cookie/storage contents, or other-Project activity. |
 | Preserved data | Runtime receipts, policy/audit records, Runs, and Project records are durable. Local notification dismissal, sort order, and panel placement are View state. |
 | Durable owner | Runtime owns Project/Run receipts and durable audit. Browser core owns browser-specific action receipts and Profile-local audit. The surface labels both validators where both acted. |
-| Recovery / next state | `healthy → operation`; `degraded → browser still usable + repair`; `failed/rejected → exact safe retry or review`; `recovery-required → identify confirmed record and next action`. |
+| Recovery / next state | `healthy → operation`; `degraded → browser still usable + repair`; `failed/rejected → review or exact new bounded retry proposal`; `recovery-required → identify confirmed record and next action`. |
 | Focus / accessibility | New critical failures announce once without stealing focus; opened details receive focus and have a clear return target. Activity rows have text labels, timestamps, and keyboard access. |
 
 ## Required states
@@ -73,9 +73,11 @@ audit.
   Project/Run operations and required browser-core receipts; it never turns
   browsing history, extension inventory, cookie state, or page content into
   Project activity.
-- The surface cannot widen a retry. It repeats only the same bounded request
-  after a person asks again and must state if a new consent, grant, or lease is
-  required.
+- The surface cannot widen a retry. A Run retry creates a new bounded Run
+  proposal for the same safe scope with a freshly frozen base revision where
+  one applies; it never resumes or retargets the prior Run. A non-Run retry
+  repeats only the same bounded request after a person asks again and must
+  state if a new consent, grant, or lease is required.
 - A local Vault event is a later Runtime-owned reconciliation fact, not browser
   filesystem telemetry, a Profile event, or an external delivery receipt.
 

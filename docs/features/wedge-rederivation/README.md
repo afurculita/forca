@@ -22,7 +22,7 @@ re-derivation was never executed.
 A term-sweep of the platform corpus (`DUNTON.md`, `product/`, `architecture/`,
 `roadmap/`, wedge files excluded) found the wedge's **rails** absorbed
 (capture with provenance, context memory, review-before-write, installer,
-egress guard, run resumption, provider choice, Skills, exports) but its
+egress guard, live-Run recovery, provider choice, Skills, exports) but its
 **research-synthesis layer dropped with zero hits**:
 
 | Dropped concept | Wedge feature(s) |

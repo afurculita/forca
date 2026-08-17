@@ -10,14 +10,22 @@ series: RFC-0002
 
 # RFC-0002: Project Attention Projection and Observed External Agent Sessions
 
-> **Status:** Draft — review requested. This is a review-first proposal, not an
-> accepted ADR, DPPS change, delivery-queue change, or implementation
-> authorization. Any accepted direction needs a later ADR and feature charter
-> before it becomes normative or scheduled.
+> **Status:** Draft — review requested. This RFC authorizes no new ADR, DPPS
+> change, delivery-queue change, or implementation. The Project attention
+> presentation baseline it references is now governed by
+> [Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md),
+> accepted through RFC-0003; this RFC remains draft for observed external-session
+> attachment and later delivery choices. Any new durable/portable model or
+> authority change still needs its own accepted decision and charter.
 
 > **Reviewer response:** Select one option for each decision below, for example
 > **D1-A, D2-A, D3-A, D4-A, D5-A**; or record an objection against a specific
 > invariant or acceptance criterion. Recommended options are marked.
+
+> **Review scope after RFC-0003:** D1–D3 remain here as compatibility context
+> for a future external-session adapter; they do not reopen the accepted
+> attention presentation contract. D4–D5 remain the live decisions in this
+> draft.
 
 ## Executive proposal
 
@@ -77,9 +85,10 @@ Dunton already contains the relevant product and architecture direction:
 
 - The Resume answers what changed, what is blocked, what needs attention, and
   the best next action; the Attention Inbox admits only review-worthy events.
-- The Agent Gateway already lists Herdr as an adapter that may discover and
-  attach persistent terminal sessions, importing status, output, and attention
-  without pretending every session is a complete Dunton Run.
+- The Agent Gateway reserves a future, explicitly selected Herdr attachment for
+  source-labelled status and attention after its compatibility/threat-model
+  gate. Raw output remains outside canonical Project state until an ordinary
+  explicit capture; no session is treated as a complete Dunton Run.
 - The first reviewed Run is intentionally Sweep, not a generic coding-agent
   or terminal platform.
 
@@ -93,11 +102,11 @@ not: watch a grid of agents work.
 
 | Option | Direction | Benefits | Costs and risks |
 | --- | --- | --- | --- |
-| **A — recommended** | Build a Project Attention projection independently; later add a narrow read-only external-session observer. | Tests the re-entry job directly; preserves Dunton's Project-first differentiation; keeps external agents replaceable. | Less visually dramatic than an agent dashboard; Herdr integration arrives later. |
-| B | Build Project Attention only and explicitly defer all Herdr work. | Lowest integration and security risk; fastest way to validate whether re-entry alone matters. | Loses an early opportunity to test agent-session signals and cross-tool continuity. |
+| **A — recommended** | Preserve the accepted Project Attention presentation contract independently; later add a narrow read-only external-session observer. | Tests the re-entry job directly; preserves Dunton's Project-first differentiation; keeps external agents replaceable. | Less visually dramatic than an agent dashboard; Herdr integration arrives later. |
+| B | Preserve Project Attention only and explicitly defer all Herdr work. | Lowest integration and security risk; fastest way to validate whether re-entry alone matters. | Loses an early opportunity to test agent-session signals and cross-tool continuity. |
 | C | Make a managed agent desk/session controller a near-term product surface. | Strongest visual similarity to Herdr and potentially fastest agent-centric demo. | Re-centers the product on agent activity; requires much broader authority, recovery, and security contracts. Not recommended. |
 
-### D2 — How attention becomes durable
+### D2 — Read-model persistence and disposition
 
 | Option | Model | Benefits | Costs and risks |
 | --- | --- | --- | --- |
@@ -150,13 +159,19 @@ future choice explicit.
 The Project roll-up can summarize the other layers, but it must not flatten
 them. In particular:
 
-- A fresh external session reported as working may contribute to Project
-  **working**, but a stale or unavailable source must never look quiet,
-  working, completed, or current.
+- A fresh external-session observation may contribute a source-labelled
+  **monitoring** presentation, or **decision required** when it names a human
+  decision; it never creates Project **working**, which requires a
+  Runtime-confirmed Run lifecycle.
 - A Run's **blocked** lifecycle state may create a Project **decision required**
   attention item with the concrete block reason.
-- A reviewable result may create **result ready** even while other sources are
-  still working.
+- **Result ready** requires Runtime-confirmed Run termination plus an
+  addressable Change Set or Artifact receipt validated against the expected
+  revision and policy. An agent-reported completion is an unverified claim,
+  not **result ready**.
+- If a source fact can no longer be verified, its presentation becomes
+  **decision required — unverified since <time>**. It may not persist as
+  confident **monitoring**, **working**, or **result ready**.
 - No item is admitted only because background activity exists. It must name
   why the person needs to act.
 
@@ -170,15 +185,18 @@ it relies.
 Every surfaced item needs:
 
 - a source reference and source kind;
-- an observation or event time, plus freshness/health;
+- a last verified time, plus freshness/health;
 - a concise reason it matters;
 - evidence or a safe route to inspect the underlying source; and
 - one safe recommended next action.
 
-The Runtime must define precedence and tie-breaking when several candidates
-exist. Routine activity remains visible only in the timeline. Snooze or
-dismiss affects the local projection and never erases a source event, pauses
-a Run, approves a request, or changes an external agent.
+Facts resolve by the product attention contract's provenance tiers: a lower
+tier never overrides a higher one, and genuine conflicts remain visible as
+discrepancies with their sources and timestamps. The Runtime may add
+deterministic tie-breaking only after applying that rule. Routine activity
+remains visible only in the timeline. Snooze or dismiss affects the local
+projection and never erases a source event, pauses a Run, approves a request,
+or changes an external agent.
 
 Calculating or opening the projection performs no model call, cloud egress,
 browser read, process control, or implicit Project-context capture.
@@ -200,7 +218,7 @@ Allowed observation fields in the first product attachment are limited to:
 - a user-visible external-session label;
 - adapter and source compatibility version;
 - adapter-reported status and a bounded attention reason;
-- observed-at time, freshness/health, and confidence; and
+- last-verified time, freshness/health, and confidence; and
 - a safe external route that opens the source in Herdr, if the user requests
   it.
 
@@ -249,9 +267,9 @@ inheriting its authority.
 
 ### Costs and proof debt
 
-- A deterministic projection needs documented candidate precedence,
-  freshness thresholds, source-health semantics, local disposition retention,
-  and false-positive measurement.
+- A deterministic projection needs documented candidate tie-breaking after the
+  accepted provenance precedence, freshness thresholds, source-health
+  semantics, local disposition retention, and false-positive measurement.
 - A Herdr observer needs an API/version compatibility matrix, local pairing
   model, session identity/reuse proof, polling/subscription behavior, recovery
   rules, fixtures, and clear person-facing limitations.
@@ -269,12 +287,15 @@ inheriting its authority.
    projected Resume after restart and rebuild.
 2. Each surfaced item contains source, time, freshness, reason, evidence
    route, and one safe next action.
-3. Multiple candidates have deterministic precedence and tie-breaking; routine
-   activity does not enter the Attention surface.
+3. Multiple candidates apply provenance precedence before deterministic
+   tie-breaking: a lower tier never overrides a higher one, and genuine
+   conflicts remain visible as discrepancies. Routine activity does not enter
+   the Attention surface.
 4. Snooze/dismiss has a defined local effect and expiry without deleting or
    mutating the underlying source.
-5. Stale, unavailable, or unknown sources render as such; they do not appear
-   silently current or complete.
+5. A stale, unavailable, or unknown source visibly degrades to `decision
+   required — unverified since <time>`; it never appears silently current,
+   `monitoring`, `working`, or `result ready`.
 6. The feature records only local product-quality measures: time to first
    meaningful action, accepted/snoozed/dismissed items, stale items, and
    false positives. It does not imply default content telemetry.
@@ -292,8 +313,9 @@ inheriting its authority.
    canonical Project state, export, or model context by default.
 5. Detach and recovery are explicit, traceable, and never affect the external
    Herdr session.
-6. Fixture tests cover fresh working, blocked, result-ready, stale,
-   incompatible, malformed, disconnected, and session-reuse cases.
+6. Fixture tests cover fresh monitoring, a decision-required blocked claim,
+   an unverified completion claim, stale/unverified, incompatible, malformed,
+   disconnected, and session-reuse cases.
 
 ## Changes required only after an accepted direction
 
@@ -338,6 +360,7 @@ separate:
 
 - [Herdr analysis and Dunton implications](../research/2026-08-17-herdr-analysis-and-dunton-implications.md)
 - [Requests for comments](README.md)
+- [RFC-0003: Project Attention and Review Packets](RFC-0003-project-attention-and-run-review.md)
 - [ADR-0003: Dunton owns canonical Project state](../decisions/ADR-0003-dunton-owns-canonical-project.md)
 - [ADR-0004: Separate Profile, Project, View, and Run](../decisions/ADR-0004-profile-project-view-run.md)
 - [ADR-0006: Steward and isolated Workers](../decisions/ADR-0006-steward-and-isolated-workers.md)

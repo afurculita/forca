@@ -48,7 +48,7 @@ chain-of-thought.
 | Policy decision | Capability, requested scope fingerprint, allow/deny reason code. | `allowed`, `denied` |
 | Grant lifecycle | Grant type/scope summary, expiry, revocation cause. | `created`, `expired`, `revoked`, `consumed` |
 | Egress attempt | Executor route, data-class/count summary, grant reference. | `allowed`, `blocked`, `failed` |
-| Run lifecycle | Run id/type, executor chain, selected Resource ids/count, lifecycle transition. | `started`, `resumed`, `completed`, `cancelled`, `timed_out`, `invalid_result`, `failed` |
+| Run lifecycle | Run id/type, executor chain, selected Resource ids/count, lifecycle transition. | `started`, `reconnected` (exact still-live Run only), `completed`, `cancelled`, `timed_out`, `invalid_result`, `failed` |
 | Change Set review/write | Change Set id, base/target revision, user decision. | `proposed`, `confirmed`, `discarded`, `conflicted`, `committed`, `write_failed` |
 | Later Open Project Vault/reconciliation | Project/base revision, bounded change count/classification, actor, and Change Set/receipt reference; never a raw local path, editor process, or file contents. | `opened`, `changes_detected`, `previewed`, `accepted`, `rejected`, `deferred`, `conflicted`, `protected`, `failed`, `closed` |
 | Project Knowledge intake/review | Direct source/note/finding intent or Change Set id; safe source/count; actor/Run. | `captured`, `proposed`, `accepted`, `rejected`, `superseded`, `index_failed` |
@@ -81,6 +81,10 @@ chain-of-thought.
 - `confirmed` means a person approved the exact Change Set; `committed` means
   the Runtime wrote it. These are distinct events.
 - Provider output is attributable to a Run/executor chain, not to a person.
+- A `completed` Run lifecycle event is not `result ready` by itself. That
+  presentation requires Runtime-confirmed termination plus a validated,
+  addressable Change Set or Artifact receipt for the expected revision and
+  policy; an agent-reported completion remains an unverified claim.
 - A later Vault `changes_detected` receipt is evidence of a bounded external
   edit, not evidence of a canonical Project write; accepted/rejected/conflict
   dispositions remain separate and attributable.

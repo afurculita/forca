@@ -152,7 +152,11 @@ recognition.
 **Constraint:** switching must feel instant and must never make a hidden
 identity switch. Attention badges aggregate; they never become a notification
 rail. Icon states to render: `○ quiet`, `◔ monitoring`, `● working`,
-`! decision required`, `✓ result ready`.
+`! decision required`, `✓ result ready`. These are exhaustive: show `blocked`
+as a concise reason under `decision required`; show an unverifiable source as
+`unverified since <time>` rather than as confident working, monitoring, or
+result-ready work. A result-ready example must include Runtime-confirmed
+termination plus a validated, addressable Change Set or Artifact receipt.
 
 Compare in [10](10-project-switcher.md), [03](03-new-tab-project-home.md).
 

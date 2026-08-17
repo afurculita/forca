@@ -19,7 +19,7 @@ surface: platform
 │ Dunton Project Service                                          │
 │                                                                 │
 │ Projects          Resource graph       Memory and decisions     │
-│ Views             Attention            Skills and automation    │
+│ Views             Derived attention    Skills and automation    │
 │ Event log         DPPS interchange     Destination projections  │
 │                    Sync peers/collaboration                       │
 │ Later: Knowledge Domains, Links, and publication receipts       │

@@ -38,7 +38,7 @@ explorer, host Changes view, or a second execution path.
 | --- | --- |
 | Trigger | A person explicitly opens **Ask Dunton** from Project Home, the native workbench, or the knowledge-aware command box; selects a Project action; or reopens a Run that needs review. |
 | Visible content | Project name/objective, exact selected Resources and Project Knowledge entries with safe summaries, later selected Organization/Team publication versions, requested task, executor/model when applicable, budget, egress/capability scope, progress, citations, proposed local changes, and receipts. |
-| Allowed actions | Select/remove already-captured Resources, existing Project Knowledge entries, or entitled published-domain versions; inspect the exact payload and guard result; request, approve, deny, cancel, or reopen a bounded Run; review, accept, discard, or rerun a proposed local change. |
+| Allowed actions | Select/remove already-captured Resources, existing Project Knowledge entries, or entitled published-domain versions; inspect the exact payload and guard result; request, approve, deny, cancel, or reopen a bounded Run; review, accept, discard, or propose a new bounded retry for a prior local change. |
 | Identity and route | The normal Run does not need a human Browser Context or Profile lease. If it asks to use browser functionality, that distinct request routes through [50–53](50-run-browser-context.md), names its originating browsing space, target execution Context, duration, and backing Profile in browser-owned chrome, and remains revocable. |
 | Preserved data | Run state, cited output, Change Sets, and receipts are Runtime-owned Project records. Draft text and selection are recoverable only through the Run state; panel placement is View state. |
 | Durable owner | Runtime owns Run lifecycle, policy, egress, citations, Change Sets, and receipts. Browser core validates any browser-specific action independently. |
@@ -66,10 +66,17 @@ explorer, host Changes view, or a second execution path.
   grant.
 - **Progress and recovery** — queued, running, reconnecting, needs-attention,
   canceled, revoked, expired, and failed states identify the Run and preserve
-  what the Runtime confirmed.
+  what the Runtime confirmed. Reconnecting applies only to the exact still-live
+  Run. A retry is a new bounded Run proposal with a freshly frozen base
+  revision where applicable; it never resumes or silently retargets a historic
+  Run.
 - **Cited result and local review** — output distinguishes source-backed claims
-  from unsupported text. A proposed Project write is a Change Set; saving it
-  requires a separate human confirmation and records a receipt.
+  from unsupported text. An agent-reported completion remains an unverified
+  claim until the Runtime confirms termination and validates an addressable
+  Change Set or Artifact receipt against the expected revision and policy; only
+  then may the attention surface show `result ready` and offer acceptance. A
+  proposed Project write is a Change Set; saving it requires a separate human
+  confirmation and records a receipt.
 - **Coding Run diff and review** — when a bounded Coding Run has produced a
   change, the review names its Code Environment, attachment availability,
   working Root, frozen base revision, worktree/branch or remote target,

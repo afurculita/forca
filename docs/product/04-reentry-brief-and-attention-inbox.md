@@ -52,7 +52,7 @@ Include only events requiring review:
 - result ready;
 - permission or decision needed;
 - monitored source changed materially;
-- deadline or blocked state;
+- deadline or blocked condition;
 - proposed memory or task;
 - later, a Knowledge Publication awaiting Team/Organization review, a shared
   source withdrawal, or a follow-update conflict;
@@ -61,6 +61,56 @@ Include only events requiring review:
 - conflict requiring resolution.
 
 Routine observations remain in the timeline.
+
+## Attention vocabulary, evidence, and recovery
+
+An attention presentation is a derived, Project-local read model over named
+Project, Run, Change Set, policy, recovery, or later external-session facts.
+It is not a new canonical task/agent object and never supplies authority by
+itself. Every actionable presentation names its source fact, attention reason,
+last verified time, evidence or receipt, and one safe next action.
+
+The five Project Home attention states are the sole icon vocabulary:
+
+| State | Meaning | Required rendering rule |
+| --- | --- | --- |
+| `quiet` | No person-facing action is required. | Do not invent activity from routine history. |
+| `monitoring` | A named source is being observed without a current action. | Show its source and last verified time. |
+| `working` | A Runtime-confirmed Run lifecycle is active. | Show the exact Run and last verified time; progress never steals focus. |
+| `decision required` | A bounded action cannot advance, needs review, or its source is no longer verifiable. | Show a concise reason and the relevant evidence/receipt. `blocked` is a reason in this state, not a sixth state. |
+| `result ready` | A reviewable outcome meets the evidence floor below. | Show the outcome, evidence, uncertainty, and available safe decision. |
+
+Verified means Dunton can re-resolve the named source and, where applicable,
+its expected revision. If a source fact can no longer be verified, its
+presentation must visibly degrade to `decision required — unverified since
+<time>`. It may not persist as a confident `working`, `monitoring`, or
+`result ready` state. The prior verified fact remains as attributed history,
+but a replacement Run, attachment, session, or target never silently inherits
+it.
+
+`result ready` has a strict evidence floor: the Runtime has confirmed the
+Run's terminal outcome and an addressable Change Set or Artifact with a receipt
+has been validated against the expected Project/Run or target revision. An
+agent-reported completion is an unverified claim, not `result ready`. An
+acceptance action appears only after Runtime revision and policy validation;
+it cannot imply a publish, merge, deploy, send, or other external write.
+
+Facts resolve by provenance tier: an addressable source record or receipt
+validated by its durable owner against expected revision and policy outranks a
+Runtime-confirmed lifecycle or observation tied to that source, which outranks
+an explicitly bound external-session observation or agent-reported claim,
+which outranks a derived or cached presentation. A human decision reaches the
+highest tier only when recorded in a Runtime receipt. A lower tier never
+overrides a higher tier. Genuine conflicts remain visible as discrepancies with
+their sources and timestamps; they are not collapsed into an apparently certain
+state.
+
+A visible **Retry** creates a new bounded Run proposal for the same safe scope,
+rechecks policy, and freezes a fresh base revision where one applies; it never
+resumes, retargets, or reuses the prior Run as though it were current. A scope
+change is a revision proposal, not a retry. Protocol-specific reconnection of
+the exact existing Run is a distinct recovery operation and must remain visibly
+labelled as such.
 
 ## Attention quality
 

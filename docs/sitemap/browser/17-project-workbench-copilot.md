@@ -30,7 +30,7 @@ extension to be installed.
 | Concern | Contract |
 | --- | --- |
 | Trigger | A person opens the Project sidebar/workbench, invokes its shortcut, opens Project Home, or chooses an explicit capture action. |
-| Visible content | Active Project name/objective, resolved named space and backing Profile, Runtime availability, safe Resource/Working Set/re-entry facts, compact Project Knowledge/review counts, later linked-domain availability, compact destination/transfer attention, specified-future local Project-files/Vault/reconciliation attention, and only the actions that the current feature gate allows. |
+| Visible content | Active Project name/objective, resolved named space and backing Profile, Runtime availability, safe Resource/Working Set/re-entry facts, compact derived Project attention with source, last-verified time, and evidence/receipt, Project Knowledge/review counts, later linked-domain availability, compact destination/transfer attention, specified-future local Project-files/Vault/reconciliation attention, and only the actions that the current feature gate allows. |
 | Allowed actions | Open or change Project; inspect re-entry; open Project Knowledge or the knowledge-aware command route; later inspect entitled Organization/Team domains; explicitly capture the current View or choose exact Views; restore a chosen Working Set; open Project export/destinations; where supported, browse Project files or open the local Project Vault; open the phase-gated Run workspace. |
 | Identity and route | The workbench shows Project, named space, and backing Profile separately. It uses the already resolved Browser Context; opening it never creates an origin-to-space rule, changes the current Window's space/Profile, or re-routes the current View. |
 | Preserved data | Project records and receipts remain Runtime-owned. Sidebar width, whether the workbench is open, and its placement are View state only. |
@@ -43,9 +43,11 @@ extension to be installed.
 - **No active Project** — ordinary browsing remains available. The workbench
   offers Project Home; it does not infer a Project from tabs, history, sites,
   accounts, or page text.
-- **Bound Project workbench** — shows only Runtime-confirmed Project facts:
+- **Bound Project workbench** — shows Runtime-confirmed Project facts:
   objective, re-entry status, safe counts, the latest relevant local receipt,
-  Project Knowledge/review-needed count, and the next explicit action. A page
+  Project Knowledge/review-needed count, and the next explicit action. Derived
+  attention names its source, last verified time, and evidence; an
+  agent-reported completion remains an unverified claim, not a result. A page
   body is not read merely because its View is active.
 - **Project Knowledge** — opens [16](16-project-knowledge.md) with the current
   Project. It can show durable counts and review-needed status, but it never
@@ -104,6 +106,12 @@ extension to be installed.
   form values, or page state.
 - Browser core and Runtime validate independently. A native confirmation may
   say **Saving** while pending, never **Saved** before a Runtime receipt.
+- The workbench renders the product-owned five-state attention vocabulary; it
+  does not invent a local `blocked` state. A blocked, stale, or unavailable
+  source carries its concrete reason under `decision required`, and a Run is
+  `result ready` only after the Runtime confirms its terminal outcome and
+  validates the required addressable Change Set or Artifact receipt against
+  the expected revision and policy.
 - No ambient assistant, page summarizer, model call, egress, or Run starts
   from opening the workbench. A future scoped **Ask Dunton** interaction lives
   in [17d](17d-native-run-workspace-and-review.md) and keeps the Project and

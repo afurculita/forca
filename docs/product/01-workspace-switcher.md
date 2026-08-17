@@ -22,6 +22,15 @@ surface: platform
 ✓ result ready
 ```
 
+These are the only Project attention icons. Their normative meaning, evidence,
+and recovery rules live in
+[Re-entry Brief and Attention Inbox](04-reentry-brief-and-attention-inbox.md).
+A blocked or unavailable source renders its concrete reason and last verified
+time within `! decision required`—`unverified since <time>` where applicable—
+not as a sixth state. `✓ result ready` requires a Runtime-confirmed terminal
+Run outcome and an addressable Change Set or Artifact with a receipt validated
+against the expected revision; an agent completion claim does not qualify.
+
 Badges should aggregate rather than show noisy counts unless expanded.
 
 ## Switching behavior

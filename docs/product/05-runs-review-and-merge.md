@@ -172,6 +172,12 @@ resolutions.
 
 A Run should survive UI closure. Supported runtimes can reconnect through native session IDs; otherwise Dunton retains enough state to show that the external session is detached or unrecoverable.
 
+Reconnecting an exact, still-live Run after UI closure restores observation of
+that Run; it is not a retry. Retrying a completed, failed, cancelled, or
+blocked Run creates a new bounded Run proposal for the same safe scope with a
+freshly frozen base revision where one applies. It never resumes or retargets
+the historical Run.
+
 For a Coding Run, a missing checkout/worktree/host detaches or blocks its
 Runtime-local attachment without changing its durable Environment, logical
 target, or frozen base revision. A replacement is selected explicitly for a new

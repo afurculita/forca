@@ -38,8 +38,8 @@ Result: proposed draft and local Change Set; save remains separately confirmed
 | Approved | Runtime issued a scoped, time-bounded grant. | Grant id, decision, scope snapshot, expiry, audit receipt. | Start/observe Run; revoke before execution where feasible. | Runtime authority | Announce approval and expiry; receipt is navigable. |
 | Denied | Person or policy rejects request. | Selection/question and deny receipt; no egress/execution. | Edit scope and create a new request, or close. | Runtime authority | Explicitly state “nothing was sent.” |
 | Expired | Clock reaches expiry before or during authorization. | Original request, expiry receipt; no new authority. | Re-review and approve a new grant. | Runtime authority | State expiry and focus the Re-review action. |
-| Revoked | Person cancels/revokes an active grant. | Receipt, completed outputs, remaining selection. | Runtime cancels pending work; retry requires a new grant. | Runtime Run manager | Confirm revocation and any already-completed effect. |
-| Dispatch failure | Executor cannot start after approval. | Grant receipt, selection, question; no unreported egress. | Retry only with a still-valid grant if no execution/egress occurred; otherwise re-review. | Runtime gateway | Explain whether anything was sent; no automatic replay. |
+| Revoked | Person cancels/revokes an active grant. | Receipt, completed outputs, remaining selection. | Runtime cancels pending work; any retry is a new bounded Run proposal with a new grant. | Runtime Run manager | Confirm revocation and any already-completed effect. |
+| Dispatch failure | Executor cannot start after approval. | Grant receipt, selection, question; no unreported egress. | Create a new bounded Run proposal and re-review/grant; never automatically replay or resume the failed dispatch. | Runtime gateway | Explain whether anything was sent; no automatic replay. |
 | Completed receipt | Run ended, succeeded or failed. | Actor, Resources, provider/model actually used, budget result, timestamps, result reference. | Open review, inspect receipt, or create a new Run. | Runtime audit | Receipt is structured, searchable, and announced. |
 
 ## Non-negotiable rules
@@ -56,6 +56,10 @@ Result: proposed draft and local Change Set; save remains separately confirmed
 - Approval authorizes execution only. An output is a draft/Change Set; saving
   to the local Project is handled on page 32. No provider external write is in
   this flow.
+- A terminal Run receipt is not Project-attention `result ready` by itself.
+  That state appears only after Runtime confirmation plus the validated,
+  addressable Change Set or Artifact receipt for the expected revision and
+  policy.
 
 ## Cross-references
 

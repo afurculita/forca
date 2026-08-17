@@ -22,6 +22,8 @@ An ambitious long-term target is under fifteen seconds for well-maintained Proje
 - Re-entry Brief actions taken versus dismissed.
 - Attention items accepted, snoozed, or dismissed.
 - Runs started, completed, reviewed, and merged.
+- The evidence-first review premise is falsified if a transcript-first control
+  reaches parity on time to decision without added reversals.
 - External actions rejected during preview.
 - Projects reaching Done or a meaningful milestone.
 - Local Runtime installation and sustained use.

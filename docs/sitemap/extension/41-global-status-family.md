@@ -15,6 +15,10 @@ The global status family is the small, stable vocabulary a Dunton host may
 show on open or in its chrome. It describes platform health without treating
 the browser, a provider, or a legacy cloud service as the source of truth.
 It does not replace the precise in-flow result on [40](40-errors-resilience.md).
+Its global health severities are not a second Project-attention icon system:
+when a policy block appears in Project attention, it renders as its concrete
+reason under `decision required` according to
+[product/04](../../product/04-reentry-brief-and-attention-inbox.md).
 
 Every status has a **severity**, an **owner**, and an **effect**. The same
 fault must not look healthy in one surface and blocking in another.
@@ -25,8 +29,8 @@ fault must not look healthy in one surface and blocking in another.
 | `notice` | Non-blocking fact: update available, optional executor absent, or no Project bound. | Keep the relevant local flow usable. | State the fact and optional next step. |
 | `degraded` | A capability is temporarily unavailable but local Project work remains safe. | Disable only that capability. | “Runs unavailable; capture and re-entry still work.” |
 | `action_required` | User must repair pairing, storage, policy, or a migration before a scoped capability can proceed. | Block that capability, not unrelated Project reads. | State the exact repair path. |
-| `blocked` | Local policy or grant deliberately refuses a request. | Do not offer a disguised retry. | “This request is not permitted.” |
-| `recovering` | Runtime is checking, migrating, or resuming a durable operation. | Show bounded progress and last confirmed state. | “Checking local Project…”. |
+| `blocked` | Local policy or grant deliberately refuses a request. | Do not offer a disguised retry. In Project attention it is a reason under `decision required`, not a sixth icon state. | “This request is not permitted.” |
+| `recovering` | Runtime is checking or migrating a durable operation, or reconnecting the exact still-live Run. | Show bounded progress and last confirmed state; never imply that a terminal Run resumed. | “Checking local Project…”. |
 
 ## Status matrix
 
@@ -47,7 +51,7 @@ fault must not look healthy in one surface and blocking in another.
 | `provider_not_configured` | notice | Optional executor is not installed/configured. | Capture/re-entry and other local work. | User chooses/configures an executor when needed. |
 | `provider_rate_limited` | degraded | Executor has declared a safe retry time. | Existing Run review; no dispatch on that route. | Provider/time; no manual hammering. |
 | `run_active` | healthy | Durable Run continues in the Runtime. | Reopen/review/cancel according to its grant. | Runtime. |
-| `run_attention_required` | action_required | Run needs a decision after failure, expiry, cancellation, or result validation. | Review of its durable state. | User chooses retry, new grant, or discard. |
+| `run_attention_required` | action_required | Run needs a decision after failure, expiry, cancellation, result validation, or an unverifiable source fact. | Review of its durable state with reason and last verified time. | User may propose a new bounded retry, request a new grant, or discard; it never resumes a terminal Run. |
 
 ## Rendering rules
 

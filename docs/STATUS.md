@@ -16,6 +16,9 @@ architecture documented; per-browser UI validation ongoing
 - Portable folder/package format.
 - Native Runtime for files, Git, local models, background work, and agent runtimes.
 - Resident Project Steward plus isolated Worker Runs.
+- Project attention is an accepted, derived Project-local presentation of
+  named facts—not a durable task/agent state or authority. Its five-state,
+  freshness, evidence, and recovery rules add no implementation-queue item.
 - Provider integrations through MCP, ACP, native SDKs/protocols, or explicit projections.
 - Provider conversations are first-class Project Resources and tab-capable
   Browser Views; provider Projects remain explicit bindings/projections, not
@@ -125,6 +128,7 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` now models Profile-backed/disposable/restricted contexts and RoutePlan resolution; no host implementation exists |
 | Named browsing spaces, Profile isolation, identity-stable Windows, safe link handoff, and Glance | [product/09](product/09-browser-contexts-and-routing.md), [Glance charter](features/glance/README.md), ADR-0012 | spec only — real-host proof is still required for persistent/private contexts, Window containment, Profile loss, extension-created Views, and Glance restore |
 | Shared Project UI | [product/11](product/11-project-workbench.md), [browser workbench](sitemap/browser/17-project-workbench-copilot.md) | drafted — `packages/ui/src/project-surface-contracts.ts` defines the host-neutral Project-surface seam; no shared components or adapters exist yet |
+| Project attention and evidence-led review presentation | [product/04](product/04-reentry-brief-and-attention-inbox.md), [product/05](product/05-runs-review-and-merge.md), [browser Project Home](sitemap/browser/03-new-tab-project-home.md) | specified — the vocabulary, freshness, evidence floor, and retry presentation are accepted; no attention projection, Run/review UI, or Runtime support exists yet |
 | Site Lenses (first-party reader and discussion adapters) | ADR-0016, [architecture/11](architecture/11-site-lenses.md) | specified, gated — no code; begins only after Sweep and uses an explicit, read-only host-local projection rather than ambient page access |
 | Domain model package | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/domain/` README only |
 | Dunton Browser core | ADR-0001, [architecture/07](architecture/07-browser-first-platform.md) | spec only — `apps/browser/` is an architecture-boundary README; native shared-Project-UI parity is specified but unimplemented |

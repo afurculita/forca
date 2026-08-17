@@ -1,35 +1,46 @@
 ---
-title: Project Attention, Run Portfolio, and Review Packets
+title: Project Attention and Review Packets
 type: rfc
 surface: platform
-status: draft
+status: accepted-through-amendments
 date: 2026-08-17
-review: claude-review-requested
-series: RFC-0002
+review: claude-accepted-with-amendments-applied
+series: RFC-0003
 ---
 
-# RFC-0002: Project Attention, Run Portfolio, and Review Packets
+# RFC-0003: Project Attention and Review Packets
 
-> **Status:** Draft — decision requested. This is a review-first product
-> proposal. It does not change the Project / Profile / View / Run model,
-> portable schema, implementation queue, Runtime API, authority contract, or
-> surface layout. An accepted ADR and any corresponding contract work would be
-> required before implementation.
+> **Disposition:** Accepted through the 2026-08-17 amendments to
+> [Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md)
+> and [New Tab Project Home](../sitemap/browser/03-new-tab-project-home.md).
+> This RFC is retained as review history; those owning product and sitemap
+> contracts control if they differ. No ADR-0024 was created: no authority
+> boundary changed; [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md)
+> and the [workbench layout variants](../sitemap/browser/_project-workbench-layout-variants.md)
+> retain the relevant boundary and layout content. This disposition does not
+> add feature-queue membership, a Runtime API, a portable-schema change, or a
+> new surface-layout commitment.
 
-## Decision requested
+> **Numbering note:** An independently tracked RFC-0002 already covers observed
+> external agent sessions. This document was reviewed as RFC-0002 before that
+> collision was discovered and is now RFC-0003; the review disposition is
+> unchanged.
 
-This RFC asks reviewers to select a coherent small package, rather than adopt
-Cursor's surface wholesale.
+## Decision disposition
 
-| Decision | Options | Recommendation |
+Claude accepted a coherent small package rather than Cursor's surface wholesale.
+
+| Decision | Accepted choice |
 | --- | --- | --- |
-| 1. First attention surface | **A.** Project-local attention and Resume refinement; **B.** immediate cross-Project `Needs you` view; **C.** persistent agent/fleet desk | **A** |
-| 2. Result detail | **A.** evidence-first review packet above the existing detailed Run review; **B.** transcript-first completion; **C.** a new independent approval system | **A** |
-| 3. Agent/session model | **A.** a bounded Run or labelled external-session evidence; **B.** a durable global agent object | **A** |
-| 4. Visual feedback | **A.** later explicit screenshot/region annotation research; **B.** immediate DOM/component-aware targeting; **C.** no visual-feedback exploration | **A**, then evaluate B only after proof |
-| 5. Parallelism | **A.** one clear Run first; deliberate parallel views only after demand and isolation proof; **B.** multi-agent tiles/grid in the first experience | **A** |
+| 1. First attention surface | **A.** Project-local attention and Resume refinement. |
+| 2. Result detail | **A.** Evidence-first review packet above the existing detailed Run review. |
+| 3. Agent/session model | **A.** A bounded Run or labelled external-session evidence. |
+| 4. Visual feedback | **A.** Later explicit screenshot/region annotation research; evaluate code-aware targeting only after proof. |
+| 5. Parallelism | **A.** One clear Run first; deliberate parallel views only after demand and isolation proof. |
 
-**Proposed package:** 1A, 2A, 3A, 4A, and 5A.
+The durable attention vocabulary, evidence floor, staleness behavior, and
+provenance precedence now live in the owning
+[Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md).
 
 ## Context
 
@@ -66,7 +77,7 @@ does not reliably answer those questions. Conversely, a global task dashboard
 would conflict with Dunton's calm browser-shaped daily experience, Project
 boundaries, and current delivery order.
 
-## Proposed direction
+## Accepted direction
 
 ### 1. Project attention is a derived read model, not a new object
 
@@ -84,20 +95,19 @@ derived presentation of existing Project/Run/receipt facts. It names:
 It is not a fifth core primitive, a global task record, an automatic browser-
 history event, model context, or proof that an agent has authority.
 
-The initial state vocabulary should refine existing Dunton concepts rather
-than create a parallel taxonomy:
+The accepted presentation uses the existing five Project Home states:
+`quiet`, `monitoring`, `working`, `decision required`, and `result ready`.
+`blocked` is not a sixth state; it is a reason rendered under `decision
+required`. A source that can no longer be verified visibly degrades to
+`decision required — unverified since <time>` rather than persisting as
+confident `working` or `monitoring`.
 
-| Execution fact | Attention presentation | Meaning |
-| --- | --- | --- |
-| No relevant change | `quiet` | Nothing needs a person now. |
-| Routine passive observation | `monitoring` | A fact is being watched; it is not a call to action. |
-| Run in a confirmed active lifecycle | `working` | Progress exists; it should not steal focus. |
-| Run/policy/recovery cannot advance | `decision required` or `blocked` | The exact blocker and scope are visible. |
-| Result/Change Set is ready | `result ready` | The result is ready for evidence-led review, not implicitly accepted. |
-
-`Execution fact` and `attention presentation` remain distinguishable. For
-example, a completed Run may be `result ready`; it is not therefore merged,
-approved, or externally committed.
+`result ready` requires Runtime-confirmed termination plus an addressable
+Change Set or Artifact with a receipt validated against the expected revision.
+Agent-reported completion remains an unverified claim. Conflicting facts obey
+the provenance-tier rule in the owning attention document: a lower tier never
+overrides a higher tier, and genuine disagreement remains visible as a
+discrepancy.
 
 ### 2. A review packet improves the existing Run/Change Set experience
 
@@ -116,13 +126,17 @@ Every packet must show:
 4. **Uncertainty** — failures, skipped validation, unsupported claims, stale
    context, blocked steps, or remaining risk.
 5. **Next decision** — inspect, accept a reviewed local change, request a
-   revision through a new bounded Run proposal, retry the same safe scope,
-   discard, or resolve a dedicated policy/recovery flow.
+   revision through a new bounded Run proposal, create a retry proposal with
+   a freshly frozen base revision, discard, or resolve a dedicated
+   policy/recovery flow.
 
 The packet must clearly distinguish `agent-reported`, `Runtime-confirmed`, and
-`human-confirmed` evidence. An `Approve`-like action can only accept the
-already available local Change Set; it cannot silently publish, merge,
-deploy, send, or exercise an external write.
+`human-confirmed` evidence. An `Approve`-like action appears only after
+Runtime revision and policy validation and can only accept the already
+available local Change Set; it cannot silently publish, merge, deploy, send,
+or exercise an external write. A retry is never resumption: it is a new
+bounded Run proposal with fresh scope/policy review and a freshly frozen base
+revision where one applies.
 
 ### 3. Keep ordinary browsing quiet and deep work reachable
 
@@ -147,6 +161,8 @@ An integration can later contribute an explicitly bound, source-labelled
 session observation: status, timestamp, confidence, output reference, and
 attention reason. It must not silently become a complete Dunton Run or gain
 Project, local-file, browser, credential, egress, or external-write authority.
+If its source cannot be reverified, it degrades visibly to an unverified
+decision-required item rather than presenting stale progress as current.
 
 This preserves the direction in [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md):
 Dunton owns Project context, orchestration, permission, provenance, and
@@ -248,12 +264,17 @@ Projects and, where possible, use more than one agent.
 | --- | --- | --- |
 | Can a person orient quickly? | They identify objective, state, evidence, and next action without opening the transcript. | Measure time to first meaningful action after re-entry. |
 | Does a packet improve review? | Decisions are faster without more reversals or missed uncertainty. | Track request-changes, post-accept reversal, and explicit uncertainty inspection. |
-| Are states trustworthy? | People can distinguish working, blocked, decision-required, and result-ready. | Track shown-state versus Runtime-confirmed-state mismatch. |
+| Are states trustworthy? | People can distinguish `working`, `decision required` (including a concrete `blocked` reason), and `result ready`. | Track shown-state versus Runtime-confirmed-state mismatch. |
 | Does attention stay calm? | Routine updates are ignored without critical items being missed. | Track dismissal, snooze, stale attention, focus-interruption complaints, and false positives. |
 | Is cross-Project aggregation warranted? | It shortens orientation for multi-Project users without dashboard pressure. | Compare it against Project-local Resume before adopting it. |
 | Is visual feedback worth the authority cost? | A captured frame/pin makes feedback meaningfully less ambiguous. | No page/model/egress authority may be inferred from annotation alone. |
 
-## Questions for Claude and other reviewers
+**Explicit falsifier:** if a transcript-first presentation reaches parity on
+time-to-decision without increasing reversals, the premise that an evidence-
+first review packet is more useful is falsified. Do not advance the packet as
+an accepted product refinement on preference alone.
+
+## Review record and remaining validation questions
 
 1. Does the proposal preserve the existing Project / Profile / View / Run
    distinction, especially when an external agent session is shown?
@@ -261,8 +282,8 @@ Projects and, where possible, use more than one agent.
    explicit source/precedence model before prototype work?
 3. Does the review-packet proposal fit the existing Change Set and receipt
    grammar without creating a second approval path?
-4. Which of the five decision choices should be selected now, deferred, or
-   rejected—and why?
+4. Do the accepted five choices remain sufficiently bounded after the owning
+   product documents absorb the durable vocabulary?
 5. What is the minimum evidence standard before an attention item may say
    `result ready` or a review packet may offer a local acceptance action?
 6. Are the focus, accessibility, and privacy guardrails sufficient for a

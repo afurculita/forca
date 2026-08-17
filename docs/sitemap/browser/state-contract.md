@@ -26,6 +26,7 @@ requires.
 | `availability` | Whether the privileged Project UI can reach a compatible Runtime. In this host the Runtime is embedded rather than paired, so `unpaired` is not a valid value; `unavailable`, `incompatible`, and `recovering` are. |
 | `profile` | The backing Profile derived from the active Window's Context, shown in browser chrome by name **and** icon — never color alone. It is long-lived storage and identity, never a Project or independent `activeProfile` truth source. |
 | `project` | `none`, `selected`, `missing`, or `archived`. For an active browser View, its Project association is derived from the Window Context; a Project surface cannot retarget that Window. The portable Project record is canonical and never holds browser credentials or storage. |
+| `attention` | Derived Project-local attention for Project Home, the switcher, and workbench entry: exactly `quiet`, `monitoring`, `working`, `decision required`, or `result ready`. Its source fact, reason, last verified time, and evidence/receipt are explicit. The canonical meaning, provenance precedence, staleness rule, and evidence floor are owned by [product/04](../../product/04-reentry-brief-and-attention-inbox.md); `blocked` renders as a reason under `decision required`, never as a sixth state. |
 | `project_surface` | `home`, `rail`, `workbench`, `command`, `knowledge`, `knowledge-domains`, `publication-review`, `export-destinations`, `vault`, `capture-confirmation`, `source-tray`, `run-review`, `activity`, or `settings`. Placement is View state; every Project operation still uses the Runtime and has no direct Profile/page handle. |
 | `knowledge` | Project Knowledge Library state: query/filter, selected existing records, index availability, and counts for source/accepted/proposed/review items. It is a read model over Project records, never a global memory pool or hidden model context. |
 | `knowledge_command` | `idle`, `local-search`, `needs-disambiguation`, `change-preview`, `review-required`, `awaiting-grant`, `thread-running`, `confirmed`, `conflict`, `failed`, or `unavailable`, with explicit Project, scope, candidate source IDs/revisions, intended durable effect, and recovery. Input and unsubmitted drafts are View-local; this field is never a generic knowledge-write authority. |
@@ -171,8 +172,12 @@ explicit user action OR incoming link / OS / protocol event
   Code/AHP adapter remains unavailable until its separate reopening gate is
   met; it cannot supply an alternate file, Changes, terminal, Agent Desk, Run,
   or browser-authority path.
-- A retry repeats only the same bounded request. It never widens the target,
-  the payload, the permission, or the egress.
+- A non-Run retry repeats only the same bounded request. It never widens the
+  target, the payload, the permission, or the egress. A Run retry is instead a
+  new bounded proposal for the same safe scope, with policy rechecked and a
+  fresh base revision where applicable; it never resumes or retargets the
+  historic Run. Reconnecting the exact still-live Run is distinct and visibly
+  labelled as such.
 - A Resource's portable provenance never contains a Profile, Browser Context,
   space, or Window identifier. After a successful Runtime receipt, Browser
   Core may retain an opaque local `ResourceSpaceOrigin` only to offer an

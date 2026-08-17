@@ -35,7 +35,10 @@ behavior generalized to durable Projects — and the place where "instant" and
   restore it, continue. No picker, prompt, or identity announcement.
 - **Attention states** — icon states `○ quiet`, `◔ monitoring`, `● working`,
   `! decision required`, `✓ result ready`, aggregated rather than shown as
-  noisy counts unless expanded.
+  noisy counts unless expanded. These are the only icon states: `blocked` is a
+  concrete reason under `decision required`, and an unverifiable source
+  visibly becomes `decision required — unverified since <time>` rather than
+  remaining `working`, `monitoring`, or `result ready`.
 - **Several spaces** — a Project with more than one space shows the
   last-active target or an explicit default. The person can choose another
   labelled space; the switcher never hides the choice behind a bare Project
@@ -80,6 +83,11 @@ or extensions. Attention badges must not become a notification rail.
   counts, or the rail becomes a notification centre.
 - **Von Restorff Effect** — `! decision required` must be the state that breaks
   the pattern. If every state is decorated, none of them signal.
+
+The canonical attention evidence and provenance rules are in
+[product/04](../../product/04-reentry-brief-and-attention-inbox.md). The
+switcher presents that derived state; it never promotes an agent claim into a
+result or resolves a discrepancy itself.
 
 ## Open challenges
 

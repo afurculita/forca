@@ -100,7 +100,7 @@ Dunton for Chrome (MV3)          Dunton Runtime (native service)      Providers
 │  compact · tray ·      │  ②   │  guards · canonical URL ·      │   │ Ollama      │
 │  question · progress   │ ⇄NM  │  excerpt · hash · provenance   │   │ (default ⑤a)│
 │ Side panel  review ⑥  │       │ Run manager                ④  │   ├─────────────┤
-│  save confirm      ⑦  │       │  durable · resumable           │   │ Harnesses   │
+│  save confirm      ⑦  │       │  durable · live-reconnectable  │   │ Harnesses   │
 │ Review page       ⑥b  │       │ Agent gateway              ⑤  │ → │ Claude Code/ │
 └────────────────────────┘       │  providers · credentials ·     │   │ Codex (⑤b)  │
                                  │  egress · prompt assembly      │   └─────────────┘
@@ -149,7 +149,7 @@ Synthesis record in the Project (DPPS-portable, prefixed id `syn_…`):
 | --- | --- |
 | Tab extraction fails | Skip with URL-only stub citation; sweep proceeds; per-source retry in tray |
 | Model output malformed | Structured `invalid_result`: error state, re-run/switch-provider offered, no save control rendered |
-| Run fails / times out | Tray + question preserved verbatim; Retry + provider switch; Run manager owns resumption |
+| Run fails / times out | Tray + question preserved verbatim; Retry or provider switch creates a new bounded Run proposal for the same safe scope, with policy rechecked and a fresh base revision where applicable; the terminal Run never resumes or retargets |
 | Browser closes mid-Run | Run continues in Runtime; side panel surfaces it on reopen |
 | Save fails / Runtime down | Draft retained locally with explicit Retry; never background replay; Runtime health indicator per MVP recovery flow |
 

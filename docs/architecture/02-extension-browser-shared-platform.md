@@ -121,7 +121,7 @@ Share aggressively:
 - persistence and sync client;
 - commands;
 - search and resource graph;
-- memory and attention;
+- memory and derived attention read models;
 - Project Home, re-entry, capture/context-selection, workbench, agent/Run
   review, health, activity, and recovery UI primitives;
 - design system;

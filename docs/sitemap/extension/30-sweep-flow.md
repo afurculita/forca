@@ -23,15 +23,17 @@ repeats egress or a local merge.
 | Capturing | Selected pages become Resources. | Per-source completion/failure state and selection. | Cancel remaining; retry named failures later; partial result remains visible. | Runtime capture pipeline | Announce aggregate plus per-source details on demand. |
 | Executing | Gateway uses the grant’s executor/model. | Immutable inputs, actual provider/model, progress events, audit start. | Cancel/revoke; detach HUD; open side panel. | Runtime gateway | Do not expose false percentage; announce meaningful stages. |
 | Reconnecting | Extension/browser reopened while Run continues. | Run id and durable state. | Reattach to status, inspect receipt, or cancel if eligible. | Runtime Run manager | Explain that work continues locally/under its grant. |
-| Needs attention | Partial capture, timeout, gateway failure, or malformed result. | Inputs, completed outputs, failure code, receipt. | Retry/new grant, change selection, or open details; no background replay. | Runtime gateway | Error says what remains safe and what did not occur. |
-| Ready for review | Valid structured draft returned. | Draft, citations, open questions, provenance, Run receipt. | Open side panel/full Project page; discard draft; re-run is a new Run. | Runtime Run manager | Announce readiness with citation/uncited count. |
+| Needs attention | Partial capture, timeout, gateway failure, malformed result, or an unverifiable source fact. | Inputs, completed outputs, failure code, receipt, and last verified time. | Create a new bounded Run proposal/new grant, change selection, or open details; no background replay or Run resumption. | Runtime gateway | Error says what remains safe and what did not occur. |
+| Ready for review | Valid structured draft returned. | Draft, citations, open questions, provenance, Run receipt. | Open side panel/full Project page; discard draft; re-run is a new Run. This is not Project-attention `result ready` until the product evidence floor is met. | Runtime Run manager | Announce readiness with citation/uncited count. |
 | Cancelled/revoked | Person or policy ends Run. | Completed capture/output, cancellation receipt. | Review completed data if any; new attempt needs new grant. | Runtime Run manager | State whether execution/egress had already started. |
 
 ## Rules
 
 - Progress belongs to a Run id, not to the current tab or HUD instance.
-- Cancellation and browser close do not create an automatic retry. An external
-  retry needs a valid fresh or still-unspent grant, otherwise re-review.
+- Cancellation and browser close do not create an automatic retry. A retry is
+  a new bounded Run proposal with policy rechecked and a fresh base revision
+  where applicable; it returns to grant review rather than resuming or
+  retargeting the historic Run.
 - Invalid structured output enters Needs attention and has no save action.
 - Compact HUD status must never replace the side-panel review or hide a
   material failure.

@@ -54,7 +54,7 @@ safe action. A row never reports only color and never offers a speculative
 | Egress routes | Local route and explicitly configured remote routes described separately. | Remote network unavailable, endpoint rejected, egress blocked by policy. | Diagnose route or request scoped grant; never enter credentials in a host UI. |
 | Executors/providers | Installed local executor/version; optional remote executor availability. | Not configured, unauthenticated, rate limited, invalid response. | Open executor setup/diagnostic; choose another route only on a new Run. |
 | Later destinations | Each Destination Binding names target, adapter/mapping, last receipt, and pause state. | Connection revoked, target moved/deleted, mapping capability changed, drift/conflict, partial delivery. | Open the exact plan/receipt; reconnect, rebind, inspect, pause, or retire—never a global sync toggle. |
-| Run recovery | No stranded Runs, or active durable count is shown. | Attention required after timeout, cancellation, result validation, or recovery. | Open the exact Run; user chooses retry/cancel/discard. |
+| Run recovery | No stranded Runs, or active durable count is shown. | Attention required after timeout, cancellation, result validation, recovery, or an unverifiable source fact. | Open the exact Run; reconnect only if it is still live, otherwise propose a new bounded retry with fresh revision/policy checks, cancel, or discard. |
 | Activity/audit | Local receipt store readable. | History unavailable/corrupt or retention action pending. | Open details; run explicit repair. |
 | Updates | Host and Runtime compatibility known. | Update available, compatibility block. | Update named component; no silent protocol downgrade. |
 

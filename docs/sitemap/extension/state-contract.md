@@ -15,6 +15,7 @@ Runtime state rather than a collection of independent screens.
 | --- | --- |
 | `availability` | Whether the extension can reach a compatible, paired Runtime; never inferred from a stale UI cache. |
 | `project` | `none`, `selected`, `missing`, or `archived`; the portable Project record is canonical. |
+| `attention` | Derived Project-local attention for Home, re-entry, and later Run review: exactly `quiet`, `monitoring`, `working`, `decision required`, or `result ready`. It names source fact, reason, last verified time, and evidence/receipt. The canonical vocabulary, staleness rule, provenance precedence, and evidence floor are owned by [product/04](../../product/04-reentry-brief-and-attention-inbox.md); `blocked` is a reason under `decision required`, not a sixth attention state. |
 | `window_binding` | `unbound`, `bound`, or `stale`; it maps this device/window to a Project and is never portable Project identity. |
 | `resource_or_set` | The selected Resource(s) or Working Set, with count and safe summary only; a browser tab is not durable data. |
 | `knowledge` | Project Knowledge Library state: query/filter, selected existing records, index availability, and source/proposed/accepted/review counts. It is a Project read model, not live page context or a global memory pool. |
@@ -69,8 +70,12 @@ explicit user action → browser permission (if needed) → Runtime validation
 
 - A local optimistic row may say **Saving**, never **Saved**.
 - A Runtime denial/rejection leaves the Project unchanged and names why.
-- A retry repeats only the same bounded request after the person asks again;
-  it never adds tabs, permissions, payload, or egress.
+- A non-Run retry repeats only the same bounded request after the person asks
+  again; it never adds tabs, permissions, payload, or egress. A Run retry is a
+  new bounded Run proposal for the same safe scope, with policy rechecked and a
+  fresh base revision where one applies; it never resumes or retargets the
+  historic Run. Reconnecting the exact still-live Run is distinct and visibly
+  labelled as such.
 - UI restart reloads the Runtime-backed Project and operation state; it does
   not reconstruct authority from a cached panel.
 - Any state involving a future Run must add Run ID, selected Resources,

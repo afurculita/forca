@@ -54,7 +54,7 @@ Profile → Project → View → Run
 - **View:** what is spatially open on this device now.
 - **Run:** who or what is executing a bounded task.
 
-Each Project can have a quiet resident **Steward**. The Steward organizes, monitors, remembers, and creates bounded Worker Runs. Significant Worker Runs are isolated, visible, resumable, and reviewable.
+Each Project can have a quiet resident **Steward**. The Steward organizes, monitors, remembers, and creates bounded Worker Runs. Significant Worker Runs are isolated, visible, reconnectable while live, and reviewable; a terminal retry is a new bounded proposal.
 
 ## Local-first extension
 

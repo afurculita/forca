@@ -53,8 +53,9 @@ security boundary.
 
 Keep the UI transport-light. A local service should own agent process lifetime,
 protocol adapters, permission mediation, event fan-out, diagnostics, and
-resumption. Dunton's extension and Browser can then project the same Run state
-without each surface learning every provider protocol.
+reconnection to exact still-live Runs. A terminal Run retry remains a new
+bounded proposal. Dunton's extension and Browser can then project the same Run
+state without each surface learning every provider protocol.
 
 ### Canonical events with raw evidence
 
