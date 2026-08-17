@@ -4,7 +4,7 @@ section: project-and-profile-context
 status: proposed
 phase: 5
 delivery-sequence: 1
-traces-to: product/11; architecture/07; product/09; ADR-0010; ADR-0012
+traces-to: product/11; architecture/07; product/09; ADR-0008; ADR-0010; ADR-0012; ADR-0022; ADR-0023
 ---
 
 # 17 — Central Project workbench copilot
@@ -30,8 +30,8 @@ extension to be installed.
 | Concern | Contract |
 | --- | --- |
 | Trigger | A person opens the Project sidebar/workbench, invokes its shortcut, opens Project Home, or chooses an explicit capture action. |
-| Visible content | Active Project name/objective, resolved named space and backing Profile, Runtime availability, safe Resource/Working Set/re-entry facts, compact Project Knowledge/review counts, later linked-domain availability, compact destination/transfer attention, specified-future local Vault/reconciliation attention, and only the actions that the current feature gate allows. |
-| Allowed actions | Open or change Project; inspect re-entry; open Project Knowledge or the knowledge-aware command route; later inspect entitled Organization/Team domains; explicitly capture the current View or choose exact Views; restore a chosen Working Set; open Project export/destinations; where supported, open the local Project Vault; open the phase-gated Run workspace. |
+| Visible content | Active Project name/objective, resolved named space and backing Profile, Runtime availability, safe Resource/Working Set/re-entry facts, compact Project Knowledge/review counts, later linked-domain availability, compact destination/transfer attention, specified-future local Project-files/Vault/reconciliation attention, and only the actions that the current feature gate allows. |
+| Allowed actions | Open or change Project; inspect re-entry; open Project Knowledge or the knowledge-aware command route; later inspect entitled Organization/Team domains; explicitly capture the current View or choose exact Views; restore a chosen Working Set; open Project export/destinations; where supported, browse Project files or open the local Project Vault; open the phase-gated Run workspace. |
 | Identity and route | The workbench shows Project, named space, and backing Profile separately. It uses the already resolved Browser Context; opening it never creates an origin-to-space rule, changes the current Window's space/Profile, or re-routes the current View. |
 | Preserved data | Project records and receipts remain Runtime-owned. Sidebar width, whether the workbench is open, and its placement are View state only. |
 | Durable owner | Runtime owns Project reads/writes and receipts. Browser core validates browser-specific targets and owns the native presentation, current View, and permission prompt. |
@@ -64,11 +64,13 @@ extension to be installed.
   [25](25-project-export-and-sync-destinations.md); it never makes a Notion or
   other target look like Project state, starts an export, or exposes an
   account/connector toggle inline.
-- **Specified-future Project Vault attention** — a compact card can name the
-  selected Project's local Vault as clean, changes-detected, review-required,
-  conflicted, or unavailable. It opens [26](26-open-project-vault.md); it
-  never launches an editor, accepts external changes, or treats local editing
-  as export, destination mirroring, foreign import, or a sync peer inline.
+- **Specified-future Project files / Vault attention** — a compact card can
+  name the selected Project's local files/Vault as ready, changes-detected,
+  review-required, conflicted, unsupported, or unavailable. It opens
+  [26](26-open-project-vault.md); the workbench can browse one typed named Root
+  result at a time but never receives a raw filesystem handle, launches an
+  editor, accepts external changes, or treats local editing as export,
+  destination mirroring, foreign import, or a sync peer inline.
 - **Explicit current-View capture** — the person chooses capture, sees the
   exact target and effect, and passes browser-core target/permission checks and
   Runtime capture policy before a Resource can be written. The browser may
@@ -107,10 +109,18 @@ extension to be installed.
   in [17d](17d-native-run-workspace-and-review.md) and keeps the Project and
   selected sources visible. The command box can start that handoff but cannot
   bypass it or silently turn a command into a durable knowledge change.
-- A Project Vault is a later local Runtime/Desktop handoff. The workbench can
-  show its typed status and open its dedicated route, but cannot expose a raw
-  filesystem handle, editor process, or unreviewed external change as Project
-  state.
+- A Project Vault and native Project-file read model are later local
+  Runtime/Desktop handoffs. The workbench can show their typed status and open
+  the dedicated route, but cannot expose a raw filesystem handle, editor
+  process, arbitrary path traversal, or unreviewed external change as Project
+  state. Browsing, searching, previewing, comparing, or diffing a file does not
+  make it implicit Run, model, or egress context.
+- The workbench is not a VS Code/AHP Agent Desk. An external agent host cannot
+  appear as a live session, terminal, host-managed Files/Changes view, or an
+  alternate execution/review path here. That integration remains parked under
+  [ADR-0008](../../decisions/ADR-0008-integrate-agent-harnesses.md) and, if
+  reopened, must pass a new host/sitemap decision while preserving ADR-0023's
+  Code Environment and bounded Coding-Run boundaries.
 
 ## Acceptance criteria
 
@@ -152,5 +162,7 @@ without turning browser chrome into a permanent agent panel.
 - [Project export and sync destinations](25-project-export-and-sync-destinations.md)
 - [Open Project Vault](26-open-project-vault.md)
 - [Native Run workspace and review](17d-native-run-workspace-and-review.md)
+- [ADR-0008: Integrate agent harnesses](../../decisions/ADR-0008-integrate-agent-harnesses.md)
+- [ADR-0023: Code Environments and bounded Coding Runs](../../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
 - [Shared platform](../../architecture/02-extension-browser-shared-platform.md)
 - [Extension versus browser capabilities](../../product/06-extension-vs-browser-capabilities.md)

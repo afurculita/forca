@@ -19,13 +19,14 @@ that produces a disconnected copy, nor a generic cloud-sync destination.
 `.duntonproject` remains the convenient archive/transport form of the same
 portable Project.
 
-## One plain entry point, five distinct actions
+## One plain entry point, six distinct actions
 
 Project Home and the workbench put these actions together without blurring
 their meaning:
 
 | Person action | What happens |
 | --- | --- |
+| **Browse Project files** | Opens Dunton's typed, Project-scoped tree/listing, search, preview, comparison, and precise unsupported/recovery state for one named location. |
 | **Open project folder** | Opens the canonical local Vault in the system file manager. |
 | **Open in editor** | Hands a chosen file or the Vault to an installed local editor; it grants no cloud/model access. |
 | **New note** | Creates a normal Project note that remains useful as Markdown outside Dunton. |
@@ -36,6 +37,56 @@ The command box can recognize `open vault`, `new note`, `show file changes`,
 and `adopt this note` as typed local intents. It still does not let natural
 language bypass Project policy or a semantic-change review.
 
+## Work with Project files without leaving Dunton
+
+**Browse Project files** is the ordinary in-Dunton answer to “what is in this
+Project, and what changed?” It is not a general file manager. Every operation
+is resolved as:
+
+```text
+Project + named Root/location + relative path + requested read capability
+```
+
+The Runtime returns typed tree/listing, search, preview, comparison, status,
+or recovery results. The host never receives a raw filesystem handle, arbitrary
+absolute-path traversal, or a broad machine-file grant. A visible location is
+the canonical Project Vault, a named Code Environment attachment, or an
+explicitly attached read-only Root; its label remains visible while browsing.
+
+Listing, searching, previewing, comparing, or diffing a file is local Project
+interaction. It does not add the file to Project Knowledge or Memory, a model
+prompt or cloud payload, a Run, or an agent filesystem grant. **Use in this
+Run** remains an explicit later selection through the Source Tray, Run Grant,
+and egress review.
+
+### Initial content and search boundary
+
+The first native surface supports typed tree/listing, literal text and glob
+matching within one named Root, UTF-8 text preview within a visible byte cap,
+bounded raster-image preview, and a simple text comparison/diff. PDF,
+notebook, office, archive, binary, unsupported-encoding, and over-cap text
+files show a named **Unsupported preview** card with their location, relative
+path, type/size, and reason. It offers only safe existing handoff, reveal, or
+recovery actions; it does not parse, embed, or send the content to a model.
+
+The first slice promises no full-text index, semantic or regular-expression
+search, cross-Root/cross-Project result set, ranking, or persisted search
+corpus. Each later parser or rich renderer needs its own containment and
+threat-model review.
+
+### Keep three kinds of change distinct
+
+| Change source | What stays visible | Action grammar |
+| --- | --- | --- |
+| Code working-tree or bounded Run | Environment, attachment, Root, base revision, worktree/branch, and originating Run or observed external source. | Inspect diff, validate, review Change Set, merge, discard, or open in a supported editor. |
+| External Vault file change | Vault Root, relative path, last accepted base, observed local state, and reconciliation classification. | Compare, adopt, keep external, resolve conflict, restore, relink, or explicitly delete. |
+| Project semantic Change Set | Project record, expected revision, sources, actor/Run, and policy outcome. | Accept, edit, reject, defer, supersede, or resolve conflict. |
+
+These do not share a generic **Accept** action. A changed file is never
+silently attributed to an agent: a person or unknown local program remains an
+observed external source unless a separate reviewable attribution record proves
+otherwise.
+
 ## What works well in another editor
 
 The everyday file experience favors ordinary Markdown, attachments, relative
@@ -43,6 +94,12 @@ links, and conventional folders. A note can be opened in Obsidian, VS Code,
 or a plain editor; files remain visible in Finder and work naturally with Git.
 Unknown editor settings and common Markdown metadata are preserved wherever
 possible instead of being erased to make Dunton look tidy.
+
+That is deliberately an editor-generic handoff, not a VS Code or Agent Host
+Protocol integration: it does not pair with an editor Window, import a terminal
+or session, select Project context for an agent, or grant filesystem, model,
+credential, browser, or egress authority. The distinct VS Code/AHP proposal is
+parked by [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md).
 
 For a clean edit to a known note or declared low-risk Markdown Artifact body,
 Dunton quickly updates the file's Project Resource, search index, and activity
@@ -93,6 +150,7 @@ The small Vault health indicator is calm but specific:
 | **Conflict** | Dunton and another program changed the same base. | Compare, merge, keep both, or restore. |
 | **Missing file** | A known file moved or disappeared. | Relink, restore, detach, archive, or explicitly delete. |
 | **Can’t read this file** | Its format/path/version is unsafe or unsupported. | Repair, re-adopt, or leave it external. |
+| **Unsupported preview** | The selected file is outside the bounded native renderer contract. | Reveal/open in a supported editor, recover, or return. |
 | **Vault unavailable / paused** | The root is detached, read-only, or temporarily not watched. | Reconnect or choose a safe root. |
 
 Every transition names the affected relative path, the last accepted revision,

@@ -222,6 +222,14 @@ synchronizing provider data is never implicit.
 
 Dunton must not depend on undocumented two-way synchronization with a consumer provider Project.
 
+**VS Code and Agent Host Protocol (AHP) are not currently Dunton
+integrations.** An ordinary **Open in editor** handoff stays editor-generic: it
+does not select VS Code, create a connection, grant a Project or Run to an
+editor, or make an editor's Profile, Window, session, terminal, or credential a
+Project authority boundary. A future VS Code companion or AHP adapter is
+explicitly parked behind the non-product threat-model and protocol-stability
+gate in [ADR-0008](decisions/ADR-0008-integrate-agent-harnesses.md).
+
 The same rule holds for knowledge and document destinations: a provider or
 Notion page can be an explicit import source or outbound mirror, but it never
 silently replaces Dunton's canonical Project records. See
@@ -230,6 +238,10 @@ silently replaces Dunton's canonical Project records. See
 ## Security principles
 
 - Reading a local file does not imply permission to send it to a cloud model.
+- Native Project-file inspection resolves only through a named Project, Root,
+  normalized relative path, and approved local read capability. It returns
+  typed, bounded results—not an absolute path or raw filesystem handle—and
+  never implies model context, a Run, agent access, egress, or write authority.
 - Secrets remain in an OS credential broker and are used by privileged tools without being shown to a model.
 - Cross-origin browser data retains origin and trust metadata.
 - External writes follow a Draft → Preview → Commit flow unless narrowly pre-authorized.
@@ -258,6 +270,10 @@ silently replaces Dunton's canonical Project records. See
   source editing does not ship until a dedicated Code Root
   write/reconciliation contract specifies its revision, Git, conflict, and
   recovery path.
+- A draft IDE or agent-host protocol cannot become an ambient adapter, a
+  Project authority source, or a substitute native Files, Changes, or Agent
+  Desk surface. The VS Code/AHP exception is hard-gated in
+  [ADR-0008](decisions/ADR-0008-integrate-agent-harnesses.md).
 - Agents receive the least authority required for a Run.
 - Agent-produced research claims carry source citations.
 

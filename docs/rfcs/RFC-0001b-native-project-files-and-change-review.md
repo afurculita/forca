@@ -2,7 +2,7 @@
 title: Native Project Files and Change Review
 type: rfc
 surface: product
-status: draft
+status: accepted-through-adr-amendments
 date: 2026-08-17
 review: claude-accepted-with-corrections-applied
 series: RFC-0001
@@ -10,10 +10,17 @@ series: RFC-0001
 
 # RFC-0001b: Native Project Files and Change Review
 
-> **Review state:** Claude accepted the direction subject to corrections now
-> incorporated. This remains a product-surface proposal, not an accepted
-> layout, feature-queue entry, ADR, or implementation contract. It depends on
-> the accepted model in
+> **Disposition:** Accepted through the 2026-08-17 amendments to
+> [ADR-0010](../decisions/ADR-0010-browser-core-and-shared-ui.md),
+> [ADR-0022](../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md),
+> and [ADR-0023](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
+> This RFC is retained as review history; those ADRs control if they differ. It
+> does not add feature-queue membership, approve a rail layout, or authorize a
+> native source-code editor, VS Code integration, or AHP client. The latter
+> integration remains parked by
+> [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md).
+
+> The accepted model this proposal depends on remains
 > [ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
 
 ## Scope

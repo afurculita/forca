@@ -49,6 +49,18 @@ names its execution Browser Context and Run Grant, and human-Profile access
 also names the specific leased target. Neither a restricted/disposable Browser
 Context nor a Code Environment attachment is an ambient authority substitute.
 
+### Editor and Agent Host boundary
+
+The Run Room is executor-neutral. It can show only the Runtime's typed Run,
+review, validation, and receipt state; it does not turn an editor Window,
+terminal, extension, or live provider session into a Project authority surface.
+In particular, VS Code and the Agent Host Protocol (AHP) are not an approved
+Run host or native Agent Desk integration. An **Open in editor** handoff stays
+an explicit local handoff and gives the editor neither a Run Grant nor selected
+Project context. Any future AHP adapter remains hard-gated by
+[ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md); its live
+changeset is external evidence until normal Runtime review accepts it.
+
 ## Run states
 
 ```text
@@ -80,6 +92,12 @@ The Run Room shows:
 A View may render an Agent Screen: a live browser, terminal, or application
 surface for one Run. It is an observation and control surface, not a security
 boundary or a new canonical Project object.
+
+An Agent Screen must not be used to embed, fork, screen-scrape, or silently
+attach the VS Code workbench or Agents window. That distinct integration is
+parked by [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md), even
+where another approved executor supplies an observable terminal or application
+surface.
 
 Worker-to-Worker handoffs record the sender, recipient, selected context,
 delegated capability, expected outcome, and result. Delegation never broadens

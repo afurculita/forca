@@ -197,11 +197,16 @@ accepted Change Set, merge, or receipt.
 
 ### Deliberately deferred
 
-This ADR does not approve a native Files/Changes interface, workbench rail
-layout, VS Code integration, or Agent Host Protocol adapter. Those proposals
-remain separately reviewable: the native surface in RFC-0001b and the parked
-VS Code/AHP exploration in RFC-0001c. It also does not authorize a generic
-source-code platform, an embedded IDE, or unrestricted filesystem browsing.
+Native Project-scoped list/read/search/preview/compare follows the bounded
+inspection policy in ADR-0022. It is not a code-write capability and it does
+not define a workbench rail layout. This ADR still does not approve native code
+editing, a generic source-code platform, an embedded IDE, VS Code integration,
+or an Agent Host Protocol adapter. The hard-gated VS Code/AHP deferral lives in
+[ADR-0008](ADR-0008-integrate-agent-harnesses.md): neither a Code Environment
+nor a bounded Coding Run authorizes that integration or turns editor/AHP state
+into a Project authority boundary. The Code Root write/reconciliation contract
+remains the required gate for source edits; RFC-0001c remains the retained
+research record.
 
 ## Consequences
 
@@ -239,6 +244,7 @@ source-code platform, an embedded IDE, or unrestricted filesystem browsing.
 ## Related
 
 - [RFC-0001a: Code Environment and Coding Run Model](../rfcs/RFC-0001a-code-environment-and-coding-run-model.md) (review provenance)
+- [RFC-0001c: VS Code and Agent Host Exploration](../rfcs/RFC-0001c-vscode-and-agent-host-exploration.md) (parked research provenance)
 - [ADR-0004: Profile, Project, View, and Run](ADR-0004-profile-project-view-run.md)
 - [ADR-0007: Native Runtime and capability broker](ADR-0007-native-runtime-and-capability-broker.md)
 - [ADR-0008: Integrate agent harnesses](ADR-0008-integrate-agent-harnesses.md)

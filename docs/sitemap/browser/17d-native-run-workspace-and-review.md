@@ -3,6 +3,7 @@ page: 17d-native-run-workspace-and-review
 section: shared-project-ui
 status: supplementary-contract
 authority: supplements-17-project-workbench-copilot
+traces-to: ADR-0008; ADR-0022; ADR-0023
 ---
 
 # 17d — Extension-parity conformance: Run workspace and review
@@ -19,6 +20,17 @@ This page becomes implementable only after the corresponding shared Run,
 consent, egress, citation, Change Set, and receipt gates have passed. Its
 `phase: 5` label describes the browser-host work; it does not advance those
 platform gates or authorize browser automation.
+
+This page owns the **Run-created** branch of native file/change review: a
+bounded Coding Run's diff and validation evidence. It does not turn the Run
+workspace into an unscoped file explorer; ordinary Project-file browsing and
+external Vault reconciliation remain [26](26-open-project-vault.md).
+
+It is not a VS Code window, an AHP client, or an Agent Desk. Under
+[ADR-0008](../../decisions/ADR-0008-integrate-agent-harnesses.md), an external
+agent-host adapter is parked behind its own threat-model and stability gate;
+this page cannot be used to introduce a live session, terminal, host file
+explorer, host Changes view, or a second execution path.
 
 ## State brief
 
@@ -58,6 +70,12 @@ platform gates or authorize browser automation.
 - **Cited result and local review** — output distinguishes source-backed claims
   from unsupported text. A proposed Project write is a Change Set; saving it
   requires a separate human confirmation and records a receipt.
+- **Coding Run diff and review** — when a bounded Coding Run has produced a
+  change, the review names its Code Environment, attachment availability,
+  working Root, frozen base revision, worktree/branch or remote target,
+  originating Run, validation evidence, and exact review path. The person can
+  inspect, validate, review the Change Set, merge, discard, or hand off to a
+  supported editor; it is never an ambiguous Vault **Accept** action.
 - **Knowledge Change Set** — a Run may propose source-linked Memory,
   relationships, tasks, or stale/contradiction flags beside its normal output.
   Each is individually accepted, edited, rejected, or deferred in Project
@@ -85,6 +103,13 @@ platform gates or authorize browser automation.
   revocable.
 - Browser core never exposes raw tabs, pages, cookies, profile storage, or a
   DevTools endpoint to Project UI or a Run.
+- A Coding Run diff is distinct from an observed external Vault change and a
+  semantic Project Change Set. It names its Run and code provenance; the shared
+  review contract determines whether it can be merged or discarded.
+- No external agent host can use this review surface as a back door to a Code
+  Environment attachment, a Run Grant, browser lease, filesystem write, or
+  external write. Any later adapter has to pass ADR-0008's reopening gate and
+  then acquire its own host proof while preserving these named boundaries.
 
 ## Acceptance criteria
 
@@ -117,5 +142,8 @@ separate—not nested or implied—decision.
 - [Run Browser Context](50-run-browser-context.md)
 - [Browser lease grant](51-browser-lease-grant.md)
 - [Brokered browser actions](53-brokered-browser-actions.md)
+- [Open Project Vault and native Project files](26-open-project-vault.md)
+- [ADR-0008: Integrate agent harnesses](../../decisions/ADR-0008-integrate-agent-harnesses.md)
+- [ADR-0023: Code Environments and bounded Coding Runs](../../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
 - [Runs, review, and merge](../../product/05-runs-review-and-merge.md)
 - [Extension HUD](../../features/extension-hud/README.md)

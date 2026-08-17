@@ -21,7 +21,7 @@ Profile is visible, which the extension can only approximate.
 | --- | --- |
 | Trigger | A new tab opens, or the person navigates to Project Home from the sidebar or command bar. |
 | Visible content | Project list with title, objective, safe Resource/Working Set counts, and recent Thread summary where present; each Project's last-active or default named space and backing Profile when one exists; explicit provider Project Binding health where present; recent and favourite Projects first; Runtime health when degraded. |
-| Allowed actions | Create a Project; select one; activate it; open its Working Set or a recent Thread; open a Project-bound knowledge command; where the specified-future capability is available, open its local Project Vault; connect/inspect an explicit provider Project Binding; recover a Runtime connection. |
+| Allowed actions | Create a Project; select one; activate it; open its Working Set or a recent Thread; open a Project-bound knowledge command; where the specified-future capability is available, browse its Project files or open its local Project Vault; connect/inspect an explicit provider Project Binding; recover a Runtime connection. |
 | Identity and route | Listing a Project reveals its last-active/default named space when one exists. **Selecting is not activating** — no Window, Browser Context, or navigation changes until the person activates. Activation either names its destination space visibly or asks/creates one; it never inherits an ambient Profile. |
 | Preserved data | Project records are Runtime-owned and portable. Recency, favourites, and list layout are browser-local. |
 | Durable owner | Runtime owns Project creation and listing. Browser core owns the tab this renders in and any context resolved on activation. |
@@ -42,16 +42,16 @@ Profile is visible, which the extension can only approximate.
 - **Create pending / created** — validate title and objective locally, show
   **Creating**, then the returned identity. A failure creates no partial
   Project.
-- **Specified-future Project Vault entry** — a selected Project may offer
-  **Open Project Vault** only when the local Runtime/Desktop capability is
-  available. It opens [26](26-open-project-vault.md) for the Project's
-  canonical local folder and an explicitly attached managed root when watching
-  is wanted; a clean known file-owned note or declared low-risk Markdown
-  Artifact body can receive a Runtime receipt, while semantic/protected/
-  concurrent/move/delete/invalid
-  changes take their review, conflict, or recovery route. It neither exports,
-  mirrors, imports, connects a peer, nor changes the current Window's space or
-  backing Profile.
+- **Specified-future Project files / Vault entry** — a selected Project may
+  offer **Browse Project files** when the local Runtime/Desktop capability is
+  available, and separately offer **Open Project Vault** for a local-editor
+  handoff. [26](26-open-project-vault.md) provides a typed named-Root read
+  model plus the Project's canonical local folder and explicitly attached
+  managed root when watching is wanted. A clean known file-owned note or
+  declared low-risk Markdown Artifact body can receive a Runtime receipt, while
+  semantic/protected/concurrent/move/delete/invalid changes take their review,
+  conflict, or recovery route. Neither entry exports, mirrors, imports,
+  connects a peer, nor changes the current Window's space or backing Profile.
 - **Missing or archived** — the entry explains itself and requires an explicit
   new choice rather than substituting a replacement.
 
@@ -73,12 +73,14 @@ opens or focuses a named-space Window through
 chooses an identity-relevant destination, through the announcement contract
 ([23](23-cross-profile-announcement-and-undo.md)).
 
-The specified-future **Open Project Vault** entry opens the canonical local
-Project folder and a narrowly attached managed root when needed
+The specified-future **Browse Project files** entry opens a typed local read
+model for one named location, while **Open Project Vault** separately opens the
+canonical local Project folder and a narrowly attached managed root when needed
 ([26](26-open-project-vault.md)). The Runtime's watcher state is device-local;
 a clean known file-owned revision may receive a direct receipt, while other
 protected or uncertain changes take their explicit review, conflict, or
-recovery route. It is not a portable export, destination binding, foreign
+recovery route. Browsing a file does not select it for a Run, model context, or
+egress. Neither entry is a portable export, destination binding, foreign
 import, or sync-peer operation.
 
 ## UX laws

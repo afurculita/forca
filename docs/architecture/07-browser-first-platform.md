@@ -224,6 +224,13 @@ Messaging operations; the Browser adapter translates it into native placement,
 BrowserHost commands, and direct typed Runtime IPC. Shared UI never receives
 raw browser objects through either path.
 
+An external editor or agent-host client is not a third shared-UI host. In
+particular, the proposed VS Code companion and Agent Host Protocol adapter are
+parked by [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md): they
+cannot supply a substitute Files, Changes, Agent Desk, browser-identity, or
+Project-authority surface before the explicit gate and a later reviewed adapter
+contract.
+
 ### Later Site Lenses
 
 A Site Lens is a user-invoked, host-local presentation adapter over one

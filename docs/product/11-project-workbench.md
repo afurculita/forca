@@ -69,6 +69,10 @@ enabled:
 - a compact Open Project Vault fact—watching, new file, review needed,
   conflict, missing file, or unavailable root—whose detail opens a local
   file/reconciliation flow rather than an external destination;
+- where a named local location is available, a typed **Project files** fact:
+  Root/attachment label, relative-path tree/listing, bounded preview/search or
+  compare result, and exact unavailable/unsupported state. It is a local
+  Project read model, not a machine-wide file manager or selected Run context;
 - a small next-step deck whose actions name their effect; and
 - where applicable, the exact selected Resource count and the state of a
   reviewable Run.
@@ -79,6 +83,62 @@ each one; it may not collapse them into a single "workspace" identity. A space
 organizes an identity-stable Window but inherits its Profile's storage, so it
 must never be described as a separate sign-in or extension environment when
 two spaces use the same Profile.
+
+## Project navigation vocabulary
+
+A host may make the following Project destinations easy to find wherever that
+is appropriate. This is a vocabulary contract, not a rail specification: it
+does not decide geometry, ordering, icons, or delivery sequence.
+
+### Knowledge remains one destination
+
+**Knowledge** is the one Project-scoped library for sources, accepted Memory,
+Decisions, durable guidance, Tasks, cited outputs, and items awaiting review.
+**Remembered** is a view within that library for accepted Memories, Decisions,
+and durable Project guidance. A Memory is a concise, source-backed statement;
+it is not a competing Memory destination or a global store.
+
+**Guidance** is a focused way to inspect the current Project Constitution and
+working rules—its objective, definition of done, constraints, terminology, and
+instructions. It is not a second knowledge store: its durable, accepted
+guidance remains discoverable through Knowledge and Remembered.
+
+### Connections are ordinary language for services
+
+**Connections** is the person-facing name for accounts, apps, and services the
+Project may use. Technical implementation names such as MCP server, plugin,
+hook, and adapter belong in disclosed detail, not in the primary vocabulary.
+Authority remains legible as three separate steps:
+
+```text
+Connection — an account or app available in one Profile
+        ↓ selected external objects and permitted uses for this Project
+Binding — the Project's portable reference, never a credential
+        ↓ named action and duration approved for one execution
+Run Grant — temporary, auditable permission for that Run
+```
+
+A Connection can be available in a Profile without being usable by this
+Project. A Binding can describe the relevant object and permitted use without
+connecting an account. A Run Grant is the only step that permits a particular
+Run to use the Connection through that Binding; it expires with the Run or its
+declared duration.
+
+### Labels must preserve their boundaries
+
+These labels help a person find Project facts and review paths. They must not
+become a disguised permissions control or imply authority that the Runtime has
+not separately granted.
+
+| Project destination | A person can find | It must not imply |
+| --- | --- | --- |
+| **Knowledge** / **Remembered** | Evidence, sources, accepted Memory, Decisions, durable guidance, outputs, and review-needed candidates. | A global memory pool, automatic model context, or authority to use all listed material in a Run. |
+| **Guidance** | The Project Constitution, working rules, constraints, terminology, and instructions. | That human-readable text changes typed policy, grants access, or activates a Connection, automation, or external action. |
+| **Connections** | Relevant accounts/apps/services, their Project Bindings, availability, and explicitly granted use history. | That an account visible in a Profile authorizes this Project, a Skill, a Craft, an agent, or every connector/MCP service. |
+| **Automations** | Explicit Project rules, trigger/condition state, scope, lifecycle, receipts, and attention. | An always-on agent or permission to read, write, send, or use a Connection outside its declared policy and any resulting Run Grant. |
+| **Skills** | Declared reusable procedures and their requested inputs, outputs, and validation. | Installed code, ambient browser access, a credential, or a capability grant. |
+| **Agents and Runs** | A separately named Steward where applicable, plus bounded Runs, their scope, status, results, and review path. | An ambient agent with continuing authority; an agent entry resolves to a bounded Run or the separately named Steward. |
+| **Access & privacy** | Current Project policy, active Run Grants and leases, their scope, expiry, and audit history. | A blanket agent-access switch, or that inspecting a policy or grant extends, renews, or revokes authority without its own reviewed action. |
 
 ## Capability ladder
 
@@ -93,7 +153,7 @@ an available chat field in an earlier one.
 | **4. Browser-native coordination** | In Dunton Browser, keep the workbench centrally reachable across native tabs, splits, Project Home, re-entry, and the command surface; show browser-owned route and lease facts beside Project facts. | Silent Profile changes, silent Binding or RoutePlan creation, raw browser-object access, or a Run inheriting the active human Profile. |
 | **5. Scoped browser action** | Show an existing Run's Browser Context and lease, route to review or revocation, and surface receipts. | Ambient browser automation, DevTools access, raw credential/session access, or a lease that outlives its named Run and expiry. |
 | **6. Portable handoff** | Open a lossless export or named Destination Binding plan and inspect its receipt/recovery. | Account connection by implication, hidden external write, automatic remote import/conflict resolution, or a generic “sync” toggle. |
-| **7. Open Vault** | Open the canonical Project folder or a declared file in a local editor; inspect an external-file receipt, candidate, conflict, or recovery path. | Treating editor text as authority, automatic semantic acceptance, deletion, model context, policy/automation activation, or remote write. |
+| **7. Project files and Open Vault** | In a named attached location, inspect a typed tree/listing, bounded preview, literal/glob search, text comparison, an external-file receipt, candidate, conflict, or recovery path; open the canonical Project folder or a declared file in a local editor when wanted. | Treating a host as a machine-wide file manager; raw filesystem handles; treating editor text as authority; automatic semantic acceptance, deletion, model context, policy/automation activation, or remote write. |
 
 ## State contract
 
@@ -112,6 +172,7 @@ represented wherever the workbench appears.
 | **Run / review / receipt** | Run state, narrow scope, result or failure, and a reviewable receipt. | Inspect, cancel, retry the same scope, accept a reviewed change, or revoke a lease. | Runtime owns Run/results; Browser core owns browser effects. |
 | **Export / destination attention** | Frozen scope/revision, target, mapping/fidelity state, and last receipt or recovery. | Open the separate preview, inspect, pause, retry an identical safe operation, or detach. | Runtime owns package/projection/import records; host owns placement. |
 | **Vault file attention** | Relative path, last accepted revision, current local state, and whether a safe revision, review, conflict, or recovery is required. | Open folder/editor, compare, adopt, accept a reviewed change, relink/restore/detach, or return. | Runtime owns mappings/records/receipts; host owns placement. |
+| **Project files** | Named location, relative path, requested read operation, and typed tree/listing, search, preview, comparison, or explicit unsupported/unavailable result. | Browse, search, preview, compare, select an explicit later Run source, hand off to an editor, or return. | Runtime owns root/capability validation and typed result; host owns placement and transient selection. |
 | **Policy, route, or lease blocked** | The specific Project, named space/backing Profile, target, policy, or expiry reason is named. | Repair, choose a safe alternative, revoke, or return. | Browser core and Runtime validate independently. |
 | **Re-entry after restart** | Runtime-backed facts are reloaded; old live tabs are not reconstructed as Project data. | Inspect or explicitly restore chosen Resources. | Runtime for Project data; host for Views. |
 
@@ -154,6 +215,18 @@ Run result appear as reviewable Project facts; neither becomes a silent action.
   Binding or an exported copy. A local external edit has a Runtime mapping,
   diff/receipt, and recovery path; it never activates policy, automation,
   Binding, grant, egress, or a shared publication merely by changing text.
+- The workbench receives a typed Project-file read model for one named location
+  and relative path at a time. It never receives a raw filesystem handle,
+  arbitrary absolute-path traversal, or an implicit file-to-Run/model/egress
+  selection. A person selects a file for a later Run through the normal Source
+  Tray and Run Grant.
+- The workbench's **Agents and Runs** vocabulary is executor-neutral: it shows
+  Runtime-backed named Runs, review paths, and the separately named Steward;
+  it does not surface an ambient editor, terminal, or external agent session as
+  a Project authority. VS Code/AHP integration remains parked by
+  [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md), so an
+  external Agent Host cannot supply a shortcut Files, Changes, or Agent Desk
+  surface.
 - Page content is untrusted data. It cannot request authority, choose a
   Profile, broaden selection, create a Binding, or alter a RoutePlan.
 - Browser core and the Runtime both validate consequential operations. A UI

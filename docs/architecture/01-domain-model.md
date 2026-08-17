@@ -109,6 +109,12 @@ attachment is neither portable Project state nor an authority grant. A Root may
 serve several Environments, which provide purpose and execution policy rather
 than repository ownership.
 
+An editor or Agent Host session is not a Code Environment attachment merely
+because it opens the same checkout. VS Code/AHP integration is separately
+parked by [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md); no
+editor Profile, Window, session, terminal, credential, or host identifier is a
+portable Project field or authority boundary.
+
 For a local-like code-changing Environment, v1 declares exactly one writable
 working Git Root. It may name purpose-labelled auxiliary Roots, but those are
 read-only and become available to a Coding Run only when its Run Grant names
@@ -281,6 +287,12 @@ named browsing space; a Worker's code-changing browser action additionally
 names its execution Browser Context and Run Grant, and a human-Profile access
 also names the leased target. Neither a Run Browser Context nor a Code
 Environment attachment is an ambient substitute for those separate grants.
+
+The executor field is intentionally protocol-neutral. AHP live-session state
+and external changesets remain external evidence unless a future approved
+adapter maps them through the normal Runtime validation, Run, Change Set, and
+receipt path; [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md)
+currently parks that proposal.
 
 ## Artifact
 

@@ -4,10 +4,10 @@ section: local-project-vault
 status: specified
 lifecycle: future
 phase: 2-local-runtime-and-desktop
-traces-to: architecture/15; product/15; ADR-0022; architecture/13; ADR-0020
+traces-to: architecture/15; product/15; ADR-0008; ADR-0022; ADR-0023; architecture/13; ADR-0020
 ---
 
-# 15 — Open Project Vault
+# 15 — Open Project Vault and native Project files
 
 > **Specified future contract.** Dunton for Chrome does not yet launch or
 > reconcile an external Project editor. This page defines the later shared
@@ -15,13 +15,13 @@ traces-to: architecture/15; product/15; ADR-0022; architecture/13; ADR-0020
 
 ## Purpose
 
-Let a person open the selected Project's **canonical local folder** as an
-Obsidian-like **Project Vault** in Finder or a supported local editor, then
-return to Dunton to see exactly what changed. The folder is the Project's
-canonical local working folder—not an extension-owned copy or staged workspace.
-Chrome is only a typed host: Runtime/Desktop enforces field ownership and an
-explicit Project-managed root, observes changes only within that bounded root,
-and writes any accepted Project revision.
+Let a person browse the selected Project's attached files inside Dunton, then
+open its **canonical local folder** as an Obsidian-like **Project Vault** in
+Finder or a supported local editor when that is useful. The folder is the
+Project's canonical local working folder—not an extension-owned copy or staged
+workspace. Chrome is only a typed host: Runtime/Desktop enforces field
+ownership and an explicit named Root/location, observes changes only within a
+bounded root, and writes any accepted Project revision.
 
 The local Vault remains distinct from connected delivery:
 
@@ -36,9 +36,9 @@ The local Vault remains distinct from connected delivery:
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | A person chooses **Open project folder**, **Open in editor**, **New note**, **Review file changes**, or a Vault receipt/recovery item from Project Home, Project Knowledge, HUD/side panel, or a command handoff. |
-| Visible content | Project/revision; selected relative managed root and watch/read status; local-only editor/reveal route; file-owned and protected scope; direct-revision versus review counts; and exact Runtime recovery. |
-| Allowed actions | Reveal/open the canonical Project folder or selected file; choose a supported editor; explicitly attach/pause a managed root; create/adopt a note; inspect direct file-revision receipts; rescan the bounded root; review/accept/reject/defer semantic changes; resolve conflict/move/delete recovery; inspect receipts. |
+| Trigger | A person chooses **Browse Project files**, **Open project folder**, **Open in editor**, **New note**, **Review file changes**, or a Vault receipt/recovery item from Project Home, Project Knowledge, HUD/side panel, or a command handoff. |
+| Visible content | Project/revision; named Root/location and selected relative path; typed tree/listing, search, preview, comparison, or explicit unsupported/unavailable result; managed-root watch/read status; local-only editor/reveal route; file-owned and protected scope; direct-revision versus review counts; and exact Runtime recovery. |
+| Allowed actions | Browse one named location; search literal text or relative-path globs within one Root; preview/compare an eligible file; reveal/open the canonical Project folder or selected file; choose a supported editor; explicitly attach/pause a managed root; create/adopt a note; inspect direct file-revision receipts; rescan the bounded root; review/accept/reject/defer semantic changes; resolve conflict/move/delete recovery; inspect receipts. |
 | Preserved data | Canonical Project files/records and receipts remain Runtime-owned. Editor selection, watcher cursor, OS file id, own-write fingerprint, watcher session, HUD placement, and unsent UI state are device-local/transient. |
 | Durable owner | Runtime declares field ownership, contains/validates/hashes local changes, may apply safe known file-owned revisions directly, owns Change Sets/conflicts/receipts, and is the sole Project-record writer. The extension issues typed requests and never owns a second Project copy. |
 | Recovery / next state | `unavailable/read_only → explain`; `watching → edit`; `clean file revision → applied receipt`; `new file → adopt`; `semantic/protected → review`; `concurrent → conflict`; `missing/moved/invalid → recover`; `paused → reopen root`. |
@@ -50,6 +50,20 @@ The local Vault remains distinct from connected delivery:
   folder, Runtime/Desktop support, or explicitly attached root cannot be used.
   Project Home remains usable and can offer a portable export; it never falls
   back to a cloud destination or asks Chrome for broad filesystem access.
+- **Browse Project files** — the person sees only a typed tree/listing for one
+  named Vault Root, Code Environment attachment, or explicitly attached
+  read-only Root. The extension has no raw filesystem handle, arbitrary path
+  traversal, or ambient machine-file view.
+- **Bounded preview/search/compare** — literal text and relative-path glob
+  search stay within the selected Root. V1 renders capped UTF-8 text, bounded
+  raster images, and simple text comparison/diff only. Selecting, searching,
+  previewing, comparing, or diffing a file neither makes it Project Knowledge
+  nor selects it for a Run, model payload, egress, or agent grant.
+- **Unsupported preview** — PDF, notebook, office, archive, binary,
+  unsupported-encoding, and over-cap text files name the Root, relative path,
+  type/size, and reason. The only next actions are safe existing reveal,
+  supported-editor handoff, recovery, or return; the extension never embeds or
+  parses the content.
 - **Watching / clean** — the person sees the canonical folder and selected
   relative root. Ordinary Markdown notes, file-owned Artifacts, sources, and
   attachments follow their declared file ownership; `.dunton/` identity/ledger,
@@ -84,7 +98,7 @@ The local Vault remains distinct from connected delivery:
 
 - Chrome does not receive raw filesystem handles or run an editor. It requests
   the typed Runtime/Desktop operation and renders bounded Project/root state,
-  receipt, and recovery only.
+  tree/listing, preview, search, comparison, receipt, and recovery only.
 - The canonical Project folder is the Vault, not a staged copy or cloud
   feature. Device-local watcher cursor, OS file-id, own-write fingerprint,
   locks, and editor-session state are not portable Project data.
@@ -99,6 +113,21 @@ The local Vault remains distinct from connected delivery:
   diagnostics may be automatic after explicit root attachment. Semantic or
   protected changes, conflict/move/delete decisions, policy changes, and every
   external write remain reviewed.
+- This native read surface is not a VS Code/AHP bridge. It does not connect to
+  an external agent host, display its live sessions or terminals, or treat its
+  file/change events as trusted Project state. Such an adapter remains parked
+  under [ADR-0008](../../decisions/ADR-0008-integrate-agent-harnesses.md) and
+  cannot bypass the Code Environment/Coding-Run boundary in ADR-0023.
+
+## Build-free host constraint
+
+The first rich Chrome host is the existing side panel. It retains the
+deliberately build-free MV3 boundary: v1 must fit vanilla HTML, CSS, and
+JavaScript, including a simple DOM-based text-diff renderer. It does not add a
+frontend build system, UI framework, embedded document renderer, or heavy
+file-format library. If the bounded surface cannot remain usable within that
+constraint, revisiting the constraint is an explicit roadmap decision before
+implementation, not an implementation convenience.
 
 ## Design direction
 
@@ -120,5 +149,7 @@ export, destination mirror, foreign import, or true sync peer.
 - [Settings and local health](51-settings-health.md)
 - [Open Project Vaults and external editing](../../product/15-open-project-vaults-and-external-editing.md)
 - [Open Project Vaults and external-change reconciliation](../../architecture/15-open-project-vaults-and-external-change-reconciliation.md)
+- [ADR-0008](../../decisions/ADR-0008-integrate-agent-harnesses.md)
 - [ADR-0022](../../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md)
+- [ADR-0023](../../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
 - [Portable interchange and destination projections](../../architecture/13-portable-interchange-and-destination-projections.md)

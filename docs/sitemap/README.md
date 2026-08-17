@@ -52,6 +52,23 @@ meaning, and durable result. The browser records that counterpart in its
 supporting conformance contracts; it reuses semantics and host-neutral UI,
 never the extension's MV3 shell or injected layout.
 
+## External agent-host boundary
+
+The accepted native Project-file and bounded Coding-Run contracts do **not**
+authorize a VS Code integration or an Agent Host Protocol (AHP) client. Under
+[ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md), that work is a
+parked external-harness exploration; the only permitted work is its explicitly
+bounded five-working-day (40 person-hours) threat-model/compatibility spike.
+It does not create a host adapter, connection, live session/terminal surface,
+Agent Desk, or delivery-queue item.
+
+Until ADR-0008's reopening gate is met, no sitemap page may make an external
+agent host an alternate route to Project files, Changes, review, execution, or
+browser authority. The existing typed file surface and the named Code
+Environment/Coding-Run boundary remain governed by
+[ADR-0022](../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md)
+and [ADR-0023](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
+
 ## One unified prototype per surface
 
 Each surface gets **one** Claude Design prototype, pinned at the **top of its

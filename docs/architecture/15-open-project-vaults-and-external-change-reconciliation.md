@@ -122,6 +122,47 @@ filesystem permits it and recorded with a narrow generation/hash fingerprint.
 The watcher suppresses only that exact expected write, then verifies the final
 contents; time-based broad suppression is forbidden.
 
+## Native inspection is not an observed external write
+
+Native Project-file inspection is an explicit, person-facing local read of one
+attached file or directory. The Runtime resolves every request and returned
+item as `Project + Root + normalized relative path + approved read capability`
+and returns typed metadata/status plus only a bounded preview, listing, search,
+or comparison result. The renderer receives neither an absolute device path nor
+a raw filesystem handle, and a read result cannot be reused as a broad
+directory, agent, model, or egress grant.
+
+Inspection can show that a file is currently unavailable, detached, or has an
+observed external change, but reading those bytes does not reconcile them. It
+does not accept a new revision, attribute a change to a person or agent, emit a
+receipt, create a Change Set, or start a watcher. Conversely, a watcher event
+is evidence of an external filesystem write, not a general rendering or source
+selection grant. The Runtime must keep these two paths visibly distinct:
+
+```text
+person inspects attached file → typed bounded local read → no state transition
+external write/manual scan    → validation/reconciliation → receipt, review, or recovery
+```
+
+The v1 inspection surface is intentionally limited to capped UTF-8 text,
+bounded raster images, and an explicit Unsupported preview result. Its direct
+one-Root search permits literal text and relative-path globs only; it promises
+no index, semantic search, regular expressions, rich-document renderer, or
+cross-Root result set. Unsupported content remains unparsed and untransmitted;
+the existing safe handoff, reveal, or recovery path may be offered instead.
+
+Inspection is not a native editor. In particular, inspecting source beneath a
+Code Root does not make it writable: direct human source editing remains gated
+by ADR-0023's separate Code Root write/reconciliation contract.
+
+Likewise, an editor handoff or the presence of `.vscode/` files does not attach
+VS Code, an Agent Host, a terminal, or an agent session to the Project. Those
+local editor artifacts remain untrusted external files under the normal
+containment and reconciliation policy. The distinct VS Code/AHP integration is
+parked by [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md) and
+cannot turn inspection or watch state into Run, model, credential, browser, or
+egress authority.
+
 ## Reconciliation lifecycle
 
 ```text

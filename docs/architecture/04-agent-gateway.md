@@ -102,6 +102,23 @@ explicit Binding; import outputs and diffs into Dunton review. A remote target
 does not imply any local Root, terminal, editor context, browser access, or
 credential grant.
 
+### VS Code and Agent Host Protocol (parked)
+
+The gateway's structured-adapter preference does **not** authorize a VS Code
+companion or Agent Host Protocol (AHP) adapter. Those are expressly parked by
+[ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md). Until its
+research and stability gate has passed and a new reviewed decision exists, the
+Runtime does not launch or attach to an Agent Host, issue AHP client tools,
+render a provider-specific Agent Desk, or persist host/session identifiers as
+Project state.
+
+An ordinary **Open in editor** handoff remains editor-generic and grants no
+Project context, filesystem capability, terminal access, credential, or Run
+authority. If a future adapter is approved, it must be Runtime-owned and
+version-negotiated; AHP sessions and changesets remain external live evidence
+until normal Run, Change Set, and receipt validation succeeds. They cannot
+replace the native Project-file/review contracts or become canonical Run state.
+
 ## Executor selection
 
 A Run policy can choose based on:

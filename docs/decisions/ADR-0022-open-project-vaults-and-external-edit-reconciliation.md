@@ -144,6 +144,48 @@ conformance checks, import/export behavior, migration, conflict/receipt
 records, and documented recovery semantics. It must not be smuggled into
 v0.1 `metadata` or an extension field.
 
+### Amendment (2026-08-17): Native Project-file inspection and change review
+
+The Vault is also a native, Project-scoped file surface. The same typed
+inspection contract may cover the canonical Vault, a named Code Environment
+attachment, or an explicitly attached read-only Root without turning any of
+them into a machine-wide browser. A host may request typed tree/listing,
+preview, search, compare, and status results only for:
+
+```text
+Project + named Root + relative path + requested capability
+```
+
+It receives no raw filesystem handle or arbitrary absolute-path traversal.
+Opening, previewing, searching, comparing, or diffing a file does not select it
+for a Run, model prompt, cloud payload, Knowledge or Memory, or an agent
+filesystem grant. Ordinary inspection does not create durable Project activity
+by default.
+
+Three kinds of change remain visibly and operationally distinct; there is no
+generic ambiguous **Accept** action:
+
+| Source | Action grammar |
+| --- | --- |
+| Coding Run / working-tree evidence | Inspect diff, validate, review Change Set, merge, discard, or open in a supported editor. |
+| Observed external Vault change | Compare, adopt, keep external, resolve conflict, restore, relink, or explicitly delete. |
+| Semantic Project Change Set | Accept, edit, reject, defer, supersede, or resolve conflict. |
+
+V1 rendering and search are a security boundary: capped UTF-8 text, bounded
+raster images, a simple text diff, and literal-text plus relative-path-glob
+search within one named Root. PDF, notebook, office, archive, binary, rich
+document, unsupported-encoding, and over-cap text content receives a named
+**Unsupported preview** result rather than a renderer. V1 promises no
+full-text index, semantic or regular-expression search, ranking, cross-Root or
+cross-Project result set, or persisted search corpus. Each added parser or rich
+renderer requires its own threat-model, containment, and proof-debt review.
+
+Native inspection does not authorize native code editing. ADR-0023's Code Root
+write/reconciliation contract remains the required gate for that capability.
+This amendment adds a first-party inspection path; it does not weaken or alter
+the external-editor reconciliation, field-ownership, watcher, receipt, or
+recovery rules above.
+
 ## Consequences
 
 - Dunton becomes easy to leave, inspect, back up, version-control, and work on
@@ -160,7 +202,10 @@ v0.1 `metadata` or an extension field.
 ## Related
 
 - [ADR-0005](ADR-0005-local-first-portable-folder.md)
+- [ADR-0010](ADR-0010-browser-core-and-shared-ui.md)
 - [ADR-0020](ADR-0020-portable-interchange-and-destination-projections.md)
+- [ADR-0023](ADR-0023-code-environments-and-bounded-coding-runs.md)
+- [RFC-0001b: Native Project Files and Change Review](../rfcs/RFC-0001b-native-project-files-and-change-review.md) (review provenance)
 - [Open Project Vaults and external-change reconciliation](../architecture/15-open-project-vaults-and-external-change-reconciliation.md)
 - [Open Project Vaults and external editing](../product/15-open-project-vaults-and-external-editing.md)
 - [DPPS package layout](../specs/dpps-v0.1/01-package-layout.md)

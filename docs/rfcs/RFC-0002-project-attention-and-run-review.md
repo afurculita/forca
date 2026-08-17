@@ -284,3 +284,4 @@ Projects and, where possible, use more than one agent.
 - [ADR-0006: Resident Steward plus isolated Worker Runs](../decisions/ADR-0006-steward-and-isolated-workers.md)
 - [ADR-0008: Integrate agent harnesses](../decisions/ADR-0008-integrate-agent-harnesses.md)
 - [RFC-0001c: VS Code and Agent Host Exploration](RFC-0001c-vscode-and-agent-host-exploration.md)
+  (parked research provenance; ADR-0008 controls its gate)

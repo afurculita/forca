@@ -96,8 +96,44 @@ The broker verifies:
 - capability;
 - sensitivity and egress policy;
 - current revision;
-- actor and Run;
+- actor and, for a Run-scoped operation, the named Run and Grant;
 - review policy.
+
+## Native Project file inspection
+
+The Runtime is the only authority that resolves a native Project-file
+inspection request. The request, and each item returned from a listing or
+search, names the Project, named Root, normalized relative path (with `.` for
+the Root itself), and the approved local read capability that was exercised.
+The Runtime returns a typed file result with that identity, current
+revision/status, classification-safe metadata, and only an operation-specific
+bounded payload. The shared UI never receives an absolute device path, raw
+filesystem handle, directory capability, or transferable native locator.
+
+Inspection is a person-facing local read path, not a Run. It may render the
+current attached bytes and their unavailable, detached, observed-change, or
+recovery state, but it does not by itself accept a revision, create a receipt,
+add the file to Project Knowledge or model context, select it for a Run, grant
+an agent filesystem access, or authorize egress. Selecting a file as Run
+context remains a separate explicit action subject to the normal Run Grant and
+egress policy.
+
+The initial inspection contract deliberately supports only a small renderer
+set:
+
+- UTF-8 text within a documented per-file byte cap;
+- bounded raster-image payloads after Runtime type and size validation; and
+- a typed **Unsupported preview** result for all other formats, encodings, and
+  over-cap text. That result names the Root, relative path, known type/size,
+  and reason, but does not parse, embed, or transmit the content.
+
+Search is a direct operation over exactly one named Root. It supports literal
+text matching in eligible UTF-8 text and glob matching against normalized
+relative paths. V1 promises no persistent index, semantic or regular-expression
+search, ranking, cross-Root/cross-Project result set, or rich-document parser.
+Any cache used to make a scan faster is rebuildable implementation state, not a
+search corpus or source of truth. A new parser or renderer needs a separate
+threat-model and containment review before it can join this contract.
 
 For a local-like code-changing Code Environment, the broker resolves exactly
 one declared writable working Git Root. It may resolve purpose-labelled
@@ -137,8 +173,9 @@ repository identity.
 
 ## Write modes
 
-- **Direct:** managed low-risk files. Native direct source editing is unavailable
-  until the Code Root write/reconciliation contract below is implemented.
+- **Direct:** managed low-risk files. A native inspection result never confers
+  `file.edit`; native direct source editing is unavailable until the Code Root
+  write/reconciliation contract below is implemented.
 - **Proposed:** produce diff and await acceptance.
 - **Branched:** write to worktree/copy and merge later.
 
@@ -245,6 +282,17 @@ Chrome HUD only own local input, placement, and recovery UI.
 - persists Run metadata before starting external processes;
 - records capability requests and decisions;
 - can reconnect to supported agent runtimes after interruption.
+
+### Parked VS Code / Agent Host boundary
+
+The Runtime currently has no VS Code companion or Agent Host Protocol (AHP)
+adapter. A generic Vault **Open in editor** request is a local handoff, not a
+Runtime connection to that editor and not a Run Grant. Under
+[ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md), the Runtime
+must not launch `code agent host`, attach to an AHP endpoint, persist an Agent
+Host identifier, or accept live AHP files, terminals, changesets, or session
+state as Project authority until the explicit research and stability gate is
+met and a later reviewed adapter contract exists.
 
 ### Spawn environment discipline
 

@@ -94,6 +94,31 @@ Egress decisions should specify:
 - retention expectation;
 - one-time or persistent authorization.
 
+### Native Project file inspection
+
+A person-facing native inspection request is a narrowly scoped local
+`file.read` operation. The Runtime resolves it, and every listed or searched
+result, as `Project + named Root + normalized relative path + approved read
+capability`; it returns typed identity/status and bounded rendering data rather
+than an absolute path, raw filesystem handle, directory grant, or reusable
+native locator.
+
+The inspection capability permits local tree/listing, preview, comparison, and
+one-Root search only within the approved Root. It is not `file.edit`,
+`process.execute`, `network.send`, a Run Grant, model-context selection, or an
+agent filesystem grant. A person must separately select a file for a Run; the
+selected material then passes normal context, capability, and egress review.
+Merely opening a file never creates a cloud payload or Project Knowledge item.
+
+V1 limits renderer input to size-capped UTF-8 text and bounded raster images.
+All other content, unsupported encodings, and over-cap text return an explicit
+Unsupported preview state without parsing, embedding, or transmitting their
+contents. Search is literal text plus relative-path glob matching over one
+Root; it provides no index, semantic/ranking, regular-expression, rich-parser,
+cross-Root, or cross-Project promise. This small surface is a security
+boundary: every later parser, renderer, or search mode needs its own
+containment and egress review.
+
 ### Code Environments and code Roots
 
 A Code Environment organizes an intended code target; it is not a security
@@ -126,7 +151,21 @@ Native direct source editing is a separate Runtime-mediated human write path,
 not a Coding Run or a grant to an agent. It cannot ship until the Code Root
 write/reconciliation contract covers named attachment/Root, expected revision,
 Git base/diff state, protected/binary/bulk/branched changes, and visible
-conflict/recovery and receipt handling.
+conflict/recovery and receipt handling. A native inspection or preview result
+cannot be promoted into that write authority.
+
+### Parked editor and Agent Host integrations
+
+Opening a file in a local editor is neither an editor integration nor an
+authority grant. In particular, VS Code and the Agent Host Protocol (AHP) are
+not a currently permitted Runtime adapter: no discovered editor window, active
+workspace, extension, session, terminal, changeset, or host endpoint may stand
+in for a named Root, Code Environment attachment, Run Grant, egress decision,
+or browser lease. [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md)
+parks any such proposal behind its bounded threat-model and protocol-stability
+gate. A later approved adapter must still make each filesystem, process,
+network, credential, browser, and external-write decision independently
+visible and reviewable.
 
 ### Open Project Vault changes
 

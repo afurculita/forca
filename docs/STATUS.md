@@ -1,6 +1,6 @@
 # Status
 
-**Date:** 2026-08-16
+**Date:** 2026-08-17
 
 **Stage:** Browser/extension MVP scaffold; companion installation and pairing
 architecture documented; per-browser UI validation ongoing
@@ -39,12 +39,23 @@ architecture documented; per-browser UI validation ongoing
   local programs can work on declared human files, and the Runtime reconciles
   safe external edits with receipts, review, conflict, and recovery. It is not
   a destination projection or a generic sync peer (ADR-0022).
+- Native Project-file inspection is an accepted later-stage shared workflow:
+  typed Runtime results can list, search, preview, compare, and report status
+  only within a named Project Root; they never expose a raw handle or make a
+  file ambient model/Run/egress context. V1 remains bounded to safe text/image
+  preview and direct Root scanning; no Runtime API or host UI is implemented
+  yet (ADR-0010, ADR-0022, ADR-0023).
 - Later-stage code work uses named **Code Environments** and bounded **Coding
   Runs**: an Environment expresses a Project's intended code target, while a
   Run resolves a selected attachment and records its target, Root, revision,
   and review path. This is an accepted later-stage model; it adds no DPPS
   schema, Runtime API, native file or code-editing surface, VS Code integration,
   or Agent Host implementation (ADR-0023).
+- A VS Code companion and Agent Host Protocol adapter are explicitly **parked**:
+  they are not feature-queue work or a generic harness exception. Only the
+  bounded Phase 0 research spike and objective reopening gate in ADR-0008 may
+  reconsider them; no product adapter, live Agent Host UI, or persistent host
+  state exists.
 - Shared Project UI separated from browser-core authority through typed
   BrowserHost and Runtime contracts.
 - Browser-native parity is required for every shipped shared Project workflow:
@@ -117,7 +128,7 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | Site Lenses (first-party reader and discussion adapters) | ADR-0016, [architecture/11](architecture/11-site-lenses.md) | specified, gated — no code; begins only after Sweep and uses an explicit, read-only host-local projection rather than ambient page access |
 | Domain model package | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/domain/` README only |
 | Dunton Browser core | ADR-0001, [architecture/07](architecture/07-browser-first-platform.md) | spec only — `apps/browser/` is an architecture-boundary README; native shared-Project-UI parity is specified but unimplemented |
-| Agent Gateway + adapters (Codex, Claude SDK, OpenCode, ACP, …) | ADR-0008, [architecture/04](architecture/04-agent-gateway.md) | spec only |
+| Agent Gateway + adapters (Codex, Claude SDK, OpenCode, ACP, …) | ADR-0008, [architecture/04](architecture/04-agent-gateway.md) | spec only — VS Code/AHP is explicitly parked behind ADR-0008's Phase 0 and stability gate; no companion, adapter, or Agent Host UI exists |
 | Provider Project bindings + LLM conversation tabs | ADR-0017, [browser sitemap 06](sitemap/browser/06-llm-conversation-tabs.md), [19](sitemap/browser/19-provider-project-binding.md) | specified, later-stage — no provider adapter, conversation persistence, or Browser core implementation yet |
 | Capability verbs, consent, audit, egress control | ADR-0007, [architecture/05](architecture/05-permissions-security-and-egress.md) | spec only |
 | Steward + isolated Worker Runs | ADR-0006 | spec only |

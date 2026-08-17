@@ -23,6 +23,7 @@ Runtime state rather than a collection of independent screens.
 | `destination_binding` | Later external delivery state: `unconfigured`, `needs_connection`, `target_selected`, `preview_ready`, `approval_required`, `active`, `syncing`, `up_to_date`, `needs_review`, `conflict`, `partial`, `paused`, `disconnected`, `capability_changed`, `failed`, or `retired`, with target, adapter/mapping, allowed scope, and last Runtime receipt. It is not a Chrome account, provider Project Binding, or background extension sync. |
 | `projection` | Frozen source revision, exact/transformed/reference-only/redacted/omitted plan, external target/revision, and receipt/recovery summary. It never contains credentials or directly mutates Project records from a remote edit. |
 | `project_vault` | Specified-future canonical Project-folder state: `unavailable`, `read_only`, `watching`, `scanning`, `change_detected`, `validating`, `applied`, `review_required`, `conflict`, `missing_on_disk`, `invalid_document`, `paused`, or `recovery_required`, with Project/base revision, explicit managed relative root, declared field ownership, safe counts, and receipt. Device-local watcher state is not Project content. It is not a Chrome filesystem permission, destination, import, or DPPS sync peer. |
+| `project_files` | Shared Project-scoped file read model: one Project, named Vault Root/Code Environment attachment/read-only Root, relative path where selected, requested read capability, and typed tree/listing, literal/glob search, preview, comparison, or explicit unavailable/unsupported result. It carries no raw filesystem handle, absolute path, arbitrary traversal, implicit Run/model/egress selection, or VS Code/AHP host connection. |
 | `operation` | `idle`, `requesting_permission`, `validating`, `pending_runtime`, `succeeded`, `rejected`, `failed`, or `canceled`. |
 | `policy` | `allowed`, `ask`, `denied`, or `not-applicable`, with the specific capability/origin/reason. Browser permission and Runtime policy are distinct checks. |
 | `durability` | `not-written`, `pending`, `confirmed`, or `recovery-required`. Only a Runtime receipt produces `confirmed`. |
@@ -38,9 +39,9 @@ history, or unreviewed external data.
 A future Vault is the canonical local Project folder, with an explicitly
 attached Project-managed root for watching. Editor selection, watcher cursor/
 session, OS file identity, own-write fingerprint, and cached diff state are
-Runtime-local and device-specific. Chrome receives only typed status, direct
-file-revision receipts, and review/conflict previews; it never gains a raw
-filesystem handle or a second Project store.
+Runtime-local and device-specific. Chrome receives only typed Project-file
+results, status, direct file-revision receipts, and review/conflict previews;
+it never gains a raw filesystem handle or a second Project store.
 
 ## Shared state families
 
@@ -53,7 +54,9 @@ filesystem handle or a second Project store.
 | Knowledge intent | A later Project Home/side panel/HUD input uses the shared **Find / Change / Ask** contract: local cited lookup; typed preview with Runtime receipt or Change Set; or selected-context Run Grant. It cannot look like or control Chrome's omnibox/tab strip. A model-backed exchange uses the shared Thread/Run records; Chrome does not fake a native conversation tab. |
 | Knowledge Domains | Later Organization/Team domains are controlled reference sources, not inherited model memory. A Project uses an explicit entitlement-checked Knowledge Link; shared results show owner/source/version/classification and may be pinned, explicitly captured, or selected as exact Run input. Team publication is a separate reviewed, receipt-bearing action, never background sharing. |
 | Export and destinations | A portable DPPS package is the lossless exit path. The extension can start and display a Runtime-owned destination plan/receipt, but does not become a Notion client or cloud sync store. Scope, target, adapter/mapping, transformations/redactions/omissions, and egress are visible; remote edits enter a reviewed import/drift path and remote loss never changes local Project work. |
+| Project files | Browse one named attached location at a time through typed Runtime tree/listing, literal/glob search, capped UTF-8 text or bounded raster preview, and simple text comparison. Unsupported files name the location/path/reason and offer only safe handoff/recovery. Viewing/searching/previewing/comparing creates no Project Knowledge, Run, model context, egress, agent grant, or default durable Event. |
 | Open Project Vault | A specified-future Vault is the person-opened canonical local Project folder, with explicit Project-managed root scope and device-local Runtime watcher state. Automatic containment/hash/diff/classification is limited to that root: a clean known file-owned note or declared low-risk Markdown Artifact body may apply as a direct Runtime content revision plus local receipt; a new file is an adopt candidate; curated Artifact roles/provenance/status and semantic/protected, concurrent, move, or deletion cases retain Change Set/conflict/recovery review. It is not Export, Mirror, Import, a destination Binding, or a sync peer. |
+| External agent hosts | VS Code/AHP is not an extension state family or presentation surface. Its parked exploration may not add a client, connection, Agent Desk, live terminal/session, or alternate file/change/review path. If ADR-0008's reopening gate is eventually met, a separate host proof and sitemap decision must map any adapter result into the existing Project-file, Code Environment, Coding Run, grant, and review boundaries; it cannot bypass them. |
 | Policy | Explain the minimum request and its purpose before asking. Browser `activeTab`/selected-tab permission is separate from Runtime target validation. Local read, Project write, execution, credentials, and cloud egress never inherit from one another. The Phase-1 loop has no Run, provider, credential, or egress grant. |
 | Accessibility | Use semantic controls and visible labels; do not communicate status by color alone. Move focus into a newly opened surface, trap focus only for a modal permission/recovery decision, announce meaningful completion/failure once, support Escape/Close/cancel consistently, and return focus to the invoking control. Respect browser zoom, narrow viewports, reduced motion, and hostile-page CSS/CSP. |
 
@@ -91,3 +94,11 @@ explicit user action → browser permission (if needed) → Runtime validation
   attached Project-managed root: clean known file-owned changes may apply as
   direct content revisions with receipts, while semantic/protected/concurrent/
   move/delete changes remain review, conflict, or recovery states.
+- Browsing Project files uses the same typed Runtime boundary. It never grants
+  access beyond the named location, stores a raw handle in extension state, or
+  makes a file implicit Run/model/egress context.
+- Native Project-file inspection does not connect an external editor or agent
+  host. Under [ADR-0008](../../decisions/ADR-0008-integrate-agent-harnesses.md),
+  a VS Code/AHP adapter remains unavailable until its separate reopening gate
+  is met; it cannot supply an alternate file, Changes, terminal, Agent Desk,
+  Run, or authority path.

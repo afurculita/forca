@@ -20,7 +20,7 @@ browser profile part of Project identity.
 | --- | --- |
 | Trigger | New Tab/side panel opens, a user invokes **Bind this window**, or a capture/HUD discovers an unbound or stale binding. |
 | Visible content | Runtime health; Project list with title/objective and safe Resource/Working Set summary; current-window binding fact; clear empty, loading, missing, and stale states. |
-| Allowed actions | Create a Project; select one; bind/rebind the current window; open its re-entry state; where the specified-future capability is available, open its local Project Vault; recover Runtime connection. Rebinding requires explicit confirmation of the destination; it never moves Resources between Projects. |
+| Allowed actions | Create a Project; select one; bind/rebind the current window; open its re-entry state; where the specified-future capability is available, browse its Project files or open its local Project Vault; recover Runtime connection. Rebinding requires explicit confirmation of the destination; it never moves Resources between Projects. |
 | Preserved data | Project objective, Resources, Views/Working Sets, and provenance remain in the Runtime-backed portable Project. The device-local `window_id → project_id` mapping changes only after a successful Runtime receipt. |
 | Durable owner | Runtime owns Project creation/listing and the durable write. Binding is device-local Runtime state; extension panels only request/display it. |
 | Recovery / next state | `no Projects → create → selected`; `unbound → select/create → bound`; `stale/missing → explain → choose another Project or return home`; `unavailable → repair → reload canonical state`. |
@@ -49,10 +49,11 @@ browser profile part of Project identity.
   a selected Project may offer **Export Project** or **Mirror to…**. The entry
   opens [14](14-project-export-and-sync-destinations.md) and never writes a
   destination, connects an account, or changes this window binding directly.
-- **Specified-future Project Vault entry** — a selected Project may offer
-  **Open Project Vault** only once the Runtime/Desktop local-editor capability
-  exists. The entry opens [15](15-open-project-vault.md) for bounded local
-  external editing and later reconciliation; it never exports, mirrors,
+- **Specified-future Project files / Vault entry** — a selected Project may
+  offer **Browse Project files** once the Runtime/Desktop capability exists,
+  and separately offer **Open Project Vault** for a local-editor handoff. The
+  entries open [15](15-open-project-vault.md) for a typed named-Root read model
+  or bounded external editing/reconciliation; neither exports, mirrors,
   imports, connects a sync peer, or changes this window binding.
 
 ## Boundaries
@@ -62,10 +63,10 @@ browser Profiles. No provider sync, agent Run, HUD layout, or browser-native
 routing belongs here. Tab-group mapping may later be a device-local convenience
 but must not change this contract.
 
-A later Vault entry is a typed Runtime/Desktop handoff, not an extension
-filesystem permission. Chrome receives neither an editor handle nor direct
-external edits; it renders only the selected Project's bounded status and
-review route.
+A later Project-files/Vault entry is a typed Runtime/Desktop handoff, not an
+extension filesystem permission. Chrome receives neither an editor handle nor
+a raw filesystem handle; it renders only selected Project/root status and typed
+tree, preview, search, comparison, review, or recovery results.
 
 ## Contract links
 

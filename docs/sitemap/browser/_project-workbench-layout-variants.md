@@ -120,8 +120,11 @@ palette rather than a Project-native browser.
 ## Design queue — scoped Files and Changes exploration
 
 > **Design exploration, not a new surface or a layout decision.** This is the
-> workbench-owned visual follow-up to
-> [RFC-0001b](../../rfcs/RFC-0001b-native-project-files-and-change-review.md).
+> workbench-owned visual follow-up to the native Project-file host and
+> Code-Environment decisions in
+> [ADR-0010](../../decisions/ADR-0010-browser-core-and-shared-ui.md),
+> [ADR-0022](../../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md),
+> and [ADR-0023](../../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
 > It is evaluated only after the Open Project Vault and reviewed-Run contracts
 > can supply typed, bounded data. It does not itself authorise file access,
 > direct edits, a new agent desk, or an implementation queue item.
@@ -167,6 +170,10 @@ mode. In ordinary browser mode it must collapse completely or reduce to a calm
 Project entry—never a permanent Files/Agents dashboard beside every webpage.
 Detailed file/reconciliation states remain owned by [26](26-open-project-vault.md)
 and Run-created diffs by [17d](17d-native-run-workspace-and-review.md).
+VS Code/AHP is a separate parked external-harness exploration under
+[ADR-0008](../../decisions/ADR-0008-integrate-agent-harnesses.md): it must not
+turn this candidate grouping into a live Agent Desk, terminal, host-session
+view, or foreign Files/Changes surface.
 
 ## Comparison
 
@@ -216,4 +223,7 @@ invoke a model.
 - [Project switcher](10-project-switcher.md)
 - [Working Set restore](14-working-set-restore.md)
 - [Chrome HUD visual variant](../extension/10b-hud-project-workbench.md)
-- [RFC-0001b: Native Project Files and Change Review](../../rfcs/RFC-0001b-native-project-files-and-change-review.md)
+- [ADR-0010: Browser Core and shared UI](../../decisions/ADR-0010-browser-core-and-shared-ui.md)
+- [ADR-0022: Open Project Vaults and external edits](../../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md)
+- [ADR-0023: Code Environments and bounded Coding Runs](../../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
+- [ADR-0008: Integrate agent harnesses](../../decisions/ADR-0008-integrate-agent-harnesses.md)

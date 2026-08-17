@@ -55,6 +55,11 @@ the Phase 1 HUD's page-access authority.
   it translated the old research-copilot ideas into the current platform.
 - [Workshop tracker](workshop/README.md) is an implemented, bounded technical
   spike. It does not set the delivery order for Forgehouse or generic Crafts.
+- A VS Code companion and Agent Host Protocol adapter are not delivery work.
+  They remain parked by
+  [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md) until its
+  bounded research and objective protocol-stability gate are met; do not add
+  either to this queue by treating a generic editor handoff as an integration.
 - The old Sweep PRD and issue tree remain in
   [`sweep-wedge/`](sweep-wedge/) as historical research input. Do not resume
   them; the approved v2 design and current charter replace them.

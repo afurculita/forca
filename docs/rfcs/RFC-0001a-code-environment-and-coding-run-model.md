@@ -25,7 +25,9 @@ provenance requirements.
 
 It deliberately does **not** define a Files or Changes user interface, a
 workbench rail layout, a VS Code integration, or an Agent Host Protocol (AHP)
-adapter. Those are separated into RFC-0001b and RFC-0001c.
+adapter. The native-file/review portion was accepted through ADR-0010,
+ADR-0022, and ADR-0023; the separate VS Code/AHP exploration remains parked by
+[ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md).
 
 ## Context
 

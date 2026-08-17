@@ -80,6 +80,23 @@ an explicit target space or an intentional last-active-space resume; Browser
 Core derives Profile and Project and resolves one destination Context before
 opening a View.
 
+**Amendment (2026-08-17): Native Project-file host parity.** Native Project
+file inspection is a shared Project workflow, not a Finder replacement or a
+browser-core file API. In Dunton for Chrome, the existing Side Panel is the
+first rich host; Project Home is an entry/re-entry point and the temporary HUD
+may hand off or show compact status, but is not a file explorer. In Dunton
+Browser, the central Project workbench hosts the same typed Project-file flow;
+the Open Project Vault owns local-file/reconciliation states and the bounded
+Run workspace owns Run-created diffs and review.
+
+Both hosts receive only typed Runtime list, search, preview, compare, and
+status results scoped to a Project and named Root. They do not receive raw file
+handles, arbitrary absolute-path traversal, or a new authority path. The
+extension remains deliberately build-free: the first shared surface must fit
+vanilla HTML, CSS, and JavaScript rather than silently introducing a framework,
+build system, embedded document renderer, or heavy parser. Reconsidering that
+constraint is a roadmap decision, not an implementation convenience.
+
 ## Consequences
 
 ### Positive

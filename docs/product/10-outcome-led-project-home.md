@@ -166,7 +166,14 @@ mapping/fidelity plan before account use or an external write. The portable
 package remains available even when the external view is partial. A remote edit
 is a visible import/drift decision, never a silent replacement of Project work.
 
-### Work in the Project folder
+### Work with Project files
+
+**Browse Project files** answers the ordinary orientation question inside
+Dunton: what is in this Project, and what changed? It opens a typed,
+Project-scoped file surface for one named Root at a time. Listing, searching,
+previewing, comparing, and reviewing there are local interactions; they do not
+select a file for a Run, model context, cloud payload, or agent filesystem
+grant.
 
 **Open project folder** is the local alternative to Share & sync. It opens the
 canonical Open Project Vault in a file manager or editor and shows a compact
@@ -175,6 +182,11 @@ review needed, conflict, missing file, or unavailable root. It does not make a
 copy, connect an account, select model context, or create a generic “two-way
 sync” promise. A person can edit a normal note in another editor; protected
 semantic/authority changes remain a comparison and review.
+
+An editor handoff is deliberately generic: it does not select VS Code, pair a
+Project with an editor Window, or turn an editor/Agent Host session into a
+Run, source selection, or authority grant. A distinct VS Code/AHP adapter is
+parked by [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md).
 
 ## A Village Map, when useful
 
@@ -196,7 +208,7 @@ Prefer these phrases in everyday UI:
 | Bring discoveries home | merge mechanics |
 | Share learning with Team | knowledge-domain publication mechanics |
 | Export Project / Mirror to… | provider-specific sync settings |
-| Open project folder / Review file changes | opaque database or generic sync jargon |
+| Browse Project files / Open project folder / Review file changes | opaque database or generic sync jargon |
 | Resume | re-entry implementation language |
 
 The precise terms—Craft, Project Share, Outpost, Change Set, Connection,

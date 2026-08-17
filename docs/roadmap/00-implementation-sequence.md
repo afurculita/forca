@@ -185,6 +185,10 @@ contract, or widen the Chrome MVP's permissions.
   conflict semantics, migration, examples, validator, and conformance.
 - Consider Codex, Claude, OpenCode, MCP, ACP, and provider-specific projections
   as replaceable adapters rather than new sources of truth.
+- Do not add VS Code or Agent Host Protocol work as an unreviewed exception to
+  that adapter rule. It is not in the feature queue; it remains parked until
+  the bounded research and objective protocol-stability gate in
+  [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md) is met.
 
 ## Phase 5 — Prove the BrowserHost before Chromium investment
 

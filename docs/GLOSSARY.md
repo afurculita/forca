@@ -92,7 +92,9 @@ working Root or external Binding reference, allowed execution kinds, and default
 review policy. It organizes code work but is not a fifth core object, security
 boundary, Profile, Root, worktree, editor configuration, agent session, or
 sandbox. A local-like code-changing Environment declares exactly one writable
-working Git Root in v1; any purpose-labelled auxiliary Roots are read-only.
+working Git Root in v1; any purpose-labelled auxiliary Roots are read-only. A
+VS Code or Agent Host session is not an Environment or attachment by virtue of
+sharing a checkout.
 
 ## Code Environment attachment
 
@@ -108,7 +110,9 @@ target, and frozen base revision instead.
 An ordinary bounded Run whose purpose is code work. It names a Code
 Environment, logical working target, frozen base revision, isolation mode,
 executor, capabilities, validation plan, and integration/review path. It is
-not a new core object or a long-lived editor session.
+not a new core object or a long-lived editor session. An external Agent Host
+session or changeset is evidence only until the Runtime validates it through
+the ordinary Run and Change Set path.
 
 ## Knowledge Change Draft
 
@@ -344,6 +348,15 @@ constraint, terminology, procedure, preference, or status. Agent-generated or
 inferred Memory begins as a proposal; a direct, user-authored instruction may
 accept the exact source-linked statement with a receipt. It is distinct from a
 Profile Preference and temporary Run Context.
+
+## Native Project-file inspection
+
+A Runtime-mediated, person-facing local read of an attached Project file or
+directory. Every request and result names the Project, Root, normalized
+relative path, and approved read capability; it returns typed bounded data and
+state rather than an absolute path or raw filesystem handle. Inspection is not
+an observed external edit, model context, Run Grant, agent filesystem grant,
+egress authorization, or write authority.
 
 ## Organization
 

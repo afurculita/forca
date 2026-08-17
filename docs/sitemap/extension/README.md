@@ -48,6 +48,15 @@ Use [state contract](state-contract.md) with every page. The
 defines the first delivery gate; the [implementation sequence](../../roadmap/00-implementation-sequence.md)
 defines what is allowed next.
 
+**VS Code/AHP is deliberately absent.** The specified-future Project-file
+surface is a typed Runtime result in the existing Side Panel, not an editor or
+agent-host bridge. [ADR-0008](../../decisions/ADR-0008-integrate-agent-harnesses.md)
+keeps a VS Code/Agent Host Protocol adapter parked behind its threat-model and
+stability gate. It authorizes no extension connection, agent-session/terminal
+UI, Agent Desk, or alternate path to Project files, Changes, review, or Run
+authority; [ADR-0023](../../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
+continues to govern the named code target and bounded Coding-Run boundary.
+
 ## Canonical page catalog
 
 **Current design** means the page is the implementation contract for its named
@@ -64,7 +73,7 @@ accessibility behavior.
 | Project Knowledge | [12 — Project Knowledge](12-project-knowledge.md) | 2 | Shared Project library/search and low-friction intake from Project Home, side panel, or an invoked HUD; a later command-style input can find locally or prepare a typed change, while semantic proposals remain reviewed. |
 | Scoped Knowledge Domains | [13 — Scoped Knowledge Domains](13-scoped-knowledge-domains.md) | 7 | Later Organization/Team reference search, exact-version selection, and reviewable Project-release publication through governed Knowledge Links; no extension-owned collaboration store. |
 | Export and destinations | [14 — Project export and sync destinations](14-project-export-and-sync-destinations.md) | 4 | Start a portable export, approved destination mirror, or reviewed import through the Runtime; Notion and later services remain replaceable projections, not extension-owned sync stores. |
-| Open Project Vault | [15 — Open Project Vault](15-open-project-vault.md) | 2 · specified future | Open the selected Project's canonical local folder in a local editor, attach a narrow managed root when watching is wanted, and reconcile external edits. A clean known file-owned revision may receive a direct Runtime receipt; semantic/protected/concurrent/move/delete cases remain reviewed. It is not Chrome sync, export, mirror, import, or a peer flow. |
+| Open Project Vault and native Project files | [15 — Open Project Vault and native Project files](15-open-project-vault.md) | 2 · specified future | Browse one named Project location through typed tree/listing, literal/glob search, bounded preview, comparison, and explicit unsupported/recovery state; separately open the canonical local folder in an editor and reconcile external edits. It is not Chrome sync, export, mirror, import, a machine-wide file manager, or a peer flow. |
 | Capture-to-Run review | [20 — source tray](20-source-tray.md), [21 — capture preview and guards](21-payload-inspector-guards.md), [22 — Run Grant and egress review](22-run-grant-and-egress-review.md) | 3 | Select already-captured Resources, see guard outcomes, and grant one exact bounded Run. |
 | Reviewed Sweep | [30 — Run progress](30-sweep-flow.md), [31 — cited draft review](31-draft-review.md), [32 — confirm and save](32-confirm-save.md), [36 — Project review page](36-project-review-page.md) | 3 | Durable Run lifecycle, citation review, separate human confirmation, and local Project write receipt. |
 | Recovery, health, and receipts | [40 — errors and recovery](40-errors-resilience.md), [41 — global status](41-global-status-family.md), [50 — activity and audit history](50-activity-history.md), [51 — settings and health](51-settings-health.md) | 1 onward | One truthful failure/status vocabulary, local receipts, diagnosis, and repair routes. |
@@ -100,7 +109,7 @@ there.
 | Project Knowledge | empty; browse/search; local command-style recall; direct source/note/finding intake; typed change draft/proposal review; accepted/rejected/superseded; duplicate/stale candidates; selected Run context; index/automation receipt/recovery | 12, 20, 31, 36, 50 |
 | Knowledge Domains | Project-only; Organization/Team entitlement unavailable/available; labelled shared result; pin/capture; exact-version Run selection; publication candidate/review; published/update/withdrawn; access change/conflict | 13, 12, 20, 22, 36, 50 |
 | Export and destinations | unconfigured; scope selected; capability/fidelity plan; approval; active; receipt; drift/conflict; partial; paused; disconnected; target moved/deleted; retired | 14, 03, 12, 13, 40, 50, 51 |
-| Open Project Vault | future gate/unavailable; canonical folder open/clean; attached-root watch/scan; direct known-file revision receipt; new-file adoption candidate; semantic/protected review; concurrent conflict; move/delete/invalid recovery; moved editor/workspace; accepted/rejected/deferred receipt | 15, 03, 12, 14, 40, 50, 51 |
+| Open Project Vault and native Project files | future gate/unavailable; named location; typed tree/listing; literal/glob search; capped text/bounded-image preview; text comparison; unsupported preview; canonical folder handoff; attached-root watch/scan; direct known-file revision receipt; new-file adoption candidate; semantic/protected review; concurrent conflict; move/delete/invalid recovery; moved editor/workspace; accepted/rejected/deferred receipt | 15, 03, 12, 14, 40, 50, 51 |
 | Policy and Run Grant | local-only/external review; exact Resources/payload; executor/model/budget; approve; deny; expired; revoked; receipt; no direct external write | 21, 22, 40, 41, 50, 51 |
 | Run execution and review | queued; capturing; executing; reconnecting; needs attention; ready; canceled/revoked; malformed; cited/uncited; discarded; re-run lineage | 30, 31, 36, 40, 50 |
 | Local change review | awaiting confirmation; saving; saved; already resolved; conflict/write failed; discarded | 32, 36, 40, 50 |

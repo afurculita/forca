@@ -4,16 +4,17 @@ type: rfc
 surface: platform
 status: parked
 date: 2026-08-17
-review: claude-parked-pending-threat-model-and-protocol-stability
+review: claude-parked-gated
 series: RFC-0001
 ---
 
 # RFC-0001c: VS Code and Agent Host Exploration
 
-> **Status:** Parked. This is a research record, not a product commitment,
-> integration plan, queue entry, or implementation authorization. Reopen only
-> after the Phase 0 threat-model spike succeeds and the upstream Agent Host
-> Protocol (AHP) has demonstrated sufficient stability.
+> **Status:** Parked by the 2026-08-17 amendment to
+> [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md). This is a
+> research record, not a product commitment, integration plan, queue entry, or
+> implementation authorization. The ADR is the normative disposition; this RFC
+> retains its evidence and detailed reopening criteria.
 
 ## Why this is parked
 
@@ -29,7 +30,9 @@ VS Code Profile/Window a Project authority boundary, or allow a draft external
 protocol to become canonical Project or Run state.
 
 The native local-file and review direction is intentionally independent of
-VS Code. See [RFC-0001b](RFC-0001b-native-project-files-and-change-review.md).
+VS Code. See [ADR-0010](../decisions/ADR-0010-browser-core-and-shared-ui.md),
+[ADR-0022](../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md),
+and [ADR-0023](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
 
 ## Parked hypothesis
 
@@ -52,9 +55,11 @@ integration.
 
 ## Phase 0 threat-model spike
 
-The only permitted next step is a time-bounded, non-product research spike. It
-must produce a written threat model and compatibility assessment, not a
-shipping adapter or a user-facing Agent Host surface.
+The only permitted next step is a non-product research spike capped at **five
+working days (40 person-hours)** from authorization. It must produce a written
+threat model and compatibility assessment, not a shipping adapter or a
+user-facing Agent Host surface. No product code, persistent adapter state,
+user-facing surface, or feature-queue item may be created during the spike.
 
 The spike must establish:
 
@@ -75,21 +80,34 @@ It cannot infer a
 Chrome Profile from VS Code, and it cannot use a VS Code Profile as a security
 identity for browser or Project data.
 
+At the end of the fifth person-day, the spike closes with one of three written
+outcomes: evidence for this reopening gate, a concrete reason to remain parked,
+or a decision to abandon the hypothesis. Unanswered material questions or an
+unbounded high-severity path are a no-go and leave this RFC parked. Extending
+the spike, connecting to a real user host, or starting adapter implementation
+requires a new review; an unfinished research task cannot continue by default.
+
 ## Reopening gate
 
 RFC-0001c may be reopened only when all of the following are true:
 
 1. The Phase 0 threat model is reviewed and identifies a credible, bounded
    Runtime ownership and recovery model.
-2. AHP has a sufficiently stable, versioned specification and support story to
-   permit a tested compatibility matrix; a draft designation alone is not a
-   product protocol commitment.
+2. Upstream has published a production-status AHP specification release tagged
+   `spec/vX.Y.Z`, with machine-readable schema assets and a published
+   compatibility/deprecation policy. For **six consecutive calendar months**
+   after that tag, upstream release notes show no backwards-incompatible wire
+   change to any protocol version, channel, command, notification, state shape,
+   or capability the proposed Dunton adapter would use; any such change restarts
+   the six-month period. The reopening review attaches the release/tag, policy,
+   release-history audit, and a tested host/client compatibility matrix for the
+   exact negotiated version and capabilities.
 3. The root, Run Grant, review, receipt, and Code Environment model in
    [ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
    remains the accepted contract.
-4. The native Project file/review capability in RFC-0001b has an agreed host
-   contract, so AHP is not used to smuggle in the missing Files, Changes, or
-   Agent Desk UI.
+4. The native Project-file/review capability in ADR-0010, ADR-0022, and
+   ADR-0023 has an agreed host contract, so AHP is not used to smuggle in the
+   missing Files, Changes, or Agent Desk UI.
 5. A new review explicitly chooses whether the first permitted host is
    Runtime-launched or observed/attached, and states the enforcement limits in
    person-facing language.
@@ -121,8 +139,11 @@ state.
 ## Related
 
 - [ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
-- [RFC-0001b: Native Project Files and Change Review](RFC-0001b-native-project-files-and-change-review.md)
+- [ADR-0010: Separate the browser core from the shared Project UI](../decisions/ADR-0010-browser-core-and-shared-ui.md)
+- [ADR-0022: Make the Project folder an open vault with reconciled external edits](../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md)
+- [RFC-0001b: Native Project Files and Change Review](RFC-0001b-native-project-files-and-change-review.md) (review provenance)
 - [ADR-0008: Integrate agent harnesses](../decisions/ADR-0008-integrate-agent-harnesses.md)
+  (normative parked disposition and reopening gate)
 - [Agent Gateway](../architecture/04-agent-gateway.md)
 - [Permissions, security, and egress](../architecture/05-permissions-security-and-egress.md)
 - [Feature delivery queue](../features/README.md)
