@@ -117,6 +117,57 @@ copilot direction.
 re-entry, and meaningful review; it risks reducing Dunton to a generic command
 palette rather than a Project-native browser.
 
+## Design queue — scoped Files and Changes exploration
+
+> **Design exploration, not a new surface or a layout decision.** This is the
+> workbench-owned visual follow-up to
+> [RFC-0001b](../../rfcs/RFC-0001b-native-project-files-and-change-review.md).
+> It is evaluated only after the Open Project Vault and reviewed-Run contracts
+> can supply typed, bounded data. It does not itself authorise file access,
+> direct edits, a new agent desk, or an implementation queue item.
+
+The useful quality to test is a familiar three-part workbench without turning
+the Browser into an ambient IDE or a generic machine file browser:
+
+```text
+Project navigation             Focused work                    Context explorer
+durable Project places         file / diff / Run / review       selected Root only
+```
+
+The **Project navigation** may make these durable concepts easy to find:
+
+```text
+PROJECT                 HOW THIS PROJECT WORKS       CONNECTED SERVICES
+Overview                Agents                       Connections
+Work                    Skills
+Files                   Automations                  PROJECT SETTINGS
+Knowledge                                             Guidance
+Review                                                Access & privacy
+```
+
+This is vocabulary to test, not final navigation. **Knowledge** is the one
+library; its **Remembered** view contains accepted Memory, Decisions, and
+durable guidance. Memory is not a competing global destination. **Connections**
+is the person-facing name for services; MCP, plugins, hooks, and adapter
+technology belong in disclosed details, not the primary rail. An Agent entry
+must resolve to an identifiable bounded Run (or the separately named Steward),
+not an ambient agent with lasting authority. Badges indicate actionable
+attention, never raw inventory totals.
+
+The **context explorer** is a candidate compact `Changes | Files` grouping. It
+is always labelled with one named Vault Root or Code Environment attachment,
+and, where relevant, base revision and worktree. It never becomes an
+unlabelled cross-Root tree or a cross-Project change feed. Selecting a file or
+change opens the substantive preview, diff, Run, or review in the workbench
+centre. Opening, searching, or previewing content does not add it to model
+context or a Run; that remains an explicit selection/grant action.
+
+Test this candidate inside A's rail-to-canvas workbench and C's focused Project
+mode. In ordinary browser mode it must collapse completely or reduce to a calm
+Project entry—never a permanent Files/Agents dashboard beside every webpage.
+Detailed file/reconciliation states remain owned by [26](26-open-project-vault.md)
+and Run-created diffs by [17d](17d-native-run-workspace-and-review.md).
+
 ## Comparison
 
 | Dimension | A — Rail to canvas | B — Sidecar | C — Focus mode | D — Command-first |
@@ -165,3 +216,4 @@ invoke a model.
 - [Project switcher](10-project-switcher.md)
 - [Working Set restore](14-working-set-restore.md)
 - [Chrome HUD visual variant](../extension/10b-hud-project-workbench.md)
+- [RFC-0001b: Native Project Files and Change Review](../../rfcs/RFC-0001b-native-project-files-and-change-review.md)
