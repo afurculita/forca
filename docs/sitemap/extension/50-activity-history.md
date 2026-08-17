@@ -50,6 +50,10 @@ chain-of-thought.
 | Egress attempt | Executor route, data-class/count summary, grant reference. | `allowed`, `blocked`, `failed` |
 | Run lifecycle | Run id/type, executor chain, selected Resource ids/count, lifecycle transition. | `started`, `resumed`, `completed`, `cancelled`, `timed_out`, `invalid_result`, `failed` |
 | Change Set review/write | Change Set id, base/target revision, user decision. | `proposed`, `confirmed`, `discarded`, `conflicted`, `committed`, `write_failed` |
+| Later Open Project Vault/reconciliation | Project/base revision, bounded change count/classification, actor, and Change Set/receipt reference; never a raw local path, editor process, or file contents. | `opened`, `changes_detected`, `previewed`, `accepted`, `rejected`, `deferred`, `conflicted`, `protected`, `failed`, `closed` |
+| Project Knowledge intake/review | Direct source/note/finding intent or Change Set id; safe source/count; actor/Run. | `captured`, `proposed`, `accepted`, `rejected`, `superseded`, `index_failed` |
+| Later Knowledge Domain event | Domain/Link or publication id; source/target owner; safe count/version; curator/policy receipt reference. | `available`, `pinned`, `candidate`, `published`, `superseded`, `withdrawn`, `access_changed`, `blocked` |
+| Later Destination Binding | Frozen Project/domain publication revision; target/adapter/mapping; safe item counts and disposition/redaction summary; external IDs/receipt reference, never credentials. | `previewed`, `approved`, `completed`, `partial`, `drift`, `conflict`, `paused`, `disconnected`, `retired` |
 | Store repair/migration | Project id, from/to schema/revision, explicit decision. | `started`, `completed`, `rolled_back`, `failed` |
 
 ## Views and states
@@ -77,6 +81,9 @@ chain-of-thought.
 - `confirmed` means a person approved the exact Change Set; `committed` means
   the Runtime wrote it. These are distinct events.
 - Provider output is attributable to a Run/executor chain, not to a person.
+- A later Vault `changes_detected` receipt is evidence of a bounded external
+  edit, not evidence of a canonical Project write; accepted/rejected/conflict
+  dispositions remain separate and attributable.
 - A browser window binding is not durable identity and must never appear as a
   Project move or profile switch.
 - Activity can link to data but must not duplicate sensitive contents merely to
@@ -86,4 +93,5 @@ chain-of-thought.
 
 [40](40-errors-resilience.md) owns active recovery, [41](41-global-status-family.md)
 owns live ambient health, and [51](51-settings-health.md) owns tests and
-repair. History is the receipt after an action or decision.
+repair. History is the receipt after an action or decision. The
+specified-future Vault/reconciliation flow is [15](15-open-project-vault.md).

@@ -33,7 +33,22 @@ expired
 rejected
 ```
 
-A Memory SHOULD include source references, confidence, creator, and optional expiry. Web content or an agent MUST NOT silently create accepted durable memory unless policy explicitly authorizes that narrow operation.
+A Memory SHOULD include source references, confidence, creator, and optional
+expiry. Web content or an agent MUST NOT silently create accepted durable
+memory. A direct user-authored, source-linked instruction may accept its exact
+statement with a receipt; automatic policy may maintain derived indexes and
+metadata but does not accept an agent-generated semantic claim.
+
+Project Knowledge is a derived, searchable library over existing Resources,
+Memory, Decisions, Tasks, Artifacts, Runs, and Relationships. It adds no new
+DPPS core record: full-text, vector, graph, duplicate, and freshness indexes
+are rebuildable caches, while the records above remain canonical.
+
+Organization and Team Knowledge Domains are intentionally outside DPPS v0.1.
+They must not be encoded by adding `organization` or `team` to a Memory scope,
+or by placing membership/ACL/publication behavior in an extension object. A
+future collaboration profile needs distinct domain, Knowledge Link,
+publication/version, entitlement, withdrawal, export, and audit semantics.
 
 ## 6.2 Decision
 

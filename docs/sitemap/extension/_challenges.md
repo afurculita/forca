@@ -116,3 +116,115 @@ Compare in [10 — HUD layouts](10-hud-layouts.md) and
 the same durable Project facts, keeps capture separately explicit, reads no
 live page/browser history/bookmarks automatically, and shows no provider or
 Run control before Phase 3.
+
+## C11 — Knowledge intake and review
+
+**A. Inline keep confirmation** makes the exact source, note, or proposed
+finding explicit at the moment a person saves it.
+
+**B. Library-first side panel** gives Sources, Remembered entries, Outputs,
+and Review a persistent Project-local destination.
+
+**C. Review-first inbox** keeps direct intake compact and brings proposed
+memories, contradictions, stale sources, and automation results together for
+explicit acceptance.
+
+**D. Command-first knowledge intent.** A compact Project input routes a
+person's request to local **Find**, a typed **Change** preview, or an explicit
+**Ask** handoff to the existing Run flow. It names Project/scope and direct-save
+versus Review before an effect occurs; it never pretends to be Chrome's
+omnibox or a native chat tab.
+
+Compare in [12 — Project Knowledge](12-project-knowledge.md),
+[10 — HUD layouts](10-hud-layouts.md), and
+[36 — Project review page](36-project-review-page.md). Indexing and duplicate
+candidates may be automatic after a direct save; no option may silently read a
+page/history/Thread, accept a generated Memory, or send Project context to a
+provider. The command-first option also may not invoke a model by typing or
+turn a semantic edit into a direct Project write.
+
+## C12 — Knowledge scope and release
+
+Later Organization and Team knowledge must appear as governed references from
+inside a bound Project, never as an inferred employer/account context or a
+hidden payload for a future Run.
+
+**A. Scope switch** — a compact control moves among **This Project**, **Team**,
+**Organization**, and **All available** while each result names its owner and
+version.
+
+**B. Owner-labelled results** — the Library stays query-first, with a stable
+owner/version/classification label on every shared result and a one-step route
+to pin, explicitly capture, or select the exact version for a future Run.
+
+**C. Publication review** — direct Library search remains quiet; **Share
+learning with Team** opens a focused candidate review that shows selected
+Project sources, audience, redactions, expiry, and required curator approval.
+
+Compare in [12 — Project Knowledge](12-project-knowledge.md),
+[13 — Scoped Knowledge Domains](13-scoped-knowledge-domains.md), and
+[36 — Project review page](36-project-review-page.md). No option may infer
+membership from a Profile/account, import a full Team/Organization library,
+turn a result into Run context, auto-publish semantic knowledge, or overwrite
+Project Memory/Decisions.
+
+## C13 — Destination delivery review
+
+An extension user needs to start an export or external mirror without believing
+Chrome is silently syncing a whole Project to the current website/account. The
+flow must make the selected scope, destination capability, fidelity, external
+write approval, receipt, and recovery visible in a small temporary surface.
+
+**A. Project-Home handoff.** A compact card begins with **Export Project**,
+**Mirror to…**, or **Import from…**, then opens the Runtime plan only after
+scope selection.
+
+**B. Side-panel plan.** The side panel shows destination, frozen revision,
+capability/fidelity counts, and approval in one focused flow; detailed
+per-item receipts open on demand.
+
+**C. Receipt/recovery-first.** Routine entry remains a compact command, while
+the visible state is optimized for active delivery, drift, partial work, or a
+lost target and routes to exact repair.
+
+**Constraint:** no option may connect an account, transmit data, schedule a
+mirror, import a remote edit, treat a document provider as a sync peer, hide an
+omission/redaction, or delete Project work as a consequence of remote state.
+Team/Organization read access is not permission to mirror shared knowledge.
+
+Compare in [14 — Project export and sync destinations](14-project-export-and-sync-destinations.md),
+[03 — Project Home](03-project-home-and-window-binding.md), and
+[12 — Project Knowledge](12-project-knowledge.md).
+
+## C14 — Open Vault and reconciliation clarity
+
+A person should be able to open a Project in a familiar local editor and return
+to an honest review of what changed, without mistaking this device-local action
+for a Chrome sync, a cloud destination, a foreign import, or a compatible sync
+peer.
+
+**A. Local-editor handoff.** Project Home or Knowledge offers **Open Project
+Vault** with a local-only label; the return state shows the Project base revision
+and a compact changed/review count.
+
+**B. Vault status card.** The temporary HUD or side panel gives a quiet
+clean/open/needs-review status card and a single route to the Runtime-owned
+reconciliation preview.
+
+**C. Reconciliation-first review.** The extension leads with the base/current/
+external change list and per-item dispositions, while the editor/reveal action
+remains an explicit secondary local action.
+
+**Constraint:** the extension never obtains a raw filesystem handle, owns a
+second Project copy, scans arbitrary folders, opens a provider/model path, or
+commits an external edit just because it was detected. Hashing/diff construction
+inside the explicitly opened bounded Vault may be automatic; semantic changes,
+conflicts, protected records, deletes, policy changes, and every external write
+remain reviewed. **Export**, **Mirror**, **Import**, and **sync peer** must be
+named as different flows without relying on colour or an app icon.
+
+Compare in [03 — Project Home](03-project-home-and-window-binding.md),
+[12 — Project Knowledge](12-project-knowledge.md),
+[14 — Project export and sync destinations](14-project-export-and-sync-destinations.md),
+[15 — Open Project Vault](15-open-project-vault.md), and
+[40 — Errors and recovery](40-errors-resilience.md).

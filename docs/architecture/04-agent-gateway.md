@@ -37,6 +37,7 @@ browser.changed
 artifact.created
 memory.proposed
 task.proposed
+knowledge.publication.proposed
 external_action.proposed
 checkpoint
 error
@@ -44,6 +45,10 @@ completed
 ```
 
 The gateway records only visible, actionable information—not hidden private model reasoning.
+
+A later `knowledge.publication.proposed` event can prepare a Team/Organization
+release candidate with sources and policy metadata, but it does not publish or
+widen an audience. That remains a separate Knowledge Domain review.
 
 ## Adapter hierarchy
 

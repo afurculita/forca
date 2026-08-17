@@ -22,6 +22,24 @@ The scope line is as important as the prompt. By default Dunton uses the
 current Project and material the person selected. It does not promise that all
 accounts, browsing history, or every other Project are silently in context.
 
+The Browser's command box offers the same outcome path in a compact form. A
+person can first **find** local Project Knowledge, **change** a named Project
+record through a visible draft, or **ask** Dunton for a bounded answer. The
+first two do not create a chat by default; the third becomes a visible Project
+Thread and proceeds through the ordinary Run Grant before a model responds.
+
+### Host expression
+
+This is shared Project UI, not an extension-only feature. Dunton for Chrome
+can place it in Project Home, the side panel, or the user-invoked HUD; Dunton
+Browser renders the same scoped composer in its native Project Home, sidebar,
+invoked workbench, or the knowledge-aware command box. The host never changes
+its authority: it must show the Project and selected sources, then route
+through context selection and a Run Grant before an executor, model, or egress
+is used. In early phases the conversational path is absent rather than faked
+as an available chat surface; local deterministic Project commands remain
+separate from model interaction.
+
 ## Work products
 
 The familiar outcomes are presented plainly, while Dunton stores them as
@@ -86,10 +104,15 @@ Connection being available in a Profile does not mean the current Project—or
 an agent—can use it. The person explicitly chooses relevant Project objects,
 then grants a particular Run the narrow action it needs.
 
-Project Memory is visible, source-backed, and reviewable. Personal preferences
-such as a writing style are optional and local to a Profile. Temporary Run
-context and browser activity are neither automatically durable Project memory
-nor a global pool. People can see, retain, reset, or refuse these layers.
+Project Memory is visible, source-backed, and reviewable. The **Project
+Knowledge** library makes that Memory, its sources, Decisions, cited outputs,
+and pending proposals easy to search and keep while preserving their ordinary
+Project records and provenance. Direct **Keep in Project** actions save the
+exact source, note, or requested statement; agent- or model-produced findings
+remain reviewable proposals. Personal preferences such as a writing style are
+optional and local to a Profile. Temporary Run context and browser activity are
+neither automatically durable Project memory nor a global pool. People can
+see, retain, reset, or refuse these layers.
 
 ## Compose Projects without leaking them together
 
@@ -119,6 +142,40 @@ useful, keep the Outpost independent, or archive it. Dunton never suggests
 that an experiment's policies, permissions, Craft changes, external actions,
 or edits to existing records can be merged without a focused comparison.
 
+### Share learning with a Team
+
+When a released Project has a useful tested procedure, decision, source set,
+or Artifact, the person can choose **Share learning with Team**. Dunton
+prepares a candidate from selected stable Project material and names exactly
+what will be published, why, to whom, with which sources, redactions, expiry,
+and policy checks. A Project publisher and/or Team curator reviews it before a
+new immutable Team Knowledge version exists.
+
+This is not a Project Share and does not move the Project's original records.
+The Team gains an attributable publication that other entitled Projects can
+find through an explicit Knowledge Link. Team-to-Organization publication uses
+the same separate, reviewed flow. Opening a Project or Team source never
+injects the whole Organization/Team library into a composer or a Run.
+
+### Export or mirror the work
+
+**Share & sync** is the explicit place to export a portable Project, mirror a
+selected knowledge/artifact scope to a destination such as Notion, or inspect
+an active destination. It begins with what leaves the Project and shows a
+mapping/fidelity plan before account use or an external write. The portable
+package remains available even when the external view is partial. A remote edit
+is a visible import/drift decision, never a silent replacement of Project work.
+
+### Work in the Project folder
+
+**Open project folder** is the local alternative to Share & sync. It opens the
+canonical Open Project Vault in a file manager or editor and shows a compact
+file health state: watching, a clean external revision, a new-file candidate,
+review needed, conflict, missing file, or unavailable root. It does not make a
+copy, connect an account, select model context, or create a generic “two-way
+sync” promise. A person can edit a normal note in another editor; protected
+semantic/authority changes remain a comparison and review.
+
 ## A Village Map, when useful
 
 A Project Family Map can show how Projects relate: parent and Outpost,
@@ -137,6 +194,9 @@ Prefer these phrases in everyday UI:
 | Share with a Project | bridge or cross-project graph |
 | Try a different direction | fork taxonomy |
 | Bring discoveries home | merge mechanics |
+| Share learning with Team | knowledge-domain publication mechanics |
+| Export Project / Mirror to… | provider-specific sync settings |
+| Open project folder / Review file changes | opaque database or generic sync jargon |
 | Resume | re-entry implementation language |
 
 The precise terms—Craft, Project Share, Outpost, Change Set, Connection,
@@ -150,3 +210,7 @@ documentation where clarity matters.
 - [Context and capability layers](../architecture/10-context-and-capability-layers.md)
 - [Project composition](../architecture/09-project-composition.md)
 - [Forgehouse](../architecture/08-workshop.md)
+- [Project Knowledge](12-project-knowledge.md)
+- [Scoped Knowledge Domains](13-scoped-knowledge-domains.md)
+- [Project export and sync destinations](14-project-export-and-sync-destinations.md)
+- [Open Project Vaults and external editing](15-open-project-vaults-and-external-editing.md)

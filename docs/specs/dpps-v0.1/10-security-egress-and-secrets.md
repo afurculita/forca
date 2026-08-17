@@ -61,6 +61,21 @@ Web content retains origin metadata. A model-proposed action based on one origin
 
 Consequential actions SHOULD remain `proposed` until previewed and committed. An export records the staged action but not an authorization that should automatically execute on another machine.
 
+### Destination projections and foreign import
+
+An external mirror/import must name the target, adapter/mapping version, frozen
+source scope, content classifications, redactions/exclusions, and exact
+external action before commit. The exported portable package remains usable
+when a destination is partial. Remote changes are untrusted input: preserve the
+original snapshot and provenance, then present Resources or proposed typed
+changes for review. A remote move/delete/revoked Connection MUST NOT delete or
+archive canonical Project records.
+
+Scheduled projection requires a separately bounded policy and audit trail. It
+may safely repeat an identical, idempotent delivery but MUST NOT broaden scope,
+resolve a conflict, accept imported semantic content, or delete/unpublish
+remotely without review.
+
 ## 10.7 Integrity
 
 An export manifest MAY include SHA-256 hashes for files. Signed manifests are optional in v0.1 and may be standardized later.

@@ -48,6 +48,12 @@ Selected local files and live external objects cross only as metadata or an
 explicit immutable snapshot/Artifact, never as a live root, host-local path,
 or continuing source authority.
 
+Later Organization/Team reusable knowledge is governed separately by
+[ADR-0019](ADR-0019-scoped-knowledge-domains-and-publication.md): a Knowledge
+Publication creates a shared-domain version with entitlement and curator
+review. It is not a Project Share, Project Link, or route to ambient
+cross-Project access.
+
 The first Outpost-return implementation is additive and review-led. New
 Resources, Tasks, Artifacts, and relationships can be selected. Memories and
 Decisions remain proposed records. Existing-record edits/deletions, policies,
@@ -87,4 +93,5 @@ they never apply automatically.
 - [ADR-0006](ADR-0006-steward-and-isolated-workers.md)
 - [ADR-0007](ADR-0007-native-runtime-and-capability-broker.md)
 - [ADR-0014](ADR-0014-forgehouse-crafts-and-profile-installs.md)
+- [ADR-0019](ADR-0019-scoped-knowledge-domains-and-publication.md)
 - [Project composition](../architecture/09-project-composition.md)

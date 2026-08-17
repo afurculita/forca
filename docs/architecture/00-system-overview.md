@@ -20,7 +20,9 @@ surface: platform
 │                                                                 │
 │ Projects          Resource graph       Memory and decisions     │
 │ Views             Attention            Skills and automation    │
-│ Event log         Import/export        Sync and collaboration   │
+│ Event log         DPPS interchange     Destination projections  │
+│                    Sync peers/collaboration                       │
+│ Later: Knowledge Domains, Links, and publication receipts       │
 └──────────────────────────────┬──────────────────────────────────┘
                                │ Local authenticated IPC
                                ▼
@@ -31,6 +33,7 @@ surface: platform
 │ Search/index       Snapshots/diffs      Keychain broker          │
 │ Local models       Background scheduler Browser Runner          │
 │ Agent Gateway      MCP client/server    Export/validation        │
+│ Interchange plans  Adapter receipts     Import proposals         │
 └──────────────────────────────┬──────────────────────────────────┘
                                │ Normalized Run Protocol
                                ▼
@@ -85,6 +88,9 @@ Normalizes status, messages, tools, permissions, file changes, artifacts, checkp
 
 - Local canonical copy plus encrypted synchronization.
 - Shared Project records and artifacts.
+- Later Organization/Team Knowledge Domains with entitlement-checked Links and
+  immutable publication versions; Project packages retain only permitted
+  references/pins and provenance, never membership or live authorization.
 - Device-local Views remain private by default.
 - Remote Runs available by explicit policy.
 
@@ -98,4 +104,11 @@ Normalizes status, messages, tools, permissions, file changes, artifacts, checkp
   explicitly captures material or accepts a reviewed Run output into a Project.
 - Runs can survive a UI restart.
 - Every external side effect is attributable to a user, automation, or Run.
+- A portable DPPS package is the lossless exit path. External destinations are
+  explicit Projection Bindings with visible scope, fidelity, approval, and
+  recovery; they never replace canonical Project state by implication.
+- The canonical Project folder is an Open Project Vault: local editors may
+  work on declared human files, while the Runtime reconciles their changes and
+  keeps semantic/authority changes reviewed. It is not a destination or a
+  generic sync peer.
 - Browser-specific APIs are hidden behind a product-oriented adapter.

@@ -96,7 +96,7 @@ See [_challenges.md](_challenges.md).
 >
 > **Must hold.** Reads as temporary. Does not foreground the main workspace.
 > Origin always visible. Closing creates nothing — no Resource, no
-> classification, no Project write. Full ordinary navigation security; a preview
+> classification, no Project write. Full ordinary navigation security; a Glance
 > never gets a stronger principal.
 
 ## Contract links

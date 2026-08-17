@@ -22,7 +22,7 @@ to hold at the same time.
 | --- | --- |
 | Trigger | Sidebar click, keyboard shortcut, command bar, or **Return to previous Project**. |
 | Visible content | Projects ordered by recency and favourites; stable icon, colour, and position for spatial memory; per-Project attention state; the resolved Profile where a switch would change it. |
-| Allowed actions | Switch; return to previous; open Projects needing attention; open Scratch; open Project Home. |
+| Allowed actions | Switch; return to previous; open Projects needing attention; focus/open a Project Thread; open Scratch; open Project Home. |
 | Identity and route | A switch restores the Project's eligible Browser Context under its resolved Profile. If that changes identity, it is named before opening — unless an explicit user-created binding already authorizes it, in which case it is still announced with an immediate undo. |
 | Preserved data | Project records are Runtime-owned. Recency, favourites, ordering, and previous-Project memory are browser-local. |
 | Durable owner | Runtime owns Project state; browser core owns Context activation and Profile resolution. |
@@ -45,6 +45,9 @@ to hold at the same time.
 - **Dormant re-entry** — a brief appears only when inactivity exceeded a
   threshold, meaningful changes occurred, a Run needs attention, or the correct
   Working Set is uncertain. **It is never a mandatory dashboard.**
+- **Thread re-entry** — a recent or pinned Thread can be part of the small
+  restored Working Set, but provider history never expands into an automatic
+  restore of every conversation.
 - **Background Runs continue** — switching away does not pause or cancel a Run.
 
 ## Boundaries

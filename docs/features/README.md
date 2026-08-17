@@ -41,8 +41,8 @@ the Phase 1 HUD's page-access authority.
 
 ## Future browser work
 
-- [Glance](glance/README.md) formalizes the existing temporary **Peek**
-  routing fallback as a browser-only provisional-link View. It begins only
+- [Glance](glance/README.md) formalizes the temporary-link routing fallback as
+  a browser-only provisional-link View. It begins only
   after BrowserHost, ordinary browser quality, Profile Binding, and safe route
   planning are proven; it does not expand the Chrome extension's permissions
   or capabilities.

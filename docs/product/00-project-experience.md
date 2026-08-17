@@ -50,18 +50,29 @@ Project Home is available when the user needs depth. It contains:
 - definition of done;
 - re-entry brief and timeline;
 - Working Set and saved resources;
+- Project Knowledge: searchable sources, accepted memories, cited outputs, and
+  a review inbox for proposed findings;
+- later, clearly labelled Organization/Team knowledge sources available through
+  explicit Knowledge Links, with no implicit import or model context;
 - decisions, tasks, and blockers;
 - local roots and connected services;
+- the Open Project Vault: open folder/editor actions and a compact health fact
+  for file changes, review, conflict, or missing-file recovery;
 - Runs and artifacts;
 - automations and Skills;
 - Project permissions and egress;
-- export and provider bindings.
+- portable export/import plus provider and Destination Bindings, with clear
+  external-mirror receipts and recovery rather than a hidden sync toggle.
 
 Its front door is outcome-led: **Ask Dunton — What needs to move forward?**
-The composer shows the current Project and selected sources. It can suggest
-preparing a Project Brief, writing an update, creating a Deck, comparing
-selected sources, or making successful work repeatable. It must not imply that
-all browser activity, accounts, or Projects are ambient context.
+In Dunton Browser, the command box can also begin that work: it clearly enters
+Project Knowledge mode to find local evidence, draft a precise change, or
+prepare a scoped conversation. The composer shows the current Project and
+selected sources. It can suggest preparing a Project Brief, writing an update,
+creating a Deck, comparing selected sources, or making successful work
+repeatable. It must not imply that all browser activity, accounts, or Projects
+are ambient context; a model-backed exchange becomes a visible Thread and
+bounded Run only after context/Grant review.
 
 ## Project modes
 
@@ -74,6 +85,19 @@ direction. It can later be kept, archived, or brought home through a review of
 selected discoveries. A normal bounded agent experiment should remain a Run.
 
 The UI should infer sensible defaults and avoid forcing taxonomy during capture.
+
+## Open Project Vault
+
+The Project folder is a normal, local, editable Vault—not a detached export.
+Project Home makes **Open project folder**, **Open in editor**, **New note**,
+and **Review file changes** easy to find. A file manager or editor handoff does
+not connect an account, select model context, or grant an agent any authority.
+
+When another program changes a declared Project file, Dunton makes the result
+specific: a clean note revision, a new-file candidate, a protected change that
+needs review, a conflict, a missing file, or a root that needs reconnection.
+The person never needs to guess whether a message about “sync” refers to the
+local Vault or to a remote destination.
 
 ## Project state
 

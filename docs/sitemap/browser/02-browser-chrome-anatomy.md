@@ -21,8 +21,8 @@ happens.**
 | Concern | Contract |
 | --- | --- |
 | Trigger | Always present. Updates on Project switch, Profile change, route resolution, Run lease, and Runtime health change. |
-| Visible content | Tab strip; omnibox/command bar; Project sidebar; active Project and Profile shown together by name and icon; Runtime health when degraded; an active lease when one exists. |
-| Allowed actions | Ordinary browser actions; switch Project; switch Profile; open the command bar; inspect the current route; revoke an active lease. |
+| Visible content | Tab strip with mixed web and Thread tabs; omnibox/command bar; Project sidebar/chat rail; active Project and Profile shown together by name and icon; Runtime health when degraded; an active lease when one exists. Thread tabs carry a legible provider/continuation state without replacing the tab's title. When the knowledge-aware command route is invoked, it also names mode, Project, and scope. |
+| Allowed actions | Ordinary browser actions; switch Project; switch Profile; open/focus a Project Thread; open the central Project workbench; open the command bar; find Project Knowledge locally; prepare a typed change or scoped Ask handoff; inspect the current route; revoke an active lease. |
 | Identity and route | Project and Profile are rendered as two distinct facts, never merged into one control. Colour may reinforce but never carry identity alone. A Profile change is announced in chrome the moment it happens. |
 | Preserved data | Chrome state is View state — geometry, strip order, sidebar width. None of it is portable Project data. |
 | Durable owner | Browser core owns every element here. The embedded Project UI contributes the Project sidebar and identity indicator through typed read models, never raw browser objects. |
@@ -33,6 +33,9 @@ happens.**
 
 - **Ordinary** — a Project and Profile are active, nothing is pending, and the
   chrome is quiet.
+- **Thread tab open** — an LLM conversation occupies an ordinary native tab.
+  Its Project and provider/continuation state are inspectable without treating
+  either as browser identity.
 - **No Project** — browsing works normally; the sidebar offers Project Home
   rather than blocking.
 - **Profile change announced** — old and new Profile are both legible for long
@@ -43,6 +46,9 @@ happens.**
   Profile, scope, and expiry, and offers revocation from here.
 - **Runtime degraded / unavailable** — Project features are visibly unavailable;
   ordinary browsing is untouched.
+- **Knowledge command invoked** — an explicit command mode names the Project
+  and scope, then distinguishes local retrieval, change draft, and scoped
+  conversation. It is not a resting chat field or an ambient browser read.
 - **Narrow / reflow** — the identity indicator survives at the smallest
   supported width; it is the last thing dropped, never the first.
 
@@ -51,8 +57,17 @@ happens.**
 The chrome never merges Project and Profile into a single "workspace" control —
 that collapse is the exact failure ADR-0012 exists to prevent. No ambient AI
 affordance, no page-content readout, and no agent status beyond an explicit
-lease belongs in the frame. The Project sidebar does not gain authority by
-being privileged: it still issues typed commands that browser core validates.
+lease belongs in the resting frame. An explicitly invoked knowledge-aware
+command mode is allowed, but it must name Project/scope and cannot read page
+content, history, accounts, or selected knowledge implicitly. The Project
+sidebar does not gain authority by being privileged: it still issues typed
+commands that browser core validates. An open Thread is not ambient provider
+access: its provider state comes only from an explicit Binding/adapter.
+
+The quiet Project sidebar is also the entry to the central native workbench
+([17](17-project-workbench-copilot.md)). Opening it performs no capture, model
+call, navigation, or Profile change. It must not turn browser chrome into a
+permanent unscoped chat rail.
 
 ## UX laws
 
@@ -76,7 +91,11 @@ being privileged: it still issues typed commands that browser core validates.
 - **B2 — identity indicator** (primary, safety-bound): paired chip vs split
   placement vs window-frame treatment vs status rail.
 - **B3 — command surface**: omnibox-absorbed vs separate palette vs
-  rail-anchored.
+  rail-anchored, with the same Project-bound find/change/Ask route.
+- **B16 — conversation tab identity**: a Thread must be recognizable as a
+  first-class tab without provider branding taking over the strip.
+- **B17 — central workbench presence**: the Project entry can expand to a
+  focused workbench without displacing ordinary browser navigation.
 - **B10 — lease visibility**: how an active lease appears in the frame.
 
 See [_challenges.md](_challenges.md).
@@ -93,7 +112,8 @@ See [_challenges.md](_challenges.md).
 >
 > **Content.** Real Project names of varying length; four Profiles that must be
 > distinguishable **in greyscale**; a degraded-Runtime state; an active lease
-> state; and a route-pending state.
+> state; a route-pending state; and one invoked command-box state that makes a
+> local knowledge lookup clearly different from a model-backed conversation.
 >
 > **Audience.** Someone who switches browsers reluctantly and will judge this
 > in the first ten seconds against the browser they already use.
@@ -106,11 +126,14 @@ See [_challenges.md](_challenges.md).
 > **Must hold.** Identity by name **and** icon, never colour alone. The identity
 > indicator survives the narrowest supported width and is the last element
 > dropped. Project and Profile are never merged into one "workspace" control.
-> Ordinary browsing must still look ordinary.
+> Ordinary browsing must still look ordinary. The command surface must not
+> imply page/history/context access or a permanent chat rail.
 
 ## Contract links
 
 - [state contract](state-contract.md)
 - [Browser-first platform](../../architecture/07-browser-first-platform.md)
 - [ADR-0010](../../decisions/ADR-0010-browser-core-and-shared-ui.md)
+- [Central Project workbench](17-project-workbench-copilot.md)
+- [Knowledge-aware command box](07-knowledge-aware-command-box.md)
 - [Project switcher](../../product/01-workspace-switcher.md)

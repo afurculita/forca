@@ -45,7 +45,13 @@ Core fields:
 - Runs and artifacts;
 - Project Briefs, Reports, and Decks as typed Artifacts;
 - enabled Crafts, Project Skills, and Quick actions;
+- explicit Destination Bindings for portable export, external projection, or
+  reviewed import; and
+- an optional Open Project Vault configuration: declared human-facing content
+  roots, their reconciliation policy, and local Vault health; and
 - explicit Project Shares and optional Outpost lineage;
+- later, a primary Team affiliation and explicit read-only Knowledge Links to
+  entitled Organization/Team Knowledge Domains;
 - portability, sensitivity, and egress policy.
 
 ## View
@@ -59,9 +65,27 @@ Device/window-specific spatial state.
 - selected resource;
 - sidebar state;
 - scroll/selection restoration where feasible;
+- command-box mode, unsubmitted input, local lookup cards, and uncommitted
+  Knowledge Change Drafts; and
 - local-only UI preferences.
 
 Views are exportable but optional and are not authoritative for Project membership.
+
+## Open Project Vault
+
+The **Open Project Vault** is the ordinary local directory of a canonical
+Project, opened in a file manager, Obsidian, VS Code, Git, or another local
+program. It is a Project storage/access mode, not a second Project, a View, a
+Destination Binding, or a sync peer.
+
+Human-facing Markdown/native files may be file-owned Resources. The Runtime
+retains the mapping between a file and Project identity/provenance, observes
+only declared managed roots, and reconciles a changed file against the last
+accepted revision. A clean file-owned edit can form a direct local revision;
+semantic/protected changes produce a Change Set; a concurrent/missing/invalid
+file becomes a recovery state. DPPS v0.1 has no normative per-document Open
+Vault profile, so this is a later contract rather than a claim that every
+current structured record can safely be edited by any Markdown application.
 
 ## Resource
 
@@ -74,7 +98,7 @@ Kinds include:
 - Git repository or revision;
 - application surface;
 - connected SaaS object;
-- conversation;
+- conversation (**Thread** in the product UI);
 - note;
 - artifact;
 - task or decision reference;
@@ -85,6 +109,17 @@ A Resource has state separate from kind:
 ```text
 app | working | reference | waiting | evidence | output | transient | archived
 ```
+
+### Thread
+
+A Thread is a conversation Resource. Provider-backed Threads retain an
+external locator and provenance; provider Project membership is represented by
+an explicit Binding rather than by a browser Profile or provider-owned
+canonical state. A local View contains one or more browser tab instances that
+may present a Thread; their placement is device-local, and closing one never
+changes the Resource. A command-box local lookup does not create a Thread; a
+model-backed command conversation creates or resumes one and invokes a
+bounded Run for each managed continuation.
 
 ## Relationship
 
@@ -136,6 +171,50 @@ writing preferences with retention and reset controls. Run Context is also
 separate: it contains temporary selected material, observations, and tool
 results that expire or archive with the Run.
 
+### Project Knowledge
+
+Project Knowledge is a derived, searchable Project read model over Resources,
+Memory, Decisions, Tasks, Artifacts, cited Run output, and Relationships. It
+does not introduce a second canonical entity or a global memory pool. Full-text,
+semantic, graph, duplicate, and freshness indexes are rebuildable local state;
+the portable records and their provenance remain authoritative. A Run may use
+only its visible selected Knowledge references through its Run Grant.
+
+An externally edited Markdown file may contribute a changed file Resource and
+local index result after reconciliation. Its prose is still evidence, not an
+accepted Memory/Decision/Task or agent instruction until the person takes the
+appropriate direct-save or review action.
+
+### Knowledge Change Draft
+
+A View-local typed preparation of a person's command before durable change.
+It resolves a target entity, expected base revision, sources, intended
+operation, and policy/review requirements. The Runtime converts it to an exact
+direct record write with a receipt or to a Change Set; it is not a new
+canonical memory entity or a generic mutable knowledge object.
+
+### Knowledge Domain
+
+A later collaboration-owned collection of knowledge for an Organization or
+Team. A Knowledge Domain is distinct from Profile, Project, View, and Run:
+Organization/Team membership and domain policy are control-plane facts, while
+the domain owns approved shared publication versions. Project Knowledge remains
+the Project-owned library over portable Project records.
+
+A Project may have a primary Team affiliation for defaults and explicit
+read-only **Knowledge Links** to entitled Organization or Team domains. A Link
+allows discovery/read under policy; it is not a credential, Profile Binding,
+provider Connection, source-Project handle, or Run authority.
+
+### Knowledge Publication
+
+A one-way, reviewed, immutable publication version that promotes selected
+knowledge from a Project to a Team, or from a Team to an Organization. It
+retains source revisions/hashes, provenance, classification, audience,
+retention, publisher/curator receipts, and supersession/withdrawal state. It
+creates a new owned shared version; it never changes the Project source record
+in place.
+
 ## Run
 
 Bounded execution branch.
@@ -169,10 +248,35 @@ reference used at runtime. A Binding can select allowed external objects and
 uses, but never contains the Connection's secret. A **Grant** is the
 time-bounded permission for one Run to use a Connection through a Binding.
 
+### Destination Binding and Projection
+
+A **Destination Binding** is a user-facing Binding for an external export,
+mirror, or import target. It selects a source scope, adapter, target object,
+mapping/profile version, direction, permitted content categories, and policy;
+it records receipts and recovery without carrying a credential. A destination
+usually uses `service_object` + `projection`. Only a DPPS-aware target with
+stable revisions, tombstones, conflicts, and deletion semantics can use
+`sync_remote` + `sync_peer` and offer bidirectional reconciliation.
+
+A **Projection** is the outward representation created from a frozen Project
+revision. It may be less expressive than the Project and must identify each
+item as exact, transformed, reference-only, redacted, or omitted. Remote edits
+are drift or an explicit import proposal; they never silently overwrite or
+delete the canonical Project.
+
+The canonical Open Project Vault is not a `folder` Projection. A folder used
+as a separate remote/shared destination is a Projection; a change made to the
+canonical locally attached Vault file uses local reconciliation instead of
+remote-drift import rules.
+
 ## Project Share
 
 A one-way, reviewed, attributed snapshot sent from one Project to another.
 It is selected durable context, not a live cross-Project capability grant.
+
+Project Share is deliberately distinct from Knowledge Publication: a Share
+copies selected material into a target Project, while a Publication makes a
+version available from an Organization/Team domain to entitled linked Projects.
 
 ## Outpost
 
@@ -183,7 +287,7 @@ identity or authority.
 ## Change Set
 
 A reviewable proposal entering a target Project from a Run, Outpost, Craft
-revision, or Project Share. It records its source, expected base state,
+revision, Project Share, or semantic command change. It records its source, expected base state,
 selected changes, dispositions, conflicts, and merge receipt.
 
 ## Quick action

@@ -42,6 +42,8 @@ cookies, or its form state as Project data.
 - **Saved / duplicate** — a receipt identifies the captured/retained Resource
   and count. Duplicate handling must be deterministic and explain whether the
   prior Resource was retained; it never silently discards a distinct capture.
+  Project Knowledge may index, source-link, and show the confirmed Resource
+  automatically after the receipt; this does not create accepted Memory.
 - **Rejected / failed / canceled** — name the target and reason, preserve all
   previous Project work, and offer only safe next actions. No automatic retry
   or queued capture.
@@ -59,5 +61,6 @@ Project policy.
 ## Contract links
 
 - [state contract](state-contract.md)
+- [Project Knowledge](12-project-knowledge.md)
 - [Chrome capture safety](../../product/08-dunton-for-chrome-mvp.md)
 - [Runtime](../../architecture/03-local-runtime.md) and [permissions](../../architecture/05-permissions-security-and-egress.md)

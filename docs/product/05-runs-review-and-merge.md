@@ -81,7 +81,8 @@ External actions
 The user can accept changes individually or as a safe group.
 
 The same review surface should evolve into a **Change Set** for a Run, a
-returning Outpost, an incoming Project Share, or a Craft update. It always
+returning Outpost, an incoming Project Share, a semantic command-box change,
+or a Craft update. It always
 shows the source, expected base revision, selected items, conflicts, and the
 resulting receipt; it never makes one source type look automatically safer
 than another.
@@ -98,8 +99,16 @@ than another.
   records require comparison against their frozen base revision.
 - Project Shares are accepted as attributed snapshots, not live cross-Project
   access.
+- Team/Organization Knowledge Publications are separate, immutable
+  collaboration-domain releases. A Run may propose a candidate, but publication
+  selection, audience, classification, and curator approval do not merge into a
+  Project through the ordinary Run review path.
 - permission, Connection, automation, Craft-authority, and external-action
   changes use dedicated approval flows rather than generic merge.
+- Run-produced Project Knowledge additions are source-linked Change Set items:
+  a person accepts, edits, rejects, or defers them individually; indexing and
+  relation candidates may be automatic, but generated Memory is not accepted
+  merely because a Run completed.
 
 A completed review creates a merge receipt containing the source, target,
 actor, timestamp, target revisions before/after, item decisions, and conflict

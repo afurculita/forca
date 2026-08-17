@@ -20,6 +20,15 @@ It may select external objects and policy relevant to a Project but never
 contains a credential. A Binding can use a Profile-local Connection only
 through an explicit Run Grant.
 
+## Destination Binding
+
+User-facing name for an explicit Binding that connects selected Project (or,
+later, authorized Knowledge Domain publication) content to an external export,
+mirror, or import target. It names the adapter, target, mapping/profile,
+direction, allowed scope, policy, status, and receipts, but never holds a
+credential. A Notion page/database is normally a `service_object` projection;
+a DPPS-aware replication target is a `sync_remote` peer.
+
 ## Browser diff
 
 Review surface showing Resources, files, memory, tasks, decisions, View state, and external actions proposed by a Run.
@@ -39,6 +48,20 @@ Separate browser process or context used for isolated agent browsing, especially
 A reviewable proposal entering a target Project from a Run, Outpost, Craft
 revision, or Project Share. It records origin, expected base state, selected
 items, decisions, conflicts, and a merge receipt.
+
+## Command box
+
+The Browser's familiar navigation/command surface. Its explicit Project
+Knowledge route can find local knowledge, prepare a typed change, or launch a
+scoped conversational Thread. It always names Project and scope; it is not an
+ambient chatbot, global memory pool, credential, or authority grant.
+
+## Knowledge Change Draft
+
+An ephemeral, typed interpretation of a person's command before the Runtime
+commits or proposes a durable change. It names the Project, target, expected
+base revision, source references, intended effect, and required review. It is
+View-local until it becomes an existing Project record, Change Set, or receipt.
 
 ## Connection
 
@@ -72,6 +95,20 @@ separate opaque presentation silo.
 
 Project data leaving the local device or trusted environment for a provider, remote executor, or connected service.
 
+## Export
+
+One-time creation of a portable package or file output from durable,
+policy-permitted Project content. Every selected item is accounted for as
+exact, transformed, reference-only, redacted, or omitted with a reason.
+
+## External edit
+
+A local filesystem change to a declared human-facing file in an Open Project
+Vault, made by another program or delivered through local file transport. It is
+reconciled by the Runtime as a file revision, discovery candidate, Change Set,
+or recovery state; it is not a cloud import, destination drift, or authority
+grant.
+
 ## Forgehouse
 
 The person-facing Dunton surface for commissioning, reviewing, and distributing
@@ -82,11 +119,11 @@ Project, and Run authority.
 ## Glance
 
 A temporary, browser-host-local View for a provisional link. **Inline Glance**
-previews a link over its source View; **Window Glance** receives an external
-application or quick-lookup link in a compact temporary window. A Glance may
-be closed, promoted to a normal View, or (for Window Glance) recovered from a
-local archive. It is not a Scratch Project, Resource, portable DPPS record, or
-Profile storage container.
+opens the live destination over its source View; **Window Glance** receives an
+external application or quick-lookup link in a compact temporary window. A
+Glance may be closed, promoted to a normal View, or (for Window Glance)
+recovered from a local archive. It is not a preview, Scratch Project, Resource,
+portable DPPS record, or Profile storage container.
 
 ## Grant
 
@@ -107,6 +144,41 @@ Temporary, origin-tainted, source-anchored View state created by a
 user-invoked first-party Site Lens for one document epoch. It is not a Resource,
 Memory, Artifact, browsing-history record, or model input unless a person
 separately captures material or starts a reviewed Run.
+
+## Knowledge Domain
+
+A later governed, collaboration-owned collection of Organization or Team
+knowledge. It is distinct from a Profile, Project, View, and Run. A Project
+uses a Domain only through an explicit read-only Knowledge Link and its
+entitlement; the Domain never becomes ambient model context.
+
+## Knowledge Link
+
+A read-only association from a Project to an entitled Organization or Team
+Knowledge Domain. It allows labelled discovery/read under domain policy and may
+support pinned publication versions or reviewed update proposals. It is not a
+credential, Profile Binding, Connection, source-Project handle, or Run Grant.
+
+## Knowledge Publication
+
+A one-way, reviewed, immutable release of selected knowledge from a Project to
+a Team, or from a Team to an Organization. It retains source revisions/hashes,
+provenance, classification, audience, retention, curator receipt, and
+supersession/withdrawal state. It creates a new shared-domain version rather
+than changing the source Project record in place.
+
+## Mirror
+
+An outbound materialized projection of selected Dunton state in an external
+destination. It is not automatically an import path or a bidirectional sync.
+Remote edits create visible drift until a person chooses an explicit action.
+
+## Open Project Vault
+
+The canonical local Project folder used directly with ordinary programs such as
+Obsidian, VS Code, Git, or a file manager. It contains human files and portable
+records, while the Runtime reconciles declared external file edits. It is not
+an exported copy, a Destination Binding, or a DPPS sync peer.
 
 ## Site Lens
 
@@ -173,6 +245,20 @@ Durable work boundary containing purpose, Resources, files, decisions, memory, t
 
 Resources and Project entities connected by typed relationships and provenance.
 
+## Project Knowledge
+
+The Project-scoped, searchable library over Resources, accepted and proposed
+Memory, Decisions, Tasks, Artifacts, cited Run outputs, and their provenance.
+Its indexes are rebuildable derived state; it is not a second canonical store,
+a Profile preference, or a global AI memory pool.
+
+## Team
+
+An Organization group with membership and, later, its own governed Team
+Knowledge Domain. Team membership controls entitlement subject to policy; it
+does not give a Project/Run access to every Team Project, credential, or
+knowledge item by implication.
+
 ## Project Family Map
 
 An optional View that shows Project lineage, Shares, Crafts, and pending
@@ -186,8 +272,16 @@ The system that stores Project state, observes events, applies rules, coordinate
 ## Memory
 
 A source-backed, reviewed durable Project statement, such as a fact,
-constraint, terminology, procedure, preference, or status. It is distinct from
-a Profile Preference and temporary Run Context.
+constraint, terminology, procedure, preference, or status. Agent-generated or
+inferred Memory begins as a proposal; a direct, user-authored instruction may
+accept the exact source-linked statement with a receipt. It is distinct from a
+Profile Preference and temporary Run Context.
+
+## Organization
+
+A later collaboration control-plane tenant that supplies identity membership,
+baseline policy, and an Organization Knowledge Domain. It is not a browser
+Profile or a portable Project package.
 
 ## Merge receipt
 
@@ -200,6 +294,19 @@ resolutions. It makes a selective merge attributable and idempotent.
 An optional, local, inspectable preference such as writing style or preferred
 meeting format. It has retention/reset controls and does not export with a
 Project.
+
+## Projection
+
+The generic adapter-managed representation of selected canonical Dunton state
+in an external system. It records scope, mapping version, fidelity/disposition,
+baseline, external object references, and receipts. A Projection does not make
+the target canonical.
+
+## Projection receipt
+
+Durable audit outcome of a projection execution: source revision, destination,
+mapping version, item dispositions and external IDs, redactions, errors,
+approval/actor, timestamps, and recovery state.
 
 ## Re-entry Brief
 
@@ -216,6 +323,13 @@ Artifact with sources and provenance.
 ## Resource
 
 Durable item in a Project: webpage, file, repository, external object, conversation, note, dataset, or artifact.
+
+## Sync peer
+
+A DPPS-aware external host that can preserve IDs, revisions, tombstones,
+conflicts, and deletion behavior. Only such a peer may offer a declared
+bidirectional synchronization mode; a normal document or database destination
+is a Projection instead.
 
 ## Root
 
@@ -245,6 +359,14 @@ arbitrary executable plugins.
 ## Smart Routing
 
 Deterministic and semantic system that directs new resources to the appropriate Project, state, Profile, or Glance.
+
+## Thread
+
+An LLM conversation represented by a `conversation` Resource. A Thread may be
+Dunton-managed or reference a provider conversation through an explicit
+Binding. When opened in Dunton Browser, it has a first-class tab instance in a
+local View alongside web tabs; closing that tab instance removes it from the
+View, never the Thread or Project.
 
 ## Steward
 

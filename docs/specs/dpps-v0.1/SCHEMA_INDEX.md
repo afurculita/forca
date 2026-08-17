@@ -18,3 +18,7 @@
 | Device/window View | `schemas/view.schema.json` |
 | Automation collection | `schemas/automation.schema.json` |
 | Export manifest | `schemas/export-manifest.schema.json` |
+
+Projection, projection-receipt, and domain/workspace interchange schemas are
+deliberately absent from v0.1. They require a versioned format evolution rather
+than provider fields hidden in generic Binding metadata.

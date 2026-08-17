@@ -14,7 +14,10 @@ Reopen the Resources a person chooses when re-entering a Project. The contract
 is identical to the extension's ([extension/05](../extension/05-working-set-restore.md))
 with one browser-native difference: restoration targets a resolved Browser
 Context under a resolved Profile, so a restore can put a page back into the
-identity it was captured under instead of approximating with tab groups.
+identity it was captured under instead of approximating with tab groups. A
+selected conversation Resource restores as a new Thread tab instance in a
+local View under the same rules; it never silently restores provider session
+state.
 
 ## State brief
 
@@ -24,7 +27,7 @@ identity it was captured under instead of approximating with tab groups.
 | Visible content | The Working Set with per-Resource title and safe summary; the destination Project, Profile, and placement; a per-item selection. |
 | Allowed actions | Choose which Resources to restore; choose the destination placement (current window, new window, split); cancel mid-restore; retry a failed item alone. |
 | Identity and route | Restoration creates new Views in the resolved Browser Context. If the destination Profile differs from the active one, it is named before restoring. A restore never authenticates, and a restored page may legitimately be signed out. |
-| Preserved data | Restoration **creates new browser tabs from durable Resource records**. It does not resurrect old tab processes, browser session state, credentials, or form input. Nothing is written to the Project by restoring. |
+| Preserved data | Restoration **creates new browser tabs from durable Resource records**, including selected conversation Resources. It does not resurrect old tab processes, browser session state, credentials, provider messages, or form input. Nothing is written to the Project by restoring. |
 | Durable owner | Runtime owns the Resource records; browser core owns the Views created. |
 | Recovery / next state | `selection → restoring → complete`; `partial → name each failure → retry individually`; `blocked → explain → choose another target`; `canceled → keep what opened`. |
 | Focus / accessibility | Focus moves to the first restored View or stays in the chooser on partial failure. Progress and completion are announced once, not per item. |
@@ -45,6 +48,9 @@ identity it was captured under instead of approximating with tab groups.
   identity reason.
 - **Cross-Profile destination** — named before restoring, with the option to
   restore into the current Profile instead.
+- **Thread reference-only / unavailable** — keep the durable conversation
+  Resource, report why live continuation could not open, and offer its external
+  reference or a retry without widening permissions.
 
 ## Boundaries
 
@@ -100,5 +106,6 @@ See [_challenges.md](_challenges.md).
 
 - [state contract](state-contract.md)
 - [13 — Project activation and Browser Context](13-project-activation-and-browser-context.md)
+- [17 — Central Project workbench](17-project-workbench-copilot.md)
 - [15 — Splits and layout](15-splits-and-layout.md)
 - [extension/05 — Working Set restore](../extension/05-working-set-restore.md)

@@ -71,7 +71,26 @@ A binding may store:
 
 When no official two-way API exists, the binding MUST be `manual`, `inbound`, or `outbound`, not falsely marked as continuous bidirectional sync.
 
-## 9.7 MCP
+## 9.7 Destination projections and sync peers
+
+A service such as a Notion page/database may use a `service_object` Binding
+with the `projection` role to render selected Dunton state outward. The Binding
+is a reference to the target; it does not make that target canonical or imply
+that external edits may overwrite DPPS records. An explicit import retains the
+foreign snapshot/provenance and enters ordinary review.
+
+`sync_remote` with the `sync_peer` role is reserved for a DPPS-aware peer that
+can preserve IDs, revisions, tombstones, conflict rules, and deletion
+semantics. A provider API that happens to support reads and writes is not,
+without those guarantees, a bidirectional sync peer.
+
+DPPS v0.1's generic Binding fields do not define source selectors, mapping
+profiles, fidelity/redaction dispositions, item mappings, cursors, remote
+revisions, Projection receipts, or conflict policy. Those future records must
+arrive as a versioned interoperable format change rather than hidden
+`metadata`/extension behavior.
+
+## 9.8 MCP
 
 Dunton may expose an MCP server with capabilities such as:
 
@@ -90,6 +109,6 @@ get_run_status
 
 MCP authorization is separate from DPPS storage.
 
-## 9.8 ACP and native agent adapters
+## 9.9 ACP and native agent adapters
 
 An agent session binding records the runtime and external session/thread ID. The adapter maps events into the DPPS Run package. The external runtime may keep richer internal state.

@@ -9,7 +9,11 @@ ChatGPT, Claude, Codex, OpenCode, and other products have useful Project or sess
 
 ## Decision
 
-The Dunton Portable Project is canonical. Provider Projects and sessions are bindings, projections, or execution contexts. Imports into Dunton are explicit and retain provenance.
+The Dunton Portable Project is canonical. Provider Projects, document systems,
+and sessions are bindings, projections, or execution contexts. Imports into
+Dunton are explicit and retain provenance. The portable package is the
+lossless exit path; a destination mirror has declared fidelity, review, receipt,
+drift, and recovery semantics rather than becoming a second source of truth.
 
 ## Consequences
 
@@ -25,6 +29,8 @@ The Dunton Portable Project is canonical. Provider Projects and sessions are bin
 - Dunton must build storage, migration, sync, and projection logic.
 - Provider memory cannot always be mirrored.
 - Some provider features will remain one-way or manual.
+- Generic document destinations require an adapter and may be partial; only a
+  compatible peer with version/conflict/deletion semantics can be bidirectional.
 
 ## Revisit when
 

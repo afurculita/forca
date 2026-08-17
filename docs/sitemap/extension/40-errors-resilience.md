@@ -54,11 +54,15 @@ render the same state with surface-appropriate detail.
 | `protocol_incompatible` | Host and Runtime versions cannot safely exchange this request. | Unsent request and current UI state. | Update the named component; never downgrade a request silently. |
 | `runtime_restarting` | Runtime restart interrupted a non-durable operation. | A durable Run or stored draft only when the Runtime says it exists. | Reopen/retry; show recovery status rather than replaying. |
 | `project_unavailable` | Project folder is missing, locked, unreadable, or needs migration. | Other Projects and the unsent request. | Locate/repair/migrate or choose another Project; never create a replacement silently. |
+| `project_vault_unavailable` / `project_vault_open_failed` *(specified future)* | Runtime/Desktop cannot access the selected Project's canonical local folder, declared managed root, or supported editor handoff. | Canonical Project, current revision, and unsent local-open intent; no folder or destination is substituted. | Explain the gate; repair/reveal Project or retry the same named Vault open. |
+| `project_vault_changes_detected` / `project_vault_reconciliation_conflict` / `project_vault_protected_change` *(specified future)* | An explicitly opened local Vault has a new/protected/invalid external change needing review or has diverged from its base. | Canonical Project, base revision, safe external bytes/diff reference where available, and any review item; no semantic/protected change is assumed written. | Open the exact reconciliation, resolve/defer/reject it, or close/reopen the named Vault; never force-write or redirect to export/sync. |
 | `capture_rejected` | URL, page kind, query data, batch size, or content guard rejects capture. | Other eligible selections; rejected page is not stored. | Remove it, inspect why, or choose an allowed page. |
 | `capture_partial` | Some selected pages captured and others did not. | Successful Resources with provenance; failed rows retain only safe identifiers. | Retry only failed rows or continue with the captured set. |
 | `policy_denied` | A capability is not allowed by local policy. | Request intent; no privileged action occurred. | Read the policy reason or make a narrower request. |
 | `grant_required` / `grant_expired` | The requested local read, execution, credential use, or egress scope lacks a live grant. | Selection and draft; no broadening occurred. | Review exact scope and grant anew. |
 | `egress_blocked` | Data may not leave the device under the requested provider/model route. | Local Resources and draft. | Use a permitted local executor or explicitly request the required egress grant. |
+| `destination_disconnected` / `destination_capability_changed` | A later destination Connection/target/mapping cannot safely continue. | Local Project and last confirmed receipt; no remote or local deletion is assumed. | Reconnect, rebind, inspect the new plan, or retire the destination. |
+| `projection_drift` / `projection_conflict` / `projection_partial` | Remote state changed, both sides changed, or only part of a delivery completed. | Frozen source revision, per-item receipt, and canonical Project records. | Inspect an explicit import/overwrite/detach or retry only the identical safe subset. |
 | `provider_unavailable` / `provider_rate_limited` | Chosen executor cannot run now. | Runtime-owned Run input and its last durable state. | Wait until the shown safe time, cancel, or explicitly choose another executor. |
 | `invalid_result` | Executor output fails the result schema or citation contract. | Original Run context and raw result only in protected diagnostics. | Re-run or change executor; no save control appears. |
 | `run_cancelled` / `run_timed_out` | A Run ended before a valid result. | Durable progress and completed capture records. | Resume only if the Run contract permits it; otherwise start a new Run. |
@@ -72,6 +76,9 @@ render the same state with surface-appropriate detail.
 - A partial capture never becomes an implied successful sweep; source-level
   status is visible before a Run starts.
 - A malformed or uncited model result cannot render as a valid saveable result.
+- A detected local Vault edit is not a Project write. Only a Runtime-confirmed
+  reviewed reconciliation may commit it, and a host never receives raw
+  filesystem handles or editor process state.
 - Closing a host does not cancel a Runtime-owned Run; reopening reports its
   durable state. Closing a host does discard unsent UI-only input unless it was
   explicitly saved as a draft.
@@ -83,4 +90,5 @@ render the same state with surface-appropriate detail.
 Use this page inside an active flow. Use [41](41-global-status-family.md) for
 the ambient health state visible before a flow starts, [50](50-activity-history.md)
 for its local receipt, and [51](51-settings-health.md) for diagnosis and
-repair.
+repair. The specified-future local Vault flow is defined in
+[15](15-open-project-vault.md).

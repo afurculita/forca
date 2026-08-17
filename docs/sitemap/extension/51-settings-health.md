@@ -47,11 +47,13 @@ safe action. A row never reports only color and never offers a speculative
 | Runtime transport | Connected; negotiated protocol version. | Unreachable, restarting, malformed frame, protocol incompatible. | Re-test; open Desktop repair/update. |
 | Host pairing | This extension/browser is paired to the named Runtime. | Required, revoked, host identity changed. | Start/revoke pairing in Desktop. |
 | Project store | Selected Project readable; current revision/schema known. | No Project selected, locked, missing, unreadable, migration required, recovery running. | Choose/locate, inspect, explicitly migrate or recover. |
+| Later Project Vault | Runtime/Desktop can open the selected Project's canonical local folder and report explicit managed-root/base/reconciliation state. | Not configured, editor unavailable, Project folder/root moved, bounded scan failed, protected change, or reconciliation conflict. | Open the exact Vault/review or Desktop repair; never a global sync toggle, broad filesystem permission, or destination substitute. |
 | Capture safeguards | Guard policy loaded; optional-origin permissions reported. | Current page blocked, permission declined, batch/content limit reached. | View reason; change selection/request only needed origin. |
 | Local policy | Policy version loaded and enforceable. | Policy unavailable, corrupt, or request denied. | Inspect reason; repair policy only through its approved flow. |
 | Grants | Current active grants summarized by capability/scope/expiry. | Required, expired, revoked, or no longer matches request. | Review a new exact request; revoke an active grant. |
 | Egress routes | Local route and explicitly configured remote routes described separately. | Remote network unavailable, endpoint rejected, egress blocked by policy. | Diagnose route or request scoped grant; never enter credentials in a host UI. |
 | Executors/providers | Installed local executor/version; optional remote executor availability. | Not configured, unauthenticated, rate limited, invalid response. | Open executor setup/diagnostic; choose another route only on a new Run. |
+| Later destinations | Each Destination Binding names target, adapter/mapping, last receipt, and pause state. | Connection revoked, target moved/deleted, mapping capability changed, drift/conflict, partial delivery. | Open the exact plan/receipt; reconnect, rebind, inspect, pause, or retire—never a global sync toggle. |
 | Run recovery | No stranded Runs, or active durable count is shown. | Attention required after timeout, cancellation, result validation, or recovery. | Open the exact Run; user chooses retry/cancel/discard. |
 | Activity/audit | Local receipt store readable. | History unavailable/corrupt or retention action pending. | Open details; run explicit repair. |
 | Updates | Host and Runtime compatibility known. | Update available, compatibility block. | Update named component; no silent protocol downgrade. |
@@ -74,6 +76,10 @@ safe action. A row never reports only color and never offers a speculative
   preserves the Project; only the affected execution route is unavailable.
 - **Recovery in progress:** show last confirmed durable revision/Run state and
   a bounded check. On failure, route to [40](40-errors-resilience.md).
+- **Later Vault issue:** distinguish a local editor/workspace/reconciliation
+  problem from Project-store recovery, destination drift, a Profile issue, or
+  a provider route. Preserve the canonical Project and route to the exact
+  [Vault review](15-open-project-vault.md); do not treat it as background sync.
 - **Multiple issues:** order by action-required > degraded > notice; retain a
   count and details so a high-priority pairing error does not conceal a store
   recovery issue.
@@ -83,6 +89,12 @@ safe action. A row never reports only color and never offers a speculative
 Settings may expose: local Project location/inspection, host pairing state,
 Runtime diagnostics, selected optional executor configuration, explicit grant
 review/revocation, UI preferences, and links to local audit history.
+
+When the specified-future Vault capability exists, Settings may expose its
+support/health fact and a link to the selected Project's canonical-folder Vault
+recovery.
+It must not reveal raw editor-process state or grant the extension arbitrary
+filesystem access.
 
 Settings must not expose: browser-history import, persistent all-sites access,
 cookie/password/form-data access, raw secret fields in the extension, a global
@@ -95,4 +107,5 @@ The compact family in [41](41-global-status-family.md) links here for
 diagnosis. This page tests and repairs dependencies; it does not auto-retry an
 in-flight capture, Run, or Project write. Those recoveries stay on
 [40](40-errors-resilience.md), with the durable receipt recorded in
-[50](50-activity-history.md).
+[50](50-activity-history.md). The specified-future Vault's local health and
+reconciliation route is [15](15-open-project-vault.md).

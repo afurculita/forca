@@ -10,7 +10,7 @@ pages are in the build, and how each round folds in.
 
 ## Why one build instead of a screen catalog
 
-A catalog of 34 pages × 15 challenges × 3–4 options each is thousands of frames.
+A catalog of 42 pages × 21 challenges × 3–4 options each is thousands of frames.
 Nobody chooses well from that. Three properties make the unified build the thing
 that actually produces decisions:
 
@@ -46,7 +46,7 @@ One axis per cross-cutting challenge. `global` re-renders the entire prototype;
 | --- | --- | --- | --- | --- | --- |
 | **B1 — shell geometry** | A sidebar · B strip + rail · C hybrid · D command-first | global | all | — | open |
 | **B2 — identity indicator** | A paired chip · B split placement · C window-frame · D status rail | global | all | — | open · safety-bound |
-| **B3 — command surface** | A omnibox-absorbed · B palette · C rail-anchored | global | all | — | open |
+| **B3 — command surface** | A omnibox-absorbed · B palette · C rail-anchored | global | all (primary 02, 07, 10) | — | open |
 | **B4 — switcher form** | A sidebar list · B overlay grid · C command palette · D peek rail | global | 03, 10 | — | open · configurable |
 | **B5 — route rationale** | A transient · B route chip · C tab-level | global | 20, 21, 22, 23 | — | open |
 | **B6 — conflict ergonomics** | A modal · B omnibox sheet · C in-window card | page-local | 21 | — | open · safety-bound |
@@ -59,6 +59,12 @@ One axis per cross-cutting challenge. `global` re-renders the entire prototype;
 | **B13 — settings density** | A global tree · B per-Profile surface · C inline-in-context | page-local | 05, 24, 34, 41, 43, 60, 61 | — | open |
 | **B14 — onboarding register** | A wizard · B inline checklist · C post-hoc offer | page-local | 00, 01, 42 | — | open |
 | **B15 — Profile expression** | A off · B accent per Profile · C surface treatment per Profile | global | all | A | open · configurable |
+| **B16 — conversation tab identity** | A compact glyph + contextual label · B two-level tab label · C selection chip | page-local | 02, 06, 19 | — | open |
+| **B17 — central workbench presence** | A rail-to-canvas · B persistent sidecar · C focus mode · D command-first | page-local | 02, 17 | — | open |
+| **B18 — Knowledge intake and review** | A inline keep menu · B library-first rail · C Review inbox · D command-first | page-local | 06, 07, 16, 17 | — | open |
+| **B19 — Knowledge scope and release** | A scope chips · B source-owner rail · C publication-first review · D command-first | page-local | 16, 17, 18 | — | open |
+| **B20 — Export and destination-sync clarity** | A scope-first · B destination-first · C diff-first | page-local | 16, 17, 18, 25 | — | open |
+| **B21 — Open Vault and reconciliation clarity** | A local-editor handoff · B quiet Vault status · C reconciliation-first review | page-local | 03, 07, 16, 17, 17e, 25, 26 | — | open |
 
 **Status vocabulary:** `open` (no pick yet) · `picked` (default set, axis retained)
 · `ship-as-preference` (survives into the product as a real user setting).
@@ -79,8 +85,10 @@ silent omission.
 
 | Block | Pages | In build |
 | --- | --- | --- |
-| Shell foundation | 00, 01, 02, 03, 04, 05 | ☐ |
-| Project and Profile context | 10, 11, 12, 13, 14, 15 | ☐ |
+| Shell foundation | 00, 01, 02, 03, 04, 05, 06, 07 | ☐ |
+| Project and Profile context | 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 | ☐ |
+| Interoperability and destinations | 25 | ☐ |
+| Open Project Vault | 26 | ☐ |
 | Routing | 20, 21, 22, 23, 24 | ☐ |
 | Glance | 30, 31, 32, 33, 34, 35 | ☐ |
 | Identity management | 40, 41, 42, 43 | ☐ |
@@ -88,7 +96,7 @@ silent omission.
 | Project-aware data | 60, 61 | ☐ |
 | Site Lenses | 70 | ☐ |
 
-34 pages total. See [README.md](README.md) for the catalog.
+42 pages total. See [README.md](README.md) for the catalog.
 
 ## Fold-in rule
 
@@ -123,3 +131,10 @@ review cannot catch.
 | X6 | B5-A transient rationale × B10-A chrome band | Do two transient chrome messages stack or compete? |
 | X7 | B1-B strip + rail × B11-A drag-to-split | Is there anywhere left to drag to? |
 | X8 | Any shell × narrowest window width | Is the identity indicator the last thing dropped, as the contract requires? |
+| X9 | B1-B strip + rail × B16-C selection chip | Does a Thread stay identifiable without duplicating Project/Profile identity or making the tab strip feel provider-owned? |
+| X10 | B1-B strip + rail × B17-B persistent sidecar | Does the workbench keep browser navigation usable instead of turning the shell into a dashboard? |
+| X11 | B17-B persistent sidecar × B18-C Review inbox | Does review remain findable without consuming the page or turning ordinary browsing into a notification dashboard? |
+| X12 | B18-B library-first rail × B19-C publication-first review | Can shared-domain release review stay legible without making routine Project search feel like an enterprise admin console? |
+| X13 | B17-B persistent sidecar × B20-C diff-first | Can a destination plan stay auditable without turning the ordinary workbench into a connector dashboard? |
+| X14 | B3-A omnibox-absorbed × B18-D command-first | Can one input make local Find, a precise Change preview, and a scoped Ask visibly different without behaving like an ambient chat or hidden write path? |
+| X15 | B20-C diff-first × B21-C reconciliation-first review | Is a local external edit unmistakably different from remote destination drift/import or a sync-peer conflict? |

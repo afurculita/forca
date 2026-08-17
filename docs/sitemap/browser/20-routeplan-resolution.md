@@ -39,7 +39,7 @@ an implementation detail — the rationale shown to the person names it.
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | Any navigation Dunton Browser controls: click, pop-up, protocol link, OS-open event, Run target, or session restore. |
+| Trigger | Any navigation Dunton Browser controls: click, pop-up, protocol link, OS-open event, Run target, session restore, or a provider-backed Thread continuation. |
 | Visible content | For a non-default route: the target Project, Profile, placement, and the rationale naming the tier that decided it. For an ordinary tier-4 or tier-5 route: nothing — silence is the correct UI. |
 | Allowed actions | Accept implicitly by proceeding; open once elsewhere; open in Glance; cancel; inspect or edit the rule that decided it. |
 | Identity and route | Tiers 4, 5, and 6 may never change Profile. Only an explicit selection, a Run target, or a user-created saved rule may cross identities, and every crossing is announced with an undo. |
@@ -64,6 +64,10 @@ an implementation detail — the rationale shown to the person names it.
   be inferred safely.
 - **Run target** — tier 1 from a Run; opens into a disposable or restricted
   Browser Context, never a human Profile without a lease.
+- **Provider Thread continuation** — an explicit Thread may need a provider
+  web route. It resolves like any other navigation; the provider Binding does
+  not select or inspect a Profile, and unsupported continuation remains a
+  reference-only Thread rather than a routing error.
 
 ## Boundaries
 

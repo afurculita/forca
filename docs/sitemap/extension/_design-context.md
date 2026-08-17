@@ -48,6 +48,10 @@ instruction with authority.
 | Project continuity | Phase 1: explicit capture, local Project storage, binding, re-entry, Working Set restoration. |
 | HUD | Phase 1: temporary, user-invoked Project workbench; shows durable Project/Runtime context and uses the same typed Runtime operations as the side panel. |
 | Policy and consent | Phase 1: Runtime owns capture/context/egress decisions and receipts. |
+| Project Knowledge | Phase 2: explicit source/note/finding intake, local derived indexes, and reviewable proposals in Project Home, side panel, or an invoked HUD. |
+| Knowledge command intent | Later shared Project input in Home/side panel/HUD: local Find, typed Change preparation, and explicit Ask → Run handoff. It is not Chrome browser chrome or a provider/chat controller. |
+| Scoped Knowledge Domains | Phase 7 collaboration only: explicit Organization/Team Knowledge Links, labelled shared versions, publication review, and withdrawal recovery. Never infer them from a Chrome Profile or account, and never put a whole domain into Run context. |
+| Portability and destinations | Phase 4: Runtime-owned lossless package export and explicit destination projection/import plan, receipt, drift, and recovery. The extension does not become a Notion client or cloud sync service. |
 | Sweep | Phase 3: selected Resources → explicit Run Grant → cited draft → confirmed local artifact. |
 | Browser host | Later: typed BrowserHost proof before any Chromium distribution investment. |
 
@@ -65,6 +69,18 @@ bounded Sweep Run after its prerequisites are complete.
 - **Resource** — an explicitly captured durable record of a page or file;
   never a live browser tab.
 - **Working Set** — Resources chosen to reopen; restoration is always explicit.
+- **Project Knowledge** — the Project-scoped library over sources, Memory,
+  Decisions, outputs, and proposals; never a global pool or live page context.
+- **Knowledge command intent** — a later user-invoked Project input that names
+  Project and scope and distinguishes local retrieval, typed change drafts,
+  and an explicit Run handoff. It is temporary UI state, not a generic write
+  permission, hidden transcript, or Chrome omnibox.
+- **Knowledge Domain** — later Organization/Team-owned shared knowledge shown
+  only through an entitlement-checked Knowledge Link; not a Profile, Project
+  copy, or Run permission.
+- **Destination Binding** — later explicit export, mirror, or import target
+  with scope, adapter/mapping, fidelity, receipt, and recovery. It is not a
+  Chrome Profile/account or a second Project store.
 - **Run** — bounded work over selected context, with a grant, receipts, and
   reviewable output.
 

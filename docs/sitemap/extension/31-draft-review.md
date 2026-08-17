@@ -19,7 +19,7 @@ open it as a Project page, discard it, or explicitly begin a new Run.
 
 | State | Trigger and visible state | Preserved data | Actions and recovery | Owner | Accessibility |
 | --- | --- | --- | --- | --- | --- |
-| Ready draft | Valid Run output arrives. | Run id, answer, claims, Resource citations, question, provider chain, receipt. | Expand citation, open full page, confirm save, discard, or re-run. | Runtime Run manager + side panel | Structure uses answer/claims/sources landmarks. |
+| Ready draft | Valid Run output arrives. | Run id, answer, claims, Resource citations, question, provider chain, receipt. | Expand citation, open full page, keep a source-linked finding as a proposal, confirm save, discard, or re-run. | Runtime Run manager + side panel | Structure uses answer/claims/sources landmarks. |
 | Cited claim | Claim resolves to Resource id, excerpt, URL, and capture timestamp. | Citation mapping and source provenance. | Open source Resource/preview; return without losing reading position. | Runtime Project store | Citation is a labelled button/link, not hover-only. |
 | Uncited claim | Output schema accepts a claim without citations. | Claim and uncited flag. | Inspect, discard, or save flagged; never silently invent/drop evidence. | Runtime validation | Visible text badge and announced count. |
 | Local-quality notice | Local-model run finished. | Actual local executor/model and receipt. | Re-run with a stronger provider starts a new grant review using same explicit Resources/question. | Runtime gateway | Explain that rerun may send data externally. |
@@ -35,6 +35,9 @@ open it as a Project page, discard it, or explicitly begin a new Run.
   it cannot inherit external egress approval.
 - The panel may link to the full Project review page for space, but has no
   different authority or save semantics.
+- A selected finding can enter Project Knowledge only as a source-linked
+  proposal for review. Saving an Artifact does not silently accept all of its
+  claims as Memory.
 - No cloud destination, automatic merge, or provider-project synchronization.
 
 ## Cross-references

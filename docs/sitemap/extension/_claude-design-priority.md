@@ -30,6 +30,28 @@ Use each page brief with [`_design-context.md`](_design-context.md) and the
 10. [51 — Settings and Runtime health](51-settings-health.md) — pairing,
     repair, capability, and diagnostic rows.
 
+## Phase 2 — Project Knowledge and local Vault
+
+1. [12 — Project Knowledge](12-project-knowledge.md) — one Project-scoped
+   library/search and review surface; direct saves stay explicit while
+   indexing, source linking, and duplicate candidates reduce clerical work.
+2. [15 — Open Project Vault](15-open-project-vault.md) — **specified future**
+   Runtime/Desktop local external-editor handoff and reviewable reconciliation.
+   It is not a Chrome filesystem feature, cloud mirror, import path, or sync
+   peer.
+
+## Phase 4 — portability and connected destinations
+
+1. [14 — Project export and sync destinations](14-project-export-and-sync-destinations.md) — later Runtime-owned portable export, destination projection/import, fidelity, receipt, drift, and repair. Notion is an adapter, never an extension-owned source of truth.
+
+## Phase 7 — Scoped Knowledge Domains
+
+1. [13 — Scoped Knowledge Domains](13-scoped-knowledge-domains.md) — later
+   collaboration expression only after entitlement, publication, withdrawal,
+   and portable-format work exists. It keeps Organization/Team sources
+   labelled and selected, rather than turning them into extension-owned global
+   context.
+
 ## Phase 3 — design after the continuity grammar holds
 
 1. [20 — Source tray](20-source-tray.md)

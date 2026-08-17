@@ -33,6 +33,29 @@ presentation surface (wedge-rederivation decisions.md). Side-panel and New
 Tab mounting remain; neither surface may fake browser chrome its host does
 not own.
 
+**Amendment (2026-08-16): Native Project-UI parity.** The shared Project UI is
+not an optional subset in Dunton Browser. For every shipped shared Project
+workflow, the Browser exposes the same user outcome, Runtime request,
+authority/recovery state, and durable meaning without requiring the Chrome
+extension. It renders that workflow through browser-native presentation
+surfaces instead of embedding or imitating the MV3 shell: for example, native
+Project Home and sidebar, an invoked Project workbench, browser-native capture
+confirmation and View picker, and native review/activity surfaces.
+
+This parity floor includes Project selection and re-entry, explicit capture,
+Working Set restore, Runtime health and recovery, and—when their platform
+feature gates have been met—context selection, the scoped **Ask Dunton**
+composer, Run Grant, review, receipts, and activity. A conversational Run is
+not an ambient browser chatbot: it still begins with bounded Project context
+and passes through the same consent, egress, and review path.
+
+Chrome-specific mechanics are translated rather than carried over literally:
+Native Messaging becomes typed internal IPC; the Chrome Side Panel and
+injected HUD become native browser surfaces; and a Chrome window binding
+becomes a Browser Context and resolved Profile Binding. Browser-only
+capabilities may enrich a shared flow, but may not replace it with a separate
+store or a weaker authority boundary.
+
 ## Consequences
 
 ### Positive

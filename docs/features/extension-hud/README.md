@@ -42,8 +42,10 @@ typed rather than being reimplemented per host.
   no model request and writes nothing by itself.
 - Adaptive overlay, docked, and drawer layouts; keyboard focus, Escape, and
   narrow-viewport support.
-- Reuse of the existing service worker and Runtime contract; surface parity for
-  shared side-panel controls.
+- Reuse of the existing service worker and Runtime contract through the
+  host-neutral Project-surface seam; surface parity for shared side-panel
+  controls and a future native Browser workbench without importing Chrome APIs
+  into shared UI.
 - Chromium E2E behavior on ordinary, CSP-heavy, and narrow pages, plus manual
   unpacked-Chrome QA.
 
@@ -72,7 +74,8 @@ HUD's data-access or persistence contract.
 - Empty, stale, and unavailable states state what is absent or preserved; they
   do not invent a Project summary, recent browsing, or a suggested model task.
 - Narrow layouts remain usable without losing a pending selection.
-- HUD and side panel invoke identical typed operations.
+- HUD and side panel invoke identical typed Project-surface operations; the
+  Browser will mount those operations natively rather than run the MV3 HUD.
 
 ## Verification and handoff
 

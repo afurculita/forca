@@ -20,8 +20,8 @@ can only approximate.
 | Concern | Contract |
 | --- | --- |
 | Trigger | A new tab opens, or the person navigates to Project Home from the sidebar or command bar. |
-| Visible content | Project list with title, objective, and safe Resource/Working Set counts; each Project's resolved Profile when it has a binding; recent and favourite Projects first; Runtime health when degraded. |
-| Allowed actions | Create a Project; select one; activate it; open its Working Set; open its binding; recover a Runtime connection. |
+| Visible content | Project list with title, objective, safe Resource/Working Set counts, and recent Thread summary where present; each Project's resolved Profile when it has a binding; explicit provider Project Binding health where present; recent and favourite Projects first; Runtime health when degraded. |
+| Allowed actions | Create a Project; select one; activate it; open its Working Set or a recent Thread; open a Project-bound knowledge command; where the specified-future capability is available, open its local Project Vault; connect/inspect an explicit provider Project Binding; recover a Runtime connection. |
 | Identity and route | Listing a Project reveals its default Profile Binding if one exists. **Selecting is not activating** — no Profile change, Browser Context creation, or navigation happens until the person activates. |
 | Preserved data | Project records are Runtime-owned and portable. Recency, favourites, and list layout are browser-local. |
 | Durable owner | Runtime owns Project creation and listing. Browser core owns the tab this renders in and any context resolved on activation. |
@@ -41,17 +41,42 @@ can only approximate.
 - **Create pending / created** — validate title and objective locally, show
   **Creating**, then the returned identity. A failure creates no partial
   Project.
+- **Specified-future Project Vault entry** — a selected Project may offer
+  **Open Project Vault** only when the local Runtime/Desktop capability is
+  available. It opens [26](26-open-project-vault.md) for the Project's
+  canonical local folder and an explicitly attached managed root when watching
+  is wanted; a clean known file-owned note or declared low-risk Markdown
+  Artifact body can receive a Runtime receipt, while semantic/protected/
+  concurrent/move/delete/invalid
+  changes take their review, conflict, or recovery route. It neither exports,
+  mirrors, imports, connects a peer, nor changes the selected Profile.
 - **Missing or archived** — the entry explains itself and requires an explicit
   new choice rather than substituting a replacement.
 
 ## Boundaries
 
 No Project inference from history, open tabs, visited sites, people, or
-provider accounts. No provider sync and no Run entry point. Project Home does
-not switch Profile on its own — that belongs to activation
+provider accounts. A provider Project appears only after an explicit
+connect/import flow; its presence never implies continuous sync. Before the
+shared Run gate, Project Home has no composer or Run entry point. Once that
+gate is met, it may offer the scoped **Ask Dunton** entry defined in
+[17d](17d-native-run-workspace-and-review.md): it names the Project and
+selected sources, then routes to Source Tray and Run Grant rather than starting
+a Run. The same Project may open the knowledge-aware command route
+([07](07-knowledge-aware-command-box.md)) for local recall or a typed change
+draft; it still cannot infer context or invoke a model just because a Project
+row is focused. Project Home does not switch Profile on its own — that belongs to activation
 ([13](13-project-activation-and-browser-context.md)) and, where identity
 changes, to the announcement contract
 ([23](23-cross-profile-announcement-and-undo.md)).
+
+The specified-future **Open Project Vault** entry opens the canonical local
+Project folder and a narrowly attached managed root when needed
+([26](26-open-project-vault.md)). The Runtime's watcher state is device-local;
+a clean known file-owned revision may receive a direct receipt, while other
+protected or uncertain changes take their explicit review, conflict, or
+recovery route. It is not a portable export, destination binding, foreign
+import, or sync-peer operation.
 
 ## UX laws
 
@@ -100,6 +125,9 @@ See [_challenges.md](_challenges.md).
 ## Contract links
 
 - [state contract](state-contract.md)
+- [Central Project workbench](17-project-workbench-copilot.md)
+- [Knowledge-aware command box](07-knowledge-aware-command-box.md)
+- [Open Project Vault](26-open-project-vault.md)
 - [13 — Project activation and Browser Context](13-project-activation-and-browser-context.md)
 - [10 — Project switcher](10-project-switcher.md)
 - [Project switcher](../../product/01-workspace-switcher.md)

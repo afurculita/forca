@@ -15,8 +15,11 @@ The governing promise is:
 
 > The right context, with visible boundaries.
 
-Profile, Project, and Run are the three durable scopes. They answer different
-questions and must not be collapsed into a single memory or tools switch.
+Profile, Project, and Run are the three core durable scopes. They answer
+different questions and must not be collapsed into a single memory or tools
+switch. Later Organization/Team Knowledge Domains are collaboration ownership
+boundaries, not a fourth place for Profiles, Projects, Views, and Runs to blur
+together.
 
 | Scope | Holds | May not silently become |
 | --- | --- | --- |
@@ -51,8 +54,30 @@ Run Grant
 - A Skill or Craft may request a Connection. It never owns one, activates one,
   creates a Binding, or turns availability into permission.
 
+### Destination Bindings
+
+A **Destination Binding** is a particular external Binding used to export,
+mirror, or import selected Project content. It adds a destination target,
+adapter/mapping profile, allowed source selector, direction, and delivery
+policy; it never adds a credential or broad background authority. Its execution
+uses the same `Connection → Binding → Run Grant` path, with a visible
+interchange/fidelity plan and receipt. A document destination is normally an
+outbound projection; only a proven DPPS-aware peer may claim bidirectional
+sync. See [portable interchange](13-portable-interchange-and-destination-projections.md).
+
 An account that a host happens to recognize can be shown as **available in this
 Profile**. It must not be described as auto-authorized for Dunton or agents.
+
+### Open Project Vault files
+
+The canonical Project folder is local durable storage, not a Connection or
+Binding. An editor's operating-system ability to modify a file is outside
+Dunton; the Runtime observes it only through an explicitly attached `read`/
+`watch` root and uses its own `write` policy only for accepted/revert/merge
+operations. The edit cannot widen the Project's selected Knowledge, make a
+model call, activate an automation, alter a Binding/Grant, or publish a shared
+item. A clean file-owned revision may receive a local receipt; an accepted
+semantic or protected change becomes a typed Change Set/review.
 
 ## Memory without a global pool
 
@@ -62,6 +87,73 @@ Project Memory is a source-backed, reviewed durable statement about the work:
 facts, constraints, terminology, procedures, status, and project-specific
 preferences. It follows `proposed → accepted → superseded | expired |
 rejected`. An agent can propose it; it cannot silently accept it.
+
+### Project Knowledge
+
+**Project Knowledge** is the always-available library and search surface over
+the Project's Resources, Memory, Decisions, Tasks, Artifacts, cited Run
+outputs, and Relationships. It is not a new global memory store: the records
+remain canonical, while full-text, semantic, graph, duplicate, and freshness
+indexes are rebuildable local views. A person can explicitly keep a source,
+note, or finding with one action; the Runtime then normalizes, indexes, and
+links it automatically. Inferred or Run-produced claims enter a visible
+Knowledge Inbox as source-backed proposals, not accepted truth.
+
+Local retrieval may prepare candidate Knowledge for a person, but a model or
+Run receives only the visible selected set through the normal Run Grant. Search
+terms, live tabs, browser history, and connected accounts never become Project
+Knowledge by implication.
+
+### Knowledge-aware command surface
+
+The Browser command box can make this Library available at the moment a person
+is working. It routes explicit Project intent into three visible outcomes:
+
+```text
+Find locally → cited results, no egress
+Change         → exact direct-save preview or reviewed Change Set
+Ask Dunton     → selected context → Run Grant/egress → visible Thread + Run
+```
+
+The command box always names Project and scope. Local lookup candidates do not
+become model context merely because they appear. A typed change draft names its
+target/version, sources, intended result, and review path before the Runtime
+writes. A model-backed answer creates or resumes a first-class Thread; it does
+not leave a hidden command-chat transcript. Team/Organization results remain
+read-only references through Knowledge Links, and an export request opens a
+Destination Binding plan rather than writing to an external service.
+
+### Organization and Team Knowledge Domains
+
+An Organization Knowledge Domain contains organization-approved reusable
+knowledge; a Team Knowledge Domain contains team-curated practices and released
+Project learning. They are owned shared domains, not Memory scopes in a Project
+package and not a global pool. A Project may have a primary Team affiliation
+for defaults plus explicit read-only **Knowledge Links** to entitled domains.
+
+```text
+membership / domain entitlement
+  → Project Knowledge Link
+  → labelled search result or pinned publication version
+  → visible selected references for a Run
+  → ordinary Run Grant and egress review
+```
+
+Discovery is not injection. A person can search an available domain, pin an
+immutable version, or explicitly capture it into Project Knowledge with
+provenance. A model/Run receives no Team or Organization material unless the
+person selects exact versions in its context review. Team/Organization content
+can contradict Project evidence, so it is presented as a cited source or
+conflict—not as an automatic overwrite of Project Memory, a Decision, or a
+constitution.
+
+When Project work is released, Dunton may prepare a Knowledge Publication
+candidate automatically from stable, linked records and policy checks. A
+publisher/curator reviews semantic selection, sensitivity, redaction, expiry,
+and audience before an immutable Team-owned version exists. Team-to-
+Organization publication repeats that one-way review. The original Project
+record remains Project-owned; publication never carries credentials or a live
+handle back into the Project.
 
 ### Profile preferences
 
@@ -134,11 +226,15 @@ where required.
 
 1. Typed Artifacts for Project Briefs, Reports, and Decks; selected-source
    draft/review/save flows, with no broad connections.
-2. Source-backed Project Memory and authority-free Quick actions.
+2. Project Knowledge Library: source-backed Project Memory, explicit low-friction
+   intake, local indexes, and authority-free Quick actions.
 3. Read-only Connections with explicit Project Bindings and per-Run Grants.
 4. Declarative Skills for common outcomes.
 5. Later: external writes, schedules, live monitoring, Project Shares,
    Outposts, and generalized Change Sets under the same review model.
+6. Collaboration much later: Organization/Team Knowledge Domains, Knowledge
+   Links, publication/revocation, entitlement, and a versioned shared-format
+   model—not a silent expansion of Project Memory.
 
 ### Very late: Forgehouse and Crafts
 
@@ -153,4 +249,5 @@ flows. A Craft is not needed to deliver the early outcome-led experience.
 - [Permissions, security, and egress](05-permissions-security-and-egress.md)
 - [Forgehouse](08-workshop.md)
 - [Project composition](09-project-composition.md)
+- [Knowledge domains and publication](12-knowledge-domains-and-publication.md)
 - [Outcome-led Project Home](../product/10-outcome-led-project-home.md)

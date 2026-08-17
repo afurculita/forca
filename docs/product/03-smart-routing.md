@@ -68,11 +68,11 @@ action:
 ## Glance
 
 **Glance** replaces the earlier browser-routing term **Peek**. It is a
-temporary, browser-host-local View for a provisional link—not a Scratch
-Project, Resource, or durable Project write.
+temporary, browser-host-local View for a live provisional link—not a preview,
+Scratch Project, Resource, or durable Project write.
 
-- An **Inline Glance** lets a person preview a link without replacing the
-  current View. It inherits the source Project and Profile unless a higher
+- An **Inline Glance** lets a person open a live link destination without
+  replacing the current View. It inherits the source Project and Profile unless a higher
   priority explicit route applies.
 - A **Window Glance** handles an external app, OS/protocol, or quick-lookup
   link in a compact temporary window, preserving the source application as the

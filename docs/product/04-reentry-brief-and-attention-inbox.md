@@ -54,6 +54,8 @@ Include only events requiring review:
 - monitored source changed materially;
 - deadline or blocked state;
 - proposed memory or task;
+- later, a Knowledge Publication awaiting Team/Organization review, a shared
+  source withdrawal, or a follow-update conflict;
 - failed automation;
 - external action ready to commit;
 - conflict requiring resolution.

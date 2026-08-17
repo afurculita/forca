@@ -20,16 +20,17 @@ nothing in this folder authorizes a Chromium distribution or a browser build.
 Design exploration ahead of that gate is deliberate: the gates are about
 committing engineering, not about withholding design thinking.
 
-## Highest present value — the contract-revision set
+## Highest present value — the contract-proof set
 
-These eight enumerate the states the revised `BrowserHost` contract must be
-able to express. ADR-0012, the Glance charter, and the STATUS ledger all block
-on that revision, so this set has present value independent of the gates.
+These eight enumerate the states the drafted `BrowserHost` contract must prove
+against a real host. ADR-0012's corrected Browser Context shape is now in the
+type seam; routing, isolation, and browser lifecycle proof remain blocked, so
+this set has present value independent of the gates.
 
 1. [state contract](state-contract.md) — the field set, storage tiers, and the
    pre-navigation transition rule.
 2. [13 — Project activation and Browser Context](13-project-activation-and-browser-context.md)
-   — the `BrowserContextKind` shape ADR-0012 requires be revised.
+   — prove the corrected `BrowserContextKind` and explicit Project association.
 3. [20 — RoutePlan resolution](20-routeplan-resolution.md) — the seven-tier
    resolver and its visible rationale.
 4. [21 — Route conflict prompt](21-route-conflict-prompt.md) — the one place
@@ -48,14 +49,42 @@ Design the boring browser before the clever one. If tabs, downloads, and
 permissions do not feel ordinary, no routing model will rescue the product.
 
 1. [02 — Browser chrome anatomy](02-browser-chrome-anatomy.md)
-2. [04 — Ordinary browsing quality](04-ordinary-browsing-quality.md)
-3. [03 — New Tab Project Home](03-new-tab-project-home.md)
-4. [10 — Project switcher](10-project-switcher.md)
-5. [11 — Profile switcher](11-profile-switcher.md)
-6. [12 — Create a Profile](12-create-profile.md)
-7. [14 — Working Set restore](14-working-set-restore.md)
-8. [15 — Splits and layout](15-splits-and-layout.md)
-9. [05 — Extension compatibility](05-extension-compatibility.md)
+2. [07 — Knowledge-aware command box](07-knowledge-aware-command-box.md)
+3. [04 — Ordinary browsing quality](04-ordinary-browsing-quality.md)
+4. [03 — New Tab Project Home](03-new-tab-project-home.md)
+5. [10 — Project switcher](10-project-switcher.md)
+6. [11 — Profile switcher](11-profile-switcher.md)
+7. [12 — Create a Profile](12-create-profile.md)
+8. [14 — Working Set restore](14-working-set-restore.md)
+9. [15 — Splits and layout](15-splits-and-layout.md)
+10. [05 — Extension compatibility](05-extension-compatibility.md)
+11. [06 — LLM conversation tabs](06-llm-conversation-tabs.md)
+12. [16 — Project Knowledge](16-project-knowledge.md)
+13. [17 — Central Project workbench](17-project-workbench-copilot.md)
+14. [19 — Provider Project binding](19-provider-project-binding.md)
+
+## Phase 4 — portability and connected destinations
+
+Design only after the Project ownership, export package, Connection/Binding,
+approval, and receipt vocabulary is stable.
+
+1. [25 — Project export and sync destinations](25-project-export-and-sync-destinations.md) — lossless export, explicit destination projection/import, fidelity, drift, and recovery; Notion is one adapter, not a source of truth.
+
+## Phase 2 — local Project Vault (specified future)
+
+Design only after the Runtime/Desktop local-file, revision, field-ownership,
+and Change Set vocabulary is stable. The Vault is the canonical Project
+folder, with an explicitly attached managed content root for watching—not a
+cloud connector, staged workspace, or shortcut around Project review.
+
+1. [26 — Open Project Vault](26-open-project-vault.md) — open/reveal one
+   selected Project's canonical folder, observe only its attached managed root,
+   and reconcile bounded external edits. A clean known file-owned note or
+   declared low-risk Markdown Artifact body can produce a direct Runtime
+   receipt; semantic/protected,
+   concurrent, move, delete, and invalid cases use review, conflict, or
+   recovery. It remains distinct from export, mirror, import, and a
+   DPPS-aware sync peer.
 
 ## Phase 5 — routing and provisional links
 
@@ -83,6 +112,25 @@ Design only after Change Sets, receipts, and the lease vocabulary are stable.
 3. [52 — Lease audit and revocation](52-lease-audit-and-revocation.md)
 4. [53 — Brokered browser actions](53-brokered-browser-actions.md)
 
+## Browser-native shared Run workspace
+
+Design only after the shared Run, review, receipt, and consent vocabulary is
+stable. This preserves browser-native parity without implying that a normal Run
+has a human Browser Context or lease.
+
+1. [17d — Extension-parity Run workspace and review](17d-native-run-workspace-and-review.md)
+2. [17e — Extension-parity Project health, activity, and recovery](17e-project-health-activity-and-recovery.md)
+
+## Phase 7 — Scoped Knowledge Domains
+
+Design only after the collaboration-format, membership/entitlement,
+publication/revocation, and audit vocabulary is stable. This is neither an
+early browser feature nor a generic enterprise-admin surface.
+
+1. [18 — Scoped Knowledge Domains](18-scoped-knowledge-domains.md) — labelled
+   Organization/Team sources, exact-version selection, and reviewable
+   Project-release publication without inherited model context.
+
 ## Later — Project-aware data and native Lenses
 
 1. [60 — Project-aware history](60-project-aware-history.md)
@@ -91,7 +139,9 @@ Design only after Change Sets, receipts, and the lease vocabulary are stable.
 
 ## Do not
 
-Do not use an extension page brief as a design source for a browser page, or
-the reverse. The two `_design-context.md` files give opposite instructions
-about browser chrome, and the two state contracts sit on opposite sides of the
-navigation boundary.
+Do not use an extension page brief as a **visual/chrome** design source for a
+browser page, or the reverse. The two `_design-context.md` files give opposite
+instructions about browser chrome, and the two state contracts sit on opposite
+sides of the navigation boundary. Shared Project workflows remain a semantic
+source for page 17 and its supporting contracts: reuse the Runtime/Run
+behavior, not the MV3 shell.

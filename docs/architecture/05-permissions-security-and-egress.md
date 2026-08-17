@@ -54,6 +54,22 @@ network.send
 external.publish
 ```
 
+Later collaboration adds distinct shared-knowledge actions rather than
+overloading `memory.accept` or `external.publish`:
+
+```text
+knowledge.discover
+knowledge.read
+knowledge.pin
+knowledge.propose_publication
+knowledge.publish
+knowledge.withdraw
+```
+
+Their source/target Knowledge Domain, classification, audience, retention, and
+approval policy are part of the request. They are not implied by Team
+membership, a Project Knowledge Link, or `resource.read`.
+
 Each decision includes:
 
 - actor or Run;
@@ -77,6 +93,25 @@ Egress decisions should specify:
 - full file versus selected excerpt;
 - retention expectation;
 - one-time or persistent authorization.
+
+### Open Project Vault changes
+
+An external local editor's operating-system ability to write a file is outside
+Dunton's authority. The Runtime may observe its change only where a root is
+explicitly attached with `read`/`watch`; Runtime `write` policy governs only
+the Runtime's own declared-file, accepted-revision, merge, or revert actions.
+Opening or revealing the Vault grants neither side a Run Grant, a credential,
+nor consent to send bytes anywhere. The Runtime may hash, compare, parse within
+bounded local limits, and update a file-owned Resource/index locally.
+
+Unknown text and changed Markdown are untrusted data. A clean file-owned note
+body or declared low-risk Markdown Artifact body can receive a local receipt;
+accepted Memory/Decision state, curated Artifact roles (Project Brief/Report/
+Deck), provenance/status, policy, instructions, classification, Bindings,
+automations, grants, destination settings, shared publications, and secret
+references require a typed review or dedicated Runtime flow. File modifications
+never activate automation, execute code, follow a link, alter a Profile, select
+model context, or make a remote write on their own.
 
 ## Origin taint
 
@@ -119,9 +154,40 @@ Examples:
 
 Narrow recurring workflows may receive pre-authorization with domain, action, field, amount, schedule, and expiration constraints.
 
+### Destination projections and imports
+
+An export to a local portable package is a Project operation with an explicit
+scope and redaction report. A mirror, document-service write, or destination
+import crosses an external boundary: it requires a named Destination Binding,
+the Profile Connection only where one is needed, and a time-bounded Run Grant
+for the exact adapter action and target.
+
+The Preview names the source revision, target, mapping/profile version,
+classification/retention result, exact/transformed/reference-only/redacted/
+omitted items, and any remote archive/delete proposal. A recurring projection
+has a narrow trigger, source selector, content classes, target, mapping,
+expiry, pause control, and audit record. It may calculate deterministic deltas
+and safely retry an identical operation after approval; it may not broaden the
+payload, resolve drift, accept imported semantic records, or delete remotely
+without another review.
+
+Remote edits are untrusted input. They retain their original snapshot and
+provenance and become Resources or proposed Change Set entries. A moved,
+deleted, or inaccessible remote object pauses the destination and never deletes
+or archives canonical Project work.
+
+The canonical local Project Vault is not a destination. A Git, Dropbox, iCloud,
+or other local folder transport may result in externally observed file bytes,
+but it does not turn the transporter into a `sync_peer` or convert the edit
+into remote drift. Those bytes follow Vault reconciliation and retain the
+stricter of file/root and Project policy.
+
 ## Memory firewall
 
-A Run can propose memory. It cannot directly write accepted long-term memory unless policy explicitly permits low-risk local maintenance.
+A Run can propose memory. It cannot directly write accepted semantic long-term
+memory. Policy may automate only derived local maintenance such as index
+rebuilds, metadata normalization, source links, and duplicate/freshness
+candidates; it does not turn a generated claim into accepted Project truth.
 
 Proposed memory includes:
 
@@ -138,6 +204,56 @@ silently copied into a Project. Temporary Run Context and browser activity
 history are not durable memory by default. Broad activity capture must remain
 an explicit privacy-controlled product choice and must never silently become
 cloud context or accepted Project Memory.
+
+### Knowledge commands and edits
+
+Natural-language command input is not a capability grant. A future command
+surface may perform local Project Knowledge retrieval without egress, then
+prepare a typed direct save or Change Set. The Runtime must name the Project,
+target entity, expected base revision, sources, before/after effect, and
+applicable policy before a write.
+
+Exact person-authored notes, explicitly selected sources, and exact
+source-linked Memory statements may use a clear direct confirmation, Runtime
+receipt, and undo where supported. Semantic rewrites, ambiguous findings,
+Decision/Brief/Artifact changes, contradictions, and model-produced content
+remain reviewable proposals. Archive/delete, policy, Binding, automation,
+publication, provider continuation, and destination actions retain their own
+Draft → Preview → Commit or Run Grant paths.
+
+Typing a command never reads the current page, history, credentials, Profile
+session, another Project, or a whole Team/Organization domain. A model-backed
+answer requires explicit selected context and a Run Grant; it is not justified
+by the command box being open.
+
+## Shared Knowledge Domains
+
+Later Organization and Team Knowledge Domains are governed reference sources,
+not a shortcut around the capability model. Their authority path is separate
+from Profile credentials:
+
+```text
+Organization identity / membership
+  → domain entitlement
+  → Project Knowledge Link
+  → selected immutable reference(s) in Run context
+  → Run Grant + egress-policy evaluation
+```
+
+A domain entitlement permits discovery or read only within its stated
+classification and retention policy. A Knowledge Link never contains a
+membership token, browser session, Connection secret, or authority to modify
+the shared domain. Before a model or executor receives a selected shared item,
+the effective egress decision is the restrictive intersection of Organization
+policy, source-domain policy, item classification, Project policy, and the
+named Run Grant. Team membership must never give a Run ambient access to all
+Team or Organization knowledge.
+
+Publishing Project learning to a Team or Organization is an audience-expanding
+write. It requires a reviewable Knowledge Publication with source provenance,
+classification, retention/rights, redaction, and curator/policy approval;
+automated candidate assembly and post-approval delivery do not change that
+rule.
 
 ## Isolation
 

@@ -120,9 +120,19 @@ commands read as Project operations rather than browser operations.
 Quick-switch verbs to design against, from
 [product/01](../../product/01-workspace-switcher.md): *Return to previous
 Project*, *Show Projects needing attention*, *Open Scratch Project*, *Move
-current resource to…*, *Bind this domain to…*.
+current resource to…*, *Bind this domain to…*, *Find the rollback decision*,
+*Save this note*, *Correct this decision*, *Ask Dunton to compare these*.
 
-Compare in [02](02-browser-chrome-anatomy.md), [10](10-project-switcher.md).
+**Constraint:** the Project Knowledge route must always state its Project and
+scope, and visibly distinguish **Find** (local read), **Change** (typed
+preview/review), and **Ask** (selected context → Grant → Thread/Run). It must
+not look like a permanent ambient chat field, imply access to the active page
+or another Project, or turn a textual request into a direct shared/external
+write.
+
+Compare in [02](02-browser-chrome-anatomy.md),
+[07](07-knowledge-aware-command-box.md), and
+[10](10-project-switcher.md).
 
 ---
 
@@ -338,6 +348,203 @@ round, not a separate exploration.
 
 ---
 
+## B16 — Conversation tab identity
+
+An LLM Thread must be distinguishable in the tab strip and Project rail without
+making provider branding, activity decoration, or an apparent login state more
+prominent than the work itself.
+
+**A. Compact provider glyph + contextual label.** A small provider/continuation
+glyph appears beside the ordinary Thread title; Project membership appears on
+focus or in the rail.
+
+**B. Two-level tab label.** The ordinary title remains primary, with a compact
+secondary Project/provider line in the active tab and rail.
+
+**C. Context chip on selection.** The strip stays almost identical to ordinary
+browser tabs; the active Thread exposes a labeled Project/provider chip in the
+nearby chrome and rail.
+
+**Constraint:** a provider glyph, color, or activity pulse may reinforce the
+state but never be its only meaning. Provider Project Binding, Profile identity,
+and Thread availability are three separate facts. Reference-only and
+unavailable Threads must be recoverable without looking like a deleted tab.
+
+Compare in [02](02-browser-chrome-anatomy.md),
+[06](06-llm-conversation-tabs.md), and [19](19-provider-project-binding.md).
+
+---
+
+## B17 — Central workbench presence
+
+The native Project workbench must feel central enough for re-entry, bounded
+context selection, review, and recovery without making ordinary browsing feel
+like a permanent chat application or obscuring the tab strip, omnibox, Project,
+or Profile facts.
+
+**A. Rail to central canvas.** A quiet Project rail opens a bounded central
+workbench over or alongside the current View, with an obvious return to the
+page.
+
+**B. Persistent companion sidecar.** A resizable pane stays beside the View
+and collapses to a compact Project header when no Project action is underway.
+
+**C. Focus mode.** The rail opens a dedicated Project-focused View that keeps
+browser chrome and a reversible return route visible.
+
+**D. Command-first entry.** The workbench is entered through the command
+surface and appears only for a focused Project action or review.
+
+**Constraint:** opening the workbench performs no model request, page capture,
+navigation, Profile change, or browser action. Project, Profile, Browser
+Context, RoutePlan, and lease remain separate facts in every option. The
+scoped composer appears only after its Run/consent gate and never grants
+ambient browser or provider access.
+
+Compare in [02](02-browser-chrome-anatomy.md) and
+[17](17-project-workbench-copilot.md); use
+[_project-workbench-layout-variants.md](_project-workbench-layout-variants.md)
+for the non-canonical geometry comparison.
+
+---
+
+## B18 — Knowledge intake and review
+
+Project Knowledge must make keeping a useful source, note, answer, or finding
+nearly effortless while keeping the distinction among a captured source, a
+proposal, and accepted Project knowledge unmistakable.
+
+**A. Inline keep menu.** A contextual action beside a source, answer passage,
+search result, or Run finding exposes the exact durable result before save.
+
+**B. Library-first rail.** A quiet Project Knowledge rail makes Sources,
+Remembered entries, Outputs, and Review consistently visible beside the work.
+
+**C. Review inbox.** Direct saves stay compact; proposals and automation
+results collect in a dedicated, count-bearing review surface.
+
+**D. Command-first intake.** The command surface accepts **Find**, **Keep**,
+**Note**, **Remember**, or **Change** intent. It shows the exact
+Project/result, target/base revision, and direct-save versus Review path before
+it commits; a conversational **Ask** explicitly hands off to a Thread/Run.
+
+**Constraint:** automatic indexing, deduplication, source links, and freshness
+candidates may be quiet. No option may silently read a page, Thread, history,
+or account; accept a model-generated Memory; send Project Knowledge to a
+provider; or make a Profile/automation policy change. A result's source,
+status, target/effect, and review path must be legible without color alone.
+
+Compare in [06](06-llm-conversation-tabs.md),
+[07](07-knowledge-aware-command-box.md), [16](16-project-knowledge.md), and
+[17](17-project-workbench-copilot.md).
+
+---
+
+## B19 — Knowledge scope and release
+
+Later Organization and Team knowledge must be useful inside a Project without
+reading like an invisible inherited memory hierarchy or an enterprise admin
+console. A person needs to see what is Project-owned, what is available from
+Team/Organization sources, and what will be published when learning is shared.
+
+**A. Scope chips.** A compact Library switcher moves among **This Project**,
+**Team Y**, **Organization X**, and **All available**, keeping source owner and
+version on every mixed result.
+
+**B. Source-owner rail.** A quiet ownership rail remains visible beside search
+and browsing; shared-domain availability is a stable orientation cue rather
+than a query-time menu.
+
+**C. Publication-first review.** The library stays compact, while a Project
+release opens a dedicated review that compares source Project records against
+the proposed Team publication version and audience.
+
+**D. Command-first.** A command begins **Find in Team**, **Pin this version**,
+or **Share learning with Team**, then reveals the exact domain/version/result
+before any write or publication review.
+
+**Constraint:** Organization/Team availability is neither Profile identity nor
+Run authority. No option may import a whole domain, infer membership from a
+Profile, turn a result into model context, overwrite Project Memory/Decisions,
+or auto-publish a semantic finding. Owner, source, version, classification,
+and the difference between *available*, *pinned*, *selected for Run*, and
+*published* must be legible without colour alone.
+
+Compare in [16](16-project-knowledge.md),
+[17](17-project-workbench-copilot.md), and
+[18](18-scoped-knowledge-domains.md).
+
+---
+
+## B20 — Export and destination-sync clarity
+
+People need to take work elsewhere without mistaking a Notion page, folder, or
+provider object for the canonical Project. The UI must make scope, destination,
+fidelity, approval, and recovery legible before any external write.
+
+**A. Scope-first.** Start with **Full Project**, **Project Knowledge**,
+**Selected items**, or **Artifact**, then reveal destinations that can receive
+that scope and an exact/transformed/reference-only/redacted/omitted plan.
+
+**B. Destination-first.** Start with **Export package**, **Notion**, or another
+adapter, then make its declared capability and loss/fallback shape the next
+choice before the person selects material.
+
+**C. Diff-first.** Show the frozen source revision, target, and creates/updates/
+redactions/omissions immediately; scope and destination controls remain
+available in a compact plan header.
+
+**Constraint:** A destination is neither a Profile/account switch nor a hidden
+background writer. No option may connect an account, export a linked
+Organization/Team library, treat a generic document provider as bidirectional
+sync, silently resolve drift, hide a redaction/omission, or let remote deletion
+delete Project work. The difference between **export once**, **mirror**,
+**import**, and **sync peer** must be readable without colour alone.
+
+Compare in [25](25-project-export-and-sync-destinations.md),
+[16](16-project-knowledge.md), [17](17-project-workbench-copilot.md), and
+[18](18-scoped-knowledge-domains.md).
+
+---
+
+## B21 — Open Vault and reconciliation clarity
+
+Opening an Obsidian-like local Project Vault should feel as familiar as opening
+a folder in an editor, while remaining explicit that the editor is working in a
+bounded local view and Dunton is still reconciling changes into the canonical
+Project. The critical design distinction is between *local external edit* and
+the separate **Export**, **Mirror**, **Import**, and **sync peer** flows.
+
+**A. Local-editor handoff.** A quiet Project action opens/reveals the Vault;
+the return state carries a compact local-only label, base revision, and changed
+count. Reconciliation expands only when the person returns or a change is
+detected.
+
+**B. Vault status card.** Project Home, Knowledge, and the workbench show a
+stable compact card for clean/open, external changes, and needs-review states.
+The card uses a one-step action to open the focused reconciliation view.
+
+**C. Reconciliation-first review.** The Vault route opens a clear three-way
+base/current/external preview with file-level dispositions, then offers a
+separate quiet editor/reveal action. It optimizes for a person who frequently
+edits Project documents outside Dunton.
+
+**Constraint:** no option may imply that a local editor becomes a Project
+owner, Profile, Connection, model tool, export, remote destination, import, or
+sync peer. Detection/hashing/diff construction may follow an explicit opening
+inside the named Vault; accepted semantic change, protected-record change,
+archive/delete, conflict resolution, policy change, and egress remain reviewed.
+Every state must name the Project, base revision, local-only scope, and exact
+next action without colour alone.
+
+Compare in [03](03-new-tab-project-home.md),
+[07](07-knowledge-aware-command-box.md), [16](16-project-knowledge.md),
+[17](17-project-workbench-copilot.md),
+[25](25-project-export-and-sync-destinations.md), and
+[26](26-open-project-vault.md).
+
+---
+
 ## Cross-challenge dependencies
 
 Design in this order; later challenges inherit earlier picks.
@@ -352,4 +559,30 @@ B7 window glance ──→ B8 inline glance ──→ B9 promotion
 
 B13 settings, B14 onboarding, B15 theme — resolvable in parallel, but B15
 inherits whatever B2 decides about colour.
+
+B16 conversation identity inherits B1 shell geometry and B2's greyscale
+identity constraint, but remains a page-local tab/rail treatment.
+
+B17 central workbench presence inherits B1 shell geometry, B2 identity, and
+B3 command surface. It must be checked against B10 so an active lease remains
+legible outside the focused workbench.
+
+B18 Knowledge intake and review inherits B1 shell geometry and B3 command
+surface. It must remain distinct from B16 Thread identity until a model-backed
+Ask explicitly creates/resumes a Thread, and be checked with B17 so a central
+workbench does not become a permanent knowledge dashboard.
+
+B19 Knowledge scope and release inherits B18's source/proposal/accepted
+distinction and B17's ordinary-browsing restraint. It must show a shared-domain
+reference and a publication review as different states, never as a global
+context toggle.
+
+B20 Export and destination-sync clarity inherits B18/B19's ownership and
+publication distinctions plus B10's approval visibility. It must retain the
+portable Project as the safe exit even when an external destination is partial.
+
+B21 Open Vault and reconciliation clarity inherits B18's direct-change/review
+distinction and B20's transfer vocabulary. It must make a device-local external
+edit plus reconciliation preview visibly different from a destination plan,
+foreign import, and DPPS-aware peer conflict.
 ```

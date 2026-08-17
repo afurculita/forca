@@ -30,6 +30,7 @@ Dunton can ask or infer:
 - discard transient page;
 - keep as Reference;
 - capture a snapshot;
+- keep the source, selection, or note in Project Knowledge;
 - attach as Evidence;
 - convert to Waiting/monitor;
 - archive the exploration branch.
@@ -51,6 +52,17 @@ It should explain unexpected inclusions or removals.
 ## Causal trails
 
 Navigation creates `opened_from` relationships. Research branches can be collapsed, summarized, archived, or promoted without losing lineage.
+
+## External file lifecycle
+
+A file-backed note or declared low-risk Markdown Artifact body can remain
+useful outside Dunton in the Open Project Vault. A clean edit from another
+local program updates the same Resource revision after Runtime reconciliation;
+it does not create a duplicate import. Curated Artifact roles, provenance,
+status, and semantic rewrites remain reviewed. A new file is an adoption
+candidate, while a semantic/protected edit, concurrent change, missing file, or
+invalid document goes to review/recovery. Closing a tab or an editor does not
+alter this lifecycle.
 
 ## Auto-cleanup
 

@@ -10,39 +10,39 @@ delivery-sequence: 2
 
 ## Purpose
 
-Preview a link over the current View without replacing it, for a deliberate
-in-context check. Inline Glance ships **second**, after Window Glance, and
-shares its lifecycle: dismiss, promote, or compare in a split.
+Open a live link destination over the current View without replacing it, for a
+deliberate in-context check. Inline Glance ships **second**, after Window
+Glance, and shares its lifecycle: dismiss, promote, or compare in a split.
 
 ## State brief
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | A modifier-click on a link, or an explicit preview action, inside an existing normal View. |
-| Visible content | The previewed page over the source View, with the source visibly present behind it; the target origin; and the inherited Project and Profile. |
-| Allowed actions | Read; dismiss; promote to a normal View; open in a split beside the source; navigate within the preview. |
+| Trigger | A modifier-click on a link, or an explicit **Open in Glance** action, inside an existing normal View. |
+| Visible content | The live Glance page over the source View, with the source visibly present behind it; the target origin; and the inherited Project and Profile. |
+| Allowed actions | Read; dismiss; promote to a normal View; open in a split beside the source; navigate within the Glance. |
 | Identity and route | Inherits the source View's Project and Profile unless a higher-priority explicit RoutePlan rule applies (tiers 1–3). Inheritance is tier 4 and therefore can never change identity. |
-| Preserved data | Nothing durable. The source View's own state — scroll, input, media — is untouched by the preview appearing over it. |
+| Preserved data | Nothing durable. The source View's own state — scroll, input, media — is untouched by the Glance opening over it. |
 | Durable owner | Browser core owns the overlay View and its lifecycle. |
-| Recovery / next state | `preview → dismiss → source View unchanged and focused`; `preview → promote → 32`; `preview → split → 15`. |
-| Focus / accessibility | Focus enters the preview; Escape dismisses it when nothing is in progress; focus returns precisely to the link that opened it. The source View must remain perceivable, not merely present in the DOM. |
+| Recovery / next state | `glance → dismiss → source View unchanged and focused`; `glance → promote → 32`; `glance → split → 15`. |
+| Focus / accessibility | Focus enters the Glance; Escape dismisses it when nothing is in progress; focus returns precisely to the link that opened it. The source View must remain perceivable, not merely present in the DOM. |
 
 ## Required states
 
-- **Preview open** — the source View is visibly retained; the person never
+- **Glance open** — the source View is visibly retained; the person never
   loses their place.
-- **Inherited identity** — the preview runs under the source's Project and
+- **Inherited identity** — the Glance runs under the source's Project and
   Profile; no announcement is needed because nothing changed.
 - **Explicit rule overrides inheritance** — a tier 1–3 rule may target
   elsewhere; then the route is explained and, if identity changes, announced.
 - **Dismissed** — the source View returns focused and unchanged.
 - **Promoted / split** — hands off to [32](32-glance-promotion.md) or
   [15](15-splits-and-layout.md).
-- **Interactive preview** — typed input, a download, a permission request, or
+- **Interactive Glance** — typed input, a download, a permission request, or
   active media triggers the close safeguards
   ([33](33-glance-close-safeguards.md)).
-- **Opt-in automatic preview** — in an approved Anchor context, Dunton *may
-  later* offer automatic preview for outbound links. It is opt-in, never a
+- **Opt-in automatic Glance** — in an approved Anchor context, Dunton *may
+  later* offer automatic opening in Glance for outbound links. It is opt-in, never a
   default, and out of scope for the first release.
 
 ## Boundaries
@@ -58,7 +58,7 @@ behavior natively.
 
 - **Law of Continuity / sense of place** — the person must never lose where
   they were. The source View staying *perceivable* is the entire mechanism.
-- **Doherty Threshold** — a preview that takes longer to appear than a new tab
+- **Doherty Threshold** — a Glance that takes longer to appear than a new tab
   takes to load has no reason to exist.
 - **Fitts's Law** — dismissal must be effortless: Escape, click-away, and a real
   target, all three.
@@ -67,7 +67,7 @@ behavior natively.
 
 - **B8 — inline glance presentation** (primary): overlay card over a dimmed
   source vs slide-in beside vs expand-from-link.
-- **B9 — promotion affordance**: the split path from a preview.
+- **B9 — promotion affordance**: the split path from a Glance.
 - **B11 — split controls**: "compare in split" originates here.
 
 See [_challenges.md](_challenges.md).
@@ -80,8 +80,8 @@ See [_challenges.md](_challenges.md).
 > **Layout.** The source View must remain visibly present and recognizable —
 > not merely rendered underneath. Show the transition, not just the end state.
 >
-> **Content.** A long article with a citation link previewed mid-paragraph. Show
-> the preview open, the source still readable, and the three exits: dismiss,
+> **Content.** A long article with a citation link opened in Glance
+> mid-paragraph. Show the Glance open, the source still readable, and the three exits: dismiss,
 > promote, split.
 >
 > **Audience.** A reader following citations who loses their place every time a

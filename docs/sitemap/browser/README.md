@@ -10,7 +10,8 @@ host. It describes a browser that makes the correct Project context the
 ordinary way to browse without confusing that context with an identity: the
 browser owns navigation, Profiles, and permissions; the Runtime owns durable
 Project writes; and every navigation resolves a visible route before it
-happens.
+happens. It also carries the shared Project UI forward natively: Dunton Browser
+does not become a browser-core-only product once a person leaves Chrome.
 
 The platform contract is [ADR-0002](../../decisions/ADR-0002-one-brand-two-surfaces.md)
 and [architecture/07](../../architecture/07-browser-first-platform.md). The
@@ -19,6 +20,10 @@ identity and routing model is
 [ADR-0012](../../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
 The host-neutral contract for its central Project surface is
 [Project workbench copilot](../../product/11-project-workbench.md).
+Its Project-scoped library and reviewable intake contract is
+[Project Knowledge](../../product/12-project-knowledge.md).
+Its later Organization/Team collaboration contract is
+[Scoped Knowledge Domains](../../product/13-scoped-knowledge-domains.md).
 The provisional-link model is the
 [Glance charter](../../features/glance/README.md).
 
@@ -29,16 +34,20 @@ behind proof gates A–D in the
 [implementation sequence](../../roadmap/00-implementation-sequence.md), and the
 [STATUS ledger](../../STATUS.md) records the browser core as spec-only.
 
-These pages have two present-tense jobs:
+These pages have three present-tense jobs:
 
-1. **Unblock the `BrowserHost` revision.** ADR-0012, the Glance charter, and
-   the STATUS ledger all block on revising a drafted contract whose Browser
-   Context shape predates ADR-0012. No document currently enumerates the states
-   that revision must express. [13](13-project-activation-and-browser-context.md)
-   and [state-contract.md](state-contract.md) do.
+1. **Turn the drafted `BrowserHost` seam into a host proof.** ADR-0012's
+   corrected Browser Context shape and RoutePlan-first contract are now
+   expressed in types. [13](13-project-activation-and-browser-context.md) and
+   [state-contract.md](state-contract.md) enumerate the states a real browser
+   host must prove before implementation may proceed.
 2. **Feed design exploration.** Each page carries a Claude Design prompt and
    names the cross-cutting challenges it materializes, so the canvas can
    produce several genuinely different answers per surface rather than one.
+3. **Protect shared-UI parity.** Page 17 specifies the browser-native Project
+   workbench; its supporting Run/review and health/activity contracts make
+   extension workflows first-class browser surfaces without authorizing a
+   browser implementation before the relevant platform and browser gates pass.
 
 ## Reading and implementation rule
 
@@ -59,8 +68,10 @@ Two invariants govern the whole folder:
 
 | Block | Pages | Phase | Purpose |
 | --- | --- | --- | --- |
-| Shell foundation | [00 — First run and import](00-first-run-and-import.md), [01 — Default browser handoff](01-default-browser-handoff.md), [02 — Browser chrome anatomy](02-browser-chrome-anatomy.md), [03 — New Tab Project Home](03-new-tab-project-home.md), [04 — Ordinary browsing quality](04-ordinary-browsing-quality.md), [05 — Extension compatibility](05-extension-compatibility.md) | 5 | The frame, and the proof that ordinary browsing is ordinary. |
-| Project and Profile context | [10 — Project switcher](10-project-switcher.md), [11 — Profile switcher](11-profile-switcher.md), [12 — Create a Profile](12-create-profile.md), [13 — Project activation and Browser Context](13-project-activation-and-browser-context.md), [14 — Working Set restore](14-working-set-restore.md), [15 — Splits and layout](15-splits-and-layout.md) | 5 · seq 1 | Activate a Project into the right container under the right identity. |
+| Shell foundation | [00 — First run and import](00-first-run-and-import.md), [01 — Default browser handoff](01-default-browser-handoff.md), [02 — Browser chrome anatomy](02-browser-chrome-anatomy.md), [03 — New Tab Project Home](03-new-tab-project-home.md), [04 — Ordinary browsing quality](04-ordinary-browsing-quality.md), [05 — Extension compatibility](05-extension-compatibility.md), [06 — LLM conversation tabs](06-llm-conversation-tabs.md), [07 — Knowledge-aware command box](07-knowledge-aware-command-box.md) | 5 | The frame, ordinary browsing, and a Project-bound command route for local knowledge recall, reviewed changes, and scoped conversation. |
+| Project and Profile context | [10 — Project switcher](10-project-switcher.md), [11 — Profile switcher](11-profile-switcher.md), [12 — Create a Profile](12-create-profile.md), [13 — Project activation and Browser Context](13-project-activation-and-browser-context.md), [14 — Working Set restore](14-working-set-restore.md), [15 — Splits and layout](15-splits-and-layout.md), [16 — Project Knowledge](16-project-knowledge.md), [17 — Central Project workbench](17-project-workbench-copilot.md), [18 — Scoped Knowledge Domains](18-scoped-knowledge-domains.md), [19 — Provider Project binding](19-provider-project-binding.md) | 5 · seq 1; 18 is Phase 7 | Activate a Project into the right container under the right identity, make its Knowledge easy to keep and review, keep the shared Project workbench native, and later make Organization/Team knowledge available through governed Links and publications. |
+| Interoperability and destinations | [25 — Project export and sync destinations](25-project-export-and-sync-destinations.md) | 4 | Export the portable Project, mirror a selected scope through a replaceable destination adapter, import external material for review, and recover safely from drift without making a destination canonical. |
+| Open Project Vault | [26 — Open Project Vault](26-open-project-vault.md) | 2 · specified future | Open one selected Project's canonical local folder, attach a narrow managed content root when watching is wanted, and reconcile external edits without calling the flow export, mirror, import, or sync. A clean known file-owned note or declared low-risk Markdown Artifact body can receive a direct Runtime receipt; semantic, protected, concurrent, move, delete, and invalid cases remain visible review, conflict, or recovery work. |
 | Routing | [20 — RoutePlan resolution](20-routeplan-resolution.md), [21 — Route conflict prompt](21-route-conflict-prompt.md), [22 — External link handoff](22-external-link-handoff.md), [23 — Cross-Profile announcement and undo](23-cross-profile-announcement-and-undo.md), [24 — Saved route rules](24-saved-route-rules.md) | 5 · seq 2 | Resolve every navigation before it happens, visibly. |
 | Glance | [30 — Window Glance](30-window-glance.md), [31 — Inline Glance](31-inline-glance.md), [32 — Promotion](32-glance-promotion.md), [33 — Close safeguards](33-glance-close-safeguards.md), [34 — Archive](34-glance-archive.md), [35 — Duplicates and overflow](35-glance-duplicates-and-overflow.md) | 5 · seq 2 | Inspect a provisional link without losing work or creating durable state. |
 | Identity management | [40 — Profile Binding manager](40-profile-binding-manager.md), [41 — Profile groups and resume](41-profile-groups-and-resume.md), [42 — Profile import assistant](42-profile-import-assistant.md), [43 — Per-Profile isolation](43-per-profile-isolation.md) | 5 · seq 3 | Make bindings and isolation inspectable and correctable. |
@@ -73,11 +84,13 @@ Supporting, non-canonical: [design context](_design-context.md),
 [Project workbench layout variants](_project-workbench-layout-variants.md),
 [unified prototype](_unified-prototype.md),
 [design priority](_claude-design-priority.md),
-[canvas run guide](_canvas-run-guide.md).
+[canvas run guide](_canvas-run-guide.md),
+[extension-parity Run/review](17d-native-run-workspace-and-review.md), and
+[extension-parity health/activity](17e-project-health-activity-and-recovery.md).
 
 ## One unified prototype
 
-All 34 pages go into **one** Claude Design prototype, pinned at the top of the
+All 42 pages go into **one** Claude Design prototype, pinned at the top of the
 canvas, with every variant from `_challenges.md` exposed as a live **tweak axis**
 rather than a separate frame. Rounds fold into that build; they never fork a
 second one. [_unified-prototype.md](_unified-prototype.md) is the assembly
@@ -89,9 +102,14 @@ but jointly incoherent.
 
 | State family | States covered | Pages |
 | --- | --- | --- |
-| Shell and ordinary browsing | first paint; navigation; pop-up; download; permission prompt; error page; session restore; narrow reflow; Runtime degraded | 00, 02, 04, 05 |
-| Identity | active Profile; Profile change announced; cross-Profile undo; Profile created; groups; resume; deletion; broken binding | 02, 11, 12, 23, 40, 41 |
-| Project context | no Project; list; selected; activated; restored View; created View; unbound inheritance; missing or archived | 03, 10, 13, 14 |
+| Shell and ordinary browsing | first paint; navigation; pop-up; download; permission prompt; error page; session restore; narrow reflow; Runtime degraded; mixed web and Thread tabs; command local-search/change/Run handoff | 00, 02, 04, 05, 06, 07 |
+| Identity | active Profile; Profile change announced; cross-Profile undo; Profile created; groups; resume; deletion; broken Profile or provider Binding | 02, 11, 12, 23, 40, 41, 19 |
+| Project context | no Project; list; selected; activated; restored View; created View; unbound inheritance; missing/archived; native workbench; Project Knowledge; Organization/Team Knowledge Link; local Project Vault; explicit provider Project mapping | 03, 10, 13, 14, 16, 17, 18, 19, 26 |
+| Project Knowledge | empty; browse/search; command local recall; direct change preview; proposal/review; accepted/rejected/superseded/expired; duplicate/related/stale/conflict; selected Run context; automation receipt/recovery; shared-domain availability/pin/publication/withdrawal | 07, 16, 17, 18, 17d, 17e |
+| Shared Project workbench | explicit capture confirmation and View picker; knowledge-command handoff; scoped composer; Source Tray/Run Grant/review; Runtime health, receipt, activity, and recovery | 07, 17, 17d, 17e |
+| Provider conversations | unbound; source selected; previewed; bound/reference-only; imported; open; focused; unavailable; externally missing; restored | 06, 19 |
+| Export and destinations | unconfigured; scope chosen; capability/fidelity preview; approval; active; receipt; drift/conflict; partial; paused; disconnected; target moved/deleted; retired | 25, 17, 17e |
+| Open Project Vault | future gate/unavailable; canonical folder open/clean; attached-root watch/scan; direct known-file revision receipt; new-file adoption candidate; semantic/protected review; concurrent conflict; move/delete/invalid recovery; moved editor/workspace; accepted/rejected/deferred receipt | 03, 07, 16, 17, 17e, 25, 26 |
 | Browser Context | profile-backed; disposable; restricted; created; destroyed; unavailable | 13, 50 |
 | Route | resolving; resolved silent; resolved explained; suggested; conflict; asked; remembered; undone; deferred to Glance/Scratch | 20, 21, 22, 23, 24 |
 | Provisional | window glance; inline glance; promoted; state-loss warning; close safeguards; archived; restored; duplicate; overflow eviction | 30–35 |
@@ -110,7 +128,7 @@ Which cross-cutting design questions each page materializes. See
 | --- | --- |
 | B1 shell geometry | 02, 04 |
 | B2 identity indicator | 02, 10, 11 |
-| B3 command surface | 02, 10 |
+| B3 command surface | 02, 07, 10 |
 | B4 switcher form | 10, 03 |
 | B5 route rationale | 20, 23 |
 | B6 conflict ergonomics | 21 |
@@ -123,13 +141,27 @@ Which cross-cutting design questions each page materializes. See
 | B13 settings density | 43, 41, 05 |
 | B14 onboarding register | 00, 42, 01 |
 | B15 theme and Profile expression | every round, via the Tweaks panel |
+| B16 conversation tab identity | 02, 06, 19 |
+| B17 central workbench presence | 02, 17 |
+| B18 Knowledge intake and review | 07, 16, 17, 06 |
+| B19 Knowledge scope and release | 16, 17, 18 |
+| B20 Export and destination-sync clarity | 25, 17, 16, 18 |
+| B21 Open Vault and reconciliation clarity | 03, 07, 16, 17, 17e, 25, 26 |
 
 ## Boundary with the extension sitemap
 
 [extension/](../extension/) is Dunton for Chrome. Its design context forbids
 drawing browser chrome; this one owns it. Its state contract begins at an
 explicit user action; this one begins before navigation. Do not use a page brief
-from one folder as a design source for the other, and do not port a capability
-across: Dunton for Chrome may remember a Project per window and propose a route,
-but native pre-navigation routing, Profile isolation, Profile import,
-default-browser handling, and native Window Glance are **Browser-only**.
+from one folder as a visual/chrome design source for the other.
+
+Do not port **browser-only** capabilities to Chrome: native pre-navigation
+routing, Profile isolation, Profile import, default-browser handling, and
+native Window Glance remain Browser-only. Conversely, do not drop shared
+Project workflows from the Browser: Project Home/re-entry, explicit capture,
+Working Set restore, the Project Knowledge Library, the Project workbench, the
+specified-future Open Project Vault/reconciliation workflow, the feature-gated scoped Run
+workflow, and health/activity are rendered natively through page 17 and its
+supporting contracts. Reuse the shared semantics and host-neutral UI; never
+embed the MV3 extension or turn a browser-only primitive into the authoritative
+Project store.

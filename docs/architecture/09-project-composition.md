@@ -18,6 +18,7 @@ Projects are places where work lives.
 Forgehouse makes reusable helpers.
 Sharing carries selected knowledge.
 Outposts let a Project explore safely.
+Knowledge Domains publish reusable learning to the right audience.
 ```
 
 The actions in the interface are:
@@ -39,12 +40,21 @@ part of DPPS v0.1 or the current Chrome scaffold.
 - A Project relationship never transfers cookies, credentials, Profile
   bindings, browser state, root authority, active automations, or connector
   authority.
+- A Knowledge Publication is not a Project Share, live source-Project access,
+  or an ambient Organization/Team context pool.
+- A Destination Binding is not a Project Share or Knowledge Publication. It is
+  an external representation of selected work; its target never joins Projects
+  or becomes a new canonical owner.
 - `Bridge` remains reserved for technical transport such as Native Messaging;
   it is not a product name for cross-Project context.
 
 When several efforts genuinely need durable, shared, ongoing context, the
 right starting point is one **Area** Project with clear Resource membership,
 not a mesh of implicit Project links.
+
+When several efforts instead need reusable, governed learning without becoming
+one shared work effort, the later model is a Team or Organization Knowledge
+Domain with explicit read-only Knowledge Links and reviewable publications.
 
 ## Project Share: selected knowledge, one direction
 
@@ -92,6 +102,41 @@ one-way Links. It is never ambient access to either Project.
 The initial design intentionally does not promise live synchronization,
 automatic conflict resolution, or arbitrary chains of re-sharing. If those
 are added, lineage and sensitivity must travel with each re-publication.
+
+## Knowledge Domains: publish a version, do not join Projects together
+
+A **Knowledge Publication** promotes selected Project knowledge to a Team, or
+selected Team knowledge to an Organization. It is a one-way, immutable,
+reviewed publication version with an audience and provenance—not a Project
+Share, not a target-Project copy, and not a live subscription to the source
+Project.
+
+```text
+source Project release / selected accepted records
+  → deterministic candidate + provenance/policy checks
+  → Project publisher and Team curator review
+  → immutable Team Knowledge Publication
+  → discoverable through entitled Projects' read-only Knowledge Links
+```
+
+The source Project retains ownership of its working records. The Team domain
+owns the published version. A Project that needs durable local continuity may
+explicitly pin or capture a published version, preserving source-domain and
+release provenance; it never receives the entire Team/Organization library by
+opening a Link.
+
+Organization/Team membership controls discovery and read eligibility. It is
+not a Profile credential or a Run capability. A model-backed Run receives only
+the exact selected published versions through its normal Run Grant and egress
+review. A new release may be delivered to eligible links after approval, but
+it does not silently change Project Memory, Decisions, or model context.
+
+Project completion/release can automatically prepare a candidate by collecting
+stable linked items, hashes, source/rights metadata, duplicates, freshness,
+and policy flags. Semantic selection, redaction/classification acceptance,
+audience widening, and publication remain a curator/publisher decision by
+default. Corrections create superseding versions or withdraw future
+availability; they do not erase an already accepted Project copy.
 
 ## Outposts: durable experiments
 
@@ -175,16 +220,25 @@ not cause data from related Projects to enter a Run automatically.
 ## Portable-format implications
 
 DPPS v0.1's `changes.json` is Run-specific and expects a `run_id`; it is not
-yet a generalized Change Set schema. Implementing this model requires a
-versioned DPPS change: documented layout, schemas, validator, examples,
+yet a generalized Change Set schema. Nor does DPPS v0.1 represent Organization
+or Team domains, memberships, Knowledge Links, publication versions,
+entitlements, or withdrawal. Implementing either model requires a versioned
+DPPS/collaboration change: documented layout, schemas, validator, examples,
 migration rules, conflict semantics, and changelog updates together. Until
 then these are architectural contracts, not fields that an implementation may
 silently place in a manifest extension object.
+
+Destination projections add a different future format need: source selector,
+mapping/fidelity policy, external target/item mappings, baseline, receipt,
+drift/conflict, and recovery. They are not a shortcut around Project Share or
+collaboration semantics, and they must not be hidden in a v0.1 Binding
+`metadata` object.
 
 ## Related
 
 - [Domain model](01-domain-model.md)
 - [Context and capability layers](10-context-and-capability-layers.md)
+- [Knowledge domains and publication](12-knowledge-domains-and-publication.md)
 - [Events, sync, and branching](06-events-sync-and-branching.md)
 - [Forgehouse](08-workshop.md)
 - [Project experience](../product/00-project-experience.md)

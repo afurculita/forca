@@ -20,7 +20,7 @@ an external write.
 
 ```text
 Project: House
-Resources: 7 captured Resources (ids and origins available to inspect)
+Resources: 7 captured Resources + any exact shared publication versions (ids, origins, and owners available to inspect)
 Purpose: cited synthesis; optional question shown verbatim
 Executor: local model or named external provider/model
 Egress: local only | selected Resource payload leaves this device
@@ -49,8 +49,10 @@ Result: proposed draft and local Change Set; save remains separately confirmed
 - The extension has no credentials and never calls a provider directly. The
   Runtime brokers credentials and records the actual executor/provider chain.
 - Scope is Resource ids and immutable capture snapshots, not “this tab,” “this
-  Project,” or an origin wildcard. Any scope, model, provider, or budget change
-  creates a new request.
+  Project,” a Team/Organization library, or an origin wildcard. Any scope,
+  model, provider, or budget change creates a new request. A shared-domain item
+  is an exact selected publication version; its source-domain classification
+  and egress policy further restrict the Run Grant.
 - Approval authorizes execution only. An output is a draft/Change Set; saving
   to the local Project is handled on page 32. No provider external write is in
   this flow.
@@ -61,3 +63,4 @@ Result: proposed draft and local Change Set; save remains separately confirmed
 - [Source tray](20-source-tray.md)
 - [Sweep progress](30-sweep-flow.md)
 - [Permissions and egress](../../architecture/05-permissions-security-and-egress.md)
+- [Scoped Knowledge Domains](13-scoped-knowledge-domains.md)

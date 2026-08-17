@@ -57,7 +57,18 @@ enabled:
 - Project identity, objective, and current re-entry fact;
 - durable Resource and Working Set summaries, never a claim that a live tab is
   already Project context;
+- a compact Project Knowledge entry: accepted-memory/source/output counts and
+  any review-needed proposals, without silently reading the current page;
+- later, concise availability of linked Organization/Team knowledge domains,
+  always separate from the Project-owned counts and never treated as selected
+  model context;
 - latest Runtime-confirmed capture, restore, policy, or Run receipt;
+- later, a compact Destination Binding/transfer attention fact—portable export,
+  active mirror, drift, partial delivery, or recovery—whose detail opens a
+  separate scope/mapping/receipt flow;
+- a compact Open Project Vault fact—watching, new file, review needed,
+  conflict, missing file, or unavailable root—whose detail opens a local
+  file/reconciliation flow rather than an external destination;
 - a small next-step deck whose actions name their effect; and
 - where applicable, the exact selected Resource count and the state of a
   reviewable Run.
@@ -74,9 +85,12 @@ an available chat field in an earlier one.
 | Layer | Workbench behavior | What is still prohibited |
 | --- | --- | --- |
 | **1. Continuity** | Create/select a Project; inspect objective and Resume; explicitly capture; choose a Working Set to restore; inspect a local receipt. | Model calls, provider controls, broad page context, history/cookie/form reads, automatic restore, and external writes. |
-| **2. Reviewed synthesis** | After a person selects already-captured Resources, enter a bounded question and open a Run Grant that names scope, provider/executor, egress, budget, expiry, and review path. | Starting a Run by opening or typing; hidden egress; provider mutation; automatic merge; unreviewed Project writes. |
-| **3. Browser-native coordination** | In Dunton Browser, keep the workbench centrally reachable across native tabs, splits, Project Home, and re-entry; show browser-owned route and lease facts beside Project facts. | Silent Profile changes, silent Binding or RoutePlan creation, raw browser-object access, or a Run inheriting the active human Profile. |
-| **4. Scoped browser action** | Show an existing Run's Browser Context and lease, route to review or revocation, and surface receipts. | Ambient browser automation, DevTools access, raw credential/session access, or a lease that outlives its named Run and expiry. |
+| **2. Knowledge command** | Find Project Knowledge locally; draft an exact note/source-linked Memory or a typed knowledge change with visible Project, target, sources, and durable effect. | Ambient scope; model invocation by typing; opaque `knowledge.edit`; silently accepted semantic Memory, Decision/Brief edits, publication, or external writes. |
+| **3. Reviewed synthesis** | After a person selects already-captured Resources, enter a bounded question and open a Run Grant that names scope, provider/executor, egress, budget, expiry, and review path. A model-backed command exchange becomes a visible Project Thread. | Starting a Run by opening or typing; hidden egress; provider mutation; automatic merge; unreviewed Project writes. |
+| **4. Browser-native coordination** | In Dunton Browser, keep the workbench centrally reachable across native tabs, splits, Project Home, re-entry, and the command surface; show browser-owned route and lease facts beside Project facts. | Silent Profile changes, silent Binding or RoutePlan creation, raw browser-object access, or a Run inheriting the active human Profile. |
+| **5. Scoped browser action** | Show an existing Run's Browser Context and lease, route to review or revocation, and surface receipts. | Ambient browser automation, DevTools access, raw credential/session access, or a lease that outlives its named Run and expiry. |
+| **6. Portable handoff** | Open a lossless export or named Destination Binding plan and inspect its receipt/recovery. | Account connection by implication, hidden external write, automatic remote import/conflict resolution, or a generic “sync” toggle. |
+| **7. Open Vault** | Open the canonical Project folder or a declared file in a local editor; inspect an external-file receipt, candidate, conflict, or recovery path. | Treating editor text as authority, automatic semantic acceptance, deletion, model context, policy/automation activation, or remote write. |
 
 ## State contract
 
@@ -89,9 +103,12 @@ represented wherever the workbench appears.
 | **Loading / Runtime unavailable** | What is unavailable, what remains local, and one repair path. | Retry the same request, repair, return, or close. | Runtime health; Browser remains usable. |
 | **Active Project, empty context** | Objective may exist; no Resources or Working Set are invented. | Explicit capture, choose a Project action, or leave. | Runtime Project store. |
 | **Active Project, continuity ready** | Objective, Resume, durable counts, and latest receipt. | Open a bounded local action or inspect more detail. | Runtime Project store; host owns View state. |
+| **Knowledge command** | The command input names Project/scope and whether it will find locally, prepare a change, or prepare a conversation. | Inspect candidates, edit a typed draft, save the exact person-authored result, or select sources for grant review. | Runtime owns records/receipts; command placement/draft is View state. |
 | **Explicit selection** | Exact durable Resource ids/count and intended use. | Change selection or proceed to review. | Runtime validates scope. |
 | **Intent awaiting grant** | Question/outcome, selected Resources, and proposed capability/egress are legible. | Review, grant, deny, or return. | Runtime policy and consent. |
 | **Run / review / receipt** | Run state, narrow scope, result or failure, and a reviewable receipt. | Inspect, cancel, retry the same scope, accept a reviewed change, or revoke a lease. | Runtime owns Run/results; Browser core owns browser effects. |
+| **Export / destination attention** | Frozen scope/revision, target, mapping/fidelity state, and last receipt or recovery. | Open the separate preview, inspect, pause, retry an identical safe operation, or detach. | Runtime owns package/projection/import records; host owns placement. |
+| **Vault file attention** | Relative path, last accepted revision, current local state, and whether a safe revision, review, conflict, or recovery is required. | Open folder/editor, compare, adopt, accept a reviewed change, relink/restore/detach, or return. | Runtime owns mappings/records/receipts; host owns placement. |
 | **Policy, route, or lease blocked** | The specific Project, Profile, target, policy, or expiry reason is named. | Repair, choose a safe alternative, revoke, or return. | Browser core and Runtime validate independently. |
 | **Re-entry after restart** | Runtime-backed facts are reloaded; old live tabs are not reconstructed as Project data. | Inspect or explicitly restore chosen Resources. | Runtime for Project data; host for Views. |
 
@@ -114,6 +131,25 @@ Run result appear as reviewable Project facts; neither becomes a silent action.
   browser storage, cookies, credentials, file handles, or DevTools access.
 - A current page, selected tab, or provider Thread enters durable Project
   context only through its own explicit, reviewed capture/import path.
+- Project Knowledge is a Project-scoped read model, not ambient model context:
+  local candidate retrieval is allowed, but any Run or provider egress names
+  the selected Knowledge items and follows its normal Grant.
+- The command surface can make local recall and typed change preparation fast,
+  but it never bypasses the Library, Thread, Run, Change Set, or Runtime
+  receipt model. A model-backed answer is a visible Thread plus bounded Run;
+  a command's unsubmitted text remains View-local.
+- A later Organization/Team Knowledge Link is a governed reference source, not
+  a Profile/Connection, Project copy, or Run authority. The workbench may show
+  domain availability or a publication review, but it never infers membership
+  from a Profile or sends a whole domain to a model.
+- A Destination Binding is an explicit portable export, mirror, or import
+  relationship. The workbench may summarize its status, but it cannot connect
+  an account, write externally, or reconcile remote edits without the separate
+  preview/approval/receipt flow.
+- The Open Project Vault is the canonical local folder, not a Destination
+  Binding or an exported copy. A local external edit has a Runtime mapping,
+  diff/receipt, and recovery path; it never activates policy, automation,
+  Binding, grant, egress, or a shared publication merely by changing text.
 - Page content is untrusted data. It cannot request authority, choose a
   Profile, broaden selection, create a Binding, or alter a RoutePlan.
 - Browser core and the Runtime both validate consequential operations. A UI
@@ -130,3 +166,6 @@ Run result appear as reviewable Project facts; neither becomes a silent action.
 - [Browser workbench layout variants](../sitemap/browser/_project-workbench-layout-variants.md)
 - [Chrome HUD sitemap](../sitemap/extension/10-hud-layouts.md)
 - [Browser-first platform](../architecture/07-browser-first-platform.md)
+- [Project Knowledge](12-project-knowledge.md)
+- [Project export and sync destinations](14-project-export-and-sync-destinations.md)
+- [Open Project Vaults and external editing](15-open-project-vaults-and-external-editing.md)

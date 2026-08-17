@@ -33,6 +33,7 @@ Project-Name/
     ├── events.ndjson
     ├── bindings.json
     ├── automations.yaml
+    ├── export-manifest.json     Produced with an export; not source Project state
     ├── conflicts.ndjson          Optional unresolved conflicts
     ├── views/                    Optional device/window state
     ├── runs/                     Portable Run records
@@ -55,10 +56,22 @@ Project-Name/
 | `.dunton/events.ndjson` | Optional but recommended | Append-only audit/history |
 | `.dunton/bindings.json` | Optional | External/provider/runtime bindings |
 | `.dunton/automations.yaml` | Optional | Human-editable automation definitions |
+| `.dunton/export-manifest.json` | Export-only | Included/excluded paths, hashes, roots, redactions, and package metadata |
 | `.dunton/views/*.json` | Optional | Device/window Views |
 | `.dunton/runs/*` | Optional | Run packages |
 | `.dunton/cache/**` | Noncanonical | Rebuildable indexes/caches |
 | `.dunton/local/**` | Device-local | Path mappings and local secrets metadata; not portable |
+
+Destination Projection configuration, external item mappings, cursors, and
+delivery receipts are not defined by DPPS v0.1. Do not place them in a package
+as undocumented `metadata` or extension behavior; they require the later
+versioned interchange/projection format.
+
+The directory is inspectable by ordinary local tools, but this layout does not
+yet standardize a `notes/` tree, per-document frontmatter, a file/record
+registry, field ownership, or an external-editor reconciliation protocol.
+Implementations MUST NOT claim those semantics merely because an editor can
+modify Markdown or NDJSON. They belong to a future versioned Open Vault profile.
 
 ## 1.4 Path rules
 
@@ -84,6 +97,12 @@ Each non-empty line in an `.ndjson` file is one independent JSON object conformi
 Files under `artifacts/`, `sources/`, and `skills/` are package-managed by default.
 
 External local files are represented through Root aliases and relative paths. They are not copied unless an export mode or Resource policy includes a snapshot.
+
+An implementation MAY let a person open or edit a declared managed Markdown or
+native file locally. v0.1 does not say which entity fields a generic external
+editor may safely mutate, how a file rename/delete maps to a Resource, or how a
+watcher attributes/receipts a change. Treat unsupported changes as local
+recovery/review work, not as unqualified valid DPPS writes.
 
 ## 1.7 Caches
 

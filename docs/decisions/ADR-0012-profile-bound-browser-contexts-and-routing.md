@@ -46,10 +46,12 @@ or a portable Project could accidentally acquire browser session state.
    proxy rotation, or automatic credential/session migration as part of this
    direction.
 
-The drafted `BrowserContextKind = "profile" | "project" | "run"` contract
-predates this decision. It is not normative and must be revised before browser
-implementation so a Project association cannot be mistaken for a storage or
-identity context.
+The earlier `BrowserContextKind = "profile" | "project" | "run"` draft
+predated this decision and was superseded on 2026-08-16. The current typed
+contract uses `"profile-backed" | "disposable" | "restricted"`, with an
+explicit nullable `projectId` association. It is still a drafted seam, not a
+browser implementation, but it can no longer mistake a Project association for
+a storage or identity context.
 
 ## Consequences
 
@@ -72,8 +74,8 @@ identity context.
   Profile—without making normal browsing feel administratively heavy.
 - Profile migration and safe Run leases require platform-specific engineering
   and security validation.
-- The drafted BrowserHost contract needs a context-model revision before it can
-  serve as an implementation seam.
+- The drafted BrowserHost contract still needs an implementation proof against
+  real browser lifecycle, routing, and isolation behavior.
 
 ## Revisit when
 

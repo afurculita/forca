@@ -39,6 +39,9 @@ artifact mode replaces it with the immutable local receipt.
 
 - A saved artifact is read-only evidence with provenance; editing or regenerating
   creates a new Run/draft, never a silent mutation.
+- A cited finding may be sent to Project Knowledge as a source-linked proposal;
+  opening the review page or saving an Artifact never accepts its claims as
+  Memory automatically.
 - The page never exposes a different provider, egress, or save policy than the
   side panel. It does not write to external services.
 - Source links resolve to captured Project Resources, not raw live tabs.
@@ -47,4 +50,5 @@ artifact mode replaces it with the immutable local receipt.
 
 - [Draft review](31-draft-review.md)
 - [Confirm and save](32-confirm-save.md)
+- [Project Knowledge](12-project-knowledge.md)
 - [Run Grant](22-run-grant-and-egress-review.md)

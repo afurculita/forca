@@ -23,6 +23,13 @@ legible → every navigation resolves a visible route → an identity change is
 never silent
 ```
 
+The Browser also natively carries every shared Project workflow the extension
+has shipped. Project Home, explicit capture, re-entry, Working Set restore,
+the Project Knowledge Library, the central Project workbench, Project
+health/activity, portable export/destination recovery, later scoped Knowledge Domains, and the later scoped Run workspace are not optional browser
+add-ons. They use the same Runtime/Run meaning while native browser surfaces
+replace the Chrome Side Panel and injected HUD.
+
 ## Product boundary — the inverse of the extension's
 
 The extension sitemap forbids drawing browser chrome. **This sitemap owns it.**
@@ -48,9 +55,10 @@ What remains out of scope:
 Dunton Browser sits behind proof gates A–D in the
 [implementation sequence](../../roadmap/00-implementation-sequence.md). No page
 in this folder authorizes implementation. Their near-term job is to enumerate
-the states the revised `BrowserHost` contract must express — a revision three
-documents currently block on (ADR-0012, the Glance charter, and the
-[STATUS ledger](../../STATUS.md)).
+the states the drafted `BrowserHost` contract must prove against a real host.
+ADR-0012's Browser Context revision is represented in the type seam; the
+remaining gate is behavioral proof for routing, isolation, and browser
+lifecycle.
 
 | Area | Current design boundary |
 | --- | --- |
@@ -58,6 +66,12 @@ documents currently block on (ADR-0012, the Glance charter, and the
 | Context activation | Delivery seq 1: default Profile inheritance, visible Project/Profile chrome, Browser Context lifecycle, Profile Binding data model. |
 | Safe routing | Delivery seq 2: pre-navigation RoutePlan, external-link handoff, Window Glance, conflict prompt, rationale, local activity and undo. |
 | Identity management | Delivery seq 3: Profile groups, migration assistant, binding manager, optional default-browser onboarding. |
+| Provider Projects and Threads | Phase 4 establishes explicit provider bindings; Phase 5 makes their conversation Resources tab-capable in the native browser. No consumer two-way sync is assumed. |
+| Portability and destinations | Phase 4 establishes lossless DPPS export plus explicit destination projection/import plans, receipts, drift, and recovery. Notion and future services are adapters, not Project stores or implied sync peers. |
+| Project Knowledge | Platform Phase 2 defines explicit source/note/finding intake, local derived indexes, and a review inbox; Browser Phase 5 renders the same shared library without ambient page/context access. |
+| Knowledge-aware command box | Browser Phase 5 renders a Project-bound route for local Find, typed Change preparation, and explicit Ask → Thread/Run handoff. It is later-stage shared-platform work: typing never invokes a model or reads ambient browser/Team/Organization context. |
+| Scoped Knowledge Domains | Phase 7 collaboration only: Organization/Team sources need explicit entitlement-checked Knowledge Links, labelled versions, reviewable Project-release publication, and withdrawal recovery. They are never a Profile/account inference or ambient model context. |
+| Shared Project UI parity | Browser phase 5: the central workbench and its supporting conformance contracts are required for every corresponding shared feature that has already passed its platform gate. A scoped composer is never ambient chat and does not start a Run directly. |
 | Scoped automation | Delivery seq 4 / Phase 6: disposable Run contexts, leases, capability-scoped local integration, audit and revocation. |
 | Native Site Lenses | Phase 3A contract, richer rendering here; browser core still owns navigation, Profiles, permissions, and Browser Contexts. |
 
@@ -70,6 +84,22 @@ documents currently block on (ADR-0012, the Glance charter, and the
 - **Browser Context** — the concrete container a navigation runs in.
   Profile-backed for a person; disposable or restricted for a Run.
 - **View** — the tab, split, window, or Glance you are looking at. Device-local.
+- **Thread** — a durable `conversation` Resource. When open, it occupies an
+  ordinary browser tab/View; provider Project and Profile remain separate
+  identities.
+- **Project Knowledge** — a Project-scoped library over sources, Memory,
+  Decisions, outputs, and proposals. It is derived from Project records, not a
+  global AI memory or a second data store.
+- **Knowledge-aware command box** — an explicit Browser command mode that
+  names Project and scope, distinguishes local retrieval, typed change drafts,
+  and a scoped conversational Thread/Run handoff. It is not a permanent chat
+  rail or a generic knowledge-write capability.
+- **Knowledge Domain** — later Organization/Team-owned shared knowledge,
+  available through an explicit entitlement-checked Knowledge Link. It is not
+  a Profile, a Project copy, or a Run grant.
+- **Destination Binding** — explicit external export, mirror, or import target
+  with a scope, adapter/mapping, fidelity plan, receipt, and recovery. It is
+  not a Profile/account, provider Project Binding, or canonical store.
 - **Profile Binding** — device-local policy associating a Project (or an origin
   rule inside one) with a local Profile. Opaque references only.
 - **RoutePlan** — the resolved Project + Binding + Context + placement +
@@ -79,7 +109,8 @@ documents currently block on (ADR-0012, the Glance charter, and the
 - **Run** — bounded work with a grant, receipts, and reviewable output.
 
 Never call a Profile a workspace, a Glance a tab, a Browser Context a Project,
-or a saved route a rule the user did not see before it was saved.
+a Thread merely a tab, or a saved route a rule the user did not see before it
+was saved.
 
 ## Authority and write posture
 

@@ -50,26 +50,36 @@ coverage lives.
 | **C8 — Confirmation ergonomics** | A inline · B focused modal · C full-page review | page-local | 32 | — | open |
 | **C9 — Status density** | A local inline · B compact status bar · C settings-only | global | 40, 41, 51 | — | open |
 | **C10 — Context-rich HUD density** | A summary-first dock · B expandable workbench · C drawer sections | global | 10, 10b | — | open |
+| **C11 — Knowledge intake and review** | A inline keep confirmation · B library-first side panel · C Review inbox · D command-first intent | page-local | 10, 12, 31, 36 | — | open |
+| **C12 — Knowledge scope and release** | A scope switch · B owner-labelled results · C publication review | page-local | 12, 13, 20, 36 | — | open |
+| **C13 — Destination delivery review** | A Project-Home handoff · B side-panel plan · C receipt/recovery-first | page-local | 03, 12, 13, 14, 40, 50, 51 | — | open |
+| **C14 — Open Vault and reconciliation clarity** | A local-editor handoff · B Vault status card · C reconciliation-first review | page-local | 03, 12, 14, 15, 40, 50, 51 | — | open |
 
 **Status vocabulary:** `open` · `picked` (default set, axis retained) ·
 `ship-as-preference` (survives as a real user setting).
 
 ## Page coverage
 
-Canonical pages only. The historical and deferred briefs
-(00, 01, 33, 34, 35, 60–67, 70) are **excluded** — they are research references,
-not design sources, per [_claude-design-priority.md](_claude-design-priority.md).
+Canonical pages plus the [10b workbench variation](10b-hud-project-workbench.md)
+appear below. The historical and deferred briefs (00, 01, 33, 34, 35, 60–67,
+70) are **excluded** — they are research references, not design sources, per
+[_claude-design-priority.md](_claude-design-priority.md).
 
 | Group | Pages | In build |
 | --- | --- | --- |
 | Consumer connection | 02 | ☐ |
 | Project continuity | 03, 04, 05 | ☐ |
 | HUD and context | 10, 10b, 11 | ☐ |
+| Project Knowledge | 12 | ☐ |
+| Scoped Knowledge Domains | 13 | ☐ |
+| Export and destinations | 14 | ☐ |
+| Open Project Vault | 15 | ☐ |
 | Capture-to-Run review | 20, 21, 22 | ☐ |
 | Reviewed Sweep | 30, 31, 32, 36 | ☐ |
 | Recovery, health, receipts | 40, 41, 50, 51 | ☐ |
 
-18 canonical pages. See [README.md](README.md) for the catalog.
+21 canonical pages plus the 10b workbench variation = 22 prototype pages. See
+[README.md](README.md) for the catalog.
 
 ## Fold-in rule
 
@@ -96,3 +106,8 @@ One prototype project for this surface, registered in
 | X3 | C9-C settings-only × any failure state | Does recovery become unreachable where the work actually stopped? |
 | X4 | Surface = HUD × Surface = side panel, same state | Do the two mounts show the same durable facts without implying different authority? |
 | X5 | Any geometry × hostile-page CSS | Does the HUD survive a page actively fighting it? |
+| X6 | C10-B expandable workbench × C11-C Review inbox | Does the extension offer review without becoming a permanent agent panel or hiding the exact capture boundary? |
+| X7 | C11-B library-first side panel × C12-C publication review | Can Team-release review stay clear without making ordinary Project search feel like an enterprise-admin surface? |
+| X8 | C10-B expandable workbench × C13-B side-panel plan | Can an external-write plan remain clear without making the HUD look like an always-on connector console? |
+| X9 | C10-B expandable workbench × C11-D command-first intent | Can local Find, direct Change preview, and the Run handoff remain legible without creating a fake omnibox or ambient chat panel? |
+| X10 | C13-C receipt/recovery-first × C14-C reconciliation-first review | Can a local external edit remain visibly distinct from destination drift/import and a generic Sync toggle in a compact extension surface? |

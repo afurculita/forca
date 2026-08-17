@@ -73,7 +73,8 @@ this page's state, authority, or Phase-1 boundaries.
 | Closed | Default; HUD is absent. | Nothing is read or injected. | Toolbar or hotkey opens it. | Extension invocation | Hotkey has an announced shortcut; no hidden focus target. |
 | Connecting | HUD opens while Runtime health and the existing binding are checked. | Current window id and existing binding only. | Wait, open health help, or close; never retry invisibly. | Runtime health | `status` announces once; close remains available. |
 | Unbound | Window has no Project binding. | Page is untouched; unfinished work in another surface remains there. | **Choose Project** routes to Project Home/side panel; capture is unavailable until binding succeeds. | Project/window binding in Runtime | Explain why capture is unavailable; the keyboard route is first. |
-| Bound workbench | Project name/objective, binding, durable Resource/Working Set counts, re-entry fact, and next-step rail appear. | Project id and binding; no page body is read. | Capture current page, open selected-tab chooser, restore, open/change Project, or close. | Runtime Project store | Project/context regions have headings; every action has visible text. |
+| Bound workbench | Project name/objective, binding, durable Resource/Working Set counts, re-entry fact, and next-step rail appear. After the Phase-2 gate it may also show a compact Project Knowledge/review count. | Project id and binding; no page body is read. | Capture current page, open selected-tab chooser, restore, open/change Project, open Project Knowledge after its gate, or close. | Runtime Project store | Project/context regions have headings; every action has visible text. |
+| Phase-2 Knowledge intent | A user-invoked Project input can offer **Find** locally or prepare a visible **Change** draft; it names the bound Project, scope, sources, and proposed durable effect. | Input, local result cards, and unsubmitted draft stay temporary; no page body/history/account is read. | Open Knowledge, inspect candidates, save the exact person-authored low-risk result after confirmation, or route a semantic change to Review. | Runtime Project store | Mode, Project, scope, and direct-save versus review path are text labels; Escape preserves/returns the unsubmitted draft according to the invoked surface. |
 | Empty Project context | Bound Project has no captured Resources or no Working Set. | Objective and binding remain. | Capture explicitly, open Project, or close; never imply a missing tab is durable. | Runtime Project store | State the empty fact in words and preserve normal focus order. |
 | Capture confirmation | Person chooses **Capture this page** or selected-tab capture. | Exact target/selection, safe browser-provided identity, and prior Project data. | Review scope, request the minimum browser permission when needed, confirm, cancel, or return. | Browser permission + Runtime capture policy | Confirmation names the exact target/effect; focus returns to its invoking action. |
 | Capturing | An explicit Runtime-approved capture is pending. | Binding and bounded request; completed Resources remain durable. | Cancel only before a durable request starts; show each failure and retry explicitly. | Runtime capture pipeline | Progress is announced without stealing focus. |
@@ -95,6 +96,10 @@ this page's state, authority, or Phase-1 boundaries.
 - Phase 1 must not display an available model/provider, Sweep action, draft,
   external destination, or free-form AI answer. A Project binding or capture
   permission never grants a model, credential, egress, or external-write right.
+- Phase 2 may expose the shared **Find / Change** knowledge intent only after
+  the Library and receipt/review contract exists. It is not Chrome browser
+  chrome and does not read the active page/history, create a Thread, or invoke
+  a model merely because the person types.
 - Phase 3 may use the same spatial location for a question, but it transitions
   through the [Run Grant](22-run-grant-and-egress-review.md) before any model
   or network action.
@@ -103,6 +108,7 @@ this page's state, authority, or Phase-1 boundaries.
 
 - [Chrome MVP](../../product/08-dunton-for-chrome-mvp.md)
 - [Project workbench copilot](../../product/11-project-workbench.md)
+- [Project Knowledge](12-project-knowledge.md)
 - [Outcome-led Project Home](../../product/10-outcome-led-project-home.md)
 - [Extension HUD charter](../../features/extension-hud/README.md)
 - [Project context picker](11-context-pickers.md)

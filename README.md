@@ -22,8 +22,9 @@ work — a tab is one temporary view into the work.
   extension, low-friction wedge) and **Dunton Browser** (first-party Chromium,
   later).
 - **Format:** Projects live in the portable, local-first **DPPS** folder/package
-  format ([docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/)); no provider owns
-  canonical state.
+  format ([docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/)). The Project folder is
+  designed to become an open, editable Vault for ordinary local tools; no
+  provider owns canonical state.
 - **Current state:** Dunton for Chrome MVP scaffold plus Native Messaging
   Runtime host are implemented; see the docs-vs-code ledger in
   [docs/STATUS.md](docs/STATUS.md).
@@ -35,7 +36,7 @@ work — a tab is one temporary view into the work.
 | [docs/DUNTON.md](docs/DUNTON.md) | Product constitution — thesis, object model, principles, definition of done |
 | [docs/STATUS.md](docs/STATUS.md) | Current stage, docs-vs-code ledger, open decisions |
 | [docs/architecture/](docs/architecture/) | System overview, local Runtime, agent gateway, security, browser-first platform |
-| [docs/decisions/](docs/decisions/) | ADR log (ADR-0001…0011) |
+| [docs/decisions/](docs/decisions/) | Accepted and proposed architecture decisions |
 | [docs/roadmap/](docs/roadmap/) | Implementation sequence, success metrics, risks |
 | [docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/) | Dunton Portable Project Specification (draft) |
 | [docs/sitemap/](docs/sitemap/) | Per-surface state catalogs and page briefs — [extension/](docs/sitemap/extension/) and [browser/](docs/sitemap/browser/), each with its own state contract |

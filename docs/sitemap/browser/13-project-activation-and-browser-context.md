@@ -4,7 +4,7 @@ section: project-and-profile-context
 status: proposed
 phase: 5
 delivery-sequence: 1
-blocks: browser-contracts BrowserContextKind revision (ADR-0012)
+depends-on: browser-contracts BrowserContextKind and RoutePlan proof (ADR-0012)
 ---
 
 # 13 — Project activation and Browser Context
@@ -12,11 +12,10 @@ blocks: browser-contracts BrowserContextKind revision (ADR-0012)
 ## Purpose
 
 Turn "the person chose a Project" into "a View is open in the right container
-under the right identity." This is the page the drafted `BrowserHost` contract
-blocks on: ADR-0012 states that `BrowserContextKind = "profile" | "project" |
-"run"` **predates the decision, is not normative, and must be revised before
-browser implementation** so a Project association can never be mistaken for a
-storage or identity context.
+under the right identity." The current drafted `BrowserHost` contract carries
+ADR-0012's corrected `BrowserContextKind` and explicit Project association;
+this page remains blocked on proving that seam against a real browser host so a
+Project association can never be mistaken for a storage or identity context.
 
 ## The contract defect this page fixes
 
@@ -45,13 +44,13 @@ switches a Profile.
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | The person activates a Project from the switcher, Project Home, a route resolution, or session restore. |
-| Visible content | The Project being activated, the Profile it will resolve to, whether an eligible View is being restored or created, and the rationale when either differs from the current state. |
+| Trigger | The person activates a Project from the switcher, Project Home, a route resolution, a selected Thread, or session restore. |
+| Visible content | The Project being activated, the Profile it will resolve to, whether an eligible web or Thread tab instance is being restored or created in a local View, and the rationale when either differs from the current state. |
 | Allowed actions | Activate; cancel; choose a different Profile; open the binding that produced the resolution; undo immediately after. |
 | Identity and route | Resolution order: explicit user choice → the Project's default Profile Binding → the active Profile for this View. An unbound Project inherits the active Profile **for the current View only** and does not acquire a permanent binding as a side effect. |
 | Preserved data | The Project record is unchanged by activation. Context identity, eligibility, and View geometry are browser-local. |
 | Durable owner | Browser core owns Browser Context lifecycle and Profile resolution; the Runtime owns the Project record and validates Project policy independently. `authority` is `both`. |
-| Recovery / next state | `activate → restore eligible View`; `no eligible View → create in resolved Profile`; `would change identity → announce or ask`; `Context unavailable → explain → offer Glance or Scratch`. |
+| Recovery / next state | `activate → restore eligible View`; `no eligible View → create in resolved Profile`; `Thread continuation unavailable → preserve the reference → offer an external normal tab`; `would change identity → announce or ask`; `Context unavailable → explain → offer Glance or Scratch`. |
 | Focus / accessibility | Activation moves focus into the restored or created View. A Profile change is announced separately from the Project change. |
 
 ## Required states

@@ -97,7 +97,17 @@ After the trusted Chrome loop is useful, move the development Runtime into
 consumer-grade Dunton Desktop onboarding and visible pairing/health state.
 
 - Root attachment, containment, revisions, hashes, local search/previews,
-  Project-aware downloads, keychain references, and rebuildable caches.
+  Project Knowledge Library/intake, Project-aware downloads, keychain
+  references, and rebuildable caches.
+- Establish the first limited Open Project Vault slice only after those root
+  boundaries are trusted: declared managed Markdown/file Resources, local
+  change detection, hashes/base revisions, direct low-risk file receipts, and
+  explicit conflict/missing-file recovery. Do not call it full external typed
+  editing or generic sync before the versioned DPPS Vault profile exists.
+- A typed knowledge-command seam for local query, change-draft preparation,
+  exact Runtime-receipted direct saves, and Review handoff. It remains
+  Project-scoped and must not make the current page, Profile, or all shared
+  knowledge ambient context.
 - Durable recovery, capability policies, schema migration, and policy/audit
   records that work across both hosts.
 - Explicit support for local models and later provider connections; no provider
@@ -116,6 +126,9 @@ build a generic Codex/Git-worktree platform first.
 - The Runtime owns the durable lifecycle, cancellation, recovery, and audit.
 - The Run returns a cited draft and a reviewable local Change Set. A person,
   never a provider, confirms the local Project write.
+- A model-backed **Ask** from the later command surface creates or resumes a
+  visible Project Thread only through this same selected-context, Grant,
+  citation, and Change Set lifecycle; typing alone never starts it.
 - Start with the v2 local-model-first policy; stronger providers are explicit
   re-runs, not ambient access. Notion, cloud mirroring, autonomous web fetch,
   and provider-project synchronization remain out of scope.
@@ -159,8 +172,16 @@ contract, or widen the Chrome MVP's permissions.
 
 - Add one adapter or binding at a time behind the established Run Grant,
   context-picker, review, receipt, and egress contracts.
-- Build optional per-Project projections or mirrors only after local ownership
-  and review are routine. External writes always use a separate approval.
+- Build optional per-Project Destination Bindings only after local ownership
+  and review are routine: lossless DPPS export first, then explicit import or
+  outbound projection with an adapter capability/fidelity plan, deterministic
+  mapping, per-item receipt, drift/recovery, and separate external-write
+  approval. Do not claim Notion or another generic document destination is a
+  bidirectional sync peer.
+- Define and validate the later DPPS Open Vault profile before promising
+  Obsidian-style round trip for typed Memory/Decision/Task documents: formal
+  layout/frontmatter and field ownership, file/record mapping, receipts and
+  conflict semantics, migration, examples, validator, and conformance.
 - Consider Codex, Claude, OpenCode, MCP, ACP, and provider-specific projections
   as replaceable adapters rather than new sources of truth.
 
@@ -189,6 +210,17 @@ contract, or widen the Chrome MVP's permissions.
 
 - Encrypted multi-device sync, shared Project entities, team policy, remote
   executors, mobile review, and enterprise audit/retention.
+- Governed Organization and Team Knowledge Domains: identity/membership
+  entitlement outside Project packages; explicit read-only Knowledge Links from
+  Projects; immutable, source-backed Knowledge Publications; pin/follow,
+  withdrawal, provenance, audience/classification, and review receipts.
+- A Project release may automatically prepare a publication candidate and
+  distribute an already approved version, but semantic promotion, audience
+  expansion, policy changes, and model egress remain visible decisions.
+- Add Domain-level export/projection only after publication, entitlement, and
+  audit rules exist. A curator may deliver eligible immutable publication
+  versions through a Destination Binding; a person's read entitlement never
+  grants the right to mirror an Organization/Team library externally.
 - Treat sync and collaboration as a format-and-conflict problem, not a cloud
   backup shortcut.
 

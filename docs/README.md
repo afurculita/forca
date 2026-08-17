@@ -26,11 +26,21 @@ This folder captures the product brainstorming, architectural decisions, impleme
 12. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
 13. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
 14. [`product/09-browser-contexts-and-routing.md`](product/09-browser-contexts-and-routing.md) — proposed browser-only Profile Binding, context, and safe link-routing experience.
-15. [`features/glance/README.md`](features/glance/README.md) — proposed browser-only temporary link handoff, preview, promotion, and archive behavior.
+15. [`features/glance/README.md`](features/glance/README.md) — proposed browser-only temporary live-link handoff, promotion, and archive behavior.
 16. [`product/10-outcome-led-project-home.md`](product/10-outcome-led-project-home.md) — outcome-led work products, Forgehouse, and the simple vocabulary for sharing and experiments.
 17. [`architecture/09-project-composition.md`](architecture/09-project-composition.md) — explicit Project Shares, Outposts, and Change Sets.
 18. [`architecture/10-context-and-capability-layers.md`](architecture/10-context-and-capability-layers.md) — Connections, memory, Quick actions, Skills, Crafts, and Run Grants.
 19. [`architecture/11-site-lenses.md`](architecture/11-site-lenses.md) — later, explicit source-anchored reading and navigation adapters for supported sites.
+20. [`product/11-project-workbench.md`](product/11-project-workbench.md) — shared Project workbench copilot across the Browser and Chrome extension.
+21. [`product/12-project-knowledge.md`](product/12-project-knowledge.md) — Project-scoped knowledge library, low-friction intake, and reviewable automation.
+22. [`decisions/ADR-0019-scoped-knowledge-domains-and-publication.md`](decisions/ADR-0019-scoped-knowledge-domains-and-publication.md) — Organization, Team, and Project knowledge ownership, explicit Links, and reviewable release publication.
+23. [`architecture/12-knowledge-domains-and-publication.md`](architecture/12-knowledge-domains-and-publication.md) — control-plane, ownership, Link, publication, and context-flow architecture.
+24. [`product/13-scoped-knowledge-domains.md`](product/13-scoped-knowledge-domains.md) — later shared Knowledge Library model for Organization, Team, and Project work.
+25. [`decisions/ADR-0020-portable-interchange-and-destination-projections.md`](decisions/ADR-0020-portable-interchange-and-destination-projections.md) — package-first portability and explicit external destinations.
+26. [`architecture/13-portable-interchange-and-destination-projections.md`](architecture/13-portable-interchange-and-destination-projections.md) — adapter, mapping, receipt, drift, conflict, and DPPS evolution model.
+27. [`product/14-project-export-and-sync-destinations.md`](product/14-project-export-and-sync-destinations.md) — export, mirror, import, and Notion/destination experience.
+28. [`decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md`](decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md) — a Project-bound command box for local recall, reviewed knowledge changes, and Thread/Run handoff.
+29. [`architecture/14-knowledge-aware-command-surface.md`](architecture/14-knowledge-aware-command-surface.md) — command modes, context selection, conversational Thread lifecycle, and typed change preparation.
 
 ## Folder map
 
@@ -80,6 +90,12 @@ platform corpus wins where it differs.
 - The resident agent is a **Steward**; consequential execution happens in reviewable, isolated Runs.
 - Local read permission and cloud-egress permission are separate capabilities.
 - ChatGPT, Claude, Codex, OpenCode, and other providers are replaceable projections or executors—not canonical stores.
+- A lossless portable Project package is always the exit path; Notion and other
+  external destinations are explicit mappings with visible scope, fidelity,
+  review, receipts, and recovery—not hidden second sources of truth.
+- The canonical Project folder is an Open Project Vault: ordinary local tools
+  can work on declared human files, while Dunton reconciles changes without
+  turning file text into policy, agent authority, or hidden cloud sync.
 - Ordinary browsing must remain simpler and calmer than the underlying system.
 
 ## Validation

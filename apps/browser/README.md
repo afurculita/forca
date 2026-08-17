@@ -13,6 +13,16 @@ downloads, pop-ups, security updates, and a default-browser experience.
   reporting.
 - A private implementation of `packages/browser-contracts` for the shared
   Dunton Project UI.
+- Native mounts for the shared Project UI: Project Home, the central Project
+  workbench, Project Knowledge Library, a knowledge-aware command route for
+  local find/typed change/scoped Ask handoff, explicit capture/context selection,
+  Working Set restore, and—only after their platform gates—scoped Run review,
+  health, activity, recovery, and later Organization/Team Knowledge Domain
+  search/publication review through governed Knowledge Links, plus portable
+  export and explicit Destination Binding plan/receipt/recovery surfaces.
+  These replace extension presentation and Native Messaging with native UI and
+  direct typed Runtime IPC; they do not run the MV3 extension inside the
+  browser.
 - A browser capability broker that receives reviewed Run requests rather than
   exposing a raw DevTools endpoint to agents.
 

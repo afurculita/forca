@@ -1,5 +1,17 @@
 # DPPS changelog
 
+## Unreleased architecture note — 2026-08-16
+
+- Clarified that v0.1 package export is the lossless Project interchange
+  baseline, while external destinations are future explicit projections or
+  imports.
+- Reserved Projection mapping, fidelity, receipts, and domain/workspace export
+  semantics for a versioned format evolution; no v0.1 schema behavior changed.
+- Clarified that an inspectable v0.1 directory is not yet a normative Open
+  Project Vault profile. Per-document/frontmatter mapping, file ownership,
+  external-edit reconciliation, receipts, and recovery remain later format
+  work; no v0.1 schema behavior changed.
+
 ## 0.1.0-draft — 2026-08-13 — breaking Dunton migration
 
 - Renamed the draft specification to the Dunton Portable Project Specification

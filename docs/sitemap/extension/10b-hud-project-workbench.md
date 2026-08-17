@@ -90,7 +90,7 @@ resource/set summary, operation, policy, durability, recovery, and accessibility
 | **Closed** | No HUD or injected listener/UI exists. | Toolbar or hotkey explicitly opens HUD. | Read/inject nothing before invocation. Hotkey is announced; no hidden focus target. |
 | **Connecting** | Header says “Checking Dunton Desktop”; skeleton never fabricates Project data; Close stays visible. | Wait, open connection help, or close. No invisible retry. | Runtime health is rechecked, not inferred from cache. `status` announces once; closing restores invoker focus when possible. |
 | **Unbound** | “This window is not assigned to a Project”; action deck shows **Choose Project** and Close. Capture and later Run entry are unavailable with an explanation. | Choose Project routes to canonical Project Home/side-panel picker; bind must succeed before capture. | Page untouched; an unfinished draft elsewhere remains there. Keyboard-first route; visible reason for unavailable controls. |
-| **Bound workbench** | Project name, objective, binding, saved-resource/Working-Set counts, current-page capture affordance, and safe action deck. | Capture current page; open selected-tab chooser; restore chosen Working Set; Resume/Open/change Project; close. | Runtime Project record is canonical; binding is device/window-local, never Project identity. Titles/counts are labelled text, not color. |
+| **Bound workbench** | Project name, objective, binding, saved-resource/Working-Set counts, current-page capture affordance, safe action deck, and—only after its Phase-2 gate—a compact Project Knowledge/review count. | Capture current page; open selected-tab chooser; restore chosen Working Set; Resume/Open/change Project; open Project Knowledge after its gate; close. | Runtime Project record is canonical; binding is device/window-local, never Project identity. Titles/counts are labelled text, not color. |
 | **Capture selection / receipt** | On request: exact current-page target, minimum browser permission if required, “Saving” pending state. On success: a receipt with resource title/count, timestamp, and “Saved to [Project]”. | Explicit Capture only; selected-tab capture remains a separate visible permission flow. Retry only the same bounded request after failure; cancel only if Runtime supports it. | Browser permission and Runtime validation are distinct. `pending` is not “Saved”; receipt makes `confirmed`. Page text is bounded, untrusted data; reject sensitive/internal/token-like contexts. Progress and result announce without stealing focus. |
 | **Re-entry** | Objective, what changed/saved count, and chosen Working Set summary; no automatic tab reopening. | Inspect the re-entry summary; select and restore Working Set; Open Project; close. | Runtime-backed Project/resources survive restart; closed tabs do not delete them. Keyboard multi-select reports selection count. |
 | **Runtime unavailable** | Clear unavailable/reconnect panel plus preserved Project summary if known; no misleading success. | Retry, open Desktop connection/repair help, return to Project Home, or close. | No capture/write claimed. Preserve visible user choices until close; assertive, non-color-only error and a precise recovery path. |
@@ -115,6 +115,21 @@ No Phase-1 control offers chat, “Ask Dunton,” a composer, AI drafting,
 model/provider choice, Sweep, credentials, external destination, cloud/local
 model call, browser automation, or a Run preview that could be mistaken for
 authority.
+
+## Later Project Knowledge entry
+
+After the shared Phase-2 contract is available, the workbench may expose a
+compact **Knowledge** count and an **Open Knowledge** action. It opens the
+Project-scoped Library, not a provider chat or ambient page reader. Direct
+source capture stays explicit; local indexing and duplicate candidates may
+follow the Runtime receipt, while agent-generated findings remain reviewable
+proposals. See [12 — Project Knowledge](12-project-knowledge.md).
+
+The same later surface may offer a compact command-style **Find / Change**
+input. It names the bound Project, scope, source candidates, and exact durable
+effect before any Runtime write. It is not an extension-owned omnibox or chat
+field: local retrieval stays local, semantic changes enter Review, and a
+model-backed **Ask** remains a Phase-3 Source Tray → Run Grant handoff.
 
 ## One composition zone, later a Run Grant
 

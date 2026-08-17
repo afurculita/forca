@@ -26,6 +26,11 @@ Define DPPS: an inspectable folder format using Markdown, JSON, NDJSON, YAML, na
 - Binary assets and large roots require policy.
 - Portable schemas constrain casual internal changes.
 
+The original folder decision establishes inspectability and package portability.
+The later contract for using the canonical folder as an editable Open Project
+Vault, including external-change reconciliation and conflict safety, is
+[ADR-0022](ADR-0022-open-project-vaults-and-external-edit-reconciliation.md).
+
 ## Revisit when
 
 Experience shows a subset of state cannot be represented portably without unacceptable performance or privacy costs; even then, the portable representation remains the minimum interoperability contract.

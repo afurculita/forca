@@ -6,6 +6,12 @@
 
 An ordinary folder following the package layout.
 
+A directory export is a portable copy. It does not automatically become a
+live canonical Open Project Vault or establish a watcher/reconciliation
+relationship merely because another editor opens it. A person must explicitly
+adopt/open the canonical Project root, and the later Open Vault profile will
+define what external file edits can round-trip safely.
+
 ### `.duntonproject`
 
 A ZIP archive with UTF-8 paths and the Project contents at archive root.
@@ -17,6 +23,12 @@ A ZIP archive with UTF-8 paths and the Project contents at archive root.
 - `archive` — maximal historical package including all exportable snapshots, Runs, Events, and artifacts.
 
 No mode includes raw secrets or active browser sessions.
+
+Every selected durable item SHOULD be visibly accounted for as `exact`,
+`transformed`, `reference_only`, `redacted`, or `omitted` with a reason. DPPS
+v0.1 manifests can report included/excluded paths and redactions; the
+per-item fidelity report required for a future external Projection is not yet
+a v0.1 schema.
 
 ## 11.3 Export manifest
 
@@ -56,6 +68,12 @@ Importers:
 8. leave bindings disconnected until authenticated;
 9. surface conflicts and redactions;
 10. rebuild local indexes.
+
+Foreign-system import is not ordinary DPPS import. An adapter MUST retain an
+original snapshot/reference and external identity, then offer provenance-bearing
+Resources or proposed typed changes for review. It MUST NOT silently accept
+Memory, overwrite Decisions/guidance, activate imported automation, or use a
+foreign Connection.
 
 ## 11.6 Clone versus merge
 
@@ -102,6 +120,24 @@ Unknown extension data MUST be preserved when possible.
 ### Full Project Host
 
 - supports import/export, roots, Resources, Relationships, memory, decisions, tasks, Events, Views, Runs, Bindings, and migrations.
+
+### Future Interchange/Projection Host
+
+- produces a deterministic Interchange Snapshot and fidelity report;
+- validates a destination adapter and mapping before a write;
+- creates previewed, receipt-bearing outbound projections and reviewable
+  foreign imports;
+- reserves bidirectional reconciliation for declared DPPS-aware sync peers.
+
+### Future Open Vault Host
+
+- declares human-facing managed content roots and their file/record ownership;
+- reconciles local external edits with stable mappings, base revisions, bounded
+  parsing, receipt/event attribution, own-write suppression, and recovery;
+- preserves source bytes and requires explicit review for semantic/protected
+  changes, concurrent modifications, moves, and deletion; and
+- never converts a file edit into egress, execution, Binding/automation/grant
+  activation, or automatic semantic acceptance.
 
 ## 11.9 Validation
 

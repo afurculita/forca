@@ -29,7 +29,7 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - dormant Project re-entry;
 - custom command bar in Dunton Browser;
 - extension new-tab Project launcher;
-- Glance: Inline link preview and a temporary external-link window;
+- Glance: an inline live-link surface and a temporary external-link window;
 - project-aware external-link routing;
 - rule explanation and correction;
 - route by domain, path, source Project, account, identity, or semantic intent.
@@ -46,12 +46,40 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - tab branch collapse and archive;
 - Working Set recommendations and restoration;
 - full Project search across web, local files, artifacts, memory, decisions, tasks, and Runs;
+- a knowledge-aware command route: local Project recall, typed change drafts,
+  and explicit Thread/Run handoff rather than an ambient global chat;
+- Project Knowledge Library: one Project-scoped search/browse surface over
+  sources, accepted Memory, Decisions, cited outputs, and proposals; local
+  indexes/deduplication/freshness candidates are automatic, while semantic
+  acceptance remains reviewed;
 - source snapshots and change detection;
 - Project-aware browser history and downloads.
 - one-way Project Share snapshots: selected Project Brief, Resources,
   Artifacts, Decisions, Tasks, and source-backed Memory with provenance;
 - later source-published Follow updates with recipient review, never live
   bidirectional synchronization.
+
+## Collaboration and shared knowledge
+
+- Organization Knowledge Domains for approved, entitled reusable knowledge;
+- Team Knowledge Domains for team practices and released Project learning;
+- primary Team affiliation where useful plus explicit read-only Project
+  Knowledge Links to Organization/Team domains;
+- one Library search over Project, Team, and Organization results with explicit
+  owner, publication version, source, classification, freshness, and access
+  state—not a global memory pool;
+- pin a shared immutable version to a Project, explicitly capture it with
+  lineage, or follow a source's later release as a reviewable update;
+- Project → Team and Team → Organization Knowledge Publications: candidate
+  assembly, provenance/rights/classification/redaction review, curator
+  approval, immutable publication versions, withdrawal/supersession, and
+  receipts;
+- deterministic automation for indexing, candidate assembly, policy preflight,
+  updates, and delivery of already-approved versions; no silent semantic
+  promotion or audience expansion;
+- later collaboration-format schemas for domains, Links, releases, receipts,
+  reference export/redaction, entitlement/revocation, conflict handling, and
+  audit—never organization/team Memory scopes bolted onto DPPS v0.1.
 
 ## Site experience Lenses
 
@@ -85,6 +113,13 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - root capability and egress configuration;
 - file and folder search;
 - live file watching and change summary;
+- Open Project Vault: open the canonical Project folder in a local editor,
+  file-backed Markdown/Artifact Resources, safe external-edit detection,
+  direct low-risk revision receipts, adoption inbox, and explicit
+  conflict/move/delete recovery;
+- a later DPPS Open Vault profile with portable document/frontmatter mapping,
+  field ownership, file/record registry, standard relative links, preserved
+  Obsidian-style metadata/wikilinks, migration, validator, and conformance;
 - Markdown, code, PDF, image, spreadsheet, and diff previews;
 - reveal/open in native application;
 - page-to-file capture and file-to-page comparison;
@@ -160,6 +195,9 @@ review posture inherits the Draft → Preview → Commit security principle.
   carrying credentials;
 - narrow, time-bounded, auditable Run Grants for Connection use;
 - source-backed Project Memory with propose/accept/review lifecycle;
+- low-friction **Keep in Project** intake from source, note, answer, search,
+  and Run output; direct user saves receive a receipt while agent findings
+  enter a reviewable Knowledge Inbox;
 - optional local Profile Preferences with visible retention and reset controls;
 - Quick actions as authority-free phrase or prompt templates;
 - declarative Project Skills with inputs, outputs, validation, and requested
@@ -203,13 +241,23 @@ review posture inherits the Draft → Preview → Commit security principle.
 - Herdr session attachment;
 - Conductor remote execution;
 - explicit ChatGPT/Claude Project binding and selected-context export;
+- first-class provider conversation Resources (Threads) that can open as
+  native Browser tabs while preserving Project/View separation;
 - import provider outputs as artifacts, decisions, tasks, or proposed memories.
-- optional Project mirroring to configurable destinations — a pluggable
-  binding mechanism with per-Project destination configuration; destinations
-  include a Notion workspace or page, a local folder, Superhuman Docs,
-  Google Drive, and other providers over time; every destination is a
-  binding/projection of Project state, never the durable record (ADR-0003)
-  [F-06, F-08, F-26];
+- package-first export/import for every durable, policy-permitted Project
+  record, with visible exact/transformed/reference-only/redacted/omitted
+  accounting and a lossless DPPS bundle even when a destination is lossy;
+- Destination Bindings: pluggable export, outbound-mirror, and explicit-import
+  adapters with source selector, target, mapping/profile, capability/fidelity
+  preview, reviewable delivery policy, receipts, drift/conflict, and repair;
+  Notion workspace/page/database, local folder, Superhuman Docs, Google Drive,
+  and future services are replaceable destinations, never the durable record;
+- distinguish the canonical Open Project Vault from an exported folder or a
+  remote/shared folder Projection; Git, Dropbox, and iCloud file transport
+  feed local reconciliation rather than implying sync-peer semantics;
+- true bidirectional sync only for a DPPS-aware `sync_peer` with IDs,
+  revisions, tombstones, deletion, and conflict semantics—never inferred from
+  a generic provider API [F-06, F-08, F-26];
 
 ## Presentation surfaces
 
@@ -248,4 +296,6 @@ review posture inherits the Draft → Preview → Commit security principle.
 - portable visible Run history;
 - no raw credentials in Project state;
 - inspectable egress log;
+- editable human-facing Vault files with visible external-change receipts and
+  recovery, never a hidden database-only Project;
 - explain every consequential action.

@@ -34,6 +34,10 @@ open questions, and links to each captured Resource. It is a local portable
 Project artifact. Any future external publication uses a separate Draft →
 Preview → Commit flow and separate approval.
 
+The Artifact is searchable in Project Knowledge after the Runtime receipt.
+This automatic indexing does not promote its claims into accepted Memory; any
+such finding enters the separate source-linked proposal/review path.
+
 ## Cross-references
 
 - [Draft review](31-draft-review.md)

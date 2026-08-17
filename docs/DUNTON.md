@@ -10,7 +10,7 @@ The user is not browsing a collection of pages. The user is trying to accomplish
 
 A tab is not the work. A tab is one temporary view into the work.
 
-Dunton is a **project-native Chromium browser and browser extension** in which every ongoing effort can have its own context, memory, resources, identities, automations, local files, and resident agent.
+Dunton is a **project-native Chromium browser and browser extension** in which every ongoing effort can have its own context, Project Knowledge, memory, resources, identities, automations, local files, and resident agent.
 
 ## Strategic opportunity
 
@@ -42,6 +42,12 @@ A first-party Chromium browser that makes Projects browser primitives and can ow
 
 Both surfaces share the same account, Project Service, portable project model, local runtime, sync, memory, commands, skills, integrations, and agent gateway.
 
+The Browser command box is also a Project-aware front door: it can find local
+Knowledge, prepare a precise knowledge change, or launch a scoped conversation.
+It always names the Project and scope. A local lookup stays local; a
+model-backed exchange becomes a visible Thread and bounded Run rather than a
+hidden browser-wide chat.
+
 ### Installation boundary
 
 Dunton for Chrome cannot install the local Runtime itself. A future Dunton
@@ -57,12 +63,13 @@ uses direct typed IPC instead of Native Messaging. See
 - **Project** — durable work boundary: objective, resources, decisions, memory, tasks, automations, artifacts, and history.
 - **View** — spatial/device boundary: currently open tabs, splits, selection, panel state, and window geometry.
 - **Run** — execution boundary: a bounded task performed by a human or agent with selected context, permissions, budget, outputs, and reviewable changes.
+- **Knowledge Domain** — a later collaboration ownership boundary for approved Organization or Team knowledge. It complements the four core objects; it is not a Profile, Project, View, or Run.
 
 Profiles are rare and long-lived. Projects are numerous and durable. Views are temporary. Runs are disposable or resumable branches of work.
 
-Context crosses one of these boundaries only through an explicit Project Share
-or a selected, time-bounded Run Grant. A Profile's identity and credentials
-never travel with Project context.
+Context crosses one of these boundaries only through an explicit Project Share,
+an attributable Knowledge Publication/Link, or a selected, time-bounded Run
+Grant. A Profile's identity and credentials never travel with Project context.
 
 ## Resident agent model
 
@@ -91,19 +98,54 @@ A Dunton Project can include:
 - connected objects from GitHub, Notion, Linear, email, calendar, Slack, and other services;
 - project instructions and a definition of done;
 - decisions, facts, terminology, tasks, and status;
+- a Project Knowledge library: searchable sources, accepted Memory, Decisions,
+  cited outputs, and a review inbox—derived from the existing Project records,
+  never a second opaque store;
+- later, explicit read-only Knowledge Links to entitled Team and Organization
+  domains. Those shared sources stay labelled by owner/version and never become
+  hidden Project or model context;
 - live resources and monitored conditions;
 - agent Runs and their visible transcripts, actions, diffs, outputs, and provenance;
-- provider bindings to ChatGPT, Claude, Codex, OpenCode, or other systems.
+- provider bindings to ChatGPT, Claude, Codex, OpenCode, or other systems,
+  including explicit Project and conversation references; an opened
+  conversation is a first-class native tab instance in a local View while the
+  Project remains canonical.
 - selected incoming/outgoing Project Shares and, where relevant, Outpost
   lineage and reviewed Change Sets.
+- explicit Destination Bindings that export, mirror, or import selected work
+  through replaceable adapters. A destination is a projection with a mapping,
+  policy, and receipt—not a second canonical Project store.
+- an Open Project Vault: the ordinary local Project folder, its Markdown/native
+  files, and a later Runtime-backed external-edit/recovery flow. It is distinct
+  from an exported copy or a remote destination.
 
 ## Storage and portability
 
-Dunton owns the canonical Project. The Project must be exportable as an ordinary versioned folder or a `.duntonproject` package.
+Dunton owns the canonical Project. Its ordinary local folder is the **Open
+Project Vault**: a person can inspect and use declared Markdown/native files in
+another local program, while the Runtime reconciles external edits with
+identity, provenance, and conflict safety. A `.duntonproject` is the portable
+archive/transport form of that Project.
 
-Durable state uses open formats such as Markdown, JSON, NDJSON, YAML, native files, and unified diffs. SQLite and vector indexes are caches or materialized views, not the only copy of the user’s work.
+Durable state uses open formats such as Markdown, JSON, NDJSON, YAML, native files, and unified diffs. SQLite, full-text, graph, and vector indexes are caches or materialized views, not the only copy of the user’s work.
+
+An Open Vault is not a Markdown mirror of a hidden database. Human file content
+may be file-owned; manifest, provenance, receipts, bindings, policy, grants,
+automations, destination state, and local caches remain typed Runtime state.
+Text edited by another program never grants authority, triggers a model/remote
+write, or silently changes an accepted semantic record. The current DPPS v0.1
+folder is portable and inspectable; the complete Open Vault document mapping
+and external-edit reconciliation profile is later work.
 
 Absolute local paths, raw secrets, cookies, passkeys, and hidden model reasoning must not become portable canonical state.
+
+Every durable, policy-permitted Project record has a portable package path.
+External destinations can receive a visible `exact`, transformed,
+reference-only, redacted, or omitted-with-reason representation through a
+versioned Destination Binding. An *external folder destination*, Notion, and
+future systems are replaceable projections; a DPPS-aware peer is the only form
+that may claim full synchronization semantics. The canonical Project Vault is
+not a destination.
 
 ## Provider position
 
@@ -117,7 +159,18 @@ Dunton may:
 - start and observe agent sessions through native APIs, SDKs, ACP, or controlled CLI adapters;
 - import explicit outputs as artifacts, decisions, facts, or proposed memories.
 
+An LLM conversation is a `conversation` Resource (called a **Thread** in the
+product) and may open as a native browser tab instance in a local View. A
+provider Project maps to a Dunton Project only through an explicit provider
+binding; a provider session remains Profile-local, and importing or
+synchronizing provider data is never implicit.
+
 Dunton must not depend on undocumented two-way synchronization with a consumer provider Project.
+
+The same rule holds for knowledge and document destinations: a provider or
+Notion page can be an explicit import source or outbound mirror, but it never
+silently replaces Dunton's canonical Project records. See
+[ADR-0020](decisions/ADR-0020-portable-interchange-and-destination-projections.md).
 
 ## Security principles
 
@@ -125,11 +178,25 @@ Dunton must not depend on undocumented two-way synchronization with a consumer p
 - Secrets remain in an OS credential broker and are used by privileged tools without being shown to a model.
 - Cross-origin browser data retains origin and trust metadata.
 - External writes follow a Draft → Preview → Commit flow unless narrowly pre-authorized.
-- Project memory writes are proposed, source-backed, inspectable, and scoped.
+- Project Knowledge makes direct capture and notes easy; inferred or
+  agent-generated memory writes remain source-backed, inspectable proposals
+  until a person accepts them.
 - A connected account is not ambient agent access: Profile Connection,
   Project Binding, and Run Grant remain distinct approvals.
+- Export, mirror, import, and a true sync peer are distinct actions. External
+  projections have an exact scope, mapping, egress review, receipt, drift, and
+  recovery state; remote deletion never silently deletes Project work.
+- A change made in the local Open Project Vault is reconciled as an external
+  filesystem revision, not remote projection drift. Clean file-owned edits may
+  receive a local receipt; semantic/protected changes, concurrent edits,
+  moves, and disappearance enter explicit review or recovery. No external
+  editor can activate policy, bindings, automation, grants, model egress, or
+  a shared Knowledge publication by writing a file.
 - Project context is shared or returned only through an explicit, reviewable
-  Share or Change Set; accepted copies retain provenance.
+  Share, Knowledge Publication, or Change Set; accepted copies retain
+  provenance. Releasing Project learning creates a distinct published
+  Team/Organization version rather than moving or silently exposing Project
+  records.
 - A Git worktree prevents edit collisions; it is not a security sandbox.
 - Agents receive the least authority required for a Run.
 - Agent-produced research claims carry source citations.
@@ -142,10 +209,23 @@ Dunton must not depend on undocumented two-way synchronization with a consumer p
 4. **Rules before guesses.** Deterministic routing and hooks outrank probabilistic classification.
 5. **Re-entry is the north star.** Dunton should minimize the time needed to resume meaningful work after an interruption.
 6. **Provider independence.** The Project survives replacement of every model and agent harness.
-7. **Local-first, not local-only.** Users may opt into encrypted sync, collaboration, or cloud execution without losing local ownership.
-8. **Browser-native simplicity.** Dunton must not become a project-management application permanently occupying the browser.
-9. **Visible context boundaries.** Dunton offers the right selected context,
-   not a hidden global pool of every account, tab, and Project.
+7. **Exit is always available.** Durable, permitted Project work has a
+   lossless portable export even where an external destination is partial or
+   unavailable.
+8. **Local-first, not local-only.** Users may opt into encrypted sync, collaboration, or cloud execution without losing local ownership.
+9. **Browser-native simplicity.** Dunton must not become a project-management application permanently occupying the browser.
+10. **Visible context boundaries.** Dunton offers the right selected context,
+   not a hidden global pool of every account, tab, Project, Team, or
+   Organization.
+11. **Automate the clerical work, preserve human judgment.** Indexing,
+    provenance, duplicate candidates, and review preparation can be automatic;
+    truth, egress, policy, and consequential Project changes remain visible.
+12. **Speak plainly, change precisely.** A command can start with natural
+    language, but it resolves to an explicit local result, scoped Run, or
+    reviewable typed change—not an invisible knowledge or authority mutation.
+13. **Work in the open.** The Project folder should remain useful in ordinary
+    local tools. Dunton adds reliable reconciliation and provenance around
+    files; it does not make the work depend on a proprietary editor or database.
 
 ## Initial target user
 
@@ -164,4 +244,9 @@ Dunton for Chrome validates Project semantics and local connectivity. Dunton Bro
 - Re-entry briefs explain the goal, changes, blockers, and best next action.
 - At least one agent runtime can execute an isolated Run and return a reviewable result.
 - The Project can be exported, imported, inspected, and used without one provider.
+- A person can open the Project folder in another local program, understand
+  what is safe to edit, and recover a detected external change without a silent
+  overwrite or hidden semantic promotion.
+- A person can see exactly what an external destination would receive, keep a
+  portable package, and recover safely from a disconnected or lossy mirror.
 - Security boundaries are explicit enough that a user can understand what an agent may read, transmit, and change.

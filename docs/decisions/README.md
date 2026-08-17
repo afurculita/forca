@@ -18,3 +18,9 @@
 | [0014](ADR-0014-forgehouse-crafts-and-profile-installs.md) | Make Forgehouse Crafts reusable with direct Project use and conditional Profile grants | Accepted |
 | [0015](ADR-0015-explicit-project-composition.md) | Compose Projects through explicit Shares, Outposts, and Change Sets | Proposed |
 | [0016](ADR-0016-site-lenses.md) | Make Site Lenses explicit, source-anchored, host-local presentation adapters | Accepted, later-stage |
+| [0017](ADR-0017-provider-conversation-resources-and-tab-views.md) | Make provider conversations first-class Project Resources and tab-capable Views | Accepted, later-stage |
+| [0018](ADR-0018-project-knowledge-and-reviewable-automation.md) | Make Project Knowledge a curated, indexed surface with reviewable automation | Accepted, later-stage |
+| [0019](ADR-0019-scoped-knowledge-domains-and-publication.md) | Use scoped Knowledge Domains and reviewable publication | Accepted, later-stage |
+| [0020](ADR-0020-portable-interchange-and-destination-projections.md) | Make portability package-first and external destinations explicit projections | Accepted, later-stage |
+| [0021](ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md) | Make the command box a knowledge-aware, reviewed intent surface | Accepted, later-stage |
+| [0022](ADR-0022-open-project-vaults-and-external-edit-reconciliation.md) | Make the Project folder an open vault with reconciled external edits | Accepted, later-stage |

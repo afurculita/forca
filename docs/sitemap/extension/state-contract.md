@@ -17,6 +17,12 @@ Runtime state rather than a collection of independent screens.
 | `project` | `none`, `selected`, `missing`, or `archived`; the portable Project record is canonical. |
 | `window_binding` | `unbound`, `bound`, or `stale`; it maps this device/window to a Project and is never portable Project identity. |
 | `resource_or_set` | The selected Resource(s) or Working Set, with count and safe summary only; a browser tab is not durable data. |
+| `knowledge` | Project Knowledge Library state: query/filter, selected existing records, index availability, and source/proposed/accepted/review counts. It is a Project read model, not live page context or a global memory pool. |
+| `knowledge_intent` | Later shared command-style Project intent: `idle`, `local-search`, `change-preview`, `review-required`, `awaiting-grant`, `confirmed`, `conflict`, `failed`, or `unavailable`, with explicit Project, scope, candidate sources, intended durable effect, and recovery. It is not a Chrome omnibox, hidden chat transcript, or generic knowledge-write permission. |
+| `knowledge_domains` | Later Organization/Team domain availability: explicit Knowledge Links, entitlement/recovery result, result owner/version/classification, pinned/captured state, and publication/withdrawal notices. It is never inferred from a Chrome Profile or account session. |
+| `destination_binding` | Later external delivery state: `unconfigured`, `needs_connection`, `target_selected`, `preview_ready`, `approval_required`, `active`, `syncing`, `up_to_date`, `needs_review`, `conflict`, `partial`, `paused`, `disconnected`, `capability_changed`, `failed`, or `retired`, with target, adapter/mapping, allowed scope, and last Runtime receipt. It is not a Chrome account, provider Project Binding, or background extension sync. |
+| `projection` | Frozen source revision, exact/transformed/reference-only/redacted/omitted plan, external target/revision, and receipt/recovery summary. It never contains credentials or directly mutates Project records from a remote edit. |
+| `project_vault` | Specified-future canonical Project-folder state: `unavailable`, `read_only`, `watching`, `scanning`, `change_detected`, `validating`, `applied`, `review_required`, `conflict`, `missing_on_disk`, `invalid_document`, `paused`, or `recovery_required`, with Project/base revision, explicit managed relative root, declared field ownership, safe counts, and receipt. Device-local watcher state is not Project content. It is not a Chrome filesystem permission, destination, import, or DPPS sync peer. |
 | `operation` | `idle`, `requesting_permission`, `validating`, `pending_runtime`, `succeeded`, `rejected`, `failed`, or `canceled`. |
 | `policy` | `allowed`, `ask`, `denied`, or `not-applicable`, with the specific capability/origin/reason. Browser permission and Runtime policy are distinct checks. |
 | `durability` | `not-written`, `pending`, `confirmed`, or `recovery-required`. Only a Runtime receipt produces `confirmed`. |
@@ -29,13 +35,25 @@ window binding is device-local. Never persist raw page text beyond the bounded
 captured excerpt/content hash, credentials, cookies, form values, browser
 history, or unreviewed external data.
 
+A future Vault is the canonical local Project folder, with an explicitly
+attached Project-managed root for watching. Editor selection, watcher cursor/
+session, OS file identity, own-write fingerprint, and cached diff state are
+Runtime-local and device-specific. Chrome receives only typed status, direct
+file-revision receipts, and review/conflict previews; it never gains a raw
+filesystem handle or a second Project store.
+
 ## Shared state families
 
 | Family | States and required behavior |
 | --- | --- |
 | Availability | `unpaired` routes to Desktop-guided repair; `pairing` shows a real local check; `healthy` names Runtime version; `unavailable` preserves existing Project data and offers retry/repair; `incompatible` explains required update. No page suggests installing a native host from the extension. |
 | Data | `pending_runtime` is reversible and visibly pending; `confirmed` shows a receipt/result; `rejected` means no write; `failed` names whether recovery is safe; `recovery-required` exposes the durable item and next action. Closing a tab or UI never deletes a Resource. |
-| Process | Begin only from an explicit user action. Disable duplicate submission while a request is pending, allow cancel only when the Runtime supports it, and restore a stable, truthful state after restart. Never background-retry, auto-capture, or silently promote a provisional result. |
+| Process | Begin only from an explicit user action. Disable duplicate submission while a request is pending, allow cancel only when the Runtime supports it, and restore a stable, truthful state after restart. Never background-retry, auto-capture, or silently promote a provisional result. Local indexing/metadata/duplicate candidates may follow a confirmed direct save; semantic Memory remains a visible proposal unless directly authored and accepted by the person. |
+| Project Knowledge | Search/browse uses existing Project Resources, Memory, Decisions, Tasks, Artifacts, and cited outputs. Opening it reads no live page/history/Thread. A direct keep states whether it captures a Resource, saves a note, or creates a proposal; selected Knowledge enters a Run only via the Source Tray and Run Grant. |
+| Knowledge intent | A later Project Home/side panel/HUD input uses the shared **Find / Change / Ask** contract: local cited lookup; typed preview with Runtime receipt or Change Set; or selected-context Run Grant. It cannot look like or control Chrome's omnibox/tab strip. A model-backed exchange uses the shared Thread/Run records; Chrome does not fake a native conversation tab. |
+| Knowledge Domains | Later Organization/Team domains are controlled reference sources, not inherited model memory. A Project uses an explicit entitlement-checked Knowledge Link; shared results show owner/source/version/classification and may be pinned, explicitly captured, or selected as exact Run input. Team publication is a separate reviewed, receipt-bearing action, never background sharing. |
+| Export and destinations | A portable DPPS package is the lossless exit path. The extension can start and display a Runtime-owned destination plan/receipt, but does not become a Notion client or cloud sync store. Scope, target, adapter/mapping, transformations/redactions/omissions, and egress are visible; remote edits enter a reviewed import/drift path and remote loss never changes local Project work. |
+| Open Project Vault | A specified-future Vault is the person-opened canonical local Project folder, with explicit Project-managed root scope and device-local Runtime watcher state. Automatic containment/hash/diff/classification is limited to that root: a clean known file-owned note or declared low-risk Markdown Artifact body may apply as a direct Runtime content revision plus local receipt; a new file is an adopt candidate; curated Artifact roles/provenance/status and semantic/protected, concurrent, move, or deletion cases retain Change Set/conflict/recovery review. It is not Export, Mirror, Import, a destination Binding, or a sync peer. |
 | Policy | Explain the minimum request and its purpose before asking. Browser `activeTab`/selected-tab permission is separate from Runtime target validation. Local read, Project write, execution, credentials, and cloud egress never inherit from one another. The Phase-1 loop has no Run, provider, credential, or egress grant. |
 | Accessibility | Use semantic controls and visible labels; do not communicate status by color alone. Move focus into a newly opened surface, trap focus only for a modal permission/recovery decision, announce meaningful completion/failure once, support Escape/Close/cancel consistently, and return focus to the invoking control. Respect browser zoom, narrow viewports, reduced motion, and hostile-page CSS/CSP. |
 
@@ -54,3 +72,22 @@ explicit user action → browser permission (if needed) → Runtime validation
   not reconstruct authority from a cached panel.
 - Any state involving a future Run must add Run ID, selected Resources,
   time-bounded grant, executor, egress scope, audit receipt, and review state.
+- Opening or typing in a later command-style input does not read the current
+  page/history/account, create a Thread, invoke a model, or make a Project
+  write. Local lookup is read-only; exact direct saves await a Runtime receipt;
+  semantic changes enter review; an **Ask** handoff proceeds through Source
+  Tray and Run Grant.
+- An Organization/Team Knowledge Link does not create a Run, provider,
+  credential, Profile switch, egress decision, or extension background sync.
+  A withdrawal/access change stops future availability and names a recovery
+  path; it does not silently rewrite an attributable local pin or Run receipt.
+- Opening export/destination state does not connect an account, transmit data,
+  start a schedule, import external content, resolve drift, or delete remotely.
+  Each uses a named Runtime request with the exact existing plan/scope and a
+  receipt or precise recovery state.
+- Opening a Project Vault does not request broad Chrome filesystem access,
+  capture page content, select a Profile, create a Connection/Binding/Grant,
+  start a Run, or transmit data. The Runtime observes only an explicitly
+  attached Project-managed root: clean known file-owned changes may apply as
+  direct content revisions with receipts, while semantic/protected/concurrent/
+  move/delete changes remain review, conflict, or recovery states.

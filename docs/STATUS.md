@@ -1,6 +1,6 @@
 # Status
 
-**Date:** 2026-08-15
+**Date:** 2026-08-16
 
 **Stage:** Browser/extension MVP scaffold; companion installation and pairing
 architecture documented; per-browser UI validation ongoing
@@ -17,8 +17,33 @@ architecture documented; per-browser UI validation ongoing
 - Native Runtime for files, Git, local models, background work, and agent runtimes.
 - Resident Project Steward plus isolated Worker Runs.
 - Provider integrations through MCP, ACP, native SDKs/protocols, or explicit projections.
+- Provider conversations are first-class Project Resources and tab-capable
+  Browser Views; provider Projects remain explicit bindings/projections, not
+  canonical Project stores (ADR-0017).
+- Project Knowledge is a per-Project, derived library over portable records:
+  direct capture/note intake is easy, local indexing can be automatic, and
+  generated findings remain source-backed review proposals (ADR-0018).
+- The later Browser command box is a Project-bound knowledge entry point:
+  local recall stays local, exact human changes receive Runtime receipts, and
+  model-backed chat becomes a visible Thread plus bounded Run rather than a
+  hidden global assistant (ADR-0021).
+- Later Organization and Team Knowledge Domains are governed shared sources
+  linked explicitly to Projects. Project releases create reviewable,
+  attributable publication versions; availability is never ambient model
+  context (ADR-0019).
+- Portable Project packages are the durable exit path. Later Destination
+  Bindings make Notion and other systems replaceable export/mirror/import
+  adapters with declared fidelity, review, receipts, drift, and recovery—not
+  second canonical stores or implied bidirectional sync (ADR-0020).
+- The canonical Project folder is a later **Open Project Vault**: ordinary
+  local programs can work on declared human files, and the Runtime reconciles
+  safe external edits with receipts, review, conflict, and recovery. It is not
+  a destination projection or a generic sync peer (ADR-0022).
 - Shared Project UI separated from browser-core authority through typed
   BrowserHost and Runtime contracts.
+- Browser-native parity is required for every shipped shared Project workflow:
+  the Browser mounts the same Project surface through native UI and direct
+  Runtime IPC rather than running the MV3 extension.
 - Dunton for Chrome MVP scaffold: MV3 side panel/New Tab, explicit capture,
   Working Set restore, local portable Project store, and Native Messaging
   Runtime. The development installer discovers recognized browsers and writes
@@ -38,7 +63,7 @@ provenance:
 
 | Tag | Meaning | Docs |
 | --- | --- | --- |
-| `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07 and 10, architecture/00–11, roadmap/00–02 |
+| `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07 and 10–15, architecture/00–15, roadmap/00–02 |
 | `extension` | Dunton for Chrome only | product/08, sitemap/extension/ |
 | `browser` | Dunton Browser only | product/09 (Profile Bindings, Browser Contexts, safe link routing, and Glance), sitemap/browser/, features/glance/ |
 | `historical-wedge` | Superseded research-copilot era; raw material, not plan | [archive/research-copilot/](archive/research-copilot/) |
@@ -69,20 +94,25 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | Dunton for Chrome MVP (side panel, New Tab, capture, Working Set) | [product/08](product/08-dunton-for-chrome-mvp.md) | implemented — `apps/extension/`, no build step; `tabGroups` permission declared but unused |
 | Native Messaging Runtime host | [architecture/03](architecture/03-local-runtime.md) | implemented — `apps/runtime/bin/dunton-runtime-host.mjs` (JavaScript; Rust preference unresolved, see open decisions) |
 | Runtime protocol (7 request types) | [architecture/03](architecture/03-local-runtime.md) | implemented+tested — `packages/protocol/` |
-| Portable Project store (DPPS-compatible, `~/.dunton/`) | ADR-0005 | implemented+tested — `packages/project-store/` |
+| Portable Project store (DPPS-compatible, `~/.dunton/`) | ADR-0005 | implemented+tested — `packages/project-store/`; no Open Vault watcher, external-edit reconciliation, or Obsidian-compatible document profile |
 | Dev installer + browser discovery (exact origins) | ADR-0011 | implemented+tested — `packages/installer/` (CLI dev form; Dunton Desktop not started) |
 | Runtime service | ADR-0007 | implemented+tested — `packages/runtime-core/`; capability broker, consent, audit, and egress policy **not started** |
 | Workshop tracker (internal technical spike) | ADR-0013, [architecture/08](architecture/08-workshop.md) | implemented+tested — local deterministic tracker draft, explicit install/disable, portable Task records, and typed Runtime protocol. It is **not** an early Forgehouse product commitment; bounded Author Runs, generic module blocks, connector policy, and scheduling are **not started**. |
 | Forgehouse Craft catalog + Project use | ADR-0014, [architecture/08](architecture/08-workshop.md) | specified, very late — one Craft may be added independently to multiple Projects; conditional Profile adapter grants, catalog, rollout, and rollback come only after core Project, Run, capability, audit, portable-format, and composition systems mature. |
-| Typed work products and context layers | [product/10](product/10-outcome-led-project-home.md), [architecture/10](architecture/10-context-and-capability-layers.md) | specified — Project Brief/Report/Deck Artifact roles, Connections → Bindings → Run Grants, source-backed Project Memory, Quick actions, and declarative Skills are **not started**. |
+| Typed work products, Project Knowledge, and context layers | [product/10](product/10-outcome-led-project-home.md), [product/12](product/12-project-knowledge.md), [architecture/10](architecture/10-context-and-capability-layers.md) | specified — Project Brief/Report/Deck Artifact roles, Project Knowledge Library and reviewable intake, Connections → Bindings → Run Grants, source-backed Project Memory, Quick actions, and declarative Skills are **not started**. |
+| Knowledge-aware command surface | [architecture/14](architecture/14-knowledge-aware-command-surface.md), [browser sitemap 07](sitemap/browser/07-knowledge-aware-command-box.md), ADR-0021 | specified, later-stage — no Knowledge query/change-draft IPC, conversational Run, or command-box/Thread handoff exists in the current Runtime or UI. |
+| Scoped Organization/Team knowledge and publication | [product/13](product/13-scoped-knowledge-domains.md), [architecture/12](architecture/12-knowledge-domains-and-publication.md), ADR-0019 | specified, Phase 7 — collaboration control plane, entitlement, Knowledge Links, immutable publication versions, revocation, and shared-format evolution are **not started**. |
+| Portable interchange and Destination Bindings | [product/14](product/14-project-export-and-sync-destinations.md), [architecture/13](architecture/13-portable-interchange-and-destination-projections.md), ADR-0020 | specified, later-stage — current DPPS package export is the baseline; no generic import/projection Runtime API, Notion adapter, delivery receipts, or destination cloud write exists. |
+| Open Project Vault and external editing | [product/15](product/15-open-project-vaults-and-external-editing.md), [architecture/15](architecture/15-open-project-vaults-and-external-change-reconciliation.md), ADR-0022 | specified, later-stage — current Project folders are inspectable, but no watcher, file-change inbox, external-edit receipt/reconciliation, or formal DPPS Vault profile exists. |
 | Project Shares, Outposts, and Change Sets | ADR-0015, [architecture/09](architecture/09-project-composition.md) | proposed — snapshot sharing, derived Scratch Projects, generalized review/merge receipts, and DPPS format evolution are **not started**. |
-| BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` (types only; its Browser Context shape predates ADR-0012 and needs revision) |
+| BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` now models Profile-backed/disposable/restricted contexts and RoutePlan resolution; no host implementation exists |
 | Profile-bound Browser Contexts, safe link handoff, and Glance | [product/09](product/09-browser-contexts-and-routing.md), [Glance charter](features/glance/README.md), ADR-0012 | spec only |
-| Shared Project UI | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/ui/` README only |
+| Shared Project UI | [product/11](product/11-project-workbench.md), [browser workbench](sitemap/browser/17-project-workbench-copilot.md) | drafted — `packages/ui/src/project-surface-contracts.ts` defines the host-neutral Project-surface seam; no shared components or adapters exist yet |
 | Site Lenses (first-party reader and discussion adapters) | ADR-0016, [architecture/11](architecture/11-site-lenses.md) | specified, gated — no code; begins only after Sweep and uses an explicit, read-only host-local projection rather than ambient page access |
 | Domain model package | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/domain/` README only |
-| Dunton Browser core | ADR-0001, [architecture/07](architecture/07-browser-first-platform.md) | spec only — `apps/browser/` is an architecture-boundary README |
+| Dunton Browser core | ADR-0001, [architecture/07](architecture/07-browser-first-platform.md) | spec only — `apps/browser/` is an architecture-boundary README; native shared-Project-UI parity is specified but unimplemented |
 | Agent Gateway + adapters (Codex, Claude SDK, OpenCode, ACP, …) | ADR-0008, [architecture/04](architecture/04-agent-gateway.md) | spec only |
+| Provider Project bindings + LLM conversation tabs | ADR-0017, [browser sitemap 06](sitemap/browser/06-llm-conversation-tabs.md), [19](sitemap/browser/19-provider-project-binding.md) | specified, later-stage — no provider adapter, conversation persistence, or Browser core implementation yet |
 | Capability verbs, consent, audit, egress control | ADR-0007, [architecture/05](architecture/05-permissions-security-and-egress.md) | spec only |
 | Steward + isolated Worker Runs | ADR-0006 | spec only |
 | Events, sync, and branching | [architecture/06](architecture/06-events-sync-and-branching.md) | spec only |

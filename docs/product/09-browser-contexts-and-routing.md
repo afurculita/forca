@@ -129,16 +129,16 @@ saved route.
 ### Treat provisional links as Glances
 
 **Glance** is the browser-only, host-local replacement for the early planning
-term **Peek**. It is a temporary View, not a Scratch Project, a Resource, or a
-portable record. A RoutePlan may choose a Glance placement when the link is
-likely transient, arrives from another application, or cannot safely be added
-to a normal View yet.
+term **Peek**. It opens the real, live destination as a temporary View, not a
+preview, Scratch Project, Resource, or portable record. A RoutePlan may choose
+a Glance placement when the link is likely transient, arrives from another
+application, or cannot safely be added to a normal View yet.
 
 The browser supports two forms that share the same live-page lifecycle:
 
 | Form | Entry | Intended result |
 | --- | --- | --- |
-| Inline Glance | A person modifier-clicks a link or chooses an explicit preview action in an existing View. | Inspect without replacing the source View; close, promote, or compare in split. |
+| Inline Glance | A person modifier-clicks a link or chooses **Open in Glance** in an existing View. | Inspect the live destination without replacing the source View; close, promote, or compare in split. |
 | Window Glance | An external app, OS/protocol event, or global quick lookup opens a link. | Inspect without foregrounding the main Dunton workspace; close, promote, or later restore from a local archive. |
 
 For an external link, the default safe fallback is a Window Glance in the

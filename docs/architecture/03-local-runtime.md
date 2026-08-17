@@ -24,7 +24,12 @@ It owns:
 - background scheduler;
 - agent process management;
 - MCP endpoints;
-- import/export and schema migrations.
+- import/export and schema migrations;
+- deterministic interchange snapshots, destination-adapter validation, and
+  per-item projection/import receipts for later external destinations.
+- later, Open Project Vault watch/reconciliation: declared human-file mappings,
+  own-write suppression, bounded parsing, external-file receipts, Change Sets,
+  conflicts, and recovery. This is not implemented by the current Runtime.
 
 ## Suggested implementation
 
@@ -98,6 +103,33 @@ The broker verifies:
 - **Proposed:** produce diff and await acceptance.
 - **Branched:** write to worktree/copy and merge later.
 
+## Open Project Vault reconciliation
+
+The Runtime, not a browser renderer or an external editor, reconciles a local
+Vault change. An explicitly attached managed root with `watch` permission is
+the only observation scope. On a stable filesystem event or a manual rescan the
+Runtime verifies containment, applies path/file-size/parser limits, hashes the
+bytes, finds the last accepted mapping, and classifies the change.
+
+```text
+known file-owned body + clean base → direct content revision + local receipt
+new external Markdown/file          → discovery/adoption candidate
+semantic or protected field         → external-file Change Set + review
+same-base concurrent change         → 3-way conflict/rebase
+missing/invalid/unavailable path    → recovery state, no silent tombstone
+```
+
+The Runtime preserves raw external bytes and the last accepted version for a
+review or recovery path. It attributes observed changes as an external local
+file event rather than inventing a human identity. It only suppresses the exact
+generation/hash it wrote itself and performs a follow-up read, preventing an
+atomic-save loop without hiding a nearby external edit.
+
+The watcher may update local hashes, Resource metadata, and rebuildable indexes
+without a model, network, or Run. It must not execute embedded content, grant a
+capability, expand selected Run context, activate imported automation, or
+write to a provider/destination merely because a file changed.
+
 ## Cache policy
 
 The Runtime may maintain:
@@ -110,6 +142,50 @@ The Runtime may maintain:
 - browser snapshot caches.
 
 All caches must be rebuildable from portable state plus attached roots.
+
+## External interchange boundary
+
+The Runtime owns the portable Project package and any later Destination
+Binding execution. It forms a frozen, hashed Interchange Snapshot, validates
+adapter capability and policy, presents a Draft → Preview → Commit plan, and
+records each outcome. UI hosts do not write a Notion page, parse foreign data
+into accepted Project records, or infer a successful transfer from a browser
+request. Connections remain Profile-local; destination executions use the
+same Connection → Binding → time-bounded Run Grant boundary as other external
+actions.
+
+An Open Project Vault is separate from this boundary. Opening or revealing the
+canonical local Project folder needs no Runtime write authority. Runtime
+observation uses explicit root read/watch policy; its own write policy applies
+only when it creates a declared file, applies an accepted direct revision, or
+performs an approved merge/revert. Reconciliation produces a local receipt or
+Change Set; it is not an adapter execution, Destination Binding, inbound
+import, or external egress action.
+
+## Knowledge command boundary
+
+The Runtime is also the authority behind a future knowledge-aware command
+surface. A UI host may ask it to query a Project-scoped derived index, prepare
+a typed change draft, commit an exact person-authored low-risk result, review a
+Change Set, or prepare a conversational Run. It may not grant the renderer a
+generic knowledge-write capability, infer a target/source scope from browser
+state, or let command text bypass Project policy.
+
+The likely protocol shape is typed rather than imperative:
+
+```text
+knowledge.query
+knowledge.draft_change
+change_set.review
+change_set.commit
+run.prepare_interactive
+```
+
+The Runtime validates Project, entity target, expected revision, provenance,
+classification, and policy before a direct write; it returns a durable receipt
+only after commit. A model-backed command route creates or resumes a Thread and
+prepares the normal bounded Run/Grant/egress flow. The Browser command box and
+Chrome HUD only own local input, placement, and recovery UI.
 
 ## Process lifecycle
 

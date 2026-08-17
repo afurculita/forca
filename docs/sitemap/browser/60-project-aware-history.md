@@ -22,7 +22,7 @@ them.
 | --- | --- |
 | Trigger | Opening history, or filtering history from within a Project. |
 | Visible content | History entries with their Project attribution and Profile scope; search; time grouping. |
-| Allowed actions | Search; filter by Project; open an entry; capture an entry as a Resource explicitly; delete entries; configure retention. |
+| Allowed actions | Search; filter by Project; open an entry; explicitly keep an entry as a source Resource in Project Knowledge; delete entries; configure retention. |
 | Identity and route | History remains **Profile-scoped first**. Project is an attribute within a Profile's history, never a way to view across Profiles. |
 | Preserved data | History is browser-local Profile storage. An entry becomes a Project Resource only through explicit capture, which is a separate, Runtime-owned write. |
 | Durable owner | Browser core owns history; the Runtime owns any Resource created from it. |
@@ -36,8 +36,10 @@ them.
 - **Attributed history** — the Project was active and resolved at navigation
   time. Attribution is recorded, never reconstructed later.
 - **Filtered by Project** — within one Profile only.
-- **Captured from history** — an explicit action producing a Resource with
-  provenance, identical to any other capture.
+- **Kept from history** — an explicit action producing a provenance-bearing
+  Resource in Project Knowledge, identical to any other capture. It may be
+  indexed/deduplicated after the Runtime receipt; history is never swept into
+  Knowledge by default.
 - **Glance history** — Window and Inline Glances follow the person's declared
   local history policy; they are not exempt and not specially retained.
 - **Retention and deletion** — per Profile, per the person's setting; deletion

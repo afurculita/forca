@@ -36,9 +36,14 @@ does not inspect tabs in the background or send page content to a model.
   it is never silently represented as full page evidence.
 - The tray exists only for the Phase-3 Sweep feature; Phase-1 capture uses the
   simpler explicit current-page/selected-tab flows.
+- Later, an entitled Organization/Team Knowledge result can enter only as an
+  exact immutable publication version selected through a Knowledge Link. It is
+  not captured from a tab, does not add a whole domain, and still goes through
+  the same Run Grant/egress review.
 
 ## Cross-references
 
 - [Capture preview and guards](21-payload-inspector-guards.md)
 - [Run Grant](22-run-grant-and-egress-review.md)
+- [Scoped Knowledge Domains](13-scoped-knowledge-domains.md)
 - [Sweep design](../../specs/2026-08-13-sweep-wedge-v2-design.md)

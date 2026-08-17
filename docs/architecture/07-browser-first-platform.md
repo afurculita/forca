@@ -18,7 +18,7 @@ Shared Dunton UI  <--- typed Browser API --->  Browser core
   Project Home                                  profiles, tabs, navigation
   Working Set                                   downloads, permissions
   Resource cards                                extension lifecycle
-  Run review                                    browser contexts
+  Project workbench / Knowledge / Run review    browser contexts
         |                                                ^
         | typed Project / Run API                         |
         v                                                |
@@ -58,6 +58,12 @@ access to a person's browser.
 `View` remains the spatial/device boundary: a tab, split, sidebar state, or
 window belongs to a View and is noncanonical by default.
 
+Later Organization and Team Knowledge Domains are collaboration ownership
+boundaries, not a fifth peer in this browser security model. A Project may
+receive an entitlement-checked Knowledge Link to a shared published version,
+but Profile identity, Run authority, and Browser Context isolation remain
+separate.
+
 ## Host boundary
 
 The shared UI receives read models and sends narrow commands. It never obtains
@@ -68,21 +74,30 @@ endpoint.
 interface BrowserHost {
   getState(): Promise<BrowserState>;
   execute(command: BrowserCommand): Promise<BrowserCommandResult>;
-  subscribe(listener: (event: BrowserEvent) => void): Unsubscribe;
+  subscribe(listener: (event: BrowserEvent) => void): () => void;
 }
 
 type BrowserCommand =
-  | { type: "tab.open"; contextId: string; url: string; disposition: "current" | "new" | "split" }
+  | { type: "project.activate"; projectId: string; sourceTabId?: string }
+  | {
+      type: "navigation.resolve";
+      url: string;
+      sourceTabId?: string;
+      requestedTarget?: BrowserRouteIntent;
+    }
+  | { type: "navigation.open"; routePlanId: string }
   | { type: "tab.close"; tabId: string }
-  | { type: "tab.assign_project"; tabId: string; projectId: string }
-  | { type: "download.open"; downloadId: string }
-  | { type: "run.grant_browser_lease"; runId: string; targetIds: string[]; expiresAt: string };
+  | { type: "download.open"; downloadId: string };
 ```
 
+Opening a URL is deliberately two-step: browser core first resolves a
+Profile-aware `BrowserRoutePlan`, then opens that opaque plan. This prevents a
+shared surface from selecting a raw container or assigning a Project to a tab.
 The browser core validates each command and enforces browser-level security.
 The Project Runtime independently validates Project policy and records durable
-evidence. An agent reaches browser functionality only through a capability
-broker that turns intent into a reviewed command.
+evidence. An agent reaches browser functionality only through a future
+capability broker that turns an approved browser-action request into a reviewed
+command; lease issuance is not part of this initial host seam.
 
 Before a browser command opens a navigation, the browser core resolves a
 Profile-aware RoutePlan. It associates a Project with a local Profile Binding,
@@ -129,6 +144,17 @@ pop-up behavior, profiles, downloads, browser contexts, splits, and permission
 prompts. It embeds the same Project UI as a privileged component and calls the
 same Project Runtime.
 
+That embedded UI is the browser's native continuation of every shared Project
+workflow proved in the extension—not a reduced browser-only Project layer.
+Project Home, re-entry, explicit capture, Working Set restore, Project
+Knowledge Library, knowledge-aware command intent, workbench, health/recovery, activity, and the later scoped Ask Dunton / Run
+review flow each have a native Browser presentation. The browser need not
+reproduce Chrome's Side Panel or injected HUD: it may use a native sidebar,
+invoked workbench, Project View, or review surface. It must preserve the same
+typed Runtime operation, explicit context and consent, receipt, and recovery.
+The scoped composer never creates an ambient browser chatbot or unbounded
+access to the active page or Profile.
+
 When a person activates a Project, the browser restores or creates an eligible
 local Browser Context under the resolved Profile. It shows both the Project and
 Profile in browser chrome. An explicit user-created Profile Binding can make a
@@ -156,12 +182,19 @@ packages/
   runtime-core/          policy-aware local Runtime service
   browser-contracts/     typed host API for the future browser UI/core boundary
   domain/                future Profile / Project / View / Run use cases
-  ui/                    future shared Project UI and design system
+  ui/                    shared Project UI and design system; mounted natively
+                         in Browser and through host adapters in the extension
 ```
 
 The MVP begins with no dependency-heavy build chain so it can be loaded directly
 into Chrome or Arc. Production UI can later be bundled from `packages/ui` into
 each host without changing its authority boundary.
+
+`packages/ui` consumes a host-neutral Project-surface contract. The Chrome
+adapter translates it into explicit MV3 permission/service-worker and Native
+Messaging operations; the Browser adapter translates it into native placement,
+BrowserHost commands, and direct typed Runtime IPC. Shared UI never receives
+raw browser objects through either path.
 
 ### Later Site Lenses
 

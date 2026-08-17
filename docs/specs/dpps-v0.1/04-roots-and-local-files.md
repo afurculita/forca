@@ -44,6 +44,12 @@ cloud_egress
 
 `cloud_egress` uses an egress policy rather than a simple boolean.
 
+`watch` permits local observation of changes beneath the attached root. It does
+not itself standardize a file-authority model, approve a semantic Project
+write, authorize model/network egress, or make a normal editor a DPPS Core
+Writer. A later Open Vault profile will define reconciliation receipts and
+review/recovery behavior for selected human-facing files.
+
 ## 4.5 Device mapping
 
 A local Runtime maps `root_id` or `alias` to a device path in a nonportable store under `.dunton/local/` or the OS application data directory.

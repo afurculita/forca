@@ -32,6 +32,12 @@ DPPS is the minimum interoperability contract. Implementations may use databases
 8. **Agent outputs are reviewable.** Runs produce visible events and proposed changes, not hidden ownership of the Project.
 9. **Local read and cloud egress are distinct.** A readable file is not automatically transmissible.
 10. **Extensible without capture.** Namespaced extensions are allowed; portable core fields remain provider-neutral.
+11. **Package first, destination second.** A DPPS package is the lossless
+    portability path; external systems receive declared projections or explicit
+    imports, never hidden canonicality or implied peer sync.
+12. **Inspectable is not yet writable-vault conformance.** v0.1 folders and
+    managed files are useful in ordinary tools, but v0.1 does not define a
+    per-document/frontmatter mapping or external-change reconciliation profile.
 
 ## Documents
 
@@ -79,6 +85,14 @@ Package a Project as a `.duntonproject` ZIP:
 ```bash
 python tools/package_project.py /path/to/project output.duntonproject --mode standard
 ```
+
+This reference packager proves package export only. It is not an adapter for
+Notion or another external destination; those later Projection capabilities
+require the contract in
+[ADR-0020](../../decisions/ADR-0020-portable-interchange-and-destination-projections.md).
+It also does not make the output a live Open Project Vault; the later Vault
+profile and local reconciliation contract are described in
+[ADR-0022](../../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md).
 
 ## Stability
 

@@ -33,6 +33,13 @@ to a normal View, or compare it in a split. A Window Glance may later archive
 locally. Nothing becomes a durable Resource or Project record until the person
 uses the existing explicit capture or Project-assignment controls.
 
+## Naming
+
+The user-facing name is **Glance**. A Glance opens the real, live destination
+provisionally while keeping its source context; it is not a preview, summary,
+screenshot, or ordinary View. Use **Open in Glance**, **Inline Glance**, and
+**Window Glance** in product copy. Do not call this behavior Peek or Preview.
+
 ## Why and constraints
 
 Most links are initially ambiguous: they may be a one-minute answer, a short
@@ -43,8 +50,8 @@ Arc's Little Arc demonstrates a useful external-link intake pattern: temporary
 windows can be inspected, promoted, or recovered without crowding a main
 workspace. Zen Browser's Glance demonstrates a separate, complementary pattern:
 an in-tab overlay can inspect a link without replacing its source. Dunton
-should adopt the underlying provisional-link model without copying either
-product's name, visual language, or implementation.
+adopts the underlying provisional-link model under the name **Glance**, while
+retaining its own visual language, routing model, and implementation.
 
 Glance must preserve the platform boundaries:
 
@@ -54,7 +61,7 @@ Glance must preserve the platform boundaries:
   copies cookies, credentials, sessions, or browser storage between Profiles.
 - Routing still occurs before navigation. A Glance is not a way to bypass a
   Profile conflict or a user-facing routing explanation.
-- Web content remains untrusted. Preview and context-menu navigation use the
+- Web content remains untrusted. Glance and context-menu navigation use the
   same unprivileged URL validation, permission, download, and phishing
   safeguards as every other browser navigation.
 - Dunton for Chrome cannot claim system-wide external-link capture,
@@ -64,10 +71,10 @@ Glance must preserve the platform boundaries:
 
 - A browser-host-local **Glance View** lifecycle: create, foreground, close,
   promote, and—only for Window Glance—archive and restore.
-- Before implementation, a revision of the typed BrowserHost contract that can
-  express Glance placement, lifecycle, and promotion without exposing raw
-  browser objects. The current draft already needs a Browser Context revision
-  under ADR-0012 and is not a sufficient implementation contract.
+- Before implementation, a BrowserHost proof that can express Glance placement,
+  lifecycle, and promotion without exposing raw browser objects. The drafted
+  contract now models Browser Contexts and RoutePlan placement under ADR-0012;
+  Glance lifecycle and promotion commands still need proof against a real host.
 - RoutePlan placements for `inline-glance`, `window-glance`, normal View,
   split View, and Scratch, with a visible rationale for every non-default
   route.
@@ -75,10 +82,10 @@ Glance must preserve the platform boundaries:
   quick-lookup links open as a compact, real browser window when the resolved
   route is safe. It contains clear origin/URL, navigation, close, and
   promotion controls.
-- **Inline Glance second:** a user modifier-clicks a link or chooses an
-  explicit preview action, keeping the source View visibly present. In an
-  approved Anchor context, Dunton may later offer an opt-in automatic preview
-  for outbound links.
+- **Inline Glance second:** a user modifier-clicks a link or chooses **Open in
+  Glance**, keeping the source View visibly present. In an approved Anchor
+  context, Dunton may later offer opt-in automatic opening in Inline Glance for
+  outbound links.
 - Promotion that moves the existing live browser page whenever the host can
   preserve its Profile/session, redirect state, history, scroll position, form
   input, and media state. If that is impossible, the handoff is explicit before
@@ -113,7 +120,7 @@ Glance must preserve the platform boundaries:
 
 | Situation | Default presentation | Safe result |
 | --- | --- | --- |
-| User previews a link inside a normal Dunton View | Inline Glance after a modifier-click or explicit preview | Inherit the source Project/Profile; dismiss, promote, or split. |
+| User opens a link in Glance inside a normal Dunton View | Inline Glance after a modifier-click or explicit **Open in Glance** action | Inherit the source Project/Profile; dismiss, promote, or split. |
 | User follows an external app, OS, or protocol link | Window Glance when the RoutePlan is safe | Keep the source application in context; close, promote, or archive. |
 | Saved explicit route names a compatible target | Normal View or Window Glance as the saved route says | Show Project/Profile/rationale and offer undo. |
 | Profile or policy conflict | Route prompt or current-Profile Glance fallback | Never silently change identity. |
@@ -129,7 +136,7 @@ Glance must preserve the platform boundaries:
   target Project/Profile, route rationale, and one-time versus remembered
   choice. A Glance never makes that identity switch silently.
 - Every Glance visibly identifies its origin and uses ordinary browser
-  navigation security; no preview, split, or context-menu path receives a
+  navigation security; no Glance, split, or context-menu path receives a
   stronger principal or looser target validation.
 - Closing an untouched Glance returns to the originating context immediately.
   Closing an interactive Glance preserves state through promotion or asks

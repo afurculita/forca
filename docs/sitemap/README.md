@@ -7,8 +7,8 @@ a per-surface tree rather than a `surface:`-tagged flat folder
 
 | Surface | Folder | Scope |
 | --- | --- | --- |
-| Dunton for Chrome | [extension/](extension/) | MV3 host: HUD overlay, side panel, New Tab Project Home, explicit capture, Working Set restore, Desktop pairing. |
-| Dunton Browser | [browser/](browser/) | First-party Chromium host: browser chrome, Profiles, Browser Contexts, pre-navigation routing, Glance, leases, native Lens Views. |
+| Dunton for Chrome | [extension/](extension/) | MV3 host: HUD overlay, side panel, New Tab Project Home, explicit capture, Project Knowledge, Working Set restore, Desktop pairing, and later shared command-style knowledge intent, Runtime-owned portable export/Destination Binding handoff, plus governed Organization/Team Knowledge Links. |
+| Dunton Browser | [browser/](browser/) | First-party Chromium host: browser chrome, Profiles, Browser Contexts, pre-navigation routing, a native Project workbench and Knowledge Library, a knowledge-aware command box, portable export and richer destination-plan/recovery UI, later Organization/Team Knowledge Domain review, first-class LLM conversation tabs, explicit provider Project bindings, Glance, leases, native Lens Views. |
 
 ## Why the surfaces cannot share one contract
 
@@ -35,7 +35,15 @@ Each folder therefore carries its own `state-contract.md` and its own
 `_design-context.md`. The two design contexts give **opposite** instructions
 about browser chrome: the extension must never draw a tab strip, omnibox, or
 Profile manager; the browser owns all three. Do not use a page brief from one
-folder as a design source for the other.
+folder as a visual/chrome design source for the other.
+
+The separate contracts do not make the Project UI optional in either host.
+Every shared Project workflow that the extension has shipped must have a
+browser-native counterpart with the same Runtime operation, consent/recovery
+meaning, and durable result. The browser records that counterpart in its
+[central Project workbench](browser/17-project-workbench-copilot.md) and
+supporting conformance contracts; it reuses semantics and host-neutral UI,
+never the extension's MV3 shell or injected layout.
 
 ## One unified prototype per surface
 
