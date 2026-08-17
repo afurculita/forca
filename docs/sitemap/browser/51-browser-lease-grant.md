@@ -11,18 +11,18 @@ delivery-sequence: 4
 ## Purpose
 
 The only door between a Run and a human Profile. A person may grant a
-revocable, time-bounded lease to a selected tab or group; proof gate B requires
-that the lease UX make **Profile, target, duration, and revocation
-unmistakable**.
+revocable, time-bounded lease to a selected tab or group in one named browsing
+space; proof gate B requires that the lease UX make **originating space,
+Profile, target, duration, and revocation unmistakable**.
 
 ## State brief
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | A Run requests access to a specific tab or group in a human Profile, having exhausted what a disposable context can do. |
-| Visible content | The Project; the **Profile by name**; the Run and its executor; the exact target tabs or group; the capability scope; the duration; and what happens at expiry. |
+| Trigger | A Run requests access to a specific tab or group in a named human browsing space, having exhausted what a disposable context can do. |
+| Visible content | The Project; the **originating named space and backing Profile by name**; the Run and its executor; the exact target tabs or group; the capability scope; the duration; and what happens at expiry. |
 | Allowed actions | Grant; deny; narrow the target; shorten the duration; grant once versus for this Run's lifetime. |
-| Identity and route | The human Profile is **named in the approval**. There is no lease that does not name its Profile, and no lease that covers "whatever is active". |
+| Identity and route | The originating human space and backing Profile are **named in the approval**. There is no lease that does not name both, and no lease that covers "whatever is active" or an entire Project. |
 | Preserved data | The grant and its receipt are Runtime-owned audit records. The lease itself is browser-local enforcement state. Raw storage is never in scope. |
 | Durable owner | The Runtime records the grant and receipt; browser core enforces the lease. `authority` is `both`, and neither may infer the other's approval. |
 | Recovery / next state | `requested → reviewed → granted with expiry`; `denied → Run reports the boundary`; `granted → active → expired or revoked`; `expired → no silent renewal`. |
@@ -32,8 +32,8 @@ unmistakable**.
 
 - **Requested** — the full disclosure set is visible before any action is
   possible.
-- **Fresh grant required** — a Run cannot access a human Profile without a
-  fresh, visible lease. A previous lease never carries over.
+- **Fresh grant required** — a Run cannot access a human browsing space without
+  a fresh, visible lease. A previous lease never carries over.
 - **Granted** — active, with expiry visible in browser chrome
   ([02](02-browser-chrome-anatomy.md)) for as long as it lasts.
 - **Denied** — the Run is told the boundary and must not retry with a wider
@@ -61,8 +61,8 @@ one.
 - **Hick's Law, deliberately relaxed** — this is the one place where *more*
   deliberation is correct. Narrowing target and duration before granting should
   be easy to reach, not hidden behind "advanced".
-- **Miller's Law** — Project, Profile, Run, executor, target, scope, duration:
-  seven facts. Chunk them or the person will grant without reading.
+- **Miller's Law** — Project, space, Profile, Run, executor, target, scope,
+  duration: eight facts. Chunk them or the person will grant without reading.
 - **Peak–End Rule** — expiry and revocation are the end of this experience and
   must feel as safe as the grant felt deliberate.
 
@@ -84,8 +84,8 @@ See [_challenges.md](_challenges.md).
 > **Layout.** A focused modal, plus its persistent chrome indicator — design
 > both together, because proof gate B requires them to agree.
 >
-> **Content.** The full disclosure set: Project; **Profile by name**; Run and
-> executor; the exact target tabs or group; capability scope; duration; and
+> **Content.** The full disclosure set: Project; **named space and Profile by
+> name**; Run and executor; the exact target tabs or group; capability scope; duration; and
 > what happens at expiry. Show the narrowing controls (reduce target, shorten
 > duration) as first-class, and render the **denied** state where the Run
 > reports the boundary.

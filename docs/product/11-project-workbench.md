@@ -34,7 +34,7 @@ The contract is shared; the presentation deliberately is not.
 | Host | Presence | What it makes central | Host boundary |
 | --- | --- | --- | --- |
 | **Dunton for Chrome** | Temporary, user-summoned HUD; side panel and New Tab remain durable companions. | The Project bound to the current window, explicit capture, Working Set restore, and re-entry. | Chrome owns browser chrome and page permissions. The HUD is injected only after invocation and tears down on close or navigation. |
-| **Dunton Browser** | A persistent, always-reachable Project entry point that expands into a native central workbench. | The active Project's objective, Resume, durable Resources, Working Set, receipts, bounded intent, and reviewed results. | Browser core owns the tab strip, omnibox, Profile, Browser Context, routing, permissions, and effects. The workbench receives typed read models and emits typed requests. |
+| **Dunton Browser** | A persistent, always-reachable Project entry point that expands into a native central workbench. | The active Project's objective, Resume, durable Resources, Working Set, receipts, bounded intent, reviewed results, and selected named browsing space. | Browser core owns the tab strip, omnibox, Profile, Browser Context/named space, identity-stable Window, routing, permissions, and effects. The workbench receives typed read models and emits typed requests. |
 | **Project Home** | The durable Project overview and recovery destination. | Project selection, larger history, repair, and later scoped outcome composition. | It never infers broad context merely because it is a home screen. |
 
 The Browser should use a **three-layer presence**:
@@ -73,9 +73,12 @@ enabled:
 - where applicable, the exact selected Resource count and the state of a
   reviewable Run.
 
-In Dunton Browser, Project, Profile, Browser Context, RoutePlan, and lease are
-shown as separate facts. The workbench may explain or link to each one; it may
-not collapse them into a single "workspace" identity.
+In Dunton Browser, Project, named browsing space, Profile, Browser Context,
+RoutePlan, and lease are separate facts. The workbench may explain or link to
+each one; it may not collapse them into a single "workspace" identity. A space
+organizes an identity-stable Window but inherits its Profile's storage, so it
+must never be described as a separate sign-in or extension environment when
+two spaces use the same Profile.
 
 ## Capability ladder
 
@@ -99,7 +102,7 @@ represented wherever the workbench appears.
 
 | State | Visible truth | Permitted transition | Durable owner |
 | --- | --- | --- | --- |
-| **No Project** | Ordinary browsing remains available; no Project context is claimed. | Create/select a Project or open Project Home. | Runtime confirms Project selection. |
+| **No Project** | Ordinary browsing remains available in a named General space; no Project context is claimed. | Create/select a Project, create/select its first named space, or open Project Home. | Runtime confirms Project selection; Browser Core owns General-space routing. |
 | **Loading / Runtime unavailable** | What is unavailable, what remains local, and one repair path. | Retry the same request, repair, return, or close. | Runtime health; Browser remains usable. |
 | **Active Project, empty context** | Objective may exist; no Resources or Working Set are invented. | Explicit capture, choose a Project action, or leave. | Runtime Project store. |
 | **Active Project, continuity ready** | Objective, Resume, durable counts, and latest receipt. | Open a bounded local action or inspect more detail. | Runtime Project store; host owns View state. |
@@ -109,7 +112,7 @@ represented wherever the workbench appears.
 | **Run / review / receipt** | Run state, narrow scope, result or failure, and a reviewable receipt. | Inspect, cancel, retry the same scope, accept a reviewed change, or revoke a lease. | Runtime owns Run/results; Browser core owns browser effects. |
 | **Export / destination attention** | Frozen scope/revision, target, mapping/fidelity state, and last receipt or recovery. | Open the separate preview, inspect, pause, retry an identical safe operation, or detach. | Runtime owns package/projection/import records; host owns placement. |
 | **Vault file attention** | Relative path, last accepted revision, current local state, and whether a safe revision, review, conflict, or recovery is required. | Open folder/editor, compare, adopt, accept a reviewed change, relink/restore/detach, or return. | Runtime owns mappings/records/receipts; host owns placement. |
-| **Policy, route, or lease blocked** | The specific Project, Profile, target, policy, or expiry reason is named. | Repair, choose a safe alternative, revoke, or return. | Browser core and Runtime validate independently. |
+| **Policy, route, or lease blocked** | The specific Project, named space/backing Profile, target, policy, or expiry reason is named. | Repair, choose a safe alternative, revoke, or return. | Browser core and Runtime validate independently. |
 | **Re-entry after restart** | Runtime-backed facts are reloaded; old live tabs are not reconstructed as Project data. | Inspect or explicitly restore chosen Resources. | Runtime for Project data; host for Views. |
 
 ## Copilot, Steward, and Run are different things
@@ -125,8 +128,9 @@ Run result appear as reviewable Project facts; neither becomes a silent action.
 
 ## Authority and privacy invariants
 
-- Project, Profile, Browser Context, View, RoutePlan, Binding, and Run stay
-  distinct. Project membership never grants identity, storage, or permission.
+- Project, named browsing space, Profile, Browser Context, View, RoutePlan,
+  Binding, and Run stay distinct. Project membership never grants identity,
+  storage, or permission.
 - The shared UI gets typed Project/Run read models, not raw tabs, page DOM,
   browser storage, cookies, credentials, file handles, or DevTools access.
 - A current page, selected tab, or provider Thread enters durable Project

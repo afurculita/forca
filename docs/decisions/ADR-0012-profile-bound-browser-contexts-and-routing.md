@@ -24,19 +24,13 @@ or a portable Project could accidentally acquire browser session state.
 1. Preserve the four core primitives in [ADR-0004](ADR-0004-profile-project-view-run.md).
    A Project is never a cookie container and a Profile is never a durable
    Project workspace.
-2. Define **Browser Context** as a local browser-host container. Persistent
-   human contexts are Profile-backed; agent contexts are disposable or
-   restricted. A Browser Context can associate with a Project but does not own
-   canonical Project semantics.
-3. Store Profile Bindings as local browser policy. A Project may select one
-   default local Profile and explicit origin-specific Profile Bindings. Bindings
-   contain opaque local references only; raw browser storage and credentials
-   never enter DPPS.
-4. Resolve every browser navigation into a visible RoutePlan containing the
-   Project, Profile Binding, Browser Context, placement, and rationale. An
-   existing, explicit user binding may route across Profiles; ambiguous or
-   inferred routes must ask or use Glance/Scratch rather than silently changing
-   identity.
+2. **Superseded by the 2026-08-17 amendment.** The original Browser Context
+   rule did not make its persistent human form or Window containment visible.
+3. **Superseded by the 2026-08-17 amendment.** The original direct
+   Profile-Binding routing policy is replaced by local origin-to-space rules.
+4. **Superseded by the 2026-08-17 amendment.** The original RoutePlan shape is
+   replaced by a named destination Browser Context, with Project/Profile
+   derived from it.
 5. Treat system default-browser registration, Profile import, and local
    integrations as explicit, reversible browser onboarding. Dunton Desktop and
    the extension installer must not scan or import external browser Profile
@@ -128,10 +122,10 @@ pretending that a restricted Worker Context is a human browsing space.
 
 #### Space lifecycle and resume
 
-- If a Profile becomes temporarily unavailable, each affected Project space
-  becomes an **unavailable tombstone**. Browser Core freezes or closes its live
-  renderers and offers explicit repair; it never silently re-points that space
-  to another Profile.
+- If a Profile becomes temporarily unavailable, each affected named space
+  (Project and General) becomes an **unavailable tombstone**. Browser Core
+  freezes or closes its live renderers and offers explicit repair; it never
+  silently re-points that space to another Profile.
 - Profile deletion is total. Its deletion preflight names all affected spaces,
   Windows, Glance archives, bindings, and `ResourceSpaceOrigin` sidecars. On
   confirmation, Browser Core destroys those Profile-derived local records and
@@ -363,11 +357,11 @@ This preserves the normal silent path for deliberate work while retaining the
 identity announcement for the case it was designed to address: a resolver
 choosing on the person's behalf. It also accepts a first-week onboarding cost:
 until a person creates an origin-to-space rule, external links open in a
-Profile's General space rather than being inferred into a Project. The external
-handoff surface must explain this once, non-blockingly, and offer `Open once
-in…`, `Always open links from this origin in…`, and `Keep using General`; it
-must not infer a Project from page content, history, login state, Profile name,
-or classifier output.
+Profile's General space rather than being inferred into a Project. **Page 22's
+external-handoff surface** must explain this once, non-blockingly, and offer
+`Open once in…`, `Always open links from this origin in…`, and `Keep using
+General`; it must not infer a Project from page content, history, login state,
+Profile name, or classifier output.
 
 #### Extension, history, and Steward boundaries
 
@@ -534,8 +528,8 @@ including the affected `contextId`, a reason such as `profile-deleted` or
 
 ## Revisit when
 
-- user research shows that default Profile inheritance is confusing or causes
-  wrong-identity incidents;
+- user research shows that General-space external fallback or first-space
+  creation causes unacceptable onboarding friction or wrong-identity incidents;
 - user research shows named spaces or separate identity-stable Windows obscure
   rather than clarify ordinary multi-Profile work;
 - Chromium’s profile/context APIs cannot prove persistent-context fidelity,

@@ -31,11 +31,14 @@ Dunton will make each LLM conversation a **tab-capable Project Resource**.
   agent runtime. Its title, Project membership, provenance, selected imported
   material, and lifecycle remain durable Project state.
 - When opened in Dunton Browser, a Thread appears as one or more ordinary
-  native **tab instances** beside web tabs. A local View contains those tab
-  instances and records their placement, pinning, and active state. They have
-  familiar tab actions: focus, reorder, pin, split, close, reopen, and session
-  restore. Closing one tab instance removes it from that View; it never deletes,
-  archives, or changes the Thread.
+  native **tab instances** beside web tabs. Each instance belongs to the exact
+  Browser Context of its containing Window. A local View records its placement,
+  pinning, and active state; focus, reorder, pin, split, close, reopen, and
+  session restore are same-space actions. A Window never mixes contexts, so a
+  request to open a Thread in another named space creates a fresh instance in a
+  destination Window rather than moving a live provider page. Closing one tab
+  instance removes it from that View; it never deletes, archives, or changes
+  the Thread.
 - A provider Project, including a ChatGPT Project, maps to a Dunton Project
   only through an **explicit `provider_project` Binding**. A person may create
   a new Dunton Project from a selected provider Project or bind it to an
@@ -53,14 +56,17 @@ Dunton will make each LLM conversation a **tab-capable Project Resource**.
 - Imported or linked provider conversations become conversation Resources in
   the bound Dunton Project. Every imported Thread is tab-capable, but import
   never opens every historic conversation as a tab. The Project rail/library
-  lists them; opening one focuses an existing View or creates one.
+  lists them; opening one focuses an existing View in the selected named space
+  or creates a destination Window there.
 - Refresh is an explicit preview/pull, never an ambient mirror. It may propose
   additions or changes for review; upstream removal, movement, or deletion can
   never silently remove, archive, or reassign a Dunton Thread.
-- A provider Profile/session remains Profile-local. Opening a provider-backed
-  Thread follows the normal Browser Context and RoutePlan rules; a provider
-  Binding cannot read cookies, inspect a session, select an identity, or bypass
-  a Profile Binding.
+- A provider Profile/session remains Profile-local. A named space inherits its
+  backing Profile's provider session; it does not make a separate identity or
+  session container. Opening a provider-backed Thread follows the normal
+  Browser Context and RoutePlan rules to one target context; a provider Binding
+  cannot read cookies, inspect a session, select an identity, choose an
+  arbitrary same-Profile space, or bypass an origin-to-space rule.
 - A provider adapter may surface only capabilities it can prove. In the absence
   of an official stable interface, the binding is manual, inbound, outbound,
   or reference-only. The fallback is a linked external conversation in an
@@ -76,6 +82,13 @@ Dunton will make each LLM conversation a **tab-capable Project Resource**.
   provenance-preserving, and reviewable. Merely opening a Thread imports
   nothing into the portable Project and grants no model, connection, or egress
   authority.
+
+Browser chrome may show the selected space and its backing Profile to the
+person. That Profile label, Browser Context identifier, Window identifier, and
+provider session data never enter the Thread Resource, DPPS provenance, shared
+Project UI, Runtime/model context, or a Steward's cross-space view. A Steward
+may propose a named-space route; a Worker still requires the normal one-target
+lease for provider interaction.
 
 The current DPPS v0.1 model already has the needed initial seams: a
 `conversation` Resource with an external locator, a `provider_project` Binding,

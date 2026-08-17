@@ -15,7 +15,7 @@ the browser uses typed internal IPC rather than Native Messaging, and native
 surfaces rather than an injected HUD or Chrome Side Panel.
 
 | Capability | Dunton for Chrome | Dunton Browser |
-|---|---:|---:|
+| --- | ---: | ---: |
 | Project metadata and portable storage | Full | Full |
 | Local roots through Runtime | Full | Full |
 | Project Memory, graph, and Knowledge Library | Shared source-backed records, Project Home/side panel/HUD intake and review | Same records, native Project rail/workbench/library and Browser search; no ambient page or provider context |
@@ -25,7 +25,7 @@ surfaces rather than an injected HUD or Chrome Side Panel.
 | Explicit provider Thread Resource | Future Resource/reference entry and explicit external open; no custom tab strip | Native Project chat rail and ordinary tab-capable Thread View under the same Binding/Runtime rules |
 | Project Home, selection, and re-entry | New Tab, side panel, and HUD handoff | Native Project Home, sidebar, and command surfaces |
 | Explicit current-page / selected-context capture | User-invoked permission and capture flow | Browser-native confirmation and View picker; same Runtime capture policy |
-| Working Set restore | Full | Full, with native placement and Browser Context choices |
+| Working Set restore | Full | Full, with native placement and an explicit named destination-space choice |
 | Project workbench / HUD | User-invoked page injection; side panel remains available | Native sidebar and invoked workbench/panel; no page injection |
 | Runtime health, repair, receipts, and Project activity | Extension status and recovery surfaces | Native Project status, repair, receipt, and activity surfaces |
 | Scoped **Ask Dunton** composer | Future shared Project UI, feature-gated | Future native Project workbench, feature-gated |
@@ -38,7 +38,7 @@ surfaces rather than an injected HUD or Chrome Side Panel.
 | Replace omnibox/command surface | No | Full |
 | Project-aware history/downloads | Partial | Full |
 | Link routing before normal navigation | Partial | Full |
-| Per-Project identity/container | Limited | Full |
+| Named Project/General spaces and identity-stable Windows | Limited | Full; Profiles isolate state while spaces organize routing |
 | Custom tab states and lifecycle | Partial | Full |
 | Native split/layout control | Limited | Full |
 | Isolated browser Run context | External Runner | Native |
@@ -60,7 +60,7 @@ Do not build a fake browser inside Chrome. Use Chrome’s native tabs and UI. Du
 Promote Dunton Browser when users need:
 
 - complete link routing;
-- separate Project identities;
+- named Project/General spaces and identity-stable Windows;
 - custom sidebar and command bar;
 - isolated agent browser contexts;
 - Project-aware history/downloads;

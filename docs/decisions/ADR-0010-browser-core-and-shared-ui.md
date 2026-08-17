@@ -52,9 +52,33 @@ and passes through the same consent, egress, and review path.
 Chrome-specific mechanics are translated rather than carried over literally:
 Native Messaging becomes typed internal IPC; the Chrome Side Panel and
 injected HUD become native browser surfaces; and a Chrome window binding
-becomes a Browser Context and resolved Profile Binding. Browser-only
-capabilities may enrich a shared flow, but may not replace it with a separate
-store or a weaker authority boundary.
+becomes Browser Core's local Browser Context and named-space activation.
+Browser-only capabilities may enrich a shared flow, but may not replace it with
+a separate store or a weaker authority boundary.
+
+**Amendment (2026-08-17): Named spaces and immutable Windows.** A persistent,
+Profile-backed Browser Context may be rendered to the person as a named
+browsing space. This is a local Browser-Core presentation, not a fifth durable
+Project object or a storage partition: **Profiles isolate; spaces organize.** A
+space inherits all backing-Profile state, including sessions, history,
+extensions, permissions, and policy.
+
+Browser Core alone owns the Window-to-Context relation. A Browser Window has
+one immutable Context for its lifetime, and every tab, pane, split, Inline
+Glance, pop-up, restore, and extension-created View in it must have that exact
+Context. Cross-space operations open a separate destination Window rather than
+reparenting a live page. The shared Project UI cannot mutate a Window's
+identity, select a raw Profile, or treat a Project association as a cookie
+container.
+
+Shared Project UI receives only browser-local sanitized space metadata, such as
+an opaque handle and availability state. Browser-owned chrome may render a
+backing-Profile label to the person, but raw Profile identifiers, sessions,
+credentials, history, extension inventory/data, and Browser Context handles do
+not become portable Project, Runtime, or model context. A route command names
+an explicit target space or an intentional last-active-space resume; Browser
+Core derives Profile and Project and resolves one destination Context before
+opening a View.
 
 ## Consequences
 

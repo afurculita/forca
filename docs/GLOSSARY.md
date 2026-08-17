@@ -35,9 +35,25 @@ Review surface showing Resources, files, memory, tasks, decisions, View state, a
 
 ## Browser Context
 
-Concrete, host-local browsing container. A persistent human Browser Context is
-Profile-backed; an agent Browser Context is disposable or restricted by default.
-It may be associated with a Project but never becomes portable Project state.
+Concrete, host-local browsing container. A persistent, Profile-backed human
+Browser Context is surfaced as a named browsing space: a **Project browsing
+space** when it has a Project association, or that Profile's **General** space
+when it does not. A named space inherits, and never partitions, its backing
+Profile's storage and security state. Its Profile and Project association are
+immutable for its lifetime; it never becomes portable Project state. Agent
+Browser Contexts are disposable or restricted by default and are not human
+browsing spaces.
+
+## Browsing space
+
+The user-visible name for one persistent, Profile-backed Browser Context. A
+Project browsing space belongs to one Project; a General browsing space is
+ordinary no-Project browsing under one Profile. A space organizes Windows and
+routes; it is not an identity or isolation boundary. Every human Browser
+Window is bound to exactly one space for its lifetime, and a space label always
+includes its backing Profile. Two spaces that use the same Profile therefore
+share that Profile's cookies, sessions, history, passwords, extensions, and
+other browser state.
 
 ## Browser Runner
 
@@ -157,7 +173,8 @@ entitlement; the Domain never becomes ambient model context.
 A read-only association from a Project to an entitled Organization or Team
 Knowledge Domain. It allows labelled discovery/read under domain policy and may
 support pinned publication versions or reviewed update proposals. It is not a
-credential, Profile Binding, Connection, source-Project handle, or Run Grant.
+credential, named browsing space, origin-to-space rule, Connection,
+source-Project handle, or Run Grant.
 
 ## Knowledge Publication
 
@@ -231,11 +248,20 @@ Connection, or Profile-local setting. It owns that Profile's configuration and
 grants; it never shares cookies, credentials, settings, or data automatically
 with another Profile.
 
+## Origin-to-space rule
+
+Device-local, opaque browser-routing policy association from an origin or
+path to a named browsing space/Browser Context. The Profile is derived from
+that target space. It informs future route resolution but does not export
+cookies, sessions, credentials, a Profile directory, or a browser-space
+reference as portable Project data.
+
 ## Profile Binding
 
-Device-local, opaque policy association from a Project or origin rule to a
-Profile. It informs routing but does not contain or export cookies, sessions,
-credentials, or a Profile directory.
+Historical term for the former policy that directly associated a Project or
+origin rule with a Profile. It is superseded by an **Origin-to-space rule**;
+the retained term may describe migration compatibility only, not new routing
+or UI.
 
 ## Project
 

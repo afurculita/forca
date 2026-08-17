@@ -11,18 +11,19 @@ delivery-sequence: 2
 ## Purpose
 
 Keep the Glance mechanism from becoming the clutter it exists to prevent.
-Duplicate URLs foreground the existing window instead of multiplying accidental
-windows, and early releases may cap concurrent Glances with a clear overflow
-behavior ([Glance charter](../../features/glance/README.md) § In scope).
+Duplicate URLs foreground the existing Window **only in the same named browsing
+space** instead of multiplying accidental windows, and early releases may cap
+concurrent Glances per space with a clear overflow behavior
+([Glance charter](../../features/glance/README.md) § In scope).
 
 ## State brief
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | An incoming external link matches an open Window Glance, or opening a new Glance would exceed the concurrent cap. |
-| Visible content | On duplicate: the existing window, foregrounded, with a clear signal that this is the same page rather than a new one. On overflow: what the cap is and what happened to the oldest Glance. |
+| Trigger | An incoming external link resolves to the same target `contextId` as an open Window Glance with the same canonical URL, or opening a new Glance would exceed that space's concurrent cap. |
+| Visible content | On duplicate: the existing window, foregrounded, with a clear signal that this is the same page in the same named space rather than a new one. On overflow: what the per-space cap is and what happened to the oldest Glance. |
 | Allowed actions | Use the foregrounded window; force a genuinely new Glance; promote or close one to make room; adjust or disable the cap. |
-| Identity and route | Duplicate matching is per Profile. The same URL in two Profiles is **not** a duplicate — they are different sessions and must never be merged. |
+| Identity and route | Duplicate matching is `(canonical URL, target contextId)`. The same URL in two spaces is **not** a duplicate, even when those spaces share a Profile and therefore share session state; foregrounding the other Window would violate spatial identity. |
 | Preserved data | Nothing durable. Foregrounding preserves the existing window's live state exactly. |
 | Durable owner | Browser core owns Glance window inventory and the cap. |
 | Recovery / next state | `duplicate → foreground existing`; `overflow → evict oldest untouched → open new`; `all in progress → ask rather than evict`; `cap disabled → no eviction`. |
@@ -30,10 +31,11 @@ behavior ([Glance charter](../../features/glance/README.md) § In scope).
 
 ## Required states
 
-- **Duplicate within a Profile** — foreground the existing window; do not
+- **Duplicate within one space** — foreground the existing Window; do not
   reload it, and do not lose its scroll or input.
-- **Same URL, different Profile** — a separate Glance; these are different
-  identities and different sessions.
+- **Same URL, another space** — a separate Glance, whether its backing Profile
+  is the same or different. Windows remain identity-stable rather than becoming
+  a mixed-space tab strip.
 - **Under the cap** — ordinary open, no messaging.
 - **Overflow, safe eviction** — the oldest **untouched** Glance is closed and
   archived ([34](34-glance-archive.md)), and the person is told.
@@ -45,10 +47,12 @@ behavior ([Glance charter](../../features/glance/README.md) § In scope).
 
 ## Boundaries
 
-Deduplication compares URL and Profile only. It never inspects page content,
-never treats similar-but-different URLs as identical, and never merges two
-Glances' state. Eviction never touches a normal View, a split pane, or a
-promoted page — only Glances are capped.
+Deduplication compares canonical URL and target Browser Context only. It never
+inspects page content, never treats similar-but-different URLs as identical,
+and never merges two Glances' state. A space does not create a storage boundary:
+same-Profile spaces share Profile state even though their Glances are not
+duplicates. Eviction never touches a normal View, a split pane, or a promoted
+page — only Glances in the affected space are capped.
 
 ## UX laws
 
@@ -75,11 +79,12 @@ See [_challenges.md](_challenges.md).
 > **Layout.** Show multiple concurrent Glances in the winning **B7** geometry —
 > the arrangement problem is invisible until there are four of them.
 >
-> **Content.** Four cases: a duplicate URL foregrounding an existing window
-> (with the signal that makes it legible as reuse rather than failure); the same
-> URL open in two **different Profiles**, correctly not treated as duplicates;
-> an overflow evicting the oldest untouched Glance; and an overflow where every
-> open Glance has in-progress state, so Dunton must ask instead of evict.
+> **Content.** Four cases: a duplicate URL foregrounding an existing Window in
+> the same named space (with the signal that makes it legible as reuse rather
+> than failure); the same URL open in two **different spaces**, including two
+> that share one Profile, correctly not treated as duplicates; an overflow
+> evicting the oldest untouched Glance; and an overflow where every open Glance
+> has in-progress state, so Dunton must ask instead of evict.
 >
 > **Audience.** Someone who just pasted the same link three times because
 > nothing appeared to happen.
@@ -88,10 +93,11 @@ See [_challenges.md](_challenges.md).
 > existing window; a transient marker in its chrome; a change in the source
 > application's feedback. Judge by "would I click again?"
 >
-> **Must hold.** Deduplication compares URL and Profile only, never content.
-> Same URL in two Profiles is never a duplicate. Eviction touches only Glances,
-> never a normal View, split pane, or promoted page. Eviction is announced with
-> what was evicted and how to recover it.
+> **Must hold.** Deduplication compares canonical URL and target context only,
+> never content. Same URL in two spaces is never a duplicate. Eviction touches
+> only Glances in the affected space, never a normal View, split pane, or
+> promoted page. Eviction is announced with what was evicted and how to recover
+> it.
 
 ## Contract links
 

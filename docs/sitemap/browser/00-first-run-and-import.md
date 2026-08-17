@@ -9,20 +9,21 @@ phase: 5
 
 ## Purpose
 
-Get a person browsing in Dunton Browser immediately, with one Profile and one
-Project, and treat migration from another browser as a separate, explicitly
-invoked step rather than a condition of starting. Import is the most sensitive
-thing this product ever offers to do on a person's behalf, so it is designed as
-a reviewable batch with per-item results, not a progress bar with a checkmark.
+Get a person browsing in Dunton Browser immediately, in one Profile's named
+General space and without requiring a Project. Treat migration from another
+browser as a separate, explicitly invoked step rather than a condition of
+starting. Import is the most sensitive thing this product ever offers to do on
+a person's behalf, so it is designed as a reviewable batch with per-item
+results, not a progress bar with a checkmark.
 
 ## State brief
 
 | Concern | Contract |
 | --- | --- |
 | Trigger | First launch of Dunton Browser, or **Import from another browser** invoked later from settings. |
-| Visible content | A working browser on first paint; the active Profile and Project by name and icon; an offer to import that states exactly which data types are available and which are selected. |
+| Visible content | A working browser on first paint; the active named General space and backing Profile by name and icon; an optional first-Project entry; an offer to import that states exactly which data types are available and which are selected. |
 | Allowed actions | Start browsing; create or name the first Project; open the import assistant; select data types; run the import; review results; skip entirely and never be asked again. |
-| Identity and route | First run uses the active default Profile. No Profile is created, and no Profile Binding is written, merely by completing onboarding. |
+| Identity and route | First run opens the default Profile's named General space. It creates no Project space, origin-to-space rule, or Project-space association merely by completing onboarding. |
 | Preserved data | Import writes browser-local Profile data only. Nothing imported becomes a Project Resource, a portable DPPS record, or model context. |
 | Durable owner | Browser core owns Profile storage and the import itself. The Runtime owns the first Project record. The two are separate receipts. |
 | Recovery / next state | `offered → skipped → normal browsing`; `selected → running → per-item results`; a failed item is reported and retried alone, never by re-running the batch. |
@@ -31,7 +32,8 @@ a reviewable batch with per-item results, not a progress bar with a checkmark.
 ## Required states
 
 - **First paint** — an ordinary, usable browser. Onboarding is an offer beside
-  the work, never a wall in front of it.
+  the work, never a wall in front of it. Its identity label reads
+  `General · <Profile>` so ordinary browsing is never mistaken for a Project.
 - **Import offered / declined** — declining is permanent and silent; the offer
   does not reappear on later launches.
 - **Data-type selection** — each type is listed with what it means and its

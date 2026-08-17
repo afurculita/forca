@@ -35,7 +35,7 @@ of that action obvious before anything is written.
 | Trigger | A person opens Project Knowledge, searches within an active Project, invokes a knowledge-aware command, chooses **Keep in Project**, or follows a Knowledge Inbox/receipt link. |
 | Visible content | Project name/objective; query and filters; result type/status; source, actor/Run, confidence/freshness, expiry/supersession where present; selected count; and review-needed/automation status. |
 | Allowed actions | Search/browse; open source/provenance; explicitly keep a source/selection; save a note; propose/edit/accept/reject/supersede a knowledge statement; select existing records for a bounded Run or destination plan; where supported, open the selected Project's local Vault; pause a named automation; open exact receipt/recovery. |
-| Identity and route | Project and Profile remain separately legible. Opening Knowledge never changes a Profile, Browser Context, RoutePlan, provider Binding, or current page. |
+| Identity and route | Project, named space, and backing Profile remain separately legible. Opening Knowledge never changes a Window's space/Profile, Browser Context, RoutePlan, provider Binding, or current page. |
 | Preserved data | Existing Project records and receipts are Runtime-owned. Query, filters, scroll position, and unopened result panels are local View state. Rebuildable index state is never the only copy of knowledge. |
 | Durable owner | Runtime writes Resources, Memory, relationships, receipts, and policy records. Browser core owns presentation and validates any browser target/permission needed for a capture. |
 | Recovery / next state | `no Project → Project Home`; `empty → explicit keep/note`; `indexing/unavailable → retain confirmed data + retry/repair`; `proposal → review`; `duplicate/conflict/stale → inspect or resolve`; `Run context → source/grant review`. |
@@ -113,8 +113,8 @@ return a bounded Run/result rather than becoming background authority.
 - Provider Project/Thread binding does not grant automatic transcript import,
   provider continuation, or Knowledge population. Any provider use follows
   Connection → Binding → Run Grant when needed.
-- Project Knowledge never creates a Profile Binding, transfers cookies or
-  credentials, or treats a Profile preference as evidence about the Project.
+- Project Knowledge never creates an origin-to-space rule, transfers cookies
+  or credentials, or treats a Profile preference as evidence about the Project.
 - This page is a native Browser presentation of shared Project semantics. It
   does not give the Browser a second Project database or loosen Runtime policy.
 - Organization/Team Knowledge Domains are later collaboration sources, not a

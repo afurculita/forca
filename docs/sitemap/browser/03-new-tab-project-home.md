@@ -12,17 +12,17 @@ phase: 5
 The native Project Home: create or select a Project, see its objective,
 Resources, and Working Sets, and re-enter it. This is the browser's counterpart
 to the extension's New Tab surface, with one structural difference — activating
-a Project here can resolve a Browser Context and Profile, which the extension
-can only approximate.
+a Project here resolves or creates a named Browser Context/space whose backing
+Profile is visible, which the extension can only approximate.
 
 ## State brief
 
 | Concern | Contract |
 | --- | --- |
 | Trigger | A new tab opens, or the person navigates to Project Home from the sidebar or command bar. |
-| Visible content | Project list with title, objective, safe Resource/Working Set counts, and recent Thread summary where present; each Project's resolved Profile when it has a binding; explicit provider Project Binding health where present; recent and favourite Projects first; Runtime health when degraded. |
+| Visible content | Project list with title, objective, safe Resource/Working Set counts, and recent Thread summary where present; each Project's last-active or default named space and backing Profile when one exists; explicit provider Project Binding health where present; recent and favourite Projects first; Runtime health when degraded. |
 | Allowed actions | Create a Project; select one; activate it; open its Working Set or a recent Thread; open a Project-bound knowledge command; where the specified-future capability is available, open its local Project Vault; connect/inspect an explicit provider Project Binding; recover a Runtime connection. |
-| Identity and route | Listing a Project reveals its default Profile Binding if one exists. **Selecting is not activating** — no Profile change, Browser Context creation, or navigation happens until the person activates. |
+| Identity and route | Listing a Project reveals its last-active/default named space when one exists. **Selecting is not activating** — no Window, Browser Context, or navigation changes until the person activates. Activation either names its destination space visibly or asks/creates one; it never inherits an ambient Profile. |
 | Preserved data | Project records are Runtime-owned and portable. Recency, favourites, and list layout are browser-local. |
 | Durable owner | Runtime owns Project creation and listing. Browser core owns the tab this renders in and any context resolved on activation. |
 | Recovery / next state | `no Projects → create → selected`; `selected → activate → 13`; `missing/archived → explain → choose another`; `Runtime unavailable → browsing still works → repair`. |
@@ -34,8 +34,9 @@ can only approximate.
   empty result. Ordinary browsing remains fully available.
 - **No Projects** — explain that a Project stores work locally and portably;
   offer one primary **Create Project** action.
-- **Project list** — recency and favourites lead; Profile is shown where bound
-  so activation holds no surprise.
+- **Project list** — recency and favourites lead; each available space is shown
+  with its backing Profile so activation holds no surprise. A Project with no
+  space says so rather than implying a default identity.
 - **Selected** — visible selection with no side effect on identity or
   navigation.
 - **Create pending / created** — validate title and objective locally, show
@@ -49,7 +50,8 @@ can only approximate.
   Artifact body can receive a Runtime receipt, while semantic/protected/
   concurrent/move/delete/invalid
   changes take their review, conflict, or recovery route. It neither exports,
-  mirrors, imports, connects a peer, nor changes the selected Profile.
+  mirrors, imports, connects a peer, nor changes the current Window's space or
+  backing Profile.
 - **Missing or archived** — the entry explains itself and requires an explicit
   new choice rather than substituting a replacement.
 
@@ -65,9 +67,10 @@ selected sources, then routes to Source Tray and Run Grant rather than starting
 a Run. The same Project may open the knowledge-aware command route
 ([07](07-knowledge-aware-command-box.md)) for local recall or a typed change
 draft; it still cannot infer context or invoke a model just because a Project
-row is focused. Project Home does not switch Profile on its own — that belongs to activation
-([13](13-project-activation-and-browser-context.md)) and, where identity
-changes, to the announcement contract
+row is focused. Project Home does not switch Profile on its own — activation
+opens or focuses a named-space Window through
+([13](13-project-activation-and-browser-context.md)) and, where the resolver
+chooses an identity-relevant destination, through the announcement contract
 ([23](23-cross-profile-announcement-and-undo.md)).
 
 The specified-future **Open Project Vault** entry opens the canonical local
@@ -105,7 +108,7 @@ See [_challenges.md](_challenges.md).
 >
 > **Layout.** Render inside the winning shell from Round 1. Show the Project
 > list with objective and safe counts, recency and favourites leading, and the
-> Profile shown where a Project is bound.
+> named space plus backing Profile shown where a Project has one.
 >
 > **Content.** 0 Projects, 3 Projects, and 20 Projects. Include one archived
 > and one missing Project. Show the five attention icon states — `○ quiet`,
@@ -118,9 +121,10 @@ See [_challenges.md](_challenges.md).
 > **Variations.** One variation per **B4** option. For each, show the empty
 > state and the 20-Project state — the two cases that break list designs.
 >
-> **Must hold.** Selecting is not activating: no Profile change, Context
-> creation, or navigation happens on selection. A missing Project never
-> auto-substitutes a replacement. Ordinary browsing is one keystroke away.
+> **Must hold.** Selecting is not activating: no Window, Context, or navigation
+> changes on selection. Activation never inherits a hidden Profile. A missing
+> Project never auto-substitutes a replacement. Ordinary browsing is one
+> keystroke away.
 
 ## Contract links
 

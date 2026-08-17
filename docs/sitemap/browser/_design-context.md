@@ -18,9 +18,9 @@ the same local Runtime.
 The promise is narrower than it sounds:
 
 ```text
-normal browsing stays normal → the active Project and Profile are always
-legible → every navigation resolves a visible route → an identity change is
-never silent
+normal browsing stays normal → the active named space and its backing Profile
+are always legible → every executable navigation resolves a visible route → a
+resolver-selected identity destination is never silent
 ```
 
 The Browser also natively carries every shared Project workflow the extension
@@ -63,7 +63,7 @@ lifecycle.
 | Area | Current design boundary |
 | --- | --- |
 | Browser shell | Phase 5: ordinary browser quality proven behind a typed `BrowserHost` before any Chromium distribution investment. |
-| Context activation | Delivery seq 1: default Profile inheritance, visible Project/Profile chrome, Browser Context lifecycle, Profile Binding data model. |
+| Context activation | Delivery seq 1: explicit first-space creation, visible space/Profile chrome, Browser Context lifecycle, and local origin-to-space rules. |
 | Safe routing | Delivery seq 2: pre-navigation RoutePlan, external-link handoff, Window Glance, conflict prompt, rationale, local activity and undo. |
 | Identity management | Delivery seq 3: Profile groups, migration assistant, binding manager, optional default-browser onboarding. |
 | Provider Projects and Threads | Phase 4 establishes explicit provider bindings; Phase 5 makes their conversation Resources tab-capable in the native browser. No consumer two-way sync is assumed. |
@@ -83,6 +83,10 @@ lifecycle.
   credentials or storage.
 - **Browser Context** — the concrete container a navigation runs in.
   Profile-backed for a person; disposable or restricted for a Run.
+- **Browsing space** — the user-visible, named persistent Browser Context. A
+  Project space has a Project association; a General space does not. It
+  organizes Windows and routing but inherits, never partitions, all backing
+  Profile state.
 - **View** — the tab, split, window, or Glance you are looking at. Device-local.
 - **Thread** — a durable `conversation` Resource. When open, it occupies an
   ordinary browser tab/View; provider Project and Profile remain separate
@@ -100,17 +104,18 @@ lifecycle.
 - **Destination Binding** — explicit external export, mirror, or import target
   with a scope, adapter/mapping, fidelity plan, receipt, and recovery. It is
   not a Profile/account, provider Project Binding, or canonical store.
-- **Profile Binding** — device-local policy associating a Project (or an origin
-  rule inside one) with a local Profile. Opaque references only.
-- **RoutePlan** — the resolved Project + Binding + Context + placement +
-  rationale for one navigation.
+- **Origin-to-space rule** — device-local policy associating a Project/origin
+  with a named local Browser Context. It contains opaque local references only
+  and never owns Profile storage.
+- **RoutePlan** — the resolved destination Context + placement + rationale for
+  one executable navigation. Project and Profile are derived from that Context.
 - **Glance** — a temporary browser-host-local View for a provisional link.
   Inline or Window. Not a Scratch Project, Resource, or durable write.
 - **Run** — bounded work with a grant, receipts, and reviewable output.
 
-Never call a Profile a workspace, a Glance a tab, a Browser Context a Project,
-a Thread merely a tab, or a saved route a rule the user did not see before it
-was saved.
+Never call a Profile a workspace, a space an identity or storage partition, a
+Glance a tab, a Browser Context a Project, a Thread merely a tab, or a saved
+route a rule the user did not see before it was saved.
 
 ## Authority and write posture
 
@@ -140,11 +145,13 @@ have different recoveries and must never share one message.
 
 ## Interaction and accessibility floor
 
-- Identity before consequence: the active Project and Profile are visible
-  before any sign-in, permission prompt, credential use, or Run lease.
-- Name and icon, never color alone, for Project and Profile identity.
-- Every non-default route shows its rationale; every automatic cross-Profile
-  route has an activity entry and an undo for the current navigation.
+- Identity before consequence: the active named space and backing Profile are
+  visible before any sign-in, permission prompt, credential use, or Run lease.
+- Every space label includes its backing Profile in text; name and icon, never
+  colour alone, carry identity.
+- A deliberate named-space selection is silent. A resolver-selected route has
+  a rationale, and a resolver-selected cross-Profile route has an activity
+  entry and undo for the current navigation.
 - Ordinary browsing needs zero pickers. A picker appears when identity is at
   stake, not when work context changes.
 - Keyboard-first: switching, routing decisions, Glance promotion, and lease

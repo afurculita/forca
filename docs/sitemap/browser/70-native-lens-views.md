@@ -23,7 +23,7 @@ Dunton Browser).
 | Trigger | The person invokes **Read with Dunton** on a supported active document. |
 | Visible content | The rendered Lens View, the source origin, and a persistent **Return to original**. Source anchors are visible on every generated item. |
 | Allowed actions | Read; navigate by anchor; adjust reader density and theme; open in split; return to original; explicitly capture material into a Project. |
-| Identity and route | The Lens renders inside the existing Browser Context under the existing Profile. A Lens can never use visual adaptation to bypass a navigation, permission, or Profile decision. |
+| Identity and route | The Lens renders inside the existing Window's Browser Context and named space under its backing Profile. A Lens can never use visual adaptation to bypass a navigation, permission, or Profile decision. |
 | Preserved data | The `LensPageProjection` is ephemeral, host-local, tagged `untrusted_web_content`, and discarded on navigation or close. Reader density, theme, and default-use settings are **Profile-local preferences**, never portable Project state. |
 | Durable owner | The Runtime authorizes `browser.read_visible` for one exact document and records the receipt; browser core owns the View. `authority` is `both`. |
 | Recovery / next state | `invoke → authorized → projection → rendered`; `navigate or close → projection discarded`; `denied → explain the route sensitivity`; `extractor mismatch → fall back to the original, never to a partial render`. |
@@ -37,7 +37,8 @@ Dunton Browser).
   receipt recording origin, route sensitivity, duration, and actor.
 - **Rendered, reversible** — **Return to original** is always one action away.
 - **Split Lens** — the browser's native advantage: source and Lens side by
-  side ([15](15-splits-and-layout.md)), both labelled with their identity.
+  side ([15](15-splits-and-layout.md)) in the same Window/context, both
+  labelled with their named space and backing Profile.
 - **Anchored** — every generated item that summarizes or rearranges source
   material retains an anchor resolving back to the original section, comment,
   citation, or timestamp.

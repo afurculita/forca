@@ -82,7 +82,8 @@ Normalizes status, messages, tools, permissions, file changes, artifacts, checkp
 - Privileged browser services.
 - Native Runtime through typed IPC.
 - One packaged browser/Runtime installation; no Native Messaging pairing.
-- First-class Project/profile/view integration.
+- First-class Project/named-space/Profile/View integration, with Profile
+  isolation and identity-stable Windows.
 
 ### Collaborative mode
 

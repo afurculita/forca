@@ -16,6 +16,12 @@ Use four distinct primitives:
 - View: device/window spatial state.
 - Run: bounded execution branch.
 
+**Clarification (2026-08-17):** A named browsing space is not a fifth
+primitive. It is the user-visible local form of one persistent,
+Profile-backed Browser Context under [ADR-0012](ADR-0012-profile-bound-browser-contexts-and-routing.md).
+It organizes identity-stable Windows and inherits its backing Profile's state;
+it never becomes portable Project state or a new security boundary.
+
 ## Consequences
 
 ### Positive

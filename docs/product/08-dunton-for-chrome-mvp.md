@@ -135,9 +135,10 @@ future Run, never authority to request capabilities or modify a Project.
 ## Boundary with Dunton Browser
 
 The extension may map a Project to a Chrome window and later a tab group as a
-convenience. It cannot guarantee native routing, profile/container isolation,
-pop-up handling, download/history attribution, reliable split views, or an
-isolated browser Run. Those are Dunton Browser features.
+convenience. It cannot guarantee native routing, Profile isolation,
+named-space/Window containment, pop-up handling, download/history attribution,
+reliable split views, or an isolated browser Run. Those are Dunton Browser
+features.
 
 The extension is intentionally a good companion even after a user switches to
 Dunton Browser: it supports teams or devices that must remain on managed Chrome

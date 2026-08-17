@@ -20,9 +20,9 @@ consequence of trust already earned, not a growth prompt.
 | Concern | Contract |
 | --- | --- |
 | Trigger | The person has experienced routing — external links resolved, at least one route explained or corrected — and opens settings, or accepts a single non-blocking offer. |
-| Visible content | What changes when Dunton is default: OS and protocol links use the same RoutePlan rules and never silently open in an arbitrary signed-in Profile. The current default browser is named. |
+| Visible content | What changes when Dunton is default: OS and protocol links use the same RoutePlan rules and never silently open in an arbitrary signed-in Profile. The current default browser and the named browsing-space fallback are stated. |
 | Allowed actions | Set as default; decline; revert at any later time; open the route-rule manager to inspect what would apply. |
-| Identity and route | Once default, OS and protocol links resolve through the same seven-tier resolver as any other navigation, with the same Profile-safety rules. The fallback for an unresolved external link is a Window Glance in the current Profile. |
+| Identity and route | Once default, OS and protocol links resolve through the same seven-tier resolver as any other navigation, with the same Profile-safety rules. The fallback for an unruled external link is a Window Glance in the current or last-active Profile's **General** browsing space; it never infers a Project. |
 | Preserved data | Nothing. This setting is browser-local and writes no Project or Profile state. |
 | Durable owner | The operating system owns the registration; browser core owns the request and the reversal. |
 | Recovery / next state | `offered → set → confirmed by OS`; `offered → declined → never blocking again`; `set → reverted → OS default restored`. An OS-level refusal or an unsupported platform is stated plainly, not retried silently. |
@@ -52,6 +52,12 @@ widens Dunton's capability: it changes which application receives a link, not
 what that link is allowed to do. Dunton for Chrome must never imply it can do
 this ([product/09](../../product/09-browser-contexts-and-routing.md) §
 Dunton for Chrome boundary).
+
+The default-browser offer must not imply that a Project owns a Profile or that
+a named browsing space is a storage partition. A space organizes one or more
+identity-stable Windows; its backing Profile remains the identity and storage
+boundary. The handoff explanation names the target space and its backing
+Profile when a saved rule applies.
 
 ## UX laws
 
@@ -83,7 +89,8 @@ See [_challenges.md](_challenges.md).
 >
 > **Content.** Name the current default browser. State the actual consequence
 > in one sentence: OS and protocol links will resolve through the same route
-> rules, and will never silently open in an arbitrary signed-in Profile.
+> rules; without a saved choice, they open in this Profile's General space, not
+> in an inferred Project.
 >
 > **Audience.** Someone who has been asked to change their default browser many
 > times and has learned to dismiss the ask reflexively.

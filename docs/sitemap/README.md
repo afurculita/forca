@@ -8,7 +8,7 @@ a per-surface tree rather than a `surface:`-tagged flat folder
 | Surface | Folder | Scope |
 | --- | --- | --- |
 | Dunton for Chrome | [extension/](extension/) | MV3 host: HUD overlay, side panel, New Tab Project Home, explicit capture, Project Knowledge, Working Set restore, Desktop pairing, and later shared command-style knowledge intent, Runtime-owned portable export/Destination Binding handoff, plus governed Organization/Team Knowledge Links. |
-| Dunton Browser | [browser/](browser/) | First-party Chromium host: browser chrome, Profiles, Browser Contexts, pre-navigation routing, a native Project workbench and Knowledge Library, a knowledge-aware command box, portable export and richer destination-plan/recovery UI, later Organization/Team Knowledge Domain review, first-class LLM conversation tabs, explicit provider Project bindings, Glance, leases, native Lens Views. |
+| Dunton Browser | [browser/](browser/) | First-party Chromium host: named browsing spaces backed by Profiles, identity-stable Windows, pre-navigation routing, a native Project workbench and Knowledge Library, a knowledge-aware command box, portable export and richer destination-plan/recovery UI, later Organization/Team Knowledge Domain review, first-class LLM conversation tabs, explicit provider Project bindings, Glance, leases, native Lens Views. |
 
 ## Why the surfaces cannot share one contract
 
@@ -30,6 +30,13 @@ contract has no pre-navigation step and no `profile`, `browser_context`,
 `route_plan`, `placement`, `binding`, or `lease` field. Dunton Browser owns
 navigation, and pre-navigation route resolution is its central promise
 ([ADR-0012](../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md)).
+
+For Dunton Browser, a persistent Profile-backed Browser Context is surfaced as
+a named browsing space. Profiles isolate storage and identity; spaces organize
+Project/ordinary browsing and route destination. Each human Browser Window is
+immutably bound to one named space, so tabs, splits, and Inline Glances cannot
+mix contexts. The browser sitemap, not the extension sitemap, defines that
+contract and its Profile-loss recovery behavior.
 
 Each folder therefore carries its own `state-contract.md` and its own
 `_design-context.md`. The two design contexts give **opposite** instructions

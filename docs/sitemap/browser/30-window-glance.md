@@ -20,9 +20,9 @@ presentations ([Glance charter](../../features/glance/README.md) § In scope).
 | Concern | Contract |
 | --- | --- |
 | Trigger | An external application, OS/protocol event, or global quick lookup opens a link and the resolved route is safe ([22](22-external-link-handoff.md)). |
-| Visible content | A real browser window, compact: clear origin and URL, navigation controls, close, promote, and the resolved Project/Profile with route rationale. |
-| Allowed actions | Read; navigate within it; close; promote to a normal View or split; archive on close; create a narrowly scoped remembered route after seeing the effect. |
-| Identity and route | Default is the current Profile. A saved explicit compatible rule may choose another Project/Profile; an inferred route may not. A Glance is never a way to bypass a Profile conflict or skip a route explanation. |
+| Visible content | A real browser window, compact: clear origin and URL, navigation controls, close, promote, and its resolved named browsing space with the backing Profile label. Show route rationale only when the resolver, rather than the person, chose the destination. |
+| Allowed actions | Read; navigate within it; close; promote to a normal View or same-space split; archive on close; create a narrowly scoped remembered route after seeing the effect. |
+| Identity and route | Browser Core resolves one target `contextId` before creating the Window. The Glance Window is bound to that named space for its lifetime. A saved explicit rule may target another named space; an unruled external event uses the selected Profile's General space or asks, never an inferred Project. A Glance is never a way to bypass a Profile conflict or skip a resolver-selected route explanation. |
 | Preserved data | Nothing durable. Closing does **not** capture a Resource, classify the page, or write portable Project state. |
 | Durable owner | Browser core owns the Glance View, its window, and its lifecycle. |
 | Recovery / next state | `open → close → return to source application`; `open → promote → 32`; `open → close → 34 archive`; `duplicate URL → foreground the existing window`. |
@@ -34,24 +34,30 @@ presentations ([Glance charter](../../features/glance/README.md) § In scope).
   clearly marked as temporary.
 - **Main workspace untouched** — the person's Working Set is not joined,
   reordered, or foregrounded by default. This is the whole point.
-- **Route explained** — origin, resolved Project/Profile, rationale, and
-  whether the route was one-time or remembered.
-- **Navigated within** — following links inside a Glance stays inside it;
-  ordinary URL validation, permission, download, and phishing safeguards apply
-  unchanged.
+- **Route explained when needed** — an unchosen route names its destination
+  space, backing Profile, rationale, and whether it was one-time or remembered.
+  A direct control already labelled with that exact named space is silent.
+- **Navigated within** — following links inside a Glance stays inside it and
+  therefore in the same exact space; ordinary URL validation, permission,
+  download, and phishing safeguards apply unchanged.
 - **Closed, untouched** — immediate return to the source context, no prompt.
 - **Closed, interactive** — safeguards apply ([33](33-glance-close-safeguards.md)).
-- **Promoted** — becomes a normal View or split ([32](32-glance-promotion.md)).
+- **Promoted** — becomes a normal View or split in the same space
+  ([32](32-glance-promotion.md)). A request for another space opens a fresh
+  destination Window instead.
 - **Overflow** — early releases may cap concurrent Glance windows with a clear
   overflow behavior ([35](35-glance-duplicates-and-overflow.md)).
 
 ## Boundaries
 
 A Glance is a browser-host View, not a Scratch Project, a Resource, a second
-Project type, or portable DPPS state. It never copies cookies, credentials,
-sessions, or storage between Profiles. No AI summary, automatic classification,
-or automatic promotion happens because a Glance opened. Dunton for Chrome
-cannot claim native Window Glance behavior.
+Project type, or portable DPPS state. Its Window has one immutable Browser
+Context and cannot host tabs, panes, or Glances from another space. A space
+inherits all storage from its backing Profile; it does **not** isolate its own
+cookies, credentials, sessions, extension data, or history from another space
+on that same Profile. It never copies any of that state between Profiles. No
+AI summary, automatic classification, or automatic promotion happens because a
+Glance opened. Dunton for Chrome cannot claim native Window Glance behavior.
 
 ## UX laws
 
@@ -70,8 +76,8 @@ cannot claim native Window Glance behavior.
 - **B7 — window glance geometry** (primary, configurable): compact centered vs
   corner-docked vs cursor-anchored vs full-height side.
 - **B9 — promotion affordance**: promotion is reachable from here.
-- **B15 — theme**: a Glance in a different Profile than the main window is a
-  strong test of Profile expression.
+- **B15 — theme**: a Glance in another Profile is a separate identity-stable
+  Window and a strong test of Profile expression.
 
 See [_challenges.md](_challenges.md).
 
@@ -84,9 +90,10 @@ See [_challenges.md](_challenges.md).
 > scale. The judgement being made is spatial: does this disturb the person?
 >
 > **Content.** A real article link opened from chat. Show the chrome: origin and
-> full URL, navigation, close, promote, resolved Project/Profile, and route
-> rationale. Also render a Glance running in a **different Profile** from the
-> main window, and a Glance whose route was remembered rather than one-time.
+> full URL, navigation, close, promote, its named space and backing Profile,
+> and route rationale when it was resolver-selected. Also render a Glance
+> running in a **different Profile** from the main window as a separate Window,
+> and a Glance whose route was remembered rather than one-time.
 >
 > **Audience.** Someone who opens 30 links a day from other applications and
 > currently accumulates them all as tabs they will never close.
@@ -95,9 +102,10 @@ See [_challenges.md](_challenges.md).
 > just opened; mid-read; and the moment before promotion.
 >
 > **Must hold.** Reads as temporary. Does not foreground the main workspace.
-> Origin always visible. Closing creates nothing — no Resource, no
-> classification, no Project write. Full ordinary navigation security; a Glance
-> never gets a stronger principal.
+> Origin, named space, and backing Profile are visible. The Window cannot mix
+> spaces. Closing creates nothing — no Resource, no classification, no Project
+> write. Full ordinary navigation security; a Glance never gets a stronger
+> principal.
 
 ## Contract links
 

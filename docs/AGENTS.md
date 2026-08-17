@@ -8,7 +8,10 @@ interaction decisions; do not treat it as a one-time read.
 
 ## Priorities
 
-1. Preserve the distinction between **Profile**, **Project**, **View**, and **Run**.
+1. Preserve the distinction between **Profile**, **Project**, **View**, and
+   **Run**. In Dunton Browser, a named browsing space is a local projection of
+   one persistent Profile-backed Browser Context—not a fifth portable primitive
+   or a new storage boundary.
 2. Treat the local portable Project as canonical; provider objects are bindings or projections.
 3. Keep durable data in documented, inspectable formats.
 4. Separate local read access, local write access, execution, credential use, and cloud egress.

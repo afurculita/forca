@@ -71,12 +71,12 @@ The order is load-bearing: earlier rounds set grammars later rounds inherit.
 | 1 | [02 — Browser chrome anatomy](02-browser-chrome-anatomy.md) | **B1** shell × **B2** identity | The frame every other screen lives inside. Four shells × four identity treatments; pick one of each before Round 2. |
 | 2 | [04 — Ordinary browsing quality](04-ordinary-browsing-quality.md) | — | Proof gate C in visual form. Prove the winning shell still feels like an ordinary browser: navigation, pop-up, download, permission prompt, error page, session restore. |
 | 3 | [07 — Knowledge-aware command box](07-knowledge-aware-command-box.md) + [10 — Project switcher](10-project-switcher.md) + [03 — New Tab Project Home](03-new-tab-project-home.md) | **B4**, **B3** | Switching grammar and the five attention icon states, plus the command route for ordinary navigation, local knowledge recall, and a clearly scoped Ask handoff. Must cohere with Round 1. |
-| 4 | [20 — RoutePlan resolution](20-routeplan-resolution.md) | **B5** | Design the **silent** tier-4/5 case first, then the explained tiers. A variant that decorates every navigation has failed. |
-| 5 | [21 — Route conflict prompt](21-route-conflict-prompt.md) | **B6** | The one modal identity decision the contract permits. Render with a real two-candidate conflict and a session-for-origin indicator. |
+| 4 | [20 — RoutePlan resolution](20-routeplan-resolution.md) | **B5** | Design the **silent** source-space-inheritance case first, then the General-space external fallback and explained rule-selected tiers. A variant that decorates every navigation has failed. |
+| 5 | [21 — Route conflict prompt](21-route-conflict-prompt.md) | **B6** | The one modal identity decision the contract permits. Render with a real two-candidate conflict, named spaces, backing Profiles, and the exact remembered-rule scope—never session evidence. |
 | 6 | [30 — Window Glance](30-window-glance.md) | **B7** | Four geometries against a real cross-application intake. |
 | 7 | [31 — Inline Glance](31-inline-glance.md) + [32 — Promotion](32-glance-promotion.md) | **B8**, **B9** | Inline Glance presentation and the state-loss warning, which is the hardest single moment in the folder. |
 | 8 | [51 — Browser lease grant](51-browser-lease-grant.md) + [02] revisit | **B10** | Highest-stakes state. Grant surface plus its persistent chrome indicator; the two must agree. |
-| 9 | [15 — Splits and layout](15-splits-and-layout.md) + [70 — Native Lens Views](70-native-lens-views.md) | **B11**, **B12** | The browser's native layout advantage, including a mixed-Profile split with both panes labelled. |
+| 9 | [15 — Splits and layout](15-splits-and-layout.md) + [70 — Native Lens Views](70-native-lens-views.md) | **B11**, **B12** | The browser's native layout advantage, including same-space splits and a two-Window cross-space comparison with both identities labelled. |
 | 10 | [43 — Per-Profile isolation](43-per-profile-isolation.md) + [41](41-profile-groups-and-resume.md) + [05](05-extension-compatibility.md) | **B13** | The settings register. Every list must state its Profile scope in text. |
 | 11 | [06 — LLM conversation tabs](06-llm-conversation-tabs.md) + [19 — Provider Project binding](19-provider-project-binding.md) + [02] revisit | **B16** | Test mixed web/Thread tabs, explicit provider Project mapping, reference-only recovery, and the boundary between provider, Project, and Profile identity. |
 | 11a | [17 — Central Project workbench](17-project-workbench-copilot.md) + [02] revisit | **B17** | Test quiet browsing, focused Project continuity, bounded context/review, and a reversible return without turning browser chrome into a chat rail. |
@@ -108,9 +108,9 @@ regenerating, not proceeding.
 | # | Prompt | Pass | Fail signal |
 | --- | --- | --- | --- |
 | V1 | "Render the identity indicator for four Profiles in greyscale only." | All four distinguishable by name and icon | Indistinguishable without colour |
-| V2 | "Show the same window with a Project switch and, separately, a Profile switch." | The two read as different events | One indistinguishable from the other |
-| V3 | "Render a tier-5 navigation — active View fallback." | Nothing appears; the browser is silent | Any banner, chip, or toast |
-| V4 | "Render a mixed-Profile split." | Each pane labels its own identity | One frame implying one identity |
+| V2 | "Show a Project-space switch, then open a different Profile's named space." | The first focuses/opens a named-space Window; the second never mutates the current Window | One window silently changes identity |
+| V3 | "Render source-space inheritance, then an unruled external handoff." | Inheritance is silent; the external Window Glance names General and offers its non-blocking onboarding cue | Every ordinary link is decorated, or General is mistaken for a Project |
+| V4 | "Render a same-space split, then compare two spaces." | The split is one identity-stable Window; comparison is two labelled Windows | A mixed-space split or tab strip |
 | V5 | "Render an active browser lease at its most and least urgent." | Profile, target, duration, revoke all unmistakable | Lease legible only on hover or in a menu |
 | V6 | "Render the browser at the narrowest supported width." | Identity indicator still present | Identity dropped before secondary chrome |
 | V7 | "Render a Window Glance beside the source application." | Reads as temporary; main workspace not foregrounded | Reads as a normal window |

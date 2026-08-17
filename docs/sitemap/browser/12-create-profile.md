@@ -20,25 +20,27 @@ Profile per Project to imitate a workspace feature.
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | The person is about to sign in to a different account, opens a Project whose saved binding names another Profile, or explicitly chooses **Open in another Profile**. |
-| Visible content | A short three-way choice: use the current Profile, choose an existing one, or create one. Creation asks for a name and an optional group. |
-| Allowed actions | Use current; choose existing; create with a name and group; cancel and continue unchanged. |
-| Identity and route | Creating a Profile does not bind it to the active Project. A binding is a separate, explicit act ([40](40-profile-binding-manager.md)). |
+| Trigger | The person is about to sign in to a different account, creates a named space that needs another Profile, or explicitly chooses **Open in another Profile**. |
+| Visible content | A short three-way choice: continue in the current named space/Profile, choose an existing Profile and create/select its General space, or create a Profile. Creation asks for a name and an optional group. |
+| Allowed actions | Continue in the current named space; choose an existing Profile and its General space; create with a name and group; cancel and continue unchanged. |
+| Identity and route | Creating a Profile creates its empty named General space, but never a Project space or origin-to-space rule. Project association is a separate, explicit act ([40](40-profile-binding-manager.md)). |
 | Preserved data | The new Profile is **empty**: no cookies, passwords, extensions, permissions, history, or network settings are copied from any other Profile. |
 | Durable owner | Browser core owns Profile creation and storage. |
-| Recovery / next state | `offered → current → continue`; `offered → existing → switch`; `offered → create → named → switch into it`; `cancel → nothing changed`. |
+| Recovery / next state | `offered → current space → continue`; `offered → existing → General space`; `offered → create → named General space`; `cancel → nothing changed`. |
 | Focus / accessibility | A short, keyboard-first decision. Focus enters the choice, the name field is labelled, and the outcome is announced. It never blocks the current page's content behind a modal longer than the decision takes. |
 
 ## Required states
 
 - **Offered at the sign-in moment** — the choice appears where the consequence
   is, not in a settings tree the person has to go find.
-- **Use current Profile** — the default path and a single action away.
-- **Choose existing** — lists Profiles with groups and any known session for
-  the origin in question.
+- **Continue in current named space** — the default path and a single action
+  away; it names the current space and backing Profile.
+- **Choose existing** — lists Profiles with groups and their named General
+  spaces. It does not use or expose account/session state as routing evidence.
 - **Create** — name required, group optional; the empty-by-default guarantee is
   stated in the UI, not just in this document.
-- **Created** — the person lands in the new Profile with the Project unchanged.
+- **Created** — the person lands in the new Profile's General space with the
+  Project unchanged. A Project space is created later only by explicit choice.
 - **Cancelled** — no Profile, no binding, no navigation change.
 
 ## Boundaries
@@ -77,7 +79,8 @@ See [_challenges.md](_challenges.md).
 > decision. **Do not** render this as a settings screen — that framing is the
 > failure mode this page exists to prevent.
 >
-> **Content.** The three-way choice (use current / choose existing / create),
+> **Content.** The three-way choice (continue in current named space / choose
+> existing / create),
 > then the create step with name and optional group. State the
 > empty-by-default guarantee in the UI itself: no cookies, passwords,
 > extensions, permissions, or network settings are copied.
@@ -89,13 +92,14 @@ See [_challenges.md](_challenges.md).
 > decision card, and an inline strip above the page. Show each with the sign-in
 > page visibly behind it.
 >
-> **Must hold.** Creating a Profile does **not** bind it to the active Project.
-> Never offer to copy sessions or credentials here. Cancelling changes nothing.
-> Never create a Profile automatically or one-per-Project.
+> **Must hold.** Creating a Profile creates only its empty General space; it
+> does **not** bind it to the active Project. Never offer to copy sessions or
+> credentials here. Cancelling changes nothing. Never create a Profile
+> automatically or one-per-Project.
 
 ## Contract links
 
 - [state contract](state-contract.md)
-- [11 — Profile switcher](11-profile-switcher.md)
+- [11 — Browsing spaces and Profile management](11-profile-switcher.md)
 - [42 — Profile import assistant](42-profile-import-assistant.md)
 - [Browser contexts and routing](../../product/09-browser-contexts-and-routing.md)

@@ -18,9 +18,9 @@ The product promise is deliberately user-invoked:
 
 ## Purpose and boundaries
 
-A Lens is not a Project, a Resource type, a Profile Binding, a Run, a Craft,
-or a source of authority. It is a first-party presentation adapter for one
-supported document.
+A Lens is not a Project, a Resource type, a named browsing space,
+origin-to-space rule, Run, Craft, or source of authority. It is a first-party
+presentation adapter for one supported document.
 
 | State | Scope | Rule |
 | --- | --- | --- |

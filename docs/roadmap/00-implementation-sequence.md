@@ -137,8 +137,9 @@ build a generic Codex/Git-worktree platform first.
 
 Only after Sweep proves the selected-source, citation, egress, and review
 loop, add a first-party-only visual and navigational layer for supported public
-pages. A Lens is a host-local View capability—not a Project, Profile Binding,
-Run, or Craft—and it never becomes ambient page understanding.
+pages. A Lens is a host-local View capability—not a Project, named browsing
+space, origin-to-space rule, Run, or Craft—and it never becomes ambient page
+understanding.
 
 - Add a Runtime-authorized `browser.read_visible` operation for one exact,
   active document, with origin, route sensitivity, duration, and audit receipt.
@@ -192,9 +193,10 @@ contract, or widen the Chrome MVP's permissions.
 - Exercise ordinary browser quality: tabs, omnibox, navigation/pop-ups,
   downloads, history, permissions, multiple Profiles, and extension
   compatibility assumptions.
-- Then add explicit Profile Binding, safe route planning, native splits,
-  Project-aware history, and Working Sets. A Project must never silently become
-  a browser Profile or storage partition.
+- Then add named browsing spaces, origin-to-space rules, identity-stable
+  Windows/splits, safe route planning, Project-aware history, and Working
+  Sets. Prove that Profiles isolate storage while spaces organize routing; a
+  Project must never silently become a browser Profile or storage partition.
 
 ## Phase 6 — Browser Runs and bounded automation
 

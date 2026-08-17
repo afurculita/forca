@@ -25,7 +25,7 @@ This folder captures the product brainstorming, architectural decisions, impleme
 11. [`features/README.md`](features/README.md) — dependency-ordered implementation work.
 12. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
 13. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
-14. [`product/09-browser-contexts-and-routing.md`](product/09-browser-contexts-and-routing.md) — proposed browser-only Profile Binding, context, and safe link-routing experience.
+14. [`product/09-browser-contexts-and-routing.md`](product/09-browser-contexts-and-routing.md) — proposed browser-only named browsing spaces, Profile isolation, identity-stable Windows, and safe link-routing experience.
 15. [`features/glance/README.md`](features/glance/README.md) — proposed browser-only temporary live-link handoff, promotion, and archive behavior.
 16. [`product/10-outcome-led-project-home.md`](product/10-outcome-led-project-home.md) — outcome-led work products, Forgehouse, and the simple vocabulary for sharing and experiments.
 17. [`architecture/09-project-composition.md`](architecture/09-project-composition.md) — explicit Project Shares, Outposts, and Change Sets.

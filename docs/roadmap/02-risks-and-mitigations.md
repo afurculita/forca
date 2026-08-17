@@ -5,15 +5,15 @@ surface: platform
 # Risks and mitigations
 
 | Risk | Mitigation |
-|---|---|
+| --- | --- |
 | Browser maintenance overwhelms product work | Extension-first validation; stable browser-platform boundary; minimal patches; automated rebase checks |
-| Users do not understand Projects versus Profiles | Keep Profiles rare and identity-focused; make Projects the daily surface; progressive explanation |
+| Users confuse Projects, spaces, and Profiles | Keep Profiles identity-focused; make Projects the daily surface; show every named space with its backing Profile and explain that spaces organize rather than isolate |
 | Agent suggestions become noise | Event-driven Steward; intervention budgets; quiet mode; attention thresholds |
 | Local access feels invasive | Explicit roots; local-only default; inspectable indexes; separate egress capability |
 | Provider adapter churn | Version pinning; structured protocols; adapter conformance tests; provider-independent state |
 | Portability conflicts with performance | Canonical open records plus rebuildable materialized indexes |
 | Projects become permanent clutter | lifecycle, Scratch mode, completion prompts, archival, and re-entry quality metrics |
-| Automatic routing uses wrong identity | deterministic identity rules, visible profile indicator, no silent cross-profile switch |
+| Automatic routing uses wrong identity | deterministic destination-space rules, identity-stable Windows, Profile-labelled chrome, and no silent resolver-selected cross-Profile route |
 | Agent corrupts work | worktree/copy isolation, revision checks, staged writes, partial merge, backups |
 | Web prompt injection influences actions | origin-tainted data, deterministic broker, secrets outside context, explicit commits |
 | Site markup or route changes break a Lens | first-party route allowlists, versioned extractors, sanitized fixtures, visual regression, original-return fallback, and safe disable without page data |

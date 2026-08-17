@@ -20,18 +20,19 @@ funded, and this page is what that gate is measured against.
 | Concern | Contract |
 | --- | --- |
 | Trigger | Any ordinary browsing action: navigate, open a pop-up, download a file, grant a site permission, restore a session, or hit a network or certificate error. |
-| Visible content | Familiar browser affordances, plus the active Project and Profile wherever a consequence is at stake. |
+| Visible content | Familiar browser affordances, plus this Window's named Project or General space and backing Profile wherever a consequence is at stake. |
 | Allowed actions | Everything a person expects from a browser, with no Dunton-specific precondition. |
-| Identity and route | Every site permission prompt, credential use, and download names the Profile it applies to. A pop-up resolves a RoutePlan like any other navigation — pop-ups are not an exemption. |
+| Identity and route | Every site permission prompt, credential use, and download names the backing Profile it applies to. A Window has one immutable Browser Context, so its tab strip cannot mix spaces. A pop-up resolves a RoutePlan like any other navigation — pop-ups are not an exemption. When a host event supplies only a backing Profile, Browser Core uses that Profile's General space or asks. |
 | Preserved data | History, downloads, cache, cookies, service workers, and session-restore state are Profile-scoped browser storage. None of it enters a Project or DPPS without an explicit capture. |
 | Durable owner | Browser core, entirely. The Runtime is not consulted for ordinary browsing and its absence must not degrade it. |
-| Recovery / next state | Network, DNS, and certificate errors use plain language and a safe retry. A crashed tab restores without losing the Project or Profile context of its window. |
+| Recovery / next state | Network, DNS, and certificate errors use plain language and a safe retry. A crashed tab restores into its prior Window and Browser Context without losing the named space or backing Profile. |
 | Focus / accessibility | Platform-standard keyboard model, focus order, and screen-reader behavior. Dunton additions never displace a browser shortcut a person already knows. |
 
 ## Required states
 
 - **Navigation** — load, redirect, back/forward, stop, reload, and history
-  traversal behave conventionally within the resolved Browser Context.
+  traversal behave conventionally within this Window's resolved Browser
+  Context.
 - **Pop-up** — resolves a route before opening; a blocked pop-up is visible and
   recoverable, never silently dropped.
 - **Download** — names the Profile and destination; an in-progress download is
@@ -44,16 +45,19 @@ funded, and this page is what that gate is measured against.
   precondition.
 - **Error pages** — factual, actionable, and free of Dunton branding
   ceremony.
-- **Session restore** — restores tabs into their prior Profile and Browser
-  Context. A restore never silently changes identity.
+- **Session restore** — restores each Window's tabs into that Window's prior
+  Browser Context. A restore never silently changes identity or combines tabs
+  from distinct named spaces.
 - **Runtime unavailable** — every state on this page is unaffected.
 
 ## Boundaries
 
-No Project semantics are required to browse. No capture, classification,
+No Project semantics are required to browse: a Profile's named General space
+is the explicit ordinary-browsing fallback. No capture, classification,
 suggestion, or model call happens because a page loaded. Nothing here is a
 place to introduce ambient AI: the assistant surfaces are elsewhere and are
-always user-invoked.
+always user-invoked. A named space organizes Windows; it does not partition the
+Profile's history, cookies, sessions, extensions, permissions, or storage.
 
 ## UX laws
 
@@ -83,8 +87,8 @@ See [_challenges.md](_challenges.md).
 > chrome for this round — the point is that nothing new is needed.
 >
 > **Content.** Render each of: a normal page load; a blocked pop-up; a download
-> in progress and complete; a site permission prompt naming its Profile; a
-> certificate error; a DNS error; and session restore after a crash.
+> in progress and complete; a site permission prompt naming its backing
+> Profile; a certificate error; a DNS error; and session restore after a crash.
 >
 > **Audience.** A skeptical browser reviewer looking for the seams where a new
 > browser is worse than Chrome.
@@ -94,8 +98,9 @@ See [_challenges.md](_challenges.md).
 > narrowest supported width.
 >
 > **Must hold.** No Dunton branding ceremony on error pages. Every permission
-> prompt names its Profile. No ambient AI affordance anywhere in these states.
-> Every state must work with the Runtime unavailable.
+> prompt names its backing Profile. One Window contains tabs from exactly one
+> named space. No ambient AI affordance anywhere in these states. Every state
+> must work with the Runtime unavailable.
 
 ## Contract links
 

@@ -29,10 +29,10 @@ boundary).
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | A Run holding an active lease requests a browser action within its scope. |
-| Visible content | The action, its target, the Profile it runs under, and its result. Consequential actions — submit, download, upload — are individually legible, not summarized as "3 actions". |
+| Trigger | A Run holding an active lease requests a browser action within its scope, naming its originating browsing space and leased target. |
+| Visible content | The action, its target, the originating named space and any leased destination (with Browser-owned Profile label), and its result. Consequential actions — submit, download, upload — are individually legible, not summarized as "3 actions". |
 | Allowed actions | Observe; interrupt a single action; revoke the whole lease; open the resulting page or file. |
-| Identity and route | Every action runs in the leased Browser Context under the named Profile. An action targeting anything outside the lease scope is refused, not renegotiated inline. |
+| Identity and route | Every action runs in one leased Browser Context under the named target space. The Profile is derived locally by Browser Core, not supplied as agent route input. An action targeting anything outside that lease, including another Project space that shares the same Profile, is refused rather than renegotiated inline. |
 | Preserved data | Downloads land in the leased Profile's storage and are attributed to the Run. Nothing becomes a Project Resource without a separate explicit capture. |
 | Durable owner | Browser core executes and validates each command; the Runtime validates Project policy and records the receipt. `authority` is `both` for every action. |
 | Recovery / next state | `requested → validated → executed → receipt`; `out of scope → refused, logged, Run informed`; `interrupted → clean stop, partial effect named`. |
@@ -40,14 +40,15 @@ boundary).
 
 ## Required states
 
-- **Navigate** — within the leased target only; resolves a RoutePlan like any
-  other navigation.
+- **Navigate** — within the leased target only; resolves an executable
+  RoutePlan with one destination `contextId` like any other navigation.
 - **Form fill** — visible; the fields written are logged; credential fields are
   out of scope entirely.
 - **Submit** — the highest-consequence action here. Always individually
   logged, always interruptible before dispatch where the host can.
-- **Download** — attributed to the Run and the Profile; visible in
-  [61](61-project-aware-downloads.md).
+- **Download** — attributed to the Run and browser-owned destination context;
+  visible in [61](61-project-aware-downloads.md). Profile display data does not
+  become Project or Runtime metadata.
 - **Upload** — names the exact local file; never a directory, never a glob, and
   never a file the Run selected without the person's involvement.
 - **Refused** — out of scope, out of policy, or out of lease time. Refusal is
@@ -57,10 +58,12 @@ boundary).
 ## Boundaries
 
 Never exposed at any privilege: cookies, profile storage, raw credentials, a
-DevTools endpoint, or a general API that enumerates browser storage or exports a
-session. External writes always use prepare → review → execute → receipt. No
-persistent browser automation exists outside a lease, and a lease's expiry ends
-all of it.
+DevTools endpoint, Profile identifiers as Project data, or a general API that
+enumerates browser storage or exports a session. External writes always use
+prepare → review → execute → receipt. No persistent browser automation exists
+outside a lease, and a lease's expiry ends all of it. A Steward may propose a
+named-space route, but it cannot create bindings or convert a lease into
+cross-space authority.
 
 ## UX laws
 
@@ -104,9 +107,11 @@ See [_challenges.md](_challenges.md).
 >
 > **Must hold.** Consequential actions are individually legible, never
 > summarized. Credential fields are out of scope entirely. Upload is never a
-> directory or a glob. Refusal is logged and the Run is told the boundary,
-> never renegotiated inline. Never exposed at any privilege: cookies, profile
-> storage, raw credentials, DevTools.
+> directory or a glob. A request names an originating space and one leased
+> target; it cannot reach another same-Profile space by proximity. Refusal is
+> logged and the Run is told the boundary, never renegotiated inline. Never
+> exposed at any privilege: cookies, Profile storage or identifiers as Project
+> data, raw credentials, DevTools.
 
 ## Contract links
 

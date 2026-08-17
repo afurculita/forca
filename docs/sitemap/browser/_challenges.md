@@ -60,7 +60,7 @@ second tab.
 ```text
 A                      B                      C                      D
 ┌──┬────────────────┐  ┌────────────────────┐ ┌────────────────────┐ ┌────────────────────┐
-│Pr│                │  │ ▭ ▭ ▭ ▭            │ │ ▭ ▭ ▭ ▭            │ │  Project · Profile │
+│Pr│                │  │ ▭ ▭ ▭ ▭            │ │ ▭ ▭ ▭ ▭            │ │   Space · Profile  │
 │oj│                │  ├──┬─────────────────┤ ├──┬─────────────────┤ ├────────────────────┤
 │──│                │  │Pr│                 │ │Pr│                 │ │                    │
 │▭ │    page        │  │oj│     page        │ │oj│     page        │ │       page         │
@@ -72,27 +72,32 @@ A                      B                      C                      D
 
 Compare in [02 — Browser chrome anatomy](02-browser-chrome-anatomy.md).
 **Constraint:** whichever wins, [04](04-ordinary-browsing-quality.md) must still
-feel like an ordinary browser, and proof gate C measures exactly that.
+feel like an ordinary browser, and proof gate C measures exactly that. Each
+rendered Window contains one named browsing space only: horizontal strips,
+splits, and rails must never mix spaces. Comparing spaces means rendering two
+identity-stable Windows, not a mixed strip.
 
 ---
 
-## B2 — Project and Profile identity indicator `safety-bound`
+## B2 — Browsing space and Profile identity indicator `safety-bound`
 
 The product's central safety promise made visual: you can always see which
-Project and which identity you are in, before anything consequential happens.
+named browsing space and backing Profile you are in, before anything
+consequential happens. The label must not imply that the space itself isolates
+storage or sessions.
 
-**A. Paired chip.** One toolbar control showing `Project · Profile` as two
+**A. Paired chip.** One toolbar control showing `Space · Profile` as two
 visually distinct segments. Compact, always present, one glance.
 
-**B. Split placement.** Project lives in the sidebar header; Profile lives in
-the window corner near the ordinary browser account affordance. Separates the
-two concepts spatially, matching their separation in the model.
+**B. Split placement.** The named space lives in the sidebar header; Profile
+lives in the window corner near the ordinary browser account affordance.
+Separates organization from identity spatially, matching the model.
 
 **C. Window-frame treatment.** Profile is expressed by the window's own frame —
-a titlebar band or border treatment — with Project named inside. Highly legible
-across many open windows; risks reading as decoration.
+a titlebar band or border treatment — with the named space inside. Highly
+legible across many open windows; risks reading as decoration.
 
-**D. Persistent status rail.** A thin always-on rail carrying Project, Profile,
+**D. Persistent status rail.** A thin always-on rail carrying space, Profile,
 route rationale, and any active lease together.
 
 **Constraint (all options):** name **and** icon, never colour alone. Colour may
@@ -163,9 +168,10 @@ browsing feel administratively heavy, which ADR-0012 names as its own risk.
 **C. Tab-level annotation** on the View itself, so the explanation travels with
 the page.
 
-**Constraint:** tier-4 and tier-5 routes — the overwhelming majority — must
-produce **no** visible explanation at all. Design the silent case first; a
-variant that decorates every navigation has failed regardless of how it looks.
+**Constraint:** a deliberate click on a control labelled with the destination
+space is silent; a resolver-selected destination the person did not choose is
+explained. Design the silent case first; a variant that decorates every
+navigation has failed regardless of how it looks.
 
 Compare in [20](20-routeplan-resolution.md),
 [23](23-cross-profile-announcement-and-undo.md).
@@ -178,9 +184,10 @@ Compare in [20](20-routeplan-resolution.md),
 **B. Omnibox-anchored sheet** — anchored to where the navigation came from.
 **C. In-window card** — the decision rendered in the page area, Glance-like.
 
-Every variant must show: origin, both candidate Projects and Profiles, **whether
-each Profile already has a session for this origin**, the rule that produced
-each candidate, and exactly what would be remembered. Four actions, always:
+Every variant must show: origin, both candidate named spaces and their backing
+Profiles, **whether each Profile already has a session for this origin**, the
+rule that produced each candidate, and exactly what would be remembered. Four
+actions, always:
 **Open once**, **Always open this site in…**, **Open in Glance**, **Cancel**.
 
 **Constraint:** never pre-select **Always**, never default-focus the
@@ -233,13 +240,16 @@ Compare in [31](31-inline-glance.md).
 
 ## B9 — Promotion affordance
 
-**A. Drag to the tab strip / rail** — spatial and discoverable.
+**A. Drag to the tab strip / rail** — spatial and discoverable within the same
+space.
 **B. Explicit Promote control** — unmissable, least elegant.
 **C. Keyboard-only** — fastest for repeat users, invisible to new ones.
 
 **Constraint (all):** when the host cannot move the live page, the state-loss
 warning is a real decision point naming what would be lost — typed input, login
 flow, media, redirect chain — **before** it is lost. Never a toast afterwards.
+A promotion or drag to another space is always a fresh open in another Window,
+never a live move.
 
 Compare in [32](32-glance-promotion.md).
 
@@ -270,9 +280,10 @@ Compare in [51](51-browser-lease-grant.md),
 **B. Command and keyboard** driven.
 **C. Layout picker** with preset arrangements.
 
-**Constraint:** panes under different Profiles must each label their identity —
-a shared window frame must never imply a shared identity. Below the minimum
-usable pane width, degrade to a single View with a visible, reversible control.
+**Constraint:** a split is one Window and therefore one named space. Comparing
+two Profiles or spaces opens two Windows, each labelled with its space and
+backing Profile. Below the minimum usable pane width, degrade to a single View
+with a visible, reversible control.
 
 Compare in [15](15-splits-and-layout.md), [70](70-native-lens-views.md).
 
@@ -396,8 +407,9 @@ browser chrome and a reversible return route visible.
 surface and appears only for a focused Project action or review.
 
 **Constraint:** opening the workbench performs no model request, page capture,
-navigation, Profile change, or browser action. Project, Profile, Browser
-Context, RoutePlan, and lease remain separate facts in every option. The
+navigation, named-space change, Profile change, or browser action. Project,
+space, Profile, Browser Context, RoutePlan, and lease remain separate facts in
+every option. The
 scoped composer appears only after its Run/consent gate and never grants
 ambient browser or provider access.
 

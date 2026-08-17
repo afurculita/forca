@@ -12,8 +12,9 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - Area, Project, and Scratch modes;
 - objective, definition of done, status, constraints, terminology;
 - Project icon, color, keyboard slot, and attention state;
-- one default Profile with visible, device-local Project Profile Bindings and
-  later origin-specific identity bindings;
+- one or more named browsing spaces per Project, each visibly backed by one
+  Profile; a Project's first browser action creates/selects a space rather
+  than inheriting an active Profile;
 - Project templates;
 - Project lifecycle and waiting conditions;
 - Project timeline and revision history.
@@ -33,8 +34,8 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - project-aware external-link routing;
 - rule explanation and correction;
 - route by domain, path, source Project, account, identity, or semantic intent.
-- conflict-safe Profile handoff with one-time choice, explicit remembered rule,
-  Glance, and undo;
+- conflict-safe destination-space handoff with one-time choice, explicit
+  origin-to-space rule, Glance, and undo;
 
 ## Resources and Working Set
 
@@ -271,7 +272,8 @@ review posture inherits the Draft → Preview → Commit security principle.
 
 - custom vertical Project sidebar;
 - native command/URL bar;
-- first-class Project/Profile binding;
+- named Project and General browsing spaces, each with a visible backing
+  Profile and identity-stable Window containment;
 - project-aware history/download database;
 - native splits and persistent layouts;
 - custom tab states and lifecycle;

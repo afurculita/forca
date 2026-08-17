@@ -40,7 +40,7 @@ this set has present value independent of the gates.
 6. [30 — Window Glance](30-window-glance.md) — the first Glance presentation.
 7. [32 — Glance promotion](32-glance-promotion.md) — live-page state
    preservation, the hardest host requirement in the folder.
-8. [40 — Profile Binding manager](40-profile-binding-manager.md) — the durable
+8. [40 — Space routing and Profile management](40-profile-binding-manager.md) — the durable
    policy object every route reads.
 
 ## Phase 5 — ordinary browser quality
@@ -53,7 +53,7 @@ permissions do not feel ordinary, no routing model will rescue the product.
 3. [04 — Ordinary browsing quality](04-ordinary-browsing-quality.md)
 4. [03 — New Tab Project Home](03-new-tab-project-home.md)
 5. [10 — Project switcher](10-project-switcher.md)
-6. [11 — Profile switcher](11-profile-switcher.md)
+6. [11 — Browsing spaces and Profile management](11-profile-switcher.md)
 7. [12 — Create a Profile](12-create-profile.md)
 8. [14 — Working Set restore](14-working-set-restore.md)
 9. [15 — Splits and layout](15-splits-and-layout.md)

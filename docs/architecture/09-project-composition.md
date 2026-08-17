@@ -159,9 +159,10 @@ permanent. Later, the person can choose to:
 - **Archive experiment**.
 
 Outposts start without copied credentials, cookies, Browser Contexts,
-Profile bindings, connector authority, root authority, active automations, or
-mutable shared records. A person may deliberately attach a reference-only
-source, snapshot, or—later—a Git worktree, each under its own visible policy.
+named-space identifiers, origin-to-space rules, connector authority, root
+authority, active automations, or mutable shared records. A person may
+deliberately attach a reference-only source, snapshot, or—later—a Git worktree,
+each under its own visible policy.
 
 ### Run versus Outpost
 

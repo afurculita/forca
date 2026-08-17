@@ -64,7 +64,7 @@ Technically, a normal destination such as a Notion page or database is a
 `service_object` Binding with the `projection` role. A true DPPS-aware
 replication target uses `sync_remote` with the `sync_peer` role. This preserves
 the existing Binding vocabulary and keeps a destination distinct from a
-provider Project Binding, Profile Binding, and Connection.
+provider Project Binding, browser origin-to-space rule, and Connection.
 
 A Profile-local **Connection** supplies the account authorization only at
 execution time. A destination adapter is versioned and declares its

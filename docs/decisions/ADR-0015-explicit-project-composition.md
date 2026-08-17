@@ -38,11 +38,11 @@ The everyday actions are **Share with a Project**, **Try a different
 direction**, and **Bring discoveries home**. `Bridge` remains a technical
 transport term, not a cross-Project product term.
 
-No Share, Link, or Outpost transfers credentials, cookies, Browser Contexts,
-Profile bindings, Connection authority, roots, active automations, enabled
-Craft authority, or Run grants. An agent receives an accepted Share only as
-explicitly selected target-Project context; it cannot traverse to the source
-Project.
+No Share, Link, or Outpost transfers credentials, cookies, Browser Contexts or
+named-space identifiers, origin-to-space rules, Connection authority, roots,
+active automations, enabled Craft authority, or Run grants. An agent receives
+an accepted Share only as explicitly selected target-Project context; it cannot
+traverse to the source Project.
 
 Selected local files and live external objects cross only as metadata or an
 explicit immutable snapshot/Artifact, never as a live root, host-local path,

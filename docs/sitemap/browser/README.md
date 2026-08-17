@@ -13,6 +13,12 @@ Project writes; and every navigation resolves a visible route before it
 happens. It also carries the shared Project UI forward natively: Dunton Browser
 does not become a browser-core-only product once a person leaves Chrome.
 
+A named browsing space makes the local Browser Context navigable without
+becoming a fifth Project primitive. Profiles isolate browser state; spaces only
+organize identity-stable Windows and routing. A space inherits its backing
+Profile's storage, sessions, history, passwords, extensions, permissions, and
+policy. It never partitions them.
+
 The platform contract is [ADR-0002](../../decisions/ADR-0002-one-brand-two-surfaces.md)
 and [architecture/07](../../architecture/07-browser-first-platform.md). The
 identity and routing model is
@@ -37,8 +43,9 @@ behind proof gates A–D in the
 These pages have three present-tense jobs:
 
 1. **Turn the drafted `BrowserHost` seam into a host proof.** ADR-0012's
-   corrected Browser Context shape and RoutePlan-first contract are now
-   expressed in types. [13](13-project-activation-and-browser-context.md) and
+   corrected Browser Context shape, immutable Window containment, and
+   RoutePlan-first contract are now expressed as a required target shape.
+   [13](13-project-activation-and-browser-context.md) and
    [state-contract.md](state-contract.md) enumerate the states a real browser
    host must prove before implementation may proceed.
 2. **Feed design exploration.** Each page carries a Claude Design prompt and
@@ -61,6 +68,9 @@ Two invariants govern the whole folder:
 
 - **A Project is never a Profile.** Not a storage partition, not a cookie
   container, not an identity. A Profile serves many Projects.
+- **A Profile isolates; a space organizes.** Every human Window has one named
+  space and therefore one backing Profile. Spaces on the same Profile share its
+  browser state completely; a Window or tab strip never mixes spaces.
 - **Browser core and the Runtime validate independently.** A screen showing one
   verdict where two checks occurred is incomplete.
 
@@ -69,12 +79,12 @@ Two invariants govern the whole folder:
 | Block | Pages | Phase | Purpose |
 | --- | --- | --- | --- |
 | Shell foundation | [00 — First run and import](00-first-run-and-import.md), [01 — Default browser handoff](01-default-browser-handoff.md), [02 — Browser chrome anatomy](02-browser-chrome-anatomy.md), [03 — New Tab Project Home](03-new-tab-project-home.md), [04 — Ordinary browsing quality](04-ordinary-browsing-quality.md), [05 — Extension compatibility](05-extension-compatibility.md), [06 — LLM conversation tabs](06-llm-conversation-tabs.md), [07 — Knowledge-aware command box](07-knowledge-aware-command-box.md) | 5 | The frame, ordinary browsing, and a Project-bound command route for local knowledge recall, reviewed changes, and scoped conversation. |
-| Project and Profile context | [10 — Project switcher](10-project-switcher.md), [11 — Profile switcher](11-profile-switcher.md), [12 — Create a Profile](12-create-profile.md), [13 — Project activation and Browser Context](13-project-activation-and-browser-context.md), [14 — Working Set restore](14-working-set-restore.md), [15 — Splits and layout](15-splits-and-layout.md), [16 — Project Knowledge](16-project-knowledge.md), [17 — Central Project workbench](17-project-workbench-copilot.md), [18 — Scoped Knowledge Domains](18-scoped-knowledge-domains.md), [19 — Provider Project binding](19-provider-project-binding.md) | 5 · seq 1; 18 is Phase 7 | Activate a Project into the right container under the right identity, make its Knowledge easy to keep and review, keep the shared Project workbench native, and later make Organization/Team knowledge available through governed Links and publications. |
+| Project and Profile context | [10 — Project switcher](10-project-switcher.md), [11 — Browsing spaces and Profile management](11-profile-switcher.md), [12 — Create a Profile](12-create-profile.md), [13 — Project activation and Browser Context](13-project-activation-and-browser-context.md), [14 — Working Set restore](14-working-set-restore.md), [15 — Splits and layout](15-splits-and-layout.md), [16 — Project Knowledge](16-project-knowledge.md), [17 — Central Project workbench](17-project-workbench-copilot.md), [18 — Scoped Knowledge Domains](18-scoped-knowledge-domains.md), [19 — Provider Project binding](19-provider-project-binding.md) | 5 · seq 1; 18 is Phase 7 | Activate a Project into a named, Profile-labelled browsing space; keep human Windows identity-stable; make its Knowledge easy to keep and review; and later make Organization/Team knowledge available through governed Links and publications. |
 | Interoperability and destinations | [25 — Project export and sync destinations](25-project-export-and-sync-destinations.md) | 4 | Export the portable Project, mirror a selected scope through a replaceable destination adapter, import external material for review, and recover safely from drift without making a destination canonical. |
 | Open Project Vault | [26 — Open Project Vault](26-open-project-vault.md) | 2 · specified future | Open one selected Project's canonical local folder, attach a narrow managed content root when watching is wanted, and reconcile external edits without calling the flow export, mirror, import, or sync. A clean known file-owned note or declared low-risk Markdown Artifact body can receive a direct Runtime receipt; semantic, protected, concurrent, move, delete, and invalid cases remain visible review, conflict, or recovery work. |
 | Routing | [20 — RoutePlan resolution](20-routeplan-resolution.md), [21 — Route conflict prompt](21-route-conflict-prompt.md), [22 — External link handoff](22-external-link-handoff.md), [23 — Cross-Profile announcement and undo](23-cross-profile-announcement-and-undo.md), [24 — Saved route rules](24-saved-route-rules.md) | 5 · seq 2 | Resolve every navigation before it happens, visibly. |
 | Glance | [30 — Window Glance](30-window-glance.md), [31 — Inline Glance](31-inline-glance.md), [32 — Promotion](32-glance-promotion.md), [33 — Close safeguards](33-glance-close-safeguards.md), [34 — Archive](34-glance-archive.md), [35 — Duplicates and overflow](35-glance-duplicates-and-overflow.md) | 5 · seq 2 | Inspect a provisional link without losing work or creating durable state. |
-| Identity management | [40 — Profile Binding manager](40-profile-binding-manager.md), [41 — Profile groups and resume](41-profile-groups-and-resume.md), [42 — Profile import assistant](42-profile-import-assistant.md), [43 — Per-Profile isolation](43-per-profile-isolation.md) | 5 · seq 3 | Make bindings and isolation inspectable and correctable. |
+| Space routing and Profile management | [40 — Space routing and Profile management](40-profile-binding-manager.md), [41 — Profile groups and resume](41-profile-groups-and-resume.md), [42 — Profile import assistant](42-profile-import-assistant.md), [43 — Per-Profile isolation](43-per-profile-isolation.md) | 5 · seq 3 | Make named spaces, origin-to-space rules, and Profile isolation inspectable and correctable. |
 | Runs and leases | [50 — Run Browser Context](50-run-browser-context.md), [51 — Browser lease grant](51-browser-lease-grant.md), [52 — Lease audit and revocation](52-lease-audit-and-revocation.md), [53 — Brokered browser actions](53-brokered-browser-actions.md) | 6 · seq 4 | Bound automation with a revocable, time-limited, auditable lease. |
 | Project-aware data | [60 — Project-aware history](60-project-aware-history.md), [61 — Project-aware downloads](61-project-aware-downloads.md) | 6 | Attribution without surveillance. |
 | Site Lenses | [70 — Native Lens Views](70-native-lens-views.md) | 3A, rendered after 5 | The same Lens contract with the browser's layout capability. |
@@ -103,14 +113,14 @@ but jointly incoherent.
 | State family | States covered | Pages |
 | --- | --- | --- |
 | Shell and ordinary browsing | first paint; navigation; pop-up; download; permission prompt; error page; session restore; narrow reflow; Runtime degraded; mixed web and Thread tabs; command local-search/change/Run handoff | 00, 02, 04, 05, 06, 07 |
-| Identity | active Profile; Profile change announced; cross-Profile undo; Profile created; groups; resume; deletion; broken Profile or provider Binding | 02, 11, 12, 23, 40, 41, 19 |
-| Project context | no Project; list; selected; activated; restored View; created View; unbound inheritance; missing/archived; native workbench; Project Knowledge; Organization/Team Knowledge Link; local Project Vault; explicit provider Project mapping | 03, 10, 13, 14, 16, 17, 18, 19, 26 |
+| Identity | active named space and backing Profile; resolver-selected cross-Profile route announced; Profile created; groups; resume; deletion; broken Profile or provider Binding | 02, 11, 12, 23, 40, 41, 19 |
+| Project context | no Project; list; selected; activated; first-space creation; restored View; created View; missing/archived; native workbench; Project Knowledge; Organization/Team Knowledge Link; local Project Vault; explicit provider Project mapping | 03, 10, 13, 14, 16, 17, 18, 19, 26 |
 | Project Knowledge | empty; browse/search; command local recall; direct change preview; proposal/review; accepted/rejected/superseded/expired; duplicate/related/stale/conflict; selected Run context; automation receipt/recovery; shared-domain availability/pin/publication/withdrawal | 07, 16, 17, 18, 17d, 17e |
 | Shared Project workbench | explicit capture confirmation and View picker; knowledge-command handoff; scoped composer; Source Tray/Run Grant/review; Runtime health, receipt, activity, and recovery | 07, 17, 17d, 17e |
 | Provider conversations | unbound; source selected; previewed; bound/reference-only; imported; open; focused; unavailable; externally missing; restored | 06, 19 |
 | Export and destinations | unconfigured; scope chosen; capability/fidelity preview; approval; active; receipt; drift/conflict; partial; paused; disconnected; target moved/deleted; retired | 25, 17, 17e |
 | Open Project Vault | future gate/unavailable; canonical folder open/clean; attached-root watch/scan; direct known-file revision receipt; new-file adoption candidate; semantic/protected review; concurrent conflict; move/delete/invalid recovery; moved editor/workspace; accepted/rejected/deferred receipt | 03, 07, 16, 17, 17e, 25, 26 |
-| Browser Context | profile-backed; disposable; restricted; created; destroyed; unavailable | 13, 50 |
+| Browser Context | persistent Profile-backed named space; off-the-record; disposable; restricted; created; retired; unavailable; deleted | 13, 40, 50 |
 | Route | resolving; resolved silent; resolved explained; suggested; conflict; asked; remembered; undone; deferred to Glance/Scratch | 20, 21, 22, 23, 24 |
 | Provisional | window glance; inline glance; promoted; state-loss warning; close safeguards; archived; restored; duplicate; overflow eviction | 30–35 |
 | Isolation | per-Profile storage, permissions, extensions, downloads, history, cache, service workers, session restore | 05, 43, 60, 61 |

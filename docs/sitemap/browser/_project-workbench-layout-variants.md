@@ -11,7 +11,7 @@ traces-to: product/11; sitemap/browser/state-contract
 > **Design exploration, not product authority.** This document compares visual
 > presence and geometry for Dunton Browser's central Project workbench. The
 > Browser state contract, the native Project-workbench state machine, and the
-> Project/Profile authority model remain authoritative.
+> Project/space/Profile authority model remain authoritative.
 
 ## Question to decide
 
@@ -28,7 +28,7 @@ focus — **not** about new data access, model authority, or browser control.
 Every variant must make these facts readable in this order:
 
 ```text
-Project + objective       Profile + Browser Context (separate fact)
+Project + objective       Named space + backing Profile (separate facts)
 Resume / durable context  safe next action
 selected Resources        review / receipt / recovery
 ```

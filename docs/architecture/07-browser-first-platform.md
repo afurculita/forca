@@ -36,8 +36,10 @@ Three successful Chromium-browser patterns converge on this boundary:
   independent services. Its UI is written in web technologies, which preserves
   product velocity without making the rendering engine a product-state store.
 - **Arc** uses Profiles for identities, cookies, history, and extensions while
-  Spaces organize work. A Project therefore must not be a substitute browser
-  Profile.
+  Spaces organize work. Dunton adopts the separation, but makes it explicit:
+  Profiles isolate; local browsing spaces organize identity-stable Windows. A
+  Project therefore must not be a substitute browser Profile or storage
+  partition.
 - **Dia** keeps familiar tabs and tab groups as the user-facing context model,
   but requires a user grant before its assistant can reach beyond the immediate
   conversation or take consequential action.
@@ -52,11 +54,15 @@ access to a person's browser.
 | --- | --- | --- |
 | **Profile** | browser identity, cookies, passkeys, extensions, history, browser policy | Project contents or agent memory |
 | **Project** | portable resources, files, artifacts, decisions, tasks, evidence, local policy | raw cookies, passwords, device window geometry |
-| **Browser Context** | a concrete, host-local browsing container: Profile-backed for a person; disposable or restricted for a Run | durable Project semantics, raw credential export, or a permanent claim on a Profile |
+| **Browser Context** | a concrete, host-local browsing container: a persistent Profile-backed context is a named human browsing space; disposable/restricted contexts are for Runs | durable Project semantics, raw credential export, or a permanent claim on a Profile |
 | **Run** | selected model, task, budget, capability grants, outputs, and audit trail | a permanent claim over a Profile or Project |
 
 `View` remains the spatial/device boundary: a tab, split, sidebar state, or
-window belongs to a View and is noncanonical by default.
+window belongs to a View and is noncanonical by default. A named browsing space
+is not a fifth durable domain; it is Browser Core's local, user-visible
+projection of one persistent Profile-backed Browser Context. It inherits all
+Profile state and never partitions same-Profile cookies, history, credentials,
+extensions, permissions, or policy.
 
 Later Organization and Team Knowledge Domains are collaboration ownership
 boundaries, not a fifth peer in this browser security model. A Project may
@@ -78,7 +84,14 @@ interface BrowserHost {
 }
 
 type BrowserCommand =
-  | { type: "project.activate"; projectId: string; sourceTabId?: string }
+  | {
+      type: "project.activate";
+      projectId: string;
+      target:
+        | { kind: "explicit-space"; contextId: string }
+        | { kind: "resume-last-active-space" };
+      sourceTabId?: string;
+    }
   | {
       type: "navigation.resolve";
       url: string;
@@ -90,21 +103,34 @@ type BrowserCommand =
   | { type: "download.open"; downloadId: string };
 ```
 
-Opening a URL is deliberately two-step: browser core first resolves a
-Profile-aware `BrowserRoutePlan`, then opens that opaque plan. This prevents a
-shared surface from selecting a raw container or assigning a Project to a tab.
-The browser core validates each command and enforces browser-level security.
-The Project Runtime independently validates Project policy and records durable
-evidence. An agent reaches browser functionality only through a future
+Opening a URL is deliberately two-step: Browser Core first resolves a
+space-targeted `BrowserRoutePlan`, then opens that opaque plan. A resolved plan
+has one non-null destination `contextId`; Profile and Project are derived by
+Browser Core rather than passed as independent route inputs. This prevents a
+shared surface from selecting a raw container, Profile, or assigning a Project
+to a tab. The browser core validates each command and enforces browser-level
+security. The Project Runtime independently validates Project policy and records
+durable evidence. An agent reaches browser functionality only through a future
 capability broker that turns an approved browser-action request into a reviewed
 command; lease issuance is not part of this initial host seam.
 
-Before a browser command opens a navigation, the browser core resolves a
-Profile-aware RoutePlan. It associates a Project with a local Profile Binding,
-Browser Context, placement, and rationale. Project membership is never itself a
-storage partition: a Profile can serve many Projects, and a Project does not
-silently create or switch a Profile. See
-[ADR-0012](../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
+Before a browser command opens a navigation, Browser Core resolves a named
+destination space, Browser Context, placement, and rationale. Origin-specific
+bindings are device-local rules targeting an opaque context reference. Every
+Browser Window has one immutable Browser Context; its tabs, panes, splits, and
+Inline Glances cannot mix spaces. A Project's first browser action asks for an
+explicit space/Profile choice instead of inheriting an active Profile. Unruled
+external navigation uses a Profile's General space, never an inferred Project.
+Project membership is never a storage partition: a Profile can serve many
+Projects and spaces, and a Project does not silently create or switch a Profile.
+See [ADR-0012](../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
+
+`BrowserState.activeWindowId` is the sole active browser-location source of
+truth. Browser Core derives active Context, Profile, and Project from it locally
+for browser chrome. The shared Project UI receives only sanitized local space
+metadata such as an opaque handle and availability state; it never receives raw
+Profile identifiers, credentials, session state, extension inventory, or raw
+browser objects.
 
 ## Two hosts, one platform
 
@@ -140,9 +166,9 @@ it is not the intended consumer setup flow. See
 ### Dunton Browser — full browser experience
 
 The first-party browser owns its tab strip, omnibox, sidebar, link routing,
-pop-up behavior, profiles, downloads, browser contexts, splits, and permission
-prompts. It embeds the same Project UI as a privileged component and calls the
-same Project Runtime.
+pop-up behavior, profiles, downloads, browser contexts, named-space Windows,
+splits, and permission prompts. It embeds the same Project UI as a privileged
+component and calls the same Project Runtime.
 
 That embedded UI is the browser's native continuation of every shared Project
 workflow proved in the extension—not a reduced browser-only Project layer.
@@ -155,12 +181,14 @@ typed Runtime operation, explicit context and consent, receipt, and recovery.
 The scoped composer never creates an ambient browser chatbot or unbounded
 access to the active page or Profile.
 
-When a person activates a Project, the browser restores or creates an eligible
-local Browser Context under the resolved Profile. It shows both the Project and
-Profile in browser chrome. An explicit user-created Profile Binding can make a
-cross-Profile route frictionless; an ambiguous or inferred route must ask or
-open in Glance/Scratch instead. This is the browser-only foundation for a safe
-default-browser handoff.
+When a person activates a Project, the browser focuses or opens one eligible
+named browsing space. It shows that space and its backing Profile in browser
+chrome, without implying that spaces on one Profile are isolated. A direct
+control naming the destination is silent; a resolver-selected identity-relevant
+route explains its choice and offers undo. An explicit user-created
+origin-to-space rule can make cross-Profile routing frictionless; an ambiguous
+or inferred route must ask or use a Profile General space rather than infer a
+Project. This is the browser-only foundation for a safe default-browser handoff.
 
 The browser's long-term base is Chromium, not an Electron shell. Electron is
 valid for a disposable browser-host prototype, but Electron documents only a
@@ -214,11 +242,14 @@ Browser Contexts. See [Site Lenses](11-site-lenses.md).
    origin access at the moment the user asks for it.
 3. The Runtime stores canonical Projects as local portable folders. Extension
    storage contains only temporary UI state.
-4. A human Profile is never silently given to an agent. A Run receives a
-   particular tab, group, or disposable Browser Context through a revocable,
-   time-bounded lease. The default is a disposable/restricted context; a
-   human Profile is named in the approval and is never exposed as raw storage
-   or a DevTools endpoint.
+4. A human Profile is never silently given to an agent. Every browser action
+   originates from a named browsing space; a Run receives one named source
+   space and a particular leased target or disposable Browser Context through a
+   revocable, time-bounded lease. The default is a disposable/restricted
+   context; browser chrome may name the human Profile in approval, but it is
+   never exposed to Runtime or agents as raw storage, Profile metadata, or a
+   DevTools endpoint. A Steward can propose a route but cannot gain an
+   all-spaces grant or create bindings.
 5. The browser core, not a model, mediates navigation, credentials, downloads,
    uploads, and external side effects.
 
@@ -228,8 +259,9 @@ Browser Contexts. See [Site Lenses](11-site-lenses.md).
    portable local storage with Dunton for Chrome.
 2. Validate a browser-first shell behind the `BrowserHost` contract: ordinary
    tabs, omnibox, pop-ups, downloads, history, and multiple Profiles.
-3. Add Profile-aware Project routing, native splits, Browser Context isolation,
-   and visible Profile Binding management.
+3. Add named-space Project routing, immutable Window–Context containment,
+   native same-space splits, General-space external handoff, and visible
+   browsing-space/Profile management.
 4. Add agent Browser Leases and visible Run surfaces only after the previous
    boundaries are demonstrably clear.
 5. Start a Chromium distribution only when users demonstrate willingness to
@@ -238,19 +270,15 @@ Browser Contexts. See [Site Lenses](11-site-lenses.md).
 
 ## Primary sources
 
-- Vivaldi's engine / UI / services model:
-  https://vivaldi.com/blog/vivaldi-browser-vs-google-chrome/
-- Vivaldi's Chromium integration and patch-maintenance cost:
-  https://vivaldi.com/blog/vivaldi-code-integration/
-- Arc's Chromium and Profile model:
-  https://resources.arc.net/hc/en-us/articles/19434846038935-Privacy-Security
-  and https://resources.arc.net/hc/en-us/articles/19227964556183-Profiles-Separate-Work-Personal-Browsing
-- Dia's trust and action-boundary model: https://www.diabrowser.com/security
-- Chromium Profile design: https://www.chromium.org/developers/design-documents/profile-architecture/
-- Chromium multi-process architecture and Site Isolation:
-  https://www.chromium.org/developers/design-documents/multi-process-architecture/
-  and https://www.chromium.org/developers/design-documents/site-isolation/
-- Donut Browser’s local profile and link-routing pattern (adopted only as a
-  user-experience comparator, not for anti-detection):
-  https://donutbrowser.com/ and https://donutbrowser.com/docs/profile-import/
-- Electron extension-support limits: https://www.electronjs.org/docs/latest/api/extensions/
+- [Vivaldi's engine / UI / services model](https://vivaldi.com/blog/vivaldi-browser-vs-google-chrome/)
+- [Vivaldi's Chromium integration and patch-maintenance cost](https://vivaldi.com/blog/vivaldi-code-integration/)
+- [Arc's Chromium and Profile model](https://resources.arc.net/hc/en-us/articles/19434846038935-Privacy-Security)
+  and [its Profile separation model](https://resources.arc.net/hc/en-us/articles/19227964556183-Profiles-Separate-Work-Personal-Browsing)
+- [Dia's trust and action-boundary model](https://www.diabrowser.com/security)
+- [Chromium Profile design](https://www.chromium.org/developers/design-documents/profile-architecture/)
+- [Chromium multi-process architecture](https://www.chromium.org/developers/design-documents/multi-process-architecture/)
+  and [Site Isolation](https://www.chromium.org/developers/design-documents/site-isolation/)
+- [Donut Browser's local profile and link-routing pattern](https://donutbrowser.com/)
+  (adopted only as a user-experience comparator, not for anti-detection), and
+  its [profile import documentation](https://donutbrowser.com/docs/profile-import/)
+- [Electron extension-support limits](https://www.electronjs.org/docs/latest/api/extensions/)

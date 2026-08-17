@@ -33,9 +33,10 @@ The host may change the presentation and add capability:
 The future scoped **Ask Dunton** composer is part of this floor when its
 feature gate is reached. It is not ambient chat: selected Project context,
 Run Grant, egress policy, review, and receipt remain mandatory in both hosts.
-Browser-only features such as pre-navigation routing, native splits, Profile
-Bindings, and browser leases enrich a shared flow; they never create a second
-Project store or bypass the Runtime.
+Browser-only features such as pre-navigation routing, named browsing spaces,
+identity-stable Windows/splits, origin-to-space rules, and browser leases
+enrich a shared flow; they never create a second Project store or bypass the
+Runtime.
 
 ## Capability contract
 
@@ -53,7 +54,7 @@ RoutePlan-first:
 const resolution = await browserHost.execute({
   type: "navigation.resolve",
   url,
-  requestedTarget: { projectId, placement: "split" },
+  requestedTarget: { projectId, targetContextId, placement: "split" },
 });
 
 if (resolution.accepted && resolution.routePlan) {
@@ -68,6 +69,11 @@ The shared workbench does not issue this low-level command directly. Its
 Browser adapter maps a typed Project-surface request to BrowserHost and Runtime
 operations, and reports only the confirmed Project result, receipt, or exact
 recovery state back to the UI.
+
+`targetContextId` is a named-space selection when the person has made one; it
+is not a raw Profile input. If an action names only a Project with no usable
+space, Browser Core returns a non-executable route and asks the person to
+create/select a space rather than inheriting an active Profile.
 
 ### Chrome adapter
 
@@ -99,7 +105,7 @@ Maps the same operations onto privileged services:
   scoped Run composer and review surfaces;
 - command bar;
 - first-class Project state;
-- profile/container binding;
+- named browsing spaces backed by Profiles, with immutable Window containment;
 - split controller;
 - link routing;
 - history and download attribution;
@@ -128,7 +134,7 @@ Keep host-specific:
 - browser lifecycle;
 - native chrome and omnibox;
 - tab/split implementation;
-- profile and storage partitions;
+- Profile storage partitions and named-space Window routing;
 - updater, signing, crash reporting;
 - browser importer and enterprise policy.
 

@@ -2,275 +2,340 @@
 surface: browser
 status: proposed
 date: 2026-08-14
+amended: 2026-08-17
 ---
 
-# Browser contexts and profile-aware routing
+# Browser contexts, browsing spaces, and routing
 
 ## Decision in brief
 
-Dunton Browser should make the correct **Project context** the ordinary way to
-browse without confusing that context with an identity. A Project remains the
-durable work boundary; a Profile remains the rare, long-lived identity and
-security boundary. A local **Browser Context** is the concrete container that
-opens a View under a resolved Profile and Project.
+Dunton Browser makes Project-aware browsing legible without confusing work
+context with identity. A **Profile** remains the rare, long-lived identity and
+security boundary. A **Project** remains the durable, portable work boundary.
+A local **Browser Context** is the browser-host container in which a View runs.
 
-The first-party browser will resolve each navigation to a visible route target:
-the Project, Profile, Browser Context, placement, and explanation. Normal,
-unambiguous browsing continues in the active Project and Profile without a
-picker. A route that would change identity asks unless the user has already
-created a specific, inspectable binding for it.
+A persistent, Profile-backed Browser Context is shown to the person as a
+**named browsing space**. A Project browsing space has a Project association;
+a Profile's **General** space has none and keeps ordinary browsing outside a
+Project. Browsing spaces are local browser state, not a fifth durable Project
+primitive or DPPS data.
 
-This adopts the useful interaction pattern demonstrated by
-[Donut Browser](https://donutbrowser.com/)—persistent local profiles,
-clear link handoff, groups, and low-friction local integration—without
-adopting anti-detection, fingerprint spoofing, or account-evasion features.
+> Profiles isolate; spaces organize.
+
+A space inherits all of its backing Profile's cookies, sessions, passwords and
+passkeys, history, extensions and extension data, permissions, certificates,
+downloads, cache, service workers, and policy. Two spaces on the same Profile
+share that state completely. A space organizes routing and Windows; it never
+partitions or transfers Profile state. Every named-space label renders its
+backing Profile in text, and no UI may imply that two same-Profile spaces use
+separate signed-in identities or extension sets.
+
+Every executable browser action has one named source space and every executable
+RoutePlan has one destination contextId. A Browser Window is bound to exactly
+one Browser Context for its lifetime; its tabs, panes, splits, and Inline
+Glances all have that exact context. A Window never mixes spaces. This gives a
+person a stable identity-bearing place to work instead of requiring them to
+audit each tab.
 
 ## Why this is a browser feature
 
 The extension can remember a Project for a Chrome window and can suggest a
-route, but it cannot reliably own pre-navigation routing, storage isolation,
-or a browser Profile. Dunton Browser can. This is therefore a browser-scoped
-feature that builds on, rather than changes, the extension wedge.
+route, but it cannot own pre-navigation routing, Browser Contexts, Profile
+storage, immutable Window containment, or default-browser handoff. Dunton
+Browser can. This remains a browser-scoped feature that builds on, rather than
+changes, the extension wedge.
 
 The model must remain legible:
 
 | Object | User-facing purpose | Security/storage role |
 | --- | --- | --- |
-| Profile | “Which identity am I using?” | Long-lived browser cookies, sessions, passkeys, extensions, certificates, and policy. |
-| Project | “What am I working on?” | Durable, portable work graph; never owns browser credentials or storage. |
-| View | “Where am I looking right now?” | Local tab/window/split state. |
-| Browser Context | “Where will this navigation run?” | Host-local browsing container, Profile-backed for people and disposable/restricted for Runs. |
-| Run | “What bounded work is being done?” | Time-bounded execution with explicit capabilities and review. |
+| Profile | “Which browser identity am I using?” | Long-lived browser cookies, sessions, passkeys, extensions, certificates, history, and policy. |
+| Project | “What durable work am I doing?” | Portable work graph; never owns browser credentials or storage. |
+| Browsing space | “Which named browser place am I working in?” | User-visible projection of one persistent Profile-backed Browser Context; organizes Windows and inherits, but never partitions, its Profile's state. |
+| View | “Where am I looking now?” | Local tab/pane/split state inside one Browser Window and Context. |
+| Browser Context | “Where can this action run?” | Host-local container: persistent Profile-backed for a named human space, disposable/restricted for a Run. |
+| Run | “What bounded work is being done?” | Time-bounded execution with explicit capabilities, target, and review. |
 
-Terms follow [ADR-0004](../decisions/ADR-0004-profile-project-view-run.md)
+Terms follow [ADR-0004](../decisions/ADR-0004-profile-project-view-run.md),
+[ADR-0012](../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md),
 and the [browser-first architecture](../architecture/07-browser-first-platform.md).
 
 ## Product outcome
 
 A person should be able to:
 
-- start a Project with their normal Profile and browse immediately;
-- open a second account, client, or organization in a separate Profile only
-  when needed;
-- recognize both the active Project and Profile before they sign in, grant a
-  permission, or hand a tab to an agent;
-- let an external link land in the correct Project/Profile when they have
-  already made that choice; and
-- use a temporary Glance or Scratch context when Dunton cannot safely infer the
-  right destination.
+- resume a Project in a visibly named space, including one backed by a different
+  Profile, without changing identity beneath an existing Window;
+- recognize the space and backing Profile before a sign-in, permission prompt,
+  credential use, or Run lease;
+- work with several Projects under one Profile while understanding that their
+  sessions, history, and extensions are shared by that Profile;
+- use an external link in a safe General space until they deliberately create
+  an origin-to-space rule; and
+- use a temporary Glance or Scratch context when the destination is not yet
+  safely determined.
 
 ## Primary experience
 
-### Start with a safe default
+### Create a browsing space, not an ambient identity
 
-The first Dunton Browser Project uses the active default Profile. Creating a
-Project does not ask the person to create a Profile or copy any browser data.
-This preserves the fast, zero-picker path for ordinary work.
+Creating a Project does not create or copy a Profile. When a Project needs its
+first browser action and has no usable Project space, Browser Core presents a
+small, explicit choice of an existing Profile and creates a named space under
+it. This can be a low-friction action such as **Use Personal Profile**, but it
+is never silent inheritance of whichever Profile happened to be active.
 
-When a Project has no explicit Profile Binding, it inherits the active Profile
-for that View. Dunton shows the Project and Profile together in browser chrome
-using a name and icon, not color alone.
+The person may instead choose ordinary browsing in a named General space. A
+General space is a persistent Profile-backed context with no Project
+association; it is the safe, intentional destination for unruled external
+links. Disposable, restricted, and off-the-record contexts are not named
+spaces, defaults, resume targets, or archive-restore targets.
 
-### Create a separate identity at the moment it matters
+A Profile can serve many Project and General spaces. Choosing a new Profile is
+therefore always part of creating or selecting a named space, not a way to
+retarget the current Window. The **Browsing spaces and Profile management**
+surface groups spaces under their backing Profiles. Selecting a space focuses
+or opens its Window; selecting a bare Profile is management only—inspect,
+create, import, delete, or begin explicit space creation.
 
-When a person is about to sign in to a different account, opens a Project whose
-saved binding names another Profile, or chooses **Open in another Profile**,
-Dunton offers a short choice:
+### Work in identity-stable Windows
 
-1. use the current Profile;
-2. choose an existing Profile; or
-3. create a Profile with a name and optional group.
+Each Browser Window is created with one contextId, immutable for the Window's
+lifetime. Every normal tab, native conversation tab, pane, split, and Inline
+Glance in it must have that exact context.
 
-The new Profile is persistent and empty by default. It does not copy cookies,
-passwords, extensions, permissions, or network settings from another Profile.
-A Profile can serve many Projects; Dunton must not create one Profile per
-Project merely to imitate a workspace feature.
+- A horizontal tab strip can never mix Work and Client spaces.
+- A split is always within one space.
+- Project/space switching focuses or opens a target-space Window; it never
+  changes the identity, storage, or extension set beneath tabs in the current
+  Window.
+- Cross-space comparison means two Windows, each stable and fully labelled.
+- Dragging, promotion, pop-ups, extension-created tabs, restore, or other host
+  actions that would cross a context create a new target Window or ask; they
+  never adopt a live renderer into another Window.
 
-### Activate a Project without surprise
+This spatial rule does not make spaces isolation containers: two different
+Windows on spaces backed by the same Profile still use the same Profile's
+storage and extensions.
 
-Selecting a Project restores its eligible local View or creates one in its
-resolved Profile. If the Project would activate a different Profile, Dunton
-names both destinations before opening it unless a user-created binding already
-authorizes the switch. An authorized switch is still visibly announced and has
-an immediate undo.
+### Resume a Project without surprise
 
-The Project switcher prioritizes recent and favorite Projects. The Profile
-switcher is secondary, exposes groups and search, and makes its identity scope
-clear. Project switching must feel instant without making a hidden identity
-switch.
+Project resume selects one last-active usable named space, or an explicit
+user-visible default when there is no usable last-active space. The resume
+control is silent only when it names the exact destination, for example
+**Resume in Client — Contoso (Work Profile)**. A control that hides its target
+must reveal it, ask, or use the resolver-selected route announcement.
+
+The chosen space's Windows are focused or opened. Other spaces remain intact;
+they are not merged into the chosen Window or resumed under another Profile.
+Profile/session resume restores only that Profile's own spaces and cannot
+override Project-resume selection.
 
 ### Hand off links predictably
 
-For every external or newly opened link, Dunton produces a local `RoutePlan`:
+For every navigation, Browser Core creates a local RoutePlan. A resolved plan
+has one destination contextId, placement, and rationale; Profile and Project
+are derived from that context rather than duplicated as independently editable
+route fields.
 
-```text
-Project + Profile Binding + Browser Context + placement + rationale
-```
+    named source space + target Browser Context + placement + rationale
 
-It resolves in this order:
+Resolution follows this order:
 
-| Priority | Signal | Behavior |
+| Priority | Signal | Behaviour |
 | --- | --- | --- |
-| 1 | Explicit user selection or Run target | Open exactly there. |
-| 2 | Saved Project/Profile or identity rule | Use the named target and show the route. |
-| 3 | Saved domain/path rule | Use its Project and compatible Profile Binding. |
-| 4 | Link-origin inheritance | Keep the source tab’s Project and Profile. |
-| 5 | Active View fallback | Use the active Project and current Profile; do not introduce a Profile change. |
-| 6 | Semantic Project classifier | Offer a suggestion; never use it to change Profile. |
-| 7 | Ambiguity or policy conflict | Ask, or open in a temporary Glance/Scratch context. |
+| 1 | Direct person selection of a labelled named space or explicit Run target | Open exactly in that target context. |
+| 2 | Saved explicit origin-to-space rule | Use the named target context. |
+| 3 | Link-origin inheritance | Keep the exact source View context. |
+| 4 | Explicit Project resume/default choice | Use the visibly named Project space. |
+| 5 | Unruled external navigation | Use the current or last-active Profile's General space; never infer a Project. |
+| 6 | Semantic signal | Offer a named-space suggestion only; it never decides identity or creates a rule. |
+| 7 | Ambiguity, unavailable target, or policy conflict | Ask, or use an explicitly selected temporary placement. |
 
-If a saved rule and a Project binding disagree, the route is a conflict, not a
-tie-breaker. The prompt offers **Open once**, **Always open this site in…**,
-**Open in Glance**, and **Cancel**. It shows the target Project and Profile,
-whether the Profile already has a session for the origin, and exactly what
-would be remembered. The person can inspect, pause, edit, or remove every
-saved route.
+The normal direct path is quiet. Selecting **Open in Client — Contoso (Work
+Profile)** has already communicated the choice. An inbound link, OS/protocol
+handoff, saved rule, or other resolver-selected identity-relevant route instead
+names its target space and backing Profile, explains the rationale, and offers
+undo. The announcement exists for a decision the resolver made on the person's
+behalf, not for ordinary deliberate navigation.
+
+If an origin rule and requested target disagree, the route is a conflict, not a
+tie-breaker. The prompt offers **Open once in…**, **Always open links from this
+origin in…**, **Keep using General**, **Open in Glance**, and **Cancel**. It
+shows the target named space and backing Profile, whether the rule is one-time
+or remembered, and exactly what will be remembered. It does not inspect or
+surface session state for the origin as routing evidence.
+
+#### The deliberately less-magical first week
+
+Until a person makes an origin-to-space rule, external links land in a
+Profile's General space rather than an inferred Project. This is an accepted
+onboarding cost, not breakage: Dunton refuses to infer a Project from page
+content, history, login state, Profile name, or classifier output. The external
+handoff surface explains the choice once, non-blockingly, and makes the three
+safe next actions easy: **Open once in…**, **Always open links from this origin
+in…**, or **Keep using General**.
 
 ### Treat provisional links as Glances
 
-**Glance** is the browser-only, host-local replacement for the early planning
-term **Peek**. It opens the real, live destination as a temporary View, not a
-preview, Scratch Project, Resource, or portable record. A RoutePlan may choose
-a Glance placement when the link is likely transient, arrives from another
-application, or cannot safely be added to a normal View yet.
+**Glance** is a browser-only, host-local temporary View, not a Resource,
+Scratch Project, or portable record. Every Glance resolves to one Browser
+Context before navigation.
 
-The browser supports two forms that share the same live-page lifecycle:
-
-| Form | Entry | Intended result |
+| Form | Entry | Context rule |
 | --- | --- | --- |
-| Inline Glance | A person modifier-clicks a link or chooses **Open in Glance** in an existing View. | Inspect the live destination without replacing the source View; close, promote, or compare in split. |
-| Window Glance | An external app, OS/protocol event, or global quick lookup opens a link. | Inspect without foregrounding the main Dunton workspace; close, promote, or later restore from a local archive. |
+| Inline Glance | A person modifier-clicks a link or chooses **Open in Glance** inside a View. | Inherits the source View's exact context. A rule for another space opens separately, never inline. |
+| Window Glance | An external app, OS/protocol event, or global quick lookup opens a link. | A compact Window bound to the RoutePlan target context for its lifetime. |
 
-For an external link, the default safe fallback is a Window Glance in the
-current Profile. A saved, explicit compatible rule may choose a different
-Project/Profile and placement, but an inferred route may not silently change
-identity. The Glance chrome shows the target origin, resolved Project/Profile,
-route rationale, and a one-time versus remembered choice where relevant.
+Window Glance uses the same General-space fallback as other unruled external
+links. Its route explanation follows the direct-versus-resolver-selected rule.
+Live promotion and split comparison remain in the Glance's exact space. A
+different-space choice opens a fresh page there and leaves live session, form,
+scroll, media, and renderer state untouched until the person closes the source.
 
-Promotion moves the existing browser page to a normal View or split whenever
-the host can preserve its session, redirect state, history, scroll position,
-and unsaved input. If it cannot, Dunton says so before losing meaningful state.
 Closing or archiving a Glance does not capture a Resource, classify a page, or
-write portable Project state. The Window Glance Archive is a browser-local,
-user-retained recovery surface only.
+write portable Project state. The Window Glance Archive is browser-local: it
+keeps URL, title, origin, timestamps, and an opaque Browser-Core-local source
+context reference. It restores only to that exact available space; temporary
+Profile unavailability suspends it, and Profile deletion destroys it. It never
+becomes Runtime, Steward, model, DPPS, sync, or routing data.
 
-See the [Glance charter](../features/glance/README.md) for scope, lifecycle,
-security requirements, and the BrowserHost proof gate.
+Duplicate detection is canonical URL plus target contextId, rather than URL and
+Profile. The same URL in two spaces is not a duplicate, including when those
+spaces share a Profile, because foregrounding the other Window would break the
+spatial identity promise. See the [Glance charter](../features/glance/README.md)
+for lifecycle and BrowserHost proof requirements.
 
-### Be a user-chosen default browser
+### Space bindings, lifecycle, and local provenance
 
-Dunton Browser may offer to become the operating system’s default browser only
-after the user has experienced its routing model. The setting is explicit and
-reversible. Once enabled, OS and protocol links use the same RoutePlan rules;
-they never silently open in an arbitrary signed-in Profile.
+Origin-to-space rules and Project defaults are device-local Browser-Core policy.
+They target opaque local Browser Context references, not raw Profile data. A
+Steward may propose one but cannot create it silently. Changing a rule affects
+future routing only; it never moves data, merges Profiles, logs a person out,
+or changes a live Window's identity.
 
-## Profile Binding policy
+If a Profile is temporarily unavailable, its spaces become unavailable and
+Browser Core freezes or closes their renderers. It never silently re-points a
+space, Window, rule, archive entry, or Resource opening hint to another Profile.
+If a Profile is deleted, deletion is total: preflight names affected spaces,
+Windows, rules, Glance archive entries, and local capture-space opening hints;
+confirmation destroys them. The durable Project and its Resources remain, but
+have no retained route back to the deleted Profile.
 
-Profile Bindings are device-local browser state. They associate a Project, or
-an origin rule within a Project, with a local Profile identifier. They are
-portable only as relinkable, opaque policy references if DPPS later needs them;
-they never contain a profile directory, session, cookie, passkey, credential,
-fingerprint, proxy, or browser-storage export.
-
-Requirements:
-
-- A Project may have one default Profile Binding and optional explicit
-  origin-specific bindings.
-- A binding may be created only by direct user action or an accepted routing
-  correction; a Steward can propose one but cannot create it silently.
-- An unbound Project inherits the active Profile only for the current View; it
-  does not acquire a permanent binding as a side effect.
-- Changing or deleting a binding does not move data, merge Profiles, or log a
-  user out. It only affects future route resolution.
-- Browser migration/import is a separate, browser-only onboarding flow. It is
-  explicitly invoked, previews the data types involved, reports each result,
-  and never runs during Dunton Desktop discovery or extension pairing.
+A portable DPPS Resource never records its capture space, Browser Context,
+Profile, Window, or a reversible equivalent. After successful Resource receipt,
+Browser Core may keep a device-local ResourceSpaceOrigin sidecar with an opaque
+source context reference. It is not a DPPS field, Runtime input, model context,
+export, sync item, or resolver tier. Opening from a View inherits that View's
+space; Working Set and Project restore choose one destination space before
+opening selected Resources; the sidecar can offer an explicit **Open in capture
+space** action only. The sidecar is suspended on temporary unavailability and
+destroyed on Profile deletion.
 
 ## Agent and integration boundary
 
-A Worker Run does not obtain ambient access to a human Profile. Its default
-browser target is a disposable or restricted Browser Context. A user may grant
-a revocable, time-bounded lease to a selected tab or group when that is needed;
-the browser shows the Project, Profile, Run, capability scope, duration, and
-actions in its audit view.
+A Steward is Project-scoped, not a cross-space browser observer. It may read
+durable Project data and Browser-Core-provided, sanitized local space metadata
+such as an opaque handle and lifecycle state. It may not read or aggregate page
+content, DOM, URL/title/history, cookies, sessions, passwords, downloads,
+permissions, extension inventory/data, or Profile storage across spaces.
+Browser-owned chrome may show a person a Profile-derived label; shared Project
+UI, Runtime, and Steward receive no raw Profile identifier or display data as
+Project context.
 
-The shared BrowserHost and Runtime contracts may expose profile-aware routing
-only through scoped, typed commands. Dunton will not provide a general API or
-MCP tool that enumerates raw browser storage, exports a user session, or gives
-an agent an unbounded logged-in Profile. A local integration is opt-in,
-loopback-only by default, capability-scoped, and revocable.
+Every browser action proposed by a Steward originates from a named space. A
+Worker Run receives one named source space plus an explicit leased target when
+human Profile access is needed. Its default Browser Context is disposable or
+restricted; it cannot reach the active Window, an arbitrary same-Profile space,
+or an all-spaces-in-this-Project grant by proximity. Browser Core validates the
+resolved target, while Runtime validates Project policy and records the receipt.
+
+The shared BrowserHost and Runtime contracts expose these actions only through
+scoped typed commands. Dunton does not provide a general API or MCP tool that
+enumerates raw browser storage, exports a session, obtains Profile inventory,
+or gives an agent an unbounded logged-in Profile. A local integration is
+opt-in, loopback-only by default, capability-scoped, and revocable.
 
 ## Privacy and safety boundary
 
-This feature is intentional context separation, not anti-detection. Dunton
-will not build or market:
+This feature is intentional context organization and identity isolation, not
+anti-detection. Dunton will not build or market:
 
 - fingerprint spoofing, rotation, or identity masking;
 - CAPTCHA, anti-bot, anti-fraud, or account-enforcement bypass;
 - account-ban avoidance, mass multi-account operation, or proxy rotation;
-- automatic copying of authenticated sessions, passwords, or credentials
-  between Profiles; or
+- automatic copying of authenticated sessions, passwords, credentials, or
+  extensions between Profiles; or
 - hidden browser telemetry, remote control, or cloud synchronization of
   browsing data.
 
 Per-Profile network settings, if ever introduced, must be explicitly
 user-supplied, visibly active, and reviewed separately. They are not part of
-this feature’s MVP.
+this feature's MVP.
 
 ## Browser-only requirements
 
-- Storage, permissions, extensions, downloads, history, cache, service
-  workers, and session restore state must remain isolated by Profile.
-- Browser chrome must identify the active Project and Profile before a
-  sign-in, permission prompt, credential use, or Run lease.
-- Route resolution occurs before navigation when Dunton Browser controls the
-  navigation. A popup, protocol link, and OS-open event use the same policy.
-- Every automatic cross-Profile route has an activity entry, a visible
-  rationale, and an undo for the current navigation.
+- Storage, permissions, extensions, downloads, history, cache, service workers,
+  and session restore state remain isolated by Profile, not by Project or space.
+- Every named-space label displays its backing Profile; every Window contains
+  exactly one Browser Context.
+- Route resolution occurs before navigation. A resolved human RoutePlan has one
+  non-null destination contextId; popup, protocol, OS-open, extension-initiated
+  tab/window, Glance, and restore paths obey the same containment rule.
+- Extension-created tabs/windows inherit their initiating Window's context. If
+  the host supplies only a Profile, Browser Core resolves that Profile's General
+  space or asks; it never picks an arbitrary same-Profile Project space.
+- Resolver-selected cross-Profile routes have a visible rationale and undo.
+  Deliberate controls labelled with their exact target space are silent.
 - Browser Profile import is explicit and least-sensitive by default. Importing
-  sessions, cookies, passwords, or extensions requires a separate confirmation
+  sessions, cookies, passwords, or extensions requires separate confirmation
   and a result screen; failures must not abort the full batch.
-- Profile groups, favorites, search, and one-click resume are supported once
-  there is more than one Profile.
+- BrowserHost proof against a real host is required for persistent-context
+  fidelity, immutable Window containment, Profile-loss quiescence, Glance
+  closure, and actual extension isolation.
 
 ## Dunton for Chrome boundary
 
-Dunton for Chrome may remember a Project per window, display a proposed route,
-and open a user-selected target where Chrome permits. It must not claim native
-pre-navigation routing, Profile/container isolation, default-browser handling,
-or Profile import. Those capabilities remain Dunton Browser-only.
+Dunton for Chrome may remember a Project per Chrome window, display a proposed
+route, and open a person-selected target where Chrome permits. It must not claim
+native named-space containment, pre-navigation routing, Profile/container
+isolation, default-browser handoff, Profile import, or Window Glance behavior.
+Those capabilities remain Dunton Browser-only.
 
 ## Acceptance criteria
 
-- A new user opens a Project and reaches a page without a Profile setup flow.
-- Before changing identity, the user sees the old and new Profile names and
-  the target Project; a saved user rule is the only non-modal cross-Profile
-  handoff.
-- A link opened from a tab always inherits its source Project and Profile
-  unless an explicit higher-priority rule applies.
-- A semantic suggestion never changes Profile and never creates a persistent
-  rule without user acceptance.
-- A routing conflict can be resolved with a one-time choice without changing
-  future routing, or with a clearly scoped remembered choice.
-- An external link can open in a Window Glance without foregrounding the main
-  workspace; the person can safely close, promote, or restore it without
-  creating a durable Resource as a side effect.
-- Project export/import and DPPS records contain no raw Profile data or
-  credentials.
-- A Run cannot access a human Profile without a fresh, visible browser lease.
-- The extension’s feature list and UI do not imply browser-only isolation or
+- A Project with no named browsing space asks for an explicit Profile/space
+  choice before its first browser action; it never silently inherits an active
+  Profile.
+- A person can resume a Project in a visibly named last-active/default space
+  without mutating the current Window.
+- Browser chrome makes the current named space and backing Profile legible,
+  without claiming storage isolation between spaces on one Profile.
+- Tabs, splits, Glances, pop-ups, restores, and extension-created tabs cannot
+  leave a Window with mixed contexts.
+- A direct named-space selection is silent. A resolver-selected identity route
+  names its destination/rationale and offers undo.
+- An unruled external link opens in a Profile's General space and clearly offers
+  the safe one-time and remembered routing choices.
+- A Resource's portable provenance contains no Profile, space, or Window data;
+  local capture-space hints cannot survive Profile deletion.
+- A Steward/Worker cannot read cross-space browser content or storage, or use a
+  same-Profile space without an explicit target and normal lease.
+- The extension's feature list and UI do not imply browser-only isolation or
   default-browser control.
 
 ## Delivery sequence
 
-1. **Context activation:** default Profile inheritance, visible Project/Profile
-   chrome, Browser Context lifecycle, and Profile Binding data model.
-2. **Safe routing:** pre-navigation RoutePlan, external-link handoff, Window
-   Glance, conflict prompt, route explanation, and local activity/undo.
-3. **Identity management:** Profile groups, explicit migration assistant,
-   binding manager, and optional default-browser onboarding.
-4. **Scoped automation:** disposable Run contexts, leases, capability-scoped
-   local integration, and audit/revocation controls.
+1. **Space and Window foundation:** persistent Context eligibility, explicit
+   space creation, Profile-labelled chrome, General spaces, and immutable
+   Window containment.
+2. **Safe routing:** destination-context RoutePlan, origin-to-space rules,
+   external-handoff onboarding, resolver explanation/undo, and Window Glance.
+3. **Lifecycle and recovery:** Project/space resume, Profile-loss quiescence,
+   Glance archive, local Resource opening hints, Profile management, and
+   migration/import.
+4. **Scoped automation:** disposable Run contexts, named source/leased target,
+   capability-scoped local integration, and audit/revocation controls.
 
 ## Sources
 
@@ -280,5 +345,5 @@ or Profile import. Those capabilities remain Dunton Browser-only.
 - [Donut profile import documentation](https://donutbrowser.com/docs/profile-import/) —
   explicit migration, preview/configuration, per-item progress, and results.
 - [Donut MCP documentation](https://donutbrowser.com/docs/mcp/) — low-friction
-  local integration as a pattern, adapted here with Dunton’s stricter
+  local integration as a pattern, adapted here with Dunton's stricter
   capability model.

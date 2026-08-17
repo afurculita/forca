@@ -31,7 +31,7 @@ sync peer.
 | Trigger | A person chooses **Export Project**, **Mirror to…**, **Import from…**, uses a command such as “mirror this to Notion,” opens an active-destination card, follows a delivery receipt, or responds to drift/recovery. |
 | Visible content | Current Project and frozen source revision; chosen scope; destination and adapter/profile version; capabilities; exact/transformed/reference-only/redacted/omitted counts; target location; change plan; approval/receipt; baseline/drift/conflict and recovery state. |
 | Allowed actions | Choose scope and export mode; select/reconnect/rebind a destination; inspect mapping/fidelity; preview; confirm a one-off export or narrow delivery policy; pause/resume/retire; review a remote change as import; inspect per-item receipt/conflict. |
-| Identity and route | A Destination Binding is a Project Binding, never a Profile Binding or Browser Context. A Profile Connection is shown only when the adapter needs it; it does not select a browser identity or authorize a Run outside the bounded delivery. |
+| Identity and route | A Destination Binding is a Project Binding, never a named browsing space, Browser Context, or Profile record. A Profile Connection is shown only when the adapter needs it; it does not select a browser identity or authorize a Run outside the bounded delivery. |
 | Preserved data | DPPS package and Project records are Runtime-owned; destination configuration/receipts use the later interoperable format; Connection credentials and volatile host state remain Profile/device-local; browser placement is local View state. |
 | Durable owner | Runtime forms the snapshot, validates policy/capability, executes/receipts transfers, and imports only proposals. Browser core presents the flow and independently validates any navigation to an external target. |
 | Recovery / next state | `unconfigured → choose scope/destination`; `needs_connection → reconnect`; `preview_ready → approve or change scope`; `active/syncing → receipt`; `drift/conflict → import, overwrite-after-preview, detach, or resolve`; `partial/failed → inspect per-item retry`; `moved/deleted → locate, recreate, or retire`. |
@@ -98,7 +98,8 @@ preview. The portable DPPS package remains available throughout.
 ## Boundaries
 
 - A destination is an explicit Projection Binding, distinct from provider
-  Project Binding, Profile Binding, Connection, Knowledge Link, and sync peer.
+  Project Binding, origin-to-space rule, Connection, Knowledge Link, and sync
+  peer.
 - “Everything” means all durable, policy-permitted Project work; it never
   includes secrets, sessions, caches, live membership/ACLs, or unentitled
   shared-domain content. Every omission is stated.

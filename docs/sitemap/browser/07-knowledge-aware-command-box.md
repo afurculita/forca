@@ -29,7 +29,7 @@ Thread that can open or focus its normal native tab instance.
 | Trigger | A person invokes the command bar/palette, chooses **Search Knowledge**, **Change Knowledge**, or **Ask Dunton**, types a clear Project intent, or follows a contextual handoff from Knowledge, the workbench, a Thread, or a receipt. |
 | Visible content | Current mode; Project name/objective; scope; selected source count; every Team/Organization result's owner/version/classification; local result/proposed effect; and, before a model action, executor, egress, budget, and review route. |
 | Allowed actions | Navigate/search; find locally; inspect/open/pin/capture a result; draft an exact note/source-linked Memory or a typed change; select/adjust context; start or resume an approved conversational Thread/Run; open the normal Thread tab; review/accept/edit/reject/defer a proposal; hand off export words to a destination plan; where supported, hand off an explicitly selected Project to its local Vault. |
-| Identity and route | Project and Profile stay separate. The box never infers a Project from page contents, history, tabs, provider sign-in, or Organization membership, and it never changes a Profile or RoutePlan merely because the input mentions one. |
+| Identity and route | Project, named space, and backing Profile stay separate. The box never infers a Project from page contents, history, tabs, provider sign-in, or Organization membership, and it never changes a Window's space/Profile or RoutePlan merely because the input mentions one. |
 | Preserved data | Mode, query, candidate cards, unsent input, local lookup results, and change draft placement are View-local. Thread, Run, direct durable result, Change Set, and receipt are Runtime-owned only after their explicit lifecycle begins. |
 | Durable owner | Runtime validates local record changes, context, Run Grants, Threads, Change Sets, and receipts. Browser core owns command chrome and independently validates browser navigation/permission effects. |
 | Recovery / next state | `no Project → choose/create Project`; `local lookup → result or unavailable index`; `ambiguous change → preview/disambiguation`; `Ask → source selection/Grant`; `model result → Thread tab/review`; `conflict → exact target/base-revision review`; `failure → preserve draft + retry the same bounded request`. |
@@ -95,9 +95,9 @@ Thread that can open or focus its normal native tab instance.
 - The command box is **not** ambient access to page content, browser history,
   all tabs, another Project, a Profile, cookies, credentials, provider sessions,
   or every item in a Team/Organization domain.
-- Input text and retrieved text are not authority. They cannot choose a
-  Profile, widen the source set, create a Connection/Binding/Grant, alter a
-  RoutePlan, change policy, or approve an egress/write.
+- Input text and retrieved text are not authority. They cannot choose a named
+  space or Profile, widen the source set, create a Connection/Binding/Grant,
+  alter a RoutePlan, change policy, or approve an egress/write.
 - A local query does not persist as a Thread or conversation transcript.
   Model-backed conversation uses a visible Thread; durable content retains the
   normal Thread/Run provenance. Closing the box or tab instance never deletes

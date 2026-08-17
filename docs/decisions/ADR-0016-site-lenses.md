@@ -28,8 +28,8 @@ presentation adapter.
 - A Lens session is a temporary **View**. Its extractor creates an untrusted,
   source-anchored `LensPageProjection` for one document epoch. It is discarded
   on navigation or close unless a person separately saves material.
-- A Lens does not create a Project, change a Project, or gain a Profile
-  Binding, Connection, Run Grant, or browser capability. The Runtime/broker
+- A Lens does not create a Project, change a Project, or gain a named-space
+  binding, Connection, Run Grant, or browser capability. The Runtime/broker
   alone authorizes `browser.read_visible`, `resource.capture`, `network.send`,
   and durable writes with exact target, scope, duration, and audit receipts.
 - Lens descriptors may declare supported native renderer modules and requested
@@ -41,10 +41,22 @@ presentation adapter.
 - AI features such as article questions, generated timelines, argument
   summaries, or claim context are bounded, cited Runs over selected captured
   Resources. A Lens never transfers a live page to a model by itself.
+- A Lens inherits the source View's exact Browser Context. In Dunton Browser it
+  cannot move a live View, split, or rendered Lens session into another named
+  browsing space: a Browser Window has one immutable Context. A person who
+  explicitly chooses another space opens a fresh destination Window through the
+  normal RoutePlan rather than reparenting the Lens.
 - Dunton for Chrome provides an active-tab, user-invoked, temporary and
   reversible enhancement or reader view. Dunton Browser may offer richer
   reader/split Views through the same contract, while browser core retains
-  navigation, Profile, and permission authority.
+  navigation, space/Window containment, Profile, and permission authority.
+
+The backing Profile remains the isolation boundary. A browsing space only
+organizes Windows and inherits its Profile's session, history, extension, and
+permission state; Lens UI must not suggest otherwise. Browser chrome may render
+a backing-Profile label to the person, while Lens/Project/Runtime data receives
+no raw Profile identifier, storage, or extension inventory. Invoking a Lens
+does not grant a Steward or Worker access to its page or to other spaces.
 
 The first product track is first-party only: Site Lens foundation, Wikipedia
 Reader, then Hacker News Discussion Reader. YouTube and X follow only after

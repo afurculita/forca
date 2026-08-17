@@ -28,7 +28,10 @@ together.
 | **Run** | Selected context, temporary observations, tool results, time-bounded Grants, proposed changes | Accepted durable Project memory or a lasting permission |
 
 There may be zero, one, or several relevant Profiles for a Project over time.
-An MVP default Profile is a routing convenience, not a blanket authorization.
+In Dunton Browser, a Project reaches one through a named browsing space, not
+through an ambient default Profile. A space inherits its backing Profile's
+storage and security state and is not an additional isolation boundary. Neither
+a space nor its Profile is a blanket authorization.
 
 ## Connections, Bindings, and Grants
 

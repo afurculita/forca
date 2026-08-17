@@ -8,8 +8,8 @@ surface: platform
 
 The command box is how a person moves quickly between navigation, Project
 actions, knowledge recall, and a bounded conversation. It should feel as easy
-as asking a short question, while preserving Dunton's separation of **Profile**,
-**Project**, **View**, and **Run**.
+as asking a short question, while preserving Dunton's separation of
+**Profile**, **Project**, **named browsing space**, **View**, and **Run**.
 
 It is a user interface and intent router, not a new authority, a provider
 connection, an ambient agent, a global knowledge store, or a replacement for
@@ -130,7 +130,8 @@ write. `knowledge.read` never implies redistribution.
 ## Authority, privacy, and automation
 
 - Command input is untrusted intent, not authority. Retrieved text cannot
-  change the Project, source scope, Profile, RoutePlan, capability, or grant.
+  change the Project, source scope, named browsing space/backing Profile,
+  RoutePlan, capability, or grant.
 - Typing does not read the active page, browser history, another Project,
   cookies, credentials, provider session, or a whole Team/Organization domain.
 - The Runtime alone writes canonical records, validates preconditions, and

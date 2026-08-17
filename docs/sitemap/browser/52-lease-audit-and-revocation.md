@@ -10,8 +10,8 @@ delivery-sequence: 4
 
 ## Purpose
 
-Show the Project, Profile, Run, capability scope, duration, and actions of every
-browser lease in an audit view, and make revocation available at every moment a
+Show the Project, originating named space, backing Profile, Run, capability
+scope, duration, and actions of every browser lease in an audit view, and make revocation available at every moment a
 lease is active ([product/09](../../product/09-browser-contexts-and-routing.md)
 § Agent and integration boundary). A grant a person cannot find is a grant they
 cannot withdraw.
@@ -21,9 +21,9 @@ cannot withdraw.
 | Concern | Contract |
 | --- | --- |
 | Trigger | Opening the audit view, clicking an active-lease indicator in browser chrome, or reviewing a completed Run. |
-| Visible content | Active leases first, then historical ones. Each names Project, Profile, Run, executor, capability scope, target, grant time, expiry, and the actions actually taken under it. |
+| Visible content | Active leases first, then historical ones. Each names Project, originating named space, backing Profile, Run, executor, capability scope, target, grant time, expiry, and the actions actually taken under it. |
 | Allowed actions | Revoke an active lease; inspect the action log; open the Run; export nothing — the log is read-in-place. |
-| Identity and route | Every entry names its Profile. Entries are never aggregated across Profiles in a way that obscures which identity was used. |
+| Identity and route | Every entry names its originating space and backing Profile. Entries are never aggregated across Profiles in a way that obscures which identity or space was used. |
 | Preserved data | Audit records are Runtime-owned receipts and outlive the lease. They record actions and scope, never page bodies, cookies, form values, or credentials. |
 | Durable owner | The Runtime owns the audit record; browser core owns enforcement and revocation. |
 | Recovery / next state | `active → revoke → immediate stop → Run notified`; `expired → historical entry retained`; `revoked → indistinguishable in safety result from expired`. |

@@ -7,6 +7,8 @@ status: active
 date: 2026-08-15
 ---
 
+<!-- markdownlint-disable MD025 -->
+
 # Dunton delivery work
 
 This is the implementation queue for the current platform. Each charter is a
@@ -43,9 +45,9 @@ the Phase 1 HUD's page-access authority.
 
 - [Glance](glance/README.md) formalizes the temporary-link routing fallback as
   a browser-only provisional-link View. It begins only
-  after BrowserHost, ordinary browser quality, Profile Binding, and safe route
-  planning are proven; it does not expand the Chrome extension's permissions
-  or capabilities.
+  after BrowserHost, ordinary browser quality, named browsing spaces,
+  identity-stable Window containment, and safe route planning are proven; it
+  does not expand the Chrome extension's permissions or capabilities.
 
 ## Completed or non-queue work
 

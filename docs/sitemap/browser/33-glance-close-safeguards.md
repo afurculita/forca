@@ -30,8 +30,8 @@ discarded or auto-archived ([Glance charter](../../features/glance/README.md)
 | Trigger | Close, Escape, window close, session end, overflow eviction, or an archive timeout on a Window Glance. |
 | Visible content | When state is at risk: what is in progress and what closing would do to it. When nothing is at risk: nothing — the Glance simply closes. |
 | Allowed actions | Close and discard; promote instead ([32](32-glance-promotion.md)); archive instead ([34](34-glance-archive.md)); cancel and keep it open. |
-| Identity and route | Unchanged. A safeguard never alters Profile, route, or placement. |
-| Preserved data | Discarding loses View state only; nothing durable existed to lose. Archiving stores a browser-local record, never a Resource. |
+| Identity and route | Unchanged. A safeguard never alters the Glance's exact `contextId`, Window, route, or placement. |
+| Preserved data | Discarding loses View state only; nothing durable existed to lose. Archiving stores a Browser-Core-local record tied to that exact context, never a Resource. |
 | Durable owner | Browser core. |
 | Recovery / next state | `untouched → close → immediate return to source`; `in progress → confirm → discard, promote, or archive`; `cancel → Glance continues`. |
 | Focus / accessibility | The confirmation is a real decision surface: focus enters it, options are keyboard-reachable, and cancelling returns focus to the Glance content. Escape means cancel here, not discard. |
@@ -52,15 +52,20 @@ discarded or auto-archived ([Glance charter](../../features/glance/README.md)
   ([35](35-glance-duplicates-and-overflow.md)), an in-progress Glance is never
   the one evicted silently.
 - **Session end or restart** — in-progress Glances are archived or surfaced on
-  restart, not dropped without record.
+  restart, not dropped without record, provided their exact source space
+  remains available.
+- **Profile loss** — temporary Profile unavailability quiesces the Glance; it
+  is not an invitation to archive or re-home it under another identity.
+  Permanent Profile deletion destroys the associated local Glance/archive
+  records as part of the deletion preflight.
 
 ## Boundaries
 
 A safeguard is not a capture prompt: it never offers to save the page as a
-Resource, classify it, or add it to a Working Set. It never blocks closing
-indefinitely, and it never appears for an untouched page — a confirmation on
-every close would make the Glance feel heavier than a tab, defeating its
-purpose.
+Resource, classify it, or add it to a Working Set. It never changes the Window
+or space to make closing convenient. It never blocks closing indefinitely, and
+it never appears for an untouched page — a confirmation on every close would
+make the Glance feel heavier than a tab, defeating its purpose.
 
 ## UX laws
 

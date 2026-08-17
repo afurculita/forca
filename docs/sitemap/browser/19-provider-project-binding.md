@@ -24,7 +24,7 @@ reference/projection; the user can inspect, pause, repair, or remove it.
 | Trigger | The person explicitly chooses **Connect provider Project**, supplies a provider Project URL/export, or selects an item returned through an authorized, supported provider adapter. Account discovery, browser history, and open tabs never create a Binding. |
 | Visible content | The external provider Project name/reference; the proposed Dunton destination; provider/adapter capabilities; direction (`manual`, `inbound`, `outbound`, or supported `bidirectional`); selected Threads; Project metadata, instructions, and files as separate scope; clear source/provenance and health state. |
 | Allowed actions | Create a new Dunton Project from the selected source; bind it to an existing Project; select conversation references or Project-level material to add; inspect scope; run an explicit preview/refresh through a granted adapter; pause, repair, unlink, or archive the Binding; open a selected Thread. |
-| Identity and route | A provider Project Binding is unrelated to a Profile Binding. A Connection may be available in a Profile but is not authorization to import or continue a chat. Any provider web route resolves through the normal Profile/Browser Context RoutePlan. |
+| Identity and route | A provider Project Binding is unrelated to a local origin-to-space rule. A Connection may be available in a Profile but is not authorization to import or continue a chat. Any provider web route resolves through the normal named-space/Browser Context RoutePlan. |
 | Preserved data | Dunton Project state, Binding metadata, Thread references, and explicit imports are portable through the Runtime. Connection secrets remain Profile-local; provider cookies, sessions, browser history, and unselected message content are never copied into the Project. |
 | Durable owner | Runtime validates and writes Project, Binding, and Resource records; browser core owns the View and external navigation. Any adapter discovery, import, or refresh uses a disclosed capability through Connection → Binding → time-bounded Run Grant; manual URL/export is the no-Connection path. |
 | Recovery / next state | `choose source → preview → create/bind → receipt`; `explicit refresh → preview changes → accept selected additions`; `adapter unavailable → manual URL/export path`; `connection lost → disconnected reference, no deletion`; `duplicate source → focus existing Binding`; `unsupported continuation → Thread becomes reference-only`. |
@@ -130,7 +130,7 @@ See [_challenges.md](_challenges.md).
 > source, Dunton destination, direction, and import scope in a single readable
 > hierarchy.
 >
-> **Must hold.** Provider Project Binding and Profile Binding are visibly
+> **Must hold.** Provider Project Binding and local origin-to-space rules are visibly
 > different. Nothing calls itself bidirectional sync without a supported,
 > disclosed capability. Importing Threads never opens all of them as tabs, and
 > a broken Binding never deletes the Dunton Project. One active external source

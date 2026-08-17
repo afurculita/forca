@@ -10,98 +10,110 @@ delivery-sequence: 2
 
 ## Purpose
 
-The one surface where identity may change by asking. When a saved rule and a
-Project binding disagree, or confidence is too low to route safely, Dunton stops
-and offers a decision — with enough information that the decision is actually
-decidable, and with a clear split between deciding *once* and deciding
-*forever*.
+The one surface where an unresolved destination may be chosen by asking. When
+saved route rules disagree, a requested target is unavailable, or confidence is
+too low to route safely, Dunton stops and offers named browsing spaces rather
+than pretending that a Project or Profile alone is a destination.
+
+The prompt separates deciding **once** from deciding **forever**. It is not a
+Profile switcher: selecting a candidate opens or creates a Window bound to that
+candidate's Context; it never mutates the current Window.
 
 ## State brief
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | Tier-7 ambiguity, a policy conflict, or a disagreement between a saved rule and a Project binding during [20](20-routeplan-resolution.md). |
-| Visible content | The link's origin; the target Project and Profile; **whether that Profile already has a session for this origin**; the rule or binding that produced each candidate; and exactly what would be remembered if the person chooses to remember. |
-| Allowed actions | **Open once**, **Always open this site in…**, **Open in Glance**, **Cancel**. |
-| Identity and route | This is a permitted cross-Profile path because the person is deciding explicitly. A remembered choice becomes a saved rule with `user-created` provenance. |
-| Preserved data | Nothing until the person chooses. A remembered choice writes a browser-local route rule; it never writes Project or DPPS state. |
-| Durable owner | Browser core owns the prompt, the decision, and any rule it creates. |
-| Recovery / next state | `once → navigate, nothing remembered`; `always → rule created → navigate → rule inspectable in 24`; `Glance → temporary View, no rule`; `cancel → nothing happens at all`. |
-| Focus / accessibility | Focus moves into the prompt; it is the one modal identity decision the contract permits trapping focus for. Every option is keyboard-reachable, the outcome is announced, and focus returns to the invoking control on cancel. |
+| Trigger | Tier-7 ambiguity, a policy conflict, a disagreement between saved rules, or no usable named destination during [20](20-routeplan-resolution.md). |
+| Visible content | The link's origin; each candidate named space and backing Profile; why it is a candidate; availability; and exactly what would be remembered. It never exposes account/session state as routing evidence. |
+| Allowed actions | **Open once in…**, **Always open this site in…**, **Open in Glance**, **Cancel**. |
+| Identity and route | This is a permitted cross-Profile path because the person selects a named destination explicitly. A remembered choice creates a browser-local origin/path rule targeting that exact space with `user-created` provenance. |
+| Preserved data | Nothing until the person chooses. A remembered choice writes a local route rule; it never writes Project, DPPS, Profile storage, or a binding in the portable Project. |
+| Durable owner | Browser Core owns the prompt, decision, and resulting local rule. |
+| Recovery / next state | `once → resolved RoutePlan → navigate`; `always → local rule created → navigate → inspectable in 24`; `Glance → Context-resolved temporary View`; `cancel → no state change`. |
+| Focus / accessibility | Focus moves into the prompt. This is the exceptional modal identity/space decision that may trap focus. Every option is keyboard-reachable, its outcome is announced, and cancel returns focus to the invoking control. |
 
 ## Required states
 
-- **Conflict between two explicit sources** — both candidates named, each with
-  the rule or binding that produced it. Dunton does not rank them for the
-  person by guessing.
-- **Low confidence** — no candidate is safe; Glance is the highlighted option.
-- **Cross-Profile candidate** — the session-for-this-origin fact is shown for
-  each candidate Profile. Without it the person cannot tell which choice keeps
-  them logged in.
-- **Remember scope preview** — before saving, show the exact rule: origin, path
-  scope, target Project, target Profile. A person must never discover the scope
-  of a rule only after it fires.
+- **Conflict between explicit sources** — each candidate is a named space,
+  with the rule that produced it. Dunton does not rank them by guessing.
+- **Same-Profile, different-space conflict** — each candidate names the same
+  backing Profile and explains that they share that Profile's sessions,
+  extensions, and storage. The choice is Window/work organization, not an
+  isolation choice.
+- **Cross-Profile candidate** — each candidate names its backing Profile and
+  the rule/rationale that produced it. Account/session state is neither exposed
+  nor used to resolve the route.
+- **Unavailable candidate** — a temporarily unavailable space is marked as
+  such and cannot be selected until its exact Profile returns. A deleted space
+  is not offered; it is not silently replaced.
+- **Low confidence** — no candidate is safe; Glance is the highlighted option
+  only after the person chooses or confirms a Context.
+- **Remember scope preview** — before saving, show the exact local rule:
+  origin/path scope and target named space with backing Profile. A person must
+  never discover the scope of a rule only after it fires.
 - **Once chosen** — navigate, remember nothing, and do not re-prompt for this
   navigation.
-- **Cancelled** — no navigation, no rule, no Glance, no state change.
+- **Cancelled** — no navigation, no rule, no Glance, and no state change.
 
 ## Boundaries
 
 The prompt never defaults to a cross-Profile option, never pre-selects
-**Always**, and never appears for ordinary tier-4 or tier-5 routing — a prompt
-on every link would make the routing model feel administratively heavy, which
-ADR-0012 lists as its own explicit risk. It never reads cookies or credentials
-to decide; a known-session indicator is a browser-core fact reported to the
-person, not an input to automatic resolution.
+**Always**, and never appears for an explicit control that already names its
+destination or for ordinary source-space inheritance. A prompt on every link
+would make routing administratively heavy.
+
+It never reads or surfaces cookies, sessions, or credentials as routing
+evidence. It never creates a Profile, a Project browsing space, or a
+cross-space live move.
 
 ## UX laws
 
 - **Hick's Law** — four options is already the ceiling for a decision made
   mid-navigation. Do not add a fifth, and do not bury one in a menu.
-- **Von Restorff Effect** — **Always** is the consequential option and must not
-  be the visually easiest one. Prominence here should be inverse to
-  irreversibility.
-- **Miller's Law** — the person must hold origin, two candidate Projects, two
-  Profiles, and a session fact in mind simultaneously. Chunk it or the decision
+- **Von Restorff Effect** — **Always** is consequential and must not be the
+  visually easiest option. Prominence here should be inverse to irreversibility.
+- **Miller's Law** — a person may need to hold origin, candidate spaces,
+  backing Profiles, and rule rationale in mind. Chunk it or the decision
   becomes a guess.
-- **Peak–End Rule** — this prompt is where trust in the routing model is won or
-  lost, because it is the only time routing interrupts.
+- **Peak–End Rule** — this prompt is where trust in routing is won or lost,
+  because it is the only time ordinary routing interrupts.
 
 ## Open challenges
 
 - **B6 — conflict prompt ergonomics** (primary, safety-bound): centered modal
   vs omnibox-anchored sheet vs in-window card.
 - **B5 — route rationale**: the prompt reuses the rationale vocabulary.
-- **B2 — identity indicator**: both candidate Profiles must be legible in
-  greyscale.
+- **B2 — identity indicator**: candidate spaces and their backing Profiles
+  must be legible in greyscale.
 
 See [_challenges.md](_challenges.md).
 
 ## Claude Design prompt
 
-> **Goal.** Make a genuine identity decision decidable in a few seconds, with
-> the once-versus-forever distinction impossible to confuse.
+> **Goal.** Make a real destination decision decidable in seconds, with the
+> once-versus-forever distinction impossible to confuse.
 >
 > **Layout.** Interruptive but proportionate. The person is mid-navigation;
 > the decision must be readable without study.
 >
-> **Content.** A real conflict: a saved domain rule pointing at one
-> Project/Profile, a Project binding pointing at another. Show the origin, both
-> candidates with the rule that produced each, **whether each Profile already
-> has a session for this origin**, and — for the **Always** path — a preview of
-> the exact rule that would be saved, with its origin and path scope.
+> **Content.** Show a saved origin rule targeting `Client work — Contoso · Work
+> Profile` and a conflicting requested target of `Research — Personal Profile`.
+> Render a second conflict between two spaces on the **same** Work Profile and
+> state that their Profile state is shared. Include the exact local rule preview
+> created by **Always**.
 >
-> **Audience.** Someone who has two accounts on the same service and for whom
-> the wrong choice means posting as the wrong identity.
+> **Audience.** Someone with two accounts on one service who must not post from
+> the wrong one, but who also needs to understand that two Project spaces on
+> one Profile are not separate logins.
 >
-> **Variations.** One variation per **B6** option. For each, render the
-> two-candidate conflict *and* the low-confidence case where Glance is the
-> highlighted option.
+> **Variations.** One variation per **B6** option. Render both the
+> cross-Profile and same-Profile cases, plus a low-confidence case where Glance
+> is highlighted.
 >
-> **Must hold.** Never pre-select **Always**. Never default-focus the
-> cross-Profile option. Never appear for ordinary tier-4/5 routing. Cancel
-> means nothing at all happens. The remembered-scope preview is mandatory — a
-> person must never discover a rule's scope only after it fires.
+> **Must hold.** Never pre-select **Always**. Never default-focus a
+> cross-Profile candidate. Never appear for explicit named-space selection or
+> source-space inheritance. Cancel means no change. The remembered-scope
+> preview is mandatory.
 
 ## Contract links
 

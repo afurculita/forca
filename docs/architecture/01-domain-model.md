@@ -22,9 +22,12 @@ Profile
 └── optional personal preferences and Quick actions
 ```
 
-A Profile may serve many Projects. A Project may use a default Profile for MVP
-routing and may add origin-specific identity bindings later. Neither condition
-gives a Project or Run ambient access to the Profile.
+A Profile may serve many named browsing spaces across many Projects. A space
+inherits its backing Profile's identity and storage; it does not partition
+them. A Project's first browser action selects or creates a space rather than
+inheriting an ambient Profile. Origin-to-space rules are local browser policy,
+not portable Project state. None of those facts gives a Project or Run ambient
+access to the Profile.
 
 ## Project
 
@@ -58,8 +61,9 @@ Core fields:
 
 Device/window-specific spatial state.
 
-- device and window identity;
-- selected Project;
+- device and Window identity, with an immutable Browser Context/named-space
+  association in Dunton Browser;
+- selected Project, derived from the Window's Context where applicable;
 - open resource tabs;
 - split layouts;
 - selected resource;
@@ -203,8 +207,9 @@ the Project-owned library over portable Project records.
 
 A Project may have a primary Team affiliation for defaults and explicit
 read-only **Knowledge Links** to entitled Organization or Team domains. A Link
-allows discovery/read under policy; it is not a credential, Profile Binding,
-provider Connection, source-Project handle, or Run authority.
+allows discovery/read under policy; it is not a credential, named browsing
+space, origin-to-space rule, provider Connection, source-Project handle, or
+Run authority.
 
 ### Knowledge Publication
 

@@ -19,10 +19,10 @@ Profile ([roadmap Phase 6](../../roadmap/00-implementation-sequence.md)).
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | A Run requires browser access; the Runtime requests a Browser Context from browser core through the capability broker. |
-| Visible content | The Run; the context kind (`disposable` or `restricted`); its lifetime; what it can reach; and that it holds no human identity. |
+| Trigger | A Run requires browser access; the Runtime requests a Browser Context from browser core through the capability broker and names the originating browsing space plus any leased target. |
+| Visible content | The Run; the context kind (`disposable` or `restricted`); its lifetime; what it can reach; the originating named space and any leased target in Browser-owned chrome; and that it holds no human identity. |
 | Allowed actions | Observe the Run's context; open it for inspection; terminate it; escalate to a leased human-Profile target only through [51](51-browser-lease-grant.md). |
-| Identity and route | A disposable context has **no** Profile (`profileId: null`). A restricted context is Profile-backed only under an active lease and carries its `leaseId`. A Run never inherits the active Profile by proximity. |
+| Identity and route | A disposable context has **no** Profile (`profileId: null`). A restricted context is Profile-backed only under an active lease and carries its `leaseId`. The Run names one originating human browsing space and one lease target; it never inherits an active Profile, Project, Window, or same-Profile space by proximity. |
 | Preserved data | Context storage is ephemeral and destroyed with the context. Run outputs are Runtime-owned and reviewable; they are not browser storage. |
 | Durable owner | Browser core owns the context; the Runtime owns the Run and its audit record. `authority` is `both`. |
 | Recovery / next state | `requested → created → used → destroyed`; `Run ends or is cancelled → context destroyed`; `escalation needed → 51`; `denied → Run reports the boundary rather than degrading silently`. |
@@ -42,15 +42,19 @@ Profile ([roadmap Phase 6](../../roadmap/00-implementation-sequence.md)).
 - **Denied** — the request failed policy; the Run reports the boundary and does
   not retry with a broader target.
 - **Never ambient** — there is no state in which a Run reaches the active
-  Profile because it happened to be active.
+  Profile, another space sharing a Profile, or a Window because it happened to
+  be active.
 
 ## Boundaries
 
 A Run never obtains cookies, profile storage, raw credentials, or a DevTools
 endpoint — in any context kind. A Browser Context is not a Project and confers
 no Project semantics; its `projectId` is an association only
-([13](13-project-activation-and-browser-context.md)). No local integration or
-MCP tool may enumerate raw browser storage or export a session.
+([13](13-project-activation-and-browser-context.md)). Browser Core may render a
+Profile label to the person, but the Runtime and Worker receive only the
+approved opaque space/lease references and scope. No local integration or MCP
+tool may enumerate raw browser storage or export a session. A restricted Run
+context is never a named browsing space and cannot host human Views.
 
 ## UX laws
 
@@ -93,8 +97,10 @@ See [_challenges.md](_challenges.md).
 >
 > **Must hold.** Disposable is the default. No cookies, profile storage, raw
 > credentials, or DevTools endpoint in any context kind. A Browser Context is
-> not a Project — `projectId` is association only. There is **no** state in
-> which a Run reaches the active Profile by proximity.
+> not a Project — `projectId` is association only. The request names one
+> originating space and any leased target, but Runtime/Worker surfaces receive
+> no raw Profile metadata. There is **no** state in which a Run reaches the
+> active Profile or another same-Profile space by proximity.
 
 ## Contract links
 

@@ -19,10 +19,10 @@ and the migration question that proof gate D calls an adoption risk.
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | Installing an extension, opening extension management, switching Profile, or migrating extensions during import. |
-| Visible content | Installed extensions for the **active Profile**, their permissions in plain language, their enabled state, and which Profiles each is installed in. |
+| Trigger | Installing an extension, opening extension management, selecting a named space under another Profile, or migrating extensions during import. |
+| Visible content | Installed extensions for the selected **Profile**, their permissions in plain language, their enabled state, and which named spaces inherit that Profile's extension set. |
 | Allowed actions | Install; enable or disable; remove; inspect permissions; restrict an extension's site access; install into another Profile explicitly. |
-| Identity and route | Extensions are Profile-scoped. Installing in one Profile never installs in another. A Profile switch changes the active extension set, and that change is legible. |
+| Identity and route | Extensions are Profile-scoped. Installing in one Profile never installs in another. Spaces under the same Profile share exactly the same extension set and data; selecting one does not change extensions. Entering a space backed by another Profile opens or focuses another Window with that Profile's set. |
 | Preserved data | Extension data belongs to its Profile's storage. It is never copied between Profiles, never read by Dunton, and never enters a Project or DPPS. |
 | Durable owner | Browser core owns extension lifecycle, permissions, and storage. |
 | Recovery / next state | A failed install names the reason. An incompatible extension is disabled with an explanation rather than silently broken. Removal is confirmed and reversible only by reinstalling. |
@@ -33,6 +33,12 @@ and the migration question that proof gate D calls an adoption risk.
 - **None installed** — a plain empty state; extensions are optional.
 - **Installed list** — grouped by Profile scope, with permissions summarized
   honestly rather than as raw manifest strings.
+- **Several spaces, one Profile** — show that the listed extensions apply to
+  every named space under this Profile. A space is not an extension scope or
+  storage partition.
+- **Space under another Profile** — selecting it is visibly a different
+  Profile environment in another Window; the extension set changes only for
+  that Window.
 - **Install pending / installed / rejected** — the requested permissions are
   shown before installation, in the named Profile.
 - **Per-site access restricted** — a person can narrow an extension's host
@@ -50,16 +56,19 @@ and the migration question that proof gate D calls an adoption risk.
 
 Dunton never reads another extension's data, storage, or traffic, and never
 uses the installed-extension inventory for discovery, recommendation, or
-telemetry — a rule inherited from ADR-0011's discovery constraints. An
-extension is not a Craft and not a Lens: neither Forgehouse nor the first-party
-Lens registry loads third-party executable code through this surface.
+telemetry — a rule inherited from ADR-0011's discovery constraints. A named
+space inherits its Profile's extension environment; it never owns, partitions,
+or exposes a space-specific extension set. An extension is not a Craft and not
+a Lens: neither Forgehouse nor the first-party Lens registry loads third-party
+executable code through this surface.
 
 ## UX laws
 
 - **Miller's Law** — permission lists overwhelm quickly. Summarize honestly in
   chunks rather than dumping raw manifest strings.
 - **Jakob's Law** — extension management is a solved surface. Match the
-  conventions people already know; the only new concept is Profile scope.
+  conventions people already know; the only new concept is Profile scope, not
+  a false per-space scope.
 - **Tesler's Law** — per-Profile extension scoping is genuinely more complex
   than a single global list. Absorb that complexity in clear scope labelling,
   not by pretending the list is global.
@@ -80,10 +89,11 @@ See [_challenges.md](_challenges.md).
 > **Layout.** A conventional extension-management surface, rendered inside the
 > winning settings register from **B13**.
 >
-> **Content.** A Profile with 8 extensions and a Profile with none. Include one
-> extension installed in two Profiles, one with restricted site access, one
-> disabled by compatibility with its reason, and Dunton's own first-party
-> privileged components listed distinctly.
+> **Content.** A Profile with 8 extensions and a Profile with none. Show two
+> named Project spaces and the General space under the first Profile sharing
+> those same 8 extensions. Include one extension installed in two Profiles, one
+> with restricted site access, one disabled by compatibility with its reason,
+> and Dunton's own first-party privileged components listed distinctly.
 >
 > **Audience.** Someone who relies on three specific extensions and will not
 > switch browsers if they cannot tell whether those extensions work.
@@ -91,7 +101,8 @@ See [_challenges.md](_challenges.md).
 > **Variations.** One variation per **B13** option, each showing how a person
 > understands *which Profile they are looking at*.
 >
-> **Must hold.** Profile scope stated in text, not by icon alone. No
+> **Must hold.** Profile scope stated in text, not by icon alone. Same-Profile
+> spaces visibly inherit rather than isolate the listed extensions. No
 > cross-Profile aggregate list. First-party components never look like
 > third-party extensions. Permissions summarized in plain language.
 

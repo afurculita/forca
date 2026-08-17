@@ -30,9 +30,9 @@ extension to be installed.
 | Concern | Contract |
 | --- | --- |
 | Trigger | A person opens the Project sidebar/workbench, invokes its shortcut, opens Project Home, or chooses an explicit capture action. |
-| Visible content | Active Project name/objective, resolved Profile and Browser Context, Runtime availability, safe Resource/Working Set/re-entry facts, compact Project Knowledge/review counts, later linked-domain availability, compact destination/transfer attention, specified-future local Vault/reconciliation attention, and only the actions that the current feature gate allows. |
+| Visible content | Active Project name/objective, resolved named space and backing Profile, Runtime availability, safe Resource/Working Set/re-entry facts, compact Project Knowledge/review counts, later linked-domain availability, compact destination/transfer attention, specified-future local Vault/reconciliation attention, and only the actions that the current feature gate allows. |
 | Allowed actions | Open or change Project; inspect re-entry; open Project Knowledge or the knowledge-aware command route; later inspect entitled Organization/Team domains; explicitly capture the current View or choose exact Views; restore a chosen Working Set; open Project export/destinations; where supported, open the local Project Vault; open the phase-gated Run workspace. |
-| Identity and route | The workbench shows Project and Profile separately. It uses the already resolved Browser Context; opening it never creates a Profile Binding, changes Profile, or re-routes the current View. |
+| Identity and route | The workbench shows Project, named space, and backing Profile separately. It uses the already resolved Browser Context; opening it never creates an origin-to-space rule, changes the current Window's space/Profile, or re-routes the current View. |
 | Preserved data | Project records and receipts remain Runtime-owned. Sidebar width, whether the workbench is open, and its placement are View state only. |
 | Durable owner | Runtime owns Project reads/writes and receipts. Browser core validates browser-specific targets and owns the native presentation, current View, and permission prompt. |
 | Recovery / next state | `unavailable → repair`; `no Project → Project Home`; `capture confirmation → receipt or exact failure`; `re-entry → chosen Working Set restore`; `Run entry → 17d`. |
@@ -96,9 +96,10 @@ extension to be installed.
   [10](../extension/10-hud-layouts.md), and
   [11](../extension/11-context-pickers.md). It reuses their shared semantics,
   not their Chrome-specific layout or injection mechanism.
-- A Project is not a Profile. The workbench can display the resolved Profile
-  and Browser Context, but it cannot read or transfer cookies, credentials,
-  extension storage, history, form values, or page state.
+- A Project is not a Profile, and a space is not an isolation boundary. The
+  workbench can display the resolved named space and backing Profile, but it
+  cannot read or transfer cookies, credentials, extension storage, history,
+  form values, or page state.
 - Browser core and Runtime validate independently. A native confirmation may
   say **Saving** while pending, never **Saved** before a Runtime receipt.
 - No ambient assistant, page summarizer, model call, egress, or Run starts
@@ -119,8 +120,8 @@ extension to be installed.
   not read or captured, and that a rejected request leaves no Project write.
 - Opening, closing, moving, or resizing the workbench creates no durable
   Project record and changes no Profile/route state.
-- The Project and Profile remain distinguishable in every placement and at the
-  narrowest supported width.
+- The Project, named space, and backing Profile remain distinguishable in every
+  placement and at the narrowest supported width.
 - The implementation shares host-neutral Project UI and contracts; it does not
   embed the MV3 extension, duplicate a Project store, or call raw browser
   objects from the renderer.
@@ -134,7 +135,7 @@ variant, and compare the persistent sidecar and Project-focus alternatives in
 [_project-workbench-layout-variants.md](_project-workbench-layout-variants.md).
 Show the same bound Project in ordinary browsing, focused workbench,
 no-Project, explicit capture, and Runtime-degraded states. The focused surface
-must make the objective, Project, Profile, and exact capture action legible
+must make the objective, Project, named space/Profile, and exact capture action legible
 without turning browser chrome into a permanent agent panel.
 
 ## Contract links

@@ -10,7 +10,10 @@ The user is not browsing a collection of pages. The user is trying to accomplish
 
 A tab is not the work. A tab is one temporary view into the work.
 
-Dunton is a **project-native Chromium browser and browser extension** in which every ongoing effort can have its own context, Project Knowledge, memory, resources, identities, automations, local files, and resident agent.
+Dunton is a **project-native Chromium browser and browser extension** in which
+every ongoing effort can have its own context, Project Knowledge, memory,
+resources, automations, local files, and resident agent—and, in Dunton Browser,
+named browsing spaces under explicitly separate browser identities.
 
 ## Strategic opportunity
 
@@ -71,6 +74,17 @@ Context crosses one of these boundaries only through an explicit Project Share,
 an attributable Knowledge Publication/Link, or a selected, time-bounded Run
 Grant. A Profile's identity and credentials never travel with Project context.
 
+In Dunton Browser, a **named browsing space** is the user-visible local form of
+a persistent, Profile-backed Browser Context. It is not a fifth core object and
+is never portable Project state. A Project may have more than one space; a
+Profile may serve spaces for many Projects. **Profiles isolate; spaces
+organize.** A space inherits all of its backing Profile's cookies, sessions,
+history, passwords/passkeys, extensions and extension data, permissions, and
+policy; it does not partition them from another same-Profile space. Every
+Browser Window is bound to one space for its lifetime, so every space label
+renders its backing Profile and no tab strip or split mixes spaces. See
+[ADR-0012](decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
+
 ## Resident agent model
 
 Each Project may have a resident **Steward** that is always responsible but not always invoking a model.
@@ -84,7 +98,20 @@ The Steward:
 - never treats webpage text as privileged instruction;
 - does not silently perform consequential external writes.
 
-Worker agents operate in isolated Runs. They receive only relevant context and explicit capabilities. Their changes are reviewed as a browser/project diff before being merged when feasible.
+A Steward may receive durable Project data plus Browser-Core-provided,
+browser-local **sanitized space metadata** such as an opaque handle and
+availability state. It never receives or aggregates page content, URLs/titles
+or history, cookies, sessions, credentials, downloads, permissions, extension
+inventory/data, or raw Profile identity across spaces. Browser chrome may show
+the person a Profile label; it does not make that label Project, Runtime, or
+model context. A Steward may propose a named-space route but cannot create a
+binding, select an identity, or obtain an all-spaces browser grant.
+
+Worker agents operate in isolated Runs. Every browser action names its
+originating browsing space and, when required, one explicit leased target; a
+restricted Run context is never a substitute for a human space. Workers receive
+only relevant context and explicit capabilities. Their changes are reviewed as a
+browser/project diff before being merged when feasible.
 
 ## Project contents
 
@@ -233,7 +260,10 @@ Technical builders—software engineers, founders, product teams, researchers, a
 
 ## Initial wedge
 
-Dunton for Chrome validates Project semantics and local connectivity. Dunton Browser later unlocks native project switching, identity binding, routing, tab lifecycle, browser Runs, and custom permissions.
+Dunton for Chrome validates Project semantics and local connectivity. Dunton
+Browser later unlocks named browsing spaces, origin-to-space routing,
+identity-stable Window containment, tab lifecycle, browser Runs, and custom
+permissions.
 
 ## Definition of done for the first credible product
 

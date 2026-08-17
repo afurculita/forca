@@ -65,7 +65,7 @@ provenance:
 | --- | --- | --- |
 | `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07 and 10–15, architecture/00–15, roadmap/00–02 |
 | `extension` | Dunton for Chrome only | product/08, sitemap/extension/ |
-| `browser` | Dunton Browser only | product/09 (Profile Bindings, Browser Contexts, safe link routing, and Glance), sitemap/browser/, features/glance/ |
+| `browser` | Dunton Browser only | product/09 (named browsing spaces, Profile isolation, identity-stable Windows, safe link routing, and Glance), sitemap/browser/, features/glance/ |
 | `historical-wedge` | Superseded research-copilot era; raw material, not plan | [archive/research-copilot/](archive/research-copilot/) |
 
 `sitemap/` is the one deliberate per-surface tree (founder decision,
@@ -106,7 +106,7 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | Open Project Vault and external editing | [product/15](product/15-open-project-vaults-and-external-editing.md), [architecture/15](architecture/15-open-project-vaults-and-external-change-reconciliation.md), ADR-0022 | specified, later-stage — current Project folders are inspectable, but no watcher, file-change inbox, external-edit receipt/reconciliation, or formal DPPS Vault profile exists. |
 | Project Shares, Outposts, and Change Sets | ADR-0015, [architecture/09](architecture/09-project-composition.md) | proposed — snapshot sharing, derived Scratch Projects, generalized review/merge receipts, and DPPS format evolution are **not started**. |
 | BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` now models Profile-backed/disposable/restricted contexts and RoutePlan resolution; no host implementation exists |
-| Profile-bound Browser Contexts, safe link handoff, and Glance | [product/09](product/09-browser-contexts-and-routing.md), [Glance charter](features/glance/README.md), ADR-0012 | spec only |
+| Named browsing spaces, Profile isolation, identity-stable Windows, safe link handoff, and Glance | [product/09](product/09-browser-contexts-and-routing.md), [Glance charter](features/glance/README.md), ADR-0012 | spec only — real-host proof is still required for persistent/private contexts, Window containment, Profile loss, extension-created Views, and Glance restore |
 | Shared Project UI | [product/11](product/11-project-workbench.md), [browser workbench](sitemap/browser/17-project-workbench-copilot.md) | drafted — `packages/ui/src/project-surface-contracts.ts` defines the host-neutral Project-surface seam; no shared components or adapters exist yet |
 | Site Lenses (first-party reader and discussion adapters) | ADR-0016, [architecture/11](architecture/11-site-lenses.md) | specified, gated — no code; begins only after Sweep and uses an explicit, read-only host-local projection rather than ambient page access |
 | Domain model package | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/domain/` README only |
@@ -128,6 +128,8 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 - First commercial authentication model for Codex and Claude integrations.
 - Whether the first extension maps a Project primarily to a tab group, a window, or a hybrid.
 - Scope of browser history captured into Projects by default.
+- Whether, and how, a separate Project activity record should be explicitly
+  captured without becoming cross-Profile browser history.
 - Default privacy and cloud-egress posture for local indexes.
 - Whether DPPS should use JSON Schema alone or add a normative TypeScript/Rust model package.
 - Exact browser-host prototyping path before a Chromium distribution: Electron

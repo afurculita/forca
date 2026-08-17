@@ -131,7 +131,7 @@ review cannot catch.
 | X6 | B5-A transient rationale × B10-A chrome band | Do two transient chrome messages stack or compete? |
 | X7 | B1-B strip + rail × B11-A drag-to-split | Is there anywhere left to drag to? |
 | X8 | Any shell × narrowest window width | Is the identity indicator the last thing dropped, as the contract requires? |
-| X9 | B1-B strip + rail × B16-C selection chip | Does a Thread stay identifiable without duplicating Project/Profile identity or making the tab strip feel provider-owned? |
+| X9 | B1-B strip + rail × B16-C selection chip | Does a Thread stay identifiable without duplicating named-space/Profile identity or making the tab strip feel provider-owned? |
 | X10 | B1-B strip + rail × B17-B persistent sidecar | Does the workbench keep browser navigation usable instead of turning the shell into a dashboard? |
 | X11 | B17-B persistent sidecar × B18-C Review inbox | Does review remain findable without consuming the page or turning ordinary browsing into a notification dashboard? |
 | X12 | B18-B library-first rail × B19-C publication-first review | Can shared-domain release review stay legible without making routine Project search feel like an enterprise admin console? |

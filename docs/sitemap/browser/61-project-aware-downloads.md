@@ -9,60 +9,104 @@ phase: 6
 
 ## Purpose
 
-Attribute downloads to the Project and Profile they happened in, and offer —
-never impose — attaching a downloaded file to a Project. Local files are
-first-class peers of web resources in Dunton's model, so a download is the most
-natural bridge between browsing and durable work.
+Keep downloads Profile-scoped while offering — never imposing — attachment of a
+downloaded file to a Project. Browser Core may show the local space in which a
+download began, but that is explanatory Browser-local state: spaces on the same
+Profile share the download policy and list, and no Profile/space data becomes
+portable Project provenance.
+
+Local files are first-class peers of web resources in Dunton's model, so a
+download is a natural bridge between browsing and durable work. It remains a
+file until the person explicitly attaches it.
 
 ## State brief
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | A download starts or completes; the person opens the downloads surface; a Run downloads under a lease. |
-| Visible content | Each download's file name, origin, size, status, **Profile**, and Project attribution where one was active. A Run-initiated download names its Run. |
-| Allowed actions | Open; reveal in the file manager; retry; cancel; attach to a Project as a Resource explicitly; delete. |
-| Identity and route | Downloads are Profile-scoped storage. A download initiated under a lease is attributed to its Run and Profile and is never silently attached to a Project. |
-| Preserved data | The file is on disk under the Profile's download policy. It becomes a Project Resource only through explicit attachment, which is a Runtime-owned write with provenance. |
-| Durable owner | Browser core owns the download; the Runtime owns any Resource created from it. |
-| Recovery / next state | `downloading → complete → optionally attach`; `failed → reason → retry`; `cancelled → partial file handled explicitly`; `Run download → attributed → reviewable in 52`. |
-| Focus / accessibility | Conventional downloads surface; progress and completion announced once; attach is a labelled explicit action, never an auto-applied suggestion. |
+| Trigger | A download starts or completes; the person opens one Profile's downloads surface; a Run downloads under a lease. |
+| Visible content | Each download's file name, origin, size, status, Profile, and local source-space/Project attribution when known. A Run-initiated download names its Run and bounded lease. |
+| Allowed actions | Open; reveal in file manager; retry; cancel; attach to a Project as a Resource explicitly; delete; after successful attachment, optionally **Open in capture space** when a local hint remains available. |
+| Identity and route | Downloads are Profile-scoped storage. Space attribution does not partition them. A download initiated under a lease is attributed to its Run and Profile; it is never silently attached or routed into a Project. |
+| Preserved data | The file remains on disk under the Profile's download policy. Explicit attachment creates a Resource through the Runtime. Its DPPS provenance records semantic source/capture facts, never Profile, space/Context, or Window identity. |
+| Durable owner | Browser Core owns the download record and local reopening hint; the Runtime owns any attached Resource. |
+| Recovery / next state | `downloading → complete → optionally attach`; `attach → Runtime receipt → optional local capture-space hint`; `failed → reason → retry`; `Run download → attributed → reviewable in 52`; `Profile deleted → Profile-local records/hints destroyed`. |
+| Focus / accessibility | Conventional downloads surface; progress/completion announced once; attach and the optional capture-space action are labelled explicit actions, never auto-applied suggestions. |
 
 ## Required states
 
 - **In progress** — visible, cancellable, and a close safeguard for any Glance
   it belongs to ([33](33-glance-close-safeguards.md)).
-- **Complete, unattached** — the default. A downloaded file is not
-  automatically Project data.
-- **Attached** — an explicit action creating a Resource with provenance
-  recording origin, Profile, and Project.
-- **Run-initiated** — attributed to the Run and its lease, visible in the lease
+- **Complete, unattached** — the default. A downloaded file is not Project
+  data, and its local source space does not change that.
+- **Profile-scoped list** — downloads never aggregate across Profiles. Multiple
+  spaces on one Profile share the same list and download policy; a local space
+  label explains origin but does not form a separate list or storage partition.
+- **Attached** — an explicit Runtime-owned Resource write. The durable Resource
+  contains semantic source provenance and Project association only; it contains
+  no Profile ID/name, Browser Context/space ID, Window ID, or derived
+  equivalent.
+- **Local capture-space hint** — only after a successful Runtime Resource
+  receipt, Browser Core may keep this device-local sidecar:
+
+  ```ts
+  type ResourceSpaceOrigin = {
+    projectId: string;
+    resourceId: string;
+    originSpaceId: string; // opaque Browser-Core-only Context reference
+    capturedAt: string;
+  };
+  ```
+
+  It is not a DPPS field, Resource extension, Event, Runtime input, model
+  context, export, sync item, collaboration datum, or routing rule. It permits
+  an explicit **Open in capture space** affordance only; it is never a resolver
+  tier or an automatic cross-Profile route.
+- **Capture-space reopening** — opening a Resource from a View inherits that
+  View's space. Working Set/Project resume chooses one destination space before
+  opening Resources. A local hint may offer an explicit named capture space;
+  without it, including on another device, choose/default a destination or ask.
+- **Capture space unavailable** — during temporary Profile unavailability the
+  hint is suspended and not offered. It becomes usable only if the exact Profile
+  returns; Browser Core never re-points it.
+- **Profile deletion** — the deletion preflight names local
+  `ResourceSpaceOrigin` hints and Profile-local download records that will be
+  destroyed. Confirmation destroys them atomically; attached portable Resources
+  survive without an orphaned capture-space assertion. Downloaded user files
+  follow the deletion choice stated in [43](43-per-profile-isolation.md).
+- **Run-initiated** — attributed to its Run and lease, visible in the lease
   action log ([52](52-lease-audit-and-revocation.md)), and never auto-attached.
-- **Failed / cancelled** — the reason is named and any partial file is handled
-  explicitly rather than left as debris.
+- **Failed / cancelled** — name the reason and handle any partial file
+  explicitly rather than leaving debris.
 - **Dangerous file warning** — ordinary browser safety behavior, unchanged by
-  any Dunton attribution.
-- **Profile-scoped list** — downloads never aggregate across Profiles.
+  Dunton attribution.
 
 ## Boundaries
 
 No download is captured, classified, opened, indexed, or sent to a model
-because it completed. Attachment is always a person's explicit act. A Run may
+because it completed. Attachment is always an explicit person action. A Run may
 download under a lease but can never attach the result to a Project itself —
 that remains a reviewed local write.
+
+`ResourceSpaceOrigin` is an opaque Browser-Core convenience, not a
+Profile-linked Project record. It never crosses the Browser/Runtime boundary.
+A person may use its visible named-space affordance to choose a destination
+through normal RoutePlan resolution, but the sidecar itself is not passed on.
+It is deleted with its permanently deleted origin Profile and never survives as
+a tombstone or repair candidate.
 
 ## UX laws
 
 - **Jakob's Law** — downloads have a universal grammar. Attribution rides
   along; it does not restructure the surface.
 - **Von Restorff Effect** — a Run-initiated download must stand out from a
-  person-initiated one. This is the clearest place where provenance matters
-  visually.
-- **Goal-Gradient Effect** — progress indication on a large download is what
-  keeps the person from closing the window it belongs to.
+  person-initiated one. It is the clearest place where lease provenance matters.
+- **Goal-Gradient Effect** — progress indication on a large download keeps the
+  person from closing the Window it belongs to.
 
 ## Open challenges
 
-- **B13 — settings density**: download attribution and location settings.
+- **B13 — settings density**: download attribution, retention, and deletion
+  scope.
 - **B10 — lease visibility**: a Run's download is a leased action and inherits
   that vocabulary.
 
@@ -70,32 +114,37 @@ See [_challenges.md](_challenges.md).
 
 ## Claude Design prompt
 
-> **Goal.** Connect downloads to the work they belong to, while keeping a
-> downloaded file a file until the person says otherwise.
+> **Goal.** Connect a download to its work without turning the file into
+> Project data or leaking the Chrome environment into portable provenance.
 >
-> **Layout.** A conventional downloads surface, Profile-scoped, with Project
-> attribution and an explicit — never automatic — attach action.
+> **Layout.** A conventional downloads surface scoped to `Work Profile`, with
+> a local source-space column explained as shared-Profile context, an explicit
+> attach action, and no cross-Profile list.
 >
-> **Content.** A download in progress; a completed **unattached** download (the
-> default and most common state); an attached one showing its provenance; a
-> **Run-initiated** download attributed to its Run and lease; a failure with a
-> reason; a cancelled download with its partial file handled explicitly; and an
-> ordinary dangerous-file warning unchanged by any Dunton attribution.
+> **Content.** Include download in progress; complete unattached; attached with
+> semantic Resource provenance; a local `Open in capture space` option after a
+> successful receipt; a Run-initiated download; failure/cancellation; temporary
+> Profile loss; and Profile deletion naming destroyed local hints but preserving
+> the portable Resource.
 >
-> **Audience.** Someone who downloads a contract for one client and must never
-> find it filed under another.
+> **Audience.** Someone who downloads a client contract and must not find it
+> filed under another client — or assume two spaces on the same Profile isolate
+> the underlying download.
 >
-> **Variations.** Three attach affordances — inline per row, a drop target on
-> the Project rail, and a post-download prompt. The prompt variation must be
-> judged specifically against "does this nag?"
+> **Variations.** Compare inline attach, Project-rail drop target, and
+> post-download prompt. Judge the prompt specifically against “does this nag?”
 >
 > **Must hold.** Downloads never aggregate across Profiles. Nothing is
-> captured, classified, opened, indexed, or sent to a model on completion. A Run
-> may download under a lease but can **never** attach the result itself.
+> captured, classified, opened, indexed, or sent to a model on completion. A
+> Run cannot attach. Resource provenance never contains Profile/space/Window
+> identity; the local capture-space hint never routes automatically.
 
 ## Contract links
 
 - [state contract](state-contract.md)
-- [53 — Brokered browser actions](53-brokered-browser-actions.md)
+- [20 — RoutePlan resolution](20-routeplan-resolution.md)
 - [43 — Per-Profile isolation](43-per-profile-isolation.md)
+- [60 — Project-aware history](60-project-aware-history.md)
+- [53 — Brokered browser actions](53-brokered-browser-actions.md)
 - [Local runtime](../../architecture/03-local-runtime.md)
+- [ADR-0012](../../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md)

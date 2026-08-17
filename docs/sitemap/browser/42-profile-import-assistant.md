@@ -21,10 +21,10 @@ misread.
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | The person explicitly invokes **Import from another browser** from settings or the Profile switcher. |
+| Trigger | The person explicitly invokes **Import from another browser** from settings or Browsing spaces and Profile management. |
 | Visible content | Source browser and source Profile; destination Dunton Profile; each available data type with its meaning and sensitivity; the current selection; and, during the run, per-item progress. |
 | Allowed actions | Choose source and destination; select data types; preview; run; cancel; review per-item results; retry a single failed item. |
-| Identity and route | Import writes into **one named destination Profile**. It never distributes data across Profiles and never creates a Profile Binding. |
+| Identity and route | Import writes into **one named destination Profile**. Its General and any existing spaces inherit the imported Profile state; import never distributes data across Profiles or creates an origin-to-space rule. |
 | Preserved data | Imported data is browser-local Profile storage. Nothing imported becomes a Project Resource, a DPPS record, or model context. |
 | Durable owner | Browser core owns the import and the destination Profile's storage. |
 | Recovery / next state | `invoked → selection → preview → running → per-item results`; `failure → reported → retried alone`; `cancel → keeps what completed and says so`. |
@@ -97,7 +97,7 @@ See [_challenges.md](_challenges.md).
 >
 > **Must hold.** Least-sensitive defaults. A failed item **never** aborts the
 > batch. One named destination Profile; never distributed across Profiles;
-> never creates a binding. Never runs during Desktop discovery or extension
+> never creates an origin-to-space rule. Never runs during Desktop discovery or extension
 > pairing. Nothing imported becomes a Resource, a DPPS record, or model context.
 
 ## Contract links

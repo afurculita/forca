@@ -9,7 +9,10 @@
 - Conflict representation is described but no dedicated conflict schema is included yet.
 - Skill packaging is conventional rather than normatively specified.
 - Transcript records are example JSONL but do not yet have a schema.
-- Browser profile and identity bindings are generic and need a richer capability model.
+- Browser-local named spaces, origin-to-space rules, Window bindings, and
+  Profile/identity handling are deliberately outside DPPS v0.1. They need a
+  richer BrowserHost capability model but must not become portable Project
+  fields.
 - Web snapshot selectors, redistribution rights, and authenticated-content sensitivity need more precise conventions.
 - Event compaction and Project revision hashing are not fully specified.
 - Binary artifact versioning and visual diff conventions are not standardized.

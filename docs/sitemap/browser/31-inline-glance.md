@@ -19,9 +19,9 @@ Glance, and shares its lifecycle: dismiss, promote, or compare in a split.
 | Concern | Contract |
 | --- | --- |
 | Trigger | A modifier-click on a link, or an explicit **Open in Glance** action, inside an existing normal View. |
-| Visible content | The live Glance page over the source View, with the source visibly present behind it; the target origin; and the inherited Project and Profile. |
+| Visible content | The live Glance page over the source View, with the source visibly present behind it; the target origin; and the inherited named browsing space with its backing Profile label. |
 | Allowed actions | Read; dismiss; promote to a normal View; open in a split beside the source; navigate within the Glance. |
-| Identity and route | Inherits the source View's Project and Profile unless a higher-priority explicit RoutePlan rule applies (tiers 1–3). Inheritance is tier 4 and therefore can never change identity. |
+| Identity and route | Always inherits the source View's exact `contextId`. An Inline Glance has no separate identity-routing decision: an explicit rule for another named space opens a Window Glance or normal destination Window instead, never an Inline Glance. |
 | Preserved data | Nothing durable. The source View's own state — scroll, input, media — is untouched by the Glance opening over it. |
 | Durable owner | Browser core owns the overlay View and its lifecycle. |
 | Recovery / next state | `glance → dismiss → source View unchanged and focused`; `glance → promote → 32`; `glance → split → 15`. |
@@ -31,10 +31,12 @@ Glance, and shares its lifecycle: dismiss, promote, or compare in a split.
 
 - **Glance open** — the source View is visibly retained; the person never
   loses their place.
-- **Inherited identity** — the Glance runs under the source's Project and
-  Profile; no announcement is needed because nothing changed.
-- **Explicit rule overrides inheritance** — a tier 1–3 rule may target
-  elsewhere; then the route is explained and, if identity changes, announced.
+- **Inherited identity** — the Glance runs under the source's exact named
+  space and backing Profile; no announcement is needed because neither the
+  source Window nor its context changed.
+- **Another space requested** — an explicit rule or person selection for a
+  different named space cannot be rendered inline. Browser Core opens a Window
+  Glance or ordinary destination Window bound to that target instead.
 - **Dismissed** — the source View returns focused and unchanged.
 - **Promoted / split** — hands off to [32](32-glance-promotion.md) or
   [15](15-splits-and-layout.md).
@@ -48,11 +50,12 @@ Glance, and shares its lifecycle: dismiss, promote, or compare in a split.
 ## Boundaries
 
 An Inline Glance is not a reader, a Lens, a summarizer, or a tab. It performs
-no capture, classification, or model call. It never receives a stronger
-principal or looser target validation than an ordinary navigation — the Zen
-Browser Glance security advisory referenced in the charter is precisely a
-warning about that class of mistake. Dunton for Chrome cannot claim this
-behavior natively.
+no capture, classification, or model call. It is a View in the source Window,
+so it cannot cross that Window's immutable Browser Context or suggest that two
+spaces on the same Profile are isolated. It never receives a stronger principal
+or looser target validation than an ordinary navigation — the Zen Browser
+Glance security advisory referenced in the charter is precisely a warning about
+that class of mistake. Dunton for Chrome cannot claim this behavior natively.
 
 ## UX laws
 
@@ -91,10 +94,11 @@ See [_challenges.md](_challenges.md).
 > of opening (the transition matters more here than in any other page) and the
 > moment of dismissal returning focus to the originating link.
 >
-> **Must hold.** Inherits the source Project and Profile — tier 4, so identity
-> can never change. Escape dismisses; focus returns exactly to the link.
-> No capture, no classification, no model call. Never a stronger principal than
-> an ordinary navigation.
+> **Must hold.** Inherits the source's exact named space and backing Profile,
+> so identity can never change within the Window. A rule for another space
+> opens separately rather than overriding inheritance. Escape dismisses; focus
+> returns exactly to the link. No capture, no classification, no model call.
+> Never a stronger principal than an ordinary navigation.
 
 ## Contract links
 

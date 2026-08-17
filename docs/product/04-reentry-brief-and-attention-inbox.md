@@ -37,7 +37,7 @@ You last worked here 4 days ago.
 • Two Runs finished.
 • The product spec changed after the implementation plan.
 • PR #18 now has review feedback.
-• The Profile/Project binding decision remains open.
+• The next browser action needs a named space under the right Profile.
 
 Recommended next action:
 Review the three new requirements before merging the prototype.
