@@ -20,6 +20,19 @@ It may select external objects and policy relevant to a Project but never
 contains a credential. A Binding can use a Profile-local Connection only
 through an explicit Run Grant.
 
+A portable repository target is either a logical Root reference or a
+`repository` Binding reference. A repository Binding's canonical identity is a
+named public provider plus that provider's transport-neutral, provider-scoped
+repository ID, never a clone URL. A policy-permitted public browse URL is
+display metadata only: normalized HTTPS with no userinfo, password, query,
+fragment, or non-default port. Clone/remotes (including SSH and scp-like
+forms), private endpoint/host data, transport options, and credential
+references are Runtime-local attachment data. When no safe provider-scoped
+identity exists, portable state retains a Root reference and optional content
+fingerprint; reconnecting it requires explicit local repair. A repository
+Binding cannot carry `secret_ref`, and a generic Binding URL cannot substitute
+for this typed repository identity.
+
 ## Destination Binding
 
 User-facing name for an explicit Binding that connects selected Project (or,
@@ -71,6 +84,31 @@ The Browser's familiar navigation/command surface. Its explicit Project
 Knowledge route can find local knowledge, prepare a typed change, or launch a
 scoped conversational Thread. It always names Project and scope; it is not an
 ambient chatbot, global memory pool, credential, or authority grant.
+
+## Code Environment
+
+Named, typed Project record for one intended code target: its purpose, logical
+working Root or external Binding reference, allowed execution kinds, and default
+review policy. It organizes code work but is not a fifth core object, security
+boundary, Profile, Root, worktree, editor configuration, agent session, or
+sandbox. A local-like code-changing Environment declares exactly one writable
+working Git Root in v1; any purpose-labelled auxiliary Roots are read-only.
+
+## Code Environment attachment
+
+Runtime-local realization of a Code Environment, such as a resolved checkout,
+worktree, container, VM, SSH/cloud target, current observed revision, or local
+credential/executor-discovery handle. It never exports its path, host/endpoint,
+credential reference, browser identity, or local attachment identifier. A Run
+may use it locally, but durable Run state records the Environment, logical
+target, and frozen base revision instead.
+
+## Coding Run
+
+An ordinary bounded Run whose purpose is code work. It names a Code
+Environment, logical working target, frozen base revision, isolation mode,
+executor, capabilities, validation plan, and integration/review path. It is
+not a new core object or a long-lived editor session.
 
 ## Knowledge Change Draft
 
@@ -124,6 +162,10 @@ Vault, made by another program or delivered through local file transport. It is
 reconciled by the Runtime as a file revision, discovery candidate, Change Set,
 or recovery state; it is not a cloud import, destination drift, or authority
 grant.
+
+An external source-code edit is not covered by the low-risk Open Project Vault
+file path merely because it occurs under a Root. Native direct code editing
+requires the separate Code Root write/reconciliation contract before it ships.
 
 ## Forgehouse
 
@@ -359,11 +401,17 @@ is a Projection instead.
 
 ## Root
 
-Portable alias for a local folder or repository attached to a Project, with independent capabilities and egress policy.
+Portable alias for a local folder or repository attached to a Project, with
+independent capabilities and egress policy. A Code Environment refers to it by
+this logical alias, not by a raw Git remote or clone endpoint.
 
 ## Run
 
-Bounded execution branch with objective, selected context, capabilities, isolation, runtime, events, output, and reviewable changes.
+Bounded execution branch with objective, selected context, capabilities,
+isolation, runtime, events, output, and reviewable changes. A Coding Run is an
+ordinary Run with a named Code Environment, logical target, and frozen code
+revision; an automated code-changing filesystem action additionally needs its
+Runtime-local attachment and bounded Run Grant.
 
 ## Run Context
 

@@ -39,6 +39,12 @@ architecture documented; per-browser UI validation ongoing
   local programs can work on declared human files, and the Runtime reconciles
   safe external edits with receipts, review, conflict, and recovery. It is not
   a destination projection or a generic sync peer (ADR-0022).
+- Later-stage code work uses named **Code Environments** and bounded **Coding
+  Runs**: an Environment expresses a Project's intended code target, while a
+  Run resolves a selected attachment and records its target, Root, revision,
+  and review path. This is an accepted later-stage model; it adds no DPPS
+  schema, Runtime API, native file or code-editing surface, VS Code integration,
+  or Agent Host implementation (ADR-0023).
 - Shared Project UI separated from browser-core authority through typed
   BrowserHost and Runtime contracts.
 - Browser-native parity is required for every shipped shared Project workflow:

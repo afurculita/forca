@@ -4,15 +4,17 @@ type: rfc
 surface: product
 status: draft
 date: 2026-08-17
-review: claude-revised-scope
+review: claude-accepted-with-corrections-applied
 series: RFC-0001
 ---
 
 # RFC-0001b: Native Project Files and Change Review
 
-> **Status:** Draft — review requested. This RFC is a product-surface proposal,
-> not an accepted layout, feature-queue entry, ADR, or implementation contract.
-> It depends on the model direction in [RFC-0001a](RFC-0001a-code-environment-and-coding-run-model.md).
+> **Review state:** Claude accepted the direction subject to corrections now
+> incorporated. This remains a product-surface proposal, not an accepted
+> layout, feature-queue entry, ADR, or implementation contract. It depends on
+> the accepted model in
+> [ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
 
 ## Scope
 
@@ -83,14 +85,18 @@ the corresponding Dunton Change Set.
 
 ### 3. First-slice boundaries
 
-The first native file slice supports typed tree/listing, local search,
-supported-format preview, compare/diff, change/recovery status, and explicit
-selection for a Run. It follows [RFC-0001a](RFC-0001a-code-environment-and-coding-run-model.md):
+The Phase-2 Open Project Vault foundation deliberately delivers **file value
+before code value**. It supports typed tree/listing, Root-scoped literal/glob
+search, bounded preview, Vault-reconciliation text compare/diff,
+change/recovery status, and explicit selection for a later Run. Working-tree
+or Run-created diffs, validation evidence, and Change Set review wait for the
+Phase-3 Run gate. It follows
+[ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md):
 
 - it does not introduce a general source-code editor;
 - it preserves existing field-ownership-governed direct edits only for declared
   human- or file-owned Project content;
-- a later direct human code edit follows RFC-0001a only after a Code Root
+- a later direct human code edit follows ADR-0023 only after a Code Root
   write/reconciliation contract has been separately reviewed;
 - it does not make a Code Root writable in native UI by implication;
 - it does not make an attachment a broad filesystem, command, credential,
@@ -103,19 +109,52 @@ is named precisely. The surface preserves safely labelled prior evidence and
 offers the existing repair, recovery, or external-editor handoff. It never
 silently moves a file, Root, or Run to another checkout or host.
 
+#### V1 content and search contract
+
+V1 previews UTF-8 text within a documented, visible per-file byte cap and
+bounded raster image files. PDF, notebooks, office or other rich documents,
+archives, binaries, unsupported encodings, and text above the cap do not
+receive a renderer in v1. They receive an **Unsupported preview** card that
+names the Root, relative path, file type/size, and reason; it offers only the
+existing safe handoff, reveal, or recovery actions. The fallback never parses,
+embeds, or sends that content to a model.
+
+Search v1 is a direct operation over one named Root: literal text matching in
+eligible UTF-8 text files plus glob matching against relative paths. It
+promises no full-text index, semantic or regular-expression search, ranking,
+cross-Root or cross-Project result set, or persisted search corpus. A
+rebuildable implementation cache may improve a scan, but is neither a source
+of truth nor a v1 contract.
+
+These exclusions are a security boundary. Each added parser or rich renderer
+requires its own threat-model, containment, and proof-debt review.
+
 ## Host and delivery placement
 
 This RFC does not introduce a new Code & Agents host. Native file access is a
 scoped capability of the existing **shared Project Workbench**:
 
-- **Dunton for Chrome:** Project Home and the side panel are the first rich
-  host for the Open Project Vault flow. The temporary HUD may enter that flow
-  or show compact status; it is not a file-explorer host.
+- **Dunton for Chrome:** the existing side panel is the first rich host for the
+  Open Project Vault flow. Project Home is its re-entry and handoff point. The
+  temporary HUD may enter that flow or show compact status; it is not a
+  file-explorer host.
 - **Dunton Browser:** [17 — Central Project workbench](../sitemap/browser/17-project-workbench-copilot.md)
   is the host expression. [26 — Open Project Vault](../sitemap/browser/26-open-project-vault.md)
   owns Root-scoped file state, reconciliation, and recovery; [17d — Native Run
   workspace and review](../sitemap/browser/17d-native-run-workspace-and-review.md)
   owns diffs and review for a bounded Run.
+
+### Build-free Chrome constraint
+
+The initial Chrome expression retains the deliberately build-free MV3 extension
+boundary in the [implementation sequence](../roadmap/00-implementation-sequence.md).
+The v1 scope must fit the existing vanilla HTML, CSS, and JavaScript host:
+typed tree/listing, Root-scoped literal/glob search, capped text preview,
+bounded image preview, and a simple DOM-based text-diff renderer. It does not
+introduce a frontend build system, UI framework, embedded document renderer, or
+heavy file-format library. If that bounded surface cannot remain usable within
+this constraint, revisiting the build-free boundary is an explicit roadmap
+decision before implementation—not an implementation convenience.
 
 The visual design deliberately stays with its owning workbench documents:
 
@@ -140,17 +179,20 @@ documents after this capability is accepted.
 delivery queue. This RFC does not add or reorder an item there. If accepted,
 the candidate placement is:
 
-| Delivery stage | Native file capability |
-| --- | --- |
-| **Phase 2 — Open Project Vault foundation** | Root attachment and containment; revisions/hashes; typed file read, search, and preview; direct low-risk file receipts; reconciliation and local recovery. |
-| **Phase 3 — reviewed Run changes** | Current-Run diffs, validation evidence, and Change Set review after the shared Run/review/receipt gate. |
-| **Phase 5 — Browser-native parity** | Render the same shared Project Workbench, Vault, and Run-review contracts after BrowserHost proof; Browser work must not block Phase-2 local-file value. |
+The stage labels below cite the roadmap; the second column describes the
+candidate capability, not a renamed phase or a queue commitment.
 
-After ADR acceptance, the first queued charter should be a small **Open Project
-Vault foundation** slice. Native Files/Changes presentation is a deliberately
-phased part of that existing capability—not a premature new Code & Agents
-charter that conflates simple local-file value with Git worktrees, coding
-harnesses, or AHP.
+| Roadmap phase | Candidate native-file capability |
+| --- | --- |
+| [**Phase 2 — Runtime and Desktop maturity**](../roadmap/00-implementation-sequence.md#phase-2--runtime-and-desktop-maturity) | **Open Project Vault foundation.** Root attachment and containment; revisions/hashes; typed file read; the bounded v1 search/preview contract; direct low-risk file receipts; reconciliation; and local recovery. |
+| [**Phase 3 — One bounded, reviewed Run**](../roadmap/00-implementation-sequence.md#phase-3--one-bounded-reviewed-run) | **Run-created change evidence.** For an otherwise-authorized bounded Run that produces a local change: current-Run diffs, validation evidence, and Change Set review after the shared Run/review/receipt gate. This does not add a generic code-worktree obligation to the initial Sweep slice. |
+| [**Phase 5 — Prove the BrowserHost before Chromium investment**](../roadmap/00-implementation-sequence.md#phase-5--prove-the-browserhost-before-chromium-investment) | **Browser-native expression.** Render the same shared Project Workbench, Vault, and Run-review contracts after BrowserHost proof. Browser work must not block Phase-2 local-file value. |
+
+If this RFC is accepted and the feature index later admits work from it, the
+first charter should be a small **Open Project Vault foundation** slice. Native
+Files/Changes presentation is a deliberately phased part of that existing
+capability—not a premature new Code & Agents charter that conflates simple
+local-file value with Git worktrees, coding harnesses, or AHP.
 
 ## Consequences and proof debt
 
@@ -175,20 +217,22 @@ harnesses, or AHP.
   worktree disappearance, and concurrent external edits require explicit
   performance and recovery tests before a normal file browser is promised.
 
-## Questions for review
+## Review resolutions
 
-1. Is the proposed host split right: Project Home/side panel first, shared
-   Project Workbench as the common host, Open Project Vault for local files,
-   and Run workspace for Run-created diffs?
-2. Does the Phase 2 → Phase 3 → Phase 5 delivery placement preserve the
-   priority of local-file value without adding an unready item to the feature
-   queue?
-3. Which supported file types, size limits, preview fallbacks, and local-search
-   guarantees are credible for the first Open Project Vault foundation slice?
+1. The host split is accepted: the side panel is the first rich Chrome host,
+   the shared Project Workbench is the common host, Open Project Vault owns
+   local-file state, and the Run workspace owns Run-created diffs.
+2. The actual roadmap Phase 2 → Phase 3 → Phase 5 progression is accepted.
+   Browser work must not block Phase-2 local-file value, and Phase 3 does not
+   imply a generic Git-worktree, coding-harness, or coding-agent platform.
+3. The v1 content/search contract above is accepted: capped UTF-8 text,
+   bounded raster images, an explicit Unsupported preview fallback, and direct
+   literal/glob Root search only. Rich previews and semantic/indexed search are
+   deferred pending their own safety review.
 
 ## Related
 
-- [RFC-0001a: Code Environment and Coding Run Model](RFC-0001a-code-environment-and-coding-run-model.md)
+- [ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
 - [Project workbench](../product/11-project-workbench.md)
 - [Open Project Vaults and external editing](../product/15-open-project-vaults-and-external-editing.md)
 - [Central Project workbench](../sitemap/browser/17-project-workbench-copilot.md)

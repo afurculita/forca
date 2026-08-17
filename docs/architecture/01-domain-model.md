@@ -41,6 +41,8 @@ Core fields:
 - objective and definition of done;
 - constitution/instructions;
 - attached roots and provider bindings;
+- named Code Environments, their logical Root/Binding targets, execution
+  policy, and default review policy;
 - resources and relationships;
 - Working Set policy;
 - memory, decisions, tasks, terminology, and status;
@@ -90,6 +92,36 @@ semantic/protected changes produce a Change Set; a concurrent/missing/invalid
 file becomes a recovery state. DPPS v0.1 has no normative per-document Open
 Vault profile, so this is a later contract rather than a claim that every
 current structured record can safely be edited by any Markdown application.
+
+## Code Environment
+
+A **Code Environment** is a typed, named Project record for an intended code
+target. It contains purpose, a logical working Root reference or external
+Binding reference, allowed execution kinds, ref policy, and default review
+policy. It is first-class and human-visible, but not a fifth core object or a
+security boundary. It is not a Profile, named browsing space, Browser Context,
+View, Root, worktree, editor configuration/Window, agent session, or sandbox.
+
+Its **Code Environment attachment** is a Runtime-local realization: resolved
+checkout/worktree/container/VM/SSH/cloud target, observed revision, and local
+host, credential, and executor-discovery state. A descriptor is intent; an
+attachment is neither portable Project state nor an authority grant. A Root may
+serve several Environments, which provide purpose and execution policy rather
+than repository ownership.
+
+For a local-like code-changing Environment, v1 declares exactly one writable
+working Git Root. It may name purpose-labelled auxiliary Roots, but those are
+read-only and become available to a Coding Run only when its Run Grant names
+them. A remote or cloud target is an explicit repository/branch/pull request/
+workspace Binding and receives no local Root authority by its Project
+association.
+
+A native direct human source edit is a Runtime-mediated filesystem operation,
+not a Coding Run. It needs a dedicated Code Root write/reconciliation contract
+before shipping: named attachment and Root, relative path, expected revision,
+actor, selected write mode, Git base/diff handling, and conflict/recovery path.
+The existing Open Project Vault contract guides that work but does not yet make
+arbitrary source files direct-editable.
 
 ## Resource
 
@@ -235,6 +267,21 @@ Bounded execution branch.
 - result and validation;
 - merge/archive/discard state.
 
+A **Coding Run** is an ordinary bounded Run for code work. Its durable record
+names its Code Environment, logical working target, exact frozen base revision,
+isolation mode, executor, requested capabilities, validation plan/results, and
+permitted returned external references. The Runtime-local execution record may
+use the selected attachment. By default a code-changing local Run uses a fresh
+Git worktree and a branched review path; a worktree prevents Git collisions,
+not process, network, or filesystem compromise.
+
+Every automated code-changing filesystem action names both a Code Environment
+attachment and a bounded Run Grant. Every browser action originates from a
+named browsing space; a Worker's code-changing browser action additionally
+names its execution Browser Context and Run Grant, and a human-Profile access
+also names the leased target. Neither a Run Browser Context nor a Code
+Environment attachment is an ambient substitute for those separate grants.
+
 ## Artifact
 
 A generated or managed output with media type, revision, provenance, source Resources, and producing Run.
@@ -252,6 +299,18 @@ A **Connection** is the Profile-local account authorization and credential
 reference used at runtime. A Binding can select allowed external objects and
 uses, but never contains the Connection's secret. A **Grant** is the
 time-bounded permission for one Run to use a Connection through a Binding.
+
+A portable repository target is a logical Root reference or a `repository`
+Binding reference. Its Binding identity is a named public provider and that
+provider's transport-neutral, provider-scoped repository ID, never a clone
+URL. A policy-permitted public browse URL is normalized HTTPS display metadata
+only, without userinfo, password, query, fragment, or non-default port.
+Clone/remotes, including SSH and scp-like forms, private endpoint/host data,
+transport options, and credential references stay Runtime-local attachment
+data. Without a safe provider-scoped identity, portable state retains only the
+Root reference and an optional content fingerprint; reconnect requires explicit
+local repair. A repository Binding cannot carry `secret_ref`, and a generic
+Binding URL cannot substitute for this typed repository identity.
 
 ### Destination Binding and Projection
 

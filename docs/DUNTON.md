@@ -85,6 +85,15 @@ Browser Window is bound to one space for its lifetime, so every space label
 renders its backing Profile and no tab strip or split mixes spaces. See
 [ADR-0012](decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
 
+A **Code Environment** is a named, typed Project record for an intended code
+target and its execution/review policy. It is not a fifth core object, a
+security boundary, a Profile, a Root, a worktree, an editor Window, an agent
+session, or a sandbox. Its local realization is a Runtime-local **Code
+Environment attachment**; a bounded **Coding Run** selects one such target for
+code work without gaining authority over the Project's other Roots, Profiles,
+or browser spaces. See
+[ADR-0023](decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
+
 ## Resident agent model
 
 Each Project may have a resident **Steward** that is always responsible but not always invoking a model.
@@ -107,11 +116,16 @@ the person a Profile label; it does not make that label Project, Runtime, or
 model context. A Steward may propose a named-space route but cannot create a
 binding, select an identity, or obtain an all-spaces browser grant.
 
-Worker agents operate in isolated Runs. Every browser action names its
-originating browsing space and, when required, one explicit leased target; a
-restricted Run context is never a substitute for a human space. Workers receive
-only relevant context and explicit capabilities. Their changes are reviewed as a
-browser/project diff before being merged when feasible.
+Worker agents operate in isolated Runs. Every browser action originates from a
+named browsing space. A Worker's code-changing browser action additionally
+names its execution Browser Context and bounded Run Grant; where it accesses a
+human Profile, it also names the particular leased target. Every automated
+code-changing filesystem action names both a Code Environment attachment and a
+bounded Run Grant. Every direct human filesystem edit is recorded against a
+named attachment and Root and follows the Runtime's visible reconciliation and
+review path. A restricted Run context is never a substitute for a human space.
+Workers receive only relevant context and explicit capabilities. Their changes
+are reviewed as a browser/project diff before being merged when feasible.
 
 ## Project contents
 
@@ -120,6 +134,9 @@ A Dunton Project can include:
 - active tabs and saved web resources;
 - local files and folders;
 - Git repositories and worktrees;
+- named Code Environments for intended code targets, their allowed execution
+  kinds, and default review policy; their exact checkouts, worktrees,
+  containers, hosts, and credential handles remain Runtime-local attachments;
 - downloads and generated artifacts;
 - Project Briefs, Reports, and Decks as versioned Artifacts;
 - connected objects from GitHub, Notion, Linear, email, calendar, Slack, and other services;
@@ -165,6 +182,17 @@ folder is portable and inspectable; the complete Open Vault document mapping
 and external-edit reconciliation profile is later work.
 
 Absolute local paths, raw secrets, cookies, passkeys, and hidden model reasoning must not become portable canonical state.
+
+A Code Environment refers to code through a logical Root reference or a safe
+repository Binding, never through a raw Git remote or clone endpoint. A
+repository Binding uses a named provider and a transport-neutral,
+provider-scoped repository identifier; a policy-permitted public browse URL is
+display metadata only. SSH/scp-like remotes, private endpoint/host data,
+transport options, and credential references remain attachment-local. If no
+safe provider-scoped identity exists, portable state retains the logical Root
+reference and optional content fingerprint, and reconnecting it requires an
+explicit local repair. A repository Binding cannot carry `secret_ref`, and a
+generic Binding URL cannot substitute for this typed repository identity.
 
 Every durable, policy-permitted Project record has a portable package path.
 External destinations can receive a visible `exact`, transformed,
@@ -225,6 +253,11 @@ silently replaces Dunton's canonical Project records. See
   Team/Organization version rather than moving or silently exposing Project
   records.
 - A Git worktree prevents edit collisions; it is not a security sandbox.
+- A code-changing Environment has one declared writable working Git Root in
+  v1; any auxiliary Roots are purpose-labelled and read-only. Native direct
+  source editing does not ship until a dedicated Code Root
+  write/reconciliation contract specifies its revision, Git, conflict, and
+  recovery path.
 - Agents receive the least authority required for a Run.
 - Agent-produced research claims carry source citations.
 

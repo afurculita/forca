@@ -8,6 +8,21 @@ surface: platform
 
 The Agent Gateway lets Dunton select the best executor for a Run while preserving one Project model, permission experience, event stream, and review flow.
 
+For a Coding Run, the gateway receives a named Code Environment, logical
+working Root or external Binding target, frozen base revision, isolation mode,
+requested capabilities, validation plan, and review path. A Runtime-local
+attachment may select the actual checkout/worktree/container/remote target but
+does not become durable Run state or a Project-wide filesystem grant. A
+local-like code-changing Run has one writable working Git Root in v1; any
+auxiliary Roots are explicit, purpose-labelled, and read-only.
+
+If such a Run uses the browser, every action still originates from a named
+browsing space. Its code-changing browser action additionally names the
+execution Browser Context and bounded Run Grant; access to a human Profile also
+names the leased target. The gateway cannot use a restricted/disposable Browser
+Context as an ambient source space or treat a Code Environment attachment as
+browser authority.
+
 ## Normalized Run protocol
 
 ```ts
@@ -82,7 +97,10 @@ Discover and attach persistent terminal sessions. Import status, output, and att
 
 ### Conductor
 
-Delegate optional remote coding Runs. Store the workspace ID and status as a binding; import outputs and diffs into Dunton review.
+Delegate optional remote Coding Runs. Store the workspace ID and status as an
+explicit Binding; import outputs and diffs into Dunton review. A remote target
+does not imply any local Root, terminal, editor context, browser access, or
+credential grant.
 
 ## Executor selection
 
@@ -91,7 +109,8 @@ A Run policy can choose based on:
 - task type;
 - local versus cloud requirement;
 - sensitivity and egress;
-- attached roots;
+- named Code Environment, selected working target, frozen revision, and
+  allowed Root/Binding scope;
 - desired model/provider;
 - runtime availability;
 - cost budget;

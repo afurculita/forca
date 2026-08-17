@@ -42,7 +42,9 @@ If reopened, Dunton may evaluate two replaceable integrations:
    observe or control an approved Agent Host session and map only
    policy-permitted live events to Dunton Run read models.
 
-Neither hypothesis changes the model in RFC-0001a. AHP session state and an
+Neither hypothesis changes the model in
+[ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
+AHP session state and an
 external changeset remain external live state; they cannot be a canonical
 Dunton Run, Change Set, merge, or receipt. The ordinary Project-Vault action
 to open a file in a local editor remains a generic editor handoff, not this
@@ -67,7 +69,9 @@ The spike must establish:
 | Licensing and distribution | What is allowed for VS Code, Code-OSS, extensions, Marketplace access, VS Code Server, remote hosts, and any Dunton-distributed companion. |
 
 The spike must explicitly test that a browser action still follows the named
-browsing-space / restricted-Run-Context policy in RFC-0001a. It cannot infer a
+browsing-space / restricted-Run-Context policy in
+[ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
+It cannot infer a
 Chrome Profile from VS Code, and it cannot use a VS Code Profile as a security
 identity for browser or Project data.
 
@@ -81,7 +85,8 @@ RFC-0001c may be reopened only when all of the following are true:
    permit a tested compatibility matrix; a draft designation alone is not a
    product protocol commitment.
 3. The root, Run Grant, review, receipt, and Code Environment model in
-   RFC-0001a have an accepted ADR-level contract.
+   [ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
+   remains the accepted contract.
 4. The native Project file/review capability in RFC-0001b has an agreed host
    contract, so AHP is not used to smuggle in the missing Files, Changes, or
    Agent Desk UI.
@@ -115,7 +120,7 @@ state.
 
 ## Related
 
-- [RFC-0001a: Code Environment and Coding Run Model](RFC-0001a-code-environment-and-coding-run-model.md)
+- [ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md)
 - [RFC-0001b: Native Project Files and Change Review](RFC-0001b-native-project-files-and-change-review.md)
 - [ADR-0008: Integrate agent harnesses](../decisions/ADR-0008-integrate-agent-harnesses.md)
 - [Agent Gateway](../architecture/04-agent-gateway.md)

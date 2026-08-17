@@ -94,6 +94,40 @@ Egress decisions should specify:
 - retention expectation;
 - one-time or persistent authorization.
 
+### Code Environments and code Roots
+
+A Code Environment organizes an intended code target; it is not a security
+boundary and confers no filesystem, browser, credential, or network authority.
+For a local-like code-changing Environment, v1 grants one declared writable
+working Git Root. Auxiliary Roots are purpose-labelled, read-only, and usable
+only when the Run Grant explicitly names them. A remote or cloud Environment
+uses an explicit external Binding target and receives no local Root access by
+proximity to the Project.
+
+Every automated code-changing filesystem action must name both a Runtime-local
+Code Environment attachment and a bounded Run Grant. A Run's durable record
+names the Environment, logical Root/Binding target, frozen base revision,
+isolation, and requested capabilities—not a path, raw endpoint, credential, or
+attachment identifier. Worktrees reduce edit collisions only; they do not
+provide a process, network, or filesystem sandbox.
+
+A portable repository target is a logical Root reference or a `repository`
+Binding with a named public provider and transport-neutral, provider-scoped
+repository ID. A policy-permitted public browse URL is normalized HTTPS display
+metadata only, without userinfo, password, query, fragment, or non-default
+port. Raw Git remotes and clone URLs, including SSH/scp-like forms, private
+host data, transport options, and credential references are attachment-local.
+A repository Binding cannot carry `secret_ref`, and a generic Binding URL
+cannot substitute for this typed identity. If no safe provider identity exists,
+portable state retains a Root reference and optional content fingerprint, and
+reconnect requires explicit local repair.
+
+Native direct source editing is a separate Runtime-mediated human write path,
+not a Coding Run or a grant to an agent. It cannot ship until the Code Root
+write/reconciliation contract covers named attachment/Root, expected revision,
+Git base/diff state, protected/binary/bulk/branched changes, and visible
+conflict/recovery and receipt handling.
+
 ### Open Project Vault changes
 
 An external local editor's operating-system ability to write a file is outside
@@ -262,6 +296,11 @@ rule.
   default. A human Profile may be used only through a user-granted,
   time-bounded, reviewable lease to the selected tab or group; Profile storage,
   credentials, and a raw DevTools endpoint are never ambient agent authority.
+  Every browser action originates from a named browsing space. A Worker's
+  code-changing browser action also names its execution Browser Context and
+  bounded Run Grant, plus its particular leased target when accessing a human
+  Profile; a restricted/disposable context is never an ambient substitute for
+  the named source space.
 - Remote or untrusted execution requires an OS/container/VM sandbox.
 - The Project Runtime should not inherit the full desktop environment by default.
 
@@ -273,7 +312,8 @@ Every consequential action records:
 - actor/runtime/provider/model where available;
 - capability decision;
 - inputs and source references;
-- target origin/root;
+- target origin/root and, for code work, Environment, attachment, and frozen
+  base revision;
 - timestamp;
 - result;
 - artifact or diff;

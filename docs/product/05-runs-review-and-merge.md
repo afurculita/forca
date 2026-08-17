@@ -19,6 +19,36 @@ A Run definition includes:
 - budget and deadline;
 - isolation and review mode.
 
+For a **Coding Run**, that definition also names the Code Environment, logical
+working Root or external Binding target, frozen base revision, executor, and
+validation/integration path. The Runtime-local launch record may use the
+selected Code Environment attachment. A local-like code-changing Run has
+exactly one writable working Git Root in v1; purpose-labelled auxiliary Roots
+are read-only and must be explicitly included in its Run Grant.
+
+## Coding Run contract
+
+A Coding Run is an ordinary bounded Run, not a new core object, editor session,
+or Project-wide development sandbox. Its default local code-changing mode is a
+fresh Git worktree and branched review path. Direct writes to a primary checkout
+require an explicit visible choice for a small interactive task; a worktree
+prevents Git collisions but not malicious processes, network access, or
+filesystem escape.
+
+For a remote/cloud target, the target is an explicit repository, branch, pull
+request, cloud workspace, or equivalent Binding. It receives no local Root,
+terminal, editor context, browser access, or credentials by implication. If a
+checkout moves, a worktree disappears, or a host becomes unavailable, the
+attachment and affected Run become detached or blocked; a repair is explicit
+and never silently retargets an active or historical Run.
+
+Every automated code-changing filesystem action names both a Code Environment
+attachment and a bounded Run Grant. Every browser action originates from a
+named browsing space; a Worker's code-changing browser action additionally
+names its execution Browser Context and Run Grant, and human-Profile access
+also names the specific leased target. Neither a restricted/disposable Browser
+Context nor a Code Environment attachment is an ambient authority substitute.
+
 ## Run states
 
 ```text
@@ -36,6 +66,9 @@ The Run Room shows:
 - optional live Agent Screen for this Run, with observe, pause, redirect, and human take-over;
 - permission requests;
 - resource and file changes;
+- for Coding Runs: Environment, logical target, attachment availability,
+  frozen base revision, worktree/branch or remote target, requested Root scope,
+  and validation evidence;
 - artifacts;
 - validation results;
 - cost and provider;
@@ -92,6 +125,9 @@ than another.
 - entity additions merge by stable ID;
 - text changes use diff and revision checks;
 - code changes prefer Git worktrees;
+- a Coding Run's worktree diff follows the normal Change Set and integration
+  path; a direct human source edit instead creates an attributable local
+  revision/receipt and visible repository change;
 - binary changes create new versions;
 - memories and decisions require explicit acceptance by default;
 - external actions require commit.
@@ -117,3 +153,9 @@ resolutions.
 ## Resumption
 
 A Run should survive UI closure. Supported runtimes can reconnect through native session IDs; otherwise Dunton retains enough state to show that the external session is detached or unrecoverable.
+
+For a Coding Run, a missing checkout/worktree/host detaches or blocks its
+Runtime-local attachment without changing its durable Environment, logical
+target, or frozen base revision. A replacement is selected explicitly for a new
+Run or separately reviewed repair; it is never silently substituted into the
+historical Run.

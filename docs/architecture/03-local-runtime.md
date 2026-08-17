@@ -18,6 +18,8 @@ It owns:
 - content hashing and revision checks;
 - snapshots, diffs, and merge;
 - Git repositories, branches, and worktrees;
+- Code Environment descriptor/attachment realization and Coding Run launch
+  records;
 - local search and rebuildable indexes;
 - credential brokerage;
 - local models;
@@ -97,11 +99,59 @@ The broker verifies:
 - actor and Run;
 - review policy.
 
+For a local-like code-changing Code Environment, the broker resolves exactly
+one declared writable working Git Root. It may resolve purpose-labelled
+auxiliary Roots only as read-only inputs and only when the Run Grant names
+them. A cloud or remote Code Environment resolves an explicit external Binding
+target instead; proximity to a Project, attachment, or local Root grants no
+local filesystem capability.
+
+## Code Environment attachments and Coding Runs
+
+A Code Environment descriptor expresses Project-level intent: purpose,
+logical Root or external Binding target, allowed execution kinds, ref policy,
+and default review policy. The Runtime realizes it as a local attachment with
+resolved checkout/worktree/container/VM/SSH/cloud target, observed revision,
+and host/credential/executor-discovery state. Paths, endpoints, credentials,
+and attachment IDs do not enter portable state.
+
+When starting a Coding Run, the Runtime freezes the selected logical target and
+base revision before it launches an executor. The durable Run records the
+Environment, target, frozen revision, isolation mode, requested capabilities,
+validation plan, and permitted returned external references; the local
+execution record may use the selected attachment. If a checkout moves, a
+worktree disappears, or the host is unavailable, the attachment and affected
+Run become detached or blocked. An explicit repair may attach a replacement,
+but must never silently retarget an active or historical Run.
+
+A portable repository target uses a logical Root reference or a `repository`
+Binding with a named public provider and transport-neutral, provider-scoped
+repository ID. It never stores a raw Git remote or clone endpoint. A
+policy-permitted public browse URL is normalized HTTPS display metadata only;
+SSH/scp-like remotes, private host data, transport options, and credential
+references remain attachment-local. If no safe provider identity is available,
+the Runtime retains only the Root reference and optional content fingerprint
+until an explicit local repair reconnects it. A repository Binding cannot carry
+`secret_ref`, and a generic Binding URL cannot substitute for this typed
+repository identity.
+
 ## Write modes
 
-- **Direct:** managed low-risk files.
+- **Direct:** managed low-risk files. Native direct source editing is unavailable
+  until the Code Root write/reconciliation contract below is implemented.
 - **Proposed:** produce diff and await acceptance.
 - **Branched:** write to worktree/copy and merge later.
+
+### Code Root write/reconciliation contract
+
+Before Dunton offers native direct source editing, the Runtime must specify and
+enforce a dedicated Code Root contract. A direct human edit records the named
+attachment, Root, relative path, expected revision, actor, and selected write
+mode; it verifies containment and revision, records Git base/diff state, and
+uses an explicit conflict, review, or recovery path for protected, binary,
+bulk, branched, concurrent, missing, or invalid changes. It creates an
+attributable local revision/receipt and visible repository change; it neither
+creates a Coding Run nor grants an agent filesystem authority.
 
 ## Open Project Vault reconciliation
 

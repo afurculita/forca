@@ -1,6 +1,6 @@
 # ADR-0012: Profile-bound Browser Contexts and safe link handoff
 
-**Status:** Proposed
+**Status:** Accepted (founder, 2026-08-17)
 
 **Date:** 2026-08-14
 

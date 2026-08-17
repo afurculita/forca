@@ -2,7 +2,7 @@
 title: Code Environment and Coding Run Model
 type: rfc
 surface: platform
-status: draft
+status: accepted-as-adr-0023
 date: 2026-08-17
 review: claude-accepted-model-direction
 series: RFC-0001
@@ -10,9 +10,11 @@ series: RFC-0001
 
 # RFC-0001a: Code Environment and Coding Run Model
 
-> **Review state:** Claude accepted this model direction. It remains a
-> review-first RFC, not an accepted ADR, DPPS change, or implementation
-> contract. An ADR and any required schema work remain separate decisions.
+> **Disposition:** Accepted as
+> [ADR-0023: Model Code Environments and bounded Coding Runs](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
+> This RFC is retained as the reviewed proposal; ADR-0023 is the normative
+> model decision. It does not by itself add a DPPS schema or implementation
+> contract.
 
 ## Scope
 
@@ -104,13 +106,19 @@ DPPS v0.1 does not gain a Code Environment schema in this RFC. The first
 implementation may keep the descriptor Runtime-local while an ADR decides its
 portable form, schema, examples, migration, and validation together.
 
-When a portable repository identity is safe to retain, it is a reference to a
-typed `repository` Binding with a provider-scoped external id and, only when
-policy permits, a normalized public browse URL. A raw Git remote URL—including
-an SSH form—never enters the descriptor, an export, an Event, or extensions:
-it may contain userinfo, credentials, or private host data and remains
-attachment-local. If no safe provider-scoped identity exists, the portable
-descriptor uses its Root reference and optional content fingerprint only.
+For a portable repository target, the descriptor uses either a logical Root
+reference or a typed `repository` Binding reference. A repository Binding's
+canonical identity is its named public provider and that provider's
+transport-neutral, provider-scoped repository id; it is not a clone URL. A
+public browse URL is optional, policy-permitted display metadata only. It must
+be a normalized HTTPS URL for that identity and contain no userinfo, password,
+query, fragment, or non-default port. Clone/remotes—including HTTPS, SSH, and
+scp-like forms—private endpoint or host data, transport options, and credential
+references remain Runtime-local attachment data. A repository Binding must not
+carry `secret_ref`; a generic Binding URL cannot stand in for this typed
+identity. If no safe provider-scoped identity exists, portable state retains
+only the Root reference and an optional content fingerprint; reconnect requires
+explicit local repair.
 
 ### 3. One working Root per Coding Run; auxiliary Roots are explicit and read-only
 
