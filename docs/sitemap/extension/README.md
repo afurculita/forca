@@ -28,8 +28,11 @@ precedence, staleness, and Run-retry rule live in
 [Re-entry Brief and Attention Inbox](../../product/04-reentry-brief-and-attention-inbox.md).
 Later, a command-like Project input may offer the same local
 find/change/Ask intent contract in Project Home, side panel, or HUD. It is not
-Chrome's omnibox: it never fakes browser chrome, invokes a model by typing, or
-owns the Browser's Thread-as-tab presentation.
+Chrome's omnibox: it never fakes browser chrome or owns the Browser's
+Thread-as-tab presentation. Model conversation follows the tiered
+[06 — Project Threads](06-project-threads.md) contract
+([ADR-0024](../../decisions/ADR-0024-central-project-threads.md)), the central
+surface of both hosts.
 The durable model and authority boundaries are [domain model](../../architecture/01-domain-model.md),
 [Runtime](../../architecture/03-local-runtime.md), and
 [permissions and egress](../../architecture/05-permissions-security-and-egress.md).
@@ -80,7 +83,7 @@ accessibility behavior.
 | Shared state vocabulary | [state contract](state-contract.md) | all | Required fields, authority boundary, durability, recovery, and accessibility rules for every state. |
 | Consumer connection | [02 — Desktop install and pairing](02-desktop-install-and-pairing.md) | 2 | Desktop-owned install/update, browser-approved extension installation, pair/health/repair. |
 | Project continuity | [03 — Project Home and window binding](03-project-home-and-window-binding.md), [04 — capture and re-entry](04-capture-resource-and-reentry.md), [05 — Working Set restore](05-working-set-restore.md) | 1 | Create/select/bind a local Project, capture explicitly, survive restart, and restore only the chosen Resources. |
-| User-summoned extension control | [10 — HUD layouts](10-hud-layouts.md), [11 — context pickers](11-context-pickers.md) | 1; capture/policy gate before ship | The temporary Chrome expression of the shared [Project workbench](../../product/11-project-workbench.md), using the same Runtime operations as Home and side panel. Its rich context is local Project/Runtime state only; provider controls remain Phase 3. |
+| User-summoned extension control | [10 — HUD layouts](10-hud-layouts.md), [11 — context pickers](11-context-pickers.md) | 1; capture/policy gate before ship | The temporary Chrome expression of the shared [Project workbench](../../product/11-project-workbench.md), using the same Runtime operations as Home and side panel. Its rich context is local Project/Runtime state only; it centers the [Project Thread](06-project-threads.md), and provider administration stays out of the HUD. |
 | Project Knowledge | [12 — Project Knowledge](12-project-knowledge.md) | 2 | Shared Project library/search and low-friction intake from Project Home, side panel, or an invoked HUD; a later command-style input can find locally or prepare a typed change, while semantic proposals remain reviewed. |
 | Scoped Knowledge Domains | [13 — Scoped Knowledge Domains](13-scoped-knowledge-domains.md) | 7 | Later Organization/Team reference search, exact-version selection, and reviewable Project-release publication through governed Knowledge Links; no extension-owned collaboration store. |
 | Export and destinations | [14 — Project export and sync destinations](14-project-export-and-sync-destinations.md) | 4 | Start a portable export, approved destination mirror, or reviewed import through the Runtime; Notion and later services remain replaceable projections, not extension-owned sync stores. |
@@ -116,7 +119,8 @@ there.
 | Project and window binding | loading; no Projects; create validation/pending; list; selected; unbound; binding/rebinding pending; bound; stale/missing/migrated; Runtime write failure | 03, 10, 11, 40, 41 |
 | Capture and re-entry | unbound; current-page/selected-tab ready; browser permission needed/denied; sensitive or capped; previewing/validating; pending; saved; duplicate; partial; rejected; failed; reopened | 04, 10, 20, 21, 40 |
 | Working Set restore | re-entry ready; no set; selection; target choice; restoring; complete; partial; blocked; canceled; failed | 05, 40, 50 |
-| HUD shell | closed; invocation; connecting; unbound; bound Project snapshot; empty Project context; capture confirmation/pending/receipt; re-entry; narrow layout; Runtime degraded; Phase-3-gated Run entry; Escape/close/navigation teardown | 10, 11, 40, 41 |
+| HUD shell | closed; invocation; connecting; unbound; bound Project snapshot; empty Project context; capture confirmation/pending/receipt; re-entry; narrow layout; Runtime degraded; Tier-2-gated Run entry; Escape/close/navigation teardown | 10, 11, 40, 41 |
+| Project Thread | no binding; bound empty Thread; Tier-0 composing; Tier-1 confirmation; Tier-1 remembered-consent indicator; Tier-2 handoff; answer pending; receipt in Thread; Runtime unavailable; re-entry | 06, 10, 20, 22, 40 |
 | Project Knowledge | empty; browse/search; local command-style recall; direct source/note/finding intake; typed change draft/proposal review; accepted/rejected/superseded; duplicate/stale candidates; selected Run context; index/automation receipt/recovery | 12, 20, 31, 36, 50 |
 | Knowledge Domains | Project-only; Organization/Team entitlement unavailable/available; labelled shared result; pin/capture; exact-version Run selection; publication candidate/review; published/update/withdrawn; access change/conflict | 13, 12, 20, 22, 36, 50 |
 | Export and destinations | unconfigured; scope selected; capability/fidelity plan; approval; active; receipt; drift/conflict; partial; paused; disconnected; target moved/deleted; retired | 14, 03, 12, 13, 40, 50, 51 |

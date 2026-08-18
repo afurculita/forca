@@ -7,7 +7,7 @@ delivery_status: planned
 date: 2026-08-14
 surface: extension
 roadmap_phase: 1
-depends_on: [project-continuity-loop, runtime-policy-and-consent]
+depends_on: [project-continuity-loop, runtime-policy-and-consent, project-threads]
 tags: [charter, chrome-extension, hud, project-ui, accessibility]
 ---
 
@@ -17,9 +17,10 @@ tags: [charter, chrome-extension, hud, project-ui, accessibility]
 
 The HUD is Dunton for Chrome's primary Project workbench: user-summoned,
 temporary, accessible, and backed by the same approved Runtime contract as the
-side panel and New Tab. It makes a bound Project's objective, durable context,
-re-entry state, and safe next actions immediately visible without becoming a
-browser chatbot or a second Project store.
+side panel and New Tab. It centers the active Project Thread and makes a bound
+Project's objective, durable context, re-entry state, and safe next actions
+immediately visible without becoming an ambient browser chatbot or a second
+Project store.
 
 ## Why and constraints
 
@@ -40,6 +41,11 @@ typed rather than being reimplemented per host.
 - A visible next-step action rail: capture this page, choose selected tabs,
   restore a chosen Working Set, open the Project, or change binding. It makes
   no model request and writes nothing by itself.
+- Centering the active Project Thread — history, source chips, composer, and
+  the remembered-consent indicator — per the
+  [project-threads charter](../project-threads/README.md) and
+  [ADR-0024](../../decisions/ADR-0024-central-project-threads.md). The HUD
+  presents the Thread; it adds no conversation authority of its own.
 - Adaptive overlay, docked, and drawer layouts; keyboard focus, Escape, and
   narrow-viewport support.
 - Reuse of the existing service worker and Runtime contract through the
@@ -53,8 +59,9 @@ typed rather than being reimplemented per host.
 
 - Persistent host permissions, background collection, cross-navigation HUD
   persistence, page-body/browser-history/bookmark reads, selected-window
-  sweep/AI, free-form assistant answers, provider/model controls, fake tab
-  strip or omnibox, browser automation, or Site Lens extraction/recomposition.
+  sweep/AI, assistant answers over unselected or ambient context,
+  provider/model administration, fake tab strip or omnibox, browser
+  automation, or Site Lens extraction/recomposition.
 
 Site Lenses are a later, separately chartered active-document capability. They
 may reuse the HUD as an explicit entry point, but they do not broaden this
@@ -81,8 +88,11 @@ HUD's data-access or persistence contract.
 
 Run `npm run check` and `npm test`, then record manual unpacked-Chrome results
 in `qa/`. HUD acceptance requires the policy-and-consent feature's gate to be
-green for Runtime-approved capture/policy operations; it does not enable a
-provider, model, or Run in Phase 1. Resolve the user-visible hotkey and visual
+green for Runtime-approved capture/policy operations; it does not by itself
+enable a provider, model, or Run — Thread tiers carry their own consent and
+grant gates per
+[ADR-0024](../../decisions/ADR-0024-central-project-threads.md). Resolve the
+user-visible hotkey and visual
 defaults in feature design; do not use them to justify new browser privileges.
 
 ## Contract links

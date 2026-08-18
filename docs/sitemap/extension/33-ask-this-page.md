@@ -3,16 +3,20 @@ page: 33-ask-this-page
 section: action-flow
 traces-to: F-14 (Ask This Page, T2); spec §5.4 S-27, S-28, S-29
 covers: S-27, S-28, S-29
-status: deferred
-lifecycle: deferred
-successor: ../specs/2026-08-13-sweep-wedge-v2-design.md
-phase: post-3 (separate verb only if re-derived)
+status: superseded
+lifecycle: superseded
+successor: ../../features/project-threads/README.md
 ---
 
-> **Deferred historical concept — not an implementation contract; not in sweep-wedge v2** (Approach A,
-> [specs/2026-08-13-sweep-wedge-v2-design.md](../../specs/2026-08-13-sweep-wedge-v2-design.md));
-> tray-narrowing + a comparative question covers this case with the same
-> synthesis output shape.
+> **Superseded historical concept — not an implementation contract.** Asking
+> about a captured page now lives in the tiered Thread composer
+> ([06 — Project Threads](06-project-threads.md),
+> [ADR-0024](../../decisions/ADR-0024-central-project-threads.md)): capture
+> the page, select it as a chip, ask at Tier 0/1. Cited multi-source
+> synthesis remains sweep-wedge v2
+> ([specs/2026-08-13-sweep-wedge-v2-design.md](../../specs/2026-08-13-sweep-wedge-v2-design.md)),
+> where tray-narrowing + a comparative question covers this case with the
+> same synthesis output shape.
 
 # 33 — Ask This Page
 

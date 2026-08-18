@@ -3,14 +3,16 @@ page: 20-source-tray
 section: sweep
 traces-to: specs/2026-08-13-sweep-wedge-v2-design.md §User flow 2
 covers: explicit source selection and capture-all-swept-pages
-status: phase-3
+status: gated
 ---
 
 # 20 — Source tray
 
 ## Purpose
 
-The source tray is the Phase-3 selection surface for Sweep. A person sees the
+The source tray is the Tier-2 selection surface — for Sweep first, and for
+any Thread action whose Run needs named Resources
+([ADR-0024](../../decisions/ADR-0024-central-project-threads.md)). A person sees the
 exact tabs proposed for capture, adjusts the selection, and understands that
 every selected page will become a local Project Resource before synthesis. It
 does not inspect tabs in the background or send page content to a model.
@@ -34,8 +36,9 @@ does not inspect tabs in the background or send page content to a model.
   bounded excerpt, hash, and timestamp—not a live tab reference.
 - Failed extraction may create a visible URL-only stub only when policy allows;
   it is never silently represented as full page evidence.
-- The tray exists only for the Phase-3 Sweep feature; Phase-1 capture uses the
-  simpler explicit current-page/selected-tab flows.
+- The tray serves Tier-2 selection: Sweep first, and the composer's source
+  chips reference its selected Resources when a Thread intent becomes a Run.
+  Simple capture uses the explicit current-page/selected-tab flows.
 - Later, an entitled Organization/Team Knowledge result can enter only as an
   exact immutable publication version selected through a Knowledge Link. It is
   not captured from a tab, does not add a whole domain, and still goes through

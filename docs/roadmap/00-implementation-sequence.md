@@ -36,7 +36,7 @@ and egress enforcement, durable reviewed Runs, provider/cloud writes, Dunton
 Desktop onboarding, BrowserHost behavior, and the Dunton Browser core. The
 [status ledger](../STATUS.md) is the authoritative docs-versus-code record.
 
-## Phase 0 — Foundation in place
+## Standing constraints — always in force
 
 - Keep the Profile / Project / View / Run model and the DPPS v0.1 draft
   coherent; do not make a compatibility promise yet.
@@ -48,11 +48,13 @@ Desktop onboarding, BrowserHost behavior, and the Dunton Browser core. The
   seam; synchronize its generated extension copy whenever the shared protocol
   changes.
 
-## Phase 1 — Trusted Dunton for Chrome
+## Root cluster — trusted, conversational Dunton for Chrome
 
-Deliver the following slices in order. HUD implementation work may overlap
-with policy design, but it may not ship before the policy-and-consent gate is
-green.
+Deliver the following slices in order. Per
+[ADR-0024](../decisions/ADR-0024-central-project-threads.md), ordering is a
+dependency graph with the Thread cluster at its root, not a timeline. Thread
+and HUD implementation work may overlap with policy design, but neither may
+ship before the policy-and-consent gate is green.
 
 ### 1. Project continuity loop
 
@@ -79,19 +81,37 @@ green.
 - Separate local read, local write, execution, credential use, and cloud egress
   so one approval cannot silently broaden into another.
 
-### 3. User-summoned HUD
+### 3. Project Threads
+
+[Feature charter](../features/project-threads/README.md)
+
+- Make the durable, Runtime-owned Project Thread the central surface:
+  composer and history in the side panel first, over explicitly selected
+  context shown as source chips.
+- Enforce ADR-0024's tiers in the Runtime: Tier-0 local answers by typing,
+  Tier-1 provider egress behind a named, rememberable scoped consent, Tier-2
+  tool/connector actions behind an inline Run Grant with a receipt in the
+  Thread.
+- Connect providers local-model-first; retrieve Project Knowledge into
+  Threads through the accepted-memory review path; expose MCP connectors as
+  governed connections whose tools are Tier-2 capabilities.
+- Page text remains untrusted and enters a Thread only through explicit
+  capture or selection; no permission-posture change.
+
+### 4. User-summoned HUD
 
 [Feature charter](../features/extension-hud/README.md)
 
-- Make the temporary HUD the primary Project control surface, using the same
-  typed operations as the side panel and New Tab.
+- Make the temporary HUD the primary Project control surface, centered on the
+  active Project Thread and using the same typed operations as the side panel
+  and New Tab.
 - Inject only after a toolbar or hotkey invocation; tear down on close,
   Escape, or navigation. Do not add persistent host permission or ambient tab
   access.
 - Validate usable keyboard, narrow-viewport, hostile-page/CSP, and manual
   unpacked-Chrome behavior.
 
-## Phase 2 — Runtime and Desktop maturity
+## Gate — Runtime and Desktop maturity
 
 After the trusted Chrome loop is useful, move the development Runtime into
 consumer-grade Dunton Desktop onboarding and visible pairing/health state.
@@ -113,11 +133,12 @@ consumer-grade Dunton Desktop onboarding and visible pairing/health state.
 - Explicit support for local models and later provider connections; no provider
   becomes a canonical Project store.
 
-## Phase 3 — One bounded, reviewed Run
+## Gate — Sweep, the first structured Run kind
 
-The first user-facing Run is
-[Sweep — cited research synthesis](../features/sweep-wedge/README.md), as
-defined by the [approved v2 design](../specs/2026-08-13-sweep-wedge-v2-design.md).
+The first structured Run kind is
+[Sweep — cited research synthesis](../features/sweep-wedge/README.md), invoked
+from a Project Thread, as defined by the
+[approved v2 design](../specs/2026-08-13-sweep-wedge-v2-design.md).
 It includes only the minimal general Run lifecycle that Sweep needs; do not
 build a generic Codex/Git-worktree platform first.
 
@@ -126,14 +147,15 @@ build a generic Codex/Git-worktree platform first.
 - The Runtime owns the durable lifecycle, cancellation, recovery, and audit.
 - The Run returns a cited draft and a reviewable local Change Set. A person,
   never a provider, confirms the local Project write.
-- A model-backed **Ask** from the later command surface creates or resumes a
-  visible Project Thread only through this same selected-context, Grant,
-  citation, and Change Set lifecycle; typing alone never starts it.
+- A model-backed **Ask** creates or resumes a visible Project Thread under
+  ADR-0024's tiers: typing alone may start a Tier-0 local answer over the
+  selected context, while Sweep and every other action follow this same
+  selected-context, Grant, citation, and Change Set lifecycle.
 - Start with the v2 local-model-first policy; stronger providers are explicit
   re-runs, not ambient access. Notion, cloud mirroring, autonomous web fetch,
   and provider-project synchronization remain out of scope.
 
-## Phase 3A — Read-only Site Lenses
+## Gate — Read-only Site Lenses
 
 Only after Sweep proves the selected-source, citation, egress, and review
 loop, add a first-party-only visual and navigational layer for supported public
@@ -165,11 +187,11 @@ understanding.
   review; DMs, drafts, composer, settings, and account/admin routes remain out
   of scope.
 
-An optional CSS-only visual experiment may be explored after Phase 1 as design
-research, but it does not change the delivery queue, establish the Lens
+An optional CSS-only visual experiment may be explored after the root cluster
+as design research, but it does not change the delivery queue, establish the Lens
 contract, or widen the Chrome MVP's permissions.
 
-## Phase 4 — Interoperability and additional executors
+## Gate — Interoperability and additional executors
 
 - Add one adapter or binding at a time behind the established Run Grant,
   context-picker, review, receipt, and egress contracts.
@@ -198,7 +220,7 @@ contract, or widen the Chrome MVP's permissions.
   the bounded research and objective protocol-stability gate in
   [ADR-0008](../decisions/ADR-0008-integrate-agent-harnesses.md) is met.
 
-## Phase 5 — Prove the BrowserHost before Chromium investment
+## Gate — Prove the BrowserHost before Chromium investment
 
 - Prove a typed `BrowserHost` contract with a limited, disposable browser-first
   shell before a large Chromium fork or distribution pipeline.
@@ -210,7 +232,7 @@ contract, or widen the Chrome MVP's permissions.
   Sets. Prove that Profiles isolate storage while spaces organize routing; a
   Project must never silently become a browser Profile or storage partition.
 
-## Phase 6 — Browser Runs and bounded automation
+## Gate — Browser Runs and bounded automation
 
 - Add isolated browser contexts before any agent action in a human Profile.
 - Broker navigation, form fill, submit, download, and upload through explicit,
@@ -220,7 +242,7 @@ contract, or widen the Chrome MVP's permissions.
   Brief/Report/Deck flows, Shares, and Outposts only after Change Sets and
   receipts are stable.
 
-## Phase 7 — Collaboration and remote execution
+## Gate — Collaboration and remote execution
 
 - Encrypted multi-device sync, shared Project entities, team policy, remote
   executors, mobile review, and enterprise audit/retention.

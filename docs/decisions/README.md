@@ -25,3 +25,4 @@
 | [0021](ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md) | Make the command box a knowledge-aware, reviewed intent surface | Accepted, later-stage |
 | [0022](ADR-0022-open-project-vaults-and-external-edit-reconciliation.md) | Make the Project folder an open vault with reconciled external edits | Accepted, later-stage |
 | [0023](ADR-0023-code-environments-and-bounded-coding-runs.md) | Model Code Environments and bounded Coding Runs | Accepted, later-stage |
+| [0024](ADR-0024-central-project-threads.md) | Central Project Threads and tiered conversation authority | Accepted |

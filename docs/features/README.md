@@ -4,7 +4,7 @@ type: feature-index
 app: dunton
 surface: platform
 status: active
-date: 2026-08-15
+date: 2026-08-17
 ---
 
 <!-- markdownlint-disable MD025 -->
@@ -21,11 +21,12 @@ write the canonical local Project. Start from the first unmet dependency.
 | --- | --- | --- | --- |
 | 1 | [Project continuity loop](project-continuity-loop/README.md) | Chrome extension | Explicit capture, re-entry, and chosen Working Set restore work across restart. |
 | 2 | [Runtime policy and consent](runtime-policy-and-consent/README.md) | platform | Runtime independently validates scope, consent, audit, and egress. |
-| 3 | [Extension HUD](extension-hud/README.md) | Chrome extension | User-summoned HUD uses the same approved Runtime contract as the side panel. |
-| 4 | [Sweep — cited research synthesis](sweep-wedge/README.md) | extension + Runtime | A selected-resource Run returns a cited draft and only a reviewed local change can save it. |
-| 5 | [Site Lens foundation](site-lens-foundation/README.md) | platform | An explicit, source-anchored, read-only Lens session is policy-authorized and leaves no implicit Project state. |
-| 6 | [Wikipedia Reading Lens](wikipedia-reading-lens/README.md) | Chrome extension + Browser | A public article can be transformed locally and reversed without capture, egress, or persistent page access. |
-| 7 | [Hacker News Discussion Lens](hacker-news-discussion-lens/README.md) | Chrome extension + Browser | A public discussion becomes easier to read and navigate, with every view state reversible and source-linked. |
+| 3 | [Project Threads](project-threads/README.md) | platform | A person converses in a bound Project Thread over explicitly selected context: Tier-0 local answers by typing, Tier-1 confirmed provider egress, Tier-2 granted tool/connector use — each tier Runtime-validated and receipted per [ADR-0024](../decisions/ADR-0024-central-project-threads.md). |
+| 4 | [Extension HUD](extension-hud/README.md) | Chrome extension | User-summoned HUD centers the active Project Thread and uses the same approved Runtime contract as the side panel. |
+| 5 | [Sweep — cited research synthesis](sweep-wedge/README.md) | extension + Runtime | A selected-resource Run, invoked from a Thread, returns a cited draft and only a reviewed local change can save it. |
+| 6 | [Site Lens foundation](site-lens-foundation/README.md) | platform | An explicit, source-anchored, read-only Lens session is policy-authorized and leaves no implicit Project state. |
+| 7 | [Wikipedia Reading Lens](wikipedia-reading-lens/README.md) | Chrome extension + Browser | A public article can be transformed locally and reversed without capture, egress, or persistent page access. |
+| 8 | [Hacker News Discussion Lens](hacker-news-discussion-lens/README.md) | Chrome extension + Browser | A public discussion becomes easier to read and navigate, with every view state reversible and source-linked. |
 
 The [implementation sequence](../roadmap/00-implementation-sequence.md) is
 non-authoritative narrative and rationale only. This table is the sole
@@ -39,7 +40,7 @@ owns the current execution status. Do not duplicate any of those fields here.
 
 Site Lenses begin only after Sweep. They are a constrained, first-party
 presentation track; they are not an early Craft/plugin SDK or an expansion of
-the Phase 1 HUD's page-access authority.
+the HUD's page-access authority.
 
 ## Future browser work
 

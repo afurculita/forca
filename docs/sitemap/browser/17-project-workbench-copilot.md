@@ -99,7 +99,10 @@ extension to be installed.
 - **Scoped Run entry** — only after the corresponding platform feature is
   shipped, a clearly named action opens
   [17d](17d-native-run-workspace-and-review.md).
-  It is absent before then; a Project workbench is not a generic chat surface.
+  It is absent before then; the workbench's conversation is the tiered
+  Project Thread per
+  [ADR-0024](../../decisions/ADR-0024-central-project-threads.md), never an
+  ambient chat surface.
 
 ## Boundaries
 
@@ -121,8 +124,11 @@ extension to be installed.
   validates the required addressable Change Set or Artifact receipt against
   the expected revision and policy.
 - No ambient assistant, page summarizer, model call, egress, or Run starts
-  from opening the workbench. A future scoped **Ask Dunton** interaction lives
-  in [17d](17d-native-run-workspace-and-review.md) and keeps the Project and
+  from opening the workbench. Conversation follows
+  [ADR-0024](../../decisions/ADR-0024-central-project-threads.md)'s tiers:
+  Tier 0/1 in the workbench Thread over visibly selected sources, while a
+  scoped Tier-2 **Ask Dunton** action lives in
+  [17d](17d-native-run-workspace-and-review.md) and keeps the Project and
   selected sources visible. The command box can start that handoff but cannot
   bypass it or silently turn a command into a durable knowledge change.
 - A Project Vault and native Project-file read model are later local
