@@ -1,3 +1,17 @@
+---
+title: Dunton — Workshop tracker technical spike
+type: charter
+app: dunton
+feature: workshop
+delivery_status: completed
+date: 2026-08-13
+surface: platform
+depends_on: []
+owns_adr: [ADR-0013, ADR-0014]
+requires_adr: []
+tags: [charter, workshop, forgehouse, crafts, spike, declarative]
+---
+
 # Workshop tracker technical spike
 
 Forgehouse is the long-horizon person-facing name for future Crafts. The

@@ -1,7 +1,7 @@
 # ADR-0005: Use a local-first portable folder/package
 
-**Status:** Accepted  
-**Date:** 2026-08-12
+- **Status:** Accepted
+- **Date:** 2026-08-12
 
 ## Context
 

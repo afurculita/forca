@@ -2,9 +2,9 @@
 title: Stable Dunton Protocol Architecture
 type: rfc
 surface: platform
-status: proposed
+status: accepted-in-part-as-adr-0031
 date: 2026-08-20
-review: open
+review: closed
 series: RFC-0013
 ---
 
@@ -12,10 +12,10 @@ series: RFC-0013
 
 ## Disposition
 
-**Proposed for review.** This RFC defines a transport-independent protocol
-architecture and compatibility target that should separate Dunton's product
-model from Helium, OpenCode, individual UI implementations, and later cloud
-services. It is a platform-foundation proposal, not a frozen wire schema, an
+**Accepted in part as
+[ADR-0031](../decisions/ADR-0031-dunton-protocol-architecture.md).** Decision A
+is binding; Decision B remains deferred to Work package A. This RFC is retained
+as review history, not as a frozen wire schema, an
 implementation commitment, or a change to the current feature queue.
 
 This RFC does not:

@@ -1,7 +1,7 @@
 # ADR-0009: Use Dunton and the DPPS namespace
 
-**Status:** Accepted  
-**Date:** 2026-08-13
+- **Status:** Accepted
+- **Date:** 2026-08-13
 
 ## Context
 

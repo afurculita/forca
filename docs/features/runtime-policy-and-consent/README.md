@@ -8,6 +8,8 @@ date: 2026-08-14
 surface: platform
 roadmap_phase: 1
 depends_on: [project-continuity-loop]
+owns_adr: [ADR-0006, ADR-0007, ADR-0008]
+requires_adr: [ADR-0003]
 tags: [charter, runtime, consent, audit, egress, security]
 ---
 

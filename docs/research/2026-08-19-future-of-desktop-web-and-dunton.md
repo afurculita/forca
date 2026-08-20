@@ -2,7 +2,7 @@
 title: The future of the desktop web and Dunton — pressure test
 type: strategic-research-note
 app: dunton
-status: active
+status: partially-graduated-awaiting-decision
 completed: 2026-08-19
 tags: [research, strategy, browser, agents, projects, soul]
 ---
@@ -96,10 +96,12 @@ how many assistants' work converges there.
 *Reframe:* the question under both forks is **where does the durable record
 live**.
 
-## Proposed document changes
+## Disposition backlog
 
-Not applied in this session. Each is small and surgical; `DUNTON.md` had
-uncommitted edits from another session at the time and was left untouched.
+These changes are not accepted product truth. They remain an explicit decision
+queue owned by the [research disposition ledger](README.md#open-research-to-contract-work);
+apply them together only after a founder decision, because they introduce the
+new General inbox concept and settle Project-classification behavior.
 
 - [ ] `brainstorming/08` — resolve the Area/Project/Scratch open question per
   F-02 (explicit capture; Steward filing proposals from captures; lifecycle

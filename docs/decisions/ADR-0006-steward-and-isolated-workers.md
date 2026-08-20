@@ -1,7 +1,7 @@
 # ADR-0006: Resident Steward plus isolated Worker Runs
 
-**Status:** Accepted  
-**Date:** 2026-08-12
+- **Status:** Accepted
+- **Date:** 2026-08-12
 
 ## Context
 

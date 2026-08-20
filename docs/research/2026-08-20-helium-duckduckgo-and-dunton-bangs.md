@@ -2,7 +2,7 @@
 title: Helium, DuckDuckGo, and Dunton Bangs
 type: strategic-research-note
 app: dunton
-status: active
+status: graduated-to-adr-0026
 completed: 2026-08-20
 tags: [research, browser, navigation, bangs, helium, duckduckgo, privacy]
 ---

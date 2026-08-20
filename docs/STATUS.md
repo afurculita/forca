@@ -119,7 +119,7 @@ provenance:
 
 | Tag | Meaning | Docs |
 | --- | --- | --- |
-| `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07 and 10–15, architecture/00–15, roadmap/00–02 |
+| `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07 and 10–15, architecture/00–15, roadmap/00–03 |
 | `extension` | Dunton for Chrome only | product/08, sitemap/extension/ |
 | `browser` | Dunton Browser only | product/09 (named browsing spaces, Profile isolation, identity-stable Windows, safe link routing, and Glance), sitemap/browser/, features/glance/ |
 | `historical-wedge` | Superseded research-copilot era; raw material, not plan | [archive/research-copilot/](archive/research-copilot/) |
@@ -140,12 +140,26 @@ platform feature re-derivation is tracked as the
 
 ## Decision coverage
 
-Every accepted ADR is mapped to its owning charter in the
-[decision coverage map](roadmap/03-decision-coverage.md). As of 2026-08-20 it
-records **14 gaps**: four charters that exist but do not cite the ADR they
-implement (0006, 0013, 0016, 0021), four new charters needed for the
-newly adopted decisions (0028, 0029, 0030, 0031), and six older accepted
-decisions with no owning charter at all (0011, 0017, 0019, 0020, 0022, 0023).
+Every non-constitutional accepted ADR has exactly one accountable charter in
+the [decision coverage map](roadmap/03-decision-coverage.md). There are **zero
+ownership gaps** as of 2026-08-20. Charter frontmatter separates singular
+`owns_adr` accountability from multi-consumer `requires_adr` constraints, and
+`npm run check:features` enforces owners, references, and dependency cycles.
+
+Order below the committed queue is now the
+[release order](roadmap/03-decision-coverage.md#release-order), a
+reach-for-next ranking by unblocking power. Its rank 1 —
+`dunton-protocol` Work package A — has no gate and can start immediately.
+
+As of 2026-08-20 **no ADR is Proposed** — ADR-0015 and ADR-0024-note were the
+last two and are now accepted, later-stage.
+
+## Research awaiting decision
+
+The [research disposition ledger](research/README.md) records two unapplied
+items: deferred Project classification/General inbox, and provider workspace
+anchors. Neither is accepted vocabulary, implementation scope, or queue work
+until its named decision step lands.
 
 ## Docs vs code ledger
 
@@ -169,7 +183,7 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | Scoped Organization/Team knowledge and publication | [product/13](product/13-scoped-knowledge-domains.md), [architecture/12](architecture/12-knowledge-domains-and-publication.md), ADR-0019 | specified, Phase 7 — collaboration control plane, entitlement, Knowledge Links, immutable publication versions, revocation, and shared-format evolution are **not started**. |
 | Portable interchange and Destination Bindings | [product/14](product/14-project-export-and-sync-destinations.md), [architecture/13](architecture/13-portable-interchange-and-destination-projections.md), ADR-0020 | specified, later-stage — current DPPS package export is the baseline; no generic import/projection Runtime API, Notion adapter, delivery receipts, or destination cloud write exists. |
 | Open Project Vault and external editing | [product/15](product/15-open-project-vaults-and-external-editing.md), [architecture/15](architecture/15-open-project-vaults-and-external-change-reconciliation.md), ADR-0022 | specified, later-stage — current Project folders are inspectable, but no watcher, file-change inbox, external-edit receipt/reconciliation, or formal DPPS Vault profile exists. |
-| Project Shares, Outposts, and Change Sets | ADR-0015, [architecture/09](architecture/09-project-composition.md) | proposed — snapshot sharing, derived Scratch Projects, generalized review/merge receipts, and DPPS format evolution are **not started**. |
+| Project Shares, Outposts, and Change Sets | [ADR-0015](decisions/ADR-0015-explicit-project-composition.md), [architecture/09](architecture/09-project-composition.md) | accepted later-stage 2026-08-20 — snapshot sharing, derived Scratch Projects, generalized review/merge receipts, and DPPS format evolution are **not started**. Its first gate is freezing the Change Set contract once, since six accepted ADRs cite it. |
 | BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` now models Profile-backed/disposable/restricted contexts and RoutePlan resolution; no host implementation exists |
 | Named browsing spaces, Profile isolation, identity-stable Windows, safe link handoff, and Glance | [product/09](product/09-browser-contexts-and-routing.md), [Glance charter](features/glance/README.md), ADR-0012 | spec only — real-host proof is still required for persistent/private contexts, Window containment, Profile loss, extension-created Views, and Glance restore |
 | Shared Project UI | [product/11](product/11-project-workbench.md), [browser workbench](sitemap/browser/17-project-workbench-copilot.md) | drafted — `packages/ui/src/project-surface-contracts.ts` defines the host-neutral Project-surface seam; no shared components or adapters exist yet |
@@ -211,8 +225,8 @@ document, not gaps in the record:
 | Minimal acceptance-criteria format yielding a deterministic verdict | ADR-0029 Q10 | Gate 6 |
 | Foreground-time semantics: media, PiP, background audio counting | [ADR-0030](decisions/ADR-0030-attention-controls-and-quiet-browsing.md) | Phase 0 semantic contract + user research |
 | Per-capability `documented`/`verified` support-class matrix | [ADR-0028](decisions/ADR-0028-platform-navigation-adapters.md) Q2 | Charter Phase 0 |
-| **ADR-0015** (explicit Project composition) is still *Proposed* | [ADR-0015](decisions/ADR-0015-explicit-project-composition.md) | Unscheduled; nothing in the queue depends on it |
-| **ADR-0024-note** (provisional page Threads) is still *Proposed* | [ADR-0024-note](decisions/ADR-0024-note-provisional-page-threads.md) | Project Threads charter ships accepted ADR-0024 only |
+| Change Set contract must be frozen **once** for Share, Outpost return, Run, and Craft update | [ADR-0015](decisions/ADR-0015-explicit-project-composition.md) | Its DPPS revision — six accepted ADRs cite it, so divergent per-caller semantics would be breaking |
+| DPPS revision for composition: entity schemas, lineage, receipts, migration, conflict rules — landed **together** | [ADR-0015](decisions/ADR-0015-explicit-project-composition.md) | Unscheduled; a partial portable lineage is worse than none |
 
 **Standing.**
 

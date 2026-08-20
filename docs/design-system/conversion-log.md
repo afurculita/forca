@@ -1,5 +1,9 @@
 # Conversion log — dunton
 
+> Historical import record. It explains the 2026-08-13 Claude Design export;
+> it does not define current product scope or current voice. For current rules,
+> use [`readme.md`](readme.md) and [`project-context.md`](project-context.md).
+
 **Date:** 2026-08-13
 **Source:** `apps/dunton/docs/design-system/` (the Claude Design "Handoff to
 Claude Code" export was placed directly in this folder, not in
@@ -64,7 +68,7 @@ Round-Trip Log.
 | Item | Brief said | Ratified in canvas | Evidence |
 | --- | --- | --- | --- |
 | Primary theme | Dark-primary (§9.4) | **Light-first warm cream**; dark + paper first-class | export `:root` = Cream; readme header "ratified by the founder" |
-| Voice | Quiet/instrument (working assumption, Q1 open) | **Big-energy instrument**: single 🎉 + confetti at the save peak only | `SKILL.md`, `--ease-pop`, `--t-celebrate` |
+| Voice | Quiet/instrument (working assumption, Q1 open) | Historical canvas choice: high-energy completion; current rule is warm, concise, factual, with at most one restrained visual flourish | current `readme.md` and `SKILL.md` |
 | Third theme (Q3) | Proposed, founder to decide | **Paper ships first-class** | `[data-theme="paper"]` full token set |
 | Accent (Q2) | Open | **Chart magenta** (survey revision-ink story) | readme, tokens |
 | Vibrancy (Q4) | Open | **Hybrid**: glass chrome zones only, opaque content, mandatory fallback | readme VISUAL FOUNDATIONS |
@@ -82,16 +86,15 @@ Round-Trip Log.
 
 ## Contradictions surfaced + resolved
 
-- **Export-internal staleness** — `readme.md` carries two identity
-  generations: an earlier "dark primary / quiet voice / graticule-waterline-
-  radar motifs" register and the ratified "light-first / big-energy /
-  contour-datum-traverse-level" register (both bullet lists survive under
-  VISUAL FOUNDATIONS). Resolution: **SKILL.md + compiled tokens win** (they
-  encode the ratified state); the stale readme sections are noted here rather
-  than edited (the export is an imported record).
-- **Brief §8 "Celebration UI = avoid" vs confetti receipt** — founder
-  ratified the amendment in the canvas, scoped strictly to the save peak;
-  recorded in DESIGN.md ›  Voice + Risks.
+- **Export-internal staleness** — the imported README once carried two motif
+  generations and conflicting theme/voice rules. Resolved on 2026-08-20:
+  `readme.md`, `project-context.md`, and `SKILL.md` now state one current rule;
+  the original brief and canvas workflow are archived under
+  `docs/archive/design-system/`.
+- **Celebration conflict** — resolved on 2026-08-20: operational copy,
+  consent, errors, and recovery use no emoji or forced cheer. Earned
+  completion may use one restrained visual flourish, with reduced-motion and
+  no loss of factual receipt content.
 
 ## Tokens emitted by Claude Design but not used
 

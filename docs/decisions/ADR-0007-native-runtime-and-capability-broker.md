@@ -1,7 +1,7 @@
 # ADR-0007: Use a shared native Runtime and capability broker
 
-**Status:** Accepted  
-**Date:** 2026-08-12
+- **Status:** Accepted
+- **Date:** 2026-08-12
 
 ## Context
 

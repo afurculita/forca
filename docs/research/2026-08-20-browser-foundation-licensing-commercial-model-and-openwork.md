@@ -2,7 +2,7 @@
 title: Browser Foundation, Licensing, Commercial Model, and OpenWork
 type: strategic-research-note
 app: dunton
-status: active
+status: graduated-to-adr-0027
 completed: 2026-08-20
 tags: [research, browser, helium, ungoogled-chromium, licensing, commercial-model, openwork, agents]
 ---

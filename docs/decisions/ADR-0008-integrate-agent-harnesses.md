@@ -1,7 +1,7 @@
 # ADR-0008: Integrate agent harnesses rather than rebuild them
 
-**Status:** Accepted  
-**Date:** 2026-08-12
+- **Status:** Accepted
+- **Date:** 2026-08-12
 
 ## Context
 

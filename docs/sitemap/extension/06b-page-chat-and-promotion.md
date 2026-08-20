@@ -24,7 +24,7 @@ feature but a **Thread in a provisional state**, per
 | --- | --- |
 | Where an unpromoted chat lives | Page-local: it belongs to the page and its View until promoted. |
 | Object identity | One object. A Thread with `provisional` state; promotion is a state change, not a conversion. |
-| Reading | Capture-first. The excerpt is held **View-local** and written only at promotion. |
+| Reading | Capture-first, and **deferred to first send**. Opening a page chat reads no document body; the excerpt is taken when the first message is sent, held View-local, and written only at promotion. |
 | Promotion trigger | Automatic when a Project is bound (first send); explicit otherwise. |
 | Promotion target | A new Thread in that Project, titled from the page. |
 | Mount | The chat carries its mount: Sidebar · Floating · Drawer, plus **Open in a tab**. |
@@ -42,7 +42,7 @@ Resource.
 │ ⌾ page chat · nothing durable yet ·                        │
 │   House is bound, so sending files it there                │
 │ Oak Mist 7 mm — rigid core LVP                             │
-│ plankmfg.com · 12 KB excerpt held in this view · nothing   │
+│ plankmfg.com · nothing read yet · excerpt on first send    │
 ├ Context ───────────────────────────────────────────────────┤
 │ [⊕ Oak Mist 7 mm — pending capture]              [+ Add]   │
 ├ Thread ────────────────────────────────────────────────────┤
@@ -64,8 +64,8 @@ tab is durable and a provisional Thread is not.
 
 | State | Trigger and visible state | Preserved data | Allowed action and recovery | Owner | Accessibility |
 | --- | --- | --- | --- | --- | --- |
-| Provisional · bound | A chat is opened on a page in a window bound to a Project. The marker names the Project that a send would file it in. | Page excerpt, draft, selected chips — all View-local. Nothing is written. | Send (promotes, see below); change mount; add context; close (held for the session). | View (extension), Runtime only after promotion | Marker and consequence are text; the pending chip states `pending capture`. |
-| Provisional · unbound | The same chat with no Project bound. The marker says keeping it is a choice. | As above. | `Keep in a project…` promotes explicitly; Tier 0 answers are allowed because nothing durable is claimed. | View | The keep action is the only durable verb, and it is labelled. |
+| Provisional · bound | A chat is opened on a page in a window bound to a Project. The marker names the Project that a send would file it in. **No document body has been read.** | Draft and selected chips — View-local. The pending chip carries only tab metadata: title and canonical-safe URL. | Send (takes the excerpt and promotes in one operation, see below); change mount; add context; close (held for the session). | View (extension), Runtime only after promotion | Marker and consequence are text; the pending chip states `pending capture · not read yet`. |
+| Provisional · unbound | The same chat with no Project bound. The marker says keeping it is a choice. | As above until the first send, which takes the excerpt View-local; `Keep in a project…` promotes it later. | `Keep in a project…` promotes explicitly; Tier 0 answers are allowed because nothing durable is claimed. | View | The keep action is the only durable verb, and it is labelled. |
 | Promoting | A send (bound) or an explicit keep. One operation: capture the page as a Resource, create the Thread, file the message. | Everything above. | None — it either completes with a receipt or fails with the draft intact. | Runtime | Announced once as a receipt, not as a toast. |
 | Promoted | The Thread is durable and titled from the page; the pending chip is now a kept Resource chip. | Thread id, Resource id, receipt. | Ordinary 06 behaviour from here; the receipt stays in the conversation. | Runtime Thread store | Receipt is structured labelled text: `captured 1 page · res_04 · thread thr_09 · 14:58`. |
 | Held | The tab was closed or navigated away without promotion. | The chat is kept for the session only. | Returning to that page offers it: `a held page chat for this page · 3 turns · nothing durable` with resume or dismiss. A dismissed offer stays dismissed. | View | The offer is a labelled row with two verbs, never a badge. |
@@ -75,9 +75,14 @@ tab is durable and a provisional Thread is not.
 
 - A provisional Thread is **not** durable state: it has no Project, no receipt,
   no audit record, and it never appears in Project Knowledge or activity.
-- Capture stays explicit and capture-first: the excerpt enters the conversation
-  as a pending chip and is written only by the promotion operation. There is no
-  live-tab read, and `untrusted_web_content` handling is unchanged.
+- Capture stays explicit, capture-first, and **deferred to first send**.
+  Opening a page chat reads no document body — the pending chip shows title and
+  canonical-safe URL from tab metadata only. The excerpt is taken when the first
+  message is sent and written only by the promotion operation. This preserves
+  ADR-0024's promise that opening a Thread reads no page body, and keeps
+  provenance stable: excerpt and message are captured in one moment, so the chip
+  can never describe a page state the message was not written against. There is
+  no live-tab read, and `untrusted_web_content` handling is unchanged.
 - Promotion is atomic and receipted. A failed promotion writes nothing.
 - Mount is presentation. Changing Sidebar → Floating → Drawer → tab never
   changes tier, authority, or what is durable — except that opening in a tab

@@ -2,7 +2,7 @@
 title: iOS hidden apps and protected browser profiles
 type: strategic-research-note
 app: dunton
-status: active
+status: graduated-to-rfc-0004
 completed: 2026-08-19
 tags: [research, browser, privacy, profiles, spaces, authentication, ios]
 ---

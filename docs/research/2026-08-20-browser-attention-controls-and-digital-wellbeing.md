@@ -2,7 +2,7 @@
 title: Browser Attention Controls and Digital Wellbeing
 type: strategic-research-note
 app: dunton
-status: active
+status: graduated-to-adr-0030
 completed: 2026-08-20
 tags: [research, browser, attention, wellbeing, blocking, privacy]
 ---
@@ -244,4 +244,3 @@ graduated control over destinations they choose. Dunton's meaningful advantage
 would be a legible Profile-local policy enforced by Browser Core with minimal
 data—not a more judgmental blacklist or an ambient view of everything a person
 does online.
-

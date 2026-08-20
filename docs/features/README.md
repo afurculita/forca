@@ -35,8 +35,48 @@ with an earlier dependency, but it may not ship until every dependency's exit
 gate has passed.
 
 The harness reads this table for queue membership and order. Each linked charter
-owns `depends_on` and `delivery_status`; its `.work/STATE.md`, when enrolled,
-owns the current execution status. Do not duplicate any of those fields here.
+owns `depends_on`, `owns_adr`, `requires_adr`, and `delivery_status`; its `.work/STATE.md`,
+when enrolled, owns the current execution status. Do not duplicate any of those
+fields here.
+
+## How order is decided
+
+Five layers, in precedence order. Nothing below overrides anything above.
+
+| # | Layer | Owner | Decides |
+| --- | --- | --- | --- |
+| 1 | Membership and order | the queue table above | Which items are committed, and in what order |
+| 2 | Dependency | each charter's `depends_on` | Which items must precede this one |
+| 3 | Exit gate | the table's `Exit gate` column | When a dependency is *satisfied* — design may run in parallel, shipping may not |
+| 4 | Launch bundle | [ADR-0024](../decisions/ADR-0024-central-project-threads.md) | That items 1–5 launch outward together, never as a subset |
+| 5 | Proof gates A–D | [roadmap/00](../roadmap/00-implementation-sequence.md#proof-gates-before-browser-investment) | Whether browser investment has been earned at all |
+
+The tie-break inside layer 2 is **start from the first unmet dependency**.
+
+Gated work adds a sixth layer: the owning ADR's own delivery gates are the
+precondition for entering this queue at all. Order *among* gated items is the
+[release order](../roadmap/03-decision-coverage.md#release-order) — a
+reach-for-next ranking, never a schedule.
+
+### Dependencies, ownership, and constraints
+
+These answer different questions and must not be merged:
+
+| Field | Means | Values |
+| --- | --- | --- |
+| `depends_on` | **Waits on shipped work.** This item cannot ship until every listed charter's exit gate has passed. | Feature slugs that exist as folders |
+| `owns_adr` | **Ships a decision.** This charter is the single accountable owner of each listed ADR. | ADR ids; exactly one charter per non-constitutional ADR |
+| `requires_adr` | **Is constrained by a decision.** The charter must comply with each listed ADR but need not own it. | ADR ids; any number of charters may cite one ADR |
+
+Conflating them is what produced the `browser-contexts-and-routing` phantom:
+seven charters declared a *decision* (ADR-0012) as a *work-item* dependency, so
+the harness could never resolve their first unmet dependency. `depends_on` must
+name a chartered feature folder; both ADR fields must name records in
+[`decisions/`](../decisions/README.md).
+
+The [decision coverage map](../roadmap/03-decision-coverage.md) is the canonical
+human-readable ownership ledger. `scripts/check-features.mjs` verifies the
+frontmatter has exactly one owner for every non-constitutional accepted ADR.
 
 ## v1 launch bundle
 
@@ -93,47 +133,24 @@ the HUD's page-access authority.
   gates; nothing is queued until they pass, and a bang never gains context
   authority beyond the destination URL.
 
-## Chartering backlog
+## Chartered future platform work
 
-The [decision coverage map](../roadmap/03-decision-coverage.md) is the audit of
-which accepted decision each charter implements. Fourteen gaps are open. None
-of them is a scheduling decision — an accepted ADR with no owning charter is a
-decision nobody is accountable for shipping.
+Every accepted non-constitutional ADR now has exactly one owning charter. These
+charters record accountability only; none joins the delivery queue without a
+founder scheduling decision. Their reach-for-next order remains in the canonical
+[decision coverage map](../roadmap/03-decision-coverage.md#release-order).
 
-**Charters that exist but do not cite the ADR they implement.** A documentation
-defect, fixed in place:
-
-| Charter | Must cite |
-| --- | --- |
-| [runtime-policy-and-consent](runtime-policy-and-consent/README.md) | [ADR-0006](../decisions/ADR-0006-steward-and-isolated-workers.md) |
-| [workshop](workshop/README.md) | [ADR-0013](../decisions/ADR-0013-declarative-project-workshop.md) — currently cites only ADR-0014 |
-| [site-lens-foundation](site-lens-foundation/README.md) | [ADR-0016](../decisions/ADR-0016-site-lenses.md) — currently cites **no** ADR |
-| [extension-hud](extension-hud/README.md) | [ADR-0021](../decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md) |
-
-**Charters needed for newly adopted decisions.** All gated; none enters the
-queue on acceptance:
-
-| Planned charter | Decision | First work |
-| --- | --- | --- |
-| `platform-navigation-adapters` | [ADR-0028](../decisions/ADR-0028-platform-navigation-adapters.md) | RFC-0010 Phase 0 — support-class assignment, descriptor schema, allowlist, fixture runner, adversarial input testing. Depends on Dunton Bangs. |
-| `development-sessions` | [ADR-0029](../decisions/ADR-0029-development-sessions-and-feature-verification-runs.md) | Gates 0–6, starting with the extension/Runtime vertical slice and the BrowserHost proof |
-| `attention-controls` | [ADR-0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md) | Phase 0 — the foreground-time semantic contract and its user research |
-| `dunton-protocol` | [ADR-0031](../decisions/ADR-0031-dunton-protocol-architecture.md) | Work package A — inventory and authority map, which also answers Decision B |
-
-**Charters needed for older unowned decisions:**
-
-| Planned charter | Decision |
-| --- | --- |
-| `desktop-companion` | [ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md) — installation and pairing has no owner, though the extension MVP depends on it |
-| `code-environments` | [ADR-0023](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md) — now a named dependency of ADR-0029 |
-| `open-project-vaults` | [ADR-0022](../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md) |
-| `portable-interchange` | [ADR-0020](../decisions/ADR-0020-portable-interchange-and-destination-projections.md) |
-| `provider-conversations` | [ADR-0017](../decisions/ADR-0017-provider-conversation-resources-and-tab-views.md) |
-| `knowledge-domains` | [ADR-0019](../decisions/ADR-0019-scoped-knowledge-domains-and-publication.md) |
-
-`browser-action-hud/` is an empty directory with no charter, no index entry, and
-no owning decision. Remove it or charter it; do not leave it as an implied
-work item.
+- [Desktop companion](desktop-companion/README.md)
+- [Project composition](project-composition/README.md)
+- [Provider conversations](provider-conversations/README.md)
+- [Knowledge domains](knowledge-domains/README.md)
+- [Portable interchange](portable-interchange/README.md)
+- [Open Project Vaults](open-project-vaults/README.md)
+- [Code Environments](code-environments/README.md)
+- [Platform navigation adapters](platform-navigation-adapters/README.md)
+- [Development Sessions](development-sessions/README.md)
+- [Attention Controls](attention-controls/README.md)
+- [Dunton Protocol architecture](dunton-protocol/README.md)
 
 ## Completed or non-queue work
 

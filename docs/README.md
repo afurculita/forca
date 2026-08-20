@@ -12,36 +12,26 @@ This folder captures the product brainstorming, architectural decisions, impleme
 
 ## Start here
 
-1. [`DUNTON.md`](DUNTON.md) — project constitution and current product thesis.
-2. [`soul/README.md`](soul/README.md) — the soul: what Dunton believes about the future of the desktop web (W-01…W-08), and the forks where it could be wrong (F-01, F-02).
-3. [`BRAND.md`](BRAND.md) — platform-wide creative-direction north star.
-4. [`brainstorming/00-executive-synthesis.md`](brainstorming/00-executive-synthesis.md) — concise synthesis of the entire discussion.
-5. [`architecture/00-system-overview.md`](architecture/00-system-overview.md) — proposed technical architecture.
-6. [`architecture/07-browser-first-platform.md`](architecture/07-browser-first-platform.md) — browser-first host, UI, and Runtime boundary.
-7. [`decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md`](decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md) — Desktop companion, browser install, and Runtime pairing.
-8. [`product/08-dunton-for-chrome-mvp.md`](product/08-dunton-for-chrome-mvp.md) — explicit extension MVP boundary.
-9. [`decisions/README.md`](decisions/README.md) — accepted decisions and open consequences.
-10. [`specs/dpps-v0.1/README.md`](specs/dpps-v0.1/README.md) — portable project specification.
-11. [`roadmap/00-implementation-sequence.md`](roadmap/00-implementation-sequence.md) — recommended build order.
-12. [`features/README.md`](features/README.md) — dependency-ordered implementation work.
-13. [`GLOSSARY.md`](GLOSSARY.md) — canonical terminology.
-14. [`product/07-feature-backlog.md`](product/07-feature-backlog.md) — consolidated product inventory.
-15. [`product/09-browser-contexts-and-routing.md`](product/09-browser-contexts-and-routing.md) — proposed browser-only named browsing spaces, Profile isolation, identity-stable Windows, and safe link-routing experience.
-16. [`features/glance/README.md`](features/glance/README.md) — proposed browser-only temporary live-link handoff, promotion, and archive behavior.
-17. [`product/10-outcome-led-project-home.md`](product/10-outcome-led-project-home.md) — outcome-led work products, Forgehouse, and the simple vocabulary for sharing and experiments.
-18. [`architecture/09-project-composition.md`](architecture/09-project-composition.md) — explicit Project Shares, Outposts, and Change Sets.
-19. [`architecture/10-context-and-capability-layers.md`](architecture/10-context-and-capability-layers.md) — Connections, memory, Quick actions, Skills, Crafts, and Run Grants.
-20. [`architecture/11-site-lenses.md`](architecture/11-site-lenses.md) — later, explicit source-anchored reading and navigation adapters for supported sites.
-21. [`product/11-project-workbench.md`](product/11-project-workbench.md) — shared Project workbench copilot across the Browser and Chrome extension.
-22. [`product/12-project-knowledge.md`](product/12-project-knowledge.md) — Project-scoped knowledge library, low-friction intake, and reviewable automation.
-23. [`decisions/ADR-0019-scoped-knowledge-domains-and-publication.md`](decisions/ADR-0019-scoped-knowledge-domains-and-publication.md) — Organization, Team, and Project knowledge ownership, explicit Links, and reviewable release publication.
-24. [`architecture/12-knowledge-domains-and-publication.md`](architecture/12-knowledge-domains-and-publication.md) — control-plane, ownership, Link, publication, and context-flow architecture.
-25. [`product/13-scoped-knowledge-domains.md`](product/13-scoped-knowledge-domains.md) — later shared Knowledge Library model for Organization, Team, and Project work.
-26. [`decisions/ADR-0020-portable-interchange-and-destination-projections.md`](decisions/ADR-0020-portable-interchange-and-destination-projections.md) — package-first portability and explicit external destinations.
-27. [`architecture/13-portable-interchange-and-destination-projections.md`](architecture/13-portable-interchange-and-destination-projections.md) — adapter, mapping, receipt, drift, conflict, and DPPS evolution model.
-28. [`product/14-project-export-and-sync-destinations.md`](product/14-project-export-and-sync-destinations.md) — export, mirror, import, and Notion/destination experience.
-29. [`decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md`](decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md) — a Project-bound command box for local recall, reviewed knowledge changes, and Thread/Run handoff.
-30. [`architecture/14-knowledge-aware-command-surface.md`](architecture/14-knowledge-aware-command-surface.md) — command modes, context selection, conversational Thread lifecycle, and typed change preparation.
+Choose the path matching the question:
+
+- **What is Dunton?** Read [`DUNTON.md`](DUNTON.md),
+  [`soul/README.md`](soul/README.md), [`BRAND.md`](BRAND.md), and
+  [`GLOSSARY.md`](GLOSSARY.md).
+- **What is accepted?** Read [`decisions/README.md`](decisions/README.md), then
+  the relevant ADR. RFCs are review history, not parallel authority.
+- **How should it behave?** Start at [`product/README.md`](product/README.md),
+  then read the matching architecture document.
+- **What ships next?** Read [`features/README.md`](features/README.md) and
+  [`STATUS.md`](STATUS.md). The feature index owns order; the status ledger
+  owns docs-versus-code truth.
+- **What evidence exists?** Read [`research/README.md`](research/README.md).
+  Research only becomes binding through an explicit downstream contract.
+- **What is the portable format?** Read
+  [`specs/dpps-v0.1/README.md`](specs/dpps-v0.1/README.md).
+- **What should a host render?** Use the applicable
+  [`sitemap/extension/`](sitemap/extension/) or
+  [`sitemap/browser/`](sitemap/browser/) state catalog plus the current feature
+  contract.
 
 ## Folder map
 
@@ -102,13 +92,14 @@ platform corpus wins where it differs.
 
 ## Validation
 
-Validate the included DPPS examples with:
+From the app root, run all documentation and contract checks with:
 
 ```bash
-python3 specs/dpps-v0.1/tools/validate_dpps.py specs/dpps-v0.1/examples/minimal
+npm run check
 ```
 
-(or `bun run validate:dpps` from the app root, which validates both bundled
-examples).
+Run `npm run validate:dpps` separately when changing the portable format; its
+wrapper provisions the pinned Python validator dependencies in an isolated
+temporary environment on first use.
 
 The validator checks JSON schemas, NDJSON records, YAML automations, package invariants, and forbidden absolute paths in portable records.

@@ -2,7 +2,7 @@
 title: Provider workspace APIs and anchor viability
 type: strategic-research-note
 app: dunton
-status: active
+status: awaiting-rfc-decision
 completed: 2026-08-20
 tags: [research, integrations, bindings, anchors, notion, slack, linear, chatgpt, claude]
 ---
@@ -15,6 +15,10 @@ All facts checked 2026-08-20 against official vendor documentation unless
 marked otherwise. Verification levels: **VERIFIED** (official docs/schema),
 **OBSERVED** (community/press/product inspection), **UNVERIFIED** (could not
 be confirmed this pass).
+
+> **Disposition:** awaiting a provider-anchor RFC. The findings below do not
+> create accepted product scope or a delivery charter. The
+> [research ledger](README.md#open-research-to-contract-work) owns the handoff.
 
 ## Executive call
 

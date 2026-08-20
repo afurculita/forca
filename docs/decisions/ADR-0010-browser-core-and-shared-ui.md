@@ -1,7 +1,7 @@
 # ADR-0010: Separate the browser core from the shared Project UI
 
-**Status:** Accepted
-**Date:** 2026-08-13
+- **Status:** Accepted
+- **Date:** 2026-08-13
 
 ## Context
 

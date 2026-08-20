@@ -1,8 +1,34 @@
 ---
 slug: browser-action-hud
-status: validated
+status: historical-provenance
 date: 2026-08-07
+relocated: 2026-08-20
 ---
+
+> **Historical provenance — not an implementation contract.**
+>
+> This is the original discovery document for the product, written under the
+> working name *Browser Action HUD*. Its "Sweep Space → Notion" wedge became
+> [sweep-wedge](../../sweep-wedge/README.md); its broader direction was
+> re-derived into the current platform by
+> [wedge-rederivation](../README.md).
+>
+> Three of its conclusions were later **reversed** and must not be read as
+> current truth:
+>
+> | Then | Now |
+> | --- | --- |
+> | "Notion stays" as the source of truth | Dunton owns the canonical Project; providers are Bindings or projections ([ADR-0003](../../../decisions/ADR-0003-dunton-owns-canonical-project.md), [ADR-0005](../../../decisions/ADR-0005-local-first-portable-folder.md)) |
+> | The founder's local Claude Code / Codex CLI *is* the brain | Executors are replaceable adapters behind the Agent Gateway ([ADR-0008](../../../decisions/ADR-0008-integrate-agent-harnesses.md), [ADR-0031](../../../decisions/ADR-0031-dunton-protocol-architecture.md)) |
+> | Personal tool economics, no multi-user auth | One platform, two surfaces, with a real permission and consent model ([ADR-0002](../../../decisions/ADR-0002-one-brand-two-surfaces.md), [ADR-0007](../../../decisions/ADR-0007-native-runtime-and-capability-broker.md)) |
+>
+> Its companion-process constraint, recorded below as undecided, was settled as
+> the Native Messaging host plus Dunton Desktop pairing
+> ([ADR-0011](../../../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md)).
+>
+> Relocated here on 2026-08-20 from an otherwise-empty
+> `features/browser-action-hud/` folder that had no charter, index entry, or
+> owning decision.
 
 # Dunton — Browser Action HUD (working name)
 

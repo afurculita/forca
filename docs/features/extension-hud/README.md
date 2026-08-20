@@ -8,6 +8,8 @@ date: 2026-08-14
 surface: extension
 roadmap_phase: 1
 depends_on: [project-continuity-loop, runtime-policy-and-consent, project-threads]
+owns_adr: [ADR-0021]
+requires_adr: [ADR-0024]
 tags: [charter, chrome-extension, hud, project-ui, accessibility]
 ---
 

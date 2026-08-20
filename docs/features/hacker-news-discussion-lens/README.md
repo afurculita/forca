@@ -8,6 +8,8 @@ date: 2026-08-15
 surface: platform
 roadmap_phase: 3a
 depends_on: [site-lens-foundation, wikipedia-reading-lens]
+owns_adr: []
+requires_adr: [ADR-0016]
 tags: [charter, site-lenses, hacker-news, discussion, navigation, provenance]
 ---
 

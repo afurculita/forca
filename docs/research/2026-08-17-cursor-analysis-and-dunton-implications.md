@@ -2,7 +2,7 @@
 title: Cursor — product analysis and implications for Dunton
 type: strategic-research-note
 app: dunton
-status: active
+status: design-input
 completed: 2026-08-17
 tags: [research, cursor, agents, re-entry, attention, review]
 ---

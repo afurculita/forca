@@ -6,9 +6,9 @@ round is not one polished screen but **several genuinely different answers**
 the founder can choose between, with the survivors made configurable where the
 choice is taste rather than safety.
 
-The extension's [canvas-run-guide](../../design-system/canvas-run-guide.md) is
-marked historical and is extension-scoped. Do not reuse its rounds, page order,
-or visual assumptions here.
+The extension's [original canvas run](../../archive/design-system/2026-08-13-extension-canvas-run-guide.md)
+is archived and extension-scoped. Do not reuse its rounds, page order, or
+visual assumptions here.
 
 ## Prerequisites
 

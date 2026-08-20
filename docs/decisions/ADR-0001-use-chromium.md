@@ -1,7 +1,7 @@
 # ADR-0001: Use Chromium as the browser base
 
-**Status:** Accepted  
-**Date:** 2026-08-12
+- **Status:** Accepted
+- **Date:** 2026-08-12
 
 ## Context
 

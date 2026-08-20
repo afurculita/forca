@@ -7,7 +7,9 @@ delivery_status: proposed
 date: 2026-08-20
 surface: browser
 roadmap_phase: 5
-depends_on: [browser-contexts-and-routing, ephemeral-browsing]
+depends_on: [helium-browser-foundation, ephemeral-browsing]
+owns_adr: []
+requires_adr: [ADR-0012]
 tags: [charter, browser, routing, link-safety, privacy, external-links]
 ---
 

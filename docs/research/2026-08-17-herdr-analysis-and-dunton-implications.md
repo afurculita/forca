@@ -2,7 +2,7 @@
 title: Herdr — product analysis and implications for Dunton
 type: strategic-research-note
 app: dunton
-status: active
+status: graduated-to-rfc-0002
 completed: 2026-08-17
 tags: [research, agents, re-entry, attention, herdr]
 ---

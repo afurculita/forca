@@ -7,7 +7,9 @@ delivery_status: proposed
 date: 2026-08-20
 surface: browser
 roadmap_phase: 5
-depends_on: [browser-contexts-and-routing]
+depends_on: [helium-browser-foundation]
+owns_adr: [ADR-0026]
+requires_adr: [ADR-0012, ADR-0025]
 tags: [charter, browser, navigation, search, omnibox, bangs]
 ---
 

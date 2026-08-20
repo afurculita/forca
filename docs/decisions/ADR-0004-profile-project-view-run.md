@@ -1,7 +1,7 @@
 # ADR-0004: Separate Profile, Project, View, and Run
 
-**Status:** Accepted  
-**Date:** 2026-08-12
+- **Status:** Accepted
+- **Date:** 2026-08-12
 
 ## Context
 

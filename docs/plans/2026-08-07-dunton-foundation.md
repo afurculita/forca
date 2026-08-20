@@ -83,7 +83,7 @@ window sweep while continuing to prohibit automatic background tab collection.
 
 **Files:**
 
-- Preserve: `apps/dunton/docs/features/browser-action-hud/.work/discovery.md`
+- Preserve: `apps/dunton/docs/features/wedge-rederivation/research/2026-08-07-browser-action-hud-discovery.md`
 - Modify: `apps/dunton/docs/product/research-copilot-wedge.md`
 
 - [x] **Step 1: Preserve and commit the founder-provided discovery unchanged**
@@ -137,6 +137,6 @@ and the intended source-document move.
 Run:
 
 ```bash
-git add apps/dunton/README.md apps/dunton/WORKLOG.md apps/dunton/docs/product/research-copilot-wedge.md apps/dunton/docs/architecture/research-copilot-wedge.md apps/dunton/docs/roadmap/research-copilot-wedge.md apps/dunton/docs/plans/2026-08-07-dunton-foundation.md apps/dunton/docs/features/browser-action-hud/.work/discovery.md WORKSPACE.md projects/standalone/README.md
+git add apps/dunton/README.md apps/dunton/WORKLOG.md apps/dunton/docs/product/research-copilot-wedge.md apps/dunton/docs/architecture/research-copilot-wedge.md apps/dunton/docs/roadmap/research-copilot-wedge.md apps/dunton/docs/plans/2026-08-07-dunton-foundation.md apps/dunton/docs/features/wedge-rederivation/research/2026-08-07-browser-action-hud-discovery.md WORKSPACE.md projects/standalone/README.md
 git -c commit.gpgsign=false commit -m "docs(dunton): establish product foundation"
 ```

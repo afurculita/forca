@@ -57,7 +57,7 @@ Notion workspace to an AI.
 
 ## Evidence
 
-[Claude's validated discovery](../../features/browser-action-hud/.work/discovery.md)
+[Claude's validated discovery](../../features/wedge-rederivation/research/2026-08-07-browser-action-hud-discovery.md)
 records the observed daily or near-daily end-of-session capture gap and the
 importance of per-context awareness. The approved
 [architecture](architecture.md) narrows that vision to supported browser and

@@ -7,7 +7,9 @@ delivery_status: proposed
 date: 2026-08-20
 surface: browser
 roadmap_phase: 5
-depends_on: [sweep-wedge, browser-contexts-and-routing]
+depends_on: [sweep-wedge]
+owns_adr: [ADR-0001, ADR-0010, ADR-0012, ADR-0027]
+requires_adr: [ADR-0002]
 tags: [charter, browser, chromium, helium, packaging, release, security]
 ---
 
@@ -238,7 +240,7 @@ loss, upstream/service ambiguity, or incomplete corresponding source.
 - [ ] Add Linux and Windows only after macOS rebase, updater, and support work
   are sustainable.
 
-## Release-blocking acceptance gates
+## Acceptance criteria
 
 | Gate | Required proof |
 | --- | --- |

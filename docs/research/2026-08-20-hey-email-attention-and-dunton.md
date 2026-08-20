@@ -2,7 +2,7 @@
 title: HEY Email, Attention Design, and Dunton
 type: strategic-research-note
 app: dunton
-status: active
+status: design-input
 completed: 2026-08-20
 tags: [research, hey, attention, browser, agents, re-entry, consent]
 ---

@@ -1,6 +1,7 @@
 ---
 surface: platform
-status: proposed
+contract_status: accepted
+delivery_status: proposed
 ---
 
 # Open Project Vaults and external editing

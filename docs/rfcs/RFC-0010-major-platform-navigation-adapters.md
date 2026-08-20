@@ -2,9 +2,9 @@
 title: Major Platform Navigation Adapters
 type: rfc
 surface: browser
-status: proposed
+status: accepted-as-adr-0028
 date: 2026-08-20
-review: open
+review: closed
 series: RFC-0010
 ---
 
@@ -12,11 +12,11 @@ series: RFC-0010
 
 ## Disposition
 
-**Proposed for review.** This RFC extends the browser-local direct-search
-direction in [RFC-0006](RFC-0006-dunton-bangs.md). It is not an implementation
-commitment and does not change Dunton's data model, DPPS, delivery queue,
-extension permissions, Site Lens authority, routing hierarchy, or
-external-service authority. An accepted ADR and amendments to the owning
+**Accepted as [ADR-0028](../decisions/ADR-0028-platform-navigation-adapters.md).**
+This RFC is retained as review history. Acceptance does not place the feature
+in the delivery queue or change Dunton's data model, DPPS, extension
+permissions, Site Lens authority, routing hierarchy, or external-service
+authority. The accepted ADR and amendments to the owning
 Browser Core and product contracts are required before implementation.
 
 ## Executive proposal

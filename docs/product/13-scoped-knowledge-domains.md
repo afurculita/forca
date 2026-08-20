@@ -1,6 +1,7 @@
 ---
 surface: platform
-status: proposed
+contract_status: accepted
+delivery_status: gated
 ---
 
 # Scoped Knowledge Domains

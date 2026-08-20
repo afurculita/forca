@@ -2,7 +2,7 @@
 title: Chrome-compatible bookmarks and a Dunton Library
 type: strategic-research-note
 app: dunton
-status: active
+status: graduated-to-adr-0025
 completed: 2026-08-18
 tags: [research, browser, bookmarks, portability, library, chrome]
 ---

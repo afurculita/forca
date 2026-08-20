@@ -1,8 +1,9 @@
 ---
 adr: ADR-0024-note
-status: proposed
+status: accepted
 amends: ADR-0024 — central Project Threads
 date: 2026-08-18
+accepted: 2026-08-20
 ---
 
 # ADR-0024 note — provisional page Threads
@@ -34,9 +35,29 @@ Thread, in a state that precedes filing.
 3. **Deferred capture.** Capture stays explicit and capture-first, but the page
    excerpt is held View-local as a `pending capture` chip. The Runtime writes
    the Resource only as part of promotion.
+
+   **Excerpt timing (resolved at acceptance, 2026-08-20).** The excerpt is
+   taken **when the person sends their first message** — never when the page
+   chat opens. This preserves ADR-0024's promise that opening a Thread reads no
+   page body, which the
+   [extension-hud](../features/extension-hud/README.md) and
+   [project-threads](../features/project-threads/README.md) charters both cite
+   as an acceptance criterion. It also keeps provenance stable: excerpt and
+   message are captured in one moment, so the `pending capture` chip can never
+   describe a page state the message was not written against.
+
+   Before the first send, the chip names the page it *would* capture from
+   already-available tab metadata — title and canonical-safe URL — and reads no
+   document body.
 4. **Promotion is one receipted operation** that captures the page, creates a new
    Thread in the Project titled from the page, and files the first message. It is
    atomic: a failure writes nothing and keeps the draft.
+
+   Atomicity is the Runtime's, not the UI's. Promotion is one command carrying
+   an idempotency key under
+   [ADR-0031](ADR-0031-dunton-protocol-architecture.md)'s commit boundary, so a
+   transport retry cannot produce a second Thread, a duplicate Resource, or a
+   repeated first message.
 5. **Trigger.** Automatic on the first send when the window (extension) or the
    Window's named space (Browser) is already bound to a Project; explicit
    otherwise, via a labelled keep action.
@@ -72,3 +93,13 @@ Thread, in a state that precedes filing.
   after the fact. Rejected against "nothing silent".
 - **Live page read while provisional.** Would relax `untrusted_web_content` and
   make the excerpt's provenance unstable at the moment of promotion.
+
+## Acceptance (2026-08-20)
+
+Accepted as an amendment to [ADR-0024](ADR-0024-central-project-threads.md),
+with excerpt timing resolved to **first send** (clause 3) and promotion
+atomicity bound to ADR-0031's commit boundary (clause 4).
+
+Delivery is gated on the [Project Threads](../features/project-threads/README.md)
+charter shipping the accepted ADR-0024 model first. A provisional Thread is a
+state of that object; it cannot be built before the object exists.

@@ -6,6 +6,9 @@ feature: wedge-rederivation
 delivery_status: completed
 date: 2026-08-13
 surface: platform
+depends_on: []
+owns_adr: []
+requires_adr: [ADR-0002, ADR-0003]
 tags: [charter, re-derivation, historical-wedge, feature-backlog]
 ---
 

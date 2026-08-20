@@ -16,7 +16,7 @@
 | [0012](ADR-0012-profile-bound-browser-contexts-and-routing.md) | Profile-bound Browser Contexts, named browsing spaces, and safe link handoff | Accepted |
 | [0013](ADR-0013-declarative-project-workshop.md) | Keep Workshop capabilities declarative and Project-local | Accepted |
 | [0014](ADR-0014-forgehouse-crafts-and-profile-installs.md) | Make Forgehouse Crafts reusable with direct Project use and conditional Profile grants | Accepted |
-| [0015](ADR-0015-explicit-project-composition.md) | Compose Projects through explicit Shares, Outposts, and Change Sets | Proposed |
+| [0015](ADR-0015-explicit-project-composition.md) | Compose Projects through explicit Shares, Outposts, and Change Sets | Accepted, later-stage |
 | [0016](ADR-0016-site-lenses.md) | Make Site Lenses explicit, source-anchored, host-local presentation adapters | Accepted, later-stage |
 | [0017](ADR-0017-provider-conversation-resources-and-tab-views.md) | Make provider conversations first-class Project Resources and tab-capable Views | Accepted, later-stage |
 | [0018](ADR-0018-project-knowledge-and-reviewable-automation.md) | Make Project Knowledge a curated, indexed surface with reviewable automation | Accepted, later-stage |
@@ -26,7 +26,7 @@
 | [0022](ADR-0022-open-project-vaults-and-external-edit-reconciliation.md) | Make the Project folder an open vault with reconciled external edits | Accepted, later-stage |
 | [0023](ADR-0023-code-environments-and-bounded-coding-runs.md) | Model Code Environments and bounded Coding Runs | Accepted, later-stage |
 | [0024](ADR-0024-central-project-threads.md) | Central Project Threads and tiered conversation authority | Accepted |
-| [0024-note](ADR-0024-note-provisional-page-threads.md) | Provisional page Threads (amends ADR-0024) | Proposed |
+| [0024-note](ADR-0024-note-provisional-page-threads.md) | Provisional page Threads (amends ADR-0024) | Accepted, later-stage |
 | [0025](ADR-0025-profile-bookmarks-and-library.md) | Keep bookmarks Profile-local: portable native tree, Library sidecar, suggest-only Library assist | Accepted, later-stage |
 | [0026](ADR-0026-browser-local-direct-search-bangs.md) | Resolve Dunton Bangs locally before RoutePlan, from a provenance-pinned catalogue with Profile-local routes | Accepted, later-stage |
 | [0027](ADR-0027-use-helium-as-dunton-browser-upstream.md) | Use Helium as the Dunton Browser upstream | Accepted, later-stage |
@@ -48,13 +48,13 @@ that holds them together.
 
 ## Open decisions
 
-Two records are not yet accepted and are tracked as live decisions rather than
-product truth:
+None. Every record in this index is accepted.
 
-| ADR | Why it is still open |
-| --- | --- |
-| [0015](ADR-0015-explicit-project-composition.md) | Shares, Outposts, and Change Sets as the composition model remains **Proposed**. Nothing in the delivery queue depends on it, and no feature charters it. |
-| [0024-note](ADR-0024-note-provisional-page-threads.md) | Provisional page Threads amend the accepted [0024](ADR-0024-central-project-threads.md) and remain **Proposed**. The Project Threads charter ships the accepted ADR-0024 model only. |
+ADR-0015 and ADR-0024-note were the last two proposed records; both were
+dispositioned on 2026-08-20 — ADR-0015 because six accepted ADRs and the
+constitution already depended on its `Change Set` vocabulary, and ADR-0024-note
+with its excerpt-timing ambiguity resolved to **first send**.
 
-Do not cite either as settled. A document that needs one of them must say it is
-proposed and name what it would change.
+Accepted is not scheduled. Records marked *later-stage* carry delivery gates in
+their own text, and ownership is tracked in the
+[decision coverage map](../roadmap/03-decision-coverage.md).

@@ -1,8 +1,17 @@
 # Dunton Design System
 
-Dunton is a personal, desktop-first research copilot living as an adaptive HUD inside Arc on macOS. One hotkey sweeps a window of research tabs into a source-linked Thread in the local Project — Notion is one export destination among several — via a locally authenticated engine (Codex CLI or Claude Code). It is a browser extension: every "page" is a HUD state, panel, or overlay over a host webpage — no routes, no marketing site, no mobile app, no footer.
+Dunton is one project-native platform with two hosts: a low-friction Chromium
+extension and a first-party Helium-derived browser. Both use the same local,
+portable Project model, Runtime authority, bounded Runs, reviewable changes,
+and provider-neutral contracts. The extension HUD is one presentation of that
+platform, not the whole product.
 
-**Source of truth:** `uploads/project-context.md` (Dunton product spec v1.0 §1–§7, architecture §3, sitemap design-context — self-contained; predates the sweep-wedge v2 framing — its Notion Research Hub/Brief language is superseded, see `features/sweep-wedge/` and ADR-0024; pending regeneration). Product DNA there is committed; the visual identity here was authored in this project and ratified by the founder: **five brights led by chart magenta · light-first warm cream (dark + paper first-class) · zone hues: chrome magenta / tray teal / review sunflower / receipt coral / status violet · Bricolage Grotesque + IBM Plex · big-energy voice · springy motion + confetti receipt · multicolor lowercase-d logomark + light lowercase wordmark.**
+**Product truth:** [`DUNTON.md`](../DUNTON.md), accepted
+[`decisions/`](../decisions/), and current [`features/`](../features/) take
+precedence. [`project-context.md`](project-context.md) is the paste-ready design
+brief. [`BRAND.md`](../BRAND.md) owns creative direction; this document owns the
+detailed visual system. The original Hudson/Arc/Notion brief is preserved only
+as [historical provenance](../archive/design-system/2026-08-07-hudson-project-context.md).
 
 ## The name, and what it makes the brand
 
@@ -10,34 +19,46 @@ Dunton is a personal, desktop-first research copilot living as an adaptive HUD i
 
 ## Product context
 
-- **The owned moment:** end of session, tabs full, findings unsaved. Hotkey → `12 sources · House · Kitchen Flooring · Codex` → trim → sweep → cited draft → confirm → receipt with Notion link.
-- **Persona:** one founding desktop power-user; Arc contexts for House / Interviews / Product work. All demo content uses these three contexts — never lorem.
-- **Not:** a chat tab, tab manager, crawler, or autonomous agent. Never browses, never writes without policy, never background-collects, never deletes/moves/shares/publishes.
+- **Owned relationship:** work persists as a local Project while tabs, Views,
+  providers, and Runs come and go.
+- **Two hosts:** Dunton for Chrome adds continuity to an existing browser;
+  Dunton Browser can own browser-native Projects, spaces, routing, splits, and
+  permission surfaces.
+- **Core objects:** Profile, Project, View, and Run. Knowledge Domains are a
+  later collaboration boundary, not a fifth core object.
+- **Authority:** the Project is canonical; providers and executors are bounded
+  adapters. Selected evidence may inform a proposal, but only a person applies
+  a consequential change.
+- **Current delivery:** Project continuity, explicit consent, and a bounded
+  cited Sweep. Browser-native and collaboration capabilities remain chartered
+  future work.
 
 ## Five principles (non-negotiable)
 
-1. **Nothing silent** — every source visible/editable in the tray before dispatch; every write receipted with a Notion link.
+1. **Nothing silent** — every source is visible/editable before dispatch; every consequential effect is previewed and receipted.
 2. **Source vs generated, always distinct** — see P2 treatment below.
-3. **Zero-picker happy path** — remembered context; pickers only on deviation.
-4. **The page is the protagonist** — the HUD adapts (sidebar → floating → drawer), never fights for width.
+3. **Zero-picker happy path** — remembered context; pickers appear only on deviation, but Dunton never silently switches Projects or Profiles.
+4. **Work is the protagonist** — extension UI respects the host page; browser UI gives the Project room only when deliberately opened.
 5. **Calm failure** — no failure loses work; every error names its retry.
 
 ## Hard constraints
 
-- **Chrome (FIXED):** docked right sidebar ~360px · floating ~380×480 · bottom drawer ~40vh. Identical controls. Persistent chrome: project badge · engine · tray summary · current action + destination.
+- **Host geometry:** extension work uses the architecture-bound sidebar,
+  floating HUD, and bottom drawer. Browser work uses Browse, Assist, and
+  Workbench presentations. Do not apply HUD geometry to browser-native screens.
 - **Write policy:** exact source appends may auto-save (receipted); anything generated gets diff + specific confirmation; delete/move/share/publish never offered.
 - **A11y floor:** WCAG 2.1 AA all themes · full keyboard · visible focus (`--focus-ring`) · VoiceOver labels + live regions · reduced motion everywhere · no color-only signals · ≥13px body text (mono meta may drop to 12px, never below) · ≥28px targets.
-- **Bans:** Instrument Sans/Serif · default blue/indigo · AI gradients · top/left accent edge bars · emoji · exclamation marks · celebration UI.
+- **Bans:** Instrument Sans/Serif · default blue/indigo · AI gradients · top/left accent edge bars · emoji or exclamation marks in operational copy · celebration that obscures consent, failure, or recovery.
 
 ## CONTENT FUNDAMENTALS
 
-Voice: **quiet, precise, instrument-like** (ratified). English only.
+Voice: **warm, concise, factual, and instrument-clear.** English only.
 
 - Counts and receipts over adjectives: `12 sources · saved to Kitchen Flooring`, never "Great sweep!".
 - Errors: fact + kept-work + next action: `Notion write failed. Draft kept. Retry.` Apologize never; blame never.
 - Sentence case everywhere; periods in prose, none in labels/receipts; interpuncts (·) join receipt segments.
 - Mono (`--font-mono`, tabular) for anything countable: counts, sizes, timestamps, error codes, receipt lines.
-- No anthropomorphizing ("Dunton thinks" — no), no "AI-powered", no emoji, no exclamation marks, no confetti/streaks.
+- No anthropomorphizing ("Dunton thinks" — no), no "AI-powered", and no forced cheer. One restrained visual flourish may mark an earned completion; it never appears in operational copy, consent, errors, or recovery.
 - The AI suggests, the user applies: suggestion copy states an observation + a question: `These sources look like Interviews / Acme prep — switch?`
 - Buttons are verbs stating facts: `Sweep window`, `Retry write`, `Keep editing` (never bare "Cancel" against a save), `Relink Notion`.
 - Exclusions name their reason: `2 sources excluded: login pages` — never "protected you".
@@ -47,8 +68,7 @@ Voice: **quiet, precise, instrument-like** (ratified). English only.
 
 - **Accent — chart magenta** (`--accent` #E4599B light+dark / #D14E8C paper; its deep cut `--magenta-deep` #B23374 fills the primary button under cream ink — AA at 13px): on survey sheets, magenta overprint is the ink for revisions added since the last survey — exactly what Dunton contributes. Used for: the primary action, counts in the ready state, [S#] citations, active/pressed toggle states, focus ring, the crossing contour in the mark, the origin tick, the traverse meridian, the receipt stamp. Never as edge bars.
 - **Signature motifs — contours crossed by meridians** (the identity is a system, not a sticker): **contour ground** — level lines crossed by faint meridians (`--contour-ink`, 120×84 tile) masked over every surface, so the HUD reads as drawn on survey paper; **datum rule** — the chain-tick divider closing the context zone, opening on an accent origin meridian (a plain border is never used there); **traverse rail** — job progress as a survey traverse: measured span solid, station rings set as stages complete, span ahead dotted, a full-height meridian at the current position; **level line** — a scan line descends the favicon grid while a job reads the tray (reduced-motion: hidden); **receipt tape** — writes print as instrument tape: perforated dashed edges, 3px radius (deliberately outside the bezel scale — printed matter, not chrome), mono lines, lowercase `saved`, meridian stamp watermark.
-- **Signature motifs — the meridian system** (the identity is a system, not a sticker): **graticule** — a 28px chart-paper grid (`--graticule-line`) on every panel surface; **waterline** — the wavy hairline divider between chrome and content (never a straight border there); **meridian rail** — job progress renders as a river that settles into a straight accent line as stages complete, with a needle dot at the position; **radar sweep** — a slow conic sweep crosses the favicon grid while a job reads the tray (reduced-motion: hidden); **receipt tape** — writes print as instrument tape: dashed perforation edges, 3px radius (deliberately outside the bezel scale — it is printed matter, not chrome), mono lines, lowercase `saved` in the wordmark's light register, meridian stamp watermark.
-- **Themes:** dark primary (warm desaturated inks #141311→#343128, never #000), light, paper (sepia reading theme, first-class). `[data-theme]` attribute scoping; `[data-density]` for compact/comfortable.
+- **Themes:** light primary (warm cream, never #FFF), with dark (warm desaturated inks #141311→#343128, never #000) and paper as first-class alternatives. `[data-theme]` attribute scoping; `[data-density]` for compact/comfortable.
 - **Type:** Bricolage Grotesque (display: titles, identity moments; 300–800, opsz) over IBM Plex Sans (body at 13–14px) with IBM Plex Mono (counts, receipts, meta). The identity register is Bricolage **300 lowercase** (the wordmark, the big tray count at 34px, the receipt's `saved`). `font-variant-numeric: tabular-nums` wherever a number appears. Scale: 11/12/13/14/16/20/25/32/44/60, ~1.2 modular.
 - **P2 treatment (source vs generated):** quoted source material = *italic* on the warm source ground (`--surface-source`) with a hanging display quote glyph + mono `[S#]` citation. Generated text = roman on the panel with status tags (supported/unverified/contradicted) and +/− diff gutters. Typography carries the distinction; no colored bars.
 - **Surfaces & elevation:** one light source above; `--shadow-raise/panel/overlay`; dark theme adds a 1px inner top highlight (lighter = closer). Panel grain (`--grain-alpha` noise overlay) keeps surfaces papery, not sterile.
@@ -78,7 +98,10 @@ Namespace `window.HudsonDesignSystem_109aa6` (see each `<Name>.prompt.md`):
 
 **Intentional additions** (no source component inventory existed — this is a from-scratch identity): `Icon` (wraps the copied Lucide set) and `Illustration` (wraps the authored monoline set) exist so consumers never hand-roll SVG.
 
-## HUD templates — `templates/hud-prototype/` · `templates/hud-catalog/`
+## Historical extension HUD templates — `templates/hud-prototype/` · `templates/hud-catalog/`
+
+These prototypes explore the extension host only. They are retained as design
+inputs and do not define Dunton Browser navigation or current product scope.
 
 - `HudPrototype.html` — clickable happy-path prototype (hotkey → ready → trim → sweep → review → confirm → receipt) with step rail, Replay, keyboard flow (Enter/S/R), and live Tweaks: **Theme** (dark/light/paper) · **Density** · **HUD layout** (sidebar/floating/drawer) · vibrancy.
 - `HudCatalog.html` — the full screen catalog by flow and state: happy path frames, all draft-review data branches, tray/job branches, the six-state status family, and every C1–C9 option materialized (pickers, confirmation ergonomics, ambient signals, approval visibility, onboarding incl. identity heroes, C1×C5 pairings). Same Tweaks re-render every frame.
@@ -98,5 +121,6 @@ Namespace `window.HudsonDesignSystem_109aa6` (see each `<Name>.prompt.md`):
 
 - **Fonts are Google-hosted substitutes-of-necessity** (no binaries provided): Bricolage Grotesque, IBM Plex Sans/Mono via `tokens/fonts.css` @import. Self-host and outline the wordmark lockup for production.
 - Favicons in demos use icon fallbacks (no external favicon fetches).
-- C2–C9 winners (beyond the C1/C5 lead) await founder picks in the catalog.
+- C2–C9 alternatives remain historical explorations unless a current feature
+  contract adopts them.
 - **The compiled namespace is still `HudsonDesignSystem_109aa6`** — it derives from the project title, which only the owner can change. Rename the project to “Dunton Design System” in the UI and I'll re-point every card and kit reference.

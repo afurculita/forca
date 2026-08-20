@@ -2,9 +2,9 @@
 title: Local Development Sessions and Developer Tools
 type: rfc
 surface: browser
-status: proposed
+status: accepted-as-adr-0029
 date: 2026-08-20
-review: open
+review: closed
 series: RFC-0011
 ---
 
@@ -12,10 +12,12 @@ series: RFC-0011
 
 ## Disposition
 
-**Proposed for review.** This RFC is a later Dunton Browser direction, not an
-implementation commitment. It does not change the current extension
-permissions, delivery queue, DPPS schema, Profile model, Browser Context model,
-Code Environment schema, Agent Gateway authority, or Runtime API.
+**Accepted as
+[ADR-0029](../decisions/ADR-0029-development-sessions-and-feature-verification-runs.md).**
+This RFC is retained as review history. Acceptance does not place the feature
+in the delivery queue or change the current extension permissions, DPPS
+schema, Profile model, Browser Context model, Code Environment schema, Agent
+Gateway authority, or Runtime API.
 
 Acceptance requires an ADR and amendments to the owning Browser, security, and
 agent contracts. Delivery remains gated by the BrowserHost and Chromium-host

@@ -8,6 +8,8 @@ date: 2026-08-14
 surface: extension
 roadmap_phase: 1
 depends_on: []
+owns_adr: [ADR-0003, ADR-0005]
+requires_adr: []
 tags: [charter, chrome-extension, project, capture, re-entry]
 ---
 

@@ -1,7 +1,7 @@
 # ADR-0011: Use Dunton Desktop to install and pair the external-browser Runtime
 
-**Status:** Accepted  
-**Date:** 2026-08-13
+- **Status:** Accepted
+- **Date:** 2026-08-13
 
 ## Context
 

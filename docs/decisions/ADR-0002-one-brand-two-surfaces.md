@@ -1,7 +1,7 @@
 # ADR-0002: One platform and brand, two surfaces
 
-**Status:** Accepted; public name provisional  
-**Date:** 2026-08-12
+- **Status:** Accepted; public name provisional
+- **Date:** 2026-08-12
 
 ## Context
 

@@ -7,7 +7,9 @@ delivery_status: proposed
 date: 2026-08-20
 surface: browser
 roadmap_phase: 5
-depends_on: [browser-contexts-and-routing]
+depends_on: [helium-browser-foundation]
+owns_adr: []
+requires_adr: [ADR-0012]
 tags: [charter, browser, identity, profiles, personas, sessions]
 ---
 

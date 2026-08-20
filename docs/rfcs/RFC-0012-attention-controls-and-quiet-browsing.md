@@ -2,9 +2,9 @@
 title: Attention Controls and Quiet Browsing
 type: rfc
 surface: browser
-status: proposed
+status: accepted-as-adr-0030
 date: 2026-08-20
-review: open
+review: closed
 series: RFC-0012
 ---
 
@@ -12,10 +12,11 @@ series: RFC-0012
 
 ## Disposition
 
-**Proposed for review.** This RFC is a later Dunton Browser direction, not an
-implementation commitment. It does not change the current Chrome extension's
-permissions, delivery queue, Profile schema, DPPS, RoutePlan, Site Lens
-authority, or Project model.
+**Accepted as
+[ADR-0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md).**
+This RFC is retained as review history. Acceptance does not place the feature
+in the delivery queue or change the current Chrome extension's permissions,
+Profile schema, DPPS, RoutePlan, Site Lens authority, or Project model.
 
 Acceptance requires an ADR and amendments to the owning Browser Context,
 routing, privacy, protected-Profile, settings, and sitemap contracts. Durable
@@ -455,4 +456,3 @@ Park or redesign the proposal if:
 - a separate usage-aggregate privacy/retention contract before allowances;
 - observability that contains no destination or rule identifiers; and
 - an explicit Site Lens amendment before any persistent page-surface quieting.
-

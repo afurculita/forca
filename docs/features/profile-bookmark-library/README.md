@@ -7,7 +7,9 @@ delivery_status: proposed
 date: 2026-08-20
 surface: browser
 roadmap_phase: 5
-depends_on: [browser-contexts-and-routing]
+depends_on: [helium-browser-foundation]
+owns_adr: [ADR-0025]
+requires_adr: [ADR-0012, ADR-0020]
 tags: [charter, browser, bookmarks, library, profile, retrieval, assist]
 ---
 

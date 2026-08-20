@@ -8,6 +8,8 @@ date: 2026-08-15
 surface: platform
 roadmap_phase: 3a
 depends_on: [project-continuity-loop, runtime-policy-and-consent, extension-hud, sweep-wedge]
+owns_adr: [ADR-0016]
+requires_adr: [ADR-0007]
 tags: [charter, site-lenses, browser-read, provenance, views, privacy]
 ---
 

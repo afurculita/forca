@@ -1,6 +1,7 @@
 ---
 surface: browser
-status: proposed
+contract_status: accepted
+delivery_status: gated
 date: 2026-08-14
 amended: 2026-08-17
 ---

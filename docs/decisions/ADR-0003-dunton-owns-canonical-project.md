@@ -1,7 +1,7 @@
 # ADR-0003: Dunton owns canonical Project state
 
-**Status:** Accepted  
-**Date:** 2026-08-12
+- **Status:** Accepted
+- **Date:** 2026-08-12
 
 ## Context
 
