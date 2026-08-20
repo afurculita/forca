@@ -92,14 +92,14 @@ platform corpus wins where it differs.
 
 ## Validation
 
-From the app root, run all documentation and contract checks with:
+From the app root, run static and feature-contract checks with:
 
 ```bash
 npm run check
 ```
 
 Run `npm run validate:dpps` separately when changing the portable format; its
-wrapper provisions the pinned Python validator dependencies in an isolated
+wrapper provisions the declared Python validator dependencies in an isolated
 temporary environment on first use.
 
 The validator checks JSON schemas, NDJSON records, YAML automations, package invariants, and forbidden absolute paths in portable records.
