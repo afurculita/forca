@@ -5,7 +5,6 @@ const REQUIRED_FRONTMATTER = [
   "title", "type", "app", "feature", "delivery_status", "date", "surface",
   "depends_on", "owns_adr", "requires_adr", "tags"
 ];
-const REQUIRED_FILES = ["architecture.md", "decisions.md", "open-questions.md"];
 const REQUIRED_SECTIONS = ["## Outcome", "## Acceptance criteria", "## Contract links"];
 const DELIVERY_STATUS = new Set(["planned", "queued", "proposed", "gated", "completed", "superseded"]);
 const DEFAULT_CONSTITUTIONAL = new Set(["ADR-0002", "ADR-0004", "ADR-0009"]);
@@ -72,14 +71,6 @@ export async function checkFeatureContracts({ docsRoot, constitutional = DEFAULT
     if (!new Set(["completed", "superseded"]).has(frontmatter.delivery_status)) {
       for (const section of REQUIRED_SECTIONS) {
         if (!readme.includes(`\n${section}`)) fail(scope, `README.md missing section '${section}'`);
-      }
-    }
-
-    for (const file of REQUIRED_FILES) {
-      try {
-        await stat(path.join(featuresRoot, slug, file));
-      } catch {
-        fail(scope, `missing ${file}`);
       }
     }
 

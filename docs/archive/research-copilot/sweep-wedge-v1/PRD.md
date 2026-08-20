@@ -4,7 +4,7 @@ type: prd
 app: dunton
 feature: sweep-wedge
 status: superseded
-superseded_by: ../../specs/2026-08-13-sweep-wedge-v2-design.md
+superseded_by: ../../../specs/2026-08-13-sweep-wedge-v2-design.md
 date: 2026-08-07
 tags: [prd, browser-extension, native-messaging, notion]
 ---
@@ -14,8 +14,8 @@ tags: [prd, browser-extension, native-messaging, notion]
 > the [current Sweep charter](README.md) and its linked v2 design instead.
 
 PRD for **Sweep this window into Brief** — the original Phase 2 daily wedge
-recorded in the [archived roadmap](../../archive/research-copilot/roadmap.md)
-and [archived architecture](../../archive/research-copilot/architecture.md).
+recorded in the [archived roadmap](../roadmap.md)
+and [archived architecture](../architecture.md).
 They are historical inputs, not the current implementation plan. Phase 1 (Arc native messaging)
 **PASSED** 2026-08-07: Arc launches the host from its own
 `NativeMessagingHosts` directory with a pinned extension origin, and the host

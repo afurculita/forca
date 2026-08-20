@@ -11,13 +11,13 @@ surface: extension
 # Architecture — Sweep
 
 Sweep is Dunton's first structured Run kind. The approved contract is the
-[v2 design spec](../../specs/2026-08-13-sweep-wedge-v2-design.md); this document
+[v2 design spec](../../../specs/2026-08-13-sweep-wedge-v2-design.md); this document
 records the seams against current platform decisions.
 
 ## 1. A Run kind, invoked from a Thread
 
 Sweep is invoked **from a Project Thread**, not from a separate surface. It
-inherits [project-threads](../project-threads/README.md)' tier model rather than
+inherits [project-threads](../../../features/project-threads/README.md)' tier model rather than
 defining its own: selecting sources and granting scope is Tier 2, and its egress
 is priced exactly as any other provider call.
 
@@ -45,7 +45,7 @@ unresolvable claim is the failure this feature exists to avoid.
 ## 5. Saving is a reviewed local change
 
 A provider cannot mutate a Project. Output becomes a Change Set under
-[ADR-0015](../../decisions/ADR-0015-explicit-project-composition.md)'s contract,
+[ADR-0015](../../../decisions/ADR-0015-explicit-project-composition.md)'s contract,
 which a person reviews and confirms. Restart or cancellation never repeats
 egress or a merge without consent.
 

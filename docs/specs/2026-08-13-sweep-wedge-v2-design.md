@@ -6,7 +6,7 @@ feature: sweep-wedge
 surface: extension
 status: approved-design
 date: 2026-08-13
-supersedes: features/sweep-wedge/PRD.md (wedge-era, 36 stories)
+supersedes: archive/research-copilot/sweep-wedge-v1/PRD.md (wedge-era, 36 stories)
 tags: [sweep, synthesis, RS-1, RS-2, hud, extension]
 ---
 
@@ -179,7 +179,7 @@ the surface-agnostic Claude Design canvas package (ADR-0010) carries over.
   L2.backlog, blocked on the design track, 16 parked wedge-era issues).
   On spec approval it should be re-pointed at this spec; the 16 issues are
   superseded (their salvageable content is cited above).
-- FQ-numbering collision between `features/sweep-wedge/decisions.md` and
+- FQ-numbering collision between `archive/research-copilot/sweep-wedge-v1/decisions.md` and
   the historical product spec revision note — renumber before reusing IDs.
 - Wedge PRD remains on disk as historical record (`surface:
   historical-wedge` framing applies); it is superseded by this spec.

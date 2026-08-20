@@ -1,0 +1,54 @@
+---
+title: Dunton — Guest-first link preview — architecture
+type: architecture
+app: dunton
+feature: guest-first-link-preview
+status: draft
+date: 2026-08-20
+surface: browser
+---
+
+# Architecture — Guest-first link preview
+
+This charter delivers RFC-0008's two-stage link safety. It runs entirely inside the browser primitives
+owned by
+[helium-browser-foundation](../helium-browser-foundation/architecture.md) and
+adds no new authority boundary.
+
+## 1. Governing rule
+
+Stage 0 hazards are non-bypassable; Stage 1 advisory guest previews are always escapable in one action.
+
+## 2. Position in the navigation pipeline
+
+
+
+This feature never becomes a second router. RoutePlan resolves exactly one
+destination contextId, and Window containment is immutable for a Window's
+lifetime — so a request to place something in another named space creates a
+fresh Window rather than moving a live page.
+
+## 3. Profile boundary
+
+**Profiles isolate; spaces organize.** Anything durable this feature stores is
+Profile-local browser data on
+[ADR-0025](../../decisions/ADR-0025-profile-bookmarks-and-library.md)'s terms:
+never Project state, never DPPS fields, never Runtime inputs, model context, or
+sync state, and never readable by the Steward, a Worker Run, or an extension.
+Cross-Profile isolation is a tested property, not an assumption.
+
+## 4. Capture stays separate
+
+Using this feature captures nothing. Existing Bookmark and **Capture to
+Project** actions remain the only bridge to durable knowledge, with their
+existing safety, provenance, permission, and receipt contracts intact.
+
+## 5. Dunton for Chrome implements none of this
+
+The extension gains no permission, no omnibox claim, and no routing authority
+from this charter.
+
+## 6. Gates
+
+The gates in the [charter](README.md) are preconditions for queue entry, not a
+plan. None may be waived by this document.

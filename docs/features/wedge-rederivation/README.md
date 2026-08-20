@@ -47,8 +47,10 @@ automation) ≈ Brief Delta (F-17).
   [architecture wedge](../../archive/research-copilot/architecture.md) (typed
   action contract §4.2, write policy §3.3),
   [roadmap wedge](../../archive/research-copilot/roadmap.md)
-- [sweep-wedge PRD](../sweep-wedge/PRD.md) (36 user stories) +
-  [decisions.md](../sweep-wedge/decisions.md) (FQ-1…FQ-4 resolutions)
+- [archived sweep-wedge PRD](../../archive/research-copilot/sweep-wedge-v1/PRD.md)
+  (36 user stories) +
+  [archived decisions](../../archive/research-copilot/sweep-wedge-v1/decisions.md)
+  (FQ-1…FQ-4 resolutions)
 - Extension sitemap ([docs/sitemap/extension/](../../sitemap/extension/), state-indexed page briefs)
 - Platform corpus: [DUNTON.md](../../DUNTON.md), ADR-0001…0011,
   [product/07-feature-backlog.md](../../product/07-feature-backlog.md),
@@ -79,9 +81,9 @@ automation) ≈ Brief Delta (F-17).
 3. `FOUNDER-QUESTIONS:` block for every contested drop — dropping a feature
    is a founder decision, never a mapping default.
 4. Recommendation on the fate of the in-flight
-   [sweep-wedge](../sweep-wedge/.work/STATE.md) work item (currently
-   `blocked`, wedge-era scope) — retire, re-scope onto platform rails, or
-   hold.
+   [archived sweep-wedge state](../../archive/research-copilot/sweep-wedge-v1/STATE.md)
+   (then `blocked`, wedge-era scope) — retire, re-scope onto platform rails,
+   or hold.
 
 ## Completion and handoff
 

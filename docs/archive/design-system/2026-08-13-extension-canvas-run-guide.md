@@ -4,8 +4,8 @@
 > Arc/Notion research-copilot wedge and has not been re-derived for the current
 > Dunton Project model. Do not use its page order, visual assumptions, or
 > embedded copy to design the current extension. Start with
-> [`../sitemap/extension/_design-context.md`](../sitemap/extension/_design-context.md),
-> [`../sitemap/extension/_claude-design-priority.md`](../sitemap/extension/_claude-design-priority.md),
+> [`../../sitemap/extension/_design-context.md`](../../sitemap/extension/_design-context.md),
+> [`../../sitemap/extension/_claude-design-priority.md`](../../sitemap/extension/_claude-design-priority.md),
 > and the canonical sitemap briefs instead.
 
 Step-by-step runbook for running the Anthropic Claude Design canvas for

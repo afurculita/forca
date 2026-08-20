@@ -1,6 +1,6 @@
 # Execution order — sweep-wedge
 
-Waves per [`.agents/issue-tracker.md`](../../../../../../.agents/issue-tracker.md)
+Waves per [`.agents/issue-tracker.md`](../../../../../../../.agents/issue-tracker.md)
 § Execution order: a wave holds issues with no `depends-on:` among each other
 AND disjoint file scopes (safe parallel); waves run in sequence. Front-matter
 `depends-on:` wins on conflict.

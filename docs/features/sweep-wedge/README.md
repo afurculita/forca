@@ -79,6 +79,7 @@ and one manually audited real-adapter Run.
 
 ## Historical input
 
-[PRD.md](PRD.md), [decisions.md](decisions.md), and `issues/` preserve the
-wedge-era research. They are not an executable backlog. The v2 design and this
-charter are the current entry point when the dependency gate opens.
+The [v1 archive](../../archive/research-copilot/sweep-wedge-v1/README.md)
+preserves the wedge-era PRD, decisions, worklog, and 16 parked issues. It is
+not an executable backlog. The v2 design and this charter are the current entry
+point when the dependency gate opens.

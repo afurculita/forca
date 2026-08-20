@@ -18,7 +18,7 @@ interaction decisions; do not treat it as a one-time read.
 5. Prefer shared domain logic with surface-specific browser adapters.
 6. Prefer structured agent protocols over terminal scraping.
 7. Make all consequential actions reviewable and attributable.
-8. Preserve a calm, Arc-like daily interface despite a powerful underlying model.
+8. Preserve a calm, browser-familiar daily interface despite a powerful underlying model.
 
 ## Editing rules
 
@@ -27,8 +27,11 @@ interaction decisions; do not treat it as a one-time read.
 - Add migrations for breaking schema changes.
 - Keep provider-specific fields inside namespaced extension objects or bindings.
 - Do not introduce absolute paths, raw secrets, cookies, or hidden chain-of-thought into portable examples.
-- Validate examples with `bun run validate:dpps` (app root), or directly:
-  `python3 specs/dpps-v0.1/tools/validate_dpps.py <example-dir>`.
+- Validate bundled examples with `bun run validate:dpps` from the app root.
+  The wrapper provisions isolated Python dependencies outside the repository.
+  For a custom folder, activate a Python environment with
+  `docs/specs/dpps-v0.1/requirements.txt`, then run
+  `python3 docs/specs/dpps-v0.1/tools/validate_dpps.py <example-dir>`.
 
 ## Current constraints
 

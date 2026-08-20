@@ -697,7 +697,7 @@ times/week):
 
 ## 8. Wedge PRD Relationship
 
-`docs/features/sweep-wedge/PRD.md` is the **binding T1 contract**: its US-01
+`docs/archive/research-copilot/sweep-wedge-v1/PRD.md` was the **binding T1 contract**: its US-01
 … US-36 registry, implementation decisions (layers `@dunton/extension` +
 `@dunton/companion`, native-messaging-only transport, Zod-at-every-boundary,
 contract v1 with reserved `ask_page`/`compare_tabs`), testing decisions, and
@@ -721,7 +721,7 @@ This spec **supersets** the PRD without contradicting it:
 
 All four founder questions raised by the v0.1 draft were answered on
 2026-08-07 and recorded in
-[features/sweep-wedge/decisions.md](../../features/sweep-wedge/decisions.md).
+[archived sweep decisions](sweep-wedge-v1/decisions.md).
 **Zero `PENDING-FOUNDER` sections remain.**
 
 - **FQ-1 — resolved:** Markdown AI-Brief Export (F-26) promoted to T2; ships
