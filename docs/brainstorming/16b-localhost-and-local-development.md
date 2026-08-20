@@ -7,6 +7,11 @@ created: 2026-08-20
 
 # Localhost and local development
 
+> **Disposition:** earlier input to the same direction, dispositioned by
+> [RFC-0011](../rfcs/RFC-0011-local-development-sessions-and-developer-tools.md) and accepted as
+> [ADR-0029](../decisions/ADR-0029-development-sessions-and-feature-verification-runs.md).
+> Renumbered to `16b` on 2026-08-20 to resolve a numbering collision.
+
 > **Created with Claude Code on 20 August 2026.**
 >
 > This is a preserved investigation note, not an accepted Dunton decision,

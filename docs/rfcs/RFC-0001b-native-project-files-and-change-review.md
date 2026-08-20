@@ -191,9 +191,9 @@ candidate capability, not a renamed phase or a queue commitment.
 
 | Roadmap phase | Candidate native-file capability |
 | --- | --- |
-| [**Phase 2 — Runtime and Desktop maturity**](../roadmap/00-implementation-sequence.md#phase-2--runtime-and-desktop-maturity) | **Open Project Vault foundation.** Root attachment and containment; revisions/hashes; typed file read; the bounded v1 search/preview contract; direct low-risk file receipts; reconciliation; and local recovery. |
-| [**Phase 3 — One bounded, reviewed Run**](../roadmap/00-implementation-sequence.md#phase-3--one-bounded-reviewed-run) | **Run-created change evidence.** For an otherwise-authorized bounded Run that produces a local change: current-Run diffs, validation evidence, and Change Set review after the shared Run/review/receipt gate. This does not add a generic code-worktree obligation to the initial Sweep slice. |
-| [**Phase 5 — Prove the BrowserHost before Chromium investment**](../roadmap/00-implementation-sequence.md#phase-5--prove-the-browserhost-before-chromium-investment) | **Browser-native expression.** Render the same shared Project Workbench, Vault, and Run-review contracts after BrowserHost proof. Browser work must not block Phase-2 local-file value. |
+| [**Gate — Runtime and Desktop maturity**](../roadmap/00-implementation-sequence.md#gate--runtime-and-desktop-maturity) | **Open Project Vault foundation.** Root attachment and containment; revisions/hashes; typed file read; the bounded v1 search/preview contract; direct low-risk file receipts; reconciliation; and local recovery. |
+| [**Gate — Sweep, the first structured Run kind**](../roadmap/00-implementation-sequence.md#gate--sweep-the-first-structured-run-kind) | **Run-created change evidence.** For an otherwise-authorized bounded Run that produces a local change: current-Run diffs, validation evidence, and Change Set review after the shared Run/review/receipt gate. This does not add a generic code-worktree obligation to the initial Sweep slice. |
+| [**Gate — Prove the BrowserHost before Chromium investment**](../roadmap/00-implementation-sequence.md#gate--prove-the-browserhost-before-chromium-investment) | **Browser-native expression.** Render the same shared Project Workbench, Vault, and Run-review contracts after BrowserHost proof. Browser work must not block Phase-2 local-file value. |
 
 If this RFC is accepted and the feature index later admits work from it, the
 first charter should be a small **Open Project Vault foundation** slice. Native

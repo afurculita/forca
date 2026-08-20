@@ -93,6 +93,48 @@ the HUD's page-access authority.
   gates; nothing is queued until they pass, and a bang never gains context
   authority beyond the destination URL.
 
+## Chartering backlog
+
+The [decision coverage map](../roadmap/03-decision-coverage.md) is the audit of
+which accepted decision each charter implements. Fourteen gaps are open. None
+of them is a scheduling decision — an accepted ADR with no owning charter is a
+decision nobody is accountable for shipping.
+
+**Charters that exist but do not cite the ADR they implement.** A documentation
+defect, fixed in place:
+
+| Charter | Must cite |
+| --- | --- |
+| [runtime-policy-and-consent](runtime-policy-and-consent/README.md) | [ADR-0006](../decisions/ADR-0006-steward-and-isolated-workers.md) |
+| [workshop](workshop/README.md) | [ADR-0013](../decisions/ADR-0013-declarative-project-workshop.md) — currently cites only ADR-0014 |
+| [site-lens-foundation](site-lens-foundation/README.md) | [ADR-0016](../decisions/ADR-0016-site-lenses.md) — currently cites **no** ADR |
+| [extension-hud](extension-hud/README.md) | [ADR-0021](../decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md) |
+
+**Charters needed for newly adopted decisions.** All gated; none enters the
+queue on acceptance:
+
+| Planned charter | Decision | First work |
+| --- | --- | --- |
+| `platform-navigation-adapters` | [ADR-0028](../decisions/ADR-0028-platform-navigation-adapters.md) | RFC-0010 Phase 0 — support-class assignment, descriptor schema, allowlist, fixture runner, adversarial input testing. Depends on Dunton Bangs. |
+| `development-sessions` | [ADR-0029](../decisions/ADR-0029-development-sessions-and-feature-verification-runs.md) | Gates 0–6, starting with the extension/Runtime vertical slice and the BrowserHost proof |
+| `attention-controls` | [ADR-0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md) | Phase 0 — the foreground-time semantic contract and its user research |
+| `dunton-protocol` | [ADR-0031](../decisions/ADR-0031-dunton-protocol-architecture.md) | Work package A — inventory and authority map, which also answers Decision B |
+
+**Charters needed for older unowned decisions:**
+
+| Planned charter | Decision |
+| --- | --- |
+| `desktop-companion` | [ADR-0011](../decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md) — installation and pairing has no owner, though the extension MVP depends on it |
+| `code-environments` | [ADR-0023](../decisions/ADR-0023-code-environments-and-bounded-coding-runs.md) — now a named dependency of ADR-0029 |
+| `open-project-vaults` | [ADR-0022](../decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md) |
+| `portable-interchange` | [ADR-0020](../decisions/ADR-0020-portable-interchange-and-destination-projections.md) |
+| `provider-conversations` | [ADR-0017](../decisions/ADR-0017-provider-conversation-resources-and-tab-views.md) |
+| `knowledge-domains` | [ADR-0019](../decisions/ADR-0019-scoped-knowledge-domains-and-publication.md) |
+
+`browser-action-hud/` is an empty directory with no charter, no index entry, and
+no owning decision. Remove it or charter it; do not leave it as an implied
+work item.
+
 ## Completed or non-queue work
 
 - [Wedge re-derivation](wedge-rederivation/README.md) is completed provenance:

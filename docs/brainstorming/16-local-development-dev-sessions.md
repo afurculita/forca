@@ -7,6 +7,10 @@ created: 2026-08-20
 
 # Dunton Local Development: research and product proposal
 
+> **Disposition:** dispositioned by [RFC-0011](../rfcs/RFC-0011-local-development-sessions-and-developer-tools.md),
+> accepted as [ADR-0029](../decisions/ADR-0029-development-sessions-and-feature-verification-runs.md).
+> The ADR controls where they differ — notably, no surface is named "Dev Mode".
+
 > **Created with ChatGPT on 20 August 2026.**
 >
 > This is a preserved investigation and broad opportunity inventory, not an

@@ -116,6 +116,54 @@ code work without gaining authority over the Project's other Roots, Profiles,
 or browser spaces. See
 [ADR-0023](decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
 
+A **Development Session** is transient, browser-local presentation and
+observability state attached to a live tab whose origin Browser Core classified
+as a development origin. It is not a fifth core object, a Profile, Project,
+View, Run, browsing space, Browser Context, Code Environment, extension
+installation, durable log, or evidence that a page is safe. Only
+`confirmed-loopback` origins enable one automatically. See
+[ADR-0029](decisions/ADR-0029-development-sessions-and-feature-verification-runs.md).
+
+**Attention Controls** are Profile-local browser rules a person explicitly
+created, evaluated by an **Attention Gate** that runs after RoutePlan and
+before navigation. The gate may allow, hold, or bound a navigation; it can
+never route one. **Quiet Mode** is transient host state, not a fifth object.
+See [ADR-0030](decisions/ADR-0030-attention-controls-and-quiet-browsing.md).
+
+### The permission hierarchy
+
+Authority is **conjunctive and short-lived** — an action proceeds only when
+every applicable member permits it
+([ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md)):
+
+| Member | Scope |
+| --- | --- |
+| **Run Grant** | The top-level per-Run authority envelope |
+| **Binding Use Grant** | Subordinate permission to use a named Connection through a Project Binding |
+| **Browser Lease** | Exact, revocable authority over one browser target — never implied by the two above |
+
+A Run Grant is created before execution and cannot be silently broadened,
+extended, or reinterpreted mid-Run. "Grant" alone names the family; a contract
+must name the exact member.
+
+## The stable contract
+
+> **Dunton Protocol is the product contract. Helium, OpenCode, the UI, and
+> future cloud services are replaceable implementations behind it.**
+
+Transport is not protocol. Project Service owns Project semantics and read
+models; the Runtime owns trusted physical storage, Runtime-owned
+Thread/Run/Grant/receipt records, privileged execution, policy, recovery, and
+adapter correlation; Browser Core owns browser identity and effects. They
+present one logical local authority and are never two competing sources of
+truth.
+
+UI clients consume snapshots plus resumable Dunton events and never consume an
+executor stream directly. An executor event is input to an adapter — not a
+Dunton event until normalized, redacted, validated, and recorded. Adapter types
+stop at the adapter. Unknown input never becomes authority. See
+[ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md).
+
 ## Resident agent model
 
 Each Project may have a resident **Steward** that is always responsible but not always invoking a model.

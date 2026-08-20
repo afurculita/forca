@@ -3,6 +3,8 @@
 **Date:** 2026-08-20  
 **Status:** brainstorming input; not product truth or an implementation commitment
 
+**Disposition:** dispositioned by [RFC-0010](../rfcs/RFC-0010-major-platform-navigation-adapters.md), accepted as [ADR-0028](../decisions/ADR-0028-platform-navigation-adapters.md). The ADR controls where they differ — notably, launch proves four platforms, not the seven explored here.
+
 ## Prompt
 
 Dunton should make navigation across Amazon, Facebook, Instagram, TikTok, X,

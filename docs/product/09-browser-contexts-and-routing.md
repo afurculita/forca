@@ -469,6 +469,31 @@ eight proofs recorded in
 storage-isolation conformance first — and none of this exists in Dunton
 for Chrome.
 
+### The navigation pipeline
+
+Four browser-local stages run between a person's input and a loaded page. They
+were accepted separately and are stated here once, because their order is the
+contract:
+
+```text
+omnibox or link input
+  -> Stage 0  navigation-hazard checks                      (safety, never bypassable)
+  -> URL resolution: bang -> platform adapter               (chooses the URL only)
+  -> RoutePlan computation + Stage 1 advisory diversion     (chooses space and placement)
+  -> Attention Gate                                          (allow, hold, or bound)
+  -> native navigation
+```
+
+| Stage | Owns | Cannot do |
+| --- | --- | --- |
+| Stage 0 hazards | Blocking known-hazardous navigation | Be suppressed by any later stage or exception |
+| URL resolution ([ADR-0026](../decisions/ADR-0026-browser-local-direct-search-bangs.md), [ADR-0028](../decisions/ADR-0028-platform-navigation-adapters.md)) | Producing one validated HTTPS URL plus an explanation | Choose a Profile, space, Persona, Project, View, Run, or capture |
+| RoutePlan ([ADR-0012](../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md)) | One destination contextId, placement, Stage 1 diversion | See or be influenced by the resolver's internals |
+| Attention Gate ([ADR-0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md)) | Allowing, holding, or bounding an already-routed navigation | Route — no Profile, space, Persona, Project, Guest diversion, or alternative destination |
+
+The resolver and the gate never see each other. Each explains itself on its own
+attributed line, so a person can always tell which stage produced which effect.
+
 ### Direct-search bangs resolve before routing
 
 A **Dunton Bang** is an explicit local alias that expands omnibox input into a
@@ -504,6 +529,87 @@ durable Project, Run, capture, or bang-specific history record.
 The accepted contract is
 [ADR-0026](../decisions/ADR-0026-browser-local-direct-search-bangs.md); delivery
 stays gated and unscheduled.
+
+### Platform adapters add controls inside URL resolution
+
+A **platform navigation adapter** is a reviewed, first-party, browser-local
+descriptor for one platform — Google, YouTube, X, and Amazon at launch. It
+takes explicit input and returns one validated HTTPS URL plus a visible
+explanation, or a typed failure.
+
+> The adapter enriches the URL; it never widens the bang's authority.
+
+Every claimed capability carries a support class. `documented` and `verified`
+controls may be encoded into the URL; `advisory` controls are explained but
+never implied to have changed it; `unsupported` controls are hidden or stated
+unavailable. An adapter never silently downgrades an encoded control — when
+health validation fails, the Route Card names the fallback and drops the claim.
+Facebook, Instagram, and TikTok ship plain routes with advisory controls only
+until they pass the same evidence gates.
+
+The Route Card shows the final hostname, the action, the unaltered query or
+recognised identifier, locale or marketplace, encoded controls, advisory
+controls distinguished, and route source with fallback state. **First use of a
+platform adapter always shows the Route Card**, including for a recognised
+identifier such as an ASIN.
+
+**Explore elsewhere** may propose a Route Set: an ordered, transient set of at
+most five candidate cards sharing one unaltered query. It opens nothing
+automatically — each navigation is a separate person action with a fresh
+RoutePlan — and it expires with the View, writing no Project, history-like
+record, or causal graph.
+
+An adapter reads no page, DOM, selection, history, cookie, login state, Profile
+inventory, or destination result, and having one neither enables nor
+prioritises a later Site Lens on the same platform. The accepted contract is
+[ADR-0028](../decisions/ADR-0028-platform-navigation-adapters.md); delivery
+stays gated and unscheduled.
+
+### Attention Controls hold a routed navigation, and never reroute it
+
+An **Attention Control** is a Profile-local rule the person explicitly created
+over an origin, hostname, URL surface, or a group of those. The **Attention
+Gate** evaluates the destination Profile's rules *after* the RoutePlan is
+final, and returns allow, hold, or bounded-allow.
+
+> The gate can stop a navigation. It can never send it somewhere else.
+
+A hold page opens in the already-selected context. Guest has no Profile and
+skips Profile rules entirely; Private may evaluate static rules but writes no
+durable aggregate; a Protected Profile redacts rule names, targets, exceptions,
+and aggregates while locked. **Continue once** revalidates Stage 0 hazards and
+the RoutePlan before navigating and never caches a bypass. If evaluation fails,
+v1 fails open and says the control was unavailable — this is a personal
+intention aid, not a security or parental control.
+
+Rules are Profile-wide: every named space backed by that Profile shares them,
+and settings must say so. A Project may start a Quiet Mode only through a
+confirmation naming the Profile, the affected spaces, the preset, and the end
+time; it stores no rule and receives no aggregate. Personas get no separate
+rules and cannot bypass the backing Profile's. Durable allowances need their
+own opt-in and a usage aggregate that excludes URLs, paths, queries, titles,
+referrers, content, screenshots, and identity.
+
+No page is inspected, hidden, or rewritten — persistent surface removal is
+Site Lens territory under
+[ADR-0016](../decisions/ADR-0016-site-lenses.md). The accepted contract is
+[ADR-0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md);
+delivery stays gated and unscheduled.
+
+### Development origins are classified, not routed
+
+Browser Core classifies a destination origin as `confirmed-loopback`,
+`declared-development`, `local-network`, `remote-preview`, or `public`. Only
+`confirmed-loopback` enables a Development Session automatically, and only
+after one installation-wide first-run explanation.
+
+**Origin-to-space routing rules and Development Session enablement are separate
+decisions, and neither silently creates the other.** A Development Session is
+transient presentation state attached to a tab; it grants no routing authority,
+relaxes no security policy, and is not evidence that a page is safe. The
+accepted contract is
+[ADR-0029](../decisions/ADR-0029-development-sessions-and-feature-verification-runs.md);
+delivery stays gated and unscheduled.
 
 ## Agent and integration boundary
 
@@ -644,6 +750,18 @@ Browser-only.
 6. **Direct-search bangs (gated, unscheduled):** a reviewed core catalogue,
    Profile-local routes, and Route Card disclosure only after the RFC-0006
    product, routing/state, and catalogue/privacy gates have run.
+7. **Platform navigation adapters (gated, unscheduled):** Google, YouTube, X,
+   and Amazon encoded controls, then recognition and the route picker, then
+   capped Route Sets — each only after the RFC-0010 Phase 0 contract, fixture,
+   and adversarial-input proof has run. Depends on item 6.
+8. **Attention Controls (gated, unscheduled):** the stateless gate first, then
+   Quiet Mode and the visit timer, then optional allowances behind a separate
+   aggregate opt-in — none of it before the foreground-time semantic contract
+   and its user research exist.
+9. **Development Sessions (gated, unscheduled):** origin classification and the
+   native strip only after the BrowserHost proof, the classifier spike, and the
+   technology/tool spike; the agent surface and Feature Verification Runs only
+   after the browser-lease and verification-contract gates.
 
 ## Sources
 
@@ -663,3 +781,14 @@ Browser-only.
   [research note](../research/2026-08-20-helium-duckduckgo-and-dunton-bangs.md),
   and [ADR-0026](../decisions/ADR-0026-browser-local-direct-search-bangs.md) —
   local direct-search resolution before RoutePlan, accepted 2026-08-20.
+- [RFC-0010: Major Platform Navigation Adapters](../rfcs/RFC-0010-major-platform-navigation-adapters.md)
+  and [ADR-0028](../decisions/ADR-0028-platform-navigation-adapters.md) —
+  evidence-classed platform controls inside URL resolution, accepted 2026-08-20.
+- [RFC-0011: Local Development Sessions and Developer Tools](../rfcs/RFC-0011-local-development-sessions-and-developer-tools.md)
+  and [ADR-0029](../decisions/ADR-0029-development-sessions-and-feature-verification-runs.md)
+  — classified development origins and frozen-criteria verification, accepted
+  2026-08-20.
+- [RFC-0012: Attention Controls and Quiet Browsing](../rfcs/RFC-0012-attention-controls-and-quiet-browsing.md),
+  its [research note](../research/2026-08-20-browser-attention-controls-and-digital-wellbeing.md),
+  and [ADR-0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md)
+  — the post-RoutePlan attention gate, accepted 2026-08-20.

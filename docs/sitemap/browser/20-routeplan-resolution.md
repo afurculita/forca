@@ -28,6 +28,18 @@ capability ([product/09](../../product/09-browser-contexts-and-routing.md)
 
 ## Resolution order
 
+**Before any tier runs**, omnibox input may expand through a Dunton Bang
+([ADR-0026](../../decisions/ADR-0026-browser-local-direct-search-bangs.md),
+gated on RFC-0006): an explicit leading `!trigger query` resolves locally to a
+validated HTTPS destination URL, and anything unknown, malformed, or ambiguous
+falls back to ordinary default search. URL-shaped input wins before bang
+parsing. That stage produces a URL and nothing else — it never supplies, hints
+at, or overrides a tier, `contextId`, or backing Profile — and the plan below
+then resolves normally. The person sees two rationales from the two stages: the
+destination the bang built, and the tier that chose the space. The reserved
+`!as` modifier contributes only the subordinate Persona selection, after the
+destination space has resolved.
+
 Resolved top-down; the first matching tier wins. Tier is part of the state, not
 an implementation detail — the rationale shown to the person names it.
 

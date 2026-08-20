@@ -29,6 +29,35 @@ Every event includes:
 - payload;
 - optional device and Run IDs.
 
+## Durable events versus live frames
+
+[ADR-0031](../decisions/ADR-0031-dunton-protocol-architecture.md) separates
+what is recorded from what is delivered:
+
+| | Durable event | Live frame |
+| --- | --- | --- |
+| Purpose | Recorded, replayable fact | Timely delivery |
+| Ownership | Exactly one owning stream per durable fact | None — a frame owns nothing |
+| Survives restart | Yes | No |
+| Portable | Only where policy permits | Never portable merely because observed |
+
+**Portable and live protocols stay distinct.** DPPS records durable,
+policy-permitted Project meaning. Runtime transport frames and host-local
+adapter state are not portable merely because they were observed.
+
+**No hidden reasoning.** The protocol records visible messages, declared plans,
+tool proposals and results, decisions, artifacts, evidence, and errors. It does
+not require or persist private chain-of-thought.
+
+Every frame in a newly frozen port carries `protocol_id`, `protocol_major`,
+`message_type`, `message_id`, `correlation_id` where applicable, and `payload`.
+A stored event keeps its own `schema_version`. A bare `{ version: 1 }` is never
+enough to select a contract, and a message without `protocol_id` fails closed.
+
+Open and tracked in ADR-0031's Work package A: the exact mapping that records a
+cross-Run Project change **once** in its Project stream while correlating the
+producing Run event, without dual ownership.
+
 ## Project revision
 
 A Project revision is a stable digest or opaque version referencing the canonical entity set at a point in time. Runs store their base revision.

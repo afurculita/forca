@@ -37,6 +37,56 @@ It owns:
 
 Rust is preferred for the production Runtime because it is suitable for a long-lived native service with filesystem, process, IPC, and security responsibilities. A TypeScript prototype may be acceptable for early product validation if the capability boundary remains stable.
 
+## Authority split and the commit boundary
+
+Per [ADR-0031](../decisions/ADR-0031-dunton-protocol-architecture.md) (P2),
+Project semantics and physical storage are owned separately:
+
+| Owner | Owns |
+| --- | --- |
+| **Project Service** | Project schemas, invariants, domain semantics, and canonical Project read models |
+| **Dunton Runtime** | Trusted physical portable storage; Runtime-owned Thread, Run, Run Grant, and receipt records; live Run journaling; policy, capability, credential, egress, and audit brokers; recovery; adapter correlation |
+| **Browser Core** | Browser identity, target validity, navigation, and effects |
+
+They may be modules in one process or separate components behind an
+authenticated `dunton.project-runtime` port — but **never two competing sources
+of truth**. A renderer or executor cache is only a projection, and a renderer
+never merges Project Service and Runtime responses into a new source of truth.
+
+### Preparation and launch are separate crash-safe transactions
+
+```text
+run.prepare
+  validate Project command and expected revision
+    -> atomically persist queued Run + Grant decision + idempotency outcome
+       + outbox event
+      -> publish committed Dunton event / update read model
+      -> do not launch
+
+run.start
+  revalidate queued Run + exact input/base + current Grant
+    -> atomically persist launch intent/claim + idempotency outcome + outbox event
+      -> supervisor claims that exact intent and launches at most one execution
+        -> persist confirmed process/session identity and run.started
+```
+
+A split deployment uses durable inbox/outbox records and idempotent
+acknowledgement, never a distributed in-memory transaction. **The supervisor
+reconciles an unacknowledged launch claim after a crash before it may retry**,
+so an ambiguous spawn never produces a second execution.
+
+### Two logs, not two aliases
+
+The Runtime-local execution journal is authoritative for live Run transitions.
+The portable Project event log is a separate, policy-filtered audit and
+interchange record. An explicit mapping may copy a committed fact between them
+with preserved causation. They are not aliases, and an executor stream is
+neither one.
+
+Ordinary web pages never receive a Runtime endpoint, bearer token, pipe handle,
+BrowserHost object, executor credential, or event subscription. Privileged
+internal pages receive only typed client read models and commands.
+
 ## IPC
 
 ### Extension

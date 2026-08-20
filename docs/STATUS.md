@@ -92,6 +92,23 @@ architecture documented; per-browser UI validation ongoing
   presentation adapters. They begin after Sweep and do not create ambient page
   access, durable Project state, or model egress.
 
+- Dunton Protocol is the stable product contract, with divided authority
+  between Project Service, Runtime, and Browser Core, a crash-safe
+  `run.prepare`/`run.start` split, and no `run.retry`
+  ([ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md), Decision A).
+  Port count and stable `/1` promises are deferred to Work package A.
+- Platform navigation adapters build one validated URL under evidence-classed
+  controls and never reproduce platform results; launch proves Google, YouTube,
+  X, and Amazon only
+  ([ADR-0028](decisions/ADR-0028-platform-navigation-adapters.md)).
+- Development Sessions attach to Browser-Core-classified origins, expose typed
+  default-deny browser capabilities to agents, and carry Feature Verification
+  Runs whose acceptance criteria are frozen before execution
+  ([ADR-0029](decisions/ADR-0029-development-sessions-and-feature-verification-runs.md)).
+- Attention Controls are a Profile-local gate that runs after RoutePlan, never
+  routes, never inspects a page, and never diagnoses a person
+  ([ADR-0030](decisions/ADR-0030-attention-controls-and-quiet-browsing.md)).
+
 ## Surface map
 
 Every current doc in `product/`, `architecture/`, and `roadmap/` (plus
@@ -120,6 +137,15 @@ extension), `specs/dpps-v0.1/` (platform), `features/` (per-work-item, each
 charter states its own scope), `research/` (historical inputs). The wedge→
 platform feature re-derivation is tracked as the
 [`wedge-rederivation`](features/wedge-rederivation/README.md) work item.
+
+## Decision coverage
+
+Every accepted ADR is mapped to its owning charter in the
+[decision coverage map](roadmap/03-decision-coverage.md). As of 2026-08-20 it
+records **14 gaps**: four charters that exist but do not cite the ADR they
+implement (0006, 0013, 0016, 0021), four new charters needed for the
+newly adopted decisions (0028, 0029, 0030, 0031), and six older accepted
+decisions with no owning charter at all (0011, 0017, 0019, 0020, 0022, 0023).
 
 ## Docs vs code ledger
 
@@ -166,6 +192,29 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | Dunton Desktop (consumer installer/pairing) | ADR-0011 | spec only |
 
 ## Open decisions
+
+**Carried from adopted ADRs.** These are open by design, with a named owner
+document, not gaps in the record:
+
+| Open item | Owner | Resolves in |
+| --- | --- | --- |
+| Port count and per-port stable `/1` promises (ADR-0031 Decision B: P4, P7) | [ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md) | Work package A — may *reduce* the port count |
+| Protobuf with canonical JSON mapping vs JSON Schema alone | ADR-0031 Q1 | Work package B binding spike |
+| Minimum durable Run-event retention after portable summary and Artifacts | ADR-0031 Q2 | Work package B |
+| Cross-Run Project change mapping without dual stream ownership | ADR-0031 Q3 | Work package A |
+| Local native transport for authenticated upgrade handoff across three OSes | ADR-0031 Q4 | Work package B |
+| Reduced-capability exposure to a one-generation-behind client | ADR-0031 Q5 | Work package B |
+| Which second executor proves provider-neutrality | ADR-0031 Q6 | Work package A paper mapping |
+| Wire convention: camelCase/plural (shipped) vs snake_case/singular (proposed) | ADR-0031 | Work package A — free before freeze, permanent after |
+| Chromium site-access scoping for official framework extensions | [ADR-0029](decisions/ADR-0029-development-sessions-and-feature-verification-runs.md) Q4 | Gate 3 spike — **research candidate** |
+| `Capture bug` artifact format beyond screenshots, HAR, traces, recorded flow | ADR-0029 Q8 | Gate 6 |
+| Minimal acceptance-criteria format yielding a deterministic verdict | ADR-0029 Q10 | Gate 6 |
+| Foreground-time semantics: media, PiP, background audio counting | [ADR-0030](decisions/ADR-0030-attention-controls-and-quiet-browsing.md) | Phase 0 semantic contract + user research |
+| Per-capability `documented`/`verified` support-class matrix | [ADR-0028](decisions/ADR-0028-platform-navigation-adapters.md) Q2 | Charter Phase 0 |
+| **ADR-0015** (explicit Project composition) is still *Proposed* | [ADR-0015](decisions/ADR-0015-explicit-project-composition.md) | Unscheduled; nothing in the queue depends on it |
+| **ADR-0024-note** (provisional page Threads) is still *Proposed* | [ADR-0024-note](decisions/ADR-0024-note-provisional-page-threads.md) | Project Threads charter ships accepted ADR-0024 only |
+
+**Standing.**
 
 - Dunton trademark clearance and filing strategy.
 - Local Runtime language and process topology; Rust is preferred but not finalized.

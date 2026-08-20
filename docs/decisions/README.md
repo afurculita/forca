@@ -30,3 +30,31 @@
 | [0025](ADR-0025-profile-bookmarks-and-library.md) | Keep bookmarks Profile-local: portable native tree, Library sidecar, suggest-only Library assist | Accepted, later-stage |
 | [0026](ADR-0026-browser-local-direct-search-bangs.md) | Resolve Dunton Bangs locally before RoutePlan, from a provenance-pinned catalogue with Profile-local routes | Accepted, later-stage |
 | [0027](ADR-0027-use-helium-as-dunton-browser-upstream.md) | Use Helium as the Dunton Browser upstream | Accepted, later-stage |
+| [0028](ADR-0028-platform-navigation-adapters.md) | Platform navigation adapters build one URL under evidence-classed controls, never reproduce results | Accepted, later-stage |
+| [0029](ADR-0029-development-sessions-and-feature-verification-runs.md) | Development Sessions on classified origins, typed browser capabilities, and frozen-criteria Feature Verification Runs | Accepted, later-stage |
+| [0030](ADR-0030-attention-controls-and-quiet-browsing.md) | Attention Controls are a Profile-local post-RoutePlan gate that never routes and never judges | Accepted, later-stage |
+| [0031](ADR-0031-dunton-protocol-architecture.md) | Dunton Protocol is the product contract; divided authority and staged port freezes | Accepted in part (Decision A); Decision B deferred |
+
+## Reading order
+
+New readers start with the four that establish the model —
+[0003](ADR-0003-dunton-owns-canonical-project.md) (Dunton owns the canonical
+Project), [0004](ADR-0004-profile-project-view-run.md) (the four primitives),
+[0005](ADR-0005-local-first-portable-folder.md) (local-first portable folder),
+and [0007](ADR-0007-native-runtime-and-capability-broker.md) (Runtime and
+capability broker) — then
+[0031](ADR-0031-dunton-protocol-architecture.md), which states the contract
+that holds them together.
+
+## Open decisions
+
+Two records are not yet accepted and are tracked as live decisions rather than
+product truth:
+
+| ADR | Why it is still open |
+| --- | --- |
+| [0015](ADR-0015-explicit-project-composition.md) | Shares, Outposts, and Change Sets as the composition model remains **Proposed**. Nothing in the delivery queue depends on it, and no feature charters it. |
+| [0024-note](ADR-0024-note-provisional-page-threads.md) | Provisional page Threads amend the accepted [0024](ADR-0024-central-project-threads.md) and remain **Proposed**. The Project Threads charter ships the accepted ADR-0024 model only. |
+
+Do not cite either as settled. A document that needs one of them must say it is
+proposed and name what it would change.

@@ -3,6 +3,8 @@
 **Date:** 2026-08-20  
 **Status:** brainstorming input; not product truth or an implementation commitment
 
+**Disposition:** dispositioned by [RFC-0012](../rfcs/RFC-0012-attention-controls-and-quiet-browsing.md), accepted as [ADR-0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md). The ADR controls where they differ.
+
 ## Prompt
 
 When a person opens an entertainment or high-distraction website, should

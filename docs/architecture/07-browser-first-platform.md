@@ -248,6 +248,42 @@ chrome. In Dunton Browser the same contract may render richer reader and split
 Views, but browser core still owns navigation, Profiles, permissions, and
 Browser Contexts. See [Site Lenses](11-site-lenses.md).
 
+## Dunton Protocol is the contract, not the host
+
+> **Dunton Protocol is the product contract. Helium, OpenCode, the UI, and
+> future cloud services are replaceable implementations behind it**
+> ([ADR-0031](../decisions/ADR-0031-dunton-protocol-architecture.md) P1).
+
+**Transport is not protocol.** SSE, Mojo, Native Messaging, a local pipe,
+WebSocket, and HTTP are bindings; Dunton semantics do not depend on any one of
+them.
+
+Ports are independently versioned only where two implementations genuinely ship
+on cycles that cannot be coordinated:
+
+| Port | Independent release cycles today | Obligation now |
+| --- | --- | --- |
+| `dunton.client-project` | **Yes** — the extension is reviewed and distributed separately from the native host | Full: negotiation, independent major, rolling compatibility, full conformance |
+| `dunton.normalized-run` | **Yes** — an executor ships on a third party's schedule | Full |
+| `dunton.browser-host` | No — ships inside one Helium build | Contract and conformance now; wire majors when a second consumer exists |
+| `dunton.project-runtime` | No — may be one in-process typed call | Commit contract and transaction conformance only |
+| `dunton.browser-capability` | No — same build, not yet built | Deferred to its ordered charter |
+| `dunton.sync` | Not applicable | Deferred; no major reserved |
+
+`dunton.client-project` freezes first: it carries the only unavoidable skew
+today and it is the port the legacy Native Messaging adapter must migrate.
+
+The **port count itself is deferred** to ADR-0031's Work package A and may
+reduce; this table records the proposal, not a ratified set. No umbrella v1
+exists.
+
+### Browse remains a complete browser
+
+Opening Dunton, a page, a Project, or a panel does not start a model, inspect
+the page, or acquire a browser lease. Agent UI and workers disappear when no
+work is requested. This invariant is load-bearing for the Development Session
+agent surface and for Project Thread tiers.
+
 ## Security model
 
 1. Web pages are untrusted data. Their extracted text is labelled as such and

@@ -16,6 +16,40 @@ decisions, failures, changes, and external actions that genuinely require a
 person's attention, with the source, last verified time, evidence, and one
 safe next action. It is not a portable task/agent record or authority source.
 
+## Attention Control
+
+A browser-local, Profile-local rule the person explicitly created: a visible
+target, a deterministic condition, an intervention, explicit exception
+behaviour, and management metadata. It is not a DPPS fact, Project record,
+Resource, Binding, Connection, Automation, agent instruction, or cloud policy
+([ADR-0030](decisions/ADR-0030-attention-controls-and-quiet-browsing.md)).
+
+Distinct from the [Attention Inbox](#attention-inbox), which surfaces Project
+work needing a person. An Attention Control bounds browsing; the Attention
+Inbox reports Project state.
+
+## Attention Gate
+
+The Browser Core decision point that evaluates a destination Profile's
+Attention Controls **after** RoutePlan resolution and **before** navigation. It
+returns allow, hold, or bounded-allow. It never routes: it cannot choose a
+Profile, browsing space, Persona, Project, Guest diversion, or alternative
+destination.
+
+## Quiet Mode
+
+A visible, time-bounded, Profile-local browser session that activates a
+selected set of Attention Controls until a declared end time. Transient host
+state — not a core object, Project state, View, Run, Automation, or security
+boundary.
+
+## Usage aggregate
+
+The minimum Profile-local record supporting a person-enabled allowance: target
+group, local time bucket, foreground duration, and optionally a defined visit
+count. It excludes raw URLs, paths, queries, titles, referrers, page content,
+screenshots, and identity, and requires its own explicit opt-in.
+
 ## Observed external session
 
 A future, person-selected, device-local, read-only attachment to an external
@@ -129,6 +163,45 @@ not a new core object or a long-lived editor session. An external Agent Host
 session or changeset is evidence only until the Runtime validates it through
 the ordinary Run and Change Set path.
 
+## Development Session
+
+Transient, browser-local presentation and observability state attached to a
+live tab whose origin Browser Core classified as a development origin. It is
+not a core object, Profile, Project, View, Run, browsing space, Browser
+Context, Code Environment, attachment, portable record, extension
+installation, durable log, or evidence that a page is safe
+([ADR-0029](decisions/ADR-0029-development-sessions-and-feature-verification-runs.md)).
+
+The contract term is *Development Session*. Product chrome shows the
+origin-class label — `Local`, `Remote preview`, or `Development` — and Dunton
+ships no surface named "Dev Mode".
+
+## Development origin
+
+An origin for which Development Session presentation is enabled, either by an
+exact Browser Core classification (`confirmed-loopback` only, automatically) or
+by an explicit person-created browser-local setting. Ports are part of an
+origin.
+
+## Technology inventory
+
+A transient, local, confidence-scored list of runtime, framework, builder,
+state/data, API, and optional backend evidence for one Development Session.
+Diagnostic browser state — never Project Knowledge, model context, telemetry, a
+lockfile replacement, or authority to install or execute anything.
+
+## Feature Verification Run
+
+A bounded Run that decides whether a selected feature satisfies **frozen**
+acceptance criteria under named conditions. Each criterion resolves to Passed,
+Failed, Inconclusive, or Not run, and the Run cannot be Passed while any
+required criterion is not Passed. The agent may propose clarifications before
+execution but cannot weaken, broaden, or reinterpret criteria during the Run.
+
+It is not a Coding Run and confers no repository write authority. **Fix and
+verify** composes a separate reviewed Coding Run with a fresh verification
+against the original criteria.
+
 ## Knowledge Change Draft
 
 An ephemeral, typed interpretation of a person's command before the Runtime
@@ -204,12 +277,84 @@ portable DPPS record, or Profile storage container.
 
 ## Grant
 
-A narrow, time-bounded, auditable Run permission to use a named Connection
-through a Project Binding for a selected action and duration.
+The family name for a narrow, time-bounded, auditable permission record. A
+Grant is never referenced bare in a contract: name the exact member.
+
+Per [ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md) P5, the
+members are hierarchical and their authority is **conjunctive** — an action
+proceeds only when every applicable member permits it.
+
+| Member | Scope | Relationship |
+| --- | --- | --- |
+| [Run Grant](#run-grant) | The top-level per-Run authority envelope | Parent |
+| [Binding Use Grant](#binding-use-grant) | Permission to use a named Connection through a Project Binding | Subordinate to a Run Grant |
+| [Browser Lease](#browser-lease) | Exact, revocable authority over one browser target | Distinct and conjunctive — never implied by either above |
+| [Profile adapter grant](#profile-adapter-grant) | Profile-scoped adapter permission | Separate; Profile-local, not Run-scoped |
+
+## Run Grant
+
+The top-level authority envelope for one Run: the objective, the capabilities
+and effects permitted, the allowed origin and route scope, expiry, and audit
+identity. It is a Runtime-owned record.
+
+A Run Grant is created before execution and cannot be silently broadened,
+extended, or reinterpreted while the Run is in flight. It does not by itself
+authorise a Connection (that needs a Binding Use Grant) or a browser target
+(that needs a Browser Lease).
+
+## Binding Use Grant
+
+A narrow, time-bounded, auditable permission to use a named Connection through
+a Project Binding for a selected action and duration. It is subordinate to the
+Run Grant that contains it and confers no browser or filesystem authority.
+
+*(Before ADR-0031 this concept was recorded under the bare name "Grant". The
+narrow reading is preserved here; the bare name now denotes the family.)*
+
+## Browser Lease
+
+Exact, revocable authority over one identified browser target, held for a
+bounded period by a named Run. It names the originating browsing space, the
+target, the immutable Browser Context, allowed origins, capability and effect,
+expiry, and audit identity.
+
+A Browser Lease is conjunctive with the Run Grant and Runtime policy: all three
+must permit an action. It never returns a raw CDP endpoint, Profile directory,
+cookie jar, credential, or unrestricted evaluate handle
+([ADR-0029](decisions/ADR-0029-development-sessions-and-feature-verification-runs.md)).
 
 ## DPPS
 
 Dunton Portable Project Specification: the provider-neutral folder/package representation of durable Project state.
+
+## Dunton Protocol
+
+The stable product contract between Dunton's components. Helium, OpenCode, the
+UI, and future cloud services are replaceable implementations behind it
+([ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md)).
+
+Transport is not protocol: SSE, Mojo, Native Messaging, local pipes,
+WebSocket, and HTTP are bindings, and Dunton semantics do not depend on any one
+of them.
+
+## Protocol port
+
+A separate semantic compatibility domain within Dunton Protocol, independently
+versioned where two implementations genuinely ship on uncoordinated cycles.
+The proposed set is `dunton.client-project`, `dunton.project-runtime`,
+`dunton.browser-host`, `dunton.normalized-run`, `dunton.browser-capability`,
+and a future `dunton.sync`.
+
+`dunton.client-project` freezes first. The port count itself is deferred to
+Work package A and may **reduce**; ADR-0031 creates no umbrella v1.
+
+## Normalized Run
+
+An executor's work after the Agent Gateway has translated it into Dunton's own
+Run vocabulary. An executor event is *input to an adapter* — it is not a Dunton
+event until normalized, redacted, validated, and recorded. Adapter types stop
+at the adapter: SDK objects, Chromium pointers, CDP ids, provider credentials,
+and absolute paths never enter the canonical protocol.
 
 ## Live Resource
 
@@ -333,6 +478,31 @@ routes are Profile-local browser data. A **Route Card** discloses the service,
 external host, unaltered query, and route source before navigation. The
 reserved modifier `!as` selects a Persona after routing and is the only session
 carve-out. Accepted as ADR-0026; delivery is gated and unscheduled.
+
+## Platform navigation adapter
+
+A reviewed, first-party, browser-local descriptor plus deterministic expansion
+logic for one platform. Given explicit input it returns one validated HTTPS URL
+plus a visible explanation, or a typed failure — and nothing else
+([ADR-0028](decisions/ADR-0028-platform-navigation-adapters.md)).
+
+It is not a Site Lens, extension, provider Connection, Destination Binding,
+search API client, content extractor, agent, or remote service. Each claimed
+capability carries a support class: `documented`, `verified`, `advisory`, or
+`unsupported`.
+
+## Route Intent
+
+Transient View state holding the person's explicit platform, action, query,
+modifier choices, generated destination, and explanation. Not a Project record,
+browser-history replacement, permission, or portable object.
+
+## Route Set
+
+An ordered, bounded collection of candidate Route Intents sharing one unaltered
+base query, capped at five cards. Temporary View state — not a Mission,
+Project, Collection, Working Set, Resource set, Run, or automation. Each
+navigation requires a separate person action and a fresh RoutePlan.
 
 ## Site Lens
 

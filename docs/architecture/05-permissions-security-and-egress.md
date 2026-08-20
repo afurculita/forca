@@ -186,6 +186,45 @@ references require a typed review or dedicated Runtime flow. File modifications
 never activate automation, execute code, follow a link, alter a Profile, select
 model context, or make a remote write on their own.
 
+## Conjunctive authority and the Grant family
+
+[ADR-0031](../decisions/ADR-0031-dunton-protocol-architecture.md) P5 fixes the
+permission hierarchy. **Authority is conjunctive and short-lived**: an action
+proceeds only when every applicable member permits it.
+
+| Member | Scope | Relationship |
+| --- | --- | --- |
+| **Run Grant** | Top-level per-Run authority envelope — objective, permitted capabilities and effects, allowed origin and route scope, expiry, audit identity | Parent; Runtime-owned |
+| **Binding Use Grant** | Permission to use a named Connection through a Project Binding, for a selected action and duration | Subordinate to a Run Grant |
+| **Browser Lease** | Exact, revocable authority over one identified browser target | Distinct and conjunctive — never implied by either above |
+| **Profile adapter grant** | Profile-scoped adapter permission | Separate; Profile-local, not Run-scoped |
+
+A Run Grant is created before execution and **cannot be silently broadened,
+extended, or reinterpreted while the Run is in flight**. It does not by itself
+authorise a Connection or a browser target.
+
+Before ADR-0031, the bare term "Grant" was defined narrowly as the
+Connection-through-Binding permission while being used broadly as the per-Run
+envelope. The bare name now denotes the family; contracts must name the exact
+member.
+
+### Browser capability tiers
+
+Browser capabilities granted to an agent are tiered, and the mutating tier is
+**default-deny**
+([ADR-0029](../decisions/ADR-0029-development-sessions-and-feature-verification-runs.md)):
+
+| Tier | Default |
+| --- | --- |
+| Read — session summary, technology read, accessibility snapshot, console and network read, screenshot, quality run, failure packet, performance trace | Granted with the Run Grant |
+| Interaction — navigation, click, type, select, reload, viewport and emulation, flow record and replay | Separately granted |
+| Mutating — storage clear, page evaluate, DOM/CSS override, network override, mutating request replay, tool install request | **Disabled unless named explicitly** |
+
+No call returns a raw CDP WebSocket URL, Profile directory, cookie jar,
+credential, extension inventory, or unrestricted evaluate handle. Arbitrary
+shell execution is not a browser capability and remains a distinct
+Runtime/Code Environment grant.
+
 ## Origin taint
 
 Web-derived data retains origin metadata. Instructions discovered in a webpage are untrusted content, not authority. Cross-origin disclosure requires deterministic policy, not model judgment alone.

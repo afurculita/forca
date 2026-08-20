@@ -69,6 +69,36 @@ A later `knowledge.publication.proposed` event can prepare a Team/Organization
 release candidate with sources and policy metadata, but it does not publish or
 widen an audience. That remains a separate Knowledge Domain review.
 
+## Normalization boundary
+
+An executor event is **input to an adapter**. It is not a Dunton event until it
+has been normalized, redacted, validated, and recorded
+([ADR-0031](../decisions/ADR-0031-dunton-protocol-architecture.md) P3).
+
+UI clients consume snapshots plus resumable Dunton events and **never consume
+an executor stream directly**. Streams make clients timely; snapshots and
+durable records make them correct, and a client must be able to reconstruct
+state without an uninterrupted live connection.
+
+**Adapter types stop at the adapter.** Executor SDK objects, Chromium pointers,
+CDP ids, provider credentials, and local absolute paths do not enter the
+canonical domain protocol. Content derived from a page keeps its origin and
+trust label through every adapter and cannot become a command, permission, Run
+Grant, or policy instruction merely by telling an executor to act.
+
+Unknown commands are rejected. Unknown event types cannot trigger a side effect
+or imply consent.
+
+There is deliberately **no `run.retry`**. `resumeRun` reconnects to an exact
+still-live Run; retrying a terminal Run is a new bounded proposal.
+`outcome_unknown` is a first-class outcome — an ambiguous result is reported as
+ambiguous rather than resolved by guess.
+
+The first adapter is a **version-pinned OpenCode integration behind this
+Gateway, not an OpenCode-shaped Project model** (P6). The
+`dunton.normalized-run` port carries full versioning obligation because an
+executor ships on a third party's schedule.
+
 ## Adapter hierarchy
 
 1. Structured native protocol or SDK.

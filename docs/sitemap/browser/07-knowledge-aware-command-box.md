@@ -110,6 +110,13 @@ Thread that can open or focus its normal native tab instance.
 - Archive/delete, publication, automation/policy changes, Connections,
   provider continuation, and destination writes retain their separate
   confirmation/review flows.
+- A leading `!` is **navigation, not a mode**. A Dunton Bang expands to a
+  validated destination URL and hands it to routing
+  ([20](20-routeplan-resolution.md),
+  [ADR-0026](../../decisions/ADR-0026-browser-local-direct-search-bangs.md)); it
+  activates no knowledge route, reads no Project, and reserves no `!d:*` or
+  comparable Dunton command namespace. Project intent is expressed only where
+  the surface names its mode, Project, and scope first.
 - A Vault handoff can open only the selected Project's declared local editing
   route in [26](26-open-project-vault.md). It cannot pick an arbitrary folder,
   launch a broad filesystem scan, or accept an external edit as a Project write

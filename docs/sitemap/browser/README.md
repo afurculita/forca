@@ -114,6 +114,8 @@ Supporting, non-canonical: [design context](_design-context.md),
 [pre-charter Profile Library notes](62-profile-library-and-bookmarks.md)
 (ADR-0025 boundary-legibility design direction; excluded from the catalog,
 coverage matrix, and unified prototype until a charter enrolls it),
+[pre-charter direct-search bang notes](63-direct-search-bangs.md)
+(ADR-0026 boundary-legibility design direction; excluded on the same terms),
 [Project workbench layout variants](_project-workbench-layout-variants.md),
 [unified prototype](_unified-prototype.md),
 [design priority](_claude-design-priority.md),

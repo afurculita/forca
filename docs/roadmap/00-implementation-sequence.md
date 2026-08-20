@@ -10,6 +10,13 @@ surface: platform
 
 ## Delivery rule
 
+> Membership and order are owned by the
+> [feature index](../features/README.md#current-delivery-queue). Which decision
+> each charter implements is owned by the
+> [decision coverage map](03-decision-coverage.md). This document is
+> non-authoritative narrative and rationale.
+
+
 Dunton advances through small, user-verifiable vertical slices. Each slice
 must preserve one authority path:
 

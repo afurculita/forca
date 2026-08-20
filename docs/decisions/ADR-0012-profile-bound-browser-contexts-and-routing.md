@@ -647,6 +647,53 @@ RoutePlan field, and schedules no work.
   browser data with tested cross-Profile isolation. The resolver makes no
   network call of its own, and Dunton for Chrome implements none of this.
 
+### Amendment (2026-08-20): Platform adapters nest inside URL resolution
+
+This amendment locates the adapter layer accepted in
+[ADR-0028](ADR-0028-platform-navigation-adapters.md) and
+[RFC-0010](../rfcs/RFC-0010-major-platform-navigation-adapters.md). It adds no
+primitive, changes no RoutePlan field, and schedules no work.
+
+- A platform navigation adapter is an expansion step **inside** the
+  bang-resolution stage above, not a stage beside it. The stage boundary does
+  not move: resolution still emits one validated HTTPS URL, and RoutePlan still
+  owns space and placement.
+- The adapter inherits the resolver's authority ceiling exactly. It cannot
+  choose a Profile, Browser Context, named browsing space, origin-to-space
+  rule, Persona, account, Window, placement, Glance, Run, Thread, Grant,
+  Bookmark, capture, Resource, or Knowledge record.
+- A **Route Set** is transient View state holding at most five candidate cards.
+  It opens nothing automatically: each navigation is a separate person action
+  producing **one fresh RoutePlan**, and the set expires with the View without a
+  durable or history-like write.
+- Explanation stays per stage and per source: the adapter names the URL it
+  built and distinguishes encoded from advisory controls; RoutePlan continues to
+  own why a space was chosen. Dunton for Chrome implements none of this.
+
+### Amendment (2026-08-20): The Attention Gate runs after RoutePlan
+
+This amendment locates the gate accepted in
+[ADR-0030](ADR-0030-attention-controls-and-quiet-browsing.md) and
+[RFC-0012](../rfcs/RFC-0012-attention-controls-and-quiet-browsing.md). It adds
+no primitive, changes no RoutePlan field, and schedules no work.
+
+- Browser Core evaluates the destination Profile's Attention Controls **after
+  the RoutePlan is final** and before native navigation, returning allow, hold,
+  or bounded-allow.
+- **The gate never routes.** It cannot choose a Profile, named browsing space,
+  Persona, Project, Guest diversion, or alternative destination, and a hold page
+  opens in the already-selected context. Stage 1 advisory diversion remains part
+  of RoutePlan resolution; if it selects Guest, no Profile-local rule applies,
+  and the gate can neither force a destination out of Guest nor suppress the
+  preview escape contract.
+- Safety stays prior: **Continue once** revalidates current Stage 0 hazards and
+  the RoutePlan before navigating and never caches a bypass. Evaluation failure
+  fails open with a visible unavailable-control notice.
+- Ordering is therefore fixed at four stages — Stage 0 hazards, URL resolution
+  (bang, then adapter), RoutePlan with Stage 1 diversion, then the Attention
+  Gate. The resolver and the gate sit on opposite sides of routing and cannot
+  see or influence each other. Dunton for Chrome implements none of this.
+
 ## Consequences
 
 ### Positive

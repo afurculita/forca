@@ -166,7 +166,7 @@ extension must not mimic an omnibox or run a parallel route engine.
 | # | Question | Disposition |
 | --- | --- | --- |
 | 1 | Which core routes ship first, and on what standard? | The **standard** is settled here; the list belongs to the feature charter. A core route ships only if it is HTTPS with a documented, stable search URL; searches *within* one service rather than meta-searching; passes generated-URL validation; and serves the browser's first audiences. Breadth is never the argument for inclusion. |
-| 2 | Is HTTPS-only right for curated and custom routes? | Yes, for both, with no HTTP escape hatch. Loopback development targets are [RFC-0011](../rfcs/RFC-0011-local-development-sessions-and-developer-tools.md)'s business under its own Dev Mode gate, never a bang exception. |
+| 2 | Is HTTPS-only right for curated and custom routes? | Yes, for both, with no HTTP escape hatch. Loopback development targets are governed by [ADR-0029](ADR-0029-development-sessions-and-feature-verification-runs.md)'s Development Session gate, never a bang exception. |
 | 3 | What minimal RoutePlan explanation proves no override? | Two attributed rationale lines from two stages — resolver names the destination it built; routing names the space it chose and why. One merged sentence is not acceptable evidence. |
 | 4 | Should the first public release omit trailing syntax? | Yes. Leading syntax only; trailing syntax needs usability evidence first. |
 | 5 | What update cadence? | The catalogue is a pinned, versioned artefact riding the browser release train, not a live feed. No background route auto-update; failed updates keep the last-known-good artefact. |
@@ -188,11 +188,20 @@ extension must not mimic an omnibox or run a parallel route engine.
   amended accordingly.
 - Browser Core owns a resolution stage before RoutePlan computation, recorded
   in [ADR-0012](ADR-0012-profile-bound-browser-contexts-and-routing.md) and
-  [product/09](../product/09-browser-contexts-and-routing.md).
+  [product/09](../product/09-browser-contexts-and-routing.md). The browser state contract
+  gains one gated typed field, `bangs`
+  ([sitemap/browser/state-contract.md](../sitemap/browser/state-contract.md)),
+  and the boundary-legibility design direction is preserved as pre-charter
+  notes in
+  [63 — Direct-search bangs](../sitemap/browser/63-direct-search-bangs.md),
+  excluded from the page catalog, coverage matrix, and unified prototype until
+  a charter enrolls it.
 - [RFC-0010](../rfcs/RFC-0010-major-platform-navigation-adapters.md)'s
   dependency on an accepted local resolver and RoutePlan handoff is satisfied
-  at the model level; its own adapter, validation, and platform-durability
-  gates remain open and it stays proposed.
+  at the model level. RFC-0010 has since been accepted as
+  [ADR-0028](ADR-0028-platform-navigation-adapters.md), which nests a platform
+  adapter *inside* this ADR's resolution stage without widening its authority;
+  its own adapter, validation, and platform-durability gates remain open.
 - Open for the feature charter: the shipped core route list, custom-route
   editing and repair UX when a saved template breaks, and whether Route Card
   disclosure needs its own sitemap page.
@@ -214,3 +223,6 @@ extension must not mimic an omnibox or run a parallel route engine.
   route is Profile-local browser data, not a fifth object.
 - A person's default search engine, the Dunton for Chrome MVP permission
   posture, DPPS v0.1, and the delivery queue.
+- [ADR-0030](ADR-0030-attention-controls-and-quiet-browsing.md): the Attention
+  Gate runs *after* RoutePlan. Bang resolution and the attention gate sit on
+  opposite sides of routing and cannot see or influence each other.

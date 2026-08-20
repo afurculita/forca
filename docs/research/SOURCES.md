@@ -80,3 +80,17 @@ These links were discussed or cited during exploration. They are a bibliography,
 - Cloud Box lifecycle: https://github.com/milind-soni/OpenMausBot/blob/4356961d59b36018885e237089b69d149c69b46a/server/box.ts
 - Security policy: https://github.com/milind-soni/OpenMausBot/blob/4356961d59b36018885e237089b69d149c69b46a/SECURITY.md
 - Computer-use integration plan: https://github.com/milind-soni/OpenMausBot/blob/4356961d59b36018885e237089b69d149c69b46a/docs/computer-use-integration.md
+
+## Provider workspace APIs (anchors research, 2026-08-20)
+
+- Notion API references (pages, databases, search, capabilities, webhooks): https://developers.notion.com/reference/
+- Slack Conversations API and Events API: https://docs.slack.dev/reference/methods/conversations.list
+- Linear developer docs (GraphQL, OAuth, webhooks): https://linear.app/developers
+- Linear production GraphQL schema (official, MIT): https://github.com/linear/linear/blob/master/packages/sdk/src/schema.graphql
+- OpenAI Compliance API overview: https://help.openai.com/en/articles/9261474
+- ChatGPT Projects help article: https://help.openai.com/en/articles/10169521
+- OpenAI Terms of Use: https://openai.com/policies/row-terms-of-use
+- Claude deep-link URL shapes: https://support.claude.com/en/articles/14729294
+- Claude data export: https://support.claude.com/en/articles/9450526
+- Anthropic Admin API: https://platform.claude.com/docs/en/manage-claude/admin-api
+- Anthropic Consumer Terms: https://www.anthropic.com/legal/consumer-terms
