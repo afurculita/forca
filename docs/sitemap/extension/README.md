@@ -83,6 +83,7 @@ accessibility behavior.
 | Shared state vocabulary | [state contract](state-contract.md) | all | Required fields, authority boundary, durability, recovery, and accessibility rules for every state. |
 | Consumer connection | [02 — Desktop install and pairing](02-desktop-install-and-pairing.md) | 2 | Desktop-owned install/update, browser-approved extension installation, pair/health/repair. |
 | Project continuity | [03 — Project Home and window binding](03-project-home-and-window-binding.md), [04 — capture and re-entry](04-capture-resource-and-reentry.md), [05 — Working Set restore](05-working-set-restore.md) | 1 | Create/select/bind a local Project, capture explicitly, survive restart, and restore only the chosen Resources. |
+| Project Threads | [06 — Project Threads](06-project-threads.md), [06a — the Thread flow](06a-thread-flow.md), [06b — page chat and promotion](06b-page-chat-and-promotion.md) | 2 | The central Project Thread surface and its tiered composer, the unified Thread interaction flow and sigil grammar, and the page-local provisional Thread with its mount choice, deferred capture, and promotion receipt. Capture stays explicit and Runtime-validated; a provisional page Thread holds nothing durable until promoted, and the extension never controls a provider conversation directly. |
 | User-summoned extension control | [10 — HUD layouts](10-hud-layouts.md), [11 — context pickers](11-context-pickers.md) | 1; capture/policy gate before ship | The temporary Chrome expression of the shared [Project workbench](../../product/11-project-workbench.md), using the same Runtime operations as Home and side panel. Its rich context is local Project/Runtime state only; it centers the [Project Thread](06-project-threads.md), and provider administration stays out of the HUD. |
 | Project Knowledge | [12 — Project Knowledge](12-project-knowledge.md) | 2 | Shared Project library/search and low-friction intake from Project Home, side panel, or an invoked HUD; a later command-style input can find locally or prepare a typed change, while semantic proposals remain reviewed. |
 | Scoped Knowledge Domains | [13 — Scoped Knowledge Domains](13-scoped-knowledge-domains.md) | 7 | Later Organization/Team reference search, exact-version selection, and reviewable Project-release publication through governed Knowledge Links; no extension-owned collaboration store. |
@@ -138,7 +139,9 @@ implementation contracts: [00 — first-run connection](00-first-run-connection.
 [01 — guided hub setup](01-guided-hub-setup.md), [33 — Ask this page](33-ask-this-page.md),
 [34 — compare tabs](34-compare-tabs.md), [35 — Add to Brief](35-add-to-brief.md),
 and [60–70 — later research views](60-brief-delta.md). Each has visible
-status/lifecycle metadata and a successor or phase boundary. The research
+status/lifecycle metadata and a successor or phase boundary.
+[33 — Ask this page](33-ask-this-page.md) is deferred; its successor is
+[06b — page chat and promotion](06b-page-chat-and-promotion.md). The research
 copilot wedge and its Notion/Brief/provider flows remain historical provenance
 under `../archive/research-copilot/`; do not restore them through a sitemap
 page. [70 — Markdown AI-Brief Export](70-markdown-export.md) is historical
