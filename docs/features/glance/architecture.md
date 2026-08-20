@@ -21,7 +21,13 @@ A Glance is a compact Window bound to its RoutePlan target context for its lifet
 
 ## 2. Position in the navigation pipeline
 
-
+```text
+Stage 0 hazards
+  -> URL resolution (bang -> platform adapter)
+  -> RoutePlan + Stage 1 advisory diversion
+  -> Attention Gate
+  -> navigation
+```
 
 This feature never becomes a second router. RoutePlan resolves exactly one
 destination contextId, and Window containment is immutable for a Window's
