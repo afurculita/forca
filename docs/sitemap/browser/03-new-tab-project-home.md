@@ -15,6 +15,14 @@ to the extension's New Tab surface, with one structural difference — activatin
 a Project here resolves or creates a named Browser Context/space whose backing
 Profile is visible, which the extension can only approximate.
 
+> **Resolved direction (2026-08-20):** Dunton Browser has **no New Tab
+> Page** — `⌘T` summons the palette over current content, and a tab
+> materializes only on commit. Project Home is a deliberate destination
+> (masthead, `/home`, the pinned rail row per B22/B24) and auto-appears only
+> when a window has no Views to fill the viewport. B22's
+> "first-omnibox-result standing" reads as first-palette-result. See the
+> [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md).
+
 ## State brief
 
 | Concern | Contract |

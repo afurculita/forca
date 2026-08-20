@@ -22,6 +22,14 @@ store or a hidden chat history. A local lookup can stay transient. Once Dunton
 actually gives a model-backed response, the exchange is a first-class Project
 Thread that can open or focus its normal native tab instance.
 
+> **Resolved direction (2026-08-20, B3):** this box is realized as the
+> **summoned palette** — there is no resting omnibox or text field anywhere
+> in the chrome. `⌘L` (current URL), `⌘T` (new intention), and permanent
+> type-to-navigate reach the ordinary URL/search route; `⌘K` opens the
+> knowledge route. Every contract on this page applies to the palette
+> unchanged. See the
+> [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md).
+
 ## State brief
 
 | Concern | Contract |

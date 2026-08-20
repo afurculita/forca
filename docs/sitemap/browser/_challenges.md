@@ -35,6 +35,13 @@ the registry owns the *mechanism* — scope and status live there and only there
 
 ## B1 — Navigation shell geometry
 
+> **Resolved 2026-08-20 → Option A, and A only.** Dunton Browser is
+> sidebar-only: no horizontal strip, no resting toolbar, no bookmarks bar in
+> any configuration. Options B/C/D are retired. Chrome density is the
+> configurable axis instead (Ghost / Spine / Hairline "Density Ladder",
+> per-space default + per-window override). See the
+> [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md).
+
 The single most consequential decision in the folder. Everything else inherits
 its grammar.
 
@@ -81,6 +88,16 @@ identity-stable Windows, not a mixed strip.
 
 ## B2 — Browsing space and Profile identity indicator `safety-bound`
 
+> **Resolved 2026-08-20 → Provenance Invariant + configurable placement.**
+> The page origin joins the stack as its third fact (Profile ▸ Space ▸
+> Origin). The invariant is fixed — *at least one always-visible surface
+> carries all three together; the last surface standing inherits the whole
+> stack* — while placement ships as a preference across the Density Ladder:
+> sidebar masthead spine (default), ~24px Hairline strip, or the window-frame
+> chip when the sidebar is hidden. The name-and-icon constraint below is
+> unchanged. See the
+> [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md).
+
 The product's central safety promise made visual: you can always see which
 named browsing space and backing Profile you are in, before anything
 consequential happens. The label must not imply that the space itself isolates
@@ -112,6 +129,14 @@ Compare in [02](02-browser-chrome-anatomy.md), [10](10-project-switcher.md),
 ---
 
 ## B3 — Command surface
+
+> **Resolved 2026-08-20 → summoned palette that absorbs the omnibox (A+B
+> merger).** There is no resting text field anywhere: `⌘L` (current URL),
+> `⌘T` (new intention), `⌘K` (knowledge mode), and permanent
+> type-to-navigate all summon one centered overlay. There is no New Tab
+> Page — a tab materializes only on commit. The Find/Change/Ask constraint
+> below is unchanged. See the
+> [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md).
 
 **A. Omnibox absorbs commands.** Type a URL, a search, or a Dunton verb in one
 field. Fewest concepts; risks a crowded, ambiguous input.
@@ -374,6 +399,14 @@ round, not a separate exploration.
 ---
 
 ## B16 — Conversation tab identity
+
+> **Resolved 2026-08-20 → object/view split.** The Thread is a Project object
+> living in the sidebar's Kept zone; opening it spawns a disposable Now tab
+> that merely views it, so closing a tab can never lose a Thread. Rendering:
+> thread glyph + the user's title, provider as a monochrome trailing badge,
+> continuation state as a leading dot (● live / ◐ awaiting / ○ idle). The
+> constraint below is unchanged. See the
+> [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md).
 
 An LLM Thread must be distinguishable in the tab strip and Project rail without
 making provider branding, activity decoration, or an apparent login state more

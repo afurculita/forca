@@ -3,147 +3,182 @@ page: 02-browser-chrome-anatomy
 section: shell-foundation
 status: proposed
 phase: 5
+resolved-by: ../../specs/2026-08-20-sidebar-only-chrome-design.md
 ---
 
 # 02 — Browser chrome anatomy
 
 ## Purpose
 
-Define the persistent frame of Dunton Browser: tab strip, omnibox and command
-bar, Project sidebar, and the named browsing-space + Profile indicator. This is
-the one surface visible during every other state in this folder, so it carries
-the product's central safety promise — **you can always see which named space
-and backing identity this Window uses before anything consequential happens.**
+Define the persistent frame of Dunton Browser. The shell is **sidebar-only**
+(B1 resolved 2026-08-20): one vertical column carries provenance, tabs, and
+utilities; there is no horizontal tab strip, no resting toolbar, and no
+bookmarks bar in any configuration. The viewport belongs to the page.
+
+This frame carries the product's central safety promise through the
+**Provenance Invariant** — *at least one always-visible surface shows
+Profile + Space + Origin together; placement is configurable, existence is
+not; the last surface standing inherits the whole stack.*
 
 ## State brief
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | Always present. Updates on named-space selection, route resolution, Run lease, and Runtime health change. |
-| Visible content | A tab strip for this Window's one browsing space, with mixed web and Thread tabs; omnibox/command bar; Project sidebar/chat rail; the active Project space or General space and its backing Profile shown together by name and icon; Runtime health when degraded; an active lease when one exists. Thread tabs carry a legible provider/continuation state without replacing the tab's title. When the knowledge-aware command route is invoked, it also names mode, Project, and scope. |
-| Allowed actions | Ordinary browser actions; switch or open a named browsing space; open Profile management; open/focus a Project Thread; open the central Project workbench; open the command bar; find Project Knowledge locally; prepare a typed change or scoped Ask handoff; inspect the current route; revoke an active lease. |
-| Identity and route | A Window has exactly one Browser Context. The space and backing Profile are rendered as distinct facts, never merged into a workspace control. Colour may reinforce but never carry identity alone. A deliberate selection of a labelled space is silent; a resolver-selected cross-Profile route is announced with its rationale. |
-| Preserved data | Chrome state is View state — geometry, strip order, sidebar width. None of it is portable Project data. |
-| Durable owner | Browser core owns every element here. The embedded Project UI contributes the Project sidebar and identity indicator through typed read models, never raw browser objects. |
-| Recovery / next state | Degraded Runtime keeps browsing fully functional and marks Project features as unavailable rather than failing silently. A missing or archived Project shows in chrome and routes to Project Home. |
-| Focus / accessibility | Standard browser keyboard model first (Jakob's Law). Sidebar, identity indicator, and command bar are all reachable by keyboard with visible focus, and the identity indicator is announced when it changes. |
+| Trigger | Always present. Updates on named-space selection, route resolution, Run lease, density change, and Runtime health change. |
+| Visible content | The sidebar column in four zones: (1) **provenance spine** masthead — Profile, named space, and active-tab origin as three stacked facts; (2) **Kept** — the durable working set, captured resources, and Threads; (3) **Now** — ephemeral session tabs below the tide line, sinking into "Earlier today"; (4) **utility footer** — downloads, Library, extensions tray, history, mini-player, Runtime health when degraded. Optional per-space **Hairline** (~24px breadcrumb strip at viewport top) per the Density Ladder. Thread tabs carry a legible provider/continuation state without replacing the tab's title. An active lease renders in the provenance surface. |
+| Allowed actions | Ordinary browser actions; summon the palette (`⌘L`/`⌘T`/`⌘K`/type-to-navigate); switch or open a named browsing space; open Profile management; open/focus a Project Thread; open the central Project workbench; drag tabs across the tide line (capture/demote); keep to Project or bookmark to Library as two distinct actions; find Project Knowledge; inspect the current route; revoke an active lease; collapse the sidebar to rail or Ghost. |
+| Identity and route | A Window has exactly one Browser Context. The space and backing Profile are rendered as distinct facts, never merged into a workspace control. Colour may reinforce but never carry identity alone. A deliberate selection of a labelled space is silent; a resolver-selected cross-Profile route is announced through the provenance surface (Route Plate) with rationale and undo. In split views each pane carries a persistent corner origin tag; the spine tracks the focused pane. |
+| Preserved data | Chrome state is View state — geometry, zone order, sidebar width, per-window density override. The per-space density default is space-local. None of it is portable Project data. |
+| Durable owner | Browser core owns every element here. The embedded Project UI contributes the Project zones and provenance read models through typed interfaces, never raw browser objects. |
+| Recovery / next state | Degraded Runtime keeps browsing fully functional and marks Project features as unavailable in the spine/footer rather than failing silently. A missing or archived Project shows in chrome and routes to Project Home. |
+| Focus / accessibility | Standard browser keyboard model first (Jakob's Law), plus type-to-navigate. Every keyboard verb has a pointer twin. Spine, zones, and palette are keyboard-reachable with visible focus, and provenance changes are announced. |
 
 ## Required states
 
-- **Ordinary** — one named Project space or General space and its backing
-  Profile are active, nothing is pending, and the chrome is quiet.
-- **Thread tab open** — an LLM conversation occupies an ordinary native tab.
-  Its Project and provider/continuation state are inspectable without treating
-  either as browser identity.
-- **General space** — browsing works normally outside a Project. The sidebar
-  offers Project Home rather than blocking, while chrome names the Profile's
-  General space so ordinary browsing is not silently treated as Project work.
-- **Resolver-selected route announced** — old and new Profile and the chosen
-  named space are legible long enough to notice, with an undo affordance for
-  the current navigation. A labelled space selection does not create this
-  state.
-- **Route pending** — a navigation is resolving; the chrome shows that a
-  decision is in flight rather than appearing frozen.
-- **Lease active** — a Run holds a browser lease; the chrome names the Run,
-  Profile, scope, and expiry, and offers revocation from here.
-- **Runtime degraded / unavailable** — Project features are visibly unavailable;
-  ordinary browsing is untouched.
-- **Knowledge command invoked** — an explicit command mode names the Project
-  and scope, then distinguishes local retrieval, change draft, and scoped
-  conversation. It is not a resting chat field or an ambient browser read.
-- **Narrow / reflow** — the space and Profile indicator survives at the
-  smallest supported width; it is the last thing dropped, never the first.
+- **Ordinary (Spine rung)** — sidebar visible, content at y=0, provenance
+  stacked in the masthead, chrome quiet.
+- **Hairline rung** — a ~24px strip shows `origin ▸ path` breadcrumbs left and
+  route/lease state right; its bottom border is the progress bar. It may
+  auto-hide on scroll only while the sidebar is visible — the last surface
+  standing never hides.
+- **Ghost rung** — sidebar hidden; the frame chip (OS window-frame slot)
+  carries the full provenance stack; hover expands it, click restores the
+  sidebar. In fullscreen the chip is a corner ghost that fades in on mouse
+  movement.
+- **Thread tab open** — a Thread object lives in Kept; its Now tab is a
+  disposable view. Provider renders as a monochrome trailing badge and
+  continuation state as a leading dot, never replacing the user's title.
+- **General space** — spartan column: no Kept zone, no tide line; Now + footer
+  only. Chrome names the Profile's General space so ordinary browsing is not
+  silently treated as Project work. Dragging selected tabs onto the masthead
+  (or `/project new`) births a Project whose Kept zone materializes in place.
+- **Resolver-selected route announced** — the provenance surface unfurls with
+  old and new Profile and the chosen named space, legible long enough to
+  notice, with an undo affordance for the current navigation. A labelled
+  space selection does not create this state.
+- **Route pending** — the provenance surface shows a decision in flight
+  rather than appearing frozen.
+- **Lease active** — the provenance surface names the Run, Profile, scope,
+  and expiry, and offers revocation from here.
+- **Loud-on-risk** — HTTP, an invalid certificate, or a lookalike domain
+  swells the provenance surface into a banner across the viewport top until
+  acknowledged.
+- **Split view** — each pane gains a persistent corner origin tag the moment
+  the window splits.
+- **Palette summoned** — `⌘L`/`⌘T`/`⌘K`/typing opens the centered overlay;
+  knowledge mode names Project and scope per
+  [07](07-knowledge-aware-command-box.md). There is no resting text field and
+  no New Tab Page.
+- **Runtime degraded / unavailable** — Project features are visibly
+  unavailable; ordinary browsing is untouched.
+- **Narrow / reflow** — below the width threshold the sidebar auto-collapses
+  to the rail and expansion overlays content. The provenance surface survives
+  at the smallest supported width; it is the last thing dropped, never the
+  first.
 
 ## Boundaries
 
 The chrome never merges Project, named space, and Profile into a single
 "workspace" control — that collapse is the exact failure ADR-0012 exists to
 prevent. A space organizes Windows and inherits its backing Profile's storage;
-it does not isolate same-Profile Project spaces. A tab strip never contains
+it does not isolate same-Profile Project spaces. A tab column never contains
 Views from more than one space. No ambient AI affordance, no page-content
 readout, and no agent status beyond an explicit lease belongs in the resting
-frame. An explicitly invoked knowledge-aware command mode is allowed, but it
-must name Project/scope and cannot read page content, history, accounts, or
-selected knowledge implicitly. The Project sidebar does not gain authority by
-being privileged: it still issues typed commands that browser core validates.
-An open Thread is not ambient provider access: its provider state comes only
+frame. The palette is explicit invocation: it must name Project/scope and
+cannot read page content, history, accounts, or selected knowledge
+implicitly. **No configuration resurrects a resting toolbar or bookmarks bar
+— the Hairline is the ceiling.** *Keep in Project* and *Bookmark to Library*
+are two distinct actions writing to two distinct boundaries (ADR-0025); the
+Library never appears inside the Project zones. Transient browser UI docks to
+the Seam with the shared card anatomy (provenance line → body → actions), not
+ad-hoc bubble placement. The Project zones do not gain authority by being
+privileged: they still issue typed commands that browser core validates. An
+open Thread is not ambient provider access: its provider state comes only
 from an explicit Binding/adapter.
 
-The quiet Project sidebar is also the entry to the central native workbench
+The quiet Project zones are also the entry to the central native workbench
 ([17](17-project-workbench-copilot.md)). Opening it performs no capture, model
 call, navigation, or Profile change. It must not turn browser chrome into a
 permanent unscoped chat rail.
 
 ## UX laws
 
-- **Jakob's Law** — this is a browser. Familiar tab, omnibox, and control
-  behavior is the baseline; Dunton's additions sit beside those conventions
-  rather than replacing them. The most distinctive shell that fails this is
-  worse than the plainest shell that passes.
-- **Von Restorff Effect** — the identity indicator must be the element that
-  stands out, because it is the one carrying the safety promise. If something
-  else in the chrome is more visually prominent, the hierarchy is wrong.
+- **Jakob's Law** — the shell is deliberately unfamiliar (no top chrome), so
+  the recovery paths must be instinctive: type-to-navigate answers "just
+  start typing", the first-run ghost-bar echo answers old muscle memory, and
+  in-page behavior stays untouched. [04](04-ordinary-browsing-quality.md) and
+  proof gate C still measure ordinariness.
+- **Von Restorff Effect** — the provenance spine is the masthead; nothing in
+  the column may be more visually prominent than it.
 - **Fitts's Law** — named-space switching, Profile management, and lease
-  revocation are the three controls reached under pressure. Size and position
-  them accordingly.
-- **Miller's Law** — the chrome must stay legible with many Views and spaces;
-  group the launcher by Project rather than showing an undifferentiated list.
+  revocation are the three controls reached under pressure; the masthead and
+  footer give them large, edge-anchored targets.
+- **Miller's Law** — the tide line and capture-aware composting keep the
+  column legible at high tab counts: Kept stays small because it is curated,
+  Now stays small because it decays.
 
-## Open challenges
+## Resolved and open challenges
 
-- **B1 — navigation shell geometry** (primary): vertical sidebar vs horizontal
-  strip + rail vs hybrid vs command-first minimal.
-- **B2 — identity indicator** (primary, safety-bound): paired chip vs split
-  placement vs window-frame treatment vs status rail.
-- **B3 — command surface**: omnibox-absorbed vs separate palette vs
-  rail-anchored, with the same Project-bound find/change/Ask route.
-- **B16 — conversation tab identity**: a Thread must be recognizable as a
-  first-class tab without provider branding taking over the strip.
-- **B17 — central workbench presence**: the Project entry can expand to a
-  focused workbench without displacing ordinary browser navigation.
-- **B10 — lease visibility**: how an active lease appears in the frame.
-
-See [_challenges.md](_challenges.md).
+**B1** (shell geometry → sidebar-only), **B2** (identity → Provenance
+Invariant + Density Ladder), **B3** (command surface → summoned palette), and
+**B16** (Thread identity → object/view split) were resolved 2026-08-20 — see
+the [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md) and
+[_challenges.md](_challenges.md). Still open on this surface: **B10** (lease
+visibility detail) and **B17** (central workbench presence).
 
 ## Claude Design prompt
 
-> **Goal.** Design the persistent frame of Dunton Browser — the surface every
-> other screen in this folder lives inside — such that the active named space
-> and backing Profile are legible at a glance without the browser feeling
-> administrative.
+> **Goal.** Design the sidebar-only frame of Dunton Browser — the surface
+> every other screen lives inside — such that the provenance stack (Profile,
+> named space, origin) is legible at a glance without the browser feeling
+> administrative. Behavior is locked per the design record; this pass decides
+> visuals: widths, type ramp, zone treatment, chip and tag styling, seam
+> cards, motion curves.
 >
-> **Layout.** Full application window. Show the tab/View presentation, the
-> omnibox or command surface, the Project rail, and the identity indicator
-> together at real density with 12+ open Views across 3 named spaces. Do not
-> mix those spaces in one horizontal tab strip; show the other spaces as
-> separate Windows or launcher targets.
+> **Layout.** Full application window, frameless, traffic lights inline in
+> the masthead. One vertical column in four zones — provenance spine, Kept,
+> tide line, Now, utility footer — with content at y=0. Render at real
+> density: 12+ open Views, a Kept zone with 5 items including 2 Threads,
+> across 3 named spaces (other spaces as separate Windows or launcher
+> targets, never a mixed column).
 >
-> **Content.** Real Project names of varying length; four Profiles that must be
-> distinguishable **in greyscale**; a degraded-Runtime state; an active lease
-> state; a route-pending state; and one invoked command-box state that makes a
-> local knowledge lookup clearly different from a model-backed conversation.
+> **Content.** Real Project names of varying length; four Profiles that must
+> be distinguishable **in greyscale**; a degraded-Runtime state; an active
+> lease state; a route-pending and a route-announced state; a loud-on-risk
+> banner; a split view with per-pane corner origin tags; the summoned palette
+> in navigate mode and in knowledge mode (a local knowledge lookup clearly
+> different from a model-backed conversation); a seam permission card with
+> its provenance line; the spartan General-space column beside a Project
+> column.
+>
+> **Variations.** (1) Spine rung vs Hairline rung of the same window — the
+> Hairline shows `origin ▸ path` breadcrumbs and route state in ~24px.
+> (2) Ghost rung: the frame chip resting and hover-expanded. (3) Two
+> treatments of the tide line — how sinking/composting reads visually.
+>
+> **Must hold.** Space and Profile identity by name **and** icon, never
+> colour alone. The provenance surface survives the narrowest supported width
+> and is the last element dropped. Project, space, and Profile are never
+> merged into one "workspace" control. Ordinary browsing must still look
+> ordinary. No resting text field, no toolbar, no bookmarks bar, no New Tab
+> Page. The palette must not imply page/history/context access or a permanent
+> chat rail. Provider badges on Threads stay monochrome and secondary to the
+> user's title.
 >
 > **Audience.** Someone who switches browsers reluctantly and will judge this
 > in the first ten seconds against the browser they already use.
->
-> **Variations.** One full variation per **B1** option (A/B/C/D) crossed with
-> each **B2** option (A/B/C/D) — sixteen combinations is too many, so render
-> all four B1 shells with the paired-chip identity first, pick the shell, then
-> render the four B2 treatments inside the winner.
->
-> **Must hold.** Space and Profile identity by name **and** icon, never colour
-> alone. The identity indicator survives the narrowest supported width and is
-> the last element dropped. Project, space, and Profile are never merged into
-> one "workspace" control. Ordinary browsing must still look ordinary. The
-> command surface must not imply page/history/context access or a permanent
-> chat rail.
 
 ## Contract links
 
+- [design record — sidebar-only chrome](../../specs/2026-08-20-sidebar-only-chrome-design.md)
 - [state contract](state-contract.md)
 - [Browser-first platform](../../architecture/07-browser-first-platform.md)
 - [ADR-0010](../../decisions/ADR-0010-browser-core-and-shared-ui.md)
+- [ADR-0012](../../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md)
+- [ADR-0025](../../decisions/ADR-0025-profile-bookmarks-and-library.md)
 - [Central Project workbench](17-project-workbench-copilot.md)
 - [Knowledge-aware command box](07-knowledge-aware-command-box.md)
 - [Project switcher](10-project-switcher.md)
 - [Browsing spaces and Profile management](11-browsing-spaces-and-profile-management.md)
+- [Working-set restore](14-working-set-restore.md)
+- [Splits and layout](15-splits-and-layout.md)

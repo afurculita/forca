@@ -44,9 +44,9 @@ One axis per cross-cutting challenge. `global` re-renders the entire prototype;
 
 | Axis | Options | Scope | Affects | Default | Status |
 | --- | --- | --- | --- | --- | --- |
-| **B1 — shell geometry** | A sidebar · B strip + rail · C hybrid · D command-first | global | all | — | open |
-| **B2 — identity indicator** | A paired chip · B split placement · C window-frame · D status rail | global | all | — | open · safety-bound |
-| **B3 — command surface** | A omnibox-absorbed · B palette · C rail-anchored | global | all (primary 02, 07, 10) | — | open |
+| **B1 — shell geometry** | A sidebar-only (B/C/D retired; density ladder Ghost/Spine/Hairline is the remaining axis) | global | all | A | picked |
+| **B2 — identity indicator** | Provenance stack placement: spine masthead · hairline strip · frame chip (invariant fixed, placement per-space) | global | all | spine | ship-as-preference · safety-bound |
+| **B3 — command surface** | Summoned palette absorbing the omnibox (A+B merger; no resting field, no New Tab Page) | global | all (primary 02, 07, 10) | palette | picked |
 | **B4 — switcher form** | A sidebar list · B overlay grid · C command palette · D peek rail | global | 03, 10 | — | open · configurable |
 | **B5 — route rationale** | A transient · B route chip · C tab-level | global | 20, 21, 22, 23 | — | open |
 | **B6 — conflict ergonomics** | A modal · B omnibox sheet · C in-window card | page-local | 21 | — | open · safety-bound |
@@ -59,7 +59,7 @@ One axis per cross-cutting challenge. `global` re-renders the entire prototype;
 | **B13 — settings density** | A global tree · B per-Profile surface · C inline-in-context | page-local | 05, 24, 34, 41, 43, 60, 61 | — | open |
 | **B14 — onboarding register** | A wizard · B inline checklist · C post-hoc offer | page-local | 00, 01, 42 | — | open |
 | **B15 — Profile expression** | A off · B accent per Profile · C surface treatment per Profile | global | all | A | open · configurable |
-| **B16 — conversation tab identity** | A compact glyph + contextual label · B two-level tab label · C selection chip | page-local | 02, 06, 19 | — | open |
+| **B16 — conversation tab identity** | Object/view split: user title + monochrome trailing provider badge + leading state dot | page-local | 02, 06, 19 | object/view | picked |
 | **B17 — central workbench presence** | A rail-to-canvas · B persistent sidecar · C focus mode · D command-first | page-local | 02, 17 | — | open |
 | **B18 — Knowledge intake and review** | A inline keep menu · B library-first rail · C Review inbox · D command-first | page-local | 06, 07, 16, 17 | — | open |
 | **B19 — Knowledge scope and release** | A scope chips · B source-owner rail · C publication-first review · D command-first | page-local | 16, 17, 18 | — | open |
