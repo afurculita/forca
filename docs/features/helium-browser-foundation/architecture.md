@@ -10,6 +10,10 @@ surface: browser
 
 # Architecture — Helium browser foundation
 
+Upstream source/build/rebase mechanics are owned by
+[helium-upstream-baseline](../helium-upstream-baseline/architecture.md). This
+document begins at product integration over its proven output.
+
 Specifies the seams for
 [ADR-0001](../../decisions/ADR-0001-use-chromium.md),
 [ADR-0010](../../decisions/ADR-0010-browser-core-and-shared-ui.md),

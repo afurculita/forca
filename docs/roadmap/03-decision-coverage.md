@@ -105,7 +105,7 @@ releases — tie-broken by cost.
 | 2 | `desktop-companion` | The shipped extension MVP already depends on installation and pairing | Small | None — arguably a missing queue row, not gated work |
 | 3 | `project-composition` — Change Set freeze first | Coherent review semantics across six accepted ADRs that already cite Change Set | Medium | Its DPPS revision |
 | 4 | `code-environments` | ADR-0029 names it a dependency; ADR-0022 pairs with it | Medium | Its own write/reconciliation contract |
-| 5 | `helium-browser-foundation` | Every browser-side charter — seven declare it in `depends_on` | Large | Proof gates A–D |
+| 5 | `helium-browser-foundation` product integration | Every browser-side charter — seven declare it in `depends_on` | Large | Queue-order 0 upstream baseline plus Project/Run proof gates |
 | 6 | `ephemeral-browsing` → `guest-first-link-preview` | Guest preview strictly depends on the Guest window | Medium | Seven host proofs, then the host spike |
 | 7 | `dunton-bangs` → `platform-navigation-adapters` | Adapters nest inside the bang resolver and cannot precede it | Medium | RFC-0006 gates, then RFC-0010 Phase 0 |
 | 8 | `profile-local-personas`, `profile-bookmark-library`, `attention-controls` | Leaf features; nothing depends on them | Medium | Per-ADR gates |

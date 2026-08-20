@@ -19,6 +19,7 @@ write the canonical local Project. Start from the first unmet dependency.
 
 | Order | Work item | Surface | Exit gate |
 | --- | --- | --- | --- |
+| 0 | [Helium upstream baseline](helium-upstream-baseline/README.md) | Browser foundation | Exact upstream provenance, two clean unchanged builds, auditable patch/import mechanics, and one security-update rehearsal. |
 | 1 | [Project continuity loop](project-continuity-loop/README.md) | Chrome extension | Explicit capture, re-entry, and chosen Working Set restore work across restart. |
 | 2 | [Runtime policy and consent](runtime-policy-and-consent/README.md) | platform | Runtime independently validates scope, consent, audit, and egress. |
 | 3 | [Project Threads](project-threads/README.md) | platform | A person converses in a bound Project Thread over explicitly selected context: Tier-0 local answers by typing, Tier-1 confirmed provider egress, Tier-2 granted tool/connector use — each tier Runtime-validated and receipted per [ADR-0024](../decisions/ADR-0024-central-project-threads.md). |
@@ -48,7 +49,7 @@ Five layers, in precedence order. Nothing below overrides anything above.
 | 1 | Membership and order | the queue table above | Which items are committed, and in what order |
 | 2 | Dependency | each charter's `depends_on` | Which items must precede this one |
 | 3 | Exit gate | the table's `Exit gate` column | When a dependency is *satisfied* — design may run in parallel, shipping may not |
-| 4 | Launch bundle | [ADR-0024](../decisions/ADR-0024-central-project-threads.md) | That items 1–5 launch outward together, never as a subset |
+| 4 | Launch bundle | [ADR-0024](../decisions/ADR-0024-central-project-threads.md) | That items 1–5 launch outward together, never as a subset; order 0 is an engineering preflight, not part of that bundle |
 | 5 | Proof gates A–D | [roadmap/00](../roadmap/00-implementation-sequence.md#proof-gates-before-browser-investment) | Whether browser investment has been earned at all |
 
 The tie-break inside layer 2 is **start from the first unmet dependency**.
@@ -91,15 +92,16 @@ Site Lenses begin only after Sweep. They are a constrained, first-party
 presentation track; they are not an early Craft/plugin SDK or an expansion of
 the HUD's page-access authority.
 
-## Future browser work
+## Browser foundation tracks
 
-- [Helium Browser Foundation](helium-browser-foundation/README.md) records the
-  accepted Helium-derived browser base, upstream/rebase discipline,
-  rebranding/service cleanup, GPL source-release obligations, adaptive
-  Browse/Assist/Workbench integration, and public-release gates. It is not in
-  the current queue; a bounded unchanged-build rehearsal may reduce technical
-  risk, while product distribution still waits for BrowserHost and ordinary
-  browser-quality proof.
+- [Helium upstream baseline](helium-upstream-baseline/README.md) is queue order
+  0: an evidence-only source/build/rebase track with no Project dependency.
+- [Helium Browser Foundation](helium-browser-foundation/README.md) retains the
+  accepted Browser product contract, Browse/Assist/Workbench integration, and
+  public-release gates. It consumes the proven upstream baseline but remains
+  gated on the Project/Run stack before product integration ships.
+
+## Future browser work
 - [Glance](glance/README.md) formalizes the temporary-link routing fallback as
   a browser-only provisional-link View. It begins only
   after BrowserHost, ordinary browser quality, named browsing spaces,

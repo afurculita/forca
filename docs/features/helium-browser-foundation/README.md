@@ -7,7 +7,7 @@ delivery_status: proposed
 date: 2026-08-20
 surface: browser
 roadmap_phase: 5
-depends_on: [sweep-wedge]
+depends_on: [helium-upstream-baseline, sweep-wedge]
 owns_adr: [ADR-0001, ADR-0010, ADR-0012, ADR-0027]
 requires_adr: [ADR-0002]
 tags: [charter, browser, chromium, helium, packaging, release, security]
@@ -26,21 +26,17 @@ model, starts no agent worker, and sends no model traffic.
 
 The normative upstream decision is
 [ADR-0027](../../decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md).
-This charter is future browser work; it does not enter the current delivery
-queue or weaken the BrowserHost and Runtime gates.
+This charter owns Browser product integration and release. Its independent
+upstream work is queued separately in
+[helium-upstream-baseline](../helium-upstream-baseline/README.md); this charter
+does not weaken the Project, BrowserHost, Runtime, or Run gates.
 
-## Starting pin
+## Upstream prerequisite
 
-The first macOS Apple Silicon build starts from the known matched research
-snapshot:
-
-- [Helium core 0.15.5](https://github.com/imputnet/helium/tree/0.15.5);
-- [helium-macos 0.15.5.1](https://github.com/imputnet/helium-macos/releases/tag/0.15.5.1).
-
-Before implementation, record the selected core tag/commit, packaging
-tag/commit, pinned core submodule, Chromium revision, every fetched component,
-and checksums. A newer compatible pair may replace this snapshot only through a
-recorded baseline update.
+The upstream-baseline charter freezes and reproduces the matched source pair,
+then proves fork hygiene and update rehearsal. Browser product integration
+consumes that recorded baseline; it never selects or mutates an upstream pin
+implicitly.
 
 ## Repository and ownership map
 
@@ -97,12 +93,8 @@ page never opens the agent workspace.
 
 ## In scope
 
-- Exact upstream pinning, source/component inventory, and a documented import,
-  patch-refresh, and security-rebase procedure.
-- Clean unchanged Helium build and behavior baseline on macOS Apple Silicon.
-- Dunton core and macOS packaging forks with separate bundle/profile identity.
-- Complete replacement of branding, IDs, assets, URLs, signing, updater,
-  crash, and service assumptions.
+- Dunton product identity, onboarding, and remaining service cleanup over the
+  proven upstream/fork baseline.
 - Dunton-owned manual signed/notarized alpha packaging before automatic update.
 - Shared Dunton UI embedded through privileged internal surfaces, with Browse,
   Assist, and Workbench presentations.
@@ -125,63 +117,14 @@ page never opens the agent workspace.
   authority.
 - Launching Linux or Windows before macOS release/rebase operations are
   sustainable.
-- Entering the current delivery queue before its Project, consent, Thread,
-  Sweep, and BrowserHost prerequisites are satisfied.
+- Shipping product integration before its Project, consent, Thread, Sweep,
+  BrowserHost, and upstream-baseline prerequisites are satisfied.
 
 ## Implementation milestones
 
-### H0 — Freeze and audit the base
-
-- [ ] Pin exact core, packaging, Chromium, submodule, and dependency revisions.
-- [ ] Record inherited patches, licences/notices, fetched components, assets,
-  and all build-time and runtime network endpoints.
-- [ ] Define upstream remotes, import branch, Dunton patch tail, and rebase
-  ownership.
-- [ ] Mark every endpoint and asset **retain**, **replace**, **disable**, or
-  **release-blocking**.
-
-**Exit:** every inherited patch, component, asset, and endpoint has recorded
-provenance, owner, licence, and disposition.
-
-### H1 — Reproduce unchanged Helium
-
-- [ ] Build the pinned upstream pair without Dunton modifications.
-- [ ] Record build prerequisites, commands, checksums, elapsed time, package
-  size, startup, idle CPU/RAM, and observed clean-profile network traffic.
-- [ ] Smoke-test navigation, tabs, profiles, extensions, downloads, media,
-  certificates, accessibility, content blocking, and native bangs.
-- [ ] Have a second developer or clean runner repeat the build.
-
-**Exit:** a documented, repeatable baseline exists and the result matches the
-recorded upstream source and components.
-
-### H2 — Fork, rebrand, and disconnect
-
-- [ ] Fork core and macOS packaging; pin the packaging submodule to Dunton core.
-- [ ] Replace name, marks, icons, bundle/application IDs, profile directories,
-  URL schemes, keychain/entitlement groups, support/legal/privacy links, and
-  onboarding.
-- [ ] Remove the non-free asset dependency and substitute reviewed assets.
-- [ ] Disable Helium updater, crash, extension-proxy, bang, dictionary, filter,
-  and other service endpoints until each has a Dunton-owned disposition.
-- [ ] Produce a Dunton-signed, notarized, manual-install private alpha.
-
-**Exit:** the binary contains no Helium user-facing identity, production key,
-profile path, non-free asset, or undocumented/unapproved runtime endpoint.
-
-### H3 — Establish repeatable upstream maintenance
-
-- [ ] Automate upstream import, patch application, component verification, and
-  clean build in CI.
-- [ ] Keep inherited patches unchanged where possible; make Dunton patches an
-  ordered final series with owner and rationale.
-- [ ] Run browser-baseline smoke tests against unchanged Helium and Dunton for
-  every rebase.
-- [ ] Rehearse one real Chromium/Helium security update and record turnaround,
-  failures, manual repair, and regression results.
-
-**Exit:** the team can advance the browser without losing patch provenance or
-silently regressing baseline browsing.
+Milestones U0–U3 live in the
+[upstream-baseline charter](../helium-upstream-baseline/README.md) and must pass
+before the following product milestones begin.
 
 ### H4 — Add the adaptive Dunton workspace
 

@@ -279,6 +279,12 @@ Project-composition semantics are routine:
 
 ## Proof gates before browser investment
 
+These gates govern branded Browser product integration and distribution. They
+do not block queue-order 0's
+[upstream baseline](../features/helium-upstream-baseline/README.md), which is a
+bounded feasibility and release-engineering proof with no Dunton product patch
+or user-facing binary.
+
 ### A. Extension product proof
 
 - Repeated Project creation, capture, re-entry, and Working Set restoration.
@@ -315,6 +321,8 @@ Project-composition semantics are routine:
 
 ## Deliberate non-sequence
 
-Do not start a Chromium distribution, generic agent platform, persistent
+Do not start a branded Chromium distribution, generic agent platform, persistent
 browser automation, consumer two-way provider sync, or a new canonical cloud
-store before the earlier slices and proof gates have earned them.
+store before the earlier slices and proof gates have earned them. The upstream
+baseline is the deliberate exception: it tests whether that future investment
+is viable without beginning it.
