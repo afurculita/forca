@@ -26,7 +26,10 @@ owns their entitlement, publication, and withdrawal contract.
 The surface is reachable from Project Home, the Project rail/workbench, a
 command, and a direct **Keep in Project** action on an eligible source,
 selection, answer, search result, or Run finding. It makes the durable result
-of that action obvious before anything is written.
+of that action obvious before anything is written. In the rail, Knowledge sits
+beside Home as chrome (**B24**) — no heading, no count, nothing to close, and a
+fixed position that does not move as the working set grows — never a third
+list of collected tabs.
 
 ## State brief
 
@@ -140,6 +143,14 @@ agent-produced proposal batch, and a local-editor reconciliation handoff. Make
 the difference between *source kept*, *proposal waiting for review*, *external
 edit awaiting reconciliation*, and *accepted Project knowledge* legible
 without colour alone or a dense database interface.
+
+Materialize **B25 — Knowledge presence** alongside B18: an omnibox origin
+tick, margin anchors on a kept passage, a one-time arrival whisper, and
+tab-rail ticks are composable, page-local cues that a page is already kept —
+only one of the six board-catalogued answers is an actual tab. Every cue opens
+the same page record: kept date, citing claims, in-review status, and
+changed-since-kept, never a different summary depending on which cue was
+clicked.
 
 ## Contract links
 

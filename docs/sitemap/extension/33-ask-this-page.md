@@ -5,11 +5,15 @@ traces-to: F-14 (Ask This Page, T2); spec §5.4 S-27, S-28, S-29
 covers: S-27, S-28, S-29
 status: superseded
 lifecycle: superseded
-successor: ../../features/project-threads/README.md
+successor: 06b-page-chat-and-promotion.md
 ---
 
-> **Superseded historical concept — not an implementation contract.** Asking
-> about a captured page now lives in the tiered Thread composer
+> **Superseded historical concept — not an implementation contract.**
+> Asking about a page before it is filed anywhere now lives in
+> [06b — Page chat and promotion](06b-page-chat-and-promotion.md), a
+> provisional Thread per
+> [ADR-0024's note](../../decisions/ADR-0024-note-provisional-page-threads.md).
+> Asking about an already-captured page lives in the tiered Thread composer
 > ([06 — Project Threads](06-project-threads.md),
 > [ADR-0024](../../decisions/ADR-0024-central-project-threads.md)): capture
 > the page, select it as a chip, ask at Tier 0/1. Cited multi-source
@@ -147,3 +151,4 @@ about their infra stack?"
 
 - Spec §4 F-14, §5.4; architecture §4.2 (reserved contract IDs)
 - Related pages: 31-draft-review, 32-confirm-save, 34-compare-tabs
+- Successor: [06b — Page chat and promotion](06b-page-chat-and-promotion.md)

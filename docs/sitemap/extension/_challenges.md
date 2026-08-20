@@ -18,6 +18,9 @@ checks. This file owns the *ideas*; the registry owns the *mechanism*.
 **B. Floating panel** protects page width for reading.
 **C. Narrow drawer** keeps controls reachable on constrained viewports.
 
+**Ratified (board 1f).** The job stays in the context zone — it never
+travels.
+
 Compare in [10 — HUD layouts](10-hud-layouts.md) and the proposed
 [10b — Project workbench](10b-hud-project-workbench.md). Geometry may change
 density, but never the data source, typed actions, keyboard model, close
@@ -28,6 +31,8 @@ behavior, or no-injection-until-invoked rule.
 **A. Anchored picker** opens from the visible Project name.
 **B. Compact panel takeover** gives room for Project creation and filtering.
 **C. Keyboard-first chooser** accelerates a large Project list.
+
+**Answered (board 9b).**
 
 Compare in [03 — Project Home](03-project-home-and-window-binding.md) and
 [11 — Project context control](11-context-pickers.md). A choice never silently
@@ -86,6 +91,8 @@ always visible and an invalid result never exposes save.
 **A. Inline confirmation** preserves flow.
 **B. Focused modal** makes a consequential local write unmistakable.
 **C. Full-page review** supports large drafts without truncation.
+
+**Answered (board 10b).**
 
 Compare in [32 — Confirm and save](32-confirm-save.md). Declining preserves the
 draft; failure never background-retries a save.
@@ -228,3 +235,42 @@ Compare in [03 — Project Home](03-project-home-and-window-binding.md),
 [14 — Project export and sync destinations](14-project-export-and-sync-destinations.md),
 [15 — Open Project Vault](15-open-project-vault.md), and
 [40 — Errors and recovery](40-errors-resilience.md).
+
+## C15 — Approval-mode visibility
+
+**A. Always-on** shows the active mode continuously.
+**B. On-deviation** surfaces the indicator only when behavior deviates from
+the default mode.
+**C. Receipt-only** shows the mode after the fact, in the receipt, not
+ambiently.
+
+**Answered (board 10e).**
+
+Compare in [67 — Approval modes](67-approval-modes.md).
+
+## C16 — Ambient signal strip (deferred)
+
+**A. Stacked cards** — one card per signal, stacking vertically.
+**B. Digest strip** — signals collapse into a single summarized strip.
+**C. Badge-count popover** — a compact badge that expands into signals on
+demand.
+
+**Deferred**, per [66 — Related-Brief banner and revisit chips](66-resurfacing-revisit.md)
+(phase 6, opt-in local reminders only). The contract worth keeping regardless
+of which shape ships: two weights, one card, any number of chips, and it
+collapses rather than grows.
+
+Compare in [66](66-resurfacing-revisit.md), [65 — Brief peek](65-brief-peek.md),
+and [62 — Session close](62-session-close.md).
+
+## C17 — Tray representation (open)
+
+**A. List** — linear rows, easiest to scan sequentially.
+**B. Grid** — compact multi-column layout for larger trays.
+**C. Accordion** — grouped, collapsible sections for dense trays.
+
+**Still open.** No board round has picked a winner; referenced from
+[34 — Compare tabs](34-compare-tabs.md) and
+[63 — Source health](63-source-health.md) (badge placement depends on this).
+
+Compare in [20 — Source tray](20-source-tray.md).

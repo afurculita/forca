@@ -47,6 +47,23 @@ render the same state with surface-appropriate detail.
   reference; never show credentials, raw payload text, page secrets, or model
   chain-of-thought.
 
+## Three things called Retry (board 31c)
+
+"Retry" is copy for three different verbs with three different
+consequences, and they must never share one generic label:
+
+- **Re-running a Run** creates a new bounded Run proposal — a fresh grant,
+  a fresh base revision where applicable — and never resumes or retargets a
+  terminal Run.
+- **Retrying a write** repeats the same non-Run request (a Project save,
+  a capture) after reconnecting; it is the boundary's own idempotent retry,
+  never a silent broader request.
+- **Re-checking pairing** re-runs the Runtime health/pairing check; it
+  changes no durable state and only refreshes connection status.
+
+Copy names the exact one of these three verbs; no state in this contract
+uses a bare, generic "Retry" button.
+
 ## In-flow state coverage
 
 | State | Meaning | Preserved | Safe action |
@@ -93,7 +110,11 @@ approves, pauses, interrupts, starts, or imports raw output from Herdr.
 - An agent-reported completion or terminal lifecycle event cannot render as
   `result ready` on its own. That attention state requires the product-owned
   evidence floor: Runtime-confirmed termination plus a validated addressable
-  Change Set or Artifact receipt for the expected revision and policy.
+  Change Set or Artifact receipt for the expected revision and policy. The
+  evidence floor's fields are [36](36-project-review-page.md)'s review-packet
+  anatomy — source, reason, last-verified, evidence, one action (boards
+  31a/31b); an observed-session card is reserved in that anatomy but not
+  built.
 - A detected local Vault edit is not a Project write. Only a Runtime-confirmed
   reviewed reconciliation may commit it, and a host never receives raw
   filesystem handles or editor process state.

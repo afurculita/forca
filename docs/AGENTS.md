@@ -33,6 +33,10 @@ interaction decisions; do not treat it as a one-time read.
 ## Current constraints
 
 - Chromium is the chosen browser base.
+- Helium core plus its platform packaging is the selected Dunton Browser
+  upstream ([ADR-0027](decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md));
+  keep inherited patches auditable and Dunton product logic outside Chromium
+  internals whenever practical.
 - Dunton Browser and Dunton for Chrome are one platform, not independent products.
 - Dunton is the selected working public brand; trademark clearance remains a pre-launch and pre-filing gate.
 - DPPS v0.1 is draft and may change before implementation compatibility is promised.

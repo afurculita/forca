@@ -33,7 +33,11 @@ safety and recovery contract behind a deliberately familiar interaction.
 ## Required states
 
 - **Thread in the Project rail** — a durable conversation Resource is visible
-  but does not consume a tab until the person opens it.
+  but does not consume a tab until the person opens it. The rail's job is
+  showing what the Project **has**; it is a different list, with a different
+  meaning, from a Run composer's chip row of exactly what the model **gets**
+  ([17d](17d-native-run-workspace-and-review.md)), and the two are never
+  styled alike.
 - **Command-originated Thread** — a local command lookup remains transient,
   but an approved model-backed **Ask** creates or resumes a named Thread. The
   command box may display its first response, then opens/focuses this ordinary

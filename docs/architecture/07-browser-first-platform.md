@@ -10,6 +10,14 @@ Dunton has one integrated product, with a shared Project UI and local Runtime,
 but two host-specific browser surfaces: **Dunton for Chrome** and **Dunton
 Browser**.
 
+Dunton Browser's selected upstream is a pinned Helium core plus platform
+package ([ADR-0027](../decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md)).
+That choice supplies the Chromium browser substrate; it does not alter this
+document's shared-UI, BrowserHost, Runtime, Project-authority, or agent-safety
+boundaries. Browse, temporary Assist, and the complete Workbench share one
+Project/Run model, and agent UI/processes disappear completely in ordinary
+Browse Mode.
+
 The UI is separate from the browser core in code and authority, not as a
 second application that automates the browser remotely.
 

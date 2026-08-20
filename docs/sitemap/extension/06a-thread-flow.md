@@ -113,6 +113,15 @@ the receipt — one object, three lifecycle states, no navigation. Denied,
 expired, revoked, and failed states all offer the same single verb: **start a
 new Run request** (22's standardized recovery).
 
+## Composer lineage (boards 32a–32e)
+
+ADR-0024 repeals the prior TIMELINE composer, not the five refusals settled
+at board 28a: keep selection visible, keep source vs. generated text
+distinct, name egress, price consequence, keep the artifact durable. The
+tier ceremony above is that principle in practice — friction scales with
+consequence, never with typing. The name **Thread** was kept (board 32d);
+**Fieldbook** was the considered identity-register alternative, not adopted.
+
 ## Skills: `/` transforms the composer
 
 Typing `/` lists day-one skills — **/sweep**, /compare, /summarize — each a

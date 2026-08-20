@@ -49,6 +49,10 @@ never make the composer look like Tier 0.
 | State | Trigger and visible state | Preserved data | Allowed action and recovery | Owner | Accessibility |
 | --- | --- | --- | --- | --- | --- |
 | No binding | Window has no Project binding; Thread surface shows the unbound explanation. | Nothing is read; a draft from another surface stays there. | **Choose Project** routes to the canonical picker; the composer is unavailable with a visible reason. | Project/window binding in Runtime | Keyboard-first route; the unavailable composer states why in text. |
+| Provisional | A Thread opened as a page chat, page-local, before any Project is chosen — a distinct case from `No binding` above, which is a Project Thread opened with no binding at all. | Draft, page excerpt, selected chips; all View-local, nothing durable. | Send (auto-promotes when the window is already bound) or explicit **Keep in a project…**; change mount; close (held for the session). Full states in [06b](06b-page-chat-and-promotion.md). | View (extension), Runtime only after promotion | Marker names the Project a send would file into, or states that keeping is a choice. |
+| Promoting | A send (bound) or an explicit keep triggers the one receipted promotion operation: capture the page, create the Thread, file the message. | Draft, excerpt, chips, pending the receipt. | None — it completes with a receipt or fails with the draft intact. | Runtime | Announced once as a receipt, not a toast. |
+| Held | The page chat's tab closed or was navigated away before promotion. | Kept for the session only. | Returning to that page offers resume or dismiss; a dismissed offer stays dismissed. | View | Offer is a labelled row with two verbs, never a badge. |
+| Promotion failed | The Runtime rejected the capture or the write. | Draft, excerpt, chips. | Retry; nothing partial is left behind. | Runtime | Names what is preserved. |
 | Bound, empty Thread | Bound Project with no Thread history; truthful empty state. | Project id, objective, Context/Continuity clusters. | Start typing (Tier 0), add context chips, open a prior Thread, or close. Never invent a summary or capability. | Runtime Thread store | Empty state is stated in words; focus lands in the composer. |
 | Composing (Tier 0) | Person types with a local model active; chips name the exact selected context; no indicator chip present. | Unsent draft (View-local), selected context ids. | Send for a local answer — no per-message ceremony; edit chips; Escape preserves the draft. | Runtime Thread store | Chips are labelled text with per-chip remove; selection count is announced. |
 | Tier-1 confirmation | Send would egress selected context to a provider with no remembered consent. | Draft, exact payload scope, provider/model name. | Approve once, approve-and-remember (scoped, expiring), change provider to local, or cancel back to the draft. | Runtime consent | Confirmation names provider and exact payload in text; cancel returns focus to the composer. |
@@ -72,10 +76,18 @@ never make the composer look like Tier 0.
   no background or always-on model session exists.
 - Connector (MCP) tools are Tier-2 capabilities under the normal Grant; their
   availability may be shown, but availability is not authority.
+- The composer's lineage is a board decision, not a fresh design: ADR-0024
+  repeals the prior TIMELINE composer, but keeps all five refusals settled at
+  board 28a — selection stays visible, source and generated text stay
+  distinct, egress is named, consequence is priced, and the artifact stays
+  durable. The tier ladder above is that principle in practice: friction
+  scales with consequence, never with typing. The name **Thread** was kept
+  over the considered alternative **Fieldbook** (board 32d).
 
 ## Cross-references
 
 - [06a — The Thread flow](06a-thread-flow.md) — ergonomics, sigil grammar, click budgets
+- [06b — Page chat and promotion](06b-page-chat-and-promotion.md) — provisional Thread states before a Project is chosen
 - [Project Threads charter](../../features/project-threads/README.md)
 - [ADR-0024 — central Project Threads](../../decisions/ADR-0024-central-project-threads.md)
 - [HUD layouts](10-hud-layouts.md) · [workbench variant](10b-hud-project-workbench.md)

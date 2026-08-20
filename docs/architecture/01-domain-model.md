@@ -18,6 +18,8 @@ Profile
 ├── proxy/network policy
 ├── organization policy
 ├── credential references
+├── bookmarks and the Profile Library sidecar
+├── direct-search bang routes: favourites, custom, disabled
 ├── Profile-local Connections
 └── optional personal preferences and Quick actions
 ```
@@ -28,6 +30,18 @@ them. A Project's first browser action selects or creates a space rather than
 inheriting an ambient Profile. Origin-to-space rules are local browser policy,
 not portable Project state. None of those facts gives a Project or Run ambient
 access to the Profile.
+
+Bookmarks are Profile-local browser data. Each deliberate bookmark is a native
+Chromium bookmark plus a linked `BookmarkRecord` sidecar in the Profile
+Library; a saved link becomes Project knowledge only through explicit capture
+as a Resource, and Library assistance is Profile-scoped — never Steward or Run
+context ([ADR-0025](../decisions/ADR-0025-profile-bookmarks-and-library.md)).
+
+Direct-search bang routes are Profile-local browser data on the same terms. A
+pinned core catalogue ships with the browser; favourites, custom routes, and
+disabled routes belong to the Profile. Resolving a bang produces a URL for the
+ordinary RoutePlan and creates no Project, Run, or capture record
+([ADR-0026](../decisions/ADR-0026-browser-local-direct-search-bangs.md)).
 
 ## Project
 

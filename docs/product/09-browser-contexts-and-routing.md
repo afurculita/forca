@@ -232,6 +232,279 @@ opening selected Resources; the sidecar can offer an explicit **Open in capture
 space** action only. The sidecar is suspended on temporary unavailability and
 destroyed on Profile deletion.
 
+### Protected Profiles
+
+A Profile may be **Protected**. Protection is a device-local Browser Core
+state of the Profile, never of a space or Project: because same-Profile
+spaces share storage completely, a lock on one space would be an interaction
+gate that leaves history, autocomplete, cookies, passwords, downloads, and
+extension state readable through its siblings. A person who needs a protected
+Project browsing environment binds that Project's space to a Protected
+Profile; one Protected Profile may back several spaces, and independently
+protected work needs its own Profile.
+
+A Protected Profile has two composable states and no third:
+
+- **Locked** — the Profile and its spaces stay visible with a lock state;
+  opening any of them authenticates first and reveals no protected content
+  before success.
+- **Hidden and locked** — the Profile and all its spaces are absent from
+  launchers, search, recents, previews, resume targets, and route
+  suggestions. A neutral **Hidden spaces** row, present on every installation
+  whether or not anything is hidden, authenticates before it discloses a
+  name, count, icon, or Project association. There is no hidden-but-unlocked
+  state, and no secret gesture, disguised control, or undocumented URL.
+
+Lock state is Profile-wide: every Window, tab, pane, Glance, and restore
+record of a Protected Profile locks together, and unlocking one space unlocks
+every space on that Profile. Re-lock is mandatory on browser restart, device
+lock or sleep, a bounded inactivity timeout, and an explicit **Lock protected
+spaces now** action; re-lock on focus loss or on switching to a non-protected
+space is configurable with a grace period, because a protected desktop Window
+commonly sits beside ordinary Windows.
+
+Authentication is the platform authenticator by default. To be more than a
+browser-process gate, the Profile's encryption key is wrapped by that
+authenticator (a Secure Enclave / TPM-backed keychain item requiring user
+presence or biometry); an independent PIN exists only if it derives a
+separate key. Where the host can provide neither, product copy says "locked",
+not "protected at rest".
+
+While locked, Browser Core redacts every browser-owned surface the Profile
+touches: tabs and restore records, history and suggestions, titles and
+favicons, downloads and notifications, Profile-scoped extensions,
+origin-to-space rules and resume targets, Glance archives and capture-space
+hints, the browser-side provenance of Project Thread captures, and
+cross-device sync until another device is explicitly enrolled and
+authenticated there. Protected and hidden status, unlock state, lock
+configuration, and key material are never DPPS fields, Project metadata,
+Runtime inputs, model context, exports, or automatic sync state. An explicit
+capture from a protected space into a Project Thread produces ordinary,
+visible Project content — the browser says so at capture time — and only the
+capture's space/Profile provenance is redacted while locked. An unruled
+external link never silently unlocks or routes into a Protected Profile, and
+no Steward, Worker, Runtime, extension, or local integration gains authority
+from a Profile's lock state. Hiding browser context is never represented as
+hiding the Project, its Runtime records, or its Open Project Vault.
+
+The threat model is casual access to an unlocked device or browser. A
+Protected Profile does not protect against a person who can satisfy the
+chosen authentication, the OS or device administrator, malware, forensic
+extraction, enterprise monitoring, websites, or network observers, and the
+product must not say "invisible" or "secure against anyone". Delivery is
+gated: a visible Locked prototype first, Hidden and locked only after a
+surface-leak audit proves no material metadata leak; the gates are recorded in
+[RFC-0004](../rfcs/RFC-0004-protected-profiles-and-hidden-browsing-spaces.md).
+
+### Ephemeral browsing: Private and Guest windows
+
+Every Project offers two kinds of ephemeral browsing over the existing
+`persistent: false` Context branches — no new primitive. A **Private
+window** derives from one named space's backing Profile with engine
+off-the-record semantics (`profile-backed`, `persistent: false`): a fresh,
+empty cookie jar that never starts signed in; saved passwords and autofill
+offerable on explicit use; bookmarks readable but never created from
+off-the-record activity (ADR-0025); extensions per the off-the-record
+allow posture; nothing written to history or suggestions. A **Guest
+window** (`disposable`, `profileId: null`) is a blank identity that shares
+nothing with any Profile. Ephemeral contexts remain never named spaces,
+defaults, resume targets, or archive-restore targets, and session restore
+never revives one.
+
+A Project-launched ephemeral window carries the Project's `projectId` as
+an organizational association only — labelled **Private — Contoso (Work
+Profile)** or **Guest — Contoso**, listed in the Project's window set
+while open, gone with the context. Each kind has a distinct, consistent
+visual identity beyond its label, and every entry point pairs the two
+choices with a one-line capability hint; launchers present ephemeral
+actions as one group inside the unified "Open in…" system. Entry points
+are the per-space row (Private only — Guest derives nothing from a
+space), the Project-level actions, in-Window **Reopen this tab in Private
+/ in Guest**, the link context menu, and the routing ask. All open fresh
+loads; nothing transfers from a live renderer.
+
+Cardinality is defined, not implied: one off-the-record context per
+backing Profile, shared by all its Private windows and destroyed when the
+last closes — and the UI surfaces "one private session per Profile"
+whenever Private windows from different Projects coexist, because a
+Project label never implies per-Project isolation. A Guest action creates
+a fresh disposable context destroyed with its last window (link previews
+coalesce per § Guest-first link preview). Closing a multi-tab ephemeral
+window confirms once; crash or restart destroys orphaned ephemeral
+storage before any UI.
+
+Handing the device to another person is a separate affordance, not a
+Project window: **Hand this device to someone** opens an unassociated
+Guest (`projectId: null`, plain **Guest** label, no capture affordance,
+no Project surface reachable) over a neutral backdrop, with an explicit
+**End guest session** that returns to a neutral surface and visibly
+confirms that everything from the session was erased.
+
+Explicit capture from a Project-associated ephemeral window into a
+Project Thread (ADR-0024) produces ordinary, visible Project content; the
+receipt names the context kind, and no persistent Bookmark or sidecar
+arises from ephemeral activity. A Private window opened from a Protected
+Profile requires unlock and quiesces on every re-lock; a Guest window
+needs no unlock. Ephemeral existence, count, and content are
+browser-local — never DPPS fields, Project metadata, Runtime inputs,
+model context, exports, or sync state — and no agent or integration gains
+authority from an ephemeral context. The honest scope is "no browser
+session state is retained": downloads on disk, clipboard, printing,
+external-application launches, server-side records, and extension
+spanning storage outlive the context, and the product says so. Delivery
+is gated on the host proofs recorded in
+[RFC-0007](../rfcs/RFC-0007-project-scoped-ephemeral-browsing.md).
+
+### Guest-first link preview
+
+Link safety is two-stage, and the stages have different authority.
+**Stage 0 — navigation hazards** runs before routing resolution for every
+navigation source and is never suppressed by any rule, selection, or
+inheritance: externally delivered `javascript:` URLs are refused
+outright, external top-level `data:` navigations are refused, and a
+credential-bearing URL is refused with **Open without the embedded
+password** as the primary recovery (an explicit per-navigation proceed
+remains; nothing is remembered per-origin). The engine's Safe Browsing
+interstitial stays authoritative and is never routed around. There is no
+hazard allowlist: origin-to-space rules remain routing preferences, never
+a security surface.
+
+**Stage 1 — advisory diversion** applies only at the unruled tail of the
+resolution ladder: when a deterministic, browser-local advisory signal
+fires, the link opens in a **guest preview** — a Guest window with a
+preview bar — instead of the General-space-or-ask tail. The unknown page
+sees a stranger. The v1 signal families are platform safety verdicts,
+URL-shape heuristics (lookalike origins, link-text/destination mismatch,
+reviewed tracker-redirect patterns), source-class rules (a cross-origin
+navigation leaving a configured webmail/chat origin skips priority-3
+inheritance and proceeds to tail evaluation — saved rules still win, so
+ruled destinations never preview), and opt-in first-seen origin, which
+queries exactly one Profile and never a locked one. Signal-evaluation
+failure produces no verdict; Stage 1 fails open to today's behavior, and
+no model sits in the routing path.
+
+The escape contract governs Stage 1: every diversion is escapable in one
+action, explains itself (naming the signal that fired, with a consistent
+per-family icon), and can be turned off at the level that fired — origin,
+signal family, or the whole feature; single-navigation escape is
+stateless. Reading requires no decision: the page is loaded and readable,
+and the bar shows at most two visible actions — **Open in [destination]**
+(single click, fresh load through the ordinary tail, destination and
+reload named inline) — with rule creation ("Always open [origin] in
+[space]", space only), target choice, and settings in an overflow. **Keep
+browsing as guest** converts the window to an ordinary Guest window and
+lifts the preview restrictions (downloads, permission prompts, and
+external-protocol launches are blocked while in preview state).
+Consecutive previews from one source coalesce as tabs in one disclosed
+preview-session window. A saved rule targeting a locked space may offer
+guest preview as its neutral fallback. Durable residue is exactly rules
+the person created plus URL-free aggregate counters; there is no preview
+history, per-URL suppression store, or verdict log. Delivery is gated on
+the host spike and typed RoutePlan verdict extension recorded in
+[RFC-0008](../rfcs/RFC-0008-guest-first-safe-link-preview.md).
+
+### Profile-local Personas: several accounts in one space
+
+A **Persona** is a persistent, Profile-owned site-session identity: a
+separate store for cookies and origin-bound site storage inside one
+Profile, with a human name, icon, and color. Personas answer the job of
+being several signed-in accounts on one site at once — administer a tenant
+while seeing the customer view, compare owner/editor/viewer states,
+operate several client organizations — without the weight of a Profile or
+a false promise from a space.
+
+> Profiles own Personas; spaces consume them; tabs carry them.
+
+A Persona isolates website sessions only. History, bookmarks and the
+Profile Library, passwords and passkeys, extensions and their data,
+settings, certificates, policy, downloads, network identity, and browser
+fingerprint remain Profile-shared, and the product says exactly that:
+**separate website sessions** — never "anonymous," "unlinked," or a
+tracking-protection claim before RFC-0009's staged proof publishes. The
+Profile's ordinary store is the **Default session**, presented as
+**Default — {Profile name}**; people who never create a Persona see no new
+chrome.
+
+Tabs carry the selector. Every web tab has its Window's immutable
+`contextId` and an additional `personaId | null`; panes of one split may
+differ only at the Persona layer. Named spaces, Window containment, and
+routing are unchanged: the RoutePlan resolves one destination space first,
+then a subordinate session selection resolves within that space's backing
+Profile — explicit choice, else source-tab inheritance (unconditional for
+continuation flows: redirects, authentication pop-ups, every child tab),
+else a site preference for newly initiated navigations only, else the
+space default, else the Default session. An explicit "as" action always
+wins; an open page is never silently rebound — every Persona change is a
+fresh open. An ineligible space/Persona pair is non-executable and asks;
+nothing substitutes, copies, or reparents a session.
+
+The action grammar is **as**: New tab as…, Open link as…, Duplicate as…
+(a fresh navigation with its consequence stated), Reopen as…, and Compare
+as…. A **Cast** is a Profile-owned launcher recipe — an ordered Persona
+group that opens one launch-time URL in each member as a comparison
+layout; it stores no web state, and a role label such as "Admin" is the
+person's name for it, never a verified authorization fact. Persona
+identity stays legible at the point of action: persistent text-and-icon
+badges (never color alone), focus-follows-identity in splits, notification
+attribution that activates in the originating Persona, and an optional
+group-tabs-by-Persona lens whose membership is computed from `personaId`,
+never stored. A space holds presentation preferences only — pin, order,
+hide, default, ask-every-time — which never own a Persona or override
+resolution.
+
+Sessions never cross Profiles: no cookie, token, storage, credential, or
+login-state copy, including the later metadata-only Promote to Profile.
+The registry and stores are Browser-Core-local — never DPPS, Project
+metadata, Runtime input, model context, export, or sync state — and grant
+no agent authority. Guest has no Profile and therefore no Personas; v1
+mounts no Persona into Private windows. Dunton ships no pre-created
+Personas: creation templates suggest job-shaped names (Admin, Client A),
+and the Firefox/Zen activity set (Personal, Work, Banking, Shopping) maps
+to Profiles and the Default session instead. Wrong-account use is the
+product risk, so a sensitive-origin confirmation (a small static local
+origin-category list, enabled by default and user-editable) fires when the
+active Persona differs from the preferred one. Delivery is gated on the
+eight proofs recorded in
+[RFC-0009](../rfcs/RFC-0009-profile-local-personas.md) — Chromium
+storage-isolation conformance first — and none of this exists in Dunton
+for Chrome.
+
+### Direct-search bangs resolve before routing
+
+A **Dunton Bang** is an explicit local alias that expands omnibox input into a
+validated direct-search URL — `!wiki octopus` reaches Wikipedia's search
+directly instead of costing a general-search hop first.
+
+> The bang picks the URL; routing still picks the space.
+
+Resolution happens in Browser Core *before* RoutePlan computation, and its only
+authority is the destination URL. A bang never selects, infers, creates, or
+unlocks a Project, Profile, identity, named browsing space, View, Run, agent
+action, or capture. URL-shaped input wins before bang parsing, `!!` escapes to
+a literal bang search, and an unknown, malformed, or ambiguous bang falls back
+to ordinary default search rather than a near match or a substituted service.
+The single carve-out is the reserved session modifier `!as`, which selects a
+Persona after space and Profile routing have already resolved.
+
+Core routes ship as a pinned, checksum-verified, HTTPS-only, validated browser
+artefact rather than a live feed; a route that cannot be validated is not
+shipped. Favourites, custom routes, and disabled routes are Profile-local
+browser data on the same terms as bookmarks — never Project state, Steward or
+Run context, or shared across a team — and they surface as a small **My Bangs**
+shelf. Ranking may use explicit favourites and recency inside one Profile, and
+never browsing history, page content, or agent memory.
+
+Before navigating, omnibox completion shows a compact **Route Card** naming the
+service and external host, the unaltered query, and the route's source (core,
+favourite, or custom), with one-step actions to pin, disable, or search
+normally instead. The resolver makes no network request of its own: there is no
+Dunton proxy, redirect service, or query log, and resolving a bang creates no
+durable Project, Run, capture, or bang-specific history record.
+
+The accepted contract is
+[ADR-0026](../decisions/ADR-0026-browser-local-direct-search-bangs.md); delivery
+stays gated and unscheduled.
+
 ## Agent and integration boundary
 
 A Steward is Project-scoped, not a cross-space browser observer. It may read
@@ -273,6 +546,12 @@ Per-Profile network settings, if ever introduced, must be explicitly
 user-supplied, visibly active, and reviewed separately. They are not part of
 this feature's MVP.
 
+[Protected Profiles](#protected-profiles) do not relax this boundary. They
+protect against casual access to an unlocked device; they do not authorize
+anti-detection, identity masking, credential copying, proxy rotation, hidden
+telemetry, remote control, or any claim of concealment from the operating
+system, managed-device policy, websites, or the network.
+
 ## Browser-only requirements
 
 - Storage, permissions, extensions, downloads, history, cache, service workers,
@@ -293,14 +572,27 @@ this feature's MVP.
 - BrowserHost proof against a real host is required for persistent-context
   fidelity, immutable Window containment, Profile-loss quiescence, Glance
   closure, and actual extension isolation.
+- Protected Profile lock, hide, unlock, and re-lock are Browser-Core-local,
+  Profile-scoped, and device-local; a locked Profile renders no protected
+  page, title, tab count, thumbnail, suggestion, or capture provenance on any
+  browser-owned surface, and the host proof covers sleep, external displays,
+  crash recovery, pop-ups, media, restart, Profile unavailability, and
+  multiple Windows.
+- Device authentication wraps a real per-Profile key where the host allows;
+  otherwise the lock is labelled an interaction gate, not protection at rest.
+- Bang resolution runs in Browser Core before RoutePlan computation, produces a
+  validated HTTPS URL or ordinary search, makes no resolver network call, and
+  reserves no Dunton command namespace.
 
 ## Dunton for Chrome boundary
 
 Dunton for Chrome may remember a Project per Chrome window, display a proposed
 route, and open a person-selected target where Chrome permits. It must not claim
-native named-space containment, pre-navigation routing, Profile/container
-isolation, default-browser handoff, Profile import, or Window Glance behavior.
-Those capabilities remain Dunton Browser-only.
+native named-space containment, pre-navigation routing, direct-search bang
+resolution, Profile/container
+isolation, Protected Profile lock or hide, default-browser handoff, Profile
+import, or Window Glance behavior. Those capabilities remain Dunton
+Browser-only.
 
 ## Acceptance criteria
 
@@ -323,6 +615,16 @@ Those capabilities remain Dunton Browser-only.
   same-Profile space without an explicit target and normal lease.
 - The extension's feature list and UI do not imply browser-only isolation or
   default-browser control.
+- A locked Protected Profile shows its label and lock state but no protected
+  content before authentication; a hidden Protected Profile is discoverable
+  only through the always-present Hidden spaces row, which discloses nothing
+  until authentication succeeds.
+- Every Window of a Protected Profile locks and unlocks together; a capture
+  from a protected space into a Project Thread is visibly ordinary Project
+  content with redacted browser provenance.
+- A resolved bang explains itself in two lines from two stages — the destination
+  URL it built, and the existing routing rationale for the space chosen — and a
+  bang can never change which Profile, space, or Project a navigation lands in.
 
 ## Delivery sequence
 
@@ -336,6 +638,12 @@ Those capabilities remain Dunton Browser-only.
    migration/import.
 4. **Scoped automation:** disposable Run contexts, named source/leased target,
    capability-scoped local integration, and audit/revocation controls.
+5. **Protected Profiles (gated, unscheduled):** visible Locked first; Hidden
+   and locked only after the RFC-0004 threat model, key proof, surface-leak
+   audit, host lifecycle proof, and comprehension research have run.
+6. **Direct-search bangs (gated, unscheduled):** a reviewed core catalogue,
+   Profile-local routes, and Route Card disclosure only after the RFC-0006
+   product, routing/state, and catalogue/privacy gates have run.
 
 ## Sources
 
@@ -347,3 +655,11 @@ Those capabilities remain Dunton Browser-only.
 - [Donut MCP documentation](https://donutbrowser.com/docs/mcp/) — low-friction
   local integration as a pattern, adapted here with Dunton's stricter
   capability model.
+- [RFC-0004: Protected Profiles and Hidden Browsing Spaces](../rfcs/RFC-0004-protected-profiles-and-hidden-browsing-spaces.md)
+  and its [research note](../research/2026-08-19-ios-hidden-apps-and-protected-browser-profiles.md)
+  — iOS lock/hide model, Safari Locked Private Browsing, Safari and Chrome
+  Profile behavior, and the Protected Profile boundary accepted 2026-08-19.
+- [RFC-0006: Dunton Bangs](../rfcs/RFC-0006-dunton-bangs.md), its
+  [research note](../research/2026-08-20-helium-duckduckgo-and-dunton-bangs.md),
+  and [ADR-0026](../decisions/ADR-0026-browser-local-direct-search-bangs.md) —
+  local direct-search resolution before RoutePlan, accepted 2026-08-20.

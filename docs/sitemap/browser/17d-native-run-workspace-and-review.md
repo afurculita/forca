@@ -55,6 +55,10 @@ bounded Run with explicit context, grant, and review.
 - **Scoped composer** — says which Project and which selected Resources are in
   scope. It may offer a future conversational interaction, but opening it
   reads no current page or Profile data and does not execute a model request.
+  Its chip row of selected Resources is a distinct list from the Project
+  rail's durable holdings ([17](17-project-workbench-copilot.md)) — the rail
+  shows what the Project **has**, the chip row shows exactly what the model
+  **gets**, and the two are never styled alike.
 - **Command-box handoff** — a command can supply its person-authored question
   and explicitly selected candidates, then hands off here before execution.
   Local command retrieval and an unsubmitted change draft are not a Run; a
@@ -94,7 +98,11 @@ bounded Run with explicit context, grant, and review.
   Knowledge; no generated claim becomes accepted memory on completion.
 - **Browser action request** — exceptional. It opens the lease flow rather than
   adding a browser tool to the conversation. Denial, expiry, or revocation
-  leaves the human Profile inaccessible.
+  leaves the human Profile inaccessible. This is the concrete browser-side
+  shape of ADR-0024's Tier-2 Run when it needs browser functionality: Tier 2
+  becomes exactly a [Browser lease grant](51-browser-lease-grant.md) — named
+  space, Profile, target, duration — never a hidden capability folded into
+  the conversation.
 
 ## Boundaries
 

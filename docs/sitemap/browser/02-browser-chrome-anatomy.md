@@ -146,4 +146,4 @@ See [_challenges.md](_challenges.md).
 - [Central Project workbench](17-project-workbench-copilot.md)
 - [Knowledge-aware command box](07-knowledge-aware-command-box.md)
 - [Project switcher](10-project-switcher.md)
-- [Browsing spaces and Profile management](11-profile-switcher.md)
+- [Browsing spaces and Profile management](11-browsing-spaces-and-profile-management.md)

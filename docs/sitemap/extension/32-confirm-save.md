@@ -15,6 +15,10 @@ creates a Project synthesis artifact with Run and Resource provenance. The
 executor/provider never writes the Project, and this flow makes no external
 write.
 
+This save is the "one action" in [36](36-project-review-page.md)'s
+review-packet anatomy — evidence review happens upstream, in 31/36, never
+here.
+
 ## State contract
 
 | State | Trigger and visible state | Preserved data | Actions and recovery | Owner | Accessibility |

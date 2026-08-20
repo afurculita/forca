@@ -53,7 +53,7 @@ permissions do not feel ordinary, no routing model will rescue the product.
 3. [04 — Ordinary browsing quality](04-ordinary-browsing-quality.md)
 4. [03 — New Tab Project Home](03-new-tab-project-home.md)
 5. [10 — Project switcher](10-project-switcher.md)
-6. [11 — Browsing spaces and Profile management](11-profile-switcher.md)
+6. [11 — Browsing spaces and Profile management](11-browsing-spaces-and-profile-management.md)
 7. [12 — Create a Profile](12-create-profile.md)
 8. [14 — Working Set restore](14-working-set-restore.md)
 9. [15 — Splits and layout](15-splits-and-layout.md)

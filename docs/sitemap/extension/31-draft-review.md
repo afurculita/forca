@@ -45,6 +45,9 @@ open it as a Project page, discard it, or explicitly begin a new Run.
   future observed Herdr session cannot supply raw output, a transcript, a
   reviewable draft, or a result-ready claim; a person must use a separately
   specified explicit capture path before selected material can enter a Project.
+- The Ready draft above is a review packet in [36](36-project-review-page.md)'s
+  anatomy: its citations are the evidence, and confirm-save/discard is its
+  one action, rendered before any transcript.
 
 ## Cross-references
 

@@ -64,7 +64,7 @@ behavior generalized to durable Projects — and the place where "instant" and
 ## Boundaries
 
 Project switching is not Profile switching. The secondary
-[Browsing spaces and Profile management](11-profile-switcher.md) surface
+[Browsing spaces and Profile management](11-browsing-spaces-and-profile-management.md) surface
 launches a space or manages a Profile; it cannot mutate the current Window's
 Profile. A switch never creates a Profile or a saved space-binding rule as a
 side effect, and never copies a session. A named space organizes Windows but
@@ -134,6 +134,6 @@ See [_challenges.md](_challenges.md).
 
 - [state contract](state-contract.md)
 - [13 — Project activation and named browsing spaces](13-project-activation-and-browser-context.md)
-- [11 — Browsing spaces and Profile management](11-profile-switcher.md)
+- [11 — Browsing spaces and Profile management](11-browsing-spaces-and-profile-management.md)
 - [23 — Cross-Profile announcement and undo](23-cross-profile-announcement-and-undo.md)
 - [Project switcher](../../product/01-workspace-switcher.md)

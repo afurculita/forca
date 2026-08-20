@@ -42,7 +42,8 @@ requires.
 | `browsing_space` | Browser-chrome projection of one persistent, Profile-backed Context: named Project space or named General space, opaque local Context handle, backing-Profile label, and lifecycle (`usable`, `unavailable`, `retired`, or deleted). It is browser-local, not DPPS or implicit model context. Spaces organize Windows and inherit their Profile's state; they do not isolate it. |
 | `window` | A Browser Window has one immutable `contextId` for its lifetime. `activeWindowId` is the sole active browser-location source; Context, backing Profile, and Project are derived from it. |
 | `view` | A device-local tab, split/pane, or Glance presented by a Window. It has its parent Window's exact Context; a Window cannot mix spaces. Never canonical work state and never portable. |
-| `route_plan` | Destination `contextId` + placement + rationale + tier (1–7). Every executable human plan has a non-null persistent named-space `contextId`; a Run plan has a non-null restricted/disposable Context and names its originating human space. Project/Profile are derived from the Context. Resolver-selected, unchosen destinations explain themselves; deliberate exactly labelled targets are silent. |
+| `persona` | Profile-owned Persona registry entries (name, icon, color, `persistent: true`) plus each web tab's `personaId \| null` session selector; `null` is the Default session, presented as **Default — {Profile name}**. A tab's Persona must belong to the Window's backing Profile; a Persona is a subordinate session selector isolating website sessions only, never a Context, space, or identity boundary. Gated on RFC-0009's host proofs. |
+| `route_plan` | Destination `contextId` + placement + rationale + tier (1–7). Every executable human plan has a non-null `contextId` that is a persistent named space or a declared ephemeral Context (Private/Guest, including a guest preview per RFC-0008); a Run plan has a non-null restricted/disposable Context and names its originating human space. Project/Profile are derived from the Context. A Stage 0 hazard refusal produces no executable plan; a Stage 1 advisory verdict and its signal evidence ride the plan. Resolver-selected, unchosen destinations explain themselves; deliberate exactly labelled targets are silent. A resolved human plan may also carry a subordinate `BrowserSessionSelection` — `personaId` plus its source — resolved after the destination space within its backing Profile (RFC-0009, gated). |
 | `placement` | `normal`, `split`, `inline-glance`, `window-glance`, or `scratch`. |
 | `route_rule` | `none`, `active`, `paused`, `unavailable`, or `retired`, with origin/path scope, opaque target `contextId`, placement, and provenance: `user-created` or `accepted-correction`. A Steward may propose a named-space choice; it can never create a rule. |
 | `resource_or_set` | The selected Resource(s) or Working Set, count and safe summary only. A live tab is not durable data. |
@@ -61,7 +62,12 @@ requires.
   with a non-null `projectId`. A **General space** is the same kind of Context
   with `projectId: null`. Disposable, restricted, and off-the-record Contexts
   are never named human spaces, defaults, re-entry targets, or archive-restore
-  targets.
+  targets. A human Window may instead be bound to a declared ephemeral
+  Context — **Private** (`profile-backed`, `persistent: false`; one per
+  backing Profile) or **Guest** (`disposable`; fresh per action,
+  preview-session coalescing excepted) — which may carry `projectId` as an
+  organizational association only and is destroyed, never restored
+  (RFC-0007/RFC-0008).
 - A space is 1:1 with Context and 1:N with Windows and Views. A Browser Window
   has exactly one `contextId` for its lifetime; each of its tabs, panes, splits,
   and Inline Glances has that same Context. Cross-space comparison therefore
@@ -73,6 +79,13 @@ requires.
   cache, service workers, session restore, and policy. Browser chrome renders
   the backing Profile alongside every named-space label; no UI implies that
   spaces partition Profile state.
+- A web tab may carry `personaId` for a Persona owned by the Window's
+  backing Profile (RFC-0009, gated): an isolated site-session store inside
+  the Profile, with everything else Profile-shared. Mixed-Persona tabs and
+  splits are legal inside one Window; the Window's Context never changes,
+  and a Persona change is always a fresh open — never a silent rebind of a
+  live renderer. The Persona registry and stores are Browser-Core-local
+  and are destroyed with their Profile.
 - `activeWindowId` is authoritative. Browser Core derives active Context,
   Profile, and Project from it rather than storing independently mutable
   `activeProfile`, `activeProjectId`, or `activeContextId` state.
@@ -215,7 +228,7 @@ explicit user action OR incoming link / OS / protocol event
 | Provider conversations | A provider Project is explicitly linked, imported as a new Dunton Project, or left unbound; a Thread is listed, opened, focused, closed, reopened, or shown as reference-only/unavailable. Closing a tab never changes the Thread. No state claims bidirectional sync unless a supported adapter has made its capabilities and conflict semantics explicit. |
 | Provisional | A Glance resolves one Context before navigation. Inline Glance inherits its source View's exact Context; a Window Glance is a Window bound to the target Context. Promotion is same-space only; cross-space work opens a fresh View. Archive restoration uses its exact Context or asks, never silently re-homes. Nothing becomes a Resource because a Glance opened. |
 | Lease | `requested` names Project, originating named space, Run, capability scope, restricted/disposable target, and duration. `active` is visible and revocable at any moment. Expiry and revocation are indistinguishable in their safety result. Cookies, Profile storage, raw credentials, and a DevTools endpoint are never in scope. |
-| Isolation | Storage, permissions, extensions, downloads, history, cache, service workers, and session-restore state stay separated by Profile in every surface that displays them. Spaces on the same Profile share them; no surface aggregates them across Profiles. |
+| Isolation | Storage, permissions, extensions, downloads, history, cache, service workers, and session-restore state stay separated by Profile in every surface that displays them. Spaces on the same Profile share them; no surface aggregates them across Profiles. Within one Profile, a Persona separates website sessions and origin-bound site storage only (RFC-0009, gated); every surface showing Persona state names what stays Profile-shared. |
 | Accessibility | Semantic controls and visible labels; never status by color alone. Move focus into a newly opened surface, trap focus only for a modal identity or recovery decision, announce meaningful completion or failure once, support Escape and cancel consistently, and return focus to the invoking control. Respect zoom, narrow displays, and reduced motion. |
 
 ## Explicitly out of contract

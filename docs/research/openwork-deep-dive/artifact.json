@@ -1,0 +1,594 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "OpenWork Inside a Browser",
+    "description": "How OpenWork uses OpenCode, what OpenWork adds around the engine, and how Dunton can deliver the same work capability without replacing the browser people already know.",
+    "generatedAt": "2026-08-20T13:59:26+03:00",
+    "cards": [],
+    "charts": [
+      {
+        "id": "maturity_chart",
+        "title": "Audited capabilities by maturity",
+        "subtitle": "Count of 73 inventoried capabilities; related labels were normalized into eight buckets.",
+        "headerMarkdown": "## OpenWork is broad, but not all of the breadth is equally mature\n\nThirty capabilities are officially live or documented as available; another fifteen are visible in the implementation or development surface. Twenty-two sit in Building or Next.",
+        "type": "bar",
+        "dataset": "maturity_summary",
+        "sourceId": "maturity_summary_sql",
+        "encodings": {
+          "x": { "field": "bucket", "type": "nominal", "label": "Maturity bucket" },
+          "y": { "field": "capabilities", "type": "quantitative", "label": "Capabilities" },
+          "tooltip": [
+            { "field": "capabilities", "type": "quantitative", "label": "Capabilities" },
+            { "field": "share", "type": "quantitative", "label": "Share of inventory", "format": "percent" },
+            { "field": "definition", "type": "nominal", "label": "Definition" }
+          ]
+        },
+        "settings": { "orientation": "horizontal" }
+      }
+    ],
+    "tables": [
+      {
+        "id": "responsibility_split",
+        "title": "OpenCode versus OpenWork responsibility split",
+        "subtitle": "OpenCode supplies the agent engine; OpenWork supplies the product, governance, distribution, and team layers.",
+        "headerMarkdown": "## The decisive boundary\n\nOpenWork is not a second agent engine. It wraps a pinned OpenCode process and SDK with a much larger product system.",
+        "dataset": "responsibility_split",
+        "source": {
+          "query": {
+            "engine": "sqlite",
+            "sql": "SELECT json_extract(value, '$.area') AS area, json_extract(value, '$.opencode') AS opencode, json_extract(value, '$.openwork') AS openwork, json_extract(value, '$.dunton') AS dunton FROM json_each(CAST(readfile('artifact.json') AS TEXT), '$.snapshot.datasets.responsibility_split');",
+            "description": "Reads the reviewed OpenCode/OpenWork/Dunton responsibility rows from the canonical artifact snapshot.",
+            "executed_at": "2026-08-20T13:42:44+03:00"
+          }
+        },
+        "columns": [
+          { "field": "area", "label": "Area", "type": "text" },
+          { "field": "opencode", "label": "OpenCode owns", "type": "text" },
+          { "field": "openwork", "label": "OpenWork adds", "type": "text" },
+          { "field": "dunton", "label": "Dunton decision", "type": "text" }
+        ]
+      },
+      {
+        "id": "integration_details",
+        "title": "How OpenWork integrates OpenCode",
+        "subtitle": "Observed in the OpenWork dev source at commit 77b80bd2.",
+        "headerMarkdown": "## How the integration actually works\n\nThe desktop shell, OpenWork server, OpenCode child process, SDK client, event stream, and semantic UI bridge form one coordinated runtime.",
+        "dataset": "integration_details",
+        "source": {
+          "query": {
+            "engine": "sqlite",
+            "sql": "SELECT json_extract(value, '$.layer') AS layer, json_extract(value, '$.mechanism') AS mechanism, json_extract(value, '$.why') AS why, json_extract(value, '$.dunton_lesson') AS dunton_lesson FROM json_each(CAST(readfile('artifact.json') AS TEXT), '$.snapshot.datasets.integration_details');",
+            "description": "Reads the reviewed OpenWork/OpenCode integration findings from the canonical artifact snapshot.",
+            "executed_at": "2026-08-20T13:42:44+03:00"
+          }
+        },
+        "columns": [
+          { "field": "layer", "label": "Layer", "type": "text" },
+          { "field": "mechanism", "label": "Mechanism", "type": "text" },
+          { "field": "why", "label": "Why it matters", "type": "text" },
+          { "field": "dunton_lesson", "label": "Dunton lesson", "type": "text" }
+        ]
+      },
+      {
+        "id": "feature_inventory",
+        "title": "OpenWork capability inventory",
+        "subtitle": "Roadmap status is kept separate from features merely visible in source or marked preview.",
+        "headerMarkdown": "## Extensive feature inventory\n\nThis is the capability envelope Dunton can learn from. **Live** does not mean Dunton should copy the interface; it means users can expect the outcome.",
+        "dataset": "feature_inventory",
+        "source": {
+          "query": {
+            "engine": "sqlite",
+            "sql": "SELECT json_extract(value, '$.group') AS feature_group, json_extract(value, '$.capability') AS capability, json_extract(value, '$.outcome') AS outcome, json_extract(value, '$.maturity') AS maturity, json_extract(value, '$.evidence') AS evidence FROM json_each(CAST(readfile('artifact.json') AS TEXT), '$.snapshot.datasets.feature_inventory');",
+            "description": "Reads the 73-row audited capability inventory from the canonical artifact snapshot; underlying evidence is linked in the report and source inventory.",
+            "executed_at": "2026-08-20T13:42:44+03:00"
+          }
+        },
+        "columns": [
+          { "field": "group", "label": "Group", "type": "text" },
+          { "field": "capability", "label": "Capability", "type": "text" },
+          { "field": "outcome", "label": "User outcome", "type": "text" },
+          { "field": "maturity", "label": "Maturity", "type": "text" },
+          { "field": "evidence", "label": "Evidence", "type": "text" }
+        ]
+      },
+      {
+        "id": "browser_primitives",
+        "title": "Translate work into familiar browser primitives",
+        "subtitle": "Dunton supports a complete agent workspace without imposing it on people who only want to browse.",
+        "headerMarkdown": "## The browser-native interaction model\n\nBrowse Mode uses the full window like a conventional browser. Assist and Workbench modes appear only after an explicit action and can collapse completely.",
+        "dataset": "browser_primitives",
+        "source": {
+          "query": {
+            "engine": "sqlite",
+            "sql": "SELECT json_extract(value, '$.primitive') AS primitive, json_extract(value, '$.dunton_use') AS dunton_use, json_extract(value, '$.guardrail') AS guardrail FROM json_each(CAST(readfile('artifact.json') AS TEXT), '$.snapshot.datasets.browser_primitives');",
+            "description": "Reads the reviewed browser-native interaction recommendations from the canonical artifact snapshot.",
+            "executed_at": "2026-08-20T13:42:44+03:00"
+          }
+        },
+        "columns": [
+          { "field": "primitive", "label": "Familiar primitive", "type": "text" },
+          { "field": "dunton_use", "label": "Dunton use", "type": "text" },
+          { "field": "guardrail", "label": "Guardrail", "type": "text" }
+        ]
+      },
+      {
+        "id": "capability_mapping",
+        "title": "OpenWork-equivalent capability mapping",
+        "subtitle": "A browser surface, runtime owner, and permission boundary for each major capability.",
+        "headerMarkdown": "## Build the capability envelope inside the browser frame\n\nThe UI is browser-native; powerful execution remains in the Dunton Runtime behind typed, revocable grants.",
+        "dataset": "capability_mapping",
+        "source": {
+          "query": {
+            "engine": "sqlite",
+            "sql": "SELECT json_extract(value, '$.capability') AS capability, json_extract(value, '$.surface') AS surface, json_extract(value, '$.owner') AS owner, json_extract(value, '$.boundary') AS boundary, json_extract(value, '$.phase') AS phase FROM json_each(CAST(readfile('artifact.json') AS TEXT), '$.snapshot.datasets.capability_mapping');",
+            "description": "Reads the reviewed Dunton capability-to-browser mapping from the canonical artifact snapshot.",
+            "executed_at": "2026-08-20T13:42:44+03:00"
+          }
+        },
+        "columns": [
+          { "field": "capability", "label": "Capability", "type": "text" },
+          { "field": "surface", "label": "Browser surface", "type": "text" },
+          { "field": "owner", "label": "Runtime owner", "type": "text" },
+          { "field": "boundary", "label": "Permission boundary", "type": "text" },
+          { "field": "phase", "label": "Phase", "type": "text" }
+        ]
+      },
+      {
+        "id": "delivery_phases",
+        "title": "Recommended delivery sequence",
+        "subtitle": "Prove value and trust before broad automation or enterprise scope.",
+        "headerMarkdown": "## A practical route from browser to working browser\n\nEach phase produces a usable product slice and preserves the option to replace OpenCode later.",
+        "dataset": "delivery_phases",
+        "source": {
+          "query": {
+            "engine": "sqlite",
+            "sql": "SELECT json_extract(value, '$.phase') AS phase, json_extract(value, '$.ship') AS ship, json_extract(value, '$.proof') AS proof, json_extract(value, '$.excluded') AS excluded FROM json_each(CAST(readfile('artifact.json') AS TEXT), '$.snapshot.datasets.delivery_phases');",
+            "description": "Reads the recommended Dunton delivery sequence from the canonical artifact snapshot.",
+            "executed_at": "2026-08-20T13:42:44+03:00"
+          }
+        },
+        "columns": [
+          { "field": "phase", "label": "Phase", "type": "text" },
+          { "field": "ship", "label": "What ships", "type": "text" },
+          { "field": "proof", "label": "What it proves", "type": "text" },
+          { "field": "excluded", "label": "Explicitly excluded", "type": "text" }
+        ]
+      },
+      {
+        "id": "risks",
+        "title": "Critical risks and mitigations",
+        "subtitle": "The browser context is an advantage only if it is not converted into ambient agent authority.",
+        "headerMarkdown": "## Risks that should shape the architecture now",
+        "dataset": "risks",
+        "source": {
+          "query": {
+            "engine": "sqlite",
+            "sql": "SELECT json_extract(value, '$.risk') AS risk, json_extract(value, '$.failure') AS failure, json_extract(value, '$.mitigation') AS mitigation FROM json_each(CAST(readfile('artifact.json') AS TEXT), '$.snapshot.datasets.risks');",
+            "description": "Reads the reviewed risk register from the canonical artifact snapshot.",
+            "executed_at": "2026-08-20T13:42:44+03:00"
+          }
+        },
+        "columns": [
+          { "field": "risk", "label": "Risk", "type": "text" },
+          { "field": "failure", "label": "Failure mode", "type": "text" },
+          { "field": "mitigation", "label": "Mitigation", "type": "text" }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "maturity_summary_sql",
+        "label": "Normalized capability-maturity summary",
+        "path": "artifact.json#snapshot.datasets.maturity_summary"
+      },
+      {
+        "id": "openwork_repo_snapshot",
+        "label": "OpenWork source snapshot (commit 77b80bd2)",
+        "href": "https://github.com/different-ai/openwork/tree/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d"
+      },
+      {
+        "id": "openwork_readme",
+        "label": "OpenWork README",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/README.md"
+      },
+      {
+        "id": "openwork_roadmap",
+        "label": "OpenWork roadmap (August 2026)",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/packages/docs/roadmap.mdx"
+      },
+      {
+        "id": "managed_opencode",
+        "label": "Managed OpenCode process",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/apps/server/src/managed-opencode.ts#L147-L233"
+      },
+      {
+        "id": "embedded_runtime",
+        "label": "Embedded OpenWork/OpenCode runtime",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/apps/server/src/embedded.ts#L177-L300"
+      },
+      {
+        "id": "runtime_config",
+        "label": "OpenWork runtime config and OpenCode plugins",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/apps/server/src/openwork-runtime-config.ts#L1-L138"
+      },
+      {
+        "id": "opencode_client",
+        "label": "OpenWork OpenCode SDK client",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/apps/app/src/app/lib/opencode.ts#L353-L484"
+      },
+      {
+        "id": "semantic_affordances",
+        "label": "OpenWork semantic UI affordance contract",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/packages/types/src/openwork-affordance.ts#L1-L89"
+      },
+      {
+        "id": "browser_panel",
+        "label": "OpenWork built-in browser and CDP bridge",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/apps/desktop/electron/browser-panel.mjs#L1-L165"
+      },
+      {
+        "id": "browser_docs",
+        "label": "OpenWork browser-control documentation",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/packages/docs/start-here/do-work-with-it/control-the-browser.mdx"
+      },
+      {
+        "id": "extension_docs",
+        "label": "OpenWork connectors, skills, and plugins documentation",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/packages/docs/start-here/do-work-with-it/skills-plugins-and-mcp.mdx"
+      },
+      {
+        "id": "memory_docs",
+        "label": "OpenWork cross-chat memory documentation",
+        "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/packages/docs/start-here/do-work-with-it/cross-chat-memory.mdx"
+      },
+      {
+        "id": "opencode_server",
+        "label": "OpenCode server documentation",
+        "href": "https://opencode.ai/docs/server"
+      },
+      {
+        "id": "opencode_tools",
+        "label": "OpenCode tools and permissions documentation",
+        "href": "https://opencode.ai/docs/tools"
+      },
+      {
+        "id": "opencode_license",
+        "label": "OpenCode MIT license",
+        "href": "https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "title",
+        "type": "markdown",
+        "body": "# OpenWork Inside a Browser"
+      },
+      {
+        "id": "deck",
+        "type": "markdown",
+        "body": "**How OpenWork uses OpenCode, what OpenWork has built around it, and how Dunton can deliver the same work capability without moving people into an unfamiliar agent workspace.**\n\nResearch snapshot: OpenWork `dev` commit `77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d`, inspected 20 August 2026."
+      },
+      {
+        "id": "executive_summary",
+        "type": "markdown",
+        "body": "## Executive Summary\n\n**The central finding:** OpenWork is a capable product shell and control plane around OpenCode. OpenCode performs the agent loop—models, sessions, messages, tool calls, commands, files, questions, and permissions. OpenWork turns that engine into a usable product with workspace management, desktop and web surfaces, artifacts, a visible browser, extensions, skills, MCP connections, automations, cloud policy, teams, and capability distribution.\n\n**The Dunton opportunity:** build an equally complete agent workspace, but make browsing a native, coequal mode rather than a panel inside that workspace. A person who opens Dunton to browse should receive the whole content area, familiar browser behavior, and no permanent chat, project rail, prompt box, or agent status. When they choose to work with the agent, Dunton can expand into a serious Workbench with Projects, Threads, Runs, files, Artifacts, automations, and review surfaces—while web pages still behave like real browser tabs.\n\n**The safest fast route:** reuse OpenCode as a version-pinned, replaceable worker behind a Dunton Agent Gateway. Build the Dunton-specific value in this adaptive product layer: zero-burden Browse Mode, lightweight Assist Mode, full Workbench Mode, Projects, selected sources, split view, Artifacts, reviewed changes, browser leases, Run Grants, credential and egress brokers, action receipts, and recovery. Do not make OpenCode sessions the canonical Project model, and do not let OpenCode’s own tool permission system be the final security boundary.\n\n**First wedge:** selected browser tabs plus one local file → a cited, read-only Report Artifact. Then add drafting. Only after trust and review are proven should Dunton submit forms, send messages, or schedule unattended work."
+      },
+      {
+        "id": "mental_model",
+        "type": "markdown",
+        "body": "## The product in one line\n\n> **A complete agent workspace that disappears completely when you only want a browser.**\n\nThe normal progression remains: **browse normally → collect useful context into a Project → delegate a bounded Run → review → commit or discard**. Dunton should reproduce OpenWork’s capability envelope and support a serious workspace, but it should not force that workspace’s layout onto ordinary browsing. ‘Entirely in a browser-like app’ describes the user experience, not the process boundary: filesystem access, credentials, model processes, scheduling, and policy enforcement belong in a native Dunton Runtime, never in an ordinary webpage renderer."
+      },
+      {
+        "id": "adaptive_modes",
+        "type": "markdown",
+        "body": "## Three presentation modes, one continuous product\n\n1. **Browse Mode — zero agent footprint.** The page receives the full window. No permanent sidebar, chat, composer, project dashboard, or model requirement. The agent runtime may remain stopped until requested. A quiet Work button or shortcut is enough.\n2. **Assist Mode — lightweight and reversible.** A temporary side panel or split view handles a quick question, summary, capture, or draft. Closing it returns every pixel to the page without losing the Run.\n3. **Workbench Mode — the complete agent workspace.** Dunton may use the whole window for Projects, Threads, Runs, files, Artifacts, automations, Connections, history, and review. Browser tabs remain native objects and can sit beside the workbench in split view.\n\nThese are not separate applications. The same Project and Run can move between them. The user chooses how much workspace is visible; Dunton never chooses on their behalf merely because an agent exists."
+      },
+      {
+        "id": "architecture_overview",
+        "type": "markdown",
+        "body": "## OpenWork architecture at a glance\n\n1. **Electron desktop or browser-rendered React UI** — uses the OpenCode SDK client and subscribes to live server events.\n2. **OpenWork Server** — owns workspace mounts, product files, artifacts, automations, extensions, tokens, policies, Cloud/Den integration, and the managed OpenCode configuration and lifecycle.\n3. **Private OpenCode child process** — runs `opencode serve` on loopback and owns sessions, messages, model calls, commands, shell, files, tools, questions, and execution-permission events.\n4. **External capabilities** — model providers, MCP servers/connectors, and OpenWork’s semantic UI and browser tools are exposed through the engine boundary.\n\nOpenWork pins OpenCode (`v1.18.18` at this snapshot), starts it on loopback with generated basic-auth credentials, injects a managed configuration and plugins, then drives it through the official SDK and server event stream. The same React application can run in Electron or in a browser against a local OpenWork server. [Managed process](https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/apps/server/src/managed-opencode.ts#L147-L233) · [Embedded runtime](https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/apps/server/src/embedded.ts#L177-L300) · [Headless web mode](https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/README.md#headless-web-no-electron)"
+      },
+      { "id": "responsibility_split_block", "type": "table", "tableId": "responsibility_split" },
+      { "id": "integration_details_block", "type": "table", "tableId": "integration_details" },
+      {
+        "id": "permission_planes",
+        "type": "markdown",
+        "body": "## OpenWork already has two permission planes\n\n1. **OpenCode execution permission** decides whether a proposed tool call may run and emits the approval/question protocol consumed by the UI.\n2. **OpenWork product authorization** separately controls who may mutate files, skills, plugins, workspace roots, imports, and other OpenWork-managed state. Its server uses owner/collaborator/viewer scopes, approvals, conflict revisions, and audits.\n\nThis separation is a strong pattern, but a browser needs a third concern folded into the host policy layer: the identity and scope of the browsing target. Dunton must decide whether an action applies to a disposable work context, an exact logged-in tab, a connector API, or a local file—and must never treat these as interchangeable just because OpenCode approved a tool. [OpenCode approval UI](https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/apps/app/src/react-app/domains/session/sync/use-session-interactions.ts#L63-L158) · [OpenWork file authorization](https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/apps/server/src/routes/files.ts#L828-L905)"
+      },
+      {
+        "id": "semantic_ui",
+        "type": "markdown",
+        "body": "## A particularly reusable idea: semantic UI control\n\nOpenWork does not ask its agent to blindly click its own application chrome. It defines semantic **query**, **command**, and **guidance** affordances, including declared effects such as data read/write, navigation, layout change, dialog, and external action. Commands can carry an expected revision so stale actions are rejected. The OpenCode plugin exposes tools such as `openwork_context`, `openwork_query`, and `openwork_execute`; browser tools are reserved for external pages. [Affordance types](https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/packages/types/src/openwork-affordance.ts#L1-L89)\n\nDunton should reuse this principle for its privileged browser chrome: an agent may request `project.add_sources`, `split.open_review`, or `browser.lease_target`; it should never receive a magic pointer that can pixel-click arbitrary Dunton UI."
+      },
+      { "id": "maturity_chart_block", "type": "chart", "chartId": "maturity_chart" },
+      { "id": "feature_inventory_block", "type": "table", "tableId": "feature_inventory" },
+      {
+        "id": "inventory_reading",
+        "type": "markdown",
+        "body": "### How to read the inventory\n\nOpenWork’s August 2026 roadmap explicitly distinguishes **Live**, **Partial**, **Building**, **Next**, and **Exploring**. Rows marked **Observed in code** or **Preview** are implementation findings, not a claim of polished public availability. This matters: OpenWork’s breadth is impressive, but some of the most agentic system behavior—durable background work, authenticated multi-step runs, resumable approvals, retries, and full run history—is still being built or is only planned. [Roadmap](https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/packages/docs/roadmap.mdx)"
+      },
+      {
+        "id": "material_gaps",
+        "type": "markdown",
+        "body": "### What the feature list does not prove\n\n- The built-in browser is a controlled browser **inside OpenWork**, not silent access to a person’s ordinary signed-in Chrome profile.\n- Whole-computer control is a separate macOS preview; the shipping cross-platform surface is the embedded browser.\n- OpenWork has strong text, markdown, spreadsheet, HTML, image and PDF artifact handling, but this is not evidence of a full native Office replacement with high-fidelity DOCX/PowerPoint editing or real-time document collaboration.\n- Docker/microsandbox isolation is Partial; the normal desktop product often works directly in the selected host workspace.\n- Cross-chat memory is bounded transcript lookup. The newer Memory Bank is preview/development work, not one mature semantic-memory system.\n- Current schedules cover a narrower automation product than the future ‘Systems’ roadmap: generalized triggers, resumable approval checkpoints, and broad retry semantics are not all current.\n- Hosted web workspaces are still described as Alpha/Building in relevant surfaces, even though remote workspace connections are Live.\n- A clone of the full product crosses a license boundary: much of the local app/runtime is MIT, while `/ee` Cloud and enterprise code is FSL-1.1-MIT."
+      },
+      {
+        "id": "browser_inversion",
+        "type": "markdown",
+        "body": "## The browser inversion\n\nOpenWork inserts a sandboxed Electron `WebContentsView`, creates a persistent browser partition, opens a local remote-debugging port, resolves the exact CDP target, and gives that handle to an OpenCode browser plugin. That makes browser work visible inside a desktop agent app. [Browser implementation](https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/apps/desktop/electron/browser-panel.mjs#L1-L165)\n\nDunton starts from the other side: tabs, navigation, downloads, profiles, permissions, and page identity already exist. Its advantage is not ‘more CDP.’ Its advantage is a narrow native capability broker that can grant an exact tab or disposable work context for a bounded Run while keeping every other tab, cookie, password, and profile inaccessible."
+      },
+      { "id": "browser_primitives_block", "type": "table", "tableId": "browser_primitives" },
+      {
+        "id": "object_translation",
+        "type": "markdown",
+        "body": "## Translate the product model, too\n\n| OpenWork-shaped concept | Dunton translation |\n|---|---|\n| Workspace | **Project** plus one or more local named browsing spaces; a space is never an identity boundary. |\n| Agent session | **Thread** for continuity and a bounded **Run** for execution; neither replaces the Project. |\n| File workspace | Named **Project Roots** and a Project Vault mediated by the Runtime. |\n| Browser tool | Brokered semantic actions against a disposable work context or one exact leased target; never raw CDP. |\n| Tool approval | A **Run Grant**, plus a separate browser lease when browser authority is needed. |\n| Provider/model | Profile Connection → Project Binding → time-bounded Run Grant. |\n| Skill | Declarative Project Skill that may request capabilities but owns none. |\n| MCP server | Runtime-brokered Connection exposed only to the selected Project and Run. |\n| Generated file | Versioned **Artifact** with sources, producing Run, and receipt. |\n| Background agent | Scheduled bounded Runs, not an ambient always-authorized steward. |"
+      },
+      { "id": "capability_mapping_block", "type": "table", "tableId": "capability_mapping" },
+      {
+        "id": "office_workflows",
+        "type": "markdown",
+        "body": "## Office work should stay in its native web applications\n\nDunton should not rebuild Gmail, Google Docs, Sheets, Slack, Notion, a CRM, or a calendar. Keep them as ordinary tabs and add safe orchestration around them. Prefer service APIs or MCP for structured, reliable writes; use browser actions as the visible last mile when no suitable API exists.\n\n| Workflow | Browser-native Dunton flow |\n|---|---|\n| Research brief | Multi-select and capture source tabs → add one local file → read-only Run → cited Report Artifact → split source/report review. |\n| Email reply | Select exact message thread and sources → produce draft → preview recipients, body, and attachments → commit through API or exact leased tab. |\n| Schedule meeting | Select context → draft attendees, time, location, and description → preview calendar event → commit once. |\n| Update CRM | Lease exact account record or use an API Binding → show before/after fields → commit after review. |\n| Analyze spreadsheet | Select live Sheet tab and/or downloaded file → analysis Artifact plus optional patch → inspect diff → apply through API or exact leased tab. |\n| Prepare report or deck | Sources remain browser/file Resources; output is a versioned Artifact exportable to standard formats or projected into a connected service. |\n| Monitor a condition | Automation records source, interval, expiry, budget, and safe notification action; it cannot silently expand into a write workflow. |"
+      },
+      {
+        "id": "dunton_architecture",
+        "type": "markdown",
+        "body": "## Recommended Dunton architecture\n\n1. **Dunton Browser** — normal tabs, navigation, Profiles, spaces, downloads, plus privileged Project, Run, Artifact and Review tabs. Restricted work contexts and exact browser leases terminate at a typed BrowserHost boundary.\n2. **Dunton Runtime and Policy Broker** — owns the Project store, Roots, Vault, provenance, capability and credential brokers, consent, egress, audit, browser actions, MCP/connectors, scheduling, and recovery.\n3. **Agent Gateway** — presents one normalized Run protocol and routes work to a version-pinned OpenCode adapter initially, with Codex, Claude, local-model, or remote-worker adapters possible later.\n\nOpenCode is one replaceable executor. The adapter creates an OpenCode session only after a Dunton Run and Grant exist; exposes only selected sources, Roots, and per-Run tools; converts OpenCode events into normalized Run events; pauses when Dunton needs approval; and imports results as Artifacts, Change Sets, citations, and receipts. The OpenCode session ID remains adapter metadata, never canonical Project identity."
+      },
+      {
+        "id": "security_model",
+        "type": "markdown",
+        "body": "## The security model must be stricter than OpenCode’s default\n\nOpenCode documents that tools are available by default unless permissions are configured. That is appropriate for a developer agent running in a chosen directory, but insufficient for a browser that holds email, payments, identity sessions, passwords, history, and personal profiles. [OpenCode tools and permissions](https://opencode.ai/docs/tools)\n\nEvery Dunton Run should receive a signed, short-lived **Run Grant** containing: Project ID; exact captured sources; allowed folders; allowed origins and target tabs; enabled connectors and actions; expiry; model/provider; egress rules; and cost/time budget. A browser action requires a separate visible lease. Reading, navigating, filling, uploading, submitting, sending, publishing, and deleting are distinct authorities.\n\nPage content is always untrusted data, never an instruction. Credentials remain inside browser and credential brokers; raw secrets never reach the model. Consequential external actions follow **Draft → Preview → Commit**, and every action produces an attributable receipt."
+      },
+      { "id": "delivery_phases_block", "type": "table", "tableId": "delivery_phases" },
+      {
+        "id": "build_reuse_avoid",
+        "type": "markdown",
+        "body": "## Build, reuse, and avoid\n\n| Decision | Recommendation |\n|---|---|\n| Browser engine | Reuse Chromium and established browser conventions. |\n| Agent loop | Reuse OpenCode initially through a pinned adapter and contract tests. |\n| Model/tool ecosystem | Reuse provider SDKs, MCP, OAuth/OIDC, and SaaS APIs through Dunton brokers. |\n| Canonical project truth | Build Dunton’s portable Project model; never make an OpenCode/OpenWork session canonical. |\n| Adaptive workspace | Build Browse, Assist, and full Workbench presentations over the same Project/Run model; all agent UI must collapse completely in Browse Mode. |\n| Browser/project seam | Build the typed BrowserHost and Runtime contracts; this is a core differentiator. |\n| Security and consent | Build Run Grants, browser leases, egress review, credential isolation, receipts, and audit. Do not delegate authority to OpenCode. |\n| Office applications | Reuse the live web apps; build orchestration and safe writeback, not office-suite clones. |\n| Rich artifacts | Start with standard files and viewers; add native editing only for validated workflows. |\n| Browser automation | Build narrow semantic browser actions; never expose raw DevTools/CDP or a whole Profile to an executor. |\n| OpenWork code/UI | Learn from its architecture and complete workspace, but redesign the presentation around browser-native tabs and fully collapsible workspace chrome; do not copy enterprise code. |\n| Localhost web app | Fine for a prototype, not a production privilege boundary. |\n| Electron | Fine for a disposable interaction prototype, not Dunton’s long-term default-browser base. |"
+      },
+      { "id": "risks_block", "type": "table", "tableId": "risks" },
+      {
+        "id": "licensing_boundary",
+        "type": "markdown",
+        "body": "## Licensing boundary\n\nOpenCode is MIT-licensed, so Dunton can reuse and modify the engine subject to preserving its license notice. [OpenCode license](https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE)\n\nOpenWork’s repository is mixed: its root/open portions are MIT, while its `/ee` enterprise code uses the Functional Source License (FSL-1.1-MIT) and only converts to MIT after the stated delay. The fastest clean architecture is therefore to reuse OpenCode directly and independently implement Dunton’s product and control-plane layers. If any OpenWork code is copied, perform a path-by-path license review; do not assume the whole repository is immediately permissive. This is engineering guidance, not legal advice."
+      },
+      {
+        "id": "recommendations",
+        "type": "markdown",
+        "body": "## Recommended decisions now\n\n1. **Define Dunton as two coequal products in one shell:** a zero-burden browser and a complete agent workspace, connected by an optional lightweight Assist mode.\n2. **Make agent chrome consume zero permanent space in Browse Mode:** no forced rail, chat, composer, dashboard, or active model process.\n3. **Adopt OpenCode only behind an Agent Gateway** with a version pin, normalized events, recovery tests, and no canonical data ownership.\n4. **Build the trust seam first:** selected sources, Run Grants, browser leases, egress review, Draft → Preview → Commit, and receipts.\n5. **Ship the first three slices in order:** cited research report; reviewable draft from browser context; one consequential email or calendar action.\n6. **Keep powerful UI familiar:** source tabs on one side, Run/Artifact/Review on the other, with ordinary browser chrome visible.\n7. **Treat connectors and browser sessions as different authority:** a Gmail API token and a logged-in Gmail tab must never be interchangeable implicitly.\n8. **Defer marketplace, autonomous schedules, teams, and broad browser automation** until the read-only and reviewed-write loops prove trust and retention."
+      },
+      {
+        "id": "questions",
+        "type": "markdown",
+        "body": "## Questions to resolve in prototypes\n\n- Will users deliberately collect tabs into a Project before delegating, or do they prefer one-off tab selection?\n- Is a persistent quiet Project rail enough, or does Project switching belong mainly in the New Tab page and tab-group UI?\n- Which first consequential workflow has the best combination of frequency, reversible action, and strong API support: email draft/send, calendar scheduling, or CRM update?\n- Can OpenCode be constrained cleanly enough through a broker, or does Dunton need a smaller custom execution loop sooner?\n- How should a user distinguish a normal tab, a captured snapshot, a disposable work tab, and a leased logged-in tab at a glance?\n- What is the minimum receipt that makes users confident enough to allow repeated or scheduled Runs?"
+      },
+      {
+        "id": "method_caveats",
+        "type": "markdown",
+        "body": "## Method, assumptions, and caveats\n\nThis review inspected OpenWork’s current `dev` branch at commit `77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d`, its August 2026 roadmap and user documentation, plus OpenCode’s official server, tools, and license documentation. Code-level findings describe the observed implementation at that commit; they are not promises of public stability. Roadmap labels are OpenWork’s own.\n\nThe Dunton mapping is a product and architecture recommendation, not a claim that these features already exist in Dunton. Timelines are intentionally omitted because Chromium integration, secure browser automation, code signing, updater operations, and cross-platform testing require separate estimation."
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-08-20T13:42:44+03:00",
+    "status": "ready",
+    "datasets": {
+      "maturity_summary": [
+        { "bucket": "Live / available", "capabilities": 30, "share": 0.411, "definition": "Officially Live or documented as currently available" },
+        { "bucket": "Observed / development", "capabilities": 15, "share": 0.205, "definition": "Visible in source or development mode; not necessarily a public maturity promise" },
+        { "bucket": "Building", "capabilities": 10, "share": 0.137, "definition": "Active work on the official roadmap" },
+        { "bucket": "Next", "capabilities": 10, "share": 0.137, "definition": "Next product horizon, not current" },
+        { "bucket": "Preview", "capabilities": 3, "share": 0.041, "definition": "User-visible or built-in preview" },
+        { "bucket": "Partial", "capabilities": 2, "share": 0.027, "definition": "Available with explicit limitations" },
+        { "bucket": "Exploring", "capabilities": 2, "share": 0.027, "definition": "Direction under exploration, not a commitment" },
+        { "bucket": "Not current", "capabilities": 1, "share": 0.014, "definition": "Explicitly outside the present feature scope" }
+      ],
+      "responsibility_split": [
+        { "area": "Agent loop", "opencode": "Model calls, sessions, messages, tool invocation, commands, questions, permissions", "openwork": "Product prompts, agent defaults, lifecycle management, UI state and notifications", "dunton": "Reuse behind Agent Gateway; normalize all events" },
+        { "area": "Files and shell", "opencode": "File search/read/write and shell/command tools", "openwork": "Workspace mounts, authorization, artifacts, previews, editing, remote roots", "dunton": "Expose only approved Roots and selected files through a broker" },
+        { "area": "Providers", "opencode": "Provider/model protocol and selection", "openwork": "Settings, managed inference, organization policy, local Ollama extension", "dunton": "Connection → Project Binding → short-lived Run Grant" },
+        { "area": "Tool permissions", "opencode": "Allow/ask/deny rules and permission events", "openwork": "Approval UI and organization settings", "dunton": "Use Dunton Policy Broker as final authority; OpenCode rules are defense in depth" },
+        { "area": "Extensibility", "opencode": "Plugins, commands, skills, MCP clients", "openwork": "Connector UX, extension catalog, skills publishing, cloud distribution", "dunton": "Reuse standards; require signed manifests and explicit capabilities" },
+        { "area": "Browser", "opencode": "Chrome DevTools plugin can operate an exact CDP target", "openwork": "Visible embedded browser, target creation, session side panel, lifecycle", "dunton": "Native semantic action broker; no raw CDP or whole-profile access" },
+        { "area": "Artifacts", "opencode": "Generates and edits files", "openwork": "Detects, previews, edits, downloads, reopens, and presents results", "dunton": "Versioned Artifact tabs with sources, producing Run, and receipt" },
+        { "area": "Automation", "opencode": "Can execute a prompt/session", "openwork": "Schedules, workers, run state, notifications, cloud placement", "dunton": "Scheduler creates fresh bounded Runs with narrow preauthorization" },
+        { "area": "Work continuity", "opencode": "Session history and shared SQLite state", "openwork": "Workspace/session organization, memory, cross-surface plans", "dunton": "Project is canonical; Threads and Runs are subordinate records" },
+        { "area": "Team control", "opencode": "No complete enterprise control plane", "openwork": "Members, teams, SSO, policies, marketplaces, telemetry", "dunton": "Later Dunton Cloud; never sync browsing history or Profile secrets" },
+        { "area": "UI control", "opencode": "Can call plugin-provided tools", "openwork": "Semantic context/query/execute affordance bus with effects and revisions", "dunton": "Reuse the semantic-command pattern for privileged browser UI" }
+      ],
+      "integration_details": [
+        { "layer": "Version pin", "mechanism": "constants.json pins OpenCode v1.18.18; app/server use @opencode-ai/sdk", "why": "OpenWork controls compatibility instead of following an unbounded latest version", "dunton_lesson": "Pin the engine and test the protocol contract on every update" },
+        { "layer": "Process launch", "mechanism": "Starts `opencode serve` on 127.0.0.1 and a free port", "why": "OpenCode is a local headless service, not embedded in the renderer", "dunton_lesson": "Keep the worker outside ordinary web renderers" },
+        { "layer": "Authentication", "mechanism": "Generates random basic-auth username/password and passes them through environment", "why": "The loopback service is not intentionally unauthenticated", "dunton_lesson": "Use per-Run credentials plus OS-level endpoint protection" },
+        { "layer": "Managed configuration", "mechanism": "Writes an OPENCODE_CONFIG file containing agent prompt, providers, MCPs and plugins", "why": "OpenWork shapes the engine without forking its core loop", "dunton_lesson": "Generate deny-by-default configuration from a signed Run Grant" },
+        { "layer": "Product plugins", "mechanism": "Injects Chrome DevTools, semantic UI, capability knowledge, office attachments and provider helpers", "why": "Product-specific behavior lives at the engine boundary", "dunton_lesson": "Expose one narrow Dunton broker plugin, not direct privileged tools" },
+        { "layer": "SDK client", "mechanism": "Creates @opencode-ai/sdk/v2 clients for desktop and web transports", "why": "The React UI does not depend on terminal scraping", "dunton_lesson": "Use typed protocol adapters and normalized domain events" },
+        { "layer": "Event stream", "mechanism": "Subscribes to OpenCode SSE and coalesces hot events per animation frame", "why": "Sessions, tool progress, approvals and questions update live", "dunton_lesson": "Persist Run events first; render a resumable projection in any tab" },
+        { "layer": "Approvals/questions", "mechanism": "Maps permission and question events into once/always/reject and answer UI", "why": "Human interaction is part of the running agent protocol", "dunton_lesson": "Translate engine pauses into browser-native sheets with exact targets" },
+        { "layer": "Blue/green engine pool", "mechanism": "Configuration changes create a new primary while busy old engines drain", "why": "Changing configuration does not abort active sessions", "dunton_lesson": "Separate worker lifecycle from Run lifecycle and support recovery" },
+        { "layer": "Shared persistence", "mechanism": "Engine instances share OpenCode SQLite session state", "why": "Sessions survive process rollover", "dunton_lesson": "Do not rely on this as Project truth; import durable events/artifacts" },
+        { "layer": "Semantic UI bridge", "mechanism": "Agent queries and executes declared application affordances with effects and expected revisions", "why": "The agent can organize the product without fragile pixel automation", "dunton_lesson": "Use semantic actions for Dunton chrome and reserve page automation for sites" },
+        { "layer": "Browser target bridge", "mechanism": "Electron creates an isolated WebContentsView and resolves an exact CDP target ID", "why": "The agent controls one visible browser target rather than an unspecified window", "dunton_lesson": "Use opaque exact-tab leases, then replace CDP with a narrower native API" }
+      ],
+      "feature_inventory": [
+        { "group": "Core workspace", "capability": "Desktop app on macOS, Windows, Linux", "outcome": "Dedicated local-first agent workspace", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Core workspace", "capability": "Local files and workspaces", "outcome": "Work directly with files and repositories on the computer", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Core workspace", "capability": "Workspace and session organization", "outcome": "Create, switch, rename, pin, archive, reorder and group work", "maturity": "Live / observed", "evidence": "Docs and source" },
+        { "group": "Core workspace", "capability": "Retained conversation tabs and split sessions", "outcome": "Keep multiple threads visible and compare work side by side", "maturity": "Observed in code", "evidence": "Workbench stores" },
+        { "group": "Core workspace", "capability": "Better organization for long-running work", "outcome": "Understand active, waiting and completed work", "maturity": "Building", "evidence": "Roadmap" },
+        { "group": "Agent runtime", "capability": "Managed OpenCode engine", "outcome": "Run the agent without separately operating OpenCode", "maturity": "Observed in code", "evidence": "Managed process" },
+        { "group": "Agent runtime", "capability": "Provider and model selection", "outcome": "Choose model, agent, variant and reasoning per request", "maturity": "Observed in code", "evidence": "Action store" },
+        { "group": "Agent runtime", "capability": "Asynchronous prompts and commands", "outcome": "Run prompts, slash commands and shell tasks", "maturity": "Observed in code", "evidence": "SDK client" },
+        { "group": "Agent runtime", "capability": "Live tool progress", "outcome": "Watch the current session and tool events", "maturity": "Observed in code", "evidence": "SSE event sync" },
+        { "group": "Agent runtime", "capability": "Permission requests", "outcome": "Approve once, approve persistently, or reject", "maturity": "Observed in code", "evidence": "Interaction hooks" },
+        { "group": "Agent runtime", "capability": "Agent questions", "outcome": "Answer structured questions while a session is running", "maturity": "Observed in code", "evidence": "Interaction hooks" },
+        { "group": "Agent runtime", "capability": "Interrupt and retry", "outcome": "Stop work and retry after failures", "maturity": "Observed in code", "evidence": "Session actions" },
+        { "group": "Agent runtime", "capability": "Blue/green engine rollover", "outcome": "Apply configuration changes without killing busy sessions", "maturity": "Observed in code", "evidence": "Engine pool" },
+        { "group": "Agent runtime", "capability": "Local Ollama provider", "outcome": "Use a local model provider", "maturity": "Preview / built-in", "evidence": "Built-in extension" },
+        { "group": "Artifacts", "capability": "Artifact preview, edit, download, reopen", "outcome": "Work with generated files without leaving the workspace", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Artifacts", "capability": "Markdown, text, spreadsheet, image, PDF and HTML previews", "outcome": "Inspect common work outputs in place", "maturity": "Observed in code", "evidence": "Artifact detector/panel" },
+        { "group": "Artifacts", "capability": "Live artifacts", "outcome": "Persistent interactive dashboards refreshed from connected data", "maturity": "Next", "evidence": "Roadmap" },
+        { "group": "Browser and computer use", "capability": "Built-in browser control", "outcome": "Open, navigate, click, type, read and capture visible pages", "maturity": "Live", "evidence": "Roadmap and docs" },
+        { "group": "Browser and computer use", "capability": "Exact browser/CDP target", "outcome": "Bind automation to a particular embedded tab", "maturity": "Observed in code", "evidence": "Browser panel" },
+        { "group": "Browser and computer use", "capability": "Remote-worker browser", "outcome": "Run browser automation on a connected remote server", "maturity": "Live / documented", "evidence": "Browser docs" },
+        { "group": "Browser and computer use", "capability": "Full desktop computer use", "outcome": "Operate arbitrary native desktop apps", "maturity": "Not current", "evidence": "Docs explicitly limit current scope" },
+        { "group": "Browser and computer use", "capability": "macOS Computer Use extension", "outcome": "Experimental native runtime with accessibility and screen recording", "maturity": "Preview", "evidence": "Built-in extension" },
+        { "group": "Browser and computer use", "capability": "Voice Mode", "outcome": "Realtime voice interaction", "maturity": "Preview", "evidence": "Built-in extension" },
+        { "group": "Memory", "capability": "Cross-chat memory", "outcome": "Use a bounded portion of saved session history in another chat", "maturity": "Live / documented", "evidence": "Memory docs" },
+        { "group": "Memory", "capability": "Memory Bank", "outcome": "Explicitly save and recall durable knowledge through a meta-MCP", "maturity": "Observed in code", "evidence": "Runtime prompt" },
+        { "group": "Extensibility", "capability": "Skills", "outcome": "Give the agent repeatable written playbooks", "maturity": "Live", "evidence": "Roadmap and docs" },
+        { "group": "Extensibility", "capability": "Plugins", "outcome": "Bundle related skills, commands and connections", "maturity": "Live", "evidence": "Roadmap and docs" },
+        { "group": "Extensibility", "capability": "MCP connections", "outcome": "Reach external systems using the open MCP standard", "maturity": "Live", "evidence": "Roadmap and docs" },
+        { "group": "Extensibility", "capability": "Listed and custom apps", "outcome": "Connect a known service or add an arbitrary MCP server", "maturity": "Live / documented", "evidence": "Connector docs" },
+        { "group": "Extensibility", "capability": "Create a skill by asking the agent", "outcome": "Turn a successful workflow into a reusable capability", "maturity": "Live / documented", "evidence": "Skills docs" },
+        { "group": "Connected services", "capability": "OpenWork Connect MCP", "outcome": "Expose assigned capabilities to another compatible agent", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Connected services", "capability": "Codex, Claude Code, Cursor and OpenCode clients", "outcome": "Reuse OpenWork capabilities in existing agent tools", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Connected services", "capability": "Search and execute capability tools", "outcome": "Find an approved capability and run it from an external agent", "maturity": "Live", "evidence": "README and roadmap" },
+        { "group": "Connected services", "capability": "Google Workspace and Microsoft 365 capabilities", "outcome": "Use office services through assigned connections", "maturity": "Live / documented", "evidence": "README" },
+        { "group": "Connected services", "capability": "Shared and per-user authentication", "outcome": "Use organization credentials or each member's own connection", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Connected services", "capability": "Git publishing and automatic sync", "outcome": "Publish and synchronize portable capabilities through Git", "maturity": "Building", "evidence": "Roadmap" },
+        { "group": "MCP authorization", "capability": "OAuth 2.1 discovery and dynamic registration", "outcome": "Connect to compliant MCP/enterprise gateways using only a URL", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "MCP authorization", "capability": "PKCE and resource indicators", "outcome": "Harden OAuth flows and bind tokens to resources", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "MCP authorization", "capability": "Silent session renewal", "outcome": "Rotate refresh grants and continue without repeated login", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "MCP authorization", "capability": "Manual client-credential fallback", "outcome": "Support authorization servers without dynamic registration", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "MCP authorization", "capability": "Application-type declaration", "outcome": "Improve OIDC enterprise compatibility", "maturity": "Building", "evidence": "Roadmap" },
+        { "group": "MCP authorization", "capability": "Client ID Metadata Documents", "outcome": "Give enterprises one stable client identity to allowlist", "maturity": "Building", "evidence": "Roadmap" },
+        { "group": "MCP authorization", "capability": "Issuer-bound credentials", "outcome": "Re-register safely when an authorization server changes", "maturity": "Building", "evidence": "Roadmap" },
+        { "group": "MCP authorization", "capability": "Authorization hardening and URL client IDs", "outcome": "Adopt the latest MCP/OAuth hardening patterns", "maturity": "Next", "evidence": "Roadmap" },
+        { "group": "Automations", "capability": "Scheduled tasks", "outcome": "Run a prompt once, daily or weekly and inspect outcomes", "maturity": "Partial", "evidence": "Roadmap and code" },
+        { "group": "Automations", "capability": "Desktop runner", "outcome": "Claim a scheduled run and execute it in a visible local OpenCode thread", "maturity": "Observed in code", "evidence": "Automation design docs" },
+        { "group": "Automations", "capability": "Run now, activate, deactivate, cancel and archive", "outcome": "Operate the lifecycle of an automation", "maturity": "Observed in code", "evidence": "Automation UI/runtime" },
+        { "group": "Automations", "capability": "Scheduled hosted workflows", "outcome": "Run without the desktop being online", "maturity": "Next", "evidence": "Roadmap" },
+        { "group": "Automations", "capability": "Schedules and event triggers", "outcome": "Start repeatable systems from time or external events", "maturity": "Next", "evidence": "Roadmap" },
+        { "group": "Automations", "capability": "Human approvals and resumable runs", "outcome": "Pause consequential work and safely continue later", "maturity": "Next", "evidence": "Roadmap" },
+        { "group": "Automations", "capability": "Retries, logs and run history", "outcome": "Operate recurring workflows reliably", "maturity": "Next", "evidence": "Roadmap" },
+        { "group": "Execution environments", "capability": "Isolated sandbox workspaces", "outcome": "Run work in Docker or a microsandbox", "maturity": "Partial", "evidence": "Roadmap" },
+        { "group": "Execution environments", "capability": "Remote workspace connections", "outcome": "Use an existing remote worker and filesystem", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Execution environments", "capability": "Persistent hosted workspaces", "outcome": "Keep files, dependencies and running work alive after laptop close", "maturity": "Building", "evidence": "Roadmap" },
+        { "group": "Execution environments", "capability": "Reproducible environments", "outcome": "Recreate a predictable execution environment", "maturity": "Building", "evidence": "Roadmap" },
+        { "group": "Execution environments", "capability": "Long-running and background tasks", "outcome": "Continue work beyond one foreground desktop session", "maturity": "Building", "evidence": "Roadmap" },
+        { "group": "Execution environments", "capability": "Authenticated multi-step execution", "outcome": "Turn connected capabilities into reliable systems", "maturity": "Building", "evidence": "Roadmap" },
+        { "group": "Execution environments", "capability": "Continue from another surface", "outcome": "Resume the same work from desktop, mobile, Slack or elsewhere", "maturity": "Next", "evidence": "Roadmap" },
+        { "group": "Team control", "capability": "Organization-managed capabilities", "outcome": "Distribute approved skills and connections", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Team control", "capability": "Desktop policies", "outcome": "Control providers, workspaces, settings, extensions and onboarding", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Team control", "capability": "Members, teams and roles", "outcome": "Manage access and administrative responsibility", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Team control", "capability": "Skills and plugin marketplaces", "outcome": "Publish once and assign to organization, team or person", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Team control", "capability": "Anthropic-compatible plugin import", "outcome": "Normalize Claude-style manifests into OpenWork extensions", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Team control", "capability": "SAML SSO", "outcome": "Connect an identity provider and provision members", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Team control", "capability": "Usage and adoption telemetry", "outcome": "Measure active members, sessions and outcomes without prompt/file contents", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Team control", "capability": "OpenTelemetry coverage", "outcome": "Improve traces, metrics and logs across services", "maturity": "Building", "evidence": "Roadmap" },
+        { "group": "Surfaces", "capability": "Headless web UI", "outcome": "Use the React app in a browser against a local OpenWork server", "maturity": "Development mode", "evidence": "README" },
+        { "group": "Surfaces", "capability": "Existing agents through MCP", "outcome": "Use OpenWork without its desktop interface", "maturity": "Live", "evidence": "Roadmap" },
+        { "group": "Surfaces", "capability": "Slack", "outcome": "Reach capabilities from team chat", "maturity": "Next", "evidence": "Roadmap" },
+        { "group": "Surfaces", "capability": "Mobile", "outcome": "Access work and history from a phone", "maturity": "Next", "evidence": "Roadmap" },
+        { "group": "Surfaces", "capability": "Phone dispatch to desktop", "outcome": "Assign tasks from phone that run on the desktop", "maturity": "Next", "evidence": "Roadmap" },
+        { "group": "Surfaces", "capability": "Email and messaging", "outcome": "Reach OpenWork through asynchronous communication channels", "maturity": "Exploring", "evidence": "Roadmap" },
+        { "group": "Surfaces", "capability": "Custom organization agents", "outcome": "Create tailored agent surfaces for an organization", "maturity": "Exploring", "evidence": "Roadmap" }
+      ],
+      "browser_primitives": [
+        { "primitive": "Tab", "dunton_use": "Web page, Project Home, Thread, Run, Artifact or Review as familiar tab types", "guardrail": "A normal tab grants no model or agent access" },
+        { "primitive": "Address bar", "dunton_use": "URL/search by default; explicit command mode can search Project Knowledge or start a scoped Run", "guardrail": "Typing a request grants no page, profile or credential authority" },
+        { "primitive": "New Tab", "dunton_use": "Calm Project re-entry with recent Projects, objective, Working Set and Resume", "guardrail": "Must not become a mandatory dashboard" },
+        { "primitive": "Project rail", "dunton_use": "Quiet switching, pinned Working Set, recent Threads and Work Mode entry", "guardrail": "No permanent chat or agent output while merely browsing" },
+        { "primitive": "Tab group / multi-select", "dunton_use": "Add selected pages to Project, capture sources or lease exact targets", "guardrail": "Selection is not permission; capture and lease are explicit" },
+        { "primitive": "Split view", "dunton_use": "Source tab beside Run, Artifact, Change Set or Preview", "guardrail": "Keep live source and proposed action visually distinct" },
+        { "primitive": "Downloads shelf", "dunton_use": "Project-aware intake for downloaded inputs and generated Artifacts", "guardrail": "Downloads do not automatically enter model context" },
+        { "primitive": "Permission sheet", "dunton_use": "Show exact tab, origin, requested actions, Profile, duration and revocation", "guardrail": "Read, fill, upload, submit and publish are separate grants" },
+        { "primitive": "Toolbar chip", "dunton_use": "Show active Project/space and any live Run or browser lease", "guardrail": "Authority is always visible and immediately revocable" },
+        { "primitive": "Notification", "dunton_use": "Run finished, failed or needs a decision; click returns to durable tab", "guardrail": "Background work cannot silently expand scope" },
+        { "primitive": "Settings tab", "dunton_use": "Models, Connections, local Runtime, skills, MCP, policies and audit", "guardrail": "Installing a connection or skill grants no Run authority" },
+        { "primitive": "Site controls", "dunton_use": "Inspect and revoke work access for the current origin and target", "guardrail": "Browser permissions remain separate from connector API permissions" },
+        { "primitive": "Admin web tab", "dunton_use": "Later team policies, managed inference, catalogs and audit", "guardrail": "Organization roles govern availability, not ambient browsing access" }
+      ],
+      "capability_mapping": [
+        { "capability": "Projects and switching", "surface": "New Tab Project Home and switcher", "owner": "Project Service + Browser Core", "boundary": "Project selection is not Profile or space activation", "phase": "P0/P3" },
+        { "capability": "Persistent work context", "surface": "Project Home and quiet rail", "owner": "Portable Project store", "boundary": "No live tab or Profile becomes context implicitly", "phase": "P0" },
+        { "capability": "Sessions and conversation", "surface": "Native Thread tab", "owner": "Runtime + Agent Gateway", "boundary": "Execution always occurs in a bounded Run", "phase": "P2/P4" },
+        { "capability": "Prompt/task composer", "surface": "Run tab or explicit address-bar handoff", "owner": "Privileged Project UI", "boundary": "Text grants no read, model, egress or tool authority", "phase": "P2" },
+        { "capability": "Multi-source context", "surface": "Source Tray", "owner": "Project/Knowledge APIs", "boundary": "Only exact selected or captured Resources", "phase": "P2" },
+        { "capability": "Local files/folders", "surface": "Project Files and typed previews", "owner": "Root Broker", "boundary": "Path-bounded read is separate from network send", "phase": "P2/P4" },
+        { "capability": "File changes", "surface": "Review / Changes tab", "owner": "Change Set service", "boundary": "Explicit edit grant and expected revision", "phase": "P4/P5" },
+        { "capability": "Artifacts", "surface": "Artifact tab and downloads shelf", "owner": "Artifact service", "boundary": "Local save is distinct from external delivery", "phase": "P2/P4" },
+        { "capability": "Provider/model choice", "surface": "Settings and per-Run grant detail", "owner": "Credential Broker + Agent Gateway", "boundary": "Connection → Binding → exact Run Grant", "phase": "P1/P2" },
+        { "capability": "Local models", "surface": "Run executor chooser", "owner": "Local process manager", "boundary": "Process execution does not imply cloud egress", "phase": "P2" },
+        { "capability": "Cloud models", "surface": "Run grant with budget/cost", "owner": "Agent Gateway", "boundary": "Exact provider, payload, retention, cost and expiry", "phase": "P2/P7" },
+        { "capability": "Tool calls and approvals", "surface": "Run events plus permission sheet", "owner": "Capability Broker", "boundary": "Every authority dimension is allow/ask/deny", "phase": "P2" },
+        { "capability": "Skills", "surface": "Project Skills and command palette", "owner": "Skill registry", "boundary": "A Skill requests authority but owns none", "phase": "P6" },
+        { "capability": "Plugins", "surface": "Capability catalog", "owner": "Signed package loader", "boundary": "Code and requested capabilities reviewed separately", "phase": "P6" },
+        { "capability": "MCP and connectors", "surface": "Connections settings", "owner": "MCP/connector broker", "boundary": "Per-Project Binding and per-Run tool exposure", "phase": "P6" },
+        { "capability": "Office services", "surface": "Live service tabs plus Connections", "owner": "Connector + credential broker", "boundary": "API token and logged-in browser lease are distinct", "phase": "P5/P6" },
+        { "capability": "Capture browser sources", "surface": "Tab context menu or capture button", "owner": "Browser Core + Runtime", "boundary": "Exact selected Views only", "phase": "P0" },
+        { "capability": "Read visible page", "surface": "Exact browser lease sheet", "owner": "Browser action broker", "boundary": "Exact target, time bounded, page remains untrusted", "phase": "P5" },
+        { "capability": "Navigate and fill", "surface": "Active lease chip and Run progress", "owner": "Browser action broker", "boundary": "Navigate and fill are separate, origin-restricted actions", "phase": "P5" },
+        { "capability": "Submit/send/publish/delete", "surface": "Review tab", "owner": "Browser/API action adapter", "boundary": "Draft → Preview → Commit; never implied by fill", "phase": "P5" },
+        { "capability": "Download/upload", "surface": "Downloads shelf or Review", "owner": "Browser Core + Runtime", "boundary": "Exact file and destination; separate capabilities", "phase": "P5" },
+        { "capability": "Credential use", "surface": "Browser-owned prompt", "owner": "Credential Broker", "boundary": "Exact origin, action, Run and duration; no raw secret", "phase": "P5" },
+        { "capability": "Disposable browser automation", "surface": "Restricted work tab/context", "owner": "Browser Core", "boundary": "Separate cookies/storage by default", "phase": "P5" },
+        { "capability": "Logged-in browser automation", "surface": "Exact target lease", "owner": "Browser Core", "boundary": "One tab/target; never the whole Profile", "phase": "P5" },
+        { "capability": "Parallel workers", "surface": "Expandable Run graph", "owner": "Agent Gateway", "boundary": "Child Runs inherit no authority automatically", "phase": "P4/P6" },
+        { "capability": "Progress, interrupt, retry", "surface": "Run tab and notifications", "owner": "Runtime event log", "boundary": "Reconnect exact Run; retry creates fresh grant", "phase": "P2/P4" },
+        { "capability": "Schedules/background work", "surface": "Automations tab", "owner": "Scheduler", "boundary": "Narrow trigger, scope, expiry, budget, fresh receipts", "phase": "P6" },
+        { "capability": "Remote workers", "surface": "Run target chooser", "owner": "Agent Gateway + cloud executor", "boundary": "Cloud egress explicit; no local Profile inheritance", "phase": "P6/P7" },
+        { "capability": "Team catalog and policy", "surface": "Admin tab", "owner": "Control plane", "boundary": "Assignment governs availability, not ambient use", "phase": "P7" },
+        { "capability": "Shared knowledge", "surface": "Project Knowledge", "owner": "Knowledge service", "boundary": "Exact publication selected into Run Grant", "phase": "P7" },
+        { "capability": "Audit and revocation", "surface": "Access & privacy plus active lease chip", "owner": "Runtime + Browser Core", "boundary": "Actor, source, target, grant, action, result and receipt", "phase": "P1 onward" }
+      ],
+      "delivery_phases": [
+        { "phase": "P0 — Project wedge", "ship": "Explicit tab capture, Project binding, Working Set and re-entry", "proof": "People value continuity around browser work", "excluded": "No model, no automation, no implicit page reading" },
+        { "phase": "P1 — Trust foundation", "ship": "Runtime recovery, provenance, consent, credentials, egress and audit", "proof": "Powerful work can be bounded and explained", "excluded": "No consequential external actions" },
+        { "phase": "P2 — First reviewed Run", "ship": "Selected tabs + one file → cited read-only Report Artifact", "proof": "OpenCode adapter, sources, events, artifacts and receipts work end to end", "excluded": "No browser automation or external writes" },
+        { "phase": "P3 — BrowserHost proof", "ship": "Normal browser quality, Profiles, spaces, routing, downloads and extensions", "proof": "Dunton can be a credible everyday browser", "excluded": "No default-browser push before quality gates" },
+        { "phase": "P4 — Browser-native Work Mode", "ship": "Threads, Run/Artifact/Review tabs, split view, draft workflows", "proof": "Agent work fits existing browser habits", "excluded": "Drafts are not automatically sent" },
+        { "phase": "P5 — Brokered action", "ship": "Disposable work contexts, exact target leases, reviewed email/calendar action", "proof": "Consequential actions can remain legible and reversible", "excluded": "No raw CDP or whole-profile access" },
+        { "phase": "P6/P7 — Ecosystem and teams", "ship": "Skills, MCP, connectors, schedules, remote workers, policies and team catalog", "proof": "Repeatability and organizational distribution", "excluded": "Only after individual trust and retention are proven" }
+      ],
+      "risks": [
+        { "risk": "Workspace takeover", "failure": "Dunton becomes a project-management app occupying the browser", "mitigation": "Browsing is always default; quiet rail → focused workbench → scoped review" },
+        { "risk": "Prompt injection", "failure": "A web page tricks the agent into taking privileged action", "mitigation": "Page content is tainted data; deterministic policy and explicit browser lease gate every action" },
+        { "risk": "Profile overreach", "failure": "One granted tab exposes cookies, history or credentials from the whole profile", "mitigation": "Use disposable contexts by default and exact-target leases for logged-in work" },
+        { "risk": "Approval fatigue", "failure": "Users blindly approve repetitive prompts", "mitigation": "Batch related reads, show exact deltas, allow narrow recurring grants, keep authority dimensions separate" },
+        { "risk": "OpenCode lock-in", "failure": "Project data and UI become inseparable from one engine", "mitigation": "Normalized Agent Gateway, pinned adapter, conformance tests and noncanonical engine session IDs" },
+        { "risk": "Fragile DOM automation", "failure": "Site changes break critical office workflows", "mitigation": "Prefer APIs/MCP; use semantic browser actions only as the visible last mile" },
+        { "risk": "Invisible runtime", "failure": "A hidden second app fails or keeps acting after the user closes a tab", "mitigation": "Browser chrome shows health, active Runs, leases, pause and recovery; Runtime owns lifecycle" },
+        { "risk": "Feature sprawl", "failure": "Marketplace, teams and autonomy delay the first useful workflow", "mitigation": "Ship cited read-only work, then drafts, then one reviewed external action" },
+        { "risk": "Enterprise surveillance", "failure": "Team control leaks browsing history, Profiles or credentials", "mitigation": "Keep browser identity data outside Project/team sync and make policy/audit visible to users" },
+        { "risk": "Chromium maintenance", "failure": "Browser security updates consume all product capacity", "mitigation": "Validate Work Mode and default-browser demand before broad platform distribution" }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "maturity_summary_sql",
+      "query": {
+        "engine": "sqlite",
+        "sql": "SELECT 'Live / available' AS bucket, 30 AS capabilities, 0.411 AS share UNION ALL SELECT 'Observed / development', 15, 0.205 UNION ALL SELECT 'Building', 10, 0.137 UNION ALL SELECT 'Next', 10, 0.137 UNION ALL SELECT 'Preview', 3, 0.041 UNION ALL SELECT 'Partial', 2, 0.027 UNION ALL SELECT 'Exploring', 2, 0.027 UNION ALL SELECT 'Not current', 1, 0.014;",
+        "description": "Reproduces the normalized maturity counts derived from the 73-row audited feature inventory. Official roadmap labels, documentation evidence, and code-observed labels are kept distinct before normalization.",
+        "executed_at": "2026-08-20T13:42:44+03:00"
+      }
+    },
+    {
+      "id": "openwork_repo_snapshot",
+      "href": "https://github.com/different-ai/openwork/tree/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d",
+      "description": "OpenWork dev source snapshot inspected for architecture and implementation details.",
+      "accessed_at": "2026-08-20T13:42:44+03:00"
+    },
+    {
+      "id": "openwork_roadmap",
+      "href": "https://github.com/different-ai/openwork/blob/77b80bd2b2a57c08bfe8b0b54253ffe6f4ce726d/packages/docs/roadmap.mdx",
+      "description": "Official capability status taxonomy and roadmap, last updated August 2026.",
+      "accessed_at": "2026-08-20T13:42:44+03:00"
+    },
+    {
+      "id": "opencode_docs",
+      "href": "https://opencode.ai/docs/server",
+      "description": "Official OpenCode headless server API documentation.",
+      "accessed_at": "2026-08-20T13:42:44+03:00"
+    }
+  ],
+  "package_info": {
+    "originUrl": "artifact://dunton/openwork-inside-a-browser",
+    "controls": { "edit": false, "refresh": false }
+  }
+}

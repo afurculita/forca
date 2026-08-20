@@ -107,7 +107,7 @@ Profiles are distinguishable only by hue. The indicator must survive the
 narrowest supported width; it is the **last** element dropped, never the first.
 
 Compare in [02](02-browser-chrome-anatomy.md), [10](10-project-switcher.md),
-[11](11-profile-switcher.md).
+[11](11-browsing-spaces-and-profile-management.md).
 
 ---
 
@@ -224,6 +224,11 @@ A                      B                      C                      D
 **Constraint:** must not foreground the main Dunton workspace, must show origin
 and URL clearly, and must carry close **and** promote controls.
 
+**Note (glance-marker round):** eight candidate rail markers for signalling a
+live Glance were tried at real geometry; none won. Whichever geometry above
+ships, its marker must independently say **open**, **not filed here**, and
+**disappears without asking**, and must survive greyscale.
+
 Compare in [30](30-window-glance.md), [22](22-external-link-handoff.md).
 
 ---
@@ -254,6 +259,11 @@ warning is a real decision point naming what would be lost — typed input, logi
 flow, media, redirect chain — **before** it is lost. Never a toast afterwards.
 A promotion or drag to another space is always a fresh open in another Window,
 never a live move.
+
+**Note (glance-marker round):** the same eight-candidate rail-marker survey
+applies here — no winner picked. Whichever promotion affordance (A–C) ships,
+the marker that precedes it must say **open**, **not filed here**, and
+**disappears without asking**, and must survive greyscale.
 
 Compare in [32](32-glance-promotion.md).
 
@@ -561,6 +571,150 @@ Compare in [03](03-new-tab-project-home.md),
 
 ---
 
+## B22 — Project Home access
+
+Home is one page; the boards argued **how you get to it**, not what appears
+once you do.
+
+**A. The name is the door.** The Project name in the header/rail opens Home
+directly; a separate chevron still opens the switcher. Risks two targets 4px
+apart meaning different things.
+
+**B. Pinned, first, permanent.** Project Home and Knowledge render as the
+Project's own authored rows, above Pinned, in one fixed position — never
+closable, never counted among the person's pins.
+
+**C. It has an address.** Home is reachable at a stable location, surfaces
+first in the omnibox before any site result, and answers a dedicated shortcut.
+The only door that also answers "what was I looking at" after a restart.
+
+**D. A new View lands here.** An empty new tab opens to Home instead of a
+blank page, offering **Restore working set** and **Search kept**.
+
+**E. The empty space fills itself.** When every View in a space closes, the
+space renders Home rather than a blank page — not really a door so much as a
+floor: a Project space is never shown nothing.
+
+**Recommendation (boards):** ship **B + C + E** together — the pinned row
+teaches Home exists, the address makes it a real, restorable destination, and
+the empty-space case is the floor everyone eventually hits. **A** is a cheap
+discovery bonus only if its two targets can be told apart; **D** should be a
+preference, not the default — a new View is usually about a URL, not the
+Project.
+
+**Constraint:** every door lands on the identical Home contract in
+[03](03-new-tab-project-home.md) — selecting is never activating, regardless
+of which door was used.
+
+Compare in [03](03-new-tab-project-home.md).
+
+---
+
+## B23 — Project Home reading order
+
+The same six Home facts — objective, resume point, next step, last receipt,
+working-set size, and review count — argued as three different priority
+orders.
+
+**A. Objective brief.** One column, one order: objective, then resume, then
+next step, then last receipt — read like a memo. No scanning; the objective is
+the largest thing on the page because it outranks everything under it.
+
+**B. Card board.** All facts as equal-weight cards in a grid. Scans fastest
+and extends cleanly as the Project grows, but equal-weight cards claim equal
+priority when only Review is ever actually urgent.
+
+**C. Traverse log.** A chronological history of what happened in the
+Project — compared, appended, read, next — with the objective pinned above it
+as a fixed datum. Answers "what did I already do"; weakest when returning
+after a short absence and wanting only the next step.
+
+**Recommendation (boards):** **objective brief** as the default, with the
+traverse log one click below it — the common case is returning to remembered
+work, and the brief answers that in one pass. The card board wins only once
+Home has to carry Runs, leases, and team review, at which point the objective
+should stop being the page's headline. This axis orders the *page*; where B17
+renders the workbench in an overlay or popover, it keeps the brief regardless —
+at that size a card board is only a smaller brief.
+
+**Constraint:** the order never invents an objective, never runs anything
+(opening Home reads no page and calls no model), and Home remains a real page
+with an address and a back button — never chrome that can trap a Window the
+way a modal can.
+
+Compare in [03](03-new-tab-project-home.md).
+
+---
+
+## B24 — Project nav as chrome
+
+Home and Knowledge are not Views a person opened — they are the two surfaces
+every Project has. An earlier labelled-section treatment made them look like a
+third list of collected tabs.
+
+**A. Segmented pair.** One control, two halves, in the rail, with the filled
+half showing position. Reads as a switch, not a list; always costs one row;
+narrow rails squeeze both labels.
+
+**B. Two chips.** Loose, unenclosed Home/Knowledge chips. Lightest weight and
+wraps at any rail width, but free-floating chips read as filters and nothing
+says the two belong together.
+
+**C. Glyph duo in the header.** Two icon-only controls beside the Project
+name. Costs no rail height and sits with Project identity, but the affordance
+must be learned and Knowledge has no obvious icon.
+
+**D. Labelled list.** What the rail had before — a "Project" section heading
+with a count, listing Home and Knowledge as rows. The only option that names
+the rows in words, and the only one that reads as the working set: a heading
+and a count invite exactly the "tabs I collected" misreading this axis exists
+to correct.
+
+**Settled (boards): the segmented pair (A) ships**, with the glyph duo (C) as
+the accepted fallback at compact density where a full row is too expensive.
+This is not an open design question — treat both Home and Knowledge as chrome:
+no heading, no count, nothing to close, and a fixed position that does not
+move as the working set grows.
+
+Compare in [02](02-browser-chrome-anatomy.md), [03](03-new-tab-project-home.md),
+[16](16-project-knowledge.md).
+
+---
+
+## B25 — Knowledge presence
+
+The Claude Design boards used the label **"B18"** for this axis. Repo B18 is a
+different, already-recorded question — **Knowledge intake and review** — so
+this axis takes the next free number instead of colliding with it.
+
+How a person notices that a page, passage, or finding is already Project
+Knowledge, asked at the moment they are looking at it rather than only inside
+the Library.
+
+**A. Omnibox origin tick.** A small mark beside the address when the current
+page is already kept.
+
+**B. Margin anchors.** Anchors in the page's own margin, at the passage level,
+where a specific selection was kept.
+
+**C. Arrival whisper.** A brief, dismiss-on-its-own notice on navigating to a
+page that is already kept — present once, then gone.
+
+**D. Tab-rail ticks.** A tick on the tab itself, in the strip or Project rail,
+for a kept page.
+
+**Constraint:** these four are composable, not exclusive — a page can carry
+several at once. The boards catalogued six answers in total, and only **one**
+of the six presents as an actual tab; this axis must stay distinct from B16
+conversation tab identity, which is about a Thread's tab, not a kept page's
+presence cue. Every answer opens the identical **page record**: kept date,
+citing claims, in-review status, and changed-since-kept — never a different
+summary depending on which presence cue was clicked.
+
+Compare in [16](16-project-knowledge.md).
+
+---
+
 ## Cross-challenge dependencies
 
 Design in this order; later challenges inherit earlier picks.
@@ -601,4 +755,17 @@ B21 Open Vault and reconciliation clarity inherits B18's direct-change/review
 distinction and B20's transfer vocabulary. It must make a device-local external
 edit plus reconciliation preview visibly different from a destination plan,
 foreign import, and DPPS-aware peer conflict.
+
+B22 Project Home access and B23 Project Home reading order are page-local axes
+scoped to page 03; both are Tweaks-panel axes but neither carries B15's
+greyscale/colour constraint.
+
+B24 Project nav as chrome is resolved, not an open axis — it inherits B1 shell
+geometry and is checked against B17 so the segmented pair never collides with
+the workbench's own entry point.
+
+B25 Knowledge presence (boards' "B18") inherits B18 Knowledge intake and
+review's source/status legibility and must stay distinct from B16 Thread
+identity; check it against B7/B9 so a Glance-sourced kept page's presence cue
+does not compete with the Glance marker for the same visual register.
 ```

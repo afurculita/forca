@@ -50,7 +50,10 @@ browser profile part of Project identity.
   named source, concrete reason, last-verified time, evidence, and safe next
   action. It is not a task list, an agent-session inventory, or a new
   Project-state field; stale or unverified facts render as decision required
-  with their unverified-since time.
+  with their unverified-since time. That five-field shape is
+  [36](36-project-review-page.md)'s review-packet anatomy — source, reason,
+  last-verified, evidence, one action; any future observed-session card is
+  reserved there, not built.
 - **Later Share & sync entry** — once the Runtime destination contract exists,
   a selected Project may offer **Export Project** or **Mirror to…**. The entry
   opens [14](14-project-export-and-sync-destinations.md) and never writes a

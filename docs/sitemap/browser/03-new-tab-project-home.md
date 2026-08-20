@@ -19,7 +19,7 @@ Profile is visible, which the extension can only approximate.
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | A new tab opens, or the person navigates to Project Home from the sidebar or command bar. |
+| Trigger | A new tab opens, or the person navigates to Project Home from the sidebar or command bar. Per **B22**, Home is also reachable as the Project's own pinned, uncloseable rail row (**B24** treats this row as chrome — no heading, no count, nothing to close, fixed position), a stable address with a dedicated shortcut and first-omnibox-result standing, and — when every View in a Project's space closes — as that space's own fallback rather than a blank page. |
 | Visible content | Project list with title, objective, safe Resource/Working Set counts, and recent Thread summary where present; each Project's last-active or default named space and backing Profile when one exists; explicit provider Project Binding health where present; recent and favourite Projects first; Runtime health when degraded; and, only when separately chartered, the compact derived Project-attention roll-up with a route to source, freshness, evidence, and one safe next action. |
 | Allowed actions | Create a Project; select one; activate it; open its Working Set or a recent Thread; open a Project-bound knowledge command; where the specified-future capability is available, browse its Project files or open its local Project Vault; connect/inspect an explicit provider Project Binding; recover a Runtime connection. |
 | Identity and route | Listing a Project reveals its last-active/default named space when one exists. **Selecting is not activating** — no Window, Browser Context, or navigation changes until the person activates. Activation either names its destination space visibly or asks/creates one; it never inherits an ambient Profile. |
@@ -36,7 +36,11 @@ Profile is visible, which the extension can only approximate.
   offer one primary **Create Project** action.
 - **Project list** — recency and favourites lead; each available space is shown
   with its backing Profile so activation holds no surprise. A Project with no
-  space says so rather than implying a default identity.
+  space says so rather than implying a default identity. Within a Project's own
+  Home, **B23** orders its objective, resume point, next action, last receipt,
+  working-set size, and review count as an objective-first brief rather than an
+  equal-weight card board or a chronological log — the common case is returning
+  to remembered work, not scanning.
 - **Selected** — visible selection with no side effect on identity or
   navigation.
 - **Create pending / created** — validate title and objective locally, show
@@ -114,6 +118,13 @@ import, or sync-peer operation.
   grid vs command palette vs peek rail.
 - **B1 — shell geometry**: whether Project Home is a page, a rail state, or an
   overlay depends on the winning shell.
+- **B22 — Home access**: five candidate doors into this page; boards recommend
+  shipping the pinned rail row, the stable address, and the empty-space
+  fallback together.
+- **B23 — Home reading order**: objective brief vs card board vs traverse log;
+  boards recommend the objective brief as default.
+- **B24 — Project nav as chrome** (settled, not open): Home and Knowledge are
+  chrome in the rail — no heading, no count, nothing to close, fixed position.
 
 See [_challenges.md](_challenges.md).
 

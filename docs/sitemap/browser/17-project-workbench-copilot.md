@@ -130,7 +130,13 @@ extension to be installed.
   scoped Tier-2 **Ask Dunton** action lives in
   [17d](17d-native-run-workspace-and-review.md) and keeps the Project and
   selected sources visible. The command box can start that handoff but cannot
-  bypass it or silently turn a command into a durable knowledge change.
+  bypass it or silently turn a command into a durable knowledge change. The
+  workbench's own rail lists what the Project **has** — its Resources,
+  Threads, and Knowledge; the composer's chip row in
+  [17d](17d-native-run-workspace-and-review.md) is a different list with a
+  different meaning, exactly what the model **gets** for that Run, and the two
+  are never styled alike. A Thread is a durable record; an open tab is only
+  one instance of it ([06](06-llm-conversation-tabs.md)).
 - A Project Vault and native Project-file read model are later local
   Runtime/Desktop handoffs. The workbench can show their typed status and open
   the dedicated route, but cannot expose a raw filesystem handle, editor

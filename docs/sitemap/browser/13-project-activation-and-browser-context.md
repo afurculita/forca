@@ -205,7 +205,7 @@ See [_challenges.md](_challenges.md).
 
 - [state contract](state-contract.md)
 - [10 — Project switcher](10-project-switcher.md)
-- [11 — Browsing spaces and Profile management](11-profile-switcher.md)
+- [11 — Browsing spaces and Profile management](11-browsing-spaces-and-profile-management.md)
 - [20 — RoutePlan resolution](20-routeplan-resolution.md)
 - [40 — Space binding manager](40-profile-binding-manager.md)
 - [ADR-0012](../../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md)

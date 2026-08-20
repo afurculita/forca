@@ -113,7 +113,8 @@ scaffold.
 The extension never requests `cookies`, `history`, `bookmarks`, `downloads`,
 `debugger`, `webRequest`, `management`, `clipboardRead`, `file://`, or static
 `<all_urls>` access. Selected-tab permissions are released after capture or
-when the chooser closes.
+when the chooser closes. A later `browser-bookmarks-v1` companion is separately
+gated by [ADR-0025](../decisions/ADR-0025-profile-bookmarks-and-library.md) and is not part of this MVP.
 
 The HUD overlay changes one property of the original posture: extension UI
 now enters the visited page. Injection happens only on an explicit user

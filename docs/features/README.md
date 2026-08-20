@@ -53,11 +53,45 @@ the HUD's page-access authority.
 
 ## Future browser work
 
+- [Helium Browser Foundation](helium-browser-foundation/README.md) records the
+  accepted Helium-derived browser base, upstream/rebase discipline,
+  rebranding/service cleanup, GPL source-release obligations, adaptive
+  Browse/Assist/Workbench integration, and public-release gates. It is not in
+  the current queue; a bounded unchanged-build rehearsal may reduce technical
+  risk, while product distribution still waits for BrowserHost and ordinary
+  browser-quality proof.
 - [Glance](glance/README.md) formalizes the temporary-link routing fallback as
   a browser-only provisional-link View. It begins only
   after BrowserHost, ordinary browser quality, named browsing spaces,
   identity-stable Window containment, and safe route planning are proven; it
   does not expand the Chrome extension's permissions or capabilities.
+- [Ephemeral Browsing](ephemeral-browsing/README.md) charters RFC-0007's
+  Private and Guest windows and the device-handoff Guest session. Its first
+  work is the RFC's seven host proofs; nothing is queued until they pass and
+  the contract seam lands.
+- [Guest-First Link Preview](guest-first-link-preview/README.md) charters
+  RFC-0008's two-stage link safety (non-bypassable hazards; escapable
+  advisory guest previews). It depends on Ephemeral Browsing's Guest window
+  and begins with the RFC's host spike and typed RoutePlan verdict
+  extension.
+- [Profile-local Personas](profile-local-personas/README.md) charters
+  RFC-0009's Profile-owned Personas, the "as" action grammar, and Cast
+  comparison launchers. Its first work is the RFC's eight delivery gates —
+  the Chromium storage-isolation proof first; nothing is queued until they
+  pass and the ADR-0012 typed contract seam lands.
+- [Bookmarks and the Profile Library](profile-bookmark-library/README.md)
+  charters ADR-0025's Profile-local bookmark model: Chrome-identical save,
+  the `BookmarkRecord` sidecar, Collections, explained retrieval, and
+  suggest-only Library assist under one Profile-level indexing opt-in. Its
+  first work is RFC-0005's product, portability, and security gates; nothing
+  is queued until they pass, and it never enters Project or Steward context.
+
+- [Dunton Bangs](dunton-bangs/README.md) charters ADR-0026's browser-local
+  direct-search aliases: leading `!trigger query` resolution before RoutePlan,
+  a pinned and validated core catalogue, Profile-local routes, and Route Card
+  disclosure. Its first work is RFC-0006's product, routing, and catalogue
+  gates; nothing is queued until they pass, and a bang never gains context
+  authority beyond the destination URL.
 
 ## Completed or non-queue work
 
@@ -74,6 +108,18 @@ the HUD's page-access authority.
   bounded, non-product D5-B compatibility/threat-model spike; no adapter,
   persistent state, screen, or queue item exists until a later charter makes a
   separate scheduling decision.
+- ADR-0025's `browser-bookmarks-v1` Chrome companion is also not delivery
+  work and has no charter: it may be proposed only after its dedicated
+  permission, threat-model, and lifecycle review, and it never changes the
+  extension MVP's permission posture. The Dunton Browser side of ADR-0025 is
+  chartered above as
+  [Bookmarks and the Profile Library](profile-bookmark-library/README.md).
+- RFC-0004's Protected Profiles are also not delivery work. They are accepted
+  as a Profile-scoped boundary in
+  [product/09](../product/09-browser-contexts-and-routing.md#protected-profiles)
+  and ADR-0012; no charter, screen, key material, or queue item exists until
+  the RFC's five gates are met and a later charter makes a separate scheduling
+  decision.
 - The old Sweep PRD and issue tree remain in
   [`sweep-wedge/`](sweep-wedge/) as historical research input. Do not resume
   them; the approved v2 design and current charter replace them.

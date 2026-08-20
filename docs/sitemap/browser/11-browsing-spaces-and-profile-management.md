@@ -1,5 +1,5 @@
 ---
-page: 11-profile-switcher
+page: 11-browsing-spaces-and-profile-management
 section: project-and-profile-context
 status: proposed
 phase: 5
@@ -53,6 +53,31 @@ when it is actually needed.
 - **Logged-in state hint** — where the browser can tell that a Profile already
   has a session for the origin under discussion, it says so. This is what makes
   a route conflict decidable ([21](21-route-conflict-prompt.md)).
+- **Ephemeral actions (later, gated)** — each named space row offers **New
+  private window**, deriving from that space's backing Profile; Guest lives
+  at Project/browser level because it derives nothing from a space.
+  Ephemeral actions render as one group with a one-line capability hint per
+  kind and never appear as named spaces, defaults, or resume targets
+  ([RFC-0007](../../rfcs/RFC-0007-project-scoped-ephemeral-browsing.md)).
+- **Hand this device to someone (later, gated)** — a browser-level action
+  opening an unassociated Guest over a neutral backdrop; ending it returns
+  to a neutral surface and confirms erasure. It is not listed under any
+  Project or space.
+- **Hidden spaces entry (later, gated)** — the launcher ends with a neutral
+  **Hidden spaces** row on every installation, whether or not any hidden
+  Profile exists, so its presence discloses nothing. It authenticates before
+  it reveals a Profile or space name, count, icon, recency, or Project
+  association; when nothing is hidden it lands on an empty picker that offers
+  to create a Protected Profile. A Locked (not hidden) Profile lists normally
+  with its lock state ([43](43-per-profile-isolation.md)).
+- **Personas (later, gated)** — Profile management owns the Persona
+  registry: create, rename, recolor, **Sign out everywhere (this
+  Persona)**, and delete with a preflight naming affected tabs, site
+  preferences, and Casts. Every "…as" picker ends with **New Persona…**
+  (name, icon, color; completes the original action immediately). The
+  Default session lists as **Default — {Profile name}**; a space stores
+  presentation preferences only and never owns, copies, or deletes a
+  Persona ([RFC-0009](../../rfcs/RFC-0009-profile-local-personas.md)).
 
 ## Boundaries
 
@@ -63,6 +88,10 @@ storage completely. The launcher never displays another Profile's history,
 tabs, or storage contents — isolation is the point
 ([43](43-per-profile-isolation.md)). Per-Profile network settings are out of
 scope for MVP and, if ever added, are separately reviewed and visibly active.
+
+A Protected Profile is locked or hidden at the Profile, never at a space. The
+launcher never shows a hidden Profile's name before authentication and never
+implies that a space-level lock exists.
 
 ## UX laws
 

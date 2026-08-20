@@ -53,7 +53,23 @@ Profile name.
   ([01](01-default-browser-handoff.md)).
 - **Unsafe or unusual scheme** — validate with ordinary browser navigation
   security before opening; no preview gets a stronger principal or looser
-  target validation.
+  target validation. Stage 0 hazards (externally delivered
+  `javascript:`/`data:`, embedded credentials) are refused before routing
+  per [RFC-0008](../../rfcs/RFC-0008-guest-first-safe-link-preview.md).
+- **Flagged link → guest preview (later, gated)** — when an advisory signal
+  fires on an unruled external link, it opens in a restricted guest preview
+  instead of General: the page is readable with no Profile identity, the
+  bar names the signal and offers **Open in [destination]** in one click,
+  and **Keep browsing as guest** lifts the preview restrictions. Escapable
+  at the level that fired; the master switch restores plain General
+  fallback.
+- **Site-to-persona preference (later, gated)** — a newly initiated
+  external open may resolve a preferred Persona inside the destination
+  space's backing Profile, after the space itself resolves. The preference
+  never selects a space or Profile, never applies to redirects already
+  inside a Persona flow, and an explicit **Open as…** action always
+  overrides it
+  ([RFC-0009](../../rfcs/RFC-0009-profile-local-personas.md)).
 - **Duplicate URL** — foreground only the existing Window Glance in the same
   target Context; the same URL in another space is not a duplicate
   ([35](35-glance-duplicates-and-overflow.md)).

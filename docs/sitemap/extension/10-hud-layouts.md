@@ -120,6 +120,10 @@ this page's state, authority, or tier boundaries.
   and receipt/review contract exists. It is not Chrome browser chrome and does
   not read the active page/history or invoke a model merely because the person
   types into *it*; model conversation belongs to the Thread composer.
+- Typed input in that box resolves to exactly one of four disambiguated
+  receivers — Project note, Change parser, Resources recall, or the Thread
+  composer — never a fifth open-chat surface; see
+  [10b's box contract](10b-hud-project-workbench.md) (board 28f).
 - A Tier-2 question may use the composer's spatial location, but it
   transitions through the [Run Grant](22-run-grant-and-egress-review.md)
   before any tool, write, or automation action.
@@ -128,6 +132,10 @@ this page's state, authority, or tier boundaries.
   output, send a message, pause, approve, interrupt, or turn it into a Dunton
   Run. A stale, malformed, unavailable, or identifier-reused observation is
   decision required with its unverified-since time, never a confident status.
+- The shape of any future attention item is fixed: source, reason,
+  last-verified time, evidence, and one action — [36](36-project-review-page.md)'s
+  review-packet anatomy. The observed-session card is reserved in that
+  anatomy, not built.
 
 ## Cross-references
 

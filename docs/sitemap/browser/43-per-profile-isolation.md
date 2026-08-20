@@ -31,7 +31,7 @@ Project labels differ.
 | --- | --- |
 | Trigger | Opening Profile settings, a storage/privacy surface, Browsing spaces and Profile management, or any list that could plausibly span Profiles. |
 | Visible content | The Profile every listed item belongs to; what is isolated; same-Profile space-sharing explanation; storage usage per Profile; and explicit statement that no listed surface aggregates across Profiles. |
-| Allowed actions | Inspect per-Profile storage; clear one Profile's data; manage that Profile's permissions/extensions; manage spaces that inherit it; temporarily disconnect/recover; delete the Profile. |
+| Allowed actions | Inspect per-Profile storage; clear one Profile's data; manage that Profile's permissions/extensions; manage spaces that inherit it; make the Profile Protected (Locked, or Hidden and locked) and lock it now; temporarily disconnect/recover; delete the Profile. |
 | Identity and route | Every isolation surface is scoped to exactly one Profile. Switching scope is explicit; selecting another space focuses/opens its Context-bound Window and cannot make a Profile-wide list look partitioned by Project. |
 | Preserved data | Browser storage and the local identity topology are Profile-local Browser-Core state. None is Project data and none enters DPPS. |
 | Durable owner | Browser Core owns every listed isolation boundary and loss transition. |
@@ -62,6 +62,41 @@ Project labels differ.
   [61](61-project-aware-downloads.md)).
 - **Session restore** — restores only into the originating Profile's Contexts
   and Windows; it never cross-assigns or mutates a Window's Context.
+- **Ephemeral contexts (later, gated)** — one off-the-record Private context
+  exists per Profile, shared by all that Profile's Private windows and
+  destroyed at last close; Guest contexts belong to no Profile. Neither is
+  restored, listed in history or suggestions, or ingested by the Profile
+  Library; orphaned ephemeral storage is destroyed on next start. A locked
+  Protected Profile quiesces its Private windows with every re-lock
+  ([RFC-0007](../../rfcs/RFC-0007-project-scoped-ephemeral-browsing.md)).
+- **Personas (later, gated)** — inside one Profile, a Persona isolates
+  website sessions only: cookies and origin-bound site storage. History,
+  bookmarks, passwords, extensions, permissions posture, downloads,
+  network identity, and fingerprint stay Profile-shared, and this surface
+  says so. **Sign out everywhere (this Persona)** clears one Persona's
+  store without touching siblings or the Default session; Persona deletion
+  destroys its isolated store after a preflight; Profile deletion and
+  re-lock subsume every Persona
+  ([RFC-0009](../../rfcs/RFC-0009-profile-local-personas.md)).
+- **Protected Profile (later, gated)** — a Profile may be **Locked** or
+  **Hidden and locked**, never hidden-but-unlocked. The setting is made here,
+  on the Profile, and the surface states plainly that it protects against
+  casual use of an unlocked device — not against anyone who can authenticate,
+  the OS, malware, websites, or the network — and that downloaded files remain
+  ordinary user files.
+- **Locked Profile** — its label and lock state are visible; no protected
+  page, title, tab count, thumbnail, suggestion, history, download name, or
+  capture provenance renders before authentication. Every Window, tab, pane,
+  Glance, and restore record of the Profile locks together and unlocks
+  together. Re-lock on restart, device lock/sleep, timeout, and **Lock
+  protected spaces now** is mandatory; re-lock on focus loss or space switch
+  is configurable with a grace period.
+- **Hidden and locked Profile** — absent from every list on this page and
+  from launchers, search, recents, previews, resume targets, and route
+  suggestions. It is reachable only through the always-present neutral
+  **Hidden spaces** entry ([11](11-browsing-spaces-and-profile-management.md)), which authenticates
+  before disclosing a name, count, icon, or Project association. Offered only
+  after the RFC-0004 surface-leak audit passes.
 - **Temporarily unavailable Profile** — affected Contexts become unavailable;
   Browser Core freezes or closes live Windows, tabs, panes, and Glances before
   they can navigate, submit, download, upload, invoke extensions, or use
@@ -89,6 +124,13 @@ browser storage or export a user session.
 Per-Profile network settings are out of MVP scope. If ever introduced, they
 must be explicitly user-supplied, visibly active, and separately reviewed;
 they cannot be inferred from a Project or space.
+
+Protected Profile state — lock, hide, unlock, configuration, and key material
+— is Browser-Core-local and device-local. It is never DPPS data, Project
+metadata, Runtime input, or automatic sync state, and it grants no authority
+to a Run, extension, or integration. A capture from a protected space into a
+Project Thread is ordinary visible Project content; only its browser-side
+provenance is redacted while locked.
 
 ## UX laws
 
@@ -134,6 +176,11 @@ See [_challenges.md](_challenges.md).
 > integration, or MCP tool. Same-Profile spaces share storage. Different grants
 > per Profile are correct. Profile deletion leaves no Profile-linked local
 > routing/capture residue.
+>
+> **Later layer (do not design yet).** Protected Profiles — Locked, and Hidden
+> and locked — are accepted but gated. If a variation shows one, a locked
+> Profile renders only its label and lock state, and nothing on the page names
+> a hidden Profile before authentication.
 
 ## Contract links
 

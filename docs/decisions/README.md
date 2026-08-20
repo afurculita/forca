@@ -26,3 +26,7 @@
 | [0022](ADR-0022-open-project-vaults-and-external-edit-reconciliation.md) | Make the Project folder an open vault with reconciled external edits | Accepted, later-stage |
 | [0023](ADR-0023-code-environments-and-bounded-coding-runs.md) | Model Code Environments and bounded Coding Runs | Accepted, later-stage |
 | [0024](ADR-0024-central-project-threads.md) | Central Project Threads and tiered conversation authority | Accepted |
+| [0024-note](ADR-0024-note-provisional-page-threads.md) | Provisional page Threads (amends ADR-0024) | Proposed |
+| [0025](ADR-0025-profile-bookmarks-and-library.md) | Keep bookmarks Profile-local: portable native tree, Library sidecar, suggest-only Library assist | Accepted, later-stage |
+| [0026](ADR-0026-browser-local-direct-search-bangs.md) | Resolve Dunton Bangs locally before RoutePlan, from a provenance-pinned catalogue with Profile-local routes | Accepted, later-stage |
+| [0027](ADR-0027-use-helium-as-dunton-browser-upstream.md) | Use Helium as the Dunton Browser upstream | Accepted, later-stage |

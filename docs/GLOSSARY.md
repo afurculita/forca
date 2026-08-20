@@ -258,6 +258,82 @@ Obsidian, VS Code, Git, or a file manager. It contains human files and portable
 records, while the Runtime reconciles declared external file edits. It is not
 an exported copy, a Destination Binding, or a DPPS sync peer.
 
+## Protected Profile
+
+A Profile whose Browser Core state is **Locked** (visible with a lock state;
+opening authenticates first) or **Hidden and locked** (absent from ordinary
+launchers; reachable only through the always-present, neutral **Hidden
+spaces** entry after authentication). There is no hidden-but-unlocked state.
+Protection belongs to the Profile, never to a browsing space or Project: every
+Window of the Profile locks and unlocks together, and lock status, unlock
+state, and key material are device-local, never portable Project state.
+Captures from a protected space into a Project Thread are ordinary Project
+content. Accepted through RFC-0004; delivery is gated and unscheduled.
+
+## Private window
+
+A human Browser Window bound to a Profile-derived off-the-record Context
+(`profile-backed`, `persistent: false`): a fresh cookie jar that never
+starts signed in, saved passwords offerable on explicit use, nothing
+written back to history or bookmarks. One private session exists per
+Profile, shared by its Private windows and destroyed at last close. It may
+carry a Project association as labeling only; it is never a named space or
+resume target. Accepted through RFC-0007; delivery is gated and
+unscheduled.
+
+## Guest window
+
+A human Browser Window bound to a disposable Context with no Profile
+(`profileId: null`): a blank identity that shares nothing and keeps no
+browser session state after close. Project-launched Guests carry
+`projectId` as association only; the device-handoff Guest is unassociated,
+offers no capture, and ends with a visible erasure confirmation. Accepted
+through RFC-0007; delivery is gated and unscheduled.
+
+## Guest preview
+
+A restricted Guest window opened by a deterministic advisory verdict at
+the unruled routing tail. The page reads normally with no Profile
+identity; downloads, permission prompts, and external-protocol launches
+are blocked until **Keep browsing as guest** converts it to an ordinary
+Guest window. Escapable in one stateless action; it leaves no residue
+beyond explicitly created rules and URL-free counters. Accepted through
+RFC-0008; delivery is gated and unscheduled.
+
+## Persona
+
+A persistent, Profile-owned site-session identity inside one Profile:
+isolated cookies and origin-bound site storage with a human name, icon,
+and color, while history, bookmarks, passwords, extensions, settings,
+network identity, and fingerprint stay Profile-shared. Tabs carry
+`personaId | null`; `null` is the **Default session**, presented as
+**Default — {Profile name}**. A Persona is a subordinate session selector
+that changes only through explicit "as" actions as fresh opens — never a
+Browser Context, space, Project, or anonymity promise. Accepted through
+RFC-0009; delivery is gated and unscheduled.
+
+## Cast
+
+A Profile-owned, ordered group of Personas used as a launcher: given a URL
+at launch time, it opens fresh views in each member Persona as a
+comparison layout. A Cast stores no cookies, URLs, credentials, or Project
+content, and its role labels are the person's names, never verified
+authorization facts. Accepted through RFC-0009; delivery is gated and
+unscheduled.
+
+## Dunton Bang
+
+Explicit local alias that expands omnibox input into a validated direct-search
+URL — `!wiki octopus` — in Browser Core, before a RoutePlan is computed. Its
+only authority is the destination URL: never a Project, Profile, identity,
+browsing space, View, Run, or capture, and an unknown or ambiguous bang falls
+back to ordinary search rather than a near match. Core routes are a pinned,
+HTTPS-only, validated browser artefact; favourites, custom routes, and disabled
+routes are Profile-local browser data. A **Route Card** discloses the service,
+external host, unaltered query, and route source before navigation. The
+reserved modifier `!as` selects a Persona after routing and is the only session
+carve-out. Accepted as ADR-0026; delivery is gated and unscheduled.
+
 ## Site Lens
 
 First-party, user-invoked, host-local presentation adapter that can make a
@@ -300,7 +376,34 @@ normal scoped request and has no authority of its own.
 
 ## Profile
 
-Identity and security boundary containing cookies, logins, autofill, extensions, certificates, and organizational policy.
+Identity and security boundary containing cookies, logins, autofill, extensions, certificates, organizational policy, and Profile-local browser data such as bookmarks and direct-search bang routes.
+
+## Profile Library
+
+Profile-scoped view over a Profile's native bookmarks and their `BookmarkRecord`
+sidecars: Folders (portable), Collections (Dunton), Project captures, and
+search. Profile-local browser data; never Project or model context absent
+explicit capture (ADR-0025).
+
+## Bookmark
+
+A normal native Chromium bookmark in one folder: URL, user title, order.
+Profile-local and portable through `bookmarks.html`. Linked to a sidecar
+`BookmarkRecord` holding why it was saved, Collections, reading state, and
+safe annotations; the sidecar never rewrites native fields.
+
+## Collection
+
+A Profile-local, many-to-many topic or effort view over bookmark records.
+Never projected as a native folder and never portable through `bookmarks.html`.
+
+## Library assist
+
+Profile-local, suggest-only assistance over the Profile Library: drafted “why”
+notes, suggested existing folders or Collections, duplicate and dead-link
+hygiene, opt-in semantic recall. Writes only to the sidecar on acceptance;
+page-content features require the Profile-level indexing opt-in; never the
+Steward and never Project context.
 
 ## Profile adapter grant
 

@@ -22,6 +22,17 @@ and a source/provenance rail. On narrow windows the rail follows the main
 column. Draft mode retains the exact confirm/save contract from page 32;
 artifact mode replaces it with the immutable local receipt.
 
+## Attention item and review packet anatomy (boards 31a/31b)
+
+Per the accepted [RFC-0002](../../rfcs/RFC-0002-project-attention-and-external-agent-sessions.md)
+and [RFC-0003](../../rfcs/RFC-0003-project-attention-and-run-review.md):
+every attention item names five things — its source, the reason it
+surfaced, when it was last verified, its evidence, and exactly one action.
+The review packet (the attention item plus its evidence) renders **before**
+the transcript/history on this page, never after it. An observed-session
+card is reserved in this anatomy for a future Herdr attention item but is
+not built; no such state exists today (see [40](40-errors-resilience.md)).
+
 ## State contract
 
 | State | Trigger and visible state | Preserved data | Actions and recovery | Owner | Accessibility |

@@ -288,6 +288,9 @@ review posture inherits the Draft → Preview → Commit security principle.
 - native command/URL bar;
 - named Project and General browsing spaces, each with a visible backing
   Profile and identity-stable Window containment;
+- a later Protected Profile — visible Locked first, Hidden and locked only
+  after a surface-leak audit — gated by RFC-0004; device-local and
+  Profile-scoped, never a space or Project lock;
 - project-aware history/download database;
 - native splits and persistent layouts;
 - custom tab states and lifecycle;

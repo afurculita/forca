@@ -41,6 +41,13 @@ must always make the selected mode legible before it reads, writes, or runs.
 | **Change** | Explicit target record(s), sources, base revision, and Project policy | Exact person-authored local result after preview/confirmation, or a proposal | No. |
 | **Ask Dunton** | Only visible selected Project/domain references | Thread/Run results only through their normal review path | Yes, only after a bounded Run Grant and egress review. |
 
+Direct-search **bangs** sit in the navigation route, not in this ladder. A
+bang produces a validated URL for ordinary routing and has no knowledge, write,
+or execution capability; it never activates a mode here, and no `!d:*` or
+comparable Dunton command namespace is reserved, because Project intent must be
+expressed where the surface names its mode, Project, and scope first
+([ADR-0026](../decisions/ADR-0026-browser-local-direct-search-bangs.md)).
+
 No active Project means no knowledge route. The safe recovery is to choose or
 create a Project rather than infer one from the current page, browsing history,
 open tabs, a provider account, or an Organization membership.
@@ -162,3 +169,4 @@ versioned format evolution where necessary.
 - [Project workbench copilot](../product/11-project-workbench.md)
 - [LLM conversation tabs](../sitemap/browser/06-llm-conversation-tabs.md)
 - [Knowledge-aware command box](../sitemap/browser/07-knowledge-aware-command-box.md)
+- [ADR-0026: Browser-local Dunton Bangs](../decisions/ADR-0026-browser-local-direct-search-bangs.md)

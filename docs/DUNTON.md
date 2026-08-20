@@ -43,6 +43,21 @@ A low-friction extension that adds Projects, project memory, resource capture, r
 
 A first-party Chromium browser that makes Projects browser primitives and can own the sidebar, command bar, navigation model, profiles, project routing, split views, tab lifecycle, isolated agent contexts, and browser-level permissions.
 
+Dunton Browser is implemented as a downstream derivative of **Helium core and
+its platform packaging**, pinned at exact compatible revisions
+([ADR-0027](decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md)).
+Helium supplies the Chromium/ungoogled-Chromium browser product substrate; it
+does not own Dunton's Project model, Runtime authority, agent workspace,
+services, brand, signing, updater, or release policy. Dunton keeps inherited
+patches auditable, appends a narrow native patch layer, and places product logic
+in shared UI plus typed BrowserHost/Runtime contracts whenever practical.
+
+The Browser has three continuous presentations over the same Project and Run
+state: zero-agent-footprint **Browse**, temporary **Assist**, and the complete
+agent **Workbench**. The Workbench may occupy the full window when deliberately
+opened, but it collapses completely—UI and agent worker—when a person only
+wants to browse.
+
 Both surfaces share the same account, Project Service, portable project model, local runtime, sync, memory, commands, skills, integrations, and agent gateway.
 
 The Browser command box is also a Project-aware front door: it can find local
@@ -62,7 +77,7 @@ uses direct typed IPC instead of Native Messaging. See
 
 ## Core object model
 
-- **Profile** — identity and security boundary: cookies, logins, autofill, certificates, extensions, and organizational policy.
+- **Profile** — identity and security boundary: cookies, logins, autofill, certificates, extensions, organizational policy, and Profile-local browser data such as bookmarks.
 - **Project** — durable work boundary: objective, resources, decisions, memory, tasks, automations, artifacts, and history.
 - **View** — spatial/device boundary: currently open tabs, splits, selection, panel state, and window geometry.
 - **Run** — execution boundary: a bounded task performed by a human or agent with selected context, permissions, budget, outputs, and reviewable changes.
@@ -75,6 +90,11 @@ Run may reconnect, while a terminal retry is a new bounded proposal.
 Context crosses one of these boundaries only through an explicit Project Share,
 an attributable Knowledge Publication/Link, or a selected, time-bounded Run
 Grant. A Profile's identity and credentials never travel with Project context.
+
+Bookmarks and the Profile Library are Profile-local browser data. A saved link
+becomes Project knowledge only through explicit capture, and Library
+assistance runs Profile-locally under its own context contract — never through
+the Steward ([ADR-0025](decisions/ADR-0025-profile-bookmarks-and-library.md)).
 
 In Dunton Browser, a **named browsing space** is the user-visible local form of
 a persistent, Profile-backed Browser Context. It is not a fifth core object and
@@ -310,7 +330,10 @@ silently replaces Dunton's canonical Project records. See
    lossless portable export even where an external destination is partial or
    unavailable.
 8. **Local-first, not local-only.** Users may opt into encrypted sync, collaboration, or cloud execution without losing local ownership.
-9. **Browser-native simplicity.** Dunton must not become a project-management application permanently occupying the browser.
+9. **Browser-native simplicity.** Dunton includes a complete agent workspace,
+   but it must not permanently occupy the browser: Browse uses the full content
+   area, Assist is temporary, and the Workbench appears only when deliberately
+   opened.
 10. **Visible context boundaries.** Dunton offers the right selected context,
    not a hidden global pool of every account, tab, Project, Team, or
    Organization.

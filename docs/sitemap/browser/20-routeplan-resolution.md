@@ -72,6 +72,28 @@ a route input or a second authoritative destination field.
   rule opens in the current/last-active Profile's named General space. Page 22
   explains this safe, deliberately less-magical first-week behavior without
   implying that a Project was inferred.
+- **Hazard refused (later, gated)** — Stage 0 policy (unsafe schemes,
+  embedded credentials, engine safety verdicts) runs before every tier and
+  is never suppressed by a rule or selection; a refusal produces no
+  executable plan and offers its safe recovery (for credentials: **Open
+  without the embedded password**)
+  ([RFC-0008](../../rfcs/RFC-0008-guest-first-safe-link-preview.md)).
+- **Advisory guest preview (later, gated)** — a deterministic advisory
+  verdict at the unruled tail diverts to a restricted guest preview instead
+  of the General fallback; it fails open, explains the signal that fired,
+  and is escapable in one stateless action. One scoped exception to
+  link-origin inheritance: a cross-origin navigation leaving a configured
+  source-class origin proceeds to tail evaluation; deliberate selection and
+  saved rules still win.
+- **Session selection (later, gated)** — after the plan resolves one
+  destination space, a subordinate `BrowserSessionSelection` picks the
+  Persona within that space's backing Profile: explicit choice, else
+  source-tab inheritance (unconditional for continuation flows: redirects,
+  authentication pop-ups, every child tab), else a site preference for
+  newly initiated navigations only, else the space default, else the
+  Default session. It never selects a space or Profile, never changes an
+  already loaded tab, and an ineligible pair asks rather than substitutes
+  ([RFC-0009](../../rfcs/RFC-0009-profile-local-personas.md)).
 - **Suggested** — tier 6. A proposal the person may accept; it never applies
   itself and never selects a Context.
 - **Conflict** — two valid saved rules or a rule and a requested target

@@ -100,6 +100,6 @@ See [_challenges.md](_challenges.md).
 ## Contract links
 
 - [state contract](state-contract.md)
-- [11 — Browsing spaces and Profile management](11-profile-switcher.md)
+- [11 — Browsing spaces and Profile management](11-browsing-spaces-and-profile-management.md)
 - [42 — Profile import assistant](42-profile-import-assistant.md)
 - [Browser contexts and routing](../../product/09-browser-contexts-and-routing.md)

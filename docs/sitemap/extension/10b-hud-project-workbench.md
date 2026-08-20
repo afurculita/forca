@@ -137,6 +137,17 @@ second chat field: local retrieval stays local, semantic changes enter Review,
 and Tier-0/1 conversation belongs to the Thread composer, while a Tier-2
 **Ask** remains a Source Tray → Run Grant handoff.
 
+**The box, disambiguated (board 28f).** This one typed-input box is a staging
+area: nothing is written or sent while a draft sits in it. It resolves to
+exactly one of four receivers, never a fifth open-chat surface — a quick
+**Project note** (B1, unstructured, attributed to the person who wrote it);
+the **Change** parser (B2, a typed durable-effect proposal for Review);
+**Find** against Resources/Knowledge (B3, local recall only); or the
+**Thread** composer plus its tape (B4, ordinary Tier-0/1 conversation). An
+open, freeform chat living in this box was drawn and refused. Hard rule: a
+note saved through B1 is attributed to the person and is never editable or
+supersedable by a Run.
+
 ## One composition zone, later a Run Grant
 
 The composition zone is the Thread composer per
@@ -201,10 +212,19 @@ machine and renders no capability before it exists. It better
 expresses Dunton's Project-native advantage over a generic assistant while
 retaining the smallest trustworthy Chrome loop.
 
-**Decision needed:** choose whether the HUD should default to compact
-control-card/dock geometry or this full Project-workbench geometry. The state
-and authority contract stays unchanged either way; do not treat this proposal
-as a scope change.
+**Decision (settled).** The Project workbench is the Phase-1 default for
+every bound state (board 26f). Two conditions carry over from the boards:
+the lower composition zone stays empty until a Run Grant exists (board 26e),
+and the unbound/error states fabricate no Project (board 26c) — both already
+match the precise state contract above; this decision changes the default
+geometry, not those rows.
+
+The composition verdict: one card, with the sentence, tape, palette, and box
+as **surfaces of that one card**, not four separate designs (board 27f).
+Assembly follows A2 by layout, A3 by surface, A1 by geometry (board 29e).
+This settles [C10 — context-rich HUD density](_challenges.md) in favor of the
+expandable workbench; the state and authority contract stays unchanged
+either way, and this remains a Chrome-HUD-only choice.
 
 ## Sources
 
