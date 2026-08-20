@@ -14,7 +14,7 @@ updated: 2026-08-20T23:50:00+03:00
 
 ## Lifecycle status
 
-Founder promoted the independent Browser upstream proof to queue order 0 on
+Founder promoted the independent Browser upstream proof to queue order 1 on
 2026-08-20. The charter and architecture are approved; derive the bounded U0
 PRD/backlog before running the source inventory and unchanged-build work.
 

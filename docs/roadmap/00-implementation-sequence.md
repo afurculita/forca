@@ -280,7 +280,7 @@ Project-composition semantics are routine:
 ## Proof gates before browser investment
 
 These gates govern branded Browser product integration and distribution. They
-do not block queue-order 0's
+do not block queue-order 1's
 [upstream baseline](../features/helium-upstream-baseline/README.md), which is a
 bounded feasibility and release-engineering proof with no Dunton product patch
 or user-facing binary.

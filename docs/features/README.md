@@ -19,15 +19,15 @@ write the canonical local Project. Start from the first unmet dependency.
 
 | Order | Work item | Surface | Exit gate |
 | --- | --- | --- | --- |
-| 0 | [Helium upstream baseline](helium-upstream-baseline/README.md) | Browser foundation | Exact upstream provenance, two clean unchanged builds, auditable patch/import mechanics, and one security-update rehearsal. |
-| 1 | [Project continuity loop](project-continuity-loop/README.md) | Chrome extension | Explicit capture, re-entry, and chosen Working Set restore work across restart. |
-| 2 | [Runtime policy and consent](runtime-policy-and-consent/README.md) | platform | Runtime independently validates scope, consent, audit, and egress. |
-| 3 | [Project Threads](project-threads/README.md) | platform | A person converses in a bound Project Thread over explicitly selected context: Tier-0 local answers by typing, Tier-1 confirmed provider egress, Tier-2 granted tool/connector use — each tier Runtime-validated and receipted per [ADR-0024](../decisions/ADR-0024-central-project-threads.md). |
-| 4 | [Extension HUD](extension-hud/README.md) | Chrome extension | User-summoned HUD centers the active Project Thread and uses the same approved Runtime contract as the side panel. |
-| 5 | [Sweep — cited research synthesis](sweep-wedge/README.md) | extension + Runtime | A selected-resource Run, invoked from a Thread, returns a cited draft and only a reviewed local change can save it. |
-| 6 | [Site Lens foundation](site-lens-foundation/README.md) | platform | An explicit, source-anchored, read-only Lens session is policy-authorized and leaves no implicit Project state. |
-| 7 | [Wikipedia Reading Lens](wikipedia-reading-lens/README.md) | Chrome extension + Browser | A public article can be transformed locally and reversed without capture, egress, or persistent page access. |
-| 8 | [Hacker News Discussion Lens](hacker-news-discussion-lens/README.md) | Chrome extension + Browser | A public discussion becomes easier to read and navigate, with every view state reversible and source-linked. |
+| 1 | [Helium upstream baseline](helium-upstream-baseline/README.md) | Browser foundation | Exact upstream provenance, two clean unchanged builds, auditable patch/import mechanics, and one security-update rehearsal. |
+| 2 | [Project continuity loop](project-continuity-loop/README.md) | Chrome extension | Explicit capture, re-entry, and chosen Working Set restore work across restart. |
+| 3 | [Runtime policy and consent](runtime-policy-and-consent/README.md) | platform | Runtime independently validates scope, consent, audit, and egress. |
+| 4 | [Project Threads](project-threads/README.md) | platform | A person converses in a bound Project Thread over explicitly selected context: Tier-0 local answers by typing, Tier-1 confirmed provider egress, Tier-2 granted tool/connector use — each tier Runtime-validated and receipted per [ADR-0024](../decisions/ADR-0024-central-project-threads.md). |
+| 5 | [Extension HUD](extension-hud/README.md) | Chrome extension | User-summoned HUD centers the active Project Thread and uses the same approved Runtime contract as the side panel. |
+| 6 | [Sweep — cited research synthesis](sweep-wedge/README.md) | extension + Runtime | A selected-resource Run, invoked from a Thread, returns a cited draft and only a reviewed local change can save it. |
+| 7 | [Site Lens foundation](site-lens-foundation/README.md) | platform | An explicit, source-anchored, read-only Lens session is policy-authorized and leaves no implicit Project state. |
+| 8 | [Wikipedia Reading Lens](wikipedia-reading-lens/README.md) | Chrome extension + Browser | A public article can be transformed locally and reversed without capture, egress, or persistent page access. |
+| 9 | [Hacker News Discussion Lens](hacker-news-discussion-lens/README.md) | Chrome extension + Browser | A public discussion becomes easier to read and navigate, with every view state reversible and source-linked. |
 
 The [implementation sequence](../roadmap/00-implementation-sequence.md) is
 non-authoritative narrative and rationale only. This table is the sole
@@ -49,7 +49,7 @@ Five layers, in precedence order. Nothing below overrides anything above.
 | 1 | Membership and order | the queue table above | Which items are committed, and in what order |
 | 2 | Dependency | each charter's `depends_on` | Which items must precede this one |
 | 3 | Exit gate | the table's `Exit gate` column | When a dependency is *satisfied* — design may run in parallel, shipping may not |
-| 4 | Launch bundle | [ADR-0024](../decisions/ADR-0024-central-project-threads.md) | That items 1–5 launch outward together, never as a subset; order 0 is an engineering preflight, not part of that bundle |
+| 4 | Launch bundle | [ADR-0024](../decisions/ADR-0024-central-project-threads.md) | That items 2–6 launch outward together, never as a subset; order 1 is an engineering preflight, not part of that bundle |
 | 5 | Proof gates A–D | [roadmap/00](../roadmap/00-implementation-sequence.md#proof-gates-before-browser-investment) | Whether browser investment has been earned at all |
 
 The tie-break inside layer 2 is **start from the first unmet dependency**.
@@ -81,7 +81,7 @@ frontmatter has exactly one owner for every non-constitutional accepted ADR.
 
 ## v1 launch bundle
 
-Per [ADR-0024](../decisions/ADR-0024-central-project-threads.md), items 1–5
+Per [ADR-0024](../decisions/ADR-0024-central-project-threads.md), items 2–6
 are one launch: the floating Thread (HUD) with skills (structured Run kinds,
 Sweep first), memory (Project Knowledge), and connectors (MCP) is Dunton's
 primary selling point, and no outward Stage-2 launch happens on a subset of
@@ -95,7 +95,7 @@ the HUD's page-access authority.
 ## Browser foundation tracks
 
 - [Helium upstream baseline](helium-upstream-baseline/README.md) is queue order
-  0: an evidence-only source/build/rebase track with no Project dependency.
+  1: an evidence-only source/build/rebase track with no Project dependency.
 - [Helium Browser Foundation](helium-browser-foundation/README.md) retains the
   accepted Browser product contract, Browse/Assist/Workbench integration, and
   public-release gates. It consumes the proven upstream baseline but remains

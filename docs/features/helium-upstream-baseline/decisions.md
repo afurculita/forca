@@ -9,7 +9,7 @@ feature: helium-upstream-baseline
 
 ## 2026-08-20 — Promote upstream proof ahead of product integration
 
-**Decision:** Queue the upstream baseline at order 0 with no feature dependency.
+**Decision:** Queue the upstream baseline at order 1 with no feature dependency.
 
 **Reason:** Source, licensing, build, and rebase feasibility can stop the
 Browser thesis and can be tested without Project, Runtime, or agent features.

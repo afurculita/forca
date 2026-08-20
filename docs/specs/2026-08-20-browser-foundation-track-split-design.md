@@ -18,7 +18,7 @@ does.
 
 ## Boundaries
 
-- `helium-upstream-baseline` owns H0–H3 and enters the queue at order 0 with no
+- `helium-upstream-baseline` owns H0–H3 and enters the queue at order 1 with no
   feature dependency.
 - `helium-browser-foundation` retains ADR ownership and owns H4–H7. It depends
   on the upstream baseline and `sweep-wedge` before product integration ships.

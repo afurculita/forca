@@ -6,7 +6,7 @@ feature: helium-upstream-baseline
 delivery_status: queued
 date: 2026-08-20
 surface: browser
-roadmap_phase: 0
+roadmap_phase: preflight
 depends_on: []
 owns_adr: []
 requires_adr: [ADR-0001, ADR-0027]
