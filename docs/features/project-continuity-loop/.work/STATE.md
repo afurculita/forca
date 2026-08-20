@@ -17,7 +17,8 @@ updated: 2026-08-15T06:46:12Z
 L1.specify complete 2026-08-15 — **awaiting founder spec approval** (the harness
 stops here: the spec is the contract every downstream phase inherits).
 
-Started as delivery-queue order 1, the first unmet dependency in
+Started as delivery-queue order 2, after the independently promoted Helium
+upstream baseline in
 [the Dunton feature index](../../README.md). `architecture.md` now resolves both
 rules the charter deferred to it, derived against the platform contracts in
 `apps/dunton/docs/architecture/` rather than in isolation (founder direction).
@@ -31,7 +32,7 @@ Native Messaging Runtime host (`apps/runtime/`), Runtime protocol
 `architecture.md` is written delta-only against that scaffold; § 8 lists 7
 implementation deltas that seed the backlog.
 
-Unblocks `sweep-wedge` (queue order 4) once this item's exit gate passes.
+Unblocks `sweep-wedge` (queue order 6) once this item's exit gate passes.
 
 ## Artifacts (latest)
 
