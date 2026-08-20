@@ -1,36 +1,44 @@
 # Dunton for Chrome — Design Priority
 
-Design the current Project-continuity loop before Phase-3 Sweep. Earlier
-surfaces establish the component grammar and state behavior later pages reuse.
-Use each page brief with [`_design-context.md`](_design-context.md) and the
+Design the Thread flow first — it is the launch bundle's selling point per
+[ADR-0024](../../decisions/ADR-0024-central-project-threads.md) — then the
+continuity-loop pages it leans on. Use each page brief with
+[`_design-context.md`](_design-context.md) and the
 [state contract](state-contract.md).
 
-## Phase 1 — design first
+## Design first
 
-1. [02 — Desktop install and pairing](02-desktop-install-and-pairing.md) —
-   the trust/recovery register for local authority.
-2. [03 — Project Home and window binding](03-project-home-and-window-binding.md)
-   — Project list, empty state, creation, and the durable context choice.
-3. [04 — Capture, Resource, and re-entry](04-capture-resource-and-reentry.md)
-   — explicit capture, safety holds, receipt, and no-partial-write behavior.
-4. [05 — Working Set restore](05-working-set-restore.md) — deliberate reopen,
-   progress, partial failure, and re-entry success.
-5. [10 — HUD layouts](10-hud-layouts.md) — temporary Project workbench,
+1. [06 — Project Threads](06-project-threads.md) +
+   [06a — The Thread flow](06a-thread-flow.md) — the central surface: sigil
+   grammar, click budgets, inline tier ceremony, ⚑ remembered indicator,
+   grant-card lifecycle. The component grammar every other page reuses.
+2. [10 — HUD layouts](10-hud-layouts.md) — the floating mount of the Thread,
    durable-context boundaries, focus, teardown, and responsive geometry.
    Compare [10b — proposed workbench variant](10b-hud-project-workbench.md)
    when choosing compact versus full-workbench density; it does not add scope.
-6. [11 — Project context control](11-context-pickers.md) — bind/rebind and
+3. [02 — Desktop install and pairing](02-desktop-install-and-pairing.md) —
+   the trust/recovery register for local authority.
+4. [03 — Project Home and window binding](03-project-home-and-window-binding.md)
+   — Project list, empty state, creation, and the durable context choice.
+5. [04 — Capture, Resource, and re-entry](04-capture-resource-and-reentry.md)
+   — explicit capture, safety holds, receipt, and no-partial-write behavior.
+6. [05 — Working Set restore](05-working-set-restore.md) — deliberate reopen,
+   progress, partial failure, and re-entry success.
+7. [11 — Project context control](11-context-pickers.md) — bind/rebind and
    context visibility without a picker maze.
-7. [40 — Errors and resilience](40-errors-resilience.md) — calm, local,
+8. [20 — Source tray](20-source-tray.md) +
+   [22 — Run Grant](22-run-grant-and-egress-review.md) — Tier-2 selection and
+   the grant card's three lifecycle states.
+9. [40 — Errors and resilience](40-errors-resilience.md) — calm, local,
    recoverable failure behavior.
-8. [41 — Global status family](41-global-status-family.md) — shared Runtime,
-   storage, policy, and future-provider state anatomy.
-9. [50 — Activity and audit history](50-activity-history.md) — receipts and
-   decisions remain inspectable.
-10. [51 — Settings and Runtime health](51-settings-health.md) — pairing,
+10. [41 — Global status family](41-global-status-family.md) — shared Runtime,
+    storage, policy, and future-provider state anatomy.
+11. [50 — Activity and audit history](50-activity-history.md) — receipts and
+    decisions remain inspectable.
+12. [51 — Settings and Runtime health](51-settings-health.md) — pairing,
     repair, capability, and diagnostic rows.
 
-## Phase 2 — Project Knowledge and local Vault
+## Then — Project Knowledge and local Vault
 
 1. [12 — Project Knowledge](12-project-knowledge.md) — one Project-scoped
    library/search and review surface; direct saves stay explicit while

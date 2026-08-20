@@ -38,6 +38,15 @@ The harness reads this table for queue membership and order. Each linked charter
 owns `depends_on` and `delivery_status`; its `.work/STATE.md`, when enrolled,
 owns the current execution status. Do not duplicate any of those fields here.
 
+## v1 launch bundle
+
+Per [ADR-0024](../decisions/ADR-0024-central-project-threads.md), items 1–5
+are one launch: the floating Thread (HUD) with skills (structured Run kinds,
+Sweep first), memory (Project Knowledge), and connectors (MCP) is Dunton's
+primary selling point, and no outward Stage-2 launch happens on a subset of
+it. Items may still ship Stage-1 individually as they pass their exit gates;
+Site Lenses and later work are post-launch.
+
 Site Lenses begin only after Sweep. They are a constrained, first-party
 presentation track; they are not an early Craft/plugin SDK or an expansion of
 the HUD's page-access authority.

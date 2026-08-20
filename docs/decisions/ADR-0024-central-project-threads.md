@@ -6,9 +6,11 @@
 ## Context
 
 Chat-first browsers make conversation the central surface: Dia's Chat, Comet's
-Assistant, Brave's Leo. They bundle three distinct things into that surface —
-a conversational UI, ambient context (the model sees what the person sees),
-and standing authority (the model can act). Dunton's documents to date reacted
+Assistant, Brave's Leo. Their chats are summoned, not always-on — but they
+bundle three distinct things into the summoned surface: a conversational UI,
+default context (opening the chat implicitly entitles it to the current page;
+content crosses to the model with no visible selection moment and no record
+after), and standing authority (the model can act from the same box). Dunton's documents to date reacted
 to that bundle by deferring conversation itself: the Phase-1 workbench forbade
 a composer, and a model-backed **Ask** existed only as a late Run entry behind
 the Sweep wedge.
@@ -79,6 +81,18 @@ The first Thread delivery is a single feature cluster
   review per [ADR-0018](ADR-0018-project-knowledge-and-reviewable-automation.md);
 - connectors: MCP servers as governed connections whose tools surface as
   Tier-2 capabilities under the normal Grant model.
+
+### The launch bundle is the selling point
+
+Dunton's first outward launch leads with the **floating Thread**: the HUD's
+floating-workbench presentation of the composer, with skills, memory, and
+connectors live on day one. "Skills" are named, structured Run kinds invocable
+from a Thread — Sweep is the first; memory is Project Knowledge; connectors
+are governed MCP connections. The launch bundle is therefore the first five
+queue items — continuity loop, policy and consent, Project Threads, the HUD,
+and Sweep — and no outward launch happens on a subset. The pitch is the
+combination, not either half alone: the power of an ambient assistant with
+none of its ambient authority.
 
 ### Dependency gates replace phase vocabulary
 

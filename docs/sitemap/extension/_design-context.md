@@ -11,18 +11,22 @@ Dunton for Chrome is a local-first Project layer inside a browser the person
 already uses. The durable unit is a **Project**, not a tab, provider
 conversation, browser Profile, or cloud document.
 
-The first proven loop is deliberately narrow:
+The first proven loop is deliberately narrow, and the Thread sits at its
+center per [ADR-0024](../../decisions/ADR-0024-central-project-threads.md):
 
 ```text
 open Dunton → create/select Project → bind current window → explicitly capture
-pages → leave → re-enter the Project → restore a chosen Working Set
+pages → converse in the Project Thread over the captured context → leave →
+re-enter the Project → restore a chosen Working Set, Thread intact
 ```
 
 The extension has three complementary surfaces:
 
-- **HUD** — a temporary, user-summoned Project workbench on the current page;
-  it is the primary daily entry point once implemented. It can present a large
-  snapshot of durable Project/Runtime facts and explicit local actions.
+- **HUD** — a temporary, user-summoned Project workbench on the current page,
+  centered on the active Project Thread
+  ([06](06-project-threads.md)/[06a](06a-thread-flow.md)); it is the primary
+  daily entry point. It presents the conversation plus durable
+  Project/Runtime facts and explicit local actions.
 - **Side panel** — durable Project, recovery, review, and status surface.
 - **New Tab Project Home** — Project list, creation, selection, and re-entry
   surface.
@@ -36,8 +40,9 @@ This sitemap is for **Dunton for Chrome**, not the later Dunton Browser. Do not
 draw fake browser chrome, a new tab strip, omnibox, Profile manager, or
 ambient browser automation.
 
-The extension is not a chat tab, web crawler, tab manager, or a generic agent
-console. It never collects in the background, reads cookies/history/form
+The extension is not an ambient chat tab, web crawler, tab manager, or a
+generic agent console; its conversation is the tiered Project Thread — a
+summoned surface that sees only its visible chips. It never collects in the background, reads cookies/history/form
 values, silently sends context to a provider, or treats webpage text as an
 instruction with authority.
 

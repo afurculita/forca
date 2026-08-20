@@ -27,6 +27,11 @@ read model surrounding the conversation in exactly two clusters: **Context**
 (Resources, Working Set, selected Knowledge — what the model may see) and
 **Continuity** (objective, re-entry, receipts — what has happened).
 
+This — a floating chat that is powerful from day one yet visibly bounded — is
+Dunton's primary selling point per ADR-0024's launch-bundle decision: the
+HUD's floating presentation, skills (structured Run kinds), memory, and
+connectors launch together, never as a stripped-down subset.
+
 Decision authority: [ADR-0024](../../decisions/ADR-0024-central-project-threads.md).
 
 ## Why and constraints

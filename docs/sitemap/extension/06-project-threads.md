@@ -75,6 +75,7 @@ never make the composer look like Tier 0.
 
 ## Cross-references
 
+- [06a — The Thread flow](06a-thread-flow.md) — ergonomics, sigil grammar, click budgets
 - [Project Threads charter](../../features/project-threads/README.md)
 - [ADR-0024 — central Project Threads](../../decisions/ADR-0024-central-project-threads.md)
 - [HUD layouts](10-hud-layouts.md) · [workbench variant](10b-hud-project-workbench.md)

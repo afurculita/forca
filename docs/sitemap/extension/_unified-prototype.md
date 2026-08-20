@@ -48,6 +48,9 @@ coverage lives.
 | **C6 — Run Grant review** | A compact scope card · B source-first · C full-panel preflight | page-local | 22 | — | open |
 | **C7 — Cited draft review** | A answer-first · B claims-first · C provenance rail | page-local | 31, 36 | — | open |
 | **C8 — Confirmation ergonomics** | A inline · B focused modal · C full-page review | page-local | 32 | — | open |
+| **C9 — Tier-1 consent ergonomics** | A confirm-in-send-button popover · B inline banner above composer · C focused modal | page-local | 06, 06a | A | open |
+| **C10 — Skill entry** | A slash palette · B visible suggestion chips · C both | page-local | 06a, 20 | C | open |
+| **C11 — Context suggestion** | A ghost chip · B placeholder hint · C quick-action row | page-local | 06, 06a | A | open |
 | **C9 — Status density** | A local inline · B compact status bar · C settings-only | global | 40, 41, 51 | — | open |
 | **C10 — Context-rich HUD density** | A summary-first dock · B expandable workbench · C drawer sections | global | 10, 10b | — | open |
 | **C11 — Knowledge intake and review** | A inline keep confirmation · B library-first side panel · C Review inbox · D command-first intent | page-local | 10, 12, 31, 36 | — | open |
