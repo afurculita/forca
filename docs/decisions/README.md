@@ -34,6 +34,7 @@
 | [0029](ADR-0029-development-sessions-and-feature-verification-runs.md) | Development Sessions on classified origins, typed browser capabilities, and frozen-criteria Feature Verification Runs | Accepted, later-stage |
 | [0030](ADR-0030-attention-controls-and-quiet-browsing.md) | Attention Controls are a Profile-local post-RoutePlan gate that never routes and never judges | Accepted, later-stage |
 | [0031](ADR-0031-dunton-protocol-architecture.md) | Dunton Protocol is the product contract; divided authority and staged port freezes | Accepted in part (Decision A); Decision B deferred |
+| [0032](ADR-0032-build-free-protocol-and-compiled-shared-ui.md) | The protocol stays build-free; the shared UI gains a compiler, not a bundler | Accepted, staged |
 
 ## Reading order
 

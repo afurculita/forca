@@ -7,7 +7,7 @@ delivery_status: planned
 date: 2026-08-17
 surface: platform
 depends_on: [project-continuity-loop, runtime-policy-and-consent]
-owns_adr: [ADR-0018, ADR-0024, ADR-0024-note]
+owns_adr: [ADR-0018, ADR-0024, ADR-0024-note, ADR-0032]
 requires_adr: [ADR-0021, ADR-0031]
 tags: [charter, threads, conversation, knowledge, connectors, tiered-authority]
 ---

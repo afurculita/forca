@@ -36,7 +36,10 @@ The first half of the Chrome adoption loop is scaffolded and tested: MV3 side
 panel and New Tab, explicit capture, local portable Project storage,
 window-to-Project binding, Working Set restoration, Native Messaging, Runtime
 service, and a development installer with exact extension origins. The
-extension is deliberately build-free.
+extension is deliberately build-free. Per
+[ADR-0032](../decisions/ADR-0032-build-free-protocol-and-compiled-shared-ui.md)
+that stays true of `apps/extension/` and of `packages/protocol` permanently;
+only `packages/ui` acquires a `tsc`-only build, and not before work item 3.
 
 The following are not implemented yet: the user-summoned HUD, Runtime consent
 and egress enforcement, durable reviewed Runs, provider/cloud writes, Dunton
@@ -54,6 +57,12 @@ Desktop onboarding, BrowserHost behavior, and the Dunton Browser core. The
 - Keep the existing typed Native Messaging protocol as the extension-to-Runtime
   seam; synchronize its generated extension copy whenever the shared protocol
   changes.
+- Never compile `packages/protocol`. Per
+  [ADR-0032](../decisions/ADR-0032-build-free-protocol-and-compiled-shared-ui.md)
+  it stays plain ESM typed by JSDoc, so its vendored extension copy remains
+  byte-identical to source and `scripts/check.mjs` keeps enforcing that. The
+  shared-UI build lands in `packages/ui` at the work item 2 → 3 boundary and is
+  `tsc`-only — never a bundler, and never inside `apps/extension/`.
 
 ## Root cluster — trusted, conversational Dunton for Chrome
 

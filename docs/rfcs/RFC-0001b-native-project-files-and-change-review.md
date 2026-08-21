@@ -163,6 +163,17 @@ heavy file-format library. If that bounded surface cannot remain usable within
 this constraint, revisiting the build-free boundary is an explicit roadmap
 decision before implementation—not an implementation convenience.
 
+**That revisit happened.**
+[ADR-0032](../decisions/ADR-0032-build-free-protocol-and-compiled-shared-ui.md)
+(2026-08-21) found the condition met and split the boundary rather than moving
+it: `packages/protocol` and `apps/extension/` stay build-free permanently,
+while `packages/ui` gains a `tsc`-only compiler — no bundler, no minifier — at
+the work item 2 → 3 boundary. This section's v1 scope still holds for any
+surface delivered before that trigger. After it, the DOM-based renderers
+described above may be authored as compiled shared components, but the
+prohibition on a frontend build system *inside the extension*, an embedded
+document renderer, and heavy file-format libraries is unchanged.
+
 The visual design deliberately stays with its owning workbench documents:
 
 - [Project workbench](../product/11-project-workbench.md) owns shared

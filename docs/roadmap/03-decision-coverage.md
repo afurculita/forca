@@ -56,10 +56,11 @@ owns its ADR today and ships when its gates pass.
 | [0029](../decisions/ADR-0029-development-sessions-and-feature-verification-runs.md) | Development Sessions, Feature Verification Runs | [development-sessions](../features/development-sessions/README.md) | gated |
 | [0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md) | Attention Controls and Quiet Mode | [attention-controls](../features/attention-controls/README.md) | gated |
 | [0031](../decisions/ADR-0031-dunton-protocol-architecture.md) | Dunton Protocol is the product contract | [dunton-protocol](../features/dunton-protocol/README.md) | chartered |
+| [0032](../decisions/ADR-0032-build-free-protocol-and-compiled-shared-ui.md) | Protocol stays build-free; shared UI compiles, never bundles | [project-threads](../features/project-threads/README.md) | queued; tooling lands before work item 3 |
 
 ## Coverage result
 
-As of 2026-08-20, every non-constitutional ADR has exactly one accountable
+As of 2026-08-21, every non-constitutional ADR has exactly one accountable
 charter and there are no ownership gaps. `owns_adr` records that single owner;
 `requires_adr` records any number of decision constraints or consumers. The
 feature contract checker enforces the distinction.
