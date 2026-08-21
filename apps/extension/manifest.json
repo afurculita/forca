@@ -12,8 +12,7 @@
     "nativeMessaging"
   ],
   "optional_permissions": [
-    "tabs",
-    "tabGroups"
+    "tabs"
   ],
   "optional_host_permissions": [
     "http://*/*",

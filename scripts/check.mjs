@@ -17,6 +17,7 @@ assert.ok(!manifest.permissions.includes("cookies"), "Dunton must not request co
 assert.ok(!manifest.permissions.includes("history"), "Dunton must not request history.");
 assert.ok(!manifest.permissions.includes("debugger"), "Dunton must not expose a browser debugger.");
 assert.ok(!manifest.host_permissions, "The MVP must not ship persistent host permissions.");
+assert.ok(!(manifest.optional_permissions ?? []).includes("tabGroups"), "Dunton must not declare the unused tabGroups permission; re-adding it is an explicit permission-posture change with its own review (project-continuity-loop US-14).");
 
 for (const file of [
   "service-worker.js",
