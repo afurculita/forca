@@ -81,7 +81,7 @@ details summary { cursor: pointer; font-weight: 700; }
 .tab-title, .tab-url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab-title { font-weight: 650; }
 .tab-url { color: var(--muted); font-size: 11px; }
-.notice { min-height: 18px; padding: 2px 2px 8px; }
+.notice { min-height: 18px; padding: 2px 2px 8px; min-width: 0; overflow-wrap: anywhere; }
 .notice.error { color: var(--danger); }
 .notice.success { color: var(--success); }
 

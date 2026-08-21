@@ -9,6 +9,130 @@ export const PROTOCOL_VERSION = 1;
 export const NATIVE_HOST_NAME = "com.dunton.runtime";
 export const MAX_CAPTURE_BATCH = 10;
 export const MAX_CAPTURE_EXCERPT_CHARS = 12_000;
+export const MAX_CAPTURE_TITLE_CHARS = 2_000;
+export const MAX_CAPTURE_URL_CHARS = 8_192;
+
+/**
+ * The one shared capture-URL policy (project-continuity-loop architecture §5).
+ * Relocated from the extension's sanitizeCaptureUrl and extractor rules so the
+ * Runtime enforces it authoritatively and the extension's vendored copy runs
+ * the byte-identical pre-flight. Pure: WHATWG URL only, no Chrome/Node APIs.
+ */
+export const CAPTURE_URL_POLICY = Object.freeze({
+  schemes: Object.freeze(["https:", "http:"]),
+  sensitiveHosts: Object.freeze([
+    "accounts.google.com",
+    "login.microsoftonline.com",
+    "login.live.com",
+    "appleid.apple.com",
+    "paypal.com",
+    "www.paypal.com"
+  ]),
+  prohibitedPathPattern:
+    /(?:^|\/)(?:login|log-in|signin|sign-in|signup|sign-up|account|billing|checkout|payment|admin)(?:\/|$)/i,
+  sensitiveQueryKeys: Object.freeze([
+    "access_token", "auth", "authorization", "code", "credential", "id_token",
+    "key", "password", "session", "sig", "signature", "state", "token"
+  ])
+});
+
+const SENSITIVE_HOST_SET = new Set(CAPTURE_URL_POLICY.sensitiveHosts);
+const SENSITIVE_QUERY_KEY_SET = new Set(CAPTURE_URL_POLICY.sensitiveQueryKeys);
+
+/**
+ * Evaluates one capture URL against the shared policy. Returns
+ * `{ ok: true, url }` with the sanitized navigable URL (§2: fragment
+ * stripped; userinfo stripped per founder decision 2026-08-21; query
+ * preserved in original order), or
+ * `{ ok: false, reason, message }` with a stable snake_case reason code.
+ */
+export function evaluateCaptureUrl(rawUrl) {
+  if (typeof rawUrl !== "string" || !rawUrl.trim()) {
+    return rejectUrl("url_required", "A capture needs a page URL.");
+  }
+  const trimmed = rawUrl.trim();
+  if (trimmed.length > MAX_CAPTURE_URL_CHARS) {
+    return rejectUrl("url_too_long", `Dunton stores URLs up to ${MAX_CAPTURE_URL_CHARS} characters.`);
+  }
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return rejectUrl("url_invalid", "This is not a valid page URL.");
+  }
+  if (!CAPTURE_URL_POLICY.schemes.includes(parsed.protocol)) {
+    return rejectUrl("url_scheme", "Dunton captures only normal web pages.");
+  }
+  if (SENSITIVE_HOST_SET.has(parsed.hostname.toLowerCase())) {
+    return rejectUrl("url_sensitive_host", "Dunton does not capture sign-in or payment pages.");
+  }
+  if (CAPTURE_URL_POLICY.prohibitedPathPattern.test(parsed.pathname)) {
+    return rejectUrl("url_prohibited_path", "Dunton does not capture sign-in, payment, or admin pages.");
+  }
+  for (const key of parsed.searchParams.keys()) {
+    if (SENSITIVE_QUERY_KEY_SET.has(key.toLowerCase())) {
+      return rejectUrl("url_token_query", "Dunton does not store URLs that appear to contain a credential or sign-in token.");
+    }
+  }
+  // The only two URL mutations this issue performs (P8/P4): fragment strip
+  // (§2 navigable URL) and userinfo removal (founder decision 2026-08-21:
+  // strip credentials, keep the capture). Stripping happens in this one
+  // shared sanitize step — before the URL is stored and before any identity
+  // or hash is computed from it (issue 04's identity key is a pure function
+  // of locator.url, §2) — so a credentialed and a credential-free capture of
+  // the same page converge on one identity value. No query parameter is
+  // dropped, renamed, or reordered here; every further rewrite is issue 04
+  // identity work.
+  parsed.hash = "";
+  parsed.username = "";
+  parsed.password = "";
+  return { ok: true, url: parsed.toString() };
+}
+
+/**
+ * §2 — the declared canonical URL is origin-tainted provenance, never
+ * identity: kept only when it passes the shared policy and is same-origin
+ * with the navigable URL; otherwise dropped, never fatal.
+ */
+export function retainCanonicalUrl(rawCanonicalUrl, navigableUrl) {
+  if (!rawCanonicalUrl) return undefined;
+  const result = evaluateCaptureUrl(rawCanonicalUrl);
+  if (!result.ok) return undefined;
+  try {
+    if (new URL(result.url).origin !== new URL(navigableUrl).origin) return undefined;
+  } catch {
+    return undefined;
+  }
+  return result.url;
+}
+
+/**
+ * A display-safe label for a tab, shared by every surface that must show a
+ * tab back to the user before (or instead of) capturing it — most notably a
+ * skipped/rejected tab, where the raw URL may be exactly what a capture rule
+ * just refused (§ url_token_query et al.). Never the raw URL: falls back to
+ * the origin only (scheme + host — never query, fragment, userinfo, path),
+ * then to a generic placeholder if even that cannot be derived. This is a
+ * display concern, not a capture rule: it never changes what
+ * evaluateCaptureUrl accepts or rejects.
+ */
+export function safeTabLabel(title, rawUrl) {
+  const trimmedTitle = typeof title === "string" ? title.trim() : "";
+  if (trimmedTitle) return trimmedTitle;
+  if (typeof rawUrl === "string" && rawUrl) {
+    try {
+      const origin = new URL(rawUrl).origin;
+      if (origin && origin !== "null") return origin;
+    } catch {
+      // Falls through to the generic placeholder below.
+    }
+  }
+  return "Untitled tab";
+}
+
+function rejectUrl(reason, message) {
+  return { ok: false, reason, message };
+}
 
 export const REQUEST_TYPES = Object.freeze([
   "health.check",
@@ -163,12 +287,16 @@ function normalizePayload(type, payload) {
 
 function normalizeCapturedSource(source) {
   assertPlainObject(source, "Each captured source must be an object.");
-  const url = assertHttpUrl(source.url, "Source URL");
-  const canonicalUrl = source.canonicalUrl ? assertHttpUrl(source.canonicalUrl, "Canonical URL") : undefined;
+  const evaluated = evaluateCaptureUrl(source.url);
+  if (!evaluated.ok) {
+    throw new ProtocolError("invalid_capture", evaluated.message);
+  }
+  const url = evaluated.url;
+  const canonicalUrl = retainCanonicalUrl(source.canonicalUrl, url);
   const excerpt = source.excerpt ? assertBoundedString(source.excerpt, "Source excerpt", MAX_CAPTURE_EXCERPT_CHARS) : "";
 
   return {
-    title: assertBoundedString(source.title || url, "Source title", 2_000),
+    title: assertBoundedString(source.title || url, "Source title", MAX_CAPTURE_TITLE_CHARS),
     url,
     ...(canonicalUrl ? { canonicalUrl } : {}),
     ...(excerpt ? { excerpt } : {}),
@@ -201,20 +329,6 @@ function assertUuid(value, name) {
     throw new ProtocolError("invalid_request", `${name} must be a UUID.`);
   }
   return normalized;
-}
-
-function assertHttpUrl(value, name) {
-  const normalized = assertBoundedString(value, name, 8_192);
-  let parsed;
-  try {
-    parsed = new URL(normalized);
-  } catch {
-    throw new ProtocolError("invalid_request", `${name} must be a valid URL.`);
-  }
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    throw new ProtocolError("invalid_request", `${name} must use http or https.`);
-  }
-  return parsed.toString();
 }
 
 function assertEnum(value, values, name) {

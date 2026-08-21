@@ -389,6 +389,78 @@ test("installs a local Workshop tracker and keeps its tasks portable", async () 
   );
 });
 
+// @story dunton/project-continuity-loop/US-01
+test("the store independently rejects policy-violating sources with per-source reasons and writes nothing", async () => {
+  const { store, projectId } = await seededStore();
+  const paths = metadataPaths(store, projectId);
+  const before = await snapshotAll(paths);
+
+  await assert.rejects(
+    () => store.captureResources({
+      projectId,
+      method: "browser.capture.selected_tabs",
+      sources: [
+        validSource(),
+        validSource({ url: "chrome://settings" }),
+        validSource({ url: "https://accounts.google.com/signin/v2" }),
+        validSource({ url: "https://example.com/billing" }),
+        validSource({ url: "https://example.com/callback?id_token=abc" })
+      ]
+    }),
+    (error) => {
+      assert.equal(error.code, "capture_rejected");
+      assert.deepEqual(error.rejections, [
+        { index: 1, reason: "url_scheme" },
+        { index: 2, reason: "url_sensitive_host" },
+        { index: 3, reason: "url_prohibited_path" },
+        { index: 4, reason: "url_token_query" }
+      ]);
+      return true;
+    }
+  );
+
+  const after = await snapshotAll(paths);
+  assertFileUnchanged(before.resources, after.resources, "resources.ndjson");
+  assertFileUnchanged(before.manifest, after.manifest, "project.json");
+  assertFileUnchanged(before.events, after.events, "events.ndjson");
+});
+
+// @story dunton/project-continuity-loop/US-01
+test("the store caps a capture request at the shared batch bound", async () => {
+  const { store, projectId } = await seededStore();
+  await assert.rejects(
+    () => store.captureResources({
+      projectId,
+      method: "browser.capture.selected_tabs",
+      sources: Array.from({ length: 11 }, (_, i) => validSource({ url: `https://example.com/page-${i}` }))
+    }),
+    (error) => {
+      assert.equal(error.code, "capture_rejected");
+      assert.deepEqual(error.rejections, [{ index: -1, reason: "sources_too_many" }]);
+      return true;
+    }
+  );
+});
+
+// @story dunton/project-continuity-loop/US-01
+test("a credentialed URL captures successfully, stores no userinfo, and converges on the credential-free identity", async () => {
+  const { store, projectId } = await seededStore();
+  const result = await store.captureResources({
+    projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource({
+      url: "https://user:secret@example.com/reading#part-2",
+      canonicalUrl: "https://other.example.net/reading"
+    })]
+  });
+  assert.equal(result.captured[0].url, "https://example.com/reading");
+  const lines = (await readFile(metadataPaths(store, projectId).resources, "utf8")).trim().split("\n");
+  const record = JSON.parse(lines.at(-1));
+  assert.equal(record.locator.url, "https://example.com/reading");
+  assert.ok(!record.locator.url.includes("@"), "stored URL carries no userinfo");
+  assert.equal(record.locator.canonical_url, undefined, "cross-origin canonical dropped");
+});
+
 function validSource(overrides = {}) {
   return {
     title: "Architecture source",

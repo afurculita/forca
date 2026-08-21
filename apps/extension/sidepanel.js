@@ -200,8 +200,10 @@ async function captureSelectedTabs() {
     }
     setBusy(true);
     const result = await request("browser.capture_tabs", { projectId: state.project.projectId, tabIds: selected });
-    const skipped = result.skipped?.length ? ` ${result.skipped.length} page${result.skipped.length === 1 ? " was" : "s were"} skipped for safety.` : "";
-    setNotice(`Captured ${result.captured.length} page${result.captured.length === 1 ? "" : "s"}.${skipped}`, "success");
+    const skippedNote = result.skipped?.length
+      ? ` Skipped ${result.skipped.length}: ${result.skipped.map((entry) => `${entry.title} — ${entry.reason}`).join(" · ")}`
+      : "";
+    setNotice(`Captured ${result.captured.length} page${result.captured.length === 1 ? "" : "s"}.${skippedNote}`, "success");
     await loadBoundProject(state.project.projectId);
   } catch (error) {
     setNotice(error.message, "error");

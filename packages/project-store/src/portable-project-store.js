@@ -8,6 +8,11 @@ import {
   WORKSHOP_NAMESPACE,
   WORKSHOP_SCHEMA_VERSION
 } from "../../workshop-core/src/workshop-blueprint.js";
+import {
+  evaluateCaptureUrl,
+  MAX_CAPTURE_BATCH,
+  retainCanonicalUrl
+} from "../../protocol/src/runtime-protocol.js";
 
 const WORKSHOP_DRAFT_LIMIT = 12;
 const WORKSHOP_MODULE_LIMIT = 12;
@@ -148,11 +153,14 @@ export class PortableProjectStore {
   }
 
   async captureResources({ projectId, method, sources }) {
-    // §6 step 1 — validate the full request before any I/O. All-or-nothing:
-    // one bad source rejects the whole request with per-source reasons.
-    // Structural checks only; the shared URL policy joins this stage in issue 03.
+    // §6 step 1 — validate the full request (normalization + URL policy)
+    // before any I/O. All-or-nothing: one bad source rejects the whole
+    // request with per-source reasons. Structural checks plus the shared
+    // capture-URL policy, single-sourced in
+    // packages/protocol/src/runtime-protocol.js (architecture §5, issue 03).
     const rejections = captureRequestRejections(sources);
     if (rejections.length > 0) throw new CaptureRejectedError(rejections);
+    const normalized = sources.map(normalizeCaptureSource);
 
     // §6 step 2 — the Project must exist; read the current resources file.
     const manifest = await this.readManifest(projectId);
@@ -160,7 +168,7 @@ export class PortableProjectStore {
 
     // §6 step 3 — compute the complete post-state in memory.
     const now = this.now();
-    const records = sources.map((source) => toResourceRecord({ projectId, source, now }));
+    const records = normalized.map((source) => toResourceRecord({ projectId, source, now }));
     const postState = [...existing, ...records];
 
     // §6 step 4 — the single canonical mutation: atomic whole-file replace.
@@ -678,12 +686,17 @@ function isPlainObject(value) {
 const CAPTURE_STATES = new Set(["working", "reference"]);
 
 /**
- * §6 step 1 — structural validation only. The shared URL policy joins this
- * stage in issue 03; nothing here inspects URL contents.
+ * §6 step 1 — structural checks plus the shared capture-URL policy from
+ * packages/protocol (architecture §5): scheme allow-list, sensitive hosts,
+ * prohibited paths, token-like query keys, URL length. Title/excerpt caps
+ * are enforced at the protocol boundary per the §5 caps table.
  */
 function captureRequestRejections(sources) {
   if (!Array.isArray(sources) || sources.length === 0) {
     return [{ index: -1, reason: "sources_empty" }];
+  }
+  if (sources.length > MAX_CAPTURE_BATCH) {
+    return [{ index: -1, reason: "sources_too_many" }];
   }
   const rejections = [];
   sources.forEach((source, index) => {
@@ -698,10 +711,23 @@ function captureSourceRejections(source) {
   if (!isPlainObject(source)) return ["source_not_object"];
   const reasons = [];
   if (typeof source.title !== "string" || !source.title.trim()) reasons.push("title_required");
-  if (typeof source.url !== "string" || !source.url.trim()) reasons.push("url_required");
+  const evaluated = evaluateCaptureUrl(source.url);
+  if (!evaluated.ok) reasons.push(evaluated.reason);
   if (!CAPTURE_STATES.has(source.state)) reasons.push("state_invalid");
   if (source.excerpt !== undefined && typeof source.excerpt !== "string") reasons.push("excerpt_invalid");
   return reasons;
+}
+
+/**
+ * §6 step 1 normalization output — the store persists the sanitized
+ * navigable URL (§2: fragment stripped) and keeps the declared canonical URL
+ * only when policy-clean and same-origin (§2: provenance, never identity).
+ * evaluateCaptureUrl is pure, so re-running it here after validation is a
+ * deliberate two-pass over ≤ MAX_CAPTURE_BATCH sources, not a race.
+ */
+function normalizeCaptureSource(source) {
+  const { url } = evaluateCaptureUrl(source.url);
+  return { ...source, url, canonicalUrl: retainCanonicalUrl(source.canonicalUrl, url) };
 }
 
 function toResourceRecord({ projectId, source, now }) {
