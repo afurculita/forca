@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, readdir, rename, writeFile, appendFile } from "node:fs/promises";
+import { mkdir, open, readFile, readdir, rename, writeFile, appendFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -17,6 +17,32 @@ export class ProjectStoreError extends Error {
     super(message);
     this.name = "ProjectStoreError";
     this.code = code;
+  }
+}
+
+export class CaptureRejectedError extends ProjectStoreError {
+  constructor(rejections) {
+    super("capture_rejected", "Nothing was captured: the request failed validation and no Project data was changed.");
+    this.name = "CaptureRejectedError";
+    this.rejections = rejections;
+  }
+}
+
+/**
+ * Thrown by writeJsonAtomic/writeNdjsonAtomic when the canonical rename has
+ * already committed and only the post-rename directory fsync (Q7) failed.
+ * Every other failure from those helpers means the canonical mutation itself
+ * never happened. This lets a §6 caller (captureResources) tell "nothing
+ * committed" apart from "committed, durability step failed" without any
+ * caller of the helpers losing the failure — everyone still gets a rejected
+ * promise; only the type differs (Q7: never made silently best-effort).
+ */
+class PostCommitDurabilityError extends Error {
+  constructor(filePath, cause) {
+    super(`Canonical rename for "${filePath}" committed, but the containing-directory fsync failed: ${cause.message}`);
+    this.name = "PostCommitDurabilityError";
+    this.filePath = filePath;
+    this.cause = cause;
   }
 }
 
@@ -122,28 +148,76 @@ export class PortableProjectStore {
   }
 
   async captureResources({ projectId, method, sources }) {
+    // §6 step 1 — validate the full request before any I/O. All-or-nothing:
+    // one bad source rejects the whole request with per-source reasons.
+    // Structural checks only; the shared URL policy joins this stage in issue 03.
+    const rejections = captureRequestRejections(sources);
+    if (rejections.length > 0) throw new CaptureRejectedError(rejections);
+
+    // §6 step 2 — the Project must exist; read the current resources file.
     const manifest = await this.readManifest(projectId);
+    const existing = await readNdjson(this.resourcePath(projectId));
+
+    // §6 step 3 — compute the complete post-state in memory.
     const now = this.now();
     const records = sources.map((source) => toResourceRecord({ projectId, source, now }));
-    await appendFile(this.resourcePath(projectId), `${records.map((record) => JSON.stringify(record)).join("\n")}\n`, "utf8");
-    manifest.updated_at = now;
-    manifest.revision = `local:${Date.now()}`;
-    await writeJsonAtomic(this.manifestPath(projectId), manifest);
+    const postState = [...existing, ...records];
 
-    for (const record of records) {
-      await this.appendEvent(projectId, {
-        type: "resource.captured",
-        actor: { type: "user", id: "local-user" },
-        targets: [{ entity_type: "resource", entity_id: record.resource_id }],
-        payload: {
-          method,
-          url: record.locator.url,
-          trust: "untrusted_web_content"
-        }
-      });
+    // §6 step 4 — the single canonical mutation: atomic whole-file replace.
+    let durabilityFailure = null;
+    try {
+      await this.writeResourcesSnapshot(projectId, postState);
+    } catch (error) {
+      // A PostCommitDurabilityError means the rename already committed: §6
+      // requires this to be reported as success. Any other error means step
+      // 4 itself never committed and must reject exactly as before.
+      if (!(error instanceof PostCommitDurabilityError)) throw error;
+      durabilityFailure = error;
     }
 
-    return { projectId, captured: records.map(resourceSummary) };
+    // §6 steps 5-6 — derived/advisory layers. After the rename commits, a
+    // failure here must never surface as a capture error: an error returned
+    // to the extension always means step 4 did not complete (US-08). A stale
+    // manifest is repaired by the next successful write; missing events are
+    // an audit gap, never corruption. Reporting failure here would be false
+    // and would induce a duplicating retry (dedupe lands in issue 04).
+    try {
+      touchManifest(manifest, now);
+      await this.writeManifest(projectId, manifest);
+      for (const record of records) {
+        await this.appendEvent(projectId, {
+          type: "resource.captured",
+          actor: { type: "user", id: "local-user" },
+          targets: [{ entity_type: "resource", entity_id: record.resource_id }],
+          payload: {
+            method,
+            url: record.locator.url,
+            trust: "untrusted_web_content"
+          }
+        });
+      }
+    } catch {
+      // Intentionally swallowed (§6): the canonical mutation committed.
+    }
+
+    return {
+      projectId,
+      captured: records.map(resourceSummary),
+      // Q7: a post-commit durability gap must never be silently discarded,
+      // even though §6 forbids failing a committed capture over it — so it
+      // rides on the result instead of vanishing.
+      ...(durabilityFailure ? { durability: { synced: false, reason: durabilityFailure.message } } : {})
+    };
+  }
+
+  /** §6 step 4 seam — replaces the resources NDJSON whole, write-temp-then-rename. */
+  async writeResourcesSnapshot(projectId, records) {
+    await writeNdjsonAtomic(this.resourcePath(projectId), records);
+  }
+
+  /** §6 step 5 seam — manifest write via the existing atomic pattern. */
+  async writeManifest(projectId, manifest) {
+    await writeJsonAtomic(this.manifestPath(projectId), manifest);
   }
 
   async restoreWorkingSet(projectId) {
@@ -446,16 +520,65 @@ async function readNdjson(filePath) {
 async function writeJsonAtomic(filePath, value) {
   await mkdir(path.dirname(filePath), { recursive: true });
   const temporaryPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
-  await writeFile(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  const handle = await open(temporaryPath, "w");
+  try {
+    // Q7: identical durability to writeNdjsonAtomic — the two siblings must
+    // never diverge (decisions.md 2026-08-20).
+    await handle.writeFile(`${JSON.stringify(value, null, 2)}\n`, "utf8");
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
   await rename(temporaryPath, filePath);
+  await syncDirectoryAfterRename(filePath);
 }
 
 async function writeNdjsonAtomic(filePath, records) {
   await mkdir(path.dirname(filePath), { recursive: true });
   const temporaryPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
   const content = records.length ? `${records.map((record) => JSON.stringify(record)).join("\n")}\n` : "";
-  await writeFile(temporaryPath, content, "utf8");
+  const handle = await open(temporaryPath, "w");
+  try {
+    // Q7 (decisions.md 2026-08-20): fsync the temp fd before the rename.
+    // Temp+rename alone is process-crash atomic but not power-loss durable —
+    // the rename can persist before the data blocks, leaving an empty file.
+    await handle.writeFile(content, "utf8");
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
   await rename(temporaryPath, filePath);
+  await syncDirectoryAfterRename(filePath);
+}
+
+/**
+ * Q7: after the rename, fsync the containing directory so the rename itself
+ * is durable. POSIX-only — opening a directory is unsupported on Windows; the
+ * store targets POSIX Runtime hosts (see recorded risks).
+ */
+async function syncDirectory(directoryPath) {
+  const handle = await open(directoryPath, "r");
+  try {
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
+
+/**
+ * Shared by writeJsonAtomic and writeNdjsonAtomic (Q7: the two siblings must
+ * never diverge) so both react the same way to a directory-fsync failure
+ * that happens after their rename already committed: tag it as
+ * PostCommitDurabilityError rather than let it look identical to a pre-rename
+ * failure. The fsync itself is never skipped or swallowed here — every
+ * caller still gets a rejected promise, exactly as before.
+ */
+async function syncDirectoryAfterRename(filePath) {
+  try {
+    await syncDirectory(path.dirname(filePath));
+  } catch (error) {
+    throw new PostCommitDurabilityError(filePath, error);
+  }
 }
 
 function readWorkshopState(manifest) {
@@ -550,6 +673,35 @@ function copyJson(value) {
 
 function isPlainObject(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+const CAPTURE_STATES = new Set(["working", "reference"]);
+
+/**
+ * §6 step 1 — structural validation only. The shared URL policy joins this
+ * stage in issue 03; nothing here inspects URL contents.
+ */
+function captureRequestRejections(sources) {
+  if (!Array.isArray(sources) || sources.length === 0) {
+    return [{ index: -1, reason: "sources_empty" }];
+  }
+  const rejections = [];
+  sources.forEach((source, index) => {
+    for (const reason of captureSourceRejections(source)) {
+      rejections.push({ index, reason });
+    }
+  });
+  return rejections;
+}
+
+function captureSourceRejections(source) {
+  if (!isPlainObject(source)) return ["source_not_object"];
+  const reasons = [];
+  if (typeof source.title !== "string" || !source.title.trim()) reasons.push("title_required");
+  if (typeof source.url !== "string" || !source.url.trim()) reasons.push("url_required");
+  if (!CAPTURE_STATES.has(source.state)) reasons.push("state_invalid");
+  if (source.excerpt !== undefined && typeof source.excerpt !== "string") reasons.push("excerpt_invalid");
+  return reasons;
 }
 
 function toResourceRecord({ projectId, source, now }) {
