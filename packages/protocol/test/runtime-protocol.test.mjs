@@ -10,8 +10,10 @@ import {
   MAX_CAPTURE_EXCERPT_CHARS,
   MAX_CAPTURE_TITLE_CHARS,
   MAX_CAPTURE_URL_CHARS,
+  NATIVE_HOST_NAME,
   PROJECT_RESOURCE_WARNING_THRESHOLD,
   ProtocolError,
+  REQUEST_TYPES,
   retainCanonicalUrl,
   safeTabLabel
 } from "../src/runtime-protocol.js";
@@ -241,12 +243,19 @@ async function withMockedServiceWorker(run) {
   const previousChrome = globalThis.chrome;
   const tabsById = new Map();
   const executeScriptById = new Map();
+  const nativeMessages = [];
   let onMessageHandler;
+  let onStartupHandler;
+  let onStartupRegistrations = 0;
   globalThis.chrome = {
     runtime: {
       onInstalled: { addListener() {} },
+      onStartup: { addListener: (fn) => { onStartupRegistrations += 1; onStartupHandler = fn; } },
       onMessage: { addListener: (fn) => { onMessageHandler = fn; } },
-      sendNativeMessage: async () => ({ ok: true, data: { captured: [] } })
+      sendNativeMessage: async (hostName, request) => {
+        nativeMessages.push({ hostName, request });
+        return { ok: true, data: { captured: [] } };
+      }
     },
     commands: { onCommand: { addListener() {} } },
     tabs: { get: async (tabId) => tabsById.get(tabId) },
@@ -268,7 +277,7 @@ async function withMockedServiceWorker(run) {
     );
     await import(moduleUrl.href);
     const dispatch = (message) => new Promise((resolve) => onMessageHandler(message, {}, resolve));
-    await run({ tabsById, executeScriptById, dispatch });
+    await run({ tabsById, executeScriptById, dispatch, onStartupHandler, onStartupRegistrations, nativeMessages });
   } finally {
     globalThis.chrome = previousChrome;
   }
@@ -348,6 +357,30 @@ test("the executeScript-failure sink never echoes the tab's raw URL in its reaso
   });
 });
 
+// @story dunton/project-continuity-loop/US-11
+test("importing the service worker registers exactly one onStartup listener", async () => {
+  await withMockedServiceWorker(async ({ onStartupRegistrations, onStartupHandler }) => {
+    assert.equal(onStartupRegistrations, 1);
+    assert.equal(typeof onStartupHandler, "function");
+  });
+});
+
+// @story dunton/project-continuity-loop/US-11
+test("the onStartup handler resets bindings by sending a views.reset_bindings request to the Runtime", async () => {
+  await withMockedServiceWorker(async ({ onStartupHandler, nativeMessages }) => {
+    await onStartupHandler();
+
+    assert.equal(nativeMessages.length, 1);
+    const [{ hostName, request }] = nativeMessages;
+    // Discriminating assertion: the actual outbound request, not merely that
+    // the handler ran without throwing. Deleting or mistyping §3's startup
+    // reset must fail this test.
+    assert.equal(hostName, NATIVE_HOST_NAME);
+    assert.equal(request.type, "views.reset_bindings");
+    assert.deepEqual(request.payload, {});
+  });
+});
+
 // @story dunton/project-continuity-loop/US-05
 test("identity normalization v1 follows the §2 rule table", () => {
   assert.equal(IDENTITY_URL_NORM_VERSION, 1);
@@ -400,4 +433,23 @@ test("a credentialed and a credential-free capture converge on one identity key"
 // Q1 decision (decisions.md 2026-08-21): soft warning, never a rejection.
 test("the Project-size warning threshold is single-sourced in the protocol", () => {
   assert.equal(PROJECT_RESOURCE_WARNING_THRESHOLD, 500);
+});
+
+// @story dunton/project-continuity-loop/US-11
+test("views.reset_bindings is supported and normalizes to an empty payload", () => {
+  assert.ok(REQUEST_TYPES.includes("views.reset_bindings"));
+  const normalized = assertRuntimeRequest(createRequest("views.reset_bindings", {
+    windowRef: "extraneous",
+    nested: { junk: true }
+  }));
+  assert.equal(normalized.type, "views.reset_bindings");
+  assert.deepEqual(normalized.payload, {});
+});
+
+// @story dunton/project-continuity-loop/US-11
+test("views.reset_bindings rejects a non-object payload", () => {
+  assert.throws(
+    () => assertRuntimeRequest(createRequest("views.reset_bindings", "not-an-object")),
+    /payload must be an object/
+  );
 });

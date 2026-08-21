@@ -50,6 +50,9 @@ export class RuntimeService {
         return { binding: await this.projectStore.getWindowBinding(payload.windowRef) };
       case "views.bind_project":
         return { binding: await this.projectStore.bindWindow(payload) };
+      case "views.reset_bindings":
+        await this.projectStore.resetWindowBindings();
+        return { reset: true };
       case "resources.capture":
         return await this.projectStore.captureResources(payload);
       case "projects.restore_working_set":

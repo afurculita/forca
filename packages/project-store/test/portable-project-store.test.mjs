@@ -990,3 +990,65 @@ async function withNthSyncFailure(n, run) {
     prototype.sync = originalSync;
   }
 }
+
+// @story dunton/project-continuity-loop/US-11
+test("resetWindowBindings clears every window binding atomically", async () => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-store-reset-"));
+  const store = new PortableProjectStore({ dataDirectory });
+  const project = await store.createProject({
+    name: "Reset target",
+    objective: "Session-scoped bindings.",
+    mode: "project"
+  });
+  await store.bindWindow({ windowRef: "1", projectId: project.projectId });
+  await store.bindWindow({ windowRef: "2", projectId: project.projectId });
+
+  await store.resetWindowBindings();
+
+  assert.equal(await store.getWindowBinding("1"), null);
+  assert.equal(await store.getWindowBinding("2"), null);
+  const state = JSON.parse(await readFile(path.join(dataDirectory, "device-state.json"), "utf8"));
+  assert.deepEqual(state, { version: 1, windowBindings: {} });
+  const leftovers = (await readdir(dataDirectory)).filter((name) => name.endsWith(".tmp"));
+  assert.deepEqual(leftovers, [], "temp-then-rename must not leave temp files behind");
+});
+
+// @story dunton/project-continuity-loop/US-11 — the reset must heal, never
+// fail on, a missing or corrupt device state: bindings are advisory and
+// carry no authority (architecture §3), so discarding them is always safe.
+test("resetWindowBindings succeeds when device-state.json is missing or corrupt", async () => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-store-reset-heal-"));
+  const store = new PortableProjectStore({ dataDirectory });
+  const deviceStatePath = path.join(dataDirectory, "device-state.json");
+
+  // Missing file: reset is idempotent and creates the canonical empty state.
+  await store.resetWindowBindings();
+  assert.equal(await store.getWindowBinding("1"), null);
+  assert.deepEqual(JSON.parse(await readFile(deviceStatePath, "utf8")), { version: 1, windowBindings: {} });
+
+  // Corrupt file (torn external write): reads throw today — the reset must
+  // still clear it, because a read-first reset would be unable to recover.
+  await writeFile(deviceStatePath, "{ this is not json", "utf8");
+  await assert.rejects(store.getWindowBinding("1"), SyntaxError);
+  await store.resetWindowBindings();
+  assert.equal(await store.getWindowBinding("1"), null);
+});
+
+// @story dunton/project-continuity-loop/US-11 — device state written by an
+// earlier version (unknown fields, stale bindings for since-deleted Projects,
+// OS-reused window ids) is replaced wholesale, matching bindWindow's existing
+// normalize-on-write convention.
+test("resetWindowBindings replaces legacy-shaped device state wholesale", async () => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-store-reset-legacy-"));
+  const store = new PortableProjectStore({ dataDirectory });
+  const deviceStatePath = path.join(dataDirectory, "device-state.json");
+  await writeFile(deviceStatePath, JSON.stringify({
+    version: 0,
+    windowBindings: { "7": { projectId: "00000000-0000-4000-8000-000000000000", boundAt: "2025-01-01T00:00:00.000Z" } },
+    someFutureField: true
+  }), "utf8");
+
+  await store.resetWindowBindings();
+
+  assert.deepEqual(JSON.parse(await readFile(deviceStatePath, "utf8")), { version: 1, windowBindings: {} });
+});

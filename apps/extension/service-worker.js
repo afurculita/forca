@@ -12,6 +12,18 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => undefined);
 });
 
+chrome.runtime.onStartup.addListener(() => {
+  // Architecture §3: bindings are browser-session-scoped because Chrome
+  // window ids are reused across restarts. Clear them wholesale at startup.
+  // A missed reset (extension reload/crash, unpaired Runtime) is an accepted
+  // residual risk — the stale binding is a visible UX defect only, never a
+  // silent wrong-Project write — so failure here is deliberately swallowed:
+  // there is no user surface at startup, and §7's fail-fast contract governs
+  // user-initiated mutations. Do NOT add window/tab lifecycle listeners or
+  // retries to compensate.
+  requestRuntime("views.reset_bindings").catch(() => undefined);
+});
+
 chrome.commands.onCommand.addListener(async (command) => {
   if (command !== "open-dunton-panel") return;
   const window = await chrome.windows.getLastFocused();

@@ -155,6 +155,19 @@ export class PortableProjectStore {
     return state.windowBindings[windowRef] ?? null;
   }
 
+  async resetWindowBindings() {
+    // §3 session scoping: Chrome window ids are reused across restarts, so
+    // bindings are browser-session-scoped and cleared wholesale at startup.
+    // Bindings are advisory, device-local pointers with no authority, so the
+    // reset deliberately writes the canonical empty state WITHOUT reading
+    // first — a corrupt device-state.json must never block the reset that
+    // heals it. Like views.bind_project, this is a single-file atomic write
+    // per §6 (temp-then-rename + fsync via writeJsonAtomic); it never touches
+    // Project folders.
+    await this.initialize();
+    await writeJsonAtomic(this.deviceStatePath, { version: 1, windowBindings: {} });
+  }
+
   async captureResources({ projectId, method, sources }) {
     // §6 step 1 — validate the full request (normalization + URL policy)
     // before any I/O. All-or-nothing: one bad source rejects the whole

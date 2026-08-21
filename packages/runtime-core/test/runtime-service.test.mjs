@@ -49,3 +49,28 @@ test("turns a Workshop draft into a local tracker through the Runtime boundary",
   assert.equal(created.ok, true);
   assert.equal(created.data.task.status, "todo");
 });
+
+// @story dunton/project-continuity-loop/US-11
+test("views.reset_bindings clears bindings across the Runtime boundary", async () => {
+  const store = new PortableProjectStore({ dataDirectory: await mkdtemp(path.join(os.tmpdir(), "dunton-runtime-reset-")) });
+  const runtime = new RuntimeService({ projectStore: store });
+  const project = await store.createProject({
+    name: "Reset boundary",
+    objective: "US-11 dispatch coverage.",
+    mode: "project"
+  });
+
+  const bound = await runtime.handle(createRequest("views.bind_project", {
+    windowRef: "11",
+    projectId: project.projectId
+  }));
+  assert.equal(bound.ok, true);
+
+  const reset = await runtime.handle(createRequest("views.reset_bindings"));
+  assert.equal(reset.ok, true);
+  assert.equal(reset.data.reset, true);
+
+  const after = await runtime.handle(createRequest("views.get_binding", { windowRef: "11" }));
+  assert.equal(after.ok, true);
+  assert.equal(after.data.binding, null);
+});

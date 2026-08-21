@@ -193,6 +193,7 @@ export const REQUEST_TYPES = Object.freeze([
   "projects.get",
   "views.get_binding",
   "views.bind_project",
+  "views.reset_bindings",
   "resources.capture",
   "projects.restore_working_set",
   "workshop.drafts.create",
@@ -269,6 +270,7 @@ function normalizePayload(type, payload) {
   switch (type) {
     case "health.check":
     case "projects.list":
+    case "views.reset_bindings":
       return {};
     case "projects.create":
       return {
