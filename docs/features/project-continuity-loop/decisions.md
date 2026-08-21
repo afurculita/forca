@@ -90,3 +90,39 @@ mid-write process crash rather than power loss; existing prior art in
 
 **Worklog**: `.work/worklog.md` → `2026-08-20T21:20:00Z` (gate) and the
 Q7-relay entry that follows it.
+
+## 2026-08-21 — Credentials in a captured URL: strip, do not reject
+
+**Decision**: a URL carrying a userinfo component (`https://user:pass@host/path`)
+is captured normally, with the userinfo removed. It rejects neither the source
+nor the batch. The plan's proposed `url_credentials` rejection reason is dropped.
+
+**Reason**: the founder chose keeping the user's work over the strictest secrets
+posture. Rejecting the whole batch — which the all-or-nothing step-1 rule from
+issue 02 would have forced — means one stale credentialed tab among eight
+silently costs the person all eight, with no dedupe or retry path until issue 04.
+Stripping keeps the secret off disk while preserving the capture.
+
+**Cost accepted, raised before the decision and reaffirmed**: this is a *lossy
+rewrite of the identity field*. Architecture §2 makes the URL the identity rule
+and issue 04 builds dedupe on it, so the same page captured with and without
+credentials must converge on one identity — the rework therefore pins stripping
+**before** any identity or hash computation, and adds a test asserting the two
+identities match. It also sits against this plan's own §2-cited rule that query
+strings are kept byte-for-byte: userinfo removal is now the **single** permitted
+URL mutation in issue 03, explicitly not a general licence to normalize URLs.
+
+**Follow-up required (not this feature's to make)**: architecture §2/§5 are
+silent on credentials, so the plan is now ahead of the architecture. §2/§5 need
+an amendment documenting userinfo stripping as a capture-time normalization.
+Recorded in `open-questions.md`; a plan may not edit `architecture.md`.
+
+**Evidence basis**: `plan-review` gate round 1 (2026-08-21), the single blocking
+finding, coverage `codex` — the external pass landed this time and independently
+concurred that the rule "needs human product decision". The gate established
+that no code checks credentials today, that architecture §5 never mentions them,
+and that the plan's own cited precedent (`service-worker.js:155`) describes
+silently dropping only the `canonicalUrl` field — i.e. the plan's P4 was
+*stronger* than the behaviour it claimed to extend.
+
+**Worklog**: `.work/worklog.md` → `2026-08-21T08:20:00Z`

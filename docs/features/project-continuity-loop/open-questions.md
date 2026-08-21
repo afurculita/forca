@@ -35,3 +35,19 @@ the answer — capture, binding, and restoration ship without it.
 **Q4 has a verification cost.** The charter's criterion is that restore opens
 *only* the Working Set the person selected. Tab reuse makes that harder to
 assert, because the resulting window contains tabs the restore did not open.
+
+## Q8 — Architecture §2/§5 do not document credential stripping (follow-up, not blocking)
+
+**Status**: open, owned by the architecture, not by this feature's backlog.
+
+Issue 03 strips the userinfo component from a captured URL (founder decision
+2026-08-21, `decisions.md`). Architecture §2 (canonical-URL identity) and §5
+(capture validation) are both silent on credentials, so implementation is
+currently ahead of the written contract. §2/§5 need an amendment recording
+userinfo stripping as a capture-time normalization, and stating that it happens
+before identity computation so that a page captured with and without credentials
+resolves to one identity.
+
+**Not blocking wave 2** — the behaviour is pinned by test, and issue 04's dedupe
+is protected by an explicit identity-convergence assertion. This is a
+documentation debt that should close before issue 04 ships, not before issue 03.

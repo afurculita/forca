@@ -6,8 +6,11 @@ status: in-progress
 phase: L3.commit
 next: auto:L3.pick-issue
 blocked-by: ~
+pending_source_commits:
+  - 1ac0855f91  # 01-remove-tabgroups-permission (US-14)
+  - 17e6a1fd6e  # 02-atomic-resource-writes (US-08)
 created: 2026-08-15T06:36:32Z
-updated: 2026-08-21T07:45:00Z
+updated: 2026-08-21T11:05:00Z
 ---
 
 # project-continuity-loop — STATE
@@ -19,33 +22,22 @@ approval signal). L2.to-prd complete the same day: `PRD.md` derives 14 user
 stories from the charter's 5 acceptance criteria and architecture.md §8's 7
 implementation deltas. L2.backlog derived 7 issues in 6 waves.
 
-## Selected wave (L3.pick-issue, 2026-08-20)
+## Selected wave (L3.pick-issue, 2026-08-21)
 
-**Wave 1 — SERIALIZED 01 → 02** (was parallel; changed by the `plan-review`
-gate). `01-remove-tabgroups-permission` then `02-atomic-resource-writes`. Both
-open, `status: ready-for-agent`, `depends-on: []`. Their `write_paths` are
-disjoint (extension manifest + `scripts/check.mjs` vs project-store), but both
-plans declare `exclusive_resources: [dunton-static-checks-gate]` because each
-deliberately holds the shared `npm run check` / `npm test` gate red during its
-own red-green steps. Maintenance route not taken — two issues, all seven declare
-`delivery: feature`.
+**Wave 1 CLOSED** — `01-remove-tabgroups-permission` (`1ac0855f91`) and
+`02-atomic-resource-writes` (`17e6a1fd6e`) are committed, their records moved to
+`issues/closed/`, and their leases released. Review found and closed one blocking
+defect (post-commit fsync failure surfacing as a capture failure); all three
+L3.verify legs are green.
 
-Started as delivery-queue order 2, after the independently promoted Helium
-upstream baseline in
-[the Dunton feature index](../../README.md). `architecture.md` now resolves both
-rules the charter deferred to it, derived against the platform contracts in
-`apps/dunton/docs/architecture/` rather than in isolation (founder direction).
-No founder questions were raised — both rules were determinable from the
-platform contracts plus the existing scaffold, with citations inline.
+**Wave 2 — `03-shared-url-policy`, solo.** Selected deterministically:
+`ready-for-agent`, `depends-on: []`. Solo by construction per
+`execution-order.md` — it shares `packages/project-store` with issue 02 and
+`apps/extension` with issue 01, and additionally touches `packages/protocol` and
+its vendored extension copy, so no other open issue can run beside it.
 
-This is not greenfield. Per `apps/dunton/docs/STATUS.md`, the underlying
-components are already implemented and tested — extension MVP (`apps/extension/`),
-Native Messaging Runtime host (`apps/runtime/`), Runtime protocol
-(`packages/protocol/`), portable Project store (`packages/project-store/`).
-`architecture.md` is written delta-only against that scaffold; § 8 lists 7
-implementation deltas that seed the backlog.
-
-Unblocks `sweep-wedge` (queue order 6) once this item's exit gate passes.
+Remaining after this: 04 (`depends-on: [02, 03]`), then 05, then 06 — each a
+solo wave for claim overlap — then 07, `ready-for-human` whole-loop QA.
 
 ## Artifacts (latest)
 
@@ -76,17 +68,22 @@ Unblocks `sweep-wedge` (queue order 6) once this item's exit gate passes.
 
 ## Next action
 
-L3.commit for wave 1. Two focused commits, one per issue, each by pathspec only
-(the tree is shared with sibling agents — never `git add -A`), each moving its
-issue record from `issues/` to `issues/closed/` in the same commit, each with
-`git -c commit.gpgsign=false`. Leases `pcl-01-paths-hold` and
-`pcl-02-atomic-writes` release after their focused commits; the `git-index`
-mutex is held only for the duration.
+L3.commit for wave 2. Two commits by pathspec only (the tree is shared with the
+concurrent `helium-upstream-baseline` runner): the eight issue-03 source files
+plus the issue record moved to `issues/closed/`, then the harness records.
+Leases `pcl-03-url-policy` and `pcl-03-css-extension` release afterwards.
 
-Then `auto:` resolves to L3.pick-issue — issues 03, 04, 05, 06 remain
-`ready-for-agent`, so the L3 loop continues into wave 2 without stopping.
-Issue 07 is `ready-for-human` (whole-loop manual QA) and is not agent-selectable.
+Then `auto:` resolves to L3.pick-issue — issues 04, 05, 06 remain
+`ready-for-agent`. Wave 3 is issue 04 (`depends-on: [02, 03]`, both now closed).
 
-Wave 1 verification is complete and green: static-checks PASS, review PASS
-(round 2, after one blocking finding was found and reworked), and all three
-L3.verify legs pass.
+**Before issue 04 plans**: `open-questions.md` Q8 should close. Issue 03 strips
+URL userinfo before identity computation, but architecture §2/§5 never document
+it, so the implementation is ahead of the written contract — and issue 04's
+dedupe is exactly what builds on that identity rule.
+
+Two follow-ups recorded in wave 2, deliberately not fixed there: title/excerpt
+caps are enforced only by the protocol's `normalizeCapturedSource`, not the
+store's `normalizeCaptureSource` (defense-in-depth gap, unreachable today
+because `captureResources` has one caller that always runs
+`assertRuntimeRequest` first); and those two near-identical function names have
+now confused two separate reviewers.
