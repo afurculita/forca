@@ -147,7 +147,10 @@ async function captureCurrentPage() {
   setBusy(true);
   try {
     const result = await request("browser.capture_current", { projectId: state.project.projectId });
-    setNotice(`Captured ${result.captured.length} page into this Project.`, "success");
+    setNotice(
+      `${captureOutcomeSummary(result.captured)}.${projectSizeNote(result)}`,
+      result.projectSize ? "warning" : "success"
+    );
     await loadBoundProject(state.project.projectId);
   } catch (error) {
     setNotice(error.message, "error");
@@ -203,7 +206,10 @@ async function captureSelectedTabs() {
     const skippedNote = result.skipped?.length
       ? ` Skipped ${result.skipped.length}: ${result.skipped.map((entry) => `${entry.title} — ${entry.reason}`).join(" · ")}`
       : "";
-    setNotice(`Captured ${result.captured.length} page${result.captured.length === 1 ? "" : "s"}.${skippedNote}`, "success");
+    setNotice(
+      `${captureOutcomeSummary(result.captured)}.${projectSizeNote(result)}${skippedNote}`,
+      result.projectSize ? "warning" : "success"
+    );
     await loadBoundProject(state.project.projectId);
   } catch (error) {
     setNotice(error.message, "error");
@@ -535,6 +541,24 @@ function originPattern(value) {
   } catch {
     return null;
   }
+}
+
+function captureOutcomeSummary(captured) {
+  const entries = Array.isArray(captured) ? captured : [];
+  const created = entries.filter((entry) => entry.outcome !== "refreshed").length;
+  const refreshed = entries.length - created;
+  const parts = [];
+  if (created > 0) parts.push(`Captured ${created} new page${created === 1 ? "" : "s"}`);
+  if (refreshed > 0) {
+    parts.push(`${parts.length > 0 ? "refreshed" : "Refreshed"} ${refreshed} page${refreshed === 1 ? "" : "s"} already in this Project`);
+  }
+  return parts.join(", ") || "Capture complete";
+}
+
+function projectSizeNote(result) {
+  return result?.projectSize
+    ? ` This Project now holds ${result.projectSize.resources} captured pages — consider splitting or archiving it.`
+    : "";
 }
 
 function requireRuntime() {

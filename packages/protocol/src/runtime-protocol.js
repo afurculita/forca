@@ -13,6 +13,16 @@ export const MAX_CAPTURE_TITLE_CHARS = 2_000;
 export const MAX_CAPTURE_URL_CHARS = 8_192;
 
 /**
+ * Q1 (decisions.md 2026-08-21): a Project holding at least this many
+ * distinct captured Resources gets an advisory warning on the capture
+ * result — never a rejection. Counted in distinct identity keys, the basis
+ * §2's refresh rule fixes: refreshes add no Resource. If this warning fires
+ * in real use, that is the signal to revisit a hard cap or an
+ * append-plus-compaction strategy (open-questions.md Q1).
+ */
+export const PROJECT_RESOURCE_WARNING_THRESHOLD = 500;
+
+/**
  * The one shared capture-URL policy (project-continuity-loop architecture §5).
  * Relocated from the extension's sanitizeCaptureUrl and extractor rules so the
  * Runtime enforces it authoritatively and the extension's vendored copy runs
@@ -104,6 +114,48 @@ export function retainCanonicalUrl(rawCanonicalUrl, navigableUrl) {
     return undefined;
   }
   return result.url;
+}
+
+/**
+ * §2 — Resource identity, normalization v1. The identity key is a pure,
+ * rebuildable function of the sanitized navigable URL (locator.url) plus
+ * this version: WHATWG parse/serialize supplies lowercase scheme/host and
+ * default-port stripping; fragment and userinfo are already absent from a
+ * navigable URL (evaluateCaptureUrl; founder decision 2026-08-21) and are
+ * re-asserted here so the function is total over any URL string; tracking
+ * query parameters (utm_* prefix + the fixed set below, matched
+ * case-insensitively) are dropped and the remainder sorted by name —
+ * identity only, the navigable URL keeps its original order; the path is
+ * untouched. Changing any of this requires bumping
+ * IDENTITY_URL_NORM_VERSION and a stored-metadata migration pass (§2).
+ */
+export const IDENTITY_URL_NORM_VERSION = 1;
+
+export const IDENTITY_TRACKING_QUERY_KEYS = Object.freeze([
+  "gclid", "fbclid", "msclkid", "wbraid", "gbraid", "mc_eid", "igshid", "twclid"
+]);
+
+const IDENTITY_TRACKING_QUERY_KEY_SET = new Set(IDENTITY_TRACKING_QUERY_KEYS);
+
+export function computeIdentityUrl(navigableUrl) {
+  const url = new URL(navigableUrl);
+  url.hash = "";
+  url.username = "";
+  url.password = "";
+  const kept = [...url.searchParams].filter(([name]) => !isTrackingQueryKey(name));
+  if (kept.length === 0) {
+    url.search = "";
+  } else {
+    const params = new URLSearchParams(kept);
+    params.sort();
+    url.search = params.toString();
+  }
+  return url.toString();
+}
+
+function isTrackingQueryKey(name) {
+  const lower = name.toLowerCase();
+  return lower.startsWith("utm_") || IDENTITY_TRACKING_QUERY_KEY_SET.has(lower);
 }
 
 /**

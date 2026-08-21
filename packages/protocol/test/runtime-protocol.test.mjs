@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   assertRuntimeRequest,
+  computeIdentityUrl,
   createRequest,
   evaluateCaptureUrl,
+  IDENTITY_URL_NORM_VERSION,
   MAX_CAPTURE_BATCH,
   MAX_CAPTURE_EXCERPT_CHARS,
   MAX_CAPTURE_TITLE_CHARS,
   MAX_CAPTURE_URL_CHARS,
+  PROJECT_RESOURCE_WARNING_THRESHOLD,
   ProtocolError,
   retainCanonicalUrl,
   safeTabLabel
@@ -343,4 +346,58 @@ test("the executeScript-failure sink never echoes the tab's raw URL in its reaso
     assert.ok(!entry.reason.includes("dashboard"), `reason leaked the path: ${entry.reason}`);
     assert.equal(entry.reason, "Dunton could not safely capture this page.");
   });
+});
+
+// @story dunton/project-continuity-loop/US-05
+test("identity normalization v1 follows the §2 rule table", () => {
+  assert.equal(IDENTITY_URL_NORM_VERSION, 1);
+  for (const [input, expected] of [
+    // 1. lowercase scheme/host; path case untouched
+    ["HTTPS://EXAMPLE.com/Path", "https://example.com/Path"],
+    // 2. default port stripped; non-default kept
+    ["http://example.com:80/a", "http://example.com/a"],
+    ["https://example.com:443/a", "https://example.com/a"],
+    ["https://example.com:8443/a", "https://example.com:8443/a"],
+    // 4. utm_ prefix and the fixed tracking set dropped
+    ["https://example.com/read?utm_source=x&utm_campaign=y", "https://example.com/read"],
+    [
+      "https://example.com/read?gclid=1&fbclid=2&msclkid=3&wbraid=4&gbraid=5&mc_eid=6&igshid=7&twclid=8",
+      "https://example.com/read"
+    ],
+    // v1 interpretation: tracking-key names match case-insensitively
+    ["https://example.com/read?UTM_SOURCE=x&FBCLID=y&q=1", "https://example.com/read?q=1"],
+    // 5. remaining params sorted by name; equal names keep their order
+    ["https://example.com/read?b=2&a=1", "https://example.com/read?a=1&b=2"],
+    ["https://example.com/read?a=2&a=1", "https://example.com/read?a=2&a=1"],
+    // 6. path untouched: trailing slash and case are significant
+    ["https://example.com/read/", "https://example.com/read/"],
+    ["https://example.com/READ", "https://example.com/READ"]
+  ]) {
+    assert.equal(computeIdentityUrl(input), expected, input);
+  }
+});
+
+// @story dunton/project-continuity-loop/US-05
+test("identity sorting never rewrites the navigable URL", () => {
+  const evaluated = evaluateCaptureUrl("https://example.com/read?b=2&a=1&utm_source=news");
+  assert.equal(evaluated.ok, true);
+  assert.equal(evaluated.url, "https://example.com/read?b=2&a=1&utm_source=news",
+    "the navigable URL keeps its original parameter order (§2: sort is identity-only)");
+  assert.equal(computeIdentityUrl(evaluated.url), "https://example.com/read?a=1&b=2");
+});
+
+// @story dunton/project-continuity-loop/US-04
+test("a credentialed and a credential-free capture converge on one identity key", () => {
+  const credentialed = evaluateCaptureUrl("https://user:secret@example.com/read?q=1#top");
+  assert.equal(credentialed.ok, true);
+  assert.equal(
+    computeIdentityUrl(credentialed.url),
+    computeIdentityUrl("https://example.com/read?q=1"),
+    "identity inherits userinfo stripping from the sanitize seam (decisions.md 2026-08-21; Q8)"
+  );
+});
+
+// Q1 decision (decisions.md 2026-08-21): soft warning, never a rejection.
+test("the Project-size warning threshold is single-sourced in the protocol", () => {
+  assert.equal(PROJECT_RESOURCE_WARNING_THRESHOLD, 500);
 });

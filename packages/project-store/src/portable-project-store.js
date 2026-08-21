@@ -9,8 +9,11 @@ import {
   WORKSHOP_SCHEMA_VERSION
 } from "../../workshop-core/src/workshop-blueprint.js";
 import {
+  computeIdentityUrl,
   evaluateCaptureUrl,
+  IDENTITY_URL_NORM_VERSION,
   MAX_CAPTURE_BATCH,
+  PROJECT_RESOURCE_WARNING_THRESHOLD,
   retainCanonicalUrl
 } from "../../protocol/src/runtime-protocol.js";
 
@@ -166,15 +169,89 @@ export class PortableProjectStore {
     const manifest = await this.readManifest(projectId);
     const existing = await readNdjson(this.resourcePath(projectId));
 
-    // §6 step 3 — compute the complete post-state in memory.
+    // §6 step 3 — compute the complete post-state in memory: in-batch dedupe
+    // (§2: duplicate identity keys inside one request collapse to the last
+    // occurrence) and the created/refreshed merge. Sameness is same
+    // project_id + equal identity keys (§2); this store call reads one
+    // Project's file, so Project scoping is structural, not a key prefix.
+    // Identity is computed from locator.url on the fly for existing records
+    // (§2: rebuildable cache-class data), so an identity can map to more than
+    // one on-disk row — waves 1-2 shipped step 3 as an unconditional
+    // [...existing, ...records], so re-capturing the same page across two
+    // batches already produced two rows on an ordinary path. Below, an
+    // identity's rows collapse to one only when that identity is actually
+    // being re-captured in this request (2026-08-21 decision): targeted
+    // healing, never a migration pass over the whole file.
     const now = this.now();
-    const records = normalized.map((source) => toResourceRecord({ projectId, source, now }));
-    const postState = [...existing, ...records];
+    const identities = normalized.map((source) => computeIdentityUrl(source.url));
+    const lastSourceByIdentity = new Map();
+    identities.forEach((identityUrl, index) => lastSourceByIdentity.set(identityUrl, index));
+
+    const existingRowsByIdentity = new Map();
+    existing.forEach((resource, row) => {
+      if (resource?.kind === "web_page" && typeof resource?.locator?.url === "string") {
+        const identityUrl = computeIdentityUrl(resource.locator.url);
+        const rows = existingRowsByIdentity.get(identityUrl);
+        if (rows) rows.push(row);
+        else existingRowsByIdentity.set(identityUrl, [row]);
+      }
+    });
+
+    const postState = [...existing];
+    const writeByIdentity = new Map();
+    const droppedRows = new Set();
+    const merges = [];
+    for (const [identityUrl, index] of lastSourceByIdentity) {
+      const source = normalized[index];
+      const rows = existingRowsByIdentity.get(identityUrl);
+      if (rows === undefined) {
+        const record = toResourceRecord({ projectId, source, identityUrl, now });
+        postState.push(record);
+        writeByIdentity.set(identityUrl, { record, outcome: "created" });
+        continue;
+      }
+      // The oldest row survives — the same convention refreshResourceRecord
+      // already applies on every 1:1 refresh (keep the existing row's
+      // resource_id/created_at). Tie-break: `rows` is in ascending file-row
+      // order (built by the forEach above), and the loop below only replaces
+      // the survivor on a strictly older created_at, so a created_at tie
+      // keeps the earliest-seen, i.e. lowest-row-index, entry.
+      let survivorRow = rows[0];
+      for (const row of rows) {
+        if (existing[row].created_at < existing[survivorRow].created_at) survivorRow = row;
+      }
+      const record = refreshResourceRecord({ projectId, existing: postState[survivorRow], source, identityUrl, now });
+      postState[survivorRow] = record;
+      writeByIdentity.set(identityUrl, { record, outcome: "refreshed" });
+
+      const otherRows = rows.filter((row) => row !== survivorRow);
+      if (otherRows.length > 0) {
+        otherRows.forEach((row) => droppedRows.add(row));
+        merges.push({
+          survivorResourceId: record.resource_id,
+          droppedResourceIds: otherRows.map((row) => existing[row].resource_id)
+        });
+      }
+    }
+    const affected = [...writeByIdentity.values()];
+    // Rows dropped by a collapse above are the only ones ever removed —
+    // everything else (including untouched legacy-duplicate groups whose
+    // identity is not in this request) keeps its row and its file position.
+    const finalState = droppedRows.size > 0
+      ? postState.filter((_, row) => !droppedRows.has(row))
+      : postState;
+
+    // Q1 decision: advisory size signal, computed from the in-memory merge —
+    // distinct identity keys after this write (a legacy duplicate group
+    // collapses to one key in existingRowsByIdentity, so it counts once
+    // whether or not this request actually heals it).
+    const distinctResources =
+      existingRowsByIdentity.size + affected.filter(({ outcome }) => outcome === "created").length;
 
     // §6 step 4 — the single canonical mutation: atomic whole-file replace.
     let durabilityFailure = null;
     try {
-      await this.writeResourcesSnapshot(projectId, postState);
+      await this.writeResourcesSnapshot(projectId, finalState);
     } catch (error) {
       // A PostCommitDurabilityError means the rename already committed: §6
       // requires this to be reported as success. Any other error means step
@@ -188,13 +265,14 @@ export class PortableProjectStore {
     // to the extension always means step 4 did not complete (US-08). A stale
     // manifest is repaired by the next successful write; missing events are
     // an audit gap, never corruption. Reporting failure here would be false
-    // and would induce a duplicating retry (dedupe lands in issue 04).
+    // and would induce a duplicating retry (issue 04's dedupe makes that
+    // retry converge on refreshed).
     try {
       touchManifest(manifest, now);
       await this.writeManifest(projectId, manifest);
-      for (const record of records) {
+      for (const { record, outcome } of affected) {
         await this.appendEvent(projectId, {
-          type: "resource.captured",
+          type: outcome === "refreshed" ? "resource.recaptured" : "resource.captured",
           actor: { type: "user", id: "local-user" },
           targets: [{ entity_type: "resource", entity_id: record.resource_id }],
           payload: {
@@ -204,13 +282,38 @@ export class PortableProjectStore {
           }
         });
       }
+      // A dropped resource_id can still appear as entity_id on events written
+      // before this collapse — the log has no rewriter, so those references
+      // become permanently dangling (accepted cost, decisions.md). This event
+      // is what lets the log explain its own dangling references.
+      for (const { survivorResourceId, droppedResourceIds } of merges) {
+        await this.appendEvent(projectId, {
+          type: "resource.merged",
+          actor: { type: "user", id: "local-user" },
+          targets: [
+            { entity_type: "resource", entity_id: survivorResourceId },
+            ...droppedResourceIds.map((resourceId) => ({ entity_type: "resource", entity_id: resourceId }))
+          ],
+          payload: {
+            survivor_resource_id: survivorResourceId,
+            dropped_resource_ids: droppedResourceIds
+          }
+        });
+      }
     } catch {
       // Intentionally swallowed (§6): the canonical mutation committed.
     }
 
     return {
       projectId,
-      captured: records.map(resourceSummary),
+      captured: affected.map(({ record, outcome }) => ({ ...resourceSummary(record), outcome })),
+      outcomes: identities.map((identityUrl, index) => {
+        const write = writeByIdentity.get(identityUrl);
+        return { index, outcome: write.outcome, resourceId: write.record.resource_id };
+      }),
+      ...(distinctResources >= PROJECT_RESOURCE_WARNING_THRESHOLD
+        ? { projectSize: { resources: distinctResources, threshold: PROJECT_RESOURCE_WARNING_THRESHOLD } }
+        : {}),
       // Q7: a post-commit durability gap must never be silently discarded,
       // even though §6 forbids failing a committed capture over it — so it
       // rides on the result instead of vanishing.
@@ -730,7 +833,7 @@ function normalizeCaptureSource(source) {
   return { ...source, url, canonicalUrl: retainCanonicalUrl(source.canonicalUrl, url) };
 }
 
-function toResourceRecord({ projectId, source, now }) {
+function toResourceRecord({ projectId, source, identityUrl, now }) {
   const fragment = source.excerpt || "";
   const contentHash = fragment ? `sha256:${createHash("sha256").update(fragment, "utf8").digest("hex")}` : undefined;
   return {
@@ -763,9 +866,32 @@ function toResourceRecord({ projectId, source, now }) {
     extensions: {
       "x-dunton.capture": {
         trust: source.trust,
-        language: source.language || null
+        language: source.language || null,
+        identity_url: identityUrl,
+        url_norm: IDENTITY_URL_NORM_VERSION
       }
     }
+  };
+}
+
+/**
+ * §2 duplicate handling — refresh in place. Build the record a fresh capture
+ * would produce, then preserve the fields §2 pins across re-capture:
+ * resource_id, created_at, created_by (creation provenance), and the stored
+ * state (a person's working/reference triage survives re-capture; the
+ * incoming state applies only on first creation). Everything else — title,
+ * excerpt, content_hash, locator (the navigable URL follows the latest
+ * capture; identity is equal by construction), provenance, updated_at,
+ * identity metadata — is the fresh capture's.
+ */
+function refreshResourceRecord({ projectId, existing, source, identityUrl, now }) {
+  const fresh = toResourceRecord({ projectId, source, identityUrl, now });
+  return {
+    ...fresh,
+    resource_id: existing.resource_id,
+    created_at: existing.created_at,
+    created_by: existing.created_by,
+    state: existing.state
   };
 }
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { appendFile, mkdtemp, open, readFile, readdir, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -7,6 +7,7 @@ import path from "node:path";
 import test from "node:test";
 import { PortableProjectStore } from "../src/portable-project-store.js";
 import { createLocalTrackerDraft } from "../../workshop-core/src/workshop-blueprint.js";
+import { PROJECT_RESOURCE_WARNING_THRESHOLD } from "../../protocol/src/runtime-protocol.js";
 
 test("creates a portable Project and restores captured working resources", async () => {
   const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-store-"));
@@ -460,6 +461,423 @@ test("a credentialed URL captures successfully, stores no userinfo, and converge
   assert.ok(!record.locator.url.includes("@"), "stored URL carries no userinfo");
   assert.equal(record.locator.canonical_url, undefined, "cross-origin canonical dropped");
 });
+
+// @story dunton/project-continuity-loop/US-04
+test("a first capture records identity_url and url_norm under x-dunton.capture and keeps the navigable URL order", async () => {
+  const { store, projectId } = await seededStore();
+  await store.captureResources({
+    projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource({ url: "https://example.com/read?b=2&a=1&utm_source=news" })]
+  });
+  const lines = (await readFile(metadataPaths(store, projectId).resources, "utf8")).trim().split("\n");
+  const record = JSON.parse(lines.at(-1));
+  assert.equal(record.locator.url, "https://example.com/read?b=2&a=1&utm_source=news",
+    "the navigable URL keeps its original parameter order — identity is a separate value (§2)");
+  assert.equal(record.extensions["x-dunton.capture"].identity_url, "https://example.com/read?a=1&b=2");
+  assert.equal(record.extensions["x-dunton.capture"].url_norm, 1);
+});
+
+// @story dunton/project-continuity-loop/US-04
+test("re-capturing an existing identity key refreshes the Resource in place", async () => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-dedupe-"));
+  let second = 0;
+  const store = new PortableProjectStore({
+    dataDirectory,
+    clock: () => new Date(Date.UTC(2026, 7, 21, 12, 0, second))
+  });
+  const project = await store.createProject({
+    name: "Dedupe", objective: "Prove refresh-in-place.", mode: "project"
+  });
+
+  second = 1;
+  const first = await store.captureResources({
+    projectId: project.projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource({
+      title: "First title", excerpt: "First excerpt", state: "working",
+      url: "https://example.com/read?b=2&a=1"
+    })]
+  });
+  assert.equal(first.captured[0].outcome, "created");
+  assert.deepEqual(first.outcomes, [
+    { index: 0, outcome: "created", resourceId: first.captured[0].resourceId }
+  ]);
+
+  second = 2;
+  const retry = await store.captureResources({
+    projectId: project.projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource({
+      title: "Second title", excerpt: "Second excerpt", state: "reference",
+      // same identity: sorted params + a tracking param; different navigable URL
+      url: "https://example.com/read?a=1&b=2&utm_source=mail"
+    })]
+  });
+
+  const paths = metadataPaths(store, project.projectId);
+  const lines = (await readFile(paths.resources, "utf8")).split("\n").filter(Boolean);
+  assert.equal(lines.length, 1, "refresh writes in place, never a duplicate");
+  const record = JSON.parse(lines[0]);
+
+  // §2 preserved:
+  assert.equal(record.resource_id, first.captured[0].resourceId);
+  assert.equal(record.created_at, "2026-08-21T12:00:01.000Z");
+  assert.equal(record.state, "working", "incoming state applies only on first creation");
+  // §2 replaced:
+  assert.equal(record.title, "Second title");
+  assert.equal(record.provenance.source_fragment, "Second excerpt");
+  assert.equal(
+    record.locator.content_hash,
+    `sha256:${createHash("sha256").update("Second excerpt", "utf8").digest("hex")}`
+  );
+  assert.equal(record.locator.captured_at, "2026-08-21T12:00:02.000Z");
+  assert.equal(record.updated_at, "2026-08-21T12:00:02.000Z");
+  assert.equal(record.locator.url, "https://example.com/read?a=1&b=2&utm_source=mail",
+    "the navigable URL follows the latest capture — identity is unchanged by construction");
+  assert.equal(record.extensions["x-dunton.capture"].identity_url, "https://example.com/read?a=1&b=2");
+
+  // outcome + event:
+  assert.equal(retry.captured[0].outcome, "refreshed");
+  assert.deepEqual(retry.outcomes, [
+    { index: 0, outcome: "refreshed", resourceId: record.resource_id }
+  ]);
+  const events = (await readFile(paths.events, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+  const recaptured = events.filter((event) => event.type === "resource.recaptured");
+  assert.equal(recaptured.length, 1);
+  assert.equal(recaptured[0].targets[0].entity_id, record.resource_id);
+  assert.equal(events.filter((event) => event.type === "resource.captured").length, 1,
+    "one captured event for the first capture, none for the refresh");
+});
+
+// @story dunton/project-continuity-loop/US-04
+test("retrying a possibly-committed capture yields refreshed, never a duplicate", async () => {
+  const { store, projectId } = await seededStore(); // seed already captured validSource()
+  const retry = await store.captureResources({
+    projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource()]
+  });
+  assert.deepEqual(retry.outcomes.map((entry) => entry.outcome), ["refreshed"]);
+  const lines = (await readFile(metadataPaths(store, projectId).resources, "utf8")).split("\n").filter(Boolean);
+  assert.equal(lines.length, 1, "the retry converged on the committed record (US-13 leans on this)");
+});
+
+// @story dunton/project-continuity-loop/US-06
+test("duplicate identity keys inside one request collapse to the last occurrence and still report each source's outcome", async () => {
+  const { store, projectId } = await seededStore();
+  const result = await store.captureResources({
+    projectId,
+    method: "browser.capture.selected_tabs",
+    sources: [
+      validSource({ title: "First tab", url: "https://example.com/topic?page=1&utm_source=a" }),
+      validSource({ title: "Other page", url: "https://example.com/other" }),
+      // same identity as source 0: tracking param differs, order differs
+      validSource({ title: "Last tab", url: "https://example.com/topic?utm_medium=b&page=1" })
+    ]
+  });
+
+  const lines = (await readFile(metadataPaths(store, projectId).resources, "utf8")).split("\n").filter(Boolean);
+  assert.equal(lines.length, 3, "seed + topic + other — one Resource for the duplicate pair");
+  const records = lines.map((line) => JSON.parse(line));
+  assert.ok(records.some((record) => record.title === "Last tab"), "last occurrence wins (§2)");
+  assert.ok(!records.some((record) => record.title === "First tab"));
+
+  assert.equal(result.captured.length, 2, "two Resources written");
+  assert.deepEqual(
+    result.outcomes.map(({ index, outcome }) => ({ index, outcome })),
+    [
+      { index: 0, outcome: "created" },
+      { index: 1, outcome: "created" },
+      { index: 2, outcome: "created" }
+    ],
+    "every source still gets an outcome (§2) — a collapsed source reports its identity key's outcome"
+  );
+  assert.equal(result.outcomes[0].resourceId, result.outcomes[2].resourceId,
+    "both duplicate sources point at the one written Resource");
+});
+
+// @story dunton/project-continuity-loop/US-06
+test("an in-batch duplicate of an already-captured page collapses and refreshes — one refresh, one event", async () => {
+  const { store, projectId } = await seededStore(); // seed: validSource() → https://example.com/architecture
+  const paths = metadataPaths(store, projectId);
+  const seeded = JSON.parse((await readFile(paths.resources, "utf8")).trim().split("\n")[0]);
+
+  const result = await store.captureResources({
+    projectId,
+    method: "browser.capture.selected_tabs",
+    sources: [
+      // both normalize to the seeded identity: https://example.com/architecture
+      validSource({ title: "Same page, first tab", url: "https://example.com/architecture?utm_source=tab1" }),
+      validSource({ title: "Same page, last tab", url: "https://example.com/architecture?utm_source=tab2" })
+    ]
+  });
+
+  const lines = (await readFile(paths.resources, "utf8")).split("\n").filter(Boolean);
+  assert.equal(lines.length, 1, "collapse-and-refresh writes in place — never a second record");
+  const record = JSON.parse(lines[0]);
+  assert.equal(record.resource_id, seeded.resource_id, "resource_id preserved from the existing record");
+  assert.equal(record.created_at, seeded.created_at, "created_at preserved");
+  assert.equal(record.state, seeded.state, "state preserved");
+  assert.equal(record.title, "Same page, last tab", "last occurrence supplies the refresh content");
+
+  assert.equal(result.captured.length, 1);
+  assert.deepEqual(result.outcomes, [
+    { index: 0, outcome: "refreshed", resourceId: seeded.resource_id },
+    { index: 1, outcome: "refreshed", resourceId: seeded.resource_id }
+  ], "both duplicate sources report refreshed with the same resourceId");
+
+  const events = (await readFile(paths.events, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+  assert.equal(events.filter((event) => event.type === "resource.recaptured").length, 1,
+    "exactly one recaptured event for the one written record, never one per duplicate source");
+  assert.equal(events.filter((event) => event.type === "resource.captured").length, 1,
+    "the only captured event is the seed's — the duplicate pair created nothing");
+});
+
+// @story dunton/project-continuity-loop/US-05
+test("the same identity key captured into two Projects stays two Resources", async () => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-scoped-"));
+  const store = new PortableProjectStore({ dataDirectory });
+  const left = await store.createProject({ name: "Left", objective: "Left boundary.", mode: "project" });
+  const right = await store.createProject({ name: "Right", objective: "Right boundary.", mode: "project" });
+
+  const first = await store.captureResources({
+    projectId: left.projectId, method: "browser.capture.current_page", sources: [validSource()]
+  });
+  const second = await store.captureResources({
+    projectId: right.projectId, method: "browser.capture.current_page", sources: [validSource()]
+  });
+
+  assert.equal(second.outcomes[0].outcome, "created",
+    "sameness holds only within one Project (§2: same project_id AND equal identity keys)");
+  assert.notEqual(first.captured[0].resourceId, second.captured[0].resourceId);
+  for (const projectId of [left.projectId, right.projectId]) {
+    const lines = (await readFile(metadataPaths(store, projectId).resources, "utf8")).split("\n").filter(Boolean);
+    assert.equal(lines.length, 1, "each Project holds its own independent Resource");
+  }
+});
+
+// @story dunton/project-continuity-loop/US-07
+test("identical declared canonical URLs never merge Resources, and restore opens locator.url", async () => {
+  const { store, projectId } = await seededStore();
+  const result = await store.captureResources({
+    projectId,
+    method: "browser.capture.selected_tabs",
+    sources: [
+      validSource({ title: "Post A", url: "https://example.com/post-a", canonicalUrl: "https://example.com/canonical" }),
+      validSource({ title: "Post B", url: "https://example.com/post-b", canonicalUrl: "https://example.com/canonical" })
+    ]
+  });
+  assert.deepEqual(result.outcomes.map((entry) => entry.outcome), ["created", "created"],
+    "an attacker-controlled canonical tag cannot merge two Resources (§2: provenance, never identity)");
+
+  const records = (await readFile(metadataPaths(store, projectId).resources, "utf8"))
+    .split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  const canonicals = records.filter((record) => record.locator.canonical_url === "https://example.com/canonical");
+  assert.equal(canonicals.length, 2, "same-origin sanitized canonical retained on both (existing behaviour, now pinned)");
+
+  const restored = await store.restoreWorkingSet(projectId);
+  const urls = restored.map((resource) => resource.url);
+  assert.ok(urls.includes("https://example.com/post-a"));
+  assert.ok(urls.includes("https://example.com/post-b"));
+  assert.ok(!urls.includes("https://example.com/canonical"),
+    "restoration opens locator.url, never locator.canonical_url (§2)");
+});
+
+// Q1 decision (decisions.md 2026-08-21): soft warning, never a rejection.
+// Counted in distinct identity keys — fixed by §2's refresh rule, not chosen.
+test("the capture result warns at the Project-size threshold, not below it, and never becomes a rejection", async () => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-size-"));
+  const store = new PortableProjectStore({ dataDirectory });
+  const project = await store.createProject({
+    name: "Big", objective: "Cross the size threshold.", mode: "project"
+  });
+  const paths = metadataPaths(store, project.projectId);
+
+  // Fixture: threshold − 2 distinct existing pages, written directly — valid
+  // NDJSON rows carrying everything the merge reads (kind + locator.url).
+  const rows = [];
+  for (let index = 0; index < PROJECT_RESOURCE_WARNING_THRESHOLD - 2; index += 1) {
+    rows.push(JSON.stringify({
+      schema_version: "0.1",
+      resource_id: randomUUID(),
+      project_id: project.projectId,
+      kind: "web_page",
+      title: `Page ${index}`,
+      state: "reference",
+      storage_mode: "reference",
+      locator: { type: "web", url: `https://example.com/page-${index}`, captured_at: "2026-08-21T00:00:00.000Z" },
+      created_at: "2026-08-21T00:00:00.000Z",
+      updated_at: "2026-08-21T00:00:00.000Z",
+      extensions: {}
+    }));
+  }
+  await writeFile(paths.resources, `${rows.join("\n")}\n`, "utf8");
+
+  const below = await store.captureResources({
+    projectId: project.projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource({ url: "https://example.com/below" })]
+  });
+  assert.equal(below.projectSize, undefined, "one below the threshold: no warning (499 of 500)");
+
+  const at = await store.captureResources({
+    projectId: project.projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource({ url: "https://example.com/at" })]
+  });
+  assert.deepEqual(
+    at.projectSize,
+    { resources: PROJECT_RESOURCE_WARNING_THRESHOLD, threshold: PROJECT_RESOURCE_WARNING_THRESHOLD },
+    "the warning fires at the threshold"
+  );
+  assert.deepEqual(at.outcomes.map((entry) => entry.outcome), ["created"],
+    "advisory only: the at-threshold capture succeeded — a warning never converts into a rejection");
+
+  const refresh = await store.captureResources({
+    projectId: project.projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource({ url: "https://example.com/at" })]
+  });
+  assert.deepEqual(refresh.outcomes.map((entry) => entry.outcome), ["refreshed"]);
+  assert.equal(refresh.projectSize.resources, PROJECT_RESOURCE_WARNING_THRESHOLD,
+    "a refresh at the threshold reports the same count — distinct identity keys, never capture events");
+});
+
+// L3.review wave 3 (2026-08-21): waves 1-2 shipped step 3 as an unconditional
+// [...existing, ...records], so a page captured in two separate batches
+// already produced two on-disk rows sharing one identity key before this fix.
+// decisions.md 2026-08-21 "Pre-existing duplicate Resources heal on write".
+test("pre-existing duplicate rows for one identity collapse to the oldest row on re-capture, and unrelated rows are undisturbed", async () => {
+  const { store, projectId, paths, duplicateUrl, rowOld, rawRowA, rawRowB } = await seedDuplicateIdentityFixture();
+
+  const result = await store.captureResources({
+    projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource({ url: duplicateUrl, title: "Recaptured", excerpt: "Recaptured excerpt" })]
+  });
+
+  const lines = (await readFile(paths.resources, "utf8")).split("\n").filter(Boolean);
+  assert.equal(lines.length, 3, "the two extra duplicate rows collapse away; the survivor plus two unrelated rows remain");
+
+  const survivor = JSON.parse(lines[0]);
+  // Discriminating: the fixture's file order is [oldest, ...unrelated, newest],
+  // so a "last-indexed wins" implementation (the original defect) would keep
+  // the newest row's identity here instead.
+  assert.equal(survivor.resource_id, rowOld.resource_id, "the oldest row's resource_id survives, not the last-indexed one");
+  assert.equal(survivor.created_at, rowOld.created_at, "the oldest row's created_at survives");
+  assert.equal(survivor.title, "Recaptured", "the refreshed content is present");
+  assert.equal(result.captured[0].outcome, "refreshed");
+  assert.equal(result.captured[0].resourceId, rowOld.resource_id);
+
+  assert.equal(lines[1], rawRowA, "unrelated row A is byte-preserved and keeps its position");
+  assert.equal(lines[2], rawRowB, "unrelated row B is byte-preserved and keeps its position");
+});
+
+test("collapsing pre-existing duplicates emits exactly one resource.merged event naming every dropped id and the survivor", async () => {
+  const { store, projectId, paths, duplicateUrl, rowOld, rowMid, rowNew } = await seedDuplicateIdentityFixture();
+
+  await store.captureResources({
+    projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource({ url: duplicateUrl, title: "Recaptured", excerpt: "Recaptured excerpt" })]
+  });
+
+  const events = (await readFile(paths.events, "utf8")).trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  const merged = events.filter((event) => event.type === "resource.merged");
+  assert.equal(merged.length, 1, "exactly one merge event for the one collapsed group");
+  assert.equal(merged[0].payload.survivor_resource_id, rowOld.resource_id);
+  assert.equal(merged[0].payload.dropped_resource_ids.length, 2, "both dropped rows are named — count, not just presence");
+  assert.deepEqual(
+    [...merged[0].payload.dropped_resource_ids].sort(),
+    [rowMid.resource_id, rowNew.resource_id].sort(),
+    "every dropped id is named"
+  );
+});
+
+// @story dunton/project-continuity-loop/US-04
+test("a normal 1:1 refresh emits no resource.merged event", async () => {
+  const { store, projectId } = await seededStore();
+  const paths = metadataPaths(store, projectId);
+
+  await store.captureResources({
+    projectId,
+    method: "browser.capture.current_page",
+    sources: [validSource()]
+  });
+
+  const events = (await readFile(paths.events, "utf8")).trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  assert.equal(events.filter((event) => event.type === "resource.merged").length, 0,
+    "a 1:1 refresh never emits a merge event — there is nothing to heal");
+});
+
+function seedRow({ resourceId, projectId, url, createdAt, title }) {
+  return JSON.stringify({
+    schema_version: "0.1",
+    resource_id: resourceId,
+    project_id: projectId,
+    kind: "web_page",
+    title,
+    state: "reference",
+    storage_mode: "reference",
+    locator: { type: "web", url, captured_at: createdAt },
+    created_at: createdAt,
+    updated_at: createdAt,
+    extensions: {}
+  });
+}
+
+/**
+ * Three rows sharing one identity (oldest/mid/newest, in that file order,
+ * with two unrelated rows interleaved) plus two rows of unrelated identities.
+ * File order deliberately puts the oldest duplicate first and the newest
+ * (highest row index) last, so a "last-indexed wins" implementation keeps the
+ * wrong survivor — see the discriminating test above.
+ */
+async function seedDuplicateIdentityFixture() {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-heal-"));
+  const store = new PortableProjectStore({ dataDirectory });
+  const project = await store.createProject({
+    name: "Heal", objective: "Prove pre-existing duplicates collapse.", mode: "project"
+  });
+  const paths = metadataPaths(store, project.projectId);
+  const duplicateUrl = "https://example.com/architecture";
+
+  const rawRowOld = seedRow({
+    resourceId: randomUUID(), projectId: project.projectId, url: duplicateUrl,
+    createdAt: "2026-01-01T00:00:00.000Z", title: "row0-old"
+  });
+  const rawRowA = seedRow({
+    resourceId: randomUUID(), projectId: project.projectId, url: "https://example.com/other-1",
+    createdAt: "2026-02-01T00:00:00.000Z", title: "unrelated-a"
+  });
+  const rawRowMid = seedRow({
+    resourceId: randomUUID(), projectId: project.projectId, url: duplicateUrl,
+    createdAt: "2026-06-01T00:00:00.000Z", title: "row1-mid"
+  });
+  const rawRowB = seedRow({
+    resourceId: randomUUID(), projectId: project.projectId, url: "https://example.com/other-2",
+    createdAt: "2026-03-01T00:00:00.000Z", title: "unrelated-b"
+  });
+  const rawRowNew = seedRow({
+    resourceId: randomUUID(), projectId: project.projectId, url: duplicateUrl,
+    createdAt: "2026-08-01T00:00:00.000Z", title: "row2-new"
+  });
+
+  await writeFile(paths.resources, `${[rawRowOld, rawRowA, rawRowMid, rawRowB, rawRowNew].join("\n")}\n`, "utf8");
+
+  return {
+    store,
+    projectId: project.projectId,
+    paths,
+    duplicateUrl,
+    rowOld: JSON.parse(rawRowOld),
+    rowMid: JSON.parse(rawRowMid),
+    rowNew: JSON.parse(rawRowNew),
+    rawRowA,
+    rawRowB
+  };
+}
 
 function validSource(overrides = {}) {
   return {
