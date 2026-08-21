@@ -57,3 +57,28 @@ Resources are opened and where.
 - [state contract](state-contract.md)
 - [Project continuity charter](../../features/project-continuity-loop/README.md)
 - [Chrome MVP](../../product/08-dunton-for-chrome-mvp.md)
+
+## Claude Design prompt
+
+> Design the "Restore Working Set" checklist for the Dunton for Chrome side
+> panel (≈320px wide). Content: a card titled "Restore Working Set" with a
+> close (×) control; a one-line hint ("Everything is preselected. Untick what
+> you don't need — Dunton opens only what you confirm, as background tabs.");
+> a scrollable checklist of up to 30 rows, each a checkbox + page title +
+> muted URL, all preselected — the URL shown is exactly the sanitized URL
+> Dunton will open; a primary "Open selected pages" action. States: hidden by
+> default; an empty Working Set never shows the card (a notice explains
+> nothing is saved yet); a Working Set whose saved pages are all blocked by
+> Dunton's URL policy also never shows the card, with a *different* notice
+> naming that state — the two must not look alike; when only some pages are
+> blocked, the checklist still opens with the rest plus a warning line
+> counting the withheld pages ("2 of this Working Set's saved pages can't be
+> reopened…") — a shorter list is always explained; confirming with nothing
+> selected completes as a quiet no-op; an open failure keeps the card visible
+> with an error notice for retry; if the window's bound Project changes while
+> the card is open, confirming shows "This window's Project changed. Press
+> Restore Working Set again." and closes the card. Match the existing panel:
+> warm paper palette, IBM Plex Sans, quiet borders, checkbox list identical
+> in rhythm to the capture tab chooser. The current functional build uses the
+> `.tab-list`/`.tab-choice` pattern — restyle freely; behavior and states
+> above are fixed by US-12.

@@ -4,15 +4,16 @@ app: dunton
 lane: full
 status: in-progress
 phase: L3.commit
-next: auto:L3.pick-issue
+next: auto
 blocked-by: ~
 pending_source_commits:
   - 1ac0855f91  # 01-remove-tabgroups-permission (US-14)
   - 17e6a1fd6e  # 02-atomic-resource-writes (US-08)
   - f4c312d74d  # 03-shared-url-policy (US-01/02/03)
   - 593d805786  # 04-project-scoped-identity-dedupe (US-04/05/06/07)
+  - 02662e5071  # 05-session-scoped-bindings-reset (US-11)
 created: 2026-08-15T06:36:32Z
-updated: 2026-08-21T17:35:00Z
+updated: 2026-08-21T20:30:00Z
 ---
 
 # project-continuity-loop — STATE
@@ -26,18 +27,17 @@ implementation deltas. L2.backlog derived 7 issues in 6 waves.
 
 ## Selected wave (L3.pick-issue, 2026-08-21)
 
-**Waves 1-3 CLOSED.** Issues 01 (`1ac0855f91`), 02 (`17e6a1fd6e`), 03
-(`f4c312d74d`), and 04 (`593d805786`) are committed with their records in
-`issues/closed/`. Every wave found a real blocking defect that both the plan and
-the static gate had passed: a post-commit fsync failure reported as a capture
-failure; an OAuth token leaked into the capture notice plus the layout overflow
-that fix introduced; and pre-existing duplicate Resources never collapsing.
+**Waves 1-4 CLOSED — five of seven issues committed.** 01 (`1ac0855f91`),
+02 (`17e6a1fd6e`), 03 (`f4c312d74d`), 04 (`593d805786`), 05 (`02662e5071`), each
+with its record in `issues/closed/`. Every wave found a real blocking defect that
+its plan and the static gate had both passed.
 
-**Wave 4 - `05-session-scoped-bindings-reset`, solo.** `ready-for-agent`,
-`depends-on: []`. Solo per `execution-order.md` (shares protocol, the vendored
-copy, and `service-worker.js` with issues 03 and 04).
+**Wave 5 - `06-working-set-selective-restore`, solo.** `ready-for-agent`,
+`depends-on: []`. Solo per `execution-order.md` (shares `sidepanel.js` with
+issues 03 and 04, and the `apps/extension` scope with 05).
 
-Remaining after this: 06, then 07's `ready-for-human` whole-loop QA.
+**This is the last agent-selectable issue.** Issue 07 is `ready-for-human`
+whole-loop QA, so wave 5's commit takes the backlog to agent-complete.
 
 ## Artifacts (latest)
 
@@ -68,16 +68,22 @@ Remaining after this: 06, then 07's `ready-for-human` whole-loop QA.
 
 ## Next action
 
-L3.commit for wave 4. Two commits by pathspec: the nine issue-05 source files
-plus `sidepanel.css` from the widened claim and the issue record moved to
-`issues/closed/`, then the harness records. Leases `pcl-05-bindings-reset` and
-`pcl-05-css-extension` release afterwards.
+L3.plan for `06-working-set-selective-restore` (fable, `writing-plans`), then the
+blocking `plan-review` gate, then L3.execute.
 
-Then wave 5 - `06-working-set-selective-restore`, the last agent-selectable
-issue before 07's `ready-for-human` QA.
+**`open-questions.md` Q4 bears directly on this issue** and is still open: the
+charter's criterion is that restore opens *only* the Working Set the person
+selected, but tab reuse makes that hard to assert, because the resulting window
+contains tabs the restore did not open. The plan must either resolve Q4 from the
+architecture or escalate it - it cannot be left implicit, since it determines
+what the acceptance test can even claim.
 
-Open questions carried forward, none blocking: **Q9** (failed startup reset is
-silent; the extension has zero `console.*` anywhere and no reachable logger, so
-this is its universal convention rather than a local oversight), **Q10**
-(`selftest.mjs` leaks timed-out waiters, unreachable today), **Q11**
-(`writeJsonAtomic` orphans its `.tmp` on a pre-rename throw, pre-existing).
+Four waves of lessons, each having produced a blocking defect that a plan and a
+static gate both passed: declare every file a verification-driven fix could need
+(waves 2 and 4 both widened claims mid-verification, `sidepanel.css` twice);
+force a failing-then-passing test for every error path (waves 1, 3, and 4 - wave
+4's listener could have been deleted with the suite still green); and reason
+about what pre-existing state the change meets, not just whether the new code is
+right.
+
+Q9, Q10, and Q11 remain open and non-blocking.

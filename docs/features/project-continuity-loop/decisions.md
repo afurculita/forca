@@ -202,3 +202,31 @@ fact-finding pass established that no currently-implemented record type
 compaction or migration mechanism exists.
 
 **Worklog**: `.work/worklog.md` → `2026-08-21T14:00:00Z`
+
+## 2026-08-21 — Restore guards the Project identity across the fetch await (wave 5, issue 06)
+
+**Decision.** `showRestorePicker` captures the bound `projectId` **before**
+awaiting `projects.restore_working_set`, uses that captured value for both the
+request and the `state.restore` stamp, and re-checks it after the await —
+abandoning a stale result rather than displaying it. The confirm-time guard in
+`openSelectedResources` is unchanged.
+
+**Why this is recorded.** It is shipped behaviour with **no backing plan
+checkbox**: the plan's Step 3 code block did not specify it, and it came out of
+`L3.review`. Recording it here rather than leaving it as undocumented code.
+
+**Why it is not a second owner of one hazard.** Wave 5's plan deliberately
+deleted a redundant `loadBoundProject` mismatch-close so the confirm-time guard
+would be the single reachable owner of the project-mismatch hazard. This guard
+does not undo that: it fires only in the **pre-render** window (fetch in flight,
+picker not yet shown), while the confirm guard fires only once the picker is
+**already open**. They are temporally disjoint and cover different gaps.
+
+**Honest severity.** Raised BLOCKING on a false premise — the reviewer and Codex
+both believed `setBusy()` leaves the Project controls enabled during the fetch.
+It does not; the exemption is overridden two lines later, so **the race is not
+reachable through the UI today**. The fix was kept as defensive hardening: it is
+gated on `setBusy`'s incidental disable logic never changing, and the dead
+exemption beside the override reads like an abandoned attempt to allow
+rebind-during-busy. If that is ever finished, this guard is the only thing
+standing between it and a cross-Project restore. Pinned by scenario S9.

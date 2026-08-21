@@ -1,17 +1,17 @@
 ---
 feature: project-continuity-loop
 app: dunton
-generated: 2026-08-21T16:10:00Z
-waves_verified: [1, 2, 3, 4]
+generated: 2026-08-21T21:15:00Z
+waves_verified: [1, 2, 3, 4, 5]
 total_stories: 14
 in_scope_this_wave: 1
-cumulative_in_scope: 10
-pass: 1
+cumulative_in_scope: 11
+pass: 0
 cumulative_pass: 10
 fail: 0
 missing_evidence: 0
 stale_evidence: 0
-deferred_qa_manual: 2
+deferred_qa_manual: 3
 overall: PASS
 ---
 
@@ -19,12 +19,11 @@ overall: PASS
 
 ## Scope
 
-Wave 1 (US-14, US-08), wave 2 (US-01, US-02, US-03), and wave 3 (US-04,
-US-05, US-06, US-07) were verified in earlier runs and are preserved below
-unchanged. **This run adds wave 4**: US-11 (issue 05,
-session-scoped-bindings-reset). The remaining 4 stories belong to later
-waves (issues 06–07) and are listed below without a verdict — they do not
-affect `overall:`.
+Wave 1 (US-14, US-08), wave 2 (US-01, US-02, US-03), wave 3 (US-04,
+US-05, US-06, US-07), and wave 4 (US-11) were verified in earlier runs and
+are preserved below unchanged. **This run adds wave 5**: US-12 (issue 06,
+working-set-selective-restore). The remaining 3 stories belong to issue 07
+and are listed below without a verdict — they do not affect `overall:`.
 
 ## Wave 1 — verified this run
 
@@ -295,16 +294,68 @@ relaunch and is not treated as a failure — the PRD's own declared
 verification commands (`selftest:runtime`, `npm test`) do not include a
 real-browser-restart harness. PASS.**
 
+## Wave 5 — verified this run
+
+### US-12 — Restore opens only the Working Set subset the person selected
+
+PRD text (verbatim): "As a returning person, I want restore to present the
+Working Set as a preselected checklist and open only what I confirm, so
+that re-entry never floods me with tabs I did not ask for."
+
+- verification (PRD): `qa-manual` — command: manual result in `qa/`
+- Mode exercised: **not the PRD-declared command.** `qa/manual-log.md` does
+  not exist in this feature (checked this session — no file). No checkbox
+  entry has ever been recorded for US-12, so the PRD's own declared
+  verification ("manual result in `qa/`") has not been satisfied. Separately,
+  this wave committed a new rendered-Chromium suite —
+  `apps/extension/test/sidepanel-restore.test.mjs` (9 scenarios, S1–S9,
+  `@story dunton/project-continuity-loop/US-12`) — that drives the real
+  `sidepanel.html` + `sidepanel.js` in headless Chromium against a stubbed
+  `chrome.*`, wired into the `npm test` script. Run live this session:
+  `npm test` → `# tests 83 / # pass 83 / # fail 0 / # skipped 0` (up from 73
+  after wave 4; the 10 new tests are the outer US-12 test plus its 9
+  subtests). `npm run check` also run live this session: `Dunton MVP static
+  checks passed.` This automated evidence is real and strong for the
+  mechanism it covers, but **it is not the PRD's declared verification
+  command** — unlike US-03 (wave 2), whose PRD `command:` line explicitly
+  states `npm test covers the structural no-field assertion` for one half
+  of its acceptance criterion, US-12's PRD entry names only `manual result
+  in qa/` with no such split. Absent a PRD edit authorizing that split (out
+  of scope for this skill — it does not modify the PRD), every clause below
+  is treated as still-qa-manual and deferred, with the automated evidence
+  cited as strong supporting de-risking, not as a substitute pass.
+
+| # | Acceptance criterion (verbatim clause) | Evidence | Result |
+| - | --- | --- | --- |
+| 1 | "the panel shows the returned Working Set (≤30) as a preselected checklist" | Rendered evidence: scenario **S1** (`sidepanel-restore.test.mjs:99`) opens the picker on 3 resources, asserts `.tab-choice` count === 3 and `input:checked` count === 3 (fully preselected). **Gap: the "≤30" cap itself is not exercised by any test.** No scenario supplies more than 3 resources; the cap is enforced twice in source — `packages/project-store/src/portable-project-store.js:356` `restoreWorkingSet()` `.slice(0, 30)` and, redundantly, `apps/extension/service-worker.js:150` `openResources()` `.slice(0, 30)` — but neither slice is asserted by a test with a >30-length input. Source-confirmed only. | DEFERRED (qa-manual) — mechanism partially de-risked; ≤30 truncation unevidenced by any test |
+| 2 | "deselecting entries and confirming opens exactly the confirmed subset, as background tabs, on explicit action" | **"Exactly the confirmed subset" — strongly evidenced, not over-claimed.** S1 unchecks row 2 of 3, confirms, and asserts on the *actual message sent to the worker*: `call.resources.map(entry => entry.url)` deep-equals `["https://a.test/1","https://c.test/3"]` — a message-level assertion, not merely a notice-text check. S4 (`:163`) additionally proves withheld (URL-policy-blocked) rows never reach the worker; S5 (`:187`) proves confirming with nothing checked sends no `browser.open_resources` message at all. "On explicit action" — S1–S5 all show no `browser.open_resources` call fires before the confirm button is clicked. **"As background tabs" — this is the one sub-clause that IS over-claimed by the suite as written.** The suite stubs `chrome.runtime.sendMessage` entirely, so it never reaches `service-worker.js`'s real handler; the only signal for "background tabs" is the hardcoded notice string `"Opened N saved page(s) in background tabs."` (`sidepanel.js:340`), which the suite pattern-matches via `assertNotice`. The actual mechanism — `service-worker.js:153` `chrome.tabs.create({ url, active: false })` — is never exercised by this suite or any other committed test; it is source-confirmed only. A future edit that flipped `active: false` to `active: true` while leaving the notice string untouched would pass every test in this file. | DEFERRED (qa-manual) — "confirmed subset" sub-clause strongly evidenced; "background tabs" sub-clause is an over-claim risk (notice-text only, real `chrome.tabs.create` call untested) |
+| 3 | "Selection is View-local: `projects.restore_working_set` stays a pure read and restore writes nothing" | **Not exercised by any test.** No scenario asserts that toggling a checkbox sends zero messages, and no snapshot-based purity test exists for `restoreWorkingSet()` (contrast wave 1's US-08 pattern, `portable-project-store.test.mjs` `snapshotAll`/"writes nothing" tests, which this story's PRD text explicitly echoes but no equivalent test was written for it). Source-confirmed instead: `packages/project-store/src/portable-project-store.js:347-357` `restoreWorkingSet()` calls only `readManifest` + `readNdjson`, no write helper; `apps/extension/sidepanel.js:233-286` `showRestorePicker()`/`renderRestoreChoices()` send exactly one `runtime.request` (`projects.restore_working_set`) per picker-open and no message at all on checkbox toggle (plain DOM `checkbox.checked` state). Both claims read true on inspection but neither is pinned by a regression test. | DEFERRED (qa-manual) — architecturally true by inspection, no test asserts it |
+
+**US-12 verdict: 0/3 clauses evidenced by the PRD's declared command this
+run (all three remain `qa-manual` per the PRD, no `qa/manual-log.md` entry
+exists) — deferred to issue 07 in full. This is a materially different
+starting point than US-02/US-03's deferrals, though: those two had *no*
+automated harness available at all (`find apps/extension -iname "*test*"`
+returned nothing in waves 2–3). US-12 now has a committed, live-run,
+83/83-passing rendered-Chromium suite that mechanically proves 2 of the 3
+clauses' core mechanism (preselection + exact-subset-open + explicit-action
+gating) at the message level, and partially de-risks the third by source
+inspection. Two concrete residual gaps for issue 07 to specifically check
+by hand: (a) the ≤30 truncation behavior with a Working Set actually over
+30 resources, and (b) that confirming really opens Chrome tabs inactive
+(`active: false`), since no committed test reaches the real
+`chrome.tabs.create` call. Does not block `overall:`, consistent with this
+feature's established qa-manual-deferral convention (wave 2/3).**
+
 ## Later waves — not run
 
-These 4 stories are out of scope for waves 1–4. Listed for completeness
+These 3 stories are out of scope for wave 5. Listed for completeness
 only; they do not count toward `overall:` and are not marked failed.
 
 | Story | Issue | Status |
 | --- | --- | --- |
 | US-09 | issue 07 (restart-reentry-qa) | Not run — later wave |
 | US-10 | issue 07 (restart-reentry-qa) | Not run — later wave |
-| US-12 | issue 06 (working-set-selective-restore) | Not run — later wave |
 | US-13 | issue 07 (restart-reentry-qa) | Not run — later wave |
 
 ## Commands run this session (raw evidence)
@@ -418,17 +469,57 @@ atomic/heal/legacy-replace tests), 2 in `runtime-protocol.test.mjs`
 of the `npm test` count, and was run live this session as its own command
 per the PRD's declared verification for US-11.
 
+Wave 5 (this run):
+
+```
+$ git status --short apps/dunton/apps/extension/
+ M apps/dunton/apps/extension/sidepanel.html
+ M apps/dunton/apps/extension/sidepanel.js
+?? apps/dunton/apps/extension/test/
+
+$ cd apps/dunton && npm test
+# tests 83
+# suites 0
+# pass 83
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+(exit 0)
+
+$ cd apps/dunton && npm run check
+Dunton MVP static checks passed.
+Feature contract check passed — 29 charters, 33 decisions.
+(exit 0)
+```
+
+The test count grew from 73 (wave 4) to 83 (wave 5) — the 10 new tests are
+`apps/extension/test/sidepanel-restore.test.mjs`'s outer `test()` plus its 9
+`t.test()` subtests (S1–S9), confirmed present in `package.json`'s `test`
+script (already wired, not run ad hoc). No `qa/manual-log.md` file exists in
+this feature — checked this session (`ls qa/manual-log.md` — no such file) —
+so the PRD's declared `qa-manual` command for US-12 has no recorded entry.
+
 ## Verdict
 
 **overall: PASS** — wave 1 (US-14, US-08), wave 2 (US-01, US-02, US-03),
-wave 3 (US-04, US-05, US-06, US-07), and wave 4 (US-11) combined. Every
-non-`qa-manual` acceptance criterion across all four waves has live evidence
-from this session's `npm run check`, `npm test` (73/73 passing this run),
-and — for US-11 specifically, per its `runtime-boundary` verification mode —
-`npm run selftest:runtime` (real spawned Native Messaging host process,
-bind → reset → `get_binding` returns null). US-02 remains entirely
-`qa-manual` (2 criteria deferred to issue 07); US-03 still has 1 of 2
-criteria deferred to issue 07 (extractor DOM behavior). US-11's one
+wave 3 (US-04, US-05, US-06, US-07), wave 4 (US-11), and wave 5 (US-12)
+combined. Every non-`qa-manual` acceptance criterion across all five waves
+has live evidence from this session's `npm run check`, `npm test` (83/83
+passing this run), and — for US-11 specifically, per its `runtime-boundary`
+verification mode — `npm run selftest:runtime` (real spawned Native
+Messaging host process, bind → reset → `get_binding` returns null). US-02
+remains entirely `qa-manual` (2 criteria deferred to issue 07); US-03 still
+has 1 of 2 criteria deferred to issue 07 (extractor DOM behavior); **US-12
+(new this run) is entirely `qa-manual` per the PRD and all 3 of its
+acceptance clauses are deferred to issue 07** — no `qa/manual-log.md` entry
+exists for it, so the PRD's own declared command was not satisfied, even
+though a new committed rendered-Chromium suite (83/83 passing live this
+session) mechanically de-risks most of the underlying mechanism and is
+cited in detail in the wave 5 section, including one over-claim risk found
+("background tabs" is asserted only via notice text, not the real
+`chrome.tabs.create({active:false})` call) and two residual gaps (the ≤30
+truncation cap and the real tab-open call are both untested). US-11's one
 irreducible gap — that Chrome's real `onStartup` event fires on an actual
 browser restart, as opposed to the captured handler being invoked directly
 in tests — is not a `qa-manual` deferral (the PRD does not declare it as
@@ -437,4 +528,10 @@ without a real browser relaunch; it does not block `overall:` because every
 PRD-declared verification command for US-11 was run live and passed. No
 criterion in the non-`qa-manual` set is missing evidence. Deferred
 `qa-manual` criteria do not count against `overall:` per the PRD's declared
-verification modes.
+verification modes. **No earlier wave's evidence is invalidated by wave 5's
+picker introduction:** US-07's restore-related evidence (row 2, wave 3 —
+"restoration opens `locator.url`, never `locator.canonical_url`") is
+asserted directly against `store.restoreWorkingSet(projectId)` at the
+store layer, bypassing the UI entirely, and remains true regardless of the
+picker sitting on top of it; no earlier wave cited sidepanel.js restore-
+button behavior that the new picker contradicts.

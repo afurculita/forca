@@ -1155,3 +1155,247 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
   no lease on that restore. Only the reviewer's checksum discipline made it safe —
   and wave 4's tests live in a different file, so a silent revert would have left
   the suite green.
+
+## 2026-08-21T17:50:00Z — L3.commit → L3.pick-issue (wave 4 CLOSED)
+
+- **Two commits, by explicit pathspec.** Post-commit `git status --short` = 20,
+  all sibling-owned.
+  - `02662e5071` `feat(dunton): reset window bindings at the start of each
+    browser session` — 11 files, including the issue-05 record moved to
+    `issues/closed/` as a 100% rename in the same commit.
+  - `94b59ce050` `docs(dunton): record project-continuity-loop wave 4 harness
+    artifacts` — 5 files.
+- **`pending_source_commits`**: `1ac0855f91`, `17e6a1fd6e`, `f4c312d74d`,
+  `593d805786`, `02662e5071`.
+- **Leases released cleanly**, all 12 claims across both wave-4 leases.
+- **Five of seven issues now closed** (01-05). Remaining: 06, then 07's
+  `ready-for-human` whole-loop QA.
+
+## 2026-08-21T17:55:00Z — L3.pick-issue → L3.plan (wave 5)
+
+- **Selected: `06-working-set-selective-restore` — solo wave** (deterministic).
+  `ready-for-agent`, `depends-on: []`. Solo per `execution-order.md`: it shares
+  `sidepanel.js` with issues 03 and 04 and the `apps/extension` scope with 05.
+- **The last agent-selectable issue.** After this, only 07 remains, and it is
+  `ready-for-human` — so wave 5's commit takes the backlog to agent-complete.
+- **Four waves of lessons this plan must apply**, each having produced a blocking
+  defect that a plan and a static gate both passed:
+  1. **Declare every file a verification-driven fix could need.** Waves 2 and 4
+     both widened claims mid-verification (`sidepanel.css` twice).
+  2. **Force a failing-then-passing test for every error path** — waves 1, 3, and
+     4 each shipped a defect no test covered. Wave 4's was a listener that could
+     have been deleted with the whole suite still green.
+  3. **Think through second-order consequences** — wave 2's overflow came from a
+     security fix changing a string's shape; wave 3's orphaned rows from a
+     correct merge meeting pre-existing data; wave 4's ~900px of broken chrome
+     from a feature promoting a latent CSS bug to the default state.
+  4. **Ask what pre-existing state the change meets**, not just whether the new
+     code is right.
+
+## 2026-08-21T19:40:00Z — L3.plan → L3.execute (issue 06, wave 5)
+
+- **Gate:** `plan-review` (blocking, sonnet + Codex) — **FAIL → rework → FAIL →
+  rework → PASS**. Two self-repair rounds, the contract maximum. Coverage `full`.
+- **Round 1 FAIL — four blocking findings:**
+  1. **Security.** `isRestorableUrl` accepted `https://user:pass@host/`, and
+     restore opened it with `chrome.tabs.create({active: false})`. Codex
+     confirmed Chromium silently retries stored HTTP-Basic credentials on
+     navigation with no strip and no block, and `active: false` hides it from
+     the person. Live data, not hypothetical: Resources captured before issue
+     03's URL policy landed were never sanitized. **This is the wave-2
+     credential leak on the read side** — a validation rule added at the write
+     boundary never retroactively cleans what is already stored, the same shape
+     as wave 3's duplicate Resources.
+  2. `open-questions.md` was in `write_paths` — a canonical state file the
+     orchestrator owns. No implementer in issues 01–05 ever claimed it.
+  3. `docs/sitemap/extension/05-working-set-restore.md` was in `write_paths` —
+     the `## Claude Design prompt` section is authored at planning time per
+     `.agents/skills/writing-plans/SKILL.md:21`, never at L3.execute.
+  4. The S1–S6 Playwright harness was to be **deleted** after a green run,
+     leaving no repository mechanism able to re-run six error paths
+     (`check.mjs` is static text matching; `npm test` never touched the
+     extension). Evidence that cannot be re-run is not evidence.
+- **Round 2 FAIL — one blocking finding:** partial policy-withholding was
+  silent. Empty and all-blocked each got a notice, but the **partial** case —
+  some rows pass, some withheld — got none: the picker filtered quietly and the
+  test only asserted a shorter list. A person would see fewer rows than their
+  Working Set holds with nothing saying so, and confirm what looked complete.
+  Same defect class as a silently truncated restore.
+- **Resolutions.** B1 applies the recorded founder decision (`decisions.md`,
+  2026-08-21, *strip the credentials, keep the capture*) at restore time by
+  routing every row through the shared `evaluateCaptureUrl` from the already
+  vendored `./vendor/runtime-protocol.js` — one URL policy in the extension, and
+  the row displays the same sanitized URL that will open. The partial case now
+  raises a counted `warning` notice reusing `.notice.warning`; the cap and
+  withholding are kept as separable truths (filtering happens after the store's
+  30-slice, no backfill, so the count never describes the Project's true size).
+- **Gate rigor worth keeping:** the re-gate **re-ran** the plan's "machine
+  verified" Playwright claim rather than reading it, and found resolution
+  depends on walk-up to the root `node_modules` because `apps/dunton` is not a
+  declared Bun workspace member. A false claim there would have been
+  indistinguishable from a true one by reading, and would have committed a test
+  file that silently never ran. 21/21 premises spot-checked across both rounds
+  after plan 05 shipped a fabricated justification twice.
+- **Plan:** `.work/plans/2026-08-21-06-working-set-selective-restore.md`.
+  `write_paths` (5): `apps/extension/{sidepanel.js, sidepanel.html,
+  test/sidepanel-restore.test.mjs}`, `package.json`, `scripts/check.mjs`.
+  `sidepanel.css` deliberately **not** claimed — every class already exists on
+  disk; a conditional claim is neither in nor out.
+  `exclusive_resources: [dunton-static-checks-gate]` — `check` red Tasks 1→4,
+  `test` red Tasks 2→4 (test-first).
+- **Claims:** lease `pcl-06-restore`, 6 claims, owner
+  `project-continuity-loop/06/20260821T193705Z`, TTL 14400s.
+- **State writes:** `open-questions.md` — **Q4 RESOLVED** (no tab reuse;
+  architecture §4:139-144 verified by the gate, not accepted on assertion) and
+  **Q12** opened (PRD:332 "no unit harness" is now stale; `PRD.md` is a feature
+  artifact the orchestrator does not write — belongs to `L4.docs` or issue 07).
+
+## 2026-08-21T19:52:00Z — L3.execute → L3.review (issue 06, wave 5)
+
+- **Implementation** (sonnet, `subagent-driven-development`), plan tasks 1–5 in
+  order. The intentional reds behaved as designed: Task 1 red (`check.mjs`'s new
+  `close-restore-button` wiring pin) → Task 2 red (7 failures confined to the new
+  suite, 75/82) → Task 3 red (`references #restore-picker but sidepanel.html does
+  not define it`) → Tasks 4–5 green. A test-first plan whose tests never went red
+  would have proved nothing; these did.
+- **Diff (5 claimed paths, nothing else):** `sidepanel.js` +101/-3 ·
+  `sidepanel.html` +13/-0 · `scripts/check.mjs` +18/-0 · `package.json` +1/-1 ·
+  new `apps/extension/test/sidepanel-restore.test.mjs` (274 lines).
+  `sidepanel.css` **zero diff** — the unclaimed-path boundary held; no claim
+  widening was needed, unlike waves 2 and 4.
+- **Gate `static-checks`: PASS.** `npm run check` green; `npm test` **82/82, 0
+  skipped, 0 todo** (21 → 82 across the feature). S1–S8 observed by name in the
+  real run output, not inferred from config.
+- **Mutation-verified in both directions** — the gate did not read the tests, it
+  broke them: `if (withheld > 0)` → `if (false)` killed the partial-withhold
+  warning and **S4 alone failed**; → `if (true)` fired the warning spuriously and
+  **S1 alone failed**. Both pins bite; neither is decoration.
+- **`typecheck`/`lint`: not-applicable, and correctly reported as such.**
+  `apps/dunton` nests its extension at `apps/dunton/apps/extension`, but the root
+  workspace globs expect `apps/{name}/extension` — no glob matches, so Turbo has
+  never seen this package (`--filter=dunton-platform` → "No package found"). The
+  harness's standard static gate is structurally inapplicable to this app;
+  `scripts/check.mjs` is the hand-rolled substitute and is green. Recorded rather
+  than papered over with an invented green.
+- **Workspace gotcha hit:** the gate's mutation restore hung on the `cp -i`
+  alias, leaving the file still mutated; it detected this, restored with `\cp`,
+  and re-verified byte-identity before continuing. The documented `\rm` rule
+  applies to `cp` as well — worth adding to the workspace notes.
+- **Scope verified three ways** — implementer report, gate, and an independent
+  orchestrator `git diff --numstat` all agree on the same five paths.
+- **Deviation recorded:** the implementer performed the spec-compliance and
+  code-quality passes itself against the literal diff instead of dispatching two
+  fresh reviewer subagents, on the grounds the plan's code was verbatim and had
+  already cleared plan-review. L3.review runs next regardless, so no coverage is
+  lost — noted because it is a departure from `subagent-driven-development`.
+
+## 2026-08-21T20:20:00Z — L3.review → L3.verify (issue 06, wave 5)
+
+- **L3.review (sonnet, Codex-backed `review`): FAIL → rework → PASS.** One round.
+- **Finding 1 (raised BLOCKING) — a TOCTOU that defeats its own guard.**
+  `showRestorePicker` re-read `state.project.projectId` **after** the
+  `projects.restore_working_set` await, so a rebind mid-fetch would stamp
+  Project A's Resources with Project B's id. The confirm-time guard then
+  compares B against B and passes — **a guard fed its own corrupted input
+  cannot fail**. It is not the redundant second guard wave 5's plan deliberately
+  removed; it is a correct guard given a bad stamp.
+- **Fix:** capture `const projectId` **before** the await, use it for both the
+  request and the stamp, and re-check after the await — a rebind mid-fetch now
+  abandons the stale result instead of displaying it. Confirm-time guard
+  unchanged. `sidepanel.js` +112/-4 (fix = +11/-1); new **S9** pins it (fails
+  pre-fix with `notice: ''`, passes post-fix). Suite **83/83, 0 skipped**.
+- **The finding's premise was FALSE, and the reviewer retracted it.** Both the
+  reviewer and Codex claimed `setBusy()` leaves `#project-select` /
+  `#bind-project-button` enabled during the fetch. It does not: the exemption in
+  `setBusy`'s `forEach` is overridden two lines later by
+  `projectSelect.disabled = busy || …` / `bindButton.disabled = busy || …`. The
+  rework agent caught this **empirically with Playwright** (`isDisabled()` true
+  throughout the fetch), and the re-review confirmed it on disk. **The race is
+  not reachable through the UI today** — the fix is defensive hardening, not a
+  shipped-bug repair. Severity downgraded honestly rather than defended.
+- **Methodological finding worth keeping — Codex "confirmation" is not
+  independent.** Codex only ever saw the snippet the reviewer pasted, so it
+  inherited the same misread and confirmed a *framing error*, not a fact. The
+  inline-snippet recipe (forced on us because Codex cannot see the repo) makes
+  Codex a strong check on reasoning **within a given frame** and a worthless
+  check on the frame itself. Any finding resting on "Codex confirmed it" needs
+  its premise verified separately, on disk. Third premise failure this feature:
+  plan 05 fabricated a justification twice, and now a review premise.
+- **S9 kept deliberately.** A real click cannot reach the race (the control is
+  disabled), so S9 drives it with a synthetic `MouseEvent`. It pins the
+  state-management invariant rather than the incidental UI gate — and the dead
+  exemption sitting beside the override reads like an abandoned attempt to allow
+  rebind-during-busy. If that is ever finished, this guard is the only thing
+  standing between it and a cross-Project restore.
+- **`setBusy`'s dead exemption left alone** — inert, overridden two lines later,
+  and touching it changes every busy operation, not just restore. Its only real
+  effect was misleading a careful reader. LOW: worth a one-line comment.
+- **Finding 2 (MEDIUM) — deferred, correctly.** `service-worker.js`'s
+  `openResources` awaits `chrome.tabs.create` per URL with no per-entry
+  try/catch: a mid-list throw aborts after some tabs opened, and the response
+  carries one pass/fail with no per-entry data, so nothing inside the five
+  claimed paths can tell "0 opened" from "N opened then failed" — retry
+  duplicates tabs. **Not a regression:** the pre-wave-5 `restoreWorkingSet`
+  already re-sent the whole ≤30 set on any retry, so this wave's picker-scoped
+  retry is strictly no worse. Proposed fix (NOT implemented, needs the unclaimed
+  shared `service-worker.js`): per-entry catch returning
+  `{ opened, results: [{resourceId, ok, reason?}] }`; the panel then drops
+  succeeded ids before retry and names both counts. Carried to the founder.
+- **Scope verified independently by the orchestrator:** exactly the five claimed
+  paths; `sidepanel.css` and `service-worker.js` both **zero diff**. The rework
+  agent's own numstat narration was wrong (it called this wave's uncommitted
+  implementation "pre-existing, not mine") — a reporting error, not a scope one.
+
+## 2026-08-21T20:30:00Z — L3.verify → L3.commit (issue 06, wave 5)
+
+Three parallel legs, **all PASS**.
+
+- **`verification-before-completion`: PASS.** 15/15 plan checkboxes verified
+  against the diff. No stubs/TODOs/dead code, no `console.*`, no swallowed
+  errors — every catch in the new code calls `setNotice(error.message, "error")`
+  (fail-loud, Rule 12). PRD US-12 semantics all match. **Repeat-use hygiene
+  clean:** `closeRestorePicker()` resets `state.restore` and clears the list DOM
+  at every one of its four call sites, and `renderRestoreChoices()`
+  `replaceChildren()`s before repopulating — no checkbox or notice state carries
+  between opens. `#close-restore-button` not clearing the notice is byte-for-byte
+  the existing `closeTabPicker()` convention the plan required it to mirror.
+- **`design-review` (rendered): PASS** — `.work/design-review/20260821/report.md`,
+  `Conformance: PASS`, 8 screenshots. **7 states rendered** in headless Chromium
+  at the panel's real 380×640: normal preselected · partial-withheld + warning ·
+  all-blocked vs empty · 30-cap scroll · hostile URL · both pickers stacked ·
+  `[hidden]` regression. Warning notice genuinely styled — computed colour from
+  `--warning`, contrast **5.2:1 light / 12.1:1 dark**. No horizontal overflow
+  (`scrollWidth == clientWidth == 380`; `.tab-url` ellipsis-truncates), so wave
+  2's unbreakable-origin overflow did not return. Pickers stack, never collide.
+  - **The leg caught its own methodology error**: its first pass used
+    viewport-only screenshots that clipped the picker off-frame, detected because
+    supposedly-different states produced **identical file sizes**. Switched to
+    `fullPage: true` before drawing any conclusion. A screenshot of the wrong
+    region is evidence that looks like evidence.
+- **`user-story-acceptance`: PASS**, `.work/acceptance.md` `overall: PASS`, prior
+  waves' content preserved. US-12's three clauses stay **`qa-manual` → issue 07**:
+  the PRD's `command:` line for US-12 says only "manual result in qa/", with no
+  automatable split (unlike US-03), so the leg refused to close any clause on the
+  automated suite alone. Stricter than it had to be, and correct.
+- **One over-claim found — the class this feature keeps shipping.** The notice
+  says "Opened N saved page(s) in background tabs", but the suite stubs
+  `chrome.runtime.sendMessage`, so it never reaches the worker's real
+  `chrome.tabs.create({url, active: false})`. **Flipping `active:false` to `true`
+  would still pass every test.** The worker has zero diff this wave, so this is a
+  newly named coverage gap, not a shipped regression. Recorded as **Q14** with
+  two further gaps: the ≤30 cap is never exercised (enforced twice, tested
+  neither), and "pure read" has no snapshot purity test despite US-08 having
+  established that pattern. All three hand off to issue 07.
+- **No earlier story invalidated** — US-07's wave-3 restore evidence asserts at
+  the store layer, independent of the new picker UI.
+- **Recorded to `decisions.md`:** the TOCTOU guard is shipped behaviour with no
+  backing plan checkbox (it came out of review), plus why it does not recreate
+  the two-owners-of-one-hazard problem the plan deliberately avoided.
+- **Recorded to `open-questions.md`:** **Q13** (retry duplicates tabs; needs a
+  claim on the shared `service-worker.js`; concrete fix proposed; founder call),
+  **Q14** (the three coverage gaps above).
+- **Stray-file check:** the conformance leg created a temporary render script
+  inside `apps/extension/test/` and deleted it; verified only
+  `sidepanel-restore.test.mjs` remains and code scope is still exactly the five
+  claimed paths. Checked because a wave-3 agent's cleanup process once fired a
+  stale restore an hour late, nearly reverting three waves of work.
