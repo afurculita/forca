@@ -62,3 +62,31 @@ between the two.
 boundary").
 
 **Worklog**: `.work/worklog.md` → `2026-08-15T06:36:32Z — Started`
+
+## 2026-08-20 — Q7: add `fsync` to both store atomic-write helpers
+
+**Decision**: `writeNdjsonAtomic` **and** `writeJsonAtomic` both gain `fsync` —
+the temp file descriptor before `rename`, and the containing directory after.
+Deferral (the plan's original position) was rejected.
+
+**Reason**: without it, temp+rename is process-crash atomic but not power-loss
+durable — the rename can persist before the data blocks, leaving an **empty**
+canonical `resources.ndjson`. The `plan-review` gate established that this is a
+*larger* blast radius than the torn-tail append it replaces: a torn tail leaves
+recoverable data, an empty file loses the Project's whole captured resource
+list. Both helpers change together so two interchangeable-looking siblings do
+not diverge in durability guarantees.
+
+**Cost accepted**: a real write-latency hit per capture (fsync waits on physical
+media), and issue 02's claim widens to `writeJsonAtomic` and its existing
+callers — which requires a fresh `plan-review` pass over the new scope.
+
+**Evidence basis**: `plan-review` gate finding 2 (2026-08-20, adversarial
+challenge mode, inline repo-verified — external Codex pass timed out);
+architecture.md §6 durable write contract and §8.3 threat model, which name a
+mid-write process crash rather than power loss; existing prior art in
+`packages/project-store/src/portable-project-store.js` (`writeJsonAtomic`,
+`writeNdjsonAtomic` at :453).
+
+**Worklog**: `.work/worklog.md` → `2026-08-20T21:20:00Z` (gate) and the
+Q7-relay entry that follows it.
