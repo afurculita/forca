@@ -10,8 +10,9 @@ pending_source_commits:
   - 1ac0855f91  # 01-remove-tabgroups-permission (US-14)
   - 17e6a1fd6e  # 02-atomic-resource-writes (US-08)
   - f4c312d74d  # 03-shared-url-policy (US-01/02/03)
+  - 593d805786  # 04-project-scoped-identity-dedupe (US-04/05/06/07)
 created: 2026-08-15T06:36:32Z
-updated: 2026-08-21T15:00:00Z
+updated: 2026-08-21T17:35:00Z
 ---
 
 # project-continuity-loop — STATE
@@ -25,18 +26,18 @@ implementation deltas. L2.backlog derived 7 issues in 6 waves.
 
 ## Selected wave (L3.pick-issue, 2026-08-21)
 
-**Waves 1 and 2 CLOSED.** Issues 01 (`1ac0855f91`), 02 (`17e6a1fd6e`), and 03
-(`f4c312d74d`) are committed with their records in `issues/closed/`. Each wave
-found and fixed a blocking defect before commit: wave 1 a post-commit fsync
-failure surfacing as a capture failure, wave 2 a credential leak into the
-capture notice plus a rendered layout overflow it introduced.
+**Waves 1-3 CLOSED.** Issues 01 (`1ac0855f91`), 02 (`17e6a1fd6e`), 03
+(`f4c312d74d`), and 04 (`593d805786`) are committed with their records in
+`issues/closed/`. Every wave found a real blocking defect that both the plan and
+the static gate had passed: a post-commit fsync failure reported as a capture
+failure; an OAuth token leaked into the capture notice plus the layout overflow
+that fix introduced; and pre-existing duplicate Resources never collapsing.
 
-**Wave 3 — `04-project-scoped-identity-dedupe`, solo.** `ready-for-agent`;
-`depends-on: [02, 03]` satisfied — both records are in `issues/closed/`.
-Solo per `execution-order.md` (shares protocol + project-store with issue 03).
+**Wave 4 - `05-session-scoped-bindings-reset`, solo.** `ready-for-agent`,
+`depends-on: []`. Solo per `execution-order.md` (shares protocol, the vendored
+copy, and `service-worker.js` with issues 03 and 04).
 
-Remaining after this: 05, then 06 — each solo for claim overlap — then 07,
-`ready-for-human` whole-loop QA.
+Remaining after this: 06, then 07's `ready-for-human` whole-loop QA.
 
 ## Artifacts (latest)
 
@@ -67,18 +68,16 @@ Remaining after this: 05, then 06 — each solo for claim overlap — then 07,
 
 ## Next action
 
-L3.commit for wave 3. Two commits by pathspec only (the tree is shared — a
-sibling runner landed `7bb008fd65` on top of wave 2): the seven issue-04 source
-files plus the issue record moved to `issues/closed/`, then the harness records.
-Lease `pcl-04-identity-dedupe` releases afterwards.
+L3.commit for wave 4. Two commits by pathspec: the nine issue-05 source files
+plus `sidepanel.css` from the widened claim and the issue record moved to
+`issues/closed/`, then the harness records. Leases `pcl-05-bindings-reset` and
+`pcl-05-css-extension` release afterwards.
 
-Then `auto:` resolves to L3.pick-issue — issues 05 and 06 remain
-`ready-for-agent`, each a solo wave for claim overlap. Wave 4 is issue 05
-(`session-scoped-bindings-reset`), which is the first to touch
-`views.reset_bindings` — architecture §9 row 2 makes `npm run selftest:runtime`
-a required gate for it, unlike waves 1–3 where it was run defensively.
+Then wave 5 - `06-working-set-selective-restore`, the last agent-selectable
+issue before 07's `ready-for-human` QA.
 
-Carried to issue 07 (`ready-for-human` QA): US-02 and part of US-03 are
-`qa-manual` and still unevidenced by design; and `projectSize`/`threshold` need
-an end-to-end confirmation, since they are computed store-side and reach the
-extension only through an unnamed spread.
+Open questions carried forward, none blocking: **Q9** (failed startup reset is
+silent; the extension has zero `console.*` anywhere and no reachable logger, so
+this is its universal convention rather than a local oversight), **Q10**
+(`selftest.mjs` leaks timed-out waiters, unreachable today), **Q11**
+(`writeJsonAtomic` orphans its `.tmp` on a pre-rename throw, pre-existing).

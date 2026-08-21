@@ -874,3 +874,284 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
   through `service-worker.js`'s `{ ...result, skipped }` spread without being
   named anywhere in the extension, so only a live capture proves the value
   reaches the sidepanel.
+
+## 2026-08-21T15:15:00Z — L3.commit → L3.pick-issue (wave 3 CLOSED)
+
+- **Two commits, by explicit pathspec**, in a tree where a sibling runner had
+  already landed `7bb008fd65` on top of wave 2. Post-commit `git status --short`
+  = 20 dirty, all sibling-owned — correct.
+  - `593d805786` `feat(dunton): give captured Resources Project-scoped identity`
+    — 8 files including the issue-04 record moved to `issues/closed/` as a 100%
+    rename in the same commit.
+  - `9b3a93e43d` `docs(dunton): record project-continuity-loop wave 3 harness
+    artifacts` — 6 files.
+- **`pending_source_commits`** now carries `1ac0855f91`, `17e6a1fd6e`,
+  `f4c312d74d`, `593d805786` in topological order.
+- **Leases released cleanly this time** — `pcl-04-identity-dedupe` released its
+  full 8 claims, unlike wave 2 where the lease had silently expired. The 4h TTL
+  was the fix.
+
+## 2026-08-21T15:20:00Z — L3.pick-issue → L3.plan (wave 4)
+
+- **Selected: `05-session-scoped-bindings-reset` — solo wave** (deterministic).
+  `ready-for-agent`, `depends-on: []`. Solo per `execution-order.md`: it shares
+  protocol/vendor/service-worker claims with issues 03 and 04.
+- **Not selected**: 06 (no `depends-on`, but sequenced solo because it shares
+  `sidepanel.js` with 03 and 04 and the `apps/extension` scope with 05), 07
+  (`ready-for-human`).
+- **First wave where `selftest:runtime` is a REQUIRED gate, not a defensive
+  run.** Architecture §9 row 2 gates it on `views.reset_bindings`, which is
+  exactly what this issue implements. Waves 1–3 ran it because the project-store
+  and protocol are the Runtime host's contract; here it is the named check.
+- Closed so far: 01, 02, 03, 04. Remaining: 05, 06, then 07's human QA.
+
+## 2026-08-21T15:45:00Z — plan-review (wave 4) round 1: PASS
+
+- **Gate round 1: PASS**, coverage **`codex`** — single inline probe at medium
+  effort, ~15.7k tokens, real reasoning rather than an echo.
+- **Priority check (a): premise false, conclusion independently verified true.**
+  The plan justified omitting `sidepanel.js`/`.css` partly on "the working tree
+  holds other waves' uncommitted sidepanel edits (cross-staging risk)" — false;
+  both files are clean and last changed in `593d805786`. The gate was told not to
+  let a wrong premise carry a right conclusion, and checked the conclusion on its
+  own merits: `sidepanel.js:77-95` (`refreshWindowBinding`) passes
+  `binding?.projectId` through to `loadBoundProject`, and `:355` already handles
+  the falsy case with the shipped unbound copy. **Omission is correct — for a
+  different reason than the plan gave.** The fabricated clause is being struck.
+- **Priority check (b): the write-without-read risk is real in general and dead
+  in this codebase.** Clearing `windowBindings` via `writeJsonAtomic` without
+  reading would normally destroy sibling fields. The gate traced every writer of
+  `device-state.json`: only `bindWindow` (`:142-151`), always through
+  `readDeviceState()` (`:573-586`), which unconditionally normalizes to
+  `{version: 1, windowBindings}` and discards any other on-disk field on **every
+  read and every write**. No path persists a third field, so read-first would not
+  preserve one either. Codex concurred independently. Not blocking.
+- **§3/§7 citations verified verbatim**, not paraphrased — "the Runtime
+  atomically clears windowBindings", "A fresh browser session always starts
+  unbound; the person re-enters by selecting a Project", and the accepted
+  residual risk "a visible UX defect, never a silent wrong-Project write". This
+  mattered because the plan used those citations to avoid a founder question.
+- **Session-global clearing confirmed correct**, not over-read: §3 ties reset to
+  `chrome.runtime.onStartup`, which fires once per browser session for the whole
+  extension. A person with several windows bound to different Projects loses all
+  bindings — intended.
+- **The `selftest:runtime` red/green is genuine.** `dunton-runtime-host.mjs:41`
+  (`queue = queue.then(() => dispatch(body))`) confirms FIFO resolver matching, so
+  a sequential session is valid; the green step spawns the **real** host process
+  with real framing, not a mock. §9 makes this the named required gate for
+  `views.reset_bindings` — the first wave where that is true.
+- **Race safety confirmed structurally**: `captureResources` touches only
+  `resourcePath(projectId)` and the manifest; `resetWindowBindings`/`bindWindow`
+  touch only `deviceStatePath`. Disjoint files, each atomic via temp+rename.
+- **Non-blocking finding queued**: strike the fabricated "cross-staging risk"
+  clause at plan line 41, keeping the `sidepanel.js:77-95` argument that stands
+  on its own.
+- **COST NOTE (carried from the gate)**: the inline Codex probe worked at ~15.7k
+  tokens because the material was **pre-verified and trimmed to load-bearing
+  snippets** — pasting the whole plan would likely have reproduced the echo
+  failure. Inline is necessary but not sufficient; trimmed-and-inline is the
+  recipe.
+
+## 2026-08-21T16:10:00Z — L3.execute (wave 4) → static-checks
+
+- **Plan finalized before implementation.** The fabricated "cross-staging risk"
+  clause was struck and replaced with the argument that actually holds
+  (`sidepanel.js:77-95` → `loadBoundProject`, `:355` handling the falsy case).
+  The fix agent found a **second** instance of the same false premise — the
+  regression table's `.notice` row rested on it too, and now cites a clean
+  `git diff --stat` instead. Bad premises propagate; that is why a non-blocking
+  fabricated justification was worth fixing rather than shrugging at.
+  Both citation tidy-ups applied (§9's second bullet, not "row 2";
+  `REQUEST_TYPES` `189-205`).
+- **Issue 05 implemented (sonnet)**, 9 claimed paths, `sidepanel.js`/`.css`
+  confirmed untouched by `git diff --stat`:
+  - protocol gains `views.reset_bindings` in `REQUEST_TYPES` plus its
+    empty-payload `normalizePayload` case; vendored copy **regenerated**;
+  - `runtime-service.js` gains the dispatch case beside `views.bind_project`;
+  - `portable-project-store.js` gains `resetWindowBindings()`;
+  - `service-worker.js` gains the top-level `chrome.runtime.onStartup` listener
+    (`addListener` count now 4 — no other lifecycle listeners added, per §3's
+    accepted residual risk);
+  - `selftest.mjs` rewritten to a sequential Native Messaging session.
+- **The §9 named gate did its job — red then green, for real.** RED at Task 2:
+  health/create/bind/get all passed, then failed exactly as predicted with
+  `views.reset_bindings failed: {"code":"unknown_request"}`. GREEN after Task 4:
+  bind → reset → `get_binding` returns `null` over real framing against the real
+  **spawned host process**, not a mock. This is the first wave where
+  `selftest:runtime` was the named required check rather than a defensive run.
+- `npm test` **71/71** (65 baseline + 6 new); `check`, `selftest:runtime`, and
+  `validate:dpps` all green.
+- **Semantics confirmed against the plan**: reset is session-global (clears the
+  whole `windowBindings` map, no `windowRef`), silent (no notice or prompt), and
+  `resetWindowBindings()` writes `{version: 1, windowBindings: {}}`
+  unconditionally without reading first — **no merge step was added "to be
+  safe"**, which would have contradicted the gate's verified finding that
+  `readDeviceState()` normalizes away any third field anyway.
+- **Deviation disclosed rather than absorbed**: the module-level
+  `onStartup.addListener` broke three pre-existing tests (52-54) that import the
+  module through `withMockedServiceWorker`, whose chrome mock lacked
+  `chrome.runtime.onStartup`. Fixed by extending that mock with the same
+  `{ addListener() {} }` stub already used for `onInstalled` / `onCommand` —
+  mechanical, same pattern, inside a claimed test file. The plan had not
+  anticipated the interaction. **Queued for the gate**: confirm extending the
+  mock did not weaken those three tests, and that the new listener's
+  registration is asserted somewhere rather than merely stubbed into silence.
+
+- **Gate `static-checks` round 1: FAIL — blocking test-coverage gap.**
+  `runtime-protocol.test.mjs:249` stubbed `onStartup: { addListener() {} }`,
+  discarding the handler. Repo-wide grep found **zero** assertions on the
+  listener's registration or behaviour: deleting `service-worker.js:15-25` would
+  have failed none of the 71 tests. `selftest:runtime` does not cover it either —
+  it spawns the native host directly and never imports the service worker, so it
+  proves the Runtime-side dispatch, not the browser-side trigger. **The entire
+  feature's browser trigger had no automated coverage.** Same defect class as the
+  wave 1 and wave 3 blocking findings.
+- **The plan's disclosure was based on a false premise.** It called this "not
+  unit-testable (no extension harness)" and deferred proof to issue 07's QA. But
+  the same mock's `onMessage` stub already **captures** its handler — the harness
+  pattern existed a few lines away.
+- **Rework, clean-and-elegant**: `onStartup.addListener` now captures its handler
+  plus a registration counter, following the `onMessage` pattern exactly, and
+  `sendNativeMessage` records `{hostName, request}` instead of being a no-op.
+  Two new tests assert registration (`onStartupRegistrations === 1`) and
+  behaviour (`request.type === "views.reset_bindings"`, payload deep-equals `{}`).
+- **Discrimination proved by mutation, twice.** Mutation A (delete the
+  `onStartup` block) failed both new tests; mutation B (wrong request type) left
+  registration green but failed the behaviour test — proving the tests
+  discriminate on the **request**, not merely on presence. `service-worker.js`
+  restored both times with a matching checksum (`f62b64bb…`), and round 2
+  independently confirmed via `git diff 593d805786` that the file carries only
+  the intended 12-line addition with zero residue.
+- **The more-observant-mock risk checked and cleared**: `sendNativeMessage` still
+  returns the same fixed `{ ok: true, data: { captured: [] } }` and only
+  additionally records; its only consumers are tests 52-54 (which never read the
+  array) and the two new tests, so no existing assertion changed meaning.
+  Tests 52-54 verified byte-identical to `593d805786`.
+- **Gate round 2: PASS.** 73/73 tests; `check`, `selftest:runtime`, and
+  `validate:dpps` green; vendoring byte-identical; `addListener` count still
+  exactly 4; scope exactly the 9 claimed paths with `sidepanel.js`/`.css` clean.
+
+## 2026-08-21T16:45:00Z — L3.review (wave 4): PASS → L3.verify
+
+- **VERDICT: pass**, coverage **`codex`** — the trimmed-and-embedded probe landed
+  first try again at ~16.4k tokens. Recipe confirmed across three waves: inline
+  is necessary but not sufficient; **trimmed** and inline at medium effort is
+  what works.
+- **The authority question cleared, traced not assumed.** `views.reset_bindings`
+  is a new request type crossing the Native Messaging boundary, but its payload
+  is unconditionally normalized to `{}` at `runtime-protocol.js:271` before
+  dispatch, so no forged or extra field can reach `resetWindowBindings()`. The
+  Runtime has no per-request auth beyond the pre-existing `allowed_origins` pin —
+  identical to `health.check` and `projects.list`, so this adds no new surface.
+- **Blast radius confirmed bounded**: `resetWindowBindings()` writes only the
+  fixed `deviceStatePath` through the unmodified `writeJsonAtomic`;
+  `resourcePath(projectId)` is structurally disjoint, confirmed by reading the
+  constructor rather than inferring.
+- **Race safety is structural, not incidental**: the host serializes every
+  request through one `queue = queue.then(...)` chain
+  (`dunton-runtime-host.mjs:41`), so reset, bind, and capture cannot interleave.
+- **Three non-blocking notes recorded as open questions rather than absorbed into
+  scope** (Rule 3 — the reviewer itself said the first is "a founder call, not a
+  rework"):
+  - **Q9** — `service-worker.js:24` swallows a failed startup reset with zero
+    logging, making a persistently broken host undiagnosable. The no-retry part
+    is §3's accepted risk; the silence is not. Complicated by the workspace's
+    "never `console.log`" convention meeting a deliberately build-free extension
+    with no logger.
+  - **Q10** — `selftest.mjs`'s `createSession` never removes a timed-out waiter,
+    so a future caller that retried could resolve the wrong promise. Unreachable
+    today; recorded because the helper invites reuse.
+  - **Q11** — `writeJsonAtomic` orphans its `.tmp` file if it throws before the
+    rename. **Pre-existing**, shared unchanged by `bindWindow` and
+    `captureResources`, not introduced here.
+
+## 2026-08-21T17:15:00Z — L3.verify (wave 4): design-review FAIL → rework
+
+- **`verification-before-completion`: PASS.** 73/73, all four commands green.
+  The `selftest.mjs` rewrite left no vestige — `receiveOne` fully replaced by
+  `createSession` (FIFO `waiting` queue, `while` buffer drain replacing `if`,
+  error handler now rejecting all pending rather than one). §9's five bullets all
+  accounted for; bullet 2 covered and extended with a `@story …/US-11`-tagged
+  bind→reset→get_binding sequence at `selftest.mjs:20`.
+  - **Q9 facts established**: `grep -rn "console\." apps/extension/` returns
+    **zero hits extension-wide**, and no `lib/debug` or `@arki/logger` reference
+    exists there. The extension is genuinely build-free — raw ES module service
+    worker, no bundler, no import map — so `@arki/logger/debug` is unreachable
+    without a build step. Silence is currently the extension's universal
+    convention, not an oversight in this one place.
+- **`user-story-acceptance`: `overall: PASS`.** US-11 6/6 evidenced rows.
+  `selftest:runtime` supplied genuine **runtime-boundary** evidence against the
+  real spawned host — `projects.create` → `bind_project` → `get_binding` (bound)
+  → `reset_bindings` (`ok:true, reset:true`) → `get_binding` returns `null`.
+  Honest gap recorded rather than glossed: no test proves **Chrome actually
+  fires `onStartup`** on a real restart; the unit tests invoke the captured
+  handler, which proves the wiring sends the right request, not that the browser
+  triggers it.
+- **`design-review`: `Conformance: FAIL` — the most consequential finding of the
+  run, and only rendering could have found it.**
+  - `#project-card`, `#workshop-card`, and `#tab-picker` are markup'd
+    `class="card …" hidden`, but `.card { display: grid }` is an **author** rule
+    and beats the UA stylesheet's `[hidden] { display: none }`. Confirmed via
+    `getComputedStyle`/`getBoundingClientRect` (`display: grid`, 258px and 623px
+    of real space) and a full-page screenshot.
+  - The bug is **pre-existing in unmodified CSS/HTML**. This wave makes it the
+    **default landing state**: the reset clears bindings at every restart, so
+    every returning person now lands on ~900px of broken chrome — a blank
+    "CURRENT PROJECT" heading, live capture buttons, a full workshop form, a live
+    tab picker — before rebinding. The feature did not create the defect; it
+    promoted it from an onboarding edge case to the thing everyone sees first.
+  - **The leg drove the real, unmodified boot chain** (`refresh()` →
+    `refreshWindowBinding()` → `renderProjectSelect()`/`loadBoundProject()`)
+    against `sidepanel.html`, mocking only `chrome.runtime.sendMessage` to return
+    the exact post-reset `{ binding: null }`. 8 renders: projectCount {0,2} ×
+    {380px, 280px} × {light, dark}. No overflow and correct select/hint state in
+    every case — the defect is the unhidden cards, nothing else.
+- **CLAIM WIDENED, surfaced** — same shape as wave 2. The fix is CSS and
+  `sidepanel.css` was not among the nine gate-approved `write_paths`; the plan
+  predated the defect. Acquired as `pcl-05-css-extension` (plus `sidepanel.html`
+  in case the correct repair is structural). No other runner held either.
+
+## 2026-08-21T17:35:00Z — L3.verify (wave 4) PASS → L3.commit
+
+- **CSS rework, clean-and-elegant**: one global `[hidden] { display: none
+  !important; }` in `sidepanel.css`. **The audit justified the level.** The bug
+  affected **five** classes that each declare `display: grid` — `.card`,
+  `.workshop-form`, `.workshop-preview`, `.workshop-module`, `.inline-control` —
+  across 7 elements; a targeted `.card[hidden]` patch would have fixed 3 of 9
+  hidden-toggled elements and silently left `#workshop-form` /
+  `#workshop-task-form` broken the next time they toggled. Two further `hidden`
+  users (`.runtime-details`, `.hint`) declare no `display` and already worked.
+  **No `[hidden]` rule existed in the file at all beforehand.**
+- **`design-review` round 2: `Conformance: PASS`** — and explicitly "a genuine,
+  rendered PASS, not a re-assertion of the implementer's numbers". The leg
+  re-derived the class map from CSS/HTML itself and found the audit neither
+  overstated nor understated.
+  - Unbound: all three cards `display: none`, height 0, 8/8 across both widths
+    and themes; the screenshot shows only masthead, "THIS WINDOW" card, and the
+    create-project form.
+  - Bound: `#project-card` 316/389px, `#workshop-card` 417/479px — real layout,
+    no over-hiding regression. A rule that hid things permanently would have been
+    worse than the bug.
+  - **The `!important` risk was tested against the real path, not the theory**:
+    driving an actual enabled workshop module through
+    `renderWorkshop()`/`renderWorkshopModule()` made `#workshop-module` (268.9px)
+    and `#workshop-task-form` (38.3px) genuinely appear. `!important` is harmless
+    against `element.hidden = false` (the attribute stops matching) but would have
+    permanently defeated any path showing an element via `element.style.display` —
+    so this needed exercising rather than reasoning.
+  - `newtab.*` spot-checked: zero `hidden` uses, so the defect does not reach that
+    surface. `sidepanel.html` untouched.
+- `npm test` 73/73 unchanged (a CSS-only fix should not move it) and `check`
+  clean.
+- **Cross-wave data-loss scare checked and cleared.** The wave-3 reviewer's
+  mutation-test `cp` process outlived its verdict by nearly an hour and fired a
+  late restore of `portable-project-store.js` — a file three later waves had
+  modified. Verified independently: `git diff --numstat` shows **13 insertions,
+  0 deletions**, `resetWindowBindings` is present, and every wave 1-3 symbol is
+  intact (`existingRowsByIdentity` ×6, `survivorRow` ×5, `resource.merged`,
+  `PostCommitDurabilityError` ×6, `computeIdentityUrl`). Nothing lost.
+  **Worth recording as a harness gap**: claims fence agents from each other's
+  paths, but a subagent shelling out to `cp` for its own mutation testing holds
+  no lease on that restore. Only the reviewer's checksum discipline made it safe —
+  and wave 4's tests live in a different file, so a silent revert would have left
+  the suite green.

@@ -76,3 +76,41 @@ does not bound. Issue 02 made the resources file an atomic whole-file replace,
 so per-capture write cost scales with total resource count. If the warning ever
 fires in real use, that is the signal to revisit a hard cap or an append-plus-
 compaction strategy.
+
+## Q9 — Should a failed startup binding-reset leave a diagnostic trail? (open, non-blocking)
+
+**Raised by**: `L3.review` wave 4 (2026-08-21, coverage `codex`), as a
+non-blocking note explicitly flagged "worth a founder call, not a rework".
+
+`service-worker.js:24` swallows a failed `views.reset_bindings` at browser
+startup with **zero logging** — not merely no retry. The no-retry part is
+architecture §3's accepted residual risk and is not in question. The silence is:
+a persistently broken Native Messaging host would make the failure
+undiagnosable in production, and the visible symptom — a stale binding
+preselecting the wrong Project — looks like a product bug rather than a
+connectivity failure.
+
+A single `console.error` would add a diagnostic trail without introducing a user
+surface or a retry. The complication is the workspace convention "Never
+`console.log` — use `lib/debug` (apps) or `@arki/logger/debug` (libraries)".
+The extension is deliberately build-free and has no logger available, so
+whichever way this goes it needs a stated rationale rather than a silent choice.
+
+**Not blocking wave 4** — the behaviour matches the accepted decision; only its
+observability is in question.
+
+## Q10 — `selftest.mjs`'s `createSession` leaks timed-out waiters (latent)
+
+A timed-out `waiting` entry is never removed from the queue, so a future caller
+that retried after a timeout could have a late response resolve the **wrong**
+promise. Unreachable today: the selftest never retries after a timeout, so it
+still fails loudly rather than hanging or passing vacuously. Recorded because
+`createSession` is a helper any later integration test would reasonably reuse.
+
+## Q11 — `writeJsonAtomic` leaves an orphaned temp file on a pre-rename throw (pre-existing)
+
+If `writeFile`, `sync`, or `rename` throws before the rename completes, the
+`.tmp` file is not cleaned up. Pre-existing and shared unchanged by
+`bindWindow`, `captureResources`, and now `resetWindowBindings` — **not
+introduced by wave 4**, and out of scope for this issue. Worth a separate wave
+if orphaned `.tmp` files ever accumulate.
