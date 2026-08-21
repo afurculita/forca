@@ -8,6 +8,10 @@ depends-on: []
 delivery: feature
 write_paths:
   - apps/dunton/apps/extension/sidepanel.js
+  - apps/dunton/apps/extension/sidepanel.html
+  - apps/dunton/apps/extension/test/sidepanel-restore.test.mjs
+  - apps/dunton/package.json
+  - apps/dunton/scripts/check.mjs
 ---
 
 # Working Set restore becomes a preselected-checklist selection
@@ -32,7 +36,7 @@ write_paths:
 
 ## Implementation notes
 
-- Extension-only change in `apps/dunton/apps/extension/sidepanel.js`; do not touch `newtab.js` (restore lives only in the side panel — verified by grep) or the service worker.
+- Extension change in `apps/extension/` (side panel files + a committed rendered test wired into `npm test`) plus `scripts/check.mjs` invariants and the `package.json` test wiring; do not touch `newtab.js` (restore lives only in the side panel — verified by grep) or the service worker.
 - Match the panel's existing DOM/style conventions (no build step, no framework).
 - Extension-visible behavior is proven by recorded manual QA — issue 07's script includes the selective-restore leg; this issue lands the code.
 
@@ -41,3 +45,4 @@ Verification: `npm run check && npm test` from `apps/dunton/`; manual unpacked-C
 ## Comments
 
 - 2026-08-20 status → ready-for-agent (derived at L2.backlog from PRD US-12 / architecture delta D6)
+- 2026-08-21 `write_paths` reconciled with the reworked L3 plan (plan-review gate): committed rendered restore suite + `npm test` wiring + `check.mjs` invariants join the claim; legacy credentialed URLs open sanitized per the recorded 2026-08-21 strip-don't-reject decision applied at restore.

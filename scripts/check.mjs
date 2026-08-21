@@ -36,6 +36,24 @@ const sharedProtocol = await readFile(path.join(repositoryRoot, "packages", "pro
 const extensionProtocol = await readFile(path.join(extensionRoot, "vendor", "runtime-protocol.js"), "utf8");
 assert.equal(extensionProtocol, sharedProtocol, "Run npm run sync:extension after changing the shared protocol.");
 
+// Build-free UI invariants (project-continuity-loop US-12): drift between
+// sidepanel.js and sidepanel.html — and silent deletion of the restore
+// wiring — must fail here cheaply, before the rendered suite runs.
+const sidepanelJs = await readFile(path.join(extensionRoot, "sidepanel.js"), "utf8");
+const sidepanelHtml = await readFile(path.join(extensionRoot, "sidepanel.html"), "utf8");
+const referencedIds = new Set([...sidepanelJs.matchAll(/element\("([^"]+)"\)/g)].map((match) => match[1]));
+assert.ok(referencedIds.size > 0, "sidepanel.js must reference its DOM through element(\"…\") ids.");
+for (const id of referencedIds) {
+  assert.ok(sidepanelHtml.includes(`id="${id}"`), `sidepanel.js references #${id} but sidepanel.html does not define it.`);
+}
+for (const wiring of [
+  'element("restore-button").addEventListener("click"',
+  'element("close-restore-button").addEventListener("click"',
+  'element("restore-selected-button").addEventListener("click"'
+]) {
+  assert.ok(sidepanelJs.includes(wiring), `sidepanel.js must keep the Working Set restore wiring: ${wiring} (project-continuity-loop US-12).`);
+}
+
 for (const sourceFile of [
   "apps/extension/service-worker.js",
   "apps/extension/sidepanel.js",

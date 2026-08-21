@@ -1,3 +1,5 @@
+import { evaluateCaptureUrl } from "./vendor/runtime-protocol.js";
+
 const state = {
   runtimeReady: false,
   runtimeError: null,
@@ -5,6 +7,10 @@ const state = {
   projects: [],
   project: null,
   tabs: [],
+  restore: {
+    projectId: null,
+    resources: []
+  },
   workshop: {
     drafts: [],
     modules: [],
@@ -18,6 +24,7 @@ const bindButton = element("bind-project-button");
 const runtimeStatus = element("runtime-status");
 const projectCard = element("project-card");
 const tabPicker = element("tab-picker");
+const restorePicker = element("restore-picker");
 const notice = element("notice");
 const runtimeDetails = element("runtime-details");
 const runtimeDetailMessage = element("runtime-detail-message");
@@ -29,7 +36,9 @@ element("capture-current-button").addEventListener("click", () => captureCurrent
 element("toggle-tabs-button").addEventListener("click", () => showTabPicker());
 element("close-tabs-button").addEventListener("click", () => closeTabPicker());
 element("capture-selected-button").addEventListener("click", () => captureSelectedTabs());
-element("restore-button").addEventListener("click", () => restoreWorkingSet());
+element("restore-button").addEventListener("click", () => showRestorePicker());
+element("close-restore-button").addEventListener("click", () => closeRestorePicker());
+element("restore-selected-button").addEventListener("click", () => openSelectedResources());
 element("workshop-form").addEventListener("submit", (event) => createWorkshopDraft(event));
 element("workshop-install-button").addEventListener("click", () => installWorkshopDraft());
 element("workshop-module-state-button").addEventListener("click", () => toggleWorkshopModule());
@@ -63,6 +72,7 @@ async function refresh({ preserveNotice = false } = {}) {
     state.workshop = emptyWorkshop();
     projectCard.hidden = true;
     element("workshop-card").hidden = true;
+    closeRestorePicker();
     renderProjectSelect("");
     runtimeStatus.textContent = "Runtime needs setup";
     runtimeStatus.className = "status-chip problem";
@@ -87,6 +97,7 @@ async function refreshWindowBinding() {
     state.workshop = emptyWorkshop();
     projectCard.hidden = true;
     element("workshop-card").hidden = true;
+    closeRestorePicker();
     renderProjectSelect("");
     element("window-binding").textContent = "The local Runtime is ready, but this browser window is not available yet. Reopen Dunton from its toolbar button, then press Refresh.";
     runtimeDetailMessage.textContent = `${error.message} Extension ID: ${chrome.runtime.id}.`;
@@ -220,16 +231,112 @@ async function captureSelectedTabs() {
   }
 }
 
-async function restoreWorkingSet() {
+async function showRestorePicker() {
   if (!requireRuntime() || !requireProject()) return;
+  clearNotice();
   setBusy(true);
+  const projectId = state.project.projectId;
   try {
-    const { resources } = await runtime("projects.restore_working_set", { projectId: state.project.projectId });
+    const { resources } = await runtime("projects.restore_working_set", { projectId });
+    if (state.project?.projectId !== projectId) {
+      // The bound Project changed while this fetch was in flight. These
+      // resources belong to the Project that was bound when the request
+      // started — never stamp them onto whatever is bound now. Abandon the
+      // stale fetch instead of displaying it (TOCTOU re-gate 2026-08-21).
+      closeRestorePicker();
+      setNotice("This window's Project changed before the Working Set finished loading. Press Restore Working Set again.", "error");
+      return;
+    }
+    // One shared URL policy (§5): rows pass through the same vendored
+    // sanitizer capture uses. A row that passes renders AND opens the
+    // sanitized URL — userinfo stripped per the recorded founder decision
+    // (decisions.md 2026-08-21, applied at restore) — so the checklist
+    // always displays exactly what confirming will open. A row that fails
+    // is withheld, never opened; the Resource itself is untouched — and
+    // withholding is never silent: when some rows survive, a warning
+    // notice counts the withheld so a shorter list is always explained
+    // (re-gate 2026-08-21).
+    const restorable = resources
+      .map((entry) => {
+        if (typeof entry?.url !== "string") return null;
+        const evaluated = evaluateCaptureUrl(entry.url);
+        return evaluated.ok ? { ...entry, url: evaluated.url } : null;
+      })
+      .filter(Boolean);
+    const withheld = resources.length - restorable.length;
     if (!resources.length) {
+      closeRestorePicker();
       setNotice("There are no saved web resources in this Working Set yet.", "error");
       return;
     }
-    const result = await request("browser.open_resources", { resources });
+    if (!restorable.length) {
+      closeRestorePicker();
+      setNotice("None of this Working Set's saved pages can be reopened — their saved URLs are blocked by Dunton's URL policy. The Resources themselves are unchanged.", "error");
+      return;
+    }
+    state.restore = { projectId, resources: restorable };
+    renderRestoreChoices();
+    restorePicker.hidden = false;
+    if (withheld > 0) {
+      setNotice(`${withheld} of this Working Set's saved pages can't be reopened — their saved URLs are blocked by Dunton's URL policy. The Resources themselves are unchanged.`, "warning");
+    }
+  } catch (error) {
+    closeRestorePicker();
+    setNotice(error.message, "error");
+  } finally {
+    setBusy(false);
+  }
+}
+
+function renderRestoreChoices() {
+  const list = element("restore-list");
+  list.replaceChildren();
+  state.restore.resources.forEach((entry, index) => {
+    const label = document.createElement("label");
+    label.className = "tab-choice";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.name = "restore-resource";
+    checkbox.value = String(index);
+    checkbox.checked = true;
+    const text = document.createElement("span");
+    const title = document.createElement("span");
+    title.className = "tab-title";
+    title.textContent = entry.title || entry.url;
+    const url = document.createElement("span");
+    url.className = "tab-url";
+    url.textContent = entry.url;
+    text.append(title, url);
+    label.append(checkbox, text);
+    list.append(label);
+  });
+}
+
+function closeRestorePicker() {
+  restorePicker.hidden = true;
+  state.restore = { projectId: null, resources: [] };
+  element("restore-list").replaceChildren();
+}
+
+async function openSelectedResources() {
+  if (!requireRuntime() || !requireProject()) return;
+  if (state.project.projectId !== state.restore.projectId) {
+    closeRestorePicker();
+    setNotice("This window's Project changed. Press Restore Working Set again.", "error");
+    return;
+  }
+  const selected = [...document.querySelectorAll("input[name='restore-resource']:checked")]
+    .map((input) => state.restore.resources[Number(input.value)])
+    .filter(Boolean);
+  if (!selected.length) {
+    closeRestorePicker();
+    setNotice("Opened no pages — none were selected.", "success");
+    return;
+  }
+  setBusy(true);
+  try {
+    const result = await request("browser.open_resources", { resources: selected });
+    closeRestorePicker();
     setNotice(`Opened ${result.opened} saved page${result.opened === 1 ? "" : "s"} in background tabs.`, "success");
   } catch (error) {
     setNotice(error.message, "error");
@@ -359,6 +466,7 @@ async function loadBoundProject(projectId) {
     projectCard.hidden = true;
     element("workshop-card").hidden = true;
     element("window-binding").textContent = "Choose a Project to make this window's work durable.";
+    closeRestorePicker();
     return;
   }
   const [{ project }, workshop, { tasks }] = await Promise.all([
