@@ -51,3 +51,28 @@ resolves to one identity.
 **Not blocking wave 2** — the behaviour is pinned by test, and issue 04's dedupe
 is protected by an explicit identity-convergence assertion. This is a
 documentation debt that should close before issue 04 ships, not before issue 03.
+
+
+## Q1 and Q2 — RESOLVED 2026-08-21
+
+**Q2 (duplicates merge or version?) — settled by architecture, not by a founder
+choice.** `architecture.md:70-84` states refresh-in-place verbatim, names
+snapshot versioning as the *rejected* alternative, and mandates that the
+response report `created` / `refreshed`. The `plan-review` gate verified the
+citation rather than accepting the plan's assertion.
+
+**Q1 (per-Project resource cap) — founder decision: soft warning, never a
+rejection.** See `decisions.md`, 2026-08-21. No capture is refused for Project
+size; past a threshold the result carries a warning the sidepanel surfaces.
+
+**The recorded interaction between them is closed.** These questions were
+recorded as interacting because the cap's counting basis depended on the
+duplicate rule. §2's refresh decision fixes that basis as **distinct identity
+keys, never capture events**, and it holds regardless of the cap's value or
+behaviour — the gate confirmed no task branches on a cap.
+
+**What stays open**: the write-amplification concern the warning surfaces but
+does not bound. Issue 02 made the resources file an atomic whole-file replace,
+so per-capture write cost scales with total resource count. If the warning ever
+fires in real use, that is the signal to revisit a hard cap or an append-plus-
+compaction strategy.

@@ -578,3 +578,299 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
   accounted for; no `.only`/`.skip`/`todo`; secrets grep clean (fixtures are
   obviously fake).
 - **All three legs green.** Wave 2 → L3.commit.
+
+## 2026-08-21T11:20:00Z — L3.commit → L3.pick-issue (wave 2 CLOSED)
+
+- **Two commits, by explicit pathspec** in the shared tree. Post-commit
+  `git status --short` = 25 dirty (from 39; 14 consumed), sibling work untouched.
+  - `f4c312d74d` `feat(dunton): enforce one shared capture-URL policy in the
+    Runtime` — 9 files, +703/-110, including the issue-03 record moved to
+    `issues/closed/` as a 100% rename in the same commit.
+  - `95c4ff002b` `docs(dunton): record project-continuity-loop wave 2 harness
+    artifacts` — 6 files, +1228/-53.
+- **`pending_source_commits`** now carries `1ac0855f91`, `17e6a1fd6e`,
+  `f4c312d74d` in topological order. Records commits are excluded.
+- **PROCESS MISS, surfaced (Rule 12).** Releasing `pcl-03-url-policy` returned
+  **`Released 0 claims`** — the lease had already expired. The runtime requires
+  renewing each lease while its issue is active or blocked; wave 2's
+  implement → review → rework → verify → rework cycle ran for hours and I never
+  renewed. No harm resulted (the commit's scope check confirmed only the 8
+  claimed files were dirty, and no sibling holds any `apps/` or `packages/`
+  path), but the fence was down for part of the wave. The orchestrator must
+  renew long-running leases, or acquire them with a TTL matched to realistic
+  wave duration rather than the default.
+- **Harness/gitignore tension, surfaced.** L3.verify's `done_artifact` is
+  `.work/design-review/<date>/report.md`, but `.gitignore:447` ignores
+  `**/.work/design-review/` workspace-wide. So the report is never committed:
+  on a fresh checkout the runtime's idempotency `ls`-check fails and the phase
+  re-runs. The verdict survives only because it is duplicated into
+  `worklog.md`, which is committed. Not repaired here — it is a workspace-wide
+  rule affecting every feature, so changing it is a founder call, not a
+  side-effect of this wave.
+- **`auto:` resolution**: issues 04, 05, 06 remain `ready-for-agent` → next phase
+  is L3.pick-issue, not L4.authorize.
+
+## 2026-08-21T11:25:00Z — L3.pick-issue → L3.plan (wave 3)
+
+- **Selected: `04-project-scoped-identity-dedupe` — solo wave** (deterministic).
+  `status: ready-for-agent`; `depends-on: [02, 03]` and **both records are now in
+  `issues/closed/`**, so the dependency gate is satisfied. `execution-order.md`
+  places it in wave 3, sharing protocol + project-store files with issue 03.
+- **Not selected**: 05 and 06 (no `depends-on`, but sequenced solo in
+  `execution-order.md` for claim overlap), 07 (`ready-for-human`).
+- **Carried into this plan**: `open-questions.md` Q8 — issue 03 strips URL
+  userinfo before identity computation, but architecture §2/§5 do not document
+  it, and issue 04's dedupe is exactly what builds on that identity rule. Also
+  the two wave-2 follow-ups: the store's `normalizeCaptureSource` does not
+  re-enforce title/excerpt caps (unreachable today, defense-in-depth only), and
+  its name is confusingly close to the protocol's `normalizeCapturedSource` —
+  two reviewers conflated them.
+
+## 2026-08-21T12:10:00Z — plan-review (wave 3) round 1: FAIL + founder relay
+
+- **Plan written** (fable): `.work/plans/2026-08-21-04-project-scoped-identity-dedupe.md`.
+  6 `write_paths`, `exclusive_resources: [dunton-static-checks-gate]`.
+- **Gate round 1: FAIL**, coverage **`codex`** — the external pass landed again,
+  and this time cheaply. Adding `-c model_reasoning_effort=medium` to the single
+  inline probe (the previous cost note's proposed fix) worked: the earlier
+  high-effort inline probe spent its whole 120s echoing the prompt.
+- **Gate PASSED checks 1–4 and 6–8**, verifying rather than trusting: the
+  `sidepanel.js:150`/`:206` `Captured ${result.captured.length}` claim is
+  word-for-word; `sidepanel.css:84` really does already carry wave 2's
+  `overflow-wrap: anywhere`, so omitting it from `write_paths` is correct rather
+  than a repeat of wave 2's omission; `architecture.md:70-84` really does settle
+  Q2; `runtime-protocol.js:86-89` really does strip `hash`/`username`/`password`
+  before returning the URL; every pre-existing store fixture uses a distinct URL
+  so none silently collides with dedupe; and the DPPS schemas need no change
+  because `event.schema.json:29-31` is pattern-matched rather than enumerated and
+  `common.schema.json:153-159` allows additional properties — a stronger
+  argument than the plan made for itself.
+- **Blocking finding — a missing test, not a logic bug.** No test exercises an
+  in-batch duplicate whose identity **also already exists on disk**. Task 4's
+  collapse test covers only new identities; Task 3's refresh test covers only a
+  single source. The intersection is the ordinary case — re-capturing a window
+  you have captured before. Codex independently flagged it as the central
+  untested boundary of the merge algorithm. This is exactly the class of gap
+  that produced wave 1's blocking defect.
+- **"Concurrently removed" ruled N/A** — the gate grepped and found the store has
+  no delete/remove-resource capability at all, so that failure mode does not
+  exist yet.
+- **FOUNDER DECISION relayed and taken — Q1: soft warning, never a rejection.**
+  Recorded in `decisions.md`; `open-questions.md` Q1 **and** Q2 both closed, with
+  the write-amplification concern explicitly left open as the thing the warning
+  surfaces but does not bound.
+- **Gate's judgement accepted** that Q1 was genuinely non-blocking: the counting
+  basis follows deductively from §2 regardless of the answer, and no task's code
+  path branches on a cap.
+
+## 2026-08-21T12:55:00Z — plan-review (wave 3) round 2: PASS → L3.execute
+
+- **Gate round 2: PASS**, coverage `inline-fallback` (no second probe — round 1's
+  Codex pass landed at medium effort and this was a narrow delta).
+- **Blocking finding closed.** The collapse-and-refresh test (plan:561-595) is
+  discriminating: `recaptured.length, 1` is an explicit **count**, not a presence
+  check, and `deepEqual` pins both outcomes' `resourceId` to the seeded record
+  directly — stronger than asserting they merely equal each other. The gate
+  hand-traced both named mutations and confirmed each fails the cited assertion:
+  first-occurrence-wins flips `record.title`, and `postState.push` instead of
+  in-place replace makes `lines.length` 2.
+- **Q1 implemented as decided**: `PROJECT_RESOURCE_WARNING_THRESHOLD = 500` in
+  the protocol; `threshold` rides on the response so no surface hard-codes it.
+- **The threshold's supporting numbers verified, not assumed** — restore's 30 is
+  real at `portable-project-store.js:241` (`.slice(0, 30)`), and the chooser's 10
+  at `service-worker.js:94`. A rationale built on invented constants would have
+  been a finding.
+- **Non-blocking honesty note from the gate**: "~1 KB/record" is a rough average,
+  not sourced. The true per-record ceiling
+  (`MAX_CAPTURE_EXCERPT_CHARS` 12,000 + `MAX_CAPTURE_TITLE_CHARS` 2,000) puts the
+  worst case well above 0.5 MB at 500 records. The "still fast on local media"
+  conclusion stands, but the arithmetic was optimistic.
+- **The warning cannot become a rejection** — verified by reading Task 5b's diff
+  rather than trusting its grep claim: `distinctResources`/`projectSize` are
+  computed *after* the merge's decision is final and only added to the return
+  object; step 1's `captureRequestRejections` is untouched; no new throw, no new
+  error code. That is exactly what the founder's decision requires.
+- **The 499/500 boundary test genuinely discriminates `>=` from `>`** —
+  hand-traced: 498 seeded rows + 1 capture = 499 (expect undefined), +1 = 500
+  (expect defined); an off-by-one `>` would wrongly return undefined at 500.
+- **`.notice.warning` verified live, not merely present** — `--warning` exists in
+  both palettes (`sidepanel.css:11` `#8a6116`, `:29` `#ffc945`); no rule after
+  `.notice.success` re-specifies `color` on `.notice`; and `setNotice`
+  (`sidepanel.js:507-509`) assigns `notice.className = "notice " + kind`, a
+  single class with no accumulation. A correct-looking CSS rule that never
+  applies is the obvious way this could have silently failed.
+- **`sidepanel.css` is in `write_paths` this time** — wave 2's omission lesson
+  applied rather than repeated.
+
+## 2026-08-21T13:40:00Z — L3.execute (wave 3) → static-checks
+
+- **Lease acquired with a 4h TTL** (`pcl-04-identity-dedupe`, 8 claims) — the fix
+  for wave 2's expired-lease miss.
+- **The implementer dispatch was interrupted and its report was lost.** Rather
+  than assume completion in either direction, the state was re-derived from
+  disk — which is stronger evidence than a self-report would have been:
+  - all 7 claimed paths dirty, nothing outside them;
+  - `npm test` **62/62** (up from 50 — +12 tests);
+  - `npm run check` green;
+  - vendored copy byte-identical to the protocol source;
+  - `computeIdentityUrl` and `PROJECT_RESOURCE_WARNING_THRESHOLD` present in the
+    protocol and consumed by the store; `projectSize` rendered by `sidepanel.js`;
+    `.notice.warning { color: var(--warning) }` at `sidepanel.css:87` with
+    `--warning` already defined in both palettes (`:11`, `:29`);
+  - **both tests the gate demanded exist**: "an in-batch duplicate of an
+    already-captured page collapses and refreshes — one …" (round-1 blocking
+    finding) and "the capture result warns at the Project-size threshold, not
+    below it, and never …" (the Q1 founder decision);
+  - US-04…US-07 story tags present in both test files.
+
+- **Gate `static-checks`: PASS.** `npm run check` green; `npm test` 62/62;
+  vendoring `diff` byte-identical; `selftest:runtime` green;
+  **`validate:dpps` PASS on both examples** — the real test of the plan's
+  argument that a new `resource.recaptured` event type and `identity_url` /
+  `url_norm` extension fields need no schema change, because
+  `event.schema.json:29-31` is pattern-matched rather than enumerated and
+  `common.schema.json:153-159` sets `additionalProperties: true`.
+- **Plan-conformance confirmed against disk**, task by task, since the
+  implementer's report was lost:
+  - collapse-and-refresh (`portable-project-store.test.mjs:601-635`) — one line
+    in `resources.ndjson`, seed's `resource_id`/`created_at`/`state` preserved,
+    **last** occurrence supplies content, both outcomes `refreshed` with an
+    identical `resourceId`, and exactly one `resource.recaptured` asserted as
+    `.filter(...).length === 1` — a count, not a presence check;
+  - 499/500 boundary (`:689-745`) — `projectSize` undefined at 499, present at
+    500 with outcome still `"created"`, and a refresh at 500 reporting the same
+    count;
+  - **no rejection path added** — `CaptureRejectedError` at `src:31,165` is the
+    pre-existing per-source path, untouched; the threshold code at `:260-261`
+    only attaches `projectSize` to the result. The founder's decision holds.
+- **Regression sweep clean**: the 12 `US-08` tests, the URL-policy and
+  `safeTabLabel` tests, the credentials convergence test (`:447`), and the
+  fsync/durability tests (`:302`, `:323`) all present and passing;
+  `.notice`'s wave-2 `min-width: 0; overflow-wrap: anywhere` intact at
+  `sidepanel.css:84`.
+- **The one apparent deletion explained rather than waved through**:
+  `git diff f4c312d74d` shows `portable-project-store.test.mjs` at +285/−1, and
+  the −1 is `import { randomUUID }` widened to `import { createHash, randomUUID }`
+  — git renders a modified line as delete+add. No assertion or test body removed.
+
+## 2026-08-21T14:00:00Z — L3.review (wave 3) round 1: findings → founder relay
+
+- **Coverage `codex`** — the working recipe (inline diff + `-c
+  model_reasoning_effort=medium`) landed a real external pass again.
+- **HIGH finding, found independently by the reviewer and Codex**: pre-existing
+  on-disk rows sharing one identity key are never collapsed
+  (`portable-project-store.js:173-181`). Only the last-indexed duplicate is
+  tracked, so re-captures refresh it forever while earlier duplicates are
+  orphaned with stale content — silently violating architecture §2's
+  same-`project_id`-plus-equal-identity-means-same-Resource invariant. Untested:
+  no test exercises "existing already contains ≥2 rows with one identity".
+- **The code overclaimed**: its own inline comment promised that records captured
+  before this change "dedupe correctly without a migration", which it does not
+  deliver.
+- **Facts established before framing the founder question** (rather than offering
+  options that might not be viable):
+  - only the **event log** holds `resource_id` as `entity_id`
+    (`portable-project-store.js:241`); it is append-only with no rewriter, so a
+    dropped id dangles permanently;
+  - Working Sets are **not implemented yet**, but `view.schema.json:37,46`
+    already defines `open_resources[].resource_id` — and issue 06 in this same
+    backlog implements them;
+  - `validate_dpps.py` checks duplicate ids and unknown `root_alias` refs but has
+    **no dangling-reference check**, so nothing would ever flag it;
+  - `writeResourcesSnapshot` (`:270-273`) is the sole writer of
+    `resources.ndjson`; no compaction or migration mechanism exists;
+  - duplicates arise on an **ordinary path** — `git show HEAD:` confirms the
+    committed step 3 is an unconditional `[...existing, ...records]`;
+  - `refreshResourceRecord` (`:832-840`) already keeps the **existing** row's
+    `resource_id`/`created_at`, so the new code's last-indexed-wins contradicted
+    the codebase's only convention.
+- **FOUNDER DECISION: heal on write, with a merge event.** Oldest row survives;
+  `resource.merged` records the dropped ids. Recorded in `decisions.md`.
+- **Low finding also queued**: `sidepanel.js:552-553` reads "Refreshed 1 already
+  in this Project" — missing a noun.
+- **Non-blocking, left alone**: Codex flagged `URLSearchParams.sort()` using
+  UTF-16 code-unit order rather than bytewise for non-ASCII param names
+  (`runtime-protocol.js:150`) — already disclosed and accepted in the plan's
+  "Disclosed v1 interpretations"; and `computeIdentityUrl` has no try/catch
+  around `new URL()`, latent only because every write path guarantees a
+  parseable `locator.url`.
+
+## 2026-08-21T14:35:00Z — L3.review (wave 3) round 2: PASS → L3.verify
+
+- **Heal-on-write implemented, clean-and-elegant.** `existingRowsByIdentity`
+  (`:171-177`) now groups **all** rows per identity instead of last-wins; the
+  oldest by strict `created_at <` is refreshed in place (`:181-186`); every other
+  row is filtered out at commit (`:192-203`).
+- **Round 2: PASS**, coverage `inline-fallback`. The reviewer confirmed the
+  finding closed by **mutation test**, not by reading: reverting `:184`'s strict
+  `<` to unconditional assignment made the discriminating test fail as expected,
+  then restored it.
+- **The test-count discrepancy resolved rather than waved through** — five
+  required behaviours, three tests, each mapped: (a) oldest survives, (b)
+  discriminates against last-indexed/newest, and (d) unrelated rows byte- and
+  order-preserved all land in `:751`, whose fixture deliberately separates the
+  oldest row (index 0) from the last-indexed one (index 4) and asserts
+  `lines[1] === rawRowA` / `lines[2] === rawRowB` on exact bytes *and* position;
+  (c) `merged.length === 1` with `dropped_resource_ids.length === 2` and a sorted
+  `deepEqual` at `:791`; (e) no merge event on a 1:1 refresh at `:807`. No
+  behaviour left assertion-free.
+- **The §6 ordering risk checked explicitly and cleared.** All merge computation
+  (`:171-203`) is pure in-memory *before* the step-4 `writeResourcesSnapshot`
+  (`:205-213`), and the `resource.merged` append loop (`:246-259`) sits inside the
+  same swallowed try/catch as `resource.captured`/`resource.recaptured`
+  (`:229-260`), strictly after step 4 commits. A failed audit append cannot fail
+  a committed capture — wave 1's blocking bug did not return through a new door.
+- **Event exactness**: `affected` holds one entry per identity regardless of drop
+  count, so one `recaptured`; `merges` holds one entry per identity-with-drops
+  with `dropped_resource_ids` as an array, so one `merged` naming all drops —
+  never one per dropped row.
+- **Healing does not leak**: the grouping necessarily scans all rows, but only
+  identities present in `lastSourceByIdentity` can mutate `postState`, and the
+  final filter removes only `droppedRows` while preserving relative order.
+- **1:1 and N:1 now agree** on oldest-survives — the contradiction with
+  `refreshResourceRecord`'s precedent is gone.
+- `npm test` **65/65**; `npm run check` green; vendor byte-identical;
+  `validate:dpps` PASS with `resource.merged` hand-validated against
+  `event.schema.json` — no schema edit needed, confirming the plan's
+  pattern-matched-not-enumerated argument.
+- **COST NOTE (carried from the rework agent)**: for an L3.review rework on
+  already-dirty files, `git show HEAD:<file>` is *not* the pre-task baseline — it
+  predates the whole uncommitted wave. Save a local backup of the file's current
+  content before editing to demonstrate failing-then-passing.
+
+## 2026-08-21T15:00:00Z — L3.verify (wave 3) PASS → L3.commit
+
+- **All three legs green.**
+- `verification-before-completion`: **PASS**. 65/65, `check` green,
+  `validate:dpps` PASS. The old last-wins `records` variable is gone — no
+  vestige from two reworks. **The overclaiming comment is genuinely replaced**
+  at `portable-project-store.js:177-186` with an accurate description of
+  targeted heal-on-write. §9's five rows all accounted for: row 2
+  (`selftest:runtime`, gated on `views.reset_bindings`) correctly untouched as
+  issue 05 scope; row 3 re-run and produced zero diff; row 5 deferred to issue 07.
+- `design-review`: **`Conformance: PASS`** — genuinely rendered, not reasoned.
+  6 cases × 2 widths × 2 themes = 24 renders plus a full-page capture, with the
+  real template logic (`captureOutcomeSummary`, `projectSizeNote`, both
+  `setNotice` call sites) copied verbatim.
+  - `body.scrollWidth === body.clientWidth` in **all 24**, including the dense
+    case — outcome counts + size warning + 4 skip reasons, ~450 chars — at both
+    widths and themes.
+  - **Contrast measured, not eyeballed**, because this is `--warning`'s first use
+    on this surface: light `#8a6116` on `#fff7ec` = **5.20:1** (AA for 12px with
+    margin); dark `#ffc945` on `#141311` = **12.11:1** (AAA). Success-green,
+    warning-amber, and error-red are clearly distinct in both themes.
+  - Wave 2's wrap fix holds at greater string length than it was fixed for.
+  - Non-blocking observation, not filed: when a size warning fires, the per-tab
+    skip list rides along in warning-amber because the notice carries a single
+    class — the same mechanism wave 2 flagged for success-green, and arguably a
+    better fit here.
+- `user-story-acceptance`: **`overall: PASS`**. US-04 6/6, US-05 3/3, US-06 2/2,
+  US-07 3/3 — all `verification: unit` per the PRD, so **no new `qa-manual`
+  deferrals were introduced**. Waves 1–2 carried forward unchanged, with US-02
+  (0/2) and part of US-03 still honestly deferred to issue 07 rather than
+  quietly upgraded.
+- **Recorded for issue 07** by the design-review leg: confirm `projectSize` /
+  `threshold` actually arrive end-to-end. They are computed store-side and pass
+  through `service-worker.js`'s `{ ...result, skipped }` spread without being
+  named anywhere in the extension, so only a live capture proves the value
+  reaches the sidepanel.

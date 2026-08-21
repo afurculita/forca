@@ -126,3 +126,79 @@ silently dropping only the `canonicalUrl` field — i.e. the plan's P4 was
 *stronger* than the behaviour it claimed to extend.
 
 **Worklog**: `.work/worklog.md` → `2026-08-21T08:20:00Z`
+
+## 2026-08-21 — Q1: per-Project resource cap is a soft warning, never a rejection
+
+**Decision**: no capture is ever refused for Project size. Past a threshold the
+capture result carries a warning that the sidepanel surfaces. No hard cap, no
+new rejection reason.
+
+**Reason**: consistent with the founder's credentials decision earlier the same
+day — never lose the person's work to a policy the product could handle more
+gracefully. A hard cap would have meant picking a number with no usage data
+(too low frustrates a real research session, too high never fires) and adding a
+user-visible failure with no dedupe-and-retry path. A soft warning produces the
+signal needed to decide whether a hard cap is ever warranted.
+
+**Cost accepted**: it bounds nothing. The write-amplification concern stays
+open — issue 02 made the resources NDJSON an atomic whole-file replace, so write
+cost scales with total resource count and a very large Project makes each
+capture progressively slower. The warning gives early notice of that, but does
+not prevent it. It also adds a second thing the capture notice must render —
+the surface that required a layout fix in wave 2 — so the plan must confirm the
+notice handles the denser content.
+
+**Counting basis (not a choice)**: distinct identity keys, never capture events.
+This follows deductively from architecture §2's refresh-in-place rule and holds
+regardless of cap value or behaviour — the `plan-review` gate verified that no
+task branches on a cap.
+
+**Evidence basis**: `plan-review` gate round 1 (2026-08-21, coverage `codex`),
+which confirmed Q1 genuinely non-blocking; `open-questions.md:16,26-28`, which
+recorded Q1 and Q2 as interacting only through the counting basis;
+`architecture.md:70-84`, which settles Q2 (refresh-in-place, with snapshot
+versioning as the recorded rejected alternative).
+
+**Worklog**: `.work/worklog.md` → `2026-08-21T12:10:00Z`
+
+## 2026-08-21 — Pre-existing duplicate Resources heal on write, with a merge event
+
+**Decision**: when a refresh targets an identity key that already has several rows
+in `resources.ndjson`, collapse them to one. The **oldest** row's `resource_id`
+and `created_at` survive. A `resource.merged` event records the dropped ids.
+
+**Reason**: waves 1 and 2 shipped with no dedupe — the committed step 3 is an
+unconditional `[...existing, ...records]` — so capturing the same page in two
+batches already produces two rows on an ordinary path, no hand-editing needed.
+Issue 04's merge as written refreshed only the last-indexed duplicate, orphaning
+the earlier ones with stale content forever, while its own inline comment claimed
+older records "dedupe correctly without a migration". Leaving that would have
+shipped a known violation of architecture §2's one-identity-one-Resource
+invariant and trusted a later issue to repair it.
+
+Oldest-survives is not an invention: `refreshResourceRecord`
+(`portable-project-store.js:832-840`) already keeps the existing row's
+`resource_id`/`created_at` on every 1:1 refresh. The new code's last-indexed-wins
+was the opposite of the codebase's only convention.
+
+**Cost accepted**: the events log is append-only with no rewriter, so
+`entity_id` values in already-written events become permanently dangling.
+`validate_dpps.py`'s semantic checks catch duplicate ids and unknown
+`root_alias` refs but have **no dangling-reference check**, so nothing will ever
+flag them. The `resource.merged` event makes the drop auditable — the log
+explains its own dangling references — but does not undo it. This matters more
+than it first appears because issue 06 in this same backlog implements Working
+Sets, and `view.schema.json:37,46` already defines
+`open_resources[].resource_id`.
+
+**Scope held**: healing touches only identities actually being re-captured. It
+is not a migration pass over the whole file.
+
+**Evidence basis**: `L3.review` wave 3 (2026-08-21, coverage `codex`) — the
+reviewer and the external Codex pass independently found the defect; a follow-up
+fact-finding pass established that no currently-implemented record type
+(task/view/workshop) holds a live `resource_id` foreign key, that
+`writeResourcesSnapshot` is the sole writer of `resources.ndjson`, and that no
+compaction or migration mechanism exists.
+
+**Worklog**: `.work/worklog.md` → `2026-08-21T14:00:00Z`

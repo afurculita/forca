@@ -9,8 +9,9 @@ blocked-by: ~
 pending_source_commits:
   - 1ac0855f91  # 01-remove-tabgroups-permission (US-14)
   - 17e6a1fd6e  # 02-atomic-resource-writes (US-08)
+  - f4c312d74d  # 03-shared-url-policy (US-01/02/03)
 created: 2026-08-15T06:36:32Z
-updated: 2026-08-21T11:05:00Z
+updated: 2026-08-21T15:00:00Z
 ---
 
 # project-continuity-loop — STATE
@@ -24,20 +25,18 @@ implementation deltas. L2.backlog derived 7 issues in 6 waves.
 
 ## Selected wave (L3.pick-issue, 2026-08-21)
 
-**Wave 1 CLOSED** — `01-remove-tabgroups-permission` (`1ac0855f91`) and
-`02-atomic-resource-writes` (`17e6a1fd6e`) are committed, their records moved to
-`issues/closed/`, and their leases released. Review found and closed one blocking
-defect (post-commit fsync failure surfacing as a capture failure); all three
-L3.verify legs are green.
+**Waves 1 and 2 CLOSED.** Issues 01 (`1ac0855f91`), 02 (`17e6a1fd6e`), and 03
+(`f4c312d74d`) are committed with their records in `issues/closed/`. Each wave
+found and fixed a blocking defect before commit: wave 1 a post-commit fsync
+failure surfacing as a capture failure, wave 2 a credential leak into the
+capture notice plus a rendered layout overflow it introduced.
 
-**Wave 2 — `03-shared-url-policy`, solo.** Selected deterministically:
-`ready-for-agent`, `depends-on: []`. Solo by construction per
-`execution-order.md` — it shares `packages/project-store` with issue 02 and
-`apps/extension` with issue 01, and additionally touches `packages/protocol` and
-its vendored extension copy, so no other open issue can run beside it.
+**Wave 3 — `04-project-scoped-identity-dedupe`, solo.** `ready-for-agent`;
+`depends-on: [02, 03]` satisfied — both records are in `issues/closed/`.
+Solo per `execution-order.md` (shares protocol + project-store with issue 03).
 
-Remaining after this: 04 (`depends-on: [02, 03]`), then 05, then 06 — each a
-solo wave for claim overlap — then 07, `ready-for-human` whole-loop QA.
+Remaining after this: 05, then 06 — each solo for claim overlap — then 07,
+`ready-for-human` whole-loop QA.
 
 ## Artifacts (latest)
 
@@ -68,22 +67,18 @@ solo wave for claim overlap — then 07, `ready-for-human` whole-loop QA.
 
 ## Next action
 
-L3.commit for wave 2. Two commits by pathspec only (the tree is shared with the
-concurrent `helium-upstream-baseline` runner): the eight issue-03 source files
-plus the issue record moved to `issues/closed/`, then the harness records.
-Leases `pcl-03-url-policy` and `pcl-03-css-extension` release afterwards.
+L3.commit for wave 3. Two commits by pathspec only (the tree is shared — a
+sibling runner landed `7bb008fd65` on top of wave 2): the seven issue-04 source
+files plus the issue record moved to `issues/closed/`, then the harness records.
+Lease `pcl-04-identity-dedupe` releases afterwards.
 
-Then `auto:` resolves to L3.pick-issue — issues 04, 05, 06 remain
-`ready-for-agent`. Wave 3 is issue 04 (`depends-on: [02, 03]`, both now closed).
+Then `auto:` resolves to L3.pick-issue — issues 05 and 06 remain
+`ready-for-agent`, each a solo wave for claim overlap. Wave 4 is issue 05
+(`session-scoped-bindings-reset`), which is the first to touch
+`views.reset_bindings` — architecture §9 row 2 makes `npm run selftest:runtime`
+a required gate for it, unlike waves 1–3 where it was run defensively.
 
-**Before issue 04 plans**: `open-questions.md` Q8 should close. Issue 03 strips
-URL userinfo before identity computation, but architecture §2/§5 never document
-it, so the implementation is ahead of the written contract — and issue 04's
-dedupe is exactly what builds on that identity rule.
-
-Two follow-ups recorded in wave 2, deliberately not fixed there: title/excerpt
-caps are enforced only by the protocol's `normalizeCapturedSource`, not the
-store's `normalizeCaptureSource` (defense-in-depth gap, unreachable today
-because `captureResources` has one caller that always runs
-`assertRuntimeRequest` first); and those two near-identical function names have
-now confused two separate reviewers.
+Carried to issue 07 (`ready-for-human` QA): US-02 and part of US-03 are
+`qa-manual` and still unevidenced by design; and `projectSize`/`threshold` need
+an end-to-end confirmation, since they are computed store-side and reach the
+extension only through an unnamed spread.

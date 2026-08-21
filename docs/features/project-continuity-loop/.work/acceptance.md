@@ -1,13 +1,13 @@
 ---
 feature: project-continuity-loop
 app: dunton
-generated: 2026-08-21T00:00:00Z
-waves_verified: [1, 2]
+generated: 2026-08-21T15:00:00Z
+waves_verified: [1, 2, 3]
 total_stories: 14
-in_scope_this_wave: 3
-cumulative_in_scope: 5
-pass: 3
-cumulative_pass: 5
+in_scope_this_wave: 4
+cumulative_in_scope: 9
+pass: 4
+cumulative_pass: 9
 fail: 0
 missing_evidence: 0
 stale_evidence: 0
@@ -15,15 +15,16 @@ deferred_qa_manual: 2
 overall: PASS
 ---
 
-# project-continuity-loop — Acceptance matrix (waves 1–2)
+# project-continuity-loop — Acceptance matrix (waves 1–3)
 
 ## Scope
 
-Wave 1 (US-14, US-08) was verified in an earlier run and is preserved below
-unchanged. **This run adds wave 2**: US-01, US-02, US-03 (issue 03,
-shared-url-policy). The remaining 9 stories belong to later waves (issues
-04–07) and are listed below without a verdict — they do not affect
-`overall:`.
+Wave 1 (US-14, US-08) and wave 2 (US-01, US-02, US-03) were verified in
+earlier runs and are preserved below unchanged. **This run adds wave 3**:
+US-04, US-05, US-06, US-07 (issue 04,
+project-scoped-identity-dedupe). The remaining 5 stories belong to later
+waves (issues 05–07) and are listed below without a verdict — they do not
+affect `overall:`.
 
 ## Wave 1 — verified this run
 
@@ -152,17 +153,108 @@ never become Project state."
 the PRD's own declared `npm test` command), 1 deferred to issue 07
 (qa-manual, extractor DOM behavior).**
 
+## Wave 3 — verified this run
+
+### US-04 — Re-capturing a page refreshes the existing Resource in place
+
+PRD text (verbatim): "As a person who re-captures a page already in the
+Project, I want the existing Resource refreshed rather than duplicated, so
+that my working/reference triage survives and the list never fills with
+copies."
+
+- verification (PRD): `unit` — command `npm test` (project-store
+  dedupe/refresh tests)
+- Mode exercised: yes, live run this session (`runMode: strict`)
+
+| # | Acceptance criterion (verbatim clause) | Evidence (test file:line, test name) | Result |
+| - | --- | --- | --- |
+| 1 | "capturing an existing identity key preserves `resource_id`, `created_at`, and stored `state`" | `packages/project-store/test/portable-project-store.test.mjs:482` "re-capturing an existing identity key refreshes the Resource in place" (`// @story dunton/project-continuity-loop/US-04`) — live run this session, part of the 65-test pass: asserts `record.resource_id === first.captured[0].resourceId` (:522), `record.created_at === "2026-08-21T12:00:01.000Z"` (:525, unchanged across the retry), `record.state === "working"` with the comment "incoming state applies only on first creation" (:527), even though the retry source declared `state: "reference"`. | PASS |
+| 2 | "replaces `title`, excerpt, `content_hash`, `locator.captured_at`, and `updated_at`" | Same test, :530-539: `record.title === "Second title"`, `record.provenance.source_fragment === "Second excerpt"`, `record.locator.content_hash` recomputed from the new excerpt, `record.locator.captured_at === "2026-08-21T12:00:02.000Z"`, `record.updated_at === "2026-08-21T12:00:02.000Z"` — all four replaced fields asserted against the retry's timestamp/content, not the first capture's. | PASS |
+| 3 | "appends a `resource.recaptured` event" | Same test, :546-548: filters `events` for `type === "resource.recaptured"`, asserts exactly one, targeting the record's `resource_id`; :548 also asserts exactly one `resource.captured` event total (the first capture only) — refresh never re-emits `captured`. | PASS |
+| 4 | "reports the source outcome as `refreshed` (first capture reports `created`)" | Same test: :502-504 first capture → `first.captured[0].outcome === "created"` and `first.outcomes === [{index:0, outcome:"created", resourceId}]`; :541-543 retry → `retry.captured[0].outcome === "refreshed"` and matching `outcomes`. | PASS |
+| 5 | "records `identity_url` and `url_norm: 1` under `extensions[\"x-dunton.capture\"]`" | `portable-project-store.test.mjs:465` "a first capture records identity_url and url_norm under x-dunton.capture and keeps the navigable URL order" (`// @story .../US-04`) — asserts `record.extensions["x-dunton.capture"].identity_url === "https://example.com/read?a=1&b=2"` and `.url_norm === 1`, while `record.locator.url` keeps the original, unsorted query order (identity is a separate value from the navigable URL). | PASS |
+| 6 | "Retrying a possibly-committed capture yields `refreshed`, never a duplicate" | `portable-project-store.test.mjs:554` "retrying a possibly-committed capture yields refreshed, never a duplicate" (`// @story .../US-04`) — captures into an already-seeded store, asserts `outcomes.map(o => o.outcome) === ["refreshed"]` and exactly one line survives in `resources.ndjson`. | PASS |
+
+Supporting evidence beyond the base clause (founder decision 2026-08-21,
+"Pre-existing duplicate Resources heal on write" — not a separate PRD
+criterion but the same refresh-in-place guarantee extended to a harder
+pre-existing-corruption case): `portable-project-store.test.mjs:751`
+"pre-existing duplicate rows for one identity collapse to the oldest row on
+re-capture, and unrelated rows are undisturbed" and `:777` "collapsing
+pre-existing duplicates emits exactly one resource.merged event naming every
+dropped id and the survivor" — both pass live this session (oldest
+`resource_id`/`created_at` survive, unrelated rows byte-preserved, one
+`resource.merged` event names both dropped ids).
+
+**US-04 verdict: 6/6 criteria evidenced, live-run this session. PASS.**
+
+### US-05 — Resource identity is Project-scoped
+
+PRD text (verbatim): "As a person working in several Projects, I want the
+same page captured into two Projects to remain two independent Resources,
+so that each Project stays a self-contained work boundary."
+
+- verification (PRD): `unit` — command `npm test`
+- Mode exercised: yes, live run this session (`runMode: strict`)
+
+| # | Acceptance criterion (verbatim clause) | Evidence (test file:line, test name) | Result |
+| - | --- | --- | --- |
+| 1 | "two captures with equal identity keys but different `project_id` create two Resources" | `portable-project-store.test.mjs:638` "the same identity key captured into two Projects stays two Resources" (`// @story .../US-05`) — captures the identical `validSource()` into two separately created Projects; asserts `second.outcomes[0].outcome === "created"` (not `refreshed`) and `first.captured[0].resourceId !== second.captured[0].resourceId`. | PASS |
+| 2 | "sameness holds only for same `project_id` **and** equal identity keys" | Same test, loop over `[left.projectId, right.projectId]`: each Project's `resources.ndjson` has exactly 1 line — confirming the two captures never merged into either Project's file. | PASS |
+| 3 | "normalization v1: lowercase scheme/host, default port stripped, tracking params dropped, remaining query sorted for identity only, path untouched" | `packages/protocol/test/runtime-protocol.test.mjs:341` "identity normalization v1 follows the §2 rule table" (`// @story .../US-05`) — table-driven, asserts `IDENTITY_URL_NORM_VERSION === 1` then each rule: scheme/host lowercased with path case untouched, port 80/443 stripped (8443 kept), `utm_*` + fixed tracking-key set (`gclid`, `fbclid`, `msclkid`, `wbraid`, `gbraid`, `mc_eid`, `igshid`, `twclid`) dropped case-insensitively, remaining params sorted by name (ties keep order), trailing slash/path case preserved. `runtime-protocol.test.mjs:378` "identity sorting never rewrites the navigable URL" (`// @story .../US-05`) additionally confirms the sort is identity-only — `evaluateCaptureUrl(...).url` keeps the original param order while `computeIdentityUrl` sorts. | PASS |
+
+**US-05 verdict: 3/3 criteria evidenced, live-run this session. PASS.**
+
+### US-06 — Duplicate tabs in one capture collapse to a single Resource
+
+PRD text (verbatim): "As a person capturing selected tabs, I want duplicate
+URLs inside one batch collapsed before writing, so that one action never
+creates same-page copies."
+
+- verification (PRD): `unit` — command `npm test`
+- Mode exercised: yes, live run this session (`runMode: strict`)
+
+| # | Acceptance criterion (verbatim clause) | Evidence (test file:line, test name) | Result |
+| - | --- | --- | --- |
+| 1 | "a capture batch containing two sources with equal identity keys writes one Resource (last occurrence wins)" | `portable-project-store.test.mjs:568` "duplicate identity keys inside one request collapse to the last occurrence and still report each source's outcome" (`// @story .../US-06`) — batch of 3 sources, sources 0 and 2 share an identity (tracking param + order differ); asserts the resources file has 3 lines total (seed + 2 distinct), the surviving record's `title === "Last tab"` (source 2's content), and no record carries `title === "First tab"` (source 0's content). | PASS |
+| 2 | "the response still reports each source's outcome" | Same test: `result.outcomes` is `[{index:0,outcome:"created"},{index:1,outcome:"created"},{index:2,outcome:"created"}]` — the collapsed source (index 0) still gets its own outcome entry, and `result.outcomes[0].resourceId === result.outcomes[2].resourceId` (both point at the one written Resource). | PASS |
+
+Supporting evidence (collapse against an *already-committed* Resource, not
+just an in-batch pair — same criterion, harder case):
+`portable-project-store.test.mjs:601` "an in-batch duplicate of an
+already-captured page collapses and refreshes — one refresh, one event"
+(`// @story .../US-06`) — two duplicate sources against a pre-seeded
+Resource write in place, both `outcomes` report `refreshed` with the seed's
+`resourceId`, and exactly one `resource.recaptured` event fires (never one
+per duplicate source).
+
+**US-06 verdict: 2/2 criteria evidenced, live-run this session. PASS.**
+
+### US-07 — A page's declared canonical tag never merges Resources or changes restore
+
+PRD text (verbatim): "As a person capturing untrusted web pages, I want a
+page's `<link rel=\"canonical\">` treated as provenance only, so that an
+attacker-controlled tag can never merge two of my Resources or redirect what
+restore opens."
+
+- verification (PRD): `unit` — command `npm test`
+- Mode exercised: yes, live run this session (`runMode: strict`)
+
+| # | Acceptance criterion (verbatim clause) | Evidence (test file:line, test name) | Result |
+| - | --- | --- | --- |
+| 1 | "two pages with different navigable URLs but identical declared canonical URLs remain distinct Resources" | `portable-project-store.test.mjs:661` "identical declared canonical URLs never merge Resources, and restore opens locator.url" (`// @story .../US-07`) — two sources at different `url`s (`/post-a`, `/post-b`) both declaring `canonicalUrl: "https://example.com/canonical"`; asserts `result.outcomes.map(o => o.outcome) === ["created", "created"]` — never a merge into one Resource. | PASS |
+| 2 | "restoration opens `locator.url`, never `locator.canonical_url`" | Same test: `store.restoreWorkingSet(projectId)` output's `url`s include `post-a` and `post-b` but never `https://example.com/canonical`. | PASS |
+| 3 | "the canonical URL is kept only when same-origin and sanitized" | Same test (positive case): both records' `locator.canonical_url === "https://example.com/canonical"` since it is same-origin (asserted `canonicals.length === 2`). Negative case (already evidenced live this session under wave 2 US-01, same shared mechanism `retainCanonicalUrl`): `runtime-protocol.test.mjs:132` "a declared canonical URL is retained only when policy-clean and same-origin" and `:171` "a policy-violating or cross-origin canonical URL is dropped by normalization, never fatal" — cross-origin, query-bearing, and unparsable canonical URLs all resolve to `undefined`. Store-level cross-origin drop also pinned at `portable-project-store.test.mjs:461` (`record.locator.canonical_url === undefined, "cross-origin canonical dropped"`). | PASS |
+
+**US-07 verdict: 3/3 criteria evidenced, live-run this session. PASS.**
+
 ## Later waves — not run
 
-These 9 stories are out of scope for waves 1–2. Listed for completeness
+These 5 stories are out of scope for waves 1–3. Listed for completeness
 only; they do not count toward `overall:` and are not marked failed.
 
 | Story | Issue | Status |
 | --- | --- | --- |
-| US-04 | issue 04 (project-scoped-identity-dedupe) | Not run — later wave |
-| US-05 | issue 04 (project-scoped-identity-dedupe) | Not run — later wave |
-| US-06 | issue 04 (project-scoped-identity-dedupe) | Not run — later wave |
-| US-07 | issue 04 (project-scoped-identity-dedupe) | Not run — later wave |
 | US-09 | issue 07 (restart-reentry-qa) | Not run — later wave |
 | US-10 | issue 07 (restart-reentry-qa) | Not run — later wave |
 | US-11 | issue 05 (session-scoped-bindings-reset) | Not run — later wave |
@@ -221,13 +313,41 @@ extension layer (service-worker.js, sidepanel.js) has no unit-test harness —
 consistent with the PRD declaring US-02/US-03's DOM/runtime halves
 `qa-manual`.
 
+Wave 3 (this run):
+
+```
+$ cd apps/dunton && npm test
+# tests 65
+# suites 0
+# pass 65
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+(exit 0)
+
+$ cd apps/dunton && npm run check
+Dunton MVP static checks passed.
+Feature contract check passed — 29 charters, 33 decisions.
+(exit 0)
+```
+
+The test count grew from 50 (wave 2) to 65 (wave 3) — the 15 new tests are
+the US-04/US-05/US-06/US-07 additions plus the pre-existing-duplicate-heal
+supporting tests, all cited above by `file:line` and test name.
+
 ## Verdict
 
-**overall: PASS** — wave 1 (US-14, US-08) and wave 2 (US-01, US-02, US-03)
-combined. Every non-`qa-manual` acceptance criterion across both waves has
-live evidence from this session's `npm run check` and `npm test` (50/50
-passing). US-02 is entirely `qa-manual` (2 criteria deferred to issue 07);
-US-03 has 1 of 2 criteria deferred to issue 07 (extractor DOM behavior). No
-criterion in the non-`qa-manual` set is missing evidence. Deferred
-`qa-manual` criteria do not count against `overall:` per the PRD's declared
-verification modes.
+**overall: PASS** — wave 1 (US-14, US-08), wave 2 (US-01, US-02, US-03), and
+wave 3 (US-04, US-05, US-06, US-07) combined. Every non-`qa-manual`
+acceptance criterion across all three waves has live evidence from this
+session's `npm run check` and `npm test` (65/65 passing this run; the 15 new
+tests since wave 2's 50 are the US-04/US-05/US-06/US-07 additions plus the
+pre-existing-duplicate-heal supporting tests, all in
+`portable-project-store.test.mjs` and `runtime-protocol.test.mjs`, cited
+above). US-02 remains entirely `qa-manual` (2 criteria deferred to issue
+07); US-03 still has 1 of 2 criteria deferred to issue 07 (extractor DOM
+behavior). Wave 3's four stories are all `verification: unit` per the PRD —
+no new `qa-manual` deferrals were introduced this wave. No criterion in the
+non-`qa-manual` set is missing evidence. Deferred `qa-manual` criteria do
+not count against `overall:` per the PRD's declared verification modes.
