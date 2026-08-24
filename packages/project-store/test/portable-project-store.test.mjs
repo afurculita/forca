@@ -1052,3 +1052,75 @@ test("resetWindowBindings replaces legacy-shaped device state wholesale", async 
 
   assert.deepEqual(JSON.parse(await readFile(deviceStatePath, "utf8")), { version: 1, windowBindings: {} });
 });
+
+// @story dunton/project-continuity-loop/US-11
+// Q15: §6 names views.bind_project alongside resources.capture as canonical
+// single-file atomic writes. A directory-fsync failure after the rename
+// committed must report success plus a durability rider — the exact contract
+// captureResources already keeps (US-08 test above). Sync #1 is the
+// device-state temp-fd sync; #2 is the containing-directory fsync that runs
+// after the rename already committed.
+test("a directory-fsync failure after the bind commit still reports bind success (Q15 vs §6)", async () => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-bind-durability-"));
+  const store = new PortableProjectStore({ dataDirectory });
+  const project = await store.createProject({
+    name: "Bind durability",
+    objective: "Q15 coverage.",
+    mode: "project"
+  });
+
+  const syncCounts = await withNthSyncFailure(2, () =>
+    store.bindWindow({ windowRef: "9", projectId: project.projectId })
+  );
+
+  assert.equal(syncCounts.result.binding.projectId, project.projectId);
+  assert.equal(
+    syncCounts.result.durability?.synced,
+    false,
+    "the durability gap rides on the result, not silently discarded (Q7)"
+  );
+  const binding = await store.getWindowBinding("9");
+  assert.equal(binding.projectId, project.projectId, "the bind committed despite the fsync failure");
+});
+
+// @story dunton/project-continuity-loop/US-11
+test("a directory-fsync failure after the reset commit still reports reset success (Q15 vs §6)", async () => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-reset-durability-"));
+  const store = new PortableProjectStore({ dataDirectory });
+  const project = await store.createProject({
+    name: "Reset durability",
+    objective: "Q15 coverage.",
+    mode: "project"
+  });
+  await store.bindWindow({ windowRef: "1", projectId: project.projectId });
+
+  const syncCounts = await withNthSyncFailure(2, () => store.resetWindowBindings());
+
+  assert.equal(syncCounts.result.reset, true);
+  assert.equal(
+    syncCounts.result.durability?.synced,
+    false,
+    "the durability gap rides on the result, not silently discarded (Q7)"
+  );
+  assert.equal(await store.getWindowBinding("1"), null, "the reset committed despite the fsync failure");
+});
+
+// @story dunton/project-continuity-loop/US-11
+// §6's invariant is two-sided: this pins the fix to PostCommitDurabilityError
+// only — a pre-rename failure (sync #1, the temp-fd sync) commits nothing and
+// must still reject.
+test("a pre-rename failure during bind still rejects (§6: error means nothing committed)", async () => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-bind-prerename-"));
+  const store = new PortableProjectStore({ dataDirectory });
+  const project = await store.createProject({
+    name: "Bind pre-rename",
+    objective: "Q15 two-sided coverage.",
+    mode: "project"
+  });
+
+  await assert.rejects(
+    withNthSyncFailure(1, () => store.bindWindow({ windowRef: "9", projectId: project.projectId })),
+    /injected EIO/
+  );
+  assert.equal(await store.getWindowBinding("9"), null, "nothing was committed");
+});

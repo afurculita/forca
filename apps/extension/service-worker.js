@@ -93,7 +93,7 @@ async function listCurrentWindowTabs() {
       .filter((tab) => tab.id && isHttpUrl(tab.url))
       .map((tab) => ({
         id: tab.id,
-        title: tab.title || tab.url,
+        title: safeTabLabel(tab.title, tab.url),
         url: tab.url,
         active: Boolean(tab.active),
         pinned: Boolean(tab.pinned)

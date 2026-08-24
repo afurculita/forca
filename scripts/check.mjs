@@ -54,6 +54,21 @@ for (const wiring of [
   assert.ok(sidepanelJs.includes(wiring), `sidepanel.js must keep the Working Set restore wiring: ${wiring} (project-continuity-loop US-12).`);
 }
 
+// Q17 (project-continuity-loop US-02): tab titles sent to the panel must
+// never fall back to the raw tab URL — a URL carrying userinfo credentials
+// or query tokens would leak into a rendered label the moment the adjacent
+// URL span is cleaned up. listCurrentWindowTabs must route through
+// safeTabLabel, which reduces a URL to its origin and never throws.
+const serviceWorkerJs = await readFile(path.join(extensionRoot, "service-worker.js"), "utf8");
+assert.ok(
+  serviceWorkerJs.includes("title: safeTabLabel(tab.title, tab.url)"),
+  "service-worker.js must build listCurrentWindowTabs titles with safeTabLabel (project-continuity-loop US-02, Q17)."
+);
+assert.ok(
+  !/title:\s*tab\.title\s*\|\|/.test(serviceWorkerJs),
+  "service-worker.js must not fall back to a raw tab URL for a title (project-continuity-loop US-02, Q17)."
+);
+
 for (const sourceFile of [
   "apps/extension/service-worker.js",
   "apps/extension/sidepanel.js",

@@ -146,8 +146,22 @@ export class PortableProjectStore {
       projectId,
       boundAt: this.now()
     };
-    await writeJsonAtomic(this.deviceStatePath, state);
-    return state.windowBindings[windowRef];
+    // §6: views.bind_project is a canonical single-file atomic write. A
+    // PostCommitDurabilityError means the rename already committed, so §6
+    // requires reporting success (Q15, mirroring captureResources); any
+    // other failure means nothing committed and rejects exactly as before.
+    let durabilityFailure = null;
+    try {
+      await writeJsonAtomic(this.deviceStatePath, state);
+    } catch (error) {
+      if (!(error instanceof PostCommitDurabilityError)) throw error;
+      durabilityFailure = error;
+    }
+    return {
+      binding: state.windowBindings[windowRef],
+      // Q7: the durability gap rides on the result, never silently dropped.
+      ...(durabilityFailure ? { durability: { synced: false, reason: durabilityFailure.message } } : {})
+    };
   }
 
   async getWindowBinding(windowRef) {
@@ -165,7 +179,20 @@ export class PortableProjectStore {
     // per §6 (temp-then-rename + fsync via writeJsonAtomic); it never touches
     // Project folders.
     await this.initialize();
-    await writeJsonAtomic(this.deviceStatePath, { version: 1, windowBindings: {} });
+    let durabilityFailure = null;
+    try {
+      await writeJsonAtomic(this.deviceStatePath, { version: 1, windowBindings: {} });
+    } catch (error) {
+      // Q15, mirroring captureResources: PostCommitDurabilityError means the
+      // rename already committed — §6 requires success; anything else rejects.
+      if (!(error instanceof PostCommitDurabilityError)) throw error;
+      durabilityFailure = error;
+    }
+    return {
+      reset: true,
+      // Q7: the durability gap rides on the result, never silently dropped.
+      ...(durabilityFailure ? { durability: { synced: false, reason: durabilityFailure.message } } : {})
+    };
   }
 
   async captureResources({ projectId, method, sources }) {

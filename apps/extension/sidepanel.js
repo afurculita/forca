@@ -116,15 +116,16 @@ async function createProject(event) {
       objective: form.get("objective"),
       mode: form.get("mode")
     });
+    let bound = null;
     if (state.windowId !== null) {
-      await runtime("views.bind_project", { windowRef: String(state.windowId), projectId: response.project.projectId });
+      bound = await runtime("views.bind_project", { windowRef: String(state.windowId), projectId: response.project.projectId });
     }
     event.currentTarget.reset();
     setNotice(
       state.windowId === null
         ? `Created “${response.project.name}” locally. Reopen Dunton from its toolbar button to bind it to this window.`
-        : `Created “${response.project.name}” locally.`,
-      "success"
+        : `Created “${response.project.name}” locally.${durabilityNote(bound)}`,
+      bound?.durability ? "warning" : "success"
     );
     await refresh({ preserveNotice: true });
   } catch (error) {
@@ -143,9 +144,12 @@ async function bindSelectedProject() {
   }
   setBusy(true);
   try {
-    await runtime("views.bind_project", { windowRef: String(state.windowId), projectId });
-    setNotice("This window now uses that Project.", "success");
-    await refresh();
+    const bound = await runtime("views.bind_project", { windowRef: String(state.windowId), projectId });
+    setNotice(
+      `This window now uses that Project.${durabilityNote(bound)}`,
+      bound.durability ? "warning" : "success"
+    );
+    await refresh({ preserveNotice: true });
   } catch (error) {
     setNotice(error.message, "error");
   } finally {
@@ -159,8 +163,8 @@ async function captureCurrentPage() {
   try {
     const result = await request("browser.capture_current", { projectId: state.project.projectId });
     setNotice(
-      `${captureOutcomeSummary(result.captured)}.${projectSizeNote(result)}`,
-      result.projectSize ? "warning" : "success"
+      `${captureOutcomeSummary(result.captured)}.${projectSizeNote(result)}${durabilityNote(result)}`,
+      result.projectSize || result.durability ? "warning" : "success"
     );
     await loadBoundProject(state.project.projectId);
   } catch (error) {
@@ -218,8 +222,8 @@ async function captureSelectedTabs() {
       ? ` Skipped ${result.skipped.length}: ${result.skipped.map((entry) => `${entry.title} — ${entry.reason}`).join(" · ")}`
       : "";
     setNotice(
-      `${captureOutcomeSummary(result.captured)}.${projectSizeNote(result)}${skippedNote}`,
-      result.projectSize ? "warning" : "success"
+      `${captureOutcomeSummary(result.captured)}.${projectSizeNote(result)}${durabilityNote(result)}${skippedNote}`,
+      result.projectSize || result.durability ? "warning" : "success"
     );
     await loadBoundProject(state.project.projectId);
   } catch (error) {
@@ -666,6 +670,15 @@ function captureOutcomeSummary(captured) {
 function projectSizeNote(result) {
   return result?.projectSize
     ? ` This Project now holds ${result.projectSize.resources} captured pages — consider splitting or archiving it.`
+    : "";
+}
+
+function durabilityNote(result) {
+  // Q16 (architecture §6 / Q7): a committed write whose post-commit fsync
+  // failed must warn — calmly, never as an error. The store guarantees
+  // `durability` only ever appears on a write that committed.
+  return result?.durability
+    ? " Saved, but this device could not confirm it will survive a sudden power loss right now."
     : "";
 }
 
