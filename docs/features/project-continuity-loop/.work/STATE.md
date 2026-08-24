@@ -3,9 +3,9 @@ work_item: project-continuity-loop
 app: dunton
 lane: full
 status: in-progress
-phase: L3.commit
-next: auto
-blocked-by: ~  # issue 07 (ready-for-human) blocks L4 only, not wave 6
+phase: L4.authorize
+next: L4.ship
+blocked-by: issue 07 (ready-for-human) — pre-ship acceptance HOLD + founder-uat both require manual QA evidence under qa/, which does not exist
 pending_source_commits:
   - 1ac0855f91  # 01-remove-tabgroups-permission (US-14)
   - 17e6a1fd6e  # 02-atomic-resource-writes (US-08)
@@ -13,8 +13,9 @@ pending_source_commits:
   - 593d805786  # 04-project-scoped-identity-dedupe (US-04/05/06/07)
   - 02662e5071  # 05-session-scoped-bindings-reset (US-11)
   - c088235cae  # 06-working-set-selective-restore (US-12)
+  - 96edc64dfe  # 08-durability-invariant-repairs (Q15/Q16/Q17)
 created: 2026-08-15T06:36:32Z
-updated: 2026-08-24T10:30:00Z
+updated: 2026-08-24T10:35:00Z
 ---
 
 # project-continuity-loop — STATE
