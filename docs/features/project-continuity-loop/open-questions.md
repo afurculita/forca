@@ -188,3 +188,102 @@ acceptance leg deferred them rather than closing any to PASS on the automated
 suite alone — a stricter reading than US-03's, whose PRD entry explicitly splits
 out an automatable half. Worth noting US-12 still starts from a **better** place
 than US-02/US-03's deferrals: those had no automated harness at all.
+
+## Q15 — `bindWindow` / `resetWindowBindings` do not catch `PostCommitDurabilityError` (HIGH, pre-ship)
+
+`portable-project-store.js:149,168` call `writeJsonAtomic` directly with no
+`PostCommitDurabilityError` handling — unlike `captureResources` (`:266-274`),
+which wave 1 specifically fixed to treat a post-commit fsync failure as
+**success plus a durability warning**. A post-rename directory-fsync failure
+therefore propagates as a generic `runtime_error` (`RuntimeService.normalizeError`
+has no case for it and it carries no `.code`), so the person is told "Runtime
+could not complete that request" **after the bind or reset already committed**.
+
+This violates architecture §6's invariant — *an error surfaced to the extension
+must always imply the canonical write did not complete* — for **2 of the 3**
+canonical single-file writes the architecture names together. Wave 1 fixed the
+class in one function; the other two were never revisited. No test covers these
+paths; only `captureResources` has `PostCommitDurabilityError` coverage.
+
+Not corrupting (bind/reset retry is idempotent), but a false-failure defect and
+a live architecture-invariant violation. Compounds Q9: wave 4's
+`views.reset_bindings` failure is already silent.
+
+## Q16 — the `durability` signal is built and then discarded (MEDIUM, pre-ship)
+
+`portable-project-store.js:330-333` returns `durability: { synced: false, reason }`
+with an inline comment saying a post-commit fsync gap **"must never be silently
+discarded."** Neither `sidepanel.js` nor `service-worker.js` references
+`result.durability` anywhere. It reaches the response payload and is dropped: the
+person sees an ordinary success notice with no indication the capture may not
+survive power loss, and the build-free extension has no logger to record it
+either. A new silent-failure class alongside Q9 — and one the store's own code
+comment says must not exist.
+
+## Q17 — a latent re-introduction of the wave-2 credential leak (MEDIUM, pre-ship)
+
+`service-worker.js:96` `listCurrentWindowTabs` builds `title: tab.title || tab.url`
+from the **raw, unsanitized** tab URL — the exact fallback shape that wave 2's
+`safeTabLabel` fix (`f4c312d74d`) eliminated everywhere else. Currently
+**non-active**: `sidepanel.js:605` renders `tab.url` on an adjacent line anyway,
+so nothing is exposed that is not already shown. But a plausible future cleanup
+removing that redundant span would silently reintroduce a real token leak, and
+**no `check.mjs` invariant would catch it**. The cheap fix is either routing this
+through `safeTabLabel` too, or adding a static invariant pinning it.
+
+## Q18 — two more instances of the wave-2 leak shape, and an invariant too narrow to catch them (LOW)
+
+`L3.review` and the structural verify leg together found the `title || url`
+raw-URL fallback shape at THREE further sites beyond the one Q17 fixed:
+- `service-worker.js:177` — `text(captured.title || url, MAX_CAPTURE_TITLE_CHARS)`
+  in `normalizeCapturedSource`
+- `service-worker.js:246` — same shape, found by the structural verify leg
+- `sidepanel.js:296` (cited as :309 by one leg) — `title.textContent = entry.title || entry.url;`
+  in `renderRestoreChoices`
+
+Both are **unreachable today** (the upstream title is never empty) and non-active
+in the same way Q17 was — the URL is already rendered in an adjacent span.
+
+**The more interesting half is the guard.** Wave 6's new `check.mjs` invariant
+regexes one literal line (`/title:\s*tab\.title\s*\|\|/` against
+`service-worker.js`), so it guards **neither sibling**. This is a three-generation
+pattern: wave 2 added `safeTabLabel` and cleaned every site it could find; Q17
+found one it missed; wave 6 fixed that one and added a pin narrower than the class
+it exists to protect. **A pin covering one instance of a recurring pattern creates
+false confidence the pattern is handled.**
+
+Fix when touched: route both through `safeTabLabel` (it never throws and is
+already vendored), and widen the invariant to the shape rather than the line.
+
+## Q19 — `refreshWindowBinding()`'s silent catch can strand a preserved notice (LOW)
+
+`sidepanel.js:87-105` swallows failures with no `setNotice`. With
+`refresh({ preserveNotice: true })`, a failure there leaves the prior bind
+success/warning notice on screen while the window-binding state has actually
+reset — the person reads a stale success. The risk already existed via
+`createProject`'s `preserveNotice` call; wave 6 makes it reachable from
+`bindSelectedProject` too. Narrow window (`browser.current_window` /
+`views.get_binding` are local, reliable calls). Same accepted-residual framing as
+Q9/Q11 — recorded, not blocking. Fix: have that catch call `setNotice`.
+
+**Why widening the invariant is not trivial** (structural verify leg): wave 6's
+`check.mjs` regex requires the literal `tab.title`, so it deliberately does not
+false-match the siblings — which use `captured.title` and `entry.title`. A
+shape-level pin must match the *pattern* (`<anything>.title || <anything>.url`),
+not the variable name.
+
+## Q20 — US-11's wave-4 evidence recorded an inference as an observation (RESOLVED by wave 6)
+
+Wave 4 evidenced US-11's durable-write behaviour by reasoning that
+`resetWindowBindings` used "the same low-level helper as `bindWindow`, §6", so
+the post-commit-success contract held. **That inference was untested, and Q15
+disproved it** — the guarantee lived in the *caller's* `PostCommitDurabilityError`
+handling, which only `captureResources` had. Shared mechanism did not imply
+shared guarantee.
+
+Recorded because the failure mode is subtler than a missing test: the evidence
+ledger held an inference in the column reserved for observations, and **nothing
+downstream re-examines a story already marked green.** Now genuinely tested
+two-sided at the store layer (`portable-project-store.test.mjs:1063,1087,1117`).
+US-08 by contrast was **not** over-claimed — its PRD text (`PRD.md:166-181`) was
+already capture-scoped and never claimed to cover bind/reset.

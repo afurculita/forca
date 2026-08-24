@@ -1463,3 +1463,226 @@ input does not exist.
 6. Confirm `projectSize` / `threshold` arrive end-to-end (wave 3) — they are
    computed store-side and reach the extension only through an unnamed
    `{ ...result, skipped }` spread.
+
+## 2026-08-24T08:45:00Z — pre-ship gate run (before L4.authorize)
+
+Founder said "go on", so the five-leg `pre-ship` battery I had deferred was run.
+Reversing that call was right: four of five legs returned information that was
+genuinely undetermined.
+
+- **`/work:e2e --prod`: SKIP**, correctly — no `US-NN` declares `e2e` or
+  `qa-auto` (the 14 stories use `unit` ×7, `qa-manual` ×6, `runtime-boundary` ×1),
+  which is the gate's own skip condition. Honest skip, no manufactured run.
+- **`/work:ship-feature` scorecard: SHIP.** 14/14 delivered, 8 fully evidenced,
+  charter 5/5 criteria have delivering code, no half-landed seams, vendor
+  byte-identity confirmed. Crucially it verified **at source** that
+  `service-worker.js:153` really is `chrome.tabs.create({url, active:false})` —
+  so US-12's "background tabs" claim is *true but untested*, not merely
+  unevidenced. Same for US-13's `runtime_unavailable`/`health.check` and
+  US-09/10's working-first/newest-first sort before the ≤30 slice. **Issue 07
+  gates evidence, not functionality.**
+- **`user-story-acceptance` (full surface): HOLD**, `overall: HOLD`. 8 evidenced
+  / 6 `qa-manual` / **0 unevidenced** of 14 — nothing unaccounted for. **No stale
+  evidence**: US-07's store-layer restore evidence and US-01/02/03's capture
+  evidence both still hold at HEAD despite waves 3–5 rewriting those paths (the
+  orchestrator expected staleness here and was wrong). HOLD not BLOCK, because
+  every gap is a PRD-declared `qa-manual` story mapping 1:1 to issue 07's legs.
+  **Per the gate's condition, an acceptance HOLD needs an explicit founder
+  override to proceed.**
+- **`design-review` (full surface): PASS** —
+  `.work/design-review/20260824/report.md`, SHA-stamped `8fc59fb6ce`, **14 states,
+  29 screenshots**, light and dark. All notice kinds clear WCAG AA (warning
+  5.20:1 light / 12.11:1 dark). No horizontal overflow anywhere, including 400+
+  char hostile URLs in both pickers — wave 2's overflow has not returned.
+  `[hidden]` confirmed effective by computed `display:none` on all four
+  dependents, including both `.card` pickers, the exact class wave 4's
+  specificity bug hit. One POLISH carried forward (all-blocked vs empty notices
+  differ only in text).
+- **`/work:productionize`: PASS on the gate condition (0 Critical)** — but
+  **1 High + 2 Medium**, recorded as **Q15/Q16/Q17**. Two are repeats of defect
+  classes this feature already paid to learn:
+  - **Q15 (High)** — wave 1 fixed `PostCommitDurabilityError` handling in
+    `captureResources` only; `bindWindow` and `resetWindowBindings` still
+    surface a false failure after a committed write. Architecture §6's invariant
+    is violated for 2 of the 3 canonical writes it names together.
+  - **Q16 (Medium)** — the `durability` signal the store builds with the comment
+    "must never be silently discarded" is never read by the extension.
+  - **Q17 (Medium)** — `service-worker.js:96` still has the wave-2
+    `tab.title || tab.url` leak shape, latent only because an adjacent span
+    renders the URL anyway. No invariant pins it.
+
+**Gate roll-up:** productionize PASS · scorecard SHIP · conformance PASS ·
+prod-e2e SKIP (condition-satisfied) · acceptance **HOLD**. Four of five clear;
+the gate cannot be declared green without a founder override on acceptance.
+
+**Tooling defects found (both: a workspace skill disagrees with reality):**
+- `/work:e2e`'s arg parser treats `args` as flat key=value text with no
+  app-name extraction, so `app=dunton mode=production-parity` renders a literal
+  path `apps/mode=production-parity/web/e2e/`. The leg bypassed it rather than
+  run against a nonexistent path.
+- (from L3.commit) `/work:commit`'s harness mode prescribes
+  `Harness-Work-Item:`/`Release-Source:` trailers and a `--git-index` mutex; real
+  history uses `Issue:`/`Story:`/`Feature:`.
+- **Correction to a saved workspace note:** headless-Playwright verification is
+  documented as "`NODE_PATH` to the hoisted `node_modules`", but `NODE_PATH` does
+  **not** affect ESM `import` resolution (only CJS `require`). Two legs
+  independently had to place their render script inside
+  `apps/extension/test/` so Node's ESM directory walk-up could reach the root
+  `node_modules`. Following the note literally from the scratchpad fails.
+
+## 2026-08-24T09:30:00Z — wave 6 opened (issue 08) · L3.plan → L3.execute
+
+Founder chose "fix them now as a new wave" for Q15/Q16/Q17. Issue 07 is
+unaffected — issue 08 is `depends-on: []` and its claims are disjoint.
+
+- **Artifacts:** `issues/08-durability-invariant-repairs.md` (`ready-for-agent`)
+  and `.work/plans/2026-08-24-08-durability-invariant-repairs.md`. 8 `write_paths`,
+  `exclusive_resources: [dunton-static-checks-gate]` (test-first, so `npm test`
+  and `npm run check` are deliberately red mid-issue).
+- **Gate `plan-review`: PASS on the FIRST pass** — the first time in six waves;
+  the previous five all needed rework rounds. Codex not needed: every question
+  was resolvable by reading source directly.
+- **A defect the plan found that `pre-ship` had not:** `bindSelectedProject`
+  calls bare `await refresh()` (`sidepanel.js:148`), and `refresh()` calls
+  `clearNotice()` synchronously, so **today's bind success notice is already
+  being silently discarded**. `refresh({ preserveNotice })` already existed
+  (`:50`, used by `createProject` at `:129`) — the Q16 wiring repairs this
+  pre-existing bug incidentally.
+
+### Correction — a false premise the orchestrator introduced
+
+I told the gate that issue 08's frontmatter listed **7** `write_paths` and was
+missing `package.json`. **That was wrong.** The file has always listed all 8; it
+is still untracked and unmodified since creation. My `sed -n '1,16p'` read
+truncated the YAML list mid-way, and a truncated list is indistinguishable from
+a short one.
+
+The gate then reported the discrepancy as **"CONFIRMED real"**, and the
+implementer, finding nothing to fix, attributed the phantom repair to a sibling
+agent. **Three agents propagated one bad read.**
+
+This is the third premise failure in this feature (plan 05 fabricated a
+justification twice; an L3.review finding was raised BLOCKING on a false
+`setBusy` claim) and the first one originating with the orchestrator. Mechanism
+identical to the earlier Codex case: **a brief that asserts a finding turns a
+reviewer into a corroborator.** The gate had read that very file. Contrast the
+same gate correctly refusing my unverifiable "wave 5 L7 precedent" citation —
+it pushed back there because it found no supporting evidence, not because it was
+invited to doubt. **Rule for future briefs: state discrepancies as questions to
+check, never as confirmed findings.**
+- **Second-order note:** the "wave 5 L7" citation was itself unverifiable
+  because LOW findings resolved during rework leave **no on-disk trace** — the
+  worklog recorded wave 5's four blocking findings but not the LOW one. Worth
+  recording resolved-in-rework findings too, or they cannot be cited later.
+
+### Implementation (sonnet, `subagent-driven-development`)
+
+- **Q15** — `bindWindow`/`resetWindowBindings` now catch `PostCommitDurabilityError`
+  and return `{ binding, durability? }` / `{ reset: true, durability? }`,
+  mirroring `captureResources`. The error class stays module-private with one
+  construction site. `runtime-service.js` forwards both riders raw. Architecture
+  §6's invariant now holds for all three canonical writes, not one of three.
+- **Q16** — `durabilityNote(result)` wired into all four rider-bearing call
+  sites, escalating the notice to the existing `warning` kind. Wording keeps the
+  claim honest — the write committed, so error framing would be false and would
+  provoke the duplicating retry wave 1's fix exists to prevent.
+- **Q17** — tab titles route through `safeTabLabel(tab.title, tab.url)`, plus a
+  `check.mjs` static invariant so the wave-2 leak shape cannot return.
+- **Gates:** `npm run check` green · `npm test` **91/91, 0 skipped** (83 → 91) ·
+  `npm run selftest:runtime` green.
+- **Each fix independently revert-proofed** (mutate → red → `\cp` restore →
+  green → numstat matches): Q15 → 2/34 store tests fail · Q17 → `check` fails on
+  its own new assertion · Q16 → durability suite 1 pass / 4 fail.
+- **Diff (9 claimed paths, nothing else):** store `+30/-3` · store tests `+72/-0`
+  · `runtime-service.js` `+2/-3` · `service-worker.js` `+1/-1` · `sidepanel.js`
+  `+23/-10` · `check.mjs` `+15/-0` · `package.json` `+1/-1` · new
+  `apps/extension/test/sidepanel-durability.test.mjs` (156 lines).
+  `sidepanel.css`, `packages/protocol/`, and `apps/extension/vendor/` verified
+  **zero diff** by the orchestrator.
+
+## 2026-08-24T10:20:00Z — L3.execute → L3.review → L3.verify (issue 08, wave 6)
+
+- **Gate `static-checks`: PASS**, independently re-verified. `npm run check`
+  green · `npm test` **91/91, 0 skipped** · `npm run selftest:runtime` green.
+  All three mutations bite: reverting Q15 → **3** tests fail (the two new
+  bind/reset durability tests **plus** wave 4's existing
+  `views.reset_bindings clears bindings across the Runtime boundary`, so the fix
+  is pinned at the unit *and* real-protocol levels); reverting Q16 → durability
+  suite S1/S3/S4 fail while S2 (the no-rider control) stays green; reverting Q17
+  → `npm run check` fails on its own new assertion. Restores byte-clean, no
+  `.gatebak` residue, no stray processes. Vendor byte-identity confirmed by
+  direct `diff`, not by trusting `check.mjs`'s assertion.
+- **`typecheck`/`lint` non-applicability closed properly:** not only is the
+  package invisible to Turbo (root glob `apps/*/extension` vs this app's
+  `apps/dunton/apps/extension`), there is **no `tsconfig*.json` or `.eslintrc*`
+  anywhere under `apps/dunton`** — plain JS, no TS toolchain to run.
+- **`L3.review` (sonnet, Codex-backed): PASS**, no blocking findings. Codex not
+  needed — the §6 question resolved by direct reads.
+- **The §6 invariant holds in BOTH directions.** The risk with Q15's fix was
+  trading a false failure for a false success. It does not:
+  `PostCommitDurabilityError` is thrown only by `syncDirectoryAfterRename`
+  (`:731`), strictly after `rename()` commits; every earlier failure
+  (mkdir/open/writeFile/handle.sync/rename) throws raw and is re-thrown unchanged
+  by the `instanceof` guards in both `bindWindow` (`:142-163`) and
+  `resetWindowBindings` (`:172-195`). Nothing else is swallowed.
+- **Return-shape consumers all safe** — `runtime-service.js:52,54` pass through
+  raw; `selftest.mjs` and `runtime-service.test.mjs` assert named fields, not
+  deep equality; `sidepanel.js` uses optional access. **No wave-3-style narrowing
+  spread found** (wave 3's `projectSize`/`threshold` reached the extension only
+  through an unnamed `{ ...result, skipped }`; that pattern was specifically
+  hunted for here and is absent).
+- **Tests assert behaviour, not shape** — store tests read real disk state back
+  via `getWindowBinding` after each scenario; the rendered suite asserts actual
+  DOM notice text and class post-refresh. No wave-5-style over-claim.
+- **Two LOW findings recorded as Q18/Q19, not fixed** (scope discipline — the
+  founder authorized Q15/Q16/Q17, and unilaterally widening a wave mid-flight is
+  what plan-review exists to prevent):
+  - **Q18** — two further instances of the wave-2 `title || url` leak shape
+    (`service-worker.js:177`, `sidepanel.js:296`), both unreachable today, and
+    **wave 6's new invariant is line-literal so it guards neither**. Three
+    generations of the same pattern: wave 2 cleaned what it could see, Q17 found
+    a survivor, wave 6 fixed it with a pin narrower than the class.
+  - **Q19** — `refreshWindowBinding()`'s silent catch can strand a preserved
+    notice, so a person could read a stale success after the binding state reset.
+    Pre-existing via `createProject`; now reachable from `bindSelectedProject`.
+
+## 2026-08-24T10:30:00Z — L3.verify → L3.commit (issue 08, wave 6)
+
+Three parallel legs, **all clear** (acceptance HOLD is the pre-existing issue-07
+block, not a wave-6 finding).
+
+- **`verification-before-completion`: PASS.** 23/23 plan tasks content-backed by
+  the diff, and — unlike wave 5 — **zero unbacked shipped code**; every hunk maps
+  1:1 to a task. No stubs, no `console.*`, no swallowed errors beyond Q15's
+  deliberate `instanceof`-guarded catch. Repeat-use hygiene clean:
+  `setNotice`/`durabilityNote` rebuild from the latest result each call, so no
+  accumulation. **Architecture §6 already stated the invariant applies to
+  bind/reset** — so Q15 violated a *documented* contract for five waves, not an
+  implied one. Informational: the plan file's 23 checkboxes are all still `[ ]`
+  despite full coverage — bookkeeping only.
+- **`design-review` (diff-aware): PASS** —
+  `.work/design-review/20260824-wave6/report.md`, SHA-stamped, 7 scenarios /
+  12 screenshots. The long-sentence risk did not materialise:
+  `scrollWidth === clientWidth === 344px` inside the 380px panel in every state,
+  so it wraps. Contrast unchanged by the longer text (warning 5.20:1 light /
+  12.11:1 dark; success 4.76:1/9.33:1; error 5.45:1/8.09:1 — all clear AA), the
+  three kinds are distinguishable by colour alone, and **no double-append**
+  across bind→bind and bind→capture (`setNotice` replaces `textContent`).
+  Render script deleted, tree verified clean.
+- **`user-story-acceptance`: HOLD** (`overall: HOLD`) — unchanged by wave 6 and
+  correctly so: the six `qa-manual` gaps are untouched and `qa/` still does not
+  exist. **US-11 strengthened**, US-02 unchanged, US-08 evidence **held**.
+- **The over-claim was not where the orchestrator predicted.** I asked the leg to
+  check whether US-08's evidence had been over-scoped; it had not — `PRD.md:166-181`
+  was already capture-scoped. The real over-claim was **US-11's wave-4 evidence**,
+  which inferred that sharing `writeJsonAtomic` with `bindWindow` implied sharing
+  the post-commit-success contract. **Shared mechanism does not imply shared
+  guarantee when the guarantee lives in the caller's error handling.** Recorded as
+  **Q20 (resolved)** — the failure mode is subtler than a missing test: an
+  inference sat in the column reserved for observations, and nothing downstream
+  re-examines a story already marked green.
+- **Q18 corrected to THREE sibling sites** (`service-worker.js:177`, `:246`,
+  `sidepanel.js:296`), not two. Also recorded why widening the `check.mjs` pin is
+  non-trivial: its regex requires the literal `tab.title`, while the siblings use
+  `captured.title` and `entry.title`, so a shape-level pin must match the pattern
+  rather than the variable.

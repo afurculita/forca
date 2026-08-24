@@ -1,29 +1,336 @@
 ---
 feature: project-continuity-loop
 app: dunton
-generated: 2026-08-21T21:15:00Z
-waves_verified: [1, 2, 3, 4, 5]
+generated: 2026-08-24T12:00:00Z
+pass_type: L3.verify, issue 08 repair wave (Q15/Q16/Q17) — user-story-acceptance leg of L3.verify
+head: c088235cae5101669c1d90d7d6914c86052d0254 (issue 08's fixes are live on disk, uncommitted — STATE.md phase L3.review, next L3.verify)
 total_stories: 14
-in_scope_this_wave: 1
-cumulative_in_scope: 11
-pass: 0
-cumulative_pass: 10
+evidenced: 8
+qa_manual_deferred: 6
+unevidenced: 0
+not_in_scope: 0
 fail: 0
-missing_evidence: 0
 stale_evidence: 0
-deferred_qa_manual: 3
-overall: PASS
+overall: HOLD
 ---
 
-# project-continuity-loop — Acceptance matrix (waves 1–4)
+# project-continuity-loop — Acceptance matrix
 
-## Scope
+## Issue 08 — durability invariant repairs (Q15/Q16/Q17), verified this run, 2026-08-24
+
+Issue 08 is a **repair wave**, not a new user story. It fixes three defects the
+`pre-ship` productionize leg found in wave 6's diff-aware pass (recorded above
+in the 2026-08-24 full-surface roll-up's own worklog trail): **Q15** (High) —
+`bindWindow`/`resetWindowBindings` surfaced a false failure after a committed
+write, violating architecture §6's invariant in 2 of the 3 canonical writes it
+names together; **Q16** (Medium) — the store's `durability` rider was built and
+silently discarded by the extension; **Q17** (Medium) — a surviving instance of
+the wave-2 raw-URL-as-title leak shape. No new `US-NN` is introduced. Live this
+session: `npm test` → **91/91, 0 fail, 0 skipped** (up from wave 5's 83/83 — 8
+new tests); `npm run check` → passes, including a new Q17 static invariant.
+`git status` confirms the diff is scoped to exactly what the worklog claims
+(`portable-project-store.{js,test.mjs}`, `service-worker.js`, `sidepanel.js`,
+`check.mjs`, `package.json`, new `apps/extension/test/sidepanel-durability.test.mjs`)
+— still uncommitted, matching STATE.md's `phase: L3.review`.
+
+### Q15 → US-11 (window-binding writes): STRENGTHENED, not merely unchanged
+
+New store-level tests read real disk state back, mirroring exactly the pattern
+US-08's own tests already used for `captureResources`:
+
+- `portable-project-store.test.mjs:1063` "a directory-fsync failure after the
+  bind commit still reports bind success (Q15 vs §6)" — asserts
+  `result.durability.synced === false` **and** `store.getWindowBinding("9")`
+  still returns the binding (the write committed despite the reported
+  durability gap).
+- `:1087` — same shape for `resetWindowBindings()`: reports `reset: true` +
+  the durability rider, and `getWindowBinding("1")` reads back `null` (the
+  reset committed).
+- `:1117` "a pre-rename failure during bind still rejects (§6: error means
+  nothing committed)" — the two-sided check: a **pre**-rename sync failure
+  still throws and `getWindowBinding("9")` reads back `null`. This is the
+  proof that Q15's fix didn't trade a false failure for a false success.
+
+All three are tagged `// @story dunton/project-continuity-loop/US-11`. Wave
+6's own reviewer confirmed reverting the fix fails 3 tests, not 2: the two new
+ones plus wave 4's pre-existing `views.reset_bindings clears bindings across
+the Runtime boundary` — so the repair is now pinned at both the unit and the
+real-Runtime-protocol level.
+
+**Verdict: US-11's criterion 2 moves from "same helper, therefore assumed
+safe" (wave 4's phrasing) to "independently tested, two-sided."** The story's
+overall verdict stays PASS (it was already PASS by inspection + the
+`selftest:runtime` runtime-boundary evidence); this wave removes the one
+untested assumption underneath it and confirms it was correct now that it is
+actually checked.
+
+### The important one — was US-08's evidence over-scoped?
+
+**No — not in US-08's own text.** PRD.md:166-181 states US-08's acceptance
+criteria entirely in terms of "a rejected or failed capture," "the resources
+file," and "a capture request." It never claims coverage of `bindWindow` or
+`resetWindowBindings`. Its wave-1 evidence (5/5 criteria, all citing
+`captureResources`-specific tests) is accurate for exactly what it claims, and
+that claim is unchanged and unweakened by Q15 — `captureResources`'s code path
+is untouched this wave and still passes. **US-08 verdict: PASS, held, not
+corrected — because there was nothing to correct in the story itself.**
+
+**The over-claim was real, but it lived one story over, in US-11's wave-4
+evidence — and it should be named plainly.** Wave 1's own review (worklog,
+2026-08-21T07:30:00Z–08:00:00Z) already knew `PostCommitDurabilityError`'s
+`syncDirectoryAfterRename` wrapper was shared by all 8 callers of
+`writeJsonAtomic`/`writeNdjsonAtomic`, `bindWindow` included — the Q7 rework
+explicitly inventories `bindWindow(115)` in that caller list. But wave 1's
+round-2 "PASS, no remaining findings" verdict checked only the
+`captureResources` call site's catch-and-convert wiring; it never asked
+whether sibling callers sharing the same low-level helper needed the same
+wiring. Wave 4 then compounded it: this file's own (pre-issue-08) US-11
+criterion 2 justified a PASS with "`resetWindowBindings()` calls
+`writeJsonAtomic` (**same** temp-then-rename+fsync helper as `bindWindow`,
+§6)" — treating "shares the low-level atomic-write helper" as if it implied
+"shares the full §6 post-commit-success contract." Those are different
+things: the helper only guarantees atomicity/fsync mechanics; the
+error-to-success conversion on `PostCommitDurabilityError` is a manual
+try/catch wired per call site, and until this wave it existed at exactly one
+of three sites. That inference was the over-claim, and Q15 is precisely what
+it missed — a real bug living in the untested gap. **Correction to the
+record: US-11's wave-4 criterion 2 PASS should be read historically as
+"inferred from a shared low-level helper, not independently tested" — it is
+now genuinely tested (see above) and the inference is retroactively vindicated
+by a real fix, not by luck.**
+
+### Q16 — durability notice surfacing: new evidence, maps to no PRD story
+
+`grep -n "durability" PRD.md` — zero matches. No `US-NN` declares the
+durability-rider notice as an acceptance criterion, so Q16's fix does not flip
+any story's verdict. It is real new coverage worth recording: the rendered
+suite `apps/extension/test/sidepanel-durability.test.mjs` (Playwright,
+headless Chromium, same harness as `sidepanel-restore.test.mjs`) runs 4
+scenarios — S1 (capture with a rider → `warning` notice, not plain success),
+S2 (capture without a rider → unchanged plain success), S3 (bind with a rider
+→ `warning`, **surviving the post-bind `refresh()` call** — this is the
+concrete proof that `bindSelectedProject`'s pre-existing bare-`refresh()` bug,
+found incidentally by wave 6's plan and noted in the worklog as "today's bind
+success notice is already being silently discarded," is fixed), S4 (bind
+without a rider → unchanged plain success). All 4 assert real DOM `#notice`
+text and class, not a proxy. This proves the notice-surfacing mechanism works
+end-to-end in a rendered browser; it is orthogonal to the PRD's story set, not
+a substitute for any of it.
+
+### Q17 → US-02: strengthens the same UI surface, does not promote it out of qa-manual
+
+`listCurrentWindowTabs()` (`service-worker.js:90-97`) is the tab list that
+backs the capture picker — the same surface US-02's acceptance criteria
+describe ("selecting a mix of eligible and ineligible tabs ... shows per-tab
+`skipped` reasons"). Its `title` field now reads
+`safeTabLabel(tab.title, tab.url)` instead of the raw `tab.title`, closing one
+surviving instance of the wave-2 raw-URL-leak shape, pinned by a new
+`scripts/check.mjs` string-literal assertion, checked live this session as
+part of the 91/91 + `npm run check` pass. This is a genuine defense-in-depth
+improvement to the exact picker US-02 is about — **but it does not touch the
+`skipped`-reason field itself**, which is what US-02's acceptance criteria
+literally test, and it adds no automated substitute for the real-browser
+observation the PRD's `qa-manual` verification mode requires. **US-02 stays
+`qa-manual-deferred`, 0/2 criteria evidenced this run — unchanged from the
+full-surface pass.** Worth flagging for issue 07's script: the fix is
+line-literal (wave 6's own review recorded two further un-pinned instances of
+the same leak shape as Q18, `service-worker.js:177` and `sidepanel.js:296`),
+so the invariant guards this one call site, not the leak class.
+
+### Does issue 08 change the `overall:` verdict?
+
+**No.** All 6 `qa-manual` stories (US-02, US-03 partial, US-09, US-10, US-12,
+US-13) still have zero entries in `qa/manual-log.md`, and `qa/` still does not
+exist as a directory (`test -d qa/` → absent, re-checked live this session).
+Issue 08 touches none of the code paths those 6 stories' undelivered
+manual-QA legs would exercise — it is a store/protocol/notice-layer repair,
+disjoint from the real-browser restart/re-entry/skip-reason observations only
+issue 07 (`ready-for-human`, still not agent-selectable) can produce. The
+blocking reason for `HOLD` is exactly what it was before this wave: 6 of 14
+stories have no evidence the PRD's own declared verification mode accepts,
+and that gap is closed by a human running issue 07's script, not by any
+further store-layer repair. Issue 08 **does** retire one specific risk the
+prior `HOLD` rationale implicitly carried (a false-failure UX defect in
+`bindWindow`/`resetWindowBindings`, plus a silently-dropped durability
+signal), and it corrects one historical over-claim in the record (US-11
+criterion 2, above) — but neither changes the verdict class.
+
+```
+VERDICT: HOLD
+overall: HOLD
+US-08 evidence: held — PRD text and evidence were already capture-scoped; not over-scoped in themselves; no correction needed to US-08 itself
+US-11 / US-02 impact: US-11 strengthened (Q15's fix + new two-sided disk-read-back tests close a previously inference-only gap); US-02 unchanged (Q17 hardens the same picker surface but doesn't touch the skipped-reason criterion or supply the required qa-manual evidence)
+New evidence added: bindWindow/resetWindowBindings durability now proven two-sided at the store layer (portable-project-store.test.mjs:1063,1087,1117, tagged US-11); durability-notice UX proven end-to-end in headless Chromium across 4 scenarios (sidepanel-durability.test.mjs, maps to no PRD story); Q17's raw-URL-leak fix pinned by a new static check.mjs invariant (line-literal, US-02 surface, does not close the class — see Q18)
+overall verdict changed by issue 08: no — the 6 qa-manual gaps (US-02, US-03 partial, US-09, US-10, US-12, US-13) are unaffected; qa/ still does not exist; blocking reason is unchanged (issue 07, ready-for-human, not yet run)
+Findings:
+  1. Corrected record: US-11's wave-4 criterion 2 PASS rested on an untested inference ("same helper as bindWindow, §6") rather than a direct test; that inference happened to be wrong in one respect (the post-commit-success conversion, not the atomicity), which is exactly what Q15 was. It is now independently tested and the record above states this plainly rather than silently re-asserting PASS.
+  2. Q16 (durability-notice surfacing) and Q17 (title-leak hardening) both add real evidence but map to no PRD story — recorded here for completeness; they do not move any bucket count.
+  3. Q17's check.mjs invariant is line-literal (one call site) while Q18 (LOW, not fixed this wave, scope discipline) names two further un-pinned instances of the same leak shape (service-worker.js:177, sidepanel.js:296) — issue 07's manual QA script should eyeball tab titles generally, not assume the class is closed.
+  4. As of this run issue 08's fixes are live on disk but uncommitted (STATE.md: phase L3.review, next L3.verify) — this acceptance pass is itself part of L3.verify; the evidence above was gathered live against the working tree, not against a git ref.
+```
+
+## Full-surface roll-up — pre-ship gate (all 14 stories), 2026-08-24
+
+This is the **full-surface** acceptance pass for the `pre-ship` gate before
+`L4.authorize` — every PRD story, not the diff-aware pass that ran at
+`L3.verify` for US-12 alone. Waves 1–5's per-story evidence (below, under
+"Wave 1" … "Wave 5") is **preserved unchanged** from the prior five runs;
+this section adds the roll-up, a freshness re-check against current HEAD,
+and verdicts for the 3 stories (US-09, US-10, US-13) that earlier waves
+listed without a verdict.
+
+### Freshness re-check against HEAD
+
+HEAD is `c088235cae` (`feat(dunton): preselect the Working Set as a
+checklist at restore`), matching `STATE.md`'s last `pending_source_commits`
+entry — no commits landed after wave 5's evidence was recorded. Confirmed
+live this session:
+
+- `git status --short apps/dunton/apps/extension apps/dunton/packages/project-store apps/dunton/packages/protocol apps/dunton/packages/runtime-core` — clean, no uncommitted changes.
+- `git log --oneline f4c312d74d..HEAD -- apps/dunton/packages/project-store apps/dunton/packages/protocol apps/dunton/apps/extension` — only the three commits waves 3–5 already accounted for (`593d805786`, `02662e5071`, `c088235cae`); nothing since.
+- `cd apps/dunton && npm test` — live run this session: `# tests 83 / # pass 83 / # fail 0` — identical count to wave 5's recorded run.
+- `cd apps/dunton && npm run check` — `Dunton MVP static checks passed.` (exit 0).
+
+**Verdict: no story's evidence is invalidated.** Specifically for the two
+flagged concerns:
+
+- **US-07 (store-layer restore evidence, wave 3):** its assertions run
+  directly against `store.restoreWorkingSet(projectId)` at the store layer
+  (`portable-project-store.test.mjs:661`), bypassing `sidepanel.js`
+  entirely. Wave 5's `06-working-set-selective-restore` change only touched
+  `apps/extension/sidepanel.{html,js}` (confirmed by wave 5's own `git
+  status --short` capture) — it added a picker UI in front of
+  `restoreWorkingSet()`, it did not change the store method wave 3 tested.
+  Re-ran the cited test live this session as part of the full `npm test`
+  pass — still green. **Holds.**
+- **US-01/US-02/US-03 (capture-path evidence, wave 2):** waves 3–5 added
+  identity-dedupe, session-binding, and restore-picker code but did not
+  modify `evaluateCaptureUrl` / `CAPTURE_URL_POLICY` (`runtime-protocol.js`)
+  or the store's per-source rejection path
+  (`portable-project-store.js:150` `captureResources`) that US-01's tests
+  exercise. `apps/extension/vendor/runtime-protocol.js` is still
+  byte-identical to the source module (`npm run check`, live, this
+  session). **Holds.**
+
+### Story-by-story roll-up
+
+| Story | Verification (PRD) | Bucket | Evidence status | Wave |
+| --- | --- | --- | --- | --- |
+| US-01 | unit | evidenced | 3/3 criteria, live-run this session | 2 |
+| US-02 | qa-manual | qa-manual-deferred | 0/2 criteria — no `qa/manual-log.md` entry exists | 2 |
+| US-03 | qa-manual (+unit for 1 clause) | qa-manual-deferred | 1/2 criteria evidenced (structural, unit); 1/2 deferred (extractor DOM behavior) | 2 |
+| US-04 | unit | evidenced | 6/6 criteria, live-run this session | 3 |
+| US-05 | unit | evidenced | 3/3 criteria, live-run this session | 3 |
+| US-06 | unit | evidenced | 2/2 criteria, live-run this session | 3 |
+| US-07 | unit | evidenced | 3/3 criteria, live-run this session; freshness re-confirmed against HEAD | 3 |
+| US-08 | unit | evidenced | 5/5 criteria, live-run this session | 1 |
+| US-09 | qa-manual | qa-manual-deferred | 0 criteria evidenced by PRD-declared command; structural claim inspection-confirmed (see below), no `qa/` entry | — (issue 07) |
+| US-10 | qa-manual | qa-manual-deferred | 0 criteria evidenced by PRD-declared command; bounded-Resume mechanism inspection-confirmed (see below), no `qa/` entry | — (issue 07) |
+| US-11 | runtime-boundary | evidenced | 5/6 criteria (1 split as 3b) via `selftest:runtime` + unit; 1 irreducible gap (real Chrome `onStartup` on physical restart) explicitly named, not a `qa-manual` deferral | 4 |
+| US-12 | qa-manual | qa-manual-deferred | 0/3 clauses evidenced by PRD-declared command; strongly de-risked by a live 83/83-passing rendered-Chromium suite that proves 2 of 3 clauses at the message level, but the PRD names only `qa/` as the command — no split authorized | 5 |
+| US-13 | qa-manual | qa-manual-deferred | 0 criteria evidenced by PRD-declared command; `runtime_unavailable` + `health.check` wiring inspection-confirmed (see below), no `qa/` entry | — (issue 07) |
+| US-14 | unit | evidenced | 3/3 criteria, live-run this session | 1 |
+
+**Stories: 8 evidenced / 6 qa-manual-deferred / 0 unevidenced / 14 total.**
+Every one of the 6 deferred stories has a PRD-declared `verification:
+qa-manual` (or, for US-03, one qa-manual clause of two) — none is a code
+gap the automated gate could close; all 6 are exactly what issue 07
+(`ready-for-human`, `status: ready-for-human`, never agent-selectable) is
+scoped to produce. `not-in-scope-for-this-increment`: **0** — every one of
+the 14 stories maps to code already delivered in commits 01–06; the gap is
+purely in recorded manual QA evidence, not undelivered functionality.
+
+### US-09, US-10, US-13 — first verdicts this run (previously "not run — later wave")
+
+Waves 1–5 listed these three stories in a table with no verdict ("out of
+scope for wave 5"). This full-surface pass gives each a real verdict for
+the first time. Per `qa-manual` dispatch: `grep -E "^\- \[x\] US-(09|10|13)
+" qa/manual-log.md` — **no `qa/` directory exists at all**
+(`test -d docs/features/project-continuity-loop/qa` → absent), so all
+three are `missing-evidence` by the PRD's own declared command. Inspection
+support (not a substitute for the PRD-declared manual QA, cited for
+completeness):
+
+- **US-09** ("closing a tab never removes or changes a Resource — the
+  guarantee is structural, no tabs/windows listeners exist"): `grep -n
+  "chrome\.tabs\.on\|chrome\.windows\.on" apps/extension/service-worker.js`
+  — zero matches. Confirms the structural claim by inspection. Not a
+  regression test; nothing pins this negative claim against a future
+  listener being added.
+- **US-10** ("bounded Resume state, ≤30 working/reference, working-first
+  then newest-first"): `restoreWorkingSet()` at
+  `packages/project-store/src/portable-project-store.js:351-357` filters to
+  `kind === "web_page"` and `state` in `{working, reference}`, then
+  `.slice(0, 30)` — matches the acceptance clause. The full-restart /
+  Runtime-restart / re-entry sequence itself is unverifiable without a real
+  browser+host relaunch, same class of gap as US-11's `onStartup` caveat.
+- **US-13** ("unpaired Runtime: `health.check`, fail-fast
+  `runtime_unavailable`, no retry buffer"): `runtime_unavailable` code path
+  exists at `apps/extension/service-worker.js:213`; `health.check` dispatch
+  exists at `packages/runtime-core/src/runtime-service.js:34` and is called
+  from `apps/extension/sidepanel.js:55`. Wiring confirmed present; the
+  actual stop-the-host / fail-fast / retry-idempotency behavior needs a
+  real stopped Runtime process, which is issue 07's job.
+
+None of these three promote out of `missing-evidence` — inspection is
+supporting context for issue 07's script, not a substitute for it.
+
+### Strictness check — test-vs-behavioral-claim distinction (per this feature's own precedent)
+
+Re-audited for the same anti-pattern wave 5 already caught on US-12's
+"background tabs" clause (a notice-string assertion standing in for an
+unasserted `chrome.tabs.create` call). `grep -n "assertNotice(" apps/extension/test/sidepanel-restore.test.mjs`
+shows 9 more `assertNotice` call sites beyond the background-tabs one
+(empty-selection, all-blocked, partial-blocked, Chrome-open-failure,
+Project-unavailable, Project-changed-mid-fetch). All 9 are legitimate — in
+each of those cases the notice text **is** the behavior under test (what
+the panel tells the person), not a proxy for an unrelated mechanism. The
+background-tabs case remains the only instance found where a notice string
+substitutes for a real, unasserted API call (`chrome.tabs.create({url,
+active: false})`, `service-worker.js:153`). No new instance of this
+pattern found elsewhere in the suite.
+
+### VERDICT
+
+```
+VERDICT: HOLD
+overall: HOLD
+Stories: 8 evidenced / 6 qa-manual / 0 unevidenced / 14
+Stale evidence: none — HEAD (c088235cae) matches wave 5's evidence exactly; npm test 83/83 and npm run check re-confirmed live this session; US-07 restore evidence and US-01/02/03 capture evidence both hold (see freshness re-check above)
+Blocking for Stage 1: issue 07 (ready-for-human, status: ready-for-human, ineligible for agent pickup) — the sole open path to evidence for US-02 (0/2), US-03 (1/2), US-09, US-10, US-12 (0/3), US-13
+Findings:
+  1. `qa/` does not exist for this feature — no `qa/manual-log.md`, no dated QA-run folder. 6 of 14 stories (43%) have zero PRD-declared evidence; all 6 map 1:1 to issue 07's script legs.
+  2. US-12's "opens as background tabs" clause is evidenced only by a notice-text assertion, not the real `chrome.tabs.create({active:false})` call — flagged in wave 5, re-confirmed this run as the one over-claim risk in an otherwise strong automated suite. A future regression that flips tabs to `active: true` while leaving the notice string untouched would pass every committed test.
+  3. US-12's "≤30" truncation cap (`.slice(0, 30)` in both `restoreWorkingSet()` and `openResources()`) is source-confirmed but exercised by no test with a >30-resource Working Set.
+  4. This feature's track record (STATE.md: "every wave found a real blocking defect that its plan and the static gate had both passed") is the reason findings 2–3 are treated as real gate-relevant risk rather than noise — issue 07's script should specifically eyeball background-tab activation state and a >30-resource restore, not just the notice text.
+```
+
+**Rationale for HOLD over PASS:** every one of the 6 deferred stories is
+genuinely `qa-manual` per the PRD's own verification mode — this is not an
+automated-gate gap the codebase could close, and `STATE.md` already records
+`blocked-by: issue 07 (ready-for-human)`. Rubber-stamping `PASS` here would
+authorize `L4.ship` on zero real-world evidence for per-tab skip reasons,
+password/form-page refusal, tab-close resilience, full restart/re-entry,
+selective-restore's background-tab claim, and unpaired-Runtime recovery —
+exactly the class of claim this feature's five-wave history shows the
+static gate cannot catch alone. **Rationale for HOLD over BLOCK:** none of
+the 6 gaps is an unknown or neglected defect — each has a scoped, tracked,
+`ready-for-human` issue (07) whose entire job is to produce this evidence,
+and the gap is recorded, not silent. That is precisely the "known,
+recoverable, needs explicit sign-off to proceed anyway" shape HOLD exists
+for, not the "stop, no override path" shape of BLOCK. **HOLD requires an
+explicit founder override (`AskUserQuestion`: "authorize L4.ship despite 6
+qa-manual stories with no `qa/` evidence, pending issue 07?") before
+`L4.ship` proceeds.**
+
+## Scope (waves 1–5, preserved below unchanged)
 
 Wave 1 (US-14, US-08), wave 2 (US-01, US-02, US-03), wave 3 (US-04,
-US-05, US-06, US-07), and wave 4 (US-11) were verified in earlier runs and
-are preserved below unchanged. **This run adds wave 5**: US-12 (issue 06,
-working-set-selective-restore). The remaining 3 stories belong to issue 07
-and are listed below without a verdict — they do not affect `overall:`.
+US-05, US-06, US-07), wave 4 (US-11), and wave 5 (US-12) were verified in
+earlier runs and are preserved below unchanged — this pass did not
+re-derive their per-criterion evidence, only re-confirmed freshness (see
+above) and re-ran the full live test/check suite. The remaining 3 stories
+(US-09, US-10, US-13) now have first verdicts in the roll-up above.
 
 ## Wave 1 — verified this run
 
@@ -500,7 +807,16 @@ script (already wired, not run ad hoc). No `qa/manual-log.md` file exists in
 this feature — checked this session (`ls qa/manual-log.md` — no such file) —
 so the PRD's declared `qa-manual` command for US-12 has no recorded entry.
 
-## Verdict
+## Verdict (wave 5's own conclusion — superseded by the full-surface roll-up at the top of this file)
+
+> Preserved unchanged as the historical record of wave 5's run. **The
+> current gate verdict is `overall: HOLD` in the frontmatter and the
+> "Full-surface roll-up" section above** — that section supersedes this
+> one. Wave 5 scoped its `overall:` to the 11 stories in scope through
+> wave 5 and explicitly excluded `qa-manual`-deferred criteria from the
+> computation; the full-surface pass above applies the same deferred-count
+> but, now that it accounts for issue 07's un-run status and `STATE.md`'s
+> `blocked-by: issue 07`, computes `HOLD` rather than `PASS` at the gate.
 
 **overall: PASS** — wave 1 (US-14, US-08), wave 2 (US-01, US-02, US-03),
 wave 3 (US-04, US-05, US-06, US-07), wave 4 (US-11), and wave 5 (US-12)
