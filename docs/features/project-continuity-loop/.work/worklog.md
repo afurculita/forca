@@ -1399,3 +1399,67 @@ Three parallel legs, **all PASS**.
   `sidepanel-restore.test.mjs` remains and code scope is still exactly the five
   claimed paths. Checked because a wave-3 agent's cleanup process once fired a
   stale restore an hour late, nearly reverting three waves of work.
+
+## 2026-08-21T20:42:00Z — L3.commit → L4.authorize (wave 5 closed; lane stops)
+
+- **Commits:** `c088235cae` `feat(dunton): preselect the Working Set as a
+  checklist at restore` (6 files, +483/-6, issue record renamed into
+  `issues/closed/` as R074 in the same commit) · `970d7c6002`
+  `docs(dunton): record project-continuity-loop wave 5 harness artifacts`
+  (7 files, +1194/-45). Trailers `Issue:` / `Story:` / `Feature:`.
+- **Staging discipline:** `git diff --cached --name-status` checked before each
+  commit and matched the intended pathspec exactly; the 20 sibling-owned dirty
+  files (helium-upstream-baseline, attention-controls, RFCs, brainstorming)
+  untouched. Verified independently by the orchestrator afterwards.
+- **Convention conflict surfaced, not averaged (Rule 7).** The `/work:commit`
+  skill's harness mode prescribes a `--git-index` lease mutex and
+  `Harness-Work-Item:` / `Harness-Issue:` / `Release-Source:` trailers, but the
+  real history (`593d805786`, `9b3a93e43d`) uses `Issue:` / `Story:` /
+  `Feature:`. The agent followed the real history and skipped the mutex step (no
+  lease id was supplied). **The skill and the repository disagree — worth
+  reconciling before the next feature adopts the wrong one.**
+- **Model deviation recorded:** the harness pins `L3.commit` to `haiku`; sonnet
+  was used, as in waves 1–4. Pathspec-exact staging in a tree with ~20 dirty
+  sibling files is judgement, not mechanics, and one `git add -A` would commit
+  another agent's in-flight work.
+- **`pending_source_commits` reconciled** — `c088235cae` appended; all six SHAs
+  verified as ancestors of HEAD (`970d7c6002`).
+- **Claims:** lease `pcl-06-restore` released, 6 claims; zero
+  `project-continuity-loop` claims remain held.
+- **Backlog is agent-complete: 6 of 7 issues closed.** Only issue 07
+  (`restart-reentry-qa`) remains, `status: ready-for-human`,
+  `depends-on: [01..06]` — all now satisfied.
+
+### Why the lane stops here rather than entering L4
+
+`L4.authorize` sits behind two blocking gates: **`pre-ship`** (five parallel
+verdicts, one of which is `user-story-acceptance: PASS`) and **`founder-uat`**,
+which requires a fresh `- [x]` per active `US-NN` in
+`qa/founder-confirmations.md`. **`qa/` does not exist** — issue 07 is the work
+that creates it, and `ready-for-human` is never agent-selectable by
+`L3.pick-issue`. So the gate cannot pass by any agent action.
+
+The full five-agent `pre-ship` battery was **deliberately not run**: `founder-uat`
+provably cannot pass while its evidence file is absent, and the acceptance leg
+has effectively already reported — US-02 **0/2** evidenced, US-03 **1 of 2**
+halves deferred, US-12 **all three clauses** `qa-manual`-deferred. Spending five
+subagents to produce a foreknown HOLD would burn budget for no information. This
+is the harness's own stated rationale for `pre-ship` ordering — founder attention
+is never spent on red bots, and equally, bot budget is not spent on a gate whose
+input does not exist.
+
+**Handoff to issue 07** (accumulated across five waves):
+1. **US-02 (0/2)** — per-tab `skipped` reasons rendered from the vendored policy
+   module; only observable in a real unpacked extension.
+2. **US-03 (1 of 2)** — the extractor's password/8-control refusal runs only
+   inside a real page DOM via `chrome.scripting.executeScript`.
+3. **US-12 (3/3)** — ≤30 preselected checklist · opens exactly the confirmed
+   subset **as background tabs** · selection is View-local and restore is a pure
+   read. Note the **over-claim**: "background tabs" is asserted only by a notice
+   string; `chrome.tabs.create({url, active:false})` is never exercised, so
+   flipping it to `true` would still pass every test (Q14).
+4. Confirm a real browser restart clears the window binding (wave 4, US-11).
+5. Confirm the `[hidden]` fix holds in the live Chrome side panel (wave 4).
+6. Confirm `projectSize` / `threshold` arrive end-to-end (wave 3) — they are
+   computed store-side and reach the extension only through an unnamed
+   `{ ...result, skipped }` spread.
