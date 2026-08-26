@@ -1,0 +1,305 @@
+{
+  "artifacts": [
+    {
+      "id": "current-source-pair-authority",
+      "kind": "source-pair-authority",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/metadata/task-2-result.json",
+      "sha256": "8fa361b66af4b2760b42c09581099aa62dd7df53669cd46a4f31c17425b14eda",
+      "size": 3613
+    },
+    {
+      "id": "current-source-pair-artifact-manifest",
+      "kind": "source-pair-artifact-manifest",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/metadata/task-2-artifact-manifest.json",
+      "sha256": "a94151048696704f3c085c7dd1becebf94b6eadc3ca881bbd414dfcc527cde94",
+      "size": 5061
+    },
+    {
+      "id": "helium-tag-refs",
+      "kind": "tag-refs",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/metadata/refs/helium-ls-remote-tags.txt",
+      "sha256": "a76deaaa941cc115f14a8d8165f41bb5cd8a30c4ecd4e330cf62d37e092f8762",
+      "size": 9572
+    },
+    {
+      "id": "helium-macos-tag-refs",
+      "kind": "tag-refs",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/metadata/refs/helium-macos-ls-remote-tags.txt",
+      "sha256": "4eaafe541274651867d8ae41d6390e77227fcd3ec8d06248a5c88e88008928bf",
+      "size": 7367
+    },
+    {
+      "id": "helium-release-metadata",
+      "kind": "release-metadata",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/metadata/releases/helium/page-001.json",
+      "sha256": "fe77e9a15f10e2ceba5ab9eb50491b142329cb503c3f7caf7d714699b3106809",
+      "size": 271785
+    },
+    {
+      "id": "helium-macos-release-metadata-page-1",
+      "kind": "release-metadata",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/metadata/releases/helium-macos/page-001.json",
+      "sha256": "6739cf9e8b6b929b3e0a60d2b453a7e6580b7c33abf045dda86b4fe150e585d1",
+      "size": 2365794
+    },
+    {
+      "id": "helium-macos-release-metadata-page-2",
+      "kind": "release-metadata",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/metadata/releases/helium-macos/page-002.json",
+      "sha256": "5c233e318965f5d420d8a7deef624f932c8f09700cdf8ee82bef1d2ec173d26e",
+      "size": 149449
+    },
+    {
+      "id": "packaging-core-pin",
+      "kind": "gitlink-authority",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/metadata/task-2-gitmodules.txt",
+      "sha256": "4fdae12b572c25e2fbfddb351e51ea3775a580c3ab2d64c7d9df2f4cc82b7e8e",
+      "size": 100
+    },
+    {
+      "id": "frozen-tree-endpoints",
+      "kind": "frozen-tree-scan",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/frozen-tree-scans/endpoints.jsonl",
+      "sha256": "20e178355c03ad11c95b5226d769f052324413f6a46b58530ba04a11b53f5065",
+      "size": 510244
+    },
+    {
+      "id": "frozen-tree-patches",
+      "kind": "frozen-tree-scan",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/frozen-tree-scans/patches.jsonl",
+      "sha256": "579148e2c698b728a27c55bcd1c1814de115edba2b581e1077736b2ca91f6d33",
+      "size": 97798
+    },
+    {
+      "id": "frozen-tree-licences-notices",
+      "kind": "frozen-tree-scan",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/frozen-tree-scans/licences-notices.jsonl",
+      "sha256": "87d704b8abb7f85cf4b8f3feca14e6a2f15d9f565acacf7a0eb4eb174e867664",
+      "size": 948
+    },
+    {
+      "id": "frozen-tree-source-assets",
+      "kind": "frozen-tree-scan",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/frozen-tree-scans/source-assets.jsonl",
+      "sha256": "96fd96e2480db78617c239180661d42737a91b17414dcd304061543239afabc5",
+      "size": 7465
+    },
+    {
+      "id": "current-scan-delta",
+      "kind": "scan-delta",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/metadata/task3-scan-delta.json",
+      "sha256": "469c35c31d1f602535c1acda62c9bf4c625afedee99a33c6e417f5d5203208bc",
+      "size": 5393
+    },
+    {
+      "id": "current-inherited-ledger-source",
+      "kind": "classified-ledger",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/metadata/candidate-inherited-ledger.json",
+      "sha256": "fe1e88ec952a6a9e9483b6c6b6e0077a8418a204fe84133ba592e65c5236ff89",
+      "size": 2111027
+    },
+    {
+      "id": "current-source-closure-summary",
+      "kind": "source-closure-manifest",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/task3-capture/metadata/task3-closure-summary.json",
+      "sha256": "bd4cf74cc53b828500d0f07ff43af963a4261558ee1903884848fa6b433b1222",
+      "size": 39887
+    },
+    {
+      "id": "current-source-closure-manifest-summary",
+      "kind": "source-closure-summary",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/task3-capture/metadata/task3-manifest-summary.json",
+      "sha256": "50095d4df59dc2bfa59962ff02cbace3586e77dac6957f76ea71dca9be44f610",
+      "size": 3541
+    },
+    {
+      "id": "official-run-01-build-log",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/logs/official-build.log",
+      "role": "official-build-log",
+      "sha256": "1348b3cbbe9345a76ca8496f7c3174cb629acac34fffa37e1abeda0f80d687df",
+      "size": 8239426
+    },
+    {
+      "id": "official-run-01-build-timing",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/metadata/build-timing.txt",
+      "role": "build-timing",
+      "sha256": "028eec9ba03e7a6ec2f2d954a2cfa55f53c42631bae6a3b78b83baa5fd8fc099",
+      "size": 135
+    },
+    {
+      "id": "official-run-01-app-executable",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/artifacts/Helium.app/Contents/MacOS/Helium",
+      "role": "application-executable",
+      "sha256": "0585db142494b72d052d223095a58be90268b0c51322e04e650ded45f6d9108e",
+      "size": 69952
+    },
+    {
+      "id": "official-run-01-bundle-tree-manifest",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/artifacts/app-bundle-manifest.jsonl",
+      "role": "application-manifest",
+      "sha256": "3ed834488fbce9597c74281299de0de24b1b42bddf84c63ca2c16e93a071be3c",
+      "size": 76241
+    },
+    {
+      "id": "official-run-01-dmg",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/artifacts/helium_151.0.7922.173-7.1_macos.dmg",
+      "role": "distribution-dmg",
+      "sha256": "42beb559aadd058e3f27941ba65a39c1bb072bff40ceb69d641800eeab9729ea",
+      "size": 116593930
+    },
+    {
+      "id": "official-smoke-status",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/official-smoke-status.txt",
+      "role": "smoke-status",
+      "sha256": "c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431",
+      "size": 5
+    },
+    {
+      "id": "official-smoke-launch-command",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/launch-command.txt",
+      "role": "smoke-launch-command",
+      "sha256": "df9ce334fa83dca6f844c8006d2fb5eed76de8213afb5368b5681d985bd402a2",
+      "size": 686
+    },
+    {
+      "id": "official-smoke-initial-target",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/cdp-targets-initial.json",
+      "role": "smoke-initial-target",
+      "sha256": "f77cf74cf51b43a98bcce8a86a857bc8b5c83264c9881df3faf7a319a9e02c3e",
+      "size": 984
+    },
+    {
+      "id": "official-smoke-two-tabs",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/cdp-targets-two-tabs.json",
+      "role": "smoke-two-tabs",
+      "sha256": "5585af6a4374436a6651b11386f64d5f11b521c7ce25ca4efb43f94f6d106001",
+      "size": 1432
+    },
+    {
+      "id": "official-smoke-close-second-tab",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/cdp-close-second-tab.json",
+      "role": "smoke-close-second-tab",
+      "sha256": "f7d37b3f68fff769cc78d081bae820f6c882137e351c16f507791a0d8ad05149",
+      "size": 17
+    },
+    {
+      "id": "official-smoke-final-target",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/cdp-targets-final.json",
+      "role": "smoke-final-target",
+      "sha256": "f77cf74cf51b43a98bcce8a86a857bc8b5c83264c9881df3faf7a319a9e02c3e",
+      "size": 984
+    },
+    {
+      "id": "official-smoke-natural-shutdown",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/natural-shutdown.txt",
+      "role": "smoke-natural-shutdown",
+      "sha256": "d5ec256b4043e205b62c593baa88ff383eebd1eab22bde818061dae44ca9d3a5",
+      "size": 32
+    },
+    {
+      "id": "official-smoke-browser-exit",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/browser-exit.txt",
+      "role": "smoke-browser-exit",
+      "sha256": "bde294368bfed77c2cddf8cec271d398aee9cdbab3b26e1059281bd33adb0120",
+      "size": 12
+    },
+    {
+      "id": "official-smoke-child-process",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/child-process.txt",
+      "role": "smoke-child-process",
+      "sha256": "c7f0529c3160d37ad58eaf290126dcda8a4ed8be5aff57083596032566c6ab15",
+      "size": 697
+    },
+    {
+      "id": "official-smoke-port-ownership",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/port-ownership.txt",
+      "role": "smoke-port-ownership",
+      "sha256": "f786dcb22e3acfcafcc94818d801dc45438b2cea3026cd1b800616ca95f49664",
+      "size": 168
+    },
+    {
+      "id": "official-smoke-post-close-process",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/post-close-process.txt",
+      "role": "smoke-post-close-process",
+      "sha256": "f10c7d484d06e35ba9bc91f6a4c8aac510105c3a21fe589370478b15758e1bbd",
+      "size": 31
+    },
+    {
+      "id": "official-smoke-post-close-listener",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/post-close-port-listener.txt",
+      "role": "smoke-post-close-listener",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "id": "official-smoke-crash-reports",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/crash-reports.txt",
+      "role": "smoke-crash-reports",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "id": "official-smoke-fatal-log-scan",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/fatal-log-scan.txt",
+      "role": "smoke-fatal-log-scan",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "id": "official-smoke-network-log",
+      "kind": "official-run-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/smoke/chromium-netlog.json",
+      "role": "smoke-network-log",
+      "sha256": "501f2488386f5486cb0f57e52bcad9205b5bfd16a50b81bd382e385af83957ac",
+      "size": 270352
+    },
+    {
+      "id": "official-smoke-isolation-conclusion",
+      "kind": "derived-evidence",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/run-01/metadata/smoke-isolation-conclusion.md",
+      "role": "smoke-scope-conclusion",
+      "sha256": "e1bd954867f4bb29178358a507c1f9c12afd233bd0ece1aaffe9144856934ca4",
+      "size": 2787
+    },
+    {
+      "id": "official-smoke-runner",
+      "kind": "procedure",
+      "path": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/scripts/run-official-smoke.sh",
+      "role": "smoke-runner",
+      "sha256": "d203805584943034b478a419a3d82a3d88594faafe73311bd029556bb127d642",
+      "size": 9546
+    },
+    {
+      "id": "official-run-01-bundle-fetch-audit",
+      "kind": "derived-evidence",
+      "path": "/Users/afurculita/Developer/workspace/apps/dunton/docs/features/helium-upstream-baseline/evidence/audits/run-01-bundle-fetch-audit.json",
+      "role": "bundle-fetch-audit",
+      "sha256": "2fc82b62a5a42c35962fc80373bf9f5b50f52b04bde959371255ef1e6b5d6001",
+      "size": 1140
+    }
+  ],
+  "durable_retention_root": "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11",
+  "durable_retention_roots": [
+    "/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11"
+  ],
+  "schema_version": 1
+}

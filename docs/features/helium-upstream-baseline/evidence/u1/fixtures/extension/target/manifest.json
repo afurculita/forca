@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Dunton U1 target",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxgpL7a+VbT5t3q0HplHGRh/ZCgjRRWqb1sdB233Q2/inOHp0tLYZDtm3wTg/aKyYyBmSgM1OqN1Ls/Mu3ai8C7g1/+W4wfpymNIURqvi1vW0qsOiHRtbbZ5LNvr0++DPyoOdZqHRKVqKF83L2HyFdLeo9G+m94SKlccgeBfbqx1kU8qHatCw4QhGlikkCJBg5KK/sHXeM4AthlQZHGmWPvwmH+AegPJsdbN2ObOuF/sdIxXEiqvtBWSG4bUITxHZRBzgDDNlPBdbOnRXEF8F8/1JyMCWItuCxVkV7+ADy4VyDkF8NbIbJLqkMYLzS4VNi72ex9wkne1A5kpXRrb15wIDAQAB",
+  "permissions": ["storage"],
+  "action": {"default_popup": "target.html"}
+}

@@ -1,0 +1,150 @@
+{
+  "schema": "dunton-helium-u1-matrix/v1",
+  "required_cases": ["Q0", "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11", "Q12"],
+  "allowed_modes": {
+    "Q0": ["deterministic"],
+    "Q1": ["automated-mock-keychain"],
+    "Q2": ["automated-mock-keychain"],
+    "Q3": ["automated-mock-keychain"],
+    "Q4": ["automated-mock-keychain"],
+    "Q5": ["automated-mock-keychain"],
+    "Q6": ["automated-mock-keychain"],
+    "Q7": ["automated-mock-keychain"],
+    "Q8": ["manual-accessibility"],
+    "Q9": ["automated-mock-keychain"],
+    "Q10": ["automated-mock-keychain"],
+    "Q11": ["fresh-account-native"],
+    "Q12": ["fresh-account-native"]
+  },
+  "allowed_claims": {
+    "Q0": ["u0-artifact-bound-to-newest-stable-pair"],
+    "Q1": ["baseline-measurements-complete-and-network-classified"],
+    "Q2": ["navigation-history-tabs-and-natural-exit-work"],
+    "Q3": ["two-profile-state-persists-without-cross-profile-leak"],
+    "Q4": ["ui-installed-extension-lifecycle-persists-and-removes"],
+    "Q5": ["controlled-browser-download-completes-and-cleans-up"],
+    "Q6": ["controlled-vp9-opus-media-lifecycle-completes"],
+    "Q7": ["trusted-https-renders-and-invalid-tls-remains-blocked"],
+    "Q8": ["named-browser-controls-are-keyboard-and-voiceover-operable"],
+    "Q9": ["pinned-ublock-toggle-enforces-and-restores-local-filters"],
+    "Q10": ["native-wikipedia-bang-suggestion-navigates-from-omnibox"],
+    "Q11": ["fresh-account-staged-app-launches-and-navigates-ordinarily"],
+    "Q12": ["fresh-account-helium-keychain-item-persists-and-is-removed"]
+  },
+  "case_contracts": {
+    "Q0": {
+      "observation_keys": ["candidate_root", "selected_pair", "core_release_url", "core_tag", "core_commit", "core_tree", "packaging_release_url", "packaging_tag", "packaging_commit", "packaging_tree", "macos_core_gitlink", "chromium_version", "chromium_revision", "build_procedure_sha256", "app_sha256", "executable_sha256", "app_tree_sha256", "dmg_sha256", "freshness_checked_at", "gitlink_authority_ref", "pre_checkout_status_ref", "post_checkout_status_ref"],
+      "raw_ref_fields": ["gitlink_authority_ref", "pre_checkout_status_ref", "post_checkout_status_ref"],
+      "raw_paths": ["raw/q00/gitlink-authority.txt", "raw/q00/pre-status.txt", "raw/q00/post-status.txt"],
+      "pass_predicate": "newest stable pair and every U0 identity/hash match; freshness <=24h precedes all cases; checkout status captures empty"
+    },
+    "Q1": {
+      "observation_keys": ["app_bytes", "executable_bytes", "app_tree_bytes", "dmg_bytes", "launch_to_cdp_ms", "launch_to_first_https_ms", "settle_seconds", "sample_interval_seconds", "sample_count", "process_tree_samples_ref", "cpu", "rss_bytes", "netlog_ref", "network_destinations"],
+      "raw_ref_fields": ["process_tree_samples_ref", "netlog_ref"],
+      "raw_paths": ["raw/q01/process-samples.csv", "raw/q01/netlog.json", "raw/q01/measurements.json"],
+      "summary_keys": ["min", "median", "max", "p95"],
+      "p95_method": "nearest-rank",
+      "nested_object_keys": {"cpu": ["min", "median", "max", "p95"], "rss_bytes": ["min", "median", "max", "p95"], "network_destinations[]": ["host", "classification", "rationale"]},
+      "network_classifications": ["controlled-fixture", "iana-test-site", "helium-catalogue", "observed-other"],
+      "network_rules": {
+        "loopback": ["controlled-fixture", "loopback U1 fixture"],
+        "iana": ["iana-test-site", "IANA reserved test site"],
+        "helium": ["helium-catalogue", "inherited Helium bang catalogue"],
+        "other": ["observed-other", "observed browser traffic; no U1 approval claim"]
+      },
+      "pass_predicate": "positive package measurements and monotonic elapsed clocks; exactly 30 post-settle samples; summaries recompute; destinations classify by matrix rules"
+    },
+    "Q2": {
+      "observation_keys": ["initial_active_url", "final_active_url", "history_urls", "history_current_index", "initial_page_target_count", "peak_page_target_count", "final_page_target_count", "created_target_id", "closed_target_id", "stable_target_routing", "stable_session_routing", "reload_event", "load_event", "natural_exit", "process_residue", "listener_residue"],
+      "raw_ref_fields": [],
+      "raw_paths": ["raw/q02/result.json", "raw/q02/cdp-transcript.jsonl"],
+      "pass_predicate": "exact immutable bounded transcript with consecutive indices; initial target and one-entry history bind http://127.0.0.1:<fixture_port>/; navigation yields exactly fixture plus example.com plus example.org with three distinct stable IDs; only external IDs are exercised; post-back index 1, post-forward and post-reload index 2 retain the full vector; every direct/history/reload transition has exactly one correlated primary-frame commit, with a later correlated load for Navigation or a history-only BackForwardCacheRestore settlement without load, then exactly one live canonical target snapshot before the next history/page command; zero or multiple exact idempotent target metadata updates are allowed, prior-state repeats are valid only through commit, and later primary updates must carry the committed URL; lifecycle timestamps retain per-loader high-water marks with historical replay allowed only for the restored BFCache loader while unrelated loaders and no-loader diagnostics retain their ordering; snapshots bind the exact live registry, attached/session/target identity, and primary committed URL without reacquisition; controlled secondary-target close permits exact attached-true metadata plus at most one pre-response Target.closeTarget empty-to-about:blank title maturation, followed post-response by Inspector detach, current-record attached-false metadata, session-bound detach, and destroy, while Browser.close admits only bounded non-authoritative current primary diagnostics and its response is terminal; target counts 1->2->1; natural exit; no residue"
+    },
+    "Q3": {
+      "observation_keys": ["profile_a_path", "profile_b_path", "a_launch_1_write", "a_launch_2_read", "b_launch_read", "process_ids", "ports", "fixture_state_refs", "teardown_facts"],
+      "raw_ref_fields": ["fixture_state_refs"],
+      "raw_paths": ["raw/q03/state-0.json", "raw/q03/state-1.json", "raw/q03/state-2.json", "raw/q03/launch-a1/cdp.jsonl", "raw/q03/launch-a2/cdp.jsonl", "raw/q03/launch-b1/cdp.jsonl", "raw/q03/teardown.json"],
+      "pass_predicate": "two distinct profiles; A reused for launches 1/2 after a transcript-bound navigate, exact commit, and complete load on the stable IANA HTTPS origin; unique processes/ports; exact exception-free A string and B object/null results; teardown passes"
+    },
+    "Q4": {
+      "uninstall_affirmative_label": "Remove",
+      "observation_keys": ["accessibility_authority", "application_activated", "controller_fixture_id", "controller_fixture_sha256", "target_fixture_id", "target_fixture_sha256", "ui_steps", "ui_install_receipt_ref", "persistence", "disable", "enable", "confirmation_seen", "confirmation_accepted", "uninstall_confirmation_receipt_ref", "post_uninstall", "launch_facts", "resource_facts", "teardown_facts", "started_at", "finished_at", "receipt_sha256", "receipt_ref", "signature_ref", "signer_fingerprint", "signer_identity", "signature_namespace"],
+      "raw_ref_fields": ["ui_steps[].before_screenshot_ref", "ui_steps[].after_screenshot_ref", "ui_steps[].screenshot_ref", "ui_install_receipt_ref", "uninstall_confirmation_receipt_ref", "receipt_ref", "signature_ref"],
+      "raw_paths": ["raw/q04/install-01-before.png", "raw/q04/install-01-after.png", "raw/q04/install-02-before.png", "raw/q04/install-02-after.png", "raw/q04/install-03-before.png", "raw/q04/install-03-after.png", "raw/q04/install-04-before.png", "raw/q04/install-04-after.png", "raw/q04/install-05-before.png", "raw/q04/install-05-after.png", "raw/q04/install-06-before.png", "raw/q04/install-06-after.png", "raw/q04/buttons-01-before.png", "raw/q04/buttons-01-after.png", "raw/q04/buttons-02-before.png", "raw/q04/buttons-02-after.png", "raw/q04/buttons-03-before.png", "raw/q04/buttons-03-after.png", "raw/q04/buttons-04-before.png", "raw/q04/buttons-04-after.png", "raw/q04/install.json", "raw/q04/uninstall.json", "receipts/q04.json", "receipts/q04.json.sig"],
+      "nested_object_keys": {"ui_steps[]": ["sequence", "phase", "action", "label", "selector", "input", "keystroke", "observed_role", "observed_title", "observed_description", "observed_keystroke", "observed_action", "observed_at", "before_screenshot_ref", "before_screenshot_sha256", "after_screenshot_ref", "after_screenshot_sha256", "screenshot_ref", "screenshot_sha256", "result"], "persistence": ["controller_only_later_launches", "target_enabled"], "disable": ["user_gesture", "from", "to"], "enable": ["user_gesture", "from", "to"], "post_uninstall": ["controller_only", "target_absent"], "launch_facts": ["install_method", "install_witnessed", "later_launches_controller_only"], "resource_facts": ["isolated_profile", "isolated_process", "isolated_port", "isolated_evidence_dir"], "teardown_facts": ["process_absent", "listener_absent", "fixture_state_removed"]},
+      "signed_receipt": true,
+      "receipt_schema": "dunton-helium-u1-extension-ui/v1",
+      "receipt_keys": ["schema", "case_id", "claim", "verdict", "observed_at", "accessibility_authority", "application_activated", "controller_fixture_id", "controller_fixture_sha256", "target_fixture_id", "target_fixture_sha256", "ui_steps", "persistence", "disable", "enable", "confirmation_seen", "confirmation_accepted", "post_uninstall", "launch_facts", "resource_facts", "teardown_facts", "started_at", "finished_at", "ui_install_receipt_ref", "ui_install_receipt_sha256", "uninstall_confirmation_receipt_ref", "uninstall_confirmation_receipt_sha256", "receipt_ref", "signature_ref"],
+      "receipt_nested_object_keys": {"ui_steps[]": ["sequence", "phase", "action", "label", "selector", "input", "keystroke", "observed_role", "observed_title", "observed_description", "observed_keystroke", "observed_action", "observed_at", "before_screenshot_ref", "before_screenshot_sha256", "after_screenshot_ref", "after_screenshot_sha256", "screenshot_ref", "screenshot_sha256", "result"], "persistence": ["controller_only_later_launches", "target_enabled"], "disable": ["user_gesture", "from", "to"], "enable": ["user_gesture", "from", "to"], "post_uninstall": ["controller_only", "target_absent"], "launch_facts": ["install_method", "install_witnessed", "later_launches_controller_only"], "resource_facts": ["isolated_profile", "isolated_process", "isolated_port", "isolated_evidence_dir"], "teardown_facts": ["process_absent", "listener_absent", "fixture_state_removed"]},
+      "signing_policy": {"public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINKc5QV/GI9hLLlaulWOYM8keWimaxhd2NKkk4OsqycJ Github", "fingerprint": "SHA256:oVKkju2dzgfhPK80aWas4RJUGWWqJ9fhqY0aggxSVIo", "identity": "dunton-u1-founder", "namespace": "dunton-helium-u1"},
+      "pass_predicate": "witnessed Load unpacked install; persistence; gesture disable/enable; confirmed uninstall; controller-only absence; cleanup"
+    },
+    "Q5": {
+      "observation_keys": ["transcript_ref", "transcript_sha256", "primary_target_id", "primary_session_id", "fixture_name", "download_name", "fixture_bytes", "output_bytes", "fixture_sha256", "output_sha256", "browser_events", "browser_completed", "browser_presented", "presentation_screenshot_ref", "download_removed", "teardown_facts"],
+      "raw_ref_fields": ["transcript_ref", "presentation_screenshot_ref"],
+      "raw_paths": ["raw/q05/download.json", "raw/q05/download-ui.png", "raw/q05/cdp-transcript.jsonl"],
+      "pass_predicate": "browser completes and presents exact name/bytes/hash; file removed; teardown passes"
+    },
+    "Q6": {
+      "observation_keys": ["transcript_ref", "transcript_sha256", "primary_target_id", "primary_session_id", "fixture_sha256", "served_media_sha256", "ffprobe_ref", "ffprobe_sha256", "video_codec", "audio_codec", "events", "evaluation_results", "decoder_error_count", "teardown_facts"],
+      "raw_ref_fields": ["transcript_ref", "ffprobe_ref"],
+      "raw_paths": ["raw/q06/media.json", "raw/q06/media-streams.json", "raw/q06/cdp-transcript.jsonl"],
+      "nested_object_keys": {"video_codec": ["codec_name", "codec_type"], "audio_codec": ["codec_name", "codec_type"]},
+      "pass_predicate": "VP9+Opus; play/pause/resume/ended in order; no decoder errors; teardown passes"
+    },
+    "Q7": {
+      "observation_keys": ["transcript_ref", "transcript_sha256", "primary_target_id", "primary_session_id", "launch_argv", "trusted_initial_url", "trusted_final_url", "trusted_title", "trusted_security_state", "trusted_launch_monotonic", "trusted_ready_monotonic", "netlog_classification", "invalid_url", "certificate_error", "invalid_security_state", "interstitial_screenshot_ref", "interstitial_witness_ref", "fixture_http_request_count", "launch_flags", "cdp_methods", "private_key_predelete_sha256", "private_key_absent", "trust_store_mutated", "teardown_facts"],
+      "raw_ref_fields": ["transcript_ref", "interstitial_screenshot_ref", "interstitial_witness_ref"],
+      "raw_paths": ["raw/q07/interstitial.png", "raw/q07/witness.json", "raw/q07/tls.json", "raw/q07/tls.crt", "raw/q07/netlog.json", "raw/q07/cdp-transcript.jsonl"],
+      "pass_predicate": "trusted example HTTPS renders; invalid TLS stays on native interstitial; zero HTTP fallback; no bypass; key deleted; teardown"
+    },
+    "Q8": {
+      "observation_keys": ["accessibility_receipt_ref", "voiceover_enabled", "controls", "witness_role", "started_at", "finished_at", "receipt_sha256", "receipt_ref", "signature_ref", "signer_fingerprint", "signer_identity", "signature_namespace"],
+      "raw_ref_fields": ["accessibility_receipt_ref", "receipt_ref", "signature_ref"],
+      "raw_paths": ["raw/q08/accessibility.json", "raw/q08/capture.sh", "raw/q08/ax-capture.applescript", "raw/q08/transcript.jsonl", "raw/q08/control-01-before.png", "raw/q08/control-01-after.png", "raw/q08/control-02-before.png", "raw/q08/control-02-after.png", "raw/q08/control-03-before.png", "raw/q08/control-03-after.png", "raw/q08/control-04-before.png", "raw/q08/control-04-after.png", "raw/q08/control-05-before.png", "raw/q08/control-05-after.png", "receipts/q08.json", "receipts/q08.json.sig"],
+      "nested_object_keys": {"controls[]": ["control", "name", "focus_position", "keyboard_operation", "result"]},
+      "signed_receipt": true,
+      "receipt_schema": "dunton-helium-u1-accessibility/v1",
+      "receipt_keys": ["schema", "case_id", "claim", "verdict", "observed_at", "accessibility_receipt_ref", "accessibility_receipt_sha256", "voiceover_enabled", "controls", "witness_role", "started_at", "finished_at", "receipt_ref", "signature_ref"],
+      "receipt_nested_object_keys": {"controls[]": ["control", "name", "focus_position", "keyboard_operation", "result"]},
+      "signing_policy": {"public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINKc5QV/GI9hLLlaulWOYM8keWimaxhd2NKkk4OsqycJ Github", "fingerprint": "SHA256:oVKkju2dzgfhPK80aWas4RJUGWWqJ9fhqY0aggxSVIo", "identity": "dunton-u1-founder", "namespace": "dunton-helium-u1"},
+      "pass_predicate": "five exact controls derive solely from one exact bounded canonical osascript, raw stdout/rc/timestamps, actual VoiceOver/AX before-and-after state, unique increasing focus, screenshots, and distinct observed effects: selected-tab change, omnibox focus transition, and exact profile/extension/download surface appearance; founder signature verifies"
+    },
+    "Q9": {
+      "observation_keys": ["component_id", "original_state", "filter_text", "filter_digest", "enabled_1", "disabled", "enabled_2", "visible_toggle_receipts", "cleanup_state", "native_ui_receipt_ref", "native_ui_receipt_sha256", "transcript_ref", "transcript_sha256"],
+      "raw_ref_fields": ["visible_toggle_receipts", "native_ui_receipt_ref", "transcript_ref"],
+      "raw_paths": ["raw/q09/01-navigate-filters-before.png", "raw/q09/01-navigate-filters-after.png", "raw/q09/02-set-filters-before.png", "raw/q09/02-set-filters-after.png", "raw/q09/03-apply-filters-before.png", "raw/q09/03-apply-filters-after.png", "raw/q09/04-open-fixture-before.png", "raw/q09/04-open-fixture-after.png", "raw/q09/05-open-toolbar-before.png", "raw/q09/05-open-toolbar-after.png", "raw/q09/06-observe-power-before.png", "raw/q09/06-observe-power-after.png", "raw/q09/07-normalize-enabled-before.png", "raw/q09/07-normalize-enabled-after.png", "raw/q09/08-navigate-enabled-1-before.png", "raw/q09/08-navigate-enabled-1-after.png", "raw/q09/09-open-toolbar-disable-before.png", "raw/q09/09-open-toolbar-disable-after.png", "raw/q09/10-disable-before.png", "raw/q09/10-disable-after.png", "raw/q09/11-navigate-disabled-before.png", "raw/q09/11-navigate-disabled-after.png", "raw/q09/12-open-toolbar-enable-before.png", "raw/q09/12-open-toolbar-enable-after.png", "raw/q09/13-enable-before.png", "raw/q09/13-enable-after.png", "raw/q09/14-navigate-enabled-2-before.png", "raw/q09/14-navigate-enabled-2-after.png", "raw/q09/15-cleanup-navigate-filters-before.png", "raw/q09/15-cleanup-navigate-filters-after.png", "raw/q09/16-cleanup-remove-filters-before.png", "raw/q09/16-cleanup-remove-filters-after.png", "raw/q09/17-cleanup-apply-before.png", "raw/q09/17-cleanup-apply-after.png", "raw/q09/18-cleanup-open-fixture-before.png", "raw/q09/18-cleanup-open-fixture-after.png", "raw/q09/19-cleanup-open-toolbar-before.png", "raw/q09/19-cleanup-open-toolbar-after.png", "raw/q09/20-cleanup-restore-original-before.png", "raw/q09/20-cleanup-restore-original-after.png", "raw/q09/21-navigate-cleanup-before.png", "raw/q09/21-navigate-cleanup-after.png", "raw/q09/cdp-transcript.jsonl", "raw/q09/native-ui.json"],
+      "nested_object_keys": {"enabled_1": ["blocked_request", "blocked_execution", "allowed_request", "allowed_execution"], "disabled": ["blocked_request", "blocked_execution", "allowed_request", "allowed_execution"], "enabled_2": ["blocked_request", "blocked_execution", "allowed_request", "allowed_execution"], "cleanup_state": ["filter_removed", "original_state_restored"]},
+      "pass_predicate": "pinned component blocks only blocked.js when enabled; disabled runs both; witnessed toggles; filter removed and state restored"
+    },
+    "Q10": {
+      "observation_keys": ["catalogue_url", "catalogue_status", "catalogue_ref", "catalogue_bytes", "catalogue_sha256", "catalogue_fetched_at", "catalogue_timing", "root_count", "wikipedia_row", "wikipedia_row_digest", "wikipedia_index", "parser_facts", "omnibox_input", "visible_suggestion_text", "visible_suggestion_url", "native_capture_refs", "native_ui_receipt_ref", "native_ui_receipt_sha256", "transcript_ref", "transcript_sha256", "initial_request_url", "final_url", "teardown_facts"],
+      "raw_ref_fields": ["catalogue_ref", "native_capture_refs", "native_ui_receipt_ref", "transcript_ref"],
+      "raw_paths": ["raw/q10/01-type-bang-before.png", "raw/q10/01-type-bang-after.png", "raw/q10/02-observe-suggestion-before.png", "raw/q10/02-observe-suggestion-after.png", "raw/q10/03-press-return-before.png", "raw/q10/03-press-return-after.png", "raw/q10/04-capture-loaded-before.png", "raw/q10/04-capture-loaded-after.png", "raw/q10/bangs.json", "raw/q10/cdp-transcript.jsonl", "raw/q10/native-ui.json"],
+      "nested_object_keys": {"parser_facts": ["comments", "escapes", "trailing_commas", "schema_valid"], "catalogue_timing": ["started_monotonic", "finished_monotonic", "deadline_seconds"]},
+      "pass_predicate": "valid nonempty catalogue with one w row; parser facts; visible suggestion and Return navigate from omnibox; legitimate Wikipedia HTTPS final URL"
+    },
+    "Q11": {
+      "observation_keys": ["fresh_account_attestation", "run_nonce", "transfer_archive_ref", "transfer_archive_bytes", "transfer_archive_sha256", "archive_entry_manifest_sha256", "capture_script_ref", "capture_script_bytes", "capture_script_sha256", "extraction_transcript_ref", "extraction_transcript_sha256", "extraction_command", "extraction_command_digest", "staged_app_path", "reference_manifest_ref", "pre_manifest_ref", "post_manifest_ref", "launch_command", "launch_command_digest", "launch_rc", "launch_started_at", "launch_finished_at", "window_opened_at", "https_navigation_at", "title_observed_at", "quit_at", "window_opened", "title_observed", "https_navigation", "natural_exit", "receipt_sha256", "receipt_ref", "signature_ref", "signer_fingerprint", "signer_identity", "signature_namespace"],
+      "raw_ref_fields": ["transfer_archive_ref", "capture_script_ref", "extraction_transcript_ref", "reference_manifest_ref", "pre_manifest_ref", "post_manifest_ref", "receipt_ref", "signature_ref"],
+      "raw_paths": ["raw/q11/transfer.zip", "raw/q11/capture.sh", "raw/q11/extraction.json", "raw/q11/reference-manifest.json", "raw/q11/pre-manifest.json", "raw/q11/post-manifest.json", "receipts/q11.json", "receipts/q11.json.sig"],
+      "signed_receipt": true,
+      "receipt_schema": "dunton-helium-u1-native-launch/v2",
+      "receipt_keys": ["schema", "case_id", "claim", "verdict", "observed_at", "fresh_account_attestation", "run_nonce", "transfer_archive_ref", "transfer_archive_bytes", "transfer_archive_sha256", "archive_entry_manifest_sha256", "capture_script_ref", "capture_script_bytes", "capture_script_sha256", "extraction_transcript_ref", "extraction_transcript_sha256", "extraction_command", "extraction_command_digest", "staged_app_path", "reference_manifest_ref", "reference_manifest_sha256", "pre_manifest_ref", "pre_manifest_sha256", "post_manifest_ref", "post_manifest_sha256", "launch_command", "launch_command_digest", "launch_rc", "launch_started_at", "launch_finished_at", "window_opened_at", "https_navigation_at", "title_observed_at", "quit_at", "window_opened", "title_observed", "https_navigation", "natural_exit", "receipt_ref", "signature_ref"],
+      "signing_policy": {"public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINKc5QV/GI9hLLlaulWOYM8keWimaxhd2NKkk4OsqycJ Github", "fingerprint": "SHA256:oVKkju2dzgfhPK80aWas4RJUGWWqJ9fhqY0aggxSVIo", "identity": "dunton-u1-founder", "namespace": "dunton-helium-u1"},
+      "pass_predicate": "signed fresh-account assertion binds nonce/tree/manifests/timestamps; plain open -W -n staged app spans HTTPS navigation and natural exit"
+    },
+    "Q12": {
+      "observation_keys": ["fresh_account_attestation", "keychain_service", "keychain_account", "run_nonce", "transfer_archive_ref", "transfer_archive_bytes", "transfer_archive_sha256", "archive_entry_manifest_sha256", "capture_script_ref", "capture_script_bytes", "capture_script_sha256", "extraction_transcript_ref", "extraction_transcript_sha256", "extraction_command", "extraction_command_digest", "staged_app_path", "reference_manifest_ref", "pre_manifest_ref", "post_manifest_ref", "commands", "command_digests", "command_timestamps", "command_return_codes", "open_spans", "lifecycle", "receipt_sha256", "receipt_ref", "signature_ref", "signer_fingerprint", "signer_identity", "signature_namespace"],
+      "raw_ref_fields": ["transfer_archive_ref", "capture_script_ref", "extraction_transcript_ref", "reference_manifest_ref", "pre_manifest_ref", "post_manifest_ref", "receipt_ref", "signature_ref"],
+      "raw_paths": ["raw/q12/transfer.zip", "raw/q12/capture.sh", "raw/q12/extraction.json", "raw/q12/reference-manifest.json", "raw/q12/pre-manifest.json", "raw/q12/post-manifest.json", "receipts/q12.json", "receipts/q12.json.sig"],
+      "nested_object_keys": {"open_spans[]": ["command", "started_at", "exited_at", "natural_exit"], "lifecycle": ["initial_missing", "write_succeeded", "read_after_write", "read_after_restart", "delete_succeeded", "final_missing"]},
+      "signed_receipt": true,
+      "receipt_schema": "dunton-helium-u1-keychain/v2",
+      "receipt_keys": ["schema", "case_id", "claim", "verdict", "observed_at", "fresh_account_attestation", "keychain_service", "keychain_account", "run_nonce", "transfer_archive_ref", "transfer_archive_bytes", "transfer_archive_sha256", "archive_entry_manifest_sha256", "capture_script_ref", "capture_script_bytes", "capture_script_sha256", "extraction_transcript_ref", "extraction_transcript_sha256", "extraction_command", "extraction_command_digest", "staged_app_path", "reference_manifest_ref", "reference_manifest_sha256", "pre_manifest_ref", "pre_manifest_sha256", "post_manifest_ref", "post_manifest_sha256", "commands", "command_digests", "command_timestamps", "command_return_codes", "open_spans", "lifecycle", "receipt_ref", "signature_ref"],
+      "receipt_nested_object_keys": {"open_spans[]": ["command", "started_at", "exited_at", "natural_exit"], "lifecycle": ["initial_missing", "write_succeeded", "read_after_write", "read_after_restart", "delete_succeeded", "final_missing"]},
+      "signing_policy": {"public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINKc5QV/GI9hLLlaulWOYM8keWimaxhd2NKkk4OsqycJ Github", "fingerprint": "SHA256:oVKkju2dzgfhPK80aWas4RJUGWWqJ9fhqY0aggxSVIo", "identity": "dunton-u1-founder", "namespace": "dunton-helium-u1"},
+      "pass_predicate": "signed fresh-account assertion; exact 44->0->0->delete0->44 lifecycle around two plain open -W -n launches; U0-equal manifests"
+    }
+  }
+}

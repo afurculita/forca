@@ -1,0 +1,25 @@
+{
+  "application_sha256": "0585db142494b72d052d223095a58be90268b0c51322e04e650ded45f6d9108e",
+  "audit_closure_sha256": "f9505a4663ef7128e2e80ff4a4d4772116129e26da0a89c8bba64f15a01df025",
+  "bundle": {
+    "entry_count": 329,
+    "manifest_sha256": "3ed834488fbce9597c74281299de0de24b1b42bddf84c63ca2c16e93a071be3c"
+  },
+  "observed_artifact_ids": [
+    "official-run-01-app-executable",
+    "official-run-01-bundle-tree-manifest",
+    "official-run-01-build-log",
+    "official-smoke-network-log"
+  ],
+  "observed_artifact_sha256": {
+    "official-run-01-app-executable": "0585db142494b72d052d223095a58be90268b0c51322e04e650ded45f6d9108e",
+    "official-run-01-build-log": "1348b3cbbe9345a76ca8496f7c3174cb629acac34fffa37e1abeda0f80d687df",
+    "official-run-01-bundle-tree-manifest": "3ed834488fbce9597c74281299de0de24b1b42bddf84c63ca2c16e93a071be3c",
+    "official-smoke-network-log": "501f2488386f5486cb0f57e52bcad9205b5bfd16a50b81bd382e385af83957ac"
+  },
+  "procedure_sha256": "a3d4187100ae3dcbbda342d9b21264243436814f4953ab4bfa5c2e44bef1bdaf",
+  "run_id": "run-01",
+  "schema_version": 1,
+  "status": "complete",
+  "unresolved": []
+}

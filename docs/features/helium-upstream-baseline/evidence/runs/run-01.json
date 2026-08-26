@@ -1,0 +1,111 @@
+{
+  "application": {
+    "adhoc_signed": true,
+    "artifact_id": "official-run-01-app-executable",
+    "bundle_manifest_artifact_id": "official-run-01-bundle-tree-manifest",
+    "bundle_manifest_entry_count": 329,
+    "bundle_manifest_sha256": "3ed834488fbce9597c74281299de0de24b1b42bddf84c63ca2c16e93a071be3c",
+    "executable_sha256": "0585db142494b72d052d223095a58be90268b0c51322e04e650ded45f6d9108e",
+    "notarization_credentials_requested": false,
+    "path": "run-01/artifacts/Helium.app"
+  },
+  "architecture": "arm64",
+  "build": {
+    "exit_code": 0,
+    "gn_targets": 31276,
+    "log_artifact_id": "official-run-01-build-log",
+    "log_sha256": "1348b3cbbe9345a76ca8496f7c3174cb629acac34fffa37e1abeda0f80d687df",
+    "ninja_completed": 57102,
+    "ninja_total": 57102,
+    "pch_edge_present": false,
+    "status": "passed"
+  },
+  "bundle_and_fetch_audit": {
+    "artifact_id": "official-run-01-bundle-fetch-audit",
+    "artifact_sha256": "2fc82b62a5a42c35962fc80373bf9f5b50f52b04bde959371255ef1e6b5d6001",
+    "application_sha256": "0585db142494b72d052d223095a58be90268b0c51322e04e650ded45f6d9108e",
+    "audit_closure_sha256": "f9505a4663ef7128e2e80ff4a4d4772116129e26da0a89c8bba64f15a01df025",
+    "observed_artifact_ids": [
+      "official-run-01-app-executable",
+      "official-run-01-bundle-tree-manifest",
+      "official-run-01-build-log",
+      "official-smoke-network-log"
+    ],
+    "procedure_sha256": "a3d4187100ae3dcbbda342d9b21264243436814f4953ab4bfa5c2e44bef1bdaf",
+    "status": "complete",
+    "unresolved": []
+  },
+  "clean_trees": {
+    "core_after": true,
+    "core_before": true,
+    "packaging_after": true,
+    "packaging_before": true
+  },
+  "command": "./build.sh arm64",
+  "dmg": {
+    "artifact_id": "official-run-01-dmg",
+    "path": "run-01/artifacts/helium_151.0.7922.173-7.1_macos.dmg",
+    "sha256": "42beb559aadd058e3f27941ba65a39c1bb072bff40ceb69d641800eeab9729ea"
+  },
+  "elapsed_seconds": 11615,
+  "finished_at": "2026-08-25T04:20:43Z",
+  "historical_diagnostics": {
+    "paths": [
+      "run-01/smoke-failed-01",
+      "run-01/smoke-failed-02",
+      "run-01/task3-capture-failed-01",
+      "run-01/task3-capture-failed-02"
+    ],
+    "summary": "Preserved failed harness attempts are diagnostic only and cannot satisfy the canonical build or smoke contract."
+  },
+  "mode": "official-release",
+  "pgo": {
+    "scope": "official-release",
+    "status": "not-claimed"
+  },
+  "run_id": "run-01",
+  "schema_version": 1,
+  "smoke": {
+    "acceptance": "Clean-profile launch, ordinary HTTPS title, second-tab open and close, Browser.close acknowledgement, child exit 0, no crash/fatal scan findings, and no owned process or port listener left behind.",
+    "artifact_ids": [
+      "official-smoke-status",
+      "official-smoke-launch-command",
+      "official-smoke-initial-target",
+      "official-smoke-two-tabs",
+      "official-smoke-close-second-tab",
+      "official-smoke-final-target",
+      "official-smoke-natural-shutdown",
+      "official-smoke-browser-exit",
+      "official-smoke-child-process",
+      "official-smoke-port-ownership",
+      "official-smoke-post-close-process",
+      "official-smoke-post-close-listener",
+      "official-smoke-crash-reports",
+      "official-smoke-fatal-log-scan",
+      "official-smoke-network-log",
+      "official-smoke-isolation-conclusion",
+      "official-smoke-runner"
+    ],
+    "credential_backend": "mock-in-memory-keychain",
+    "does_not_prove": [
+      "real macOS Keychain integration",
+      "credential persistence",
+      "default end-user launch behavior"
+    ],
+    "mode": "clean-profile-upstream-test-switch",
+    "status": "passed",
+    "switch": "--use-mock-keychain"
+  },
+  "source_closure": {
+    "artifact_id": "current-source-closure-summary",
+    "file_count": 174,
+    "retained_bytes": 1972181767,
+    "status": "PASS"
+  },
+  "source_pair": {
+    "core_commit": "971d367d47ef82b3b6e3a4454aaf67e82c3e5f03",
+    "packaging_commit": "88cfff0878eaf8891dd1c64f3c0db48778f7a25e"
+  },
+  "started_at": "2026-08-25T01:07:08Z",
+  "status": "passed"
+}

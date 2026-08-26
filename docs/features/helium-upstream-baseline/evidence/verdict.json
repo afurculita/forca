@@ -1,0 +1,54 @@
+{
+  "blockers": [],
+  "evidence_file_sha256": {
+    "audits/run-01-bundle-fetch-audit.json": "2fc82b62a5a42c35962fc80373bf9f5b50f52b04bde959371255ef1e6b5d6001",
+    "build-procedure.md": "a3d4187100ae3dcbbda342d9b21264243436814f4953ab4bfa5c2e44bef1bdaf",
+    "inherited-ledger.json": "fe1e88ec952a6a9e9483b6c6b6e0077a8418a204fe84133ba592e65c5236ff89",
+    "retained-artifacts.json": "49ebf56ef2b4e6ab90915857952650467bc712effc3c618460e3fd008d5bde14",
+    "run-02-custody-seal.py": "c7cf89bd465a551c6b250e9bcf8c4883a7ccae34cf518b4b9d6ac2bbcfd77c3a",
+    "run-02-operator-capture.sh": "5e299be20b7d70ee4a3f19c2458be0c34f89a8c85e6d70ea9832471a7366f2c2",
+    "run-02-operator-packet.md": "a570e77a4b37e07279ea7d27cb7c0c9e535e8aca3377d07d7c50dd9c7e19cd5f",
+    "runs/run-01-identity-attestation.md": "bbb0355e29eac1a7cd3d6db3b9f86dd5ef0b2b2a65fe32ba3bdac177847b106b",
+    "runs/run-01-identity.json": "7b1be7534a9339b6dade107be9d217aaf732b2fe565b887b53858b2ebe69dd76",
+    "runs/run-01.json": "7bb6e547890232d31ba5de2465986ba09769119bdf183458e95c8ae5780339d6",
+    "runs/run-02.json": "d87654b0a80fd26637a38d34d54c0fba9a2f4eee9d036c47ac4ecad2d4d55aec",
+    "source-inventory.json": "3d0bbe0d248a4a7496f343ef4c0367404c88d57760a0d785aaf5147a7f1b7ca6",
+    "test_validate_evidence.py": "984260c7a6c530849da4a3e04175ebaef32745b264d11e195f0453acaa67a6ff",
+    "validate_evidence.py": "6df5ffd074f8e5c34bc3e5354e3187c70f8e0eeab22eded84667578c94ac0f03"
+  },
+  "malformed": [],
+  "official_build": "passed",
+  "optional_replay": {
+    "errors": [],
+    "status": "not-attempted"
+  },
+  "schema_version": 2,
+  "status": "valid",
+  "stories": {
+    "US-01": "satisfied",
+    "US-02": "satisfied",
+    "US-03": "satisfied",
+    "US-04": "satisfied",
+    "US-05": "satisfied",
+    "US-06": "satisfied",
+    "US-07": "satisfied",
+    "US-08": "satisfied"
+  },
+  "verdict": "GO",
+  "verdicts": {
+    "baseline": {
+      "blockers": [],
+      "verdict": "GO"
+    },
+    "distribution": {
+      "blockers": [
+        "distribution:assets-require-replacement:32",
+        "distribution:endpoints-require-remediation:2",
+        "ledger-unknown:unknown:57008f4a8dd84fdbfc54630db21e8dffd4a1f2f710aa8d4a41a6aa686b416bac",
+        "ledger-unknown:unknown:eea5b86b51929046b9a646850d972a90f867d457b77f880c47569e8e332b3a4c",
+        "ledger-unknown:unknown:f002e0cb1783aaeae1c081c108600a2f19bc41bc81210fa208604df2f08a6eda"
+      ],
+      "verdict": "NO-GO"
+    }
+  }
+}

@@ -12,13 +12,24 @@ surface: browser
 
 The baseline is an evidence-producing release-engineering track. It consumes
 immutable upstream refs and emits provenance, build records, endpoint/asset
-dispositions, baseline binaries, smoke results, and a rehearsed refresh path.
-It emits no product contract and owns no Runtime or BrowserHost authority.
+dispositions, baseline binaries, clean-profile smoke results, an
+independent-replay-ready evidence packet, and a rehearsed refresh path. One
+successful unchanged official build and smoke plus the complete U0 evidence can
+emit the bounded `baseline` `GO`; a Run 02 execution is optional extra
+assurance. It emits no product contract and owns no Runtime or BrowserHost
+authority.
 
 ```text
-immutable Helium refs → inventory → unchanged build → clean reproduction
+immutable Helium refs → inventory → unchanged build/smoke → replay-ready packet
                       → isolated patch tail → security-update rehearsal
 ```
 
 Evidence must identify the host environment and exact inputs. Generated build
 output and upstream clones do not belong in the application source tree.
+The selected pair is immutable inside one evaluation, but every new baseline
+selection first resolves the newest stable matched upstream releases.
+
+The U0 smoke may isolate host credential state with Helium's documented
+`--use-mock-keychain` test switch. That path proves browser startup,
+navigation, tab lifecycle, and shutdown only. Real Keychain integration and
+default-launch behavior remain separate distribution/runtime tests.

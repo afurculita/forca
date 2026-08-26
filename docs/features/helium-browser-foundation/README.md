@@ -123,8 +123,10 @@ page never opens the agent workspace.
 ## Implementation milestones
 
 Milestones U0–U3 live in the
-[upstream-baseline charter](../helium-upstream-baseline/README.md) and must pass
-before the following product milestones begin.
+[upstream-baseline charter](../helium-upstream-baseline/README.md). U0 `GO`
+permits Foundation implementation to begin. U1–U3 must still pass before the
+Foundation milestone is declared complete, before public beta/release, or before
+downstream product acceptance.
 
 ### H4 — Add the adaptive Dunton workspace
 

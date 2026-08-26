@@ -1,0 +1,258 @@
+---
+work_item: helium-upstream-baseline
+app: dunton
+---
+
+# helium-upstream-baseline — Worklog
+
+Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
+
+## 2026-08-20T20:55:40Z — L2.to-prd → L2.backlog
+
+- Wrote `PRD.md` with 8 canonical U0 user stories.
+- Kept scope evidence-only: no Dunton patches, rebranding, services, distribution, U2, or U3.
+- PRD structural verification and `git diff --check` passed.
+
+## 2026-08-20T20:58:16Z — L2.backlog → L3.pick-issue
+
+- Created one `ready-for-agent` issue covering US-01 through US-08.
+- Recorded a single sequential wave with `depends-on: []` and exclusive evidence scope.
+- Backlog schema/content checks and `git diff --check` passed.
+
+## 2026-08-20T20:58:16Z — L3.pick-issue → L3.plan
+
+- Deterministically selected Wave 1 issue `01-prove-unchanged-helium-upstream-baseline`.
+- Selection mode: sequential; no open dependency blocks selection.
+
+## 2026-08-20T21:34:34Z — resumed
+
+- L3.plan wrote `.work/plans/2026-08-20-01-prove-unchanged-helium-upstream-baseline.md` with 10 exact evidence claims.
+- Domain grilling found no unresolved founder decision.
+- Blocking `plan-review` failed, then remained red after both permitted repair rounds.
+- Remaining findings: retain every candidate manifest; derive and byte-compare audit rows; inspect final bundles and replay on inventory expansion; permit evidence-only teardown after failure; resolve run-2 receipt rules; exclude Python cache output; canonicalize `lstat`, xattr, codesign, and retention metadata; verify capture liveness/minimization; and trace full fork/file-access ancestry.
+- Execution claims were not acquired and product/source execution did not begin.
+
+## 2026-08-20T23:26:20Z — resumed
+
+- Repaired the L3 plan twice more and reran a fresh external challenge review after each repair.
+- The plan now covers full Git/LFS hydration, offline closure, signed retention/legal authority, complete provenance or honest `NO-GO`, minimized attributed traffic metadata, owned process supervision, and failure-safe evidence finalization.
+- The blocking plan-review gate still failed after the two permitted repair rounds.
+- Remaining findings group into: canonical evidence schemas/walker; U0-vs-release blocker semantics; unapproved remote-retention scope; executable harness code rather than Markdown-only functions; frozen tag/provenance/smoke inputs; ACL/flag restoration; pre-launch final-bundle audit; and an acyclic seal/receipt/failure graph.
+- Execution claims were not acquired and no product or upstream source work began.
+
+## 2026-08-21T07:02:06Z — resumed
+
+- Founder chose bounded local evidence; recorded the decision in `decisions.md`.
+- Rewrote the plan from the over-scoped custody framework to a 236-line executable U0 plan.
+- Removed S3/Object Lock/KMS, cloud ACLs, remote receipts, legal PKI, enterprise custody, and release-hardening claims.
+- Two review repairs closed matched-pair binding, authoritative input completeness, per-run pristine/hash/independence checks, and artifact-bound bundle/fetch audits.
+- Final plan-review remains `FAIL` on one false-`GO` path: frozen-tree scan IDs are not yet mechanically compared to the inherited ledger.
+- Execution claims were not acquired and no product or upstream source work began.
+
+## 2026-08-21T07:12:03Z — L3.plan → L3.execute
+
+- Added parser-derived exact-set comparison for frozen-tree patch, licence/notice, source-asset, and endpoint scans.
+- Missing, extra, duplicate, malformed, or unparsed scan/ledger rows now force `NO-GO` in the plan contract.
+- External bounded-U0 challenge review: `PASS`.
+- Plan claims remain exactly ten files under the feature's `evidence/` directory.
+
+## 2026-08-21T07:29:38Z — resumed
+
+- Acquired lease `helium-upstream-baseline-01-20260821T071203Z` for the ten exact evidence paths.
+- Pinned matched upstream releases: Helium `0.15.6` and macOS packaging `0.15.6.1`.
+- Materialized retained scans with 344 patch, 4 licence/notice, 32 asset, and 409 endpoint rows.
+- Produced all ten evidence artifacts and a structurally valid `NO-GO`; no upstream or Dunton source was patched.
+- Two spec-repair rounds closed artifact schemas, retained provenance, procedure coverage, run metadata, per-story results, and most negative checks.
+- Final spec review remains `FAIL`: authority bytes are not parsed into exact input equality; passing-run audits lack complete hash/set binding; the promised mismatch/tamper matrix is incomplete.
+- Static checks, code-quality review, and L3.review were not reached. The issue lease was renewed for resumption.
+
+## 2026-08-21T08:08:45Z — resumed
+
+- Closed authority-byte parsing, exact derived-input equality, passing-run audit binding, and the complete scan/ledger/parser/audit/replay/root tamper matrix.
+- Spec compliance: `PASS`.
+- Expanded validation to 13 test methods and 156 labelled cases; current evidence remains a valid bounded `NO-GO`.
+- Two code-quality repair rounds closed passing-run metadata, class-bound parsers, primary metadata binding, retention-root safety, annotated tags, and revision-bearing dependency IDs.
+- Final quality review remains `FAIL`: a present downloaded dependency can omit its source URL and archive checksum while deriving `GO`.
+- Static checks and L3.review were not reached. The ten-path issue lease was renewed for resumption.
+
+## 2026-08-21T08:18:58Z — resumed
+
+- Required downloaded dependency evidence to bind immutable revision, canonical HTTPS URL, and archive SHA-256 verified against retained bytes.
+- Added passing and negative regressions; validator suite now covers 13 methods and 163 labelled scenarios.
+- Fresh code-quality review: `PASS`.
+- Current evidence remains a valid bounded `NO-GO` because the real retained dependency proof, complete ledger review, first build, and independent replay are incomplete.
+- Static checks were deferred because `project-continuity-loop/03-shared-url-policy` holds `dunton-static-checks-gate`; running against its moving protocol/extension changes would be unreliable.
+
+## 2026-08-21T10:31:33Z — L3.execute → L3.review
+
+- Recovered the expired shared static-check claim and acquired the gate without overriding a live lease.
+- `npm run check`: PASS.
+- `npm test`: PASS — 50 passed, 0 failed.
+- Evidence validator tests: PASS — 13 passed, 0 failed; validator status `valid`, semantic verdict `NO-GO`.
+- Fresh code-quality review: PASS.
+- Released the shared gate and reacquired only the ten evidence paths under lease `helium-upstream-baseline-01-poststatic-20260821T103017Z`.
+
+## 2026-08-21T11:19:49Z — resumed
+
+- L3 review found four evidence-provenance defects; two repair rounds addressed multi-root scans, input role/source URLs, retained primary release metadata, and trustworthy lockfile absence evidence.
+- Materialized a v2 lockfile report from 630 retained source-path rows across the exact selected core and packaging trees.
+- Validator-owned 11 lockfile patterns now reject omitted roots, arbitrary patterns, scan-hash drift, and fabricated empty results.
+- Evidence tests: 18 passed; `npm run check`: PASS; `npm test`: PASS — 50 passed, 0 failed.
+- Final L3 review remains `FAIL`: retained artifacts name `python3 validate_evidence.py --materialize-dependency-lockfiles`, but that CLI command is not implemented and exits 2.
+- L3.verify was not reached. The ten-path issue lease was renewed for resumption.
+
+## 2026-08-21T11:52:57Z — L3.review → L3.verify
+
+- Implemented replayable `--materialize-dependency-lockfiles`; two live replays produced identical retained bytes and hash.
+- Made `--check` reject stale `verdict.json` and generated `README.md`; `--derive` regenerates both atomically.
+- Corrected selected-tree manifest provenance to truthful replay-unavailable evidence with explicit `NO-GO` blockers.
+- Evidence tests: 22 passed; independent L3 review: PASS.
+
+## 2026-08-21T19:15:11Z — L3.verify blocked after repair limit
+
+- Initial verification: structural PASS, design `SKIP` (no UI), acceptance `BLOCK` with 0/8 declared-mode passes.
+- Repair round 1 verified the exact Helium `2cc325e3e21afa51b4a8bfbd2df56659102215cb` / helium-macos `6548abb812cecf5844882b45d60d619727df68c1` pair, closed 21/25 setup/fetch identities, reproduced a 1,558-row inherited ledger, bound 39 retained source artifacts, corrected the application path/process-specific smoke procedure, and recorded run 01 as blocked before checkout/build/launch plus run 02 as not attempted.
+- Repair round 2 replaced two legacy selected-tree replay gaps with canonical Git-object manifest validation and moved 30 decoder-failure binaries from endpoint semantics into exact accounted exclusions. The ledger now contains 344 patches, 4 licences/notices, 32 assets, 1,148 endpoint candidates, and 30 accounted exclusions.
+- Final evidence verification: 27/27 validator tests PASS; `validate_evidence.py --check` PASS; Dunton `bun run check` PASS; Dunton `bun run test` PASS (73/73); build-procedure shell syntax PASS; no Python bytecode remains.
+- Final L3.verify verdicts: structural PASS; design SKIP; acceptance BLOCK after the second/final rerun. L3.commit was not reached and nothing was staged or committed.
+- Valid bounded verdict: `NO-GO` with 11 blockers — four unresolved source/runtime identity groups, five legal/semantic ledger unknown groups, run 01 incomplete, and run 02 gated by run 01.
+- Acceptance contract drift remains explicit: US-02/04/08 declare browser-driven `qa-auto`, but this evidence-only feature has no UI; US-08's product-level `NO-GO` does not replace declared-mode evidence for all active stories.
+- The ten-path evidence lease remains active while blocked.
+- COST-NOTE: future inherited-ledger audits should start from validator constants and the four retained scans; broad inventory output was needlessly large and truncated once.
+
+## 2026-08-21T20:53:22Z — founder selected Pursue GO
+
+- Founder chose the technical `Pursue GO` path instead of accepting the bounded `NO-GO` as terminal.
+- Reopened L3.verify for isolated source/toolchain retention and a real unchanged build/clean-profile smoke attempt.
+- The choice does not waive the five qualified licence/rights/endpoint reviews, the distinct second environment/operator replay, or the no-UI `qa-auto` contract drift.
+- Downstream Helium modification, Dunton branding, and fork work remain prohibited until the U0 verdict becomes `GO` and strict acceptance passes.
+
+## 2026-08-21T22:27:39Z — checkpoint
+
+- Retained and verified the pinned Rust/Clang archives, Siso and Dawn Go CIPD instances, and the selected component procedure's nonconsumption of PGO. Runtime-fetch evidence remains open.
+- Completed the rights and endpoint audits without claiming legal clearance: patch/licence provenance, asset rights/replacement, endpoint semantics, and final bundle/runtime review remain explicit qualified gates.
+- Provisioned the isolated macOS prerequisites and ran the exact Helium `2cc325e3e21afa51b4a8bfbd2df56659102215cb` / helium-macos `6548abb812cecf5844882b45d60d619727df68c1` pair. Setup passed; the unchanged build failed deterministically because Chromium's Apple PCH rule combines `-fmodule-name` with `-x c++-header` under the pinned Clang 23. No valid app, launch, or smoke occurred.
+- Run 02 remains unavailable because the locked procedure requires a distinct physical Apple Silicon Mac and a distinct authorized human operator.
+- Two evidence-quality repair rounds made source authority, supersession, blocked-run fields, manifests, retained hashes, and feasibility facts fail closed. Evidence tests pass 44/44 and `validate_evidence.py --check` returns a valid bounded `NO-GO` with 8 blockers.
+- Final spec review: `PASS`. Structural verification: `PASS` (`bun run check`, `bun run test` with 83 tests, evidence tests, validator check, and build-procedure syntax). Design review remains `SKIP` because there is no UI.
+- Final user-story acceptance: `BLOCK`; 0 pass, 0 fail, 8 missing evidence under the declared verification modes.
+- Final evidence-quality review: `FAIL` after the second repair round. Required-substring checks still accept appended contradictory narrative, and manifest validation still binds absolute source-machine paths instead of portable artifact identities or normalized relative paths.
+- L3.commit was not reached. Nothing was staged or committed. The ten evidence-path claims were renewed while blocked.
+
+## 2026-08-22T06:38:42Z — checkpoint
+
+- Founder set the standing baseline-selection rule: always start with the newest stable, non-draft, non-prerelease Helium release and its provably matched macOS packaging release, then freeze both immutable commits for that evaluation. Never silently fall back to an older release or pin a moving branch.
+- Fresh official GitHub release metadata identifies Helium `0.15.6` and helium-macos `0.15.6.1` as latest. Exact tag refs still resolve to `2cc325e3e21afa51b4a8bfbd2df56659102215cb` and `6548abb812cecf5844882b45d60d619727df68c1`.
+- The evaluated pair was therefore already the newest stable pair. Its bounded `NO-GO`, unchanged-build PCH failure, acceptance block, and final evidence-quality failure remain unchanged; no older fallback or downstream work was started.
+- Renewed the ten evidence-path claims while the work item remains blocked.
+
+## 2026-08-22T17:53:34Z — resumed
+
+- Founder rejected the development-route compilation failure as sufficient evidence against a published release and authorized reproducing the documented upstream release build.
+- Official documentation separates `./build.sh` as the non-development build from `he setup` / `he build` as the development build. Successful release workflow `32297564086` retained `is_official_build=true`, used Ninja and sccache, and produced the published arm64 DMG; the failed local route rewrote official mode to component mode and used Siso.
+- Reproduced the development PCH failure twice. Traced it to `dev.sh` enabling component mode, which makes Chromium's `enable_precompiled_headers` default true and exposes the Clang 23 `-x c++-header` plus `-fmodule-name` conflict.
+- Ran a one-variable GN-only probe with `is_official_build=true`: 31,271 targets generated, `enable_precompiled_headers=false`, and the `base` PCH edge was absent. No upstream source or durable Helium flag was changed.
+- Categorized the correction as clean and elegant: use the exact upstream official build entrypoint from a fresh checkout, without a PCH override or source patch.
+- Acquired exclusive resource lease `helium-upstream-baseline-01-official-build-20260822T064500Z` and reopened L3.verify for the fresh arm64 official build, launch, smoke, and evidence correction.
+
+## 2026-08-22T21:33:58Z — official build passed
+
+- Ran the documented official `./build.sh arm64` entrypoint from a fresh unchanged checkout of helium-macos `6548abb812cecf5844882b45d60d619727df68c1` and Helium core `2cc325e3e21afa51b4a8bfbd2df56659102215cb`.
+- GN generated 31,272 targets with `enable_precompiled_headers=false` and no PCH edge. Ninja completed all 57,094 targets and the script exited 0 after 12,801 seconds including setup and packaging.
+- Produced `Helium.app` with tree-manifest SHA-256 `c1376c6b418c426f2316b4a1e90054f9c1246ccef99f4b760d6289450b636260` and DMG SHA-256 `c529e0d76fa23cbcda2d6f3850340e38c84f5f79326720a14d25de783aa03351`.
+- Packaging and core repositories remained clean. No PCH override or upstream source/config patch was used. The prior Clang/PCH failure is now classified as development component/Siso-route evidence only.
+- Clean-profile runtime smoke is the next active verification step; evidence correction and final gates remain pending.
+
+## 2026-08-22T22:28:36Z — official build and smoke verified
+
+- Rechecked live upstream tags and release metadata: Helium `0.15.6` and helium-macos `0.15.6.1` remain the newest stable pair and resolve to the pinned commits already evaluated.
+- Bound the successful unchanged `./build.sh arm64` run to its exact build log, executable, 324-entry portable app manifest, and DMG. The official graph disabled PCH and completed all 57,094 Ninja targets.
+- Bound raw smoke attempt04 to the exact launch command, isolated profile, PID, CDP port, HTTPS navigation, second-tab open/close, network log, Browser.close acknowledgement, natural process/port shutdown, and no-crash scans. Attempt05 supplies only the supplementary child exit code 0.
+- Repaired stale PCH/no-app claims and made official artifacts, canonical unknown rows, portable paths, and authoritative records fail closed under tampering. External diff review: `PASS`.
+- Fresh verification: Dunton static checks `PASS`; Dunton tests `83/83 PASS`; evidence tests `17/17 PASS`; `validate_evidence.py --check` `PASS`; JSON and diff checks `PASS`.
+- Product evidence now satisfies US-01, US-05, and US-06. The bounded verdict remains `NO-GO` with exactly six blockers: independent Run 02 plus patch provenance, licence/corresponding-source, asset rights, endpoint semantics, and final-bundle audit.
+- Strict declared-mode acceptance remains `BLOCK`: five `qa-manual` attestations and three fresh full-mode `qa-auto` reports are missing. L3.commit was not reached; no downstream fork work was authorized.
+
+## 2026-08-23T07:18:55Z — L3.verify evidence semantics repaired
+
+- Split the evidence verdict into private unchanged-baseline and derivative/public-distribution scopes. Baseline remains `NO-GO` for endpoint/bundle audit, runtime-fetch closure, and Run 02; distribution remains `NO-GO` for patch/licence review, 32 asset replacements, and two endpoint remediations.
+- Reclassified all 20 unclear non-branding assets to `replace` (32 total) and the known default Helium service to `disable`; no U0 source or bundle replacement was performed.
+- Added and hash-bound an explicitly incomplete Run 01 bundle/fetch audit. It covers only sealed observed inputs and does not invent missing setup/build traffic or runtime semantic observations.
+- Corrected verification modes for the evidence/CLI surface, fail-closed story mappings, duplicate-key rejection, root-record schema enforcement, malformed-evidence exit behavior, and the stated consistency-seal trust boundary.
+- Fresh verification: Dunton checks `PASS`; Dunton tests `83/83 PASS`; evidence tests `28/28 PASS`; validator check, JSON/schema checks, and diff checks `PASS`; final spec, quality, and diff reviews `PASS`.
+- Strict acceptance is `BLOCK` with 6/8 stories passing. Only US-02 (runtime-fetch/source completeness) and US-07 (second physical Mac plus distinct operator) remain open. Nothing was staged or committed.
+
+## 2026-08-23T08:42:44Z — US-02 closed; Run 02 packet hardened
+
+- Closed US-02 with an independently retained, exact 22-object input set. The live retention manifest is 5,882 bytes, verifies 22/22 hashes, and has SHA-256 `f1cc4498b29e4e97e10551585a995f5ee7afa2bfc8ced77a9cf42dde6cab22f1`.
+- Completed and hash-bound the Run 01 bundle/build-fetch audit without overstating runtime service semantics; remaining service, asset, endpoint, patch, and licence duties are scoped to the later distribution verdict.
+- Added a fail-closed Run 02 operator packet, capture script, custody sealer, and truthful `not-captured` Run 01 identity record. A passed replay requires a second physical Apple Silicon Mac, distinct operator, trusted Run 01 identity attestation, retained byte-level custody, semantic build/smoke validation, and independent maintainer review.
+- Hardened custody paths against symlink and traversal attacks; bound real file hashes and sizes; verified arm64 Mach-O structure, bundle paths, exact Ninja completion, DMG validation, CDP behavior, child PID/port ownership, clean shutdown, and crash scans. Raw Mac identifiers are not retained.
+- Final adversarial review: `PASS`. Evidence tests: 51/51 `PASS`; validator check and shell/Python syntax checks `PASS`. Strict acceptance remains `BLOCK` at 7/8, with only US-07 missing and baseline `NO-GO` solely for independent Run 02.
+- L3.commit was not reached. Nothing was staged or committed.
+
+## 2026-08-24T10:50:13Z — checkpoint
+
+- Founder/custodian confirmed this physical Mac as the original Run 01 host, selected canonical operator ID `afurculita`, and attested responsibility for Run 01.
+- Captured only the domain-separated stable host digest `f99732ba96a2542e2a7ec6ecd1bcde1bd4025fb5fb52c3ae6b9d0ddc1e9b9bd7`; the raw IOPlatformUUID and hardware serial were not retained.
+- Added `evidence/runs/run-01-identity-attestation.md` and advanced the canonical identity record to `captured`. The attestation is bound to the exact Run 01 commits and bundle-tree manifest and has SHA-256 `fbcf62fa4db1d55700c383f7cb6ef4f6afc98eb5c8c66a0ddf31a22b406ae52f`.
+- Closed two fail-closed review findings: a pending Run 02 now still validates the captured attestation, and only the exact historical `not-captured` sentinel or a fully valid `captured` identity record is accepted. Mutation, deletion, status substitution, extra-field, and identity-drift attacks are rejected.
+- Independent attestation review: `PASS`. Evidence tests: 54/54 `PASS`. Run 02 remains `not-attempted`; US-07 remains the sole baseline blocker. Nothing was staged or committed.
+
+## 2026-08-24T17:27:42Z — optional Run 02 policy implemented
+
+- Founder selected Approach A: the exact independently replay-ready operator packet satisfies US-07; actually performing Run 02 is optional extra assurance.
+- TDD first reproduced the old blocked US-07 and baseline `NO-GO`, then changed the evaluator and packet contract. Adversarial repair added frozen-seal consistency, exact record-shape, hostile-type, and invalid-UTF-8 coverage. All 63 validator tests pass.
+- Deterministic derive/check now reports `status: valid`, US-01–US-08 `satisfied`, and top-level plus private-baseline `GO` with empty blockers. Run 02 is truthfully `not-attempted` with no optional-assurance error.
+- The independent distribution verdict remains `NO-GO` with exactly five blockers: 32 asset replacements, two endpoint remediations, and three ledger unknowns. Baseline `GO` grants no derivative or public-distribution authorization.
+- Strict acceptance is `PASS` at 8/8 with no failed, missing, or stale stories. Final independent diff review and full L3 verification remain before any later phase transition. Nothing was staged or committed.
+
+## 2026-08-24T17:41:45Z — optional Run 02 policy verified
+
+- The first independent review found four real gaps: unfrozen packet executables, two operator-evidence crash paths, a contradictory run-root command, and missing optional-assurance disclosure in generated output.
+- TDD repairs now freeze and validate the packet, capture script, and custody sealer; reject hostile UTF-8 and scalar JSON without crashing or revoking baseline; require an absolute run root outside the Git worktree; and render optional replay status/errors in generated evidence.
+- The same reviewer replayed every exploit and returned `PASS` with zero material findings. Strict acceptance was refreshed to 8/8 using all 67 validator tests.
+- Fresh final verification: evidence tests 67/67 `PASS`; deterministic validator check `PASS`; capture-shell syntax and JSON/cache checks `PASS`; Dunton static/feature checks `PASS`; Dunton tests 91/91 `PASS`; structural verdict assertions and diff checks `PASS`.
+- Final scoped result: top-level/private baseline `GO` with no blockers; optional Run 02 `not-attempted` with no errors; distribution `NO-GO` with its exact five blockers. Nothing was staged or committed.
+
+## 2026-08-24T18:24:05Z — newest-stable baseline advanced
+
+- Official GitHub release metadata now reports stable Helium `0.15.7` (published `2026-08-24T06:08:43Z`) and helium-macos `0.15.7.1` (published `2026-08-24T15:04:41Z`). The macOS release landed after the retained `0.15.6` verification work began.
+- Per the founder's standing newest-stable rule, `0.15.6` / `0.15.6.1` remains immutable feasibility evidence with its snapshot `GO`, but it is no longer the active downstream baseline.
+- Reopened L3 verification for the new pair. Next work is a bounded pin/freeze/build/smoke/derive/acceptance/review refresh; Run 02 remains optional and distribution remains separately `NO-GO`. Nothing was staged or committed.
+
+## 2026-08-24T18:26:12Z — active-pair acceptance refreshed
+
+- Strict acceptance now distinguishes the historical snapshot from the active newest-stable pair: 0 pass, 1 fail, 6 missing, 1 stale, overall `BLOCK`.
+- `0.15.6` / `0.15.6.1` retains its internally valid 67/67 evidence and bounded snapshot `GO`; it cannot satisfy current-pair stories after the `0.15.7` / `0.15.7.1` release.
+- The block is newest-stable evidence freshness, not optional Run 02. The exact next action remains the bounded active-pair U0 refresh. Nothing was staged or committed.
+
+## 2026-08-25T05:30:00Z — newest-stable U0 baseline verified
+
+- Froze Helium `0.15.7`, helium-macos `0.15.7.1`, Chromium `151.0.7922.173`, and the complete Attempt 11 source closure.
+- The unchanged official `./build.sh arm64` build exited 0 after GN 31,276 and Ninja 57,102/57,102; source trees remained clean.
+- The exact artifact passed bounded HTTPS/tab/shutdown smoke with upstream-supported `--use-mock-keychain`. This does not prove real Keychain integration, persistence, or default end-user launch.
+- Refreshed the current inventory, inherited ledger, retained-artifact bindings, Run 01, audit, validator, generated verdict, acceptance, and feature conclusion. Historical `0.15.6` and failed no-switch attempts remain diagnostic only.
+- Deterministic result: U0 8/8; private baseline `GO`, zero blockers; optional Run 02 `not-attempted`; distribution `NO-GO` with its existing five obligations.
+- Next is U1's expanded unchanged-Helium quality matrix, then U2 fork hygiene and U3 maintenance rehearsal. Nothing was staged or committed.
+
+## 2026-08-25 — U1 design approved and domain-grilled
+
+- Founder approved the tiered Q0–Q12 U1 matrix, including mandatory ordinary native-launch and real-Keychain persistence gates.
+- `grill-with-docs` confirmed that browser Profiles remain distinct from Projects and named spaces; native/default launch does not mean system-default-browser registration; mock-Keychain evidence cannot satisfy native or real-Keychain cases.
+- Recorded the feature decision and binding sibling constraint: U1 remains upstream evidence only, while Browser product integration stays in `helium-browser-foundation`.
+- U1 rehashes the current U0 artifact and refreshes U0 first only if primary metadata selects a newer stable matched pair.
+
+## 2026-08-25T09:19:27Z — L3.verify → L3.execute
+
+- Closed issue 01 after fresh verification: evidence tests 68/68, U0 validator `GO`, Dunton checks `PASS`, and Dunton tests 91/91.
+- Founder approval locked the mandatory tiered Q0–Q12 design; mock-Keychain evidence cannot satisfy Q11 or Q12, and U1 does not repeat the unchanged build unless newest-stable selection changes.
+- The eight-slice U1 plan passed independent engineering review after eliminating false-PASS paths in extension lifecycle, TLS, content blocking, bangs, fresh-account staging, Keychain return codes, signatures, and evidence validation.
+- Advanced to L3.execute. Task 1 is the fail-closed U1 matrix contract and validator, implemented test-first; Q8/Q11/Q12 remain the only founder-operated execution lane.
+
+## 2026-08-26T15:53:31Z — L3.execute → L3.verify bounded closure
+
+- Immutable Run14 is `/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11/u1/run-14`; its private logs are sibling `run-14-operator-logs`. Automated execution ran `2026-08-26T15:47:00Z`–`2026-08-26T15:48:35Z`, exited `1`, emitted `FAIL` / `NO-GO` with exact blocker `automated capture rejected: Q4 native UI receipt unavailable`, and wrote empty stderr.
+- Q0 reconfirmed `GO`; Q1–Q3 retained bounded raw evidence with clean teardown but no case verdicts. Q4 retained 12 CDP lines and five of 20 screenshots but no install/uninstall or founder-signed `q04` receipt, so it is evidence availability `BLOCKED`, not an observed browser regression. Source preflight was empty; custody permissions were clean; fail-stop left no `run-01.json`, verdict, or receipts and did not run parser/import/validation/Step 3.
+- Bounded decision: preserve Run14, do not execute Run15. Full test evidence remains U1 `257/257` (`409.345s`, `/tmp/dunton-u1-final-verify.LO6gBH/u1.log`, SHA-256 `32bb8783ffa6dc7778b038f78d6572a61ad8f24b4cb053e0d0571fec5b11748e`) and U0 `68/68` (`16.318s`, `/tmp/dunton-u1-final-verify.LO6gBH/u0-tests.log`, SHA-256 `bce21f76290a1018d9a7bbf58d46c41d207f90f8582547b5a1788ca384aa8627`; check log SHA-256 `3efbd9107415b3986f9f6d287a17f387b8878228de7c83b2515536b67a8c17cc`).
+- U0 unchanged-baseline `GO` for newest stable Helium `0.15.7` / helium-macos `0.15.7.1` remains authoritative. U1 is optional/inconclusive and satisfies neither a browser-quality nor release gate. Next portfolio work is Dunton Browser Foundation implementation; resume full U1 only if the founder chooses the native/founder Q4 receipt path.
