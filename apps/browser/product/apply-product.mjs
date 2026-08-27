@@ -17,7 +17,7 @@ const PATCH_FILTERS = {
   core: ['deps.ini', 'pruning.list', 'utils/*'],
   packaging: ['build.sh', 'sign_and_package_app.sh', 'resources/dmg.json', 'resources/generate_icons.sh'],
 };
-const INNER_PATCHES=['identity.patch','onboarding.patch','services-off.patch','credits.patch'];
+const INNER_PATCHES=['identity.patch','search-assets-off.patch','onboarding.patch','services-off.patch','credits.patch'];
 const OUTER_PATCHES={core:'core.patch',packaging:'packaging.patch'};
 const require=createRequire(import.meta.url);
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -53,7 +53,7 @@ export async function applyProduct(input) {
   const replacements=ledger.assets.filter((row)=>row.disposition==='replace'); if(replacements.length!==32)throw new Error('baseline-ledger-replacement-count-invalid'); const mappings=new Map(assetManifest.replacements.map((row)=>[`${row.repository}\0${row.path}`,row])); for(const row of replacements)if(!mappings.has(`${REPOSITORIES[row.repository]}\0${row.path}`))throw new Error(`asset-mapping-missing:${row.repository}:${row.path}`);const pngRows=replacements.filter((row)=>row.path.endsWith('.png'));if(Object.keys(assetManifest.pngDimensions??{}).length!==pngRows.length)throw new Error('asset-dimension-mapping-count-invalid');for(const row of pngRows){const dimensions=assetManifest.pngDimensions[row.path];if(!Array.isArray(dimensions)||dimensions.length!==2||dimensions.some((value)=>!Number.isSafeInteger(value)||value<=0))throw new Error(`asset-dimension-mapping-missing:${row.path}`);}
   await absent(output); for(const [name,root,expected]of[['core',coreRoot,product.baseline.coreCommit],['packaging',packagingRoot,product.baseline.packagingCommit]]){if(await git(root,'rev-parse','HEAD')!==expected)throw new Error(`${name}-baseline-commit-mismatch`);if(await git(root,'status','--porcelain')!=='')throw new Error(`${name}-checkout-dirty`);}
   const coreLicense=await regular(join(coreRoot,'LICENSE'),'core-license');
-  const patches=(await readFile(join(PRODUCT,'patches/dunton/series'),'utf8')).trim().split('\n').filter(Boolean); if(patches.join('\n')!=='identity.patch\nonboarding.patch\nservices-off.patch\ncredits.patch')throw new Error('patch-series-invalid');
+  const patches=(await readFile(join(PRODUCT,'patches/dunton/series'),'utf8')).trim().split('\n').filter(Boolean); if(patches.join('\n')!=='identity.patch\nsearch-assets-off.patch\nonboarding.patch\nservices-off.patch\ncredits.patch')throw new Error('patch-series-invalid');
   const generator=join(packagingRoot,assetManifest.generator.path); await regular(generator,'packaging-asset-generator');const platformSeries=await regular(join(packagingRoot,'patches/series'),'packaging-patch-series');if(platformSeries.toString().includes('dunton/'))throw new Error('inner-patch-tail-already-present');
   const patchRecords=[];for(const [repository,name]of Object.entries(OUTER_PATCHES)){const path=`patches/outer/${name}`,bytes=await regular(join(PRODUCT,path),`outer-patch-${repository}`);await exec('git',['apply','--numstat',join(PRODUCT,path)]);patchRecords.push({stage:'outer',repository,path,sha256:hash(bytes)});}for(const name of INNER_PATCHES){const path=`patches/dunton/${name}`,bytes=await regular(join(PRODUCT,path),`inner-patch-${name}`);await exec('git',['apply','--numstat',join(PRODUCT,path)]);patchRecords.push({stage:'inner',repository:'packaging',path,sha256:hash(bytes)});}
   const bundled=[...await files(join(PRODUCT,'onboarding')),...(await files(join(PRODUCT,'policy'))).map((path)=>`policy/${path}`)];

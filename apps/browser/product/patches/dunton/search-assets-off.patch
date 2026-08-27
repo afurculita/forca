@@ -1,0 +1,7 @@
+--- a/build/config/chrome_build.gni
++++ b/build/config/chrome_build.gni
+@@ -105,3 +105,3 @@ declare_args() {
+ # Whether to enable built-in branding assets (logos & marketing snippets) for
+ # search providers in choice UIs.
+-enable_builtin_search_provider_assets = true
++enable_builtin_search_provider_assets = false

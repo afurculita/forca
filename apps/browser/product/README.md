@@ -55,7 +55,7 @@ node apps/browser/product/build-product.mjs \
   --application-evidence apps/browser/product/evidence/application.json
 ```
 
-The applier rejects a dirty or wrong-baseline checkout. It copies the pinned core's exact GPL-3.0 license into the local onboarding component and applies `credits.patch` after Helium's inherited patches, removing Instrument Sans and Tabler credits because Dunton ships neither dependency. The inherited patch bytes remain unchanged. The generator fails closed if `actool`, `iconutil`, or any expected output fails. The builder requires the application-input bytes and post-overlay source/commit identity to remain exact, writes exactly one `Dunton.app`, and creates `application.json` exclusively.
+The applier rejects a dirty or wrong-baseline checkout. It copies the pinned core's exact GPL-3.0 license into the local onboarding component and applies `credits.patch` after Helium's inherited patches, removing Instrument Sans and Tabler credits because Dunton ships neither dependency. The inherited patch bytes remain unchanged. Helium forces proprietary provider logos and marketing snippets on, but public Chromium does not contain their `resources_internal` tree and Dunton forbids Helium's non-free archive. `search-assets-off.patch` therefore restores Chromium's native asset gate to `false`; public search-provider definitions, default selection, and bang code remain compiled, while unavailable provider art uses Chromium's fallback favicon. The generator fails closed if `actool`, `iconutil`, or any expected output fails. The builder requires the application-input bytes and post-overlay source/commit identity to remain exact, writes exactly one `Dunton.app`, and creates `application.json` exclusively.
 
 ## Identity audit
 
