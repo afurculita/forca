@@ -110,6 +110,7 @@ test('ships a local, behavior-only onboarding surface and local policy pages', a
   const onboardingPath = join(productDirectory, 'onboarding', 'index.html');
   const onboarding = await readFile(onboardingPath, 'utf8');
   const controller = await readFile(join(productDirectory, 'onboarding', 'onboarding.js'), 'utf8');
+  const resources = await readFile(join(productDirectory, 'onboarding', 'resources.grd'), 'utf8');
   const policies = {
     privacy: await readFile(join(productDirectory, 'policy', 'privacy.html'), 'utf8'),
     terms: await readFile(join(productDirectory, 'policy', 'terms.html'), 'utf8'),
@@ -127,6 +128,14 @@ test('ships a local, behavior-only onboarding surface and local policy pages', a
   assert.match(onboarding, /Browse starts without creating a Project, account, model, or agent\./);
   assert.doesNotMatch(onboarding, /<dialog\b|role="dialog"|<form\b|<(?:input|textarea|select)\b|type="(?:password|email)"/i);
   assert.doesNotMatch(controls.join(' '), /\b(?:account|model|agent|import|telemetry|permission)\b/i);
+  assert.match(resources, /^<grit latest_public_release="0" current_release="1">$/m);
+  assert.doesNotMatch(resources, /output_all_resource_defines/);
+  assert.deepEqual([...resources.matchAll(/<output filename="([^"]+)" type="([^"]+)" \/>/g)].map((match) => match.slice(1)), [
+    ['grit/helium_onboarding_generated.h', 'rc_header'],
+    ['grit/helium_onboarding_generated_map.cc', 'resource_file_map_source'],
+    ['grit/helium_onboarding_generated_map.h', 'resource_map_header'],
+    ['resources/helium_onboarding_generated.pak', 'data_package'],
+  ]);
 
   assert.deepEqual(controller.match(/(?:localStorage|sessionStorage)\.(?:setItem|removeItem|clear|getItem)\(/g) ?? [], ['localStorage.setItem(', 'localStorage.setItem(']);
   assert.deepEqual([...controller.matchAll(/localStorage\.setItem\('([^']+)', '([^']+)'\)/g)].map((match) => match.slice(1)), [

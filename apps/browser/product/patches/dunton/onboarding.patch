@@ -61,8 +61,10 @@
 -#include "chrome/browser/ui/webui/settings/settings_default_browser_handler.h"
 -#include "chrome/common/webui_url_constants.h"
  #include "components/helium_onboarding/helium_onboarding_localized_strings.h"
- #include "components/helium_onboarding/resources/grit/helium_onboarding_generated.h"
- #include "components/helium_onboarding/resources/grit/helium_onboarding_generated_map.h"
+-#include "components/helium_onboarding/resources/grit/helium_onboarding_generated.h"
+-#include "components/helium_onboarding/resources/grit/helium_onboarding_generated_map.h"
++#include "components/helium_onboarding/grit/helium_onboarding_generated.h"
++#include "components/helium_onboarding/grit/helium_onboarding_generated_map.h"
  #include "content/public/browser/web_contents.h"
 -#include "content/public/browser/web_ui_controller.h"
  #include "content/public/browser/web_ui_data_source.h"
@@ -559,3 +561,16 @@
  
  #endif  // CHROME_BROWSER_UI_WEBUI_ONBOARDING_ONBOARDING_HANDLER_H_
 
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -1410,9 +1410,9 @@
+   "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/feature_showcase/resources.grd": {
+     "META": {"sizes": {"includes": [50]}},
+     "includes": [7505],
+   },
+-  "<(SHARED_INTERMEDIATE_DIR)/components/helium_onboarding/resources.grd": {
++  "components/helium_onboarding/resources.grd": {
+    "META": {"sizes": {"includes": [48],}},
+     "includes": [7510],
+   },
+   # END components/ section.
