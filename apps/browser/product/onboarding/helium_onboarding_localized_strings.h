@@ -2,7 +2,7 @@
 #define COMPONENTS_HELIUM_ONBOARDING_HELIUM_ONBOARDING_LOCALIZED_STRINGS_H_
 
 #include "chrome/grit/generated_resources.h"
-#include "ui/webui/webui_util.h"
+#include "ui/base/webui/web_ui_util.h"
 
 namespace helium_onboarding {
 inline constexpr webui::LocalizedString kLocalizedStrings[] = {

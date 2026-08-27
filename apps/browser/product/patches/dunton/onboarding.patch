@@ -47,11 +47,13 @@
    }
 --- a/chrome/browser/ui/webui/onboarding/onboarding_page_ui.cc
 +++ b/chrome/browser/ui/webui/onboarding/onboarding_page_ui.cc
-@@ -1,49 +1,41 @@
+@@ -1,49 +1,43 @@
 -// Copyright 2025 The Helium Authors
 -// You can use, redistribute, and/or modify this source code under
 -// the terms of the GPL-3.0 license that can be found in the LICENSE file.
 -
++#include <string>
++
  #include "chrome/browser/ui/webui/onboarding/onboarding_page_ui.h"
  
  #include "chrome/browser/profiles/profile.h"
@@ -108,7 +110,7 @@
 +    : WebUIController(web_ui) {
 +  Profile* profile = Profile::FromBrowserContext(
 +      web_ui->GetWebContents()->GetBrowserContext());
-+  const std::string host = web_ui->GetWebContents()->GetVisibleURL().host();
++  const std::string host(web_ui->GetWebContents()->GetVisibleURL().host());
 +  auto* source = content::WebUIDataSource::CreateAndAdd(profile, host);
 +  source->AddResourcePath("privacy", IDR_DUNTON_POLICY_PRIVACY_HTML);
 +  source->AddResourcePath("terms", IDR_DUNTON_POLICY_TERMS_HTML);
