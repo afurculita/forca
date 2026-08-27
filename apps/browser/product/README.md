@@ -20,6 +20,20 @@ python3 -c 'import httplib2, requests, PIL'
 
 The expected major/minor version is `3.13`; a newer default Homebrew Python is not a substitute because Chromium's pinned depot_tools imports these modules from the selected interpreter. Rasterization is pinned to deterministic `@resvg/resvg-js` `2.6.2`. The build wrapper launches the child build with an explicit `DEVELOPER_DIR`, `GOROOT` and `GOBIN` unset, `GOENV=off`, `GOTOOLCHAIN=local`, and owner-only `GOPATH`, `GOCACHE`, `GOMODCACHE`, and `GOTMPDIR` below `<artifact-dir>/build-env/`. It does not alter the caller's environment.
 
+For the pinned build, `resources/generated/Assets.xcassets` is the packaging authority. The generator invokes the selected Xcode's standard `actool` directly for that bitmap catalog and uses `iconutil` for the compatibility `app.icns`. It deliberately does not pass the sibling `AppIcon.icon`: that optional layered source uses a macOS 27 schema that Xcode 26.6 cannot parse, while this issue's contract requires owned Dunton branding and does not claim macOS 27 layered/specular effects. Supporting those effects is deferred until an explicit Xcode 27 baseline change.
+
+Bind every real run to the actual icon toolchain before building:
+
+```bash
+{
+  xcodebuild -version
+  xcrun --sdk macosx --show-sdk-version
+  xcrun --find actool
+  awk -F'"' '/^[[:space:]]*mac_deployment_target[[:space:]]*=/ { print "deployment-target " $2; exit }' \
+    "$DUNTON_PRODUCT_ROOT/helium-macos/build/src/build/config/mac/mac_sdk.gni"
+} > "$DUNTON_PRODUCT_ROOT/icon-toolchain.txt"
+```
+
 External checkout, build, profile, NetLog, and witness roots are exclusive resources. Create a fresh mode-`700` issue root; do not reuse one. The identity audit removes its run and profile roots. Capture removes only its profile root and retains its raw NetLog/witness files under its capture root.
 
 ## Apply and build
@@ -41,7 +55,7 @@ node apps/browser/product/build-product.mjs \
   --application-evidence apps/browser/product/evidence/application.json
 ```
 
-The applier rejects a dirty or wrong-baseline checkout. It copies the pinned core's exact GPL-3.0 license into the local onboarding component and applies `credits.patch` after Helium's inherited patches, removing Instrument Sans and Tabler credits because Dunton ships neither dependency. The inherited patch bytes remain unchanged. The builder requires the application-input bytes and post-overlay source/commit identity to remain exact, writes exactly one `Dunton.app`, and creates `application.json` exclusively.
+The applier rejects a dirty or wrong-baseline checkout. It copies the pinned core's exact GPL-3.0 license into the local onboarding component and applies `credits.patch` after Helium's inherited patches, removing Instrument Sans and Tabler credits because Dunton ships neither dependency. The inherited patch bytes remain unchanged. The generator fails closed if `actool`, `iconutil`, or any expected output fails. The builder requires the application-input bytes and post-overlay source/commit identity to remain exact, writes exactly one `Dunton.app`, and creates `application.json` exclusively.
 
 ## Identity audit
 

@@ -98,17 +98,31 @@ index 28ff587..6dc27dd 100755
  
  generate_iconset "${_platform_resources}/assets/legacy.png" \
      "${_platform_resources}/generated/Assets.xcassets/AppIcon.appiconset" \
-@@ -69,3 +59,27 @@ cp -R "${_platform_resources}/generated" "${_root_dir}/build/src/chrome/app/them
- 
- python3 "${_root_dir}/build/src/tools/mac/icons/compile_car.py" --verbose \
-     "${_root_dir}/build/src/chrome/app/theme/chromium/mac/Assets.xcassets"
+@@ -69,3 +59,37 @@ cp -R "${_platform_resources}/generated" "${_root_dir}/build/src/chrome/app/them
+-
 +
-+compiled_assets=$(find "${_root_dir}/build/src/chrome/app/theme/chromium/mac" -name Assets.car -type f -print)
-+if [ "$(printf '%s\n' "$compiled_assets" | sed '/^$/d' | wc -l | tr -d ' ')" != 1 ]; then
-+    echo "expected exactly one generated Assets.car" >&2
-+    exit 1
-+fi
-+cp "$compiled_assets" "${_platform_resources}/assets/Assets.car"
+-python3 "${_root_dir}/build/src/tools/mac/icons/compile_car.py" --verbose \
+-    "${_root_dir}/build/src/chrome/app/theme/chromium/mac/Assets.xcassets"
++min_deployment_target=$(awk -F'"' '/^[[:space:]]*mac_deployment_target[[:space:]]*=/ { print $2; exit }' \
++    "${_root_dir}/build/src/build/config/mac/mac_sdk.gni")
++test -n "$min_deployment_target"
++compiled_assets="${_platform_resources}/generated/compiled"
++mkdir -p "$compiled_assets"
++xcrun actool \
++    --output-format=human-readable-text \
++    --notices \
++    --warnings \
++    --errors \
++    --platform=macosx \
++    --target-device=mac \
++    --lightweight-asset-runtime-mode=enabled \
++    --include-all-app-icons \
++    --app-icon=AppIcon \
++    --minimum-deployment-target="$min_deployment_target" \
++    --output-partial-info-plist="$compiled_assets/partial.plist" \
++    --compile="$compiled_assets" \
++    "${_platform_resources}/generated/Assets.xcassets"
++cp "$compiled_assets/Assets.car" "${_platform_resources}/assets/Assets.car"
 +
 +compatibility_iconset="${_platform_resources}/generated/Dunton.iconset"
 +mkdir -p "$compatibility_iconset"
@@ -237,4 +251,3 @@ index f96931c..1d09003 100755
 +    --identifier com.dunton.browser --force \
      "$OUT_DMG_PATH"
  fi
-
