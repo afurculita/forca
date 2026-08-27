@@ -130,7 +130,8 @@ test('ships a local, behavior-only onboarding surface and local policy pages', a
   assert.doesNotMatch(controls.join(' '), /\b(?:account|model|agent|import|telemetry|permission)\b/i);
   assert.match(resources, /^<grit latest_public_release="0" current_release="1">$/m);
   assert.doesNotMatch(resources, /output_all_resource_defines/);
-  assert.deepEqual([...resources.matchAll(/<output filename="([^"]+)" type="([^"]+)" \/>/g)].map((match) => match.slice(1)), [
+  assert.match(resources, /<output filename="grit\/helium_onboarding_generated\.h" type="rc_header">\s*<emit emit_type="prepend"><\/emit>\s*<\/output>/);
+  assert.deepEqual([...resources.matchAll(/<output filename="([^"]+)" type="([^"]+)"(?: \/>|>)/g)].map((match) => match.slice(1)), [
     ['grit/helium_onboarding_generated.h', 'rc_header'],
     ['grit/helium_onboarding_generated_map.cc', 'resource_file_map_source'],
     ['grit/helium_onboarding_generated_map.h', 'resource_map_header'],

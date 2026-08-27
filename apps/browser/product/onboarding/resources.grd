@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <grit latest_public_release="0" current_release="1">
   <outputs>
-    <output filename="grit/helium_onboarding_generated.h" type="rc_header" />
+    <output filename="grit/helium_onboarding_generated.h" type="rc_header">
+      <emit emit_type="prepend"></emit>
+    </output>
     <output filename="grit/helium_onboarding_generated_map.cc" type="resource_file_map_source" />
     <output filename="grit/helium_onboarding_generated_map.h" type="resource_map_header" />
     <output filename="resources/helium_onboarding_generated.pak" type="data_package" />
