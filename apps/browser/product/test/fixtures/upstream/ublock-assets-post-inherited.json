@@ -1,0 +1,48 @@
+{
+	"assets.json": {
+		"content": "internal",
+		"updateAfter": 13,
+		"contentURL": [
+			"assets/assets.json"
+		]
+	},
+	"public_suffix_list.dat": {
+		"content": "internal",
+		"updateAfter": 19,
+		"contentURL": [
+			"assets/thirdparties/publicsuffix.org/list/effective_tld_names.dat"
+		]
+	},
+	"ublock-badlists": {
+		"content": "internal",
+		"updateAfter": 29,
+		"contentURL": [
+			"assets/ublock/badlists.txt"
+		],
+		"^cdnURLs": [
+			"https://ublockorigin.github.io/uAssetsCDN/filters/badlists.txt",
+			"https://ublockorigin.pages.dev/filters/badlists.txt",
+			"https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/filters/badlists.txt"
+		]
+	},
+	"helium-annoyances": {
+		"content": "filters",
+		"group": "default",
+		"parent": "Helium filters",
+		"title": "Helium filters – Annoyances",
+		"tags": "annoyances",
+		"contentURL": [
+			"assets/helium/annoyances.txt"
+		]
+	},
+	"helium-unbreak": {
+		"content": "filters",
+		"group": "default",
+		"parent": "Helium filters",
+		"title": "Helium filters – Unbreak",
+		"contentURL": [
+			"assets/helium/unbreak.txt"
+		]
+	},
+	"fixture-tail": {}
+}

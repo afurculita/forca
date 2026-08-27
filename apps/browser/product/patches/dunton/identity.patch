@@ -238,22 +238,42 @@
                                           escape=False)
 --- a/third_party/ublock/assets/assets.json
 +++ b/third_party/ublock/assets/assets.json
-@@ -31,7 +31,7 @@
+@@ -28,19 +28,19 @@
+-	"helium-annoyances": {
+-		"content": "filters",
+-		"group": "default",
 -		"parent": "Helium filters",
-+		"parent": "Dunton filters",
 -		"title": "Helium filters – Annoyances",
-+		"title": "Dunton filters – Annoyances",
- 		"tags": "annoyances",
- 		"contentURL": [
- 			"assets/helium/annoyances.txt"
- 		]
- 	},
-@@ -41,6 +41,6 @@
+-		"tags": "annoyances",
+-		"contentURL": [
+-			"assets/helium/annoyances.txt"
+-		]
+-	},
+-	"helium-unbreak": {
+-		"content": "filters",
+-		"group": "default",
 -		"parent": "Helium filters",
 -		"title": "Helium filters – Unbreak",
+-		"contentURL": [
+-			"assets/helium/unbreak.txt"
+-		]
+-	},
++	"helium-annoyances": {
++		"content": "filters",
++		"group": "default",
++		"parent": "Dunton filters",
++		"title": "Dunton filters – Annoyances",
++		"tags": "annoyances",
++		"contentURL": [
++			"assets/helium/annoyances.txt"
++		]
++	},
++	"helium-unbreak": {
++		"content": "filters",
++		"group": "default",
 +		"parent": "Dunton filters",
 +		"title": "Dunton filters – Unbreak",
- 		"contentURL": [
- 			"assets/helium/unbreak.txt"
- 		]
- 	},
++		"contentURL": [
++			"assets/helium/unbreak.txt"
++		]
++	},
