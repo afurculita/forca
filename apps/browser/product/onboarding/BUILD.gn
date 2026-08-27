@@ -1,0 +1,15 @@
+import("//tools/grit/grit_rule.gni")
+
+grit("generated_resources") {
+  source = "resources.grd"
+  outputs = [
+    "grit/helium_onboarding_generated.h",
+    "grit/helium_onboarding_generated_map.cc",
+    "grit/helium_onboarding_generated_map.h",
+    "resources/helium_onboarding_generated.pak",
+  ]
+}
+
+source_set("localized_strings") {
+  sources = [ "helium_onboarding_localized_strings.h" ]
+}

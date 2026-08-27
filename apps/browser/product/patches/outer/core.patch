@@ -1,0 +1,143 @@
+diff --git a/deps.ini b/deps.ini
+index 56fa4a3a..7cb565fc 100644
+--- a/deps.ini
++++ b/deps.ini
+@@ -1,18 +1,5 @@
+ # Everything that's downloaded after cloning Chromium goes here.
+ # It will not work from main downloads.ini
+-[search_engines_data]
+-version = 202607242007
+-url = https://github.com/imputnet/helium-nonfree-assets/releases/download/%(version)s/nonfree-search-engines-data-%(version)s.tar.gz
+-download_filename = nonfree-search-engines-data-%(version)s.tar.gz
+-sha256 = e14fa5b38ced15ae516143da23edcba608eea63e54960173ae8829f08efffb58
+-output_path = ./third_party/search_engines_data/resources_internal
+-
+-[onboarding]
+-version = 202608210720
+-url = https://github.com/imputnet/helium-onboarding/releases/download/%(version)s/helium-onboarding-%(version)s.tar.gz
+-download_filename = onboarding-page-%(version)s.tar.gz
+-sha256 = d42d89514dee1caaaf37a80ec5c3d2f8fa4937ed7a2af295958bd8334c5fa9f0
+-output_path = ./components/helium_onboarding
+ 
+ # If you are bumping this, you *NEED* to re-strip the assets.json
+ # file *every time* by using `devutils/clear-ublock-assets.js`.
+diff --git a/pruning.list b/pruning.list
+--- a/pruning.list
++++ b/pruning.list
+@@ -205,9 +205,6 @@
+ components/domain_reliability/baked_in_configs/gvt6_com.json
+ components/domain_reliability/baked_in_configs/ssl_gstatic_com.json
+ components/domain_reliability/baked_in_configs/www_google_com.json
+-components/helium_onboarding/node_modules/@esbuild/android-arm/esbuild.wasm
+-components/helium_onboarding/node_modules/@esbuild/android-x64/esbuild.wasm
+-components/helium_onboarding/node_modules/@esbuild/openharmony-arm64/esbuild.wasm
+ components/media_router/common/providers/cast/channel/fuzz_corpus/cast_message0
+ components/media_router/common/providers/cast/channel/fuzz_corpus/cast_message1
+ components/media_router/common/providers/cast/channel/fuzz_corpus/cast_message2
+diff --git a/utils/name_substitution.py b/utils/name_substitution.py
+index 3435c604..5e9a4496 100755
+--- a/utils/name_substitution.py
++++ b/utils/name_substitution.py
+@@ -1,9 +1,9 @@
+ #!/usr/bin/env python3
+ 
+-# Copyright 2025 The Helium Authors
++# Copyright 2025 The Dunton Authors
+ # You can use, redistribute, and/or modify this source code under
+ # the terms of the GPL-3.0 license that can be found in the LICENSE file.
+-"""Script to replace instances of Chrome/Chromium with Helium"""
++"""Script to replace instances of Chrome/Chromium with Dunton"""
+ 
+ from concurrent.futures import ProcessPoolExecutor
+ from tarfile import TarInfo
+@@ -21,16 +21,17 @@ IGNORE_DIRS = ['.pc', 'chromeos', 'remoting', 'ash', 'testdata']
+ def replacement_sanity():
+     """Sanity check to ensure replacement regexes are working as intended"""
+     before_after = [
+-        ('chrome://about', 'helium://about'),
++        ('chrome://about', 'dunton://about'),
+         ('Chrome Root Program', 'Chrome Root Program'),
+-        (' Chrome  ', ' Helium  '),
++        (' Chrome  ', ' Dunton  '),
+         ('Chrome Web Store', 'Chrome Web Store'),
+         ('Chromium Web Store', 'Chromium Web Store'),
+         ('Chrome Remote Desktop', 'Chrome Remote Desktop'),
+-        ('Google Chrome', 'Helium'),
+-        ('Chrome Google Chrome Chrome Chromium', 'Helium Helium Helium Helium'),
+-        ('Chrome', 'Helium'),
+-        ('Chromium', 'Helium'),
++        ('Google Chrome', 'Dunton'),
++        ('Chrome Google Chrome Chrome Chromium', 'Dunton Dunton Dunton Dunton'),
++        ('Chrome', 'Dunton'),
++        ('Chromium', 'Dunton'),
++        ('Helium', 'Dunton'),
+     ]
+ 
+     for source, expected in before_after:
+diff --git a/utils/name_substitution_utils.py b/utils/name_substitution_utils.py
+index b676a672..430d7d17 100644
+--- a/utils/name_substitution_utils.py
++++ b/utils/name_substitution_utils.py
+@@ -1,4 +1,4 @@
+-# Copyright 2025 The Helium Authors
++# Copyright 2025 The Dunton Authors
+ # You can use, redistribute, and/or modify this source code under
+ # the terms of the GPL-3.0 license that can be found in the LICENSE file.
+ """Util library for name_substitution.py"""
+@@ -14,8 +14,9 @@ REPLACEMENT_REGEXES_STR = [
+     (r'(\w+) Remote Desktop', r'\1_unreplace Remote Desktop'),
+ 
+     # main replacement(s)
+-    (r'(\b)chrome://', r'\1helium://'),
+-    (r'(?:Google )?Chrom(e|ium)(?!\w)', r'Helium'),
++    (r'(\b)chrome://', r'\1dunton://'),
++    (r'(?:Google )?Chrom(e|ium)(?!\w)', r'Dunton'),
++    (r'(\b)Helium(?!\w)', r'\1Dunton'),
+ 
+     # post-replacement cleanup
+     (r'((?:Google )?Chrom(e|ium))_unreplace', r'\1'),
+@@ -68,7 +68,7 @@ def compute_fp(message):
+ 
+ 
+ def replace_text(text):
+-    """Replaces instances of Chrom(e | ium) with Helium in strings"""
++    """Replaces instances of Chrom(e | ium) with Dunton in strings"""
+     had_match = False
+     for regex, replacement in REPLACEMENT_REGEXES:
+         if regex.search(text):
+@@ -89,7 +89,7 @@ def should_skip_tail(elem):
+ 
+ def replace_grit_message(msg):
+     """
+-    Replaces instances of Chrom(e | ium) with Helium
++    Replaces instances of Chrom(e | ium) with Dunton
+     in a <message> or <translation> element (and its children).
+     """
+     had_any_match = False
+@@ -112,7 +112,7 @@ def replace_grit_message(msg):
+ 
+ def replace_xtb_translation(msg, fp_map):
+     """
+-    Replaces instances of Chrom(e | ium) with Helium in a
++    Replaces instances of Chrom(e | ium) with Dunton in a
+     .xtb <translation>.
+     """
+     if not replace_grit_message(msg):
+@@ -130,7 +130,7 @@ def get_parser():
+ 
+ 
+ def replace_grit_tree(text):
+-    """Replaces instances of Chrom(e | ium) with Helium, where desired"""
++    """Replaces instances of Chrom(e | ium) with Dunton, where desired"""
+     xml_tree = xml.fromstring(text, get_parser())
+     fp_map = {}
+ 
+@@ -153,7 +153,7 @@ def dedup_translations_in_place(translation, seen):
+     # If there are colliding strings after name substitution, offset the
+     # additional translations so that they don't error out the build.
+     # This usually applies to strings that have one "Chromium" and one
+-    # "Chrome" variant. Since we substituted both of those with Helium,
++    # "Chrome" variant. Since we substituted both of those with Dunton,
+     # their fingerprints collide and crash the build.
+     translation_id = translation.get('id')
+     while translation_id in seen and translation_id.isdigit():

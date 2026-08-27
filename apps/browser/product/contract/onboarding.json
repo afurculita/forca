@@ -1,0 +1,16 @@
+{
+  "schema": "dunton-browser-onboarding/v1",
+  "firstPaint": { "surface": "Browse", "space": "General · Default" },
+  "copy": { "heading": "Welcome to Dunton", "body": "Browse starts without creating a Project, account, model, or agent.", "startBrowsing": "Start browsing", "dismiss": "Not now" },
+  "states": {
+    "offered": { "actions": ["start-browsing", "dismiss"], "focusOrder": ["start-browsing", "dismiss"] },
+    "dismissed": { "actions": ["start-browsing"], "focusOrder": ["start-browsing"], "durable": true },
+    "complete": { "actions": ["start-browsing"], "focusOrder": ["start-browsing"] }
+  },
+  "prohibited": ["project", "account", "model", "agent", "import", "telemetry", "network-consent"],
+  "policyPages": {
+    "privacy": { "uri": "dunton://policy/privacy", "localOnly": true, "links": ["dunton://policy/terms", "dunton://support"] },
+    "terms": { "uri": "dunton://policy/terms", "localOnly": true, "links": ["dunton://policy/privacy", "dunton://support"] },
+    "support": { "uri": "dunton://support", "localOnly": true, "links": ["dunton://policy/privacy", "dunton://policy/terms"] }
+  }
+}

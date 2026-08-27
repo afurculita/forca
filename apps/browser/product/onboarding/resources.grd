@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grit latest_public_release="0" current_release="1" output_all_resource_defines="false">
+  <outputs>
+    <output filename="helium_onboarding_generated.h" type="rc_header" />
+    <output filename="helium_onboarding_generated_map.cc" type="resource_file_map_source" />
+    <output filename="helium_onboarding_generated_map.h" type="resource_map_header" />
+    <output filename="helium_onboarding_generated.pak" type="data_package" />
+  </outputs>
+  <release seq="1">
+    <includes>
+      <include name="IDR_HELIUM_ONBOARDING_INDEX_HTML" file="index.html" type="BINDATA" />
+      <include name="IDR_HELIUM_ONBOARDING_ONBOARDING_JS" file="onboarding.js" type="BINDATA" />
+      <include name="IDR_DUNTON_POLICY_PRIVACY_HTML" file="policy/privacy.html" type="BINDATA" />
+      <include name="IDR_DUNTON_POLICY_TERMS_HTML" file="policy/terms.html" type="BINDATA" />
+      <include name="IDR_DUNTON_POLICY_SUPPORT_HTML" file="policy/support.html" type="BINDATA" />
+    </includes>
+  </release>
+</grit>

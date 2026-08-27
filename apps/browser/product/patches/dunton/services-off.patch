@@ -1,0 +1,217 @@
+--- a/components/helium_services/pref_names.h
++++ b/components/helium_services/pref_names.h
+@@ -8,39 +8,39 @@
+ namespace prefs {
+ 
+ inline constexpr char kHeliumSchemaVersion[] =
+-    "helium.services.schema_version";
++    "dunton.services.schema_version";
+ 
+ inline constexpr char kHeliumDisableSchemaAlerts[] =
+-    "helium.services.disable_schema_alerts";
++    "dunton.services.disable_schema_alerts";
+ 
+-inline constexpr char kHeliumPrefPrefix[] = "helium.";
++inline constexpr char kHeliumPrefPrefix[] = "dunton.";
+ 
+ inline constexpr char kHeliumServicesEnabled[] =
+-    "helium.services.enabled";
++    "dunton.services.enabled";
+ 
+ inline constexpr char kHeliumServicesOrigin[] =
+-    "helium.services.origin_override";
++    "dunton.services.origin_override";
+ 
+ inline constexpr char kHeliumServicesConsented[] =
+-    "helium.services.user_consented";
++    "dunton.services.user_consented";
+ 
+ inline constexpr char kHeliumDidOnboarding[] =
+-    "helium.completed_onboarding";
++    "dunton.completed_onboarding";
+ 
+ inline constexpr char kHeliumExtProxyEnabled[] =
+-    "helium.services.ext_proxy";
++    "dunton.services.ext_proxy";
+ 
+ inline constexpr char kHeliumBangsEnabled[] =
+-    "helium.services.bangs";
++    "dunton.services.bangs";
+ 
+ inline constexpr char kHeliumUpdateFetchingEnabled[] =
+-    "helium.services.browser_updates";
++    "dunton.services.browser_updates";
+ 
+ inline constexpr char kHeliumSpellcheckEnabled[] =
+-    "helium.services.spellcheck_files";
++    "dunton.services.spellcheck_files";
+ 
+ inline constexpr char kHeliumUBlockAssetsEnabled[] =
+-    "helium.services.ublock_assets";
++    "dunton.services.ublock_assets";
+ }  // namespace prefs
+ 
+ #endif  // COMPONENTS_HELIUM_SERVICES_PREF_NAMES_H_
+--- a/chrome/browser/ui/browser_ui_prefs.cc
++++ b/chrome/browser/ui/browser_ui_prefs.cc
+@@ -252,14 +252,14 @@
+   {
+     registry->RegisterIntegerPref(prefs::kHeliumSchemaVersion, 0);
+     registry->RegisterBooleanPref(prefs::kHeliumDisableSchemaAlerts, false);
+-    registry->RegisterBooleanPref(prefs::kHeliumServicesEnabled, true);
++    registry->RegisterBooleanPref(prefs::kHeliumServicesEnabled, false);
+     registry->RegisterBooleanPref(prefs::kHeliumBangsEnabled, true);
+     registry->RegisterBooleanPref(prefs::kHeliumExtProxyEnabled, true);
+     registry->RegisterBooleanPref(prefs::kHeliumSpellcheckEnabled, true);
+     registry->RegisterStringPref(prefs::kHeliumServicesOrigin, "");
+     registry->RegisterBooleanPref(prefs::kHeliumDidOnboarding, false);
+     registry->RegisterBooleanPref(prefs::kHeliumServicesConsented, false);
+-    registry->RegisterBooleanPref(prefs::kHeliumUpdateFetchingEnabled, true);
++    registry->RegisterBooleanPref(prefs::kHeliumUpdateFetchingEnabled, false);
+     registry->RegisterBooleanPref(prefs::kHeliumUBlockAssetsEnabled, true);
+   }
+ 
+--- a/components/helium_services/helium_services_helpers.h
++++ b/components/helium_services/helium_services_helpers.h
+@@ -13,10 +13,10 @@
+ namespace helium {
+ 
+ const char kHeliumDefaultOrigin[] =
+-    "https://services.helium.imput.net";
++    "about:blank";
+ 
+ const char kHeliumDummyOrigin[] =
+-    "https://helium-services-are-disabled.qjz9zk";
++    "about:blank";
+ 
+ bool ShouldAccessServices(const PrefService& prefs);
+ 
+--- a/components/helium_services/helium_services_helpers.cc
++++ b/components/helium_services/helium_services_helpers.cc
+@@ -6,7 +6,6 @@
+ 
+ #include <optional>
+ 
+-#include "base/command_line.h"
+ #include "base/functional/bind.h"
+ #include "base/strings/stringprintf.h"
+ #include "components/helium_services/pref_names.h"
+@@ -17,29 +16,6 @@
+ #include "url/url_constants.h"
+ 
+ namespace helium {
+-#if defined(ARCH_CPU_ARM64)
+-#define CPU_ARCH_STR "arm64"
+-#elif defined(ARCH_CPU_X86_64)
+-#define CPU_ARCH_STR "x86_64"
+-#endif
+-
+-#if defined(CPU_ARCH_STR) && (BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN))
+-#define UPDATES_SUPPORTED
+-#endif
+-
+-#if defined(UPDATES_SUPPORTED)
+-constexpr std::string_view kUpdateBaseUrl = "https://updates.helium.computer/";
+-constexpr const char kUpdatePath[] =
+-#if BUILDFLAG(IS_MAC)
+-    "mac/appcast-" CPU_ARCH_STR ".xml";
+-#elif BUILDFLAG(IS_WIN)
+-    "win/appcast.xml";
+-#endif
+-
+-// Duplicated from helium_flag_choices.h to avoid importing it.
+-constexpr const char kUpdateServerUrlCommandLine[] = "custom-update-server-url";
+-#endif
+-
+ std::optional<GURL> GetValidUserOverridenURL(std::string_view user_url_) {
+     if (user_url_.empty()) {
+         return std::nullopt;
+@@ -64,22 +40,16 @@
+     );
+ }
+ 
+-GURL GetServicesBaseURL(const PrefService& prefs) {
+-    std::optional<GURL> user_url = GetValidUserOverridenURL(prefs);
+-    if (user_url) {
+-        return *user_url;
+-    }
+-
+-    return GURL(kHeliumDefaultOrigin);
++GURL GetServicesBaseURL(const PrefService&) {
++    return GetDummyURL();
+ }
+ 
+ GURL GetDummyURL() {
+     return GURL(kHeliumDummyOrigin);
+ }
+ 
+-bool ShouldAccessServices(const PrefService& prefs) {
+-    return prefs.GetBoolean(prefs::kHeliumServicesEnabled) &&
+-           prefs.GetBoolean(prefs::kHeliumServicesConsented);
++bool ShouldAccessServices(const PrefService&) {
++    return false;
+ }
+ 
+ bool ShouldAccessExtensionService(const PrefService& prefs) {
+@@ -97,9 +67,8 @@
+             prefs.GetBoolean(prefs::kHeliumBangsEnabled);
+ }
+ 
+-bool ShouldAccessUpdateService(const PrefService& prefs) {
+-  return ShouldAccessServices(prefs) &&
+-         prefs.GetBoolean(prefs::kHeliumUpdateFetchingEnabled);
++bool ShouldAccessUpdateService(const PrefService&) {
++  return false;
+ }
+ 
+ bool ShouldAccessComponentUpdateService(const PrefService& prefs) {
+@@ -138,22 +107,8 @@
+     return GetServicesBaseURL(prefs).Resolve("/dict/");
+ }
+ 
+-GURL GetBrowserUpdateURL(const PrefService& prefs) {
+-  if (!ShouldAccessUpdateService(prefs)) {
+-    return GetDummyURL();
+-  }
+-
+-#if defined(UPDATES_SUPPORTED)
+-  const auto* command_line = base::CommandLine::ForCurrentProcess();
+-  std::string baseUrl(kUpdateBaseUrl);
+-  if (command_line->HasSwitch(helium::kUpdateServerUrlCommandLine)) {
+-    baseUrl =
+-        command_line->GetSwitchValueASCII(helium::kUpdateServerUrlCommandLine);
+-  }
+-  return GURL(baseUrl).Resolve(kUpdatePath);
+-#else
++GURL GetBrowserUpdateURL(const PrefService&) {
+   return GetDummyURL();
+-#endif
+ }
+ 
+ GURL GetComponentUpdateURL(const PrefService* prefs) {
+--- a/components/crash/core/app/crash_reporter_client.cc
++++ b/components/crash/core/app/crash_reporter_client.cc
+@@ -158,11 +158,7 @@
+   }
+ #endif
+ 
+-#if defined(OFFICIAL_BUILD)
+-  return "https://crash.helium.computer/crash";
+-#else
+-  return std::string();
+-#endif
++  return std::string();
+ }
+ 
+ bool CrashReporterClient::ShouldMonitorCrashHandlerExpensively() {
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -1400,7 +1400,7 @@
+   BrowserProcessImpl::RegisterPrefs(registry);
+   registry->RegisterIntegerPref(
+       prefs::kHeliumCrashReportingMode,
+-      static_cast<int>(helium::CrashReportingMode::kAsk));
++      static_cast<int>(helium::CrashReportingMode::kDisabled));
+   ChromeContentBrowserClient::RegisterLocalStatePrefs(registry);
+ #if BUILDFLAG(CHROME_FOR_TESTING)
+   chrome_for_testing::RegisterPrefs(registry);

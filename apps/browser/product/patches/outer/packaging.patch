@@ -1,0 +1,240 @@
+diff --git a/build.sh b/build.sh
+index 418d4fe..8cb4513 100755
+--- a/build.sh
++++ b/build.sh
+@@ -40,6 +40,9 @@ python3 "$_main_repo/utils/prune_binaries.py" "$_src_dir" "$_main_repo/pruning.l
+ "$_root_dir/devutils/setup_dawn_go.sh" \
+     "$_src_dir" "$_depot_tools_dir" "$_arch"
+ 
++rm -rf "$_src_dir/components/helium_onboarding"
++cp -R "$_main_repo/resources/dunton_onboarding" "$_src_dir/components/helium_onboarding"
++"$_root_dir/resources/generate_icons.sh"
+ # Apply patches, substitutions and translations
+ python3 "$_main_repo/utils/patches.py" apply "$_src_dir" "$_main_repo/patches" "$_root_dir/patches"
+ python3 "$_main_repo/utils/domain_substitution.py" apply -r "$_main_repo/domain_regex.list" -f "$_main_repo/domain_substitution.list" "$_src_dir"
+diff --git a/resources/dmg.json b/resources/dmg.json
+index c8eaa44..589b515 100644
+--- a/resources/dmg.json
++++ b/resources/dmg.json
+@@ -1,10 +1,10 @@
+ {
+-    "title": "Helium",
+-    "icon": "Helium.app/Contents/Resources/app.icns",
++    "title": "Dunton",
++    "icon": "Dunton.app/Contents/Resources/app.icns",
+     "icon-size": 128,
+ 
+     "contents": [
+-        { "x": 150, "y": 212, "type": "file", "path": "Helium.app" },
++        { "x": 150, "y": 212, "type": "file", "path": "Dunton.app" },
+         { "x": 465, "y": 212, "type": "link", "path": "/Applications" }
+     ],
+ 
+diff --git a/resources/generate_icons.sh b/resources/generate_icons.sh
+index 28ff587..6dc27dd 100755
+--- a/resources/generate_icons.sh
++++ b/resources/generate_icons.sh
+@@ -1,27 +1,18 @@
+ #!/usr/bin/env bash
++set -euo pipefail
+ 
+ _root_dir="$(dirname "$(dirname "$(greadlink -f "$0")")")"
+ _main_repo="$_root_dir/helium-chromium"
+ _resources_dir="$_main_repo/resources"
+ _platform_resources="$_root_dir/resources"
+ 
+-# if we already have pre-compiled files, then we shouldn't generate them.
+-# Assets.car requires a very specific environment, so we use a
+-# pre-compiled version for convenience
+-if [ -e "${_platform_resources}/assets/Assets.car" ] && \
+-    [ -e "${_platform_resources}/assets/app.icns" ]; then
+-    # we exit here because we expect the resource
+-    # script to copy these files for us
+-    echo "Assets.car and app.icns already exist, skipping"
+-    exit 0
+-fi
+-
+ icon_sizes=(16 32 64 128 256 512)
+ 
+ generate_iconset() {
+     # $1 - in; $2 - output path; $3 - cropped icon
+ 
+     # output directory
++    input_file="$1"
+     out="${2}"
+ 
+     if [ ! -d "$out" ]; then
+@@ -30,7 +21,7 @@ generate_iconset() {
+ 
+     # if the secondary icon format isn't defined, then we're generating
+     # Icon.iconset which only has 256x256 sizes
+-    if [ -z "$3" ]; then
++    if [ -z "${3:-}" ]; then
+         sips -z 256 256 "$input_file" --out "$out/icon_256x256.png"
+         sips -z 512 512 "$input_file" --out "$out/icon_256x256@2x.png"
+     else
+@@ -39,7 +30,7 @@ generate_iconset() {
+             input_file="$1"
+ 
+             # 16x16 and 32x32 icons use a cropped version
+-            if [ "$s" = 16 ] || [ "$s" = 32 ] || [ "$d" = 16 ] || [ "$d" = 32 ]; then
++            if [ "$s" = 16 ] || [ "$s" = 32 ]; then
+                 if [ -n "$3" ] && [ -f "$3" ]; then
+                     input_file="$3"
+                 fi
+@@ -50,11 +41,10 @@ generate_iconset() {
+     fi
+ }
+ 
+-if [ ! -d "${_platform_resources}/generated" ]; then
+-    mkdir "${_platform_resources}/generated/Assets.xcassets/AppIcon.appiconset"
+-    mkdir "${_platform_resources}/generated/Assets.xcassets/Icon.iconset"
+-    cp -R "${_platform_resources}/assets" "${_platform_resources}/generated"
+-fi
++rm -rf "${_platform_resources}/generated"
++mkdir -p "${_platform_resources}/generated/Assets.xcassets/AppIcon.appiconset"
++mkdir -p "${_platform_resources}/generated/Assets.xcassets/Icon.iconset"
++cp -R "${_platform_resources}/assets/." "${_platform_resources}/generated/"
+ 
+ generate_iconset "${_platform_resources}/assets/legacy.png" \
+     "${_platform_resources}/generated/Assets.xcassets/AppIcon.appiconset" \
+@@ -69,3 +59,27 @@ cp -R "${_platform_resources}/generated" "${_root_dir}/build/src/chrome/app/them
+ 
+ python3 "${_root_dir}/build/src/tools/mac/icons/compile_car.py" --verbose \
+     "${_root_dir}/build/src/chrome/app/theme/chromium/mac/Assets.xcassets"
++
++compiled_assets=$(find "${_root_dir}/build/src/chrome/app/theme/chromium/mac" -name Assets.car -type f -print)
++if [ "$(printf '%s\n' "$compiled_assets" | sed '/^$/d' | wc -l | tr -d ' ')" != 1 ]; then
++    echo "expected exactly one generated Assets.car" >&2
++    exit 1
++fi
++cp "$compiled_assets" "${_platform_resources}/assets/Assets.car"
++
++compatibility_iconset="${_platform_resources}/generated/Dunton.iconset"
++mkdir -p "$compatibility_iconset"
++appicon="${_platform_resources}/generated/Assets.xcassets/AppIcon.appiconset"
++cp "$appicon/appicon_16.png" "$compatibility_iconset/icon_16x16.png"
++cp "$appicon/appicon_32.png" "$compatibility_iconset/icon_16x16@2x.png"
++cp "$appicon/appicon_32.png" "$compatibility_iconset/icon_32x32.png"
++cp "$appicon/appicon_64.png" "$compatibility_iconset/icon_32x32@2x.png"
++cp "$appicon/appicon_128.png" "$compatibility_iconset/icon_128x128.png"
++cp "$appicon/appicon_256.png" "$compatibility_iconset/icon_128x128@2x.png"
++cp "$appicon/appicon_256.png" "$compatibility_iconset/icon_256x256.png"
++cp "$appicon/appicon_512.png" "$compatibility_iconset/icon_256x256@2x.png"
++cp "$appicon/appicon_512.png" "$compatibility_iconset/icon_512x512.png"
++sips -z 1024 1024 "${_platform_resources}/assets/legacy.png" --out "$compatibility_iconset/icon_512x512@2x.png"
++iconutil -c icns "$compatibility_iconset" -o "${_platform_resources}/assets/app.icns"
++test -s "${_platform_resources}/assets/Assets.car"
++test -s "${_platform_resources}/assets/app.icns"
+diff --git a/sign_and_package_app.sh b/sign_and_package_app.sh
+index f96931c..1d09003 100755
+--- a/sign_and_package_app.sh
++++ b/sign_and_package_app.sh
+@@ -9,7 +9,7 @@ _package_revision=$(cat "$_root_dir"/revision.txt)
+ 
+ # Fix issue where macOS requests permission for incoming network connections
+ # See https://github.com/ungoogled-software/ungoogled-chromium-macos/issues/17
+-xattr -cs out/Default/Helium.app
++xattr -cs out/Default/Dunton.app
+ 
+ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
+   APP_ENTITLEMENTS="$_root_dir/entitlements/app-entitlements.plist"
+@@ -19,36 +19,36 @@ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
+     sed 's/${CHROMIUM_TEAM_ID}/'"$PROD_MACOS_NOTARIZATION_TEAM_ID/" \
+       "$_root_dir/entitlements/app-entitlements-all.plist" > "$APP_ENTITLEMENTS"
+ 
+-    cp "$PROD_MACOS_SPECIAL_ENTITLEMENTS_PROFILE_PATH" "out/Default/Helium.app/Contents/embedded.provisionprofile"
++    cp "$PROD_MACOS_SPECIAL_ENTITLEMENTS_PROFILE_PATH" "out/Default/Dunton.app/Contents/embedded.provisionprofile"
+   fi
+ 
+-  if [ -d ./out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Frameworks/Sparkle.framework ]; then
+-    codesign --sign "$MACOS_CERTIFICATE_NAME" --force --deep --timestamp --options restrict,library,runtime,kill ./out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Frameworks/Sparkle.framework
++  if [ -d ./out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Frameworks/Sparkle.framework ]; then
++    codesign --sign "$MACOS_CERTIFICATE_NAME" --force --deep --timestamp --options restrict,library,runtime,kill ./out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Frameworks/Sparkle.framework
+   fi
+ 
+   # Sign the binary
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier chrome_crashpad_handler --options=restrict,library,runtime,kill out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Helpers/chrome_crashpad_handler
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier net.imput.helium.helper --options restrict,library,runtime,kill --entitlements $_root_dir/entitlements/helper-entitlements.plist out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Helpers/Helium\ Helper.app
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier net.imput.helium.helper.renderer --options restrict,kill,runtime --entitlements $_root_dir/entitlements/helper-renderer-entitlements.plist out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Helpers/Helium\ Helper\ \(Renderer\).app
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier net.imput.helium.helper --options restrict,kill,runtime --entitlements $_root_dir/entitlements/helper-gpu-entitlements.plist out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Helpers/Helium\ Helper\ \(GPU\).app
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier net.imput.helium.framework.AlertNotificationService --options restrict,library,runtime,kill out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Helpers/Helium\ Helper\ \(Alerts\).app
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier app_mode_loader --options restrict,library,runtime,kill out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Helpers/app_mode_loader
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier web_app_shortcut_copier --options restrict,library,runtime,kill out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Helpers/web_app_shortcut_copier
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libEGL out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Libraries/libEGL.dylib
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libGLESv2 out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Libraries/libGLESv2.dylib
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libvk_swiftshader out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Libraries/libvk_swiftshader.dylib
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libvulkan out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Libraries/libvulkan.dylib
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier net.imput.helium.framework --entitlements $_root_dir/entitlements/helper-entitlements.plist out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework
+-  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier net.imput.helium --options restrict,library,runtime,kill --entitlements $APP_ENTITLEMENTS --requirements '=designated => identifier "net.imput.helium" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = '"$PROD_MACOS_NOTARIZATION_TEAM_ID" out/Default/Helium.app
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier chrome_crashpad_handler --options=restrict,library,runtime,kill out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Helpers/chrome_crashpad_handler
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier com.dunton.browser.helper --options restrict,library,runtime,kill --entitlements $_root_dir/entitlements/helper-entitlements.plist out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Helpers/Dunton\ Helper.app
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier com.dunton.browser.helper.renderer --options restrict,kill,runtime --entitlements $_root_dir/entitlements/helper-renderer-entitlements.plist out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Helpers/Dunton\ Helper\ \(Renderer\).app
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier com.dunton.browser.helper --options restrict,kill,runtime --entitlements $_root_dir/entitlements/helper-gpu-entitlements.plist out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Helpers/Dunton\ Helper\ \(GPU\).app
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier com.dunton.browser.framework.AlertNotificationService --options restrict,library,runtime,kill out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Helpers/Dunton\ Helper\ \(Alerts\).app
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier app_mode_loader --options restrict,library,runtime,kill out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Helpers/app_mode_loader
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier web_app_shortcut_copier --options restrict,library,runtime,kill out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Helpers/web_app_shortcut_copier
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libEGL out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Libraries/libEGL.dylib
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libGLESv2 out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Libraries/libGLESv2.dylib
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libvk_swiftshader out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Libraries/libvk_swiftshader.dylib
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libvulkan out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Libraries/libvulkan.dylib
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier com.dunton.browser.framework --entitlements $_root_dir/entitlements/helper-entitlements.plist out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework
++  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier com.dunton.browser --options restrict,library,runtime,kill --entitlements $APP_ENTITLEMENTS --requirements '=designated => identifier "com.dunton.browser" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = '"$PROD_MACOS_NOTARIZATION_TEAM_ID" out/Default/Dunton.app
+ 
+   # For debugging component builds:
+-  # codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier net.imput.helium --options restrict,library,runtime,kill --entitlements $APP_ENTITLEMENTS --requirements '=designated => identifier "net.imput.helium" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = '"$PROD_MACOS_NOTARIZATION_TEAM_ID" out/Default/*.dylib
++  # codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier com.dunton.browser --options restrict,library,runtime,kill --entitlements $APP_ENTITLEMENTS --requirements '=designated => identifier "com.dunton.browser" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = '"$PROD_MACOS_NOTARIZATION_TEAM_ID" out/Default/*.dylib
+ 
+   # Verify the binary signature
+-  codesign --verify --deep --verbose=4 out/Default/Helium.app
++  codesign --verify --deep --verbose=4 out/Default/Dunton.app
+ 
+   # Pepare app notarization
+-  ditto -c -k --keepParent "out/Default/Helium.app" "$TMPDIR/notarize.zip"
++  ditto -c -k --keepParent "out/Default/Dunton.app" "$TMPDIR/notarize.zip"
+ 
+   # Notarize the app
+   CUSTOM_KEYCHAIN_ARG=""
+@@ -71,7 +71,7 @@ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
+     $CUSTOM_KEYCHAIN_ARG
+ 
+   xcrun stapler \
+-    staple "out/Default/Helium.app"
++    staple "out/Default/Dunton.app"
+ 
+   rm "$TMPDIR/notarize.zip"
+ 
+@@ -81,11 +81,11 @@ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
+   fi
+ else
+   echo "warn: MACOS_CERTIFICATE_NAME is missing; skipping notarization" >&2
+-  codesign --force --deep --sign - out/Default/Helium.app
++  codesign --force --deep --sign - out/Default/Dunton.app
+ fi
+ 
+ if [ -z "${OUT_DMG_PATH:-}" ]; then
+-  OUT_DMG_PATH="$_root_dir/build/helium_${_chromium_version}-${_ungoogled_revision}.${_package_revision}_macos.dmg"
++  OUT_DMG_PATH="$_root_dir/build/dunton_${_chromium_version}-${_ungoogled_revision}.${_package_revision}_macos.dmg"
+ fi
+ 
+ # Package the app
+@@ -96,15 +96,15 @@ else
+   echo "no appdmg, falling back to stock .dmg" >&2
+ 
+   chrome/installer/mac/pkg-dmg \
+-    --sourcefile --source out/Default/Helium.app \
++    --sourcefile --source out/Default/Dunton.app \
+     --target "$OUT_DMG_PATH" \
+-    --volname Helium --symlink /Applications:/Applications \
++    --volname Dunton --symlink /Applications:/Applications \
+     --format ULMO --verbosity 2
+ fi
+ 
+ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
+   codesign \
+     --sign "$MACOS_CERTIFICATE_NAME" \
+-    --identifier net.imput.helium --force \
++    --identifier com.dunton.browser --force \
+     "$OUT_DMG_PATH"
+ fi
+
