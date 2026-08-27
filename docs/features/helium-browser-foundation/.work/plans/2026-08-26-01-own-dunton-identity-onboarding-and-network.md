@@ -149,6 +149,9 @@ The bundled first-run contract has exactly three non-blocking states: `offered`,
   git -C "$DUNTON_PRODUCT_ROOT/helium-macos" checkout --detach 88cfff0878eaf8891dd1c64f3c0db48778f7a25e
   git -C "$DUNTON_PRODUCT_ROOT/helium-macos" submodule update --init --recursive
   cd /Users/afurculita/Developer/workspace/apps/dunton
+  export PATH="$(brew --prefix python@3.13)/libexec/bin:$(brew --prefix python@3.13)/bin:$PATH"
+  test "$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')" = 3.13
+  python3 -c 'import httplib2, requests, PIL'
   node apps/browser/product/apply-product.mjs --core-root "$DUNTON_PRODUCT_ROOT/helium-macos/helium-chromium" --packaging-root "$DUNTON_PRODUCT_ROOT/helium-macos" --baseline-ledger docs/features/helium-upstream-baseline/evidence/inherited-ledger.json --output "$DUNTON_PRODUCT_ROOT/application-input.json"
   node apps/browser/product/build-product.mjs --packaging-root "$DUNTON_PRODUCT_ROOT/helium-macos" --architecture arm64 --artifact-dir "$DUNTON_PRODUCT_ROOT/artifacts" --application-input "$DUNTON_PRODUCT_ROOT/application-input.json" --application-evidence apps/browser/product/evidence/application.json
   ```

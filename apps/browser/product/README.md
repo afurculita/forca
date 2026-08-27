@@ -10,7 +10,15 @@ This directory creates bounded evidence for the unsigned Dunton product subset. 
 
 `assets/app-icon.svg` must be a byte-for-byte copy of that file. Raster and icon variants are derived from that copied SVG using the packaging repository's existing tooling; no brand artwork may be redrawn, substituted, or fetched.
 
-Install the upstream project's official Python 3.13 dependencies—`httplib2`, `requests`, and `Pillow`—before the real build. Rasterization is pinned to deterministic `@resvg/resvg-js` `2.6.2`. The build wrapper launches the child build with an explicit `DEVELOPER_DIR`, `GOROOT` and `GOBIN` unset, `GOENV=off`, `GOTOOLCHAIN=local`, and owner-only `GOPATH`, `GOCACHE`, `GOMODCACHE`, and `GOTMPDIR` below `<artifact-dir>/build-env/`. It does not alter the caller's environment.
+Install the upstream project's official Python 3.13 dependencies—`httplib2`, `requests`, and `Pillow`—before the real build. Homebrew exposes the versioned formula's unversioned `python3` through `libexec/bin`, so prepend both formula paths and verify the runtime before invoking the wrapper:
+
+```bash
+export PATH="$(brew --prefix python@3.13)/libexec/bin:$(brew --prefix python@3.13)/bin:$PATH"
+python3 --version
+python3 -c 'import httplib2, requests, PIL'
+```
+
+The expected major/minor version is `3.13`; a newer default Homebrew Python is not a substitute because Chromium's pinned depot_tools imports these modules from the selected interpreter. Rasterization is pinned to deterministic `@resvg/resvg-js` `2.6.2`. The build wrapper launches the child build with an explicit `DEVELOPER_DIR`, `GOROOT` and `GOBIN` unset, `GOENV=off`, `GOTOOLCHAIN=local`, and owner-only `GOPATH`, `GOCACHE`, `GOMODCACHE`, and `GOTMPDIR` below `<artifact-dir>/build-env/`. It does not alter the caller's environment.
 
 External checkout, build, profile, NetLog, and witness roots are exclusive resources. Create a fresh mode-`700` issue root; do not reuse one. The identity audit removes its run and profile roots. Capture removes only its profile root and retains its raw NetLog/witness files under its capture root.
 
