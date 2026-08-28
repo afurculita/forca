@@ -56,3 +56,57 @@ to the people using it, however complete its features are.
 
 **Evidence basis**: [roadmap/00](../../roadmap/00-implementation-sequence.md)
 proof gate D; ADR-0027.
+
+## 2026-08-29 — Resume failed product builds from authenticated preparation
+
+**Decision**: Split the owned macOS product build into an authenticated
+preparation and a resumable compile/finalization transition. The first attempt
+records an exclusive checkpoint before invoking Helium. A resume may preserve
+`build/src/out` only while rebuilding the generated source tree from the
+currently supplied, canonically verified application input. It then regenerates
+GN files, reruns Ninja and packaging, and uses the same application-receipt
+finalizer as a clean attempt.
+
+The checkpoint binds the absolute packaging root, architecture, exact
+application-input bytes, baseline commits, and post-overlay source-tree hashes.
+A later attempt may advance to a new canonical application input only when the
+baseline commits and packaging root are unchanged and the current source trees
+match that new input. The checkpoint keeps the ordered input transition rather
+than treating old output as current evidence. Resume rejects a missing or
+malformed checkpoint, a different checkout or architecture, changed commits,
+unbound source bytes, an absent Ninja output tree, an already completed
+application receipt, or toolchain drift.
+
+The Helium wrapper owns the mechanical preservation boundary: it moves only
+`build/src/out` aside on the same filesystem, rematerializes and patches the
+source tree through the normal upstream preparation, restores `out`, runs GN
+generation, runs `ninja chrome chromedriver`, and packages normally. A trap
+restores the preserved output if preparation fails. No caller may point at an
+arbitrary prebuilt app or log, and resume never finalizes an app without a
+successful build command in that attempt.
+
+**Alternatives rejected**:
+
+- A development-only `ninja` bypass cannot produce application evidence and
+  would leave the expensive release lane fragile.
+- Always deleting `out` is simple but turns a late compile error into another
+  full Chromium build.
+- Trusting an existing app or completed log cannot prove which source and
+  toolchain produced the bytes.
+
+**Testing contract**: fixture tests must prove red/green for a failed first
+attempt followed by resume, changed canonical input on the same pinned commits,
+checkpoint and checkout tampering, architecture/toolchain drift, missing output,
+prebuilt-app injection, and final receipt equivalence between clean and resumed
+paths. The real checkout must then pass a no-op incremental build and launch the
+resulting signed development app.
+
+**Reason**: Chromium compilation is large enough that deleting verified prior
+objects after an isolated source failure makes Dunton impractical to develop.
+The preserved object graph is useful only if source preparation and evidence
+identity remain fail-closed.
+
+**Evidence basis**: the 2026-08-29 issue-01 build failed at action 56,430 of
+57,098 on an obsolete `GURL` call; the retained output compiled and launched
+after the canonical repair, while the original evidence wrapper correctly
+refused to certify that manually repaired generated tree.
