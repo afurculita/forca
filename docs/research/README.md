@@ -49,6 +49,7 @@ Only two strategic notes currently have unapplied decisions:
 - [`01-ai-research-and-agentic-extensions/`](01-ai-research-and-agentic-extensions/) — research and agentic extensions
 - [`02-site-lenses/`](02-site-lenses/) — site-lens evidence
 - [`03-native-content-blocking/`](03-native-content-blocking/) — native content-blocking evidence
+- [`04-internal-app-platform/`](04-internal-app-platform/) — internal-app hosting, development-loop, trust-boundary, and future signed-plugin evidence; proposal in [RFC-0015](../rfcs/RFC-0015-dunton-internal-app-platform.md)
 - [`SOURCES.md`](SOURCES.md) — source registry
 - [`REVALIDATION.md`](REVALIDATION.md) — claims requiring freshness checks
 - [`PRODUCT_MATRIX.md`](PRODUCT_MATRIX.md) — product comparison matrix
