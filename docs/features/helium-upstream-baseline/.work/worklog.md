@@ -325,3 +325,11 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - The 78/78 test suite passed. Schema2 prebuild passed Git/patch/Xcode/SDK probes and the real closed-PATH C++23 compile/archive/link preflight.
 - The unchanged official `./build.sh arm64` is currently running and cloning Chromium `152.0.7977.64`. Session `68562` is an operational locator only.
 - This is a launch checkpoint: no success, promotion, or `GO` claim is made. Foundation remains blocked until the build and remaining evidence gates complete.
+
+## 2026-08-29T17:50:49.070398Z — attempt-07 sealed at Crashpad host-tool boundary
+
+- Attempt-07 official `./build.sh arm64` started at `2026-08-29T17:33:19.946544Z` and sealed failed at `2026-08-29T17:50:49.070398Z` after reaching real Chromium Ninja `2690/56979`.
+- Exact failure: Crashpad `mig.py` invokes bare `mig`; the closed PATH omitted `mig`, causing `FileNotFoundError`.
+- Candidate-local Clang 23 worked. This is not a PCH/compiler failure.
+- Terminal SHA is `eaca8160b9e6929489e5935de49dc5f77bd1014fc7132a01f10f4dd78c922d24`; candidate status SHA is `8a7e414dd41d0354a13e5b07de6c99f80ae62eaf71f1a4b94ddc61171c732170`.
+- Attempt-07 is sealed and will not be retried. Next: stop alias-by-alias repair, audit whether closed PATH is required, and design a complete/documented Xcode host-tool boundary for fresh attempt-08. Attempt-08 does not exist or have a launch claim.

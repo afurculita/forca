@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-29T17:32:23.845169Z
+updated: 2026-08-29T17:50:49.070398Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -67,8 +67,9 @@ evidence. Failed no-switch attempts are diagnostic only.
 
 ## Next action
 
-Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` by creating
-attempt-06. Attempt-01 proved the unchanged build and bounded smoke but remains
+Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` by auditing
+whether a closed PATH is required and designing a complete, documented Xcode
+host-tool boundary for a fresh attempt-08. Attempt-01 proved the unchanged build and bounded smoke but remains
 diagnostic because its evidence capture had mutable gaps. Attempt-02 sealed
 before checkout/build because the toolchain bridge rejected Homebrew's approved
 Python symlink. Attempt-03 reached the literal build command, then macOS AMFI
@@ -116,7 +117,14 @@ Task2 receipt SHA is
 `746d73c5ab1af3afc19507473de5f628b11c474c00a0cb0c310b0cb621af6044`.
 The 78/78 test suite passed. Schema2 prebuild passed Git/patch/Xcode/SDK
 probes and the real closed-PATH C++23 compile/archive/link preflight. The
-unchanged official `./build.sh arm64` is currently running and cloning
-Chromium `152.0.7977.64`. This is a launch checkpoint only: no success,
-promotion, or `GO` claim is made. Foundation stays blocked until the build and
-remaining evidence gates complete.
+unchanged official `./build.sh arm64` reached real Chromium Ninja `2690/56979`
+before attempt-07 sealed failed at `2026-08-29T17:50:49.070398Z`. Crashpad
+`mig.py` invokes bare `mig`, but the closed PATH omitted that host tool, causing
+`FileNotFoundError`. Candidate-local Clang 23 worked; this was not a PCH or
+compiler failure. Official build start was `2026-08-29T17:33:19.946544Z`.
+Terminal SHA is
+`eaca8160b9e6929489e5935de49dc5f77bd1014fc7132a01f10f4dd78c922d24`; candidate
+status SHA is `8a7e414dd41d0354a13e5b07de6c99f80ae62eaf71f1a4b94ddc61171c732170`.
+Attempt-07 is sealed and will not be retried. Do not claim attempt-08 exists or
+has launched. Foundation stays blocked until the complete host-tool boundary
+is designed and a fresh build/evidence attempt completes.
