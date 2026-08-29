@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-29T13:55:14Z
+updated: 2026-08-29T14:28:53Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -68,10 +68,13 @@ evidence. Failed no-switch attempts are diagnostic only.
 ## Next action
 
 Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` with a
-fresh attempt-03 root. Attempt-01 proved the unchanged build and bounded smoke
+fresh attempt-04 root. Attempt-01 proved the unchanged build and bounded smoke
 but remains diagnostic because its evidence capture had mutable gaps. Attempt-02
 sealed before checkout/build because the toolchain bridge rejected Homebrew's
 approved Python symlink instead of opening its approved resolved executable.
-Never retry either root in place. Promote the pair only after attempt-03's
+Attempt-03 reached the literal build command, then macOS AMFI killed the copied
+Apple `bash` with a launch-constraint violation before the script emitted output.
+Never retry any sealed root in place. Attempt-04 must use immutable wrappers that
+execute approved tools at their signed installed paths. Promote only after its
 unchanged build, smoke, deterministic validation, and independent review pass.
 Foundation stays blocked until then.

@@ -279,3 +279,10 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - A new one-shot execution surface passed independent specification and hostile quality review, froze six files plus 42 executable identities, and passed 47/47 frozen tests. A live upstream check still selected Helium `0.16.2` and helium-macos `e03ee6d666be4a82e37d91b431df7bddf615839e`.
 - Attempt-02 failed closed after 4.7 seconds at `toolchain-bridge-source`, before checkout or build. The runner opened Homebrew's invoked Python symlink with no-follow semantics instead of its separately approved resolved executable. Terminal and candidate status agree on failure; the root is sealed and will not be retried.
 - Next is a fresh attempt-03 execution surface with the resolved-executable correction and a symlink regression test. Task2's independently rehashed 1,580-file packet may be re-imported; no checkout or build output is reused.
+
+## 2026-08-29T14:28:53Z — attempt-03 sealed at macOS launch policy
+
+- Attempt-03 passed independent specification and quality review, froze six surface files plus 42 executable identities, and passed 53/53 frozen tests. A fresh reviewer rehashed all 1,580 Task2 files for attempt-03 reuse.
+- The runner passed source/import/checkout preflight and invoked literal `./build.sh arm64`, but it exited `-9` after 0.319 seconds with no output. Terminal and candidate status agree on failure; the root is sealed and will not be retried.
+- Unified logging confirms the cause: macOS AMFI rejected `attempt-03-control/toolchain/bin/bash` with an enforcing launch-constraint violation. Copying Apple's signed executable bytes to the evidence directory invalidated their allowed launch location; this is runner isolation failure, not an upstream compilation failure.
+- Attempt-04 will retain a closed PATH through immutable wrapper scripts that execute every approved Apple/Homebrew tool at its signed installed path. The wrapper inventory also adds the host commands required by the successful attempt-01 build (`dirname`, `greadlink`, `ninja`, `xattr`, `mktemp`, `patch`, `wget`, and `sha256sum`).
