@@ -174,3 +174,33 @@ readiness, endpoint remediation, or public-distribution authorization.
 
 **Evidence basis:** Founder approval of the recommended design on 2026-08-25
 after review of the U1 alternatives and proof boundaries.
+
+## 2026-08-29 — Allow an exact matching packaging commit ahead of its release tag
+
+**Decision:** When the newest stable Helium core release is newer than the
+latest published `helium-macos` release, Dunton may select an exact immutable
+`helium-macos` commit only when that commit's `helium-chromium` gitlink pins the
+exact released core commit. The packaging SHA, tree, observed ref, commit
+message, and absence of a release tag must be recorded. A moving branch name is
+never a build input.
+
+For the current refresh, the candidate is Helium `0.16.2` at
+`b0cbc001d3798950f1eef654bd0e747c18fd6f43` plus exact `helium-macos` commit
+`e03ee6d666be4a82e37d91b431df7bddf615839e`, whose gitlink pins that core.
+The packaging commit was observed at `refs/heads/main` with commit message
+`update: helium 0.16.2.1`; it has no published `0.16.2.1` tag at selection
+time.
+
+**Reason:** Packaging publication can lag the core release even when the
+official packaging repository already contains the exact matching immutable
+source. Pinning and proving that commit honors the founder's newest-baseline
+rule without following a moving branch.
+
+**Boundary:** This supersedes only the two-release-tag selection requirement
+in the 2026-08-22 decision. The candidate is not an active baseline `GO` until
+fresh inventory, unchanged build, smoke, and deterministic evidence validation
+pass. If a packaging tag appears before promotion, it must resolve to the same
+commit or selection restarts.
+
+**Evidence basis:** Founder direction on 2026-08-29 after the exact core tag,
+packaging commit, and packaging-to-core gitlink were verified.

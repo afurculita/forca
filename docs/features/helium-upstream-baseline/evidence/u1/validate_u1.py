@@ -19,7 +19,10 @@ import statistics
 import struct
 import tempfile
 import zipfile
-import derive_u1
+try:
+    from . import derive_u1
+except ImportError:
+    import derive_u1
 from datetime import datetime, timedelta, timezone
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -322,6 +325,26 @@ def _canonical_u0_result(root: Path, errors: list[str]) -> None:
         errors.append("u0:baseline-invalid")
 
 
+def _u0_authority_observations(source: dict[str, Any], source_path: Path,
+                               errors: list[str]) -> dict[str, Any]:
+    try:
+        validator_path = source_path.parent / "validate_evidence.py"
+        spec = importlib.util.spec_from_file_location("dunton_helium_u0_authority", validator_path)
+        if spec is None or spec.loader is None:
+            raise ImportError
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        if "source_authority" in source and module.approved_candidate_authority_errors(source["source_authority"]):
+            raise ValueError("unapproved candidate authority")
+        observations = module.source_authority_observations(source)
+        if not isinstance(observations, dict):
+            raise ValueError("authority observations")
+        return observations
+    except (ImportError, OSError, TypeError, ValueError, AttributeError):
+        errors.append("u0:authority-invalid")
+        return {}
+
+
 def _u0_binding(run_path: Path, source_path: Path, retained_path: Path, errors: list[str]) -> dict[str, Any]:
     roots = {run_path.parents[1], source_path.parent, retained_path.parent}
     if len(roots) != 1:
@@ -332,9 +355,26 @@ def _u0_binding(run_path: Path, source_path: Path, retained_path: Path, errors: 
     source = _load(source_path, "u0:source-inventory-malformed", errors)
     retained = _load(retained_path, "u0:retained-artifacts-malformed", errors)
     try:
-        pair = source["selected_pair"]
-        core, packaging = pair["core"], pair["packaging"]
-        relation = source["selected_pair_relation"]
+        if not isinstance(source, dict):
+            raise ValueError("source inventory")
+        authority_observations = _u0_authority_observations(source, source_path, errors)
+        explicit_authority = "source_authority" in source
+        if explicit_authority:
+            authority = source["source_authority"]
+            if not isinstance(authority, dict) or not isinstance(authority.get("core"), dict) or not isinstance(authority.get("packaging"), dict):
+                raise ValueError("source authority")
+            core = authority["core"]
+            packaging = dict(authority["packaging"])
+            pair = source.get("selected_pair")
+            if isinstance(pair, dict) and isinstance(pair.get("packaging"), dict):
+                for key in ("manifest_artifact_id", "manifest_field", "manifest_path"):
+                    if key in pair["packaging"]:
+                        packaging[key] = pair["packaging"][key]
+            relation = source.get("selected_pair_relation")
+        else:
+            pair = source["selected_pair"]
+            core, packaging = pair["core"], pair["packaging"]
+            relation = source["selected_pair_relation"]
         chromium = source["verified_dependency_facts"]["chromium"]
         run_pair = run["source_pair"]
         application, audit, dmg_record = run["application"], run["bundle_and_fetch_audit"], run["dmg"]
@@ -343,10 +383,13 @@ def _u0_binding(run_path: Path, source_path: Path, retained_path: Path, errors: 
         required_ids = ("packaging-core-pin", application["artifact_id"], application["bundle_manifest_artifact_id"], dmg_record["artifact_id"])
         if run_pair != {"core_commit": core["commit"], "packaging_commit": packaging["commit"]}:
             errors.append("u0:source-pair-disagreement")
-        if relation != {
-            "core_repository": core["repository"], "core_tag": core["tag"], "core_version": core["version"],
-            "packaging_manifest_artifact_id": packaging["manifest_artifact_id"],
-            "packaging_repository": packaging["repository"], "packaging_tag": packaging["tag"], "packaging_version": packaging["version"],
+        if explicit_authority:
+            if not isinstance(relation, dict) or relation.get("packaging_manifest_artifact_id") != packaging.get("manifest_artifact_id"):
+                errors.append("u0:selected-pair-relation-disagreement")
+        elif relation != {
+                "core_repository": core["repository"], "core_tag": core["tag"], "core_version": core["version"],
+                "packaging_manifest_artifact_id": packaging["manifest_artifact_id"],
+                "packaging_repository": packaging["repository"], "packaging_tag": packaging["tag"], "packaging_version": packaging["version"],
         }:
             errors.append("u0:selected-pair-relation-disagreement")
         if packaging["manifest_artifact_id"] != relation["packaging_manifest_artifact_id"] or packaging["manifest_artifact_id"] != "packaging-core-pin":
@@ -386,12 +429,8 @@ def _u0_binding(run_path: Path, source_path: Path, retained_path: Path, errors: 
             errors.append("u0:build-procedure-disagreement")
         return {
             "candidate_root": retained["durable_retention_root"],
-            "selected_pair": f'{core["tag"]}/{packaging["tag"]}',
-            "core_release_url": f'{core["repository"].removesuffix(".git")}/releases/tag/{core["tag"]}',
-            "core_tag": core["tag"], "core_commit": core["commit"], "core_tree": core["tree"],
-            "packaging_release_url": f'{packaging["repository"].removesuffix(".git")}/releases/tag/{packaging["tag"]}',
-            "packaging_tag": packaging["tag"], "packaging_commit": packaging["commit"], "packaging_tree": packaging["tree"],
-            "macos_core_gitlink": core["commit"], "chromium_version": chromium["version"], "chromium_revision": chromium["commit"],
+            **authority_observations,
+            "chromium_version": chromium["version"], "chromium_revision": chromium["commit"],
             "build_procedure_sha256": audit["procedure_sha256"], "app_sha256": audit["application_sha256"],
             "executable_sha256": application["executable_sha256"], "app_tree_sha256": application["bundle_manifest_sha256"], "dmg_sha256": dmg_record["sha256"],
             "_u0_manifest_path": opened_artifacts[application["bundle_manifest_artifact_id"]],

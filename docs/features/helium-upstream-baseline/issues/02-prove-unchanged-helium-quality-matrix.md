@@ -5,7 +5,7 @@ app: dunton
 feature: helium-upstream-baseline
 created: 2026-08-25
 assignee: ~
-depends-on: [01]
+depends-on: [01, 03]
 delivery: feature
 write_paths:
   - apps/dunton/docs/features/helium-upstream-baseline/evidence/u1/**

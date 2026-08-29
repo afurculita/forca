@@ -9,6 +9,7 @@ import csv
 import fcntl
 import hashlib
 import http.server
+import importlib.util
 import json
 import math
 import os
@@ -34,7 +35,10 @@ from types import MappingProxyType
 from pathlib import Path
 from datetime import datetime, timezone
 import statistics
-import derive_u1
+try:
+    from . import derive_u1
+except ImportError:
+    import derive_u1
 
 
 def _private_open(path: Path, mode: str):
@@ -1974,6 +1978,25 @@ U0_SOURCE = EVIDENCE / "source-inventory.json"
 U0_RETAINED = EVIDENCE / "retained-artifacts.json"
 
 
+def _u0_authority_module():
+    path = EVIDENCE / "validate_evidence.py"
+    spec = importlib.util.spec_from_file_location("dunton_helium_u0_authority", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("U0 authority helper is unavailable")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def q0_authority_observations(source: dict[str, object]) -> dict[str, object]:
+    """Derive Q0 source fields from a closed authority kind, never a tag assumption."""
+    helper = _u0_authority_module()
+    observations = helper.source_authority_observations(source)
+    if "source_authority" in source and helper.approved_candidate_authority_errors(source["source_authority"]):
+        raise RuntimeError("U0 source authority is not the approved candidate")
+    return observations
+
+
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
@@ -2018,7 +2041,7 @@ def _owned_bounded_json(path: Path, maximum: int = 4 * 1024 * 1024) -> dict[str,
     return value
 
 
-def fetch_latest_release(repository: str) -> str:
+def fetch_stable_release_tags(repository: str) -> list[str]:
     if repository not in {"imputnet/helium", "imputnet/helium-macos"}:
         raise ValueError("unsupported GitHub repository")
     expected_url = f"https://api.github.com/repos/{repository}/releases"
@@ -2043,12 +2066,19 @@ def fetch_latest_release(repository: str) -> str:
     releases = json.loads(payload)
     if not isinstance(releases, list):
         raise RuntimeError(f"release response is not a list for {repository}")
+    tags = []
     for release in releases:
         if isinstance(release, dict) and not release.get("draft") and not release.get("prerelease"):
             tag = release.get("tag_name")
             if isinstance(tag, str) and tag:
-                return tag
+                tags.append(tag)
+    if tags:
+        return tags
     raise RuntimeError(f"no stable release for {repository}")
+
+
+def fetch_latest_release(repository: str) -> str:
+    return fetch_stable_release_tags(repository)[0]
 
 
 GIT_ENV = {
@@ -2076,6 +2106,13 @@ def _validate_repository_url(repository: str) -> None:
 
 
 def _resolve_exact_tag(repository: str, tag: str) -> str:
+    resolved = _resolve_optional_exact_tag(repository, tag)
+    if resolved is None:
+        raise RuntimeError(f"exact tag not found: {repository} {tag}")
+    return resolved
+
+
+def _resolve_optional_exact_tag(repository: str, tag: str) -> str | None:
     _validate_repository_url(repository)
     with tempfile.TemporaryDirectory() as directory:
         result = _run_git(["ls-remote", "--tags", repository,
@@ -2088,9 +2125,44 @@ def _resolve_exact_tag(repository: str, tag: str) -> str:
         rows[fields[1]] = fields[0]
     peeled = rows.get(f"refs/tags/{tag}^{{}}")
     direct = rows.get(f"refs/tags/{tag}")
-    if peeled is None and direct is None:
-        raise RuntimeError(f"exact tag not found: {repository} {tag}")
-    return peeled or str(direct)
+    return peeled or direct
+
+
+def _require_optional_exact_tag_commit(repository: str, tag: str, commit: object) -> None:
+    resolved = _resolve_optional_exact_tag(repository, tag)
+    if resolved is not None and resolved != commit:
+        raise RuntimeError("packaging release tag commit mismatch")
+
+
+def _checked_out_commit_tree(checkout: Path, commit: str) -> str:
+    tree = _run_git(["rev-parse", f"{commit}^{{tree}}"], cwd=checkout).stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", tree):
+        raise RuntimeError("candidate tree is invalid")
+    return tree
+
+
+def _require_checked_out_commit_tree(checkout: Path, commit: str, expected_tree: object, role: str) -> None:
+    if _checked_out_commit_tree(checkout, commit) != expected_tree:
+        raise RuntimeError(f"candidate tree mismatch: {role}")
+
+
+def _require_clean_checkout_at_commit(checkout: Path, commit: str, role: str) -> None:
+    if _run_git(["rev-parse", "HEAD"], cwd=checkout).stdout.strip() != commit:
+        raise RuntimeError(f"{role} checkout commit mismatch")
+    if _run_git(["status", "--porcelain=v1", "--untracked-files=all", "--ignore-submodules=none"], cwd=checkout).stdout:
+        raise RuntimeError(f"{role} checkout is dirty")
+
+
+def _resolve_exact_ref(repository: str, ref: str) -> str:
+    _validate_repository_url(repository)
+    if not isinstance(ref, str) or not re.fullmatch(r"refs/heads/[A-Za-z0-9._/-]+", ref):
+        raise ValueError("unsupported exact ref")
+    with tempfile.TemporaryDirectory() as directory:
+        result = _run_git(["ls-remote", repository, ref], cwd=Path(directory))
+    rows = [line.split("\t") for line in result.stdout.splitlines()]
+    if len(rows) != 1 or len(rows[0]) != 2 or rows[0][1] != ref or not re.fullmatch(r"[0-9a-f]{40}", rows[0][0]):
+        raise RuntimeError(f"exact ref not found: {repository} {ref}")
+    return rows[0][0]
 
 
 def _artifact(records: dict[str, object], artifact_id: str, root: Path) -> tuple[Path, str]:
@@ -2151,25 +2223,42 @@ def _verify_app_manifest(app: Path, manifest: Path) -> int:
 
 def _perform_q0_checks() -> dict[str, object]:
     source, run, retained = (_bounded_json(path) for path in (U0_SOURCE, U0_RUN, U0_RETAINED))
-    pair = source.get("selected_pair")
-    if not isinstance(pair, dict) or not isinstance(pair.get("core"), dict) or not isinstance(pair.get("packaging"), dict):
-        raise RuntimeError("canonical U0 pair is invalid")
-    core, packaging = pair["core"], pair["packaging"]
-    core_tag, packaging_tag = str(core.get("tag")), str(packaging.get("tag"))
-    latest = {"helium": fetch_latest_release("imputnet/helium"),
-              "helium_macos": fetch_latest_release("imputnet/helium-macos")}
-    require_current_pair(latest, core_tag, packaging_tag)
-    for row, repository, tag in ((core, "https://github.com/imputnet/helium.git", core_tag),
-                                 (packaging, "https://github.com/imputnet/helium-macos.git", packaging_tag)):
-        if _resolve_exact_tag(repository, tag) != row.get("commit"):
-            raise RuntimeError(f"exact tag commit mismatch: {repository} {tag}")
+    authority = q0_authority_observations(source)
+    core_tag = str(authority["core_tag"])
+    core_commit = authority["core_commit"]
+    packaging_commit = authority["packaging_commit"]
+    latest = {"helium": fetch_latest_release("imputnet/helium")}
+    if authority["packaging_authority_kind"] == "release-tag":
+        latest["helium_macos"] = fetch_latest_release("imputnet/helium-macos")
+        require_current_pair(latest, core_tag, str(authority["packaging_tag"]))
+    elif latest["helium"] != core_tag:
+        raise RuntimeError("core release tag is no longer current")
+    if _resolve_exact_tag("https://github.com/imputnet/helium.git", core_tag) != core_commit:
+        raise RuntimeError("exact tag commit mismatch: core")
+    if authority["packaging_authority_kind"] == "release-tag":
+        if _resolve_exact_tag("https://github.com/imputnet/helium-macos.git", str(authority["packaging_tag"])) != packaging_commit:
+            raise RuntimeError("exact packaging tag commit mismatch")
+    else:
+        source_authority = source.get("source_authority")
+        if not isinstance(source_authority, dict) or not isinstance(source_authority.get("packaging"), dict):
+            raise RuntimeError("exact-commit source authority is invalid")
+        packaging_tag = source_authority["packaging"].get("version_hint")
+        if not isinstance(packaging_tag, str):
+            raise RuntimeError("exact-commit version hint is invalid")
+        _require_optional_exact_tag_commit("https://github.com/imputnet/helium-macos.git", packaging_tag, packaging_commit)
+        if _resolve_exact_ref("https://github.com/imputnet/helium-macos.git", str(authority["packaging_authority_ref"])) != packaging_commit:
+            raise RuntimeError("exact packaging ref commit mismatch")
     retention_root = Path(str(retained.get("durable_retention_root"))).resolve()
     checkout = retention_root / "run-01/checkouts/helium-macos"
     checkout_commit = _run_git(["rev-parse", "HEAD"], cwd=checkout).stdout.strip()
-    if checkout_commit != packaging["commit"]:
+    if checkout_commit != packaging_commit:
         raise RuntimeError("packaging checkout commit mismatch")
+    _require_checked_out_commit_tree(checkout, str(packaging_commit), authority["packaging_tree"], "packaging")
+    chromium_checkout = checkout / "helium-chromium"
+    _require_clean_checkout_at_commit(chromium_checkout, str(core_commit), "core")
+    _require_checked_out_commit_tree(chromium_checkout, str(core_commit), authority["core_tree"], "core")
     gitlink = _run_git(["ls-tree", "HEAD", "helium-chromium"], cwd=checkout).stdout.strip()
-    expected_gitlink = f"160000 commit {core['commit']}\thelium-chromium"
+    expected_gitlink = f"160000 commit {core_commit}\thelium-chromium"
     if gitlink != expected_gitlink:
         raise RuntimeError("helium-chromium gitlink mismatch")
     executable, executable_digest = _artifact(retained, "official-run-01-app-executable", retention_root)
@@ -2190,8 +2279,8 @@ def _perform_q0_checks() -> dict[str, object]:
     if _sha256_file(dmg, 1024 * 1024 * 1024) != dmg_digest or dmg_digest != dmg_record.get("sha256"):
         raise RuntimeError("U0 DMG digest mismatch")
     return {"verdict": "GO", "checked_at": _utc_now(), "latest": latest,
-            "core_commit": core["commit"], "packaging_commit": packaging["commit"],
-            "gitlink": core["commit"], "app_sha256": executable_digest,
+            "core_commit": core_commit, "packaging_commit": packaging_commit,
+            "gitlink": core_commit, "app_sha256": executable_digest,
             "executable_sha256": executable_digest, "app_tree_sha256": manifest_digest,
             "app_tree_rows": rows, "dmg_sha256": dmg_digest}
 
@@ -3265,7 +3354,10 @@ OSASCRIPT = Path("/usr/bin/osascript")
 SCREENCAPTURE = Path("/usr/sbin/screencapture")
 OPENSSL = Path("/usr/bin/openssl")
 Q4_UI_TIMEOUT = 20.0
-import validate_u1
+try:
+    from . import validate_u1
+except ImportError:
+    import validate_u1
 EXTERNAL_RECEIPT_BLOCKERS = dict(validate_u1.AUTOMATED_AUTHORITY_BLOCKERS)
 Q4_BLOCKER = EXTERNAL_RECEIPT_BLOCKERS["Q4"]
 AUTOMATED_RESULT_SCHEMA = "dunton-helium-u1-automated-result/v1"
@@ -3290,7 +3382,10 @@ Q4_SCRIPT_STEP_CONTRACT = (
 
 def ingest_external_signed_receipts(receipt_dir: Path) -> dict[str, dict[str, object]]:
     """Read only the four fixed founder-signed receipt names; validation stays in validate_u1."""
-    import validate_u1
+    try:
+        from . import validate_u1
+    except ImportError:
+        import validate_u1
 
     results: dict[str, dict[str, object]] = {}
     for case_id, blocker in EXTERNAL_RECEIPT_BLOCKERS.items():
@@ -4538,16 +4633,13 @@ def build_q0_case(candidate_root: Path, raw_root: Path) -> dict[str, object]:
     pre = capture_packaging_checkout_status(checkout, raw_root, "pre")
     q0 = run_q0_precheck(raw_root)
     post = capture_packaging_checkout_status(checkout, raw_root, "post")
-    pair = source["selected_pair"]; chromium = source["verified_dependency_facts"]["chromium"]
+    chromium = source["verified_dependency_facts"]["chromium"]
+    authority = q0_authority_observations(source)
     gitlink = raw_root.resolve() / "raw/q00/gitlink-authority.txt"
-    _private_write_text(gitlink, f"160000 commit {pair['core']['commit']}\thelium-chromium\n")
+    _private_write_text(gitlink, f"160000 commit {authority['core_commit']}\thelium-chromium\n")
     observations = {
-        "candidate_root": str(expected_root), "selected_pair": f"{pair['core']['tag']}/{pair['packaging']['tag']}",
-        "core_release_url": f"https://github.com/imputnet/helium/releases/tag/{pair['core']['tag']}",
-        "core_tag": pair["core"]["tag"], "core_commit": pair["core"]["commit"], "core_tree": pair["core"]["tree"],
-        "packaging_release_url": f"https://github.com/imputnet/helium-macos/releases/tag/{pair['packaging']['tag']}",
-        "packaging_tag": pair["packaging"]["tag"], "packaging_commit": pair["packaging"]["commit"], "packaging_tree": pair["packaging"]["tree"],
-        "macos_core_gitlink": pair["core"]["commit"], "chromium_version": chromium["version"],
+        "candidate_root": str(expected_root), **authority,
+        "chromium_version": chromium["version"],
         "chromium_revision": chromium["commit"], "build_procedure_sha256": run["bundle_and_fetch_audit"]["procedure_sha256"],
         "app_sha256": q0.get("app_sha256"), "executable_sha256": q0.get("executable_sha256"),
         "app_tree_sha256": q0.get("app_tree_sha256"), "dmg_sha256": q0.get("dmg_sha256"),

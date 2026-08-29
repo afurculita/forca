@@ -2,28 +2,29 @@
 work_item: helium-upstream-baseline
 app: dunton
 lane: full
-status: blocked
-phase: L3.verify
+status: in-progress
+phase: L3.execute
 next: L3.verify
-blocked-by: optional full-U1 native/founder Q4 receipt unavailable
+blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-26T15:53:31Z
+updated: 2026-08-29T03:19:33Z
 ---
 
 # helium-upstream-baseline — STATE
 
 ## Lifecycle status
 
-U0 is closed and verified for the newest stable matched pair:
+U0 remains verified historical evidence for the superseded pair:
 
 - Helium `0.15.7` — `971d367d47ef82b3b6e3a4454aaf67e82c3e5f03`
 - helium-macos `0.15.7.1` — `88cfff0878eaf8891dd1c64f3c0db48778f7a25e`
 - Chromium `151.0.7922.173` — `a96602f30358e9b5d256a0464e7e4d4bec223004`
 
-The unchanged official `./build.sh arm64` build passed: exit `0`, GN 31,276,
-Ninja 57,102/57,102. The bounded clean-profile smoke passed using upstream's
-`--use-mock-keychain` test switch. All 8 U0 stories pass and the deterministic
-private-baseline verdict is `GO` with no blockers.
+The unchanged official `./build.sh arm64` build and bounded smoke passed for
+that pair. Helium `0.16.2` is now the required candidate, paired with exact
+`helium-macos` commit `e03ee6d666be4a82e37d91b431df7bddf615839e`, which pins
+the released core commit. The new pair is not `GO` until its fresh U0 evidence
+passes; no old application, inventory, ledger, or U1 result is reused.
 
 Run 02 remains optional and `not-attempted`. Distribution remains separately
 `NO-GO` for 32 asset replacements, two endpoint remediations, and three ledger
@@ -35,6 +36,12 @@ Q0 reconfirmed `GO`; Q1–Q3 retain bounded raw evidence and clean teardown but
 no case verdicts; Q4 is evidence-availability `BLOCKED` because its native and
 founder receipt is unavailable. U1 is optional and inconclusive, not a
 browser-quality or release-gate satisfaction.
+
+The release-tag plus exact-packaging-commit authority contract now passes its
+independent quality gate. Its complete regression suite passes 330/330, and a
+synthetic `0.16.2` candidate reaches the top-level `GO` path. This validates the
+evidence machinery only; it does not promote the candidate before its fresh
+upstream build and smoke pass.
 
 ## Proof boundary
 
@@ -60,8 +67,7 @@ evidence. Failed no-switch attempts are diagnostic only.
 
 ## Next action
 
-The authoritative U0 baseline selection is usable. The next portfolio work is
-Dunton Browser Foundation implementation. Resume full U1 only if the founder
-chooses to provide the optional native/founder Q4 receipt path; it remains
-required before Foundation completion, public beta/release, or downstream
-product acceptance.
+Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` in the
+fresh external `candidate-0.16.2-e03ee6d-attempt-01` root. Promote the pair only
+after unchanged build, smoke, deterministic validation, and independent review
+pass. Foundation stays blocked until then.

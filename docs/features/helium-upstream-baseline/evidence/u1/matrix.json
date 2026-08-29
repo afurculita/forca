@@ -33,7 +33,7 @@
   },
   "case_contracts": {
     "Q0": {
-      "observation_keys": ["candidate_root", "selected_pair", "core_release_url", "core_tag", "core_commit", "core_tree", "packaging_release_url", "packaging_tag", "packaging_commit", "packaging_tree", "macos_core_gitlink", "chromium_version", "chromium_revision", "build_procedure_sha256", "app_sha256", "executable_sha256", "app_tree_sha256", "dmg_sha256", "freshness_checked_at", "gitlink_authority_ref", "pre_checkout_status_ref", "post_checkout_status_ref"],
+      "observation_keys": ["candidate_root", "selected_pair", "core_release_url", "core_tag", "core_commit", "core_tree", "packaging_release_url", "packaging_tag", "packaging_commit", "packaging_tree", "core_authority_kind", "core_authority_ref", "packaging_authority_kind", "packaging_authority_ref", "macos_core_gitlink", "chromium_version", "chromium_revision", "build_procedure_sha256", "app_sha256", "executable_sha256", "app_tree_sha256", "dmg_sha256", "freshness_checked_at", "gitlink_authority_ref", "pre_checkout_status_ref", "post_checkout_status_ref"],
       "raw_ref_fields": ["gitlink_authority_ref", "pre_checkout_status_ref", "post_checkout_status_ref"],
       "raw_paths": ["raw/q00/gitlink-authority.txt", "raw/q00/pre-status.txt", "raw/q00/post-status.txt"],
       "pass_predicate": "newest stable pair and every U0 identity/hash match; freshness <=24h precedes all cases; checkout status captures empty"

@@ -256,3 +256,19 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Q0 reconfirmed `GO`; Q1–Q3 retained bounded raw evidence with clean teardown but no case verdicts. Q4 retained 12 CDP lines and five of 20 screenshots but no install/uninstall or founder-signed `q04` receipt, so it is evidence availability `BLOCKED`, not an observed browser regression. Source preflight was empty; custody permissions were clean; fail-stop left no `run-01.json`, verdict, or receipts and did not run parser/import/validation/Step 3.
 - Bounded decision: preserve Run14, do not execute Run15. Full test evidence remains U1 `257/257` (`409.345s`, `/tmp/dunton-u1-final-verify.LO6gBH/u1.log`, SHA-256 `32bb8783ffa6dc7778b038f78d6572a61ad8f24b4cb053e0d0571fec5b11748e`) and U0 `68/68` (`16.318s`, `/tmp/dunton-u1-final-verify.LO6gBH/u0-tests.log`, SHA-256 `bce21f76290a1018d9a7bbf58d46c41d207f90f8582547b5a1788ca384aa8627`; check log SHA-256 `3efbd9107415b3986f9f6d287a17f387b8878228de7c83b2515536b67a8c17cc`).
 - U0 unchanged-baseline `GO` for newest stable Helium `0.15.7` / helium-macos `0.15.7.1` remains authoritative. U1 is optional/inconclusive and satisfies neither a browser-quality nor release gate. Next portfolio work is Dunton Browser Foundation implementation; resume full U1 only if the founder chooses the native/founder Q4 receipt path.
+
+## 2026-08-29T02:00:02Z — Helium 0.16.2 U0 refresh opened
+
+- Primary upstream refs resolve Helium tag `0.16.2` to `b0cbc001d3798950f1eef654bd0e747c18fd6f43`.
+- Exact `helium-macos` commit `e03ee6d666be4a82e37d91b431df7bddf615839e` has commit message `update: helium 0.16.2.1` and pins that exact core gitlink; no `0.16.2.1` packaging tag exists at selection time.
+- Founder approved the exact immutable packaging-commit authority. A moving branch is forbidden; the SHA is the only build input.
+- Opened issue 03 and the fresh U0 refresh plan. The 0.15.7 U0 packet remains immutable historical evidence; 0.16.2 is a candidate, not `GO`, until fresh build/smoke/evidence validation passes.
+- Foundation issue 01 is parked and its interrupted 0.15.7 derivative checkpoint will not be resumed.
+
+## 2026-08-29T03:19:33Z — candidate authority gate passed
+
+- Added closed authority for released core tag `0.16.2` plus exact matching `helium-macos` commit `e03ee6d666be4a82e37d91b431df7bddf615839e`; moving branch identity and extra official-repository authority rows fail closed.
+- Removed legacy-pair assumptions from every top-level gate. The selected pair now flows from validated authority through procedure, source closure, Run 01, optional Run 02, and replay validation.
+- Added direct nested-checkout HEAD/status/tree verification so Git submodule ignore configuration cannot hide core drift.
+- Independent spec and quality review passed. Deterministic validator check and `git diff --check` passed; the complete authority regression suite passed 330/330 in 363.264 seconds.
+- Advanced to L3 execution in a new mode-700 external candidate root. No historical evidence or build output is reused, and the official build has not started yet.

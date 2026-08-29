@@ -26,25 +26,32 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 from typing import Callable
 
-import validate_u1 as validator
-import run_u1 as runner
-import derive_u1
-from validate_u1 import validate
-from run_u1 import (
-    CDPConnection,
-    WebSocketTransport,
-    build_browser_command,
-    close_process_tree,
-    ensure_unique_case_resources,
-    read_upgrade_response,
-    prepare_q6_media,
-    plan_case_resources,
-    require_current_pair,
-    run_q0_precheck,
-    run_cases,
-    validate_case_resource_table,
-    verify_fixtures,
-)
+try:
+    from . import derive_u1
+    from . import run_u1 as runner
+    from . import validate_u1 as validator
+except ImportError:
+    import derive_u1
+    import run_u1 as runner
+    import validate_u1 as validator
+
+sys.modules.setdefault("derive_u1", derive_u1)
+sys.modules.setdefault("run_u1", runner)
+sys.modules.setdefault("validate_u1", validator)
+validate = validator.validate
+CDPConnection = runner.CDPConnection
+WebSocketTransport = runner.WebSocketTransport
+build_browser_command = runner.build_browser_command
+close_process_tree = runner.close_process_tree
+ensure_unique_case_resources = runner.ensure_unique_case_resources
+read_upgrade_response = runner.read_upgrade_response
+prepare_q6_media = runner.prepare_q6_media
+plan_case_resources = runner.plan_case_resources
+require_current_pair = runner.require_current_pair
+run_q0_precheck = runner.run_q0_precheck
+run_cases = runner.run_cases
+validate_case_resource_table = runner.validate_case_resource_table
+verify_fixtures = runner.verify_fixtures
 
 
 HERE = Path(__file__).resolve().parent
@@ -2187,6 +2194,50 @@ u1pc_snapshot
         self.assertEqual(invoke.call_args.args[0][0], "/usr/bin/git")
         self.assertEqual(invoke.call_args.kwargs["maximum"], 1024 * 1024)
 
+    def test_optional_exact_tag_allows_absence_but_requires_the_approved_commit_when_present(self) -> None:
+        repository, tag, commit = "https://github.com/imputnet/helium-macos.git", "0.16.2.1", "e03ee6d666be4a82e37d91b431df7bddf615839e"
+        absent = subprocess.CompletedProcess([], 0, "", "")
+        matching = subprocess.CompletedProcess([], 0, f"{commit}\trefs/tags/{tag}^{{}}\n", "")
+        with mock.patch("run_u1._run_git", side_effect=[absent, matching]) as invoke:
+            self.assertIsNone(runner._resolve_optional_exact_tag(repository, tag))
+            self.assertEqual(commit, runner._resolve_optional_exact_tag(repository, tag))
+        self.assertEqual(invoke.call_args_list[0].args[0], ["ls-remote", "--tags", repository, f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}"])
+        with mock.patch("run_u1._resolve_optional_exact_tag", return_value=None):
+            self.assertIsNone(runner._require_optional_exact_tag_commit(repository, tag, commit))
+        with mock.patch("run_u1._resolve_optional_exact_tag", return_value="0" * 40):
+            with self.assertRaisesRegex(RuntimeError, "packaging release tag commit mismatch"):
+                runner._require_optional_exact_tag_commit(repository, tag, commit)
+
+    def test_q0_commit_tree_resolver_rejects_tree_drift(self) -> None:
+        checkout, commit = Path("/canonical/checkout"), "e03ee6d666be4a82e37d91b431df7bddf615839e"
+        tree = "143f06008938ed6faba6f039c8e6e1878240025a"
+        with mock.patch("run_u1._run_git", return_value=subprocess.CompletedProcess([], 0, tree + "\n", "")) as invoke:
+            self.assertEqual(tree, runner._checked_out_commit_tree(checkout, commit))
+        self.assertEqual(invoke.call_args.args[0], ["rev-parse", f"{commit}^{{tree}}"])
+        with mock.patch("run_u1._run_git", return_value=subprocess.CompletedProcess([], 0, "0" * 40 + "\n", "")):
+            with self.assertRaisesRegex(RuntimeError, "candidate tree mismatch"):
+                runner._require_checked_out_commit_tree(checkout, commit, tree, "packaging")
+
+    def test_q0_core_checkout_requires_head_and_direct_clean_status(self) -> None:
+        checkout, commit = Path("/canonical/checkout/helium-chromium"), "b0cbc001d3798950f1eef654bd0e747c18fd6f43"
+        with mock.patch("run_u1._run_git", side_effect=[
+            subprocess.CompletedProcess([], 0, commit + "\n", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+        ]) as invoke:
+            runner._require_clean_checkout_at_commit(checkout, commit, "core")
+        self.assertEqual(invoke.call_args_list[0].args[0], ["rev-parse", "HEAD"])
+        self.assertEqual(invoke.call_args_list[1].args[0], ["status", "--porcelain=v1", "--untracked-files=all", "--ignore-submodules=none"])
+        self.assertTrue(all(call.kwargs["cwd"] == checkout for call in invoke.call_args_list))
+        with mock.patch("run_u1._run_git", return_value=subprocess.CompletedProcess([], 0, "0" * 40 + "\n", "")):
+            with self.assertRaisesRegex(RuntimeError, "core checkout commit mismatch"):
+                runner._require_clean_checkout_at_commit(checkout, commit, "core")
+        with mock.patch("run_u1._run_git", side_effect=[
+            subprocess.CompletedProcess([], 0, commit + "\n", ""),
+            subprocess.CompletedProcess([], 0, " M chromium.cc\n", ""),
+        ]):
+            with self.assertRaisesRegex(RuntimeError, "core checkout is dirty"):
+                runner._require_clean_checkout_at_commit(checkout, commit, "core")
+
     def test_q0_mismatch_writes_only_compact_no_go_and_stops(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -2213,6 +2264,20 @@ u1pc_snapshot
         with mock.patch("run_u1.fetch_latest_release", side_effect=["0.15.7", "0.15.7.1"]), mock.patch("run_u1._resolve_exact_tag", return_value="0" * 40):
             with self.assertRaisesRegex(RuntimeError, "exact tag commit mismatch"):
                 runner._perform_q0_checks()
+
+    def test_q0_exact_commit_checks_the_contract_version_hint_without_release_api_inference(self) -> None:
+        authority = {
+            "core": {"kind": "release-tag", "repository": "https://github.com/imputnet/helium.git", "release_tag": "0.16.2", "commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43", "tree": "507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf", "observed_ref": "refs/tags/0.16.2", "observed_ref_commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43", "captured_at": "2026-08-29T12:00:00Z", "commit_message": "release: helium 0.16.2"},
+            "packaging": {"kind": "exact-commit", "repository": "https://github.com/imputnet/helium-macos.git", "commit": "e03ee6d666be4a82e37d91b431df7bddf615839e", "tree": "143f06008938ed6faba6f039c8e6e1878240025a", "version_hint": "0.16.2.1", "observed_ref": "refs/heads/main", "observed_ref_commit": "e03ee6d666be4a82e37d91b431df7bddf615839e", "captured_at": "2026-08-29T12:00:00Z", "commit_message": "update: helium 0.16.2.1"},
+            "packaging_core_gitlink": "b0cbc001d3798950f1eef654bd0e747c18fd6f43",
+        }
+        with mock.patch("run_u1._bounded_json", side_effect=[{"source_authority": authority}, {}, {}]), \
+             mock.patch("run_u1.fetch_latest_release", return_value="0.16.2"), \
+             mock.patch("run_u1._resolve_exact_tag", return_value=authority["core"]["commit"]), \
+             mock.patch("run_u1._resolve_optional_exact_tag", return_value="0" * 40) as tags:
+            with self.assertRaisesRegex(RuntimeError, "packaging release tag commit mismatch"):
+                runner._perform_q0_checks()
+        self.assertEqual(tags.call_args.args, ("https://github.com/imputnet/helium-macos.git", "0.16.2.1"))
 
     def test_q0_app_manifest_rehash_detects_same_size_content_change(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -4067,12 +4132,8 @@ class ValidPacket:
         run = self.u0_run
         q["Q0"]["observations"] = {
             "candidate_root": self.u0_retained["durable_retention_root"],
-            "selected_pair": f'{source_pair["core"]["tag"]}/{source_pair["packaging"]["tag"]}',
-            "core_release_url": f'https://github.com/imputnet/helium/releases/tag/{source_pair["core"]["tag"]}',
-            "core_tag": source_pair["core"]["tag"], "core_commit": source_pair["core"]["commit"], "core_tree": source_pair["core"]["tree"],
-            "packaging_release_url": f'https://github.com/imputnet/helium-macos/releases/tag/{source_pair["packaging"]["tag"]}',
-            "packaging_tag": source_pair["packaging"]["tag"], "packaging_commit": source_pair["packaging"]["commit"], "packaging_tree": source_pair["packaging"]["tree"],
-            "macos_core_gitlink": source_pair["core"]["commit"], "chromium_version": chromium["version"], "chromium_revision": chromium["commit"],
+            **runner.q0_authority_observations(self.u0_source),
+            "chromium_version": chromium["version"], "chromium_revision": chromium["commit"],
             "build_procedure_sha256": run["bundle_and_fetch_audit"]["procedure_sha256"],
             "app_sha256": run["bundle_and_fetch_audit"]["application_sha256"], "executable_sha256": run["application"]["executable_sha256"],
             "app_tree_sha256": run["application"]["bundle_manifest_sha256"], "dmg_sha256": run["dmg"]["sha256"],
@@ -6458,6 +6519,46 @@ class ValidateU1Tests(unittest.TestCase):
         obs["core_release_url"] = "https://github.com/imputnet/helium/releases/tag/0.15.7-authority-test"
         result = self.check(fixture, u0_source_inventory_path=source_path)
         self.assertIn("u0:baseline-invalid", result["blockers"])
+
+    def test_q0_authority_observations_branch_on_exact_commit_packaging(self) -> None:
+        authority = {
+            "core": {"kind": "release-tag", "repository": "https://github.com/imputnet/helium.git", "release_tag": "0.16.2", "commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43", "tree": "507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf", "observed_ref": "refs/tags/0.16.2", "observed_ref_commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43", "captured_at": "2026-08-29T12:00:00Z", "commit_message": "release: helium 0.16.2"},
+            "packaging": {"kind": "exact-commit", "repository": "https://github.com/imputnet/helium-macos.git", "commit": "e03ee6d666be4a82e37d91b431df7bddf615839e", "tree": "143f06008938ed6faba6f039c8e6e1878240025a", "version_hint": "0.16.2.1", "observed_ref": "refs/heads/main", "observed_ref_commit": "e03ee6d666be4a82e37d91b431df7bddf615839e", "captured_at": "2026-08-29T12:00:00Z", "commit_message": "update: helium 0.16.2.1"},
+            "packaging_core_gitlink": "b0cbc001d3798950f1eef654bd0e747c18fd6f43",
+        }
+        observations = runner.q0_authority_observations({"source_authority": authority})
+        self.assertEqual("0.16.2/e03ee6d666be4a82e37d91b431df7bddf615839e", observations["selected_pair"])
+        self.assertEqual("exact-commit", observations["packaging_authority_kind"])
+        self.assertEqual("refs/heads/main", observations["packaging_authority_ref"])
+        self.assertIsNone(observations["packaging_tag"])
+        self.assertEqual("https://github.com/imputnet/helium-macos/commit/e03ee6d666be4a82e37d91b431df7bddf615839e", observations["packaging_release_url"])
+
+    def test_u0_to_u1_accepts_explicit_authority_with_manifest_and_unrelated_closure_records(self) -> None:
+        temporary, fixture = self.fixture(); self.addCleanup(temporary.cleanup)
+        core = {"kind": "release-tag", "repository": "https://github.com/imputnet/helium.git", "release_tag": "0.16.2", "commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43", "tree": "507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf", "observed_ref": "refs/tags/0.16.2", "observed_ref_commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43", "captured_at": "2026-08-29T12:00:00Z", "commit_message": "release: helium 0.16.2"}
+        packaging = {"kind": "exact-commit", "repository": "https://github.com/imputnet/helium-macos.git", "commit": "e03ee6d666be4a82e37d91b431df7bddf615839e", "tree": "143f06008938ed6faba6f039c8e6e1878240025a", "version_hint": "0.16.2.1", "observed_ref": "refs/heads/main", "observed_ref_commit": "e03ee6d666be4a82e37d91b431df7bddf615839e", "captured_at": "2026-08-29T12:00:00Z", "commit_message": "update: helium 0.16.2.1"}
+        source = copy.deepcopy(fixture.u0_source)
+        source.update({
+            "source_authority": {"core": core, "packaging": packaging, "packaging_core_gitlink": core["commit"]},
+            "selected_pair": {"core": {"repository": core["repository"], "commit": core["commit"], "tree": core["tree"], "tag": core["release_tag"]}, "packaging": {"repository": packaging["repository"], "commit": packaging["commit"], "tree": packaging["tree"], "version_hint": packaging["version_hint"], "manifest_artifact_id": "packaging-core-pin", "manifest_field": "submodule.helium-chromium", "manifest_path": ".gitmodules"}},
+            "selected_pair_relation": {"core_repository": core["repository"], "core_tag": core["release_tag"], "packaging_repository": packaging["repository"], "packaging_version_hint": packaging["version_hint"], "packaging_manifest_artifact_id": "packaging-core-pin"},
+            "primary_metadata": [{"artifact_id": "helium-tag-refs", "kind": "tag-refs", "repository": core["repository"]}, {"artifact_id": "helium-release-metadata", "kind": "release-metadata", "repository": core["repository"], "tag": core["release_tag"], "version": core["release_tag"], "peeled_commit": core["commit"], "tree": core["tree"]}, {"artifact_id": "helium-macos-commit-metadata", "kind": "commit-metadata", "repository": packaging["repository"], "commit": packaging["commit"], "tree": packaging["tree"], "version_hint": packaging["version_hint"]}],
+            "authority_classes": [{"id": "latest-stable-source-pair", "status": "present", "selected_commit": packaging["commit"], "derived_input_ids": [f"git:{core['repository']}@{core['commit']}", f"git:{packaging['repository']}@{packaging['commit']}"]}, {"id": "build-source-closure", "status": "present", "selected_commit": packaging["commit"], "derived_input_ids": ["closure:attempt-12"]}],
+            "inputs": [{"id": f"git:{core['repository']}@{core['commit']}", "revision": core["commit"], "source_url": core["repository"]}, {"id": f"git:{packaging['repository']}@{packaging['commit']}", "revision": packaging["commit"], "source_url": packaging["repository"]}, {"id": "closure:attempt-12", "revision": "derived", "source_url": "local"}],
+        })
+        source_path = fixture.root / "source-inventory.json"
+        shutil.copy2(EVIDENCE / "validate_evidence.py", fixture.root / "validate_evidence.py")
+        source_path.write_text(json.dumps(source), encoding="utf-8")
+        self.assertNotIn("u0:authority-invalid", self.check(fixture, u0_source_inventory_path=source_path)["blockers"])
+        for name, mutate in (
+            ("selected pair", lambda value: value["selected_pair"]["packaging"].update({"version_hint": "0.15.7"})),
+            ("stale metadata", lambda value: value["primary_metadata"].append({"artifact_id": "helium-macos-release-metadata-0.15.7", "kind": "release-metadata", "repository": "https://github.com/imputnet/helium-macos.git", "tag": "0.15.7.1", "version": "0.15.7.1", "peeled_commit": "88cfff0878eaf8891dd1c64f3c0db48778f7a25e"})),
+            ("stale Git input", lambda value: value["inputs"].append({"id": "git:https://github.com/imputnet/helium-macos.git@88cfff0878eaf8891dd1c64f3c0db48778f7a25e", "revision": "88cfff0878eaf8891dd1c64f3c0db48778f7a25e", "source_url": "https://github.com/imputnet/helium-macos.git"})),
+        ):
+            with self.subTest(name=name):
+                contradictory = copy.deepcopy(source); mutate(contradictory)
+                source_path.write_text(json.dumps(contradictory), encoding="utf-8")
+                self.assertIn("u0:authority-invalid", self.check(fixture, u0_source_inventory_path=source_path)["blockers"])
 
     def test_u0_authority_and_semantic_false_passes_are_rejected(self) -> None:
         temporary, fixture = self.fixture(); self.addCleanup(temporary.cleanup)

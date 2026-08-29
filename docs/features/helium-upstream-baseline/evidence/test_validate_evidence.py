@@ -10,8 +10,14 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
-import validate_evidence as evidence
+try:
+    from . import validate_evidence as evidence
+except ImportError:
+    import validate_evidence as evidence
+
+sys.modules.setdefault("validate_evidence", evidence)
 
 
 PACKAGE = Path(__file__).resolve().parent
@@ -341,6 +347,146 @@ class EvidenceValidatorTest(unittest.TestCase):
 
         self.assertEqual(evidence.evaluate(PACKAGE)["stories"]["US-01"], "satisfied")
 
+    # // @story dunton/helium-upstream-baseline/US-01
+    def test_source_authority_accepts_the_approved_mixed_pair_and_rejects_drift(self) -> None:
+        authority = {
+            "core": {
+                "kind": "release-tag",
+                "repository": "https://github.com/imputnet/helium.git",
+                "release_tag": "0.16.2",
+                "commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43",
+                "tree": "507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf",
+                "observed_ref": "refs/tags/0.16.2",
+                "observed_ref_commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43",
+                "captured_at": "2026-08-29T12:00:00Z",
+                "commit_message": "release: helium 0.16.2",
+            },
+            "packaging": {
+                "kind": "exact-commit",
+                "repository": "https://github.com/imputnet/helium-macos.git",
+                "commit": "e03ee6d666be4a82e37d91b431df7bddf615839e",
+                "tree": "143f06008938ed6faba6f039c8e6e1878240025a",
+                "version_hint": "0.16.2.1",
+                "observed_ref": "refs/heads/main",
+                "observed_ref_commit": "e03ee6d666be4a82e37d91b431df7bddf615839e",
+                "captured_at": "2026-08-29T12:00:00Z",
+                "commit_message": "update: helium 0.16.2.1",
+            },
+            "packaging_core_gitlink": "b0cbc001d3798950f1eef654bd0e747c18fd6f43",
+        }
+        self.assertEqual([], evidence.source_authority_errors(authority))
+        self.assertEqual([], evidence.approved_candidate_authority_errors(authority))
+        observations = evidence.source_authority_observations({"source_authority": authority})
+        self.assertEqual("release-tag", observations["core_authority_kind"])
+        self.assertEqual("exact-commit", observations["packaging_authority_kind"])
+        self.assertIsNone(observations["packaging_tag"])
+        self.assertEqual("https://github.com/imputnet/helium-macos/commit/e03ee6d666be4a82e37d91b431df7bddf615839e", observations["packaging_release_url"])
+
+        duplicate_surfaces = {
+            "source_authority": authority,
+            "selected_pair": {
+                "core": {"repository": authority["core"]["repository"], "commit": authority["core"]["commit"], "tree": authority["core"]["tree"], "tag": authority["core"]["release_tag"]},
+                "packaging": {"repository": authority["packaging"]["repository"], "commit": authority["packaging"]["commit"], "tree": authority["packaging"]["tree"], "version_hint": authority["packaging"]["version_hint"], "manifest_artifact_id": "packaging-core-pin", "manifest_field": "submodule.helium-chromium", "manifest_path": ".gitmodules"},
+            },
+            "selected_pair_relation": {"core_repository": authority["core"]["repository"], "core_tag": authority["core"]["release_tag"], "packaging_repository": authority["packaging"]["repository"], "packaging_version_hint": authority["packaging"]["version_hint"], "packaging_manifest_artifact_id": "packaging-core-pin"},
+            "primary_metadata": [
+                {"artifact_id": "helium-tag-refs", "kind": "tag-refs", "repository": authority["core"]["repository"]},
+                {"artifact_id": "helium-release-metadata", "kind": "release-metadata", "repository": authority["core"]["repository"], "tag": authority["core"]["release_tag"], "version": authority["core"]["release_tag"], "peeled_commit": authority["core"]["commit"], "tree": authority["core"]["tree"]},
+                {"artifact_id": "helium-macos-commit-metadata", "kind": "commit-metadata", "repository": authority["packaging"]["repository"], "commit": authority["packaging"]["commit"], "tree": authority["packaging"]["tree"], "version_hint": authority["packaging"]["version_hint"]},
+            ],
+            "authority_classes": [{"id": "latest-stable-source-pair", "status": "present", "selected_commit": authority["packaging"]["commit"], "derived_input_ids": [f"git:{authority['core']['repository']}@{authority['core']['commit']}", f"git:{authority['packaging']['repository']}@{authority['packaging']['commit']}"]}, {"id": "build-source-closure", "status": "present", "selected_commit": authority["packaging"]["commit"], "derived_input_ids": []}],
+            "inputs": [
+                {"id": f"git:{authority['core']['repository']}@{authority['core']['commit']}", "revision": authority["core"]["commit"], "source_url": authority["core"]["repository"]},
+                {"id": f"git:{authority['packaging']['repository']}@{authority['packaging']['commit']}", "revision": authority["packaging"]["commit"], "source_url": authority["packaging"]["repository"]},
+                {"id": "closure:attempt-12", "revision": "derived", "source_url": "local"},
+            ],
+        }
+        self.assertEqual("0.16.2/e03ee6d666be4a82e37d91b431df7bddf615839e", evidence.source_authority_observations(duplicate_surfaces)["selected_pair"])
+        for surface, mutate in (
+            ("selected_pair", lambda value: value["selected_pair"]["packaging"].update({"version_hint": "0.15.7"})),
+            ("selected_pair_relation", lambda value: value["selected_pair_relation"].update({"packaging_version_hint": "0.15.7"})),
+            ("primary_metadata", lambda value: value["primary_metadata"][1].update({"version_hint": "0.15.7"})),
+            ("authority_classes", lambda value: value["authority_classes"][0].update({"derived_input_ids": ["git:https://github.com/imputnet/helium-macos.git@0.15.7"]})),
+            ("inputs", lambda value: value["inputs"][1].update({"revision": "0" * 40})),
+        ):
+            with self.subTest(surface=surface):
+                stale = json.loads(json.dumps(duplicate_surfaces)); mutate(stale)
+                with self.assertRaises(ValueError):
+                    evidence.source_authority_observations(stale)
+                self.assertFalse(evidence.us01_official_pins_valid(stale))
+
+        duplicate = json.loads(json.dumps(authority))
+        duplicate["selected_pair"] = {
+            "core": {"repository": authority["core"]["repository"], "commit": "0" * 40, "tree": authority["core"]["tree"], "tag": authority["core"]["release_tag"]},
+            "packaging": {"repository": authority["packaging"]["repository"], "commit": authority["packaging"]["commit"], "tree": authority["packaging"]["tree"]},
+        }
+        with self.assertRaisesRegex(ValueError, "selected pair"):
+            evidence.source_authority_observations({"source_authority": authority, "selected_pair": duplicate["selected_pair"]})
+        duplicate["selected_pair"]["core"]["commit"] = authority["core"]["commit"]
+        duplicate["selected_pair"]["packaging"]["tag"] = "0.16.2.1"
+        self.assertFalse(evidence.us01_official_pins_valid({"source_authority": authority, "selected_pair": duplicate["selected_pair"]}))
+
+        mutations = (
+            ("moved ref", lambda value: value["packaging"].update({"observed_ref_commit": "0" * 40})),
+            ("mismatched gitlink", lambda value: value.update({"packaging_core_gitlink": "0" * 40})),
+            ("fabricated packaging tag", lambda value: value["packaging"].update({"release_tag": "0.16.2.1"})),
+            ("malformed authority", lambda value: value["core"].pop("captured_at")),
+            ("published tag at another commit", lambda value: value["packaging"].update({"kind": "release-tag", "release_tag": "0.16.2.1", "commit": "0" * 40, "observed_ref": "refs/tags/0.16.2.1", "observed_ref_commit": "0" * 40})),
+        )
+        for name, mutate in mutations:
+            with self.subTest(name=name):
+                changed = json.loads(json.dumps(authority))
+                mutate(changed)
+                self.assertTrue(evidence.source_authority_errors(changed) or evidence.approved_candidate_authority_errors(changed))
+
+    # // @story dunton/helium-upstream-baseline/US-01
+    def test_top_level_evaluate_accepts_the_approved_authority_pair(self) -> None:
+        authority = {
+            "core": {"kind": "release-tag", "repository": "https://github.com/imputnet/helium.git", "release_tag": "0.16.2", "commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43", "tree": "507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf", "observed_ref": "refs/tags/0.16.2", "observed_ref_commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43", "captured_at": "2026-08-29T12:00:00Z", "commit_message": "release: helium 0.16.2"},
+            "packaging": {"kind": "exact-commit", "repository": "https://github.com/imputnet/helium-macos.git", "commit": "e03ee6d666be4a82e37d91b431df7bddf615839e", "tree": "143f06008938ed6faba6f039c8e6e1878240025a", "version_hint": "0.16.2.1", "observed_ref": "refs/heads/main", "observed_ref_commit": "e03ee6d666be4a82e37d91b431df7bddf615839e", "captured_at": "2026-08-29T12:00:00Z", "commit_message": "update: helium 0.16.2.1"},
+            "packaging_core_gitlink": "b0cbc001d3798950f1eef654bd0e747c18fd6f43",
+        }
+        expected_pair = {"core_commit": authority["core"]["commit"], "packaging_commit": authority["packaging"]["commit"]}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.copy_package(root)
+            inventory = self.read(root / "source-inventory.json")
+            inventory["source_authority"] = authority
+            for key in ("selected_pair", "selected_pair_relation", "primary_metadata", "authority_classes", "inputs"):
+                inventory.pop(key, None)
+            closure = inventory["verified_source_closure"]
+            closure.update(expected_pair)
+            retained = self.read(root / "retained-artifacts.json")
+            artifact = next(row for row in retained["artifacts"] if row["id"] == "current-source-closure-summary")
+            summary = self.read(Path(artifact["path"]))
+            summary.update(expected_pair)
+            summary_path = root / "candidate-closure-summary.json"
+            self.write(summary_path, summary)
+            artifact.update({"path": str(summary_path), "size": summary_path.stat().st_size, "sha256": evidence.digest(summary_path)})
+            closure["artifact_sha256"] = artifact["sha256"]
+            self.write(root / "source-inventory.json", inventory)
+            self.write(root / "retained-artifacts.json", retained)
+            run_one = self.read(root / "runs/run-01.json"); run_one["source_pair"] = expected_pair
+            self.write(root / "runs/run-01.json", run_one)
+            run_two = self.read(root / "runs/run-02.json"); run_two["requirements"]["same_pinned_pair"] = expected_pair
+            self.write(root / "runs/run-02.json", run_two)
+            procedure = (root / "build-procedure.md").read_text(encoding="utf-8")
+            (root / "build-procedure.md").write_text(procedure.replace(evidence.CORE, expected_pair["core_commit"]).replace(evidence.PACKAGING, expected_pair["packaging_commit"]), encoding="utf-8")
+            run_one = self.read(root / "runs/run-01.json")
+            audit_artifact = next(row for row in retained["artifacts"] if row["id"] == run_one["bundle_and_fetch_audit"]["artifact_id"])
+            audit_path = root / evidence.AUDIT_RECORD
+            audit_artifact["path"] = str(audit_path)
+            artifacts = {row["id"]: row for row in retained["artifacts"]}
+            audit_path.write_text(json.dumps(evidence.bundle_fetch_audit(root, artifacts), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            audit_artifact.update({"size": audit_path.stat().st_size, "sha256": evidence.digest(audit_path)})
+            expected_audit = evidence.bundle_fetch_audit(root, artifacts)
+            run_one["bundle_and_fetch_audit"] = {"status": expected_audit["status"], "artifact_id": audit_artifact["id"], "artifact_sha256": audit_artifact["sha256"], "application_sha256": expected_audit["application_sha256"], "procedure_sha256": expected_audit["procedure_sha256"], "audit_closure_sha256": expected_audit["audit_closure_sha256"], "observed_artifact_ids": expected_audit["observed_artifact_ids"], "unresolved": expected_audit["unresolved"]}
+            self.write(root / "runs/run-01.json", run_one)
+            self.write(root / "retained-artifacts.json", retained)
+            with mock.patch.object(evidence, "CONSISTENCY_SEALS", {}):
+                result = evidence.evaluate(root)
+        self.assertEqual("GO", result["verdicts"]["baseline"]["verdict"], result["blockers"])
+
     # // @story dunton/helium-upstream-baseline/US-04
     def test_run_one_bundle_fetch_audit_closes_build_inputs_without_claiming_runtime_semantics(self) -> None:
         retained = self.read(PACKAGE / "retained-artifacts.json")
@@ -646,7 +792,7 @@ class EvidenceValidatorTest(unittest.TestCase):
             self.assertIn("procedure-contradicts-official-release", evidence.evaluate(root)["blockers"])
 
     def test_pending_smoke_wording_is_semantically_rejected(self) -> None:
-        self.assertIn("procedure-contradicts-official-release", evidence.procedure_errors("Smoke remains pending on official-smoke-attempt-05."))
+        self.assertIn("procedure-contradicts-official-release", evidence.procedure_errors("Smoke remains pending on official-smoke-attempt-05.", {"core_commit": evidence.CORE, "packaging_commit": evidence.PACKAGING}))
 
     def test_portable_manifests_reject_path_attacks_and_accept_relocation(self) -> None:
         for path in ("/absolute", "", ".", "..", "bundle/../escape", "bundle//ambiguous", "bundle/./ambiguous", "..\\escape", "\\absolute", "C:\\absolute"):

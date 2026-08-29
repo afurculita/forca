@@ -13,8 +13,8 @@
     "runs/run-01.json": "7bb6e547890232d31ba5de2465986ba09769119bdf183458e95c8ae5780339d6",
     "runs/run-02.json": "d87654b0a80fd26637a38d34d54c0fba9a2f4eee9d036c47ac4ecad2d4d55aec",
     "source-inventory.json": "3d0bbe0d248a4a7496f343ef4c0367404c88d57760a0d785aaf5147a7f1b7ca6",
-    "test_validate_evidence.py": "984260c7a6c530849da4a3e04175ebaef32745b264d11e195f0453acaa67a6ff",
-    "validate_evidence.py": "6df5ffd074f8e5c34bc3e5354e3187c70f8e0eeab22eded84667578c94ac0f03"
+    "test_validate_evidence.py": "bb81b42f3452126adc5def6c025f0b92ea90aef5aad061b76e85ca1e9ef2ff11",
+    "validate_evidence.py": "39134d6c77f2b65f5798cfb357a3d195be0594ca0b46bddfec7e1c7a9a61dc20"
   },
   "malformed": [],
   "official_build": "passed",

@@ -7,6 +7,7 @@ locations deliberately remain absolute local custody records.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -25,6 +26,20 @@ RECORDS = (
 AUDIT_RECORD = "audits/run-01-bundle-fetch-audit.json"
 CORE = "971d367d47ef82b3b6e3a4454aaf67e82c3e5f03"
 PACKAGING = "88cfff0878eaf8891dd1c64f3c0db48778f7a25e"
+OFFICIAL_REPOSITORIES = {
+    "core": "https://github.com/imputnet/helium.git",
+    "packaging": "https://github.com/imputnet/helium-macos.git",
+}
+APPROVED_CANDIDATE = {
+    "core_tag": "0.16.2",
+    "core_commit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43",
+    "core_tree": "507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf",
+    "packaging_commit": "e03ee6d666be4a82e37d91b431df7bddf615839e",
+    "packaging_tree": "143f06008938ed6faba6f039c8e6e1878240025a",
+    "packaging_ref": "refs/heads/main",
+    "packaging_message": "update: helium 0.16.2.1",
+    "packaging_version_hint": "0.16.2.1",
+}
 APP_SHA256 = "0585db142494b72d052d223095a58be90268b0c51322e04e650ded45f6d9108e"
 BUNDLE_SHA256 = "3ed834488fbce9597c74281299de0de24b1b42bddf84c63ca2c16e93a071be3c"
 DMG_SHA256 = "42beb559aadd058e3f27941ba65a39c1bb072bff40ceb69d641800eeab9729ea"
@@ -111,6 +126,241 @@ _RETENTION_DIGEST_CACHE: dict[Path, tuple[int, int, int, int, str]] = {}
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _sha1(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) is not None
+
+
+def _captured_at(value: object) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z", value):
+        return False
+    try:
+        datetime.fromisoformat(value[:-1] + "+00:00")
+    except ValueError:
+        return False
+    return True
+
+
+def source_authority_errors(authority: object) -> list[str]:
+    """Validate the immutable source pair captured by Task 2, without I/O."""
+    if not isinstance(authority, dict) or set(authority) != {"core", "packaging", "packaging_core_gitlink"}:
+        return ["authority:shape"]
+    errors: list[str] = []
+    expected_kinds = {"core": "release-tag", "packaging": "exact-commit"}
+    for role, expected_kind in expected_kinds.items():
+        record = authority.get(role)
+        common = {"kind", "repository", "commit", "tree", "observed_ref", "observed_ref_commit", "captured_at", "commit_message"}
+        expected_keys = common | ({"release_tag"} if expected_kind == "release-tag" else {"version_hint"})
+        if not isinstance(record, dict) or set(record) != expected_keys:
+            errors.append(f"authority:{role}:shape")
+            continue
+        if record.get("kind") != expected_kind:
+            errors.append(f"authority:{role}:kind")
+        if record.get("repository") != OFFICIAL_REPOSITORIES[role]:
+            errors.append(f"authority:{role}:repository")
+        if not _sha1(record.get("commit")) or not _sha1(record.get("tree")):
+            errors.append(f"authority:{role}:object")
+        if record.get("observed_ref_commit") != record.get("commit"):
+            errors.append(f"authority:{role}:moved-ref")
+        if not _captured_at(record.get("captured_at")):
+            errors.append(f"authority:{role}:captured-at")
+        if not isinstance(record.get("commit_message"), str) or not record["commit_message"]:
+            errors.append(f"authority:{role}:commit-message")
+        if expected_kind == "release-tag":
+            tag = record.get("release_tag")
+            if not isinstance(tag, str) or not tag or record.get("observed_ref") != f"refs/tags/{tag}":
+                errors.append(f"authority:{role}:release-tag")
+        else:
+            if not isinstance(record.get("observed_ref"), str) or not record["observed_ref"].startswith("refs/"):
+                errors.append(f"authority:{role}:observed-ref")
+            if not isinstance(record.get("version_hint"), str) or not re.fullmatch(r"\d+\.\d+\.\d+(?:\.\d+)?", record["version_hint"]):
+                errors.append(f"authority:{role}:version-hint")
+    core = authority.get("core")
+    if not isinstance(core, dict) or authority.get("packaging_core_gitlink") != core.get("commit"):
+        errors.append("authority:packaging-core-gitlink")
+    return sorted(set(errors))
+
+
+def approved_candidate_authority_errors(authority: object) -> list[str]:
+    """Bind a new capture to the sole approved 0.16.2 core/exact-packaging pair."""
+    errors = source_authority_errors(authority)
+    if not isinstance(authority, dict):
+        return errors
+    core = authority.get("core")
+    packaging = authority.get("packaging")
+    if not isinstance(core, dict) or any(core.get(key) != value for key, value in (
+        ("release_tag", APPROVED_CANDIDATE["core_tag"]),
+        ("commit", APPROVED_CANDIDATE["core_commit"]),
+        ("tree", APPROVED_CANDIDATE["core_tree"]),
+    )):
+        errors.append("authority:approved-core")
+    if not isinstance(packaging, dict) or any(packaging.get(key) != value for key, value in (
+        ("kind", "exact-commit"),
+        ("commit", APPROVED_CANDIDATE["packaging_commit"]),
+        ("tree", APPROVED_CANDIDATE["packaging_tree"]),
+        ("observed_ref", APPROVED_CANDIDATE["packaging_ref"]),
+        ("commit_message", APPROVED_CANDIDATE["packaging_message"]),
+        ("version_hint", APPROVED_CANDIDATE["packaging_version_hint"]),
+    )):
+        errors.append("authority:approved-packaging")
+    return sorted(set(errors))
+
+
+def _authority_duplicate_errors(inventory: dict[str, object], authority: dict[str, object]) -> list[str]:
+    """Reject stale authority copies without treating unrelated closure evidence as authority."""
+    core, packaging = authority["core"], authority["packaging"]
+    assert isinstance(core, dict) and isinstance(packaging, dict)
+    core_input = f"git:{core['repository']}@{core['commit']}"
+    packaging_input = f"git:{packaging['repository']}@{packaging['commit']}"
+    errors: list[str] = []
+
+    def exact_object(value: object, expected: dict[str, object], allowed: set[str] | None = None) -> bool:
+        return (isinstance(value, dict) and set(value).issubset(allowed or set(expected))
+                and all(value.get(key) == expected_value for key, expected_value in expected.items()))
+
+    pair = inventory.get("selected_pair")
+    if pair is not None:
+        core_pair = {"repository": core["repository"], "commit": core["commit"], "tree": core["tree"], "tag": core["release_tag"]}
+        packaging_pair = {"repository": packaging["repository"], "commit": packaging["commit"], "tree": packaging["tree"], "version_hint": packaging["version_hint"], "manifest_artifact_id": "packaging-core-pin", "manifest_field": "submodule.helium-chromium", "manifest_path": ".gitmodules"}
+        if not isinstance(pair, dict) or set(pair) != {"core", "packaging"} or not exact_object(pair.get("core"), core_pair) or not exact_object(pair.get("packaging"), packaging_pair):
+            errors.append("authority:selected pair:duplicate")
+
+    relation = inventory.get("selected_pair_relation")
+    if relation is not None:
+        expected_relation = {"core_repository": core["repository"], "core_tag": core["release_tag"], "packaging_repository": packaging["repository"], "packaging_version_hint": packaging["version_hint"], "packaging_manifest_artifact_id": "packaging-core-pin"}
+        if not exact_object(relation, expected_relation):
+            errors.append("authority:selected pair relation:duplicate")
+
+    metadata = inventory.get("primary_metadata")
+    expected_metadata = {
+        "helium-release-metadata": {"artifact_id": "helium-release-metadata", "kind": "release-metadata", "repository": core["repository"], "tag": core["release_tag"], "version": core["release_tag"], "peeled_commit": core["commit"], "tree": core["tree"]},
+        "helium-macos-commit-metadata": {"artifact_id": "helium-macos-commit-metadata", "kind": "commit-metadata", "repository": packaging["repository"], "commit": packaging["commit"], "tree": packaging["tree"], "version_hint": packaging["version_hint"]},
+    }
+    if metadata is not None:
+        if not isinstance(metadata, list):
+            errors.append("authority:primary_metadata:duplicate")
+        else:
+            for identifier, expected in expected_metadata.items():
+                rows = [row for row in metadata if isinstance(row, dict) and row.get("artifact_id") == identifier]
+                if len(rows) != 1 or not exact_object(rows[0], expected):
+                    errors.append("authority:primary_metadata:duplicate"); break
+            identity_fields = {"tag", "version", "commit", "peeled_commit", "tree", "revision"}
+            if any(
+                isinstance(row, dict)
+                and row.get("artifact_id") not in expected_metadata
+                and row.get("repository") in {core["repository"], packaging["repository"]}
+                and any(field in row for field in identity_fields)
+                for row in metadata
+            ):
+                errors.append("authority:primary_metadata:duplicate")
+
+    classes = inventory.get("authority_classes")
+    expected_class = {"id": "latest-stable-source-pair", "status": "present", "selected_commit": packaging["commit"], "derived_input_ids": [core_input, packaging_input]}
+    if classes is not None:
+        rows = [row for row in classes if isinstance(row, dict) and row.get("id") == expected_class["id"]] if isinstance(classes, list) else []
+        if len(rows) != 1 or not exact_object(rows[0], expected_class, set(expected_class) | {"evidence_artifact_ids", "parser"}):
+            errors.append("authority:authority_classes:duplicate")
+
+    inputs = inventory.get("inputs")
+    expected_inputs = {
+        core_input: {"id": core_input, "revision": core["commit"], "source_url": core["repository"]},
+        packaging_input: {"id": packaging_input, "revision": packaging["commit"], "source_url": packaging["repository"]},
+    }
+    if inputs is not None:
+        if not isinstance(inputs, list):
+            errors.append("authority:inputs:duplicate")
+        else:
+            for identifier, expected in expected_inputs.items():
+                rows = [row for row in inputs if isinstance(row, dict) and row.get("id") == identifier]
+                if len(rows) != 1 or not exact_object(rows[0], expected, set(expected) | {"evidence_artifact_id", "role"}):
+                    errors.append("authority:inputs:duplicate"); break
+            official_prefixes = tuple(f"git:{repository}@" for repository in (core["repository"], packaging["repository"]))
+            if any(
+                isinstance(row, dict)
+                and (row.get("source_url") in {core["repository"], packaging["repository"]}
+                     or (isinstance(row.get("id"), str) and row["id"].startswith(official_prefixes)))
+                and row.get("id") not in expected_inputs
+                for row in inputs
+            ):
+                errors.append("authority:inputs:duplicate")
+    return sorted(set(errors))
+
+
+def source_authority_observations(inventory: object) -> dict[str, object]:
+    """Project an authority record into Q0's kind-aware, non-release-assuming fields."""
+    if not isinstance(inventory, dict):
+        raise ValueError("source inventory is invalid")
+    authority = inventory.get("source_authority")
+    if authority is None:
+        pair = inventory.get("selected_pair")
+        if not isinstance(pair, dict) or not isinstance(pair.get("core"), dict) or not isinstance(pair.get("packaging"), dict):
+            raise ValueError("legacy source pair is invalid")
+        core, packaging = pair["core"], pair["packaging"]
+        return {
+            "selected_pair": f"{core.get('tag')}/{packaging.get('tag')}",
+            "core_release_url": f"{core.get('repository', '').removesuffix('.git')}/releases/tag/{core.get('tag')}",
+            "core_tag": core.get("tag"), "core_commit": core.get("commit"), "core_tree": core.get("tree"),
+            "packaging_release_url": f"{packaging.get('repository', '').removesuffix('.git')}/releases/tag/{packaging.get('tag')}",
+            "packaging_tag": packaging.get("tag"), "packaging_commit": packaging.get("commit"), "packaging_tree": packaging.get("tree"),
+            "core_authority_kind": "release-tag", "core_authority_ref": f"refs/tags/{core.get('tag')}",
+            "packaging_authority_kind": "release-tag", "packaging_authority_ref": f"refs/tags/{packaging.get('tag')}",
+            "macos_core_gitlink": core.get("commit"),
+        }
+    errors = source_authority_errors(authority)
+    if errors:
+        raise ValueError(",".join(errors))
+    assert isinstance(authority, dict)
+    duplicate_errors = _authority_duplicate_errors(inventory, authority)
+    if duplicate_errors:
+        raise ValueError(",".join(duplicate_errors))
+    core, packaging = authority["core"], authority["packaging"]
+    assert isinstance(core, dict) and isinstance(packaging, dict)
+    selected_pair = inventory.get("selected_pair")
+    if selected_pair is not None:
+        if not isinstance(selected_pair, dict) or set(selected_pair) != {"core", "packaging"}:
+            raise ValueError("selected pair is invalid")
+        selected_core, selected_packaging = selected_pair.get("core"), selected_pair.get("packaging")
+        if not isinstance(selected_core, dict) or not isinstance(selected_packaging, dict):
+            raise ValueError("selected pair is invalid")
+        core_expected = {"repository": core["repository"], "commit": core["commit"], "tree": core["tree"], "tag": core["release_tag"]}
+        packaging_expected = {"repository": packaging["repository"], "commit": packaging["commit"], "tree": packaging["tree"]}
+        if any(selected_core.get(key) != value for key, value in core_expected.items()) or any(selected_packaging.get(key) != value for key, value in packaging_expected.items()):
+            raise ValueError("selected pair disagrees with source authority")
+        if "tag" in selected_packaging:
+            raise ValueError("selected pair has fabricated packaging tag")
+    relation = inventory.get("selected_pair_relation")
+    if relation is not None:
+        if not isinstance(relation, dict):
+            raise ValueError("selected pair relation is invalid")
+        expected_relation = {"core_repository": core["repository"], "core_tag": core["release_tag"], "packaging_repository": packaging["repository"]}
+        if any(relation.get(key) != value for key, value in expected_relation.items()) or "packaging_tag" in relation:
+            raise ValueError("selected pair relation disagrees with source authority")
+    packaging_tag = packaging.get("release_tag") if packaging["kind"] == "release-tag" else None
+    packaging_url = (f"{packaging['repository'].removesuffix('.git')}/releases/tag/{packaging_tag}"
+                     if packaging_tag is not None else f"{packaging['repository'].removesuffix('.git')}/commit/{packaging['commit']}")
+    return {
+        "selected_pair": f"{core['release_tag']}/{packaging_tag or packaging['commit']}",
+        "core_release_url": f"{core['repository'].removesuffix('.git')}/releases/tag/{core['release_tag']}",
+        "core_tag": core["release_tag"], "core_commit": core["commit"], "core_tree": core["tree"],
+        "packaging_release_url": packaging_url, "packaging_tag": packaging_tag,
+        "packaging_commit": packaging["commit"], "packaging_tree": packaging["tree"],
+        "core_authority_kind": core["kind"], "core_authority_ref": core["observed_ref"],
+        "packaging_authority_kind": packaging["kind"], "packaging_authority_ref": packaging["observed_ref"],
+        "macos_core_gitlink": authority["packaging_core_gitlink"],
+    }
+
+
+def expected_source_pair(inventory: object) -> dict[str, str]:
+    """Return the validated authority pair, using legacy pins only without authority."""
+    if not isinstance(inventory, dict) or inventory.get("source_authority") is None:
+        return {"core_commit": CORE, "packaging_commit": PACKAGING}
+    observations = source_authority_observations(inventory)
+    core_commit = observations.get("core_commit")
+    packaging_commit = observations.get("packaging_commit")
+    if not _sha1(core_commit) or not _sha1(packaging_commit):
+        raise ValueError("source authority commits are invalid")
+    return {"core_commit": core_commit, "packaging_commit": packaging_commit}
 
 
 def git_output(root: Path, *args: str, binary: bool = False) -> bytes | str:
@@ -331,8 +581,10 @@ def validate_manifest_paths(entries: object) -> list[str]:
     return errors
 
 
-def procedure_errors(text: str) -> list[str]:
-    required = ("./build.sh arm64", CORE, PACKAGING)
+def procedure_errors(text: str, expected_pair: dict[str, str] | None) -> list[str]:
+    if expected_pair is None:
+        return ["procedure-source-authority-invalid"]
+    required = ("./build.sh arm64", expected_pair["core_commit"], expected_pair["packaging_commit"])
     forbidden = (
         "source ./dev.sh", "source dev.sh", "he setup", "he build",
         "PCH blocked the official", "no valid .app", "no app exists",
@@ -577,7 +829,9 @@ def retained_artifact_errors(retained: object) -> list[str]:
     return []
 
 
-def source_closure_errors(inventory: object, artifacts: dict[str, dict[str, object]]) -> list[str]:
+def source_closure_errors(inventory: object, artifacts: dict[str, dict[str, object]], expected_pair: dict[str, str] | None) -> list[str]:
+    if expected_pair is None:
+        return ["source:build-input-closure-invalid"]
     if not isinstance(inventory, dict) or inventory.get("unresolved_inputs") != []:
         return ["source:current-build-input-unresolved-input-invalid"]
     closure = inventory.get("verified_source_closure")
@@ -594,7 +848,7 @@ def source_closure_errors(inventory: object, artifacts: dict[str, dict[str, obje
                 return ["source:build-input-closure-invalid"]
             summary = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
             files = summary.get("files") if isinstance(summary, dict) else None
-            if not isinstance(files, list) or len(files) != 174 or summary.get("status") != "PASS" or summary.get("core_commit") != CORE or summary.get("packaging_commit") != PACKAGING or summary.get("cipd_package_count") != 15:
+            if not isinstance(files, list) or len(files) != 174 or summary.get("status") != "PASS" or summary.get("core_commit") != expected_pair["core_commit"] or summary.get("packaging_commit") != expected_pair["packaging_commit"] or summary.get("cipd_package_count") != 15:
                 return ["source:build-input-closure-invalid"]
             if sum(row.get("bytes", -1) for row in files if isinstance(row, dict)) != 1972181767:
                 return ["source:build-input-closure-invalid"]
@@ -683,14 +937,14 @@ def smoke_errors(smoke: object, artifacts: dict[str, dict[str, object]]) -> list
     return [] if all(checks) else ["run-01:smoke-raw-evidence-invalid"]
 
 
-def official_run_errors(run: object, artifacts: dict[str, dict[str, object]]) -> list[str]:
+def official_run_errors(run: object, artifacts: dict[str, dict[str, object]], expected_pair: dict[str, str] | None) -> list[str]:
     if not isinstance(run, dict):
         return ["run-01:malformed"]
     errors: list[str] = []
     if run.get("mode") != "official-release": errors.append("run-01:mode-invalid")
     if run.get("status") != "passed": errors.append("run-01:status-invalid")
     if run.get("architecture") != "arm64" or run.get("command") != "./build.sh arm64": errors.append("run-01:command-invalid")
-    if run.get("source_pair") != {"core_commit": CORE, "packaging_commit": PACKAGING}: errors.append("run-01:source-pair-invalid")
+    if expected_pair is None or run.get("source_pair") != expected_pair: errors.append("run-01:source-pair-invalid")
     if (run.get("started_at"), run.get("finished_at"), run.get("elapsed_seconds")) != ("2026-08-25T01:07:08Z", "2026-08-25T04:20:43Z", 11615): errors.append("run-01:timing-invalid")
     build = run.get("build")
     if not isinstance(build, dict) or {key: build.get(key) for key in ("status", "exit_code", "gn_targets", "ninja_completed", "ninja_total")} != {"status": "passed", "exit_code": 0, "gn_targets": 31276, "ninja_completed": 57102, "ninja_total": 57102}: errors.append("run-01:official-build-invalid")
@@ -918,7 +1172,7 @@ def run_one_identity_errors(root: Path, record: object) -> list[str]:
     return ["run-01:canonical-identity-attestation-invalid"]
 
 
-def run_two_completion_errors(run: dict[str, object], root: Path, run_one_identity: object) -> list[str]:
+def run_two_completion_errors(run: dict[str, object], root: Path, run_one_identity: object, expected_pair: dict[str, str] | None) -> list[str]:
     completion = run.get("completion")
     if not isinstance(completion, dict):
         return ["run-02:completion-required-fields"]
@@ -964,7 +1218,7 @@ def run_two_completion_errors(run: dict[str, object], root: Path, run_one_identi
         errors.append("run-02:distinct-machine-fingerprint-required")
     if operator.get("distinct_from_run_01") is not True or not isinstance(operator.get("id"), str) or not operator["id"].strip() or operator.get("id") == identity.get("canonical_operator_id") or operator.get("run_01_operator_id") != identity.get("canonical_operator_id") or not isinstance(operator.get("attestation"), str) or "different human operator from Run 01" not in operator["attestation"]:
         errors.append("run-02:distinct-operator-attestation-required")
-    if source_pair != {"core_commit": CORE, "packaging_commit": PACKAGING}:
+    if expected_pair is None or source_pair != expected_pair:
         errors.append("run-02:exact-pins-required")
     required_build = {"status": "passed", "exit_code": 0, "command": "./build.sh arm64", "clean_trees": True}
     build_hashes = ("log_sha256", "timing_sha256")
@@ -1061,13 +1315,15 @@ def run_two_packet_errors(root: Path) -> list[str]:
     return []
 
 
-def optional_replay(run: object, root: Path, run_one_identity: object) -> dict[str, object]:
-    expected = {"schema_version": 1, "run_id": "run-02", "mode": "independent-replay", "status": "not-attempted", "attempted": False, "reason": "independent-second-physical-apple-silicon-mac-and-human-operator-unavailable", "historical_feasibility_artifact_id": "run-02-feasibility", "historical_feasibility_status": "diagnostic-only", "requirements": {"physical_host": "different Apple Silicon Mac from Run 01", "operator": "independent human operator", "same_pinned_pair": {"core_commit": CORE, "packaging_commit": PACKAGING}}}
+def optional_replay(run: object, root: Path, run_one_identity: object, expected_pair: dict[str, str] | None) -> dict[str, object]:
+    if expected_pair is None:
+        return {"status": "rejected", "errors": ["run-02:source-authority-invalid"]}
+    expected = {"schema_version": 1, "run_id": "run-02", "mode": "independent-replay", "status": "not-attempted", "attempted": False, "reason": "independent-second-physical-apple-silicon-mac-and-human-operator-unavailable", "historical_feasibility_artifact_id": "run-02-feasibility", "historical_feasibility_status": "diagnostic-only", "requirements": {"physical_host": "different Apple Silicon Mac from Run 01", "operator": "independent human operator", "same_pinned_pair": expected_pair}}
     if run == expected:
         return {"status": "not-attempted", "errors": []}
     completed_keys = {"schema_version", "run_id", "mode", "status", "attempted", "reason", "completion"}
     if isinstance(run, dict) and set(run) == completed_keys and run.get("schema_version") == 1 and run.get("run_id") == "run-02" and run.get("mode") == "independent-replay" and run.get("status") == "passed" and run.get("attempted") is True and run.get("reason") == "completed":
-        errors = sorted(set(run_two_completion_errors(run, root, run_one_identity)))
+        errors = sorted(set(run_two_completion_errors(run, root, run_one_identity, expected_pair)))
         return {"status": "passed" if not errors else "rejected", "errors": errors}
     return {"status": "rejected", "errors": ["run-02:independent-replay-record-invalid"]}
 
@@ -1168,6 +1424,12 @@ def us04_disposition_valid(ledger: object) -> bool:
 def us01_official_pins_valid(inventory: object) -> bool:
     if not isinstance(inventory, dict):
         return False
+    if "source_authority" in inventory:
+        try:
+            source_authority_observations(inventory)
+        except ValueError:
+            return False
+        return not approved_candidate_authority_errors(inventory["source_authority"])
     metadata = inventory.get("primary_metadata")
     selected_pair = inventory.get("selected_pair")
     relation = inventory.get("selected_pair_relation")
@@ -1292,22 +1554,26 @@ def evaluate(root: Path) -> dict[str, object]:
     malformed.extend(duplicate_artifact_errors)
     artifacts = {} if duplicate_artifact_errors else ({row.get("id"): row for row in retained.get("artifacts", []) if isinstance(row, dict) and isinstance(row.get("id"), str)} if isinstance(retained, dict) else {})
     blockers.extend("source:retained-artifacts-duplicate-id" for _ in duplicate_artifact_errors)
+    try:
+        expected_pair = expected_source_pair(inventory)
+    except ValueError:
+        expected_pair = None
     if not us01_official_pins_valid(inventory): blockers.append("source:official-pins-invalid")
-    blockers.extend(source_closure_errors(inventory, artifacts))
+    blockers.extend(source_closure_errors(inventory, artifacts, expected_pair))
     contract = inventory.get("official_run_contract", {}) if isinstance(inventory, dict) else {}
     historical_baseline = inventory.get("historical_baseline") if isinstance(inventory, dict) else None
     if not isinstance(historical_baseline, dict) or historical_baseline.get("core_version") != "0.15.6" or historical_baseline.get("packaging_version") != "0.15.6.1" or historical_baseline.get("disposition") != "superseded-feasibility-evidence":
         blockers.append("source:historical-route-not-explicitly-ineligible")
     procedure = (root / "build-procedure.md").read_text(encoding="utf-8") if (root / "build-procedure.md").is_file() else ""
-    blockers.extend(procedure_errors(procedure))
-    blockers.extend(official_run_errors(run1, artifacts))
+    blockers.extend(procedure_errors(procedure, expected_pair))
+    blockers.extend(official_run_errors(run1, artifacts, expected_pair))
     blockers.extend(bundle_fetch_audit_errors(root, run1, artifacts))
     manifest = inventory.get("official_run_contract", {}).get("portable_bundle_manifest", {}) if isinstance(inventory, dict) else {}
     blockers.extend(f"run-01:{item}" for item in portable_manifest_errors(manifest, artifacts))
     identity_errors = run_one_identity_errors(root, run1_identity)
     blockers.extend(identity_errors)
     malformed.extend(f"runs/run-01-identity.json:{item.removeprefix('run-01:')}" for item in identity_errors)
-    optional = optional_replay(run2, root, run1_identity)
+    optional = optional_replay(run2, root, run1_identity, expected_pair)
     unknowns = ledger.get("unknowns", []) if isinstance(ledger, dict) else []
     release_unknowns = [row for row in unknowns if isinstance(row, dict) and row.get("disposition") == "release-blocking"]
     categories = {row.get("category") for row in release_unknowns}
