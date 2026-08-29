@@ -341,3 +341,10 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - The 80/80 test suite passed with independent `GO`. Task2 receipt SHA is `b3efb030574fda23e1798ff53448b1d7af7e9b928f0511709cc7cd59f89e5027`; parent approval SHA is `4e6909d1f1736baa56bf70a2ebe29d2abbca33207ac81d7618a4903af39fe21d`.
 - Newest live recheck at launch: release `0.16.2` published `2026-08-28T19:38:55Z`; core commit `b0cbc001d3798950f1eef654bd0e747c18fd6f43`, tree `507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf`; helium-macos main `e03ee6d666be4a82e37d91b431df7bddf615839e`, tree `143f06008938ed6faba6f039c8e6e1878240025a`.
 - Attempt-08 launched under `caffeinate` at approximately `2026-08-29T18:13Z`; fresh namespaces/imports exist and the build is still running, with no outcome claim. Generated `build/src` trees from sealed attempts 06/07 were removed as reproducible cleanup; terminal/status hashes remained unchanged and free space rose from 65 to 98 GiB.
+
+## 2026-08-29T21:49:16.182412Z — attempt-08 sealed at artifact cardinality gate
+
+- Attempt-08 official unchanged `./build.sh arm64` started at `2026-08-29T18:13:43.888732Z`, finished at `2026-08-29T21:49:11.086438Z` after `12927.082651s`, completed all `56979` Ninja actions, and produced `out/Default/Helium.app`, the four expected top-level `Helium Helper*.app` bundles, and `build/helium_152.0.7977.64-2.1_macos.dmg`.
+- The harness failed its artifact gate at `2026-08-29T21:49:16.182412Z` because it globbed `*.app` and incorrectly required `len==1`. This is a harness artifact-cardinality bug, not a Helium build/compiler failure.
+- Terminal SHA is `32bb1e3990ade59aa5a7cd610d377c146c6148cecd92467c8a61a99e64ab0a74`; status SHA is `6b263aa136387aeee61aae368e1c974938cfa8b44d3e0518b09e005cce429682`.
+- Attempt-08 is sealed and will not be retried. Next: validate the exact `out/Default/Helium.app` while allowing helper-app siblings, then use a fresh surface, receipt, approval, and run for attempt-09. Attempt-09 does not exist or have a launch claim.

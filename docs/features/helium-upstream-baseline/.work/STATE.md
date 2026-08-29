@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-29T18:13:00Z
+updated: 2026-08-29T21:49:16.182412Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -148,5 +148,18 @@ At launch, live recheck selected release `0.16.2` (published
 `e03ee6d666be4a82e37d91b431df7bddf615839e` tree
 `143f06008938ed6faba6f039c8e6e1878240025a`. Generated `build/src` trees from
 sealed attempts 06/07 were removed as reproducible cleanup; terminal/status
-hashes remained unchanged and free space rose from 65 to 98 GiB. No attempt-08
-build outcome, promotion, or `GO` result is claimed yet.
+hashes remained unchanged and free space rose from 65 to 98 GiB. Attempt-08's
+official unchanged `./build.sh arm64` started at `2026-08-29T18:13:43.888732Z`,
+finished at `2026-08-29T21:49:11.086438Z` after `12927.082651s`, completed all
+`56979` Ninja actions, and produced `out/Default/Helium.app`, the four expected
+top-level `Helium Helper*.app` bundles, and
+`build/helium_152.0.7977.64-2.1_macos.dmg`. The harness then failed its artifact
+gate at `2026-08-29T21:49:16.182412Z` because it globbed `*.app` and incorrectly
+required `len==1`; this is an artifact-cardinality harness bug, not a Helium
+build/compiler failure. Terminal SHA is
+`32bb1e3990ade59aa5a7cd610d377c146c6148cecd92467c8a61a99e64ab0a74`; status
+SHA is `6b263aa136387aeee61aae368e1c974938cfa8b44d3e0518b09e005cce429682`.
+Attempt-08 is sealed and will not be retried. Next: validate the exact
+`out/Default/Helium.app` while allowing helper-app siblings, then use a fresh
+surface, receipt, approval, and run for attempt-09. Attempt-09 does not exist
+or have a launch claim.
