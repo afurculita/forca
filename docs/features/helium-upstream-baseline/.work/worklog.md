@@ -305,3 +305,9 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Exact cause: the harness invoked Chromium `build/config/apple/sdk_info.py` from `helium-macos/helium-chromium` before the official build had materialized Chromium under `build/src`; the file was absent. This was harness sequencing, not a Helium compilation failure.
 - Terminal SHA is `a4e1df2a9336268168d4e6b29fcccac57e3e10b095952b91f8532749d11e3f13`; candidate status SHA is `7fce56ce2742e71dbaa1601465937536a0754620cb7ba0965d4fc84bfc1e5c31`.
 - Attempt-05 is sealed and will not be retried. Next: create attempt-06 with available system/Git/patch prechecks before the official build and Chromium `sdk_info.py` only after build/source materialization; literal `./build.sh arm64` remains unchanged. Attempt-06 does not yet exist or have a launch claim.
+
+## 2026-08-29T16:54:30.226405Z — attempt-06 created and launched
+
+- Root and independent reviews approved attempt-06. External approval SHA is `728586fc6e83177f9b4ec42d1006cae475f42d9d62fbaf6330b8105549c54e19`; the fresh Task2 receipt SHA is `d675c11b02802b590628d104548f755930486f52db108ac51d0cb7a64a3bd633`.
+- The 76/76 prefreeze tests passed. The repaired schema2 prebuild passed all Git/patch/Xcode/SDK probes.
+- The unchanged official `./build.sh arm64` is currently running and cloning Chromium `152.0.7977.64`. This is a launch checkpoint only: no success or promotion claim is made yet. Session id `84597` is process-local and is recorded here only as an operational locator, not as durable proof.

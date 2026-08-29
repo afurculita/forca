@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-29T16:39:25Z
+updated: 2026-08-29T16:54:30Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -92,8 +92,14 @@ Chromium under `build/src`, so the file was absent. This was harness sequencing,
 not a Helium compilation failure. Terminal SHA is
 `a4e1df2a9336268168d4e6b29fcccac57e3e10b095952b91f8532749d11e3f13`; candidate
 status SHA is `7fce56ce2742e71dbaa1601465937536a0754620cb7ba0965d4fc84bfc1e5c31`.
-Attempt-05 is sealed and will not be retried. Create attempt-06 with available
-system/Git/patch prechecks before the official build and Chromium `sdk_info.py`
-only after build/source materialization; literal `./build.sh arm64` remains
-unchanged. Do not claim attempt-06 exists or has launched. Foundation stays
-blocked until then.
+Attempt-05 is sealed and will not be retried. Attempt-06 was created and
+launched at `2026-08-29T16:54:30.226405Z` after root and independent reviews
+approved it, with external approval SHA
+`728586fc6e83177f9b4ec42d1006cae475f42d9d62fbaf6330b8105549c54e19` and fresh
+Task2 receipt SHA
+`d675c11b02802b590628d104548f755930486f52db108ac51d0cb7a64a3bd633`. The
+76/76 prefreeze tests passed, and the repaired schema2 prebuild passed all
+Git/patch/Xcode/SDK probes. The unchanged official `./build.sh arm64` is
+currently running and cloning Chromium `152.0.7977.64`; no success or
+promotion claim is made yet. Foundation stays blocked until the build and
+remaining evidence gates complete.
