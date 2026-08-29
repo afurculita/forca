@@ -5,7 +5,7 @@
  inline constexpr char kChromeUIProfilePickerUrl[] = "chrome://profile-picker/";
  inline constexpr char kHeliumSetupHost[] = "setup";
 -inline constexpr char kHeliumSetupURL[] = "chrome://setup";
-+inline constexpr char kDuntonPolicyHost[] = "policy";
++inline constexpr char kDuntonPolicyHost[] = "dunton-policy";
 +inline constexpr char kDuntonSupportHost[] = "support";
 +inline constexpr char kHeliumSetupURL[] = "dunton://setup";
  inline constexpr char kChromeUIHistorySyncOptinHost[] = "history-sync-optin";
@@ -22,6 +22,65 @@
  #if !BUILDFLAG(IS_ANDROID)
        kChromeUIWebUIToolbarHost,
  #endif
+--- a/content/renderer/render_thread_impl.cc
++++ b/content/renderer/render_thread_impl.cc
+@@ -158,6 +158,7 @@
+ #include "third_party/blink/public/platform/web_scoped_page_pauser.h"
+ #include "third_party/blink/public/platform/web_string.h"
+ #include "third_party/blink/public/platform/web_theme_engine.h"
++#include "third_party/blink/public/platform/web_url.h"
+ #include "third_party/blink/public/web/blink.h"
+ #include "third_party/blink/public/web/web_document.h"
+ #include "third_party/blink/public/web/web_frame.h"
+@@ -175,4 +176,5 @@
+ #include "ui/base/ui_base_switches_util.h"
+ #include "ui/display/display_switches.h"
+ #include "ui/native_theme/native_theme.h"
++#include "url/gurl.h"
+ #include "v8/include/v8-extension.h"
+@@ -891,8 +893,23 @@ void RenderThreadImpl::RegisterSchemes()
+   WebString helium_scheme(WebString::FromAscii(kHeliumUIScheme));
+   WebSecurityPolicy::RegisterURLSchemeAsDisplayIsolated(helium_scheme);
+   WebSecurityPolicy::RegisterURLSchemeAsNotAllowingJavascriptURLs(
+       helium_scheme);
+   WebSecurityPolicy::RegisterURLSchemeAsWebUI(helium_scheme);
+-
++
++  const auto add_dunton_policy_origin_access =
++      [](const char* source_origin, const char* destination_host) {
++        WebSecurityPolicy::AddOriginAccessAllowListEntry(
++            blink::WebURL(GURL(source_origin)),
++            WebString::FromAscii(content::kHeliumUIScheme),
++            WebString::FromAscii(destination_host), 0,
++            network::mojom::CorsDomainMatchMode::kDisallowSubdomains,
++            network::mojom::CorsPortMatchMode::kAllowOnlySpecifiedPort,
++            network::mojom::CorsOriginAccessMatchPriority::kDefaultPriority);
++      };
++  add_dunton_policy_origin_access("chrome://setup", "policy");
++  add_dunton_policy_origin_access("chrome://dunton-policy", "policy");
++  add_dunton_policy_origin_access("chrome://dunton-policy", "support");
++  add_dunton_policy_origin_access("chrome://support", "policy");
++
+   WebString chrome_untrusted_scheme(
+       WebString::FromAscii(kChromeUIUntrustedScheme));
+--- a/chrome/browser/ui/navigator/browser_navigator.cc
++++ b/chrome/browser/ui/navigator/browser_navigator.cc
+@@ -56,3 +56,4 @@
+ #include "components/captive_portal/core/buildflags.h"
+ #include "components/constrained_window/constrained_window_views.h"
++#include "components/helium_onboarding/native/dunton_policy_navigation.h"
+ #include "components/no_state_prefetch/browser/no_state_prefetch_manager.h"
+@@ -641,5 +642,9 @@
+-  if (params->url.scheme() == content::kHeliumUIScheme) {
++  if (dunton::IsDuntonReservedHostURL(params->url)) {
++    if (!dunton::IsDuntonPublicPolicyURL(params->url)) {
++      return nullptr;
++    }
++  } else if (params->url.scheme() == content::kHeliumUIScheme) {
+     GURL::Replacements replacements;
+     replacements.SetSchemeStr(content::kChromeUIScheme);
+     params->url = params->url.ReplaceComponents(replacements);
+   }
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -484,6 +484,8 @@
@@ -47,7 +106,7 @@
    }
 --- a/chrome/browser/ui/webui/onboarding/onboarding_page_ui.cc
 +++ b/chrome/browser/ui/webui/onboarding/onboarding_page_ui.cc
-@@ -1,49 +1,43 @@
+@@ -1,49 +1,63 @@
 -// Copyright 2025 The Helium Authors
 -// You can use, redistribute, and/or modify this source code under
 -// the terms of the GPL-3.0 license that can be found in the LICENSE file.
@@ -70,8 +129,26 @@
  #include "content/public/browser/web_contents.h"
 -#include "content/public/browser/web_ui_controller.h"
  #include "content/public/browser/web_ui_data_source.h"
++#include "services/network/public/mojom/content_security_policy.mojom.h"
  #include "ui/webui/webui_util.h"
++#include "url/gurl.h"
  
++namespace {
++
++void ApplyDuntonStaticContentSecurityPolicy(
++    content::WebUIDataSource* source) {
++  source->OverrideContentSecurityPolicy(
++      network::mojom::CSPDirectiveName::DefaultSrc, "default-src 'none';");
++  source->OverrideContentSecurityPolicy(
++      network::mojom::CSPDirectiveName::ConnectSrc, "connect-src 'none';");
++  source->OverrideContentSecurityPolicy(
++      network::mojom::CSPDirectiveName::FrameSrc, "frame-src 'none';");
++  source->OverrideContentSecurityPolicy(
++      network::mojom::CSPDirectiveName::ObjectSrc, "object-src 'none';");
++}
++
++}  // namespace
++
 -HeliumOnboardingPage::HeliumOnboardingPage(content::WebUI* web_ui)
 +DuntonOnboardingPage::DuntonOnboardingPage(content::WebUI* web_ui)
      : WebUIController(web_ui) {
@@ -87,6 +164,7 @@
 +      profile, chrome::kHeliumSetupHost);
    webui::SetupWebUIDataSource(source, kHeliumOnboardingGenerated,
                                IDR_HELIUM_ONBOARDING_INDEX_HTML);
++  ApplyDuntonStaticContentSecurityPolicy(source);
    source->AddLocalizedStrings(helium_onboarding::kLocalizedStrings);
    source->UseStringsJs();
 +  web_ui->AddMessageHandler(std::make_unique<DuntonOnboardingHandler>());
@@ -106,12 +184,13 @@
 -      std::make_unique<settings::DefaultBrowserHandler>());
 -  web_ui->AddMessageHandler(
 -      std::make_unique<settings::BraveImportDataHandler>());
-+DuntonPolicyPage::DuntonPolicyPage(content::WebUI* web_ui)
++DuntonPolicyPage::DuntonPolicyPage(content::WebUI* web_ui, const GURL& url)
 +    : WebUIController(web_ui) {
 +  Profile* profile = Profile::FromBrowserContext(
 +      web_ui->GetWebContents()->GetBrowserContext());
-+  const std::string host(web_ui->GetWebContents()->GetVisibleURL().host());
++  const std::string host(url.host());
 +  auto* source = content::WebUIDataSource::CreateAndAdd(profile, host);
++  ApplyDuntonStaticContentSecurityPolicy(source);
 +  source->AddResourcePath("privacy", IDR_DUNTON_POLICY_PRIVACY_HTML);
 +  source->AddResourcePath("terms", IDR_DUNTON_POLICY_TERMS_HTML);
 +  source->AddResourcePath("support", IDR_DUNTON_POLICY_SUPPORT_HTML);
@@ -132,11 +211,12 @@
  #ifndef CHROME_BROWSER_UI_WEBUI_ONBOARDING_ONBOARDING_PAGE_UI_H_
  #define CHROME_BROWSER_UI_WEBUI_ONBOARDING_ONBOARDING_PAGE_UI_H_
  
-@@ -9,23 +5,40 @@
+@@ -9,23 +5,41 @@
  #include "content/public/browser/web_ui_controller.h"
  #include "content/public/browser/webui_config.h"
  
 -class HeliumOnboardingPage;
++class GURL;
 +class DuntonOnboardingPage;
 +class DuntonPolicyPage;
  
@@ -177,7 +257,7 @@
 +
 +class DuntonPolicyPage : public content::WebUIController {
 + public:
-+  explicit DuntonPolicyPage(content::WebUI* web_ui);
++  DuntonPolicyPage(content::WebUI* web_ui, const GURL& url);
 +  ~DuntonPolicyPage() override;
  };
  
@@ -576,3 +656,60 @@
      "includes": [7510],
    },
    # END components/ section.
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1161,6 +1161,7 @@
+     "//components/headless/select_file_dialog",
+     "//components/heap_profiling/in_process",
+     "//components/heavy_ad_intervention",
++    "//components/helium_onboarding:policy_navigation",
+     "//components/history/content/browser",
+     "//components/history_clusters/core",
+     "//components/history_clusters/history_clusters_internals/webui",
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -265,4 +265,5 @@
+ #include "components/guest_view/browser/guest_view_base.h"
+ #include "components/guest_view/buildflags/buildflags.h"
+ #include "components/heap_profiling/in_process/heap_profiler_controller.h"
++#include "components/helium_onboarding/native/dunton_policy_navigation.h"
+ #include "components/keep_alive_registry/keep_alive_types.h"
+@@ -5160,5 +5161,8 @@
+ void ChromeContentBrowserClient::BrowserURLHandlerCreated(
+     BrowserURLHandler* handler) {
++  handler->AddHandlerPair(&dunton::RewriteDuntonPolicyURL,
++                          &dunton::ReverseDuntonPolicyURL);
++
+   // The group policy NTP URL handler must be registered before the other NTP
+   // URL handlers below. Also register it before the "parts" handlers, so the
+   // NTP policy takes precedence over extensions that override the NTP.
+--- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
++++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+@@ -52,6 +52,7 @@
+ #include "components/error_page/content/browser/net_error_auto_reloader.h"
+ #include "components/guest_view/buildflags/buildflags.h"
+ #include "components/history/content/browser/visited_link_navigation_throttle.h"
++#include "components/helium_onboarding/native/dunton_policy_navigation.h"
+ #include "components/lens/lens_features.h"
+ #include "components/offline_pages/buildflags/buildflags.h"
+ #include "components/omnibox/common/omnibox_features.h"
+@@ -299,6 +300,8 @@
+ #if BUILDFLAG(IS_ANDROID)
+   CrossDeviceSigninFlowNavigationThrottle::MaybeCreateAndAdd(registry);
+ #endif  // BUILDFLAG(IS_ANDROID)
+   }
+-
++
++  dunton::AddDuntonPolicyNavigationThrottle(registry);
++
+  DSEPrewarmNavigationThrottle::MaybeCreateAndAdd(registry);
+--- a/components/BUILD.gn
++++ b/components/BUILD.gn
+@@ -247,6 +247,7 @@
+     "//components/gcm_driver/crypto:unit_tests",
+     "//components/google/core/common:unit_tests",
+     "//components/heap_profiling/in_process:unit_tests",
++    "//components/helium_onboarding:unit_tests",
+     "//components/history/core/browser:unit_tests",
+     "//components/history/metrics:unit_tests",
+     "//components/image_fetcher/core:unit_tests",

@@ -110,3 +110,23 @@ identity remain fail-closed.
 57,098 on an obsolete `GURL` call; the retained output compiled and launched
 after the canonical repair, while the original evidence wrapper correctly
 refused to certify that manually repaired generated tree.
+
+## 2026-08-29 — Preserve prepared source for incremental resume
+
+**Supersedes**: the source-rematerialization part of the decision above.
+
+**Decision**: An authenticated resume keeps the initial attempt's prepared
+`build/src` tree and Ninja graph in place. It revalidates the checkpoint, fixed
+overlay inputs, retained graph/output, and exact macOS toolchain, then runs GN,
+Ninja, and packaging only. It does not retrieve Chromium, prune, reapply
+patches, rerun substitutions, or regenerate resources.
+
+Because the prepared tree is retained, resume requires the exact application
+input from the immediately preceding attempt. Advancing to a different input,
+even on the same baseline commits, requires a fresh preparation/build.
+
+**Reason**: A real retained-output trial proved that rematerializing
+byte-identical Chromium source changes hundreds of thousands of input
+timestamps. Ninja consequently scheduled 54,595 actions, making the retained
+objects practically useless. Keeping the owned prepared tree is Chromium's
+normal incremental-build model and limits retries to the genuinely dirty graph.

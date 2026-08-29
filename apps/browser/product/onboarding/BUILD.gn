@@ -13,3 +13,25 @@ grit("generated_resources") {
 source_set("localized_strings") {
   sources = [ "helium_onboarding_localized_strings.h" ]
 }
+
+source_set("policy_navigation") {
+  sources = [
+    "native/dunton_policy_navigation.cc",
+    "native/dunton_policy_navigation.h",
+  ]
+  deps = [
+    "//base",
+    "//content/public/browser",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "native/dunton_policy_navigation_unittest.cc" ]
+  deps = [
+    ":policy_navigation",
+    "//testing/gtest",
+    "//url",
+  ]
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, readFile, rmdir, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, mkdir, readFile, rm, rmdir, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import test from 'node:test';
@@ -111,6 +111,7 @@ test('ships a local, behavior-only onboarding surface and local policy pages', a
   const onboarding = await readFile(onboardingPath, 'utf8');
   const controller = await readFile(join(productDirectory, 'onboarding', 'onboarding.js'), 'utf8');
   const resources = await readFile(join(productDirectory, 'onboarding', 'resources.grd'), 'utf8');
+  const overlay = await readFile(join(productDirectory, 'patches', 'dunton', 'onboarding.patch'), 'utf8');
   const policies = {
     privacy: await readFile(join(productDirectory, 'policy', 'privacy.html'), 'utf8'),
     terms: await readFile(join(productDirectory, 'policy', 'terms.html'), 'utf8'),
@@ -130,6 +131,10 @@ test('ships a local, behavior-only onboarding surface and local policy pages', a
   assert.doesNotMatch(controls.join(' '), /\b(?:account|model|agent|import|telemetry|permission)\b/i);
   assert.match(resources, /^<grit latest_public_release="0" current_release="1">$/m);
   assert.doesNotMatch(resources, /output_all_resource_defines/);
+  assert.doesNotMatch(controller, /policyTargets|dunton:\/\/policy|dunton:\/\/support|preventDefault|location\.assign/);
+  assert.doesNotMatch(overlay, /\+.*AddResourcePath\("onboarding\.js"/);
+  assert.match(overlay, /^\+inline constexpr char kDuntonPolicyHost\[\] = "dunton-policy";$/m);
+  assert.doesNotMatch(overlay, /^\+inline constexpr char kDuntonPolicyHost\[\] = "policy";$/m);
   assert.match(resources, /<output filename="grit\/helium_onboarding_generated\.h" type="rc_header">\s*<emit emit_type="prepend"><\/emit>\s*<\/output>/);
   assert.deepEqual([...resources.matchAll(/<output filename="([^"]+)" type="([^"]+)"(?: \/>|>)/g)].map((match) => match.slice(1)), [
     ['grit/helium_onboarding_generated.h', 'rc_header'],
@@ -154,7 +159,7 @@ test('ships a local, behavior-only onboarding surface and local policy pages', a
     support: ['dunton://policy/privacy', 'dunton://policy/terms'],
   };
   for (const [name, page] of Object.entries(policies)) {
-    assert.doesNotMatch(page, /<script\b/i, name);
+    assert.equal((page.match(/<script\b/gi) ?? []).length, 0, name);
     assert.match(page, /Browse does not start an account, model, or agent, and does not send telemetry or request network consent\./, name);
     const links = [...page.matchAll(/\bhref="([^"]+)"/gi)].map((match) => match[1]);
     assert.deepEqual(links, expectedLinks[name], name);
@@ -163,6 +168,176 @@ test('ships a local, behavior-only onboarding surface and local policy pages', a
   for (const [name, source] of Object.entries({ onboarding, controller, ...policies })) {
     assertNoRemoteUrl(source, name);
   }
+});
+
+test('routes only canonical renderer main-frame policy navigations through native Chromium ownership', async () => {
+  const source = await readFile(join(productDirectory, 'onboarding', 'native', 'dunton_policy_navigation.cc'), 'utf8');
+  const header = await readFile(join(productDirectory, 'onboarding', 'native', 'dunton_policy_navigation.h'), 'utf8');
+  const unitTest = await readFile(join(productDirectory, 'onboarding', 'native', 'dunton_policy_navigation_unittest.cc'), 'utf8');
+  const captureSource = await readFile(join(productDirectory, 'capture-clean-install.mjs'), 'utf8');
+  const build = await readFile(join(productDirectory, 'onboarding', 'BUILD.gn'), 'utf8');
+  const overlay = await readFile(join(productDirectory, 'patches', 'dunton', 'onboarding.patch'), 'utf8');
+  const navigatorPatchStart = overlay.indexOf('--- a/chrome/browser/ui/navigator/browser_navigator.cc');
+  const navigatorPatchEnd = overlay.indexOf('\n--- a/', navigatorPatchStart + 1);
+  assert.notEqual(navigatorPatchStart, -1);
+  const navigatorPatch = overlay.slice(navigatorPatchStart, navigatorPatchEnd);
+  const routeTableStart = source.indexOf('kPolicyRoutes = {{');
+  const routeTableEnd = source.indexOf('}};', routeTableStart);
+  assert.notEqual(routeTableStart, -1);
+  assert.notEqual(routeTableEnd, -1);
+  const routeTable = source.slice(routeTableStart, routeTableEnd);
+  const routes = [...routeTable.matchAll(/\{"([^"]+)", "([^"]+)"\}/g)].map((match) => match.slice(1));
+  assert.equal(routes.length, 3);
+  assert.deepEqual(routes.map(([publicUrl]) => publicUrl), Object.values(product.policy));
+  assert.equal(new Set(routes.map(([publicUrl]) => publicUrl)).size, 3);
+  assert.equal(new Set(routes.map(([, internalUrl]) => internalUrl)).size, 3);
+  const policyHost = /^\+inline constexpr char kDuntonPolicyHost\[\] = "([^"]+)";$/m.exec(overlay)?.[1];
+  const supportHost = /^\+inline constexpr char kDuntonSupportHost\[\] = "([^"]+)";$/m.exec(overlay)?.[1];
+  for (const [publicUrl, internalUrl] of routes) {
+    const publicRoute = new URL(publicUrl);
+    const internalRoute = new URL(internalUrl);
+    assert.equal(internalRoute.protocol, 'chrome:');
+    assert.equal(internalRoute.hostname, publicRoute.hostname === 'support' ? supportHost : policyHost);
+    assert.equal(internalRoute.pathname, publicRoute.pathname || '/');
+    assert.equal(routes.filter(([candidate]) => candidate === publicUrl).length, 1);
+    assert.equal(routes.filter(([, candidate]) => candidate === internalUrl).length, 1);
+  }
+  const invalidRoute = (rawUrl, kind) => {
+    const url = new URL(rawUrl);
+    if (kind === 'unknown-path') url.pathname = `${url.pathname.replace(/\/$/, '')}/unknown`;
+    if (kind === 'query') url.search = '?unexpected=1';
+    if (kind === 'fragment') url.hash = '#unexpected';
+    return url.href;
+  };
+  const invalidInputs = routes.flatMap(([publicUrl, internalUrl]) =>
+    ['unknown-path', 'query', 'fragment'].flatMap((kind) => [
+      ['forward', kind, invalidRoute(publicUrl, kind)],
+      ['reverse', kind, invalidRoute(internalUrl, kind)],
+    ]),
+  );
+  assert.equal(invalidInputs.length, routes.length * 6);
+  for (const [direction, kind, candidate] of invalidInputs) {
+    const routeIndex = direction === 'forward' ? 0 : 1;
+    assert.equal(routes.some((route) => route[routeIndex] === candidate), false, `${direction} ${kind}: ${candidate}`);
+  }
+  assert.notEqual(new URL(product.policy.privacy).hostname, policyHost);
+  assert.notEqual(new URL(product.policy.terms).hostname, policyHost);
+  const functionBlock = (start, end) => {
+    const startIndex = source.indexOf(start);
+    const endIndex = source.indexOf(end, startIndex);
+    assert.notEqual(startIndex, -1);
+    assert.notEqual(endIndex, -1);
+    return source.slice(startIndex, endIndex);
+  };
+  const rewriteBlock = functionBlock('bool RewriteDuntonPolicyURL', 'bool ReverseDuntonPolicyURL');
+  const reverseBlock = functionBlock('bool ReverseDuntonPolicyURL', 'void AddDuntonPolicyNavigationThrottle');
+  const throttleBlock = functionBlock('void AddDuntonPolicyNavigationThrottle', '}  // namespace dunton');
+  const willStartBlock = functionBlock('ThrottleCheckResult WillStartRequest', 'const char* GetNameForLogging');
+  const reissueGateBlock = functionBlock('bool ShouldReissueDuntonPolicyNavigation', 'bool RewriteDuntonPolicyURL');
+  assert.deepEqual(
+    {
+      forward: /if \(\*url == GURL\(route\.public_url\)\) \{\s*\*url = GURL\(route\.internal_url\);\s*return true;/.test(rewriteBlock),
+      reverse: /if \(\*url == GURL\(route\.internal_url\)\) \{\s*\*url = GURL\(route\.public_url\);\s*return true;/.test(reverseBlock),
+    },
+    { forward: true, reverse: true },
+  );
+  assert.match(rewriteBlock, /}\s*return false;\s*}$/m);
+  assert.match(reverseBlock, /}\s*return false;\s*}$/m);
+  assert.match(header, /bool IsDuntonReservedHostURL\(const GURL& url\);/);
+  const reservedHostBlock = functionBlock('bool IsDuntonReservedHostURL', 'bool IsDuntonPublicPolicyURL');
+  assert.match(reservedHostBlock, /url\.SchemeIs\("dunton"\)/);
+  assert.match(reservedHostBlock, /url\.host\(\) == "policy"/);
+  assert.match(reservedHostBlock, /url\.host\(\) == "support"/);
+  assert.match(throttleBlock, /!IsDuntonReservedHostURL\(handle\.GetURL\(\)\)/);
+  assert.doesNotMatch(throttleBlock, /IsRendererInitiated|IsInPrimaryMainFrame|IsDuntonPublicPolicyURL/);
+  const edgeTableStart = source.indexOf('kPolicyNavigationEdges = {{');
+  const edgeTableEnd = source.indexOf('}};', edgeTableStart);
+  assert.notEqual(edgeTableStart, -1);
+  assert.notEqual(edgeTableEnd, -1);
+  const browserEdges = [...source.slice(edgeTableStart, edgeTableEnd).matchAll(/\{"([^"]+)", "([^"]+)"\}/g)].map((match) => match.slice(1));
+  assert.deepEqual(browserEdges, [
+    ['chrome://setup', 'policy'],
+    ['chrome://dunton-policy', 'policy'],
+    ['chrome://dunton-policy', 'support'],
+    ['chrome://support', 'policy'],
+  ]);
+  assert.match(reissueGateBlock, /is_renderer_initiated &&\s*is_in_primary_main_frame &&\s*has_user_gesture &&\s*initiator_origin &&\s*!initiator_origin->opaque\(\)/);
+  assert.match(reissueGateBlock, /\*initiator_origin == url::Origin::Create\(GURL\(edge\.source_origin\)\)/);
+  assert.match(reissueGateBlock, /url\.host\(\) == edge\.destination_host/);
+  assert.match(willStartBlock, /ShouldReissueDuntonPolicyNavigation\(\s*handle\.GetURL\(\), handle\.IsRendererInitiated\(\),\s*handle\.IsInPrimaryMainFrame\(\), handle\.HasUserGesture\(\),/);
+  assert.match(willStartBlock, /handle\.GetInitiatorOrigin\(\)/);
+  assert.match(willStartBlock, /if \(ShouldReissueDuntonPolicyNavigation\([\s\S]*web_contents->OpenURL\([\s\S]*}\s*return content::NavigationThrottle::CANCEL_AND_IGNORE;/);
+  assert.match(unitTest, /UnownedOriginAndGestureRejected/);
+  assert.match(unitTest, /OwnedOriginsRequireGesture/);
+  assert.match(unitTest, /MissingAndOpaqueInitiatorsRejected/);
+  assert.match(unitTest, /AllowedNavigationEdgesAccepted/);
+  assert.match(unitTest, /ForbiddenNavigationEdgesRejected/);
+  assert.match(unitTest, /ReservedHostsIncludeEveryMalformedRemainder/);
+  assert.match(build, /source_set\("unit_tests"\)[\s\S]*dunton_policy_navigation_unittest\.cc[\s\S]*:policy_navigation[\s\S]*\/\/testing\/gtest/);
+  assert.match(overlay, /\/\/components\/helium_onboarding:unit_tests/);
+  const policyCaptureBlock = captureSource.slice(captureSource.indexOf('export async function capturePolicyPages'), captureSource.indexOf('function waitExit'));
+  assert.match(policyCaptureBlock, /Input\.dispatchMouseEvent/);
+  assert.doesNotMatch(policyCaptureBlock, /\.click\(\)/);
+  assert.match(captureSource, /blocked_policy_navigation/);
+  assert.match(captureSource, /https:\/\/example\.com\/[\s\S]*dunton:\/\/policy\/privacy/);
+  assert.match(captureSource, /export async function captureSetupRequestIsolation/);
+  assert.match(captureSource, /Runtime\.evaluate[\s\S]*awaitPromise: true/);
+  assert.match(captureSource, /fetch\(target,/);
+  assert.match(captureSource, /new XMLHttpRequest\(\)/);
+  assert.match(captureSource, /new Audio\(\)/);
+  assert.match(captureSource, /media\.load\(\)/);
+  assert.match(captureSource, /securitypolicyviolation/);
+  assert.match(captureSource, /blockedURI/);
+  assert.match(captureSource, /effectiveDirective/);
+  assert.match(captureSource, /violatedDirective/);
+  assert.match(captureSource, /setTimeout/);
+  assert.match(captureSource, /capture-setup-request-isolation-failed/);
+  assert.match(captureSource, /local-policy-pages\.json[\s\S]*setup_request_isolation/);
+  assert.match(willStartBlock, /OpenURLParams::FromNavigationHandle\(&handle\)/);
+  assert.match(source, /params\.is_renderer_initiated = false/);
+  assert.match(source, /SequencedTaskRunner::GetCurrentDefault\(\)->PostTask/);
+  assert.match(source, /web_contents->OpenURL\(\s*params, \/\*navigation_handle_callback=\*\/\{\}\)/);
+  assert.match(source, /return content::NavigationThrottle::CANCEL_AND_IGNORE/);
+  assert.match(header, /RewriteDuntonPolicyURL/);
+  assert.match(header, /ReverseDuntonPolicyURL/);
+  assert.match(overlay, /DuntonPolicyPage::DuntonPolicyPage\(content::WebUI\* web_ui,[\s+]*const GURL& url\)/);
+  assert.match(overlay, /CSPDirectiveName::ConnectSrc,\s*"connect-src 'none';"/);
+  assert.match(overlay, /CSPDirectiveName::DefaultSrc,\s*"default-src 'none';"/);
+  assert.doesNotMatch(overlay, /CSPDirectiveName::MediaSrc/);
+  assert.match(overlay, /SetupWebUIDataSource\([\s\S]*ApplyDuntonStaticContentSecurityPolicy\(source\)/);
+  assert.match(overlay, /CSPDirectiveName::FrameSrc,\s*"frame-src 'none';"/);
+  assert.match(overlay, /CSPDirectiveName::ObjectSrc,\s*"object-src 'none';"/);
+  assert.equal((overlay.match(/ApplyDuntonStaticContentSecurityPolicy\(source\);/g) ?? []).length, 2);
+  assert.match(overlay, /const std::string host\(url\.host\(\)\)/);
+  assert.doesNotMatch(overlay, /GetVisibleURL\(\)\.host\(\)/);
+  assert.match(build, /source_set\("policy_navigation"\)/);
+  assert.match(build, /"native\/dunton_policy_navigation\.cc"/);
+  assert.match(overlay, /AddHandlerPair\(&dunton::RewriteDuntonPolicyURL,[\s+]*&dunton::ReverseDuntonPolicyURL\)/);
+  assert.match(overlay, /dunton::AddDuntonPolicyNavigationThrottle\(registry\)/);
+  assert.doesNotMatch(overlay, /params->url\.host\(\) == "policy"/);
+  assert.match(navigatorPatch, /IsDuntonReservedHostURL\(params->url\)/);
+  assert.match(navigatorPatch, /!dunton::IsDuntonPublicPolicyURL\(params->url\)[\s\S]*return nullptr;/);
+  assert.match(navigatorPatch, /else if \(params->url\.scheme\(\) == content::kHeliumUIScheme\)[\s\S]*ReplaceComponents/);
+  const rendererPatchStart = overlay.indexOf('--- a/content/renderer/render_thread_impl.cc');
+  const rendererPatchEnd = overlay.indexOf('\n--- a/', rendererPatchStart + 1);
+  assert.notEqual(rendererPatchStart, -1);
+  const rendererPatch = overlay.slice(rendererPatchStart, rendererPatchEnd === -1 ? undefined : rendererPatchEnd);
+  const originAccessEdges = [...rendererPatch.matchAll(/^\+  add_dunton_policy_origin_access\("([^"]+)", "([^"]+)"\);$/gm)].map((match) => match.slice(1));
+  assert.deepEqual(originAccessEdges, [
+    ['chrome://setup', 'policy'],
+    ['chrome://dunton-policy', 'policy'],
+    ['chrome://dunton-policy', 'support'],
+    ['chrome://support', 'policy'],
+  ]);
+  assert.equal((rendererPatch.match(/AddOriginAccessAllowListEntry\(/g) ?? []).length, 1);
+  assert.match(rendererPatch, /^   WebSecurityPolicy::RegisterURLSchemeAsDisplayIsolated\(helium_scheme\);$/m);
+  assert.doesNotMatch(rendererPatch, /^-.*RegisterURLSchemeAsDisplayIsolated\(helium_scheme\)/m);
+  assert.match(rendererPatch, /WebString::FromAscii\(content::kHeliumUIScheme\)/);
+  assert.match(rendererPatch, /WebString::FromAscii\(destination_host\), 0,/);
+  assert.match(rendererPatch, /CorsDomainMatchMode::kDisallowSubdomains/);
+  assert.match(rendererPatch, /CorsPortMatchMode::kAllowOnlySpecifiedPort/);
+  assert.match(rendererPatch, /CorsOriginAccessMatchPriority::kDefaultPriority/);
+  assert.doesNotMatch(rendererPatch, /kAllowSubdomains|kAllowAnyPort|destination_host\), [1-9]|"\*"/);
 });
 
 test('fails closed for an incomplete evidence packet with sorted blockers', async () => {
@@ -241,7 +416,7 @@ test('records only exact facts from a closed human onboarding review input', asy
   assert.deepEqual(JSON.parse(await readFile(fixture.outputPath, 'utf8')), output);
 });
 
-test('accepts only a complete byte-bound packet and preserves the signing block', async () => {
+test('accepts a complete production-shaped bundle/toolchain packet and preserves the signing block', async () => {
   const fixture = await createEvidenceFixture();
   const pass = await validateFixture(fixture);
   assert.deepEqual(pass, {
@@ -263,6 +438,13 @@ test('accepts only a complete byte-bound packet and preserves the signing block'
   ]);
   assert.deepEqual(JSON.parse(cli.stdout), pass);
 });
+
+test('rejects missing, tampered, non-owner-only, and cross-unbound toolchain evidence',async()=>{for(const [name,mutate] of [
+  ['missing',async(f)=>rm(join(f.external,'build-toolchain.json'))],
+  ['tampered',async(f)=>writeFile(join(f.external,'build-toolchain.json'),`${await readFile(join(f.external,'build-toolchain.json'),'utf8')} `)],
+  ['mode',async(f)=>chmod(join(f.external,'build-toolchain.json'),0o644)],
+  ['cross-binding',async(f)=>{const identity=JSON.parse(await readFile(f.paths.identity));identity.toolchain_evidence.sha256='0'.repeat(64);await writeFile(f.paths.identity,`${JSON.stringify(identity)}\n`);f.packet.identityAuditReceipt=await receiptReference(f.paths.identity);}],
+]){const f=await createEvidenceFixture();await mutate(f);const result=await validateFixture(f);assert.ok(result.blockers.some((blocker)=>blocker.includes('toolchain')||blocker==='identity-audit-receipt-tampered'),name);}});
 
 test('CLI rejects a tampered canonical mark under the selected product directory', async () => {
   const fixture = await createEvidenceFixture();
@@ -645,22 +827,28 @@ async function createEvidenceFixture({ recordReview = true, installContracts = t
     await mkdir(resolve(mark, '..'), { recursive: true });
     await writeFile(mark, await readFile(resolve(productDirectory, '../../../docs/design-system/assets/brand/mark-dunton.svg')));
   }
-  const executablePath = join(external, 'Dunton');
+  const executablePath = join(external, 'Dunton.app', 'Contents', 'MacOS', 'Dunton');
+  const toolchainPath = join(external, 'build-toolchain.json');
   const appTreePath = join(external, 'app-tree-manifest.json');
   const netlogPath = join(external, 'initial-netlog.json');
   const relaunchNetlogPath = join(external, 'relaunch-netlog.json');
   const rawEventPath = join(external, 'revocation-event.json');
   const revocationEvent = { type: 7, source: { type: 10, id: 1 }, params: { url: 'https://ocsp.example.test/' } };
-  const constants = { logEventTypes: { 1: 'URL_REQUEST_START_JOB', 2: 'DEPENDENCY', 3: 'HOST_RESOLVER_IMPL_JOB', 4: 'DNS_TRANSACTION_QUERY', 5: 'TCP_CONNECT', 6: 'UDP_CONNECT', 7: 'OCSP_REQUEST' }, logSourceType: { 10: 'URL_REQUEST', 11: 'HTTP_STREAM_JOB', 12: 'HOST_RESOLVER_IMPL_JOB', 13: 'DNS_TRANSACTION', 14: 'SSL_CONNECT_JOB', 15: 'TCP_SOCKET', 16: 'UDP_SOCKET' } };
+  const constants = { logEventTypes: { 1: 'URL_REQUEST_START_JOB', 2: 'DEPENDENCY', 3: 'HOST_RESOLVER_IMPL_JOB', 4: 'DNS_TRANSACTION_QUERY', 5: 'TCP_CONNECT', 6: 'UDP_CONNECT', 7: 'OCSP_REQUEST', 13: 'HOST_RESOLVER_MANAGER_REQUEST', 14: 'HOST_RESOLVER_MANAGER_CACHE_HIT', 15: 'TRANSPORT_CONNECT_JOB_CONNECT_ATTEMPT', 16: 'TCP_CONNECT_ATTEMPT', 18: 'HTTP_STREAM_REQUEST_BOUND_TO_JOB', 19: 'SOCKET_POOL_BOUND_TO_CONNECT_JOB' }, logSourceType: { 10: 'URL_REQUEST', 11: 'HTTP_STREAM_JOB', 12: 'HOST_RESOLVER_IMPL_JOB', 13: 'DNS_TRANSACTION', 14: 'SSL_CONNECT_JOB', 16: 'UDP_SOCKET', 19: 'SOCKET' } };
   const retainedNetlog = { constants, events: [revocationEvent] };
   const s = (type) => ({ type, id: type });
-  const relaunchRetainedNetlog = { constants, events: [{ type: 1, source: s(10), params: { url: 'https://example.com/' } }, { type: 2, source: s(10), params: { source_dependency: s(11) } }, { type: 2, source: s(11), params: { source_dependency: s(12) } }, { type: 3, source: s(12), params: { host: 'https://example.com', results: [{ endpoints: [{ address: '93.184.216.34:443' }] }], source_dependency: s(13) } }, { type: 4, source: s(13), params: { hostname: 'example.com', source_dependency: s(16) } }, { type: 6, source: s(16), params: { address: '192.0.2.53:53' } }, { type: 2, source: s(11), params: { source_dependency: s(14) } }, { type: 5, source: s(14), params: { address: '93.184.216.34:443', source_dependency: s(15) } }] };
+  const relaunchRetainedNetlog = { constants, events: [{ type: 1, source: s(10), params: { url: 'https://example.com/' } }, { type: 18, source: s(10), params: { source_dependency: s(11) } }, { type: 2, source: s(11), params: { source_dependency: s(12) } }, { type: 3, source: s(12), params: { host: 'https://example.com', source_dependency: s(13) } }, { type: 4, source: s(13), params: { hostname: 'example.com', source_dependency: s(16) } }, { type: 6, source: s(16), params: { address: '192.0.2.53:53' } }, { type: 19, source: s(11), params: { source_dependency: s(14) } }, { type: 13, source: s(14), params: { host: 'https://example.com' } }, { type: 14, source: s(14), params: { results: { ip_endpoints: [{ endpoint_address: '93.184.216.34', endpoint_port: 0 }] } } }, { type: 15, source: s(14), params: { address: '93.184.216.34:443', source_dependency: s(19) } }, { type: 16, source: s(19), params: { address: '93.184.216.34:443' } }, { type: 5, source: s(19), params: { local_address: '192.0.2.2:55108', remote_address: '93.184.216.34:443' } }] };
+  const relaunchRows = analyzeNetLog(relaunchRetainedNetlog, 'same-profile-relaunch');
+  assert.deepEqual(relaunchRows.map(({ destination, classification }) => [destination, classification]), [['https://example.com/', 'user-navigation'], ['udp://192.0.2.53:53', 'user-navigation'], ['tcp://93.184.216.34:443', 'user-navigation']]);
+  await mkdir(join(external, 'Dunton.app', 'Contents', 'MacOS'),{recursive:true});
   await writeFile(executablePath, 'Dunton executable\n');
+  await writeFile(toolchainPath,'{"actool_path":"/Applications/Xcode.app/Contents/Developer/usr/bin/actool","mac_deployment_target":"12.0","macos_sdk_version":"26.6","schema":"dunton-browser-toolchain-evidence/v1","xcodebuild_version":"Xcode 26.6\\nBuild version 17G86"}\n');await chmod(toolchainPath,0o600);
   await writeFile(appTreePath, '{"Dunton":"binary hash"}\n');
   await writeFile(netlogPath, `${JSON.stringify(retainedNetlog)}\n`);
   await writeFile(relaunchNetlogPath, `${JSON.stringify(relaunchRetainedNetlog)}\n`);
   await writeFile(rawEventPath, canonicalJson(revocationEvent));
   const executable = await receiptReference(executablePath);
+  const toolchainEvidence = await receiptReference(toolchainPath);
   const appTreeManifest = await receiptReference(appTreePath);
   const netlog = await receiptReference(netlogPath);
   const relaunchNetlog = await receiptReference(relaunchNetlogPath);
@@ -673,6 +861,7 @@ async function createEvidenceFixture({ recordReview = true, installContracts = t
     network_allowlist_contract_semantic_sha256: hash(canonicalJson(networkAllowlist)),
     patch_set_sha256: '2'.repeat(64),
     asset_set_sha256: '3'.repeat(64),
+    toolchain_evidence: toolchainEvidence,
     executable,
     app_tree_manifest: appTreeManifest,
   };
@@ -726,7 +915,7 @@ async function createEvidenceFixture({ recordReview = true, installContracts = t
     executable,
     app_tree_manifest: appTreeManifest,
     phase_netlog_sha256: { initial: netlog.sha256, 'same-profile-relaunch': relaunchNetlog.sha256 },
-    destinations: await Promise.all([...analyzeNetLog(retainedNetlog, 'initial'), ...analyzeNetLog(relaunchRetainedNetlog, 'same-profile-relaunch')].map(async (row, index) => { const sidecarPath = index === 0 ? rawEventPath : join(external, `network-event-${index}.json`); if (index !== 0) await writeFile(sidecarPath, row.canonical_event); const reference = index === 0 ? rawEvent : await receiptReference(sidecarPath); const { event, canonical_event, event_index, ...facts } = row; return { ...facts, raw_event: reference, raw_event_sha256: reference.sha256 }; })),
+    destinations: await Promise.all([...analyzeNetLog(retainedNetlog, 'initial'), ...relaunchRows].map(async (row, index) => { const sidecarPath = index === 0 ? rawEventPath : join(external, `network-event-${index}.json`); if (index !== 0) await writeFile(sidecarPath, row.canonical_event); const reference = index === 0 ? rawEvent : await receiptReference(sidecarPath); const { event, canonical_event, event_index, ...facts } = row; return { ...facts, raw_event: reference, raw_event_sha256: reference.sha256 }; })),
     us28_status: 'pass',
     assertions: [{ id: 'network', status: 'pass' }],
   })}\n`);

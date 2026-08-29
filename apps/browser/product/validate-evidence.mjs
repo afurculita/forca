@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { lstat, readFile, realpath, writeFile } from 'node:fs/promises';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { analyzeNetLog } from './netlog-analyzer.mjs';
 
 const MEBIBYTE = 1024 * 1024;
@@ -202,6 +202,13 @@ function exactNested(value, keys, expected, label, errors) {
   if (!deepEqual(value, expected)) errors.push(`${label}-invalid`);
 }
 
+function expectedToolchainPath(executablePath) {
+  if (typeof executablePath !== 'string' || basename(executablePath) !== 'Dunton') return undefined;
+  const macos = dirname(executablePath), contents = dirname(macos), bundle = dirname(contents);
+  if (basename(macos) !== 'MacOS' || basename(contents) !== 'Contents' || basename(bundle) !== 'Dunton.app') return undefined;
+  return join(dirname(bundle), 'build-toolchain.json');
+}
+
 function validateAssertion(value, id, label, errors) {
   if (!Array.isArray(value) || value.length !== 1 || !closed(value[0], ['id', 'status'], `${label}-assertion`, errors) || value[0]?.id !== id) errors.push(`${label}-assertion-missing`);
   else if (value[0].status !== 'pass') errors.push(`${label}-assertion-not-pass`);
@@ -210,7 +217,7 @@ function validateAssertion(value, id, label, errors) {
 async function validateApplicationOrIdentity(name, receipt, applicationHash, contractHashes, packet, context, errors) {
   if (!receipt) return;
   const before = errors.length;
-  const keys = ['schema', 'baseline', 'post_overlay_source_tree_sha256', 'product_contract_semantic_sha256', 'onboarding_contract_semantic_sha256', 'network_allowlist_contract_semantic_sha256', 'patch_set_sha256', 'asset_set_sha256', 'executable', 'app_tree_manifest', 'assertions'];
+  const keys = ['schema', 'baseline', 'post_overlay_source_tree_sha256', 'product_contract_semantic_sha256', 'onboarding_contract_semantic_sha256', 'network_allowlist_contract_semantic_sha256', 'patch_set_sha256', 'asset_set_sha256', 'toolchain_evidence', 'executable', 'app_tree_manifest', 'assertions'];
   if (name === 'application') keys.push('application_input_bytes', 'application_input_bytes_sha256');
   if (name === 'identity-audit') keys.push('application_receipt_bytes_sha256', 'plist', 'profile', 'strings', 'policy', 'cleanup', 'signing');
   if (!closed(receipt.value, keys, `${name}-receipt`, errors)) {
@@ -225,6 +232,9 @@ async function validateApplicationOrIdentity(name, receipt, applicationHash, con
   for (const [key, expected] of Object.entries(contractHashes)) if (value[key] !== expected) errors.push(`${name}-receipt-${key}-mismatch`);
   await checkedRawReference(value.executable, `${name}-executable`, packet, context, errors);
   await checkedRawReference(value.app_tree_manifest, `${name}-app-tree-manifest`, packet, context, errors);
+  const toolchainFile=await checkedRawReference(value.toolchain_evidence,`${name}-toolchain-evidence`,packet,context,errors);
+  if(value.toolchain_evidence?.path!==expectedToolchainPath(value.executable?.path))errors.push(`${name}-toolchain-evidence-path-invalid`);
+  if(toolchainFile){if(((await lstat(value.toolchain_evidence.path)).mode&0o777)!==0o600)errors.push(`${name}-toolchain-evidence-mode-invalid`);let evidence;try{evidence=JSON.parse(toolchainFile.raw);}catch{errors.push(`${name}-toolchain-evidence-invalid`);}if(evidence){const evidenceKeys=['actool_path','mac_deployment_target','macos_sdk_version','schema','xcodebuild_version'];if(!toolchainFile.raw.equals(Buffer.from(`${canonicalJson(evidence)}\n`)))errors.push(`${name}-toolchain-evidence-bytes-invalid`);if(closed(evidence,evidenceKeys,`${name}-toolchain-evidence-payload`,errors)&&(evidence.schema!=='dunton-browser-toolchain-evidence/v1'||typeof evidence.xcodebuild_version!=='string'||!evidence.xcodebuild_version.trim()||evidence.xcodebuild_version.includes('\0')||typeof evidence.actool_path!=='string'||!evidence.actool_path.startsWith('/')||!/^\d+(?:\.\d+){1,2}$/.test(evidence.macos_sdk_version)||!/^\d+(?:\.\d+){1,2}$/.test(evidence.mac_deployment_target)))errors.push(`${name}-toolchain-evidence-invalid`);}}
   validateAssertion(value.assertions, name, name, errors);
   if (name === 'identity-audit') {
     if (value.application_receipt_bytes_sha256 !== applicationHash) errors.push('identity-audit-application-receipt-bytes-mismatch');
@@ -445,7 +455,7 @@ function validateCrossBindings(references, errors) {
   const application = references.application?.value;
   const identity = references['identity-audit']?.value;
   if (application && identity) {
-    for (const key of ['baseline', 'post_overlay_source_tree_sha256', 'product_contract_semantic_sha256', 'onboarding_contract_semantic_sha256', 'network_allowlist_contract_semantic_sha256', 'patch_set_sha256', 'asset_set_sha256']) if (!deepEqual(application[key], identity[key])) errors.push('identity-audit-receipt-tampered');
+    for (const key of ['baseline', 'post_overlay_source_tree_sha256', 'product_contract_semantic_sha256', 'onboarding_contract_semantic_sha256', 'network_allowlist_contract_semantic_sha256', 'patch_set_sha256', 'asset_set_sha256', 'toolchain_evidence']) if (!deepEqual(application[key], identity[key])) errors.push('identity-audit-receipt-tampered');
   }
   for (const name of ['identity-audit', 'capture', 'network']) {
     const value = references[name]?.value;

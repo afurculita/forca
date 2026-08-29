@@ -1,8 +1,97 @@
 diff --git a/build.sh b/build.sh
-index 418d4fe..8cb4513 100755
+index 418d4fe..d0b60b2 100755
 --- a/build.sh
 +++ b/build.sh
-@@ -40,6 +40,9 @@ python3 "$_main_repo/utils/prune_binaries.py" "$_src_dir" "$_main_repo/pruning.l
+@@ -24,6 +24,79 @@ _arch=${1:-arm64}
+ # Add local clang and build tools to PATH
+ # export PATH="$PATH:$_src_dir/third_party/llvm-build/Release+Asserts/bin"
+ 
++toolchain_tmp=""
++cleanup_toolchain() {
++  if [ -n "$toolchain_tmp" ]; then
++    rm -f "$toolchain_tmp"
++  fi
++}
++capture_toolchain() {
++  : "${DUNTON_TOOLCHAIN_EVIDENCE:?}"
++  toolchain_source="$_src_dir/build/config/mac/mac_sdk.gni"
++  if [ ! -f "$toolchain_source" ]; then
++    echo "error: missing macOS SDK configuration: $toolchain_source" >&2
++    exit 1
++  fi
++  if $resume; then
++    if [ ! -f "$DUNTON_TOOLCHAIN_EVIDENCE" ] || [ -L "$DUNTON_TOOLCHAIN_EVIDENCE" ]; then
++      echo "error: authenticated toolchain evidence is missing" >&2
++      exit 1
++    fi
++  elif [ -e "$DUNTON_TOOLCHAIN_EVIDENCE" ] || [ -L "$DUNTON_TOOLCHAIN_EVIDENCE" ]; then
++    echo "error: toolchain evidence already exists" >&2
++    exit 1
++  fi
++  toolchain_tmp="$(mktemp "${DUNTON_TOOLCHAIN_EVIDENCE}.tmp.XXXXXX")"
++  trap cleanup_toolchain EXIT
++  xcodebuild_version="$(xcodebuild -version)"
++  macos_sdk_version="$(xcrun --sdk macosx --show-sdk-version)"
++  actool_path="$(xcrun --find actool)"
++  deployment_target="$(awk -F'"' '/^[[:space:]]*mac_deployment_target[[:space:]]*=/ { print $2; exit }' "$toolchain_source")"
++  if [ -z "$xcodebuild_version" ] || [ -z "$macos_sdk_version" ] || [ -z "$actool_path" ] || [ -z "$deployment_target" ]; then
++    echo "error: incomplete macOS toolchain evidence" >&2
++    exit 1
++  fi
++  if [ ! -x "$actool_path" ]; then
++    echo "error: actool is not executable: $actool_path" >&2
++    exit 1
++  fi
++  python3 - "$toolchain_tmp" "$xcodebuild_version" "$macos_sdk_version" "$actool_path" "$deployment_target" <<'PY'
++import json
++import sys
++path, xcodebuild_version, macos_sdk_version, actool_path, deployment_target = sys.argv[1:]
++value = {"actool_path": actool_path, "mac_deployment_target": deployment_target, "macos_sdk_version": macos_sdk_version, "schema": "dunton-browser-toolchain-evidence/v1", "xcodebuild_version": xcodebuild_version}
++with open(path, "w", encoding="utf-8", newline="\n") as output:
++    json.dump(value, output, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
++    output.write("\n")
++PY
++  chmod 600 "$toolchain_tmp"
++  if $resume; then
++    if ! cmp -s "$toolchain_tmp" "$DUNTON_TOOLCHAIN_EVIDENCE"; then
++      echo "error: macOS toolchain changed since the failed build" >&2
++      exit 1
++    fi
++  else
++    ln "$toolchain_tmp" "$DUNTON_TOOLCHAIN_EVIDENCE"
++  fi
++  rm "$toolchain_tmp"
++  toolchain_tmp=""
++  trap - EXIT
++}
++
++resume=false
++if [ "${DUNTON_BUILD_RESUME:-0}" = 1 ]; then
++  resume=true
++  if [ ! -x "$_src_dir/out/Default/gn" ] || [ ! -f "$_src_dir/out/Default/build.ninja" ]; then
++    echo "error: authenticated incremental build graph is missing" >&2
++    exit 1
++  fi
++  capture_toolchain
++  cd "$_src_dir"
++  ./out/Default/gn gen out/Default --fail-on-unused-args
++  ninja -C out/Default chrome chromedriver
++  "$_root_dir/sign_and_package_app.sh"
++  exit 0
++fi
+ rm -rf "$_src_dir/out" || true
+ mkdir -p "$_download_cache"
+ 
+@@ -32,14 +105,16 @@ if $clone; then
+ else
+   "$_root_dir/retrieve_and_unpack_resource.sh" -d -g $_arch
+ fi
+-
+-mkdir -p "$_src_dir/out/Default"
++capture_toolchain
+ 
+ python3 "$_main_repo/utils/prune_binaries.py" "$_src_dir" "$_main_repo/pruning.list"
+ "$_root_dir/retrieve_and_unpack_resource.sh" -t
  "$_root_dir/devutils/setup_dawn_go.sh" \
      "$_src_dir" "$_depot_tools_dir" "$_arch"
  
@@ -12,6 +101,15 @@ index 418d4fe..8cb4513 100755
  # Apply patches, substitutions and translations
  python3 "$_main_repo/utils/patches.py" apply "$_src_dir" "$_main_repo/patches" "$_root_dir/patches"
  python3 "$_main_repo/utils/domain_substitution.py" apply -r "$_main_repo/domain_regex.list" -f "$_main_repo/domain_substitution.list" "$_src_dir"
+@@ -56,6 +131,8 @@ python3 "$_main_repo/utils/generate_resources.py" "$_main_repo/resources/generat
+ python3 "$_main_repo/utils/replace_resources.py" "$_root_dir/resources/platform_resources.txt" "$_root_dir/resources" "$_src_dir"
+ python3 "$_main_repo/utils/replace_resources.py" "$_main_repo/resources/helium_resources.txt" "$_main_repo/resources" "$_src_dir"
+ 
++mkdir -p "$_src_dir/out/Default"
++
+ # Set build flags
+ cat "$_main_repo/flags.gn" "$_root_dir/flags.macos.gn" > "$_src_dir/out/Default/args.gn"
+ 
 diff --git a/resources/dmg.json b/resources/dmg.json
 index c8eaa44..589b515 100644
 --- a/resources/dmg.json
@@ -31,7 +129,7 @@ index c8eaa44..589b515 100644
      ],
  
 diff --git a/resources/generate_icons.sh b/resources/generate_icons.sh
-index 28ff587..6dc27dd 100755
+index 28ff587..fd303d7 100755
 --- a/resources/generate_icons.sh
 +++ b/resources/generate_icons.sh
 @@ -1,27 +1,18 @@
@@ -98,9 +196,10 @@ index 28ff587..6dc27dd 100755
  
  generate_iconset "${_platform_resources}/assets/legacy.png" \
      "${_platform_resources}/generated/Assets.xcassets/AppIcon.appiconset" \
-@@ -69,3 +59,37 @@ cp -R "${_platform_resources}/generated" "${_root_dir}/build/src/chrome/app/them
--
-+
+@@ -67,5 +57,39 @@ rm -rf "${_root_dir}/build/src/chrome/app/theme/chromium/mac"
+ 
+ cp -R "${_platform_resources}/generated" "${_root_dir}/build/src/chrome/app/theme/chromium/mac"
+ 
 -python3 "${_root_dir}/build/src/tools/mac/icons/compile_car.py" --verbose \
 -    "${_root_dir}/build/src/chrome/app/theme/chromium/mac/Assets.xcassets"
 +min_deployment_target=$(awk -F'"' '/^[[:space:]]*mac_deployment_target[[:space:]]*=/ { print $2; exit }' \
@@ -139,7 +238,6 @@ index 28ff587..6dc27dd 100755
 +sips -z 1024 1024 "${_platform_resources}/assets/legacy.png" --out "$compatibility_iconset/icon_512x512@2x.png"
 +iconutil -c icns "$compatibility_iconset" -o "${_platform_resources}/assets/app.icns"
 +test -s "${_platform_resources}/assets/Assets.car"
-+test -s "${_platform_resources}/assets/app.icns"
 diff --git a/sign_and_package_app.sh b/sign_and_package_app.sh
 index f96931c..1d09003 100755
 --- a/sign_and_package_app.sh

@@ -7,13 +7,13 @@ function closeOnboarding() {
   chrome.send('setDuntonOnboardingState', [pendingOnboardingState]);
 }
 
-document.querySelector('[data-onboarding-action="start-browsing"]').addEventListener('click', () => {
+document.querySelector('[data-onboarding-action="start-browsing"]')?.addEventListener('click', () => {
   pendingOnboardingState = 'complete';
   localStorage.setItem('dunton.onboarding.state', 'complete');
   closeOnboarding();
 });
 
-document.querySelector('[data-onboarding-action="dismiss"]').addEventListener('click', () => {
+document.querySelector('[data-onboarding-action="dismiss"]')?.addEventListener('click', () => {
   pendingOnboardingState = 'dismissed';
   localStorage.setItem('dunton.onboarding.state', 'dismissed');
   closeOnboarding();

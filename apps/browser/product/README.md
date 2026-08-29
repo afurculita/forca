@@ -18,21 +18,11 @@ python3 --version
 python3 -c 'import httplib2, requests, PIL'
 ```
 
-The expected major/minor version is `3.13`; a newer default Homebrew Python is not a substitute because Chromium's pinned depot_tools imports these modules from the selected interpreter. Rasterization is pinned to deterministic `@resvg/resvg-js` `2.6.2`. The build wrapper launches the child build with an explicit `DEVELOPER_DIR`, `GOROOT` and `GOBIN` unset, `GOENV=off`, `GOTOOLCHAIN=local`, and owner-only `GOPATH`, `GOCACHE`, `GOMODCACHE`, and `GOTMPDIR` below `<artifact-dir>/build-env/`. It does not alter the caller's environment.
+The expected major/minor version is `3.13`; a newer default Homebrew Python is not a substitute because Chromium's pinned depot_tools imports these modules from the selected interpreter. Rasterization is pinned to deterministic `@resvg/resvg-js` `2.6.2`. The wrapper ignores the caller's shell, Python, home, path, and Xcode variables. It executes `/bin/bash` directly and gives the child only a closed path—Homebrew Python 3.13 `libexec/bin` and `bin`, `/opt/homebrew/bin`, then macOS system directories. Before spawning, it resolves `DEVELOPER_DIR` through absolute `/usr/bin/xcode-select`, verifies every required directory and executable, and imports `httplib2`, `requests`, and `PIL` with `PYTHONNOUSERSITE=1`. `HOME`, `TMPDIR`, XDG cache, and all Go caches are owner-only directories below `<artifact-dir>/build-env/`; locale and timezone are fixed; `GOROOT`, `GOBIN`, shell startup variables, Python startup variables, and every other caller variable are absent. The wrapper does not alter the caller's environment.
 
 For the pinned build, `resources/generated/Assets.xcassets` is the packaging authority. The generator invokes the selected Xcode's standard `actool` directly for that bitmap catalog and uses `iconutil` for the compatibility `app.icns`. It deliberately does not pass the sibling `AppIcon.icon`: that optional layered source uses a macOS 27 schema that Xcode 26.6 cannot parse, while this issue's contract requires owned Dunton branding and does not claim macOS 27 layered/specular effects. Supporting those effects is deferred until an explicit Xcode 27 baseline change.
 
-Bind every real run to the actual icon toolchain before building:
-
-```bash
-{
-  xcodebuild -version
-  xcrun --sdk macosx --show-sdk-version
-  xcrun --find actool
-  awk -F'"' '/^[[:space:]]*mac_deployment_target[[:space:]]*=/ { print "deployment-target " $2; exit }' \
-    "$DUNTON_PRODUCT_ROOT/helium-macos/build/src/build/config/mac/mac_sdk.gni"
-} > "$DUNTON_PRODUCT_ROOT/icon-toolchain.txt"
-```
+The build wrapper owns toolchain capture. Its patched upstream `build.sh` writes canonical, mode-`600` `artifacts/build-toolchain.json` immediately after Chromium retrieval creates `build/src`, and before pruning, patching, configuration, GN, or Ninja. The capture records the exact child environment's `xcodebuild -version`, macOS SDK version, `actool` path, and `mac_deployment_target`. The wrapper fails if the exclusive file already exists, any value is absent, the bytes or schema are non-canonical, or the owned build fails. Only a successful build can bind the toolchain file's absolute path, byte length, and SHA-256 into `application.json`.
 
 External checkout, build, profile, NetLog, and witness roots are exclusive resources. Create a fresh mode-`700` issue root; do not reuse one. The identity audit removes its run and profile roots. Capture removes only its profile root and retains its raw NetLog/witness files under its capture root.
 
@@ -55,7 +45,20 @@ node apps/browser/product/build-product.mjs \
   --application-evidence apps/browser/product/evidence/application.json
 ```
 
-The applier rejects a dirty or wrong-baseline checkout. It copies the pinned core's exact GPL-3.0 license into the local onboarding component and applies `credits.patch` after Helium's inherited patches, removing Instrument Sans and Tabler credits because Dunton ships neither dependency. The inherited patch bytes remain unchanged. Helium forces proprietary provider logos and marketing snippets on, but public Chromium does not contain their `resources_internal` tree and Dunton forbids Helium's non-free archive. `search-assets-off.patch` therefore restores Chromium's native asset gate to `false`; public search-provider definitions, default selection, and bang code remain compiled, while unavailable provider art uses Chromium's fallback favicon. The generator fails closed if `actool`, `iconutil`, or any expected output fails. The builder requires the application-input bytes and post-overlay source/commit identity to remain exact, writes exactly one `Dunton.app`, and creates `application.json` exclusively.
+If that owned build fails after Chromium has produced reusable objects, keep the same checkout and artifact directory and rerun through the authenticated resume entry point:
+
+```bash
+node apps/browser/product/resume-product-build.mjs \
+  --packaging-root "$DUNTON_PRODUCT_ROOT/helium-macos" \
+  --architecture arm64 \
+  --artifact-dir "$DUNTON_PRODUCT_ROOT/artifacts" \
+  --application-input "$DUNTON_PRODUCT_ROOT/application-input.json" \
+  --application-evidence apps/browser/product/evidence/application.json
+```
+
+The initial attempt creates mode-`600` `build-state.json`. Resume accepts only that exact baseline, checkout, source identity, application input, artifact root, architecture, prepared `build/src` tree, incremental Ninja graph, retained output, and macOS toolchain. It skips retrieval, pruning, patching, substitutions, and resource generation; it revalidates the toolchain, regenerates the existing GN graph, continues Ninja, packages, and appends to the existing build log. Any mismatch fails closed; a successful resume emits the same canonical `application.json` as a successful first attempt.
+
+The applier rejects a dirty or wrong-baseline checkout. It copies the pinned core's exact GPL-3.0 license into the local onboarding component and applies `credits.patch` after Helium's inherited patches, removing Instrument Sans and Tabler credits because Dunton ships neither dependency. The inherited patch bytes remain unchanged. Helium forces proprietary provider logos and marketing snippets on, but public Chromium does not contain their `resources_internal` tree and Dunton forbids Helium's non-free archive. `search-assets-off.patch` therefore restores Chromium's native asset gate to `false`; public search-provider definitions, default selection, and bang code remain compiled, while unavailable provider art uses Chromium's fallback favicon. The generator fails closed if `actool`, `iconutil`, or any expected output fails. The builder requires the application-input bytes and post-overlay source/commit identity to remain exact, selects the one exact `Dunton.app` primary bundle while allowing only the closed top-level helper allowlist—`Dunton Helper.app`, `Dunton Helper (Alerts).app`, `Dunton Helper (GPU).app`, and `Dunton Helper (Renderer).app`—emits exactly one deliverable in the artifact output, and creates `application.json` exclusively after its owned build succeeds.
 
 ## Identity audit
 
@@ -89,7 +92,9 @@ node apps/browser/product/capture-clean-install.mjs \
 
 Capture is automated evidence, not a US-02 attestation. It launches the clean profile once for onboarding, closes the browser, then launches a fresh process with the same profile to prove durable dismissal and browsing. It records exactly five raw witnesses—`first-paint`, `local-policy-pages`, `dismissal-relaunch`, `keyboard-focus`, and `browse-without-account`—plus exact `initial` and `same-profile-relaunch` NetLogs and the replayed US-28 network result. It must not create or claim `onboarding-review.json` or US-02 pass.
 
-Helium's inherited browser routing rewrites a public `dunton://` WebUI request to an internal `chrome://` committed URL before Chromium's WebUI lookup; its URL formatter restores `dunton://` in browser UI. The capture therefore clicks the packaged public `dunton://` policy links, then requires the corresponding canonical internal `chrome://` URL from CDP and `location.href`, including Chromium's trailing slash on host-only routes. Treating CDP's internal URL as the public spelling is a capture failure, not evidence that the user-facing scheme changed.
+The unsigned macOS capture processes use Chromium's test-only `--use-mock-keychain` switch, as Chromium's own browser-test launcher and ChromeDriver do. This keeps a fresh evidence profile deterministic instead of blocking its first request on an OS Keychain prompt; it does not modify the app artifact or disable, add, or redirect network traffic.
+
+Helium's inherited browser routing rewrites non-reserved public `dunton://` WebUI aliases to internal `chrome://` URLs before Chromium's WebUI lookup. The reserved `policy` and `support` hosts fail closed unless the URL is one of the three exact public routes; malformed paths, queries, fragments, and alternate ports are never generically rewritten. For exact renderer navigations, both the native throttle and Blink enforce only the four required source-origin and destination-host pairs (`setup` to `policy`, `dunton-policy` to `policy` or `support`, and `support` to `policy`), with subdomains and alternate ports disallowed. The owned WebUIs deny by default with `default-src 'none'`, retain Chromium's explicit setup script/style allowances, and also set `connect-src 'none'`, `frame-src 'none'`, and `object-src 'none'`. Capture independently attempts fetch, XHR, and media loads from setup to the same policy URL; each must fail with exactly one matching enforced `securitypolicyviolation` event (`connect-src` for fetch/XHR and `media-src` for media, enforced through the absent-media-src `default-src` fallback), and the operation-specific results are recorded in `local-policy-pages`. Capture records the full attempted URL separately because Chromium reports only the blocked custom scheme in the event. Capture clicks the packaged public policy links and requires the corresponding canonical internal `chrome://` URL from CDP and `location.href`, including Chromium's trailing slash on host-only routes. Treating CDP's internal URL as the public spelling is a capture failure, not evidence that the user-facing scheme changed.
 
 ## Explicit operator review
 
