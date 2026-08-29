@@ -42,3 +42,4 @@ approved the exact-commit authority rule recorded in `../decisions.md`.
 ## Comments
 
 - 2026-08-29 status → ready-for-agent (founder approved exact immutable packaging-commit authority and required the newest baseline)
+- 2026-08-29T22:06Z attempt-09 launch checkpoint → launched under `caffeinate` and currently running. The surface passed `83/83` with security `GO`; Task2 receipt SHA `7108aba4169dc2188dd45da27ed0f64eeec5a6ad0d2b3391bd444bf2cd2fcb34`, parent approval SHA `ce1896b36b0c1e3581e8edc79ca86c37afde7f3a52863679d1e40b7b6ac2ede0`, 63 tool identities, surface frozen/`uchg`, lease expiry `2026-08-30T08:06:06.990Z`. The artifact fix selects exact `out/Default/Helium.app` and exact derived DMG while allowing expected helper-app siblings. No build success or promotion verdict is claimed.

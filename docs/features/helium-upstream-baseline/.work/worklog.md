@@ -348,3 +348,10 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - The harness failed its artifact gate at `2026-08-29T21:49:16.182412Z` because it globbed `*.app` and incorrectly required `len==1`. This is a harness artifact-cardinality bug, not a Helium build/compiler failure.
 - Terminal SHA is `32bb1e3990ade59aa5a7cd610d377c146c6148cecd92467c8a61a99e64ab0a74`; status SHA is `6b263aa136387aeee61aae368e1c974938cfa8b44d3e0518b09e005cce429682`.
 - Attempt-08 is sealed and will not be retried. Next: validate the exact `out/Default/Helium.app` while allowing helper-app siblings, then use a fresh surface, receipt, approval, and run for attempt-09. Attempt-09 does not exist or have a launch claim.
+
+## 2026-08-29T22:06:00Z — attempt-09 launch checkpoint
+
+- Attempt-09 launched under `caffeinate` at approximately `2026-08-29T22:06Z` UTC and is currently running. This is a launch checkpoint only: no build success, smoke, validation, acceptance, review, or promotion verdict is claimed.
+- The newest live release remains Helium `0.16.2`, published `2026-08-28T19:38:55Z`, at core commit `b0cbc001d3798950f1eef654bd0e747c18fd6f43` / tree `507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf`. The exact packaging commit is `e03ee6d666be4a82e37d91b431df7bddf615839e` / tree `143f06008938ed6faba6f039c8e6e1878240025a`.
+- The Attempt-09 surface passed `83/83` frozen tests with security `GO`; Task2 receipt SHA is `7108aba4169dc2188dd45da27ed0f64eeec5a6ad0d2b3391bd444bf2cd2fcb34`, parent approval SHA is `ce1896b36b0c1e3581e8edc79ca86c37afde7f3a52863679d1e40b7b6ac2ede0`, and 63 tool identities are recorded. The surface is frozen/`uchg`; its lease expires `2026-08-30T08:06:06.990Z`.
+- The artifact fix selects the exact `out/Default/Helium.app` and exact derived DMG while allowing the expected helper-app siblings. Attempt-08 remains sealed at its artifact-cardinality harness bug; no Attempt-09 outcome is available yet.
