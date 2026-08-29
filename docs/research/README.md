@@ -28,12 +28,13 @@ or silently treated as accepted scope.
 | [Attention controls](2026-08-20-browser-attention-controls-and-digital-wellbeing.md) | graduated | [ADR-0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md), [attention-controls](../features/attention-controls/README.md) |
 | [Browser foundation and licensing](2026-08-20-browser-foundation-licensing-commercial-model-and-openwork.md) | graduated | [ADR-0027](../decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md), [helium-browser-foundation](../features/helium-browser-foundation/README.md) |
 | [Helium, DuckDuckGo, and Bangs](2026-08-20-helium-duckduckgo-and-dunton-bangs.md) | graduated | [ADR-0026](../decisions/ADR-0026-browser-local-direct-search-bangs.md), [dunton-bangs](../features/dunton-bangs/README.md) |
-| [HEY and attention design](2026-08-20-hey-email-attention-and-dunton.md) | design input | Existing re-entry, routing, Knowledge, Thread, and review contracts; no RFC needed |
+| [HEY and attention design](2026-08-20-hey-email-attention-and-dunton.md) | graduated | [RFC-0014](../rfcs/RFC-0014-attention-admission-and-deferral-intents.md); clarifications landed in [product/04](../product/04-reentry-brief-and-attention-inbox.md) and [product/12](../product/12-project-knowledge.md) |
 | [Provider workspace APIs and anchors](2026-08-20-provider-workspace-apis-and-anchors.md) | awaiting decision | A future provider-anchor RFC; no product or feature contract yet |
+| [HN on Chrome dropping MV2](2026-08-29-hn-mv2-removal-and-dunton.md) | graduated (blocking); awaiting decision (DRM) | [RFC-0016](../rfcs/RFC-0016-profile-owned-content-blocking.md); evidence note added to [ADR-0027](../decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md); Helium-blocking verification carried as RFC-0016 gate G1; Widevine posture is open work item 5 |
 
 ## Open research-to-contract work
 
-Only two strategic notes currently have unapplied decisions:
+Two strategic notes have unapplied decisions, and one proposal is in review:
 
 1. **Deferred Project classification and the General inbox.** Decide whether
    the six edits listed in the [desktop-web pressure test](2026-08-19-future-of-desktop-web-and-dunton.md#disposition-backlog)
@@ -42,6 +43,27 @@ Only two strategic notes currently have unapplied decisions:
 2. **Provider workspace anchors.** Convert the verified provider matrix,
    compliance boundary, recognition rules, and locator-migration requirement
    into an RFC before adding an anchor feature charter or UI contract.
+3. **Attention admission and deferral intents.**
+   [RFC-0014](../rfcs/RFC-0014-attention-admission-and-deferral-intents.md) is
+   open for review. Its Phase 0 behavioural validation gates any ADR; until
+   then, `dismiss` remains the only recorded exit from an attention item and no
+   source-admission vocabulary is accepted.
+4. **Profile-owned content blocking.**
+   [RFC-0016](../rfcs/RFC-0016-profile-owned-content-blocking.md) is open for
+   review. Its Phase 0 gates (Helium out-of-box blocking verification,
+   benchmark protocol, licence inventory, sequencing check) gate any ADR;
+   until then, [round 03](03-native-content-blocking/findings.md) remains
+   preliminary and no blocking capability is accepted scope.
+5. **Widevine DRM posture.** Helium ships no Widevine (Google restricts
+   licensing to partners; Netflix playback confirmed failing first-hand,
+   2026-08-29). Four candidate postures: (A) pursue a Widevine/VMP licence,
+   (B) document a DRM gap, (C) scope DRM out of the daily-driver claim,
+   (D) unlicensed CDM side-load with consent-gated delivery — the substrate
+   already builds with `enable_widevine=true`, so D may need no build
+   change. The [round 05 spike](05-widevine-cdm-spike/prompt.md) gathers the
+   evidence; the decision is then recorded as an ADR-0027 amendment or a
+   short RFC before any public daily-driver positioning. Evidence in the
+   [MV2 note](2026-08-29-hn-mv2-removal-and-dunton.md).
 
 ## Research rounds and standing references
 
@@ -50,6 +72,7 @@ Only two strategic notes currently have unapplied decisions:
 - [`02-site-lenses/`](02-site-lenses/) — site-lens evidence
 - [`03-native-content-blocking/`](03-native-content-blocking/) — native content-blocking evidence
 - [`04-internal-app-platform/`](04-internal-app-platform/) — internal-app hosting, development-loop, trust-boundary, and future signed-plugin evidence; proposal in [RFC-0015](../rfcs/RFC-0015-dunton-internal-app-platform.md)
+- [`05-widevine-cdm-spike/`](05-widevine-cdm-spike/) — in progress: can DRM playback work on the Helium base without a Widevine licence (option D); desk legs found the release packaging omits the CDM-hosting Plugin helper entirely; feeds open work item 5
 - [`SOURCES.md`](SOURCES.md) — source registry
 - [`REVALIDATION.md`](REVALIDATION.md) — claims requiring freshness checks
 - [`PRODUCT_MATRIX.md`](PRODUCT_MATRIX.md) — product comparison matrix

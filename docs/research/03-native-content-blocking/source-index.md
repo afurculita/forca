@@ -33,6 +33,8 @@ tags: [research, browser, privacy, content-blocking]
 | D1 | [Dunton Project Constitution](../../DUNTON.md) | A — local canonical source | Profile/Project/View/Run separation, local-first rules, and security posture. | Product direction, not an implementation contract. |
 | D2 | [Browser-first platform](../../architecture/07-browser-first-platform.md) | A — local proposed architecture | Chromium-first host boundary and Electron's limited prototyping role. | Browser core is still spec only. |
 | D3 | [Dunton for Chrome MVP](../../product/08-dunton-for-chrome-mvp.md) | A — local current scope | Current extension permission and non-goal boundary. | A future approved feature could alter this; none has been approved. |
+| H1 | [HN thread on Chrome dropping MV2](https://news.ycombinator.com/item?id=48471970) and [strategic note](../2026-08-29-hn-mv2-removal-and-dunton.md) | B — community evidence | Demand-side sentiment: blocking treated as essential infrastructure; native non-extension blocking is the praised pattern; blocking is a first-launch evaluation criterion for new browsers. | Sentiment, not requirements; one dated thread, not a market study. |
+| H2 | [Helium upstream repository](https://github.com/imputnet/helium) | A — primary source | Helium maintains a first-party uBlock Origin fork among its services, suggesting an inherited day-one blocking answer for Dunton. | Bundling mechanism, manifest/API path, and MV2-remnant plan unverified against current stable (0.16.2 as of 2026-08-29). |
 
 ## Revalidation checklist
 

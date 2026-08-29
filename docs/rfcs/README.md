@@ -24,16 +24,21 @@ the RFC remains review history.
 | [0011](RFC-0011-local-development-sessions-and-developer-tools.md) | Local Development Sessions and Developer Tools | Accepted as [ADR-0029](../decisions/ADR-0029-development-sessions-and-feature-verification-runs.md) — all six decisions and ten open questions dispositioned, three carried as live research; delivery stays gated on the RFC's seven gates; retained as review history |
 | [0012](RFC-0012-attention-controls-and-quiet-browsing.md) | Attention Controls and Quiet Browsing | Accepted as [ADR-0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md) — delivery stays gated on the RFC's Phase 0 foreground-time semantic contract and user research; retained as review history |
 | [0013](RFC-0013-stable-dunton-protocol-architecture.md) | Stable Dunton Protocol Architecture | Accepted in part as [ADR-0031](../decisions/ADR-0031-dunton-protocol-architecture.md) — Decision A (P1, P2, P3, P5, P6) ratified with the governing invariants, recovery contract, and prepare/start split; Decision B (P4, P7 — port count and stable `/1` promises) deferred to Work package A, which may reduce the port count; retained as review history |
+| [0014](RFC-0014-attention-admission-and-deferral-intents.md) | Attention Admission and Deferral Intents | **Proposed — open for review.** The inbound half of attention: source admission, three deferral intents, bounded review sessions, and personal projections. Phase 0 behavioural validation gates any ADR |
 | [0015](RFC-0015-dunton-internal-app-platform.md) | Dunton Internal App Platform | **Proposed — open for review.** One first-party modular WebUI platform, maintained product overlay, isolated untrusted content, fast development shell, and a reserved seam for later signed plugins |
+| [0016](RFC-0016-profile-owned-content-blocking.md) | Profile-Owned Content Blocking and the Inherited Helium Baseline | **Proposed — open for review.** Blocking policy at the Profile boundary, a verified first-launch answer inherited from Helium, a benchmark-gated native matcher as the durable end state, no MV2 restoration in the Dunton patch layer. Phase 0 verification (Helium 0.16.2 out-of-box blocking) gates any ADR |
 
 ## Adoption state
 
 Every RFC in this index is dispositioned except
-[RFC-0015](RFC-0015-dunton-internal-app-platform.md), which is open for review.
+[RFC-0014](RFC-0014-attention-admission-and-deferral-intents.md),
+[RFC-0015](RFC-0015-dunton-internal-app-platform.md), and
+[RFC-0016](RFC-0016-profile-owned-content-blocking.md), which are open for
+review.
 
 Dispositioned does **not** mean scheduled. RFC-0004, 0006, 0007, 0008, 0009,
 0010, 0011, and 0012 are all accepted at the model level with delivery
 explicitly gated; their gates live in the owning ADR and are carried into the
 feature charter under [`../features/`](../features/README.md). RFC-0013's
-Decision B is deferred by design and is the only open *decision* in this
-directory.
+Decision B is deferred by design and remains the only open *decision* among
+the dispositioned records.

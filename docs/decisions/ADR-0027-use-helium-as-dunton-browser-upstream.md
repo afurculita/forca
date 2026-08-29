@@ -23,6 +23,31 @@ The choice must not collapse Dunton's existing boundaries. Helium is a browser
 upstream, not the canonical Project store, agent authority, service provider,
 brand, or product architecture.
 
+**Evidence note (2026-08-29).** The
+[MV2-removal community-evidence note](../research/2026-08-29-hn-mv2-removal-and-dunton.md)
+strengthens this decision on two points: a Chromium base pays none of the
+**engine-level** site-compatibility and devtools switching costs that
+dominate browser migration debates, and Helium maintains a first-party
+uBlock Origin fork, so Dunton likely inherits a working first-launch
+content-blocking answer. Verifying that inherited mechanism against the
+current upstream stable is owned by the
+[Helium upstream baseline charter](../features/helium-upstream-baseline/README.md);
+the product question is proposed in
+[RFC-0016](../rfcs/RFC-0016-profile-owned-content-blocking.md).
+
+The same note records one confirmed compatibility exception: Widevine DRM is
+Google-licensed, Helium ships without it by its own FAQ statement, and DRM
+playback (Netflix) is confirmed non-functional first-hand (2026-08-29,
+Helium 0.16.x). A Dunton derivative inherits that gap; closing it fully
+requires a Widevine/VMP licence from Google, while an unlicensed CDM
+side-load path exists at the services' discretion and is under
+investigation ([research round 05](../research/05-widevine-cdm-spike/prompt.md)).
+The Widevine posture decision is open in the
+[research ledger](../research/README.md#open-research-to-contract-work)
+and bears on this record's browser-quality falsifier. This note adds
+evidence, a verification task, and one open decision; it changes no part of
+the decision itself.
+
 ## Decision
 
 Dunton Browser will be a downstream derivative of **Helium core plus the
@@ -135,6 +160,8 @@ and operating an alternative browser foundation.
 ## Related
 
 - [Helium browser foundation charter](../features/helium-browser-foundation/README.md)
+- [RFC-0016: Profile-Owned Content Blocking and the Inherited Helium Baseline](../rfcs/RFC-0016-profile-owned-content-blocking.md)
+- [MV2-removal community-evidence note](../research/2026-08-29-hn-mv2-removal-and-dunton.md)
 - [ADR-0001: Use Chromium as the browser base](ADR-0001-use-chromium.md)
 - [ADR-0010: Separate browser core from shared Project UI](ADR-0010-browser-core-and-shared-ui.md)
 - [ADR-0007: Native Runtime and capability broker](ADR-0007-native-runtime-and-capability-broker.md)
