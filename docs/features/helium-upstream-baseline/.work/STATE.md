@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-29T17:50:49.070398Z
+updated: 2026-08-29T18:13:00Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -125,6 +125,28 @@ compiler failure. Official build start was `2026-08-29T17:33:19.946544Z`.
 Terminal SHA is
 `eaca8160b9e6929489e5935de49dc5f77bd1014fc7132a01f10f4dd78c922d24`; candidate
 status SHA is `8a7e414dd41d0354a13e5b07de6c99f80ae62eaf71f1a4b94ddc61171c732170`.
-Attempt-07 is sealed and will not be retried. Do not claim attempt-08 exists or
-has launched. Foundation stays blocked until the complete host-tool boundary
-is designed and a fresh build/evidence attempt completes.
+Attempt-07 is sealed and will not be retried. At that checkpoint, attempt-08
+did not yet exist or have a launch claim. Foundation stays blocked until the
+complete host-tool boundary is designed and a fresh build/evidence attempt
+completes.
+Attempt-08 was then approved independently and launched under `caffeinate` at
+approximately `2026-08-29T18:13Z`; fresh namespaces and source imports exist,
+and the build is still running. Attempt-07's failure was artificial: the spec
+audit established that a closed PATH is not required. The clean and elegant
+attempt-08 boundary uses exact `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`
+and
+`PATH=/opt/homebrew/opt/python@3.13/libexec/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin`,
+records pre/post values, and uses a trusted-host non-hermetic contract with
+semantic MIG plus compile/archive/link checks. The 80/80 suite passed with an
+independent `GO`; Task2 receipt SHA is
+`b3efb030574fda23e1798ff53448b1d7af7e9b928f0511709cc7cd59f89e5027`, and parent
+approval SHA is `4e6909d1f1736baa56bf70a2ebe29d2abbca33207ac81d7618a4903af39fe21d`.
+At launch, live recheck selected release `0.16.2` (published
+`2026-08-28T19:38:55Z`), core commit
+`b0cbc001d3798950f1eef654bd0e747c18fd6f43` tree
+`507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf`, and helium-macos main commit
+`e03ee6d666be4a82e37d91b431df7bddf615839e` tree
+`143f06008938ed6faba6f039c8e6e1878240025a`. Generated `build/src` trees from
+sealed attempts 06/07 were removed as reproducible cleanup; terminal/status
+hashes remained unchanged and free space rose from 65 to 98 GiB. No attempt-08
+build outcome, promotion, or `GO` result is claimed yet.

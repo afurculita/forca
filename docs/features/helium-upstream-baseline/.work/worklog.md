@@ -333,3 +333,11 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Candidate-local Clang 23 worked. This is not a PCH/compiler failure.
 - Terminal SHA is `eaca8160b9e6929489e5935de49dc5f77bd1014fc7132a01f10f4dd78c922d24`; candidate status SHA is `8a7e414dd41d0354a13e5b07de6c99f80ae62eaf71f1a4b94ddc61171c732170`.
 - Attempt-07 is sealed and will not be retried. Next: stop alias-by-alias repair, audit whether closed PATH is required, and design a complete/documented Xcode host-tool boundary for fresh attempt-08. Attempt-08 does not exist or have a launch claim.
+
+## 2026-08-29T18:13:00Z — attempt-08 created and launched
+
+- Attempt-07's failure was artificial closed-PATH hiding of bare `mig`; the spec audit established that a closed PATH is not required.
+- Attempt-08 uses a clean and elegant host-tool boundary: exact `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`, exact `PATH=/opt/homebrew/opt/python@3.13/libexec/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin`, recorded pre/post values, and a trusted-host non-hermetic contract. Semantic MIG plus compile/archive/link checks are required.
+- The 80/80 test suite passed with independent `GO`. Task2 receipt SHA is `b3efb030574fda23e1798ff53448b1d7af7e9b928f0511709cc7cd59f89e5027`; parent approval SHA is `4e6909d1f1736baa56bf70a2ebe29d2abbca33207ac81d7618a4903af39fe21d`.
+- Newest live recheck at launch: release `0.16.2` published `2026-08-28T19:38:55Z`; core commit `b0cbc001d3798950f1eef654bd0e747c18fd6f43`, tree `507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf`; helium-macos main `e03ee6d666be4a82e37d91b431df7bddf615839e`, tree `143f06008938ed6faba6f039c8e6e1878240025a`.
+- Attempt-08 launched under `caffeinate` at approximately `2026-08-29T18:13Z`; fresh namespaces/imports exist and the build is still running, with no outcome claim. Generated `build/src` trees from sealed attempts 06/07 were removed as reproducible cleanup; terminal/status hashes remained unchanged and free space rose from 65 to 98 GiB.
