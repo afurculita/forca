@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-29T14:28:53Z
+updated: 2026-08-29T15:41:47Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -67,14 +67,23 @@ evidence. Failed no-switch attempts are diagnostic only.
 
 ## Next action
 
-Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` with a
-fresh attempt-04 root. Attempt-01 proved the unchanged build and bounded smoke
-but remains diagnostic because its evidence capture had mutable gaps. Attempt-02
-sealed before checkout/build because the toolchain bridge rejected Homebrew's
-approved Python symlink instead of opening its approved resolved executable.
-Attempt-03 reached the literal build command, then macOS AMFI killed the copied
-Apple `bash` with a launch-constraint violation before the script emitted output.
-Never retry any sealed root in place. Attempt-04 must use immutable wrappers that
-execute approved tools at their signed installed paths. Promote only after its
-unchanged build, smoke, deterministic validation, and independent review pass.
-Foundation stays blocked until then.
+Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` with
+attempt-05. Attempt-01 proved the unchanged build and bounded smoke but remains
+diagnostic because its evidence capture had mutable gaps. Attempt-02 sealed
+before checkout/build because the toolchain bridge rejected Homebrew's approved
+Python symlink. Attempt-03 reached the literal build command, then macOS AMFI
+killed the copied Apple `bash` with a launch-constraint violation. Attempt-04
+launched at `2026-08-29T15:29:56.418060Z` and failed at
+`2026-08-29T15:41:47.595511Z` (exit `1`) because relative `TMPDIR` became
+invalid when the upstream patch changed cwd; terminal SHA is
+`7f02e0de20f8d5fab7b8c59382530b287220c4cd83d124875e039a75a102802a`, and
+candidate status SHA is
+`f02860bb9d2215c27871c13583b6f253fbda0de1d90f81825e0f263b1c4e6533`.
+Attempt-04 is sealed and will not be retried. Attempt-05 is prelaunch-ready
+with absolute candidate-owned build ephemera, closed PATH basename/
+`sw_vers`/`xcode-select`, descriptor-bound Task2 copy, unchanged retained-FD
+`./build.sh arm64`, an explicit trusted-ancestor boundary, real tool preflight,
+and full cache before/after. Final independent release review is `APPROVED` and
+74/74 tests pass. Do not claim attempt-05 launched or promote until its fresh
+build, smoke, deterministic validation, and release evidence pass. Foundation
+stays blocked until then.
