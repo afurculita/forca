@@ -32,7 +32,7 @@ approved the exact-commit authority rule recorded in `../decisions.md`.
 
 ## Acceptance criteria
 
-- [ ] Primary authority binds core tag `0.16.2` to `b0cbc001d3798950f1eef654bd0e747c18fd6f43` and exact packaging commit `e03ee6d666be4a82e37d91b431df7bddf615839e` to that core gitlink without representing a packaging tag that does not exist.
+- [x] Primary authority binds core tag `0.16.2` to `b0cbc001d3798950f1eef654bd0e747c18fd6f43` and exact packaging commit `e03ee6d666be4a82e37d91b431df7bddf615839e` to that core gitlink without representing a packaging tag that does not exist.
 - [ ] A fresh external candidate captures source closure and regenerated frozen-tree patch, licence, asset, and endpoint evidence; the `0.15.7` packet remains immutable historical evidence.
 - [ ] Unmodified upstream `./build.sh arm64` exits zero from the frozen candidate and leaves both repositories clean.
 - [ ] The exact resulting app passes the bounded clean-profile smoke; all application, DMG, manifest, procedure, and retained-artifact hashes are fresh.

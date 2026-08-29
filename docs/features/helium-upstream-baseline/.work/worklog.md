@@ -272,3 +272,10 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Added direct nested-checkout HEAD/status/tree verification so Git submodule ignore configuration cannot hide core drift.
 - Independent spec and quality review passed. Deterministic validator check and `git diff --check` passed; the complete authority regression suite passed 330/330 in 363.264 seconds.
 - Advanced to L3 execution in a new mode-700 external candidate root. No historical evidence or build output is reused, and the official build has not started yet.
+
+## 2026-08-29T13:55:14Z — attempt-02 sealed at preflight
+
+- Attempt-01 completed the unchanged `./build.sh arm64` build and bounded smoke, but independent quality review rejected promotion because artifact capture and retry custody were not sufficiently immutable. It remains diagnostic only.
+- A new one-shot execution surface passed independent specification and hostile quality review, froze six files plus 42 executable identities, and passed 47/47 frozen tests. A live upstream check still selected Helium `0.16.2` and helium-macos `e03ee6d666be4a82e37d91b431df7bddf615839e`.
+- Attempt-02 failed closed after 4.7 seconds at `toolchain-bridge-source`, before checkout or build. The runner opened Homebrew's invoked Python symlink with no-follow semantics instead of its separately approved resolved executable. Terminal and candidate status agree on failure; the root is sealed and will not be retried.
+- Next is a fresh attempt-03 execution surface with the resolved-executable correction and a symlink regression test. Task2's independently rehashed 1,580-file packet may be re-imported; no checkout or build output is reused.

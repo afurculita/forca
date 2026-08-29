@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-29T03:19:33Z
+updated: 2026-08-29T13:55:14Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -67,7 +67,11 @@ evidence. Failed no-switch attempts are diagnostic only.
 
 ## Next action
 
-Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` in the
-fresh external `candidate-0.16.2-e03ee6d-attempt-01` root. Promote the pair only
-after unchanged build, smoke, deterministic validation, and independent review
-pass. Foundation stays blocked until then.
+Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` with a
+fresh attempt-03 root. Attempt-01 proved the unchanged build and bounded smoke
+but remains diagnostic because its evidence capture had mutable gaps. Attempt-02
+sealed before checkout/build because the toolchain bridge rejected Homebrew's
+approved Python symlink instead of opening its approved resolved executable.
+Never retry either root in place. Promote the pair only after attempt-03's
+unchanged build, smoke, deterministic validation, and independent review pass.
+Foundation stays blocked until then.
