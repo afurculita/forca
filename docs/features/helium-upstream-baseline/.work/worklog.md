@@ -298,3 +298,10 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Attempt-04 launched at `2026-08-29T15:29:56.418060Z` and failed at `2026-08-29T15:41:47.595511Z` with exit `1`: relative `TMPDIR` became invalid when the upstream patch changed cwd. Terminal SHA is `7f02e0de20f8d5fab7b8c59382530b287220c4cd83d124875e039a75a102802a`; candidate status SHA is `f02860bb9d2215c27871c13583b6f253fbda0de1d90f81825e0f263b1c4e6533`. The root is sealed; no retry is permitted.
 - Attempt-05 is prelaunch-ready with absolute candidate-owned build ephemera, closed PATH basename/`sw_vers`/`xcode-select`, descriptor-bound Task2 copy, unchanged retained-FD `./build.sh arm64`, an explicit trusted-ancestor boundary, real tool preflight, and full cache before/after.
 - Final independent release review is `APPROVED`; 74/74 tests pass. Attempt-05 has not launched. No build, smoke, deterministic validation, acceptance, or promotion verdict is claimed yet.
+
+## 2026-08-29T16:39:25Z — attempt-05 sealed at pre-build-tool-preflight
+
+- Attempt-05 launched at `2026-08-29T16:38:39.129080Z` and sealed failed at `2026-08-29T16:39:25.160289Z` at `pre-build-tool-preflight` with exit `1`.
+- Exact cause: the harness invoked Chromium `build/config/apple/sdk_info.py` from `helium-macos/helium-chromium` before the official build had materialized Chromium under `build/src`; the file was absent. This was harness sequencing, not a Helium compilation failure.
+- Terminal SHA is `a4e1df2a9336268168d4e6b29fcccac57e3e10b095952b91f8532749d11e3f13`; candidate status SHA is `7fce56ce2742e71dbaa1601465937536a0754620cb7ba0965d4fc84bfc1e5c31`.
+- Attempt-05 is sealed and will not be retried. Next: create attempt-06 with available system/Git/patch prechecks before the official build and Chromium `sdk_info.py` only after build/source materialization; literal `./build.sh arm64` remains unchanged. Attempt-06 does not yet exist or have a launch claim.

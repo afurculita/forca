@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-29T15:41:47Z
+updated: 2026-08-29T16:39:25Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -67,8 +67,8 @@ evidence. Failed no-switch attempts are diagnostic only.
 
 ## Next action
 
-Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` with
-attempt-05. Attempt-01 proved the unchanged build and bounded smoke but remains
+Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` by creating
+attempt-06. Attempt-01 proved the unchanged build and bounded smoke but remains
 diagnostic because its evidence capture had mutable gaps. Attempt-02 sealed
 before checkout/build because the toolchain bridge rejected Homebrew's approved
 Python symlink. Attempt-03 reached the literal build command, then macOS AMFI
@@ -83,7 +83,17 @@ Attempt-04 is sealed and will not be retried. Attempt-05 is prelaunch-ready
 with absolute candidate-owned build ephemera, closed PATH basename/
 `sw_vers`/`xcode-select`, descriptor-bound Task2 copy, unchanged retained-FD
 `./build.sh arm64`, an explicit trusted-ancestor boundary, real tool preflight,
-and full cache before/after. Final independent release review is `APPROVED` and
-74/74 tests pass. Do not claim attempt-05 launched or promote until its fresh
-build, smoke, deterministic validation, and release evidence pass. Foundation
-stays blocked until then.
+and full cache before/after. Attempt-05 launched at
+`2026-08-29T16:38:39.129080Z` and sealed failed at
+`2026-08-29T16:39:25.160289Z` at `pre-build-tool-preflight` with exit `1`:
+the harness invoked Chromium `build/config/apple/sdk_info.py` from
+`helium-macos/helium-chromium` before the official build had materialized
+Chromium under `build/src`, so the file was absent. This was harness sequencing,
+not a Helium compilation failure. Terminal SHA is
+`a4e1df2a9336268168d4e6b29fcccac57e3e10b095952b91f8532749d11e3f13`; candidate
+status SHA is `7fce56ce2742e71dbaa1601465937536a0754620cb7ba0965d4fc84bfc1e5c31`.
+Attempt-05 is sealed and will not be retried. Create attempt-06 with available
+system/Git/patch prechecks before the official build and Chromium `sdk_info.py`
+only after build/source materialization; literal `./build.sh arm64` remains
+unchanged. Do not claim attempt-06 exists or has launched. Foundation stays
+blocked until then.
