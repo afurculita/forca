@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-29T16:54:30Z
+updated: 2026-08-29T17:09:03Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -93,13 +93,22 @@ not a Helium compilation failure. Terminal SHA is
 `a4e1df2a9336268168d4e6b29fcccac57e3e10b095952b91f8532749d11e3f13`; candidate
 status SHA is `7fce56ce2742e71dbaa1601465937536a0754620cb7ba0965d4fc84bfc1e5c31`.
 Attempt-05 is sealed and will not be retried. Attempt-06 was created and
-launched at `2026-08-29T16:54:30.226405Z` after root and independent reviews
+launched at `2026-08-29T16:55:21.360653Z` after root and independent reviews
 approved it, with external approval SHA
 `728586fc6e83177f9b4ec42d1006cae475f42d9d62fbaf6330b8105549c54e19` and fresh
 Task2 receipt SHA
 `d675c11b02802b590628d104548f755930486f52db108ac51d0cb7a64a3bd633`. The
 76/76 prefreeze tests passed, and the repaired schema2 prebuild passed all
-Git/patch/Xcode/SDK probes. The unchanged official `./build.sh arm64` is
-currently running and cloning Chromium `152.0.7977.64`; no success or
-promotion claim is made yet. Foundation stays blocked until the build and
-remaining evidence gates complete.
+Git/patch/Xcode/SDK probes. Attempt-06 sealed failed at
+`2026-08-29T17:09:03.953871Z` with exit `1` during official build/GN bootstrap,
+before Chromium compilation: generated GN Ninja commands invoke bare
+`clang++`, but the closed PATH bridge omitted `clang`/`clang++`, producing
+`/bin/sh: clang++: command not found`. This is harness bridge incompleteness,
+not a compiler/PCH failure. Terminal SHA is
+`556a898657deef7c1cde83dd4af6f929110681dc9add5c65c7291bc3e6ccce89`; candidate
+status SHA is
+`a85b18cdef1cbe22d81a08d74142cbe1f24b104a01e34fb9a680479dfb98264c`.
+Attempt-06 is sealed and will not be retried. Next: complete the
+evidence-backed GN bootstrap tool audit, then create and launch a fresh
+attempt-07; attempt-07 does not yet exist or have a launch claim. Foundation
+stays blocked until the build and remaining evidence gates complete.
