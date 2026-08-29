@@ -318,3 +318,10 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Exact cause: generated GN Ninja commands invoke bare `clang++`, while the attempt-06 closed PATH bridge omitted `clang`/`clang++`; the shell reported `/bin/sh: clang++: command not found`.
 - This is harness bridge incompleteness, not a compiler/PCH failure. Terminal SHA is `556a898657deef7c1cde83dd4af6f929110681dc9add5c65c7291bc3e6ccce89`; candidate status SHA is `a85b18cdef1cbe22d81a08d74142cbe1f24b104a01e34fb9a680479dfb98264c`.
 - Attempt-06 is sealed and will not be retried. Next is an evidence-backed complete GN bootstrap tool audit and a fresh attempt-07; attempt-07 does not yet exist or have a launch claim.
+
+## 2026-08-29T17:32:23.845169Z — attempt-07 created and launched
+
+- Attempt-07 was created and launched after independent spec/quality and frozen-approval reviews approved it. Approval SHA is `8d044f573fd1fc806b265d993f8b43ec39a56d14a54ba335445c1f98ae4e420c`; the fresh Task2 receipt SHA is `746d73c5ab1af3afc19507473de5f628b11c474c00a0cb0c310b0cb621af6044`.
+- The 78/78 test suite passed. Schema2 prebuild passed Git/patch/Xcode/SDK probes and the real closed-PATH C++23 compile/archive/link preflight.
+- The unchanged official `./build.sh arm64` is currently running and cloning Chromium `152.0.7977.64`. Session `68562` is an operational locator only.
+- This is a launch checkpoint: no success, promotion, or `GO` claim is made. Foundation remains blocked until the build and remaining evidence gates complete.
