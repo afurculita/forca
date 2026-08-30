@@ -362,3 +362,9 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - File, `codesign`, and `hdiutil` verification passed. `spctl` produced the three expected private ad-hoc results.
 - The attempt sealed with a harness-only failure before smoke-DMG: `hdiutil attach` rejected the `/dev/fd` operand, and the hook masked that failure with `InvalidFileException`. Terminal SHA is `cc9b67baa0110c00cc749404970e169a2c7dc30f84e0e13eec802ee633b01247`; status SHA is `83a6a215ac4b9f48209b6d14c943e5d1c7c4a4899fd7d850d6c2068c671e89e7`.
 - This result does not establish smoke, deterministic validation, acceptance, or promotion success. Attempt-09 is sealed and requires a fresh repair/attempt for the DMG attach boundary.
+
+## 2026-08-30T01:57:40.444078Z — attempt-10 launch checkpoint
+
+- Attempt-10 launched under `caffeinate` at `2026-08-30T01:57:40.444078Z`. Candidate, control, and terminal surfaces are fresh; the official outcome is pending. This is a launch checkpoint only: no build success, smoke, validation, acceptance, review, or promotion verdict is claimed.
+- Immediately before launch, live authority remained Helium `0.16.2`, published `2026-08-28T19:38:55Z`, at core commit `b0cbc001d3798950f1eef654bd0e747c18fd6f43` / tree `507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf`; packaging commit `e03ee6d666be4a82e37d91b431df7bddf615839e` / tree `143f06008938ed6faba6f039c8e6e1878240025a`.
+- The surface passed `92/92` tests with independent security `GO`. Parent approval SHA is `21d22a75602945cbf24e64b35de445414b52657587099a813c17b8d5073b6f1c`; independent receipt SHA is `46af66b5bf23542a12e15f4488f39e8bb3a56c11e7b2dcfe2f9cdc70ee72fdcc`.
