@@ -31,6 +31,7 @@ or silently treated as accepted scope.
 | [HEY and attention design](2026-08-20-hey-email-attention-and-dunton.md) | graduated | [RFC-0014](../rfcs/RFC-0014-attention-admission-and-deferral-intents.md); clarifications landed in [product/04](../product/04-reentry-brief-and-attention-inbox.md) and [product/12](../product/12-project-knowledge.md) |
 | [Provider workspace APIs and anchors](2026-08-20-provider-workspace-apis-and-anchors.md) | awaiting decision | A future provider-anchor RFC; no product or feature contract yet |
 | [HN on Chrome dropping MV2](2026-08-29-hn-mv2-removal-and-dunton.md) | graduated (blocking); awaiting decision (DRM) | [RFC-0016](../rfcs/RFC-0016-profile-owned-content-blocking.md); evidence note added to [ADR-0027](../decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md); Helium-blocking verification carried as RFC-0016 gate G1; Widevine posture is open work item 5 |
+| [DRM without a Widevine license](2026-08-30-drm-without-widevine-license.md) | design input | [RFC-0017](../rfcs/RFC-0017-consent-gated-widevine-drm.md): license is free but approval-gated (indie denial pattern); macOS has no clean no-license Netflix (ELF-CDM unloadable on Darwin → VMP wall); Linux ChromeOS-CDM+UA path works at 720p; recommend external-handoff on macOS + apply for license; circumvention ruled out |
 
 ## Open research-to-contract work
 

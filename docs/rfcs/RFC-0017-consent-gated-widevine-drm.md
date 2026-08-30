@@ -195,6 +195,38 @@ audience tests claims the same day and remembers a false one.
 - **Not legal clearance.** The fetch-from-Google posture and the redirect
   design get legal review before any public build ships them (gate G3).
 
+## Platform reality and the no-license question
+
+The [no-license options note](../research/2026-08-30-drm-without-widevine-license.md)
+resolves the founder's "Netflix without paying" question and reshapes the
+staging above with three facts:
+
+- **The license is free of fee, gated by Google's approval** — and the
+  indie experience of that gate is denial-by-silence over months. So the
+  cost was never money; the scarce resource is approval, which Dunton must
+  assume may never arrive.
+- **macOS has no clean no-license path to Netflix.** The community Linux
+  workaround (ChromeOS aarch64 CDM + ChromeOS user-agent → 720p, no VMP)
+  cannot run on macOS: that CDM is a Linux ELF binary and Darwin's loader
+  handles only Mach-O. The only CDM macOS can load reports macOS and hits
+  the VMP wall. This makes the licence (Decision 3) the sole clean macOS
+  fix.
+- **Linux is different.** A future Linux Dunton *can* run the
+  ChromeOS-CDM-plus-UA path for no-license 720p Netflix — a real
+  differentiator, wrapped in this RFC's consent gate and an honest
+  720p/ToS disclosure.
+
+Consequent additions to the posture:
+
+- **macOS interim — external handoff (Decision 5 companion).** Where
+  Dunton cannot serve a VMP-gated service, it offers a one-click open in
+  Safari (FairPlay plays Netflix natively) or the Netflix app. Honest,
+  zero-license, works today; replaces a broken page with a deliberate
+  handoff. This is the macOS answer until a licence lands.
+- **Circumvention stays ruled out.** Dumped/leaked CDMs and provisioning-
+  cert extraction are a standing boundary (legal exposure, revocation,
+  ToS), not an option on the table.
+
 ## Gates
 
 - **G1 — CDM-load proof on a correctly-signed build. ✅ MET 2026-08-30.**
