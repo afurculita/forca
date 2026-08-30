@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-30T14:22:20Z
+updated: 2026-08-30T19:20:03Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -51,18 +51,22 @@ approval SHA is
 `eed0ae9ece4387cad2e8fbd90276fc7ac6289ac492bc6328fc31bd3f02542369`, and
 surface manifest SHA is
 `2f7deaf7229b700f11f083eb4353431369a07a477b21a18a69d15f4a1fa2e251`.
-Attempt-14 launched at `2026-08-30T14:22:20Z`; imports are complete and the
-harness PID at observation is `4267`. The newest live check returned `GO` at
-`2026-08-30T14:19:02Z` for Helium `0.16.2`, core
-`b0cbc001d3798950f1eef654bd0e747c18fd6f43` / tree
-`507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf`, and packaging
-`e03ee6d666be4a82e37d91b431df7bddf615839e` / tree
-`143f06008938ed6faba6f039c8e6e1878240025a`. Preflight returned `GO`; both
-mutable and sealed suites passed `122/122`; free disk was `83 GiB`; receipt SHA
-is `f26bd8cfd2379179bdde8d9534b98cc89432d4608bbace54cec287053992b0b4`; sealed
-approval SHA is `8b00315deb69a9bda011bad2bf44186faf3dc3893082d29251ea04dadbb5521a`; and
-the lease expires `2026-08-31T00:19:05.104Z`. It remains in progress with no
-terminal verdict. This is not success or promotion.
+Attempt-14 sealed after the unchanged official `./build.sh arm64` exited `0`
+in `11,931.8803345s`, with bootstrap `212/212` and Ninja
+`56,979/56,979` (`57,191` records). Sources remained exact and clean. The
+pre-smoke app manifest, DMG, and executable SHA-256 values are
+`572d2479...`, `2a9dd014...`, and `6d8ef1e0...`. HTTPS `example.com` returned
+`200` over TLS 1.3; closing returned HTTP `200` with `Target is closing`; and
+full cleanup passed. The sole sealed failure was `smoke-tabs`: the created
+target remained after the existing approximately four-second close poll.
+Terminal SHA is
+`fd44817d661c4dd113ff24941765417107f39a02657c6c627e56e04b156a7992`; status
+SHA is
+`953625eec6695ada34a4bcceba4fbba81c8c79b2c9b2e76a42ca5a2d086e08c`.
+No baseline promotion is claimed. The approved Attempt-15 continuation is
+provenance-bound to these exact built bytes: it performs no new build, reruns
+the corrected 30-second condition-based smoke, and completes the missing
+finalization. Attempt-15 implementation is in progress.
 
 ## Proof boundary
 
@@ -88,9 +92,9 @@ evidence. Failed no-switch attempts are diagnostic only.
 
 ## Next action
 
-Continue `.work/plans/2026-08-29-03-refresh-helium-0.16.2-baseline.md` by auditing
-whether a closed PATH is required and designing a complete, documented Xcode
-host-tool boundary for a fresh attempt-08. Attempt-01 proved the unchanged build and bounded smoke but remains
+Complete the approved provenance-bound Attempt-15 continuation: reuse the
+exact Attempt-14 bytes with zero new build, rerun the corrected 30-second
+condition-based smoke, and complete finalization. Attempt-01 proved the unchanged build and bounded smoke but remains
 diagnostic because its evidence capture had mutable gaps. Attempt-02 sealed
 before checkout/build because the toolchain bridge rejected Homebrew's approved
 Python symlink. Attempt-03 reached the literal build command, then macOS AMFI
