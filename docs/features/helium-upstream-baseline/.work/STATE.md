@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-30T14:06:30Z
+updated: 2026-08-30T14:22:20Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -51,8 +51,18 @@ approval SHA is
 `eed0ae9ece4387cad2e8fbd90276fc7ac6289ac492bc6328fc31bd3f02542369`, and
 surface manifest SHA is
 `2f7deaf7229b700f11f083eb4353431369a07a477b21a18a69d15f4a1fa2e251`.
-Attempt-14 is in progress with the lifecycle-test repair. No baseline
-promotion is claimed.
+Attempt-14 launched at `2026-08-30T14:22:20Z`; imports are complete and the
+harness PID at observation is `4267`. The newest live check returned `GO` at
+`2026-08-30T14:19:02Z` for Helium `0.16.2`, core
+`b0cbc001d3798950f1eef654bd0e747c18fd6f43` / tree
+`507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf`, and packaging
+`e03ee6d666be4a82e37d91b431df7bddf615839e` / tree
+`143f06008938ed6faba6f039c8e6e1878240025a`. Preflight returned `GO`; both
+mutable and sealed suites passed `122/122`; free disk was `83 GiB`; receipt SHA
+is `f26bd8cfd2379179bdde8d9534b98cc89432d4608bbace54cec287053992b0b4`; sealed
+approval SHA is `8b00315deb69a9bda011bad2bf44186faf3dc3893082d29251ea04dadbb5521a`; and
+the lease expires `2026-08-31T00:19:05.104Z`. It remains in progress with no
+terminal verdict. This is not success or promotion.
 
 ## Proof boundary
 
