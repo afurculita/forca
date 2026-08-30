@@ -7,7 +7,7 @@ phase: L3.execute
 next: L3.verify
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-29T21:49:16.182412Z
+updated: 2026-08-30T14:06:30Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -42,6 +42,17 @@ independent quality gate. Its complete regression suite passes 330/330, and a
 synthetic `0.16.2` candidate reaches the top-level `GO` path. This validates the
 evidence machinery only; it does not promote the candidate before its fresh
 upstream build and smoke pass.
+
+Attempt-13 implementation, specification, quality, and native checks passed
+but were superseded before launch: its entrypoint test hard-coded mutable
+`mode0755` and failed on the correctly sealed `0555` surface. Receipt SHA is
+`3f6c3438ae62d46c0b5354b7717fc85a0e8f2a05fbd0bd0e07837c2ceee1fe09`, sealed
+approval SHA is
+`eed0ae9ece4387cad2e8fbd90276fc7ac6289ac492bc6328fc31bd3f02542369`, and
+surface manifest SHA is
+`2f7deaf7229b700f11f083eb4353431369a07a477b21a18a69d15f4a1fa2e251`.
+Attempt-14 is in progress with the lifecycle-test repair. No baseline
+promotion is claimed.
 
 ## Proof boundary
 

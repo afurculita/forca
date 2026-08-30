@@ -395,3 +395,8 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Newest release was live-rechecked as Helium `0.16.2` at `2026-08-30T09:47:20Z`, with core `b0cbc001d3798950f1eef654bd0e747c18fd6f43` / tree `507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf` and packaging `e03ee6d666be4a82e37d91b431df7bddf615839e` / tree `143f06008938ed6faba6f039c8e6e1878240025a`.
 - Preflight returned `GO`. The Attempt-12 source receipt SHA is `fc9f150b08f052871a540d14540d41795843b32a7ccc18befe17aa76818976a8`; surface aggregate SHA is `486801b437f250848a7d88312b8e469d8d277903eed206094291cca9de7616b4`; parent approval SHA is `4f3867bd97dab61a39fd9c135f4e14a84d4d30441159a3c6bdd84b322ceaa4b2`.
 - The surface lease expires at `2026-08-30T19:46:52.460Z`; free disk at preflight was `93.6297 GiB`.
+
+## 2026-08-30T14:06:30Z — attempt-13 superseded before launch
+
+- Attempt-13 implementation, specification, quality, and native checks passed. Receipt SHA is `3f6c3438ae62d46c0b5354b7717fc85a0e8f2a05fbd0bd0e07837c2ceee1fe09`; sealed approval SHA is `eed0ae9ece4387cad2e8fbd90276fc7ac6289ac492bc6328fc31bd3f02542369`; surface manifest SHA is `2f7deaf7229b700f11f083eb4353431369a07a477b21a18a69d15f4a1fa2e251`.
+- Attempt-13 was not launched and is superseded before execution because its entrypoint test hard-coded mutable `mode0755` and failed on the correctly sealed `0555` surface. Attempt-14 carries identical code with the lifecycle-test repair and is in progress. No baseline promotion is claimed.
