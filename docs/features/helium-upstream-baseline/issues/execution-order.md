@@ -4,9 +4,9 @@
 
 - closed/01-prove-unchanged-helium-upstream-baseline
 
-## Wave 2 — newest-baseline refresh
+## Wave 2 — complete
 
-- 03-refresh-helium-0.16.2-baseline
+- closed/03-refresh-helium-0.16.2-baseline
 
 Issue 03 supersedes the active U0 selection without rewriting the completed
 0.15.7 record. It must finish before U1 or Dunton derivative work resumes.

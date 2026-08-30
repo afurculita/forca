@@ -1,6 +1,6 @@
 # Status
 
-**Date:** 2026-08-20
+**Date:** 2026-08-30
 
 **Stage:** Browser/extension MVP scaffold; companion installation and pairing
 architecture documented; per-browser UI validation ongoing
@@ -190,8 +190,8 @@ tests), **drafted** (types/contracts only), **stub** (README placeholder),
 | Project attention and evidence-led review presentation | [product/04](product/04-reentry-brief-and-attention-inbox.md), [product/05](product/05-runs-review-and-merge.md), [browser Project Home](sitemap/browser/03-new-tab-project-home.md) | specified — the vocabulary, freshness, evidence floor, and retry presentation are accepted; no attention projection, Run/review UI, or Runtime support exists yet |
 | Site Lenses (first-party reader and discussion adapters) | ADR-0016, [architecture/11](architecture/11-site-lenses.md) | specified, gated — no code; begins only after Sweep and uses an explicit, read-only host-local projection rather than ambient page access |
 | Domain model package | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/domain/` README only |
-| Dunton Browser core | ADR-0001, ADR-0027, [Helium foundation charter](features/helium-browser-foundation/README.md), [architecture/07](architecture/07-browser-first-platform.md) | upstream selected, implementation not started — Helium core + platform packaging is the accepted base; no Dunton fork, unchanged-build baseline, rebrand, endpoint cleanup, release pipeline, or native shared-Project-UI host exists yet |
-| Helium upstream baseline | [baseline charter](features/helium-upstream-baseline/README.md) | queued at order 1; enrolled at L2.to-prd — source freeze, unchanged-build reproduction, fork hygiene, and security-update rehearsal have not run yet |
+| Dunton Browser core | ADR-0001, ADR-0027, [Helium foundation charter](features/helium-browser-foundation/README.md), [architecture/07](architecture/07-browser-first-platform.md) | Helium `0.16.2` is the proven current upstream base; resume Browser foundation product work. No Dunton fork, rebrand, endpoint cleanup, release pipeline, or native shared-Project-UI host exists yet. |
+| Helium upstream baseline | [baseline charter](features/helium-upstream-baseline/README.md) | current macOS baseline `GO`: Helium `0.16.2` plus exact matching helium-macos commit `e03ee6d…`, using Attempt 14 build evidence plus the immutable direct functional follow-up. Attempt 14 remains sealed `FAILURE`; Run 02 remains optional. U1–U3 and derivative/public distribution remain separate. |
 | Agent Gateway + adapters (Codex, Claude SDK, OpenCode, ACP, …) | ADR-0008, [architecture/04](architecture/04-agent-gateway.md) | spec only — VS Code/AHP is explicitly parked behind ADR-0008's Phase 0 and stability gate; no companion, governed-Run adapter, observed-session adapter, or Agent Host UI exists |
 | Herdr observed-session attachment | [RFC-0002](rfcs/RFC-0002-project-attention-and-external-agent-sessions.md) | accepted boundary only — D5-B has not run; no adapter, pairing state, observation data, UI, DPPS field, or feature-queue work exists |
 | Protected Profiles (Locked; Hidden and locked) | [RFC-0004](rfcs/RFC-0004-protected-profiles-and-hidden-browsing-spaces.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012 | accepted boundary only — the five RFC-0004 gates (threat model, key proof, surface-leak audit, host lifecycle proof, comprehension research) have not run; no charter, UI, key material, DPPS field, or feature-queue work exists |

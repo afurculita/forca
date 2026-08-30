@@ -28,22 +28,27 @@ independent-replay readiness; executing Run02 is optional extra assurance.
 
 ## Current conclusion
 
-**2026-08-25 — GO for the newest-stable unchanged Helium baseline.** Helium
-core `0.15.7` plus helium-macos `0.15.7.1` completed the official upstream
-`./build.sh arm64` route from frozen inputs on Apple Silicon. GN generated
-31,276 targets, Ninja completed 57,102/57,102, and the build exited `0`.
+**2026-08-30 — GO for the current newest unchanged Helium baseline.** Helium
+`0.16.2` at `b0cbc001d3798950f1eef654bd0e747c18fd6f43` plus exact helium-macos
+commit `e03ee6d666be4a82e37d91b431df7bddf615839e` completed the official
+`./build.sh arm64` route. Attempt 14 exited `0` after `11,931.8803345s`;
+bootstrap completed `212/212`, Ninja completed `56,979/56,979`, and both
+source trees remained exact and clean.
 
-The unchanged artifact passed the bounded clean-profile browser smoke using
-Helium's upstream-supported `--use-mock-keychain` test switch: ordinary HTTPS,
-second-tab open/close, natural shutdown, and cleanup all passed. That switch
+The exact retained Attempt 14 artifact passed a direct bounded clean-profile
+functional smoke follow-up: HTTP 200 over HTTP/2 and TLS 1.3, exact frame
+binding, target absence after 6ms/one poll, natural exit `0`, and leak-free
+cleanup. Attempt 14 itself remains sealed `FAILURE` at `smoke-tabs`; its old
+poll did not observe the target settle. This `GO` is a composite of Attempt 14
+build evidence and the immutable direct follow-up, not a claim that its sealed
+terminal succeeded. The upstream-supported `--use-mock-keychain` switch
 does not prove real macOS Keychain integration, credential persistence, or
 default end-user launch behavior; those are separate tests. Run 02 remains
 optional assurance and never gates this baseline result.
 
-The immutable `0.15.6` / `0.15.6.1` run is retained only as historical
-feasibility evidence. The active source and evidence records now bind
-[Helium `0.15.7`](https://github.com/imputnet/helium/releases/tag/0.15.7) and
-[helium-macos `0.15.7.1`](https://github.com/imputnet/helium-macos/releases/tag/0.15.7.1).
+The `0.15.6` and `0.15.7` runs remain historical evidence only. The active
+baseline binds [Helium `0.16.2`](https://github.com/imputnet/helium/releases/tag/0.16.2)
+and the exact matching helium-macos commit recorded in `decisions.md`.
 
 This `GO` authorizes the next private foundation step only. It does not
 authorize a branded or public Dunton distribution: that separate verdict

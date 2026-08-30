@@ -413,3 +413,9 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - The HTTPS `example.com` navigation returned `200` over TLS 1.3. Closing returned HTTP `200` with `Target is closing`; full cleanup passed. The sole sealed failure was `smoke-tabs`: the created target remained after the existing approximately four-second close poll.
 - Terminal SHA is `fd44817d661c4dd113ff24941765417107f39a02657c6c627e56e04b156a7992`; status SHA is `953625eec6695ada34a4bcceba4fbba81c8c79b2c9b2e76a42ca5a2d086e08c`. No promotion is claimed.
 - The approved Attempt-15 continuation is provenance-bound to the exact Attempt-14 built bytes. It performs zero new build, reruns the corrected 30-second condition-based smoke, and completes missing finalization; implementation is in progress.
+
+## 2026-08-30T20:30:00Z — L3.execute → L3.commit
+
+- Promoted Helium `0.16.2` plus exact helium-macos `e03ee6d666be4a82e37d91b431df7bddf615839e` as the current private macOS baseline.
+- Attempt 14 unchanged build passed, but its sealed terminal remains `FAILURE` at `smoke-tabs`. The direct exact-hash follow-up passed; immutable evidence SHA-256 is `0bcd8eac4194c37b22d6b565fb6ab5b7e7ae1910804dfa7976a608211c2dec84`.
+- Attempt 15 was never approved or launched and is superseded. Run 02 remains optional. Next product step is Dunton Browser Foundation work.

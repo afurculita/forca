@@ -2,29 +2,27 @@
 work_item: helium-upstream-baseline
 app: dunton
 lane: full
-status: in-progress
-phase: L3.execute
-next: L3.verify
+status: code-complete
+phase: L3.commit
+next: ~
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-30T19:20:03Z
+updated: 2026-08-30T20:30:00Z
 ---
 
 # helium-upstream-baseline — STATE
 
 ## Lifecycle status
 
-U0 remains verified historical evidence for the superseded pair:
+U0 is `GO` for the current newest pair:
 
-- Helium `0.15.7` — `971d367d47ef82b3b6e3a4454aaf67e82c3e5f03`
-- helium-macos `0.15.7.1` — `88cfff0878eaf8891dd1c64f3c0db48778f7a25e`
-- Chromium `151.0.7922.173` — `a96602f30358e9b5d256a0464e7e4d4bec223004`
+- Helium `0.16.2` — `b0cbc001d3798950f1eef654bd0e747c18fd6f43`
+- helium-macos — `e03ee6d666be4a82e37d91b431df7bddf615839e`
 
-The unchanged official `./build.sh arm64` build and bounded smoke passed for
-that pair. Helium `0.16.2` is now the required candidate, paired with exact
-`helium-macos` commit `e03ee6d666be4a82e37d91b431df7bddf615839e`, which pins
-the released core commit. The new pair is not `GO` until its fresh U0 evidence
-passes; no old application, inventory, ledger, or U1 result is reused.
+Attempt 14 proves the unchanged build and exact clean sources but remains sealed
+`FAILURE` at `smoke-tabs`. The immutable direct follow-up proves bounded smoke
+on the exact retained hashes. Attempt 15 was never approved or launched and is
+abandoned as superseded.
 
 Run 02 remains optional and `not-attempted`. Distribution remains separately
 `NO-GO` for 32 asset replacements, two endpoint remediations, and three ledger
@@ -55,7 +53,10 @@ Attempt-14 sealed after the unchanged official `./build.sh arm64` exited `0`
 in `11,931.8803345s`, with bootstrap `212/212` and Ninja
 `56,979/56,979` (`57,191` records). Sources remained exact and clean. The
 pre-smoke app manifest, DMG, and executable SHA-256 values are
-`572d2479...`, `2a9dd014...`, and `6d8ef1e0...`. HTTPS `example.com` returned
+`572d2479d1e1487c0d1514a57337420d8462b24c6e9c4c9d6c9c62467b70378a`,
+`2a9dd014483d4f1939bd8ecb71c655cf5ca0912a474ce0a1576825de92659e04`, and
+`6d8ef1e0c61f2f890e553f0b9f8c5b92c51461ea28f1f03bfe404cc4b47c125a`.
+HTTPS `example.com` returned
 `200` over TLS 1.3; closing returned HTTP `200` with `Target is closing`; and
 full cleanup passed. The sole sealed failure was `smoke-tabs`: the created
 target remained after the existing approximately four-second close poll.
@@ -63,10 +64,10 @@ Terminal SHA is
 `fd44817d661c4dd113ff24941765417107f39a02657c6c627e56e04b156a7992`; status
 SHA is
 `953625eec6695ada34a4bcceba4fbba81c8c79b2c9b2e76a42ca5a2d086e08c`.
-No baseline promotion is claimed. The approved Attempt-15 continuation is
-provenance-bound to these exact built bytes: it performs no new build, reruns
-the corrected 30-second condition-based smoke, and completes the missing
-finalization. Attempt-15 implementation is in progress.
+The exact-hash direct follow-up passed in `1.553s`; its read-only immutable
+`evidence.json` has SHA-256
+`0bcd8eac4194c37b22d6b565fb6ab5b7e7ae1910804dfa7976a608211c2dec84`.
+Attempt 15 was never approved or launched and is superseded.
 
 ## Proof boundary
 
@@ -85,6 +86,7 @@ evidence. Failed no-switch attempts are diagnostic only.
 - `evidence/inherited-ledger.json` — current patch, licence, asset, and endpoint ledger
 - `evidence/retained-artifacts.json` — 39 bound evidence artifacts
 - `.work/acceptance.md` — current 8/8 U0 acceptance
+- External Attempt 14 direct follow-up: `/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260829/attempt-14-direct-smoke-followup-20260830T200419259Z/evidence.json`
 - `u1-quality-matrix-design.md` — founder-approved mandatory U1 contract
 - `.work/plans/2026-08-25-02-prove-unchanged-helium-quality-matrix.md` — engineering-approved U1 execution plan
 - External immutable candidate: `/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260825/candidate-0.15.7-0.15.7.1-attempt-11`
@@ -92,9 +94,9 @@ evidence. Failed no-switch attempts are diagnostic only.
 
 ## Next action
 
-Complete the approved provenance-bound Attempt-15 continuation: reuse the
-exact Attempt-14 bytes with zero new build, rerun the corrected 30-second
-condition-based smoke, and complete finalization. Attempt-01 proved the unchanged build and bounded smoke but remains
+Resume Dunton Browser Foundation work on the proven `0.16.2` base. Do not run
+more baseline attestation unless the upstream pair changes or optional
+assurance is explicitly requested. Attempt-01 proved the unchanged build and bounded smoke but remains
 diagnostic because its evidence capture had mutable gaps. Attempt-02 sealed
 before checkout/build because the toolchain bridge rejected Homebrew's approved
 Python symlink. Attempt-03 reached the literal build command, then macOS AMFI

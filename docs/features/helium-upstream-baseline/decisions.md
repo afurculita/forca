@@ -204,3 +204,21 @@ commit or selection restarts.
 
 **Evidence basis:** Founder direction on 2026-08-29 after the exact core tag,
 packaging commit, and packaging-to-core gitlink were verified.
+
+## 2026-08-30 — Promote 0.16.2 under the trusted-host composite contract
+
+**Decision:** The active private macOS baseline is Helium `0.16.2` at
+`b0cbc001d3798950f1eef654bd0e747c18fd6f43` plus exact helium-macos commit
+`e03ee6d666be4a82e37d91b431df7bddf615839e`. Its U0 verdict is `GO` from a
+composite: Attempt 14 proves the unchanged build, clean sources, and retained
+artifact identity; the immutable direct follow-up proves bounded smoke on those
+exact retained hashes.
+
+**Truth boundary:** Attempt 14 remains sealed `FAILURE` at `smoke-tabs`.
+Attempt 15 was never approved or launched and is abandoned as superseded; its
+review failures are not baseline failures. Run 02 remains optional and
+distribution remains `NO-GO`.
+
+**Evidence basis:** live authority check `2026-08-30T14:19:02Z`; Attempt 14
+build (`212/212`, `56,979/56,979`, exit `0`); immutable direct follow-up
+`evidence.json` SHA-256 `0bcd8eac4194c37b22d6b565fb6ab5b7e7ae1910804dfa7976a608211c2dec84`.
