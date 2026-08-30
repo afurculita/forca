@@ -375,3 +375,9 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Pre-smoke app, DMG, and executable SHA-256 values are `89ae6db53c2895b22ec0bd8729121a1aea2375a64bf4423804fd57ab4041b5f1`, `36d3f9cc0f402479a95f2709508eb51afe81664d489a7547ad7e0f6e021046fe`, and `c2c028db5a4e08f82acef4e2ec3d5eac7026258e7595297c15fc989431ada3a0`; `spctl` returned the three expected private ad-hoc results.
 - `hdiutil attach` returned `0`, but its plist contained root `system-entities` without `image-path`; the harness parser wrongly required `image-path`, yielding zero exact attach tuples. Outer cleanup also wrongly attempted non-mountable `/dev/disk63s1`. The run sealed at the harness-only DMG attach gate. Terminal SHA is `5fed99d1a0c232a2c14411e95406747b4cdc8cc8a2da568bd7cde6c9d95fc1d7`; status SHA is `050a334cb9caf51b7e5af7dc0adf54f671f4fc454371af1d3db53514e7f48129`.
 - No smoke, deterministic validation, acceptance, or promotion success is established. Attempt-10 is sealed and requires a fresh parser/cleanup repair for the DMG attach boundary.
+
+## 2026-08-30T05:58:28.055930Z — attempt-11 launch checkpoint
+
+- Attempt-11 launched under `caffeinate` at `2026-08-30T05:58:28.055930Z`. Namespaces are fresh and the official outcome is pending. This is a launch checkpoint only: no build success, smoke, validation, acceptance, review, or promotion verdict is claimed.
+- Immediate live authority remains Helium `0.16.2` at core `b0cbc001d3798950f1eef654bd0e747c18fd6f43` / tree `507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf` and packaging `e03ee6d666be4a82e37d91b431df7bddf615839e` / tree `143f06008938ed6faba6f039c8e6e1878240025a`.
+- The surface passed `102/102` tests with independent security `GO` and a live 30-row inventory. Parent approval SHA is `c8e1ff97ba72c03c37782eeab804f1f4f71379ab67b89ff9490cbb3704191e3f`; receipt SHA is `f1b8404fed3113f86e12d37ad8e552ddb549892516678478251f2eb9a0f82429`.
