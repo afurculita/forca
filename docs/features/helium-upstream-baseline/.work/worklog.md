@@ -355,3 +355,10 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - The newest live release remains Helium `0.16.2`, published `2026-08-28T19:38:55Z`, at core commit `b0cbc001d3798950f1eef654bd0e747c18fd6f43` / tree `507f04ac81db73d89dc4d1bd66ad73cf2f2bd0cf`. The exact packaging commit is `e03ee6d666be4a82e37d91b431df7bddf615839e` / tree `143f06008938ed6faba6f039c8e6e1878240025a`.
 - The Attempt-09 surface passed `83/83` frozen tests with security `GO`; Task2 receipt SHA is `7108aba4169dc2188dd45da27ed0f64eeec5a6ad0d2b3391bd444bf2cd2fcb34`, parent approval SHA is `ce1896b36b0c1e3581e8edc79ca86c37afde7f3a52863679d1e40b7b6ac2ede0`, and 63 tool identities are recorded. The surface is frozen/`uchg`; its lease expires `2026-08-30T08:06:06.990Z`.
 - The artifact fix selects the exact `out/Default/Helium.app` and exact derived DMG while allowing the expected helper-app siblings. Attempt-08 remains sealed at its artifact-cardinality harness bug; no Attempt-09 outcome is available yet.
+
+## 2026-08-30 — attempt-09 sealed before smoke-DMG
+
+- Attempt-09 completed the unchanged upstream `./build.sh arm64` with exit `0`: bootstrap `212/212` and Ninja `56,979/56,979`. Exact post-source checks passed; app, DMG, and executable SHA-256 values are `f5a8fe570230c76ddbeabc2ac56826823e4d933e3d15219041a690460c621c80`, `3f09fdfd8200882f8333e9ee496cef35813cf8848afda1bdb3df8eba22afe3ab`, and `114a2db67305032d8d6cf6ba8602ef4d74e1ab014bcfaad3eed65c6b653232f0`.
+- File, `codesign`, and `hdiutil` verification passed. `spctl` produced the three expected private ad-hoc results.
+- The attempt sealed with a harness-only failure before smoke-DMG: `hdiutil attach` rejected the `/dev/fd` operand, and the hook masked that failure with `InvalidFileException`. Terminal SHA is `cc9b67baa0110c00cc749404970e169a2c7dc30f84e0e13eec802ee633b01247`; status SHA is `83a6a215ac4b9f48209b6d14c943e5d1c7c4a4899fd7d850d6c2068c671e89e7`.
+- This result does not establish smoke, deterministic validation, acceptance, or promotion success. Attempt-09 is sealed and requires a fresh repair/attempt for the DMG attach boundary.
