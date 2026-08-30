@@ -61,9 +61,19 @@ Two strategic notes have unapplied decisions, and one proposal is in review:
    (D) unlicensed CDM side-load with consent-gated delivery — the substrate
    already builds with `enable_widevine=true`, so D may need no build
    change. The [round 05 spike](05-widevine-cdm-spike/prompt.md) gathers the
-   evidence; the decision is then recorded as an ADR-0027 amendment or a
-   short RFC before any public daily-driver positioning. Evidence in the
-   [MV2 note](2026-08-29-hn-mv2-removal-and-dunton.md).
+   evidence; the posture proposal is
+   [RFC-0017](../rfcs/RFC-0017-consent-gated-widevine-drm.md) (open for
+   review — staged D→A on the Brave pattern). Spike concluded 2026-08-30,
+   split result: (a) the CDM-load/signing question is **proven** — an
+   upstream signing bug (hard `library-validation` flag neutralizes the
+   exemption entitlement) blocked load; re-signing the helper Brave-style
+   made the CDM load and Widevine license negotiation begin, zero source
+   divergence for Dunton builds. (b) Netflix on macOS then rejected **all**
+   titles (E100/1044) because it enforces **VMP**, which requires the
+   licence — so the licence is required for the flagship service, not just
+   for quality. Open: does any service play unlicensed on macOS (E5)? The
+   accepting ADR closes this item. Evidence in the
+   [round 05 findings](05-widevine-cdm-spike/findings.md).
 
 ## Research rounds and standing references
 

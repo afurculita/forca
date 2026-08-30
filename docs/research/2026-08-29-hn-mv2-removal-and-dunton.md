@@ -192,9 +192,9 @@ Concretely:
   licence, (B) document a DRM gap, (C) scope DRM out of the daily-driver
   claim, (D) unlicensed CDM side-load with consent-gated delivery. The
   [round 05 spike](05-widevine-cdm-spike/prompt.md) gathers the evidence
-  (chartered 2026-08-29, founder-approved); the decision then lands as an
-  ADR-0027 amendment or short RFC. Separate from RFC-0016, which stays
-  blocking-scoped.
+  (chartered 2026-08-29, founder-approved); the posture proposal is
+  [RFC-0017](../rfcs/RFC-0017-consent-gated-widevine-drm.md). Separate
+  from RFC-0016, which stays blocking-scoped.
 - **Soul:** the F-01 discussion may cite this thread as observed evidence for
   the platform-dependency thesis — now on two independent counts (MV2
   removal; Widevine partner-gating). Founder-owned; by amendment only.

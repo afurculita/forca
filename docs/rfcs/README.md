@@ -27,13 +27,15 @@ the RFC remains review history.
 | [0014](RFC-0014-attention-admission-and-deferral-intents.md) | Attention Admission and Deferral Intents | **Proposed — open for review.** The inbound half of attention: source admission, three deferral intents, bounded review sessions, and personal projections. Phase 0 behavioural validation gates any ADR |
 | [0015](RFC-0015-dunton-internal-app-platform.md) | Dunton Internal App Platform | **Proposed — open for review.** One first-party modular WebUI platform, maintained product overlay, isolated untrusted content, fast development shell, and a reserved seam for later signed plugins |
 | [0016](RFC-0016-profile-owned-content-blocking.md) | Profile-Owned Content Blocking and the Inherited Helium Baseline | **Proposed — open for review.** Blocking policy at the Profile boundary, a verified first-launch answer inherited from Helium, a benchmark-gated native matcher as the durable end state, no MV2 restoration in the Dunton patch layer. Phase 0 verification (Helium 0.16.2 out-of-box blocking) gates any ADR |
+| [0017](RFC-0017-consent-gated-widevine-drm.md) | Consent-Gated Widevine and the DRM Posture | **Proposed — open for review.** Staged D→A posture on the Brave pattern: off-by-default per-Profile consent, user-initiated CDM fetch from Google with nothing redistributed, honest standard-quality claims, official VMP licence pursued at the branded-derivative trigger. Spike E3 playback test gates implementation |
 
 ## Adoption state
 
 Every RFC in this index is dispositioned except
 [RFC-0014](RFC-0014-attention-admission-and-deferral-intents.md),
-[RFC-0015](RFC-0015-dunton-internal-app-platform.md), and
-[RFC-0016](RFC-0016-profile-owned-content-blocking.md), which are open for
+[RFC-0015](RFC-0015-dunton-internal-app-platform.md),
+[RFC-0016](RFC-0016-profile-owned-content-blocking.md), and
+[RFC-0017](RFC-0017-consent-gated-widevine-drm.md), which are open for
 review.
 
 Dispositioned does **not** mean scheduled. RFC-0004, 0006, 0007, 0008, 0009,
