@@ -7,7 +7,7 @@ phase: L3.commit
 next: ~
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-30T20:30:00Z
+updated: 2026-08-31T17:37:34Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -83,7 +83,7 @@ evidence. Failed no-switch attempts are diagnostic only.
 - `evidence/verdict.json` — derived scoped verdicts
 - `evidence/runs/run-01.json` — current build and smoke record
 - `evidence/source-inventory.json` — pins and 174-file/15-CIPD closure
-- `evidence/inherited-ledger.json` — current patch, licence, asset, and endpoint ledger
+- `evidence/inherited-ledger.json` — current patch, licence, asset, and endpoint ledger (SHA-256: `c4260853be0344b88424b8eb647b088eb61596a9f384a6c654f50f8024e102ac`)
 - `evidence/retained-artifacts.json` — 39 bound evidence artifacts
 - `.work/acceptance.md` — current 8/8 U0 acceptance
 - External Attempt 14 direct follow-up: `/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260829/attempt-14-direct-smoke-followup-20260830T200419259Z/evidence.json`

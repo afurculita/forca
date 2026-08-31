@@ -419,3 +419,7 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Promoted Helium `0.16.2` plus exact helium-macos `e03ee6d666be4a82e37d91b431df7bddf615839e` as the current private macOS baseline.
 - Attempt 14 unchanged build passed, but its sealed terminal remains `FAILURE` at `smoke-tabs`. The direct exact-hash follow-up passed; immutable evidence SHA-256 is `0bcd8eac4194c37b22d6b565fb6ab5b7e7ae1910804dfa7976a608211c2dec84`.
 - Attempt 15 was never approved or launched and is superseded. Run 02 remains optional. Next product step is Dunton Browser Foundation work.
+
+## 2026-08-31 — corrected inherited-ledger promotion
+
+- The canonical inherited ledger still held Helium `0.15.7` evidence; corrected it from the approved Attempt-14 `0.16.2` evidence import.
