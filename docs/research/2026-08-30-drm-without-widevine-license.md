@@ -63,6 +63,22 @@ So "avoid paying" is the wrong frame. The license is free; **Google's
 approval is the scarce resource**, and Dunton should assume it may never
 arrive.
 
+**Brave did not pay a fee — and "just get the license like Brave" misreads
+why Brave succeeded.** Google's terms assess no fee, so Brave, Vivaldi, and
+Opera pay nothing per license or per user. Brave went through the *same*
+opaque agreement process the denied indie developers did (the record notes
+Brave "faced similar delays in communication"). What cleared the gate was
+not money and not a cleverer application — it was **corporate credibility**:
+Brave is a funded company with millions of users and a real legal
+counterparty, so Google eventually blessed its build and issued VMP certs.
+A new indie browser lacks exactly that asset, so it faces the *harder*
+version of what Brave went through and a real chance of the silent no.
+Dunton's approval odds are therefore a function of its standing as a
+product/company at application time — not of budget, and not fully within
+its control. (The public record confirms the fee-free policy and that
+Brave uses the standard agreement; the private terms of Brave's specific
+contract are not disclosed, and this note does not assume them.)
+
 ## Why macOS and Linux differ (the load-time constraint)
 
 VMP (Verified Media Path) is the browser-integrity signature layer Netflix
@@ -103,7 +119,7 @@ inherits it only on a Linux build, not on the macOS-first target.
 
 | Option | What it is | Cost | Works on | Verdict |
 | --- | --- | --- | --- | --- |
-| **A — Apply for the free license** | Submit for Widevine CDM agreement + VMP certs once Dunton is a named product | $0 fee; engineering for VMP signing; **approval may never come** | macOS + Linux, if granted | The only clean macOS fix; unreliable. Apply early, depend on nothing. |
+| **A — Apply for the free license** | Submit for Widevine CDM agreement + VMP certs once Dunton is a named product | $0 fee (Brave paid none either); engineering for VMP signing; **approval gates on company/product credibility and may never come** | macOS + Linux, if granted | The only clean macOS fix; unreliable for an indie. Apply early, depend on nothing. |
 | **B — ChromeOS CDM + UA spoof** | Load ChromeOS aarch64 CDM, present ChromeOS UA; Netflix serves 720p no-VMP | $0; ELF CDM sourcing + UA logic | **Linux Dunton only** (ELF unloadable on macOS) | Real differentiator on Linux; **impossible on macOS**. ToS gray area (spoofing). |
 | **C — Third-party Widevine partner** | castLabs / certified provider fronts the license | **Paid**; SDK/Electron-oriented | either | Defeats the no-cost goal; poor fit for a Chromium fork. Rejected. |
 | **D — External handoff** | Detect DRM content; offer to open in Safari (FairPlay) or the Netflix app | $0; small UX | macOS + Linux | Honest, works today, zero license. The pragmatic macOS answer now. |
