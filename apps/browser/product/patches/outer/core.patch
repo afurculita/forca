@@ -1,8 +1,8 @@
 diff --git a/deps.ini b/deps.ini
-index 56fa4a3a..7cb565fc 100644
+index 1f1b2f8e..421c5ac0 100644
 --- a/deps.ini
 +++ b/deps.ini
-@@ -1,18 +1,5 @@
+@@ -1,19 +1,5 @@
  # Everything that's downloaded after cloning Chromium goes here.
  # It will not work from main downloads.ini
 -[search_engines_data]
@@ -13,18 +13,20 @@ index 56fa4a3a..7cb565fc 100644
 -output_path = ./third_party/search_engines_data/resources_internal
 -
 -[onboarding]
--version = 202608210720
+-version = 202608281912
 -url = https://github.com/imputnet/helium-onboarding/releases/download/%(version)s/helium-onboarding-%(version)s.tar.gz
 -download_filename = onboarding-page-%(version)s.tar.gz
--sha256 = d42d89514dee1caaaf37a80ec5c3d2f8fa4937ed7a2af295958bd8334c5fa9f0
+-sha256 = 1187602539990849e4790e3e4b91b223ebf836f0a56cbf28ee05dcac127a6d65
 -output_path = ./components/helium_onboarding
- 
+-
  # If you are bumping this, you *NEED* to re-strip the assets.json
  # file *every time* by using `devutils/clear-ublock-assets.js`.
+ [ublock_origin]
 diff --git a/pruning.list b/pruning.list
+index d73f1844..f0ced2d5 100644
 --- a/pruning.list
 +++ b/pruning.list
-@@ -205,9 +205,6 @@
+@@ -206,9 +206,6 @@ components/domain_reliability/baked_in_configs/gvt2_com.json
  components/domain_reliability/baked_in_configs/gvt6_com.json
  components/domain_reliability/baked_in_configs/ssl_gstatic_com.json
  components/domain_reliability/baked_in_configs/www_google_com.json
@@ -35,7 +37,7 @@ diff --git a/pruning.list b/pruning.list
  components/media_router/common/providers/cast/channel/fuzz_corpus/cast_message1
  components/media_router/common/providers/cast/channel/fuzz_corpus/cast_message2
 diff --git a/utils/name_substitution.py b/utils/name_substitution.py
-index 3435c604..5e9a4496 100755
+index 3435c604..286d1556 100755
 --- a/utils/name_substitution.py
 +++ b/utils/name_substitution.py
 @@ -1,9 +1,9 @@
@@ -75,7 +77,7 @@ index 3435c604..5e9a4496 100755
  
      for source, expected in before_after:
 diff --git a/utils/name_substitution_utils.py b/utils/name_substitution_utils.py
-index b676a672..430d7d17 100644
+index b676a672..e89a6b00 100644
 --- a/utils/name_substitution_utils.py
 +++ b/utils/name_substitution_utils.py
 @@ -1,4 +1,4 @@
@@ -96,7 +98,7 @@ index b676a672..430d7d17 100644
  
      # post-replacement cleanup
      (r'((?:Google )?Chrom(e|ium))_unreplace', r'\1'),
-@@ -68,7 +68,7 @@ def compute_fp(message):
+@@ -68,7 +69,7 @@ def compute_fp(message):
  
  
  def replace_text(text):
@@ -105,7 +107,7 @@ index b676a672..430d7d17 100644
      had_match = False
      for regex, replacement in REPLACEMENT_REGEXES:
          if regex.search(text):
-@@ -89,7 +89,7 @@ def should_skip_tail(elem):
+@@ -89,7 +90,7 @@ def should_skip_tail(elem):
  
  def replace_grit_message(msg):
      """
@@ -114,7 +116,7 @@ index b676a672..430d7d17 100644
      in a <message> or <translation> element (and its children).
      """
      had_any_match = False
-@@ -112,7 +112,7 @@ def replace_grit_message(msg):
+@@ -112,7 +113,7 @@ def replace_grit_message(msg):
  
  def replace_xtb_translation(msg, fp_map):
      """
@@ -123,7 +125,7 @@ index b676a672..430d7d17 100644
      .xtb <translation>.
      """
      if not replace_grit_message(msg):
-@@ -130,7 +130,7 @@ def get_parser():
+@@ -130,7 +131,7 @@ def get_parser():
  
  
  def replace_grit_tree(text):
@@ -132,7 +134,7 @@ index b676a672..430d7d17 100644
      xml_tree = xml.fromstring(text, get_parser())
      fp_map = {}
  
-@@ -153,7 +153,7 @@ def dedup_translations_in_place(translation, seen):
+@@ -153,7 +154,7 @@ def dedup_translations_in_place(translation, seen):
      # If there are colliding strings after name substitution, offset the
      # additional translations so that they don't error out the build.
      # This usually applies to strings that have one "Chromium" and one

@@ -1,0 +1,167 @@
+/* Local WebUI surface tokens. Kept here so every first-run and policy page
+ * ships with the browser; no remote fonts or design resources are requested. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("./fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+  --surface-page: #FFF7EC;
+  --surface-panel: #FFFDF6;
+  --surface-raised: #FDF3E0;
+  --surface-sunken: #F7EAD3;
+  --text-1: #33291F;
+  --text-2: #6B5B49;
+  --accent-text: #B23374;
+  --btn-accent-fill: #B23374;
+  --btn-accent-hover-fill: #8C1E57;
+  --btn-accent-ink: #FFF9EF;
+  --hair: rgba(51, 41, 31, .1);
+  --hair-strong: rgba(51, 41, 31, .2);
+  --focus-ring: #B23374;
+  --r-shell: 14px;
+  --r-control: 8px;
+  --r-inner: 6px;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --t-tap: 120ms;
+  --ease-needle: cubic-bezier(.3, 1.42, .36, 1);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"], body[data-theme="dark"] {
+  --surface-page: #141311;
+  --surface-panel: #1B1A17;
+  --surface-raised: #22211D;
+  --surface-sunken: #0F0E0D;
+  --text-1: #EDEBE3;
+  --text-2: #A9A499;
+  --accent-text: #ED74AE;
+  --btn-accent-fill: #B23374;
+  --btn-accent-hover-fill: #9E2B64;
+  --hair: rgba(237, 235, 227, .09);
+  --hair-strong: rgba(237, 235, 227, .17);
+  --focus-ring: #ED74AE;
+  color-scheme: dark;
+}
+
+:root[data-theme="paper"], body[data-theme="paper"] {
+  --surface-page: #E8DFCC;
+  --surface-panel: #F2EADA;
+  --surface-raised: #EBE2CF;
+  --surface-sunken: #DFD5BF;
+  --text-1: #322A1E;
+  --text-2: #5F5340;
+  --accent-text: #9E2B64;
+  --btn-accent-fill: #9E2B64;
+  --btn-accent-hover-fill: #7A1D4C;
+  --hair: rgba(50, 42, 30, .12);
+  --hair-strong: rgba(50, 42, 30, .22);
+  --focus-ring: #9E2B64;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-block-size: 100vh;
+  margin: 0;
+  padding: 24px;
+  color: var(--text-1);
+  background: var(--surface-page);
+  font: 400 14px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  display: grid;
+  gap: 16px;
+  inline-size: min(100%, 640px);
+  margin: 9vh auto;
+  padding: 32px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-shell);
+  background: var(--surface-panel);
+  box-shadow: 0 16px 40px var(--hair);
+}
+
+h1 {
+  margin: 0;
+  font: 600 32px/1.15 var(--font-display);
+  letter-spacing: -.015em;
+}
+
+p { margin: 0; color: var(--text-2); }
+
+button,
+a {
+  min-block-size: 28px;
+  border-radius: var(--r-control);
+  transition: transform var(--t-tap) var(--ease-needle), background-color var(--t-tap) linear, color var(--t-tap) linear;
+}
+
+button {
+  border: 1px solid var(--btn-accent-fill);
+  padding: 6px 12px;
+  color: var(--btn-accent-ink);
+  background: var(--btn-accent-fill);
+  font: 500 13px/1.2 var(--font-body);
+  cursor: pointer;
+}
+
+button + button {
+  color: var(--accent-text);
+  background: var(--surface-raised);
+  border-color: var(--hair-strong);
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  inline-size: fit-content;
+  color: var(--accent-text);
+  font: 500 13px/1.2 var(--font-body);
+  text-underline-offset: 2px;
+}
+
+nav { display: flex; flex-wrap: wrap; gap: 12px; }
+
+button:hover { background: var(--btn-accent-hover-fill); }
+
+button + button:hover { background: var(--surface-sunken); }
+
+a:hover { color: var(--text-1); text-decoration: underline; }
+
+button:active,
+a:active { transform: translateY(1px); }
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  body { padding: 16px; }
+  main { margin: 4vh auto; padding: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:active,
+  a:active { transform: none; }
+}

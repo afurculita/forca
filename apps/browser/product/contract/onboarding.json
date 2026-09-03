@@ -1,7 +1,7 @@
 {
   "schema": "dunton-browser-onboarding/v1",
   "firstPaint": { "surface": "Browse", "space": "General · Default" },
-  "copy": { "heading": "Welcome to Dunton", "body": "Browse starts without creating a Project, account, model, or agent.", "startBrowsing": "Start browsing", "dismiss": "Not now" },
+  "copy": { "heading": "Browse without an account", "body": "Browse starts without creating a Project, account, model, or agent.", "startBrowsing": "Start browsing", "dismiss": "Not now" },
   "states": {
     "offered": { "actions": ["start-browsing", "dismiss"], "focusOrder": ["start-browsing", "dismiss"] },
     "dismissed": { "actions": ["start-browsing"], "focusOrder": ["start-browsing"], "durable": true },

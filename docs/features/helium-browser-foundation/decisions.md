@@ -130,3 +130,19 @@ byte-identical Chromium source changes hundreds of thousands of input
 timestamps. Ninja consequently scheduled 54,595 actions, making the retained
 objects practically useless. Keeping the owned prepared tree is Chromium's
 normal incremental-build model and limits retries to the genuinely dirty graph.
+
+## 2026-09-02 — Start Issue 02 before Issue 01 closes
+
+**Decision**: Begin Issue 02's disjoint Browse evidence work before Issue 01 is moved to `issues/closed/`. Preserve Issue 02's declared dependency on Issue 01; this is an explicit execution-order override, not evidence that the dependency is satisfied.
+
+**Reason**: The founder explicitly requested progress on Issue 02 while Issue 01's product build and review were complete but its signing-owned US-01 acceptance and focused commit remained pending.
+
+**Evidence basis**: founder instruction to start Issue 02; disjoint Issue 02 write scope `apps/dunton/apps/browser/presentation/browse/**`.
+
+## 2026-09-03 — Separate product identity from production signing
+
+**Decision**: Accept Issue 01 at its recorded canonical `BOUNDED-PASS` for Dunton product identity, onboarding, and clean-install network behavior. Issue 12 exclusively owns production signing/notarization under US-29; Issue 01 neither depends on Issue 12 nor claims signing complete.
+
+**Reason**: Treating US-01's product identity audit as dependent on Issue 12 created a cycle because Issue 12 already depends on Issue 01. The PRD already has US-29 for signed/notarized package identity, so removing signing from US-01 preserves each outcome exactly once and restores the declared acyclic execution graph.
+
+**Evidence basis**: canonical Issue 01 evidence packet `issue-01-helium-0.16.2-final-ui-20260902T145000Z` (`BOUNDED-PASS`) and founder direction recorded in feature state.

@@ -19,7 +19,7 @@ declare_args() {
   # Whether to enable the Chrome for Testing (CfT) flavor. This arg is not
   # compatible with `is_chrome_branded`.
   #
-  # Design document: https://goo.gle.qjz9zk/chrome-for-testing
+  # Design document: https://goo.gle/chrome-for-testing
   is_chrome_for_testing = false
 
   # Whether to use internal Chrome for Testing (CfT).

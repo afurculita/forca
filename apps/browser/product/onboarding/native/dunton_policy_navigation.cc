@@ -4,17 +4,15 @@
 #include <memory>
 #include <optional>
 #include <string_view>
-#include <utility>
 
 #include "base/functional/bind.h"
-#include "base/location.h"
-#include "base/memory/weak_ptr.h"
-#include "base/task/sequenced_task_runner.h"
-#include "content/public/browser/navigation_handle.h"
-#include "content/public/browser/navigation_throttle.h"
-#include "content/public/browser/navigation_throttle_registry.h"
 #include "content/public/browser/page_navigator.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_ui.h"
+#include "content/public/browser/web_ui_message_handler.h"
+#include "ui/base/page_transition_types.h"
+#include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -34,51 +32,49 @@ constexpr std::array<PolicyRoute, 3> kPolicyRoutes = {{
 
 struct PolicyNavigationEdge {
   std::string_view source_origin;
-  std::string_view destination_host;
+  std::string_view target_url;
+  std::string_view internal_url;
 };
 
-constexpr std::array<PolicyNavigationEdge, 4> kPolicyNavigationEdges = {{
-    {"chrome://setup", "policy"},
-    {"chrome://dunton-policy", "policy"},
-    {"chrome://dunton-policy", "support"},
-    {"chrome://support", "policy"},
+constexpr std::array<PolicyNavigationEdge, 6> kPolicyNavigationEdges = {{
+    {"chrome://setup", "dunton://policy/privacy",
+     "chrome://dunton-policy/privacy"},
+    {"chrome://dunton-policy", "dunton://policy/privacy",
+     "chrome://dunton-policy/privacy"},
+    {"chrome://dunton-policy", "dunton://policy/terms",
+     "chrome://dunton-policy/terms"},
+    {"chrome://dunton-policy", "dunton://support", "chrome://support/"},
+    {"chrome://support", "dunton://policy/privacy",
+     "chrome://dunton-policy/privacy"},
+    {"chrome://support", "dunton://policy/terms",
+     "chrome://dunton-policy/terms"},
 }};
 
-class DuntonPolicyNavigationThrottle final
-    : public content::NavigationThrottle {
+class DuntonPolicyNavigationHandler final
+    : public content::WebUIMessageHandler {
  public:
-  explicit DuntonPolicyNavigationThrottle(
-      content::NavigationThrottleRegistry& registry)
-      : content::NavigationThrottle(registry) {}
-
-  ThrottleCheckResult WillStartRequest() override {
-    content::NavigationHandle& handle = *navigation_handle();
-    const std::optional<url::Origin>& initiator = handle.GetInitiatorOrigin();
-    if (ShouldReissueDuntonPolicyNavigation(
-            handle.GetURL(), handle.IsRendererInitiated(),
-            handle.IsInPrimaryMainFrame(), handle.HasUserGesture(),
-            initiator ? &*initiator : nullptr)) {
-      content::OpenURLParams params =
-          content::OpenURLParams::FromNavigationHandle(&handle);
-      params.is_renderer_initiated = false;
-      content::WebContents* web_contents = handle.GetWebContents();
-      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-          FROM_HERE,
-          base::BindOnce(
-              [](base::WeakPtr<content::WebContents> web_contents,
-                 const content::OpenURLParams& params) {
-                if (web_contents) {
-                  web_contents->OpenURL(
-                      params, /*navigation_handle_callback=*/{});
-                }
-              },
-              web_contents->GetWeakPtr(), std::move(params)));
-    }
-    return content::NavigationThrottle::CANCEL_AND_IGNORE;
+  void RegisterMessages() override {
+    web_ui()->RegisterMessageCallback(
+        "navigateDuntonPolicy",
+        base::BindRepeating(
+            &DuntonPolicyNavigationHandler::HandleNavigateDuntonPolicy,
+            base::Unretained(this)));
   }
 
-  const char* GetNameForLogging() override {
-    return "DuntonPolicyNavigationThrottle";
+ private:
+  void HandleNavigateDuntonPolicy(const base::ListValue& args) {
+    content::WebContents* web_contents = web_ui()->GetWebContents();
+    content::RenderFrameHost* main_frame =
+        web_contents ? web_contents->GetPrimaryMainFrame() : nullptr;
+    const std::optional<content::OpenURLParams> params =
+        BuildDuntonPolicyNavigation(
+            args, main_frame ? main_frame->GetLastCommittedURL() : GURL(),
+            main_frame != nullptr,
+            main_frame && main_frame->HasTransientUserActivation());
+    if (!params) {
+      return;
+    }
+    web_contents->OpenURL(*params, /*navigation_handle_callback=*/{});
   }
 };
 
@@ -98,24 +94,37 @@ bool IsDuntonPublicPolicyURL(const GURL& url) {
   return false;
 }
 
-bool ShouldReissueDuntonPolicyNavigation(
-    const GURL& url,
-    bool is_renderer_initiated,
-    bool is_in_primary_main_frame,
-    bool has_user_gesture,
-    const url::Origin* initiator_origin) {
-  if (!(is_renderer_initiated && is_in_primary_main_frame &&
-        has_user_gesture && initiator_origin &&
-        !initiator_origin->opaque() && IsDuntonPublicPolicyURL(url))) {
-    return false;
-  }
+std::optional<GURL> ResolveDuntonPolicyNavigation(
+    const url::Origin& source_origin,
+    const GURL& target_url) {
   for (const auto& edge : kPolicyNavigationEdges) {
-    if (*initiator_origin == url::Origin::Create(GURL(edge.source_origin)) &&
-        url.host() == edge.destination_host) {
-      return true;
+    if (source_origin == url::Origin::Create(GURL(edge.source_origin)) &&
+        target_url == GURL(edge.target_url)) {
+      return GURL(edge.internal_url);
     }
   }
-  return false;
+  return std::nullopt;
+}
+
+std::optional<content::OpenURLParams> BuildDuntonPolicyNavigation(
+    const base::ListValue& args,
+    const GURL& committed_url,
+    bool has_primary_main_frame,
+    bool has_transient_user_activation) {
+  if (args.size() != 1 || !args[0].is_string() || !has_primary_main_frame ||
+      !has_transient_user_activation) {
+    return std::nullopt;
+  }
+
+  const std::optional<GURL> destination = ResolveDuntonPolicyNavigation(
+      url::Origin::Create(committed_url), GURL(args[0].GetString()));
+  if (!destination) {
+    return std::nullopt;
+  }
+
+  return content::OpenURLParams(
+      *destination, content::Referrer(), WindowOpenDisposition::CURRENT_TAB,
+      ui::PAGE_TRANSITION_LINK, /*is_renderer_initiated=*/false);
 }
 
 bool RewriteDuntonPolicyURL(GURL* url, content::BrowserContext*) {
@@ -138,14 +147,9 @@ bool ReverseDuntonPolicyURL(GURL* url, content::BrowserContext*) {
   return false;
 }
 
-void AddDuntonPolicyNavigationThrottle(
-    content::NavigationThrottleRegistry& registry) {
-  content::NavigationHandle& handle = registry.GetNavigationHandle();
-  if (!IsDuntonReservedHostURL(handle.GetURL())) {
-    return;
-  }
-  registry.AddThrottle(
-      std::make_unique<DuntonPolicyNavigationThrottle>(registry));
+void AddDuntonPolicyNavigationHandler(content::WebUI* web_ui) {
+  web_ui->AddMessageHandler(
+      std::make_unique<DuntonPolicyNavigationHandler>());
 }
 
 }  // namespace dunton

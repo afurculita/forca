@@ -1,8 +1,8 @@
 {
   "schema": "dunton-browser-product/v1",
   "baseline": {
-    "coreCommit": "971d367d47ef82b3b6e3a4454aaf67e82c3e5f03",
-    "packagingCommit": "88cfff0878eaf8891dd1c64f3c0db48778f7a25e"
+    "coreCommit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43",
+    "packagingCommit": "e03ee6d666be4a82e37d91b431df7bddf615839e"
   },
   "identity": {
     "productName": "Dunton",

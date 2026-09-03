@@ -19,6 +19,14 @@ const canonicalJson = (value) => {
   if (value && typeof value === 'object') return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
   return JSON.stringify(value);
 };
+const contrast = (foreground, background) => {
+  const luminance = (hex) => {
+    const channels = hex.match(/\w\w/g).map((channel) => Number.parseInt(channel, 16) / 255).map((channel) => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+    return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+  };
+  const [light, dark] = [luminance(foreground), luminance(background)].sort((left, right) => right - left);
+  return (light + .05) / (dark + .05);
+};
 
 const reviewAssertions = {
   'first-paint': 'pass',
@@ -28,6 +36,24 @@ const reviewAssertions = {
   'browse-without-account': 'pass',
 };
 const witnessNames = Object.keys(reviewAssertions);
+const firstPaintWitness = () => ({
+  url: 'chrome://setup/',
+  title: 'Browse without an account',
+  h1: 'Browse without an account',
+  text: 'Browse without an account\nBrowse starts without creating a Project, account, model, or agent.\nStart browsing\nNot now\nLearn how privacy works',
+  actions: [{ id: 'start-browsing', text: 'Start browsing' }, { id: 'dismiss', text: 'Not now' }],
+  rendered: {
+    fonts: {
+      body: '"IBM Plex Sans", system-ui, sans-serif',
+      heading: '"Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif',
+      loaded: { bricolageGrotesque: true, ibmPlexSans: true },
+    },
+    colors: { page: 'rgb(255, 247, 236)', body: 'rgb(51, 41, 31)' },
+    targets: { primary: { width: 100, height: 28 }, secondary: { width: 72, height: 28 }, link: { width: 144, height: 28 } },
+    focus: { width: '2px', style: 'solid', color: 'rgb(178, 51, 116)', offset: '2px' },
+    reducedMotion: { transitionDuration: '0.001s', transform: 'none' },
+  },
+});
 const networkAllowlist = {
   schema: 'dunton-browser-network-allowlist/v1',
   serviceAllowlist: [],
@@ -43,8 +69,8 @@ const networkAllowlist = {
 const product = {
   schema: 'dunton-browser-product/v1',
   baseline: {
-    coreCommit: '971d367d47ef82b3b6e3a4454aaf67e82c3e5f03',
-    packagingCommit: '88cfff0878eaf8891dd1c64f3c0db48778f7a25e',
+    coreCommit: 'b0cbc001d3798950f1eef654bd0e747c18fd6f43',
+    packagingCommit: 'e03ee6d666be4a82e37d91b431df7bddf615839e',
   },
   identity: {
     productName: 'Dunton',
@@ -76,7 +102,7 @@ test('ships the exact Dunton product, onboarding, and network contracts', async 
   assert.deepEqual(JSON.parse(await readFile(join(productDirectory, 'contract/onboarding.json'), 'utf8')), {
     schema: 'dunton-browser-onboarding/v1',
     firstPaint: { surface: 'Browse', space: 'General · Default' },
-    copy: { heading: 'Welcome to Dunton', body: 'Browse starts without creating a Project, account, model, or agent.', startBrowsing: 'Start browsing', dismiss: 'Not now' },
+    copy: { heading: 'Browse without an account', body: 'Browse starts without creating a Project, account, model, or agent.', startBrowsing: 'Start browsing', dismiss: 'Not now' },
     states: {
       offered: { actions: ['start-browsing', 'dismiss'], focusOrder: ['start-browsing', 'dismiss'] },
       dismissed: { actions: ['start-browsing'], focusOrder: ['start-browsing'], durable: true },
@@ -106,6 +132,118 @@ test('rejects remote and protocol-relative surface subresources', () => {
   assert.doesNotThrow(() => assertNoRemoteUrl('<a href="dunton://policy/privacy">Privacy</a>', 'local policy URL'));
 });
 
+test('ships one local Dunton design resource to every owned WebUI page', async () => {
+  const style = await readFile(join(productDirectory, 'onboarding', 'dunton-webui.css'), 'utf8');
+  const resources = await readFile(join(productDirectory, 'onboarding', 'resources.grd'), 'utf8');
+  const overlay = await readFile(join(productDirectory, 'patches', 'dunton', 'onboarding.patch'), 'utf8');
+  const pages = await Promise.all([
+    readFile(join(productDirectory, 'onboarding', 'index.html'), 'utf8'),
+    ...['privacy.html', 'terms.html', 'support.html'].map((name) => readFile(join(productDirectory, 'policy', name), 'utf8')),
+  ]);
+
+  assert.match(style, /--surface-page: #FFF7EC;/);
+  assert.match(style, /--text-1: #33291F;/);
+  assert.match(style, /--focus-ring: #B23374;/);
+  assert.match(style, /button:hover \{ background: var\(--btn-accent-hover-fill\); \}/);
+  assert.doesNotMatch(style, /(?:button|a):hover\s*\{[^}]*transform:/);
+  assert.match(style, /button:active,\s*a:active \{ transform: translateY\(1px\); \}/);
+  assert.match(style, /button:focus-visible,\s*a:focus-visible \{\s*outline: 2px solid var\(--focus-ring\);\s*outline-offset: 2px;/);
+  assert.match(style, /button,\s*a \{\s*min-block-size: 28px;/);
+  assert.match(style, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*transition-duration: 1ms !important;[\s\S]*transform: none;/);
+  assert.match(resources, /<include name="IDR_DUNTON_WEBUI_CSS" file="dunton-webui\.css" type="BINDATA" \/>/);
+  assert.match(overlay, /AddResourcePath\("dunton-webui\.css", IDR_DUNTON_WEBUI_CSS\)/);
+  assert.match(pages[0], /<link rel="stylesheet" href="\.\/dunton-webui\.css">/);
+  for (const page of pages.slice(1)) {
+    assert.match(page, /<link rel="stylesheet" href="\/dunton-webui\.css">/);
+    assert.match(page, /<script src="\/onboarding\.js"><\/script>/);
+  }
+});
+
+test('uses precise first-run copy across the owned onboarding evidence path', async () => {
+  const firstRunHeading = 'Browse without an account';
+  const bannedHeading = ['Welcome to', 'Dunton'].join(' ');
+  const sources = await Promise.all([
+    readFile(join(productDirectory, 'contract', 'onboarding.json'), 'utf8'),
+    readFile(join(productDirectory, 'onboarding', 'helium_onboarding_strings.grdp'), 'utf8'),
+    readFile(join(productDirectory, 'onboarding', 'index.html'), 'utf8'),
+    readFile(join(productDirectory, 'capture-clean-install.mjs'), 'utf8'),
+    readFile(join(productDirectory, 'validate-evidence.mjs'), 'utf8'),
+    readFile(join(productDirectory, 'test', 'audit-product.test.mjs'), 'utf8'),
+    readFile(import.meta.filename, 'utf8'),
+  ]);
+
+  for (const source of sources) {
+    assert.match(source, new RegExp(firstRunHeading));
+    assert.doesNotMatch(source, new RegExp(bannedHeading));
+  }
+});
+
+test('captures both the first-run document title and visible heading', async () => {
+  const capture = await readFile(join(productDirectory, 'capture-clean-install.mjs'), 'utf8');
+  assert.match(capture, /title:document\.title,h1:h1\?\.textContent/);
+  assert.match(capture, /firstPaint\?\.title !== 'Browse without an account' \|\| firstPaint\?\.h1 !== 'Browse without an account'/);
+  assert.match(capture, /await document\.fonts\.ready/);
+  assert.match(capture, /face\.status===\"loaded\"/);
+  assert.match(capture, /loadedFace\(\"Bricolage Grotesque\"\)/);
+  assert.match(capture, /loadedFace\(\"IBM Plex Sans\"\)/);
+  assert.match(capture, /Emulation\.setEmulatedMedia/);
+  assert.match(capture, /outlineWidth/);
+});
+
+test('keeps primary button normal and hover fills at accessible contrast in every WebUI theme', async () => {
+  const style = await readFile(join(productDirectory, 'onboarding', 'dunton-webui.css'), 'utf8');
+  const themes = [
+    ['Cream', /^:root \{([\s\S]*?)\n\}/m, '#B23374', '#8C1E57'],
+    ['Ink', /:root\[data-theme="dark"\], body\[data-theme="dark"\] \{([\s\S]*?)\n\}/m, '#B23374', '#9E2B64'],
+    ['Paper', /:root\[data-theme="paper"\], body\[data-theme="paper"\] \{([\s\S]*?)\n\}/m, '#9E2B64', '#7A1D4C'],
+  ];
+  for (const [name, selector, fill, hover] of themes) {
+    const block = style.match(selector)?.[1];
+    assert.match(block ?? '', new RegExp(`--btn-accent-fill: ${fill};`), `${name} normal fill`);
+    assert.match(block ?? '', new RegExp(`--btn-accent-hover-fill: ${hover};`), `${name} hover fill`);
+    assert.ok(contrast('#FFF9EF', fill) >= 4.5, `${name} normal contrast`);
+    assert.ok(contrast('#FFF9EF', hover) >= 4.5, `${name} hover contrast`);
+  }
+  assert.match(style, /button:hover \{ background: var\(--btn-accent-hover-fill\); \}/);
+  assert.doesNotMatch(style, /(?:button|a):hover\s*\{[^}]*transform:/);
+  assert.match(style, /button:active,[\s\S]*?transform: translateY\(1px\);/);
+});
+
+test('packages self-hosted Dunton WebUI fonts with local CSP and license provenance', async () => {
+  const fonts = [
+    'bricolage-grotesque-latin-wght-normal.woff2',
+    'ibm-plex-sans-latin-wght-normal.woff2',
+  ];
+  const style = await readFile(join(productDirectory, 'onboarding', 'dunton-webui.css'), 'utf8');
+  const resources = await readFile(join(productDirectory, 'onboarding', 'resources.grd'), 'utf8');
+  const overlay = await readFile(join(productDirectory, 'patches', 'dunton', 'onboarding.patch'), 'utf8');
+
+  assert.doesNotMatch(style, /@import|https?:\/\//i);
+  assert.match(style, /@font-face[\s\S]*Bricolage Grotesque[\s\S]*bricolage-grotesque-latin-wght-normal\.woff2/);
+  assert.match(style, /@font-face[\s\S]*IBM Plex Sans[\s\S]*ibm-plex-sans-latin-wght-normal\.woff2/);
+  const fontHashes = {
+    'bricolage-grotesque-latin-wght-normal.woff2': 'a97804dc9fbe5fc972a08018c5eda4dab7ef2346f64c57e61419d05e6de4ea1c',
+    'ibm-plex-sans-latin-wght-normal.woff2': 'e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470',
+  };
+  for (const font of fonts) {
+    const bytes = await readFile(join(productDirectory, 'onboarding', 'fonts', font));
+    assert.equal(bytes.subarray(0, 4).toString('ascii'), 'wOF2', font);
+    assert.ok(bytes.length > 40 * 1024, font);
+    assert.equal(hash(bytes), fontHashes[font], font);
+  }
+  const sources = await readFile(join(productDirectory, 'onboarding', 'fonts', 'SOURCES.md'), 'utf8');
+  const license = await readFile(join(productDirectory, 'onboarding', 'fonts', 'OFL-1.1.txt'), 'utf8');
+  assert.match(sources, /@fontsource-variable\/bricolage-grotesque@5\.3\.0/);
+  assert.match(sources, /@fontsource-variable\/ibm-plex-sans@5\.3\.0/);
+  for (const digest of Object.values(fontHashes)) assert.match(sources, new RegExp(digest));
+  assert.match(license, /SIL OPEN FONT LICENSE/i);
+  assert.match(resources, /IDR_DUNTON_BRICOLAGE_GROTESQUE_WOFF2/);
+  assert.match(resources, /IDR_DUNTON_IBM_PLEX_SANS_WOFF2/);
+  assert.match(overlay, /AddResourcePath\("fonts\/bricolage-grotesque-latin-wght-normal\.woff2", IDR_DUNTON_BRICOLAGE_GROTESQUE_WOFF2\)/);
+  assert.match(overlay, /AddResourcePath\("fonts\/ibm-plex-sans-latin-wght-normal\.woff2", IDR_DUNTON_IBM_PLEX_SANS_WOFF2\)/);
+  assert.match(overlay, /CSPDirectiveName::FontSrc, "font-src 'self';"/);
+});
+
 test('ships a local, behavior-only onboarding surface and local policy pages', async () => {
   const onboardingPath = join(productDirectory, 'onboarding', 'index.html');
   const onboarding = await readFile(onboardingPath, 'utf8');
@@ -131,8 +269,9 @@ test('ships a local, behavior-only onboarding surface and local policy pages', a
   assert.doesNotMatch(controls.join(' '), /\b(?:account|model|agent|import|telemetry|permission)\b/i);
   assert.match(resources, /^<grit latest_public_release="0" current_release="1">$/m);
   assert.doesNotMatch(resources, /output_all_resource_defines/);
-  assert.doesNotMatch(controller, /policyTargets|dunton:\/\/policy|dunton:\/\/support|preventDefault|location\.assign/);
-  assert.doesNotMatch(overlay, /\+.*AddResourcePath\("onboarding\.js"/);
+  assert.match(controller, /chrome\.send\('navigateDuntonPolicy', \[href\]\)/);
+  assert.doesNotMatch(controller, /policyTargets|location\.assign/);
+  assert.match(overlay, /source->AddResourcePath\("onboarding\.js", IDR_HELIUM_ONBOARDING_ONBOARDING_JS\);/);
   assert.match(overlay, /^\+inline constexpr char kDuntonPolicyHost\[\] = "dunton-policy";$/m);
   assert.doesNotMatch(overlay, /^\+inline constexpr char kDuntonPolicyHost\[\] = "policy";$/m);
   assert.match(resources, /<output filename="grit\/helium_onboarding_generated\.h" type="rc_header">\s*<emit emit_type="prepend"><\/emit>\s*<\/output>/);
@@ -159,9 +298,11 @@ test('ships a local, behavior-only onboarding surface and local policy pages', a
     support: ['dunton://policy/privacy', 'dunton://policy/terms'],
   };
   for (const [name, page] of Object.entries(policies)) {
-    assert.equal((page.match(/<script\b/gi) ?? []).length, 0, name);
+    assert.equal((page.match(/<script src="\/onboarding\.js"><\/script>/gi) ?? []).length, 1, name);
     assert.match(page, /Browse does not start an account, model, or agent, and does not send telemetry or request network consent\./, name);
-    const links = [...page.matchAll(/\bhref="([^"]+)"/gi)].map((match) => match[1]);
+    const links = [...page.matchAll(/\bhref="([^"]+)"/gi)]
+      .map((match) => match[1])
+      .filter((href) => href.startsWith('dunton://'));
     assert.deepEqual(links, expectedLinks[name], name);
     assert.ok(links.every((href) => ['dunton://policy/privacy', 'dunton://policy/terms', 'dunton://support'].includes(href)), name);
   }
@@ -170,7 +311,44 @@ test('ships a local, behavior-only onboarding surface and local policy pages', a
   }
 });
 
-test('routes only canonical renderer main-frame policy navigations through native Chromium ownership', async () => {
+test('bridges trusted local policy clicks through a browser-owned WebUI handler', async () => {
+  const source = await readFile(join(productDirectory, 'onboarding', 'native', 'dunton_policy_navigation.cc'), 'utf8');
+  const header = await readFile(join(productDirectory, 'onboarding', 'native', 'dunton_policy_navigation.h'), 'utf8');
+  const controller = await readFile(join(productDirectory, 'onboarding', 'onboarding.js'), 'utf8');
+  const overlay = await readFile(join(productDirectory, 'patches', 'dunton', 'onboarding.patch'), 'utf8');
+  const policies = await Promise.all(['privacy.html', 'terms.html', 'support.html'].map((name) =>
+    readFile(join(productDirectory, 'policy', name), 'utf8'),
+  ));
+
+  assert.match(header, /std::optional<GURL> ResolveDuntonPolicyNavigation\(\s*const url::Origin& source_origin,\s*const GURL& target_url\);/);
+  assert.match(header, /void AddDuntonPolicyNavigationHandler\(content::WebUI\* web_ui\);/);
+  assert.match(source, /class DuntonPolicyNavigationHandler final\s*:\s*public content::WebUIMessageHandler/);
+  assert.match(source, /RegisterMessageCallback\(\s*"navigateDuntonPolicy"/);
+  assert.match(source, /GetPrimaryMainFrame\(\)/);
+  assert.match(source, /HasTransientUserActivation\(\)/);
+  assert.match(source, /main_frame \? main_frame->GetLastCommittedURL\(\) : GURL\(\)/);
+  assert.match(source, /url::Origin::Create\(committed_url\)/);
+  assert.match(source, /args\.size\(\) != 1 \|\| !args\[0\]\.is_string\(\)/);
+  assert.match(source, /WindowOpenDisposition::CURRENT_TAB/);
+  assert.match(source, /ui::PAGE_TRANSITION_LINK/);
+  assert.match(source, /\/\*is_renderer_initiated=\*\/false/);
+  assert.match(source, /web_contents->OpenURL\(\*params, \/\*navigation_handle_callback=\*\/\{\}\)/);
+  assert.doesNotMatch(source, /NavigationThrottle|ShouldReissueDuntonPolicyNavigation|IsRendererInitiated|GetInitiatorOrigin/);
+  assert.match(controller, /document\.addEventListener\('click', \(event\) =>/);
+  assert.match(controller, /event\.isTrusted/);
+  assert.match(controller, /event\.button !== 0/);
+  assert.match(controller, /closest\('a'\)/);
+  assert.match(controller, /getAttribute\('href'\)/);
+  assert.match(controller, /event\.preventDefault\(\)/);
+  assert.match(controller, /chrome\.send\('navigateDuntonPolicy', \[href\]\)/);
+  assert.equal((controller.match(/navigateDuntonPolicy/g) ?? []).length, 1);
+  for (const policy of policies) assert.match(policy, /<script src="\/onboarding\.js"><\/script>/);
+  assert.match(overlay, /source->AddResourcePath\("onboarding\.js", IDR_HELIUM_ONBOARDING_ONBOARDING_JS\);/);
+  assert.equal((overlay.match(/AddDuntonPolicyNavigationHandler\(web_ui\);/g) ?? []).length, 2);
+  assert.doesNotMatch(overlay, /AddDuntonPolicyNavigationThrottle|chrome_content_browser_client_navigation_throttles|AddOriginAccessAllowListEntry|add_dunton_policy_origin_access/);
+});
+
+test('routes only canonical browser-owned policy URLs through native Chromium ownership', async () => {
   const source = await readFile(join(productDirectory, 'onboarding', 'native', 'dunton_policy_navigation.cc'), 'utf8');
   const header = await readFile(join(productDirectory, 'onboarding', 'native', 'dunton_policy_navigation.h'), 'utf8');
   const unitTest = await readFile(join(productDirectory, 'onboarding', 'native', 'dunton_policy_navigation_unittest.cc'), 'utf8');
@@ -191,6 +369,35 @@ test('routes only canonical renderer main-frame policy navigations through nativ
   assert.deepEqual(routes.map(([publicUrl]) => publicUrl), Object.values(product.policy));
   assert.equal(new Set(routes.map(([publicUrl]) => publicUrl)).size, 3);
   assert.equal(new Set(routes.map(([, internalUrl]) => internalUrl)).size, 3);
+  const routeByPublicUrl = new Map(routes);
+  const renderedPolicyPages = [
+    ['privacy.html', 'chrome://dunton-policy'],
+    ['terms.html', 'chrome://dunton-policy'],
+    ['support.html', 'chrome://support'],
+  ];
+  const expectedNavigationEdges = [
+    ['chrome://setup', product.policy.privacy, routeByPublicUrl.get(product.policy.privacy)],
+  ];
+  for (const [filename, sourceOrigin] of renderedPolicyPages) {
+    const page = await readFile(join(productDirectory, 'policy', filename), 'utf8');
+    for (const [, targetUrl] of page.matchAll(/\bhref="(dunton:[^"]+)"/gi)) {
+      expectedNavigationEdges.push([sourceOrigin, targetUrl, routeByPublicUrl.get(targetUrl)]);
+    }
+  }
+  const uniqueExpectedNavigationEdges = [...new Map(
+    expectedNavigationEdges.map((edge) => [JSON.stringify(edge), edge]),
+  ).values()].sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
+  const edgeTableStart = source.indexOf('kPolicyNavigationEdges = {{');
+  const edgeTableEnd = source.indexOf('}};', edgeTableStart);
+  assert.notEqual(edgeTableStart, -1);
+  assert.notEqual(edgeTableEnd, -1);
+  const nativeNavigationEdges = [...source.slice(edgeTableStart, edgeTableEnd)
+    .matchAll(/\{"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\}/g)]
+    .map((match) => match.slice(1))
+    .sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
+  assert.equal(uniqueExpectedNavigationEdges.length, 6);
+  assert.equal(Number(/std::array<PolicyNavigationEdge,\s*(\d+)>/.exec(source)?.[1]), uniqueExpectedNavigationEdges.length);
+  assert.deepEqual(nativeNavigationEdges, uniqueExpectedNavigationEdges);
   const policyHost = /^\+inline constexpr char kDuntonPolicyHost\[\] = "([^"]+)";$/m.exec(overlay)?.[1];
   const supportHost = /^\+inline constexpr char kDuntonSupportHost\[\] = "([^"]+)";$/m.exec(overlay)?.[1];
   for (const [publicUrl, internalUrl] of routes) {
@@ -222,122 +429,27 @@ test('routes only canonical renderer main-frame policy navigations through nativ
   }
   assert.notEqual(new URL(product.policy.privacy).hostname, policyHost);
   assert.notEqual(new URL(product.policy.terms).hostname, policyHost);
-  const functionBlock = (start, end) => {
-    const startIndex = source.indexOf(start);
-    const endIndex = source.indexOf(end, startIndex);
-    assert.notEqual(startIndex, -1);
-    assert.notEqual(endIndex, -1);
-    return source.slice(startIndex, endIndex);
-  };
-  const rewriteBlock = functionBlock('bool RewriteDuntonPolicyURL', 'bool ReverseDuntonPolicyURL');
-  const reverseBlock = functionBlock('bool ReverseDuntonPolicyURL', 'void AddDuntonPolicyNavigationThrottle');
-  const throttleBlock = functionBlock('void AddDuntonPolicyNavigationThrottle', '}  // namespace dunton');
-  const willStartBlock = functionBlock('ThrottleCheckResult WillStartRequest', 'const char* GetNameForLogging');
-  const reissueGateBlock = functionBlock('bool ShouldReissueDuntonPolicyNavigation', 'bool RewriteDuntonPolicyURL');
-  assert.deepEqual(
-    {
-      forward: /if \(\*url == GURL\(route\.public_url\)\) \{\s*\*url = GURL\(route\.internal_url\);\s*return true;/.test(rewriteBlock),
-      reverse: /if \(\*url == GURL\(route\.internal_url\)\) \{\s*\*url = GURL\(route\.public_url\);\s*return true;/.test(reverseBlock),
-    },
-    { forward: true, reverse: true },
-  );
-  assert.match(rewriteBlock, /}\s*return false;\s*}$/m);
-  assert.match(reverseBlock, /}\s*return false;\s*}$/m);
-  assert.match(header, /bool IsDuntonReservedHostURL\(const GURL& url\);/);
-  const reservedHostBlock = functionBlock('bool IsDuntonReservedHostURL', 'bool IsDuntonPublicPolicyURL');
-  assert.match(reservedHostBlock, /url\.SchemeIs\("dunton"\)/);
-  assert.match(reservedHostBlock, /url\.host\(\) == "policy"/);
-  assert.match(reservedHostBlock, /url\.host\(\) == "support"/);
-  assert.match(throttleBlock, /!IsDuntonReservedHostURL\(handle\.GetURL\(\)\)/);
-  assert.doesNotMatch(throttleBlock, /IsRendererInitiated|IsInPrimaryMainFrame|IsDuntonPublicPolicyURL/);
-  const edgeTableStart = source.indexOf('kPolicyNavigationEdges = {{');
-  const edgeTableEnd = source.indexOf('}};', edgeTableStart);
-  assert.notEqual(edgeTableStart, -1);
-  assert.notEqual(edgeTableEnd, -1);
-  const browserEdges = [...source.slice(edgeTableStart, edgeTableEnd).matchAll(/\{"([^"]+)", "([^"]+)"\}/g)].map((match) => match.slice(1));
-  assert.deepEqual(browserEdges, [
-    ['chrome://setup', 'policy'],
-    ['chrome://dunton-policy', 'policy'],
-    ['chrome://dunton-policy', 'support'],
-    ['chrome://support', 'policy'],
-  ]);
-  assert.match(reissueGateBlock, /is_renderer_initiated &&\s*is_in_primary_main_frame &&\s*has_user_gesture &&\s*initiator_origin &&\s*!initiator_origin->opaque\(\)/);
-  assert.match(reissueGateBlock, /\*initiator_origin == url::Origin::Create\(GURL\(edge\.source_origin\)\)/);
-  assert.match(reissueGateBlock, /url\.host\(\) == edge\.destination_host/);
-  assert.match(willStartBlock, /ShouldReissueDuntonPolicyNavigation\(\s*handle\.GetURL\(\), handle\.IsRendererInitiated\(\),\s*handle\.IsInPrimaryMainFrame\(\), handle\.HasUserGesture\(\),/);
-  assert.match(willStartBlock, /handle\.GetInitiatorOrigin\(\)/);
-  assert.match(willStartBlock, /if \(ShouldReissueDuntonPolicyNavigation\([\s\S]*web_contents->OpenURL\([\s\S]*}\s*return content::NavigationThrottle::CANCEL_AND_IGNORE;/);
-  assert.match(unitTest, /UnownedOriginAndGestureRejected/);
-  assert.match(unitTest, /OwnedOriginsRequireGesture/);
-  assert.match(unitTest, /MissingAndOpaqueInitiatorsRejected/);
-  assert.match(unitTest, /AllowedNavigationEdgesAccepted/);
-  assert.match(unitTest, /ForbiddenNavigationEdgesRejected/);
-  assert.match(unitTest, /ReservedHostsIncludeEveryMalformedRemainder/);
+  assert.match(header, /RewriteDuntonPolicyURL/);
+  assert.match(header, /ReverseDuntonPolicyURL/);
+  assert.match(header, /BuildDuntonPolicyNavigation/);
+  assert.match(unitTest, /ResolvesSetupAndEveryRenderedPolicyLink/);
+  assert.match(unitTest, /RejectsForbiddenAndMalformedNavigationEdges/);
+  assert.match(unitTest, /RejectsUntrustedNavigationRequests/);
+  assert.match(unitTest, /BuildsBrowserOwnedNavigationParameters/);
+  assert.match(source, /#include "ui\/base\/page_transition_types\.h"/);
+  assert.match(source, /#include "ui\/base\/window_open_disposition\.h"/);
   assert.match(build, /source_set\("unit_tests"\)[\s\S]*dunton_policy_navigation_unittest\.cc[\s\S]*:policy_navigation[\s\S]*\/\/testing\/gtest/);
+  assert.match(build, /:policy_navigation[\s\S]*\/\/ui\/base/);
   assert.match(overlay, /\/\/components\/helium_onboarding:unit_tests/);
+  assert.match(overlay, /--- a\/chrome\/browser\/ui\/webui\/BUILD\.gn/);
+  assert.match(overlay, /source_set\("onboarding"\)[\s\S]*\/\/components\/helium_onboarding:policy_navigation/);
   const policyCaptureBlock = captureSource.slice(captureSource.indexOf('export async function capturePolicyPages'), captureSource.indexOf('function waitExit'));
   assert.match(policyCaptureBlock, /Input\.dispatchMouseEvent/);
   assert.doesNotMatch(policyCaptureBlock, /\.click\(\)/);
-  assert.match(captureSource, /blocked_policy_navigation/);
-  assert.match(captureSource, /https:\/\/example\.com\/[\s\S]*dunton:\/\/policy\/privacy/);
-  assert.match(captureSource, /export async function captureSetupRequestIsolation/);
-  assert.match(captureSource, /Runtime\.evaluate[\s\S]*awaitPromise: true/);
-  assert.match(captureSource, /fetch\(target,/);
-  assert.match(captureSource, /new XMLHttpRequest\(\)/);
-  assert.match(captureSource, /new Audio\(\)/);
-  assert.match(captureSource, /media\.load\(\)/);
-  assert.match(captureSource, /securitypolicyviolation/);
-  assert.match(captureSource, /blockedURI/);
-  assert.match(captureSource, /effectiveDirective/);
-  assert.match(captureSource, /violatedDirective/);
-  assert.match(captureSource, /setTimeout/);
-  assert.match(captureSource, /capture-setup-request-isolation-failed/);
-  assert.match(captureSource, /local-policy-pages\.json[\s\S]*setup_request_isolation/);
-  assert.match(willStartBlock, /OpenURLParams::FromNavigationHandle\(&handle\)/);
-  assert.match(source, /params\.is_renderer_initiated = false/);
-  assert.match(source, /SequencedTaskRunner::GetCurrentDefault\(\)->PostTask/);
-  assert.match(source, /web_contents->OpenURL\(\s*params, \/\*navigation_handle_callback=\*\/\{\}\)/);
-  assert.match(source, /return content::NavigationThrottle::CANCEL_AND_IGNORE/);
-  assert.match(header, /RewriteDuntonPolicyURL/);
-  assert.match(header, /ReverseDuntonPolicyURL/);
-  assert.match(overlay, /DuntonPolicyPage::DuntonPolicyPage\(content::WebUI\* web_ui,[\s+]*const GURL& url\)/);
-  assert.match(overlay, /CSPDirectiveName::ConnectSrc,\s*"connect-src 'none';"/);
-  assert.match(overlay, /CSPDirectiveName::DefaultSrc,\s*"default-src 'none';"/);
-  assert.doesNotMatch(overlay, /CSPDirectiveName::MediaSrc/);
-  assert.match(overlay, /SetupWebUIDataSource\([\s\S]*ApplyDuntonStaticContentSecurityPolicy\(source\)/);
-  assert.match(overlay, /CSPDirectiveName::FrameSrc,\s*"frame-src 'none';"/);
-  assert.match(overlay, /CSPDirectiveName::ObjectSrc,\s*"object-src 'none';"/);
-  assert.equal((overlay.match(/ApplyDuntonStaticContentSecurityPolicy\(source\);/g) ?? []).length, 2);
-  assert.match(overlay, /const std::string host\(url\.host\(\)\)/);
-  assert.doesNotMatch(overlay, /GetVisibleURL\(\)\.host\(\)/);
-  assert.match(build, /source_set\("policy_navigation"\)/);
-  assert.match(build, /"native\/dunton_policy_navigation\.cc"/);
+  assert.doesNotMatch(overlay, /NavigationThrottle|AddOriginAccessAllowListEntry|add_dunton_policy_origin_access|render_thread_impl\.cc/);
   assert.match(overlay, /AddHandlerPair\(&dunton::RewriteDuntonPolicyURL,[\s+]*&dunton::ReverseDuntonPolicyURL\)/);
-  assert.match(overlay, /dunton::AddDuntonPolicyNavigationThrottle\(registry\)/);
-  assert.doesNotMatch(overlay, /params->url\.host\(\) == "policy"/);
   assert.match(navigatorPatch, /IsDuntonReservedHostURL\(params->url\)/);
   assert.match(navigatorPatch, /!dunton::IsDuntonPublicPolicyURL\(params->url\)[\s\S]*return nullptr;/);
-  assert.match(navigatorPatch, /else if \(params->url\.scheme\(\) == content::kHeliumUIScheme\)[\s\S]*ReplaceComponents/);
-  const rendererPatchStart = overlay.indexOf('--- a/content/renderer/render_thread_impl.cc');
-  const rendererPatchEnd = overlay.indexOf('\n--- a/', rendererPatchStart + 1);
-  assert.notEqual(rendererPatchStart, -1);
-  const rendererPatch = overlay.slice(rendererPatchStart, rendererPatchEnd === -1 ? undefined : rendererPatchEnd);
-  const originAccessEdges = [...rendererPatch.matchAll(/^\+  add_dunton_policy_origin_access\("([^"]+)", "([^"]+)"\);$/gm)].map((match) => match.slice(1));
-  assert.deepEqual(originAccessEdges, [
-    ['chrome://setup', 'policy'],
-    ['chrome://dunton-policy', 'policy'],
-    ['chrome://dunton-policy', 'support'],
-    ['chrome://support', 'policy'],
-  ]);
-  assert.equal((rendererPatch.match(/AddOriginAccessAllowListEntry\(/g) ?? []).length, 1);
-  assert.match(rendererPatch, /^   WebSecurityPolicy::RegisterURLSchemeAsDisplayIsolated\(helium_scheme\);$/m);
-  assert.doesNotMatch(rendererPatch, /^-.*RegisterURLSchemeAsDisplayIsolated\(helium_scheme\)/m);
-  assert.match(rendererPatch, /WebString::FromAscii\(content::kHeliumUIScheme\)/);
-  assert.match(rendererPatch, /WebString::FromAscii\(destination_host\), 0,/);
-  assert.match(rendererPatch, /CorsDomainMatchMode::kDisallowSubdomains/);
-  assert.match(rendererPatch, /CorsPortMatchMode::kAllowOnlySpecifiedPort/);
-  assert.match(rendererPatch, /CorsOriginAccessMatchPriority::kDefaultPriority/);
-  assert.doesNotMatch(rendererPatch, /kAllowSubdomains|kAllowAnyPort|destination_host\), [1-9]|"\*"/);
 });
 
 test('fails closed for an incomplete evidence packet with sorted blockers', async () => {
@@ -537,6 +649,56 @@ test('binds onboarding review output to the exact stored review input bytes', as
   const result = await validateFixture(fixture);
   assert.ok(result.blockers.includes('onboarding-review-input-receipt-bytes-mismatch'));
   assert.equal(result.us02, 'blocked');
+});
+
+test('rejects an authenticated first-paint witness with a wrong visible heading', async () => {
+  const fixture = await createEvidenceFixture();
+  const capture = JSON.parse(await readFile(fixture.paths.capture, 'utf8'));
+  const firstPaintPath = capture.witnesses['first-paint'].path;
+  const observed = { result: { value: firstPaintWitness() } };
+  observed.result.value.h1 = 'Different heading';
+  await writeFile(firstPaintPath, `${JSON.stringify(observed)}\n`);
+  capture.witnesses['first-paint'] = await receiptReference(firstPaintPath);
+  await writeFile(fixture.paths.capture, `${JSON.stringify(capture)}\n`);
+  fixture.packet.captureReceipt = await compactReceiptReference(fixture.paths.capture, fixture.repositoryRoot);
+
+  assert.ok((await validateFixture(fixture)).blockers.includes('capture-witness:first-paint-heading-invalid'));
+});
+
+test('accepts browser-rendered block whitespace in exact first-paint copy', async () => {
+  const fixture = await createEvidenceFixture();
+  const capture = JSON.parse(await readFile(fixture.paths.capture, 'utf8'));
+  const firstPaintPath = capture.witnesses['first-paint'].path;
+  const observed = { result: { value: firstPaintWitness() } };
+  observed.result.value.text = 'Browse without an account\n\nBrowse starts without creating a Project, account, model, or agent.\n\nStart browsing\nNot now\nLearn how privacy works';
+  await writeFile(firstPaintPath, `${JSON.stringify(observed)}\n`);
+  capture.witnesses['first-paint'] = await receiptReference(firstPaintPath);
+  await writeFile(fixture.paths.capture, `${JSON.stringify(capture)}\n`);
+  fixture.packet.captureReceipt = await compactReceiptReference(fixture.paths.capture, fixture.repositoryRoot);
+
+  assert.ok(!(await validateFixture(fixture)).blockers.includes('capture-witness:first-paint-text-invalid'));
+});
+
+test('rejects authenticated first-paint rendered-conformance mutations', async () => {
+  for (const [mutate, blocker] of [
+    [(value) => { value.rendered.fonts.body = 'Arial'; }, 'capture-witness:first-paint-body-font-invalid'],
+    [(value) => { value.rendered.fonts.loaded.bricolageGrotesque = false; }, 'capture-witness:first-paint-font-load-invalid'],
+    [(value) => { delete value.rendered.fonts.loaded; }, 'capture-witness:first-paint-fonts-missing-key:loaded'],
+    [(value) => { value.rendered.targets.primary.height = 27; }, 'capture-witness:first-paint-target-invalid'],
+    [(value) => { value.rendered.focus.width = '1px'; }, 'capture-witness:first-paint-focus-invalid'],
+    [(value) => { value.rendered.reducedMotion.transform = 'matrix(1, 0, 0, 1, 0, -1)'; }, 'capture-witness:first-paint-reduced-motion-invalid'],
+  ]) {
+    const fixture = await createEvidenceFixture();
+    const capture = JSON.parse(await readFile(fixture.paths.capture, 'utf8'));
+    const path = capture.witnesses['first-paint'].path;
+    const observed = { result: { value: firstPaintWitness() } };
+    mutate(observed.result.value);
+    await writeFile(path, `${JSON.stringify(observed)}\n`);
+    capture.witnesses['first-paint'] = await receiptReference(path);
+    await writeFile(fixture.paths.capture, `${JSON.stringify(capture)}\n`);
+    fixture.packet.captureReceipt = await compactReceiptReference(fixture.paths.capture, fixture.repositoryRoot);
+    assert.ok((await validateFixture(fixture)).blockers.includes(blocker));
+  }
 });
 
 test('rejects fabricated or stale application, identity, capture, and witness review hashes', async () => {
@@ -790,12 +952,34 @@ test('recursively rejects sensitive compact values and sensitive raw paths', asy
 
   const rawFixture = await createEvidenceFixture();
   const capture = JSON.parse(await readFile(rawFixture.paths.capture, 'utf8'));
-  const sensitivePath = join(rawFixture.external, 'secret-profile-netlog.json');
+  const sensitivePath = join(rawFixture.external, 'profile', 'initial-netlog.json');
+  await mkdir(resolve(sensitivePath, '..'), { recursive: true });
   await writeFile(sensitivePath, '{"events":[]}\n');
   capture.phases.initial = await receiptReference(sensitivePath);
   await writeFile(rawFixture.paths.capture, `${JSON.stringify(capture)}\n`);
   rawFixture.packet.captureReceipt = await receiptReference(rawFixture.paths.capture);
   assert.ok((await validateFixture(rawFixture)).blockers.includes('capture-netlog:initial-sensitive-path'));
+});
+
+test('permits only generated same-profile event filenames among profile-bearing raw evidence', async () => {
+  for (const [name, blocker] of [
+    ['browser-profile-export.json', 'network-raw-event-sensitive-path'],
+    ['customer-profile.json', 'network-raw-event-sensitive-path'],
+    ['same-profile-relaunch-network-event-42.json', undefined],
+  ]) {
+    const fixture = await createEvidenceFixture();
+    const network = JSON.parse(await readFile(fixture.paths.network, 'utf8'));
+    const destination = network.destinations.find((value) => value.phase === 'same-profile-relaunch');
+    const path = join(fixture.external, name);
+    await writeFile(path, await readFile(destination.raw_event.path));
+    destination.raw_event = await receiptReference(path);
+    destination.raw_event_sha256 = destination.raw_event.sha256;
+    await writeFile(fixture.paths.network, `${JSON.stringify(network)}\n`);
+    fixture.packet.networkReceipt = await receiptReference(fixture.paths.network);
+    const result = await validateFixture(fixture);
+    if (blocker) assert.ok(result.blockers.includes(blocker), name);
+    else assert.ok(!result.blockers.includes('network-raw-event-sensitive-path'), name);
+  }
 });
 
 test('cannot emit GO or mark US-01 satisfied from operator-supplied verdict fields', async () => {
@@ -872,9 +1056,9 @@ async function createEvidenceFixture({ recordReview = true, installContracts = t
     network: join(receiptsDirectory, 'network-audit.json'),
     review: join(receiptsDirectory, 'onboarding-review.json'),
   };
-  await writeFile(paths.application, `${JSON.stringify({ schema: 'dunton-browser-application-receipt/v1', application_input_bytes: 1, application_input_bytes_sha256: '4'.repeat(64), ...identityFields, assertions: [{ id: 'application', status: 'pass' }] })}\n`);
+  await writeFile(paths.application, `${canonicalJson({ schema: 'dunton-browser-application-receipt/v1', application_input_bytes: 1, application_input_bytes_sha256: '4'.repeat(64), ...identityFields, assertions: [{ id: 'application', status: 'pass' }] })}\n`);
   const applicationReceipt = await receiptReference(paths.application);
-  await writeFile(paths.identity, `${JSON.stringify({
+  await writeFile(paths.identity, `${canonicalJson({
     schema: 'dunton-browser-identity-audit-receipt/v1',
     ...identityFields,
     application_receipt_bytes_sha256: applicationReceipt.sha256,
@@ -891,11 +1075,14 @@ async function createEvidenceFixture({ recordReview = true, installContracts = t
   const witnessHashes = {};
   for (const name of witnessNames) {
     const path = join(external, `${name}.witness`);
-    await writeFile(path, `${name} witness bytes\n`);
+    const bytes = name === 'first-paint'
+      ? JSON.stringify({ result: { value: firstPaintWitness() } })
+      : `${name} witness bytes\n`;
+    await writeFile(path, bytes);
     witnessReferences[name] = await receiptReference(path);
     witnessHashes[name] = witnessReferences[name].sha256;
   }
-  await writeFile(paths.capture, `${JSON.stringify({
+  await writeFile(paths.capture, `${canonicalJson({
     schema: 'dunton-browser-capture-receipt/v1',
     application_receipt_bytes_sha256: applicationReceipt.sha256,
     identity_audit_receipt_bytes_sha256: identityAuditReceipt.sha256,
@@ -908,14 +1095,14 @@ async function createEvidenceFixture({ recordReview = true, installContracts = t
     capture_status: 'captured',
   })}\n`);
   const captureReceipt = await receiptReference(paths.capture);
-  await writeFile(paths.network, `${JSON.stringify({
+  await writeFile(paths.network, `${canonicalJson({
     schema: 'dunton-browser-network-receipt/v1',
     application_receipt_bytes_sha256: applicationReceipt.sha256,
     identity_audit_receipt_bytes_sha256: identityAuditReceipt.sha256,
     executable,
     app_tree_manifest: appTreeManifest,
     phase_netlog_sha256: { initial: netlog.sha256, 'same-profile-relaunch': relaunchNetlog.sha256 },
-    destinations: await Promise.all([...analyzeNetLog(retainedNetlog, 'initial'), ...relaunchRows].map(async (row, index) => { const sidecarPath = index === 0 ? rawEventPath : join(external, `network-event-${index}.json`); if (index !== 0) await writeFile(sidecarPath, row.canonical_event); const reference = index === 0 ? rawEvent : await receiptReference(sidecarPath); const { event, canonical_event, event_index, ...facts } = row; return { ...facts, raw_event: reference, raw_event_sha256: reference.sha256 }; })),
+    destinations: await Promise.all([...analyzeNetLog(retainedNetlog, 'initial'), ...relaunchRows].map(async (row, index) => { const sidecarPath = index === 0 ? rawEventPath : join(external, `same-profile-relaunch-network-event-${index}.json`); if (index !== 0) await writeFile(sidecarPath, row.canonical_event); const reference = index === 0 ? rawEvent : await receiptReference(sidecarPath); const { event, canonical_event, event_index, ...facts } = row; return { ...facts, raw_event: reference, raw_event_sha256: reference.sha256 }; })),
     us28_status: 'pass',
     assertions: [{ id: 'network', status: 'pass' }],
   })}\n`);

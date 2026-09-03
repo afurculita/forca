@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <grit-part>
-  <message name="IDS_DUNTON_ONBOARDING_TITLE" desc="Title of the Dunton local onboarding surface">Welcome to Dunton</message>
+  <message name="IDS_DUNTON_ONBOARDING_TITLE" desc="Title of the Dunton local onboarding surface">Browse without an account</message>
 </grit-part>

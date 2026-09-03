@@ -2,10 +2,10 @@
 work_item: helium-browser-foundation
 app: dunton
 lane: full
-status: blocked
-phase: L3.execute
-next: L3.review
-blocked-by: helium-upstream-baseline U0 refresh to Helium 0.16.2 and exact matching packaging commit
+status: in-progress
+phase: L3.commit
+next: L3.pick-issue
+blocked-by: ~
 release_candidate_sha: ~
 release_authorized_by: ~
 release_authorized_at: ~
@@ -19,14 +19,14 @@ release_record: ~
 maintenance_issue: ~
 maintenance_fallback_lane: ~
 created: 2026-08-26T18:51:49Z
-updated: 2026-08-29T02:00:02Z
+updated: 2026-09-03T16:37:44Z
 ---
 
 # helium-browser-foundation — STATE
 
 ## Lifecycle status
 
-The Wave 1 plan gate passed. Issue 04 is reviewed and focused-committed. Issue 01's product implementation and authenticated incremental-resume path are reviewed, focused-committed, and pass the full 112-test product suite, but they bind the superseded 0.15.7 baseline. The canonical 0.15.7 derivative attempt was interrupted during Chromium retrieval and produced no application receipt or valid app. Foundation is parked until the upstream-baseline feature proves Helium 0.16.2 with exact matching packaging commit `e03ee6d666be4a82e37d91b431df7bddf615839e`.
+Issue 01 implementation, review, and L3 verification are complete against the canonical `issue-01-helium-0.16.2-final-ui-20260902T145000Z` evidence root. Structural verification passed 149 product tests, 110 app tests, 303 Browse tests, harness validation, diff checks, and secret scanning. Design conformance is PASS and scoped acceptance is PASS for US-01, US-02, and US-28. Its `BOUNDED-PASS` correctly excludes production signing: US-29 and Issue 12 exclusively own signing/notarization. Issue 01 is ready for its focused L3 commit and closure; no commit is claimed yet. Issue 02 remains the next founder-overridden wave, with its native display-mapping failure retained in the worklog for resumption after this commit.
 
 ## Artifacts (latest)
 
@@ -43,12 +43,19 @@ The Wave 1 plan gate passed. Issue 04 is reviewed and focused-committed. Issue 0
 - `.work/plans/2026-08-26-04-route-profile-backed-spaces.md`
 - `.work/plans/2026-08-26-10-produce-reproducible-compliant-release-evidence.md`
 - `.work/plans/2026-08-29-01-authenticated-build-resume.md`
+- `.work/plans/2026-08-31-01-helium-0.16.2-derivative-build.md`
+- `apps/browser/product/evidence/onboarding-review-input.json`
+- `apps/browser/product/evidence/onboarding-review.json`
+- `apps/browser/product/evidence/verdict.json`
+- `/Users/afurculita/Developer/dunton-helium-foundation/issue-01-helium-0.16.2-final-ui-20260902T145000Z/evidence-packet.json`
+- `.work/plans/2026-09-02-02-deliver-zero-footprint-browse.md`
+- `apps/browser/presentation/browse/`
 
 ## Next action
 
-Complete `helium-upstream-baseline` issue 03. Then replan issue 01 against the promoted 0.16.2 baseline, rebase every outer and inner Dunton patch, reacquire the derivative-checkout lease, and start a new fresh build root. Never resume the 0.15.7 checkpoint across this baseline change.
+Run the focused L3 commit for Issue 01, move its issue record to `issues/closed/` in that commit, record the exact SHA, and preserve the existing source manifest. Then return to Issue 02's display-mapping repair.
 
 ## Active wave
 
-- Wave 1: staged (`01` + `04` parallel, then `10` after issue `01` review/commit/resource release)
-- Issues: `01`, `04`, `10`
+- Current transition: Issue `01` L3.commit; signing remains Issue `12` / US-29 scope.
+- Next founder-overridden wave: Issue `02`; Tasks 1–5 complete, Task 6 resumes at native display mapping.

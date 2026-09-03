@@ -12,7 +12,9 @@ const canonical = (value) => Array.isArray(value) ? `[${value.map(canonical).joi
 const applicationKeys = ['schema', 'application_input_bytes', 'application_input_bytes_sha256', 'baseline', 'post_overlay_source_tree_sha256', 'product_contract_semantic_sha256', 'onboarding_contract_semantic_sha256', 'network_allowlist_contract_semantic_sha256', 'patch_set_sha256', 'asset_set_sha256', 'toolchain_evidence', 'executable', 'app_tree_manifest', 'assertions'];
 const policyRoutes = ['dunton://policy/privacy', 'dunton://policy/terms', 'dunton://support'];
 const internalPolicyRoutes = new Set(['chrome://dunton-policy/privacy', 'chrome://dunton-policy/terms', 'chrome://support/']);
-const ownedResourceIds = new Set([41250, 41251, 41252, 41253, 41254]);
+const ownedResourceIds = new Set([40390, 40391, 40392, 40393, 40394, 40395, 40396, 40397]);
+const ownedFontResourceIds = new Set([40396, 40397]);
+const ownedFontHashes = new Map([[40396, 'a97804dc9fbe5fc972a08018c5eda4dab7ef2346f64c57e61419d05e6de4ea1c'], [40397, 'e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470']]);
 const visibleMarker = /(?:\bHelium\b|helium\.computer|net\.imput\.helium|\bimput\.net\b)/i;
 const remoteService = /(?:https?:)?\/\/(?:services|updates|crash)\.helium\.(?:computer|imput\.net)/i;
 const urlReference = /(?:[a-z][a-z\d+.-]*:)?\/\/[^\s"'<>]+/gi;
@@ -157,11 +159,16 @@ function dataPackResources(bytes) {
   return { encoding, resources };
 }
 
-function inspectOwnedPayload(bytes, found) {
+function inspectOwnedPayload(bytes, found, binary = false, expectedHash) {
   let payload = bytes;
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
     try { payload = gunzipSync(bytes, { maxOutputLength: 16 * 1024 * 1024 }); }
     catch { throw new Error('identity-owned-resource-pack-invalid'); }
+  }
+  if (binary) {
+    if (!payload.subarray(0, 4).equals(Buffer.from('wOF2'))) throw new Error('identity-owned-resource-pack-invalid');
+    if (hash(payload) !== expectedHash) throw new Error('identity-owned-font-hash-mismatch');
+    return;
   }
   const texts = [payload.toString('utf8'), payload.toString('latin1'), payload.subarray(0, payload.length - (payload.length % 2)).toString('utf16le')];
   if (texts.some((text) => remoteService.test(text) || hasRemoteUrl(text))) throw new Error('identity-remote-subresource');
@@ -185,7 +192,7 @@ async function inspectOwnedDataPacks(entries, app) {
   }
   if ([...ownedResourceIds].some((id) => !owned.has(id))) throw new Error('identity-owned-resource-missing');
   const found = new Set();
-  for (const bytes of owned.values()) inspectOwnedPayload(bytes, found);
+  for (const [id, bytes] of owned) inspectOwnedPayload(bytes, found, ownedFontResourceIds.has(id), ownedFontHashes.get(id));
   return found;
 }
 

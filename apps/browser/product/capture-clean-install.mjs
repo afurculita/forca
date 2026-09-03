@@ -6,6 +6,11 @@ import { join, relative, resolve } from 'node:path';
 import { analyzeNetLog } from './netlog-analyzer.mjs';
 
 const WITNESSES = ['first-paint', 'local-policy-pages', 'dismissal-relaunch', 'keyboard-focus', 'browse-without-account'];
+const SETUP_ISOLATION_OPERATION_TIMEOUT_MS = 2_000;
+const SETUP_ISOLATION_VIOLATION_WAIT_MS = 250;
+const SETUP_ISOLATION_SETTLE_WAIT_MS = 50;
+const SETUP_ISOLATION_CALL_MARGIN_MS = 5_000;
+const SETUP_ISOLATION_CALL_TIMEOUT_MS = 6 * (SETUP_ISOLATION_OPERATION_TIMEOUT_MS + SETUP_ISOLATION_VIOLATION_WAIT_MS + SETUP_ISOLATION_SETTLE_WAIT_MS) + SETUP_ISOLATION_CALL_MARGIN_MS;
 const APPLICATION_KEYS = ['schema', 'application_input_bytes', 'application_input_bytes_sha256', 'baseline', 'post_overlay_source_tree_sha256', 'product_contract_semantic_sha256', 'onboarding_contract_semantic_sha256', 'network_allowlist_contract_semantic_sha256', 'patch_set_sha256', 'asset_set_sha256', 'toolchain_evidence', 'executable', 'app_tree_manifest', 'assertions'];
 const IDENTITY_KEYS = ['schema', 'application_receipt_bytes_sha256', 'baseline', 'post_overlay_source_tree_sha256', 'product_contract_semantic_sha256', 'onboarding_contract_semantic_sha256', 'network_allowlist_contract_semantic_sha256', 'patch_set_sha256', 'asset_set_sha256', 'toolchain_evidence', 'executable', 'app_tree_manifest', 'plist', 'profile', 'strings', 'policy', 'cleanup', 'signing', 'assertions'];
 const PROVENANCE_KEYS = ['baseline', 'post_overlay_source_tree_sha256', 'product_contract_semantic_sha256', 'onboarding_contract_semantic_sha256', 'network_allowlist_contract_semantic_sha256', 'patch_set_sha256', 'asset_set_sha256'];
@@ -76,7 +81,7 @@ export async function capturePolicyPages(pageCall, wait = (milliseconds) => new 
     const point = hit.result.value;
     await pageCall('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', clickCount: 1 });
     await pageCall('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', clickCount: 1 });
-    for (let tries = 0; tries < 100; tries += 1) { const location = await pageCall('Runtime.evaluate', { expression: 'location.href', returnByValue: true }); if (location.result?.value === internalUrl) break; await wait(50); if (tries === 99) throw new Error(`capture-policy-navigation-timeout:${publicUrl}:${location.result?.value}`); }
+    for (let tries = 0; tries < 100; tries += 1) { let location; try { location = await pageCall('Runtime.evaluate', { expression: 'location.href', returnByValue: true }); } catch (error) { if (error.cdpCode !== -32000) throw error; if (tries === 99) throw new Error(`capture-policy-navigation-timeout:${publicUrl}:execution-context-unavailable`); await wait(50); continue; } if (location.result?.value === internalUrl) break; await wait(50); if (tries === 99) throw new Error(`capture-policy-navigation-timeout:${publicUrl}:${location.result?.value}`); }
     const observed = await pageCall('Runtime.evaluate', { expression: '({url:location.href,title:document.title,text:document.body?.innerText,links:[...document.links].map(link=>link.getAttribute("href"))})', returnByValue: true });
     const value = observed.result?.value;
     if (value?.url !== internalUrl || value?.title !== title || typeof value?.text !== 'string' || value.text.length === 0 || JSON.stringify(value.links) !== JSON.stringify(links)) throw new Error('capture-policy-observation-invalid');
@@ -86,52 +91,67 @@ export async function capturePolicyPages(pageCall, wait = (milliseconds) => new 
 }
 
 export async function captureSetupRequestIsolation(pageCall) {
-  const target = 'dunton://policy/privacy';
-  const violation = (directive) => ({ blocked_url: 'dunton', disposition: 'enforce', effective_directive: directive, violated_directive: directive });
+  const customTarget = 'dunton://policy/privacy';
+  const sentinelTarget = 'https://example.invalid/dunton-csp-probe';
+  const violation = (blockedUrl, directive) => ({ blocked_url: blockedUrl, disposition: 'enforce', effective_directive: directive, violated_directive: directive });
   const expected = {
-    attempted_url: target,
-    attempts: [
-      { operation: 'fetch', outcome: 'blocked', violations: [violation('connect-src')] },
-      { operation: 'xhr', outcome: 'blocked', violations: [violation('connect-src')] },
-      { operation: 'media', outcome: 'blocked', violations: [violation('media-src')] },
-    ],
+    custom_scheme: {
+      attempted_url: customTarget,
+      attempts: [
+        { operation: 'fetch', outcome: 'blocked', violations: [violation('dunton', 'connect-src')] },
+        { operation: 'xhr', outcome: 'blocked', violations: [] },
+        { operation: 'media', outcome: 'blocked', violations: [] },
+      ],
+    },
+    https_sentinel: {
+      attempted_url: sentinelTarget,
+      attempts: [
+        { operation: 'fetch', outcome: 'blocked', violations: [violation(sentinelTarget, 'connect-src')] },
+        { operation: 'xhr', outcome: 'blocked', violations: [violation(sentinelTarget, 'connect-src')] },
+        { operation: 'media', outcome: 'blocked', violations: [violation(sentinelTarget, 'media-src')] },
+      ],
+    },
   };
   const observed = await pageCall('Runtime.evaluate', {
     expression: `(async()=>{
-      const target=${JSON.stringify(target)};
-      const probe=async(operation,start)=>{
-        const violations=[];
-        let violationSeen;
-        const firstViolation=new Promise((resolve)=>{violationSeen=resolve;});
-        const onViolation=(event)=>{
-          violations.push({blocked_url:event.blockedURI,disposition:event.disposition,effective_directive:event.effectiveDirective,violated_directive:event.violatedDirective});
-          violationSeen();
+      const customTarget=${JSON.stringify(customTarget)};
+      const sentinelTarget=${JSON.stringify(sentinelTarget)};
+      const probeGroup=async(target)=>{
+        const probe=async(operation,start)=>{
+          const violations=[];
+          let violationSeen;
+          const firstViolation=new Promise((resolve)=>{violationSeen=resolve;});
+          const onViolation=(event)=>{
+            violations.push({blocked_url:event.blockedURI,disposition:event.disposition,effective_directive:event.effectiveDirective,violated_directive:event.violatedDirective});
+            violationSeen();
+          };
+          document.addEventListener("securitypolicyviolation",onViolation);
+          let cancel=()=>{};
+          let outcome;
+          try {
+            const completion=new Promise((resolve)=>{cancel=start(resolve);});
+            outcome=await Promise.race([completion,new Promise((resolve)=>setTimeout(()=>resolve("timeout"),${SETUP_ISOLATION_OPERATION_TIMEOUT_MS}))]);
+            await Promise.race([firstViolation,new Promise((resolve)=>setTimeout(resolve,${SETUP_ISOLATION_VIOLATION_WAIT_MS}))]);
+            await new Promise((resolve)=>setTimeout(resolve,${SETUP_ISOLATION_SETTLE_WAIT_MS}));
+          } catch {
+            outcome="exception";
+          } finally {
+            cancel();
+            document.removeEventListener("securitypolicyviolation",onViolation);
+          }
+          return {operation,outcome,violations};
         };
-        document.addEventListener("securitypolicyviolation",onViolation);
-        let cancel=()=>{};
-        let outcome;
-        try {
-          const completion=new Promise((resolve)=>{cancel=start(resolve);});
-          outcome=await Promise.race([completion,new Promise((resolve)=>setTimeout(()=>resolve("timeout"),2000))]);
-          await Promise.race([firstViolation,new Promise((resolve)=>setTimeout(resolve,250))]);
-          await new Promise((resolve)=>setTimeout(resolve,50));
-        } catch {
-          outcome="exception";
-        } finally {
-          cancel();
-          document.removeEventListener("securitypolicyviolation",onViolation);
-        }
-        return {operation,outcome,violations};
+        const attempts=[];
+        attempts.push(await probe("fetch",(resolve)=>{const controller=new AbortController();fetch(target,{signal:controller.signal}).then(()=>resolve("loaded"),()=>resolve("blocked"));return ()=>controller.abort();}));
+        attempts.push(await probe("xhr",(resolve)=>{const request=new XMLHttpRequest();request.onload=()=>resolve("loaded");request.onerror=()=>resolve("blocked");request.onabort=()=>resolve("blocked");request.open("GET",target);request.send();return ()=>request.abort();}));
+        attempts.push(await probe("media",(resolve)=>{const media=new Audio();media.onloadeddata=()=>resolve("loaded");media.onerror=()=>resolve("blocked");media.src=target;media.load();return ()=>{media.pause();media.removeAttribute("src");media.load();};}));
+        return {attempted_url:target,attempts};
       };
-      const attempts=[];
-      attempts.push(await probe("fetch",(resolve)=>{const controller=new AbortController();fetch(target,{signal:controller.signal}).then(()=>resolve("loaded"),()=>resolve("blocked"));return ()=>controller.abort();}));
-      attempts.push(await probe("xhr",(resolve)=>{const request=new XMLHttpRequest();request.onload=()=>resolve("loaded");request.onerror=()=>resolve("blocked");request.onabort=()=>resolve("blocked");request.open("GET",target);request.send();return ()=>request.abort();}));
-      attempts.push(await probe("media",(resolve)=>{const media=new Audio();media.onloadeddata=()=>resolve("loaded");media.onerror=()=>resolve("blocked");media.src=target;media.load();return ()=>{media.pause();media.removeAttribute("src");media.load();};}));
-      return {attempted_url:target,attempts};
+      return {custom_scheme:await probeGroup(customTarget),https_sentinel:await probeGroup(sentinelTarget)};
     })()`,
     returnByValue: true,
     awaitPromise: true,
-  });
+  }, SETUP_ISOLATION_CALL_TIMEOUT_MS);
   if (canonical(observed.result?.value) !== canonical(expected)) throw new Error('capture-setup-request-isolation-failed');
   return observed.result.value;
 }
@@ -145,6 +165,11 @@ export async function closeOwnedBrowser(call, child, dependencies = {}) {
 
 export function captureBrowserArguments(profileRoot, netlogPath) {
   return [`--user-data-dir=${profileRoot}`, '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0', '--use-mock-keychain', `--log-net-log=${netlogPath}`, '--net-log-capture-mode=Everything'];
+}
+
+export async function activateAndAttachTarget(call, targetId) {
+  await call('Target.activateTarget', { targetId });
+  return call('Target.attachToTarget', { targetId, flatten: true });
 }
 
 async function runBrowserPhase({ app, profileRoot, rawRoot, netlogPath, phase }) {
@@ -170,13 +195,17 @@ async function runBrowserPhase({ app, profileRoot, rawRoot, netlogPath, phase })
     for (let tries = 0; tries < 200; tries += 1) { const { targetInfos } = await call('Target.getTargets'); if (targetInfos.some((target) => target.type === 'page' && target.url === PUBLIC_SETUP_URL)) throw new Error('capture-setup-url-not-internal'); setup = targetInfos.find((target) => target.type === 'page' && target.url === INTERNAL_SETUP_URL); browse = targetInfos.find((target) => target.type === 'page' && ![INTERNAL_SETUP_URL, PUBLIC_SETUP_URL, ''].includes(target.url)); if (phase === 'initial' ? setup && browse : !setup && browse) break; await new Promise((done) => setTimeout(done, 50)); }
     if (!browse || (phase === 'initial' ? !setup : setup)) throw new Error('capture-dunton-targets-timeout');
     const page = phase === 'initial' ? setup : browse;
-    const { sessionId } = await call('Target.attachToTarget', { targetId: page.targetId, flatten: true });
-    const pageCall = (method, params = {}) => new Promise((done, fail) => { const id = ++serial; const timer = setTimeout(() => { pending.delete(id); fail(new Error(`capture-cdp-timeout:${method}`)); }, 10_000); pending.set(id, (message) => { clearTimeout(timer); message.error ? fail(new Error(`capture-cdp-error:${method}:${message.error.code}:${message.error.message}`)) : done(message.result); }); socket.send(JSON.stringify({ id, sessionId, method, params })); });
+    const { sessionId } = await activateAndAttachTarget(call, page.targetId);
+    const pageCall = (method, params = {}, timeoutMilliseconds = 10_000) => new Promise((done, fail) => { const id = ++serial; const timer = setTimeout(() => { pending.delete(id); fail(new Error(`capture-cdp-timeout:${method}`)); }, timeoutMilliseconds); pending.set(id, (message) => { clearTimeout(timer); if (message.error) { const error = new Error(`capture-cdp-error:${method}:${message.error.code}:${message.error.message}`); error.cdpCode = message.error.code; fail(error); } else done(message.result); }); socket.send(JSON.stringify({ id, sessionId, method, params })); });
     await pageCall('Page.enable'); await pageCall('Runtime.enable');
-    const witness = async (name, expression) => { const observed = await pageCall('Runtime.evaluate', { expression, returnByValue: true }); await writeFile(join(rawRoot, `${name}.json`), canonical(observed)); return observed.result?.value; };
+    const witness = async (name, expression) => { const observed = await pageCall('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); await writeFile(join(rawRoot, `${name}.json`), canonical(observed)); return observed.result?.value; };
     if (phase === 'initial') {
-      const firstPaint = await witness('first-paint', '({url:location.href,title:document.title,text:document.body?.innerText,actions:[...document.querySelectorAll("[data-onboarding-action]")].map(node=>({id:node.dataset.onboardingAction,text:node.textContent?.trim()}))})');
-      if (firstPaint?.url !== INTERNAL_SETUP_URL || firstPaint?.title !== 'Welcome to Dunton' || !firstPaint?.text?.includes('Browse starts without creating') || canonical(firstPaint.actions) !== canonical([{ id: 'start-browsing', text: 'Start browsing' }, { id: 'dismiss', text: 'Not now' }])) throw new Error('capture-first-paint-invalid');
+      await pageCall('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      await pageCall('Runtime.evaluate', { expression: 'document.body.focus()', returnByValue: true });
+      await pageCall('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab' }); await pageCall('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab' });
+      const firstPaint = await witness('first-paint', '(async()=>{await document.fonts.ready;const body=document.body,h1=document.querySelector("h1"),primary=document.querySelector("[data-onboarding-action=\\"start-browsing\\"]"),secondary=document.querySelector("[data-onboarding-action=\\"dismiss\\"]"),link=document.querySelector("a[href=\\"dunton://policy/privacy\\"]"),box=node=>{const rect=node?.getBoundingClientRect();return {width:rect?.width,height:rect?.height}},primaryStyle=getComputedStyle(primary),bodyStyle=getComputedStyle(body),headingStyle=getComputedStyle(h1),loadedFace=family=>[...document.fonts].some(face=>face.status==="loaded"&&face.family.replace(/^"|"$/g,"")===family);return {url:location.href,title:document.title,h1:h1?.textContent?.trim(),text:body?.innerText,actions:[...document.querySelectorAll("[data-onboarding-action]")].map(node=>({id:node.dataset.onboardingAction,text:node.textContent?.trim()})),rendered:{fonts:{body:bodyStyle.fontFamily,heading:headingStyle.fontFamily,loaded:{bricolageGrotesque:loadedFace("Bricolage Grotesque"),ibmPlexSans:loadedFace("IBM Plex Sans")}},colors:{page:bodyStyle.backgroundColor,body:bodyStyle.color},targets:{primary:box(primary),secondary:box(secondary),link:box(link)},focus:{width:primaryStyle.outlineWidth,style:primaryStyle.outlineStyle,color:primaryStyle.outlineColor,offset:primaryStyle.outlineOffset},reducedMotion:{transitionDuration:primaryStyle.transitionDuration,transform:primaryStyle.transform}}}})()');
+      await pageCall('Emulation.setEmulatedMedia', { features: [] });
+      if (firstPaint?.url !== INTERNAL_SETUP_URL || firstPaint?.title !== 'Browse without an account' || firstPaint?.h1 !== 'Browse without an account' || !firstPaint?.text?.includes('Browse starts without creating') || canonical(firstPaint.actions) !== canonical([{ id: 'start-browsing', text: 'Start browsing' }, { id: 'dismiss', text: 'Not now' }]) || canonical(firstPaint?.rendered?.fonts?.loaded) !== canonical({ bricolageGrotesque: true, ibmPlexSans: true })) throw new Error('capture-first-paint-invalid');
       const setupRequestIsolation = await captureSetupRequestIsolation(pageCall);
       const policy = await capturePolicyPages(pageCall); await writeFile(join(rawRoot, 'local-policy-pages.json'), canonical({ pages: policy, setup_request_isolation: setupRequestIsolation }));
       await pageCall('Page.navigate', { url: INTERNAL_SETUP_URL });

@@ -22,6 +22,7 @@ source_set("policy_navigation") {
   deps = [
     "//base",
     "//content/public/browser",
+    "//ui/base",
     "//url",
   ]
 }
@@ -31,7 +32,10 @@ source_set("unit_tests") {
   sources = [ "native/dunton_policy_navigation_unittest.cc" ]
   deps = [
     ":policy_navigation",
+    "//base",
+    "//content/public/browser",
     "//testing/gtest",
+    "//ui/base",
     "//url",
   ]
 }

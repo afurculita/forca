@@ -10,7 +10,13 @@ import { appTreeEntries } from '../build-product.mjs';
 
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 const canonical = (value) => Array.isArray(value) ? `[${value.map(canonical).join(',')}]` : value && typeof value === 'object' ? `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}` : JSON.stringify(value);
-const contracts = await Promise.all(['product.json', 'onboarding.json', 'network-allowlist.json'].map(async (name) => JSON.parse(await readFile(join(import.meta.dirname, '..', 'contract', name), 'utf8'))));
+const productDirectory = join(import.meta.dirname, '..');
+const contracts = await Promise.all(['product.json', 'onboarding.json', 'network-allowlist.json'].map(async (name) => JSON.parse(await readFile(join(productDirectory, 'contract', name), 'utf8'))));
+const localWebUiPayloads = await Promise.all([
+  readFile(join(productDirectory, 'onboarding', 'dunton-webui.css')),
+  readFile(join(productDirectory, 'onboarding', 'fonts', 'bricolage-grotesque-latin-wght-normal.woff2')),
+  readFile(join(productDirectory, 'onboarding', 'fonts', 'ibm-plex-sans-latin-wght-normal.woff2')),
+]);
 
 function dataPack(resources, { encoding = 0, aliases = [], textEncoding = 'utf8', version = 5 } = {}) {
   const entries = [...resources.entries()].sort(([left], [right]) => left - right).map(([id, value]) => [id, gzipSync(Buffer.isBuffer(value) ? value : Buffer.from(value, textEncoding))]);
@@ -27,12 +33,12 @@ function dataPack(resources, { encoding = 0, aliases = [], textEncoding = 'utf8'
   return Buffer.concat([index, ...entries.map(([, value]) => value)]);
 }
 
-function ownedDataPack(withRoutes = true, { aliases = false, textEncoding = 'utf8', extra = '', version = 5 } = {}) {
+function ownedDataPack(withRoutes = true, { aliases = false, textEncoding = 'utf8', extra = '', stylesheet = localWebUiPayloads[0], fonts = localWebUiPayloads.slice(1), version = 5, ownedIds = [40390, 40391, 40392, 40393, 40394, 40395, 40396, 40397] } = {}) {
   const privacy = withRoutes ? 'dunton://policy/privacy' : 'privacy';
   const terms = withRoutes ? 'dunton://policy/terms' : 'terms';
   const support = withRoutes ? 'dunton://support' : 'support';
-  const ownedIds = [41250, 41251, 41252, 41253, 41254], directIds = aliases ? [100, 101, 102, 103, 104] : ownedIds;
-  const values = [`Welcome to Dunton ${privacy} ${extra}`, 'setDuntonOnboardingState', `Privacy ${terms} ${support}`, `Terms ${privacy} ${support}`, `Support ${privacy} ${terms}`];
+  const directIds = aliases ? [100, 101, 102, 103, 104, 105, 106, 107] : ownedIds;
+  const values = [`Browse without an account ${privacy} ${extra}`, 'setDuntonOnboardingState', `Privacy ${terms} ${support}`, `Terms ${privacy} ${support}`, `Support ${privacy} ${terms}`, stylesheet, ...fonts];
   return dataPack(new Map(directIds.map((id, index) => [id, values[index]])), { encoding: textEncoding === 'utf16le' ? 2 : 0, aliases: aliases ? ownedIds.map((id, index) => [id, directIds[index]]) : [], textEncoding, version });
 }
 
@@ -166,9 +172,9 @@ test('fails closed when the owned Chromium resource pack is missing or malformed
   for (const [mutation, expected] of [
     [async (f) => rm(f.ownedPack), /identity-owned-resource-pack-missing/],
     [async (f) => writeFile(f.ownedPack, Buffer.from([5, 0, 0, 0])), /identity-owned-resource-pack-invalid/],
-    [async (f) => { const bytes = ownedDataPack(); bytes.writeUInt16LE(7, 12 + 5 * 6); await writeFile(f.ownedPack, bytes); }, /identity-owned-resource-pack-invalid/],
-    [async (f) => { const bytes = ownedDataPack(true, { aliases: true }); bytes.writeUInt16LE(5, 12 + 6 * 6 + 2); await writeFile(f.ownedPack, bytes); }, /identity-owned-resource-pack-invalid/],
-    [async (f) => { const bytes = ownedDataPack(true, { aliases: true }); bytes.writeUInt16LE(41250, 12 + 6 * 6 + 4); await writeFile(f.ownedPack, bytes); }, /identity-owned-resource-pack-invalid/],
+    [async (f) => { const bytes = ownedDataPack(); bytes.writeUInt16LE(7, 12 + 8 * 6); await writeFile(f.ownedPack, bytes); }, /identity-owned-resource-pack-invalid/],
+    [async (f) => { const bytes = ownedDataPack(true, { aliases: true }); bytes.writeUInt16LE(8, 12 + 9 * 6 + 2); await writeFile(f.ownedPack, bytes); }, /identity-owned-resource-pack-invalid/],
+    [async (f) => { const bytes = ownedDataPack(true, { aliases: true }); bytes.writeUInt16LE(40390, 12 + 9 * 6 + 4); await writeFile(f.ownedPack, bytes); }, /identity-owned-resource-pack-invalid/],
   ]) {
     const f = await fixture();
     await mutation(f);
@@ -177,6 +183,39 @@ test('fails closed when the owned Chromium resource pack is missing or malformed
     await assert.rejects(readFile(f.identityEvidence));
     await rm(f.root, { recursive: true, force: true });
   }
+});
+
+test('accepts only the current 0.16.2 owned DataPack resource IDs', async () => {
+  const stale = await fixture();
+  await writeFile(stale.ownedPack, ownedDataPack(true, { ownedIds: [41250, 41251, 41252, 41253, 41254, 41255, 41256, 41257] }));
+  await rebind(stale);
+  await assert.rejects(auditProduct(stale, dependencies()), /identity-owned-resource-missing/);
+
+  const current = await fixture();
+  await writeFile(current.ownedPack, ownedDataPack(true, { ownedIds: [40390, 40391, 40392, 40393, 40394, 40395, 40396, 40397] }));
+  await rebind(current);
+  assert.deepEqual((await auditProduct(current, dependencies())).policy, {
+    privacy: 'dunton://policy/privacy',
+    terms: 'dunton://policy/terms',
+    support: 'dunton://support',
+    local_only: true,
+  });
+});
+
+test('audits the packaged local stylesheet after preserving the original policy IDs', async () => {
+  const f = await fixture();
+  await writeFile(f.ownedPack, ownedDataPack(true, { stylesheet: Buffer.concat([localWebUiPayloads[0], Buffer.from('https://example.invalid/style')]) }));
+  await rebind(f);
+  await assert.rejects(auditProduct(f, dependencies()), /identity-remote-subresource/);
+});
+
+test('rejects a packaged WebUI font whose bytes differ from its pinned source hash', async () => {
+  const f = await fixture();
+  const modified = Buffer.from(localWebUiPayloads[1]);
+  modified[12] ^= 1;
+  await writeFile(f.ownedPack, ownedDataPack(true, { fonts: [modified, localWebUiPayloads[2]] }));
+  await rebind(f);
+  await assert.rejects(auditProduct(f, dependencies()), /identity-owned-font-hash-mismatch/);
 });
 
 test('resolves owned DataPack aliases and scans UTF-16 resources', async () => {

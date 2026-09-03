@@ -1,16 +1,38 @@
 diff --git a/build.sh b/build.sh
-index 418d4fe..d0b60b2 100755
+index 418d4fe..f7d3b22 100755
 --- a/build.sh
 +++ b/build.sh
-@@ -24,6 +24,79 @@ _arch=${1:-arm64}
+@@ -24,6 +24,102 @@ _arch=${1:-arm64}
  # Add local clang and build tools to PATH
  # export PATH="$PATH:$_src_dir/third_party/llvm-build/Release+Asserts/bin"
  
 +toolchain_tmp=""
-+cleanup_toolchain() {
++cleanup_generated_build_outputs() {
++  cleanup_status=0
 +  if [ -n "$toolchain_tmp" ]; then
-+    rm -f "$toolchain_tmp"
++    rm -f "$toolchain_tmp" || cleanup_status=$?
++    toolchain_tmp=""
 +  fi
++  rm -f \
++    "$_root_dir/.gcs_entries" \
++    "$_root_dir/resources/assets/Assets.car" \
++    "$_root_dir/resources/assets/app.icns" || cleanup_status=$?
++  rm -rf "$_root_dir/resources/generated" || cleanup_status=$?
++  if [ -e "$_main_repo/resources/generated" ] || [ -L "$_main_repo/resources/generated" ]; then
++    rm -rf "$_main_repo/resources/generated/product_icon" || cleanup_status=$?
++    rmdir "$_main_repo/resources/generated" || cleanup_status=$?
++  fi
++  return "$cleanup_status"
++}
++cleanup_on_exit() {
++  status=$?
++  trap - EXIT
++  cleanup_status=0
++  cleanup_generated_build_outputs || cleanup_status=$?
++  if [ "$status" -ne 0 ]; then
++    exit "$status"
++  fi
++  exit "$cleanup_status"
 +}
 +capture_toolchain() {
 +  : "${DUNTON_TOOLCHAIN_EVIDENCE:?}"
@@ -29,7 +51,6 @@ index 418d4fe..d0b60b2 100755
 +    exit 1
 +  fi
 +  toolchain_tmp="$(mktemp "${DUNTON_TOOLCHAIN_EVIDENCE}.tmp.XXXXXX")"
-+  trap cleanup_toolchain EXIT
 +  xcodebuild_version="$(xcodebuild -version)"
 +  macos_sdk_version="$(xcrun --sdk macosx --show-sdk-version)"
 +  actool_path="$(xcrun --find actool)"
@@ -62,8 +83,10 @@ index 418d4fe..d0b60b2 100755
 +  fi
 +  rm "$toolchain_tmp"
 +  toolchain_tmp=""
-+  trap - EXIT
 +}
++
++cleanup_generated_build_outputs
++trap cleanup_on_exit EXIT
 +
 +resume=false
 +if [ "${DUNTON_BUILD_RESUME:-0}" = 1 ]; then
@@ -82,7 +105,7 @@ index 418d4fe..d0b60b2 100755
  rm -rf "$_src_dir/out" || true
  mkdir -p "$_download_cache"
  
-@@ -32,14 +105,16 @@ if $clone; then
+@@ -32,16 +128,18 @@ if $clone; then
  else
    "$_root_dir/retrieve_and_unpack_resource.sh" -d -g $_arch
  fi
@@ -99,17 +122,22 @@ index 418d4fe..d0b60b2 100755
 +cp -R "$_main_repo/resources/dunton_onboarding" "$_src_dir/components/helium_onboarding"
 +"$_root_dir/resources/generate_icons.sh"
  # Apply patches, substitutions and translations
- python3 "$_main_repo/utils/patches.py" apply "$_src_dir" "$_main_repo/patches" "$_root_dir/patches"
+-python3 "$_main_repo/utils/patches.py" apply "$_src_dir" "$_main_repo/patches" "$_root_dir/patches"
++python3 "$_main_repo/utils/patches.py" apply --no-fuzz "$_src_dir" "$_main_repo/patches" "$_root_dir/patches"
  python3 "$_main_repo/utils/domain_substitution.py" apply -r "$_main_repo/domain_regex.list" -f "$_main_repo/domain_substitution.list" "$_src_dir"
-@@ -56,6 +131,8 @@ python3 "$_main_repo/utils/generate_resources.py" "$_main_repo/resources/generat
+ python3 "$_main_repo/utils/name_substitution.py" --sub -t "$_src_dir"
+ python3 "$_main_repo/utils/i18n_apply.py" -t "$_src_dir"
+@@ -55,6 +148,9 @@ python3 "$_main_repo/utils/helium_version.py" \
+ python3 "$_main_repo/utils/generate_resources.py" "$_main_repo/resources/generate_resources.txt" "$_main_repo/resources"
  python3 "$_main_repo/utils/replace_resources.py" "$_root_dir/resources/platform_resources.txt" "$_root_dir/resources" "$_src_dir"
  python3 "$_main_repo/utils/replace_resources.py" "$_main_repo/resources/helium_resources.txt" "$_main_repo/resources" "$_src_dir"
- 
++cleanup_generated_build_outputs
++
 +mkdir -p "$_src_dir/out/Default"
+-
 +
  # Set build flags
  cat "$_main_repo/flags.gn" "$_root_dir/flags.macos.gn" > "$_src_dir/out/Default/args.gn"
- 
 diff --git a/resources/dmg.json b/resources/dmg.json
 index c8eaa44..589b515 100644
 --- a/resources/dmg.json
@@ -239,7 +267,7 @@ index 28ff587..fd303d7 100755
 +iconutil -c icns "$compatibility_iconset" -o "${_platform_resources}/assets/app.icns"
 +test -s "${_platform_resources}/assets/Assets.car"
 diff --git a/sign_and_package_app.sh b/sign_and_package_app.sh
-index f96931c..1d09003 100755
+index cedb377..78e4c5e 100755
 --- a/sign_and_package_app.sh
 +++ b/sign_and_package_app.sh
 @@ -9,7 +9,7 @@ _package_revision=$(cat "$_root_dir"/revision.txt)
@@ -251,7 +279,7 @@ index f96931c..1d09003 100755
  
  if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
    APP_ENTITLEMENTS="$_root_dir/entitlements/app-entitlements.plist"
-@@ -19,36 +19,36 @@ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
+@@ -19,34 +19,34 @@ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
      sed 's/${CHROMIUM_TEAM_ID}/'"$PROD_MACOS_NOTARIZATION_TEAM_ID/" \
        "$_root_dir/entitlements/app-entitlements-all.plist" > "$APP_ENTITLEMENTS"
  
@@ -273,8 +301,6 @@ index f96931c..1d09003 100755
 -  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier net.imput.helium.framework.AlertNotificationService --options restrict,library,runtime,kill out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Helpers/Helium\ Helper\ \(Alerts\).app
 -  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier app_mode_loader --options restrict,library,runtime,kill out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Helpers/app_mode_loader
 -  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier web_app_shortcut_copier --options restrict,library,runtime,kill out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Helpers/web_app_shortcut_copier
--  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libEGL out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Libraries/libEGL.dylib
--  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libGLESv2 out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Libraries/libGLESv2.dylib
 -  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libvk_swiftshader out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Libraries/libvk_swiftshader.dylib
 -  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libvulkan out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework/Libraries/libvulkan.dylib
 -  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier net.imput.helium.framework --entitlements $_root_dir/entitlements/helper-entitlements.plist out/Default/Helium.app/Contents/Frameworks/Helium\ Framework.framework
@@ -286,8 +312,6 @@ index f96931c..1d09003 100755
 +  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier com.dunton.browser.framework.AlertNotificationService --options restrict,library,runtime,kill out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Helpers/Dunton\ Helper\ \(Alerts\).app
 +  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier app_mode_loader --options restrict,library,runtime,kill out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Helpers/app_mode_loader
 +  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier web_app_shortcut_copier --options restrict,library,runtime,kill out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Helpers/web_app_shortcut_copier
-+  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libEGL out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Libraries/libEGL.dylib
-+  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libGLESv2 out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Libraries/libGLESv2.dylib
 +  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libvk_swiftshader out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Libraries/libvk_swiftshader.dylib
 +  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier libvulkan out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework/Libraries/libvulkan.dylib
 +  codesign --sign "$MACOS_CERTIFICATE_NAME" --force --timestamp --identifier com.dunton.browser.framework --entitlements $_root_dir/entitlements/helper-entitlements.plist out/Default/Dunton.app/Contents/Frameworks/Dunton\ Framework.framework
@@ -307,7 +331,7 @@ index f96931c..1d09003 100755
  
    # Notarize the app
    CUSTOM_KEYCHAIN_ARG=""
-@@ -71,7 +71,7 @@ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
+@@ -69,7 +69,7 @@ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
      $CUSTOM_KEYCHAIN_ARG
  
    xcrun stapler \
@@ -316,7 +340,7 @@ index f96931c..1d09003 100755
  
    rm "$TMPDIR/notarize.zip"
  
-@@ -81,11 +81,11 @@ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
+@@ -79,11 +79,11 @@ if ! [ -z "${MACOS_CERTIFICATE_NAME-}" ]; then
    fi
  else
    echo "warn: MACOS_CERTIFICATE_NAME is missing; skipping notarization" >&2
@@ -330,7 +354,7 @@ index f96931c..1d09003 100755
  fi
  
  # Package the app
-@@ -96,15 +96,15 @@ else
+@@ -94,15 +94,15 @@ else
    echo "no appdmg, falling back to stock .dmg" >&2
  
    chrome/installer/mac/pkg-dmg \

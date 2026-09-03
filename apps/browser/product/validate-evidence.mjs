@@ -13,7 +13,10 @@ const RFC3339 = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|
 const SECRET = /(?:secret|password|credential|api[-_ ]?key|private[-_ ]?key|bearer\s|token)/i;
 const SENSITIVE_KEY = /^(?:secret|password|credential|token|api_key|private_key|profile_contents|profile_bytes|host_identity|local_hostname|machine_id|device_id)$/i;
 const SENSITIVE_VALUE = /(?:BEGIN [A-Z ]*PRIVATE KEY|(?:secret|password|token|api[-_ ]?key)\s*[:=])/i;
-const SENSITIVE_RAW_PATH = /(?:secret|password|credential|token|profile|host[-_]?identity|machine[-_]?id)/i;
+const SENSITIVE_RAW_PARENT = /(?:secret|password|credential|token|profile|host[-_]?identity|machine[-_]?id)/i;
+const SENSITIVE_RAW_FILENAME = /(?:secret|password|credential|token|host[-_]?identity|machine[-_]?id)|^profile(?:[._-]|$)/i;
+const PROFILE_BEARING_FILENAME = /profile/i;
+const GENERATED_PROFILE_EVENT_FILENAME = /^same-profile-relaunch-network-event-\d+\.json$/;
 const WITNESS_KEYS = ['first-paint', 'local-policy-pages', 'dismissal-relaunch', 'keyboard-focus', 'browse-without-account'];
 const COMPACT_FILES = {
   application: 'application.json',
@@ -25,7 +28,7 @@ const COMPACT_FILES = {
 
 const exactProduct = {
   schema: 'dunton-browser-product/v1',
-  baseline: { coreCommit: '971d367d47ef82b3b6e3a4454aaf67e82c3e5f03', packagingCommit: '88cfff0878eaf8891dd1c64f3c0db48778f7a25e' },
+  baseline: { coreCommit: 'b0cbc001d3798950f1eef654bd0e747c18fd6f43', packagingCommit: 'e03ee6d666be4a82e37d91b431df7bddf615839e' },
   identity: { productName: 'Dunton', bundleName: 'Dunton Browser', executableName: 'Dunton', bundleIdentifier: 'com.dunton.browser', profileDirectoryName: 'Dunton', internalScheme: 'dunton' },
   policy: { privacy: 'dunton://policy/privacy', terms: 'dunton://policy/terms', support: 'dunton://support' },
   services: { heliumServicesEnabled: false, heliumServiceOrigin: null, automaticUpdatesEnabled: false, remoteOnboardingEnabled: false, remoteNonFreeAssetsEnabled: false },
@@ -36,7 +39,7 @@ const exactProduct = {
 const exactOnboarding = {
   schema: 'dunton-browser-onboarding/v1',
   firstPaint: { surface: 'Browse', space: 'General · Default' },
-  copy: { heading: 'Welcome to Dunton', body: 'Browse starts without creating a Project, account, model, or agent.', startBrowsing: 'Start browsing', dismiss: 'Not now' },
+  copy: { heading: 'Browse without an account', body: 'Browse starts without creating a Project, account, model, or agent.', startBrowsing: 'Start browsing', dismiss: 'Not now' },
   states: { offered: { actions: ['start-browsing', 'dismiss'], focusOrder: ['start-browsing', 'dismiss'] }, dismissed: { actions: ['start-browsing'], focusOrder: ['start-browsing'], durable: true }, complete: { actions: ['start-browsing'], focusOrder: ['start-browsing'] } },
   prohibited: ['project', 'account', 'model', 'agent', 'import', 'telemetry', 'network-consent'],
   policyPages: { privacy: { uri: 'dunton://policy/privacy', localOnly: true, links: ['dunton://policy/terms', 'dunton://support'] }, terms: { uri: 'dunton://policy/terms', localOnly: true, links: ['dunton://policy/privacy', 'dunton://support'] }, support: { uri: 'dunton://support', localOnly: true, links: ['dunton://policy/privacy', 'dunton://policy/terms'] } },
@@ -95,7 +98,7 @@ function closed(value, keys, label, errors) {
   return valid;
 }
 
-function deepEqual(left, right) { return JSON.stringify(left) === JSON.stringify(right); }
+function deepEqual(left, right) { return canonicalJson(left) === canonicalJson(right); }
 function validDigest(value) { return typeof value === 'string' && SHA256.test(value); }
 
 function validTimestamp(value) {
@@ -177,7 +180,8 @@ async function checkedRawReference(reference, label, packet, context, errors) {
     errors.push(`${label}-path-not-absolute`);
     return undefined;
   }
-  if (SENSITIVE_RAW_PATH.test(reference.path)) {
+  const filename = basename(reference.path);
+  if (SENSITIVE_RAW_PARENT.test(dirname(reference.path)) || SENSITIVE_RAW_FILENAME.test(filename) || (PROFILE_BEARING_FILENAME.test(filename) && !GENERATED_PROFILE_EVENT_FILENAME.test(filename))) {
     errors.push(`${label}-sensitive-path`);
     return undefined;
   }
@@ -253,9 +257,43 @@ async function validateWitnesses(value, packet, context, errors) {
   const hashes = {};
   for (const key of WITNESS_KEYS) {
     const file = await checkedRawReference(value[key], `capture-witness:${key}`, packet, context, errors);
-    if (file) hashes[key] = file.sha256;
+    if (file) {
+      hashes[key] = file.sha256;
+      if (key === 'first-paint') validateFirstPaintWitness(file, errors);
+    }
   }
   return hashes;
+}
+
+function validateFirstPaintWitness(file, errors) {
+  let observed;
+  try { observed = JSON.parse(file.raw); } catch { errors.push('capture-witness:first-paint-invalid'); return; }
+  const firstPaint = observed?.result?.value;
+  if (!closed(firstPaint, ['url', 'title', 'h1', 'text', 'actions', 'rendered'], 'capture-witness:first-paint', errors)) return;
+  if (firstPaint.url !== 'chrome://setup/') errors.push('capture-witness:first-paint-url-invalid');
+  if (firstPaint.title !== exactOnboarding.copy.heading) errors.push('capture-witness:first-paint-title-invalid');
+  if (firstPaint.h1 !== exactOnboarding.copy.heading) errors.push('capture-witness:first-paint-heading-invalid');
+  const expectedText = `${exactOnboarding.copy.heading}\n${exactOnboarding.copy.body}\n${exactOnboarding.copy.startBrowsing}\n${exactOnboarding.copy.dismiss}\nLearn how privacy works`;
+  if (typeof firstPaint.text !== 'string' || firstPaint.text.replace(/\s+/g, ' ').trim() !== expectedText.replace(/\s+/g, ' ').trim()) errors.push('capture-witness:first-paint-text-invalid');
+  if (!deepEqual(firstPaint.actions, [{ id: 'start-browsing', text: exactOnboarding.copy.startBrowsing }, { id: 'dismiss', text: exactOnboarding.copy.dismiss }])) errors.push('capture-witness:first-paint-actions-invalid');
+  const rendered = firstPaint.rendered;
+  if (!closed(rendered, ['fonts', 'colors', 'targets', 'focus', 'reducedMotion'], 'capture-witness:first-paint-rendered', errors)) return;
+  if (!closed(rendered.fonts, ['body', 'heading', 'loaded'], 'capture-witness:first-paint-fonts', errors)) return;
+  if (rendered.fonts.body !== '"IBM Plex Sans", system-ui, sans-serif') errors.push('capture-witness:first-paint-body-font-invalid');
+  if (rendered.fonts.heading !== '"Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif') errors.push('capture-witness:first-paint-heading-font-invalid');
+  if (!closed(rendered.fonts.loaded, ['bricolageGrotesque', 'ibmPlexSans'], 'capture-witness:first-paint-font-load', errors)) return;
+  if (!deepEqual(rendered.fonts.loaded, { bricolageGrotesque: true, ibmPlexSans: true })) errors.push('capture-witness:first-paint-font-load-invalid');
+  if (!closed(rendered.colors, ['page', 'body'], 'capture-witness:first-paint-colors', errors)) return;
+  if (rendered.colors.page !== 'rgb(255, 247, 236)') errors.push('capture-witness:first-paint-page-color-invalid');
+  if (rendered.colors.body !== 'rgb(51, 41, 31)') errors.push('capture-witness:first-paint-body-color-invalid');
+  if (!closed(rendered.targets, ['primary', 'secondary', 'link'], 'capture-witness:first-paint-targets', errors)) return;
+  for (const target of ['primary', 'secondary', 'link']) {
+    if (!closed(rendered.targets[target], ['width', 'height'], `capture-witness:first-paint-target:${target}`, errors) || !Number.isFinite(rendered.targets[target]?.width) || !Number.isFinite(rendered.targets[target]?.height) || rendered.targets[target].width < 28 || rendered.targets[target].height < 28) errors.push('capture-witness:first-paint-target-invalid');
+  }
+  if (!closed(rendered.focus, ['width', 'style', 'color', 'offset'], 'capture-witness:first-paint-focus', errors)) return;
+  if (!deepEqual(rendered.focus, { width: '2px', style: 'solid', color: 'rgb(178, 51, 116)', offset: '2px' })) errors.push('capture-witness:first-paint-focus-invalid');
+  if (!closed(rendered.reducedMotion, ['transitionDuration', 'transform'], 'capture-witness:first-paint-reduced-motion', errors)) return;
+  if (!deepEqual(rendered.reducedMotion, { transitionDuration: '0.001s', transform: 'none' })) errors.push('capture-witness:first-paint-reduced-motion-invalid');
 }
 
 async function validateCapture(receipt, bindings, packet, context, errors) {

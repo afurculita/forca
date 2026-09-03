@@ -15,6 +15,9 @@
       <include name="IDR_DUNTON_POLICY_PRIVACY_HTML" file="policy/privacy.html" type="BINDATA" />
       <include name="IDR_DUNTON_POLICY_TERMS_HTML" file="policy/terms.html" type="BINDATA" />
       <include name="IDR_DUNTON_POLICY_SUPPORT_HTML" file="policy/support.html" type="BINDATA" />
+      <include name="IDR_DUNTON_WEBUI_CSS" file="dunton-webui.css" type="BINDATA" />
+      <include name="IDR_DUNTON_BRICOLAGE_GROTESQUE_WOFF2" file="fonts/bricolage-grotesque-latin-wght-normal.woff2" type="BINDATA" />
+      <include name="IDR_DUNTON_IBM_PLEX_SANS_WOFF2" file="fonts/ibm-plex-sans-latin-wght-normal.woff2" type="BINDATA" />
     </includes>
   </release>
 </grit>
