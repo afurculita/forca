@@ -279,3 +279,11 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - The commit contains only `.gitignore`, Dunton product implementation/evidence/fixtures, the named Helium Browser Foundation records/plans/state/QA/design artifacts, and the closed Issue 01 record. Browse presentation code, attention-controls, brainstorming/research/RFC material, Novelette, and unrelated Avocabo changes were excluded.
 - Issue 01 moved to `issues/closed/`; the durable pending source list is now `9cd24af68f3e8d9d2bb936f2857627557f502cd5`, `845ca96da1905c205645689ae041f725ade9b2c4`, `89123e64b81b2d63a015222ecd93d56b00b79e76` in topological order.
 - Transitioned to `L3.pick-issue`. Issue 02 remains next by founder override; its display-mapping failure is retained and no canonical Browse evidence is claimed.
+
+## 2026-09-03T16:42:01Z — manual override (L3.pick-issue → L3.execute)
+
+- Deterministically selected unfinished Issue 02 as the founder-overridden next wave.
+- Founder explicitly requested committing everything now. Normal `/work` permits an issue source commit only at L3.commit together with issue closure; Issue 02 is incomplete and cannot close.
+- The upcoming source checkpoint is therefore non-release: Issue 02 stays open with `status: ready-for-agent`, receives no `Release-Source` trailer, and does not alter or reconcile `pending_source_commits`.
+- This is a surfaced orchestration-invariant exception, not a hidden L3 commit, verification, or completion claim. No checkpoint SHA exists yet.
+- Resume blocker: `native display containing browser window unavailable; no canonical capture/verdict`.
