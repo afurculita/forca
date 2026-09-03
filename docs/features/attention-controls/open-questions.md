@@ -16,6 +16,7 @@ feature: attention-controls
 | Q5 | Retention window for usage aggregates | Aggregate opt-in design | "Short default" is specified; the number is not. |
 | Q6 | Does a bounded continuation reset a per-visit timer or extend it? | Charter design | Determines whether repeated continuations are effectively unlimited. |
 | Q7 | What happens to an in-flight bounded allowance when Quiet Mode starts? | Charter design | Two rules can apply to one navigation; precedence is unstated. |
+| Q8 | Does a held navigation ever belong in the Attention Inbox, or does it stay entirely browser-local? | [RFC-0014](../../rfcs/RFC-0014-attention-admission-and-deferral-intents.md) review | ADR-0030 keeps attention rules out of Project context. RFC-0014 defines the inbound half of attention; the two must not meet by accident. |
 
 ## Notes
 
@@ -23,6 +24,11 @@ feature: attention-controls
 visit timer, a person can extend indefinitely without ever seeing an
 end-of-visit hold — which would satisfy the letter of the ladder while
 defeating it. The safe reading is that continuations extend rather than reset.
+
+**Q8 is a boundary question, not a feature request.** The default answer is
+no — ADR-0030 states that a Project receives no usage aggregate and stores no
+browser rule, and RFC-0014's admission model would have no source fact to name.
+Q8 exists so that answer is recorded deliberately rather than assumed.
 
 **Q1 is a user-research question, not an engineering one.** Whether a
 backgrounded video should consume an allowance depends on what people mean by

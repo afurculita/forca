@@ -203,6 +203,61 @@ Guest has no Profile policy. Private may evaluate the backing Profile's static
 policy but must not persist usage counters. A Protected Profile's rule details
 and aggregates inherit its lock/redaction posture.
 
+## Role of AI
+
+AI can make attention tools easier to configure and understand, but it should
+not decide whether a destination or person is “productive.” The useful split
+is proposal versus authority:
+
+| AI may propose or explain | Browser Core must decide or enforce |
+| --- | --- |
+| a rule draft from a person-stated intention | exact stored target, condition, intervention, and exception |
+| the difference between pause, timer, allowance, schedule, and Quiet Mode | RoutePlan, context, Profile scope, safety, timing, and hold behavior |
+| a small experiment and expected trade-off | whether and when an approved deterministic rule matches |
+| an interpretation of explicitly shared aggregate data | collection, retention, deletion, locking, and access to the aggregate |
+| candidate membership for a user-supplied group | final group membership and future matches |
+| a bounded exception requested before navigation | whether the approved exception is valid and unexpired |
+
+A useful analysis flow would be:
+
+~~~text
+person selects an aggregate summary
+  → Dunton previews the exact fields and egress
+  → bounded model invocation produces a reflection
+  → person accepts, edits, or discards a proposed rule change
+  → Browser Core validates any approved deterministic rule
+~~~
+
+This keeps AI away from ordinary navigation and enforcement. It also prevents
+model unavailability, nondeterminism, or prompt injection from disabling or
+relaxing a control.
+
+### High-value AI jobs
+
+- Translate natural language into a complete, editable rule draft.
+- Explain Profile-wide scope across named spaces before confirmation.
+- Recommend the least intrusive mechanism that matches the stated goal.
+- Find repeated override patterns in minimal aggregates the person explicitly
+  selects.
+- Suggest a time-bounded experiment and later compare its behavioral result.
+- Draft a direct-resource exception from an explicit request without treating
+  Project membership as proof of productive intent.
+- Help organize a supplied origin list into user-defined groups.
+
+### AI anti-patterns
+
+- inferring addiction, emotion, intent, or mental-health state;
+- generating a productivity or virtue score;
+- silently changing, suspending, or adding a rule;
+- reading raw history, page content, queries, messages, or account identity;
+- cloud-classifying each visited URL;
+- making an enforcement decision from a model classification;
+- invoking a model from the hold page to persuade the person; or
+- using Project context to grant an automatic exception.
+
+The product claim should therefore be **AI helps you express and review your
+own boundaries**, not **AI knows what is good for you**.
+
 ## Recommended product direction
 
 Explore a future Dunton Browser capability with:
@@ -216,6 +271,11 @@ Explore a future Dunton Browser capability with:
 7. optional Profile-local aggregate allowances after a measurement contract;
 8. no cloud sync or remote URL classification in the first version; and
 9. no current-extension permission expansion.
+
+An AI rule-drafting assistant can be researched alongside this direction, but
+it remains optional and outside the navigation and enforcement path. Aggregate
+reflection follows only after the usage contract, explicit invocation, input
+preview, and applicable egress review exist.
 
 Treat DOM-level surface removal as a later Site Lens exploration. A URL-level
 rule for a stable route such as a Shorts surface can be tested earlier because

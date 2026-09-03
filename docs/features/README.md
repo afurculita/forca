@@ -19,7 +19,7 @@ write the canonical local Project. Start from the first unmet dependency.
 
 | Order | Work item | Surface | Exit gate |
 | --- | --- | --- | --- |
-| 1 | [Helium upstream baseline](helium-upstream-baseline/README.md) | Browser foundation | Exact upstream provenance, two clean unchanged builds, auditable patch/import mechanics, and one security-update rehearsal. |
+| 1 | [Helium upstream baseline](helium-upstream-baseline/README.md) | Browser foundation | Exact upstream provenance, one unchanged official build/smoke plus an independently replay-ready packet, auditable patch/import mechanics, and one security-update rehearsal. |
 | 2 | [Project continuity loop](project-continuity-loop/README.md) | Chrome extension | Explicit capture, re-entry, and chosen Working Set restore work across restart. |
 | 3 | [Runtime policy and consent](runtime-policy-and-consent/README.md) | platform | Runtime independently validates scope, consent, audit, and egress. |
 | 4 | [Project Threads](project-threads/README.md) | platform | A person converses in a bound Project Thread over explicitly selected context: Tier-0 local answers by typing, Tier-1 confirmed provider egress, Tier-2 granted tool/connector use — each tier Runtime-validated and receipted per [ADR-0024](../decisions/ADR-0024-central-project-threads.md). |

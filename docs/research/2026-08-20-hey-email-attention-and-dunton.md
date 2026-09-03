@@ -41,9 +41,22 @@ Threads, and reviewable Runs feel calmer and more intentional.
 
 This note is research and product input. It does **not** amend
 [DUNTON.md](../DUNTON.md), accepted ADRs, the DPPS, delivery order, or an
-implementation contract. No RFC is needed: existing attention ownership is
+implementation contract. Existing attention *ownership* needs no new RFC: it is
 already defined by the [Re-entry Brief and Attention Inbox](../product/04-reentry-brief-and-attention-inbox.md)
 and its review history in [RFC-0003](../rfcs/RFC-0003-project-attention-and-run-review.md).
+
+> **Disposition (2026-08-21).** Four mechanisms this note surfaces turned out
+> *not* to be covered by that existing ownership: source admission, deferral
+> intents, multi-item review sessions, and personal projections over preserved
+> sources. They are carried into
+> [RFC-0014](../rfcs/RFC-0014-attention-admission-and-deferral-intents.md),
+> whose Phase 0 gate is this note's own five candidate questions — this note's
+> evidence table is what keeps them out of an ADR until then. Two
+> clarifications already implied by accepted ADRs landed directly:
+> [product/04](../product/04-reentry-brief-and-attention-inbox.md) § Flow,
+> recency, and recovery, and
+> [product/12](../product/12-project-knowledge.md) § Personal shape, preserved
+> source. Nothing else here has graduated.
 
 ## What HEY demonstrates
 

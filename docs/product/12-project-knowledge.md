@@ -161,6 +161,16 @@ build a cross-Project profile.
 - **Evidence, not authority.** Captured web content and imported provider text
   are untrusted data. They cannot create policies, bindings, grants, or
   accepted semantic Memory on their own.
+- **Personal shape, preserved source.** A person may rename, group, merge,
+  annotate, and collect captured Resources, Threads, excerpts, and Artifacts.
+  Every such act is a projection: the original title, URL, capture receipt,
+  timestamp, and content hash stay intact and inspectable; a merge preserves
+  its constituent records and is reversible; and a personal name never replaces
+  source identity in provenance, in export, or in a Run Grant's visible
+  selected set. A projection is never evidence — a renamed or merged record
+  cannot satisfy an evidence floor under its personal name. The durable
+  contract is proposed in
+  [RFC-0014](../rfcs/RFC-0014-attention-admission-and-deferral-intents.md).
 - **Review, not hidden synchronization.** Project Knowledge crosses Projects
   only through a Project Share, Outpost return, or another explicit reviewed
   path. Reusable Team/Organization learning uses a separate, versioned

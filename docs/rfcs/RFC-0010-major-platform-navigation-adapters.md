@@ -333,10 +333,56 @@ an ASIN after explicit selection of Amazon
 ```
 
 An LLM must not rewrite a query, choose destinations, infer purchase criteria,
-or create a Route Set invisibly in the omnibox. Model assistance, if later
-offered, uses the knowledge-aware command surface: a visible Project/Thread,
-selected context, bounded Run, egress review, and editable output that the
-person may then send back into ordinary navigation.
+or create a Route Set invisibly in the omnibox.
+
+### Permitted AI assistance
+
+If later offered through the knowledge-aware command surface, a model may:
+
+- turn a person-stated objective into proposed, editable Route Cards;
+- propose an ordered destination set and explain the purpose of every card;
+- draft platform-specific query rewrites while preserving the original and
+  displaying an exact diff;
+- identify constraints that cannot be encoded by a verified adapter;
+- compare explicitly selected or captured results with source links and
+  provenance;
+- identify conflicting claims, missing primary sources, and unexplored
+  perspectives; and
+- propose one next route to fill a named evidence gap.
+
+Each operation uses a visible Project/Thread, selected context, bounded Run,
+applicable egress review, and editable output. The person then submits an
+approved card to the ordinary deterministic adapter and Browser Core flow.
+
+### Prohibited AI authority
+
+A model cannot:
+
+- execute from raw omnibox text without a visible invocation;
+- select or switch a Profile, space, Persona, Project, account, or permission;
+- open one or several destinations without a deliberate person action for each
+  navigation;
+- bypass adapter validation or invent unsupported route parameters;
+- treat model confidence as evidence that a route contract works;
+- inspect uncaptured history, ambient tabs, authenticated feeds, messages, or
+  recommendations;
+- infer that one platform identity matches another; or
+- capture, publish, purchase, post, or perform any external write as a
+  navigation side effect.
+
+The boundary is:
+
+~~~text
+model proposes editable intent
+  → person approves one Route Card
+  → deterministic adapter validates and encodes the URL
+  → Browser Core resolves RoutePlan and safety
+  → native navigation
+~~~
+
+Model unavailability or refusal cannot break deterministic routes. No
+model-derived value becomes a hidden rule, adapter fixture, or durable Route
+Set merely because the person accepted one navigation.
 
 ## Data and API posture
 

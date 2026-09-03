@@ -152,6 +152,77 @@ captures a result into a Project.
 - The same `@handle` must never be assumed to identify one person across
   platforms.
 
+## How AI can help
+
+AI is most useful as a visible planning and interpretation layer around
+deterministic navigation. It should help a person express an objective, inspect
+the proposed routes, and make sense of results they deliberately select. It
+should not become a hidden router or cross-platform scraper.
+
+### Translate an objective into editable Route Cards
+
+A person could say:
+
+> Find a reliable mirrorless travel camera under EUR 1,500. Prefer good battery
+> life and avoid sponsored comparisons.
+
+AI may propose an editable exploration plan:
+
+- Amazon for regional models and availability;
+- YouTube for long-form reviews;
+- Google for manufacturer documentation and independent tests;
+- X for recent complaints; and
+- Instagram or TikTok for sample images and handling demonstrations.
+
+Every proposed destination, query, filter, and unsupported constraint remains
+visible before navigation. The base platform adapters still validate and
+encode the final URL deterministically.
+
+### Preserve intent while switching perspective
+
+AI can restate the same human objective in platform-appropriate language while
+showing every rewrite as a diff. It can explain that a constraint cannot be
+encoded reliably and leave it as an advisory note for the destination UI.
+
+The person approves one card at a time. AI cannot silently fan out tabs, select
+an account or Persona, or claim that rankings across platforms are comparable.
+
+### Compare deliberately selected evidence
+
+After a person explicitly captures or selects results, AI can:
+
+- summarize each source with a link and provenance;
+- build a comparison against the person's stated constraints;
+- separate manufacturer claims, marketplace listings, independent reviews,
+  creator opinions, and recent discussion;
+- flag contradictions, missing primary sources, stale prices, and absent
+  perspectives; and
+- prepare a re-entry brief when the exploration resumes later.
+
+This operates on named, approved inputs. It does not read uncaptured browsing
+history, authenticated feeds, messages, recommendations, or ambient tabs.
+
+### Suggest the next useful move
+
+AI may propose one next destination and explain the gap it addresses—for
+example, “You have creator reviews but no manufacturer documentation.” The
+proposal remains optional and produces no navigation until the person acts.
+
+### Boundary
+
+~~~text
+AI proposes
+  → objective, destination set, query rewrite, comparison, next step
+
+Platform adapter and Browser Core execute
+  → URL validation, RoutePlan, Profile/context, safety, native navigation
+~~~
+
+Model assistance is never on the implicit omnibox path. It belongs in a
+visible knowledge-aware command surface with selected inputs, an editable
+result, applicable egress review, and ordinary deterministic execution after
+approval.
+
 ## Architectural posture
 
 Build on RFC-0006 rather than create a second navigation engine:
@@ -169,9 +240,9 @@ The adapter may choose only the destination URL. It cannot choose or create a
 Project, Profile, named browsing space, Persona, View, Run, capture, Binding,
 Connection, or permission.
 
-Natural-language assistance needs a strict boundary. Deterministic parsing and
-visible structured controls can run locally. A model-generated query rewrite
-would be a separate visible Thread/Run with egress review, not hidden omnibox
+Natural-language assistance follows the boundary above. Deterministic parsing
+and visible structured controls can run locally. A model-generated query
+rewrite is a separate visible Thread/Run with egress review, not hidden omnibox
 behavior.
 
 ## What not to build

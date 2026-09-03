@@ -62,6 +62,30 @@ Include only events requiring review:
 
 Routine observations remain in the timeline.
 
+Which sources may raise these items at all — how a monitor, Connection,
+provider source, Automation, or agent proposal becomes entitled to claim
+attention in a Project — is not settled here. It is proposed in
+[RFC-0014](../rfcs/RFC-0014-attention-admission-and-deferral-intents.md).
+
+### Flow, recency, and recovery
+
+Seen is not resolved, and unresolved is not urgent. A routine observation is
+read in the timeline and then recedes. It is never converted into an
+outstanding task, and a person is never required to file, archive, or clear
+routine history to reach a quiet state. Recent timeline material stays directly
+reachable, and older material stays recoverable by search against its named
+source fact.
+
+Receding is available only to routine observations. A decision, permission,
+safety condition, deadline, blocked condition, or reviewable result keeps the
+evidence, freshness, verification, and escalation rules below, and never
+recedes because time passed.
+
+How a person expresses what should happen to an actionable item next — keep as
+reference, review later, or return on a named condition — is likewise proposed
+in [RFC-0014](../rfcs/RFC-0014-attention-admission-and-deferral-intents.md).
+`dismiss` remains the only recorded exit until that is dispositioned.
+
 ## Attention vocabulary, evidence, and recovery
 
 An attention presentation is a derived, Project-local read model over named

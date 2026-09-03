@@ -157,6 +157,76 @@ Parental control is a different product promise. A person can bypass Dunton by
 using another browser, device, Profile, or uninstall path, so Attention
 Controls must never claim enforcement they cannot provide.
 
+## How AI can help
+
+AI can help a person articulate, inspect, and revise their own intention. It
+must not decide which browsing is good, productive, addictive, or permitted.
+
+### Turn an intention into a rule draft
+
+A person could say:
+
+> Keep social media quiet on weekdays while I write, but let me open a direct
+> link for ten minutes when I choose.
+
+AI may draft a visible Attention Control containing:
+
+- the proposed user-created group and candidate origins;
+- weekdays and a specific time range;
+- a pause or block intervention;
+- a ten-minute bounded exception; and
+- the Profile-wide scope and end behavior.
+
+The person reviews every field. Browser Core saves and enforces only the
+approved deterministic rule.
+
+### Help choose the least intrusive intervention
+
+AI can explain the difference between a pause, visit timer, daily allowance,
+schedule, and strict Quiet Mode. It may recommend starting with the smallest
+intervention that matches the stated goal, but the recommendation carries no
+authority.
+
+### Reflect on explicitly shared aggregates
+
+When a person deliberately invokes analysis and previews the data being
+shared, AI may interpret minimal local aggregates:
+
+- “Your five-minute continuations usually become repeated extensions.”
+- “This schedule is overridden most often on Friday evenings.”
+- “You may want a direct-video exception instead of disabling the whole rule.”
+
+The output is a suggestion, not a score or automatic rule change. No raw URL,
+query, title, referrer, page content, account identity, Private activity, or
+Protected Profile detail is available to the model by default.
+
+### Prepare an intentional exception
+
+From an explicit request such as “open the captured camera review for 15
+minutes,” AI may propose a bounded exception before navigation. It cannot infer
+that a Project link is work, inspect the destination to justify an exception,
+or bypass a hold page on the person's behalf.
+
+### Suggest group membership, never classify ambient browsing
+
+AI may help organize a list the person supplies into proposed groups. It
+cannot classify every visited URL through a cloud service or silently add a
+new origin when the person encounters it.
+
+### Keep the enforcement path deterministic
+
+~~~text
+person states an intention
+  → AI drafts or explains a rule
+  → person approves explicit fields
+  → Browser Core stores and enforces the deterministic control
+  → optional AI reflection uses only explicitly shared aggregates
+~~~
+
+No model call belongs on ordinary navigation, timer accounting, a hold page,
+or an enforcement decision. If AI is unavailable, every approved Attention
+Control continues to work.
+
 ## Privacy posture
 
 Time budgets create sensitive history-like data even when no page text is
@@ -184,6 +254,8 @@ Attention Controls.
 - Keep overrides specific: once, five minutes, or today.
 - Make a rule easy to inspect and edit outside the moment of friction.
 - Treat usage charts as optional evidence, not a score.
+- Label AI-generated interpretations as suggestions and show the exact inputs
+  used to produce them.
 
 ## What popular tools validate
 
@@ -235,4 +307,3 @@ Dunton can improve wellbeing most credibly by helping a person keep a promise
 they made to themselves. The browser's advantage is timely, local,
 Profile-aware intervention before navigation—not an opaque judgment about the
 content or the person.
-

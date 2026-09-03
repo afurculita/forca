@@ -215,6 +215,78 @@ Strict is an interaction promise, not an anti-tamper or parental-control
 guarantee. The product must explain that another browser, Profile, device, or
 uninstall path can bypass it.
 
+## AI assistance contract
+
+AI is an optional proposal and interpretation layer. It has no authority in
+ordinary navigation, rule matching, timing, exception validation, or
+enforcement.
+
+### Permitted assistance
+
+Through a visible knowledge-aware command surface, a bounded model invocation
+may:
+
+- convert a person-stated intention into an editable rule draft;
+- explain the scope and trade-offs of pause, timer, allowance, schedule, and
+  Quiet Mode;
+- propose a user-defined group from an origin list supplied for that purpose;
+- draft a bounded exception from an explicit request made before navigation;
+- interpret a minimal usage aggregate the person explicitly selects and
+  previews; and
+- propose a reversible experiment or rule revision.
+
+The output is always a proposal. Before storage, Browser Core validates and the
+person approves the exact target, condition, intervention, exception, Profile
+scope, and duration.
+
+### Invocation and data boundary
+
+An AI operation requires:
+
+- an explicit person action;
+- a visible Thread/Run or equivalent reviewed command surface;
+- named inputs and a preview of any usage aggregate;
+- applicable model-egress review;
+- a bounded Run Grant where required;
+- editable output; and
+- a separate confirmation before a rule or exception is stored.
+
+No ambient Profile data, raw history, uncaptured tab, Project context, Persona,
+account state, page content, query, title, referrer, Private activity, or
+Protected Profile detail is implicit model context.
+
+### Prohibited authority
+
+A model cannot:
+
+- execute on the navigation or hold-page critical path;
+- decide whether a rule matches, an allowance remains, or an exception is
+  valid;
+- create, change, suspend, or delete a rule without field-level confirmation;
+- select or change RoutePlan, Profile, space, Persona, Project, or identity;
+- classify an ambient destination as productive, distracting, addictive, or
+  healthy;
+- infer emotion, mental-health state, or user intent from browsing behavior;
+- cloud-classify every visited URL;
+- turn Project membership into an exception;
+- weaken Stage 0 safety or Protected Profile behavior; or
+- produce a score used for enforcement, ranking, marketing, or health claims.
+
+The execution boundary is:
+
+~~~text
+person states intention or selects an aggregate
+  → bounded AI invocation proposes an editable change
+  → person approves exact fields
+  → Browser Core validates and stores deterministic state
+  → Attention Gate evaluates without a model
+~~~
+
+Model failure, refusal, latency, unavailability, or prompt injection cannot
+prevent an approved rule from running and cannot relax it. No AI-generated
+interpretation is stored as Project Knowledge or a durable Profile fact unless
+the person separately performs the owning explicit action.
+
 ## Hold-page contract
 
 The local hold page must show:
@@ -235,6 +307,9 @@ The page must not:
 - silently consume an exception;
 - use a countdown to pressure continued browsing; or
 - imply that the destination is malicious.
+
+The hold page performs no model invocation. Any explanatory text is derived
+deterministically from the matching rule and approved exception contract.
 
 ## Foreground-time semantics
 
@@ -337,6 +412,7 @@ exist. It must not approximate an allowance by retaining raw navigation logs.
 - cloud sync in the first release;
 - raw browsing-history analytics;
 - model-generated productivity scores;
+- AI-based ambient classification, persuasion, or enforcement;
 - Project-, space-, or Persona-specific browser-data isolation;
 - automatic exceptions for “work” or Project links;
 - closing or modifying tabs without a visible contract;
@@ -353,6 +429,9 @@ exist. It must not approximate an allowance by retaining raw navigation logs.
   semantics.
 - Validate Profile-wide scope comprehension across named spaces.
 - Complete privacy, accessibility, protected-Profile, and bypass threat models.
+- Test whether AI rule drafting improves comprehension without increasing
+  accidental scope, and whether people understand the exact inputs to an
+  aggregate reflection.
 
 ### Phase 1 — stateless gate
 
@@ -431,6 +510,8 @@ This RFC may advance only when review confirms that:
 8. Project and Persona affordances cannot create a silent policy bypass.
 9. The current extension permission posture remains unchanged.
 10. DOM-level quieting remains outside this authority boundary.
+11. AI remains explicitly invoked, input-bounded, reviewable, and outside the
+    navigation, timing, hold-page, and enforcement paths.
 
 ## Falsifiers
 
@@ -444,6 +525,8 @@ Park or redesign the proposal if:
 - destination breakage makes URL-surface rules unsafe to maintain;
 - accessibility cannot be preserved on the local hold page; or
 - meaningful value requires ambient page inspection before Site Lens review.
+- useful AI assistance requires raw history, invisible context, or authority to
+  change rules without field-level confirmation.
 
 ## Required contract work if accepted
 
@@ -456,3 +539,5 @@ Park or redesign the proposal if:
 - a separate usage-aggregate privacy/retention contract before allowances;
 - observability that contains no destination or rule identifiers; and
 - an explicit Site Lens amendment before any persistent page-surface quieting.
+- an AI input, egress, review, and rule-confirmation contract before any model
+  assistance ships.
