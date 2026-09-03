@@ -20,14 +20,14 @@ release_record: ~
 maintenance_issue: ~
 maintenance_fallback_lane: ~
 created: 2026-08-26T18:51:49Z
-updated: 2026-09-03T16:42:01Z
+updated: 2026-09-03T16:45:00Z
 ---
 
 # helium-browser-foundation — STATE
 
 ## Lifecycle status
 
-Issue 01 is committed and closed. The founder-overridden next wave deterministically selects unfinished Issue 02. Tasks 1–5 are implemented and reviewed, but Task 6 has no canonical capture or verdict because the native helper cannot map the browser window to a display. The founder requested a repository checkpoint now; that checkpoint is non-release and does not complete, close, verify, or reconcile Issue 02 as a release source.
+Issue 01 is committed and closed. The founder-overridden next wave deterministically selects unfinished Issue 02. Tasks 1–5 are implemented and reviewed, but Task 6 has no canonical capture or verdict because the native helper cannot map the browser window to a display. The founder-requested non-release checkpoint is committed as `bb51f95b90`; it does not complete, close, verify, or reconcile Issue 02 as a release source.
 
 ## Artifacts (latest)
 
@@ -37,7 +37,7 @@ Issue 01 is committed and closed. The founder-overridden next wave deterministic
 
 ## Next action
 
-Create the founder-requested non-release source checkpoint without Release-Source trailers or pending-source reconciliation. Keep Issue 02 open, then resume Task 6 at the display-mapping failure.
+Keep Issue 02 open, then resume Task 6 at the display-mapping failure. The non-release checkpoint is `bb51f95b90`.
 
 ## Active wave
 

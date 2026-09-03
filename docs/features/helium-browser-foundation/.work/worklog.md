@@ -287,3 +287,9 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - The upcoming source checkpoint is therefore non-release: Issue 02 stays open with `status: ready-for-agent`, receives no `Release-Source` trailer, and does not alter or reconcile `pending_source_commits`.
 - This is a surfaced orchestration-invariant exception, not a hidden L3 commit, verification, or completion claim. No checkpoint SHA exists yet.
 - Resume blocker: `native display containing browser window unavailable; no canonical capture/verdict`.
+
+## 2026-09-03T16:45:00Z — founder-requested non-release checkpoint
+
+- Committed the exact Issue 02 Browse implementation, tests, native helper sources, README, and harness STATE/worklog records as `bb51f95b90` (`chore(dunton): checkpoint Browse evidence harness`).
+- Commit trailers identify the work item and Issue 02 and explicitly set `Release-Source: false`; no issue closure, release-source reconciliation, canonical evidence, or release status is claimed.
+- Hooks and `git diff --cached --check` passed; staged paths contained no binaries or credentials. Issue 02 remains open and Task 6 remains blocked on native display mapping.
