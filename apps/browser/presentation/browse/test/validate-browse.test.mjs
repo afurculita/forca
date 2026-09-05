@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/p
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { canonicalJson, createArchive, sha256File, verifyArchive } from '../lib.mjs';
-import { compareGeometry, deriveGeometry, deriveStoryResults, validateAccessibilityRecord, validateBrowse, validateGeometryRecord, validateMachineVerdict } from '../validate-browse.mjs';
+import { assertObjectiveAllocation, deriveGeometry, deriveStoryResults, validateAccessibilityRecord, validateBrowse, validateGeometryRecord, validateMachineVerdict } from '../validate-browse.mjs';
 
 const hash = (value) => createHash('sha256').update(canonicalJson(value)).digest('hex');
 const digest = 'a'.repeat(64);
@@ -48,12 +48,12 @@ async function realArchiveFixture(mutate = null) {
   const root = await mkdtemp(join(tmpdir(), 'validate-browse-test-'));
   const source = join(root, 'source'); const evidence = join(root, 'evidence'); const raw = join(evidence, 'raw');
   await mkdir(source); await mkdir(raw, { recursive: true });
-  const contract = { subjects: ['helium-reference','dunton'], samples: SAMPLES, forbiddenSurfaceMarkers: ['assist','workbench'], forbiddenProcessMarkers: ['agent'], forbiddenIpcMarkers: ['lease'], forbiddenNetworkHosts: ['model.test'] };
+  const contract = { subjects: ['dunton'], samples: SAMPLES, forbiddenSurfaceMarkers: ['assist','workbench'], forbiddenProcessMarkers: ['agent'], forbiddenIpcMarkers: ['lease'], forbiddenNetworkHosts: ['model.test'], window: { maximumAllocationRegressionCssPixels: 0 } };
   const contractPath = join(root, 'contract.json'); await writeFile(contractPath, `${canonicalJson(contract)}\n`);
   const contractBytes = await readFile(contractPath); const contractRef = { path: contractPath, bytes: contractBytes.length, sha256: createHash('sha256').update(contractBytes).digest('hex') };
   const write = async (path, value, newline = true) => { const absolute = join(source, path); await mkdir(join(absolute, '..'), { recursive: true }); await writeFile(absolute, typeof value === 'string' ? value : `${canonicalJson(value)}${newline?'\n':''}`); };
   const member = async (path, kind) => ({ path, kind, bytes: (await stat(join(source,path))).size, sha256: await sha256File(join(source,path)) });
-  const host = { schema:'dunton-browser-browse-host/v1',captured_at:'2026-09-02T00:00:00Z',invocation:{argv:['capture'],cwd:root,environment:['LANG','LC_ALL','PATH'].map(name=>({name,value:''}))},contract:contractRef,harness:[{path:join(root,'harness'),bytes:1,sha256:digest}],analyzer:{path:join(root,'analyzer'),bytes:1,sha256:digest},inputs:[{id:'dunton-application',path:join(root,'dunton'),bytes:1,sha256:digest},{id:'helium-baseline',path:join(root,'helium'),bytes:1,sha256:digest}],tools:['bun','codesign','lsof','node','osascript','ps','screencapture','shasum','swVers','swift','tar','uname','xcodebuild'].sort().map(name=>({name,path:join('/usr/bin',name),bytes:1,sha256:digest,version:null})) };
+  const host = { schema:'dunton-browser-browse-host/v1',captured_at:'2026-09-02T00:00:00Z',invocation:{argv:['capture'],cwd:root,environment:['LANG','LC_ALL','PATH'].map(name=>({name,value:''}))},contract:contractRef,harness:[{path:join(root,'harness'),bytes:1,sha256:digest}],analyzer:{path:join(root,'analyzer'),bytes:1,sha256:digest},inputs:[{id:'dunton-application',path:join(root,'dunton'),bytes:1,sha256:digest}],tools:['bun','codesign','lsof','node','osascript','ps','screencapture','shasum','swVers','swift','tar','uname','xcodebuild'].sort().map(name=>({name,path:join('/usr/bin',name),bytes:1,sha256:digest,version:null})) };
   await write('host.json', host);
   const runs=[]; const records={}; const downloadBytes='download-body'; const downloadSha=createHash('sha256').update(downloadBytes).digest('hex');
   for (const [subject, offset] of contract.subjects.map((subject,index)=>[subject,index*10])) {
@@ -74,9 +74,9 @@ async function realArchiveFixture(mutate = null) {
       const paths={geometry:`subjects/${subject}/geometry/${sequence}.json`,screen:`subjects/${subject}/screens/${sequence}.png`,accessibility:`subjects/${subject}/accessibility/${sequence}.json`};
       await write(paths.screen,`png-${sequence}`,false); const screen=await member(paths.screen,'png');
       const sampleBinding={root_pid:pid,process_start:binding.process_start,executable_path:binding.executable_path,executable_sha256:digest,cg_window_id:9,cg_window_owner_pid:pid};
-      const geo=geometry(); Object.assign(geo,{run_id,transaction_id,subject,sequence,sample,observed_at:completed.wall,captured_at:completed.wall}); geo.window.owner_pid=pid; geo.viewport.target_id=states[sequence].active_target_id; geo.screenshot={path:paths.screen,bytes:screen.bytes,sha256:screen.sha256}; await write(paths.geometry,geo); let geoMember=await member(paths.geometry,'json');
+      const geo=geometry(); geo.renderer.bounds_points={x:10,y:30,width:800,height:580}; geo.viewport.inner_width_css_px=800; geo.viewport.inner_height_css_px=580; Object.assign(geo,{run_id,transaction_id,subject,sequence,sample,observed_at:completed.wall,captured_at:completed.wall}); geo.window.owner_pid=pid; geo.viewport.target_id=states[sequence].active_target_id; geo.screenshot={path:paths.screen,bytes:screen.bytes,sha256:screen.sha256}; await write(paths.geometry,geo); let geoMember=await member(paths.geometry,'json');
       const rootNode={index:0,parent_index:null,sibling_index:0,role:'AXWindow',identifier:null,name:'Browse',bounds_points:{x:10,y:10,width:800,height:600},visible:true,enabled:true,focused:true,value:null}; rootNode.node_key=hash({parent_key:null,parent_role:null,role:rootNode.role,identifier:null,name:rootNode.name,sibling_index:0});
-      const childNode={index:1,parent_index:0,sibling_index:0,role:'AXWebArea',identifier:'page',name:'Browse',bounds_points:{x:20,y:30,width:780,height:560},visible:true,enabled:null,focused:null,value:'content'}; childNode.node_key=hash({parent_key:rootNode.node_key,parent_role:rootNode.role,role:childNode.role,identifier:childNode.identifier,name:childNode.name,sibling_index:0});
+      const childNode={index:1,parent_index:0,sibling_index:0,role:'AXWebArea',identifier:'page',name:'Browse',bounds_points:{x:10,y:30,width:800,height:580},visible:true,enabled:null,focused:null,value:'content'}; childNode.node_key=hash({parent_key:rootNode.node_key,parent_role:rootNode.role,role:childNode.role,identifier:childNode.identifier,name:childNode.name,sibling_index:0});
       geo.renderer.ax_node_key=childNode.node_key; geo.renderer.identifier=childNode.identifier; await write(paths.geometry,geo); geoMember=await member(paths.geometry,'json');
       const ax={schema:'dunton-browser-accessibility/v1',run_id,transaction_id,subject,sequence,sample,observed_at:completed.wall,binding:sampleBinding,geometry:{member_path:paths.geometry,member_sha256:geoMember.sha256},screenshot:{member_path:paths.screen,member_sha256:screen.sha256},nodes:[rootNode,childNode],forbidden_matches:[]}; await write(paths.accessibility,ax); const axMember=await member(paths.accessibility,'json');
       const capture={geometry_member:{path:paths.geometry,bytes:geoMember.bytes,sha256:geoMember.sha256},screenshot_member:{path:paths.screen,bytes:screen.bytes,sha256:screen.sha256},accessibility_member:{path:paths.accessibility,bytes:axMember.bytes,sha256:axMember.sha256}};
@@ -121,11 +121,11 @@ describe('Browse replay', () => {
     expect(() => validateGeometryRecord(geometry(2, 2.5, 1), context)).toThrow('browse-geometry:scale-zoom-mismatch');
   });
 
-  test('rejects each positive allocation increment and never promotes missing authority', () => {
+  test('rejects reserved left/right/bottom allocation and never promotes missing authority', () => {
     const candidate = geometry(); candidate.renderer.bounds_points.x += 1; candidate.renderer.bounds_points.width -= 1;
-    expect(() => compareGeometry(geometry(), candidate)).toThrow('browse-geometry:left-increment');
+    expect(() => assertObjectiveAllocation(candidate, { window: { maximumAllocationRegressionCssPixels: 0 } })).toThrow('browse-geometry:left-reserved');
     expect(deriveStoryResults({ accountGate: { status: 'not-provable' }, authorities: [{ status: 'not-provable' }] })['US-04']).toEqual({ status: 'partial', reasons: ['operational-observations-passed','authority-observer-unavailable','account-gate-not-provable'] });
-    expect(deriveStoryResults({ baselineAvailable: false })['US-03']).toEqual({ status: 'not-provable', reasons: ['baseline-unavailable'] });
+    expect(deriveStoryResults({})['US-03']).toEqual({ status: 'pending-human', reasons: ['objective-allocation-passed','awaiting-native-review'] });
   });
 
   test('validates deterministic Accessibility preorder and recomputed node keys', () => {
@@ -141,7 +141,7 @@ describe('Browse replay', () => {
     expect(() => validateMachineVerdict({ ...verdict, extra: true })).toThrow('machine verdict');
   });
 
-  test('derives not-provable from a replay-valid missing pinned baseline relation',async()=>{const fixture=await realArchiveFixture(({runs})=>{runs.shift();});try{const verdict=await validateBrowse({...fixture,repositoryRoot:fixture.root});expect(verdict.stories[0]).toMatchObject({status:'not-provable',reasons:['baseline-unavailable']});}finally{await rm(fixture.root,{recursive:true,force:true});}});
+  test('rejects a replay with no completed run for the required subject',async()=>{const fixture=await realArchiveFixture(({runs})=>{runs.shift();});try{await expect(validateBrowse({...fixture,repositoryRoot:fixture.root})).rejects.toThrow('invalid completed runs');}finally{await rm(fixture.root,{recursive:true,force:true});}});
 
   test('derives US-04 failure from valid forbidden process evidence instead of aborting replay',async()=>{const fixture=await realArchiveFixture(async({source,write})=>{const path='subjects/dunton/processes.ndjson';const value=JSON.parse(await readFile(join(source,path),'utf8'));value.rows[1].command='agent worker';await write(path,canonicalJson(value));});try{const verdict=await validateBrowse({...fixture,repositoryRoot:fixture.root});expect(verdict.stories[1].status).toBe('failed');}finally{await rm(fixture.root,{recursive:true,force:true});}});
 
@@ -151,15 +151,15 @@ describe('Browse replay', () => {
   ];
   for(const [kind,record] of forbiddenRecords) test(`derives US-04 failure from valid forbidden ${kind} evidence`,async()=>{const fixture=await realArchiveFixture(({write})=>write(`subjects/dunton/${kind==='IPC'?'ipc':'network'}.json`,record));try{const verdict=await validateBrowse({...fixture,repositoryRoot:fixture.root});expect(verdict.stories[1].status).toBe('failed');}finally{await rm(fixture.root,{recursive:true,force:true});}});
 
-  test('derives US-03 failure from a valid positive allocation increment',async()=>{const fixture=await realArchiveFixture(async fixture=>{const gp='subjects/dunton/geometry/0.json',ap='subjects/dunton/accessibility/0.json';const geo=JSON.parse(await readFile(join(fixture.source,gp),'utf8'));geo.renderer.bounds_points.x++;await fixture.write(gp,geo);fixture.runs[1].samples[0].geometry_member_sha256=await sha256File(join(fixture.source,gp));const ax=JSON.parse(await readFile(join(fixture.source,ap),'utf8'));ax.geometry.member_sha256=fixture.runs[1].samples[0].geometry_member_sha256;ax.nodes[1].bounds_points=geo.renderer.bounds_points;await fixture.write(ap,ax);fixture.runs[1].samples[0].accessibility_member_sha256=await sha256File(join(fixture.source,ap));});try{const verdict=await validateBrowse({...fixture,repositoryRoot:fixture.root});expect(verdict.stories[0].status).toBe('failed');}finally{await rm(fixture.root,{recursive:true,force:true});}});
+  test('derives US-03 failure from a valid reserved right-edge allocation',async()=>{const fixture=await realArchiveFixture(async fixture=>{const gp='subjects/dunton/geometry/0.json',ap='subjects/dunton/accessibility/0.json';const geo=JSON.parse(await readFile(join(fixture.source,gp),'utf8'));geo.renderer.bounds_points.width-=2;geo.viewport.inner_width_css_px=geo.renderer.bounds_points.width;await fixture.write(gp,geo);fixture.runs[0].samples[0].geometry_member_sha256=await sha256File(join(fixture.source,gp));const ax=JSON.parse(await readFile(join(fixture.source,ap),'utf8'));ax.geometry.member_sha256=fixture.runs[0].samples[0].geometry_member_sha256;ax.nodes[1].bounds_points=geo.renderer.bounds_points;await fixture.write(ap,ax);fixture.runs[0].samples[0].accessibility_member_sha256=await sha256File(join(fixture.source,ap));});try{const verdict=await validateBrowse({...fixture,repositoryRoot:fixture.root});expect(verdict.stories[0].status).toBe('failed');}finally{await rm(fixture.root,{recursive:true,force:true});}});
 
-  test('derives US-03 failure from valid accumulated AX forbidden surfaces without failing US-05 controls',async()=>{const fixture=await realArchiveFixture(async fixture=>{const path='subjects/dunton/accessibility/0.json';const value=JSON.parse(await readFile(join(fixture.source,path),'utf8'));value.nodes[1].value='assist';value.forbidden_matches=[{marker:'assist',node_key:value.nodes[1].node_key}];await fixture.write(path,value);fixture.runs[1].samples[0].accessibility_member_sha256=await sha256File(join(fixture.source,path));});try{const verdict=await validateBrowse({...fixture,repositoryRoot:fixture.root});expect(verdict.stories[0].status).toBe('failed');expect(verdict.stories[2].status).toBe('partial');}finally{await rm(fixture.root,{recursive:true,force:true});}});
+  test('derives US-03 failure from valid accumulated AX forbidden surfaces without failing US-05 controls',async()=>{const fixture=await realArchiveFixture(async fixture=>{const path='subjects/dunton/accessibility/0.json';const value=JSON.parse(await readFile(join(fixture.source,path),'utf8'));value.nodes[1].value='assist';value.forbidden_matches=[{marker:'assist',node_key:value.nodes[1].node_key}];await fixture.write(path,value);fixture.runs[0].samples[0].accessibility_member_sha256=await sha256File(join(fixture.source,path));});try{const verdict=await validateBrowse({...fixture,repositoryRoot:fixture.root});expect(verdict.stories[0].status).toBe('failed');expect(verdict.stories[2].status).toBe('partial');}finally{await rm(fixture.root,{recursive:true,force:true});}});
 });
 
 const replayRejects = (cases) => { for (const [name,mutate,reason] of cases) test(name, async () => { const fixture=await realArchiveFixture(mutate); try { await expect(validateBrowse({...fixture,repositoryRoot:fixture.root})).rejects.toThrow(reason); } finally { await rm(fixture.root,{recursive:true,force:true}); } }); };
 
 describe('validateBrowse lifecycle replay-boundary mutations', () => {
-  const row=(records,sample)=>records['helium-reference'].journals[SAMPLES.indexOf(sample)];
+  const row=(records,sample)=>records['dunton'].journals[SAMPLES.indexOf(sample)];
   replayRejects([
     ['rejects a changed back target ID set at replay', ({records})=>{ const value=row(records,'back'); const extra={...value.after.target_observations[0],target_id:'z-target',session_id:'z-session',visibility:'hidden',active:false}; value.after.target_observations.push(extra); value.cdp.target_observations.push({...extra,domains:['Page','Runtime']}); }, 'browse-replay:back:target-set'],
     ['rejects a changed forward target/session binding at replay', ({records})=>{ const value=row(records,'forward'); value.after.target_observations[0].session_id='changed-session'; value.cdp.target_observations[0].session_id='changed-session'; }, 'browse-replay:forward:target-session-set'],
@@ -176,20 +176,19 @@ describe('validateBrowse lifecycle replay-boundary mutations', () => {
     ['rejects transaction completion before action start at replay', ({records})=>{ const value=row(records,'reload'); value.evidence_completed_at={...value.action_started_at,monotonic_ns:'0'}; }, 'invalid journal timing'],
     ['rejects per-sample transaction mutation at replay', ({runs})=>{ runs[0].samples[1].transaction_id='c'.repeat(64); }, 'invalid completed sample start'],
     ['rejects per-sample journal digest mutation at replay', ({runs})=>{ runs[0].samples[1].journal_record_sha256='c'.repeat(64); }, 'raw journal/run digest mismatch'],
-    ['rejects completed candidate/baseline inversion at replay', ({runs})=>{ runs.reverse(); }, 'invalid completed runs'],
-    ['rejects TERM-time root SID mismatch evidence independently', async ({source,write})=>{ const path='subjects/helium-reference/processes.ndjson'; const value=JSON.parse(await readFile(join(source,path),'utf8')); value.root.sid++; await write(path,canonicalJson(value)); }, 'invalid process root'],
-    ['rejects KILL-time helper SID mismatch evidence independently', async ({source,write})=>{ const path='subjects/helium-reference/processes.ndjson'; const value=JSON.parse(await readFile(join(source,path),'utf8')); value.rows[1].sid++; await write(path,canonicalJson(value)); }, 'invalid process row'],
+    ['rejects TERM-time root SID mismatch evidence independently', async ({source,write})=>{ const path='subjects/dunton/processes.ndjson'; const value=JSON.parse(await readFile(join(source,path),'utf8')); value.root.sid++; await write(path,canonicalJson(value)); }, 'invalid process root'],
+    ['rejects KILL-time helper SID mismatch evidence independently', async ({source,write})=>{ const path='subjects/dunton/processes.ndjson'; const value=JSON.parse(await readFile(join(source,path),'utf8')); value.rows[1].sid++; await write(path,canonicalJson(value)); }, 'invalid process row'],
     ['rejects an account absence without authoritative evidence at replay', ({write})=>write('subjects/dunton/account-gate.json',{schema:'dunton-browser-account-gate-observation/v1',subject:'dunton',observer:'visible-ui',status:'observed-absent',observations:[]}), 'invalid account-gate record'],
-    ['rejects a download copied outside its subject archive root', ({records})=>{ row(records,'download').effect.download.copied_member.path='subjects/dunton/downloads/d.bin'; }, 'download effect/manifest mismatch'],
+    ['rejects a download copied outside its subject archive root', ({records})=>{ row(records,'download').effect.download.copied_member.path='subjects/other-subject/downloads/d.bin'; }, 'download effect/manifest mismatch'],
     ['rejects downloads WebUI archived digest mismatch', ({records})=>{ row(records,'downloads').after.downloads.items[0].evidence.sha256='c'.repeat(64); const value=row(records,'downloads'); value.cdp.target_observations=value.after.target_observations.map(target=>({...target,domains:['Page','Runtime']})); }, 'browse-replay:downloads:archived-evidence'],
-    ['rejects geometry renderer not bound to its visible AXWebArea',async fixture=>{const gp='subjects/helium-reference/geometry/0.json',ap='subjects/helium-reference/accessibility/0.json';const geo=JSON.parse(await readFile(join(fixture.source,gp),'utf8'));geo.renderer.ax_node_key='c'.repeat(64);await fixture.write(gp,geo);fixture.runs[0].samples[0].geometry_member_sha256=await sha256File(join(fixture.source,gp));const ax=JSON.parse(await readFile(join(fixture.source,ap),'utf8'));ax.geometry.member_sha256=fixture.runs[0].samples[0].geometry_member_sha256;await fixture.write(ap,ax);fixture.runs[0].samples[0].accessibility_member_sha256=await sha256File(join(fixture.source,ap));},'browse-geometry:renderer-accessibility-mismatch'],
-    ['rejects noncanonical journal JSON at replay', ({records})=>({source})=>writeFile(join(source,'subjects/helium-reference/native-actions.ndjson'),records['helium-reference'].journals.map(value=>JSON.stringify(value)).join('\n')), 'noncanonical journal'],
+    ['rejects geometry renderer not bound to its visible AXWebArea',async fixture=>{const gp='subjects/dunton/geometry/0.json',ap='subjects/dunton/accessibility/0.json';const geo=JSON.parse(await readFile(join(fixture.source,gp),'utf8'));geo.renderer.ax_node_key='c'.repeat(64);await fixture.write(gp,geo);fixture.runs[0].samples[0].geometry_member_sha256=await sha256File(join(fixture.source,gp));const ax=JSON.parse(await readFile(join(fixture.source,ap),'utf8'));ax.geometry.member_sha256=fixture.runs[0].samples[0].geometry_member_sha256;await fixture.write(ap,ax);fixture.runs[0].samples[0].accessibility_member_sha256=await sha256File(join(fixture.source,ap));},'browse-geometry:renderer-accessibility-mismatch'],
+    ['rejects noncanonical journal JSON at replay', ({records})=>({source})=>writeFile(join(source,'subjects/dunton/native-actions.ndjson'),records['dunton'].journals.map(value=>JSON.stringify(value)).join('\n')), 'noncanonical journal'],
   ]);
   for (const step of [0,1,2]) replayRejects([[`rejects address-entry step ${step} immediate SID binding independently`,({records})=>{ row(records,'address-entry').action.steps[step].binding.sid++; },`browse-replay:address-entry:step-${step}-binding`]]);
   replayRejects([['rejects exact native action step order mutation',({records})=>{ row(records,'address-entry').action.steps.reverse(); },'invalid step receipt']]);
 });
 
-const axMutation = (change) => async (fixture) => { const path='subjects/helium-reference/accessibility/0.json'; const value=JSON.parse(await readFile(join(fixture.source,path),'utf8')); change(value); await fixture.write(path,value); fixture.runs[0].samples[0].accessibility_member_sha256=await sha256File(join(fixture.source,path)); };
+const axMutation = (change) => async (fixture) => { const path='subjects/dunton/accessibility/0.json'; const value=JSON.parse(await readFile(join(fixture.source,path),'utf8')); change(value); await fixture.write(path,value); fixture.runs[0].samples[0].accessibility_member_sha256=await sha256File(join(fixture.source,path)); };
 
 describe('validateBrowse Accessibility replay-boundary mutations', () => {
   replayRejects([
@@ -203,7 +202,7 @@ describe('validateBrowse Accessibility replay-boundary mutations', () => {
     ['rejects AX missing node field through replay',axMutation(v=>{delete v.nodes[1].enabled;}),'accessibility node'],
     ['rejects AX unknown bounds field through replay',axMutation(v=>{v.nodes[1].bounds_points.extra=1;}),'accessibility'],
     ['rejects AX missing bounds field through replay',axMutation(v=>{delete v.nodes[1].bounds_points.height;}),'accessibility'],
-    ['rejects AX wrong subject through replay',axMutation(v=>{v.subject='dunton';}),'browse-accessibility:subject'],
+    ['rejects AX wrong subject through replay',axMutation(v=>{v.subject='other-subject';}),'browse-accessibility:subject'],
     ['rejects AX wrong sample through replay',axMutation(v=>{v.sample='back';}),'browse-accessibility:sample'],
     ['rejects AX wrong sequence through replay',axMutation(v=>{v.sequence=1;}),'browse-accessibility:sequence'],
     ['rejects AX wrong transaction through replay',axMutation(v=>{v.transaction_id='c'.repeat(64);}),'browse-accessibility:transaction-id'],
@@ -233,7 +232,7 @@ describe('validateBrowse Accessibility replay-boundary mutations', () => {
     ['rejects AX stale forbidden matches through replay',axMutation(v=>{v.forbidden_matches=[{marker:'assist',node_key:v.nodes[1].node_key}];}),'browse-accessibility:forbidden-matches'],
     ['rejects AX unsorted forbidden matches through replay',axMutation(v=>{v.nodes[1].name='assist workbench';v.nodes[1].node_key=hash({parent_key:v.nodes[0].node_key,parent_role:v.nodes[0].role,role:v.nodes[1].role,identifier:v.nodes[1].identifier,name:v.nodes[1].name,sibling_index:0});v.forbidden_matches=['workbench','assist'].map(marker=>({marker,node_key:v.nodes[1].node_key}));}),'browse-accessibility:forbidden-matches'],
     ['rejects AX record digest mismatch through replay',({runs})=>{runs[0].samples[0].accessibility_member_sha256='c'.repeat(64);},'manifest/run digest mismatch'],
-    ['rejects noncanonical AX JSON through replay',()=>async ({source,runs})=>{const path=join(source,'subjects/helium-reference/accessibility/0.json');const value=JSON.parse(await readFile(path,'utf8'));await writeFile(path,`${JSON.stringify(value)} `);runs[0].samples[0].accessibility_member_sha256=await sha256File(path);},'noncanonical accessibility'],
+    ['rejects noncanonical AX JSON through replay',()=>async ({source,runs})=>{const path=join(source,'subjects/dunton/accessibility/0.json');const value=JSON.parse(await readFile(path,'utf8'));await writeFile(path,`${JSON.stringify(value)} `);runs[0].samples[0].accessibility_member_sha256=await sha256File(path);},'noncanonical accessibility'],
   ]);
   test('accepts every nullable AX field and each scalar AX value through the deterministic validator',()=>{ for(const value of [null,'text',1,true]) { const record=accessibility(); Object.assign(record.nodes[1],{identifier:null,name:null,bounds_points:null,enabled:null,focused:null,value}); record.nodes[1].node_key=hash({parent_key:record.nodes[0].node_key,parent_role:record.nodes[0].role,role:record.nodes[1].role,identifier:null,name:null,sibling_index:0}); expect(validateAccessibilityRecord(record,context,{forbiddenSurfaceMarkers:[]})).toBe(record); } });
 });
@@ -243,7 +242,7 @@ describe('geometry independent mutation matrix', () => {
   rejects((row) => validateGeometryRecord(row, context), valid, [
     ['rejects geometry unknown key', v => { v.extra = 1; }, 'geometry record'],
     ['rejects geometry missing key', v => { delete v.captured_at; }, 'geometry record'],
-    ['rejects geometry subject binding', v => { v.subject = 'helium-reference'; }, 'browse-geometry:subject-mismatch'],
+    ['rejects geometry subject binding', v => { v.subject = 'other-subject'; }, 'browse-geometry:subject-mismatch'],
     ['rejects geometry display/window binding', v => { v.window.display_id = '2'; }, 'browse-geometry:display-window-mismatch'],
     ['rejects geometry owner binding', v => { v.window.owner_pid = 8; }, 'browse-geometry:display-window-mismatch'],
     ['rejects geometry cross-display bounds', v => { v.window.bounds_points.x = 999; }, 'browse-geometry:cross-display-bounds'],
@@ -252,17 +251,18 @@ describe('geometry independent mutation matrix', () => {
     ['rejects geometry renderer/viewport width', v => { v.viewport.inner_width_css_px--; }, 'browse-geometry:renderer-viewport-mismatch'],
     ['rejects geometry overprecision', v => { v.window.bounds_points.x = 10.0000001; }, 'browse-geometry:overprecision'],
   ]);
-  for (const edge of ['left','right','top','bottom']) test(`rejects positive ${edge} allocation`, () => {
-    const candidate = geometry();
-    if (edge === 'left') candidate.renderer.bounds_points.x += 1;
+  const zeroReservedGeometry = () => { const value = geometry(); value.renderer.bounds_points = { x: 10, y: 30, width: 800, height: 580 }; return value; };
+  for (const edge of ['left','right','bottom']) test(`rejects reserved ${edge} allocation`, () => {
+    const candidate = zeroReservedGeometry();
+    if (edge === 'left') { candidate.renderer.bounds_points.x += 1; candidate.renderer.bounds_points.width -= 1; }
     if (edge === 'right') candidate.renderer.bounds_points.width -= 1;
-    if (edge === 'top') candidate.renderer.bounds_points.y += 1;
     if (edge === 'bottom') candidate.renderer.bounds_points.height -= 1;
-    expect(() => compareGeometry(geometry(), candidate)).toThrow(`browse-geometry:${edge}-increment`);
+    expect(() => assertObjectiveAllocation(candidate, { window: { maximumAllocationRegressionCssPixels: 0 } })).toThrow(`browse-geometry:${edge}-reserved`);
   });
-  for (const dimension of ['width','height']) test(`rejects positive viewport ${dimension} reduction`, () => {
-    const candidate = geometry(); candidate.viewport[`inner_${dimension}_css_px`] -= 1;
-    expect(() => compareGeometry(geometry(), candidate)).toThrow(`browse-geometry:viewport-${dimension}-increment`);
+  test('records the top chrome edge as evidence with no threshold', () => {
+    const result = assertObjectiveAllocation(zeroReservedGeometry(), { window: { maximumAllocationRegressionCssPixels: 0 } });
+    expect(result.edge_css_px.top).toBeGreaterThan(0);
+    expect(result.edge_css_px.left).toBe(0); expect(result.edge_css_px.right).toBe(0); expect(result.edge_css_px.bottom).toBe(0);
   });
 });
 
@@ -271,7 +271,7 @@ describe('Accessibility independent mutation matrix', () => {
   rejects(check, valid, [
     ['rejects AX unknown record key', v => { v.extra = true; }, 'accessibility record'],
     ['rejects AX missing record key', v => { delete v.sample; }, 'accessibility record'],
-    ['rejects AX subject', v => { v.subject = 'helium-reference'; }, 'browse-accessibility:subject'],
+    ['rejects AX subject', v => { v.subject = 'other-subject'; }, 'browse-accessibility:subject'],
     ['rejects AX sequence', v => { v.sequence = 1; }, 'browse-accessibility:sequence'],
     ['rejects AX PID binding', v => { v.binding.root_pid++; }, 'browse-accessibility:binding'],
     ['rejects AX geometry binding', v => { v.geometry.member_sha256 = 'b'.repeat(64); }, 'browse-accessibility:geometry-binding'],

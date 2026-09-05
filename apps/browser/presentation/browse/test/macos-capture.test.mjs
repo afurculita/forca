@@ -82,6 +82,50 @@ describe('macOS browse capture adapter', () => {
     expect(names.filter((name) => typeof adapter[name] !== 'function')).toEqual([]);
   });
 
+  test('holds a wake lock exactly once when the caller supplies one, and needs none by default', async () => {
+    let calls = 0;
+    await createMacOSCaptureAdapters({ platform: 'darwin', spawnWakeLock: () => { calls += 1; } });
+    expect(calls).toBe(1);
+    await expect(createMacOSCaptureAdapters({ platform: 'darwin' })).resolves.toBeTruthy();
+  });
+
+  test('ignores a browser helper that exited between the process snapshot and its identity read, but not a live one', async () => {
+    const identity = { pid: 42, executable: '/Browser' };
+    const runCommand = async (command) => command === '/bin/ps' ? { stdout: '42 1\n77 42\n78 42\n' } : { stdout: '' };
+    const gone = await createMacOSCaptureAdapters({ platform: 'darwin', runCommand, isAlive: (pid) => pid !== 78, observeDescendantIdentity: async (pid) => { if (pid === 78) throw new Error('/bin/ps exited 1'); return { pid, executable: `/Helper-${pid}` }; } });
+    const evidence = await gone.collectCumulativeEvidence('dunton', identity);
+    expect(evidence.processes).toEqual(['/Browser', '/Helper-77']);
+    const live = await createMacOSCaptureAdapters({ platform: 'darwin', runCommand, isAlive: () => true, observeDescendantIdentity: async () => { throw new Error('/bin/ps exited 1'); } });
+    await expect(live.collectCumulativeEvidence('dunton', identity)).rejects.toThrow('/bin/ps exited 1');
+    const zombieAware = async (command, arguments_) => command === '/bin/ps' ? { stdout: arguments_.includes('stat=') ? 'Z+\n' : '42 1\n78 42\n' } : { stdout: '' };
+    const zombie = await createMacOSCaptureAdapters({ platform: 'darwin', runCommand: zombieAware, observeDescendantIdentity: async () => { throw new Error('process session authority unavailable'); } });
+    expect((await zombie.collectCumulativeEvidence('dunton', identity)).processes).toEqual(['/Browser']);
+    let reads = 0;
+    const midExec = await createMacOSCaptureAdapters({ platform: 'darwin', runCommand, isAlive: async () => true, waitForWindow: async () => {}, observeDescendantIdentity: async (pid) => { if (++reads < 3) throw new Error("ENOENT: no such file or directory, lstat '(Dunton Helper)'"); return { pid, executable: '/Helper-ready' }; } });
+    expect((await midExec.collectCumulativeEvidence('dunton', identity)).processes).toEqual(['/Browser', '/Helper-ready', '/Helper-ready']);
+    expect(reads).toBe(4);
+  });
+
+  test('records descendant identities with the helper session id so teardown revalidation compares like with like', async () => {
+    const { spawn } = await import('node:child_process');
+    const child = spawn('/bin/sleep', ['30'], { stdio: 'ignore' });
+    try {
+      const identity = { pid: 42, executable: '/Browser', sid: 42 };
+      const runCommand = async (command) => command === '/bin/ps' ? { stdout: `42 1\n${child.pid} 42\n` } : { stdout: '' };
+      let terminated;
+      const adapter = await createMacOSCaptureAdapters({ platform: 'darwin', runCommand, nativeHelper: async (command) => command === 'process-session' ? { sid: 4242 } : { accessibility: true, screen_recording: true }, terminateProcesses: async (identities) => { terminated = identities; } });
+      await adapter.collectCumulativeEvidence('dunton', identity);
+      await adapter.teardown('dunton');
+      expect(terminated.map(({ pid, sid }) => ({ pid, sid }))).toEqual([{ pid: 42, sid: 42 }, { pid: child.pid, sid: 4242 }]);
+    } finally { child.kill(); }
+  });
+
+  test('waits for the browser to exit on its own after Browser.close so Chromium can finalize its NetLog, but only for a bounded time', async () => {
+    const build = async (liveChecksBeforeExit) => { let checks = 0; let waits = 0; const adapter = await createMacOSCaptureAdapters({ platform: 'darwin', browserExitAttempts: 5, waitForWindow: async () => { waits += 1; }, isAlive: async () => ++checks <= liveChecksBeforeExit }); await adapter.requestBrowserClose('dunton', { pid: 42 }); return waits; };
+    expect(await build(2)).toBe(2);
+    expect(await build(Infinity)).toBe(5);
+  });
+
   test('fails before launch when the capture process lacks a required macOS permission', async () => {
     const adapter = await createMacOSCaptureAdapters({ platform: 'darwin', nativeHelper: async () => ({ accessibility: true, screen_recording: false }) });
     await expect(adapter.canonicalizeInputs({ paths: {}, repositoryRoot: '/repo', argv: [], contract: { window: { x: 80, y: 80, width: 1280, height: 900 } } })).rejects.toThrow('Screen Recording authorization is required');
@@ -89,7 +133,7 @@ describe('macOS browse capture adapter', () => {
 
   test('launches the exact bundle executable with isolated Chromium evidence flags', async () => {
     const launches = []; const browserRequests = []; let eventStreamOpened = false; let windowChecks = 0;
-    const launchedIdentity = { pid: 42, ppid: 1, pgid: 42, sid: 42, start: 'start', executable: '/Helium.app/Contents/MacOS/Browser', executableRealpath: '/Helium.app/Contents/MacOS/Browser', executableSha256: 'a'.repeat(64) };
+    const launchedIdentity = { pid: 42, ppid: 1, pgid: 42, sid: 42, start: 'start', executable: '/Dunton.app/Contents/MacOS/Browser', executableRealpath: '/Dunton.app/Contents/MacOS/Browser', executableSha256: 'a'.repeat(64) };
     const adapter = await createMacOSCaptureAdapters({
       platform: 'darwin', window: { x: 80, y: 80, width: 1280, height: 900 }, waitForWindow: async () => {},
       executableForApp: async (app) => `${app}/Contents/MacOS/Browser`,
@@ -104,29 +148,29 @@ describe('macOS browse capture adapter', () => {
       openCdpEventStream: async () => { eventStreamOpened = true; throw new Error('second browser socket must not open'); },
       startFixture: async () => ({ origin: 'https://127.0.0.1:8443', close: async () => {} }),
     });
-    await adapter.createPrivateRoot('helium-reference', 'profile', '/private/raw');
-    await adapter.createPrivateRoot('helium-reference', 'downloads', '/private/raw');
+    await adapter.createPrivateRoot('dunton', 'profile', '/private/raw');
+    await adapter.createPrivateRoot('dunton', 'downloads', '/private/raw');
 
-    const identity = await adapter.launch('helium-reference', { heliumApp: '/Helium.app', duntonApp: '/Dunton.app' });
+    const identity = await adapter.launch('dunton', { duntonApp: '/Dunton.app' });
 
     expect(identity.pid).toBe(42);
     expect(launches).toHaveLength(1);
-    expect(launches[0].executable).toBe('/Helium.app/Contents/MacOS/Browser');
-    expect(launches[0].arguments_).toContain('--user-data-dir=/private/raw/helium-reference/profile');
-    expect(launches[0].arguments_).toContain('--download-default-directory=/private/raw/helium-reference/downloads');
+    expect(launches[0].executable).toBe('/Dunton.app/Contents/MacOS/Browser');
+    expect(launches[0].arguments_).toContain('--user-data-dir=/private/raw/dunton/profile');
+    expect(launches[0].arguments_).toContain('--download-default-directory=/private/raw/dunton/downloads');
     expect(launches[0].arguments_).toContain('--remote-debugging-address=127.0.0.1');
     expect(launches[0].arguments_).toContain('--remote-debugging-port=0');
     expect(launches[0].arguments_).toContain('--window-position=80,80');
     expect(launches[0].arguments_).toContain('--window-size=1280,900');
     expect(launches[0].arguments_).toContain('--use-mock-keychain');
-    expect(launches[0].arguments_).toContain('--log-net-log=/private/raw/helium-reference/netlog.json');
-    expect(browserRequests).toContainEqual({ method: 'Browser.setDownloadBehavior', params: { behavior: 'allow', downloadPath: '/private/raw/helium-reference/downloads', eventsEnabled: true } });
+    expect(launches[0].arguments_).toContain('--log-net-log=/private/raw/dunton/netlog.json');
+    expect(browserRequests).toContainEqual({ method: 'Browser.setDownloadBehavior', params: { behavior: 'allow', downloadPath: '/private/raw/dunton/downloads', eventsEnabled: true } });
     expect(eventStreamOpened).toBe(false);
     expect(windowChecks).toBe(2);
   });
 
   test('times out before native input when the bound window never becomes ready', async () => {
-    const identity = { pid: 42, ppid: 1, pgid: 42, sid: 42, start: 'start', executable: '/Helium.app/Contents/MacOS/Browser', executableRealpath: '/Helium.app/Contents/MacOS/Browser', executableSha256: 'a'.repeat(64) };
+    const identity = { pid: 42, ppid: 1, pgid: 42, sid: 42, start: 'start', executable: '/Dunton.app/Contents/MacOS/Browser', executableRealpath: '/Dunton.app/Contents/MacOS/Browser', executableSha256: 'a'.repeat(64) };
     let nativeInputs = 0; let terminated = 0;
     const adapter = await createMacOSCaptureAdapters({
       platform: 'darwin', window: { x: 80, y: 80, width: 1280, height: 900 }, windowReadyAttempts: 2, waitForWindow: async () => {},
@@ -136,9 +180,9 @@ describe('macOS browse capture adapter', () => {
       openCdpEventStream: async () => ({ request: async () => ({}), close() {} }), startFixture: async () => ({ origin: 'https://127.0.0.1:8443', close: async () => {} }),
       terminateProcesses: async () => { terminated += 1; },
     });
-    await adapter.createPrivateRoot('helium-reference', 'profile', '/private/raw'); await adapter.createPrivateRoot('helium-reference', 'downloads', '/private/raw');
-    await expect(adapter.launch('helium-reference', { heliumApp: '/Helium.app' })).rejects.toThrow('native window readiness timeout');
-    await adapter.teardown('helium-reference', identity);
+    await adapter.createPrivateRoot('dunton', 'profile', '/private/raw'); await adapter.createPrivateRoot('dunton', 'downloads', '/private/raw');
+    await expect(adapter.launch('dunton', { duntonApp: '/Dunton.app' })).rejects.toThrow('native window readiness timeout');
+    await adapter.teardown('dunton', identity);
     expect(nativeInputs).toBe(0); expect(terminated).toBe(1);
   });
 
@@ -155,9 +199,9 @@ describe('macOS browse capture adapter', () => {
       startFixture: async () => ({ close: async () => {} }), fetch: async () => ({ json: async () => targets.map(({targetId}) => ({ id: targetId, webSocketDebuggerUrl: `ws://127.0.0.1/${targetId}` })) }),
       connectCdp: async (url) => ({ request: async (method) => method === 'Runtime.evaluate' ? { result: { value: ++evaluations <= 2 || url.endsWith('/a') ? 'visible' : 'hidden' } } : {}, close() {} }),
     });
-    await adapter.createPrivateRoot('helium-reference', 'profile', '/private/raw'); await adapter.createPrivateRoot('helium-reference', 'downloads', '/private/raw');
-    await adapter.launch('helium-reference', { heliumApp: '/Helium.app' });
-    const observations = await adapter.observeTargets('helium-reference', 'new-tab', identity, { id: 'x', sequence: 1 });
+    await adapter.createPrivateRoot('dunton', 'profile', '/private/raw'); await adapter.createPrivateRoot('dunton', 'downloads', '/private/raw');
+    await adapter.launch('dunton', { duntonApp: '/Dunton.app' });
+    const observations = await adapter.observeTargets('dunton', 'new-tab', identity, { id: 'x', sequence: 1 });
     expect(observations.filter(({active}) => active).map(({targetId}) => targetId)).toEqual(['a']);
     expect(waits).toBe(2);
   });
@@ -176,13 +220,25 @@ describe('macOS browse capture adapter', () => {
         return { status: 'dispatched' };
       },
     });
-    const transaction = { id: 'b'.repeat(64), runId: 'helium-reference:run', subject: 'helium-reference', sample: 'back', sequence: 2, sampleStartedAt: 1, actionStartedAt: 1 };
-    const receipt = await adapter.inspectGui('helium-reference', 'back', identity, transaction);
-    const execution = await adapter.dispatch('helium-reference', 'back', receipt, transaction);
+    const transaction = { id: 'b'.repeat(64), runId: 'dunton:run', subject: 'dunton', sample: 'back', sequence: 2, sampleStartedAt: 1, actionStartedAt: 1 };
+    const receipt = await adapter.inspectGui('dunton', 'back', identity, transaction);
+    const execution = await adapter.dispatch('dunton', 'back', receipt, transaction);
 
     expect(execution.result).toBe('completed');
     expect(calls.map(([command]) => command)).toEqual(['binding', 'activate', 'binding', 'binding', 'action']);
     expect(execution.nativeAction.steps[0].binding.cg_window_id).toBe(7);
+  });
+
+  test('fails the step when the native helper refuses to post because the application is not frontmost', async () => {
+    const identity = { pid: 42, ppid: 1, pgid: 42, sid: 42, start: 'start', executable: '/Browser', executableRealpath: '/Browser', executableSha256: 'a'.repeat(64) };
+    const adapter = await createMacOSCaptureAdapters({ platform: 'darwin', now: () => 1, observeIdentity: async () => ({ ...identity }), nativeHelper: async (command) => {
+      if (command === 'binding') return { frontmost_pid: 42, window_id: 7, window_owner_pid: 42, bounds: { x: 1, y: 2, width: 3, height: 4 } };
+      if (command === 'activate') return { status: 'activated' };
+      return { status: 'not-dispatched', reason: 'target application is not frontmost at post time', key_window: { app_is_frontmost: false } };
+    } });
+    const transaction = { id: 'b'.repeat(64), runId: 'dunton:run', subject: 'dunton', sample: 'back', sequence: 2, sampleStartedAt: 1, actionStartedAt: 1 };
+    const receipt = await adapter.inspectGui('dunton', 'back', identity, transaction);
+    await expect(adapter.dispatch('dunton', 'back', receipt, transaction)).rejects.toThrow('native input not dispatched: target application is not frontmost at post time');
   });
 
   test('aborts before native input when consecutive GUI bindings disagree', async () => {
@@ -195,8 +251,8 @@ describe('macOS browse capture adapter', () => {
       return { status: 'dispatched' };
     } });
     const receipt = { id: 'r', identity, observedAt: 1, window: { id: 1, ownerPid: 42 } };
-    const transaction = { id: 'b'.repeat(64), subject: 'helium-reference', sample: 'back', sequence: 1 };
-    await expect(adapter.dispatch('helium-reference', 'back', receipt, transaction)).rejects.toThrow('native window readiness timeout');
+    const transaction = { id: 'b'.repeat(64), subject: 'dunton', sample: 'back', sequence: 1 };
+    await expect(adapter.dispatch('dunton', 'back', receipt, transaction)).rejects.toThrow('native window readiness timeout');
     expect(calls).not.toContain('action');
   });
 
@@ -204,16 +260,16 @@ describe('macOS browse capture adapter', () => {
     const calls = []; const expected = { pid: 42, ppid: 1, pgid: 42, sid: 42, start: 'old', executable: '/Browser', executableRealpath: '/Browser', executableSha256: 'a'.repeat(64) };
     const adapter = await createMacOSCaptureAdapters({ platform: 'darwin', now: () => 1, observeIdentity: async () => ({ ...expected, start: 'reused' }), nativeHelper: async (command) => { calls.push(command); return { frontmost_pid: 42, window_id: 7, window_owner_pid: 42 }; } });
     const receipt = { id: 'r', identity: expected, observedAt: 1, window: { id: 7, ownerPid: 42 } };
-    const transaction = { id: 'b'.repeat(64), subject: 'helium-reference', sample: 'back', sequence: 1 };
-    await expect(adapter.dispatch('helium-reference', 'back', receipt, transaction)).rejects.toThrow('process identity mismatch: start');
+    const transaction = { id: 'b'.repeat(64), subject: 'dunton', sample: 'back', sequence: 1 };
+    await expect(adapter.dispatch('dunton', 'back', receipt, transaction)).rejects.toThrow('process identity mismatch: start');
     expect(calls).toEqual([]);
   });
 
   test('captures the tab-close intermediate after Ctrl-Tab and before Cmd-W', async () => {
     const events = []; const identity = { pid: 42, ppid: 1, pgid: 42, sid: 42, start: 'start', executable: '/Browser', executableRealpath: '/Browser', executableSha256: 'a'.repeat(64) };
-    const adapter = await createMacOSCaptureAdapters({ platform: 'darwin', now: (() => { let n = 0; return () => ++n; })(), observeIdentity: async () => identity, readBrowserState: async () => { events.push('intermediate'); return {}; }, nativeHelper: async (command, arguments_) => { if (command === 'binding') return { frontmost_pid: 42, window_id: 7, window_owner_pid: 42 }; if (command === 'activate') return {}; events.push(JSON.parse(arguments_[2]).key); return {}; } });
-    const receipt = { id: 'r', identity, observedAt: 1, window: { id: 7, ownerPid: 42 } }; const transaction = { id: 'b'.repeat(64), subject: 'helium-reference', sample: 'tab-close', sequence: 7 };
-    const execution = await adapter.dispatch('helium-reference', 'tab-close', receipt, transaction, { afterStep: async () => await adapter.captureIntermediate('helium-reference', 'tab-close', identity) });
+    const adapter = await createMacOSCaptureAdapters({ platform: 'darwin', now: (() => { let n = 0; return () => ++n; })(), observeIdentity: async () => identity, readBrowserState: async () => { events.push('intermediate'); return {}; }, nativeHelper: async (command, arguments_) => { if (command === 'binding') return { frontmost_pid: 42, window_id: 7, window_owner_pid: 42 }; if (command === 'activate') return {}; events.push(JSON.parse(arguments_[2]).key); return { status: 'dispatched' }; } });
+    const receipt = { id: 'r', identity, observedAt: 1, window: { id: 7, ownerPid: 42 } }; const transaction = { id: 'b'.repeat(64), subject: 'dunton', sample: 'tab-close', sequence: 7 };
+    const execution = await adapter.dispatch('dunton', 'tab-close', receipt, transaction, { afterStep: async () => await adapter.captureIntermediate('dunton', 'tab-close', identity) });
     expect(events).toEqual(['tab', 'intermediate', 'w']);
     expect(execution.intermediate.kind).toBe('tab-close');
   });
@@ -222,28 +278,28 @@ describe('macOS browse capture adapter', () => {
     const root = await mkdtemp(join(await realpath(tmpdir()), 'macos-capture-'));
     const repository = join(root, 'repository'); const external = join(root, 'external');
     await mkdir(repository); await mkdir(external);
-    const paths = { duntonApp: join(external, 'Dunton.app'), duntonApplicationEvidence: join(external, 'application.json'), heliumApp: join(external, 'Helium.app'), heliumEvidence: join(external, 'helium.json'), rawParent: join(external, 'raw'), captureEvidence: join(external, 'capture.json') };
-    for (const app of [paths.duntonApp, paths.heliumApp]) { await mkdir(join(app, 'Contents', 'MacOS'), { recursive: true }); await writeFile(join(app, 'Contents', 'MacOS', 'Browser'), app); }
-    await writeFile(paths.duntonApplicationEvidence, '{}'); await writeFile(paths.heliumEvidence, '{}');
+    const paths = { duntonApp: join(external, 'Dunton.app'), duntonApplicationEvidence: join(external, 'application.json'), rawParent: join(external, 'raw'), captureEvidence: join(external, 'capture.json') };
+    await mkdir(join(paths.duntonApp, 'Contents', 'MacOS'), { recursive: true }); await writeFile(join(paths.duntonApp, 'Contents', 'MacOS', 'Browser'), paths.duntonApp);
+    await writeFile(paths.duntonApplicationEvidence, '{}');
     const contract = JSON.parse(await readFile(new URL('../contract.json', import.meta.url), 'utf8'));
     const events = []; const commandCalls = []; let tick = 0; let currentPid = 40; let archivedFiles; let actionCount=0;
-    const subjectForPort = (port) => port === '9222' ? 'helium-reference' : 'dunton';
-    const identity = (subject) => { const pid = subject === 'helium-reference' ? 41 : 42; const executable = join(paths[subject === 'helium-reference' ? 'heliumApp' : 'duntonApp'], 'Contents', 'MacOS', 'Browser'); return { pid, ppid: 1, pgid: pid, sid: pid, start: `start-${pid}`, executable, executableRealpath: executable, executableSha256: subject === 'helium-reference' ? 'a'.repeat(64) : 'b'.repeat(64) }; };
+    const identity = () => { const pid = 42; const executable = join(paths.duntonApp, 'Contents', 'MacOS', 'Browser'); return { pid, ppid: 1, pgid: pid, sid: pid, start: `start-${pid}`, executable, executableRealpath: executable, executableSha256: 'b'.repeat(64) }; };
     const pageState=()=>actionCount===0||actionCount===4?['https://127.0.0.1:8443/','Browse A']:actionCount>=16&&actionCount<19?['chrome://downloads/','Downloads']:actionCount>=19&&actionCount<20?['chrome://extensions/','Extensions']:actionCount>=20?['chrome://settings/','Settings']:['https://127.0.0.1:8443/page','Browse B'];
     const activeSecond=()=>actionCount===7||actionCount===9; const twoTargets=()=>actionCount>=7&&actionCount<10;
-    const listing = (subject) => {const [url,title]=pageState();const rows=[{id:`${subject}-target`,type:'page',url,title,webSocketDebuggerUrl:`ws://127.0.0.1/${subject}-target`}];if(twoTargets())rows.push({id:`${subject}-target-2`,type:'page',url:'chrome://newtab/',title:'New Tab',webSocketDebuggerUrl:`ws://127.0.0.1/${subject}-target-2`});return rows;};
+    const listing = () => {const [url,title]=pageState();const rows=[{id:'dunton-target',type:'page',url,title,webSocketDebuggerUrl:'ws://127.0.0.1/dunton-target'}];if(twoTargets())rows.push({id:'dunton-target-2',type:'page',url:'chrome://newtab/',title:'New Tab',webSocketDebuggerUrl:'ws://127.0.0.1/dunton-target-2'});return rows;};
     const adapters = await createMacOSCaptureAdapters({
+      isAlive: async () => false, // the stubbed browser exits as soon as Browser.close is requested
       platform: 'darwin', now: () => ++tick,
       executableForApp: async (app) => join(app, 'Contents', 'MacOS', 'Browser'),
       startFixture: async () => ({ origin: 'https://127.0.0.1:8443', addressEntryUrl: 'https://127.0.0.1:8443/page', downloadUrl: 'https://127.0.0.1:8443/download.txt', downloadName: 'download.txt', close: async () => { events.push('fixture-close'); } }),
-      launchProcess: async (executable, arguments_) => { const subject = executable.includes('Helium') ? 'helium-reference' : 'dunton'; actionCount=0; currentPid = identity(subject).pid; const netlog = arguments_.find((value) => value.startsWith('--log-net-log=')).slice('--log-net-log='.length); await writeFile(netlog, '{"events":[]}'); const downloads = arguments_.find((value) => value.startsWith('--download-default-directory=')).slice('--download-default-directory='.length); await writeFile(join(downloads, 'download.txt'), 'download'); return identity(subject); },
-      openBrowserCdp: async (profile, receive) => { const subject = profile.includes('helium-reference') ? 'helium-reference' : 'dunton'; const port = subject === 'helium-reference' ? 9222 : 9223; receive({ method: 'Browser.downloadWillBegin', params: { guid: 'download-guid', url: 'https://127.0.0.1:8443/download.txt', suggestedFilename: 'download.txt' } }); receive({ method: 'Browser.downloadProgress', params: { guid: 'download-guid', state: 'completed', receivedBytes: 8, totalBytes: 8 } }); return { browserWebSocket: `ws://127.0.0.1:${port}/devtools/browser/${subject}`, client: { request: async (method,params) => method === 'Target.getTargets' ? { targetInfos: listing(subject).map(({ id, type, url, title }) => ({ targetId: id, type, url, title })) } : method === 'Target.attachToTarget' ? { sessionId: `${params.targetId}-session` } : {}, close() {} } }; },
-      connectCdp: async (url) => ({ request: async (method, params) => method === 'Runtime.evaluate' ? { result: { value: params.expression === 'document.visibilityState' ? (url.endsWith('target-2')===activeSecond()?'visible':'hidden') : { innerWidth: 1240, innerHeight: 800, devicePixelRatio: 2, visualViewportScale: 1 } } } : method === 'Page.getNavigationHistory' ? (url.endsWith('target-2')?{currentIndex:0,entries:[{id:2,url:'chrome://newtab/',title:'New Tab',transitionType:'typed'}]}:{currentIndex:actionCount===0||actionCount===4?0:1,entries:[{id:0,url:'https://127.0.0.1:8443/',title:'Browse A',transitionType:'typed'},{id:1,url:'https://127.0.0.1:8443/page',title:'Browse B',transitionType:'typed'}]}) : {}, close() {} }),
-      fetch: async (url) => ({ json: async () => listing(subjectForPort(new URL(url).port)) }),
+      launchProcess: async (executable, arguments_) => { actionCount=0; currentPid = identity().pid; const netlog = arguments_.find((value) => value.startsWith('--log-net-log=')).slice('--log-net-log='.length); await writeFile(netlog, '{"events":[]}'); const downloads = arguments_.find((value) => value.startsWith('--download-default-directory=')).slice('--download-default-directory='.length); await writeFile(join(downloads, 'download.txt'), 'download'); return identity(); },
+      openBrowserCdp: async (profile, receive) => { receive({ method: 'Browser.downloadWillBegin', params: { guid: 'download-guid', url: 'https://127.0.0.1:8443/download.txt', suggestedFilename: 'download.txt' } }); receive({ method: 'Browser.downloadProgress', params: { guid: 'download-guid', state: 'completed', receivedBytes: 8, totalBytes: 8 } }); return { browserWebSocket: 'ws://127.0.0.1:9223/devtools/browser/dunton', client: { request: async (method,params) => method === 'Target.getTargets' ? { targetInfos: listing().map(({ id, type, url, title }) => ({ targetId: id, type, url, title })) } : method === 'Target.attachToTarget' ? { sessionId: `${params.targetId}-session` } : {}, close() {} } }; },
+      connectCdp: async (url) => ({ request: async (method, params) => method === 'Runtime.evaluate' ? { result: { value: params.expression === 'document.visibilityState' ? (url.endsWith('target-2')===activeSecond()?'visible':'hidden') : { innerWidth: 1280, innerHeight: 840, devicePixelRatio: 2, visualViewportScale: 1 } } } : method === 'Page.getNavigationHistory' ? (url.endsWith('target-2')?{currentIndex:0,entries:[{id:2,url:'chrome://newtab/',title:'New Tab',transitionType:'typed'}]}:{currentIndex:actionCount===0||actionCount===4?0:1,entries:[{id:0,url:'https://127.0.0.1:8443/',title:'Browse A',transitionType:'typed'},{id:1,url:'https://127.0.0.1:8443/page',title:'Browse B',transitionType:'typed'}]}) : {}, close() {} }),
+      fetch: async () => ({ json: async () => listing() }),
       observeIdentity: async (expected) => ({ ...expected }), terminateProcesses: async () => { events.push('terminate'); },
       publishPacket: async (packet, output) => { events.push('publish'); await writeFile(output,`${canonicalJson(packet)}\n`); },
       createArchive: async (source, output) => { archivedFiles = (await treeManifest(source)).filter(({ type }) => type === 'file').map(({ path }) => path).sort(); await writeFile(output, 'archive'); events.push('archive'); }, verifyArchive: async (_archive,_digest,output) => await cp(paths.rawParent,output,{recursive:true}),
-      nativeHelper: async (command, arguments_) => command === 'preflight' ? { accessibility: true, screen_recording: true } : command === 'activate' ? { status: 'activated' } : command === 'binding' ? { frontmost_pid: Number(arguments_[0]), window_id: Number(arguments_[0]) + 100, window_owner_pid: Number(arguments_[0]), bounds: { x: 80, y: 80, width: 1280, height: 900 }, display: { id: '42', backing_scale_factor: 2, frame_points: { x: 0, y: 0, width: 1600, height: 1000 } } } : command === 'accessibility' ? { tree: { role: 'AXWindow', identifier: null, name: 'Browser', bounds_points: { x: 80, y: 80, width: 1280, height: 900 }, visible: true, enabled: true, focused: true, value: null, children: [{ role: 'AXWebArea', identifier: 'page', name: 'Page', bounds_points: { x: 100, y: 140, width: 1240, height: 800 }, visible: true, enabled: true, focused: true, value: null, children: [] }] } } : (actionCount++,{ status: 'dispatched' }),
+      nativeHelper: async (command, arguments_) => command === 'preflight' ? { accessibility: true, screen_recording: true } : command === 'activate' ? { status: 'activated' } : command === 'binding' ? { frontmost_pid: Number(arguments_[0]), window_id: Number(arguments_[0]) + 100, window_owner_pid: Number(arguments_[0]), bounds: { x: 80, y: 80, width: 1280, height: 900 }, display: { id: '42', backing_scale_factor: 2, frame_points: { x: 0, y: 0, width: 1600, height: 1000 } } } : command === 'accessibility' ? { tree: { role: 'AXWindow', identifier: null, name: 'Browser', bounds_points: { x: 80, y: 80, width: 1280, height: 900 }, visible: true, enabled: true, focused: true, value: null, children: [{ role: 'AXWebArea', identifier: 'page', name: 'Page', bounds_points: { x: 80, y: 140, width: 1280, height: 840 }, visible: true, enabled: true, focused: true, value: null, children: [] }] } } : (actionCount++,{ status: 'dispatched' }),
       readImageMetadata: async () => ({ pixel_width: 2560, pixel_height: 1800 }),
       runCommand: async (command, arguments_) => {
         commandCalls.push({ command, arguments_ });
@@ -253,7 +309,7 @@ describe('macOS browse capture adapter', () => {
         return { stdout: '1\n', stderr: '' };
       },
     });
-    const argv = ['--dunton-app',paths.duntonApp,'--dunton-application-evidence',paths.duntonApplicationEvidence,'--helium-app',paths.heliumApp,'--helium-evidence',paths.heliumEvidence,'--raw-parent',paths.rawParent,'--capture-evidence',paths.captureEvidence];
+    const argv = ['--dunton-app',paths.duntonApp,'--dunton-application-evidence',paths.duntonApplicationEvidence,'--raw-parent',paths.rawParent,'--capture-evidence',paths.captureEvidence];
 
     const packet = await captureBrowse({ argv, contract, repositoryRoot: repository, dependencies: adapters });
 
@@ -262,10 +318,11 @@ describe('macOS browse capture adapter', () => {
     const rawManifest = JSON.parse(await readFile(join(paths.rawParent, 'manifest.json'), 'utf8'));
     expect(archivedFiles).toEqual([...rawManifest.members.map(({ path }) => path), 'manifest.json'].sort());
     const capturedGeometry = JSON.parse(await readFile(join(paths.rawParent, 'subjects/dunton/geometry/0.json'), 'utf8'));
-    expect(deriveGeometry(capturedGeometry).edge_backing_px).toEqual({ left: 40, right: 40, top: 120, bottom: 80 });
+    expect(deriveGeometry(capturedGeometry).edge_backing_px).toEqual({ left: 0, right: 0, top: 120, bottom: 0 });
     expect(events.slice(-2)).toEqual(['archive', 'publish']);
     expect(commandCalls.filter(({ command }) => command === '/usr/bin/codesign').every(({ arguments_ }) => arguments_[0] === '--verify')).toBe(true);
-    await validateBrowse({captureEvidence:paths.captureEvidence,contractPath:await realpath(new URL('../contract.json',import.meta.url)),repositoryRoot:root,verdictOutput:join(external,'machine-verdict.json'),dependencies:{verifyArchive:async (_archive,_digest,output)=>await cp(paths.rawParent,output,{recursive:true})}});
+    const verdict = await validateBrowse({captureEvidence:paths.captureEvidence,contractPath:await realpath(new URL('../contract.json',import.meta.url)),repositoryRoot:root,verdictOutput:join(external,'machine-verdict.json'),dependencies:{verifyArchive:async (_archive,_digest,output)=>await cp(paths.rawParent,output,{recursive:true})}});
+    expect(verdict.stories.find(({ id }) => id === 'US-03')).toMatchObject({ status: 'pending-human', reasons: ['objective-allocation-passed','awaiting-native-review'] });
     await rm(root, { recursive: true });
   });
 });

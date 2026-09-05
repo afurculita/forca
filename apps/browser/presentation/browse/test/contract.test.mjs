@@ -13,7 +13,7 @@ const expectedContract = {
   schema: 'dunton-browser-browse-contract/v1',
   stories: ['US-03', 'US-04', 'US-05'],
   resultVocabulary: ['satisfied', 'partial', 'pending-human', 'not-provable', 'failed'],
-  subjects: ['helium-reference', 'dunton'],
+  subjects: ['dunton'],
   samples: [
     'fresh-launch',
     'address-entry',

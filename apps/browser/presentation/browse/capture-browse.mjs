@@ -10,13 +10,21 @@ import { assertProcessIdentity, forbiddenMatches } from './lib.mjs';
 const OPTIONS = new Map([
   ['--dunton-app', 'duntonApp'],
   ['--dunton-application-evidence', 'duntonApplicationEvidence'],
-  ['--helium-app', 'heliumApp'],
-  ['--helium-evidence', 'heliumEvidence'],
   ['--raw-parent', 'rawParent'],
   ['--capture-evidence', 'captureEvidence'],
 ]);
 
 const moduleDirectory = dirname(fileURLToPath(import.meta.url));
+
+// macOS idle-lock timers (display sleep, then "require password") do not reset on the
+// synthetic CGEventPostToPid input the native helper sends, so a real multi-minute capture
+// can run into a locked screen mid-sample. `-w <pid>` pins the assertion to this process so
+// it self-releases on exit, success or failure, with no separate teardown call needed.
+export function createRealWakeLock({ spawn: spawnImplementation = spawn, pid = process.pid } = {}) {
+  const child = spawnImplementation('/usr/bin/caffeinate', ['-d', '-i', '-s', '-u', '-w', String(pid)], { stdio: 'ignore' });
+  child.unref();
+  return child;
+}
 
 export async function loadDefaultMacOSAdapters({ platform = process.platform, moduleUrl = new URL('./native/macos-capture.mjs', import.meta.url) } = {}) {
   if (platform !== 'darwin') throw new Error('Browse capture requires macOS');
@@ -24,7 +32,7 @@ export async function loadDefaultMacOSAdapters({ platform = process.platform, mo
   try { implementation = await import(moduleUrl.href); }
   catch (error) { if (error?.code === 'ERR_MODULE_NOT_FOUND') throw new Error('native macOS capture adapter unavailable', { cause: error }); throw error; }
   if (typeof implementation.createMacOSCaptureAdapters !== 'function') throw new Error('native macOS capture adapter does not export createMacOSCaptureAdapters');
-  const adapters = await implementation.createMacOSCaptureAdapters();
+  const adapters = await implementation.createMacOSCaptureAdapters({ spawnWakeLock: () => createRealWakeLock() });
   if (!adapters || typeof adapters !== 'object') throw new Error('native macOS capture adapter returned invalid dependencies');
   return adapters;
 }
@@ -36,7 +44,7 @@ export async function runCaptureCli({ argv = process.argv.slice(2), contract, re
 }
 
 export function parseCaptureArgs(argv) {
-  if (!Array.isArray(argv) || argv.length !== OPTIONS.size * 2) throw new Error('capture requires exactly six option/value pairs');
+  if (!Array.isArray(argv) || argv.length !== OPTIONS.size * 2) throw new Error('capture requires exactly four option/value pairs');
   const parsed = {};
   for (let index = 0; index < argv.length; index += 2) {
     const option = argv[index]; const key = OPTIONS.get(option); const value = argv[index + 1];
@@ -69,7 +77,7 @@ async function nativePathInfo(path) {
 const outside = (root, path) => { const child = relative(root, path); return child === '..' || child.startsWith(`..${sep}`); };
 
 export async function validateInputPaths(paths, repositoryRoot, pathInfo = nativePathInfo) {
-  const existing = [['duntonApp','directory'], ['duntonApplicationEvidence','file'], ['heliumApp','directory'], ['heliumEvidence','file']];
+  const existing = [['duntonApp','directory'], ['duntonApplicationEvidence','file']];
   const canonical = new Set();
   for (const [key, type] of existing) {
     const info = await pathInfo(paths[key]);
@@ -96,14 +104,16 @@ export async function terminateOwnedProcesses(identities, adapters = {}) {
   const ordered = [...byPid.values()].sort((left, right) => depth(right) - depth(left) || right.pid - left.pid);
   const signal = async (expected, name) => {
     if (!(await isAlive(expected.pid))) return;
-    const observed = await observeIdentity(expected);
+    let observed;
+    try { observed = await observeIdentity(expected); }
+    catch (error) { if (await isAlive(expected.pid)) throw error; return; } // it exited on its own between the liveness check and the identity read (normal after Browser.close)
     if (observed?.ppid !== expected.ppid && byPid.has(expected.ppid) && !(await isAlive(expected.ppid))) expected.ppid = observed.ppid;
     assertProcessIdentity(expected, observed);
     await signalPid(expected.pid, name);
   };
   const observeIdentity = adapters.observeIdentity ?? ((expected) => observeNativeIdentity(expected.pid));
   const signalPid = adapters.signalPid ?? ((pid, name) => process.kill(pid, name));
-  const isAlive = adapters.isAlive ?? ((pid) => { try { process.kill(pid, 0); return true; } catch (error) { if (error?.code === 'ESRCH') return false; throw error; } });
+  const isAlive = adapters.isAlive ?? ((pid) => isLiveProcess(pid));
   const waitAfterKill = adapters.waitAfterKill ?? ((milliseconds) => new Promise((done) => setTimeout(done, milliseconds)));
   for (const item of ordered) await signal(item, 'SIGTERM');
   await (adapters.waitAfterTerm ?? ((milliseconds) => new Promise((done) => setTimeout(done, milliseconds))))(1_000);
@@ -154,6 +164,12 @@ export async function createCanonicalHostRecord(input, adapters = {}) {
     inputs: await Promise.all(input.inputs.map(async ({ id, path }) => ({ id, ...await bind(path) }))), tools,
   };
   return validateHostRecord(host);
+}
+
+// kill(pid, 0) reports a zombie as alive, but a zombie has no session, a parenthesized ps command name, and nothing to signal.
+export async function isLiveProcess(pid, read = collect) {
+  const stat = (await read('/bin/ps', ['-p', String(pid), '-o', 'stat=']).catch(() => '')).trim();
+  return stat !== '' && !stat.startsWith('Z');
 }
 
 export async function observeNativeIdentity(pid) {
@@ -251,7 +267,7 @@ export function validateHostRecord(host) {
   validateFileBinding(host.contract, 'contract binding'); validateFileBinding(host.analyzer, 'analyzer binding');
   if (!Array.isArray(host.harness) || !host.harness.length || !ordered(host.harness.map(({ path }) => path))) throw new Error('invalid harness bindings');
   host.harness.forEach((binding) => validateFileBinding(binding, 'harness binding'));
-  if (!Array.isArray(host.inputs) || JSON.stringify(host.inputs.map(({ id }) => id)) !== JSON.stringify(['dunton-application','helium-baseline'])) throw new Error('invalid input bindings');
+  if (!Array.isArray(host.inputs) || JSON.stringify(host.inputs.map(({ id }) => id)) !== JSON.stringify(['dunton-application'])) throw new Error('invalid input bindings');
   host.inputs.forEach((input) => { assertClosed(input, ['id','path','bytes','sha256'], 'input binding'); validateFileBinding({ path: input.path, bytes: input.bytes, sha256: input.sha256 }, 'input binding'); });
   if (!Array.isArray(host.tools) || JSON.stringify(host.tools.map(({ name }) => name)) !== JSON.stringify([...HOST_BINDINGS].sort())) throw new Error('invalid tool bindings');
   host.tools.forEach((tool) => { assertClosed(tool, ['name','path','bytes','sha256','version'], 'tool binding'); validateFileBinding({ path: tool.path, bytes: tool.bytes, sha256: tool.sha256, version: tool.version }, 'tool binding', true); });
@@ -331,7 +347,7 @@ export function validateJournalRecord(row, contract, fixtureUrls) {
 
 function assertInputBindings(bindings) {
   const hashes = [bindings?.argvSha256, bindings?.contractSha256, bindings?.netLogAnalyzerSha256,
-    bindings?.inputEvidenceSha256?.heliumEvidence, bindings?.inputEvidenceSha256?.duntonApplicationEvidence];
+    bindings?.inputEvidenceSha256?.duntonApplicationEvidence];
   if (hashes.some((hash) => !HASH.test(hash ?? ''))) throw new Error('incomplete canonical input bindings');
   for (const name of ['capture-browse.mjs','lib.mjs','verdict.mjs']) if (!HASH.test(bindings?.harnessSha256?.[name] ?? '')) throw new Error('incomplete canonical input bindings');
   for (const name of HOST_BINDINGS) if (typeof bindings?.hostEvidence?.[name] !== 'string' || bindings.hostEvidence[name].length === 0) throw new Error('incomplete canonical input bindings');
@@ -342,7 +358,7 @@ function assertInputBindings(bindings) {
   if (!Array.isArray(bindings.canonical.harness) || !Array.isArray(bindings.canonical.inputs) || !Array.isArray(bindings.canonical.tools)) throw new Error('incomplete canonical input records');
   bindings.canonical.harness.forEach((item) => validateFileBinding(item, 'canonical harness')); bindings.canonical.inputs.forEach((item) => validateFileBinding({ path: item.path, bytes: item.bytes, sha256: item.sha256 }, 'canonical input')); bindings.canonical.tools.forEach((item) => validateFileBinding({ path: item.path, bytes: item.bytes, sha256: item.sha256, version: item.version }, 'canonical tool', true));
   for (const item of bindings.canonical.harness) if (bindings.harnessSha256[item.path.split('/').at(-1)] !== item.sha256) throw new Error('canonical harness digest mismatch');
-  if (bindings.canonical.inputs[0]?.id !== 'dunton-application' || bindings.canonical.inputs[0].sha256 !== bindings.inputEvidenceSha256.duntonApplicationEvidence || bindings.canonical.inputs[1]?.id !== 'helium-baseline' || bindings.canonical.inputs[1].sha256 !== bindings.inputEvidenceSha256.heliumEvidence) throw new Error('canonical input evidence mismatch');
+  if (bindings.canonical.inputs[0]?.id !== 'dunton-application' || bindings.canonical.inputs[0].sha256 !== bindings.inputEvidenceSha256.duntonApplicationEvidence) throw new Error('canonical input evidence mismatch');
   if (JSON.stringify(bindings.canonical.tools.map(({ name }) => name)) !== JSON.stringify([...HOST_BINDINGS].sort())) throw new Error('canonical tool binding mismatch');
 }
 
@@ -472,7 +488,7 @@ function assertDownload(proof, downloadRoot) {
 
 export async function captureBrowse({ argv, contract, repositoryRoot, dependencies }) {
   const paths = parseCaptureArgs(argv);
-  required(contract?.subjects?.length === 2 && contract.subjects[0] === 'helium-reference' && contract.subjects[1] === 'dunton', 'invalid subject order');
+  required(contract?.subjects?.length === 1 && contract.subjects[0] === 'dunton', 'invalid subject order');
   required(Array.isArray(contract.samples) && contract.samples[0] === 'fresh-launch' && contract.samples.includes('tab-close'), 'invalid sample contract');
   const deps = required(dependencies, 'capture dependencies are required');
   await validateInputPaths(paths, repositoryRoot, deps.pathInfo);
@@ -540,9 +556,11 @@ export async function captureBrowse({ argv, contract, repositoryRoot, dependenci
     } finally {
       if (resourcesOwned && !cleanupComplete) {
         try { await deps.requestBrowserClose(subject, identity); } catch {}
-        const teardown = await deps.teardown(subject, identity);
-        if (!Array.isArray(teardown?.survivors) || teardown.survivors.length) throw new Error('process survivor during failure cleanup');
-        const handles = await deps.closeHandles(subject);
+        let handles;
+        try {
+          const teardown = await deps.teardown(subject, identity);
+          if (!Array.isArray(teardown?.survivors) || teardown.survivors.length) throw new Error('process survivor during failure cleanup');
+        } finally { handles = await deps.closeHandles(subject); }
         if (!Array.isArray(handles?.listenerSurvivors) || !Array.isArray(handles?.fixtureSurvivors) || !Array.isArray(handles?.rawHandleSurvivors) || handles.listenerSurvivors.length || handles.fixtureSurvivors.length || handles.rawHandleSurvivors.length) throw new Error('listener/fixture survivor during failure cleanup');
       }
     }
@@ -587,7 +605,6 @@ export async function captureBrowse({ argv, contract, repositoryRoot, dependenci
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   runCaptureCli().catch((error) => {
-    process.stderr.write(`capture-browse: ${error instanceof Error ? error.message : String(error)}\n`);
-    process.exitCode = 1;
+    process.stderr.write(`capture-browse: ${error instanceof Error ? error.message : String(error)}\n`, () => process.exit(1));
   });
 }

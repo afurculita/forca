@@ -4,7 +4,7 @@ import { createServer as createHttpsServer } from 'node:https';
 import { chmod, copyFile, lstat, mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launchInNewSession, observeNativeIdentity, terminateOwnedProcesses } from '../capture-browse.mjs';
+import { isLiveProcess, launchInNewSession, observeNativeIdentity, terminateOwnedProcesses } from '../capture-browse.mjs';
 import { assertProcessIdentity, canonicalJson, connectCdp, createArchive, forbiddenMatches, sha256File, treeManifest, verifyArchive } from '../lib.mjs';
 
 const ACTIONS = {
@@ -21,7 +21,6 @@ const ACTIONS = {
   settings: [['key-chord', { modifiers: ['command'], key: ',' }]],
 };
 
-const appKey = (subject) => subject === 'helium-reference' ? 'heliumApp' : 'duntonApp';
 const moduleRoot = dirname(fileURLToPath(import.meta.url));
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 const timepoint = () => ({ wall: new Date().toISOString(), monotonic_ns: process.hrtime.bigint().toString() });
@@ -111,12 +110,16 @@ export async function createMacOSCaptureAdapters(options = {}) {
   const makeDirectory = options.makeDirectory ?? ((path) => mkdir(path, { recursive: true, mode: 0o700 }));
   const now = options.now ?? (() => performance.now());
   const runCommand = options.runCommand ?? collect;
+  const isAlive = options.isAlive ?? ((pid) => isLiveProcess(pid, (command, arguments_) => runCommand(command, arguments_).then((result) => result.stdout)));
   const executableForApp = options.executableForApp ?? ((app) => nativeExecutableForApp(app, runCommand));
   let captureWindow = options.window ?? null;
+  const spawnWakeLock = options.spawnWakeLock ?? (() => {});
+  spawnWakeLock();
   const windowReadyAttempts = options.windowReadyAttempts ?? 200;
   const waitForWindow = options.waitForWindow ?? ((milliseconds) => new Promise((done) => setTimeout(done, milliseconds)));
   const waitForTarget = options.waitForTarget ?? waitForWindow;
   const targetReadyAttempts = options.targetReadyAttempts ?? 100;
+  const browserExitAttempts = options.browserExitAttempts ?? 100;
   let nativeHelper;
   const observeIdentityByPid = async (pid) => {
     const observed = await observeNativeIdentity(pid);
@@ -125,6 +128,7 @@ export async function createMacOSCaptureAdapters(options = {}) {
     return { ...observed, sid: session.sid };
   };
   const observeIdentity = options.observeIdentity ?? ((identity) => observeIdentityByPid(identity.pid));
+  const observeDescendantIdentity = options.observeDescendantIdentity ?? observeIdentityByPid; // ps prints sess=0 on macOS; teardown revalidates through the helper's getsid, so descendants must be recorded the same way
   const launchProcess = options.launchProcess ?? ((executable, arguments_) => launchInNewSession(executable, arguments_, { observeIdentity: observeIdentityByPid }));
   let fixturePort;
   const startFixture = options.startFixture ?? (async (subject, roots) => {
@@ -222,16 +226,16 @@ export async function createMacOSCaptureAdapters(options = {}) {
       const contractBinding = await fileBinding(join(browseRoot, 'contract.json')); if (canonicalJson(contract) !== canonicalJson(JSON.parse(await readFile(contractBinding.path, 'utf8')))) throw new Error('supplied contract differs from canonical contract bytes');
       const harnessBindings = await Promise.all(harness.map((name) => fileBinding(join(browseRoot, name)))); harnessBindings.sort((a, b) => a.path.localeCompare(b.path));
       const analyzer = await fileBinding(resolve(browseRoot, '../../product/netlog-analyzer.mjs'));
-      const inputs = [{ id: 'dunton-application', ...await fileBinding(paths.duntonApplicationEvidence) }, { id: 'helium-baseline', ...await fileBinding(paths.heliumEvidence) }];
+      const inputs = [{ id: 'dunton-application', ...await fileBinding(paths.duntonApplicationEvidence) }];
       return {
         argvSha256: digest(canonicalJson(argv)), contractSha256: contractBinding.sha256,
         harnessSha256: Object.fromEntries(harnessBindings.map((item) => [item.path.split('/').at(-1), item.sha256])), netLogAnalyzerSha256: analyzer.sha256,
-        inputEvidenceSha256: { heliumEvidence: inputs[1].sha256, duntonApplicationEvidence: inputs[0].sha256 }, hostEvidence,
+        inputEvidenceSha256: { duntonApplicationEvidence: inputs[0].sha256 }, hostEvidence,
         canonical: { argv, contract: contractBinding, harness: harnessBindings, analyzer, inputs, tools },
       };
     },
     async verifyApp(subject, _phase, paths) {
-      const app = paths[appKey(subject)]; const executable = await executableForApp(app);
+      const app = paths.duntonApp; const executable = await executableForApp(app);
       await runCommand('/usr/bin/codesign', ['--verify', '--deep', '--strict', app]);
       return { subject, executableSha256: await sha256File(executable), treeSha256: digest(canonicalJson(await treeManifest(app))), signature: 'valid' };
     },
@@ -245,7 +249,7 @@ export async function createMacOSCaptureAdapters(options = {}) {
       const run = state(subject);
       if (!run.roots.profile || !run.roots.downloads) throw new Error(`isolated roots missing for ${subject}`);
       run.fixture = await startFixture(subject, run.roots);
-      const executable = await executableForApp(paths[appKey(subject)]);
+      const executable = await executableForApp(paths.duntonApp);
       const netLog = join(run.roots.profile, '..', 'netlog.json');
       run.netLog = netLog;
       const arguments_ = [
@@ -309,7 +313,8 @@ export async function createMacOSCaptureAdapters(options = {}) {
         const { current, gui } = await stableGuiBinding(receipt.identity);
         const binding = { pid: current.pid, start: current.start, executable: current.executable, executable_sha256: current.executableSha256, sid: current.sid, frontmost_pid: gui.frontmost_pid, cg_window_id: gui.window_id, cg_window_owner_pid: gui.window_owner_pid };
         if (binding.pid !== binding.frontmost_pid || binding.pid !== binding.cg_window_owner_pid) throw new Error('native input binding changed before dispatch');
-        await nativeHelper('action', [String(current.pid), kind, JSON.stringify(input)]);
+        const dispatched = await nativeHelper('action', [String(current.pid), kind, JSON.stringify(input)]);
+        if (dispatched?.status !== 'dispatched') throw new Error(`native input not dispatched: ${dispatched?.reason ?? 'helper returned no dispatch status'}`);
         steps.push({ step_index: index, kind, input, pre_step_at: preStepAt, binding, executed_at: now(), result: 'dispatched', action_id: sample, sample, transaction_id: transaction.id });
         if (sample === 'tab-close' && index === 0) state(subject).intermediate = await hooks.afterStep?.(index);
       }
@@ -388,7 +393,19 @@ export async function createMacOSCaptureAdapters(options = {}) {
       const ownedPids = new Set([identity.pid]); let changed = true;
       while (changed) { changed = false; for (const row of relations) if (!ownedPids.has(row.pid) && ownedPids.has(row.ppid)) { ownedPids.add(row.pid); changed = true; } }
       const run = state(subject); run.owned = [];
-      for (const pid of [...ownedPids].sort((a, b) => a - b)) run.owned.push(pid === identity.pid ? identity : await observeNativeIdentity(pid));
+      for (const pid of [...ownedPids].sort((a, b) => a - b)) {
+        if (pid === identity.pid) { run.owned.push(identity); continue; }
+        // Chromium spawns and reaps helpers constantly. One that exited between the ps snapshot and this read is not owned and
+        // needs no signal; one still mid-exec has an unreadable name for a few milliseconds and is retried. A live process that
+        // never becomes readable fails the run: it can never be silently dropped from the footprint check.
+        let observed = null; let lastError = null;
+        for (let attempt = 0; attempt < 20 && !observed; attempt += 1) {
+          try { observed = await observeDescendantIdentity(pid); }
+          catch (error) { lastError = error; if (!(await isAlive(pid))) break; await waitForWindow(25); }
+        }
+        if (observed) run.owned.push(observed);
+        else if (await isAlive(pid)) throw lastError;
+      }
       const tcp = await runCommand('/usr/sbin/lsof', ['-nP', '-a', '-p', [...ownedPids].join(','), '-iTCP', '-sTCP:LISTEN', '-FpnT']).catch(() => ({ stdout: '' }));
       const unix = await runCommand('/usr/sbin/lsof', ['-nP', '-a', '-p', [...ownedPids].join(','), '-U', '-Fpn']).catch(() => ({ stdout: '' }));
       run.ipcEndpoints = []; let ownerPid;
@@ -399,7 +416,11 @@ export async function createMacOSCaptureAdapters(options = {}) {
       run.cumulativeObservedAt = now();
       return { processes: run.owned.map(({ executable }) => executable), services: [], ipc: ipcStrings, network: [], accountGate: { status: 'not-provable', observer: null } };
     },
-    async requestBrowserClose(subject) { await state(subject).browserCdp.request('Browser.close').catch(() => {}); },
+    async requestBrowserClose(subject, identity) {
+      await state(subject).browserCdp?.request('Browser.close').catch(() => {});
+      // Chromium finalizes the NetLog JSON only on a clean exit; a signal before that truncates it.
+      for (let attempt = 0; attempt < browserExitAttempts && await isAlive(identity.pid); attempt += 1) await waitForWindow(100);
+    },
     async teardown(subject) { const run = state(subject); await terminateProcesses(run.owned ?? (run.identity ? [run.identity] : [])); run.exitedAt = now(); return { survivors: [], exitedAt: run.exitedAt }; },
     async closeHandles(subject) {
       const run = state(subject); run.browserCdp?.close(); await run.fixture?.close();

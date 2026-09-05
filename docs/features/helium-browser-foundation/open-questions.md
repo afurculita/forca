@@ -15,6 +15,7 @@ feature: helium-browser-foundation
 | Q4 | Can Dunton fund and operate Chromium security updates at the required cadence? | Proof gate D | A business question with a hard product consequence. |
 | Q5 | Does Chrome-extension migration create an unacceptable adoption reset? | Proof gate D | — |
 | Q6 | Where exactly does the BrowserHost seam sit, given `dunton.browser-host` ships inside one build? | With [dunton-protocol](../dunton-protocol/README.md) Work package E | Contract and conformance now; wire majors only when a second consumer exists. |
+| Q7 | ~~Why does `CGEvent postToPid` keyboard dispatch drop non-deterministically?~~ RESOLVED 2026-09-05: key-up was posted with no gap after key-down; Chromium drops ~1/3 of key-downs at 0 ms, 0/20 at 20 ms. Fixed in `native/macos-capture-helper.swift` (`keyReleaseGapMicroseconds`). | Remaining Task 6 blocker is environmental only: the capture needs an unlocked, untouched host for ~3 minutes (see STATE.md Next action). Six teardown-path defects found by the first full runs are fixed with tests. | Eighteen runs on 2026-09-05; six reached all 12 samples; none canonical yet. |
 
 ## Notes
 

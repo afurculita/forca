@@ -6,9 +6,22 @@ This directory contains the closed macOS capture and replay harness for Issue 02
 
 Tasks 1–5 are implemented, and all 303 Browse tests pass. Terminal now passes both the Accessibility and Screen & System Audio Recording permission checks.
 
-The latest fresh real run, `issue-02-browse-run-20260903T131500Z`, failed closed at `display containing browser window unavailable`. It published nothing, and no task-owned browser or capture process survived cleanup.
+The `issue-02-browse-run-20260903T131500Z` display-mapping failure (`display containing browser window unavailable`) did not reproduce on 2026-09-05 with one stable display online; capture cleared window/display binding for every sample.
+
+The `issue-02-browse-run-20260904T213047Z` attempt failed closed at `native window readiness timeout: browser activation failed`: the macOS session screen was locked (`CGSSessionScreenIsLocked` true) at the moment of activation.
+
+The latest fresh real run, `issue-02-browse-run-20260905T110040Z`, cleared launch and reached sample 8 (`download`) before failing closed at `bound CDP download completion events unavailable; observed=none`. Root cause: the native helper's keyboard input uses `CGEvent.postToPid`, which does not reset macOS's idle timer. `pmset`/`defaults` on this host showed `displaysleep 5` (minutes) and `askForPasswordDelay 300` (seconds); the session locked mid-run, after which every later native key dispatch (`back`, `forward`, `reload`, `tab-open`, `tab-switch`, `tab-close`, `download`) silently had no effect — screenshots 2 through 8 are all identical, and the NetLog records zero requests for `/download.txt`. It published nothing, and no task-owned browser or capture process survived cleanup.
+
+Fixed: `capture-browse.mjs` now exports `createRealWakeLock()`, which spawns `caffeinate -d -i -s -u -w <pid>` pinned to the capture process (self-releasing on exit, success or failure). `loadDefaultMacOSAdapters` passes it to the native adapter as `spawnWakeLock`, held for the life of a real capture. This does not fix an already-locked screen — a retry still requires a human to unlock the macOS session screen first; the wake lock only keeps it from re-locking mid-run afterward.
+
+A retry with the wake lock active, `issue-02-browse-run-20260905T142812Z`, confirmed the fix: `caffeinate` (verified running by PID against the capture process, `-d -i -s -u -w <pid>`) held the session unlocked for the whole run (`ioreg` showed no `CGSSessionScreenIsLocked` before, during, or after). It still failed closed at the same symptom, `bound CDP download completion events unavailable; observed=none`, but for a different reason: the NetLog shows zero requests past the launch origin — every native key dispatch from the very first one (`address-entry`) had no visible effect this run, where the immediately preceding run's `address-entry` and `back` had worked. This is a third distinct failure signature at the same native-keyboard-dispatch layer (display mapping, then screen-lock, now an unexplained non-deterministic drop of all `CGEvent`-via-`postToPid` key-chord/insert-text delivery to Helium), which points at the delivery mechanism itself rather than at any one fixable call site. Diagnosing that needs a session with Accessibility Inspector or a real hardware-input comparison, which is out of scope for this task; not attempted further per the run budget.
 
 There is currently no canonical raw archive, `capture.json`, machine verdict, native-review input, native review, or final verdict. Issue 02 is not complete.
+
+Root cause of the keystroke drops, found 2026-09-05 by live probing a Dunton instance with the helper: the helper posted each key-up immediately after its key-down through `CGEvent.postToPid`, and Chromium loses the key-down about a third of the time. Measured on the same browser, ten rounds per variant: 6/10 Cmd-L and 7/10 text inserts landed with no gap; 10/10 of both landed with a 20 ms gap between key-down and key-up. Window focus, screen lock, stale processes, the event source state, and event timestamps made no difference. Fixed: `native/macos-capture-helper.swift` now sleeps `keyReleaseGapMicroseconds` (20 ms) between key-down and key-up, reads the key-window state before every post (`key-state` subcommand), and returns `not-dispatched` instead of exit 0 when the target application is not frontmost at the instant of posting (the accessibility focus attributes were measured not to predict landing, so they are recorded as evidence only); `native/macos-capture.mjs` fails the step on any status other than `dispatched` instead of recording `dispatched` unconditionally. The `tap` option added during investigation was removed because the HID tap delivers keys to whatever app the human is using.
+
+As of 2026-09-05, the Browse capture is Dunton-only: the founder dropped the `helium-reference` subject because the two-subject comparison was never asked for, and US-03 is now proven directly from Dunton's own accessibility tree, screenshots, and window/web-area geometry (see `apps/dunton/docs/features/helium-browser-foundation/decisions.md`, 2026-09-05 entry).
+
 
 ## Implemented capture safeguards
 
@@ -27,21 +40,19 @@ These safeguards fail closed. They do not turn the failed 2026-09-03 attempt int
 ```text
 Dunton app: /Users/afurculita/Developer/dunton-helium-foundation/issue-01-helium-0.16.2-final-ui-20260902T145000Z/artifacts/Dunton.app
 Dunton application receipt: /Users/afurculita/Developer/dunton-helium-foundation/issue-01-helium-0.16.2-final-ui-20260902T145000Z/application.json
-Helium app: /Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260829/candidate-0.16.2-e03ee6d-attempt-14/run-01/artifacts/Helium.app
-Helium evidence: /Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260829/attempt-14-direct-smoke-followup-20260830T200419259Z/evidence.json
 ```
 
-Never replace the pinned Helium 0.16.2 artifact with another version. If any exact input is unavailable, leave US-03 `not-provable`.
+If the exact input is unavailable, leave US-03 `not-provable`.
 
 ## Capture
 
-Do not retry until the CGWindow-to-display mapping failure is fixed and its focused regression tests pass. A retry also requires:
+A retry requires the key-release gap fix above and its focused regression tests to pass, plus:
 
 - both Terminal permissions to remain enabled;
-- both pinned 0.16.2 inputs above to remain available and unchanged;
+- the pinned 0.16.2 input above to remain available and unchanged;
 - a fresh harness claim covering this directory and the `macos-gui` resource;
 - a new owner-only external parent with mode `0700`, while the `--raw-parent` child itself remains absent;
-- no task-owned Dunton, Helium, fixture, or capture process from an earlier attempt.
+- no task-owned Dunton, fixture, or capture process from an earlier attempt.
 
 From the workspace root, acquire a new claim through the `/work` harness. Then create only the external container and run the capture with a never-created child:
 
@@ -52,8 +63,6 @@ chmod 0700 "$issue02_attempt_root"
 bun apps/dunton/apps/browser/presentation/browse/capture-browse.mjs \
   --dunton-app '/Users/afurculita/Developer/dunton-helium-foundation/issue-01-helium-0.16.2-final-ui-20260902T145000Z/artifacts/Dunton.app' \
   --dunton-application-evidence '/Users/afurculita/Developer/dunton-helium-foundation/issue-01-helium-0.16.2-final-ui-20260902T145000Z/application.json' \
-  --helium-app '/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260829/candidate-0.16.2-e03ee6d-attempt-14/run-01/artifacts/Helium.app' \
-  --helium-evidence '/Users/afurculita/Developer/dunton-helium-evidence/helium-upstream-baseline-20260829/attempt-14-direct-smoke-followup-20260830T200419259Z/evidence.json' \
   --raw-parent "$issue02_attempt_root/raw" \
   --capture-evidence '/Users/afurculita/Developer/workspace/apps/dunton/apps/browser/presentation/browse/evidence/capture.json'
 ```
