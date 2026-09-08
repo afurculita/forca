@@ -58,6 +58,27 @@ describe('macOS browse capture adapter', () => {
     expect(() => finalizeGeometryAuthorities(input)).toThrow('visible bounded AXWebArea unavailable');
   });
 
+  test('keeps zero-area accessibility descendants as bounded nodes because Chromium reports empty containers with 0-point width or height', () => {
+    // Observed in every sample of real run 20260908T195915Z: a 0-wide toolbar spacer, a 0-tall collapsed infobar container,
+    // and a 0x0 group at the window origin. The validator already accepts these (allowZero); the capture side must agree,
+    // otherwise no real capture can ever finalize.
+    const input = geometryAuthorities();
+    const empty = (bounds_points) => ({ role: 'AXGroup', identifier: null, name: '', bounds_points, visible: true, enabled: true, focused: false, value: null, children: [] });
+    input.accessibility.tree.children.push(empty({ x: 1227, y: 116, width: 0, height: 24 }), empty({ x: 83, y: 189, width: 1274, height: 0 }), empty({ x: 80, y: 80, width: 0, height: 0 }));
+    const result = finalizeGeometryAuthorities(input);
+    expect(result.renderer.identifier).toBe('page');
+    expect(result.nodes.filter((node) => node.role === 'AXGroup').map((node) => node.bounds_points)).toEqual([{ x: 1227, y: 116, width: 0, height: 24 }, { x: 83, y: 189, width: 1274, height: 0 }, { x: 80, y: 80, width: 0, height: 0 }]);
+  });
+
+  test('still rejects negative or non-finite accessibility descendant bounds', () => {
+    const input = geometryAuthorities();
+    input.accessibility.tree.children.push({ role: 'AXGroup', identifier: null, name: '', bounds_points: { x: 0, y: 0, width: -1, height: 10 }, visible: true, enabled: true, focused: false, value: null, children: [] });
+    expect(() => finalizeGeometryAuthorities(input)).toThrow('Accessibility bounds unavailable');
+    const nan = geometryAuthorities();
+    nan.accessibility.tree.children.push({ role: 'AXGroup', identifier: null, name: '', bounds_points: { x: 0, y: 0, width: Number.NaN, height: 10 }, visible: true, enabled: true, focused: false, value: null, children: [] });
+    expect(() => finalizeGeometryAuthorities(nan)).toThrow('Accessibility bounds unavailable');
+  });
+
   test('keeps mixed visible and hidden descendants while selecting only a visible AXWebArea', async () => {
     const input = geometryAuthorities();
     input.accessibility.tree.children.unshift({ ...input.accessibility.tree.children[0], identifier: 'hidden-page', visible: false });
@@ -206,6 +227,75 @@ describe('macOS browse capture adapter', () => {
     expect(waits).toBe(2);
   });
 
+  const timeoutProbeAdapter = async (timeoutsBeforeAnswer, options = {}) => {
+    const identity = { pid: 42, ppid: 1, pgid: 42, sid: 42, start: 'start', executable: '/Browser', executableRealpath: '/Browser', executableSha256: 'a'.repeat(64) };
+    const counters = { waits: 0, timeouts: 0 };
+    const targets = [{ targetId: 'a', type: 'page' }];
+    const adapter = await createMacOSCaptureAdapters({
+      platform: 'darwin', window: { x: 80, y: 80, width: 1280, height: 900 }, targetReadyAttempts: 10, waitForTarget: async () => { counters.waits += 1; }, waitForWindow: async () => {},
+      executableForApp: async () => '/Browser', makeDirectory: async () => {}, launchProcess: async () => identity, observeIdentity: async () => identity,
+      nativeHelper: async (command) => command === 'activate' ? { status: 'activated' } : { frontmost_pid: 42, window_owner_pid: 42, bounds: { x: 80, y: 80, width: 1280, height: 900 } },
+      openBrowserCdp: async () => ({ browserWebSocket: 'ws://127.0.0.1:1/devtools/browser/test', client: { request: async (method, params) => method === 'Target.getTargets' ? { targetInfos: targets } : { sessionId: `${params.targetId}-session` }, close() {} } }),
+      openCdpEventStream: async () => ({ request: async () => ({}), close() {} }),
+      startFixture: async () => ({ close: async () => {} }), fetch: async () => ({ json: async () => targets.map(({targetId}) => ({ id: targetId, webSocketDebuggerUrl: `ws://127.0.0.1/${targetId}` })) }),
+      connectCdp: async () => ({ request: async (method) => {
+        if (method === 'Runtime.evaluate' && counters.timeouts < timeoutsBeforeAnswer) { counters.timeouts += 1; throw Object.assign(new Error('CDP request timed out: Runtime.evaluate'), { code: 'CDP_REQUEST_TIMEOUT' }); }
+        return method === 'Runtime.evaluate' ? { result: { value: 'visible' } } : {};
+      }, close() {} }),
+      ...options,
+    });
+    await adapter.createPrivateRoot('dunton', 'profile', '/private/raw'); await adapter.createPrivateRoot('dunton', 'downloads', '/private/raw');
+    await adapter.launch('dunton', { duntonApp: '/Dunton.app' });
+    return { adapter, identity, counters };
+  };
+
+  test('helper announces itself as an accessibility client and waits bounded for the AXWebArea because Chromium builds the web tree lazily', async () => {
+    // Twelve real runs (2026-09-05 and 2026-09-08) captured 0 AXWebArea nodes in every sample: Chromium exposes web content only after
+    // an assistive-technology client sets the app-level AXEnhancedUserInterface flag (the one VoiceOver uses). Live probe 2026-09-08:
+    // AXManualAccessibility is unsupported by this build (-25205); AXEnhancedUserInterface made the AXWebArea appear within ~2 s.
+    const helper = await readFile(new URL('../native/macos-capture-helper.swift', import.meta.url), 'utf8');
+    const enable = helper.indexOf('func enableRendererAccessibility'); const snapshotEntry = helper.indexOf('func accessibilitySnapshot');
+    expect(enable).toBeGreaterThan(-1); expect(snapshotEntry).toBeGreaterThan(-1);
+    expect(helper).toContain('"AXEnhancedUserInterface" as CFString');
+    expect(helper).not.toContain('AXManualAccessibility');
+    expect(helper).toContain('let rendererAccessibilityTimeoutSeconds');
+    expect(helper).toContain('containsWebArea(tree) || Date() >= deadline');
+    expect(helper).toContain('"renderer_accessibility"');
+  });
+
+  test('helper binds the CGWindow whose bounds equal the focused Accessibility window because transient child windows sit in front of it', async () => {
+    // Real run 20260908T201611Z: after `download`, CGWindowList's front-most layer-0 window for the PID was the 320x68 download bubble
+    // (samples 8-10), while the focused AXWindow stayed the 1280x900 browser window; finalize then failed on receipt/CGWindow mismatch.
+    const helper = await readFile(new URL('../native/macos-capture-helper.swift', import.meta.url), 'utf8');
+    expect(helper).toContain('func focusedWindowBounds');
+    const binding = helper.slice(helper.indexOf('func windowBinding'), helper.indexOf('func keyWindowState'));
+    expect(binding).toContain('focusedWindowBounds(pid: pid)');
+    expect(binding).toContain('candidates.count == 1');
+    expect(binding).not.toContain('rows.first(where:');
+    expect(helper).toContain('case "binding": requireAccessibility()');
+  });
+
+  test('re-observes when a per-target CDP probe times out because a chrome:// navigation swaps renderer processes mid-probe', async () => {
+    // Real run 20260908T200235Z: sample 10 (`extensions`) timed out once on `Runtime.evaluate` (5 s) while the page moved to the WebUI renderer.
+    // A timed-out probe is an unstable observation, not proof of a hung page; the loop must retry within its existing bound.
+    const { adapter, identity, counters } = await timeoutProbeAdapter(2);
+    const observations = await adapter.observeTargets('dunton', 'extensions', identity, { id: 'x', sequence: 10 });
+    expect(observations.filter(({ active }) => active).map(({ targetId }) => targetId)).toEqual(['a']);
+    expect(counters.timeouts).toBe(2);
+    expect(counters.waits).toBeGreaterThanOrEqual(2);
+  });
+
+  test('fails closed when per-target CDP probes keep timing out past the bounded retry budget', async () => {
+    const { adapter, identity, counters } = await timeoutProbeAdapter(Number.POSITIVE_INFINITY, { targetProbeTimeoutRetries: 2 });
+    await expect(adapter.observeTargets('dunton', 'extensions', identity, { id: 'x', sequence: 10 })).rejects.toThrow('CDP request timed out: Runtime.evaluate');
+    expect(counters.timeouts).toBe(3);
+  });
+
+  test('does not swallow non-timeout CDP probe failures', async () => {
+    const { adapter, identity } = await timeoutProbeAdapter(0, { connectCdp: async () => ({ request: async () => { throw new Error('target CDP endpoint closed'); }, close() {} }) });
+    await expect(adapter.observeTargets('dunton', 'extensions', identity, { id: 'x', sequence: 10 })).rejects.toThrow('target CDP endpoint closed');
+  });
+
   test('activates and requires two consecutive GUI bindings before every native input step', async () => {
     const calls = [];
     let tick = 0;
@@ -294,7 +384,7 @@ describe('macOS browse capture adapter', () => {
       startFixture: async () => ({ origin: 'https://127.0.0.1:8443', addressEntryUrl: 'https://127.0.0.1:8443/page', downloadUrl: 'https://127.0.0.1:8443/download.txt', downloadName: 'download.txt', close: async () => { events.push('fixture-close'); } }),
       launchProcess: async (executable, arguments_) => { actionCount=0; currentPid = identity().pid; const netlog = arguments_.find((value) => value.startsWith('--log-net-log=')).slice('--log-net-log='.length); await writeFile(netlog, '{"events":[]}'); const downloads = arguments_.find((value) => value.startsWith('--download-default-directory=')).slice('--download-default-directory='.length); await writeFile(join(downloads, 'download.txt'), 'download'); return identity(); },
       openBrowserCdp: async (profile, receive) => { receive({ method: 'Browser.downloadWillBegin', params: { guid: 'download-guid', url: 'https://127.0.0.1:8443/download.txt', suggestedFilename: 'download.txt' } }); receive({ method: 'Browser.downloadProgress', params: { guid: 'download-guid', state: 'completed', receivedBytes: 8, totalBytes: 8 } }); return { browserWebSocket: 'ws://127.0.0.1:9223/devtools/browser/dunton', client: { request: async (method,params) => method === 'Target.getTargets' ? { targetInfos: listing().map(({ id, type, url, title }) => ({ targetId: id, type, url, title })) } : method === 'Target.attachToTarget' ? { sessionId: `${params.targetId}-session` } : {}, close() {} } }; },
-      connectCdp: async (url) => ({ request: async (method, params) => method === 'Runtime.evaluate' ? { result: { value: params.expression === 'document.visibilityState' ? (url.endsWith('target-2')===activeSecond()?'visible':'hidden') : { innerWidth: 1280, innerHeight: 840, devicePixelRatio: 2, visualViewportScale: 1 } } } : method === 'Page.getNavigationHistory' ? (url.endsWith('target-2')?{currentIndex:0,entries:[{id:2,url:'chrome://newtab/',title:'New Tab',transitionType:'typed'}]}:{currentIndex:actionCount===0||actionCount===4?0:1,entries:[{id:0,url:'https://127.0.0.1:8443/',title:'Browse A',transitionType:'typed'},{id:1,url:'https://127.0.0.1:8443/page',title:'Browse B',transitionType:'typed'}]}) : {}, close() {} }),
+      connectCdp: async (url) => ({ request: async (method, params) => method === 'Runtime.evaluate' ? { result: { value: params.expression === 'document.visibilityState' ? (url.endsWith('target-2')===activeSecond()?'visible':'hidden') : { innerWidth: 1280, innerHeight: 840, devicePixelRatio: 2, visualViewportScale: 1 } } } : method === 'Page.getNavigationHistory' ? (url.endsWith('target-2')?{currentIndex:0,entries:[{id:2,url:'chrome://newtab/',title:'New Tab',transitionType:'typed'}]}:{currentIndex:actionCount===0||actionCount===4?0:1,entries:[{id:0,url:'https://127.0.0.1:8443/',title:'Browse A',transitionType:'typed'},{id:1,url:'https://127.0.0.1:8443/page',title:'Browse B',transitionType:actionCount>=6?'reload':'typed'}]}) : {}, close() {} }),
       fetch: async () => ({ json: async () => listing() }),
       observeIdentity: async (expected) => ({ ...expected }), terminateProcesses: async () => { events.push('terminate'); },
       publishPacket: async (packet, output) => { events.push('publish'); await writeFile(output,`${canonicalJson(packet)}\n`); },
@@ -321,6 +411,11 @@ describe('macOS browse capture adapter', () => {
     expect(deriveGeometry(capturedGeometry).edge_backing_px).toEqual({ left: 0, right: 0, top: 120, bottom: 0 });
     expect(events.slice(-2)).toEqual(['archive', 'publish']);
     expect(commandCalls.filter(({ command }) => command === '/usr/bin/codesign').every(({ arguments_ }) => arguments_[0] === '--verify')).toBe(true);
+    // Real run 20260908T202230Z: `screencapture -l <window>` composited the download bubble child window and its shadow into sample 8,
+    // producing 2624x1800 for a 1280x900 window at 2x. The verified window rectangle is the region the user sees; capture exactly it.
+    const shots = commandCalls.filter(({ command }) => command === '/usr/sbin/screencapture');
+    expect(shots.length).toBeGreaterThan(0);
+    for (const { arguments_ } of shots) { expect(arguments_.slice(0, 3)).toEqual(['-x', '-R', '80,80,1280,900']); expect(arguments_).not.toContain('-l'); }
     const verdict = await validateBrowse({captureEvidence:paths.captureEvidence,contractPath:await realpath(new URL('../contract.json',import.meta.url)),repositoryRoot:root,verdictOutput:join(external,'machine-verdict.json'),dependencies:{verifyArchive:async (_archive,_digest,output)=>await cp(paths.rawParent,output,{recursive:true})}});
     expect(verdict.stories.find(({ id }) => id === 'US-03')).toMatchObject({ status: 'pending-human', reasons: ['objective-allocation-passed','awaiting-native-review'] });
     await rm(root, { recursive: true });

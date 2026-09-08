@@ -83,7 +83,14 @@ export function validateControlEffect(row, previous, fixtureUrls) {
   const sameHistory=()=>{ if (!exact(before.history.entries,after.history.entries)) fail(reason('history-entries')); };
   if (row.sample==='address-entry') { sameTarget(); sameSessions(); if (after.url!==fixtureUrls.b) fail(reason('url')); if (after.title!=='Browse B') fail(reason('title')); if (after.history.current_index!==before.history.current_index+1) fail(reason('history-index')); }
   else if (row.sample==='back' || row.sample==='forward') { sameTarget(); sameTargets(); sameSessions(); sameHistory(); const backward=row.sample==='back'; if (after.url!==(backward?fixtureUrls.a:fixtureUrls.b)) fail(reason('url')); if (after.title!==(backward?'Browse A':'Browse B')) fail(reason('title')); if (after.history.current_index!==before.history.current_index+(backward?-1:1)) fail(reason('history-index')); }
-  else if (row.sample==='reload') { sameTarget(); sameTargets(); sameSessions(); sameHistory(); if (after.url!==before.url || after.title!==before.title || after.history.current_index!==before.history.current_index) fail(reason('state')); }
+  else if (row.sample==='reload') {
+    sameTarget(); sameTargets(); sameSessions();
+    // Chromium re-records the current entry's transition as `reload` (real run 20260908T202502Z: `typed` -> `reload`); every other entry field stays identical.
+    const withoutTransition=(entries)=>entries.map(({transition_type,...entry})=>entry);
+    if (!exact(withoutTransition(before.history.entries),withoutTransition(after.history.entries))) fail(reason('history-entries'));
+    before.history.entries.forEach((entry,index)=>{ const expected=index===before.history.current_index?'reload':entry.transition_type; if (after.history.entries[index].transition_type!==expected) fail(reason(index===before.history.current_index?'history-reload-transition':'history-entries')); });
+    if (after.url!==before.url || after.title!==before.title || after.history.current_index!==before.history.current_index) fail(reason('state'));
+  }
   else if (row.sample==='tab-open') { if (after.target_observations.length!==before.target_observations.length+1 || after.active_target_id===before.active_target_id) fail(reason('target-created')); }
   else if (row.sample==='tab-switch') { sameTargets(); sameSessions(); if (after.active_target_id===before.active_target_id) fail(reason('active-target')); }
   else if (row.sample==='tab-close') { if (row.effect.intermediate_states.length!==1 || row.effect.intermediate_states[0].after_step!==0) fail(reason('intermediate-state')); if (after.target_observations.length!==before.target_observations.length-1) fail(reason('target-destroyed')); }

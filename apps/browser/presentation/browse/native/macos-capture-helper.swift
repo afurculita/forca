@@ -22,19 +22,36 @@ func requireAccessibility() {
   }
 }
 
+// The browser's own child windows (download bubble, permission bubbles, menus) are layer-0 CGWindows owned by the same PID and
+// sit in front of the browser window in CGWindowList order. The window under test is the focused Accessibility window; bind the
+// CGWindow whose bounds equal it, exactly as finalization later cross-checks AXWindow against CGWindow.
+func focusedWindowBounds(pid: pid_t) -> CGRect {
+  let application = AXUIElementCreateApplication(pid)
+  guard let value = attribute(application, kAXFocusedWindowAttribute as CFString), CFGetTypeID(value) == AXUIElementGetTypeID(),
+        let bounds = rectangle(value as! AXUIElement), let x = bounds["x"], let y = bounds["y"], let width = bounds["width"], let height = bounds["height"], width > 0, height > 0 else {
+    fail("focused Accessibility window unavailable for window binding of PID \(pid)")
+  }
+  return CGRect(x: x, y: y, width: width, height: height)
+}
+
+func cgBounds(_ row: [String: Any]) -> CGRect? {
+  guard let raw = row[kCGWindowBounds as String] as? [String: Any], let x = raw["X"] as? Double, let y = raw["Y"] as? Double, let width = raw["Width"] as? Double, let height = raw["Height"] as? Double else { return nil }
+  return CGRect(x: x, y: y, width: width, height: height)
+}
+
 func windowBinding(pid: pid_t) -> [String: Any] {
   guard let frontmost = NSWorkspace.shared.frontmostApplication else { fail("frontmost application unavailable") }
+  let focused = focusedWindowBounds(pid: pid)
   let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
-  guard let rows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]],
-        let row = rows.first(where: { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && ($0[kCGWindowLayer as String] as? Int) == 0 }),
+  guard let rows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { fail("window list unavailable") }
+  let candidates = rows.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && ($0[kCGWindowLayer as String] as? Int) == 0 && cgBounds($0) == focused }
+  guard candidates.count == 1, let row = candidates.first,
         let number = row[kCGWindowNumber as String] as? Int,
         let ownerPID = row[kCGWindowOwnerPID as String] as? Int32,
-        let rawBounds = row[kCGWindowBounds as String] as? [String: Any],
-        let x = rawBounds["X"] as? Double, let y = rawBounds["Y"] as? Double,
-        let width = rawBounds["Width"] as? Double, let height = rawBounds["Height"] as? Double else {
-    fail("no visible layer-zero browser window belongs to PID \(pid)")
+        let windowBounds = cgBounds(row) else {
+    fail("no visible layer-zero browser window belongs to PID \(pid) with the focused Accessibility window bounds \(Int(focused.minX)),\(Int(focused.minY)) \(Int(focused.width))x\(Int(focused.height)) (\(candidates.count) candidates)")
   }
-  let windowBounds = CGRect(x: x, y: y, width: width, height: height)
+  let x = windowBounds.minX, y = windowBounds.minY, width = windowBounds.width, height = windowBounds.height
   var displayCount: UInt32 = 0
   guard CGGetActiveDisplayList(0, nil, &displayCount) == .success, displayCount > 0 else { fail("active display list unavailable") }
   var displays = [CGDirectDisplayID](repeating: 0, count: Int(displayCount))
@@ -185,12 +202,44 @@ func snapshot(_ element: AXUIElement, clippedTo window: CGRect, depth: Int = 0) 
           "children": children(element).map { snapshot($0, clippedTo: window, depth: depth + 1) }]
 }
 
-func accessibilitySnapshot(pid: pid_t) -> [String: Any] {
-  let application = AXUIElementCreateApplication(pid)
+// Chromium builds the renderer accessibility tree (AXWebArea and below) only after an assistive-technology client announces
+// itself; until then the content view has no AX children. Chrome listens for the app-level AXEnhancedUserInterface flag that
+// VoiceOver sets. This is observer-side: the subject's launch arguments, processes, and network are untouched.
+let rendererAccessibilityTimeoutSeconds: TimeInterval = 5
+let rendererAccessibilityPollMicroseconds: UInt32 = 50_000
+
+func enableRendererAccessibility(_ application: AXUIElement) -> [String: Any] {
+  let name = "AXEnhancedUserInterface" as CFString
+  let setStatus = AXUIElementSetAttributeValue(application, name, kCFBooleanTrue)
+  var value: CFTypeRef?
+  let readStatus = AXUIElementCopyAttributeValue(application, name, &value)
+  return ["attribute": "AXEnhancedUserInterface", "set_status": Int(setStatus.rawValue), "read_status": Int(readStatus.rawValue), "value": (value as? NSNumber)?.boolValue ?? NSNull()]
+}
+
+func containsWebArea(_ node: [String: Any]) -> Bool {
+  if node["role"] as? String == "AXWebArea" { return true }
+  return ((node["children"] as? [[String: Any]]) ?? []).contains(where: containsWebArea)
+}
+
+func focusedWindowSnapshot(_ application: AXUIElement) -> [String: Any] {
   guard let value = attribute(application, kAXFocusedWindowAttribute as CFString), CFGetTypeID(value) == AXUIElementGetTypeID() else { fail("focused Accessibility window unavailable") }
   let window = value as! AXUIElement
   guard let bounds = rectangle(window), let x = bounds["x"], let y = bounds["y"], let width = bounds["width"], let height = bounds["height"], width > 0, height > 0 else { fail("focused Accessibility window bounds unavailable") }
-  return ["pid": Int(pid), "tree": snapshot(window, clippedTo: CGRect(x: x, y: y, width: width, height: height))]
+  return snapshot(window, clippedTo: CGRect(x: x, y: y, width: width, height: height))
+}
+
+func accessibilitySnapshot(pid: pid_t) -> [String: Any] {
+  let application = AXUIElementCreateApplication(pid)
+  var renderer = enableRendererAccessibility(application)
+  let started = Date(); let deadline = started.addingTimeInterval(rendererAccessibilityTimeoutSeconds)
+  while true {
+    let tree = focusedWindowSnapshot(application)
+    if containsWebArea(tree) || Date() >= deadline {
+      renderer["web_area_present"] = containsWebArea(tree); renderer["waited_ms"] = Int(Date().timeIntervalSince(started) * 1000)
+      return ["pid": Int(pid), "renderer_accessibility": renderer, "tree": tree]
+    }
+    usleep(rendererAccessibilityPollMicroseconds)
+  }
 }
 
 func imageMetadata(path: String) -> [String: Any] {
@@ -218,7 +267,7 @@ case "activate":
   guard let application = NSRunningApplication(processIdentifier: pid),
         application.activate(options: [.activateAllWindows]) else { fail("browser activation failed") }
   emit(["status": "activated"])
-case "binding": emit(windowBinding(pid: pid))
+case "binding": requireAccessibility(); emit(windowBinding(pid: pid))
 case "key-state": requireAccessibility(); emit(keyWindowState(pid: pid))
 case "action":
   guard arguments.count == 5, let data = arguments[4].data(using: .utf8),

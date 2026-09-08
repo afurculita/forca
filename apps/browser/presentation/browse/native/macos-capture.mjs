@@ -59,8 +59,8 @@ async function nativeExecutableForApp(appPath, runCommand) {
 
 export function finalizeGeometryAuthorities({ geometry, accessibility, screenshot, binding, activeTargetId, activeSessionId }) {
   const finite = (value) => typeof value === 'number' && Number.isFinite(value);
-  const rectangle = (value, label) => {
-    if (!value || !['x', 'y', 'width', 'height'].every((key) => finite(value[key])) || value.width <= 0 || value.height <= 0) throw new Error(`${label} bounds unavailable`);
+  const rectangle = (value, label, allowZero = false) => {
+    if (!value || !['x', 'y', 'width', 'height'].every((key) => finite(value[key])) || (allowZero ? value.width < 0 || value.height < 0 : value.width <= 0 || value.height <= 0)) throw new Error(`${label} bounds unavailable`);
     return { x: value.x, y: value.y, width: value.width, height: value.height };
   };
   const display = geometry?.display; const window = geometry?.window; const viewport = geometry?.viewport;
@@ -79,7 +79,7 @@ export function finalizeGeometryAuthorities({ geometry, accessibility, screensho
     const parent = parent_index === null ? null : nodes[parent_index];
     const identifier = node.identifier === undefined ? null : node.identifier;
     const name = node.name === undefined ? null : node.name;
-    const bounds_points = node.bounds_points === undefined || node.bounds_points === null ? null : rectangle(node.bounds_points, 'Accessibility');
+    const bounds_points = node.bounds_points === undefined || node.bounds_points === null ? null : rectangle(node.bounds_points, 'Accessibility', true);
     const enabled = node.enabled === undefined ? null : node.enabled; const focused = node.focused === undefined ? null : node.focused; const value = node.value === undefined ? null : node.value;
     if ((identifier !== null && typeof identifier !== 'string') || (name !== null && typeof name !== 'string') || (enabled !== null && typeof enabled !== 'boolean') || (focused !== null && typeof focused !== 'boolean') || !(value === null || ['string', 'number', 'boolean'].includes(typeof value)) || (typeof value === 'number' && !Number.isFinite(value))) throw new Error('invalid Accessibility node authority');
     const row = { index: nodes.length, parent_index, sibling_index, role: node.role, identifier, name, bounds_points, visible: node.visible, enabled, focused, value };
@@ -119,6 +119,7 @@ export async function createMacOSCaptureAdapters(options = {}) {
   const waitForWindow = options.waitForWindow ?? ((milliseconds) => new Promise((done) => setTimeout(done, milliseconds)));
   const waitForTarget = options.waitForTarget ?? waitForWindow;
   const targetReadyAttempts = options.targetReadyAttempts ?? 100;
+  const targetProbeTimeoutRetries = options.targetProbeTimeoutRetries ?? 3;
   const browserExitAttempts = options.browserExitAttempts ?? 100;
   let nativeHelper;
   const observeIdentityByPid = async (pid) => {
@@ -326,11 +327,14 @@ export async function createMacOSCaptureAdapters(options = {}) {
       const run = state(subject);
       let stableActiveTargetId = null;
       run.targetObservationAttempts = [];
+      let probeTimeouts = 0;
       for (let attempt = 0; attempt < targetReadyAttempts; attempt += 1) {
         const targets = await run.browserCdp.request('Target.getTargets');
         const pages = targets.targetInfos.filter((target) => target.type === 'page').sort((a, b) => a.targetId.localeCompare(b.targetId));
         if (!pages.length) { await waitForTarget(25); continue; }
-        const observations = await Promise.all(pages.map(async (target, observationSequence) => {
+        let observations;
+        try {
+          observations = await Promise.all(pages.map(async (target, observationSequence) => {
         let sessionId = run.sessions?.get(target.targetId);
         if (!sessionId) { sessionId = (await run.browserCdp.request('Target.attachToTarget', { targetId: target.targetId, flatten: true })).sessionId; if (!run.sessions) run.sessions = new Map(); run.sessions.set(target.targetId, sessionId); }
         const listing = await fetchHttp(`http://127.0.0.1:${new URL(run.browserWebSocket).port}/json/list`).then((response) => response.json()); const endpoint = listing.find(({ id }) => id === target.targetId)?.webSocketDebuggerUrl;
@@ -338,7 +342,13 @@ export async function createMacOSCaptureAdapters(options = {}) {
         const client = await cdpConnect(endpoint);
         try { await client.request('Page.enable'); await client.request('Runtime.enable'); const visibility = await client.request('Runtime.evaluate', { expression: 'document.visibilityState', returnByValue: true }); const visible = visibility.result?.value === 'visible'; return { subject, sample, sequence: transaction.sequence, transactionId: transaction.id, observationSequence, observedAt: now(), targetId: target.targetId, sessionId, visible, active: visible, domains: ['Page', 'Runtime'] }; }
         finally { client.close(); }
-        }));
+          }));
+        } catch (error) {
+          // A page mid cross-process navigation (web page -> chrome:// WebUI renderer) can hold a per-target probe past the request
+          // timeout. That is an unstable observation, not a hung browser: re-observe within a bounded budget, then fail closed.
+          if (error?.code !== 'CDP_REQUEST_TIMEOUT' || probeTimeouts >= targetProbeTimeoutRetries) throw error;
+          probeTimeouts += 1; stableActiveTargetId = null; await waitForTarget(25); continue;
+        }
         run.targetObservationAttempts.push(observations);
         const active = observations.filter(({ active }) => active);
         if (active.length === 1 && stableActiveTargetId === active[0].targetId) {
@@ -370,7 +380,7 @@ export async function createMacOSCaptureAdapters(options = {}) {
       const path = join(run.roots.profile, '..', 'geometry', `${run.sequence ?? 0}.json`); await mkdir(dirname(path), { recursive: true, mode: 0o700 }); await writeFile(path, `${canonicalJson(geometry)}\n`, { mode: 0o600 }); const result = { subject, sample, path, ...await fileBinding(path) }; run.geometry = result; return result;
     },
     async captureScreenshot(subject, sample, identity) {
-      const run = state(subject); const gui = await nativeHelper('binding', [String(identity.pid)]); const path = join(run.roots.profile, '..', 'screens', `${run.sequence ?? 0}.png`); await mkdir(dirname(path), { recursive: true, mode: 0o700 }); await runCommand('/usr/sbin/screencapture', ['-x', '-o', '-l', String(gui.window_id), path]); const metadata = await readImageMetadata(path); const result = { subject, sample, path, ...await fileBinding(path), pixel_width: metadata.pixel_width, pixel_height: metadata.pixel_height, window_id: gui.window_id, window_owner_pid: gui.window_owner_pid, window_bounds_points: gui.bounds, display: gui.display }; run.screenshot = result; return result;
+      const run = state(subject); const gui = await nativeHelper('binding', [String(identity.pid)]); const path = join(run.roots.profile, '..', 'screens', `${run.sequence ?? 0}.png`); await mkdir(dirname(path), { recursive: true, mode: 0o700 }); await runCommand('/usr/sbin/screencapture', ['-x', '-R', [gui.bounds.x, gui.bounds.y, gui.bounds.width, gui.bounds.height].join(','), path]); const metadata = await readImageMetadata(path); const result = { subject, sample, path, ...await fileBinding(path), pixel_width: metadata.pixel_width, pixel_height: metadata.pixel_height, window_id: gui.window_id, window_owner_pid: gui.window_owner_pid, window_bounds_points: gui.bounds, display: gui.display }; run.screenshot = result; return result;
     },
     async captureAccessibility(subject, sample, identity) {
       const run = state(subject); const snapshot = await nativeHelper('accessibility', [String(identity.pid)]); const path = join(run.roots.profile, '..', 'accessibility', `${run.sequence ?? 0}.json`); await mkdir(dirname(path), { recursive: true, mode: 0o700 }); await writeFile(path, `${canonicalJson(snapshot)}\n`, { mode: 0o600 }); const result = { subject, sample, path, ...await fileBinding(path) }; run.accessibility = result; return result;

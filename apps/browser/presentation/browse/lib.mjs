@@ -128,7 +128,7 @@ export async function connectCdp(webSocketUrl, receiveEvent = () => {}) {
   const closeError = () => new Error('CDP connection closed');
   socket.addEventListener('error', () => { closed = true; fail(closeError()); socket.close(); });
   socket.addEventListener('close', () => { closed = true; fail(closeError()); }, { once: true });
-  return { request(method, params = {}, timeoutMs = 5_000) { if (closed) return Promise.reject(closeError()); const id = nextId++; return new Promise((resolveRequest, rejectRequest) => { const timer = setTimeout(() => { pending.delete(id); rejectRequest(new Error(`CDP request timed out: ${method}`)); }, timeoutMs); pending.set(id, { resolve: resolveRequest, reject: rejectRequest, timer }); try { socket.send(JSON.stringify({ id, method, params })); } catch { pending.delete(id); clearTimeout(timer); rejectRequest(closeError()); } }); }, close() { if (!closed) { closed = true; fail(closeError()); socket.close(); } } };
+  return { request(method, params = {}, timeoutMs = 5_000) { if (closed) return Promise.reject(closeError()); const id = nextId++; return new Promise((resolveRequest, rejectRequest) => { const timer = setTimeout(() => { pending.delete(id); rejectRequest(Object.assign(new Error(`CDP request timed out: ${method}`), { code: 'CDP_REQUEST_TIMEOUT' })); }, timeoutMs); pending.set(id, { resolve: resolveRequest, reject: rejectRequest, timer }); try { socket.send(JSON.stringify({ id, method, params })); } catch { pending.delete(id); clearTimeout(timer); rejectRequest(closeError()); } }); }, close() { if (!closed) { closed = true; fail(closeError()); socket.close(); } } };
 }
 
 const nativeHelper = join(dirname(fileURLToPath(import.meta.url)), 'native', '.build', 'archive-helper');

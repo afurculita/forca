@@ -16,11 +16,16 @@ Fixed: `capture-browse.mjs` now exports `createRealWakeLock()`, which spawns `ca
 
 A retry with the wake lock active, `issue-02-browse-run-20260905T142812Z`, confirmed the fix: `caffeinate` (verified running by PID against the capture process, `-d -i -s -u -w <pid>`) held the session unlocked for the whole run (`ioreg` showed no `CGSSessionScreenIsLocked` before, during, or after). It still failed closed at the same symptom, `bound CDP download completion events unavailable; observed=none`, but for a different reason: the NetLog shows zero requests past the launch origin — every native key dispatch from the very first one (`address-entry`) had no visible effect this run, where the immediately preceding run's `address-entry` and `back` had worked. This is a third distinct failure signature at the same native-keyboard-dispatch layer (display mapping, then screen-lock, now an unexplained non-deterministic drop of all `CGEvent`-via-`postToPid` key-chord/insert-text delivery to Helium), which points at the delivery mechanism itself rather than at any one fixable call site. Diagnosing that needs a session with Accessibility Inspector or a real hardware-input comparison, which is out of scope for this task; not attempted further per the run budget.
 
-There is currently no canonical raw archive, `capture.json`, machine verdict, native-review input, native review, or final verdict. Issue 02 is not complete.
+Until 2026-09-08 there was no canonical raw archive, `capture.json`, or machine verdict (see the 2026-09-08 paragraph below for the first complete capture). The native-review input, native review, and final verdict do not exist yet. Issue 02 is not complete.
 
 Root cause of the keystroke drops, found 2026-09-05 by live probing a Dunton instance with the helper: the helper posted each key-up immediately after its key-down through `CGEvent.postToPid`, and Chromium loses the key-down about a third of the time. Measured on the same browser, ten rounds per variant: 6/10 Cmd-L and 7/10 text inserts landed with no gap; 10/10 of both landed with a 20 ms gap between key-down and key-up. Window focus, screen lock, stale processes, the event source state, and event timestamps made no difference. Fixed: `native/macos-capture-helper.swift` now sleeps `keyReleaseGapMicroseconds` (20 ms) between key-down and key-up, reads the key-window state before every post (`key-state` subcommand), and returns `not-dispatched` instead of exit 0 when the target application is not frontmost at the instant of posting (the accessibility focus attributes were measured not to predict landing, so they are recorded as evidence only); `native/macos-capture.mjs` fails the step on any status other than `dispatched` instead of recording `dispatched` unconditionally. The `tap` option added during investigation was removed because the HID tap delivers keys to whatever app the human is using.
 
 As of 2026-09-05, the Browse capture is Dunton-only: the founder dropped the `helium-reference` subject because the two-subject comparison was never asked for, and US-03 is now proven directly from Dunton's own accessibility tree, screenshots, and window/web-area geometry (see `apps/dunton/docs/features/helium-browser-foundation/decisions.md`, 2026-09-05 entry).
+
+On 2026-09-08 the first canonical capture completed (run `issue-02-browse-run-20260908T202502Z`, the 26th real attempt) after five defects that only a full run could reach were fixed with red→green tests: (1) `finalizeGeometryAuthorities` rejected the zero-width/zero-height container groups Chromium always reports in the Accessibility tree, while `validate-browse.mjs` already accepted them (`allowZero`); (2) one per-target CDP probe timeout (`Page.enable`/`Runtime.evaluate`, 5 s) aborted the run during a web→`chrome://` renderer swap — a timed-out probe is now an unstable observation retried inside a bounded budget (`targetProbeTimeoutRetries`, default 3); (3) no run had ever contained an `AXWebArea`, because Chromium builds the renderer accessibility tree only after an assistive-technology client announces itself — the helper now sets the app-level `AXEnhancedUserInterface` flag (the one VoiceOver uses; `AXManualAccessibility` is Electron-only and unsupported by this build) and waits bounded for the web area, recording the attempt under `renderer_accessibility` in each raw snapshot; this is observer-side and leaves the subject's launch arguments, processes, and network untouched; (4) after `download`, CGWindowList's front-most layer-0 window for the PID was the 320×68 download bubble — `binding` now selects the CGWindow whose bounds equal the focused Accessibility window, the same coupling finalization enforces; (5) `screencapture -l` composited that bubble and its shadow into sample 8 (2624×1800 for a 1280×900 window at 2x) — screenshots now capture the verified window rectangle with `-R x,y,w,h`. The validator also learned Chromium's real reload semantics: the reloaded history entry's `transition_type` becomes `reload`; every other entry field stays identical.
+
+The machine verdict from that archive is **PARTIAL**: US-03 `failed` (`allocation-regression`) because the Helium chrome draws a 3-point frame (dark border plus a 1-point line) on the left, right, and bottom of the web area — the viewport is 1274 CSS px inside the 1280-point window — and `contract.json` sets `maximumAllocationRegressionCssPixels` to 0; US-04 and US-05 are `partial` for their expected deferred legs. Whether an inherited Helium frame counts as a reserved surface is a founder decision recorded in the feature's `open-questions.md`; re-validating after a contract change needs no new capture. One transient remains unexplained: in 2 of ~26 launches the page-level DevTools socket answered nothing for >20 s while the page itself had loaded (NetLog shows the fixture and favicon).
+
 
 
 ## Implemented capture safeguards
@@ -54,10 +59,11 @@ A retry requires the key-release gap fix above and its focused regression tests 
 - a new owner-only external parent with mode `0700`, while the `--raw-parent` child itself remains absent;
 - no task-owned Dunton, fixture, or capture process from an earlier attempt.
 
-From the workspace root, acquire a new claim through the `/work` harness. Then create only the external container and run the capture with a never-created child:
+From the workspace root, acquire a new claim through the `/work` harness. Then create only the external container and run the capture with a never-created child. Keep the container under `~/Developer/dunton-helium-foundation/`: a `mktemp -d /tmp/...` parent resolves through a symlink and the capture rejects it. The host must stay untouched for about three minutes — any app or Space switch fails the run closed at the next pre-step window check.
 
 ```bash
-issue02_attempt_root="$(mktemp -d /tmp/issue-02-browse-run-XXXXXXXX)"
+issue02_attempt_root="$HOME/Developer/dunton-helium-foundation/issue-02-browse-run-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir "$issue02_attempt_root"
 chmod 0700 "$issue02_attempt_root"
 
 bun apps/dunton/apps/browser/presentation/browse/capture-browse.mjs \
@@ -67,7 +73,7 @@ bun apps/dunton/apps/browser/presentation/browse/capture-browse.mjs \
   --capture-evidence '/Users/afurculita/Developer/workspace/apps/dunton/apps/browser/presentation/browse/evidence/capture.json'
 ```
 
-The capture publishes only after both app runs finish, all owned PIDs and listeners exit, the raw archive verifies, and the bundle trees remain unchanged. Cleanup signals only freshly revalidated owned PIDs; never signal a process group or a foreign browser.
+The capture publishes only after the Dunton run finishes, all owned PIDs and listeners exit, the raw archive verifies, and the bundle trees remain unchanged. Cleanup signals only freshly revalidated owned PIDs; never signal a process group or a foreign browser.
 
 ## Replay and verdict
 
