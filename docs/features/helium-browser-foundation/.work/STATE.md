@@ -37,7 +37,7 @@ Issue 01 is committed and closed. Issue 02 Tasks 1–5 implemented and reviewed;
 - `open-questions.md` — **Q8** (US-03: is Helium's inherited 3-pt frame a reserved surface?)
 - `apps/dunton/apps/browser/presentation/browse/evidence/{capture.json, machine-verdict.json, raw/fc7d7f22….tar}` — canonical capture 2026-09-08 (run `issue-02-browse-run-20260908T202502Z`)
 - `apps/dunton/apps/browser/presentation/browse/README.md` — 2026-09-08 status + corrected recipe
-- L3.review verdict PASS (2026-09-06) covers commit `290a526cc3`; the 2026-09-08 fixes are not yet independently reviewed
+- Commit `25eb302429` — 2026-09-08 checkpoint (fixes + canonical evidence + README); not yet independently reviewed. L3.review PASS (2026-09-06) covers `290a526cc3` only
 - Run evidence (external, owner-only): `~/Developer/dunton-helium-foundation/issue-02-browse-run-2026090{5,8}T*` (26 folders; only `20260908T202502Z` canonical)
 
 ## Next action
