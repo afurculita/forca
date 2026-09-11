@@ -17,6 +17,7 @@ This is the entry point for the conversation about Aside, Dunton's market, open 
 - Projects need dependencies and shared knowledge. The product must make those relationships easy to understand.
 - Later clarification: Dunton should feel like natural **knowledge and actions management**, without becoming a full-fledged project management tool. This supersedes the reviewer's recommendation to foreground dependency management. Surface relevant connections where they help the person act; do not require task/status administration or dependency dashboards. See the [recorded clarification](2026-09-11-project-relationships-and-shared-knowledge-discussion.md#founder-clarification-knowledge-and-actions-naturally).
 - Open source, exact pricing, and the proposed relationship model were discussed as recommendations; this conversation did not select a new license or approve their implementation.
+- The founder wants substantial AI assistance while preserving direct manual control. AI and manual interactions should operate on the same knowledge and actions, with seamless handoff and durable human corrections. See the [recorded principle and proposed test](2026-09-11-project-relationships-and-shared-knowledge-discussion.md#founder-clarification-substantial-ai-assistance-with-direct-manual-control).
 
 ## Complete topic map
 

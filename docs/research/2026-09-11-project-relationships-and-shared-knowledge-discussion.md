@@ -24,6 +24,20 @@ Use **Waiting for…** only when the person actually needs to remember a prerequ
 
 Design test: can the person save something useful, act with the right context, and resume later without first organizing tasks and relationships? These interaction examples remain proposals; the founder's product boundary is explicit.
 
+## Founder clarification: substantial AI assistance with direct manual control
+
+The founder added:
+
+> we should leverage AI a lot on this - but if people want to do some things manually they should be able to do that.
+
+AI should be a primary way to work with knowledge and actions: extract useful information, suggest organization and relevant connections, summarize changes, prepare next steps, and execute requested work within the person's grants. Useful suggestions should appear in context; people should not need to formulate a chat prompt for every operation.
+
+Direct capture, editing, organization, linking, and action controls must remain available. Basic knowledge management should remain usable without a live model. These are two ways to work on the same durable items, not separate AI and manual stores or a required global mode switch. The person can ask AI to start, edit the result directly, and ask AI to continue from that current version.
+
+Manual corrections persist. AI must not silently revert a person's title, link, decision, or draft because an earlier generated version differs. Show what AI changed and support correction or undo for reversible local edits; consequential actions continue to follow the existing authority rules. Avoid making ordinary work a sequence of approval dialogs.
+
+Proposed acceptance example: AI captures and summarizes a source; the person renames it, corrects the summary, and links it to a Project; AI then drafts from the corrected knowledge. The edits and attribution remain intact, and the draft reflects the current version. This is a proposed test, not an implementation or verification claim.
+
 ## Relationships expressed as ordinary sentences
 
 | User-facing relationship | Meaning | Example |
