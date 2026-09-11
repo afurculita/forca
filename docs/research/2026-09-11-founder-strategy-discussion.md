@@ -15,6 +15,7 @@ This is the entry point for the conversation about Aside, Dunton's market, open 
 - The founder then proposed starting with someone like himself: a technical founder who is also a knowledge worker and works in a small team, primarily managing multiple projects, large and small.
 - The resulting recommendation is individual value first, external validation with comparable founders, and team expansion when users need it. The earlier studio/team-first recommendation is retained as a superseded proposal, not current targeting.
 - Projects need dependencies and shared knowledge. The product must make those relationships easy to understand.
+- Later clarification: Dunton should feel like natural **knowledge and actions management**, without becoming a full-fledged project management tool. This supersedes the reviewer's recommendation to foreground dependency management. Surface relevant connections where they help the person act; do not require task/status administration or dependency dashboards. See the [recorded clarification](2026-09-11-project-relationships-and-shared-knowledge-discussion.md#founder-clarification-knowledge-and-actions-naturally).
 - Open source, exact pricing, and the proposed relationship model were discussed as recommendations; this conversation did not select a new license or approve their implementation.
 
 ## Complete topic map

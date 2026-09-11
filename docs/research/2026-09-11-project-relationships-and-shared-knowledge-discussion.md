@@ -8,6 +8,22 @@ date: 2026-09-11
 
 The founder asked how Dunton should make dependencies and common knowledge friendly and understandable. This records the answer from the conversation; it does not change the glossary, schemas, sitemap, or accepted architecture.
 
+## Founder clarification: knowledge and actions, naturally
+
+After reviewing the Connections proposal, the founder clarified:
+
+> I don't want Dunton to transform into a full fledged project management tool, it should feel natural. It should be like a knowledge and actions management
+
+This supersedes the reviewer's recommendation to make dependency management a central visible surface. Cross-Project awareness remains useful, but Dunton should surface relevant knowledge and help the person act without requiring them to maintain a planning system. The relationship vocabulary below is an optional explanation of behavior, not a required setup workflow or permanent dashboard.
+
+The proposed everyday loop is: save useful knowledge, use it to do something, keep the result, and return with the relevant context intact. A Project gives that work a home. An action can be a quick request, a draft to review, or a next step; it need not require an assigned Task, status, deadline, or board.
+
+For example: while drafting a homepage, choose the existing positioning notes as context. If a permitted update later becomes available, Dunton can offer: **Positioning has an update. Review it against this draft?** The person can review and apply it. The update does not automatically resolve a dependency or rewrite the draft.
+
+Use **Waiting for…** only when the person actually needs to remember a prerequisite. Connections should appear beside the relevant knowledge or action and remain inspectable on demand. Do not require a dependency map, project health score, milestone hierarchy, or relationship administration to get everyday value. This does not authorize silent discovery, sharing, or execution across Projects.
+
+Design test: can the person save something useful, act with the right context, and resume later without first organizing tasks and relationships? These interaction examples remain proposals; the founder's product boundary is explicit.
+
 ## Relationships expressed as ordinary sentences
 
 | User-facing relationship | Meaning | Example |
@@ -28,13 +44,13 @@ An existing Area Project may supply enduring context, but the exact personal sha
 
 ## Everyday presentation
 
-A short relationship list on a Project could show:
+When relevant to the current work, a contextual summary could show:
 
 - Uses: Arki brand guide, version 3; browser research, September 11 findings.
 - Waiting for: payment testing, owned by the billing Project.
 - New since your last visit: a brand-guide update is available to review.
 
-Each entry leads to the exact relevant item or outcome. An optional map can help explore a larger collection, while ordinary use stays readable without understanding graph terminology.
+Each entry leads to the exact relevant item or outcome. These are optional contextual explanations, not three mandatory lists on every Project. A relationship map is not required for the first experience.
 
 ## Dependencies name outcomes
 
