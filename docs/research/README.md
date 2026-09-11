@@ -16,6 +16,19 @@ or silently treated as accepted scope.
 - **awaiting decision** — verified work still needs an RFC or founder decision.
 - **historical** — retained for provenance; revalidate before reuse.
 
+## September 11 founder discussion
+
+Start with the [complete discussion record](2026-09-11-founder-strategy-discussion.md). It records the evolution of the audience, separates proposals from accepted direction, and links the full research set.
+
+| Research | Disposition | Downstream owner |
+| --- | --- | --- |
+| [Founder discussion record](2026-09-11-founder-strategy-discussion.md) | discussion record | Links and precedence across this conversation's research |
+| [Aside verification addendum](2026-09-11-aside-verification-addendum.md) | design input | Corrections to the earlier Aside analysis and parity map |
+| [Market and brand strategy](2026-09-11-aside-market-and-brand-strategy.md) | proposed strategy | Founder-first positioning, validation, open-source and commercial decisions |
+| [Aside/OpenWork pricing lessons](2026-09-11-aside-openwork-pricing-lessons.md) | proposed strategy | Current tier snapshot and monetization experiments |
+| [Project continuity and 10× thesis](2026-09-11-project-continuity-10x-thesis.md) | hypothesis | Project continuity and measurable re-entry validation |
+| [Relationships and shared-knowledge discussion](2026-09-11-project-relationships-and-shared-knowledge-discussion.md) | design input | Project composition and Knowledge Domains; unresolved outcome dependencies and personal shared knowledge |
+
 ## Strategic notes
 
 | Research | Disposition | Downstream owner |

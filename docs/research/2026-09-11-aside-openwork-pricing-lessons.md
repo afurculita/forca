@@ -18,6 +18,27 @@ The [subscription guide](https://docs.aside.com/help/subscription) separates Asi
 
 OpenWork's [homepage](https://openwork.studio/) says the first five seats are free and later seats cost $10; its pricing card is less explicit about that billing boundary. The homepage also retains a custom-enterprise description. Prefer the dedicated pricing page for the current advertised Enterprise rate, but verify actual billed seats before a cost estimate. [Subscription terms](https://openwork.studio/terms/subscription) permit annual orders without publishing an annual tariff. No managed-model token rates or included inference allowance were established.
 
+## Advertised tier snapshot from the conversation
+
+Monthly USD prices, recorded September 11. [Aside pricing](https://aside.com/pricing):
+
+| Tier | Price | Included offer |
+| --- | --- | --- |
+| Free | $0 | BYO subscription; 500 monthly credits; 3 routines; password manager; personalized memory. |
+| Pro | $20/month | 3× Free usage; Ultrabrowse; unlimited routines; remote channels; cloud handoff. |
+| Max | $200/month | Pro features; advertised 40× Free usage; early access. |
+| Enterprise | Contact sales | Programmatic runs, administration, shared profiles/vault access, company logins, rollout support. |
+
+[OpenWork pricing](https://openwork.studio/pricing):
+
+| Tier | Price | Included offer |
+| --- | --- | --- |
+| Free | $0, up to 5 users | MIT desktop app; self-hosted platform/control plane; BYO keys; three desktop OSs; community support; excludes Enterprise features. |
+| Team | $10/seat/month, up to 100 users | Marketplace, centralized model-key distribution, standard support. |
+| Enterprise | $40/user/month | SSO/SAML/SCIM, analytics, desktop policies/version controls, white-labeling, web access, spend visibility, private inference, SLA support. |
+
+OpenWork advertises volume pricing above 100 users and excludes taxes. Preserve the first-five-seat ambiguity and annual/inference unknowns above when estimating costs. These are saved historical observations, not a fresh checkout verification.
+
 ## Implications for Dunton
 
 The previous emphasis on selling sync and backup was too narrow. A founder with many projects may pay more readily for a useful recurring outcome: checked sources, a refreshed project brief, a monitored dependency, or completed background work ready to review. Test that willingness; competitors' prices do not establish Dunton demand.
