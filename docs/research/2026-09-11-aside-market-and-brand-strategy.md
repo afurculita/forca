@@ -75,7 +75,7 @@ The proposed demo follows a founder switching among a product launch, a research
 
 ## Open-source and commercial posture
 
-Recommendation: open the browser/local client and the Project specification, protocol, and validators; sell independent hosted backup, sync, sharing, review, team operations, and optional compute. Do not build that entire service surface before a paid workflow is validated.
+Recommendation: open the browser/local client and the Project specification, protocol, and validators; sell managed project automation, execution capacity, and independent hosted backup, sync, sharing, review, and team operations. The [pricing comparison](2026-09-11-aside-openwork-pricing-lessons.md) widens the earlier storage-focused offer: users may pay for useful work and governed capabilities as well as hosting. Do not build that entire service surface before a paid workflow is validated.
 
 Helium is already the accepted upstream under [ADR-0027](../decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md). Its [core](https://github.com/imputnet/helium) and [macOS packaging](https://github.com/imputnet/helium-macos) carry obligations that must be traced per component and release. GPL-covered derivative distribution requires corresponding source; the [GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.en.html#MereAggregation) also shows why aggregation and derivative boundaries require specific analysis. Mixed dependencies need an exact licensing review before release. Dunton cannot relicense others' GPL code, infer “v3 only” versus “or later” from a generic example, or assume IPC automatically creates a separate work. No repository publication or license choice is made by this note.
 
@@ -85,7 +85,7 @@ Distinct precedents include [Brave](https://github.com/brave/brave-browser), an 
 
 ## One 90-day commercial experiment
 
-Begin with a useful free open-source local core, including local Projects, export, and the shipped privacy and security behavior. Do not paywall local Project count. The first recurring offer to test is **€15 per month per individual** for the smallest delivered managed-continuity benefit, such as backup, recovery, or sync once it exists. Use the customer's own AI provider by default and disclose model charges separately.
+Begin with a useful free open-source local core, including local Projects, export, and the shipped privacy and security behavior. Do not paywall local Project count. The first recurring offer to test is **€15 per month per individual**, with €20 as an alternative price experiment, for a delivered benefit such as managed recurring Project checks, background work with a defined budget, or backup/recovery/sync. These are alternative tests, not a promise to bundle every feature. Use the customer's own AI provider by default and disclose model charges separately. A paid product plan and model billing are separate choices; never imply unlimited compute from unlimited saved routines. See the [pricing lessons](2026-09-11-aside-openwork-pricing-lessons.md).
 
 If recurring functionality is not yet delivered, the only paid offer should instead be an optional **€75 six-week founder concierge prototype pilot**. Label it as a service, not SaaS. Run one offer at a time so payment evidence has a clear meaning.
 
