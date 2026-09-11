@@ -29,6 +29,7 @@ This is the entry point for the conversation about Aside, Dunton's market, open 
 | Aside and OpenWork tiers and monetization | [Pricing lessons](2026-09-11-aside-openwork-pricing-lessons.md) | Exact advertised tier snapshot, discrepancies, and broadened paid-automation hypothesis. |
 | Potential 10× advantage | [Project continuity thesis](2026-09-11-project-continuity-10x-thesis.md) | Entire work cycle, proposed 20-minute-to-2-minute benchmark, validation, and failure conditions. |
 | Dependencies and reusable knowledge | [Relationship discussion](2026-09-11-project-relationships-and-shared-knowledge-discussion.md) | Uses / Waiting for / Related to, personal knowledge, versions, outcomes, and agent suggestions. |
+| AI assistance and direct manipulation UX | [UX investigation](2026-09-11-ai-and-manual-ux-investigation.md) | Official product patterns, human–AI interaction evidence, proposed flows, and a formative usability test. |
 | Separate connections proposal already on disk | [Connections UX](2026-09-11-cross-project-connections-ux.md) | An alternative implementation interpretation; unresolved differences are recorded in the relationship discussion. |
 
 ## Main conclusions to carry forward
