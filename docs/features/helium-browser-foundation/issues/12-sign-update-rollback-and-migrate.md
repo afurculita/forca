@@ -17,7 +17,7 @@ write_paths:
 
 ## Stories
 
-- US-29, US-30, US-31, US-32
+- US-29, US-30, US-31, US-32, US-37
 
 ## Agent Brief
 
@@ -33,6 +33,8 @@ write_paths:
 - [ ] Valid update installs and invalid-signature update leaves the current version unchanged (US-30).
 - [ ] Forced interruption and rollback preserve a launchable signed browser plus Profile, browser, and Project data (US-31).
 - [ ] Forward/reverse migration tests preserve spaces, Profile isolation, Projects, receipts, and prevent cross-Profile leakage (US-32).
+- [ ] A predeclared representative pilot proves users can resume one existing Project with essential extensions while keeping Chrome installed; evidence records setup time, failures, abandonment, developer help, data loss, and cross-Profile leakage (US-37; [Q5](../decisions.md#q5-migration-adoption)).
+- [ ] Migration guidance separates Chrome adoption rollback from signed-update rollback and makes no promise to migrate Profile credentials, extension state, or support concurrent writers.
 - [ ] Secrets remain outside repository evidence; any credential-dependent verification is explicitly recorded, never skipped silently.
 
 ## Out of scope

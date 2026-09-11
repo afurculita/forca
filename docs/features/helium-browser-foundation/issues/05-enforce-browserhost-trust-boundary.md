@@ -24,7 +24,7 @@ write_paths:
 
 **Category:** enhancement
 
-**Summary:** Complete the Browser Core-to-shared-UI seam so only redacted semantic state and commands cross it.
+**Summary:** Complete the BrowserHost seam between Browser Core, Project Service, Runtime, and callers so only typed, redacted semantic state and commands cross it.
 
 **Desired behavior:** Browser Core retains identity, navigation, targets, and effects; shared UI receives no raw Chromium objects, Profile storage, credentials, cookies, password/passkey data, or unrestricted debugging handles.
 
@@ -33,6 +33,8 @@ write_paths:
 - [ ] Contract/conformance tests reject every forbidden browser authority object at the shared UI boundary (US-13).
 - [ ] Redaction tests prove raw identity and credential material cannot enter UI events or executor-shaped inputs (US-23).
 - [ ] Both Browser Core and Runtime independently validate their respective authority.
+- [ ] BrowserHost conformance proves Browser Core owns browser identity and effects, Project Service owns Project semantics/read models, and Runtime owns trusted storage, policy, grants, Run evidence, recovery, and durable receipts ([Q6](../decisions.md#q6-browserhost-boundary)).
+- [ ] The typed contract does not promise a stable wire major until a second consumer exists.
 - [ ] Failure to normalize or redact fails closed and records a bounded diagnostic.
 
 ## Out of scope

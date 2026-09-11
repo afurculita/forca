@@ -30,9 +30,11 @@ write_paths:
 ## Acceptance criteria
 
 - [ ] Rehearsal binds the upstream advisory/revisions, inherited and Dunton patch results, build, full test gates, signed output, and release evidence.
-- [ ] Elapsed time is measured against an explicitly declared maximum turnaround; no default is invented for Q1 or Q4.
-- [ ] Exceptions, patch conflicts, deferred work, operational cost, and named escalation owner are recorded.
-- [ ] Missing Q1 rebase/patch-surface decision, Q4 operating capacity, evidence, or owner yields `NO-GO`, never a silent pass.
+- [ ] Daily upstream checks and immediate security-release intake are recorded; the operating plan supports weekly refreshes plus emergency releases ([Q1](../decisions.md#q1-upstream-maintenance)).
+- [ ] Routine refresh hands-on work is measured against an 8-hour ceiling, excluding unattended wait and recording elapsed time separately; two consecutive overruns pause new native scope while security updates continue.
+- [ ] The full path from the applicable Chromium security release—including Helium delay—to an available signed Dunton update is measured against a 48-hour maximum and 24-hour emergency target ([Q4](../decisions.md#q4-security-update-capacity)).
+- [ ] Exceptions, patch conflicts, deferred work, operational cost, funded release capacity, named maintainer, backup coverage, and escalation owner are recorded.
+- [ ] Missing funded capacity, owner/backup coverage, or real rehearsal evidence yields `NO-GO`, never a silent pass.
 
 ## Out of scope
 
@@ -40,7 +42,7 @@ write_paths:
 
 ## Blocked by
 
-- 12; external `helium-upstream-baseline` U3 plus founder decisions Q1 and Q4 are hard proof gates.
+- 12; external `helium-upstream-baseline` U3 plus the operational proof required by Q1 and Q4 are hard gates.
 
 ## Comments
 

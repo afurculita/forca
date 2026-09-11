@@ -50,7 +50,7 @@ implicitly.
 | Shared Dunton UI | Own Browse, Assist, Workbench, Projects, Threads, Runs, Artifacts, review, and settings outside Chromium internals where practical. |
 | BrowserHost | Own typed browser state/commands, exact targets, isolated contexts, downloads, Profiles, spaces, and browser permissions. |
 | Dunton Runtime | Own canonical Projects, policy, Run Grants, credentials, egress, audit, agent adapters, recovery, and durable receipts. |
-| Helium Services | Not required. Disable inherited endpoints first; add an independent Dunton service only for a validated product need. |
+| Helium Services | No production endpoint dependency. Preserve extension install/update and ad-block update capabilities through audited delivery; Dunton owns its updater and pinned bang catalogue. |
 | Helium non-free assets | Never ship. Replace with Dunton-owned or explicitly redistributable assets. |
 
 ## Layering contract
@@ -90,6 +90,13 @@ Chromium
 All three presentations use the same Project, Thread, Run, and receipt model.
 The user chooses how much workspace is visible; merely opening or navigating a
 page never opens the agent workspace.
+
+The measured Helium 0.16.2 baseline includes 3 CSS px of inherited browser
+chrome on the left, right, and bottom. That exact frame is allowed; agent UI
+may reserve zero additional pixels. The original US-03 failed verdict remains
+permanently in the evidence record. Issue 02 must version the contract and
+validator and bind a separate revalidation result.
+No fresh Helium reference capture is required by the September 5 decision.
 
 ## In scope
 
@@ -169,7 +176,13 @@ and review path.
 - [ ] Test signature failure, interrupted update, rollback, Project/Profile
   durability, and source/binary correspondence.
 - [ ] Define the maximum supported security-update turnaround and escalation
-  owner.
+  owner: 48 hours from an applicable Chromium release to an available signed
+  Dunton update, including Helium lag, with a 24-hour emergency target.
+- [ ] Demonstrate a maintainer, backup, and budget for daily upstream checks,
+  immediate security integration, weekly releases, and emergency releases.
+- [ ] Keep routine refreshes within eight hands-on engineer hours, excluding
+  unattended build wait. After two consecutive overruns, pause new native
+  expansion and simplify the patch tail while security updates continue.
 
 **Exit:** a public-beta candidate can be updated and rolled back without data
 loss, upstream/service ambiguity, or incomplete corresponding source.
@@ -184,6 +197,32 @@ loss, upstream/service ambiguity, or incomplete corresponding source.
   corresponding source to network users under AGPL-3.0.
 - [ ] Add Linux and Windows only after macOS rebase, updater, and support work
   are sustainable.
+
+## Adopted operating and adoption policy
+
+- U1 remains an unchanged, replay-ready build and quality exercise; an independent repeat
+  is optional. U3 tests upstream maintenance. The signed end-to-end security
+  rehearsal, including provenance reuse, is Issue 13.
+- Migration is gradual: a representative pilot must use predeclared criteria
+  to show that users can resume a real local Project while Chrome remains
+  available. Profile credentials are not portable, and concurrent uncontrolled
+  writers to one Project are unsupported.
+- Browser Core owns browser identity and effects; Project Service owns Project
+  semantics; Runtime owns storage, policy, and Run records. Typed contracts and
+  conformance checks are required now; a stable wire major waits for a second
+  consumer.
+- The maintenance targets above are adopted policy. Maintainer backup and
+  budget, affordable patch burden, turnaround performance, and migration
+  acceptance remain unproven evidence gates.
+
+Canonical rationale: [Q1](decisions.md#q1-upstream-maintenance),
+[Q2](decisions.md#q2-service-ownership),
+[Q3](decisions.md#q3-unchanged-build-scope),
+[Q4](decisions.md#q4-security-update-capacity),
+[Q5](decisions.md#q5-migration-adoption),
+[Q6](decisions.md#q6-browserhost-boundary),
+[Q7](decisions.md#q7-keyboard-dispatch), and
+[Q8](decisions.md#q8-inherited-browser-frame).
 
 ## Acceptance criteria
 

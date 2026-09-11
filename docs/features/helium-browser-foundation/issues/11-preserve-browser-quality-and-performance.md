@@ -5,7 +5,7 @@ app: dunton
 feature: helium-browser-foundation
 created: 2026-08-26
 assignee: ~
-depends-on: [03, 05]
+depends-on: [03, 05, 14]
 delivery: feature
 write_paths:
   - apps/dunton/apps/browser/test/baseline/**
@@ -30,6 +30,7 @@ write_paths:
 ## Acceptance criteria
 
 - [ ] Automated matrix covers navigation, tabs, Profiles, extensions, downloads, media, certificates, accessibility, blocker behavior, and bangs (US-33).
+- [ ] The delivery audit verifies extension installation, extension updates, and ad-blocking updates work without Helium production endpoints, and binds each mechanism, inherited component, licence, endpoint, and quality result ([Q2](../decisions.md#q2-service-ownership)).
 - [ ] Recorded baseline and budgets cover startup, idle CPU/memory, representative pages, and package bytes (US-34).
 - [ ] Results bind exact product and upstream identities, commands, environment, hashes, endpoints, exceptions, and owner.
 - [ ] Missing, skipped, over-budget, or identity-mismatched evidence fails the gate.
@@ -40,7 +41,7 @@ write_paths:
 
 ## Blocked by
 
-- 03, 05; external upstream U1 quality evidence must be available for comparison.
+- 03, 05, 14; external upstream U1 quality evidence must be available for comparison.
 
 ## Comments
 

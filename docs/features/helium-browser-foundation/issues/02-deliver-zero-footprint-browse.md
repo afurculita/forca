@@ -29,7 +29,8 @@ write_paths:
 
 ## Acceptance criteria
 
-- [ ] Browser-level flow proves a fresh window reserves no Workbench pixels or agent chrome (US-03).
+- [ ] A versioned measurement contract distinguishes the Helium 0.16.2 inherited 3 CSS px left/right/bottom frame from agent UI and proves a fresh window adds zero agent-reserved pixels (US-03; [Q8](../decisions.md#q8-inherited-browser-frame)).
+- [ ] The validator preserves the original zero-allowance capture and failed verdict, then emits a separately bound revalidation result from that capture only if all required measurements and identities are sufficient; otherwise it requires a new capture.
 - [ ] Process, network, and lease instrumentation proves launch/navigation has zero agent footprint (US-04).
 - [ ] Native-control matrix passes in Browse and exposes the same controls for later presentation tests (US-05).
 - [ ] Opening a Project or ordinary panel alone cannot start agent work.
@@ -49,3 +50,4 @@ write_paths:
 - 2026-08-26 status → ready-for-agent (Browse contract and observable zero-footprint proof are complete)
 - 2026-09-02 founder queue override: execution started before dependency 01 closed; the dependency was not rewritten or treated as satisfied.
 - 2026-09-03 execution checkpoint: Tasks 1–5 are implemented and independently reviewed. The closed contract, archive/replay primitives, native capture adapter, validator, and bound human-review recorder pass 303/303 tests. Real Task 6 runs repaired SID binding, visible AXChildren discovery, target quiescence, same-socket download events, and per-step readiness after macOS permissions were granted. The latest run fails at display mapping before publication. No canonical capture, raw archive, machine verdict, native review, or combined verdict exists; all acceptance boxes remain open.
+- 2026-09-11 Q8 decision sync: the September 8 canonical capture supersedes the earlier capture-status statement above. Its original US-03 failure remains historical evidence. Revalidation must apply the scoped Helium 0.16.2 inherited-frame baseline and zero additional agent pixels without claiming a pass in advance.

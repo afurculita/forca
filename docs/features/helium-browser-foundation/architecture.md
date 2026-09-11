@@ -30,6 +30,13 @@ forever.
 Rebranding and service cleanup are part of the foundation, not a later polish
 pass. GPL source-release obligations are met as a condition of shipping.
 
+No Helium production endpoint is a shipped dependency. Dunton owns updater
+trust/delivery and its pinned bang catalogue; extension installation, extension
+updates, and ad-block updates use explicitly selected, audited delivery paths.
+[Issue 14](issues/14-preserve-independent-browser-capability-delivery.md) owns
+those capability mechanisms and Issue 11 verifies them. See
+[Q2](decisions.md#q2-service-ownership).
+
 ## 2. Browser Core versus shared UI
 
 ```text
@@ -45,6 +52,13 @@ RoutePlan, Window containment      typed operations only
 
 Shared UI never receives raw Chromium objects, and Browser Core and Runtime
 validate policy independently.
+
+Browser Core owns browser identity, targets, and effects. Project Service owns
+Project semantics and read models. Runtime owns trusted storage, policy, Run
+records, grants, recovery, and durable receipts. BrowserHost is a narrow typed
+internal boundary with contract and conformance checks now; a stable wire major
+is deferred until a second consumer exists. See
+[Q6](decisions.md#q6-browserhost-boundary).
 
 ## 3. What ADR-0012 contributes here
 
@@ -62,9 +76,27 @@ Browse / Assist / Workbench are presentations over the same Project surface.
 **Browse remains a complete browser**: opening Dunton, a page, a Project, or a
 panel starts no model, inspects no page, and acquires no browser lease.
 
+The content-area baseline is Helium 0.16.2's inherited 3 CSS px frame on the
+left, right, and bottom. Dunton permits that exact browser chrome and permits
+zero additional agent pixels. The original failed allocation verdict remains
+valid under its original contract; Issue 02 owns the versioned contract and
+validator follow-up, without a fresh Helium reference capture. See
+[Q8](decisions.md#q8-inherited-browser-frame).
+
 ## 5. Release engineering is a product requirement
 
 Chromium security updates, release engineering, code signing, updater
 reliability, and support are proof-gate D obligations — not follow-up work. A
 browser that cannot be security-updated on schedule must not ship, regardless of
 feature completeness.
+
+Operations check upstream daily and integrate every security update
+immediately, with capacity for weekly and emergency releases. The release
+target is 48 hours from an applicable Chromium release to an available signed
+Dunton update, counting Helium lag; emergencies target 24 hours. Routine
+refreshes allow at most eight hands-on engineer hours, excluding unattended
+build wait. Two consecutive overruns pause native expansion and trigger patch
+tail simplification, while security work continues. Owner backup and budget,
+maintenance burden, and turnaround remain proof-gate evidence rather than
+established capacity. See [Q1](decisions.md#q1-upstream-maintenance) and
+[Q4](decisions.md#q4-security-update-capacity).

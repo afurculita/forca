@@ -24,6 +24,12 @@ immutable Helium refs → inventory → unchanged build/smoke → replay-ready p
                       → isolated patch tail → security-update rehearsal
 ```
 
+U3's mechanical refresh evidence proves that upstream intake, patch
+application, component checks, and build remain operable. Foundation Issue 13
+separately requires a full rehearsal through a signed, tested, available Dunton
+update, consuming U3 evidence where inputs match. U3 does not depend on Issue
+13; only the downstream rehearsal can establish full release turnaround.
+
 Evidence must identify the host environment and exact inputs. Generated build
 output and upstream clones do not belong in the application source tree.
 The selected pair is immutable inside one evaluation, but every new baseline

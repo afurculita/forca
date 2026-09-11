@@ -29,7 +29,8 @@ does not fork the platform contracts:
 | Browser Core | Browser identity, target validity, navigation, effects | Project or Run authority |
 
 One logical local authority, never two competing sources of truth. A renderer
-or executor cache is only a projection.
+or executor cache is only a projection. UI and executors exercise granted
+capabilities; they hold no authority and receive no raw credentials.
 
 ## 2. The commit boundary
 
@@ -77,7 +78,10 @@ that cannot be coordinated:
 | `dunton.browser-capability` | No — same build, not yet built | Deferred to its ordered charter |
 | `dunton.sync` | N/A | Deferred; no major reserved |
 
-**This table is the proposal, not a ratified set.** Work package A may reduce it.
+**This table remains a proposal except for the BrowserHost boundary.** Work
+package E owns its contract and conformance; an independent stable wire major
+waits for a second consumer. Work package A may still reduce the remaining port
+set.
 
 ## 5. Wire discriminator
 

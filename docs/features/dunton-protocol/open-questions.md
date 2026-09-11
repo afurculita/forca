@@ -27,6 +27,11 @@ Each names where it resolves. None may be closed by a default.
 to settle before the first freeze and cannot be changed afterwards without a
 major version, so it should not wait for the rest of A to complete.
 
+Foundation Q6 resolves only the BrowserHost portion of Q7: Work package E owns
+its contracts and conformance, and no independent stable wire major is required
+until a second consumer exists. Local Q6 remains the separate executor-choice
+question; Q7 remains open for the other proposed ports.
+
 **Q1 is not a style preference.** It determines whether the registries in
 `docs/specs/dunton-protocol/` have one normative source or two, and whether
 canonical JSON is derived or authored. Deciding it late means rewriting fixtures.

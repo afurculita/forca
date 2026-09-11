@@ -22,6 +22,10 @@ Dunton's hosts, Runtime, Project Service, and executors communicate through a st
 
 Work package A is analysis only: inventory existing authority and messages, resolve port ownership and wire naming, and map a second executor. No port freezes before that inventory.
 
+Work package E owns the BrowserHost contract and conformance suite. It does not
+create an independently versioned stable wire major while Helium is the only
+consumer; that obligation begins when a second consumer exists.
+
 ## Acceptance criteria
 
 - Every current message has one authority owner, durability class, recovery rule, and compatibility disposition.

@@ -6,7 +6,7 @@
 
 - Before Wave 1: `helium-upstream-baseline` U0 must record `GO`; `sweep-wedge` and its Project/consent/HUD prerequisites must be complete before H4 product integration; `dunton-protocol` owns the BrowserHost contract used here.
 - Before feature acceptance or public beta: upstream U1–U3, Project, consent, Thread, Sweep, BrowserHost, Runtime, and Run gates must pass.
-- Issue 13 additionally requires Q1 (rebase cadence/maximum patch surface) and Q4 (security-update operating capacity). Missing either yields `NO-GO`.
+- Issue 13 additionally requires the measured maintenance proof in [Q1](../decisions.md#q1-upstream-maintenance) and funded security-update capacity proof in [Q4](../decisions.md#q4-security-update-capacity). Missing operational proof yields `NO-GO`.
 
 ## Wave 1 — staged
 
@@ -18,6 +18,7 @@
 
 - 02-deliver-zero-footprint-browse — depends-on: [01]; scope: `apps/dunton/apps/browser/presentation/browse/**`
 - 05-enforce-browserhost-trust-boundary — depends-on: [04]; scope: BrowserHost contract and adapter only
+- 14-preserve-independent-browser-capability-delivery — depends-on: [01]; scope: browser product delivery contracts and Dunton patches
 
 ## Wave 3 — sequential
 
@@ -26,7 +27,7 @@
 ## Wave 4 — parallel, after Wave 3
 
 - 06-run-selected-read-only-agent-work — depends-on: [03, 05]; scope: Agent Gateway and its Runtime adapter
-- 11-preserve-browser-quality-and-performance — depends-on: [03, 05]; scope: browser baseline/performance test harness only
+- 11-preserve-browser-quality-and-performance — depends-on: [03, 05, 14]; scope: browser baseline/performance and inherited-capability delivery audit harness
 
 ## Wave 5 — sequential
 
@@ -42,7 +43,7 @@
 
 ## Wave 8 — sequential
 
-- 12-sign-update-rollback-and-migrate — depends-on: [01, 10, 11]; consumes Issue 01's completed Dunton product identity and exclusively owns production signing/notarization under US-29; scope: release distribution/update/migration operations
+- 12-sign-update-rollback-and-migrate — depends-on: [01, 10, 11]; consumes Issue 01's completed Dunton product identity and exclusively owns production signing/notarization under US-29; scope: release distribution/update/migration operations and the representative adoption pilot under US-37
 
 ## Wave 9 — sequential
 

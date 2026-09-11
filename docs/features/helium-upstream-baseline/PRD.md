@@ -93,9 +93,10 @@ identity, branding, service replacement, or product integration is allowed.
   `GO` gate. If attempted, it follows the frozen procedure from those inputs;
   byte-identical bundles are not assumed and differences require an explicit
   explanation.
-- This PRD does not close Q2 or Q3. Sustainable patch surface, rebase cadence,
-  and security-update turnaround belong to U3. Q1 closes only through the U0
-  primary-source evidence defined by US-01.
+- This U0 PRD does not absorb the later U3 maintenance work. The policies for
+  local Q2 and Q3 are now adopted through the linked Foundation decisions, but
+  their capacity and rehearsal evidence still belongs to U3. Local Q1 closes
+  only through the U0 primary-source evidence defined by US-01.
 
 ## Testing Decisions
 

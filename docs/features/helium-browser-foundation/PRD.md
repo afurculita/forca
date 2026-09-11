@@ -55,7 +55,7 @@ declared support window.
   - **Acceptance:** every onboarding screen uses Dunton-owned copy and assets, links to Dunton-controlled policy destinations, and requests no account, model, or agent permission merely to browse
 - **US-03** — As a person browsing normally, I want Browse to use the complete content area, so that Dunton remains a full-quality browser rather than a permanent agent shell.
   - **Verification:** e2e
-  - **Acceptance:** a fresh Browse window shows no persistent agent rail, chat, composer, dashboard, or reserved Workbench pixels before an explicit Assist or Workbench action
+  - **Acceptance:** against Helium 0.16.2's inherited 3 CSS px left/right/bottom browser-chrome baseline, a fresh Browse window adds zero agent pixels and shows no persistent agent rail, chat, composer, dashboard, or reserved Workbench pixels before an explicit Assist or Workbench action; the original failed verdict is permanently preserved and Issue 02 must version the contract/validator and bind a separate revalidation result
 - **US-04** — As a person browsing normally, I want zero agent footprint, so that opening Dunton or navigating a page has no hidden AI cost or data flow.
   - **Verification:** qa-auto
   - **Acceptance:** opening the browser, opening a page, switching tabs, and navigating start no agent worker, make no model request, acquire no Browser Lease, and require no account
@@ -130,7 +130,7 @@ declared support window.
   - **Acceptance:** every test or release binary is paired with release-matched source/tag, build and packaging scripts, component records, SBOM, notices, credits, and GPL source offer
 - **US-28** — As a privacy-conscious user, I want inherited service endpoints disabled, so that a clean Dunton install communicates only with documented destinations.
   - **Verification:** qa-auto
-  - **Acceptance:** a clean-install network audit observes only allowlisted Dunton endpoints, user-selected provider endpoints, or documented unavoidable certificate/revocation endpoints
+  - **Acceptance:** a clean-install network audit observes no Helium production endpoints and only allowlisted Dunton, audited extension install/update and ad-block update delivery, user-selected provider, or documented unavoidable certificate/revocation endpoints; updater and bang catalogue delivery are Dunton-owned
 - **US-29** — As an alpha user, I want a Dunton-signed and notarized package, so that macOS can verify the publisher and package integrity.
   - **Verification:** qa-manual
   - **Acceptance:** the alpha package carries Dunton-owned bundle identity and signing credentials, passes macOS signature and notarization verification, and launches from a clean supported macOS host
@@ -154,7 +154,10 @@ declared support window.
   - **Acceptance:** Browse, Assist, and Workbench preserve keyboard operation, labelled states, accessible contrast, non-colour status cues, and reduced-motion behavior without blocking native browser controls
 - **US-36** — As a security-update owner, I want a real Chromium/Helium security update rehearsal, so that public beta is gated by demonstrated maintenance capacity.
   - **Verification:** qa-manual
-  - **Acceptance:** one real upstream security update is imported, built, tested, signed, and documented within the declared maximum turnaround, with exceptions and escalation owner recorded
+  - **Acceptance:** one applicable Chromium security update is imported, built, tested, signed, and made available within 48 hours from Chromium release, including Helium lag (24-hour emergency target), with provenance reuse, exceptions, and escalation owner recorded
+- **US-37** — As an existing Chrome-hosted Dunton user, I want to resume a real Project in Dunton Browser gradually, so that adoption does not reset my work or identity boundaries.
+  - **Verification:** qa-manual
+  - **Acceptance:** a representative pilot using predeclared criteria resumes existing Project content, captured resources, history, and receipts with essential extensions, without developer help, data loss, cross-Profile leakage, credential portability, or uncontrolled concurrent writers; Chrome may remain installed and extension reinstall or sign-in requirements are disclosed
 
 ## Implementation Decisions
 
@@ -231,15 +234,37 @@ declared support window.
   migration, browser baseline, source/binary correspondence, and one real
   security-update rehearsal. **Evidence basis:** feature `README.md` §§ In
   scope, H6, Acceptance criteria.
-- Keep Q1 (rebase cadence and maximum patch surface) and Q4 (capacity to fund
-  and operate security updates) `status: deferred-to-research/proof-gate`.
-  Neither receives a working default in this PRD; both must close before public
-  beta and can stop the Browser. **Evidence basis:** `open-questions.md` Q1,
-  Q4 and Notes; feature `README.md` §§ H6, Acceptance criteria.
-- Keep Q2 service-retention details open until the rebranding pass, Q5 adoption
-  reset open until proof gate D, and Q6 BrowserHost seam details owned by the
-  `dunton-protocol` contract work. They do not alter the approved foundation
-  boundaries in this PRD. **Evidence basis:** `open-questions.md` Q2, Q5, Q6.
+- Apply the adopted daily-check, immediate-security-integration, weekly plus
+  emergency capacity policy. Target 48 hours from applicable Chromium release
+  to signed Dunton availability, including Helium lag, and 24 hours for an
+  emergency. Cap routine refresh work at eight hands-on engineer hours,
+  excluding unattended build wait; two consecutive overruns pause native
+  expansion, not security updates. Maintainer backup, budget, burden, and
+  delivery performance remain unproven. **Evidence basis:**
+  `decisions.md` §§ [Q1](decisions.md#q1-upstream-maintenance),
+  [Q4](decisions.md#q4-security-update-capacity).
+- Use no Helium production endpoints. Preserve extension install/update and
+  ad-block updates through audited delivery, and own update and bang delivery.
+  Keep U1 unchanged and replay-ready, with an independent repeat optional; U3
+  proves maintenance while Issue 13 proves the signed security path and may
+  reuse provenance evidence. **Evidence basis:** `decisions.md` §§
+  [Q2](decisions.md#q2-service-ownership),
+  [Q3](decisions.md#q3-unchanged-build-scope).
+- Adopt gradual Chrome-to-Dunton Project continuity under US-37, without
+  portable credentials or uncontrolled concurrent writers, and require a
+  representative pilot with predeclared criteria. Keep Browser Core identity
+  and effects, Project Service semantics, and Runtime storage/policy/Run records
+  separate; specify contracts and conformance now, with a stable wire major only
+  for a second consumer. **Evidence basis:** `decisions.md` §§
+  [Q5](decisions.md#q5-migration-adoption),
+  [Q6](decisions.md#q6-browserhost-boundary).
+- Preserve Q7's closed keyboard-dispatch finding. For Q8, allow only the exact
+  inherited Helium 0.16.2 3 CSS px left/right/bottom frame and zero additional
+  agent pixels; retain the original failed verdict while Issue 02 updates the
+  contract and validator, with no new Helium reference capture required.
+  **Evidence basis:** `decisions.md` §§
+  [Q7](decisions.md#q7-keyboard-dispatch),
+  [Q8](decisions.md#q8-inherited-browser-frame).
 
 ## Testing Decisions
 

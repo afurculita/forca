@@ -154,3 +154,146 @@ normal incremental-build model and limits retries to the genuinely dirty graph.
 **Reason**: The issue never asked for a comparative capture; the two-subject design was an agent's plan choice, never a founder decision. US-04 is an absence check on Dunton's own process tree, IPC, and network log. US-03 is provable directly from Dunton's accessibility tree, screenshots, and window/web-area geometry. The Helium half doubled run time and the host-condition failure surface (three of tonight's failures were in or right after the Helium pass) for a stricter diff nobody required.
 
 **Evidence basis**: founder pick in the 2026-09-05 session (`AskUserQuestion`, option A) after the keystroke root cause was fixed and run 2 completed all 12 Helium samples; see worklog entry for 2026-09-05T21:xxZ.
+
+## 2026-09-11 — Adopt foundation operating and acceptance policies
+
+**Status:** Accepted. **Evidence basis:** The founder requested propagation of
+all eight recommended answers into decisions, architecture, PRDs, and issues.
+Acceptance of policy does not establish implementation, operational capacity,
+or a passing evidence verdict. This section owns the policies below; delivery
+documents reference it and specify their verification work.
+
+### Q1: Upstream maintenance
+
+Check upstream daily and begin integrating every applicable security release
+immediately. Reserve weekly maintenance capacity plus emergency coverage.
+Keep a narrow Dunton patch tail for branding, packaging, browser integration,
+and native surfaces; keep Project and agent logic outside Chromium internals.
+Avoid Dunton-specific rendering-engine, JavaScript-engine, and sandbox changes.
+
+The initial maximum tolerable maintenance burden is **one engineer-day (eight
+hands-on hours) per routine upstream refresh**, excluding unattended build
+wait. Record elapsed time separately under Q4. Track patch count, changed
+upstream lines, conflicts, and effort; the cap measures maintenance burden,
+not permission to introduce arbitrary patches below a line-count limit.
+Two consecutive overruns pause new native scope and require patch-tail
+simplification; security updates continue. U3 must demonstrate that the actual
+patch surface fits this budget before the sustainability gate passes.
+
+**Reason:** The cost of carrying changes through updates determines whether
+the fork is maintainable. Policy is settled; measured sustainability remains
+open. See [U3](../helium-upstream-baseline/README.md) and
+[Issue 13](issues/13-rehearse-real-security-update.md).
+
+### Q2: Service ownership
+
+No shipped Dunton capability depends on Helium production endpoints. Dunton
+owns update signing and delivery and its pinned, validated bang catalogue
+under [ADR-0026](../../decisions/ADR-0026-browser-local-direct-search-bangs.md).
+Preserve extension installation, extension updates, and ad-blocking updates
+through explicitly selected delivery mechanisms, subject to component,
+licence, endpoint, privacy, and browser-quality audits. Omit optional inherited
+services, including crash reporting to Helium; add independent services only
+for validated needs with explicit consent contracts.
+
+**Reason:** Service removal must preserve ordinary browser usefulness without
+an implicit upstream operating dependency. Closed Issue 01 remains historical
+identity/endpoint evidence; [Issue 14](issues/14-preserve-independent-browser-capability-delivery.md)
+owns delivery implementation, [Issue 11](issues/11-preserve-browser-quality-and-performance.md)
+owns remaining capability and delivery verification, and Issue 12 owns updater
+delivery. No wholesale Helium Services fork is authorized by this decision.
+
+### Q3: Unchanged-build scope
+
+U1 is a private unchanged-source build and browser-quality proof at exact
+matched revisions. Its exit is a replay-ready evidence packet with commands,
+inputs, timings, checksums, and quality results. Independent repetition remains
+optional assurance under the accepted upstream policy. Reuse valid evidence;
+do not add branding or Dunton product patches to this exercise.
+
+U3 owns the mechanical upstream refresh and patch-maintenance proof.
+Foundation Issue 13 consumes that evidence and proves the signed end-to-end
+security-update operation. Shared revision/build evidence may be reused when
+its identity and inputs match; U3 does not depend on Foundation Issue 13.
+
+**Reason:** Reproduction and ongoing maintenance are different risks and need
+separate exit criteria, without duplicate rehearsals or circular gates.
+
+### Q4: Security-update capacity
+
+The maximum supported turnaround is **48 hours from the applicable Chromium
+security release to an available, tested, signed Dunton update**, with a
+**24-hour emergency target**. Count Helium and packaging delay in that clock.
+Every applicable security release is integrated immediately; the emergency
+target does not permit deferring other security updates.
+
+Before public beta, name a release maintainer, backup coverage, and escalation
+owner; fund infrastructure, signing, testing, and maintenance using measured
+costs; and complete a real update rehearsal covering revisions, tests, signed
+output, installation, recovery, availability, and elapsed time. Record the
+response to upstream delay and missed targets. A missed applicable target or
+missing owner, funding, or evidence cannot silently pass the release gate.
+
+**Reason:** A chosen service target is not demonstrated operating capacity.
+Capacity remains **unproven** and public beta remains gated by
+[Issue 13](issues/13-rehearse-real-security-update.md). Continue authorized
+private work and Chrome delivery if browser operation cannot be funded.
+
+### Q5: Migration adoption
+
+Support gradual adoption: a person can resume an existing Dunton Project in
+Dunton Browser while retaining Chrome. Preserve Project content, captured
+resources, work history, and receipts. Explain extension reinstallation and
+sign-in requirements. Profile credentials and extension state are not portable
+Project data; concurrent access requires a supported Runtime ownership contract.
+
+Before claiming acceptable adoption, run a representative migration pilot
+with essential extensions and predeclared participant scope and acceptance
+criteria. Record whether users resume real work without developer help, setup
+time, failures, and abandonment. Data loss and cross-Profile leakage fail the
+pilot. This proof is distinct from upgrade/rollback testing and remains open
+under [Issue 12](issues/12-sign-update-rollback-and-migrate.md).
+
+### Q6: BrowserHost boundary
+
+Browser Core owns browser identity and effects, validating targets and
+authority through a narrow typed BrowserHost contract. Project Service owns
+Project semantics and read models. Runtime owns trusted storage, policy,
+grants, Run records, privileged execution, recovery, and durable receipts.
+UI and executors request operations; they acquire no authority, raw Profile
+credentials, or unrestricted DevTools handles by sharing a build.
+
+Specify and test the contract now in
+[Protocol Work package E](../dunton-protocol/README.md) and
+[Issue 05](issues/05-enforce-browserhost-trust-boundary.md). Stable independent
+wire-major compatibility begins only when a second consumer exists. This
+clarifies the existing [ADR-0031](../../decisions/ADR-0031-dunton-protocol-architecture.md)
+ownership; it does not create a new public protocol or transport.
+
+### Q7: Keyboard dispatch
+
+The zero-gap key-release bug remains resolved by the documented 20 ms gap.
+The recorded check observed 0 drops in 20 attempts; it is bounded evidence.
+The September 5 absence of canonical capture is superseded by the September 8
+capture `issue-02-browse-run-20260908T202502Z`. Its failed US-03 allocation
+verdict and partial remaining acceptance legs do not reopen the keyboard bug.
+
+### Q8: Inherited browser frame
+
+Allow only the documented Helium 0.16.2 inherited frame: **3 CSS px on the left,
+right, and bottom**. Require **zero additional pixels reserved for agent UI**.
+This is a scoped inherited-chrome baseline, not a general allocation tolerance.
+US-03 continues to prohibit persistent agent surfaces and Workbench allocation
+before explicit action, even if such a surface fits within the frame allowance.
+
+[Issue 02](issues/02-deliver-zero-footprint-browse.md) must version the measurement
+contract and validator, preserve the original capture and failed verdict, and
+emit a separately identified revalidation bound to the new contract and exact
+existing capture. Reuse that capture only if its measurements and evidence
+binding suffice; recapture if inputs changed or evidence is insufficient.
+Do not reinstate the Helium-reference subject removed on September 5.
+
+**Reason:** US-03 measures agent footprint; the inherited native frame is
+allowed browser chrome. The interpretation is settled, but US-03 remains
+failed under the old contract until implementation and revalidation establish
+a new result. Human native review and other acceptance gates remain required.

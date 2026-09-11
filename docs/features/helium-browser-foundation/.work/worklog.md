@@ -350,3 +350,12 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Founder-attention COST NOTE: 7 of 8 attended runs were spent discovering finalize/validator defects one per run. The finalize + validator path can be exercised offline against any completed raw folder (all 12 samples were on disk after run 1). A `--finalize-only <raw-folder>` dry path, or an offline validator run over a synthetic 12-sample raw folder built from real helper output, would have found defects 1, 3, 5, 6 without the founder present.
 - Next: founder answers Q8. Then `/work` resumes L3.verify: human native review of the 12 screenshots + acceptance, then L3.commit closes Issue 02 (or reopens for a Dunton frame fix under option B).
 - Checkpoint commit `25eb302429` (`Release-Source: false`, 13 files incl. 1.4 MB canonical archive). Lease released at the stop.
+
+## 2026-09-11T06:25:56Z — Foundation policy and delivery-document sync
+
+- Founder adopted all eight answers and requested propagation. Canonical decisions now own Q1–Q8; foundation/upstream/protocol charters, architecture, PRDs, and issue criteria are synchronized. This is a documentation update, not a workflow resume or release transition; prior phase `L3.verify` and next `L3.commit` remain unchanged.
+- Added US-37 for gradual Chrome adoption and Issue 14 (`needs-triage`) for independent extension/ad-block capability delivery; Issue 11 depends on 14 and owns verification. Closed Issue 01 evidence is unchanged.
+- Q8 is decided: exact inherited Helium 0.16.2 3 CSS px left/right/bottom frame, zero additional agent allocation. Preserve the original failed capture/verdict; Issue 02 still needs versioned contract/validator implementation, separate evidence-bound revalidation, and human review. No runtime code or capture result changed.
+- Verification: whitespace check and new local-link/anchor checks passed; 37 unique PRD stories map to issue references, dependencies are acyclic, and Issue 11 requires 14. Independent consistency review found and corrected U3/Issue 13 ownership duplication and Q2 implementation ownership. Application tests were not run for this documentation-only change.
+- Q1 sustainability, Q4 funded capacity/turnaround, and Q5 migration acceptance remain unproven. Release metadata and pending source commits are unchanged.
+- Next: implement and verify the Issue 02 Q8 contract change, then finish outstanding native review and acceptance; triage Issue 14 before its dependent quality gate.

@@ -73,3 +73,22 @@ success or failure is a lie; reported as `outcome_unknown` it is actionable.
 **Evidence basis**: ADR-0031 Decision A's "also adopted" list; the existing
 [Agent Gateway](../../architecture/04-agent-gateway.md) rule that `resumeRun`
 reconnects to an exact still-live Run and is not a retry mechanism.
+
+## 2026-09-11 — Put BrowserHost contracts and conformance in Work package E
+
+**Decision**: Work package E owns BrowserHost contracts and conformance. With
+Helium as the sole consumer, `dunton.browser-host` does not yet earn an
+independently versioned stable wire major; that obligation begins with a second
+consumer.
+
+Browser Core owns browser identity, target validity, navigation, and effects.
+Project Service owns Project schemas, invariants, semantics, and canonical read
+models. Runtime owns trusted storage, policy, and Thread/Run/Grant/receipt
+records. UI and executors hold no authority and receive no raw credentials.
+
+**Reason**: Contract tests protect the present seam without creating versioning
+cost before independent release skew exists. The authority split keeps durable
+facts and secrets with their accountable owners.
+
+**Evidence basis**: Founder-approved Foundation Q6 answer on 2026-09-11, recorded
+canonically in [Foundation decisions](../helium-browser-foundation/decisions.md#q6-browserhost-boundary).

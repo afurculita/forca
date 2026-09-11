@@ -222,3 +222,26 @@ distribution remains `NO-GO`.
 **Evidence basis:** live authority check `2026-08-30T14:19:02Z`; Attempt 14
 build (`212/212`, `56,979/56,979`, exit `0`); immutable direct follow-up
 `evidence.json` SHA-256 `0bcd8eac4194c37b22d6b565fb6ab5b7e7ae1910804dfa7976a608211c2dec84`.
+
+## 2026-09-11 — Adopt the Foundation maintenance and security policy for U3
+
+**Decision:** U3 applies the canonical Foundation decisions for
+[upstream maintenance](../helium-browser-foundation/decisions.md#q1-upstream-maintenance)
+and [security-update capacity](../helium-browser-foundation/decisions.md#q4-security-update-capacity).
+Daily checks, immediate security integration, weekly plus emergency capacity,
+the eight-hands-on-hour routine-refresh limit, and the two-overrun growth pause
+therefore govern this track. Unattended build wait is excluded from hands-on
+time and recorded separately.
+
+The applicable-release requirement is at most 48 hours from Chromium's
+security release to a signed, available Dunton update, with a 24-hour emergency
+target that includes Helium delay. Funding, named owner backup, and a completed
+full rehearsal remain evidence gaps.
+
+**Boundary:** U3 mechanical-refresh evidence and Foundation Issue 13's signed,
+tested, available-update rehearsal are distinct deliverables with no circular
+prerequisite. Security integration continues during any native-growth pause.
+
+**Evidence basis:** Founder-approved answers to Foundation Q1 and Q4 on
+2026-09-11. This records policy, not proof that the capacity or rehearsal has
+passed.

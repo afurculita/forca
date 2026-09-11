@@ -96,8 +96,17 @@ Detailed design: [U1 unchanged-browser quality matrix](u1-quality-matrix-design.
 ### U3 — Rehearse maintenance
 
 - Automate import, patch application, component verification, and clean build.
-- Rehearse one real Chromium/Helium security update and record turnaround,
-  failures, repair, and regression results.
+- Run daily upstream checks. Integrate security updates immediately, with
+  weekly routine capacity and emergency capacity.
+- Keep routine refreshes within eight hands-on hours, excluding unattended
+  build wait while recording total elapsed time separately. Two consecutive
+  overruns pause native growth and require patch-tail simplification; security
+  work continues.
+- Rehearse one applicable Chromium security update through mechanical import,
+  patch application, component verification, build, and regression checks.
+  Record revisions, conflicts, effort, failures, and repairs. Foundation
+  [Issue 13](../helium-browser-foundation/issues/13-rehearse-real-security-update.md)
+  consumes this evidence and owns the full signed-update turnaround proof.
 
 ## Explicit non-goals
 
@@ -116,8 +125,11 @@ Detailed design: [U1 unchanged-browser quality matrix](u1-quality-matrix-design.
   replay-ready.
 - No Dunton product patch precedes the reproducible upstream baseline.
 - The patch tail and upstream-refresh procedure are mechanical and auditable.
+- U3 records mechanical upstream-refresh evidence reusable by Foundation
+  Issue 13. U3 does not wait for that downstream signed-update rehearsal.
 - A real security-update rehearsal completes with measured turnaround and a
-  documented go/no-go conclusion.
+  documented go/no-go conclusion. Funding, named owner backup, and successful
+  rehearsal remain unproven until evidence closes them.
 
 ## Contract links
 
@@ -125,3 +137,5 @@ Detailed design: [U1 unchanged-browser quality matrix](u1-quality-matrix-design.
 - [ADR-0001](../../decisions/ADR-0001-use-chromium.md)
 - [ADR-0027](../../decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md)
 - [Browser foundation](../helium-browser-foundation/README.md)
+- [Foundation maintenance policy](../helium-browser-foundation/decisions.md#q1-upstream-maintenance)
+- [Foundation security capacity policy](../helium-browser-foundation/decisions.md#q4-security-update-capacity)
