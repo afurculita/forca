@@ -111,3 +111,30 @@ details summary { cursor: pointer; font-weight: 700; }
 .workshop-task-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 650; }
 .workshop-task-status { color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-variant-numeric: tabular-nums; text-transform: capitalize; }
 .workshop-task.is-done .workshop-task-title { color: var(--muted); text-decoration: line-through; }
+
+.thread-card { gap: 10px; }
+.thread-messages { display: grid; gap: 8px; max-height: 360px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.thread-message { display: grid; gap: 4px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.thread-message.user { background: color-mix(in srgb, var(--status-ground) 55%, transparent); }
+.thread-message.receipt { border-style: dashed; background: color-mix(in srgb, var(--review) 50%, transparent); }
+.thread-message[data-status="failed"], .thread-message[data-status="interrupted"] { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.thread-meta, .thread-sources, .thread-state { margin: 0; color: var(--muted); font-size: 11px; }
+.thread-state { color: var(--danger); }
+.thread-text { margin: 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.thread-review { display: grid; gap: 8px; padding: 12px 10px; border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--review) 42%, transparent); }
+.thread-review h3 { margin: 0; font-size: 14px; }
+.thread-review-title { margin: 0; font-weight: 650; }
+.thread-review-body { margin: 0; max-height: 160px; overflow: auto; font-size: 12px; white-space: pre-wrap; }
+.consent-context { margin: 0; padding-left: 18px; font-size: 12px; }
+.thread-composer { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.context-heading { display: flex; justify-content: space-between; font-size: 12px; font-weight: 650; }
+.context-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.context-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 4px 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; overflow: hidden; }
+.chip-remove { min-height: 20px; width: 20px; padding: 0; border: 0; background: transparent; font-size: 13px; }
+.context-picker summary { cursor: pointer; font-size: 12px; color: var(--accent); }
+.tier-indicator { margin: 0; padding: 6px 9px; border-radius: 8px; font-size: 12px; border: 1px solid var(--line); }
+.tier-indicator[data-state="local"] { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, var(--line)); }
+.tier-indicator[data-state="ask"] { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, var(--line)); }
+.tier-indicator[data-state="remembered"] { color: var(--accent-ink); background: var(--warning); border-color: var(--warning); font-weight: 650; }
+.tier-indicator[data-state="local-unavailable"], .tier-indicator[data-state="unavailable"] { color: var(--danger); }
+.consent-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 5px 5px 10px; border: 1px solid var(--warning); border-radius: 999px; color: var(--warning); font-size: 11px; font-weight: 650; }

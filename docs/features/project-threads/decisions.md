@@ -68,3 +68,47 @@ are answering locally while context egresses to a provider.
 
 **Evidence basis**: the charter's in-scope "remembered-consent indicator" and
 ADR-0024's tiered-authority model.
+
+## 2026-09-23 — Base-slice implementation choices
+
+**Decision**: The base Thread slice resolves open questions Q1–Q5 as follows.
+
+- **Q1 — consent lifetime**: time only. "Send once" covers exactly one message;
+  "remember" lasts 7 days per Project + provider, revocable from the composer
+  chip. No count-based expiry.
+- **Q2 — re-entry summary**: computed locally from the record (message count,
+  last question, last time). It never calls a model, so it is never an unpriced
+  Tier-1 action.
+- **Q3 — default retrieval**: none. A message carries only the Resources and
+  accepted memories the person ticked; an empty selection is shown as empty.
+- **Q4 — no local model**: Tier 0 is unavailable and says so. It is never
+  upgraded to a provider. Locality is decided by the Runtime from the
+  connection: only an Ollama daemon on loopback serving a non-`:cloud` model is
+  local. Ollama `:cloud` models are egress even on localhost.
+- **Q5 — MCP connectors**: not in this slice (see below).
+
+**Also decided**:
+
+- Tier 2 in this slice is the ADR-0018 memory path: "Save as memory" creates a
+  Runtime-held Draft Change Set; only `knowledge.commit` with the exact
+  `memory.propose` Grant writes Project Knowledge and appends a Thread receipt.
+- A Tier-1 send also carries up to 20 earlier Thread turns; the confirmation
+  names that count alongside the exact sources.
+- The egress audit event is written before the provider call, so a crash
+  mid-call still leaves evidence that data left the device.
+- Cloud providers are declared by the person in `<data dir>/providers.json`
+  (`openai_compatible` or `ollama`); API keys come from a named environment
+  variable and are never stored in a Project.
+
+**Reason**: Each choice is the conservative reading of the charter's acceptance
+criteria and the notes in open-questions.md.
+
+**Deferred, not dropped**: MCP connectors as Tier-2 capabilities (Binding Use
+Grant), the HUD surface (extension-hud charter), and stage 2 provisional page
+Threads. The charter's launch-bundle statement still requires connectors before
+Threads can be called launch-complete.
+
+**Evidence basis**: packages/runtime-core/test/thread-service.test.mjs (16
+Runtime-boundary tests, no UI), apps/extension/test/sidepanel-threads.test.mjs
+(5 rendered scenarios over a real Runtime), apps/runtime/scripts/selftest.mjs
+(tier checks over real Native Messaging framing), and a real gemma4 run.

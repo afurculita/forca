@@ -1,14 +1,20 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { createRequest } from "../../../packages/protocol/src/runtime-protocol.js";
 
 const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dunton-native-host-"));
 const hostPath = path.resolve(import.meta.dirname, "../bin/dunton-runtime-host.mjs");
+// Project Threads: a declared cloud connection, and a local Ollama URL that
+// nothing listens on, so the tier checks below never depend on a real model.
+await writeFile(path.join(dataDirectory, "providers.json"), JSON.stringify({
+  providers: [{ id: "selftest-cloud", label: "Selftest cloud", kind: "openai_compatible", baseUrl: "http://127.0.0.1:9/v1", model: "none" }]
+}));
 const child = spawn(process.execPath, [hostPath], {
-  env: { ...process.env, DUNTON_DATA_DIR: dataDirectory },
+  env: { ...process.env, DUNTON_DATA_DIR: dataDirectory, DUNTON_OLLAMA_URL: "http://127.0.0.1:9", DUNTON_LOCAL_MODEL: "" },
   stdio: ["pipe", "pipe", "pipe"]
 });
 const session = createSession(child);
@@ -42,6 +48,37 @@ assert.equal(reset.data.reset, true);
 const after = await session.send(createRequest("views.get_binding", { windowRef: "42" }));
 assert.equal(after.ok, true);
 assert.equal(after.data.binding, null);
+
+// @story dunton/project-threads — tier enforcement over the real host process.
+const { data: { providers } } = await session.send(createRequest("providers.list"));
+const localProvider = providers.find((provider) => provider.providerId === "ollama-local");
+const cloudProvider = providers.find((provider) => provider.providerId === "selftest-cloud");
+assert.equal(localProvider.tier, 0);
+assert.equal(localProvider.available, false);
+assert.equal(cloudProvider.tier, 1);
+
+const thread = await session.send(createRequest("threads.create", { projectId }));
+assert.equal(thread.ok, true, JSON.stringify(thread.error ?? null));
+const threadId = thread.data.thread.threadId;
+const opened = await session.send(createRequest("threads.get", { projectId, threadId }));
+assert.equal(opened.data.messages.length, 0);
+
+const threadSend = (overrides) => session.send(createRequest("threads.send", {
+  projectId,
+  threadId,
+  clientMessageId: randomUUID(),
+  text: "Selftest question",
+  context: { resourceIds: [], knowledgeIds: [] },
+  ...overrides
+}));
+const mislabelled = await threadSend({ providerId: "selftest-cloud", tier: 0 });
+assert.equal(mislabelled.error?.code, "tier_mismatch");
+const unconsented = await threadSend({ providerId: "selftest-cloud", tier: 1 });
+assert.equal(unconsented.error?.code, "consent_required");
+const noLocalModel = await threadSend({ providerId: "ollama-local", tier: 0 });
+assert.equal(noLocalModel.error?.code, "local_model_unavailable");
+const untouched = await session.send(createRequest("threads.get", { projectId, threadId }));
+assert.equal(untouched.data.messages.length, 0, "rejected sends write nothing");
 
 child.stdin.end();
 process.stdout.write("Native Messaging host self-test passed.\n");

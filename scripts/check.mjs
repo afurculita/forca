@@ -23,6 +23,7 @@ for (const file of [
   "service-worker.js",
   "sidepanel.html",
   "sidepanel.js",
+  "threads.js",
   "sidepanel.css",
   "newtab.html",
   "newtab.js",
@@ -40,8 +41,9 @@ assert.equal(extensionProtocol, sharedProtocol, "Run npm run sync:extension afte
 // sidepanel.js and sidepanel.html — and silent deletion of the restore
 // wiring — must fail here cheaply, before the rendered suite runs.
 const sidepanelJs = await readFile(path.join(extensionRoot, "sidepanel.js"), "utf8");
+const threadsJs = await readFile(path.join(extensionRoot, "threads.js"), "utf8");
 const sidepanelHtml = await readFile(path.join(extensionRoot, "sidepanel.html"), "utf8");
-const referencedIds = new Set([...sidepanelJs.matchAll(/element\("([^"]+)"\)/g)].map((match) => match[1]));
+const referencedIds = new Set([...`${sidepanelJs}\n${threadsJs}`.matchAll(/element\("([^"]+)"\)/g)].map((match) => match[1]));
 assert.ok(referencedIds.size > 0, "sidepanel.js must reference its DOM through element(\"…\") ids.");
 for (const id of referencedIds) {
   assert.ok(sidepanelHtml.includes(`id="${id}"`), `sidepanel.js references #${id} but sidepanel.html does not define it.`);
@@ -72,6 +74,7 @@ assert.ok(
 for (const sourceFile of [
   "apps/extension/service-worker.js",
   "apps/extension/sidepanel.js",
+  "apps/extension/threads.js",
   "apps/extension/newtab.js",
   "apps/runtime/bin/dunton-runtime-host.mjs",
   "apps/runtime/scripts/install-native-host.mjs",
@@ -81,6 +84,8 @@ for (const sourceFile of [
   "packages/protocol/src/runtime-protocol.js",
   "packages/project-store/src/portable-project-store.js",
   "packages/runtime-core/src/runtime-service.js",
+  "packages/runtime-core/src/thread-service.js",
+  "packages/runtime-core/src/model-providers.js",
   "packages/workshop-core/src/workshop-blueprint.js"
 ]) {
   const result = spawnSync(process.execPath, ["--check", path.join(repositoryRoot, sourceFile)], { encoding: "utf8" });

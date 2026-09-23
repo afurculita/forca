@@ -6,15 +6,22 @@ import {
   PROTOCOL_VERSION
 } from "../../protocol/src/runtime-protocol.js";
 import { createLocalTrackerDraft } from "../../workshop-core/src/workshop-blueprint.js";
+import { ProviderRegistry } from "./model-providers.js";
+import { ThreadService } from "./thread-service.js";
 
 /**
  * Privileged application service. Surfaces communicate only through the
  * protocol; this service is the eventual home for policy and agent gateways.
  */
 export class RuntimeService {
-  constructor({ projectStore, workshopAuthor = localWorkshopAuthor }) {
+  constructor({ projectStore, workshopAuthor = localWorkshopAuthor, providers, clock }) {
     this.projectStore = projectStore;
     this.workshopAuthor = workshopAuthor;
+    this.threads = new ThreadService({
+      projectStore,
+      providers: providers ?? new ProviderRegistry({ dataDirectory: projectStore.dataDirectory }),
+      clock
+    });
   }
 
   async handle(rawRequest) {
@@ -73,6 +80,28 @@ export class RuntimeService {
         return { task: await this.projectStore.createWorkshopTask(payload) };
       case "workshop.tasks.set_status":
         return { task: await this.projectStore.setWorkshopTaskStatus(payload) };
+      case "providers.list":
+        return { providers: await this.threads.listProviders() };
+      case "threads.list":
+        return { threads: await this.threads.listThreads(payload.projectId) };
+      case "threads.create":
+        return { thread: await this.threads.createThread(payload) };
+      case "threads.get":
+        return await this.threads.getThread(payload);
+      case "threads.send":
+        return await this.threads.send(payload);
+      case "consents.list":
+        return { consents: await this.threads.listConsents(payload.projectId) };
+      case "consents.revoke":
+        return await this.threads.revokeConsent(payload);
+      case "knowledge.list":
+        return { knowledge: await this.threads.listKnowledge(payload.projectId) };
+      case "knowledge.propose":
+        return { change: await this.threads.proposeMemory(payload) };
+      case "knowledge.commit":
+        return await this.threads.commitMemory(payload);
+      case "knowledge.discard":
+        return await this.threads.discardMemory(payload);
       default:
         throw new ProtocolError("unknown_request", "This Runtime request is not supported.");
     }

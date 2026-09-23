@@ -202,8 +202,45 @@ export const REQUEST_TYPES = Object.freeze([
   "workshop.modules.set_state",
   "workshop.tasks.list",
   "workshop.tasks.create",
-  "workshop.tasks.set_status"
+  "workshop.tasks.set_status",
+  "providers.list",
+  "threads.list",
+  "threads.create",
+  "threads.get",
+  "threads.send",
+  "consents.list",
+  "consents.revoke",
+  "knowledge.list",
+  "knowledge.propose",
+  "knowledge.commit",
+  "knowledge.discard"
 ]);
+
+/**
+ * Project Threads (ADR-0024). A send declares the tier the host believes it
+ * is asking for; the Runtime recomputes the tier from the provider's actual
+ * locality and rejects a mismatch, so a mislabelled request never egresses.
+ * Tier 2 is never a send: it is a separate, granted Change Set commit.
+ */
+export const THREAD_TIERS = Object.freeze([0, 1]);
+export const MAX_THREAD_MESSAGE_CHARS = 8_000;
+export const MAX_THREAD_TITLE_CHARS = 200;
+export const MAX_THREAD_CONTEXT_ITEMS = 10;
+export const MAX_KNOWLEDGE_TITLE_CHARS = 200;
+export const MAX_KNOWLEDGE_BODY_CHARS = 8_000;
+
+/**
+ * Tier-1 consent lifetimes (open question Q1, decided 2026-09-23): time only.
+ * "once" covers exactly the message it was given for; "7d" is remembered for
+ * the Project + provider pair until it expires or is revoked.
+ */
+export const CONSENT_REMEMBER_OPTIONS = Object.freeze(["once", "7d"]);
+export const CONSENT_REMEMBER_MS = Object.freeze({ "7d": 7 * 24 * 60 * 60 * 1000 });
+
+/** The exact Grant a Tier-2 memory write must carry (runtime-policy verb). */
+export const MEMORY_GRANT = Object.freeze({ capability: "memory.propose", effect: "knowledge.add" });
+
+const PROVIDER_ID_PATTERN = /^[a-z0-9][a-z0-9_.:-]{0,63}$/;
 
 const REQUEST_TYPE_SET = new Set(REQUEST_TYPES);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -334,9 +371,101 @@ function normalizePayload(type, payload) {
           "Task status"
         )
       };
+    case "providers.list":
+      return {};
+    case "threads.list":
+    case "consents.list":
+    case "knowledge.list":
+      return { projectId: assertUuid(payload.projectId, "projectId") };
+    case "threads.create":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        ...(payload.title === undefined ? {} : { title: assertBoundedString(payload.title, "Thread title", MAX_THREAD_TITLE_CHARS) })
+      };
+    case "threads.get":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        threadId: assertUuid(payload.threadId, "threadId")
+      };
+    case "threads.send":
+      return normalizeThreadSend(payload);
+    case "consents.revoke":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        consentId: assertUuid(payload.consentId, "consentId")
+      };
+    case "knowledge.propose":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        threadId: assertUuid(payload.threadId, "threadId"),
+        messageId: assertUuid(payload.messageId, "messageId"),
+        title: assertBoundedString(payload.title, "Memory title", MAX_KNOWLEDGE_TITLE_CHARS),
+        body: assertBoundedString(payload.body, "Memory text", MAX_KNOWLEDGE_BODY_CHARS)
+      };
+    case "knowledge.commit": {
+      assertPlainObject(payload.grant, "A memory write needs a Run Grant.");
+      assertPlainObject(payload.grant.target, "The Run Grant must name its target.");
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        changeId: assertUuid(payload.changeId, "changeId"),
+        grant: {
+          capability: assertBoundedString(payload.grant.capability, "Grant capability", 64),
+          effect: assertBoundedString(payload.grant.effect, "Grant effect", 64),
+          target: { projectId: assertUuid(payload.grant.target.projectId, "Grant target projectId") }
+        }
+      };
+    }
+    case "knowledge.discard":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        changeId: assertUuid(payload.changeId, "changeId")
+      };
     default:
       throw new ProtocolError("unknown_request", "This Runtime request is not supported.");
   }
+}
+
+function normalizeThreadSend(payload) {
+  if (!THREAD_TIERS.includes(payload.tier)) {
+    throw new ProtocolError("invalid_request", "A Thread message must declare tier 0 or 1.");
+  }
+  const context = payload.context ?? {};
+  assertPlainObject(context, "Thread context must be an object.");
+  const resourceIds = assertUuidList(context.resourceIds ?? [], "resourceIds");
+  const knowledgeIds = assertUuidList(context.knowledgeIds ?? [], "knowledgeIds");
+  if (resourceIds.length + knowledgeIds.length > MAX_THREAD_CONTEXT_ITEMS) {
+    throw new ProtocolError("invalid_request", `Select at most ${MAX_THREAD_CONTEXT_ITEMS} context items per message.`);
+  }
+  let consent;
+  if (payload.consent !== undefined) {
+    assertPlainObject(payload.consent, "Consent must be an object.");
+    const decision = assertEnum(payload.consent.decision, ["allow", "deny"], "Consent decision");
+    consent = decision === "allow"
+      ? { decision, remember: assertEnum(payload.consent.remember, CONSENT_REMEMBER_OPTIONS, "Consent lifetime") }
+      : { decision };
+  }
+  const providerId = assertBoundedString(payload.providerId, "providerId", 64);
+  if (!PROVIDER_ID_PATTERN.test(providerId)) {
+    throw new ProtocolError("invalid_request", "providerId is not a valid provider id.");
+  }
+  return {
+    projectId: assertUuid(payload.projectId, "projectId"),
+    threadId: assertUuid(payload.threadId, "threadId"),
+    clientMessageId: assertUuid(payload.clientMessageId, "clientMessageId"),
+    text: assertBoundedString(payload.text, "Message", MAX_THREAD_MESSAGE_CHARS),
+    providerId,
+    tier: payload.tier,
+    context: { resourceIds, knowledgeIds },
+    ...(consent ? { consent } : {})
+  };
+}
+
+function assertUuidList(value, name) {
+  if (!Array.isArray(value)) {
+    throw new ProtocolError("invalid_request", `${name} must be a list.`);
+  }
+  const ids = value.map((item) => assertUuid(item, name));
+  return [...new Set(ids)];
 }
 
 function normalizeCapturedSource(source) {

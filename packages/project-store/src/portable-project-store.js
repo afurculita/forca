@@ -19,6 +19,7 @@ import {
 
 const WORKSHOP_DRAFT_LIMIT = 12;
 const WORKSHOP_MODULE_LIMIT = 12;
+const PROJECT_RECORD_KINDS = new Set(["consents", "knowledge", "changes"]);
 
 export class ProjectStoreError extends Error {
   constructor(code, message) {
@@ -586,6 +587,72 @@ export class PortableProjectStore {
     return workshopTaskView(task);
   }
 
+  /**
+   * Project Threads persistence (ADR-0024). The store only reads and writes
+   * Project-local records; every tier, consent, and grant decision belongs to
+   * the Runtime's ThreadService. Each file is replaced atomically.
+   */
+  async listThreads(projectId) {
+    await this.readManifest(projectId);
+    const threads = await readNdjson(this.threadIndexPath(projectId));
+    return threads.sort((left, right) => right.updated_at.localeCompare(left.updated_at));
+  }
+
+  async createThread({ projectId, title }) {
+    await this.readManifest(projectId);
+    const now = this.now();
+    const thread = {
+      schema_version: "0.1",
+      thread_id: randomUUID(),
+      project_id: projectId,
+      title: title || "New thread",
+      state: "active",
+      message_count: 0,
+      created_at: now,
+      updated_at: now,
+      extensions: {}
+    };
+    const threads = await readNdjson(this.threadIndexPath(projectId));
+    await writeNdjsonAtomic(this.threadIndexPath(projectId), [...threads, thread]);
+    await this.appendEvent(projectId, {
+      type: "thread.created",
+      actor: { type: "user", id: "local-user" },
+      targets: [{ entity_type: "thread", entity_id: thread.thread_id }],
+      payload: {}
+    });
+    return thread;
+  }
+
+  async getThread(projectId, threadId) {
+    await this.readManifest(projectId);
+    const threads = await readNdjson(this.threadIndexPath(projectId));
+    const thread = threads.find((candidate) => candidate.thread_id === threadId);
+    if (!thread) {
+      throw new ProjectStoreError("thread_not_found", "That Thread is not in this Project.");
+    }
+    return { thread, messages: await readNdjson(this.threadMessagesPath(projectId, threadId)) };
+  }
+
+  /** Replaces a Thread's message log and refreshes its index entry. */
+  async writeThreadMessages(projectId, threadId, messages, { title } = {}) {
+    await writeNdjsonAtomic(this.threadMessagesPath(projectId, threadId), messages);
+    const threads = await readNdjson(this.threadIndexPath(projectId));
+    const now = this.now();
+    const updated = threads.map((thread) => thread.thread_id === threadId
+      ? { ...thread, ...(title ? { title } : {}), message_count: messages.length, updated_at: now }
+      : thread);
+    await writeNdjsonAtomic(this.threadIndexPath(projectId), updated);
+  }
+
+  async readProjectRecords(projectId, kind) {
+    await this.readManifest(projectId);
+    return readNdjson(this.recordPath(projectId, kind));
+  }
+
+  async writeProjectRecords(projectId, kind, records) {
+    await writeNdjsonAtomic(this.recordPath(projectId, kind), records);
+  }
+
   async appendEvent(projectId, event) {
     const timestamp = this.now();
     const record = {
@@ -640,6 +707,21 @@ export class PortableProjectStore {
 
   eventPath(projectId) {
     return path.join(this.projectDirectory(projectId), ".dunton", "events.ndjson");
+  }
+
+  threadIndexPath(projectId) {
+    return path.join(this.projectDirectory(projectId), ".dunton", "threads.ndjson");
+  }
+
+  threadMessagesPath(projectId, threadId) {
+    return path.join(this.projectDirectory(projectId), ".dunton", "threads", `${threadId}.ndjson`);
+  }
+
+  recordPath(projectId, kind) {
+    if (!PROJECT_RECORD_KINDS.has(kind)) {
+      throw new ProjectStoreError("invalid_record_kind", "That Project record kind is not supported.");
+    }
+    return path.join(this.projectDirectory(projectId), ".dunton", `${kind}.ndjson`);
   }
 
   projectDirectory(projectId) {

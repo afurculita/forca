@@ -69,6 +69,70 @@
         <p class="privacy-note">Capture is explicit. Dunton does not read cookies, history, passwords, or form values.</p>
       </section>
 
+      <section id="thread-card" class="card thread-card" hidden aria-labelledby="thread-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PROJECT THREAD</p>
+            <h2 id="thread-heading">Ask about this Project</h2>
+          </div>
+          <button id="thread-new-button" class="quiet-action compact-action" type="button">New thread</button>
+        </div>
+        <label id="thread-select-label" for="thread-select" hidden>Thread</label>
+        <select id="thread-select" hidden></select>
+        <p id="thread-reentry" class="hint"></p>
+        <ol id="thread-messages" class="thread-messages" aria-live="polite"></ol>
+        <p id="thread-empty" class="hint">No messages yet. Pick the sources the model may see, then ask.</p>
+
+        <section id="memory-preview" class="thread-review" hidden aria-labelledby="memory-preview-heading">
+          <p class="eyebrow">REVIEW CHANGE · TIER 2</p>
+          <h3 id="memory-preview-heading">Save as Project memory</h3>
+          <p id="memory-preview-title" class="thread-review-title"></p>
+          <p id="memory-preview-body" class="thread-review-body"></p>
+          <p id="memory-grant" class="hint"></p>
+          <div class="action-stack">
+            <button id="memory-commit-button" class="primary-action" type="button">Grant and save</button>
+            <button id="memory-discard-button" class="quiet-action" type="button">Discard</button>
+          </div>
+        </section>
+
+        <section id="consent-confirm" class="thread-review" hidden role="alertdialog" aria-labelledby="consent-confirm-heading">
+          <p class="eyebrow">LEAVES THIS DEVICE · TIER 1</p>
+          <h3 id="consent-confirm-heading"></h3>
+          <p id="consent-confirm-detail" class="hint"></p>
+          <ul id="consent-confirm-context" class="consent-context"></ul>
+          <div class="action-stack">
+            <button id="consent-once-button" class="primary-action" type="button">Send once</button>
+            <button id="consent-remember-button" class="quiet-action" type="button">Send, and allow this provider here for 7 days</button>
+            <button id="consent-deny-button" class="quiet-action" type="button">Don't send</button>
+          </div>
+        </section>
+
+        <form id="thread-form" class="thread-composer">
+          <div class="context-heading">
+            <span>Context</span>
+            <span id="context-count" class="hint"></span>
+          </div>
+          <div id="context-chips" class="context-chips"></div>
+          <p id="context-empty" class="hint">No sources selected. The model sees only this conversation.</p>
+          <details class="context-picker">
+            <summary>Choose sources</summary>
+            <div id="context-options" class="tab-list"></div>
+            <p id="context-none" class="hint">Capture a page or save a memory to use it here.</p>
+          </details>
+          <label for="thread-provider">Model</label>
+          <select id="thread-provider"></select>
+          <p id="tier-indicator" class="tier-indicator" data-state="local"></p>
+          <div id="consent-chip" class="consent-chip" hidden>
+            <span id="consent-chip-label"></span>
+            <button id="consent-revoke-button" class="compact-action" type="button">Revoke</button>
+          </div>
+          <label for="thread-input" class="sr-only">Message</label>
+          <textarea id="thread-input" maxlength="8000" required placeholder="Ask about the selected sources…"></textarea>
+          <button id="thread-send-button" class="primary-action" type="submit">Ask locally</button>
+          <p id="thread-status" class="hint" aria-live="polite"></p>
+        </form>
+      </section>
+
       <section id="workshop-card" class="card workshop-card" hidden aria-labelledby="workshop-heading">
         <div class="section-heading">
           <div>

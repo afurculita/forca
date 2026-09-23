@@ -1,4 +1,5 @@
 import { evaluateCaptureUrl } from "./vendor/runtime-protocol.js";
+import { createThreadsPanel } from "./threads.js";
 
 const state = {
   runtimeReady: false,
@@ -28,6 +29,7 @@ const restorePicker = element("restore-picker");
 const notice = element("notice");
 const runtimeDetails = element("runtime-details");
 const runtimeDetailMessage = element("runtime-detail-message");
+const threads = createThreadsPanel({ element, runtime, setNotice, clearNotice });
 
 element("refresh-button").addEventListener("click", () => refresh());
 bindButton.addEventListener("click", () => bindSelectedProject());
@@ -469,6 +471,7 @@ async function loadBoundProject(projectId) {
     state.workshop = emptyWorkshop();
     projectCard.hidden = true;
     element("workshop-card").hidden = true;
+    threads.clear();
     element("window-binding").textContent = "Choose a Project to make this window's work durable.";
     closeRestorePicker();
     return;
@@ -487,6 +490,7 @@ async function loadBoundProject(projectId) {
   element("project-reentry").textContent = `${project.reentry.workingResourceCount} working resource${project.reentry.workingResourceCount === 1 ? "" : "s"} · ${project.reentry.nextAction}`;
   element("window-binding").textContent = `This window is using “${project.name}” on this device.`;
   renderWorkshop();
+  await threads.load(project);
 }
 
 function renderWorkshop() {
