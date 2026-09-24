@@ -5,9 +5,9 @@ lane: full
 status: code-complete
 phase: L3.commit
 next: ~
-blocked-by: ~
+blocked-by: disk — 14 GiB free on the Data volume; a Helium build needs ~80–100 GiB
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-08-31T17:37:34Z
+updated: 2026-09-24T20:15:00Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -93,6 +93,13 @@ evidence. Failed no-switch attempts are diagnostic only.
 - External immutable U1 Run14: `.../u1/run-14` and private `.../u1/run-14-operator-logs`
 
 ## Next action
+
+Upstream is now Helium `0.18.1` / helium-macos `0.18.1.1` (Chromium 154; see
+worklog 2026-09-24). After the founder frees disk, refresh U0 to that pair as
+the charter's measured security-update rehearsal. Issue 02 (U1) stays blocked on
+founder native evidence and must follow the refresh.
+
+## Previous next action (2026-08-31, superseded)
 
 Resume Dunton Browser Foundation work on the proven `0.16.2` base. Do not run
 more baseline attestation unless the upstream pair changes or optional
