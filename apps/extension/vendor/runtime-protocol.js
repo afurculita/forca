@@ -213,7 +213,12 @@ export const REQUEST_TYPES = Object.freeze([
   "knowledge.list",
   "knowledge.propose",
   "knowledge.commit",
-  "knowledge.discard"
+  "knowledge.discard",
+  "connections.list",
+  "connections.bind",
+  "connections.unbind",
+  "connections.run",
+  "connections.decline"
 ]);
 
 /**
@@ -237,10 +242,17 @@ export const MAX_KNOWLEDGE_BODY_CHARS = 8_000;
 export const CONSENT_REMEMBER_OPTIONS = Object.freeze(["once", "7d"]);
 export const CONSENT_REMEMBER_MS = Object.freeze({ "7d": 7 * 24 * 60 * 60 * 1000 });
 
+/**
+ * The exact Run Grant a Tier-2 connector tool call must carry. It is paired
+ * with a Binding Use Grant naming the Project Binding (ADR-0031 P5).
+ */
+export const TOOL_GRANT = Object.freeze({ capability: "connector.tool.call", effect: "tool.call.once" });
+
 /** The exact Grant a Tier-2 memory write must carry (runtime-policy verb). */
 export const MEMORY_GRANT = Object.freeze({ capability: "memory.propose", effect: "knowledge.add" });
 
 const PROVIDER_ID_PATTERN = /^[a-z0-9][a-z0-9_.:-]{0,63}$/;
+const CONNECTION_ID_PATTERN = /^[a-z0-9][a-z0-9_.-]{0,63}$/;
 
 const REQUEST_TYPE_SET = new Set(REQUEST_TYPES);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -415,6 +427,42 @@ function normalizePayload(type, payload) {
         }
       };
     }
+    case "connections.list":
+      return { projectId: assertUuid(payload.projectId, "projectId") };
+    case "connections.bind":
+      return { projectId: assertUuid(payload.projectId, "projectId"), connectionId: assertConnectionId(payload.connectionId) };
+    case "connections.unbind":
+      return { projectId: assertUuid(payload.projectId, "projectId"), bindingId: assertUuid(payload.bindingId, "bindingId") };
+    case "connections.decline":
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        threadId: assertUuid(payload.threadId, "threadId"),
+        messageId: assertUuid(payload.messageId, "messageId"),
+        proposalId: assertUuid(payload.proposalId, "proposalId")
+      };
+    case "connections.run": {
+      assertPlainObject(payload.grant, "A tool call needs a Run Grant and a Binding Use Grant.");
+      assertPlainObject(payload.grant.run, "A tool call needs a Run Grant.");
+      assertPlainObject(payload.grant.run.target, "The Run Grant must name its target.");
+      assertPlainObject(payload.grant.bindingUse, "A tool call needs a Binding Use Grant.");
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        threadId: assertUuid(payload.threadId, "threadId"),
+        messageId: assertUuid(payload.messageId, "messageId"),
+        proposalId: assertUuid(payload.proposalId, "proposalId"),
+        grant: {
+          run: {
+            capability: assertBoundedString(payload.grant.run.capability, "Grant capability", 64),
+            effect: assertBoundedString(payload.grant.run.effect, "Grant effect", 64),
+            target: {
+              connectionId: assertConnectionId(payload.grant.run.target.connectionId),
+              tool: assertBoundedString(payload.grant.run.target.tool, "Grant tool", 64)
+            }
+          },
+          bindingUse: { bindingId: assertUuid(payload.grant.bindingUse.bindingId, "bindingId") }
+        }
+      };
+    }
     case "knowledge.discard":
       return {
         projectId: assertUuid(payload.projectId, "projectId"),
@@ -456,8 +504,17 @@ function normalizeThreadSend(payload) {
     providerId,
     tier: payload.tier,
     context: { resourceIds, knowledgeIds },
+    offerTools: payload.offerTools === true,
     ...(consent ? { consent } : {})
   };
+}
+
+function assertConnectionId(value) {
+  const normalized = assertBoundedString(value, "connectionId", 64);
+  if (!CONNECTION_ID_PATTERN.test(normalized)) {
+    throw new ProtocolError("invalid_request", "connectionId is not a valid connection id.");
+  }
+  return normalized;
 }
 
 function assertUuidList(value, name) {

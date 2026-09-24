@@ -15,6 +15,7 @@ import { chromium } from "playwright";
 import { createRequest } from "../vendor/runtime-protocol.js";
 import { PortableProjectStore } from "../../../packages/project-store/src/portable-project-store.js";
 import { RuntimeService } from "../../../packages/runtime-core/src/runtime-service.js";
+import { ConnectionRegistry } from "../../../packages/runtime-core/src/connections.js";
 
 const extensionRoot = path.resolve(import.meta.dirname, "..");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
@@ -29,6 +30,7 @@ function fakeConnection(id, label, locality) {
     status: async () => ({ available: true, model: `${id}-model` }),
     complete: async (input) => {
       calls.push(input);
+      if (input.tools?.length) return { text: "", toolCalls: [{ name: input.tools[0].function.name, arguments: { item: "vinyl" } }] };
       return { text: `${label} answer ${calls.length}` };
     }
   };
@@ -42,7 +44,10 @@ async function createWorld() {
     list: async () => [local, cloud].map((connection) => ({ providerId: connection.id, label: connection.label, model: `${connection.id}-model`, locality: connection.locality(), available: true })),
     get: async (providerId) => [local, cloud].find((connection) => connection.id === providerId)
   };
-  const runtime = new RuntimeService({ projectStore: store, providers });
+  const connections = new ConnectionRegistry({
+    configs: [{ id: "prices", label: "Price list", kind: "mcp_stdio", command: process.execPath, args: [path.resolve(extensionRoot, "../../packages/runtime-core/test/fixtures/price-mcp-server.mjs")] }]
+  });
+  const runtime = new RuntimeService({ projectStore: store, providers, connections });
   const project = await store.createProject({ name: "Flooring", objective: "Choose a kitchen floor.", mode: "project" });
   await store.captureResources({
     projectId: project.projectId,
@@ -162,6 +167,28 @@ const scenarios = [
       assert.equal((await world.store.readProjectRecords(world.projectId, "knowledge")).length, 1);
       await page.click(".context-picker summary");
       assert.equal(await page.locator('#context-options input[name="context-knowledge"]').count(), 1, "the memory is now selectable context");
+    }
+  },
+  {
+    name: "Tier 2 connector: turning on a Connection, offering its tools, and granting one call leaves a receipt with the result",
+    run: async (page) => {
+      assert.ok(!(await visible(page, "#tool-offer")), "no tool offer before a Connection is on");
+      await page.click("summary:has-text('Connections')");
+      assert.match(await page.locator("#connection-list").textContent(), /Price list · off/);
+      await page.click('#connection-list button[data-connection="prices"]');
+      await page.waitForSelector("#tool-offer:not([hidden])");
+      assert.match(await page.locator("#connection-list").textContent(), /tools: lookup_price/);
+      await page.check("#tool-offer-input");
+      await page.fill("#thread-input", "Price of vinyl?");
+      await page.click("#thread-send-button");
+      await waitForMessages(page, 2);
+      assert.match(await page.locator(".tool-proposal").textContent(), /Price list · lookup_price · proposed/);
+      assert.match(await page.locator(".tool-arguments").textContent(), /"item": "vinyl"/);
+      await page.click('.tool-proposal button[data-decision="run"]');
+      await waitForMessages(page, 3);
+      assert.match(await page.locator(".thread-message.receipt").textContent(), /Receipt · Tier 2 · connector\.tool\.call/);
+      assert.match(await page.locator(".tool-result").textContent(), /vinyl: 42 EUR/);
+      assert.equal(await page.locator('.tool-proposal button[data-decision="run"]').count(), 0, "a ran proposal offers no second run");
     }
   }
 ];

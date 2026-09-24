@@ -19,6 +19,7 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
     providerId: null,
     consents: [],
     knowledge: [],
+    connections: [],
     selection: { resourceIds: new Set(), knowledgeIds: new Set() },
     pendingSend: null,
     change: null,
@@ -50,8 +51,14 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
   element("consent-deny-button").addEventListener("click", () => confirmConsent({ decision: "deny" }));
   element("consent-revoke-button").addEventListener("click", () => revokeConsent());
   messageList.addEventListener("click", (event) => {
-    const button = event.target.closest?.("button[data-memory-from]");
-    if (button) proposeMemory(button.dataset.memoryFrom);
+    const memory = event.target.closest?.("button[data-memory-from]");
+    if (memory) proposeMemory(memory.dataset.memoryFrom);
+    const tool = event.target.closest?.("button[data-proposal]");
+    if (tool) decideTool(tool.dataset.message, tool.dataset.proposal, tool.dataset.decision);
+  });
+  element("connection-list").addEventListener("click", (event) => {
+    const button = event.target.closest?.("button[data-connection]");
+    if (button) toggleBinding(button.dataset.connection, button.dataset.binding);
   });
   element("memory-commit-button").addEventListener("click", () => commitMemory());
   element("memory-discard-button").addEventListener("click", () => discardMemory());
@@ -74,7 +81,8 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
         runtime("threads.list", { projectId }),
         runtime("providers.list"),
         runtime("consents.list", { projectId }),
-        runtime("knowledge.list", { projectId })
+        runtime("knowledge.list", { projectId }),
+        runtime("connections.list", { projectId })
       ]);
     } catch (error) {
       // A Thread failure stays inside the Thread card; the Project surface
@@ -83,7 +91,8 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
       return;
     }
     if (state.project?.projectId !== projectId) return;
-    const [{ threads }, { providers }, { consents }, { knowledge }] = records;
+    const [{ threads }, { providers }, { consents }, { knowledge }, { connections }] = records;
+    state.connections = connections;
     element("thread-status").textContent = "";
     state.threads = threads;
     state.providers = providers;
@@ -145,7 +154,8 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
       text,
       providerId: provider.providerId,
       tier: provider.tier,
-      context: selectedContext()
+      context: selectedContext(),
+      offerTools: !element("tool-offer").hidden && element("tool-offer-input").checked
     };
     if (provider.tier === 1 && !rememberedConsent(provider.providerId)) {
       showConsentConfirm(provider);
@@ -210,6 +220,7 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
     element("consent-confirm-detail").textContent =
       `This leaves your device. ${provider.label}${provider.model ? ` (${provider.model})` : ""} receives your message` +
       `${earlier ? `, ${Math.min(earlier, 20)} earlier message${earlier === 1 ? "" : "s"} in this Thread` : ""}` +
+      `${state.pendingSend?.offerTools ? `, descriptions of tools from ${boundConnections().map((connection) => connection.label).join(", ")}` : ""}` +
       `${context.resourceIds.length + context.knowledgeIds.length ? ", and only these sources:" : ", and no sources."}`;
     const list = element("consent-confirm-context");
     list.replaceChildren(...contextItems(context).map((item) => {
@@ -272,6 +283,33 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
     });
   }
 
+  async function decideTool(messageId, proposalId, decision) {
+    const message = state.detail?.messages.find((candidate) => candidate.messageId === messageId);
+    const proposal = message?.toolProposals?.find((candidate) => candidate.proposalId === proposalId);
+    if (!proposal) return;
+    await guarded(async () => {
+      const base = { projectId: state.project.projectId, threadId: state.threadId, messageId, proposalId };
+      state.detail = decision === "run"
+        ? await runtime("connections.run", { ...base, grant: proposal.grant })
+        : await runtime("connections.decline", base);
+      render();
+    });
+  }
+
+  async function toggleBinding(connectionId, bindingId) {
+    await guarded(async () => {
+      const projectId = state.project.projectId;
+      if (bindingId) await runtime("connections.unbind", { projectId, bindingId });
+      else await runtime("connections.bind", { projectId, connectionId });
+      state.connections = (await runtime("connections.list", { projectId })).connections;
+      render();
+    });
+  }
+
+  function boundConnections() {
+    return state.connections.filter((connection) => connection.bound);
+  }
+
   async function refreshSideRecords() {
     const projectId = state.project.projectId;
     const [{ threads }, { consents }, { knowledge }] = await Promise.all([
@@ -305,8 +343,39 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
     renderMessages();
     renderContext();
     renderProviders();
+    renderConnections();
     renderTier();
     renderMemoryPreview();
+  }
+
+  function renderConnections() {
+    const list = element("connection-list");
+    list.replaceChildren(...state.connections.map((connection) => {
+      const row = document.createElement("div");
+      row.className = "connection-row";
+      const text = document.createElement("span");
+      text.textContent = connection.bound
+        ? `${connection.label} · on for this Project`
+        : `${connection.label} · off (runs ${connection.command} when turned on)`;
+      if (connection.bound) {
+        const tools = document.createElement("span");
+        tools.className = "connection-tools";
+        tools.textContent = ` — tools: ${connection.tools.map((tool) => tool.name).join(", ") || "none"}`;
+        text.append(tools);
+      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "compact-action";
+      button.dataset.connection = connection.connectionId;
+      if (connection.bound) button.dataset.binding = connection.bindingId;
+      button.textContent = connection.bound ? "Turn off" : "Turn on";
+      row.append(text, button);
+      return row;
+    }));
+    element("connection-none").hidden = state.connections.length > 0;
+    const bound = boundConnections();
+    element("tool-offer").hidden = bound.length === 0;
+    element("tool-offer-names").textContent = bound.map((connection) => connection.label).join(", ");
   }
 
   function renderThreadSelect() {
@@ -337,8 +406,16 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
       label.textContent = `Receipt · Tier 2 · ${message.receipt.capability}`;
       const body = document.createElement("p");
       body.className = "thread-text";
-      body.textContent = `${message.receipt.effect} in ${message.receipt.target}.`;
+      body.textContent = message.receipt.kind === "tool"
+        ? `${message.receipt.target}: ${message.receipt.effect}.`
+        : `${message.receipt.effect} in ${message.receipt.target}.`;
       item.append(label, body);
+      if (message.receipt.kind === "tool") {
+        const result = document.createElement("pre");
+        result.className = "tool-result";
+        result.textContent = message.receipt.resultText;
+        item.append(result);
+      }
       return item;
     }
     const meta = document.createElement("p");
@@ -365,6 +442,9 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
         item.append(status);
       }
     }
+    for (const proposal of message.toolProposals ?? []) {
+      item.append(renderProposal(message, proposal));
+    }
     if (message.role === "assistant" && message.status === "complete") {
       const save = document.createElement("button");
       save.type = "button";
@@ -374,6 +454,35 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
       item.append(save);
     }
     return item;
+  }
+
+  function renderProposal(message, proposal) {
+    const box = document.createElement("div");
+    box.className = "tool-proposal";
+    box.dataset.status = proposal.status;
+    const title = document.createElement("p");
+    title.className = "thread-meta";
+    title.textContent = `Proposed tool · Tier 2 · ${proposal.connectionLabel} · ${proposal.tool} · ${proposal.status}`;
+    const args = document.createElement("pre");
+    args.className = "tool-arguments";
+    args.textContent = JSON.stringify(proposal.arguments, null, 2);
+    box.append(title, args);
+    if (proposal.status === "proposed") {
+      const actions = document.createElement("div");
+      actions.className = "tool-actions";
+      for (const [decision, label, className] of [["run", "Grant and run once", "primary-action compact-action"], ["decline", "Decline", "quiet-action compact-action"]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = className;
+        button.dataset.message = message.messageId;
+        button.dataset.proposal = proposal.proposalId;
+        button.dataset.decision = decision;
+        button.textContent = label;
+        actions.append(button);
+      }
+      box.append(actions);
+    }
+    return box;
   }
 
   function renderContext() {

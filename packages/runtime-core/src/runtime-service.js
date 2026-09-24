@@ -6,6 +6,7 @@ import {
   PROTOCOL_VERSION
 } from "../../protocol/src/runtime-protocol.js";
 import { createLocalTrackerDraft } from "../../workshop-core/src/workshop-blueprint.js";
+import { ConnectionRegistry } from "./connections.js";
 import { ProviderRegistry } from "./model-providers.js";
 import { ThreadService } from "./thread-service.js";
 
@@ -14,12 +15,13 @@ import { ThreadService } from "./thread-service.js";
  * protocol; this service is the eventual home for policy and agent gateways.
  */
 export class RuntimeService {
-  constructor({ projectStore, workshopAuthor = localWorkshopAuthor, providers, clock }) {
+  constructor({ projectStore, workshopAuthor = localWorkshopAuthor, providers, connections, clock }) {
     this.projectStore = projectStore;
     this.workshopAuthor = workshopAuthor;
     this.threads = new ThreadService({
       projectStore,
       providers: providers ?? new ProviderRegistry({ dataDirectory: projectStore.dataDirectory }),
+      connections: connections ?? new ConnectionRegistry({ dataDirectory: projectStore.dataDirectory }),
       clock
     });
   }
@@ -102,6 +104,16 @@ export class RuntimeService {
         return await this.threads.commitMemory(payload);
       case "knowledge.discard":
         return await this.threads.discardMemory(payload);
+      case "connections.list":
+        return { connections: await this.threads.listConnections(payload.projectId) };
+      case "connections.bind":
+        return await this.threads.bindConnection(payload);
+      case "connections.unbind":
+        return await this.threads.unbindConnection(payload);
+      case "connections.run":
+        return await this.threads.runTool(payload);
+      case "connections.decline":
+        return await this.threads.declineTool(payload);
       default:
         throw new ProtocolError("unknown_request", "This Runtime request is not supported.");
     }

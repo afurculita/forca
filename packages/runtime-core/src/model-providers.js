@@ -160,16 +160,16 @@ class OllamaConnection {
       : { available: false, model: null, reason: "No local chat model is installed in Ollama." };
   }
 
-  async complete({ messages, model }) {
+  async complete({ messages, model, tools }) {
     const response = await this.fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ model, messages, stream: false }),
+      body: JSON.stringify({ model, messages, stream: false, ...(tools?.length ? { tools } : {}) }),
       signal: AbortSignal.timeout(COMPLETION_TIMEOUT_MS)
     });
     if (!response.ok) throw new Error(`Ollama answered HTTP ${response.status}.`);
     const data = await response.json();
-    return { text: stripThinking(data?.message?.content ?? "") };
+    return { text: stripThinking(data?.message?.content ?? ""), toolCalls: readToolCalls(data?.message?.tool_calls) };
   }
 }
 
@@ -196,20 +196,41 @@ class OpenAiCompatibleConnection {
     return { available: true, model: this.model };
   }
 
-  async complete({ messages, model }) {
+  async complete({ messages, model, tools }) {
     const response = await this.fetch(`${this.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
         ...(this.apiKey ? { authorization: `Bearer ${this.apiKey}` } : {})
       },
-      body: JSON.stringify({ model, messages }),
+      body: JSON.stringify({ model, messages, ...(tools?.length ? { tools } : {}) }),
       signal: AbortSignal.timeout(COMPLETION_TIMEOUT_MS)
     });
     if (!response.ok) throw new Error(`${this.label} answered HTTP ${response.status}.`);
     const data = await response.json();
-    return { text: stripThinking(data?.choices?.[0]?.message?.content ?? "") };
+    const message = data?.choices?.[0]?.message;
+    return { text: stripThinking(message?.content ?? ""), toolCalls: readToolCalls(message?.tool_calls) };
   }
+}
+
+/**
+ * Normalises provider tool calls to `{ name, arguments }`. These are only
+ * proposals: nothing runs until the person grants each one.
+ */
+function readToolCalls(calls) {
+  if (!Array.isArray(calls)) return [];
+  return calls.slice(0, 4).map((call) => {
+    const fn = call?.function ?? {};
+    let args = fn.arguments ?? {};
+    if (typeof args === "string") {
+      try {
+        args = JSON.parse(args);
+      } catch {
+        args = {};
+      }
+    }
+    return { name: typeof fn.name === "string" ? fn.name : "", arguments: args && typeof args === "object" && !Array.isArray(args) ? args : {} };
+  }).filter((call) => call.name);
 }
 
 function isChatModel(model) {

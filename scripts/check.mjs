@@ -86,6 +86,7 @@ for (const sourceFile of [
   "packages/runtime-core/src/runtime-service.js",
   "packages/runtime-core/src/thread-service.js",
   "packages/runtime-core/src/model-providers.js",
+  "packages/runtime-core/src/connections.js",
   "packages/workshop-core/src/workshop-blueprint.js"
 ]) {
   const result = spawnSync(process.execPath, ["--check", path.join(repositoryRoot, sourceFile)], { encoding: "utf8" });
