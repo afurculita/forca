@@ -181,7 +181,8 @@ test("a missing local model makes Tier 0 unavailable instead of upgrading it to 
 });
 
 test("restart is safe: a retried send with the same client id repeats no model call or egress", async () => {
-  const ctx = await setup();
+  let now = new Date("2026-09-23T10:00:00Z");
+  const ctx = await setup({ clock: () => now });
   const clientMessageId = randomUUID();
   // The first Runtime process sends, then dies before the model answers.
   let startCall;
@@ -195,7 +196,7 @@ test("restart is safe: a retried send with the same client id repeats no model c
       return new Promise(() => undefined);
     }
   });
-  const crashed = new RuntimeService({ projectStore: ctx.store, providers: fakeProviders([ctx.local, hanging]) });
+  const crashed = new RuntimeService({ projectStore: ctx.store, providers: fakeProviders([ctx.local, hanging]), clock: () => now });
   crashed.handle(createRequest("threads.send", {
     projectId: ctx.projectId,
     threadId: ctx.threadId,
@@ -216,7 +217,9 @@ test("restart is safe: a retried send with the same client id repeats no model c
   assert.equal((await ctx.store.readProjectRecords(ctx.projectId, "consents")).length, 1);
   assert.equal((await events(ctx)).filter((event) => event.type === "egress.sent").length, 1);
 
-  // The next real message settles the orphan as interrupted, not retried.
+  // Once the orphan is older than any live call, the next message settles it
+  // as interrupted — it is never retried.
+  now = new Date("2026-09-23T10:06:00Z");
   const next = await send(ctx);
   assert.equal(next.data.messages[0].status, "interrupted");
 });
@@ -337,4 +340,39 @@ test("a source cannot close its own data block to speak as the person", async ()
   await send(ctx, { context: { resourceIds: [hostile], knowledgeIds: [] } });
   const prompt = ctx.local.calls[0].messages.at(-1).content;
   assert.equal(prompt.match(/SOURCE DATA>>>/g).length, 1, "only the Runtime's own closing delimiter remains");
+});
+
+test("concurrent Runtime processes never overwrite each other's Thread messages", async () => {
+  const ctx = await setup();
+  const slowLocal = fakeConnection({
+    id: "local",
+    label: "Local",
+    locality: "local",
+    complete: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return { text: "slow answer" };
+    }
+  });
+  const processes = [0, 1, 2].map(() => new RuntimeService({ projectStore: new PortableProjectStore({ dataDirectory: ctx.dataDirectory }), providers: fakeProviders([slowLocal, ctx.cloud]) }));
+  const results = await Promise.all(processes.map((runtime, index) => runtime.handle(createRequest("threads.send", {
+    projectId: ctx.projectId,
+    threadId: ctx.threadId,
+    clientMessageId: randomUUID(),
+    text: `question ${index}`,
+    providerId: "local",
+    tier: 0,
+    context: { resourceIds: [], knowledgeIds: [] }
+  }))));
+  assert.ok(results.every((result) => result.ok), JSON.stringify(results.map((result) => result.error)));
+  const thread = await ctx.call("threads.get", { projectId: ctx.projectId, threadId: ctx.threadId });
+  assert.equal(thread.data.messages.length, 6, "three questions and three answers all survive");
+  assert.ok(thread.data.messages.every((message) => message.status === "complete"));
+});
+
+test("a lock left by a dead process is broken instead of blocking the Project", async () => {
+  const ctx = await setup();
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(path.join(ctx.store.projectDirectory(ctx.projectId), ".dunton", "write.lock"), JSON.stringify({ pid: 999_999, at: Date.now() }));
+  const response = await send(ctx);
+  assert.equal(response.ok, true, JSON.stringify(response.error));
 });

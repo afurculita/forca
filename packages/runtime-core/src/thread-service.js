@@ -11,6 +11,9 @@ const HISTORY_MESSAGE_LIMIT = 20;
 const MAX_ANSWER_CHARS = 16_000;
 const TITLE_FROM_MESSAGE_CHARS = 60;
 const DEFAULT_THREAD_TITLE = "New thread";
+// A pending message older than this has no live call behind it (the provider
+// timeout is 180 s), so it is settled as interrupted rather than retried.
+const PENDING_ORPHAN_MS = 5 * 60 * 1000;
 
 const SYSTEM_PROMPT = [
   "You are the assistant inside one Dunton Project Thread.",
@@ -134,14 +137,20 @@ export class ThreadService {
       created_at: now
     };
 
-    // An earlier message still pending has no running call behind it any
-    // more: record it as interrupted rather than retrying it.
-    const settled = messages.map((message) => message.status === "pending" ? { ...message, status: "interrupted" } : message);
-    const title = thread.message_count === 0 && thread.title === DEFAULT_THREAD_TITLE ? titleFrom(text) : undefined;
-
     // Persist before egress: a crash after this point leaves an interrupted
-    // message, and the retry above returns it instead of sending again.
-    await this.store.writeThreadMessages(projectId, threadId, [...settled, userMessage], { title });
+    // message, and a retry returns it instead of sending again. The duplicate
+    // check is repeated under the lock so two racing retries cannot both send.
+    const orphanBefore = new Date(this.clock().getTime() - PENDING_ORPHAN_MS).toISOString();
+    let raced = false;
+    const written = await this.store.updateThreadMessages(projectId, threadId, (current) => {
+      if (current.some((message) => message.role === "user" && message.client_message_id === clientMessageId)) {
+        raced = true;
+        return null;
+      }
+      const settled = current.map((message) => message.status === "pending" && message.created_at < orphanBefore ? { ...message, status: "interrupted" } : message);
+      return [...settled, userMessage];
+    }, { retitle: (current) => current.message_count === 0 && current.title === DEFAULT_THREAD_TITLE ? titleFrom(text) : undefined });
+    if (raced) return { ...threadDetail(thread, written), replayed: true };
     // The egress audit is written before the call, so a crash mid-call
     // still leaves evidence that data left the device.
     if (actualTier === 1) await this.recordEgress(projectId, threadId, userMessage, consentRecord, "sent");
@@ -154,7 +163,7 @@ export class ThreadService {
       });
     } catch (error) {
       const failed = { ...userMessage, status: "failed", error: String(error?.message || "The model did not answer.").slice(0, 500) };
-      await this.store.writeThreadMessages(projectId, threadId, [...settled, failed]);
+      await this.store.updateThreadMessages(projectId, threadId, (current) => current.map((message) => message.message_id === userMessage.message_id ? failed : message));
       const detail = await this.store.getThread(projectId, threadId);
       return { ...threadDetail(detail.thread, detail.messages), failed: true };
     }
@@ -172,7 +181,10 @@ export class ThreadService {
       status: "complete",
       created_at: this.now()
     };
-    await this.store.writeThreadMessages(projectId, threadId, [...settled, { ...userMessage, status: "complete" }, assistantMessage]);
+    await this.store.updateThreadMessages(projectId, threadId, (current) => [
+      ...current.map((message) => message.message_id === userMessage.message_id ? { ...message, status: "complete" } : message),
+      assistantMessage
+    ]);
 
     const detail = await this.store.getThread(projectId, threadId);
     return threadDetail(detail.thread, detail.messages);
@@ -195,7 +207,6 @@ export class ThreadService {
   }
 
   async decideConsent({ projectId, threadId, connection, consent, selected, historyCount }) {
-    const consents = await this.store.readProjectRecords(projectId, "consents");
     const now = this.now();
     const scope = {
       resource_ids: selected.resources.map((resource) => resource.resource_id),
@@ -215,7 +226,7 @@ export class ThreadService {
     };
 
     if (consent?.decision === "deny") {
-      await this.store.writeProjectRecords(projectId, "consents", [...consents, { ...base, decision: "deny" }]);
+      await this.store.updateProjectRecords(projectId, "consents", (current) => [...current, { ...base, decision: "deny" }]);
       await this.audit(projectId, "consent.denied", threadId, { consent_id: base.consent_id, provider_id: connection.id });
       return { denied: true };
     }
@@ -230,7 +241,7 @@ export class ThreadService {
         uses_remaining: remember === "once" ? 0 : null,
         revoked_at: null
       };
-      await this.store.writeProjectRecords(projectId, "consents", [...consents, record]);
+      await this.store.updateProjectRecords(projectId, "consents", (current) => [...current, record]);
       await this.audit(projectId, "consent.granted", threadId, {
         consent_id: record.consent_id,
         provider_id: connection.id,
@@ -240,7 +251,7 @@ export class ThreadService {
       return { consent: record };
     }
 
-    const remembered = findRememberedConsent(consents, connection.id, now);
+    const remembered = findRememberedConsent(await this.store.readProjectRecords(projectId, "consents"), connection.id, now);
     if (remembered) return { consent: remembered };
     throw new ProtocolError("consent_required", `Sending to ${connection.label} needs your confirmation.`);
   }
@@ -278,7 +289,7 @@ export class ThreadService {
     if (!target) throw new ProtocolError("consent_not_found", "That consent is not in this Project.");
     if (!target.revoked_at) {
       const now = this.now();
-      await this.store.writeProjectRecords(projectId, "consents", consents.map((record) => record.consent_id === consentId ? { ...record, revoked_at: now } : record));
+      await this.store.updateProjectRecords(projectId, "consents", (current) => current.map((record) => record.consent_id === consentId && !record.revoked_at ? { ...record, revoked_at: now } : record));
       await this.audit(projectId, "consent.revoked", target.thread_id, { consent_id: consentId, provider_id: target.provider_id });
     }
     return { revoked: true, consentId };
@@ -296,7 +307,6 @@ export class ThreadService {
     if (!source || source.role !== "assistant" || source.status !== "complete") {
       throw new ProtocolError("invalid_memory_source", "Only a completed answer in this Thread can become a memory.");
     }
-    const changes = await this.store.readProjectRecords(projectId, "changes");
     const change = {
       schema_version: "0.1",
       change_id: randomUUID(),
@@ -309,7 +319,7 @@ export class ThreadService {
       source: { thread_id: threadId, message_id: messageId },
       created_at: this.now()
     };
-    await this.store.writeProjectRecords(projectId, "changes", [...changes, change]);
+    await this.store.updateProjectRecords(projectId, "changes", (current) => [...current, change]);
     await this.audit(projectId, "change.drafted", threadId, { change_id: change.change_id, capability: change.capability });
     return changeView(change);
   }
@@ -339,26 +349,34 @@ export class ThreadService {
     // Order is crash-safe: Knowledge, then the change, then the receipt. A
     // retry after a partial commit finds the Knowledge by change_id and never
     // adds it twice.
-    let knowledge = await this.findKnowledgeForChange(projectId, changeId);
-    if (!knowledge) {
-      knowledge = {
-        schema_version: "0.1",
-        knowledge_id: randomUUID(),
-        project_id: projectId,
-        status: "accepted",
-        title: change.proposal.title,
-        body: change.proposal.body,
-        trust: "reviewed_model_output",
-        source: { ...change.source, change_id: changeId },
-        accepted_at: now
-      };
-      const knowledgeRecords = await this.store.readProjectRecords(projectId, "knowledge");
-      await this.store.writeProjectRecords(projectId, "knowledge", [...knowledgeRecords, knowledge]);
-    }
+    const candidate = {
+      schema_version: "0.1",
+      knowledge_id: randomUUID(),
+      project_id: projectId,
+      status: "accepted",
+      title: change.proposal.title,
+      body: change.proposal.body,
+      trust: "reviewed_model_output",
+      source: { ...change.source, change_id: changeId },
+      accepted_at: now
+    };
+    const knowledgeRecords = await this.store.updateProjectRecords(projectId, "knowledge", (current) =>
+      current.some((item) => item.source?.change_id === changeId) ? null : [...current, candidate]);
+    const knowledge = knowledgeRecords.find((item) => item.source?.change_id === changeId);
     const committed = { ...change, status: "committed", committed_at: now, grant_id: grantId, knowledge_id: knowledge.knowledge_id };
-    await this.store.writeProjectRecords(projectId, "changes", changes.map((record) => record.change_id === changeId ? committed : record));
+    let alreadyCommitted = false;
+    await this.store.updateProjectRecords(projectId, "changes", (current) => {
+      const latest = current.find((record) => record.change_id === changeId);
+      if (latest?.status === "committed") {
+        alreadyCommitted = true;
+        return null;
+      }
+      return current.map((record) => record.change_id === changeId ? committed : record);
+    });
+    if (alreadyCommitted) {
+      return { change: changeView({ ...change, status: "committed" }), knowledge: knowledgeView(knowledge), replayed: true };
+    }
 
-    const { messages } = await this.store.getThread(projectId, change.source.thread_id);
     const receipt = {
       schema_version: "0.1",
       message_id: randomUUID(),
@@ -376,7 +394,7 @@ export class ThreadService {
       },
       created_at: now
     };
-    await this.store.writeThreadMessages(projectId, change.source.thread_id, [...messages, receipt]);
+    await this.store.updateThreadMessages(projectId, change.source.thread_id, (current) => [...current, receipt]);
     await this.audit(projectId, "grant.used", change.source.thread_id, {
       grant_id: grantId,
       change_id: changeId,
@@ -394,7 +412,7 @@ export class ThreadService {
     if (change.status === "committed") throw new ProtocolError("change_closed", "That change is already saved.");
     if (change.status === "draft") {
       const discarded = { ...change, status: "discarded", discarded_at: this.now() };
-      await this.store.writeProjectRecords(projectId, "changes", changes.map((record) => record.change_id === changeId ? discarded : record));
+      await this.store.updateProjectRecords(projectId, "changes", (current) => current.map((record) => record.change_id === changeId && record.status === "draft" ? discarded : record));
       await this.audit(projectId, "change.discarded", change.source.thread_id, { change_id: changeId });
       return { change: changeView(discarded) };
     }

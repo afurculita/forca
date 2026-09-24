@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, open, readFile, readdir, rename, writeFile, appendFile } from "node:fs/promises";
+import { mkdir, open, readFile, readdir, rename, stat, unlink, writeFile, appendFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -19,7 +19,12 @@ import {
 
 const WORKSHOP_DRAFT_LIMIT = 12;
 const WORKSHOP_MODULE_LIMIT = 12;
-const PROJECT_RECORD_KINDS = new Set(["consents", "knowledge", "changes"]);
+const PROJECT_RECORD_KINDS = new Set(["consents", "knowledge", "changes", "connector-bindings"]);
+// Chrome starts one Runtime process per native message, so two sends can race.
+// Read-modify-write sections take a per-Project lock; they are short file I/O,
+// never a model or tool call, so a lock older than this is abandoned.
+const LOCK_STALE_MS = 10_000;
+const LOCK_WAIT_MS = 5_000;
 
 export class ProjectStoreError extends Error {
   constructor(code, message) {
@@ -612,8 +617,10 @@ export class PortableProjectStore {
       updated_at: now,
       extensions: {}
     };
-    const threads = await readNdjson(this.threadIndexPath(projectId));
-    await writeNdjsonAtomic(this.threadIndexPath(projectId), [...threads, thread]);
+    await this.withProjectLock(projectId, async () => {
+      const threads = await readNdjson(this.threadIndexPath(projectId));
+      await writeNdjsonAtomic(this.threadIndexPath(projectId), [...threads, thread]);
+    });
     await this.appendEvent(projectId, {
       type: "thread.created",
       actor: { type: "user", id: "local-user" },
@@ -633,15 +640,28 @@ export class PortableProjectStore {
     return { thread, messages: await readNdjson(this.threadMessagesPath(projectId, threadId)) };
   }
 
-  /** Replaces a Thread's message log and refreshes its index entry. */
-  async writeThreadMessages(projectId, threadId, messages, { title } = {}) {
-    await writeNdjsonAtomic(this.threadMessagesPath(projectId, threadId), messages);
-    const threads = await readNdjson(this.threadIndexPath(projectId));
-    const now = this.now();
-    const updated = threads.map((thread) => thread.thread_id === threadId
-      ? { ...thread, ...(title ? { title } : {}), message_count: messages.length, updated_at: now }
-      : thread);
-    await writeNdjsonAtomic(this.threadIndexPath(projectId), updated);
+  /**
+   * Applies `mutate` to the current message log under the Project lock and
+   * refreshes the index entry. `mutate` returns the next log, or null to
+   * write nothing. `retitle(thread)` may return a new title from the current
+   * index entry. Returns the log as written (or as found, for null).
+   */
+  async updateThreadMessages(projectId, threadId, mutate, { retitle } = {}) {
+    return this.withProjectLock(projectId, async () => {
+      const current = await readNdjson(this.threadMessagesPath(projectId, threadId));
+      const next = mutate(current);
+      if (!next) return current;
+      await writeNdjsonAtomic(this.threadMessagesPath(projectId, threadId), next);
+      const threads = await readNdjson(this.threadIndexPath(projectId));
+      const now = this.now();
+      const updated = threads.map((thread) => {
+        if (thread.thread_id !== threadId) return thread;
+        const title = retitle?.(thread);
+        return { ...thread, ...(title ? { title } : {}), message_count: next.length, updated_at: now };
+      });
+      await writeNdjsonAtomic(this.threadIndexPath(projectId), updated);
+      return next;
+    });
   }
 
   async readProjectRecords(projectId, kind) {
@@ -649,8 +669,47 @@ export class PortableProjectStore {
     return readNdjson(this.recordPath(projectId, kind));
   }
 
-  async writeProjectRecords(projectId, kind, records) {
-    await writeNdjsonAtomic(this.recordPath(projectId, kind), records);
+  /** Same contract as updateThreadMessages, for one Project record file. */
+  async updateProjectRecords(projectId, kind, mutate) {
+    await this.readManifest(projectId);
+    return this.withProjectLock(projectId, async () => {
+      const current = await readNdjson(this.recordPath(projectId, kind));
+      const next = mutate(current);
+      if (!next) return current;
+      await writeNdjsonAtomic(this.recordPath(projectId, kind), next);
+      return next;
+    });
+  }
+
+  async withProjectLock(projectId, action) {
+    const lockPath = path.join(this.projectDirectory(projectId), ".dunton", "write.lock");
+    const deadline = Date.now() + LOCK_WAIT_MS;
+    for (;;) {
+      try {
+        const handle = await open(lockPath, "wx");
+        try {
+          await handle.writeFile(JSON.stringify({ pid: process.pid, at: Date.now() }), "utf8");
+        } finally {
+          await handle.close();
+        }
+        break;
+      } catch (error) {
+        if (error?.code !== "EEXIST") throw error;
+        if (await isStaleLock(lockPath)) {
+          await unlink(lockPath).catch(() => undefined);
+          continue;
+        }
+        if (Date.now() > deadline) {
+          throw new ProjectStoreError("project_busy", "This Project is busy with another write. Try again in a moment.");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 15 + Math.floor(Math.random() * 30)));
+      }
+    }
+    try {
+      return await action();
+    } finally {
+      await unlink(lockPath).catch(() => undefined);
+    }
   }
 
   async appendEvent(projectId, event) {
@@ -735,6 +794,24 @@ export class PortableProjectStore {
 
 function defaultDataDirectory() {
   return process.env.DUNTON_DATA_DIR || path.join(os.homedir(), ".dunton");
+}
+
+async function isStaleLock(lockPath) {
+  try {
+    const [info, text] = await Promise.all([stat(lockPath), readFile(lockPath, "utf8")]);
+    if (Date.now() - info.mtimeMs > LOCK_STALE_MS) return true;
+    const { pid } = JSON.parse(text || "{}");
+    if (!Number.isInteger(pid) || pid === process.pid) return false;
+    try {
+      process.kill(pid, 0);
+      return false;
+    } catch (error) {
+      return error?.code === "ESRCH";
+    }
+  } catch (error) {
+    // Vanished between checks (free now) or half-written (owner still starting).
+    return error?.code === "ENOENT";
+  }
 }
 
 async function readNdjson(filePath) {
