@@ -1,0 +1,7 @@
+body.hud { min-height: 100vh; background: var(--canvas); }
+.hud-shell { padding: 12px; gap: 10px; }
+.hud-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.hud-bar h1 { margin: 0; font-size: 16px; }
+.hud-bar-actions { display: flex; gap: 6px; align-items: center; }
+.hud-bar-actions select { width: auto; }
+.hud-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }

@@ -24,26 +24,34 @@ chrome.runtime.onStartup.addListener(() => {
   requestRuntime("views.reset_bindings").catch(() => undefined);
 });
 
-chrome.commands.onCommand.addListener(async (command) => {
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command === "toggle-dunton-hud") {
+    // The HUD exists only after this explicit hotkey. activeTab is granted
+    // for this one tab by the command itself; no host permission is used.
+    if (tab?.id && isHttpUrl(tab.url)) {
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["hud-inject.js"] }).catch(() => undefined);
+    }
+    return;
+  }
   if (command !== "open-dunton-panel") return;
   const window = await chrome.windows.getLastFocused();
   if (window.id) await chrome.sidePanel.open({ windowId: window.id });
 });
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  handleSurfaceMessage(message)
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  handleSurfaceMessage(message, sender)
     .then((data) => sendResponse({ ok: true, data }))
     .catch((error) => sendResponse({ ok: false, error: toSurfaceError(error) }));
   return true;
 });
 
-async function handleSurfaceMessage(message) {
+async function handleSurfaceMessage(message, sender = {}) {
   if (!message || typeof message !== "object") throw new Error("Invalid Dunton request.");
   switch (message.type) {
     case "runtime.request":
       return requestRuntime(message.requestType, message.payload);
     case "browser.capture_current":
-      return captureCurrentPage(message.projectId);
+      return captureCurrentPage(message.projectId, sender.tab);
     case "browser.list_window_tabs":
       return listCurrentWindowTabs();
     case "browser.capture_tabs":
@@ -51,7 +59,12 @@ async function handleSurfaceMessage(message) {
     case "browser.open_resources":
       return openResources(message.resources);
     case "browser.current_window":
-      return { windowId: await currentWindowId() };
+      // A HUD frame lives in one tab: its window is that tab's, exactly.
+      return { windowId: Number.isInteger(sender.tab?.windowId) ? sender.tab.windowId : await currentWindowId() };
+    case "browser.page_metadata":
+      return pageMetadata(sender.tab);
+    case "browser.extract_current":
+      return extractCurrentPage(sender.tab);
     default:
       throw new Error("This Dunton action is not available.");
   }
@@ -67,10 +80,9 @@ async function requestRuntime(type, payload = {}) {
   return response.data;
 }
 
-async function captureCurrentPage(projectId) {
+async function captureCurrentPage(projectId, senderTab) {
   assertProjectId(projectId);
-  const windowId = await currentWindowId();
-  const [tab] = await chrome.tabs.query({ active: true, windowId });
+  const tab = senderTab?.id ? senderTab : await activeTab();
   if (!tab?.id) throw new Error("Open a normal web page before capturing it.");
   if (typeof tab.url === "string" && tab.url) {
     const evaluated = evaluateCaptureUrl(tab.url);
@@ -82,6 +94,37 @@ async function captureCurrentPage(projectId) {
     method: "browser.capture.current_page",
     sources: [source]
   });
+}
+
+async function activeTab() {
+  const windowId = await currentWindowId();
+  const [tab] = await chrome.tabs.query({ active: true, windowId });
+  return tab;
+}
+
+/**
+ * Tab metadata only — title and a policy-sanitized URL — for an explicit
+ * capture confirmation or a page chat's pending-capture chip. Reads no
+ * document body.
+ */
+async function pageMetadata(senderTab) {
+  const tab = senderTab?.id ? senderTab : await activeTab();
+  const evaluated = typeof tab?.url === "string" ? evaluateCaptureUrl(tab.url) : { ok: false, message: "Dunton cannot read this tab's address." };
+  return {
+    title: safeTabLabel(tab?.title, tab?.url),
+    url: evaluated.ok ? evaluated.url : null,
+    capturable: evaluated.ok,
+    ...(evaluated.ok ? {} : { reason: evaluated.message })
+  };
+}
+
+/** The excerpt for a page chat's first send; nothing is stored here. */
+async function extractCurrentPage(senderTab) {
+  const tab = senderTab?.id ? senderTab : await activeTab();
+  if (!tab?.id || typeof tab.url !== "string") throw new Error("Open a normal web page first.");
+  const evaluated = evaluateCaptureUrl(tab.url);
+  if (!evaluated.ok) throw new Error(evaluated.message);
+  return { source: await extractSource(tab.id) };
 }
 
 async function listCurrentWindowTabs() {

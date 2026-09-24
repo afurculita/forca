@@ -38,3 +38,22 @@ does not broaden the HUD's data-access or persistence contract.
 explicit reader becomes an ambient page-access grant.
 
 **Evidence basis**: the charter's non-goals; ADR-0016's independent gates.
+
+## 2026-09-24 — The HUD is an extension-origin iframe
+
+**Decision**: `hud-inject.js` mounts an iframe of `hud.html` inside a closed
+shadow root. Only `hud.html` is web-accessible, with `use_dynamic_url`. The
+HUD opens with its own command (`Alt+Shift+H`, `MacCtrl+Shift+H` on Mac); the toolbar still opens the side panel.
+Mounts are Sidebar (360px), Floating (380×480), and Drawer (40vh); a viewport
+under 600px always gets the Drawer without reloading the frame.
+
+**Reason**: The HUD shows Thread answers and sources. UI in the page's own DOM
+— even a closed shadow root — is readable by a hostile page that patches
+`attachShadow` before injection. An extension-origin frame is not. The frame
+also reuses `threads.js` and the side panel's exact Runtime requests, which is
+the charter's "identical typed operations" rule. A static check keeps the
+Thread card block byte-identical in both hosts.
+
+**Evidence basis**: apps/extension/test/hud.test.mjs (mount lifecycle on
+ordinary, narrow, and CSP-locked pages; forged page messages ignored; HUD page
+over a real Runtime).
