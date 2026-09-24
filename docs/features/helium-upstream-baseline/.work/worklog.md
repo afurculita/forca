@@ -430,3 +430,9 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Upstream moved: Helium `0.18.1` (published 2026-09-23T17:16:17Z, Chromium 154.0.8037.57) and helium-macos `0.18.1.1` (2026-09-24T10:27:31Z, main `c464a101e13f78080f3138aa78441aa2559bab7a`). The `0.16.2` baseline (Chromium 152) is four releases and two milestones behind. Per decisions.md, U1 stops and U0 refreshes first; that refresh is the natural measured security-update rehearsal (turnaround clock starts at upstream publish).
 - Blocker: the Data volume has 14 GiB free; one unchanged build needed ~80–100 GiB in attempts 08–14. No build was started.
 - Next: founder frees disk, then U0 refresh to `0.18.1` as the security-update rehearsal.
+
+## 2026-09-24 — issue 04 opened; disk being freed
+
+- What: opened issue 04 (refresh to `0.18.1`/`0.18.1.1` as the measured security-update rehearsal) and put it before U1 in execution-order.md. Status back to `in-progress`: the item has open work again.
+- Why: founder chose to free disk (Bun cache clear) and run the refresh.
+- Next: fresh session, `/work:resume helium-upstream-baseline`, issue 04 — reuse attempt-14 surface, live re-check upstream at launch.

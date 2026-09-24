@@ -2,7 +2,7 @@
 work_item: helium-upstream-baseline
 app: dunton
 lane: full
-status: code-complete
+status: in-progress
 phase: L3.commit
 next: ~
 blocked-by: disk — 14 GiB free on the Data volume; a Helium build needs ~80–100 GiB
@@ -95,8 +95,9 @@ evidence. Failed no-switch attempts are diagnostic only.
 ## Next action
 
 Upstream is now Helium `0.18.1` / helium-macos `0.18.1.1` (Chromium 154; see
-worklog 2026-09-24). After the founder frees disk, refresh U0 to that pair as
-the charter's measured security-update rehearsal. Issue 02 (U1) stays blocked on
+worklog 2026-09-24). Run issue 04
+(`issues/04-refresh-helium-0.18.1-security-rehearsal.md`) in a fresh session
+once ~100 GiB is free: reuse the attempt-14 harness surface, then build. Issue 02 (U1) stays blocked on
 founder native evidence and must follow the refresh.
 
 ## Previous next action (2026-08-31, superseded)
