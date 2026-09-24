@@ -5,7 +5,7 @@ lane: full
 status: in-progress
 phase: L3.commit
 next: ~
-blocked-by: disk — 14 GiB free on the Data volume; a Helium build needs ~80–100 GiB
+blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
 updated: 2026-09-24T20:15:00Z
 ---

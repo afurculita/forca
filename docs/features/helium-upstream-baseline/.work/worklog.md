@@ -436,3 +436,10 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - What: opened issue 04 (refresh to `0.18.1`/`0.18.1.1` as the measured security-update rehearsal) and put it before U1 in execution-order.md. Status back to `in-progress`: the item has open work again.
 - Why: founder chose to free disk (Bun cache clear) and run the refresh.
 - Next: fresh session, `/work:resume helium-upstream-baseline`, issue 04 — reuse attempt-14 surface, live re-check upstream at launch.
+
+## 2026-09-24 — disk freed for issue 04
+
+- What: founder-approved reproducible cleanup. Removed the generated `build/src` trees of nine superseded attempts under `~/Developer/dunton-helium-evidence` (0.15.6 run-01/-02, official-03; 0.15.7 attempts 03/07/08/09/11; 0.16.2 attempt-01) plus the orphaned `~/Library/Caches/bun/@t@` (29 GiB); `bun pm cache rm` freed ~7 GiB.
+- Evidence: all 51 terminal/status/approval/receipt/evidence JSON hashes re-verified unchanged after deletion. The promoted attempt-14 build and its direct follow-up were not touched.
+- Free space on the Data volume: 14 GiB → 190 GiB. The disk precondition for issue 04 is met.
+- Next: fresh session, `/work:resume helium-upstream-baseline`, issue 04.

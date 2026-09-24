@@ -62,7 +62,7 @@ already repaired.
 
 ## Preconditions
 
-- ~100 GiB free on the Data volume (2026-09-24: 14–18 GiB; Bun cache clear in progress).
+- ~100 GiB free on the Data volume — met 2026-09-24 (190 GiB free after cleanup).
 - Generated `build/src` trees of sealed attempts may be removed as reproducible
   cleanup, as done for attempts 06/07; terminal and status hashes must not change.
 
