@@ -59,7 +59,14 @@
     listeners.push(() => target.removeEventListener(type, handler, options));
   };
 
+  // The page owns the host element and could remove it directly; treat that
+  // as a close so no listener outlives the frame.
+  const detachWatch = new MutationObserver(() => {
+    if (!host.isConnected) close();
+  });
+
   function close() {
+    detachWatch.disconnect();
     for (const remove of listeners.splice(0)) remove();
     host.remove();
     delete globalThis.__duntonHud;
@@ -86,5 +93,6 @@
 
   layout();
   document.documentElement.append(host);
+  detachWatch.observe(document, { childList: true, subtree: true });
   globalThis.__duntonHud = { close, listenerCount: () => listeners.length };
 })();

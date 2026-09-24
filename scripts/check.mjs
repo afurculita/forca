@@ -37,6 +37,7 @@ for (const file of [
   "hud.js",
   "hud.css",
   "hud-inject.js",
+  "page-chat.js",
   "newtab.html",
   "newtab.js",
   "newtab.css",
@@ -60,7 +61,10 @@ assert.ok(referencedIds.size > 0, "sidepanel.js must reference its DOM through e
 for (const id of referencedIds) {
   assert.ok(sidepanelHtml.includes(`id="${id}"`), `sidepanel.js references #${id} but sidepanel.html does not define it.`);
 }
-const hudJs = await readFile(path.join(extensionRoot, "hud.js"), "utf8");
+const hudJs = [
+  await readFile(path.join(extensionRoot, "hud.js"), "utf8"),
+  await readFile(path.join(extensionRoot, "page-chat.js"), "utf8")
+].join("\n");
 const hudHtml = await readFile(path.join(extensionRoot, "hud.html"), "utf8");
 for (const [, id] of `${hudJs}\n${threadsJs}`.matchAll(/element\("([^"]+)"\)/g)) {
   assert.ok(hudHtml.includes(`id="${id}"`), `hud.js or threads.js references #${id} but hud.html does not define it.`);
@@ -100,6 +104,7 @@ for (const sourceFile of [
   "apps/extension/threads.js",
   "apps/extension/hud.js",
   "apps/extension/hud-inject.js",
+  "apps/extension/page-chat.js",
   "apps/extension/newtab.js",
   "apps/runtime/bin/dunton-runtime-host.mjs",
   "apps/runtime/scripts/install-native-host.mjs",

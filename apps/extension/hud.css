@@ -5,3 +5,10 @@ body.hud { min-height: 100vh; background: var(--canvas); }
 .hud-bar-actions { display: flex; gap: 6px; align-items: center; }
 .hud-bar-actions select { width: auto; }
 .hud-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }
+.hud-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.hud-tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--accent); font-weight: 650; }
+.page-chat-marker { margin: 0; font-size: 12px; color: var(--muted); }
+.pending-chip { justify-self: start; max-width: 100%; padding: 3px 9px; border: 1px dashed var(--muted); border-radius: 999px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; overflow-wrap: anywhere; }
+.page-chat-held { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+.page-chat-keep { display: grid; gap: 6px; }
+.hud-obscured { margin: 0; padding: 10px 12px; background: var(--warning); color: var(--accent-ink); font-size: 12px; font-weight: 650; }

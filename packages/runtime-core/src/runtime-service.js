@@ -92,6 +92,10 @@ export class RuntimeService {
         return await this.threads.getThread(payload);
       case "threads.send":
         return await this.threads.send(payload);
+      case "threads.ask_provisional":
+        return await this.threads.askProvisional(payload);
+      case "threads.promote":
+        return await this.threads.promote(payload);
       case "consents.list":
         return { consents: await this.threads.listConsents(payload.projectId) };
       case "consents.revoke":

@@ -79,28 +79,7 @@ export class ThreadService {
     }
 
     const selected = await this.resolveContext(projectId, context);
-    const connection = await this.providers.get(providerId);
-    const status = await connection.status();
-    const actualTier = connection.locality(status.model) === "local" ? 0 : 1;
-
-    if (tier !== actualTier) {
-      await this.audit(projectId, "thread.tier_rejected", threadId, {
-        provider_id: providerId,
-        declared_tier: tier,
-        actual_tier: actualTier
-      });
-      throw new ProtocolError(
-        "tier_mismatch",
-        actualTier === 1
-          ? `${connection.label} sends data off this device, so it needs a Tier 1 confirmation.`
-          : `${connection.label} runs on this device; send it as a Tier 0 message.`
-      );
-    }
-    if (!status.available) {
-      // Q4: a missing local model makes Tier 0 unavailable; it is never
-      // silently upgraded to a provider.
-      throw new ProtocolError(actualTier === 0 ? "local_model_unavailable" : "provider_unavailable", status.reason || `${connection.label} is not available.`);
-    }
+    const { connection, status, actualTier } = await this.resolveProvider({ projectId, threadId, providerId, tier });
 
     const history = messages.filter(isHistoryTurn);
     // Tools are offered only when the person ticks it for this message, and
@@ -210,6 +189,136 @@ export class ThreadService {
 
     const detail = await this.store.getThread(projectId, threadId);
     return threadDetail(detail.thread, detail.messages);
+  }
+
+  /**
+   * The Runtime's own tier decision: recomputed from the provider's real
+   * locality, never taken from the host. A mismatch is rejected before any
+   * write or egress; a missing model is unavailable, never upgraded (Q4).
+   */
+  async resolveProvider({ projectId, threadId, providerId, tier }) {
+    const connection = await this.providers.get(providerId);
+    const status = await connection.status();
+    const actualTier = connection.locality(status.model) === "local" ? 0 : 1;
+    if (tier !== actualTier) {
+      if (projectId) {
+        await this.audit(projectId, "thread.tier_rejected", threadId, { provider_id: providerId, declared_tier: tier, actual_tier: actualTier });
+      }
+      throw new ProtocolError(
+        "tier_mismatch",
+        actualTier === 1
+          ? `${connection.label} sends data off this device, so it needs a Tier 1 confirmation.`
+          : `${connection.label} runs on this device; send it as a Tier 0 message.`
+      );
+    }
+    if (!status.available) {
+      throw new ProtocolError(actualTier === 0 ? "local_model_unavailable" : "provider_unavailable", status.reason || `${connection.label} is not available.`);
+    }
+    return { connection, status, actualTier };
+  }
+
+  /**
+   * ADR-0024-note: a provisional page chat has no Project, so it can hold no
+   * remembered consent — Tier 1 needs a fresh "once" consent every send.
+   */
+  static assertProvisionalConsent(actualTier, consent, label) {
+    if (actualTier !== 1 || consent?.decision === "deny") return;
+    if (consent?.decision !== "allow") throw new ProtocolError("consent_required", `Sending to ${label} needs your confirmation.`);
+    if (consent.remember !== "once") {
+      throw new ProtocolError("consent_not_rememberable", "A page chat has no Project yet, so a confirmation covers this send only.");
+    }
+  }
+
+  /**
+   * A provisional page-chat answer (ADR-0024-note). Writes nothing: no
+   * Project, Thread, message, consent record, receipt, or audit event.
+   */
+  async askProvisional({ text, history, page, providerId, tier, consent }) {
+    const { connection, status, actualTier } = await this.resolveProvider({ providerId, tier });
+    ThreadService.assertProvisionalConsent(actualTier, consent, connection.label);
+    if (actualTier === 1 && consent?.decision === "deny") return { denied: true };
+    const selected = { resources: page?.excerpt ? [pendingCaptureResource(page)] : [], knowledge: [] };
+    const turns = history.map((turn) => ({ role: turn.role, text: turn.text, status: "complete" }));
+    const answer = await connection.complete({ model: status.model, messages: buildModelMessages({ history: turns, selected, text }) });
+    return {
+      answer: { text: boundAnswer(answer.text), tier: actualTier },
+      provider: { id: connection.id, label: connection.label, model: status.model, locality: actualTier === 0 ? "local" : "cloud" }
+    };
+  }
+
+  /**
+   * One receipted promotion (ADR-0024-note §4): capture the page, create a
+   * Thread titled from it, file the earlier page-chat turns, and — when a
+   * first message rides along — answer it through the normal send path.
+   * Every check runs before any write, and `promotionKey` makes a retry
+   * converge on the same Resource, Thread, and messages.
+   */
+  async promote({ projectId, promotionKey, page, turns, send }) {
+    await this.store.readManifest(projectId);
+    if (send) {
+      const { connection, actualTier } = await this.resolveProvider({ providerId: send.providerId, tier: send.tier });
+      if (actualTier === 1 && send.consent?.decision === "deny") {
+        throw new ProtocolError("consent_denied", "Nothing was sent or kept. The page chat is unchanged.");
+      }
+      ThreadService.assertProvisionalConsent(actualTier, send.consent, connection.label);
+    }
+
+    let thread = (await this.store.listThreads(projectId)).find((candidate) => candidate.promotion_key === promotionKey);
+    if (!thread) {
+      await this.store.captureResources({ projectId, method: "browser.capture.current_page", sources: [page] });
+      const resource = (await this.store.getProject(projectId)).resources.find((candidate) => candidate.locator.url === page.url);
+      thread = await this.store.createThread({
+        projectId,
+        title: titleFrom(page.title),
+        promotionKey,
+        promotionResourceId: resource.resource_id
+      });
+      const now = this.now();
+      const filed = turns.map((turn) => ({
+        schema_version: "0.1",
+        message_id: randomUUID(),
+        thread_id: thread.thread_id,
+        role: turn.role,
+        text: turn.text,
+        tier: turn.tier,
+        status: "complete",
+        provisional_origin: true,
+        ...(turn.role === "user" ? { context: { resources: [], knowledge: [] } } : { trust: "model_output" }),
+        created_at: now
+      }));
+      const receipt = {
+        schema_version: "0.1",
+        message_id: randomUUID(),
+        thread_id: thread.thread_id,
+        role: "receipt",
+        tier: 2,
+        status: "complete",
+        receipt: {
+          kind: "promotion",
+          resource_id: resource.resource_id,
+          capability: "resource.capture",
+          target: "this Project",
+          effect: `Captured 1 page and kept this page chat (${turns.length} earlier turn${turns.length === 1 ? "" : "s"})`
+        },
+        created_at: now
+      };
+      await this.store.updateThreadMessages(projectId, thread.thread_id, (current) => current.length ? null : [...filed, receipt]);
+      await this.audit(projectId, "thread.promoted", thread.thread_id, { resource_id: resource.resource_id, turns: turns.length });
+    }
+
+    if (send) {
+      return this.send({
+        projectId,
+        threadId: thread.thread_id,
+        clientMessageId: send.clientMessageId,
+        text: send.text,
+        providerId: send.providerId,
+        tier: send.tier,
+        context: { resourceIds: [thread.promotion_resource_id], knowledgeIds: [] },
+        ...(send.consent ? { consent: send.consent } : {})
+      });
+    }
+    return this.getThread({ projectId, threadId: thread.thread_id });
   }
 
   async resolveContext(projectId, { resourceIds, knowledgeIds }) {
@@ -629,6 +738,15 @@ export class ThreadService {
   now() {
     return this.clock().toISOString();
   }
+}
+
+function pendingCaptureResource(page) {
+  return {
+    resource_id: "pending-capture",
+    title: page.title,
+    locator: { url: page.url },
+    provenance: { source_fragment: page.excerpt }
+  };
 }
 
 function isHistoryTurn(message) {

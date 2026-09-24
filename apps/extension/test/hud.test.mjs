@@ -137,6 +137,32 @@ test("HUD mount lifecycle (hud-inject.js, rendered)", async (t) => {
       await page.close();
     });
 
+    await t.test("a page that removes the host leaves no listener behind", async () => {
+      const { page, inject, hudCount } = await openPage(browser, base, "/page.html");
+      await inject();
+      await page.evaluate(() => document.querySelector("dunton-hud").remove());
+      // Poll with evaluate: Playwright's waitForFunction adds its own window listeners.
+      for (let attempt = 0; attempt < 50 && await page.evaluate(() => globalThis.__duntonHud !== undefined); attempt += 1) {
+        await page.waitForTimeout(20);
+      }
+      assert.equal(await hudCount(), 0);
+      assert.equal(await page.evaluate(() => window.__net), 0);
+      await page.close();
+    });
+
+    await t.test("anti-clickjacking: a page that makes the HUD transparent pauses its controls", async () => {
+      const { page, inject } = await openPage(browser, base, "/page.html");
+      await inject();
+      const frame = await hudFrame(page);
+      await frame.waitForFunction(() => document.body.dataset.obscured === "false", null, { timeout: 5000 });
+      await page.evaluate(() => { document.querySelector("dunton-hud").style.opacity = "0.05"; });
+      await frame.waitForFunction(() => document.body.dataset.obscured === "true" && document.querySelector("main").inert, null, { timeout: 5000 });
+      assert.ok(await frame.locator("#hud-obscured").isVisible(), "the person is told why the buttons are paused");
+      await page.evaluate(() => { document.querySelector("dunton-hud").style.opacity = ""; });
+      await frame.waitForFunction(() => document.body.dataset.obscured === "false" && !document.querySelector("main").inert, null, { timeout: 5000 });
+      await page.close();
+    });
+
     await t.test("a narrow viewport gets the drawer layout", async () => {
       const { page, inject } = await openPage(browser, base, "/page.html", { width: 480 });
       await inject();
@@ -163,18 +189,27 @@ test("HUD mount lifecycle (hud-inject.js, rendered)", async (t) => {
 
 async function createWorld({ bound = true } = {}) {
   const store = new PortableProjectStore({ dataDirectory: await mkdtemp(path.join(os.tmpdir(), "dunton-hud-")) });
-  const local = {
-    id: "ollama-local",
-    label: "Local model",
-    locality: () => "local",
-    status: async () => ({ available: true, model: "local-model" }),
-    complete: async () => ({ text: "HUD answer" })
+  const calls = [];
+  const make = (id, label, locality) => ({
+    id,
+    label,
+    locality: () => locality,
+    status: async () => ({ available: true, model: `${id}-model` }),
+    complete: async (input) => {
+      calls.push({ id, input });
+      return { text: "HUD answer" };
+    }
+  });
+  const local = make("ollama-local", "Local model", "local");
+  const cloud = make("cloud-ai", "Cloud AI", "cloud");
+  const providers = {
+    list: async () => [local, cloud].map((provider) => ({ providerId: provider.id, label: provider.label, model: `${provider.id}-model`, locality: provider.locality(), available: true })),
+    get: async (id) => (id === "cloud-ai" ? cloud : local)
   };
-  const providers = { list: async () => [{ providerId: "ollama-local", label: "Local model", model: "local-model", locality: "local", available: true }], get: async () => local };
   const runtime = new RuntimeService({ projectStore: store, providers });
   const project = await store.createProject({ name: "Kitchen", objective: "Pick a worktop.", mode: "project" });
   if (bound) await store.bindWindow({ windowRef: "7", projectId: project.projectId });
-  return { store, runtime, projectId: project.projectId };
+  return { store, runtime, calls, projectId: project.projectId };
 }
 
 function installHudChrome() {
@@ -187,6 +222,9 @@ function installHudChrome() {
         if (message.type === "browser.current_window") return { ok: true, data: { windowId: 7 } };
         if (message.type === "browser.page_metadata") return { ok: true, data: { title: "Quartz worktops", url: "https://worktops.test/quartz", capturable: true } };
         if (message.type === "browser.capture_current") return window.__capture(message.projectId);
+        if (message.type === "browser.extract_current") {
+          return { ok: true, data: { source: { title: "Quartz worktops", url: "https://worktops.test/quartz", excerpt: "Quartz resists stains.", state: "working" } } };
+        }
         if (message.type === "runtime.request") return window.__runtime(message.requestType, message.payload ?? {});
         return { ok: false, error: { message: `unstubbed ${message.type}` } };
       }
@@ -258,6 +296,93 @@ test("HUD page over a real Runtime (hud.html, rendered)", async (t) => {
       assert.match(await page.locator("#hud-state").textContent(), /Nothing from this page has been read or saved/);
       await page.click("#hud-choose-button");
       assert.ok((await page.evaluate(() => window.__sent)).includes("sidePanel.open:7"));
+      await page.close();
+    });
+
+    const sentTypes = (page) => page.evaluate(() => window.__sent);
+    const turnCount = (page) => page.locator("#page-chat-messages .thread-message").count();
+
+    await t.test("page chat, unbound: opening reads metadata only, answers write nothing, Keep promotes once", async () => {
+      const world = await createWorld({ bound: false });
+      const page = await open(world);
+      await page.waitForSelector("#hud-unbound:not([hidden])");
+      await page.click("#hud-tab-page");
+      await page.waitForFunction(() => /pending capture · not read yet/.test(document.getElementById("page-chat-chip").textContent));
+      assert.ok(!(await sentTypes(page)).includes("browser.extract_current"), "opening a page chat reads no body");
+      assert.match(await page.locator("#page-chat-marker").textContent(), /nothing durable yet · keeping it is your choice/);
+
+      await page.fill("#page-chat-input", "Does quartz stain?");
+      await page.click("#page-chat-send");
+      await page.waitForFunction(() => document.querySelectorAll("#page-chat-messages .thread-message").length === 2);
+      assert.equal((await sentTypes(page)).filter((type) => type === "browser.extract_current").length, 1, "the excerpt is taken at first send");
+      assert.ok(JSON.stringify(world.calls[0].input.messages).includes("Quartz resists stains."));
+      assert.equal((await world.store.listThreads(world.projectId)).length, 0, "an unbound page chat is not durable");
+      assert.equal((await world.store.getProject(world.projectId)).resources.length, 0);
+
+      await page.waitForSelector("#page-chat-keep-row:not([hidden])");
+      await page.selectOption("#page-chat-project", world.projectId);
+      await page.click("#page-chat-keep");
+      await page.waitForFunction(() => document.getElementById("notice").textContent.startsWith("Kept in Kitchen"));
+      const [thread] = await world.store.listThreads(world.projectId);
+      assert.equal(thread.title, "Quartz worktops");
+      const { messages } = await world.store.getThread(world.projectId, thread.thread_id);
+      assert.deepEqual(messages.map((message) => message.role), ["user", "assistant", "receipt"]);
+      assert.equal((await world.store.getProject(world.projectId)).resources.length, 1);
+      await page.close();
+    });
+
+    await t.test("page chat, bound: the first send promotes and answers, then shows the Project Thread", async () => {
+      const world = await createWorld();
+      const page = await open(world);
+      await page.waitForSelector("#hud-project:not([hidden])");
+      await page.click("#hud-tab-page");
+      await page.waitForFunction(() => /Kitchen is bound/.test(document.getElementById("page-chat-marker").textContent));
+      assert.match(await page.locator("#page-chat-consequence").textContent(), /files this as a new thread in Kitchen · one receipt for both/);
+      await page.fill("#page-chat-input", "Does quartz stain?");
+      await page.click("#page-chat-send");
+      await page.waitForSelector("#thread-card:not([hidden])");
+      await page.waitForFunction(() => document.querySelectorAll("#thread-messages .thread-message").length === 3);
+      assert.match(await page.locator("#thread-messages .receipt").textContent(), /Captured 1 page and kept this page chat/);
+      assert.ok(await page.locator("#page-chat").isHidden());
+      assert.equal((await world.store.listThreads(world.projectId)).length, 1);
+      await page.close();
+    });
+
+    await t.test("page chat, held: a reopened HUD offers the chat for this page; nothing durable was written", async () => {
+      const world = await createWorld({ bound: false });
+      const page = await open(world);
+      await page.click("#hud-tab-page");
+      await page.waitForFunction(() => document.getElementById("page-chat-provider").options.length > 0);
+      await page.fill("#page-chat-input", "Does quartz stain?");
+      await page.click("#page-chat-send");
+      await page.waitForFunction(() => document.querySelectorAll("#page-chat-messages .thread-message").length === 2);
+      await page.reload();
+      await page.click("#hud-tab-page");
+      await page.waitForSelector("#page-chat-held:not([hidden])");
+      assert.match(await page.locator("#page-chat-held-label").textContent(), /1 turn · nothing durable/);
+      assert.equal(await turnCount(page), 0, "a held chat is offered, not silently restored");
+      await page.click("#page-chat-resume");
+      assert.equal(await turnCount(page), 2);
+      assert.equal((await world.store.listThreads(world.projectId)).length, 0);
+      await page.close();
+    });
+
+    await t.test("page chat, Tier 1: confirmed per send, with no way to remember it", async () => {
+      const world = await createWorld({ bound: false });
+      const page = await open(world);
+      await page.click("#hud-tab-page");
+      await page.waitForFunction(() => document.getElementById("page-chat-provider").options.length > 1);
+      await page.selectOption("#page-chat-provider", "cloud-ai");
+      assert.match(await page.locator("#page-chat-tier").textContent(), /asks every time in a page chat/);
+      await page.fill("#page-chat-input", "Summarise");
+      await page.click("#page-chat-send");
+      await page.waitForSelector("#page-chat-confirm:not([hidden])");
+      assert.match(await page.locator("#page-chat-confirm-detail").textContent(), /can't remember this choice/);
+      assert.equal(world.calls.length, 0);
+      await page.click("#page-chat-confirm-send");
+      await page.waitForFunction(() => document.querySelectorAll("#page-chat-messages .thread-message").length === 2);
+      assert.equal(world.calls[0].id, "cloud-ai");
+      assert.deepEqual(await world.store.readProjectRecords(world.projectId, "consents"), [], "no consent record exists before a Project does");
       await page.close();
     });
 

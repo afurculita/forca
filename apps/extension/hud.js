@@ -1,3 +1,4 @@
+import { createPageChat } from "./page-chat.js";
 import { createThreadsPanel } from "./threads.js";
 
 /**
@@ -12,9 +13,26 @@ import { createThreadsPanel } from "./threads.js";
 const element = (id) => document.getElementById(id);
 const state = { windowId: null, project: null };
 const embedded = window.parent !== window;
+// "Open in a tab" (06b) mounts one promoted Thread directly; no page context.
+const standalone = new URLSearchParams(location.search);
 
 const notice = element("notice");
 const threads = createThreadsPanel({ element, runtime, setNotice, clearNotice });
+const pageChat = createPageChat({
+  element,
+  request,
+  runtime,
+  setNotice,
+  onPromoted: async (projectId, threadId) => {
+    await loadProject(projectId, { threadId });
+    showTab("thread");
+  }
+});
+
+guardAgainstObscuring();
+
+element("hud-tab-thread").addEventListener("click", () => showTab("thread"));
+element("hud-tab-page").addEventListener("click", () => showTab("page"));
 
 element("hud-close").addEventListener("click", () => closeHud());
 element("hud-mount").addEventListener("change", (event) => postToMount({ type: "dunton-hud:mount", mount: event.target.value }));
@@ -36,12 +54,23 @@ start();
 
 async function start() {
   element("hud-mount").hidden = !embedded;
+  if (standalone.has("projectId")) {
+    element("hud-tabs").hidden = true;
+    try {
+      await loadProject(standalone.get("projectId"), { threadId: standalone.get("threadId") });
+      element("hud-project").querySelector(".hud-rail").hidden = true;
+    } catch (error) {
+      element("hud-state").textContent = `This Thread is unavailable: ${error.message}`;
+    }
+    return;
+  }
   try {
     const { windowId } = await request("browser.current_window");
     state.windowId = windowId;
     const { binding } = await runtime("views.get_binding", { windowRef: String(windowId) });
     if (!binding) {
       element("hud-unbound").hidden = false;
+      element("thread-card").hidden = true;
       element("hud-state").textContent = "Nothing from this page has been read or saved.";
       return;
     }
@@ -51,7 +80,53 @@ async function start() {
   }
 }
 
-async function loadProject(projectId) {
+/**
+ * Anti-clickjacking. The embedding page controls the HUD's host element, so
+ * it could make the frame transparent, transform it, or cover it and bait a
+ * click onto "Grant and run once". IntersectionObserver v2 reports whether the
+ * frame is really visible; until it is, every control is inert.
+ */
+function guardAgainstObscuring() {
+  if (!embedded) return;
+  const shell = document.querySelector("main");
+  const setVisible = (visible) => {
+    shell.inert = !visible;
+    document.body.dataset.obscured = String(!visible);
+    element("hud-obscured").hidden = visible;
+  };
+  let supported = true;
+  try {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (typeof entry.isVisible !== "boolean") {
+        supported = false;
+        setVisible(true);
+        return;
+      }
+      setVisible(entry.isIntersecting && entry.isVisible);
+    }, { trackVisibility: true, delay: 100, threshold: [0, 1] });
+    setVisible(false);
+    observer.observe(shell);
+  } catch {
+    supported = false;
+  }
+  if (!supported) setVisible(true);
+}
+
+async function showTab(tab) {
+  element("hud-tab-thread").setAttribute("aria-selected", String(tab === "thread"));
+  element("hud-tab-page").setAttribute("aria-selected", String(tab === "page"));
+  element("page-chat").hidden = tab !== "page";
+  element("thread-card").hidden = tab !== "thread" || !state.project;
+  if (tab === "page") {
+    try {
+      await pageChat.open({ boundProject: state.project ? { projectId: state.project.projectId, name: state.project.name } : null });
+    } catch (error) {
+      setNotice(`The page chat is unavailable: ${error.message}`, "error");
+    }
+  }
+}
+
+async function loadProject(projectId, { threadId } = {}) {
   const { project } = await runtime("projects.get", { projectId });
   state.project = project;
   element("hud-project").hidden = false;
@@ -62,7 +137,8 @@ async function loadProject(projectId) {
     `${reentry.workingResourceCount} working of ${reentry.resourceCount} saved page${reentry.resourceCount === 1 ? "" : "s"}` +
     `${reentry.lastChangedAt ? ` · changed ${new Date(reentry.lastChangedAt).toLocaleString()}` : ""}`;
   element("hud-state").textContent = "";
-  await threads.load(project);
+  element("hud-unbound").hidden = true;
+  await threads.load(project, { threadId });
 }
 
 async function showCaptureConfirm() {

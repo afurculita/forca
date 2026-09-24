@@ -63,7 +63,7 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
   element("memory-commit-button").addEventListener("click", () => commitMemory());
   element("memory-discard-button").addEventListener("click", () => discardMemory());
 
-  async function load(project) {
+  async function load(project, { threadId } = {}) {
     const projectChanged = state.project?.projectId !== project.projectId;
     state.project = project;
     if (projectChanged) {
@@ -101,6 +101,7 @@ export function createThreadsPanel({ element, runtime, setNotice, clearNotice })
     if (!providers.some((provider) => provider.providerId === state.providerId)) {
       state.providerId = (providers.find((provider) => provider.tier === 0) ?? providers[0])?.providerId ?? null;
     }
+    if (threadId && threads.some((thread) => thread.threadId === threadId)) state.threadId = threadId;
     const keep = threads.some((thread) => thread.threadId === state.threadId);
     state.threadId = keep ? state.threadId : threads[0]?.threadId ?? null;
     state.detail = state.threadId

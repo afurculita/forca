@@ -218,7 +218,9 @@ export const REQUEST_TYPES = Object.freeze([
   "connections.bind",
   "connections.unbind",
   "connections.run",
-  "connections.decline"
+  "connections.decline",
+  "threads.ask_provisional",
+  "threads.promote"
 ]);
 
 /**
@@ -233,6 +235,9 @@ export const MAX_THREAD_TITLE_CHARS = 200;
 export const MAX_THREAD_CONTEXT_ITEMS = 10;
 export const MAX_KNOWLEDGE_TITLE_CHARS = 200;
 export const MAX_KNOWLEDGE_BODY_CHARS = 8_000;
+/** A provisional page chat carries its own turns; nothing of it is stored. */
+export const MAX_PROVISIONAL_TURNS = 20;
+const MAX_PROVISIONAL_TURN_CHARS = 20_000;
 
 /**
  * Tier-1 consent lifetimes (open question Q1, decided 2026-09-23): time only.
@@ -401,6 +406,32 @@ function normalizePayload(type, payload) {
       };
     case "threads.send":
       return normalizeThreadSend(payload);
+    case "threads.ask_provisional": {
+      const send = normalizeSendCore(payload);
+      return {
+        ...send,
+        history: normalizeTurns(payload.history),
+        ...(payload.page === undefined ? {} : { page: normalizeCapturedSource(payload.page) })
+      };
+    }
+    case "threads.promote": {
+      assertPlainObject(payload.page, "A promotion must carry the page it captures.");
+      let send;
+      if (payload.send !== undefined) {
+        assertPlainObject(payload.send, "The first message must be an object.");
+        send = {
+          ...normalizeSendCore(payload.send),
+          clientMessageId: assertUuid(payload.send.clientMessageId, "clientMessageId")
+        };
+      }
+      return {
+        projectId: assertUuid(payload.projectId, "projectId"),
+        promotionKey: assertUuid(payload.promotionKey, "promotionKey"),
+        page: normalizeCapturedSource(payload.page),
+        turns: normalizeTurns(payload.turns),
+        ...(send ? { send } : {})
+      };
+    }
     case "consents.revoke":
       return {
         projectId: assertUuid(payload.projectId, "projectId"),
@@ -471,6 +502,46 @@ function normalizePayload(type, payload) {
     default:
       throw new ProtocolError("unknown_request", "This Runtime request is not supported.");
   }
+}
+
+/** Text, provider, tier, and consent: the part every send kind shares. */
+function normalizeSendCore(payload) {
+  if (!THREAD_TIERS.includes(payload.tier)) {
+    throw new ProtocolError("invalid_request", "A Thread message must declare tier 0 or 1.");
+  }
+  const providerId = assertBoundedString(payload.providerId, "providerId", 64);
+  if (!PROVIDER_ID_PATTERN.test(providerId)) {
+    throw new ProtocolError("invalid_request", "providerId is not a valid provider id.");
+  }
+  let consent;
+  if (payload.consent !== undefined) {
+    assertPlainObject(payload.consent, "Consent must be an object.");
+    const decision = assertEnum(payload.consent.decision, ["allow", "deny"], "Consent decision");
+    consent = decision === "allow"
+      ? { decision, remember: assertEnum(payload.consent.remember, CONSENT_REMEMBER_OPTIONS, "Consent lifetime") }
+      : { decision };
+  }
+  return {
+    text: assertBoundedString(payload.text, "Message", MAX_THREAD_MESSAGE_CHARS),
+    providerId,
+    tier: payload.tier,
+    ...(consent ? { consent } : {})
+  };
+}
+
+function normalizeTurns(value) {
+  const turns = value ?? [];
+  if (!Array.isArray(turns) || turns.length > MAX_PROVISIONAL_TURNS) {
+    throw new ProtocolError("invalid_request", `A page chat carries at most ${MAX_PROVISIONAL_TURNS} turns.`);
+  }
+  return turns.map((turn) => {
+    assertPlainObject(turn, "Each page chat turn must be an object.");
+    return {
+      role: assertEnum(turn.role, ["user", "assistant"], "Turn role"),
+      text: assertBoundedString(turn.text, "Turn text", MAX_PROVISIONAL_TURN_CHARS),
+      tier: assertEnum(turn.tier ?? 0, THREAD_TIERS, "Turn tier")
+    };
+  });
 }
 
 function normalizeThreadSend(payload) {

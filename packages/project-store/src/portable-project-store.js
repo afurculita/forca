@@ -603,7 +603,11 @@ export class PortableProjectStore {
     return threads.sort((left, right) => right.updated_at.localeCompare(left.updated_at));
   }
 
-  async createThread({ projectId, title }) {
+  /**
+   * `promotionKey` makes creation idempotent for a page-chat promotion
+   * (ADR-0024-note): a retry under the same key returns the same Thread.
+   */
+  async createThread({ projectId, title, promotionKey, promotionResourceId }) {
     await this.readManifest(projectId);
     const now = this.now();
     const thread = {
@@ -613,14 +617,19 @@ export class PortableProjectStore {
       title: title || "New thread",
       state: "active",
       message_count: 0,
+      ...(promotionKey ? { promotion_key: promotionKey, promotion_resource_id: promotionResourceId } : {}),
       created_at: now,
       updated_at: now,
       extensions: {}
     };
-    await this.withProjectLock(projectId, async () => {
+    const existing = await this.withProjectLock(projectId, async () => {
       const threads = await readNdjson(this.threadIndexPath(projectId));
+      const found = promotionKey ? threads.find((candidate) => candidate.promotion_key === promotionKey) : null;
+      if (found) return found;
       await writeNdjsonAtomic(this.threadIndexPath(projectId), [...threads, thread]);
+      return null;
     });
+    if (existing) return existing;
     await this.appendEvent(projectId, {
       type: "thread.created",
       actor: { type: "user", id: "local-user" },

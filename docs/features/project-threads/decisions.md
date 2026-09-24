@@ -112,3 +112,37 @@ Threads can be called launch-complete.
 Runtime-boundary tests, no UI), apps/extension/test/sidepanel-threads.test.mjs
 (5 rendered scenarios over a real Runtime), apps/runtime/scripts/selftest.mjs
 (tier checks over real Native Messaging framing), and a real gemma4 run.
+
+## 2026-09-24 — Open items after the base slice
+
+**Decision**:
+
+- **Concurrent Runtime processes**: Project writes take a per-Project lock file
+  around short read-modify-write sections and apply a mutation to the current
+  file. A lock is stale after 10 s or when its owner process is gone.
+- **MCP connectors (Q5)**: Connections are declared per device in
+  `connections.json`, never in a portable Project, so an imported Project can't
+  name a command to run. A Project turns one on through a receipted Binding;
+  before that, only the name shows. Tools reach the model only when the person
+  ticks the offer for that message. A model's tool call is a proposal; running
+  it needs the exact `connector.tool.call` Run Grant plus the Binding Use Grant,
+  runs at most once, and leaves a receipt with the result as untrusted data.
+  The MCP server receives only PATH, HOME, and its declared env.
+- **Stage 2, provisional page Threads**: `threads.ask_provisional` answers and
+  writes nothing — no consent record, receipt, or audit event, per
+  ADR-0024-note. `threads.promote` checks everything first, then captures,
+  creates, and files under an idempotency key; a bound first send promotes and
+  answers in one command.
+- **Q6 — held page chat**: held in the HUD frame's `sessionStorage`: per tab
+  and per top-level site, gone when the tab closes, offered (never silently
+  restored) on return. This needs no new `storage` permission.
+
+**Known tension, surfaced**: ADR-0024-note says a provisional Thread leaves no
+audit record, so a Tier-1 page-chat send egresses with no durable trace. The
+send is still confirmed per message. If policy later requires an egress record
+for every send, it needs a device-level audit log outside any Project.
+
+**Evidence basis**: thread-service (18), thread-connectors (5),
+thread-provisional (6) Runtime tests; sidepanel-threads (6) and hud (15)
+rendered suites; real-extension.e2e.mjs (real Chromium, unpacked extension,
+real native host); real gemma4 tool-call run.

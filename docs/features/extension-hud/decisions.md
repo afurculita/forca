@@ -57,3 +57,18 @@ Thread card block byte-identical in both hosts.
 **Evidence basis**: apps/extension/test/hud.test.mjs (mount lifecycle on
 ordinary, narrow, and CSP-locked pages; forged page messages ignored; HUD page
 over a real Runtime).
+
+## 2026-09-24 — The HUD pauses itself when the page hides or covers it
+
+**Decision**: When embedded, `hud.js` watches its own visibility with
+IntersectionObserver v2 (`trackVisibility`). While the frame is transparent,
+transformed, filtered, or covered, its controls are `inert` and a banner says
+why. If the page removes the host element, the mount closes and removes every
+listener.
+
+**Reason**: Independent review found that the page controls the HUD's host
+element. It cannot read the frame, but it could make it invisible and bait a
+click onto "Grant and run once" or a consent button (clickjacking).
+
+**Evidence basis**: hud.test.mjs "anti-clickjacking" and "removes the host"
+scenarios.

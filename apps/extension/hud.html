@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="hud.css">
   </head>
   <body class="hud">
+    <p id="hud-obscured" class="hud-obscured" role="status" hidden>This page is hiding or covering Dunton, so its buttons are paused. Press Escape to close.</p>
     <main class="panel-shell hud-shell">
       <header class="hud-bar">
         <div>
@@ -51,6 +52,51 @@
         <p class="objective">This window has no Project yet.</p>
         <p class="hint">Choosing one is a filing decision, so it happens in the side panel.</p>
         <button id="hud-choose-button" class="primary-action" type="button">Choose a Project in the side panel</button>
+      </section>
+
+      <div id="hud-tabs" class="hud-tabs" role="tablist" aria-label="Conversation">
+        <button id="hud-tab-thread" role="tab" type="button" aria-selected="true">Project Thread</button>
+        <button id="hud-tab-page" role="tab" type="button" aria-selected="false">Ask this page</button>
+      </div>
+
+      <section id="page-chat" class="card" hidden aria-labelledby="page-chat-heading">
+        <p class="eyebrow">PAGE CHAT</p>
+        <h2 id="page-chat-heading" class="sr-only">Ask this page</h2>
+        <p id="page-chat-marker" class="page-chat-marker"></p>
+        <div id="page-chat-held" class="page-chat-held" hidden>
+          <span id="page-chat-held-label"></span>
+          <button id="page-chat-resume" class="compact-action" type="button">Resume</button>
+          <button id="page-chat-dismiss" class="quiet-action compact-action" type="button">Dismiss</button>
+        </div>
+        <div class="context-heading"><span>Context</span></div>
+        <span id="page-chat-chip" class="pending-chip"></span>
+        <ol id="page-chat-messages" class="thread-messages" aria-live="polite"></ol>
+        <section id="page-chat-confirm" class="thread-review" hidden role="alertdialog" aria-labelledby="page-chat-confirm-heading">
+          <p class="eyebrow">LEAVES THIS DEVICE · TIER 1</p>
+          <h3 id="page-chat-confirm-heading">Send this once?</h3>
+          <p id="page-chat-confirm-detail" class="hint"></p>
+          <div class="action-stack">
+            <button id="page-chat-confirm-send" class="primary-action" type="button">Send once</button>
+            <button id="page-chat-confirm-cancel" class="quiet-action" type="button">Don't send</button>
+          </div>
+        </section>
+        <form id="page-chat-form" class="thread-composer">
+          <label for="page-chat-provider">Model</label>
+          <select id="page-chat-provider"></select>
+          <p id="page-chat-tier" class="tier-indicator"></p>
+          <label for="page-chat-input" class="sr-only">Message</label>
+          <textarea id="page-chat-input" maxlength="8000" required placeholder="Ask about this page…"></textarea>
+          <button id="page-chat-send" class="primary-action" type="submit">Send</button>
+          <p id="page-chat-consequence" class="hint"></p>
+        </form>
+        <div id="page-chat-keep-row" class="page-chat-keep" hidden>
+          <label for="page-chat-project">Keep in a project…</label>
+          <div class="inline-control">
+            <select id="page-chat-project"></select>
+            <button id="page-chat-keep" type="button">Keep</button>
+          </div>
+        </div>
+        <button id="page-chat-open-tab" class="quiet-action" type="button"></button>
       </section>
 
       <!-- thread-card:start -->
