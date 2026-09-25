@@ -459,3 +459,10 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Evidence: terminal SHA `2ebe8138187e2504cbb60f40f6b6c1ce82df15723a800bcb7aed50ede863caf5`; candidate status SHA `09663c377a786d3318bfe7630572be35e888638dd157e35dec1191d933c7832d`; log `run-01/logs/official-build.stdout.log:12570`.
 - Harness learning for attempt-02: add a native preflight that `xcrun -f metal` resolves and runs, so this fails in seconds, not after an hour; pin the metal tool in the parent approval; expect Siso output (`siso_output`) instead of Ninja counts.
 - Next: founder OKs installing the Metal Toolchain component, then fresh surface/receipt/approval for attempt-02. Attempt-01 is sealed and will not be retried.
+
+## 2026-09-25 — issue 04: Metal installed; attempt-02 sealed and approved (not launched)
+
+- What: founder OK'd; installed Xcode 27 Metal Toolchain 27A266a (`com.apple.dt.toolchain.Metal.32023.921.5`); a test kernel compiled to `.air`. Built surface `execution-surface-attempt-02/` from attempt-01: new fail-closed `pre-build-metal-toolchain` / `post-build-metal-toolchain` gates (Metal bound by component id + driver SHA `ac3dcce4…`, not by its volatile cryptex path); new Siso success parser — the Ninja-era parser would have rejected a successful Chromium 154 build.
+- Evidence: 137/137 tests pre- and post-seal. Siso format checked against `siso/v1.5.30` `subcmd/ninja/ninja.go` (success `Build Succeeded: N steps - R/s`; failure matches attempt-01's real tail). Independent Task2 receipt `77efe937…` (anchor `bfcf7906…`); independent parent approval `07566927536db1c43bd726e7b6727d026913c4356fbd5f39fd28555b4c37bb8a`.
+- Risk: a Metal component update or reboot-time remount is fine for path, but a new driver SHA/identifier fails the gate closed.
+- Next (fresh session): launch as a tracked background task — `DUNTON_ATTEMPT02_PARENT_APPROVAL_SHA256=07566927536db1c43bd726e7b6727d026913c4356fbd5f39fd28555b4c37bb8a caffeinate -dimsu …/helium-upstream-baseline-20260925/execution-surface-attempt-02/run-attempt-02.sh`, log to `dunton-helium-evidence/launch-logs/0181-attempt-02.log`; keep the session open ~4 h.

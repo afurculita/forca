@@ -94,11 +94,11 @@ evidence. Failed no-switch attempts are diagnostic only.
 
 ## Next action
 
-Attempt-01 (`0.18.1`) sealed FAILURE at `2026-09-25T07:21:25Z`: host lacks
-Xcode 27's separately-downloaded Metal Toolchain (see worklog 2026-09-25).
-Next: install it (`xcodebuild -downloadComponent MetalToolchain`, founder OK),
-then open attempt-02 with a Metal preflight and a fresh receipt and approval.
-Issue 02 (U1) follows the refresh.
+Attempt-01 (`0.18.1`) sealed host FAILURE (missing Metal Toolchain; now
+installed). Attempt-02 is sealed and independently approved, not launched
+(parent approval `07566927…`; see worklog 2026-09-25). Next: launch it as a
+tracked background task with the command in the worklog, keep the session open
+~4 h, then read `attempt-02-terminal/`. Issue 02 (U1) follows the refresh.
 
 ## Previous next action (2026-08-31, superseded)
 
