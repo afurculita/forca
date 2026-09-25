@@ -94,12 +94,11 @@ evidence. Failed no-switch attempts are diagnostic only.
 
 ## Next action
 
-Attempt-01 for Helium `0.18.1` / `0.18.1.1` launched `2026-09-25T06:13:46Z`
-(external root `helium-upstream-baseline-20260925`, parent approval
-`96949c63…`; see worklog 2026-09-25). Next: read `attempt-01-terminal/` when it
-seals (~4 h); on success retarget `evidence/validate_evidence.py`, record the
-ledger diff and the rehearsal record; on failure classify upstream/harness/host
-and open attempt-02. Issue 02 (U1) follows the refresh.
+Attempt-01 (`0.18.1`) sealed FAILURE at `2026-09-25T07:21:25Z`: host lacks
+Xcode 27's separately-downloaded Metal Toolchain (see worklog 2026-09-25).
+Next: install it (`xcodebuild -downloadComponent MetalToolchain`, founder OK),
+then open attempt-02 with a Metal preflight and a fresh receipt and approval.
+Issue 02 (U1) follows the refresh.
 
 ## Previous next action (2026-08-31, superseded)
 

@@ -451,3 +451,11 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Launch: `2026-09-25T06:13:46Z` (rehearsal clock: +36 h 57 m after upstream publish), under `caffeinate -dimsu`, log `dunton-helium-evidence/launch-logs/0181-attempt-01.log`. Ran as a session-tracked background task; a fully detached `nohup` launch was refused by the agent permission classifier.
 - Host risk: Xcode 27.0 / SDK 27.0 (attempt 14 used 26.6). Harness records, does not pin; untested with Chromium 154.
 - Next: when the terminal seal lands (~4 h), read `attempt-01-terminal/*.json`; on success run `validate_evidence.py` retarget + ledger diff + rehearsal record; on failure classify upstream/harness/host.
+
+## 2026-09-25 — issue 04: attempt-01 sealed FAILURE (host: missing Metal Toolchain)
+
+- What: unchanged `./build.sh arm64` exited 1 at `2026-09-25T07:21:25Z` after ~1 h (clone + Chromium download + GN). Chromium 154 builds with **Siso** (not Ninja), 76,443 actions; 1,177 done, 1 failed: ANGLE `angle_metal_internal_shaders_to_air` — `cannot execute tool 'metal' due to missing Metal Toolchain; use: xcodebuild -downloadComponent MetalToolchain`.
+- Classification: **host**. Xcode 27 ships the Metal Toolchain as a separate downloadable component; Xcode 26.6 (attempt 14) had it. Not an upstream or harness defect.
+- Evidence: terminal SHA `2ebe8138187e2504cbb60f40f6b6c1ce82df15723a800bcb7aed50ede863caf5`; candidate status SHA `09663c377a786d3318bfe7630572be35e888638dd157e35dec1191d933c7832d`; log `run-01/logs/official-build.stdout.log:12570`.
+- Harness learning for attempt-02: add a native preflight that `xcrun -f metal` resolves and runs, so this fails in seconds, not after an hour; pin the metal tool in the parent approval; expect Siso output (`siso_output`) instead of Ninja counts.
+- Next: founder OKs installing the Metal Toolchain component, then fresh surface/receipt/approval for attempt-02. Attempt-01 is sealed and will not be retried.
