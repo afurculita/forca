@@ -443,3 +443,11 @@ Append-only log of phase transitions, decisions, blockers. Newest at the bottom.
 - Evidence: all 51 terminal/status/approval/receipt/evidence JSON hashes re-verified unchanged after deletion. The promoted attempt-14 build and its direct follow-up were not touched.
 - Free space on the Data volume: 14 GiB → 190 GiB. The disk precondition for issue 04 is met.
 - Next: fresh session, `/work:resume helium-upstream-baseline`, issue 04.
+
+## 2026-09-25 — issue 04: 0.18.1 attempt-01 launched
+
+- What: ported the sealed attempt-14 harness to core `0.18.1` (`b38c4bdd…`, tree `4be9de61…`) + helium-macos `0.18.1.1` (`c464a101…`, tree `709256ad…`; gitlink pins `b38c4bdd…`), Chromium `154.0.8037.57-1.1`. Ported the attempt-15 condition-based tab-close gate (`poll_created_target_absence`, 30 s deadline) — the `smoke-tabs` failure cause of attempt 14. Surface: external `helium-upstream-baseline-20260925/execution-surface-attempt-01/` (`CHANGES.md` lists every change). Task2 packet reused unchanged from the 20260829 root (1580 rows re-hashed, 0 mismatches).
+- Evidence: 126/126 harness tests pre- and post-seal. Independent Task2 receipt `d4d2a694…` (anchor `11ee987f…`); independent parent approval `96949c63ce68791fb8479ed367be2dcaecb9587dd801ae87e22158c372b401b6` (7 files + 63 executables bound). Live recheck: no newer stable pair.
+- Launch: `2026-09-25T06:13:46Z` (rehearsal clock: +36 h 57 m after upstream publish), under `caffeinate -dimsu`, log `dunton-helium-evidence/launch-logs/0181-attempt-01.log`. Ran as a session-tracked background task; a fully detached `nohup` launch was refused by the agent permission classifier.
+- Host risk: Xcode 27.0 / SDK 27.0 (attempt 14 used 26.6). Harness records, does not pin; untested with Chromium 154.
+- Next: when the terminal seal lands (~4 h), read `attempt-01-terminal/*.json`; on success run `validate_evidence.py` retarget + ledger diff + rehearsal record; on failure classify upstream/harness/host.

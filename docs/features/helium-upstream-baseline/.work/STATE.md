@@ -7,7 +7,7 @@ phase: L3.commit
 next: ~
 blocked-by: ~
 created: 2026-08-20T23:50:00+03:00
-updated: 2026-09-24T20:15:00Z
+updated: 2026-09-25T06:20:00Z
 ---
 
 # helium-upstream-baseline — STATE
@@ -94,11 +94,12 @@ evidence. Failed no-switch attempts are diagnostic only.
 
 ## Next action
 
-Upstream is now Helium `0.18.1` / helium-macos `0.18.1.1` (Chromium 154; see
-worklog 2026-09-24). Run issue 04
-(`issues/04-refresh-helium-0.18.1-security-rehearsal.md`) in a fresh session
-once ~100 GiB is free: reuse the attempt-14 harness surface, then build. Issue 02 (U1) stays blocked on
-founder native evidence and must follow the refresh.
+Attempt-01 for Helium `0.18.1` / `0.18.1.1` launched `2026-09-25T06:13:46Z`
+(external root `helium-upstream-baseline-20260925`, parent approval
+`96949c63…`; see worklog 2026-09-25). Next: read `attempt-01-terminal/` when it
+seals (~4 h); on success retarget `evidence/validate_evidence.py`, record the
+ledger diff and the rehearsal record; on failure classify upstream/harness/host
+and open attempt-02. Issue 02 (U1) follows the refresh.
 
 ## Previous next action (2026-08-31, superseded)
 
