@@ -15,7 +15,7 @@ feature: knowledge-domains
 | Q4 | What does a linked domain look like offline? | Charter design | ADR-0019 requires availability to be stated per result; offline is a first-class availability state. |
 | Q5 | How are classification and retention policies expressed and enforced across surfaces? | Charter design, with [runtime-policy-and-consent](../runtime-policy-and-consent/README.md) | Policy must hold independently of the requesting surface. |
 | Q6 | Does a pinned reference survive the domain deleting that version? | Charter design | Reproducibility argues for a local copy; entitlement may forbid one. |
-| Q7 | What is the relationship between a Team domain and [project-composition](../project-composition/README.md)'s Project Link? | Joint design | Both let a Project follow external content; they must not become two answers to one question. |
+| Q7 | What is the relationship between a Team domain and [project-composition](../project-composition/README.md)'s Project Link? | **Resolved 2026-09-11** — see [decisions](decisions.md) | One follow gesture at the surface, with a source-type badge; two distinct objects underneath. |
 
 ## Notes
 

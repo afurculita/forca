@@ -15,6 +15,8 @@ feature: runtime-policy-and-consent
 | Q4 | Does a remembered Tier-1 consent expire by time, by count, or both? | Joint with [project-threads](../project-threads/open-questions.md) | The composer must render its remaining validity truthfully either way. |
 | Q5 | How is an egress budget expressed and enforced — tokens, requests, cost? | Before implementation | Affects what a pre-egress preview can honestly promise. |
 | Q6 | What is the recovery path when a receipt exists but the corresponding durable write did not land? | Implementation | The crash boundary makes this rare; rare is not never. |
+| Q7 | Which channel delivers safety policy data, and who signs it? | Before implementation | Options: the Runtime's own update channel, or the Chromium component updater in Dunton Browser. The extension-only surface has no component updater. |
+| Q8 | What seeds the first safety policy data version? | Before implementation | Candidates: public payment and captcha provider lists, Safe Browsing categories, and hand-written credential-field detectors. Licensing of each source must be checked. |
 
 ## Notes
 

@@ -103,6 +103,14 @@ bounded Run with explicit context, grant, and review.
   becomes exactly a [Browser lease grant](51-browser-lease-grant.md) — named
   space, Profile, target, duration — never a hidden capability folded into
   the conversation.
+- **Visibility line** — one sentence, present before the Run starts and again
+  in its review, naming exactly what the Run can read: *"This run sees: this
+  Project + 2 items you picked. Nothing from other Projects or libraries."*
+  The count is the chip row above, so the two never disagree. It is a
+  statement of scope, not a permission dialog; nothing to confirm. Accepted
+  Shares and pinned Domain items appear only if explicitly selected, and then
+  by name with their source. (Decision:
+  [project-composition 2026-09-11](../../features/project-composition/decisions.md).)
 
 ## Boundaries
 

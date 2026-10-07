@@ -135,6 +135,28 @@ capture gesture itself (not at classification), or that proposal acceptance
 at re-entry is too low to form Projects — in which case the General inbox
 must become a richer flat workspace and Projects a promotion from it.
 
+**Amended 2026-09-11 (founder decision).** Inference *from browsing* is no
+longer ruled out. Dunton may observe browsing and propose from it — detected
+activity ("shopping in the Work Profile"), routing suggestions, and filing or
+new-Scratch proposals from a browsing journal — when observation is on for
+that Profile and the person can see everything it did. Detection starts on
+in new Profiles that use AI; every observation setting stays the person's
+to change. The protection
+moves from blindness to transparency: every background read, suggestion,
+action, and model call is logged in plain, navigable, deletable files;
+nothing leaves the device unless the person enabled it; and observation
+informs, it never authorizes. Both objections above still bind, but are
+answered differently. *Surveillance-shaped*: surveillance is watching the
+person cannot see or stop, which the log rules out. *A misfile is a security
+event*: observation grants no authority, and a suggestion becomes an action
+only through a person or a person's saved rule. Capture stays one gesture;
+filing stays a proposal. The **Keeps** paragraph above is superseded. Evidence:
+Aside ships observed episodic memory with view, edit, and delete
+([research note](../research/2026-09-11-aside-analysis-and-dunton-implications.md)).
+The mechanism, and the list of contracts that still say otherwise, is
+[RFC-0018](../rfcs/RFC-0018-transparent-observation-and-activity-log.md);
+until it is dispositioned, those contracts remain normative.
+
 ## The reframe
 
 The question under both forks is not "who hosts whom" or "who files". It is

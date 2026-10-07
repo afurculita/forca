@@ -36,6 +36,11 @@ results, not a progress bar with a checkmark.
   `General · <Profile>` so ordinary browsing is never mistaken for a Project.
 - **Import offered / declined** — declining is permanent and silent; the offer
   does not reappear on later launches.
+- **Shape offered** — beside the working browser, three starting shapes: *Just
+  a browser*, *Browser and Projects*, *Projects and AI*
+  ([08](08-browser-shape.md), [ADR-0034](../../decisions/ADR-0034-browser-shape.md)).
+  Until answered, first paint is Minimal with every AI feature off. Ignoring
+  the offer is final and silent, like declining import.
 - **Data-type selection** — each type is listed with what it means and its
   sensitivity. The default selection is the least-sensitive set. Sessions,
   cookies, passwords, and extensions are never selected by default and each
@@ -90,7 +95,8 @@ See [_challenges.md](_challenges.md).
 > **Content.** Real data-type rows with honest sensitivity labels (bookmarks,
 > history, saved passwords, cookies and sessions, extensions). Show the default
 > selection with the sensitive types **off**. Show a results screen containing
-> at least one failure alongside successes.
+> at least one failure alongside successes. Show the three-choice Shape offer
+> beside first paint, which itself renders Minimal with no AI UI.
 >
 > **Audience.** Someone switching browsers who has been burned by an import
 > that silently did too much or too little.

@@ -26,7 +26,9 @@ to themselves.
 
 ## Capability dimensions
 
-Do not collapse authority into one “agent access” switch.
+Do not collapse authority into one “agent access” switch. Run permission
+modes ([ADR-0033](../decisions/ADR-0033-run-permission-modes.md)) are presets
+that fill in these dimensions on a Run Grant; enforcement stays per dimension.
 
 Core actions:
 

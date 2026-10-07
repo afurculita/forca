@@ -34,7 +34,9 @@ pass with the extension removed.
 | `network.send` | deny | Fresh reviewable egress grant naming scope, provider, budget |
 | `memory.propose` | ask | Draft → Preview → Commit; never a direct write |
 
-Default is deny or ask. There is no verb whose default is allow.
+Default is deny or ask. There is no verb whose default is allow. The
+**Full access** mode (§ 9) is not a default: it is an explicit, per-Run
+Grant that the local user chooses.
 
 ## 3. Conjunctive authority
 
@@ -67,9 +69,47 @@ This holds through adapters, Threads, Runs, and any future executor.
 Local read permission and provider/model egress are separate capabilities. A
 readable local file does not become model context without a separate, fresh,
 reviewable grant — this is the single property the charter's exit gate turns on.
+In Full access mode (§ 9) that grant is the Run Grant itself, issued before
+the Run starts.
 
 ## 7. Failure posture
 
 Crafted, unknown, or invalid requests fail **before** persistence or egress. A
 host cannot broaden target or scope after approval. A Runtime failure leaves no
 partial Project write and produces an actionable recovery path.
+
+## 8. Safety policy data
+
+The sensitive URL/content rules read their inputs from **policy data**, not
+code: a sensitive-origin list and content detectors (payment amounts,
+credential fields, captcha challenges). Detector hits feed the sensitivity
+classification (open question Q1).
+
+| Property | Rule |
+| --- | --- |
+| Direction | Data can only tighten: add `ask` or `deny`. No entry can produce `allow`. |
+| Integrity | Each version is signed and monotonically versioned. Unsigned, malformed, or older versions are rejected. |
+| Failure | A rejected or missing update leaves the last good version active. With no valid data at all, the sensitive rules treat every target as sensitive. |
+| Audit | Every receipt records the policy data version it was decided under. |
+| Delivery | Updates ship independently of browser and Runtime releases (channel: Q7). |
+
+Precedent: Aside ships `ActorSafetyLists`, `AmountExtractionHeuristicRegexes`,
+and `CaptchaProviders` as Chromium components updated like Safe Browsing lists
+([analysis](../../research/2026-09-11-aside-analysis-and-dunton-implications.md)).
+
+## 9. Permission modes
+
+Per [ADR-0033](../../decisions/ADR-0033-run-permission-modes.md):
+
+| | Ask (default) | Full access |
+| --- | --- | --- |
+| `resource.read`, `file.read` | Project scope; ask outside it | Any path the Runtime can read, minus the floor |
+| `network.send` | Fresh reviewable grant per send | Covered by the Run Grant: named provider, model, budget |
+| `resource.capture`, `memory.propose` | Unchanged | Unchanged |
+| Safety floor (§ 8 hits, Secrets, Runtime state) | Enforced | Enforced |
+| Receipts | Every request | Every request, plus each mode switch |
+| Who can choose it | — | The person in Dunton's UI. A paired CLI/MCP client only with the person's confirmation or a Full access allowance. Never web text, Threads, skills, Crafts, or channels |
+
+The mode compiles into the Run Grant's dimensions. The Runtime never reads a
+single "agent access" flag, so the per-verb tests in § 2 still apply
+unchanged. Add one test per floor item proving Full access cannot bypass it.

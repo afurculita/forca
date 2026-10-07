@@ -57,6 +57,7 @@ These links were discussed or cited during exploration. They are a bibliography,
 - Claude Code/Agent SDK: https://docs.anthropic.com/
 - OpenCode V2: https://opencode.ai/v2/docs/
 - Herdr: https://herdr.dev/ and https://github.com/herdrdev/herdr
+- Aside: https://aside.com/, https://docs.aside.com/, and the local install (`aside --help`, `aside skills show aside`, `aside memory show TAXONOMY.md`)
 - Conductor: https://www.conductor.build/
 - Agent Client Protocol: https://agentclientprotocol.com/
 - Model Context Protocol: https://modelcontextprotocol.io/

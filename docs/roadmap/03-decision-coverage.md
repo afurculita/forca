@@ -57,6 +57,7 @@ owns its ADR today and ships when its gates pass.
 | [0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md) | Attention Controls and Quiet Mode | [attention-controls](../features/attention-controls/README.md) | gated |
 | [0031](../decisions/ADR-0031-dunton-protocol-architecture.md) | Dunton Protocol is the product contract | [dunton-protocol](../features/dunton-protocol/README.md) | chartered |
 | [0032](../decisions/ADR-0032-build-free-protocol-and-compiled-shared-ui.md) | Protocol stays build-free; shared UI compiles, never bundles | [project-threads](../features/project-threads/README.md) | queued; tooling lands before work item 3 |
+| [0033](../decisions/ADR-0033-run-permission-modes.md) | Run permission modes: Ask and Full access | [runtime-policy-and-consent](../features/runtime-policy-and-consent/README.md) | queued |
 
 ## Coverage result
 

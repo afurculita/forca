@@ -35,6 +35,8 @@
 | [0030](ADR-0030-attention-controls-and-quiet-browsing.md) | Attention Controls are a Profile-local post-RoutePlan gate that never routes and never judges | Accepted, later-stage |
 | [0031](ADR-0031-dunton-protocol-architecture.md) | Dunton Protocol is the product contract; divided authority and staged port freezes | Accepted in part (Decision A); Decision B deferred |
 | [0032](ADR-0032-build-free-protocol-and-compiled-shared-ui.md) | The protocol stays build-free; the shared UI gains a compiler, not a bundler | Accepted, staged |
+| [0033](ADR-0033-run-permission-modes.md) | Run permission modes: Ask by default, Full access as an explicit per-Run Grant preset above a fixed safety floor | Accepted |
+| [0034](ADR-0034-browser-shape.md) | Browser Shape: Interface level plus per-feature AI switches; Profile sets the AI limit, a Project can only be stricter; the Runtime fails closed | Proposed |
 
 ## Reading order
 

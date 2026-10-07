@@ -87,10 +87,28 @@ An agent may propose a shared reference because two Projects use the same custom
 
 This extends the [continuity thesis](2026-09-11-project-continuity-10x-thesis.md): returning to a Project should reveal both its own state and verified changes elsewhere that matter to it.
 
+## Merged reviewer proposals (second pass, same day)
+
+A separate connections-UX note was written earlier the same day and merged here. What it proposed, and what survived the founder clarifications above:
+
+**Dropped.** A "Connections" panel on Project Home with permanent "Uses / Used by" lists. That is a planning dashboard. Connections appear beside the affected knowledge or action and stay inspectable on demand, as stated above. Also dropped: "an update arriving unblocks the task." An update is not evidence of readiness.
+
+**Kept: the Run visibility line.** Every Run states, in one sentence, what it can see: *"This run sees: this project + 2 items you picked. Nothing else from other Projects."* This makes ADR-0019's "availability is not injection" checkable at a glance and answers the person's real question — did the AI read my other Project?
+
+**Kept: words that carry the rule.** "Send a copy" already says the copy cannot be recalled, which ADR-0015 requires product language to respect. "Share" suggests the opposite. Prefer verbs whose plain meaning matches the constraint.
+
+**Proposed: a dependency is a subscription to a published outcome.** "Waiting for" needs someone to say the outcome is ready. A person marking it ready is a task status, which is the planning tool the founder rejects. An agent inferring it from the source Project's Runs is ambient cross-Project reading, which ADR-0015 forbids. The remaining option: the source Project **publishes a named outcome** — for example *Payment testing passed* — with an Artifact as evidence. That is a Project Share containing one item. The waiting Project subscribes to that one named outcome and nothing else. This reuses ADR-0015 as written; the only addition is "outcome" as a shareable item kind. Unpublished or inaccessible outcomes stay visibly unknown.
+
+**Proposed: cut "Related to."** A relationship with no effect is rarely used once built. Ordinary links already give navigation. Two relationship words are enough: **Uses** (with a version stance: keep this version, or follow updates) and **Waiting for** (a named outcome).
+
+**Proposed: personal shared-knowledge homes are Area Projects.** Arki, My writing, or Personal need not be a new container type. An Area Project that other Projects use covers it without a fourth thing beside Profile, Project, and Knowledge Domain. The Profile Library stays a bookmarks/Collections surface.
+
+**Proposed answer to knowledge-domains Q7.** A Project Link and a Knowledge Link are one user gesture — follow updates — with a badge naming the source type (Project or Team library). The two objects stay distinct underneath with separate authority rules.
+
 ## Contract fit and unresolved alternative
 
 [Project composition](../architecture/09-project-composition.md), [ADR-0015](../decisions/ADR-0015-explicit-project-composition.md), and [ADR-0019](../decisions/ADR-0019-scoped-knowledge-domains-and-publication.md) already support explicit transfers, attributed versions, and bounded access. Following updates is later-stage; this note does not claim it ships today.
 
-The separate [connections UX note](2026-09-11-cross-project-connections-ux.md) proposes dependencies as Follow plus a Task marker, and an Area as the answer to solo shared knowledge. Those are possible implementations, not settled facts. This conversation leaves the outcome model, readiness evidence, personal knowledge ownership, and Task marker open. In particular, receiving an update must not automatically mark work unblocked. It also distinguishes relationships from the actions used to create or update them; the two vocabularies are different layers.
+The outcome-subscription model, the Run visibility line, cutting "Related to", Area-as-personal-home, and the Q7 answer were **accepted by the founder on 2026-09-11** and recorded in [project-composition decisions](../features/project-composition/decisions.md), [knowledge-domains decisions](../features/knowledge-domains/decisions.md), and the [GLOSSARY](../GLOSSARY.md) (§ Area, § Outcome). Receiving an update must not automatically mark work unblocked. Relationships and the actions used to create or update them are different vocabulary layers.
 
 The usability test is whether someone can quickly explain what is shared, what they are waiting for, who owns it, what an update changes, and what the agent can access. No user test or implementation was performed here.

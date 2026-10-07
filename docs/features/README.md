@@ -152,7 +152,15 @@ founder scheduling decision. Their reach-for-next order remains in the canonical
 - [Platform navigation adapters](platform-navigation-adapters/README.md)
 - [Development Sessions](development-sessions/README.md)
 - [Attention Controls](attention-controls/README.md)
+- [Browser Shape](browser-shape/README.md) — proposed; owns proposed ADR-0034
 - [Dunton Protocol architecture](dunton-protocol/README.md)
+
+Proposed from the [Aside parity analysis](../research/2026-09-11-aside-verification-addendum.md)
+(2026-09-11). They own no ADR yet and are not queued:
+
+- [Browser agent Runs](browser-agent-runs/README.md)
+- [Agent control surface](agent-control-surface/README.md)
+- [Scheduled Runs](scheduled-runs/README.md)
 
 ## Completed or non-queue work
 

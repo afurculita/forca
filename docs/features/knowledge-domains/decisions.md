@@ -51,3 +51,19 @@ model.
 Treating it as a domain would give disposable work durable shared authority.
 
 **Evidence basis**: ADR-0019's domain table; ADR-0004's Run definition.
+
+## 2026-09-11 — One follow gesture for Project Link and Knowledge Link
+
+**Decision**: A person follows updates with one gesture. A badge names the
+source type — a Project or a Team library. Underneath, Project Link and
+Knowledge Link remain two objects with separate authority rules and are never
+implemented as one.
+
+**Reason**: Open question Q7 warned the two must not become "two answers to one
+question". They are one answer at the surface and two at the contract, which
+keeps the user model small without merging entitlement rules into Share rules.
+
+**Evidence basis**: founder acceptance 2026-09-11 in the
+[relationships discussion](../../research/2026-09-11-project-relationships-and-shared-knowledge-discussion.md)
+§ "Merged reviewer proposals"; this charter's 2026-08-20 decision to keep
+publication and Project Share strictly separate.

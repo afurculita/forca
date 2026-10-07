@@ -28,15 +28,17 @@ the RFC remains review history.
 | [0015](RFC-0015-dunton-internal-app-platform.md) | Dunton Internal App Platform | **Proposed — open for review.** One first-party modular WebUI platform, maintained product overlay, isolated untrusted content, fast development shell, and a reserved seam for later signed plugins |
 | [0016](RFC-0016-profile-owned-content-blocking.md) | Profile-Owned Content Blocking and the Inherited Helium Baseline | **Proposed — open for review.** Blocking policy at the Profile boundary, a verified first-launch answer inherited from Helium, a benchmark-gated native matcher as the durable end state, no MV2 restoration in the Dunton patch layer. Phase 0 verification (Helium 0.16.2 out-of-box blocking) gates any ADR |
 | [0017](RFC-0017-consent-gated-widevine-drm.md) | Consent-Gated Widevine and the DRM Posture | **Proposed — open for review.** Staged D→A posture on the Brave pattern: off-by-default per-Profile consent, user-initiated CDM fetch from Google with nothing redistributed, honest standard-quality claims, official VMP licence pursued at the branded-derivative trigger. Spike E3 playback test gates implementation |
+| [0018](RFC-0018-transparent-observation-and-activity-log.md) | Transparent Observation and the Activity Log | **Proposed — open for review.** Carries the F-02 founder amendment of 2026-09-11: two ADR-0034 AI Feature Switches (Activity detection, Browsing journal), named deterministic Detectors that suggest but never authorize, and a plain-file Activity Log as the privacy contract. The log ships before any Detector. Q1, Q3, Q4 answered by the founder (detection on in new AI-enabled Profiles; configurable retention; full URLs); Q2, Q5, Q6 open |
 
 ## Adoption state
 
 Every RFC in this index is dispositioned except
 [RFC-0014](RFC-0014-attention-admission-and-deferral-intents.md),
 [RFC-0015](RFC-0015-dunton-internal-app-platform.md),
-[RFC-0016](RFC-0016-profile-owned-content-blocking.md), and
-[RFC-0017](RFC-0017-consent-gated-widevine-drm.md), which are open for
-review.
+[RFC-0016](RFC-0016-profile-owned-content-blocking.md),
+[RFC-0017](RFC-0017-consent-gated-widevine-drm.md), and
+[RFC-0018](RFC-0018-transparent-observation-and-activity-log.md), which are
+open for review.
 
 Dispositioned does **not** mean scheduled. RFC-0004, 0006, 0007, 0008, 0009,
 0010, 0011, and 0012 are all accepted at the model level with delivery

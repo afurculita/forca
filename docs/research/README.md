@@ -27,13 +27,14 @@ Start with the [complete discussion record](2026-09-11-founder-strategy-discussi
 | [Market and brand strategy](2026-09-11-aside-market-and-brand-strategy.md) | proposed strategy | Founder-first positioning, validation, open-source and commercial decisions |
 | [Aside/OpenWork pricing lessons](2026-09-11-aside-openwork-pricing-lessons.md) | proposed strategy | Current tier snapshot and monetization experiments |
 | [Project continuity and 10× thesis](2026-09-11-project-continuity-10x-thesis.md) | hypothesis | Project continuity and measurable re-entry validation |
-| [Relationships and shared-knowledge discussion](2026-09-11-project-relationships-and-shared-knowledge-discussion.md) | design input | Project composition and Knowledge Domains; unresolved outcome dependencies and personal shared knowledge |
+| [Relationships and shared-knowledge discussion](2026-09-11-project-relationships-and-shared-knowledge-discussion.md) | graduated | [project-composition decisions](../features/project-composition/decisions.md) (Outcome subscription, two relationship words, Area as personal home, Run visibility line), [knowledge-domains decisions](../features/knowledge-domains/decisions.md) (Q7 resolved), [GLOSSARY](../GLOSSARY.md) § Area, § Outcome |
 
 ## Strategic notes
 
 | Research | Disposition | Downstream owner |
 | --- | --- | --- |
 | [Cursor analysis](2026-08-17-cursor-analysis-and-dunton-implications.md) | design input | [Project attention and review](../product/04-reentry-brief-and-attention-inbox.md), [Runs](../product/05-runs-review-and-merge.md) |
+| [Aside analysis and parity map](2026-09-11-aside-analysis-and-dunton-implications.md) | partially graduated; awaiting decision | [ADR-0033](../decisions/ADR-0033-run-permission-modes.md) and safety policy data in [runtime-policy-and-consent](../features/runtime-policy-and-consent/README.md); proposed charters [browser-agent-runs](../features/browser-agent-runs/README.md), [agent-control-surface](../features/agent-control-surface/README.md), [scheduled-runs](../features/scheduled-runs/README.md) |
 | [Herdr analysis](2026-08-17-herdr-analysis-and-dunton-implications.md) | graduated | [RFC-0002](../rfcs/RFC-0002-project-attention-and-external-agent-sessions.md) |
 | [Chrome bookmarks and Library](2026-08-18-chrome-bookmarks-and-dunton-library.md) | graduated | [ADR-0025](../decisions/ADR-0025-profile-bookmarks-and-library.md), [profile-bookmark-library](../features/profile-bookmark-library/README.md) |
 | [Future of the desktop web](2026-08-19-future-of-desktop-web-and-dunton.md) | partially graduated; awaiting decision | Worldview → [`soul/`](../soul/README.md); six contract edits remain in the note's disposition backlog |

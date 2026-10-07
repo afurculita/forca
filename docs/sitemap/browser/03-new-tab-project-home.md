@@ -61,6 +61,17 @@ Profile is visible, which the extension can only approximate.
   list, or an agent-session inventory. A stale or unverified source is
   decision required with its unverified-since time, never confident monitoring,
   working, or result ready.
+- **Later cross-Project context lines** — within a Project's own Home, at most
+  two plain sentences beside the brief, shown only when they exist: **Uses**
+  (*"Uses Arki brand guide, v3 — 1 update to review"*) and **Waiting for**
+  (*"Waiting for: payment testing, from Billing — not yet published"*). Each
+  leads to the exact item or Outcome. A "Waiting for" line turns ready only
+  when the source Project publishes that named Outcome with evidence; a source
+  update alone never does. There is no third relationship kind, no
+  relationship map, no "Used by" list, and no health score. Absent
+  relationships render nothing, not an empty section. (Decisions:
+  [project-composition 2026-09-11](../../features/project-composition/decisions.md);
+  [GLOSSARY § Outcome](../../GLOSSARY.md).)
 - **Specified-future Project files / Vault entry** — a selected Project may
   offer **Browse Project files** when the local Runtime/Desktop capability is
   available, and separately offer **Open Project Vault** for a local-editor
@@ -152,6 +163,10 @@ See [_challenges.md](_challenges.md).
 > A blocked Run, policy, recovery, or stale/unverified source renders its
 > concrete reason under `! decision required` with its last verified time; it
 > is not a sixth Project attention state.
+> In the single-Project Home state, include one Project that uses an Area's
+> brand guide with one update to review, and one that is waiting for an
+> Outcome from another Project that is not yet published. Each is one
+> sentence beside the brief, not a section, a map, or a "used by" list.
 >
 > **Audience.** Someone with several long-running Projects who opens 60 tabs a
 > day and does not want to be greeted by a productivity system.

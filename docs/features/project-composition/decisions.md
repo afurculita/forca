@@ -56,3 +56,66 @@ model makes it not, and discovering that later is a trust failure.
 
 **Evidence basis**: ADR-0015 § "Trade-offs" and § "Scope held at acceptance" —
 "product language must never imply otherwise".
+
+## 2026-09-11 — A dependency is a subscription to a published Outcome
+
+**Decision**: "Waiting for" means the target Project subscribes to one named
+Outcome that the source Project publishes with evidence. The Outcome travels
+as a one-item Project Share. Nothing else about the source crosses. A source
+update is never readiness evidence by itself.
+
+**Reason**: The two alternatives both break a founder boundary. A person
+marking work "ready" is a task status — the planning tool Dunton refuses to
+become. An agent inferring readiness from the source Project's Runs is ambient
+cross-Project reading, which ADR-0015 forbids. Publishing a named Outcome is
+the only option that fits both.
+
+**Evidence basis**: founder acceptance 2026-09-11 in the
+[relationships discussion](../../research/2026-09-11-project-relationships-and-shared-knowledge-discussion.md)
+§ "Merged reviewer proposals"; ADR-0015 § "Decision" (Share is the only
+one-way transfer); [GLOSSARY](../../GLOSSARY.md) § Outcome.
+
+## 2026-09-11 — Two relationship words, not three
+
+**Decision**: The user-facing relationships are **Uses** (with a version
+stance: keep this version, or follow updates) and **Waiting for** (a named
+Outcome). There is no "Related to" relationship.
+
+**Reason**: A relationship with no effect is built and then unused. Ordinary
+links already give navigation. Every extra noun is a setup step, and the
+founder's test is that a person can save, act, and return without organizing
+relationships first.
+
+**Evidence basis**: founder clarification 2026-09-11 ("knowledge and actions,
+not project management"); the same discussion note.
+
+## 2026-09-11 — An Area is the personal shared-knowledge home
+
+**Decision**: A person's reusable knowledge (company facts, brand guide,
+conventions, research) lives in an Area Project. Other Projects use it through
+a Share or Link. No new container type is added for this.
+
+**Reason**: A fourth container beside Profile, Project, and Knowledge Domain
+would need its own authority rules and would leave the Profile Library's
+bookmarks role ambiguous. Knowledge Domains stay team and organization
+scoped and are gated on entitlement and sync.
+
+**Evidence basis**: same discussion note; [ADR-0019](../../decisions/ADR-0019-scoped-knowledge-domains-and-publication.md)
+non-goals; [GLOSSARY](../../GLOSSARY.md) § Area.
+
+## 2026-09-11 — Every Run states what it can see
+
+**Decision**: A Run shows one sentence naming exactly what it can read: this
+Project plus the explicitly selected items, and nothing from other Projects
+or Domains beyond those. The sentence is present before the Run starts and in
+its review.
+
+**Reason**: ADR-0019's "availability is not injection" is a policy the person
+cannot otherwise check. One visible sentence turns it into something they can
+verify at a glance, and answers the real question — did the AI read my other
+Project?
+
+**Evidence basis**: same discussion note; ADR-0015 § "Decision" (an agent
+receives an accepted Share only as explicitly selected context); sitemap
+[17d](../../sitemap/browser/17d-native-run-workspace-and-review.md) carries
+the state.

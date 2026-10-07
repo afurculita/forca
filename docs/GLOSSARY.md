@@ -2,7 +2,7 @@
 
 ## Area
 
-An ongoing Project mode without a finite definition of done, such as Work, Personal, or Health.
+An ongoing Project mode without a finite definition of done, such as Work, Personal, or Health. An Area is also the home for a person's reusable knowledge — company facts, a brand guide, conventions — that other Projects use through a Project Share or Project Link. It is not a separate container type.
 
 ## Artifact
 
@@ -116,6 +116,24 @@ Window is bound to exactly one space for its lifetime, and a space label always
 includes its backing Profile. Two spaces that use the same Profile therefore
 share that Profile's cookies, sessions, history, passwords, extensions, and
 other browser state.
+
+## Browser Shape
+
+How much Dunton UI a browsing space shows and which AI features exist in it.
+It has two independent parts: the **Interface level** (Minimal or Standard,
+Profile default with a Project override) and the **AI Feature Switches**. It
+is resolved per browsing space. See
+[ADR-0034](decisions/ADR-0034-browser-shape.md).
+
+## AI Feature Switch
+
+One on/off control per Dunton feature that runs a model or integrates an AI
+provider, grouped under two master switches: **Answers** (a model replies
+when asked) and **Acts** (a model works on its own). A feature is on only
+when its master and its own switch are both on. The Profile sets the limit; a
+Project can only turn a switch off.
+The Runtime refuses model requests for a feature that is off and fails closed.
+Off means no UI trace and no model started.
 
 ## Browser Runner
 
@@ -514,6 +532,14 @@ own, is reversible, and is distinct from a Project, Run, Craft, or plugin.
 
 A resolvable link from a Lens presentation element back to the original source
 section, comment, post, citation, or video timestamp in the active document.
+
+## Outcome
+
+A named, evidence-backed result a Project publishes, such as "Payment testing
+passed" with its Artifact. It travels as a one-item Project Share. A Project
+that is **waiting for** an Outcome subscribes to that named Outcome and nothing
+else; a source update alone is never readiness evidence. An unpublished or
+inaccessible Outcome stays visibly unknown.
 
 ## Outpost
 

@@ -30,7 +30,7 @@ This is the entry point for the conversation about Aside, Dunton's market, open 
 | Potential 10× advantage | [Project continuity thesis](2026-09-11-project-continuity-10x-thesis.md) | Entire work cycle, proposed 20-minute-to-2-minute benchmark, validation, and failure conditions. |
 | Dependencies and reusable knowledge | [Relationship discussion](2026-09-11-project-relationships-and-shared-knowledge-discussion.md) | Uses / Waiting for / Related to, personal knowledge, versions, outcomes, and agent suggestions. |
 | AI assistance and direct manipulation UX | [UX investigation](2026-09-11-ai-and-manual-ux-investigation.md) | Official product patterns, human–AI interaction evidence, proposed flows, and a formative usability test. |
-| Separate connections proposal already on disk | [Connections UX](2026-09-11-cross-project-connections-ux.md) | An alternative implementation interpretation; unresolved differences are recorded in the relationship discussion. |
+| Separate connections proposal, merged | [Relationships and shared-knowledge discussion](2026-09-11-project-relationships-and-shared-knowledge-discussion.md) § Merged reviewer proposals | The earlier connections-UX note was folded in the same day; the panel idea was dropped, the rest is recorded there as proposals. |
 
 ## Main conclusions to carry forward
 
