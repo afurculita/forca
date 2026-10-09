@@ -44,7 +44,7 @@ exclusive_resources:
 
 **Architecture:** The product contract binds both upstream commits and Git trees. Existing product behavior and `build-product.mjs` / `resume-product-build.mjs` remain the build authority; only baseline-bound contracts, patches, fixtures, and evidence change. A disposable probe supplies exact new upstream bytes, while certification starts in a second absent root through the normal `./build.sh arm64` route.
 
-**Tech Stack:** Node 22 ESM and `node:test`, Git, Bash, Helium macOS packaging, Chromium patches, macOS arm64/Xcode.
+**Tech Stack:** Node 24 ESM and `node:test`, Git, Bash, Helium macOS packaging, Chromium patches, macOS arm64/Xcode.
 
 **Solution category:** Clean & elegant — an explicit baseline rebind through existing contracts and wrappers, with no compatibility branch or obsolete generated state.
 

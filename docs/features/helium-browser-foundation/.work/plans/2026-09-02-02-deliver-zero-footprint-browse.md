@@ -14,7 +14,7 @@ exclusive_resources:
 
 **Architecture:** Launch the pinned Helium reference and exact Issue 01 Dunton app sequentially with isolated profiles and equal macOS window geometry. Record native shortcuts in a closed action/effect journal; archive CDP, CGWindow, Accessibility, process, IPC, download, and NetLog records durably; derive verdicts by replay. Missing future authority boundaries or presentations always produce `not-provable` or `partial`, never a pass.
 
-**Tech Stack:** Bun; Node.js 22 ESM and `node:test`; CDP; macOS `osascript`/Swift Accessibility/CGWindow; `ps`, `lsof`, `codesign`, `screencapture`, `shasum`, and `tar`; existing read-only NetLog analyzer.
+**Tech Stack:** Bun; Node.js 24 ESM and `node:test`; CDP; macOS `osascript`/Swift Accessibility/CGWindow; `ps`, `lsof`, `codesign`, `screencapture`, `shasum`, and `tar`; existing read-only NetLog analyzer.
 
 **Category:** Clean & elegant — a narrow evidence adapter around two immutable native apps, with observations, human judgment, and derived verdicts kept separate.
 

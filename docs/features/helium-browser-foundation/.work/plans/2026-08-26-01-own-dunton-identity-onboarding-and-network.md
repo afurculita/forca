@@ -15,7 +15,7 @@ exclusive_resources:
 
 **Architecture:** `apps/browser/product/` is the auditable Dunton tail applied after the exact Helium `0.15.7` / helium-macos `0.15.7.1` baseline: one closed product contract, one deterministic overlay, and one fail-closed evidence validator. The overlay owns browser-visible strings, unsigned bundle/profile identifiers, the bundled first-run behavior, policy links, inherited-service defaults, and brand assets; raw Chromium/Helium checkouts, builds, profiles, NetLogs, and screenshots remain outside Git and are referenced by absolute path, bytes, and SHA-256. The validator can emit only an in-scope `BOUNDED-PASS`; issue 12 must add Dunton signing identity before US-01 or any feature/release `GO` is possible.
 
-**Tech Stack:** Node 22 ESM and `node:test`; POSIX shell/macOS `PlistBuddy`, `codesign`, `shasum`, Chromium NetLog/CDP; Helium's documented quilt/build flow.
+**Tech Stack:** Node 24 ESM and `node:test`; POSIX shell/macOS `PlistBuddy`, `codesign`, `shasum`, Chromium NetLog/CDP; Helium's documented quilt/build flow.
 
 **Solution category:** Clean & elegant — a narrow, append-only Dunton product tail and evidence contract preserve upstream auditability and keep product behavior outside Chromium internals except for the required identity/service seams.
 

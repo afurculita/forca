@@ -20,7 +20,7 @@ exclusive_resources: [dunton-static-checks-gate]
 
 **Architecture:** Copy the one existing known-good pattern — `captureResources`' `PostCommitDurabilityError` catch plus `durability: { synced: false, reason }` rider (`portable-project-store.js:265-274`, `:330-333`) — into the other two canonical single-file writes; move their response-payload composition into the store exactly as `resources.capture` already does so the dispatch forwards raw; read the rider in `sidepanel.js` and reuse the existing `warning` notice kind; make the Q17 fix un-revertible via a `check.mjs` string invariant.
 
-**Tech Stack:** Build-free MV3 extension (raw ES modules, no bundler, no logger), Node 22 `node --test`, Playwright headless Chromium (hoisted at monorepo root) for the rendered suite.
+**Tech Stack:** Build-free MV3 extension (raw ES modules, no bundler, no logger), Node 24 `node --test`, Playwright headless Chromium (hoisted at monorepo root) for the rendered suite.
 
 ---
 

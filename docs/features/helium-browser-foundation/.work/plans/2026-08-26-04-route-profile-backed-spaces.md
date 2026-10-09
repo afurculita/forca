@@ -15,7 +15,7 @@ exclusive_resources: []
 
 **Architecture:** Keep this slice inside `browser-contracts`. Browser Core remains authoritative for Profiles, Browser Contexts, Windows, and routing; `projectId` is only a local association, and no Profile/space/Window/route state enters Runtime or DPPS. Pure validators form the conformance seam a later Helium adapter must invoke.
 
-**Tech Stack:** TypeScript, Node 22 type stripping, `node:test`, `node:assert/strict`.
+**Tech Stack:** TypeScript, Node 24 type stripping, `node:test`, `node:assert/strict`.
 
 **Solution category:** Clean & elegant — directly implement ADR-0012's accepted discriminated contracts and seven-tier resolver without a wire version or host workaround.
 

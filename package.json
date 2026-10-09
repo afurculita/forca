@@ -13,6 +13,6 @@
     "check:features": "node scripts/check-features.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=26"
   }
 }
