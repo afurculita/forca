@@ -1,0 +1,53 @@
+{
+  "name": "@dunton/design",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dunton brand design system (tokens, fonts, typography roster, palette labels).",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./theme-bridge.css": "./src/theme-bridge.css",
+    "./fonts.css": "./src/fonts.css",
+    "./fonts": {
+      "types": "./dist/src/fonts.d.ts",
+      "import": "./src/fonts.ts"
+    },
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./src/index.ts"
+    },
+    "./typography": {
+      "types": "./dist/src/typography.d.ts",
+      "import": "./src/typography.ts"
+    },
+    "./palette-labels": {
+      "types": "./dist/src/palette-labels.d.ts",
+      "import": "./src/palette-labels.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "git clean -xdf .cache .turbo dist node_modules",
+    "dev": "tsc",
+    "format": "prettier --check . --ignore-path ../../../.gitignore",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+  },
+  "dependencies": {
+    "@arki/design-systems": "workspace:*",
+    "@fontsource-variable/bricolage-grotesque": "catalog:",
+    "@fontsource-variable/geist": "catalog:",
+    "@fontsource-variable/ibm-plex-sans": "catalog:",
+    "@fontsource-variable/space-grotesk": "catalog:",
+    "@fontsource/ibm-plex-mono": "catalog:"
+  },
+  "devDependencies": {
+    "@arki/eslint-config": "workspace:*",
+    "@arki/prettier-config": "workspace:*",
+    "@arki/tsconfig": "workspace:*"
+  }
+}
