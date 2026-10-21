@@ -1,7 +1,7 @@
 /**
  * Dunton design system — font CSS variable references.
  *
- * Font faces are loaded via `@arki/design-systems/dunton/fonts.css`.
+ * Font faces are loaded via `@fleet/design-systems/dunton/fonts.css`.
  * Apply those variables to Tailwind by importing the theme-bridge.
  *
  * The instrument pairing: Bricolage Grotesque carries display and identity

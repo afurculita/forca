@@ -6,7 +6,7 @@ colors:
   # Canonical block = the CREAM theme (light — the founder-ratified default).
   # Ink (dark) and Paper (warm sepia) are first-class too — their full token
   # sets live in the `## Colors` body tables and in
-  # packages/design-systems/src/dunton/tokens.css. Per the design.md spec,
+  # fleet/design-systems/src/dunton/tokens.css. Per the design.md spec,
   # colors.* are sRGB hex (alpha hairlines as #RRGGBBAA).
   background: "#FFF7EC"
   card: "#FFFDF6"
@@ -630,7 +630,7 @@ instrument register holds. English only.
 ## Base System Inheritance
 
 Dunton is a **net-new** design system, not an override of a shared base. It
-lives in `packages/design-systems/src/dunton/` and honors the workspace
+lives in `fleet/design-systems/src/dunton/` and honors the workspace
 floors — the 4px spacing grid, reduced-motion variants everywhere, the WCAG
 2.1 AA floor, one cohesive radius language — while committing its own skin
 (the five-bright survey palette, zone-owned hues, Bricolage + IBM Plex, the
@@ -651,7 +651,7 @@ the system.
 **App-wiring follow-up (out of Phase 4 scope).** The extension
 (`apps/dunton/apps/extension/`) currently ships its own styles; adopting the
 package means importing
-`@arki/design-systems/dunton/{fonts.css,tokens.css,theme-bridge.css}` and
+`@fleet/design-systems/dunton/{fonts.css,tokens.css,theme-bridge.css}` and
 mapping `[data-theme]` / class themes plus `data-density`.
 
 ### Round-Trip Log — 2026-08-13
@@ -683,4 +683,4 @@ mapping `[data-theme]` / class themes plus `data-density`.
   [`docs/design-system/claude-design.json`](docs/design-system/claude-design.json)
 - Conversion provenance:
   [`docs/design-system/conversion-log.md`](docs/design-system/conversion-log.md)
-- Package: `packages/design-systems/src/dunton/`
+- Package: `fleet/design-systems/src/dunton/`

@@ -1,4 +1,4 @@
-import type { TypographyRoster } from '@arki/design-systems/typography';
+import type { TypographyRoster } from '@fleet/design-systems/typography';
 
 /**
  * Dunton is an instrument: a characterful display grotesque over a highly

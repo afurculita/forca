@@ -38,7 +38,7 @@
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@arki/design-systems": "workspace:*",
+    "@fleet/design-systems": "workspace:*",
     "@fontsource-variable/bricolage-grotesque": "catalog:",
     "@fontsource-variable/geist": "catalog:",
     "@fontsource-variable/ibm-plex-sans": "catalog:",
