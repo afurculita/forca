@@ -1,7 +1,7 @@
 import type { PaletteLabels } from '@arki/design-systems/palette-labels';
 
 /**
- * Labels for the three @arki/theme modes.
+ * Labels for the three @arki/ui/theme modes.
  *
  * Dunton ships a third, signature theme — the deeper warm sepia reading
  * theme ("Paper") — which is not one of the three standard modes and

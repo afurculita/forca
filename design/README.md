@@ -40,7 +40,7 @@ synthesized via `/designing-with-claude` (Fresh mode).
 | `.dark` / `[data-theme='dark']` | **Ink** | `#141311` | `#EDEBE3` | `#B23374` | `#E4599B` |
 | `.paper` / `[data-theme='paper']` | **Paper** | `#E8DFCC` | `#322A1E` | `#9E2B64` | `#D14E8C` |
 
-`@arki/theme` resolves `system` to light/dark only — **Paper is an explicit
+`@arki/ui/theme` resolves `system` to light/dark only — **Paper is an explicit
 user choice** at the app layer (the HUD's Tweaks panel), not one of the three
 standard modes (hence `palette-labels.ts` maps only Cream / Auto / Ink).
 
@@ -52,7 +52,7 @@ standard modes (hence `palette-labels.ts` maps only Cream / Auto / Ink).
 | `theme-bridge.css` | Tailwind v4 `@theme inline` map, incl. `zone-*`, `dn-*`, `status-cta`, sidebar tokens, `--ease-needle`/`--ease-pop`. |
 | `fonts.css` / `fonts.ts` | Bricolage Grotesque + IBM Plex via `@fontsource`; CSS-variable refs (`sans` / `mono` / `display`). |
 | `typography.ts` | Heading-font roster (Bricolage default; no Instrument). |
-| `palette-labels.ts` | The three `@arki/theme` mode labels. |
+| `palette-labels.ts` | The three `@arki/ui/theme` mode labels. |
 
 ## Signature moves
 

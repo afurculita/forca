@@ -639,7 +639,7 @@ needle/pop motion pair, the receipt-tape signature).
 `:root` defaults to **Cream (light)** — the founder-ratified hero — keeping
 the `atelier`/`workbench` `:root`=light convention. **Paper (warm sepia)**
 is a third, signature theme that is *not* one of the three standard
-`@arki/theme` modes (`system` resolves only to light/dark), so it is an
+`@arki/ui/theme` modes (`system` resolves only to light/dark), so it is an
 explicit user choice; `palette-labels.ts` maps only Cream / Auto / Ink.
 This mirrors the EverSeek/Candlelight precedent.
 
