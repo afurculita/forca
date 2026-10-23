@@ -18,6 +18,14 @@ Do not split them into separate products, stores, Project formats, or Runtime
 authority. The portable local Dunton Project is canonical. Providers are
 optional bindings, projections, or explicitly approved Run executors.
 
+## Design surfaces
+
+The product and the marketing site have separate designs. Dunton Browser and
+the extension UI follow [DESIGN.md](DESIGN.md). Marketing-site identity work
+(for example [brainstorming/19](docs/brainstorming/19-signature-identity-experiments.md))
+never changes the product's design. When the site shows the product, it shows
+it in the product's own design. (Founder, 2026-10-23.)
+
 ## Read the relevant contract
 
 - Extension work: [Chrome MVP](docs/product/08-dunton-for-chrome-mvp.md) and
