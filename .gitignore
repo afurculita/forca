@@ -22,3 +22,6 @@ build
 inspiration/*
 !inspiration/README.md
 !inspiration/repos.txt
+
+# Dunton's own Claude approvals (settings.json is shared from the monorepo).
+.claude/settings.local.json

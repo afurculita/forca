@@ -110,7 +110,9 @@ came with it:
   approach, write Dunton's own version, and check the licence before copying.
 - **Git:** commit with `git -c commit.gpgsign=false commit`, never
   `--no-verify`. Agents never push. The founder sees the diff before a commit.
-- **`.agents` and `.claude` are symlinks** to the workspace monorepo
-  (`../workspace/`). They bring its skills, commands, agents and Claude
-  settings. Editing anything under them edits the monorepo. Dunton's own
-  harness overlay is [docs/harness.md](docs/harness.md).
+- **Shared tooling from the monorepo.** `.agents` is a symlink to
+  `../workspace/.agents`. `.claude/` links the monorepo's `settings.json` and
+  only the skills and agents Dunton uses (no commands, so no `/work`). To add
+  one: `ln -s ../../.agents/skills/<name> .claude/skills/<name>`. Editing a
+  linked file edits the monorepo. Dunton's harness overlay is
+  [docs/harness.md](docs/harness.md).
