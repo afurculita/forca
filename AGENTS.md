@@ -110,3 +110,7 @@ came with it:
   approach, write Dunton's own version, and check the licence before copying.
 - **Git:** commit with `git -c commit.gpgsign=false commit`, never
   `--no-verify`. Agents never push. The founder sees the diff before a commit.
+- **`.agents` and `.claude` are symlinks** to the workspace monorepo
+  (`../workspace/`). They bring its skills, commands, agents and Claude
+  settings. Editing anything under them edits the monorepo. Dunton's own
+  harness overlay is [docs/harness.md](docs/harness.md).
