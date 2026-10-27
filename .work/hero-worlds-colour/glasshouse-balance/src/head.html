@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton — Glasshouse, balance</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.">
+<!--
+  Glasshouse, balance round: a Victorian glasshouse where Projects grow in labelled beds.
+  Medium: leaded stained glass and a painted interior (brick floor, potting bench, terracotta, ferns).
+  The one control is the sun (07:00 to 19:00). Light from each pane crosses the floor and keeps its lead lines.
+  Round 2 gives the art a budget: cream ground, type and product on plain paper, one bounded picture in the hero,
+  four small spot drawings below it, one deep green plane for Questions, one bounded band at the close.
+  Built from parts in ./glasshouse-balance/src by ./glasshouse-balance/build.cjs. Do not hand-edit this file.
+
+  Drop-in stills: each scene first tries art/glasshouse-<slot>.jpg and shows it instead of the code art.
+    a           hero picture at 07:00: the end window and the brick floor under an arched head, 1200x1330
+    b           hero picture at 19:00, same view, long amber light, 1200x1330 (the sun crossfades a into b)
+    a-portrait  hero picture at 07:00 for phones, wide, 1200x1010
+    b-portrait  hero picture at 19:00 for phones, 1200x1010
+    c           the real thing: one clerestory pane and its light on cream ground, 840x440 (ground #FFF7EC)
+    e           No. 01 spot: a seed tray with a House label, 640x480 on cream
+    g           No. 03 spot: a pot in bud and a trug of cuttings, 640x520 on cream
+    i           the delight: the misted garden door under its fanlight, 600x840 on cream
+    j           questions: a small lancet in bud, 480x920 on the green #1d5d4d
+    d           closing band: full bloom at 19:00, 2400x923
+  (Slots f and h are retired in this round: rows No. 02 and No. 04 carry no drawing.)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+<script>
+/* Listen before the iframe can load: the real browser posts its height as soon as it renders. */
+addEventListener('message', function(e){
+  var f = document.getElementById('real');
+  if (!f || e.source !== f.contentWindow || !e.data || e.data.type !== 'dunton-real-browser:height') return;
+  var h = Number(e.data.height);
+  if (h > 0 && h < 4000) { f.style.height = Math.ceil(h) + 'px'; if (window.__placeSheet) window.__placeSheet(); }
+});
+</script>
+</head>

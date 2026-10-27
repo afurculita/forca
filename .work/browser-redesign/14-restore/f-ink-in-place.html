@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink in Place · 14 F</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* F · Ink in place. Frame: address bar on top + vertical Views list (Edge-style hybrid).
+   Mechanism: the restore lives in the Views list itself. Last night's Views sit as dashed rows exactly where they will
+   live; the page you were on is already back. One ↩ inks the rest in place; ⌘Z turns them back into dashed rows. */
+.win { position: fixed; inset: 0; display: grid; grid-template-columns: 272px minmax(0, 1fr); grid-template-rows: 46px minmax(0, 1fr); background: var(--background); }
+.tb { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 14px; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border-bottom: 1px solid var(--border); min-width: 0; }
+.tb .dn-traffic { margin-right: 12px; }
+.nb { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); flex: none; }
+.nb:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); color: var(--foreground); }
+.addr { flex: 1; min-width: 0; max-width: 760px; display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 auto 0 8px; padding: 0 14px; border-radius: var(--dn-r-pill); background: color-mix(in srgb, var(--foreground) 5%, var(--card)); border: 1px solid var(--border); font-size: 13px; white-space: nowrap; overflow: hidden; }
+.addr .o-ic { color: var(--muted-foreground); }
+.addr .p, .addr .ph { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; }
+.who { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px 0 6px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); font-size: 12.5px; flex: none; }
+
+.list { grid-row: 2; display: flex; flex-direction: column; min-height: 0; background: var(--sidebar-background); border-right: 1px solid var(--border); }
+.plate { display: flex; align-items: center; gap: 10px; margin: 10px 10px 4px; padding: 8px 10px 8px 8px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-sm); text-align: left; font-size: 13px; }
+.plate .nm { flex: 1; min-width: 0; line-height: 1.3; }
+.plate .nm b { display: block; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.plate .nm span { font-size: 12px; color: var(--muted-foreground); }
+.plate .o-ic { color: var(--muted-foreground); }
+.scroll { flex: 1; min-height: 0; overflow: auto; padding: 4px 10px 12px; }
+.sec { display: flex; align-items: baseline; gap: 6px; margin: 12px 4px 4px; font-size: 11.5px; color: var(--muted-foreground); }
+.sec .o-mono { margin-left: auto; }
+.row { position: relative; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 9px; width: 100%; min-height: 32px; padding: 4px 8px; margin: 1px 0; border: 1px solid transparent; border-radius: var(--dn-r-control); background: transparent; text-align: left; font-size: 13px; transition: background 200ms, border-color 200ms, opacity 200ms; }
+.row:hover { background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.row .tt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.row .fx { display: inline-flex; align-items: center; gap: 4px; color: var(--dn-zone-status-ink); }
+.row .th { color: var(--muted-foreground); display: inline-flex; }
+.row.on { background: var(--card); border-color: var(--border); box-shadow: var(--shadow-sm); }
+.row.parked .tt { color: var(--muted-foreground); }
+.row .why { grid-column: 2 / -1; font-size: 11.5px; line-height: 1.35; color: var(--muted-foreground); margin-top: -2px; }
+.row .why.bad { color: var(--destructive); }
+/* Dashed row = a saved record or a View from last night, not open yet. Shape carries it, not colour. */
+.row.ghost { border: 1px dashed var(--border-strong); background: color-mix(in srgb, var(--card) 35%, transparent); }
+.row.ghost .tt { color: var(--muted-foreground); }
+.row.ghost .dn-fav { opacity: 0.6; filter: saturate(0.55); }
+.row.ghost.drop { opacity: 0.45; }
+.row.ghost.drop .tt { text-decoration: line-through; }
+.row.kf { outline: 2px solid var(--ring); outline-offset: 1px; }
+.row.ink { animation: ink 440ms var(--ease-needle); }
+@keyframes ink { from { background: color-mix(in srgb, var(--dn-accent) 22%, transparent); transform: translateX(-4px); } }
+.row.wn .o-mono { font-size: 12px; color: var(--muted-foreground); }
+.row.lk { cursor: default; }
+.row.lk .tt { color: var(--muted-foreground); }
+.row .lkw { grid-column: 2 / -1; font-size: 12px; color: var(--muted-foreground); }
+.row .lkw .o-btn { margin-top: 6px; }
+
+.fold { margin-top: 10px; padding: 12px 10px 12px; border-radius: var(--dn-r-card); background: color-mix(in srgb, var(--foreground) 3.5%, transparent); }
+.fh { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 2px; }
+.fh h2 { margin: 0; font: 300 21px/1.1 var(--dn-font-display); letter-spacing: -0.01em; }
+.fh .o-mono { font-size: 11.5px; color: var(--muted-foreground); }
+.fh .o-mono.n { margin-left: auto; }
+.fsub { margin: 0 2px 8px; font-size: 12px; color: var(--muted-foreground); }
+.fgrp { margin: 10px 2px 3px; font-size: 11.5px; color: var(--muted-foreground); }
+.fgo { margin-top: 12px; display: grid; gap: 8px; }
+.fgo .o-btn.primary { width: 100%; height: 36px; font-size: 13.5px; }
+.fgo .hint { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; font-size: 11.5px; color: var(--muted-foreground); }
+.fgo .hint span { display: inline-flex; gap: 4px; align-items: center; }
+.fgo .o-seg { width: 100%; }
+.fgo .o-seg button { flex: 1; justify-content: center; padding: 0 4px; }
+.fgo .o-rail { width: 100%; flex: none; }
+.fold .o-verdicts { margin-top: 12px; }
+.fold .o-verdicts div { grid-template-columns: auto 1fr; }
+.fnote { margin: 10px 2px 0; font-size: 12px; color: var(--muted-foreground); }
+.rcpt { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; border-radius: var(--dn-r-control); background: color-mix(in srgb, var(--foreground) 3.5%, transparent); font-size: 12.5px; }
+.rcpt .o-ic { color: var(--dn-accent-text); }
+.rcpt b { font-weight: 500; }
+.rcpt .o-keys { margin-left: auto; }
+.foot { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted-foreground); }
+.foot .o-keys { margin-left: auto; }
+
+.main { grid-row: 2; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; background: var(--card); }
+.notes:empty { display: none; }
+.view { grid-row: 2; min-height: 0; overflow: hidden; }
+.view > .site, .view > .pg { height: 100%; }
+.pg { overflow: auto; }
+.insp { max-width: 720px; margin: 0 auto; padding: 44px 44px 40px; }
+.insp .k { margin: 0; font-size: 12.5px; color: var(--muted-foreground); display: flex; gap: 8px; align-items: center; }
+.insp .tl { display: flex; align-items: center; gap: 14px; margin: 14px 0 4px; }
+.insp .tl .dn-fav { width: 34px; height: 34px; border-radius: 9px; font-size: 15px; }
+.insp h1 { margin: 0; font: 400 30px/1.12 var(--dn-font-display); letter-spacing: -0.015em; }
+.insp .u { margin: 6px 0 0 48px; font-size: 12px; color: var(--muted-foreground); }
+.facts { display: grid; grid-template-columns: 128px 1fr; gap: 10px 16px; margin: 26px 0 0; padding: 18px 0 0; border-top: 1px solid var(--border); font-size: 13px; }
+.facts dt { color: var(--muted-foreground); }
+.facts dd { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.blk { margin-top: 24px; padding: 16px 18px; border-radius: var(--dn-r-card); background: var(--dn-zone-status-ground); border: 1px solid var(--dn-zone-status-hair); }
+.blk h2 { margin: 0 0 4px; font: 600 14px/1.4 var(--dn-font-ui); display: flex; gap: 8px; align-items: center; }
+.blk h2 .o-ic { color: var(--dn-zone-status-ink); }
+.blk p { margin: 0; font-size: 13px; }
+.blk .o-verdicts { margin-top: 12px; }
+.blk .acts { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.insp .truth { margin: 26px 0 0; font-size: 12.5px; color: var(--muted-foreground); display: flex; gap: 8px; align-items: center; }
+.insp .nav { margin-top: 18px; font-size: 12px; color: var(--muted-foreground); display: flex; gap: 6px; align-items: center; }
+
+@media (max-width: 1100px) {
+  .win { grid-template-columns: 248px minmax(0, 1fr); }
+  .insp { padding: 30px 28px; }
+  .who .nm { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="win" id="win">
+  <header class="tb" id="tb"></header>
+  <nav class="list" id="list" aria-label="Views"></nav>
+  <div class="main"><div class="notes" id="notes"></div><main class="view" id="view"></main></div>
+</div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const { D, ic, esc, mark, spaceTag, kbd, fav, host, page, lastWindows, workingSet, WHY, verdicts, artDrawer, say, inField, space, spaceProf } = O;
+  const $ = id => document.getElementById(id);
+  const flagOf = v => (v.site === 'persona' ? 'form' : v.site === 'linear' ? 'signin' : null);
+  const H = D.views['studio-halden'];
+  const label = sid => `<span class="o-st tt"><b>${esc(space(sid).name)}</b><span>· ${esc(spaceProf(sid).name)}</span></span>`;
+
+  // Fold items: last night's Views of this window (dashed rows) + one row per other window.
+  const sessionFold = () => [
+    ...H.slice(1).map(v => ({ type: 'view', v, keep: true, flag: flagOf(v) })),
+    ...lastWindows.filter(w => w.space !== 'studio-halden').map(w => ({ type: 'win', sid: w.space, n: w.views.length, keep: true })),
+  ];
+  let sc;
+  const launch = () => ({ win: 'studio-halden', live: [{ v: H[0], loaded: true }], active: 0, fold: 'session', items: sessionFold(), kf: null });
+  const scenes = {
+    launch,
+    pick: () => { const s = launch(); s.items[1].keep = false; s.items[6].keep = false; s.kf = 1; return s; },
+    restoring: () => { const s = launch(); s.fold = 'restoring'; s.done = 3; s.kf = null; s.items.slice(0, 3).forEach(x => { x.inked = true; s.live.push({ v: x.v, loaded: false, flag: x.flag }); }); return s; },
+    back: () => ({ win: 'studio-halden', live: H.map((v, i) => ({ v, loaded: i <= 1, flag: flagOf(v) })), active: 1, fold: 'receipt', note: 'form' }),
+    locked: () => { const s = launch(); s.locked = true; s.items.find(x => x.sid === 'personal-lisbon').keep = false; return s; },
+    runtime: () => ({ ...launch(), rtDown: true }),
+    ws: () => ({ win: 'studio-halden', live: [], active: null, fold: 'ws', items: workingSet.map(r => ({ type: 'view', v: r, keep: !r.blocked })), kf: 7, place: 0 }),
+    partial: () => {
+      const ok = workingSet.filter(r => r.result === 'ok' || r.result === 'signedOut');
+      return { win: 'studio-halden', live: ok.map((v, i) => ({ v, loaded: i === 0, flag: v.result === 'signedOut' ? 'signin' : null })), active: 0, fold: 'partial', items: workingSet.filter(r => !ok.includes(r)).map(r => ({ type: 'view', v: r, keep: r.result !== 'policy', fail: r.result })), kf: 0, inspect: true };
+    },
+    none: () => ({ win: 'studio-general', live: D.views['studio-general'].map((v, i) => ({ v, loaded: i === 0 })), active: 0, fold: 'none' }),
+  };
+  const activeLive = () => (sc.active == null ? null : sc.live[sc.active]);
+  const inspecting = () => (sc.fold === 'ws' || (sc.fold === 'partial' && sc.inspect)) && sc.items?.[sc.kf];
+  const kept = () => (sc.items ?? []).filter(x => x.keep && !x.inked);
+  const keptViews = () => kept().reduce((n, x) => n + (x.type === 'win' ? x.n : 1), 0);
+
+  /* ---------- toolbar ---------- */
+  function paintBar() {
+    const focusRec = inspecting();
+    const t = focusRec ? null : activeLive();
+    const url = t ? t.v.url : '';
+    $('tb').innerHTML = `<div class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button class="nb" aria-label="Show or hide Views">${ic('sidebar')}</button><button class="nb" aria-label="Back">${ic('back')}</button><button class="nb" aria-label="Forward">${ic('fwd')}</button><button class="nb" aria-label="Reload">${ic('reload')}</button>
+      <div class="addr">${url ? `${ic('lock', 'sm')}<span>${esc(host(url))}</span><span class="p">${esc(url.slice(host(url).length))}</span>` : focusRec ? `${ic('history', 'sm')}<span>Saved record</span><span class="p">· not opened yet · Dunton page</span>` : `${ic('search', 'sm')}<span class="ph">Search or type an address</span>`}</div>
+      <span class="who" title="This window’s Profile">${mark(space(sc.win).profile)}<span class="nm">${esc(spaceProf(sc.win).name)}</span></span><button class="nb" aria-label="Menu">${ic('dots')}</button>`;
+  }
+
+  /* ---------- the Views list ---------- */
+  function liveRow(t, i) {
+    const flag = t.flag === 'form' ? 'formOff' : t.flag === 'signin' ? 'key' : null;
+    const word = t.flag === 'form' ? WHY.form.short : t.flag === 'signin' ? 'sign in again' : '';
+    const th = t.v.kind === 'thread' ? `<span class="th">${ic(sc.rtDown ? 'threadOff' : 'thread', 'sm')}</span>` : '';
+    return `<button class="row ${i === sc.active && !inspecting() ? 'on' : ''} ${t.loaded ? '' : 'parked'} ${t.ink ? 'ink' : ''}" data-live="${i}" aria-current="${i === sc.active}" aria-label="${esc([t.v.title, word, t.loaded ? '' : 'loads when opened'].filter(Boolean).join(', '))}">${fav(t.v.site)}<span class="tt">${esc(t.v.title)}</span><span class="fx">${th}${flag ? ic(flag, 'sm') : ''}</span></button>`;
+  }
+  function foldRow(x, i) {
+    const k = i === sc.kf ? 'kf' : '';
+    if (x.inked) return '';
+    if (x.type === 'win') {
+      const lk = sc.locked && x.sid === 'personal-lisbon';
+      if (lk) return `<div class="row ghost wn lk" aria-label="${esc(space(x.sid).name)} on ${esc(spaceProf(x.sid).name)}, ${x.n} Views, waits: Profile locked">${mark(space(x.sid).profile)}${label(x.sid)}<span class="o-mono">${ic('lock', 'sm')} ${x.n}</span>
+        <span class="lkw">Personal is locked. These 3 open only on Personal.<br><button class="o-btn sm" data-act="unlock">${ic('unlock', 'sm')}Unlock Personal…</button></span></div>`;
+      return `<button class="row ghost wn ${x.keep ? '' : 'drop'} ${k}" data-fold="${i}" role="checkbox" aria-checked="${x.keep}" aria-label="${esc(space(x.sid).name)} on ${esc(spaceProf(x.sid).name)}, ${x.n} Views, its own window">${mark(space(x.sid).profile)}${label(x.sid)}<span class="o-mono">${ic('window', 'sm')} ${x.n}</span></button>`;
+    }
+    const v = x.v;
+    let fx = '', why = '';
+    if (x.fail) { fx = ic(WHY[x.fail].icon, 'sm'); why = `<span class="why bad">${WHY[x.fail].short}</span>`; }
+    else if (v.blocked) { fx = ic('shield', 'sm'); why = `<span class="why bad">cannot open in Studio</span>`; }
+    else if (x.flag === 'form') { fx = ic('formOff', 'sm'); why = `<span class="why">your form text was not kept</span>`; }
+    else if (x.flag === 'signin') { fx = ic('key', 'sm'); why = `<span class="why">Linear signed you out</span>`; }
+    else if (v.kind === 'thread') { fx = ic(sc.rtDown ? 'threadOff' : 'thread', 'sm'); why = sc.rtDown ? `<span class="why">plain page until the Runtime is back</span>` : sc.fold === 'ws' ? `<span class="why">new Thread tab · no messages replayed</span>` : ''; }
+    else if (v.captured === 'halden-sso' && sc.fold === 'ws') { fx = ic('key', 'sm'); why = `<span class="why">opens signed out in Studio</span>`; }
+    const word = x.fail ? WHY[x.fail].short : x.keep ? 'will open' : v.blocked ? 'cannot open here' : 'dropped';
+    return `<button class="row ghost ${x.keep || x.fail || v.blocked ? '' : 'drop'} ${k}" data-fold="${i}" role="checkbox" aria-checked="${!!x.keep}" aria-label="${esc(v.title)}, ${word}">${fav(v.site)}<span class="tt">${esc(v.title)}</span><span class="fx">${fx}</span>${why}</button>`;
+  }
+  function foldHTML() {
+    const f = sc.fold === 'putback' ? 'session' : sc.fold;
+    const pre = sc.fold === 'putback' ? `<div class="rcpt" role="status">${ic('undo', 'sm')}<span>Put back. They wait below again.</span></div>` : '';
+    if (f === 'receipt') return `<div class="rcpt" role="status">${ic('history', 'sm')}<span><b class="o-mono">12</b> back · Mon 23:48</span>${kbd('⌘Z')}</div>
+      <div class="sec">Other windows from last night</div>
+      ${lastWindows.filter(w => w.space !== 'studio-halden').map(w => `<div class="row" style="cursor:default">${mark(space(w.space).profile)}${label(w.space)}<span class="o-keys">${ic('window', 'sm')}${kbd('⌘`')}</span></div>`).join('')}`;
+    if (f === 'collapsed') return `<button class="rcpt" data-act="expand" style="width:100%;border:0;text-align:left">${ic('history', 'sm')}<span>last night · <b class="o-mono">${keptViews()}</b> waiting</span>${kbd('⇧⌘T')}</button>`;
+    if (f === 'none') return `<div class="fold"><div class="fh"><h2>Working Set</h2></div><p class="fsub">Talk: local-first browsers</p>
+      <div style="display:flex;gap:10px;align-items:flex-start">${artDrawer.replace('class="o-art"', 'class="o-art" style="width:58px;height:46px;flex:none"')}<p class="fnote" style="margin:0">Nothing captured yet. A Working Set holds only what you capture, one gesture at a time. Restoring never guesses from your history.</p></div>
+      <div class="fgo"><button class="o-btn primary">Open Project Home ${kbd('↩')}</button></div></div>`;
+    const items = sc.items.map((x, i) => [x, i]);
+    if (f === 'ws') {
+      const n = sc.items.filter(x => x.keep).length;
+      return `<div class="fold" role="group" aria-label="Working Set restore"><div class="fh"><h2>Working Set</h2><span class="o-mono n">${workingSet.length}</span></div><p class="fsub">Halden onboarding redesign → new Views here</p>
+        <div class="fgrp">Captured in this space</div>${items.filter(([x]) => x.v.captured === 'studio-halden').map(([x, i]) => foldRow(x, i)).join('')}
+        <div class="fgrp">Captured under Halden (client)</div>${items.filter(([x]) => x.v.captured === 'halden-sso').map(([x, i]) => foldRow(x, i)).join('')}
+        <div class="fgo"><span class="o-seg" role="group" aria-label="Placement">${['This window', 'New window', 'Split'].map((p, i) => `<button type="button" data-place="${i}" aria-pressed="${sc.place === i}" title="⌥${i + 1}">${p}</button>`).join('')}</span>
+        <button class="o-btn primary" data-act="ink">Open ${n} ${kbd('↩')}</button><div class="hint"><span>${kbd('↑')}${kbd('↓')} look</span><span>${kbd('space')} drop</span><span>${kbd('esc')} later</span></div></div></div>`;
+    }
+    if (f === 'partial') return `<div class="fold" role="group" aria-label="Did not open"><div class="fh"><h2>3 did not open</h2></div><p class="fsub"><span class="o-mono">5 of ${workingSet.length}</span> are back above · each says why</p>
+        ${items.map(([x, i]) => foldRow(x, i)).join('')}
+        <div class="fgo"><button class="o-btn primary" data-act="retry">Retry 2 ${kbd('↩')}</button><div class="hint"><span>${kbd('↑')}${kbd('↓')} read why</span><span>${kbd('R')} retry one</span><span>${kbd('esc')} clear</span></div></div></div>`;
+    // session (launch, pick, restoring, locked, runtime)
+    const views = items.filter(([x]) => x.type === 'view');
+    const wins = items.filter(([x]) => x.type === 'win');
+    const running = f === 'restoring';
+    const total = 12;
+    return `${pre}<div class="fold" role="group" aria-label="Last night"><div class="fh"><h2>last night</h2><span class="o-mono">Mon 23:48</span><span class="o-mono n">${running ? `${sc.done} of ${total}` : keptViews()}</span></div>
+      <p class="fsub">${running ? 'Inking in, row by row. Opened Views stay if you stop.' : 'Still here, not loaded. The page you were on is back.'}</p>
+      ${views.map(([x, i]) => foldRow(x, i)).join('')}
+      <div class="fgrp">Their own windows</div>${wins.map(([x, i]) => foldRow(x, i)).join('')}
+      ${sc.rtDown ? `${verdicts({ ok: true, text: 'last night, from this Mac’s own record' }, { ok: false, text: 'not reachable' })}<p class="fnote">Windows do not need it. The Thread opens as a plain page and Working Set restore waits. <button class="o-link" data-act="retry-rt">Retry</button></p>` : ''}
+      <div class="fgo">${running ? `<span class="o-rail" style="--p:${Math.round((sc.done / total) * 100)}%"><i></i></span><button class="o-btn" data-act="stop">Stop ${kbd('esc')}</button>`
+        : `<button class="o-btn primary" data-act="ink">Bring back ${keptViews()} ${kbd('↩')}</button><div class="hint"><span>${kbd('space')} drop one</span><span>${kbd('esc')} later</span><span>${kbd('⌘Z')} after: put back</span></div>`}</div></div>`;
+  }
+  function paintList() {
+    const sid = sc.win;
+    $('list').innerHTML = `<button class="plate" aria-label="Space ${esc(space(sid).name)} on the ${esc(spaceProf(sid).name)} Profile">${mark(space(sid).profile, 'lg')}<span class="nm"><b>${esc(space(sid).name)}</b><span>${esc(spaceProf(sid).name)} Profile</span></span>${ic('down', 'sm')}</button>
+      <div class="scroll"><div class="sec">Views<span class="o-mono">${sc.live.length}</span></div>
+      ${sc.live.length ? sc.live.map(liveRow).join('') : `<p class="fnote" style="margin:2px 4px 0">No Views open in this space.</p>`}
+      ${foldHTML()}</div>
+      <div class="foot">${ic('plus', 'sm')}New View${kbd('⌘T')}</div>`;
+  }
+
+  /* ---------- content ---------- */
+  function inspector(x) {
+    const v = x.v;
+    const from = v.captured ?? 'studio-halden';
+    let blk = '';
+    if (x.fail) blk = `<div class="blk">${`<h2>${ic(WHY[x.fail].icon)}Did not open</h2>`}<p>${WHY[x.fail].line}</p>${x.fail === 'policy' ? verdicts({ ok: false, text: 'blocked by Halden Bank IT policy' }, { ok: true, text: 'allowed' }) : ''}<div class="acts">${WHY[x.fail].acts.map((a, j) => `<button class="o-btn sm ${j ? 'quiet' : ''}">${a}${!j && x.fail !== 'policy' ? ` ${kbd('R')}` : ''}</button>`).join('')}</div></div>`;
+    else if (v.blocked) blk = `<div class="blk"><h2>${ic('shield')}Cannot open in Studio</h2><p>${WHY.policy.line}</p>${verdicts({ ok: false, text: 'blocked by Halden Bank IT policy' }, { ok: true, text: 'allowed' })}<div class="acts"><button class="o-btn sm">${ic('ext', 'sm')}Open in its capture space: Halden SSO · Halden (client)</button></div></div>`;
+    else if (from === 'halden-sso') blk = `<div class="blk"><h2>${ic('key')}Opens here signed out</h2><p>It was captured under Halden (client). In Studio there is no Halden sign-in, so the page opens signed out. Dunton never switches Profile for you.</p><div class="acts"><button class="o-btn sm">${ic('ext', 'sm')}Open in its capture space instead: Halden SSO</button></div></div>`;
+    const dest = x.fail === 'policy' || v.blocked ? '<span class="o-muted">not here: blocked by policy</span>' : `${spaceTag('studio-halden')}<span class="o-muted">· ${['this window', 'a new window', 'a split'][sc.place ?? 0]}</span>`;
+    const idx = sc.items.indexOf(x) + 1;
+    return `<div class="pg o-paper"><div class="insp">
+      <p class="k">${ic('history', 'sm')}${sc.fold === 'partial' ? 'Working Set · did not open' : 'Working Set · saved record, not opened yet'}</p>
+      <div class="tl">${fav(v.site)}<h1>${esc(v.title)}</h1></div><p class="u o-mono">${esc(v.url)}</p>
+      <dl class="facts"><dt>Captured in</dt><dd>${spaceTag(from)}</dd><dt>Opens in</dt><dd>${dest}</dd><dt>As</dt><dd>${v.kind === 'thread' ? 'a new Thread tab. No messages are replayed; claude.ai decides if you are signed in.' : 'a new View from the saved record. That site’s own cookies decide if you are signed in.'}</dd></dl>
+      ${blk}
+      <p class="truth">${ic('shieldOk', 'sm')}Restoring writes nothing to the Project. It signs nothing in and replays no form text or Thread messages.</p>
+      <p class="nav">${kbd('↑')}${kbd('↓')} ${idx} of ${sc.items.length} in the list</p></div></div>`;
+  }
+  function paintView() {
+    const t = activeLive();
+    const x = inspecting();
+    if (x) { $('view').innerHTML = inspector(x); return; }
+    if (!t) { $('view').innerHTML = `<div class="pg o-paper"></div>`; return; }
+    $('view').innerHTML = page(t.v);
+  }
+  function paintNotes() {
+    const t = activeLive();
+    let h = '';
+    if (sc.note === 'form' && t?.v.site === 'persona') h = `<div class="o-note" role="status">${ic('formOff')}<p><b>Form text not kept.</b> ${WHY.form.line}</p><button class="o-btn sm" data-act="note-ok">OK</button></div>`;
+    if (sc.note === 'signin' && t?.v.site === 'linear') h = `<div class="o-note" role="status">${ic('key')}<p><b>Sign in again.</b> Linear signed you out while Dunton was closed. This is Halden onboarding on the Studio Profile, ilinca@tessellate.studio. Dunton never signs in for you.</p><button class="o-btn sm" data-act="note-ok">OK</button></div>`;
+    $('notes').innerHTML = h;
+  }
+  function paint() { paintBar(); paintList(); paintNotes(); paintView(); }
+
+  /* ---------- actions ---------- */
+  function inkOne(i) {
+    const x = sc.items[i];
+    if (!x || x.fail || x.v?.blocked || sc.fold === 'partial') return;
+    if (x.type === 'win') { x.inked = true; say(`${space(x.sid).name} window opened on ${spaceProf(x.sid).name}.`); }
+    else { sc.live.push({ v: x.v, loaded: true, flag: x.flag, ink: true }); sc.active = sc.live.length - 1; x.inked = true; sc.note = x.flag; sc.inspect = false; }
+    if (!sc.items.some(y => !y.inked && y.keep)) sc.fold = sc.fold === 'ws' ? null : 'receipt';
+    sc.kf = null; paint();
+  }
+  function inkAll() {
+    const wasWs = sc.fold === 'ws';
+    sc.fold = 'restoring'; sc.done = 0; sc.kf = null;
+    const queue = sc.items.map((x, i) => i).filter(i => sc.items[i].keep && !sc.items[i].inked);
+    say(`Opening ${queue.length} in place.`);
+    const step = () => {
+      if (sc.fold !== 'restoring') return;
+      if (!queue.length) {
+        if (wasWs) { const p = scenes.partial(); p.place = sc.place; sc = p; paint(); say('5 of 8 back. 3 did not: page moved, live Thread did not open, blocked by Halden Bank IT.'); return; }
+        sc.fold = 'receipt'; paint(); say('12 Views back. 2 need you. Command Z puts them back.'); return;
+      }
+      const x = sc.items[queue.shift()];
+      if (x.type === 'view') sc.live.push({ v: x.v, loaded: false, flag: x.flag, ink: true });
+      x.inked = true; sc.done++;
+      paint(); setTimeout(step, 150);
+    };
+    paint(); setTimeout(step, 100);
+  }
+  function putBack() {
+    if (sc.fold !== 'receipt') return;
+    sc = launch(); sc.fold = 'putback'; paint(); say('Put back. Last night waits in the list again.');
+  }
+  function move(d) {
+    const idx = sc.items.map((x, i) => i).filter(i => !sc.items[i].inked);
+    const at = idx.indexOf(sc.kf);
+    sc.kf = idx[Math.max(0, Math.min(idx.length - 1, at < 0 ? 0 : at + d))];
+    if (sc.fold === 'partial') sc.inspect = true;
+    paint();
+  }
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-act]')?.dataset.act;
+    const b = e.target.closest('button');
+    if (a === 'unlock') { sc.locked = false; const w = sc.items.find(x => x.sid === 'personal-lisbon'); w.keep = true; paint(); say('Personal unlocked. Lisbon move can come back.'); return; }
+    if (!b) return;
+    if (b.dataset.live) { sc.active = +b.dataset.live; const t = sc.live[sc.active]; t.loaded = true; sc.note = t.flag; sc.inspect = false; if (sc.fold === 'ws') sc.kf = null; paint(); return; }
+    if (b.dataset.fold) {
+      const i = +b.dataset.fold;
+      if (sc.fold === 'ws' || sc.fold === 'partial') { sc.kf = i; sc.inspect = true; sc.active = sc.fold === 'ws' ? null : sc.active; paint(); return; }
+      inkOne(i); return;
+    }
+    if (b.dataset.place) { sc.place = +b.dataset.place; paint(); return; }
+    if (a === 'ink') inkAll();
+    else if (a === 'stop') { sc.fold = 'session'; paint(); }
+    else if (a === 'note-ok') { sc.note = null; paint(); }
+    else if (a === 'expand') { sc.fold = 'session'; paint(); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (inField(e)) return;
+    if (e.metaKey && e.key.toLowerCase() === 'z') { e.preventDefault(); putBack(); return; }
+    if (e.metaKey && e.shiftKey && e.key.toLowerCase() === 't') { e.preventDefault(); if (sc.fold === 'collapsed') { sc.fold = 'session'; paint(); } return; }
+    const open = ['session', 'putback', 'ws', 'partial'].includes(sc.fold);
+    if (e.key === 'Escape') {
+      if (sc.fold === 'restoring') { sc.fold = 'session'; paint(); }
+      else if (sc.fold === 'session' || sc.fold === 'putback') { sc.fold = 'collapsed'; sc.kf = null; paint(); say('Last night stays in the list for 30 days.'); }
+      else if (sc.fold === 'partial') { sc.fold = null; sc.items = []; sc.inspect = false; paint(); }
+      else if (sc.fold === 'ws') { sc.fold = null; paint(); }
+      return;
+    }
+    if (!open) return;
+    if (sc.fold === 'putback') sc.fold = 'session';
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === ' ' && sc.fold !== 'partial') { e.preventDefault(); const x = sc.items[sc.kf]; if (x && !x.v?.blocked) { x.keep = !x.keep; paint(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (sc.fold === 'partial') say('Retrying 2.'); else inkAll(); }
+    else if (e.key.toLowerCase() === 'r' && sc.fold === 'partial') say('Retrying this one.');
+    else if (e.altKey && /^Digit[123]$/.test(e.code) && sc.fold === 'ws') { sc.place = +e.code.slice(-1) - 1; paint(); }
+  });
+
+  Proto.states([
+    { id: 'launch', label: 'Launch: page back, rest one ↩ away' },
+    { id: 'pick', label: 'Partial pick: 2 dropped' },
+    { id: 'restoring', label: 'Inking in (restoring)' },
+    { id: 'back', label: 'Back: receipt + Persona form text' },
+    { id: 'locked', label: 'Personal Profile locked' },
+    { id: 'runtime', label: 'Runtime unavailable' },
+    { id: 'ws', label: 'Working Set in the list (blocked item)' },
+    { id: 'partial', label: 'Partial: 3 reasons' },
+    { id: 'none', label: 'No Working Set' },
+  ], id => { sc = scenes[id](); paint(); if (id === 'launch') say('Back on Onboarding v3. 12 more from last night wait in the list. Enter brings them back.'); });
+})();
+</script>
+</body>
+</html>
