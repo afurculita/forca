@@ -6,9 +6,9 @@ IBM Plex, springy needle motion, and a receipt for every write. Authored in
 the Anthropic Claude Design canvas from Dunton's committed product DNA and
 synthesized via `/designing-with-claude` (Fresh mode).
 
-- **Source of truth:** [`apps/dunton/DESIGN.md`](../../../../apps/dunton/DESIGN.md)
-- **Brief:** [`apps/dunton/docs/design-system/project-context.md`](../../../../apps/dunton/docs/design-system/project-context.md)
-- **Canvas export + provenance:** [`apps/dunton/docs/design-system/`](../../../../apps/dunton/docs/design-system/) (`conversion-log.md`, `claude-design.json`)
+- **Source of truth:** [`DESIGN.md`](../DESIGN.md)
+- **Brief:** [`docs/design-system/project-context.md`](../docs/design-system/project-context.md)
+- **Canvas export + provenance:** [`docs/design-system/`](../docs/design-system/) (`conversion-log.md`, `claude-design.json`)
 
 ## Binding principles
 

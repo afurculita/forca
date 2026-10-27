@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { paletteLabelsSchema } from '@fleet/design-systems/palette-labels';
-import { parseTypographyRoster } from '@fleet/design-systems/typography';
+import { paletteLabelsSchema } from './shared/palette-labels';
+import { parseTypographyRoster } from './shared/typography';
 import { duntonPaletteLabels } from './palette-labels';
 import { duntonTypography } from './typography';
 

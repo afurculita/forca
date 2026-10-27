@@ -1,4 +1,4 @@
-import type { PaletteLabels } from '@fleet/design-systems/palette-labels';
+import type { PaletteLabels } from './shared/palette-labels';
 
 /**
  * Labels for the three @arki/ui/theme modes.

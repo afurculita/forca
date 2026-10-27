@@ -1,4 +1,4 @@
-import type { TypographyRoster } from '@fleet/design-systems/typography';
+import type { TypographyRoster } from './shared/typography';
 
 /**
  * Dunton is an instrument: a characterful display grotesque over a highly
