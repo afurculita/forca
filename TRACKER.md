@@ -1,0 +1,66 @@
+# Dunton tracker
+
+The one place to see what is happening on Dunton.
+Read it at the start of a session. Update it before you stop.
+
+How to use it:
+
+- One line per item: **what**, its state, and a link to the doc that holds the detail.
+- Move a line when its state changes. Delete lines from Done after a week.
+- The detail lives in the linked doc, never here. Delivery order lives in
+  [docs/features/README.md](docs/features/README.md); this file only says what is moving.
+
+_Last updated: 2026-10-27_
+
+## Waiting on you
+
+- **Browser everyday views: pick the frame.** 02-E (Profile frame, vertical tabs) or 02-D (Chrome strip),
+  plus 5 more calls: restore on launch, the New Tab Page, when typing searches the Project, type-to-navigate,
+  mixing spaces in a split. 48 prototypes are built, and the Opus versions won all 8 views.
+  → [REVIEW.md](.work/browser-redesign/REVIEW.md), open `.work/browser-redesign/index.html`
+- **Homepage colour round: pick a world.** harbour, cutaway, glasshouse or atlas. The `*-fullhero.html` pages are
+  round 3: full-screen animated hero, balanced page below (round 2 `*-balance` is all calm).
+  → [BRIEF.md](.work/hero-worlds-colour/BRIEF.md), compare `.work/hero-worlds-colour/ref/heroes-*-fullhero.png`
+- **Proposed RFCs: yes or no.** RFC-0014 attention admission, 0015 internal app platform, 0016 content blocking,
+  0017 Widevine, 0018 observation log. → [docs/rfcs/](docs/rfcs/README.md)
+
+## Now
+
+- **Design round for Dunton Browser and the homepage.** Code has been paused since 2026-09-24. October work is
+  design: views, sitemap, identity, hero worlds. → [docs/brainstorming/](docs/brainstorming/), [.work/](.work/)
+
+## Paused (code, last touched in September)
+
+- **#1 Helium upstream baseline**, phase L3.commit (2026-09-25).
+  → [STATE.md](docs/features/helium-upstream-baseline/.work/STATE.md)
+- **Helium browser foundation**, proposed, phase L3.verify (2026-09-11).
+  → [STATE.md](docs/features/helium-browser-foundation/.work/STATE.md)
+- **#2 Project continuity loop**, phase L4.authorize (2026-08-24).
+  → [STATE.md](docs/features/project-continuity-loop/.work/STATE.md)
+- **#4 Project Threads**, phase L3.adaptive (2026-09-24).
+  → [STATE.md](docs/features/project-threads/.work/STATE.md)
+
+## Next
+
+- The next item in the queue that has not started is **#3 Runtime policy and consent**.
+  → [docs/features/README.md](docs/features/README.md)
+
+## Inspiration
+
+- Competitor repos live in [inspiration/](inspiration/README.md) (gitignored): openwork, Crest, ardia.
+  `npm run inspiration` updates them and prints new commits.
+
+## Outside this repo
+
+| Where | Size | What |
+| --- | --- | --- |
+| `~/Developer/dunton-helium-evidence/` | 181 GB | Helium upstream baseline builds (2026-08-21 to 09-25) and launch logs. Evidence JSON points here. |
+| `~/Developer/dunton-helium-foundation/` | 194 GB | Helium derivative build runs (issue-01 attempts, diagnostics). |
+| `~/Developer/dunton-browse-issue02-task6-*` (5 folders) | 17 MB | Browse capture runs from 2026-09-02. |
+| `~/Developer/dunton-six-edge-runtime-*` (3 folders) | < 10 KB | Six-edge runtime observations. |
+| Claude Design project "Dunton" | — | Design boards (`eda95293-3b86-47e8-a6e2-d5fde640eaca`). Registry: [claude-design.json](docs/design-system/claude-design.json) |
+
+## Done
+
+- 2026-10-27: Dunton moved out of the workspace monorepo into this repo, with its history (148 commits).
+  `@dunton/design` now stands alone (typecheck and tests green).

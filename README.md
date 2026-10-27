@@ -3,7 +3,7 @@ title: Dunton
 product: Dunton
 ecosystem: standalone
 vertical: browser-platform
-folder: apps/dunton
+folder: ~/Developer/dunton
 status: scaffolded
 stack: [mv3-extension, native-runtime, chromium, dpps]
 tags: [app, standalone, browser-platform, scaffolded]
@@ -33,6 +33,7 @@ work — a tab is one temporary view into the work.
 
 | Path | Purpose |
 | --- | --- |
+| [TRACKER.md](TRACKER.md) | What is moving, what waits on the founder, where everything lives |
 | [docs/DUNTON.md](docs/DUNTON.md) | Product constitution — thesis, object model, principles, definition of done |
 | [docs/STATUS.md](docs/STATUS.md) | Current stage, docs-vs-code ledger, open decisions |
 | [docs/architecture/](docs/architecture/) | System overview, local Runtime, agent gateway, security, browser-first platform |
@@ -46,6 +47,7 @@ work — a tab is one temporary view into the work.
 | [apps/](apps/) | Implementation surfaces: extension, runtime, browser boundary |
 | [packages/](packages/) | protocol, project-store, runtime-core, installer, browser-contracts, ui/domain stubs |
 | [WORKLOG.md](WORKLOG.md) | Session-by-session product record |
+| [inspiration/](inspiration/README.md) | Competitor repos cloned for study (gitignored) |
 
 ## Wedge-era documents
 
@@ -54,7 +56,7 @@ The earlier research-copilot wedge (Sweep, Notion Briefs, HUD) is preserved in
 and feature re-derivation. It is not current architecture or an implementation
 plan; [docs/DUNTON.md](docs/DUNTON.md) and the ADRs are authoritative.
 
-## Strategic Context
+## History
 
-→ [projects/standalone/README.md](../../projects/standalone/README.md) — Standalone
-apps ecosystem
+Dunton lived in the workspace monorepo at `apps/dunton/` until 2026-10-27.
+This repo keeps that history (148 commits, via `git subtree split`).

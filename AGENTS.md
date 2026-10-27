@@ -1,5 +1,8 @@
 # Dunton — App guide
 
+**Start with [TRACKER.md](TRACKER.md).** It lists what is moving, what waits on the
+founder, and where everything lives. Update it before you stop.
+
 Read this file, then [README.md](README.md), [docs/AGENTS.md](docs/AGENTS.md),
 [docs/DUNTON.md](docs/DUNTON.md), [docs/BRAND.md](docs/BRAND.md),
 [docs/STATUS.md](docs/STATUS.md), and the touched feature charter before
@@ -70,7 +73,7 @@ automation, or generic agent tooling before that sequence proves demand.
 
 ## Validation
 
-From `apps/dunton/`:
+From the repo root:
 
 - `npm run check` — extension invariants and syntax checks.
 - `npm test` — protocol, Project store, Runtime, Workshop, and installer tests.
@@ -93,3 +96,17 @@ capture, Project/window binding, Working Set restoration, and a local Native
 Messaging Runtime. It does not yet implement provider/cloud writes, agent
 Runs, consent/audit/egress enforcement, BrowserHost behavior, or the Dunton
 Browser core. The [status ledger](docs/STATUS.md) is authoritative.
+
+## Working rules (this repo)
+
+Dunton left the workspace monorepo on 2026-10-27, with its history. These rules
+came with it:
+
+- **Track work in [TRACKER.md](TRACKER.md)** and nowhere else.
+- **Scratch goes in `.work/{task}/`**: prototypes, drafts, screenshots, agent
+  briefs. Never loose in `docs/` or `/tmp`.
+- **Competitor code is for reading.** [inspiration/](inspiration/README.md)
+  holds read-only clones (`npm run inspiration` updates them). Learn the
+  approach, write Dunton's own version, and check the licence before copying.
+- **Git:** commit with `git -c commit.gpgsign=false commit`, never
+  `--no-verify`. Agents never push. The founder sees the diff before a commit.

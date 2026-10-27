@@ -649,7 +649,7 @@ set the unregistered-system precedent. Register when a web surface adopts
 the system.
 
 **App-wiring follow-up (out of Phase 4 scope).** The extension
-(`apps/dunton/apps/extension/`) currently ships its own styles; adopting the
+(`apps/extension/`) currently ships its own styles; adopting the
 package means importing
 `@fleet/design-systems/dunton/{fonts.css,tokens.css,theme-bridge.css}` and
 mapping `[data-theme]` / class themes plus `data-density`.

@@ -7,7 +7,7 @@ feature_queue: docs/features/README.md
 
 ## Dunton execution rules
 
-Apply `apps/dunton/AGENTS.md` before every phase. Preserve the Dunton for
+Apply `AGENTS.md` before every phase. Preserve the Dunton for
 Chrome → local Runtime → portable Project authority boundary. Use
 `docs/STATUS.md` to distinguish implemented behavior from specification-only
 work, and keep historical wedge documents out of implementation scope unless a
@@ -30,4 +30,4 @@ before checks.
 
 | gate | when | skill | exec | blocking | condition |
 | --- | --- | --- | --- | --- | --- |
-| static-checks | `after-L3.execute` | `npm run check && npm test` from `apps/dunton/`; also run the conditional validation named above | agent | yes | always |
+| static-checks | `after-L3.execute` | `npm run check && npm test` from the repo root; also run the conditional validation named above | agent | yes | always |
