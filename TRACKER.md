@@ -10,7 +10,7 @@ How to use it:
 - The detail lives in the linked doc, never here. Delivery order lives in
   [docs/features/README.md](docs/features/README.md); this file only says what is moving.
 
-_Last updated: 2026-10-27_
+Last updated: 2026-10-27.
 
 ## Waiting on you
 
@@ -35,6 +35,8 @@ _Last updated: 2026-10-27_
   → [STATE.md](docs/features/helium-upstream-baseline/.work/STATE.md)
 - **Helium browser foundation**, proposed, phase L3.verify (2026-09-11).
   → [STATE.md](docs/features/helium-browser-foundation/.work/STATE.md)
+- Both Helium items lost their local builds on 2026-10-27 (375 GB deleted). Resuming either needs a fresh
+  Helium build. Evidence JSON still names the old `~/Developer/dunton-helium-*` paths.
 - **#2 Project continuity loop**, phase L4.authorize (2026-08-24).
   → [STATE.md](docs/features/project-continuity-loop/.work/STATE.md)
 - **#4 Project Threads**, phase L3.adaptive (2026-09-24).
@@ -54,13 +56,15 @@ _Last updated: 2026-10-27_
 
 | Where | Size | What |
 | --- | --- | --- |
-| `~/Developer/dunton-helium-evidence/` | 181 GB | Helium upstream baseline builds (2026-08-21 to 09-25) and launch logs. Evidence JSON points here. |
-| `~/Developer/dunton-helium-foundation/` | 194 GB | Helium derivative build runs (issue-01 attempts, diagnostics). |
 | `~/Developer/dunton-browse-issue02-task6-*` (5 folders) | 17 MB | Browse capture runs from 2026-09-02. |
 | `~/Developer/dunton-six-edge-runtime-*` (3 folders) | < 10 KB | Six-edge runtime observations. |
 | Claude Design project "Dunton" | — | Design boards (`eda95293-3b86-47e8-a6e2-d5fde640eaca`). Registry: [claude-design.json](docs/design-system/claude-design.json) |
 
 ## Done
 
+- 2026-10-27: `.agents` links to the workspace monorepo's. `.claude/` links its `settings.json` plus the 33 skills
+  and 3 agents Dunton uses (no commands). Dunton's harness overlay moved to [docs/harness.md](docs/harness.md).
+- 2026-10-27: `.work/` is committed (browser redesign, homepage colour rounds).
+- 2026-10-27: deleted the old Helium build folders (`~/Developer/dunton-helium-evidence`, `-foundation`, 375 GB).
 - 2026-10-27: Dunton moved out of the workspace monorepo into this repo, with its history (148 commits).
   `@dunton/design` now stands alone (typecheck and tests green).
