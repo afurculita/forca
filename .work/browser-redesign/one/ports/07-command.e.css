@@ -1,0 +1,18 @@
+/* 07 Command box · E Four lanes. One box: the sheet. Lanes are columns under text headings, divided by hairlines;
+   the focused lane is wide and carries its zone hue on its heading only. Rows and cards: views/_shared/opus.command.css. */
+[data-view='07-command'][data-variant='e'] .oe-sheet { position: absolute; z-index: 25; overflow: auto; padding: 6px 6px 8px; border: 1px solid var(--border); border-radius: 0 0 12px 12px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); font: 400 14px/1.35 var(--dn-font-ui); }
+[data-view='07-command'][data-variant='e'] .oe-heads { display: flex; gap: 6px; margin: 2px 4px 0; }
+[data-view='07-command'][data-variant='e'] .oe-heads button { flex: 1 1 0; min-width: 0; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; text-align: left; font: 600 15px/1 var(--dn-font-display); color: var(--muted-foreground); }
+[data-view='07-command'][data-variant='e'] .oe-heads button[aria-selected='true'] { background: var(--lane-ground); color: var(--lane-ink); }
+[data-view='07-command'][data-variant='e'] [data-lane='go'] { --lane-ground: var(--dn-zone-chrome-ground); --lane-ink: var(--dn-zone-chrome-ink); }
+[data-view='07-command'][data-variant='e'] [data-lane='find'] { --lane-ground: var(--dn-zone-tray-ground); --lane-ink: var(--dn-zone-tray-ink); }
+[data-view='07-command'][data-variant='e'] [data-lane='change'] { --lane-ground: var(--dn-zone-review-ground); --lane-ink: var(--dn-zone-review-ink); }
+[data-view='07-command'][data-variant='e'] [data-lane='ask'] { --lane-ground: var(--dn-zone-status-ground); --lane-ink: var(--dn-zone-status-ink); }
+[data-view='07-command'][data-variant='e'] .oe-cols { display: flex; gap: 6px; margin-top: 4px; }
+[data-view='07-command'][data-variant='e'] .oe-col { flex: 1 1 0; min-width: 0; padding: 0 2px; }
+[data-view='07-command'][data-variant='e'] .oe-col + .oe-col { padding-left: 8px; border-left: 1px solid var(--border); }
+[data-view='07-command'][data-variant='e'] .oe-does { margin: 6px 8px 2px; color: var(--muted-foreground); font-size: 12px; }
+[data-view='07-command'][data-variant='e'] .oe-sum { margin: 8px 6px; color: var(--muted-foreground); font: 400 13px/1.45 var(--dn-font-ui); overflow-wrap: anywhere; }
+[data-view='07-command'][data-variant='e'] .oe-door { display: flex; align-items: center; gap: 10px; margin: 6px 4px 0; padding: 8px 6px 2px; border-top: 1px dashed var(--border); color: var(--muted-foreground); font: 400 13px/1.4 var(--dn-font-ui); }
+[data-view='07-command'][data-variant='e'] .oe-door span { flex: 1; }
+[data-view='07-command'][data-variant='e'] .dk-menu { position: absolute; }

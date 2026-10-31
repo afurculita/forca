@@ -60,12 +60,10 @@
 /* Home: a pinned View, decision-first */
 .f-home { position: absolute; inset: 0; overflow: auto; }
 .f-wrap { max-width: 1140px; margin: 0 auto; padding: 30px 44px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 52px; }
-.f-head { grid-column: 1 / -1; }
+.f-head { grid-column: 1 / -1; margin-bottom: 52px; }
 .f-kick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted-foreground); }
 .f-head h1 { font: 600 30px/1.15 var(--dn-font-display); margin: 8px 0 6px; letter-spacing: -0.01em; outline-offset: 4px; }
 .f-obj { font-size: 16px; line-height: 1.5; color: var(--muted-foreground); max-width: 800px; margin: 0; }
-.f-datum { grid-column: 1 / -1; position: relative; height: 6px; margin: 22px 0 24px; border-top: 1px solid var(--border-strong, var(--border)); background: repeating-linear-gradient(90deg, var(--border-strong, var(--border)) 0 1px, transparent 1px 12px) 0 0 / 100% 5px no-repeat; }
-.f-datum::before { content: ''; position: absolute; left: 0; top: -8px; width: 2px; height: 15px; background: var(--dn-accent); }
 .f-flag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--dn-r-inner); border: 1px solid var(--border); background: var(--muted); color: var(--foreground); font-size: 12px; font-weight: 600; }
 .f-lbl { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--dn-zone-review-ink); }
 .f-lead h3 { font: 600 23px/1.25 var(--dn-font-display); margin: 8px 0 16px; }
@@ -109,7 +107,7 @@
   .f-head h1 { font-size: 24px; }
   .f-obj { font-size: 14px; }
   .f-lead h3 { font-size: 19px; }
-  .f-datum { margin: 14px 0 16px; }
+  .f-head { margin-bottom: 36px; }
   .o-chrome--compact .o-id .pf { display: none; }
   .f-opt .rt .o-where .o-pmark + span { display: none; }
   .f-facts, .f-vault { display: none; }
@@ -207,7 +205,7 @@
     const p = pj(S.project), m = S.mode;
     const kick = `${where(S.space)}<span class="o-dot">·</span><span>Home · pinned · last here ${p.id === 'halden' ? '2 h ago' : esc(p.last)}</span>`;
     if (m === 'missing') {
-      return `<div class="f-home o-contour"><div class="f-wrap"><header class="f-head"><div class="f-kick">${where(S.space)}<span class="o-dot">·</span><span>Home</span></div><h1 id="f-h" tabindex="-1">This space’s Project can’t be found</h1><p class="f-obj">Dunton did not pick a replacement.</p></header><div class="f-datum"></div>
+      return `<div class="f-home o-contour"><div class="f-wrap"><header class="f-head"><div class="f-kick">${where(S.space)}<span class="o-dot">·</span><span>Home</span></div><h1 id="f-h" tabindex="-1">This space’s Project can’t be found</h1><p class="f-obj">Dunton did not pick a replacement.</p></header>
         <div class="f-box"><p><b>What happened.</b> Halden onboarding was linked to Project <span class="o-num">prj_halden</span>. The Runtime has no record of it now. It may have been deleted on another device, or its folder moved.</p><p><b>What is safe.</b> Your 6 Views here and everything on the Studio Profile are untouched.</p><div class="row"><button class="o-btn primary" data-act="choose">Choose another Project ${kbd('⌘T')}</button><button class="o-btn" data-act="detach">Keep this space, no Project</button></div></div></div></div>`;
     }
     const arch = m === 'archived';
@@ -231,12 +229,12 @@
       <div class="f-facts"><span><b>${p.counts.sources}</b> sources</span><span><b>${p.counts.decisions}</b> decisions</span><span><b>${p.counts.threads}</b> Threads</span><span>last receipt <b>r-412</b></span></div>
       <div class="f-vault">${icon('folder')}<button class="o-link" data-act="vault">Open Project Vault</button><span>local folder · no outside edits</span></div>
       <p class="f-close" style="border:0;padding:0">Other Projects: ${kbd('⌘T')} or ${kbd('⌃1')}–${kbd('6')}</p></aside>`;
-    return `<div class="f-home o-contour"><div class="f-wrap"><header class="f-head"><div class="f-kick">${kick}${arch ? '<span class="f-flag">Archived 26 Oct · read-only</span>' : ''}</div><h1 id="f-h" tabindex="-1">${esc(p.name)}</h1><p class="f-obj">${esc(OBJ[p.id])}</p></header><div class="f-datum" aria-hidden="true"></div><div style="min-width:0;${arch ? 'opacity:.9' : ''}">${lead}</div>${side}</div></div>`;
+    return `<div class="f-home o-contour"><div class="f-wrap"><header class="f-head"><div class="f-kick">${kick}${arch ? '<span class="f-flag">Archived 26 Oct · read-only</span>' : ''}</div><h1 id="f-h" tabindex="-1">${esc(p.name)}</h1><p class="f-obj">${esc(OBJ[p.id])}</p></header><div style="min-width:0;${arch ? 'opacity:.9' : ''}">${lead}</div>${side}</div></div>`;
   }
   function otherHome() {
     // a Project without its own space, opened in General: same reading order, shorter
     const p = pj(S.project), d = dest(p);
-    return `<div class="f-home o-contour"><div class="f-wrap"><header class="f-head"><div class="f-kick">${where(S.space)}<span class="o-dot">·</span><span>Home · no space of its own</span></div><h1 id="f-h" tabindex="-1">${esc(p.name)}</h1><p class="f-obj">${esc(OBJ[p.id])}</p></header><div class="f-datum"></div>
+    return `<div class="f-home o-contour"><div class="f-wrap"><header class="f-head"><div class="f-kick">${where(S.space)}<span class="o-dot">·</span><span>Home · no space of its own</span></div><h1 id="f-h" tabindex="-1">${esc(p.name)}</h1><p class="f-obj">${esc(OBJ[p.id])}</p></header>
       <section class="f-lead"><div class="f-lbl" style="color:var(--foreground)">${att(p.attention)}</div><h3>${esc(p.why)}</h3><div class="f-acts"><button class="o-btn primary" data-act="review">Open</button><button class="o-btn" data-act="space">Give it a space…</button></div></section>
       <aside class="f-side"><div class="f-facts"><span><b>${p.counts.sources}</b> sources</span><span><b>${p.counts.decisions}</b> decisions</span></div><p class="f-close" style="border:0;padding:0">Opened in ${esc(d.space.name)} on ${esc(d.profile.name)}, where you last used it.</p></aside></div></div>`;
   }

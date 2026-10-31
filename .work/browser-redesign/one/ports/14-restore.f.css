@@ -1,0 +1,31 @@
+/* 14 Working Set restore · F Ink in place. Dashed row = not back yet (shape, not colour). One hue: the primary button. */
+[data-view='14-restore'][data-variant='f'] .rf { display: grid; gap: 8px; padding: 14px 14px 18px; font: 400 13px/1.4 var(--dn-font-ui); color: var(--foreground); }
+[data-view='14-restore'][data-variant='f'] [data-text='meta'] { font-size: 12px; color: var(--muted-foreground); }
+[data-view='14-restore'][data-variant='f'] .rf-h { display: flex; align-items: baseline; gap: 10px; }
+[data-view='14-restore'][data-variant='f'] .rf-h h2 { margin: 0; font: 300 22px/1.1 var(--dn-font-display); letter-spacing: -0.01em; }
+[data-view='14-restore'][data-variant='f'] .rf-h > :last-child { margin-left: auto; }
+[data-view='14-restore'][data-variant='f'] .rf-sub { margin: 0; color: var(--muted-foreground); }
+[data-view='14-restore'][data-variant='f'] .rf-grp { margin: 6px 0 0; color: var(--muted-foreground); font-size: 13px; }
+[data-view='14-restore'][data-variant='f'] .rf-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+[data-view='14-restore'][data-variant='f'] .rf-row { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 34px; padding: 4px 8px; border: 1px dashed var(--border); border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: inherit; text-align: left; }
+[data-view='14-restore'][data-variant='f'] .rf-row:hover { background: var(--muted); }
+[data-view='14-restore'][data-variant='f'] .rf-row[aria-checked='false'] { opacity: 0.55; }
+[data-view='14-restore'][data-variant='f'] .rf-row[aria-checked='false'] .rf-t > span:first-child { text-decoration: line-through; }
+[data-view='14-restore'][data-variant='f'] .rf-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+[data-view='14-restore'][data-variant='f'] .rf-t > span:first-child, [data-view='14-restore'][data-variant='f'] .rf-t > b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+[data-view='14-restore'][data-variant='f'] .rf-open, [data-view='14-restore'][data-variant='f'] .rf-lk { display: flex; align-items: flex-start; gap: 9px; padding: 8px; border: 1px dashed var(--border); border-radius: var(--dn-r-control); }
+[data-view='14-restore'][data-variant='f'] .rf-open .rf-t, [data-view='14-restore'][data-variant='f'] .rf-lk .rf-t { gap: 4px; }
+[data-view='14-restore'][data-variant='f'] .rf-open .rf-t > span:not(:first-of-type), [data-view='14-restore'][data-variant='f'] .rf-lk .rf-t > span + span { color: var(--muted-foreground); }
+[data-view='14-restore'][data-variant='f'] .rf-open .rf-t > b { white-space: normal; font-weight: 600; }
+[data-view='14-restore'][data-variant='f'] .rf-open .dk-btn, [data-view='14-restore'][data-variant='f'] .rf-lk .dk-btn { justify-self: start; }
+[data-view='14-restore'][data-variant='f'] .rf-done { display: flex; align-items: center; gap: 9px; min-height: 32px; padding: 0 8px; color: var(--muted-foreground); }
+[data-view='14-restore'][data-variant='f'] .rf-vd { display: grid; gap: 2px; }
+[data-view='14-restore'][data-variant='f'] .rf-vd > span { display: inline-flex; align-items: center; gap: 5px; color: var(--foreground); }
+[data-view='14-restore'][data-variant='f'] .rf-go { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; }
+[data-view='14-restore'][data-variant='f'] .rf-go .dk-primary { flex: 1; }
+[data-view='14-restore'][data-variant='f'] .rf-next { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; margin: 0; color: var(--muted-foreground); }
+[data-view='14-restore'][data-variant='f'] .rf-rcpt { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 8px; border-radius: var(--dn-r-control); background: var(--muted); }
+[data-view='14-restore'][data-variant='f'] .rf-rcpt > span { flex: 1; }
+[data-view='14-restore'][data-variant='f'] .rf-rail { position: relative; flex: 1; height: 10px; }
+[data-view='14-restore'][data-variant='f'] .rf-rail::before { content: ''; position: absolute; inset: 4px 0 auto; border-top: 2px dotted var(--border); }
+[data-view='14-restore'][data-variant='f'] .rf-rail i { position: absolute; left: 0; top: 4px; height: 2px; width: var(--p); background: var(--primary); }

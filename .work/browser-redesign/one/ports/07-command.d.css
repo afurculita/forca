@@ -1,0 +1,4 @@
+/* 07 Command box · D Address bar, grown in place. One box: the drop-down. Rows and cards: views/_shared/opus.command.css. */
+[data-view='07-command'][data-variant='d'] .od-drop { position: absolute; z-index: 25; overflow: auto; padding: 6px; border: 1px solid var(--border); border-radius: 0 0 12px 12px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); font: 400 14px/1.35 var(--dn-font-ui); }
+[data-view='07-command'][data-variant='d'] .od-proj { display: flex; align-items: center; gap: 8px; margin: 4px 4px 0; }
+[data-view='07-command'][data-variant='d'] .dk-menu { position: absolute; }

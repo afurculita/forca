@@ -23,9 +23,7 @@
   .spine h1 { margin: 6px 0 1px; font: 500 21px/1.15 var(--dn-font-display); letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .origin { font: 12px/1.4 var(--dn-font-mono); color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .policy { margin-top: 4px; font-size: 11px; color: var(--muted-foreground); }
-  .datum { position: relative; height: 9px; margin: 10px 0 2px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 3px, transparent 3px 7px) left 4px / 100% 1px no-repeat; }
-  .datum::before { content: ''; position: absolute; left: 0; top: 0; width: 1.5px; height: 9px; background: var(--dn-accent); }
-  .datum::after { content: ''; position: absolute; left: 0; right: 0; top: 2px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 28px); height: 5px; }
+  .spine-edge { height: 1px; margin: 14px 0 6px; }
 
   .views { flex: 1; min-height: 0; overflow: auto; padding: 2px 8px 8px; }
   .grp { font: 500 11px/1 var(--dn-font-ui); color: var(--muted-foreground); padding: 10px 10px 6px; }
@@ -173,7 +171,7 @@
       <h1 title="${esc(sp.name)}">${esc(sp.name)}</h1>
       <div class="origin">${act ? esc(act.url.split('/')[0]) : 'no View open'}</div>
       ${pf.managed ? `<div class="policy">${pf.policy}</div>` : ''}
-      <div class="datum" aria-hidden="true"></div>`;
+      <div class="spine-edge" aria-hidden="true"></div>`;
     const pinned = vs.filter(v => v.pinned), rest = vs.filter(v => !v.pinned);
     const row = v => `<button class="view" ${v === act ? 'aria-current="page"' : ''} title="${esc(v.title)}">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.kind === 'thread' ? '<i class="tag">Thread</i>' : ''}</button>`;
     $('views').innerHTML = vs.length

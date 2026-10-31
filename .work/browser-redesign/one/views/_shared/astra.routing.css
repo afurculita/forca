@@ -1,0 +1,23 @@
+/* Flat destination sentences. No added hue or decorative containers. */
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] { font: 400 14px/1.4 var(--dn-font-ui); color: var(--foreground); }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"][data-surface="dialog"] { width: 480px; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] :is(h1,p) { margin: 0 0 12px; overflow-wrap: anywhere; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] h1 { font: 500 17px/1.35 var(--dn-font-ui); }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-button { min-height: 32px; height: auto; border: 0; border-radius: var(--dn-r-control); padding: 6px 9px; font: 500 13px/1.35 var(--dn-font-ui); background: transparent; color: var(--foreground); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-button:hover { background: var(--muted); }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] :is(button,input,select):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-dialog { padding: 18px; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-sheet { width: min(480px, calc(var(--page-w) - 32px)); padding: 20px; max-height: calc(var(--page-h) - 64px); overflow: auto; background: var(--card); border-radius: var(--dn-r-card); box-shadow: var(--shadow-lg); }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-band { display: flex; align-items: center; gap: 8px; padding: 4px 12px; min-height: 40px; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-band p { flex: 1; margin: 0; font-size: 13px; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-band .rg-actions { flex: none; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-options { display: grid; gap: 6px; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-note { font-size: 13px; color: var(--muted-foreground); }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] select { max-width: 100%; font: inherit; background: var(--card); color: var(--foreground); min-height: 32px; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] [data-change-space] { width: 100%; padding: 0; font-size: 15px; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] [data-change-space] small { font-size: 13px; text-decoration: underline; margin-left: 8px; }
+:is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] [data-preferred] { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@container dn-slot (max-width: 640px) {
+  :is([data-view="20-routeplan"],[data-view="21-route-conflict"],[data-view="22-external-link"],[data-view="23-route-announce"])[data-variant="g"] .rg-band { align-items: flex-start; }
+}

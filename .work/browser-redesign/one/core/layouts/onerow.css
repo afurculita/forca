@@ -1,0 +1,15 @@
+/* One row: navigation, identity, tabs and the address share a single row (Safari compact habit). */
+.dn-window[data-layout='onerow'] { grid-template: 'tool' auto 'lease' auto 'band' auto 'body' 1fr / minmax(0, 1fr); }
+.dn-window[data-layout='onerow'] .fr-top { height: 46px; padding: 0 10px 0 14px; border-bottom: 1px solid transparent; }
+.dn-window[data-layout='onerow'] .fr-top .dn-traffic { margin-right: 8px; }
+.dn-window[data-layout='onerow'] .fr-top .dk-plate { margin: 0 4px; }
+/* The space stays readable (hard rule: space and Profile before any consequence): Profile over space, as 02-F did. */
+.dn-window[data-layout='onerow'] .fr-top .dk-plate { display: inline-grid; grid-template-columns: auto minmax(0, max-content); column-gap: 6px; row-gap: 1px; align-items: center; line-height: 1.15; }
+.dn-window[data-layout='onerow'] .fr-top .dk-plate > :first-child { grid-row: 1 / span 2; }
+.dn-window[data-layout='onerow'] .fr-top .dk-plate .dk-plate-sep { display: none; }
+.dn-window[data-layout='onerow'] .fr-top .dk-plate .dk-plate-space { grid-column: 2; max-width: 150px; font-size: 13px; color: var(--muted-foreground); }
+.dn-window[data-layout='onerow'] .fr-onerow-tabs { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.dn-window[data-layout='onerow'] .fr-onerow-tabs .fr-tablist { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.dn-window[data-layout='onerow'] .fr-onerow-tabs .dk-tab { flex: 0 1 150px; min-width: 32px; }
+.dn-window[data-layout='onerow'] .fr-onerow-tabs .dk-tab[aria-selected='true'] { display: none; }
+.dn-window[data-layout='onerow'] .fr-onerow-tabs .fr-address { flex: 1 1 420px; min-width: 220px; order: -1; }

@@ -226,7 +226,7 @@
     app.style.setProperty('--tint', O.tintVar());
     app.toggleAttribute('data-lease', !!S.lease);
     app.innerHTML = `${top()}${column()}
-      <main class="e-page o-datum-host" aria-label="${esc(v.title)}"><div class="o-site-host">${O.pageHTML(v)}</div></main>
+      <main class="e-page" aria-label="${esc(v.title)}"><div class="o-site-host">${O.pageHTML(v)}</div></main>
       ${S.workbench ? `<div class="e-scrim" data-act="wb-close" aria-hidden="true"></div><section class="e-sheet">${O.workbenchHTML({ back: 'Back to page' })}</section>` : ''}
       ${S.palette ? `<div class="e-palwrap"><div class="e-pal o-pal" role="dialog" aria-label="Palette">
           <div class="o-pal-head">${O.palModesHTML()}${O.palScopeHTML()}</div>

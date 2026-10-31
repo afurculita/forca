@@ -1,0 +1,2488 @@
+OpenAI Codex v0.164.0
+--------
+workdir: /Users/afurculita/Developer/dunton
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a1815a-c77b-7101-8e98-915a04248948
+--------
+user
+# Revisit Persona (RFC-0009): what should it separate?
+
+The founder wants this feature questioned before it is named. You work blind; other consultants answer the same
+question separately.
+
+## Context
+
+Repo: `~/Developer/dunton`. In Dunton:
+
+- A **Profile** isolates everything: its own cookies, saved passwords, history, bookmarks, extensions, settings.
+- A **space** organises windows inside one Profile.
+- A **Persona** (RFC-0009, accepted, not scheduled) is a second set of site sign-ins inside one Profile: its own
+  cookies and site storage, so two Google accounts can be open side by side. History, bookmarks, saved passwords,
+  extensions and settings stay shared with the Profile.
+
+Read (by grep or offset; never whole when long):
+
+- `docs/GLOSSARY.md` § Persona and § Cast.
+- The RFC numbered 0009 in `docs/rfcs/` (its decision, rationale and boundaries).
+- `.work/browser-redesign/one/review/naming/RESULT.md`: cold tests. 8 of 8 blind readers who saw
+  "Open as Work" / "Open as Personal" with the words Account or Persona expected Work to keep its own passwords
+  and history. They read Work and Personal as two separate people, like Chrome's profile switcher.
+
+## Question
+
+What should this feature separate, so that what a person expects from "Open as Work" is what they get, without
+it becoming a second Profile or a second way to do what a Profile already does?
+
+Consider at least:
+
+- **A.** Keep it as RFC-0009 says (sign-ins only), and name it so nobody expects more.
+- **B.** Also separate history (and with it recently closed tabs and downloads).
+- **C.** Also separate saved passwords.
+- **D.** Drop it; make Profiles fast to create and switch instead.
+- **E.** Anything better you see.
+
+For each: what the person gains; what it costs (build, Heft, confusion with Profile and space); the privacy
+truth (what an employer, a site, or someone at the screen can still see); the precedent (Firefox Containers,
+Chrome profiles, Edge workspaces, Safari profiles, Arc spaces and profiles); and what it does to the
+Profile-safety rules in the RFC.
+
+## Output (at most 60 lines)
+
+Your recommendation first, in two sentences. Then the options, briefly. Then the name that fits your
+recommendation (one or two everyday words, shown in "Open as …" and in a Settings list), and the one
+sentence the creating screen must say. No files written, no git.
+
+codex
+I’ll check the RFC, cold tests, and current browser precedents, then recommend what the feature should separate before choosing a name.
+exec
+/bin/zsh -lc pwd in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+/Users/afurculita/Developer/dunton
+
+exec
+/bin/zsh -lc "wc -l TRACKER.md README.md docs/AGENTS.md docs/DUNTON.md docs/BRAND.md docs/STATUS.md docs/GLOSSARY.md .work/browser-redesign/one/review/naming/RESULT.md; rg --files docs/rfcs | rg '0009'; rg -n '"'^#{1,4} |Persona|Cast'"' docs/GLOSSARY.md" in /Users/afurculita/Developer/dunton
+ succeeded in 29ms:
+      95 TRACKER.md
+      62 README.md
+      45 docs/AGENTS.md
+     423 docs/DUNTON.md
+      90 docs/BRAND.md
+     246 docs/STATUS.md
+     788 docs/GLOSSARY.md
+      50 .work/browser-redesign/one/review/naming/RESULT.md
+    1799 total
+docs/rfcs/RFC-0009-profile-local-personas.md
+1:# Glossary
+3:## Area
+5:An ongoing Project mode without a finite definition of done, such as Work, Personal, or Health. An Area is also the home for a person's reusable knowledge — company facts, a brand guide, conventions — that other Projects use through a Project Share or Project Link. It is not a separate container type.
+7:## Artifact
+11:## Attention Inbox
+19:## Attention Control
+31:## Attention Gate
+36:Profile, browsing space, Persona, Project, Guest diversion, or alternative
+39:## Quiet Mode
+46:## Usage aggregate
+53:## Observed external session
+61:## Binding
+85:## Destination Binding
+94:## Browser diff
+98:## Browser Context
+109:## Browsing space
+120:## Browser Shape
+128:## AI Feature Switch
+138:## Browser Runner
+142:## Change Set
+148:## Command box
+155:## Code Environment
+166:## Code Environment attachment
+175:## Coding Run
+184:## Development Session
+197:## Development origin
+204:## Technology inventory
+211:## Feature Verification Run
+223:## Knowledge Change Draft
+230:## Connection
+236:## Commission
+240:## Constitution
+244:## Craft
+252:## Deck
+258:## Egress
+262:## Export
+268:## External edit
+280:## Forgehouse
+287:## Glance
+296:## Grant
+312:## Run Grant
+323:## Binding Use Grant
+332:## Browser Lease
+344:## DPPS
+348:## Dunton Protocol
+358:## Protocol port
+369:## Normalized Run
+377:## Live Resource
+381:## Lens Page Projection
+388:## Knowledge Domain
+395:## Knowledge Link
+403:## Knowledge Publication
+411:## Mirror
+417:## Open Project Vault
+424:## Protected Profile
+436:## Private window
+447:## Guest window
+456:## Guest preview
+466:## Persona
+473:**Default — {Profile name}**. A Persona is a subordinate session selector
+478:## Cast
+480:A Profile-owned, ordered group of Personas used as a launcher: given a URL
+481:at launch time, it opens fresh views in each member Persona as a
+482:comparison layout. A Cast stores no cookies, URLs, credentials, or Project
+487:## Dunton Bang
+497:reserved modifier `!as` selects a Persona after routing and is the only session
+500:## Platform navigation adapter
+512:## Route Intent
+518:## Route Set
+525:## Site Lens
+531:## Source Anchor
+536:## Outcome
+544:## Outpost
+550:## Project Brief
+556:## Project Link
+562:## Project Share
+568:## Quick action
+573:## Profile
+577:## Profile Library
+584:## Bookmark
+591:## Collection
+596:## Library assist
+604:## Profile adapter grant
+611:## Origin-to-space rule
+619:## Profile Binding
+626:## Project
+630:## Project graph
+634:## Project Knowledge
+641:## Team
+648:## Project Family Map
+654:## Project Runtime
+658:## Memory
+666:## Native Project-file inspection
+675:## Organization
+681:## Merge receipt
+687:## Profile Preference
+693:## Projection
+700:## Projection receipt
+706:## Re-entry Brief
+713:## Report
+718:## Resource
+722:## Sync peer
+729:## Root
+735:## Run
+743:## Run Context
+749:## Scratch
+753:## Skill
+760:## Smart Routing
+764:## Thread
+772:## Steward
+778:## View
+782:## Worker
+786:## Working Set
+
+exec
+/bin/zsh -lc "sed -n '1,110p' TRACKER.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+# Dunton tracker
+
+The one place to see what is happening on Dunton.
+Read it at the start of a session. Update it before you stop.
+
+How to use it:
+
+- One line per item: **what**, its state, and a link to the doc that holds the detail.
+- Move a line when its state changes. Delete lines from Done after a week.
+- The detail lives in the linked doc, never here. Delivery order lives in
+  [docs/features/README.md](docs/features/README.md); this file only says what is moving.
+
+Last updated: 2026-10-28.
+
+## Waiting on you
+
+- **Competitor tracker: 5 setup steps, then 222 gaps to decide.** (1) Anthropic key in the keychain
+  (`security add-generic-password -s dunton-competitors-anthropic -a "$USER" -w <key>`); (2) Safari →
+  Develop → Allow Remote Automation; (3) install Opera Neon, Fellou, Genspark, Firefox, BrowserOS;
+  (4) `npm run competitors -- login <id>` with test accounts for AI probes; (5) Accessibility for
+  `/opt/homebrew/bin/node` (weekly job, Mondays 09:30). Dunton statuses are agent proposals.
+  → [competitors/PARITY.md](competitors/PARITY.md), [README](competitors/README.md)
+- **Browser redesign, round 2 running.** All 47 browser views + one unified prototype with tweaks, built by
+  Fable, Opus and Astra; every screen measured in Heft (bloat) and Reach (finding a setting when it is needed).
+  Spec: [synthesis.md](.work/browser-redesign/consult/synthesis.md). Still open from round 1: restore on launch,
+  when typing searches the Project, type-to-navigate, mixing spaces in a split.
+- **Homepage colour round: pick a world.** Round 5 (2026-10-28) added village, city, highstreet, stars, pantry
+  (compare `.work/hero-worlds-colour/ref/r5-desktop.png`, `r5-phone.png`). Round 4 worlds: harbour, cutaway, glasshouse or atlas. The `*-rhythm.html` pages are
+  round 4: big art bands (hero, delight, closing) take turns with calm sections. Earlier rounds kept for comparison.
+  → [BRIEF.md](.work/hero-worlds-colour/BRIEF.md), compare `.work/hero-worlds-colour/ref/rhythm-desktop.png`
+- **Proposed RFCs: yes or no.** RFC-0014 attention admission, 0015 internal app platform, 0016 content blocking,
+  0017 Widevine, 0018 observation log. → [docs/rfcs/](docs/rfcs/README.md)
+
+## Now
+
+- **R-3 browser calibration: source corrections done; measurement blocked.** One-tab replicas and a
+  per-control confidence inventory are written; Safari Compact requires 26.4. Playwright cannot launch in
+  the sandbox (Mach-port permission denied), so stopped after step 2 as requested. Old references are
+  unchanged and stale; felt ratings and the R-2 verdict remain unmeasured.
+  → [CALIBRATION.md](scripts/ux/calib/CALIBRATION.md)
+- **Design round for Dunton Browser and the homepage.** Code has been paused since 2026-09-24. October work is
+  design: views, sitemap, identity, hero worlds. → [docs/brainstorming/](docs/brainstorming/), [.work/](.work/)
+
+## Paused (code, last touched in September)
+
+- **#1 Helium upstream baseline**, phase L3.commit (2026-09-25).
+  → [STATE.md](docs/features/helium-upstream-baseline/.work/STATE.md)
+- **Helium browser foundation**, proposed, phase L3.verify (2026-09-11).
+  → [STATE.md](docs/features/helium-browser-foundation/.work/STATE.md)
+- Both Helium items lost their local builds on 2026-10-27 (375 GB deleted). Resuming either needs a fresh
+  Helium build. Evidence JSON still names the old `~/Developer/dunton-helium-*` paths.
+- **#2 Project continuity loop**, phase L4.authorize (2026-08-24).
+  → [STATE.md](docs/features/project-continuity-loop/.work/STATE.md)
+- **#4 Project Threads**, phase L3.adaptive (2026-09-24).
+  → [STATE.md](docs/features/project-threads/.work/STATE.md)
+
+## Next
+
+- The next item in the queue that has not started is **#3 Runtime policy and consent**.
+  → [docs/features/README.md](docs/features/README.md)
+
+## Inspiration
+
+- Competitor repos live in [inspiration/](inspiration/README.md) (gitignored): openwork, Crest, ardia.
+  `npm run inspiration` updates them and prints new commits.
+- Competitor tracker: 21 competitors, the feature catalog, weekly real-use probes and release-note checks.
+  → [competitors/README.md](competitors/README.md), [PARITY.md](competitors/PARITY.md)
+<!-- competitors:latest -->
+- No weekly run yet.
+<!-- /competitors:latest -->
+
+## Outside this repo
+
+| Where | Size | What |
+| --- | --- | --- |
+| `~/Developer/dunton-browse-issue02-task6-*` (5 folders) | 17 MB | Browse capture runs from 2026-09-02. |
+| `~/Developer/dunton-six-edge-runtime-*` (3 folders) | < 10 KB | Six-edge runtime observations. |
+| Claude Design project "Dunton" | — | Design boards (`eda95293-3b86-47e8-a6e2-d5fde640eaca`). Registry: [claude-design.json](docs/design-system/claude-design.json) |
+
+## Done
+
+- 2026-10-27: `.agents` links to the workspace monorepo's. `.claude/` links its `settings.json` plus the 33 skills
+  and 3 agents Dunton uses (no commands). Dunton's harness overlay moved to [docs/harness.md](docs/harness.md).
+- 2026-10-27: The browser frame is the person's choice, asked during onboarding: Sidebar only, Vertical tabs,
+  Tab strip or One row, overridable per Profile and per space; Tab strip until they answer. Replaces B1
+  "sidebar-only" (sitemap 00, 02, 11, `_challenges`, `_unified-prototype`, 2026-08-20 record amended).
+- 2026-10-28: New View is asked at the first ⌘T (a line on Home, first three new tabs), not in first run; the
+  default-browser offer comes at the first link from another app. First run asks two questions: Shape and Frame.
+- 2026-10-27: New View is the person's choice, asked at first run: a new tab showing Project Home, or the palette
+  over the current page. A new tab until they choose. Replaces the 2026-08-20 "no New Tab Page" rule (sitemap 00,
+  02, 03, `_challenges`, `_unified-prototype`, and an amendment in the 2026-08-20 design record).
+- 2026-10-27: `.work/` is committed (browser redesign, homepage colour rounds).
+- 2026-10-27: deleted the old Helium build folders (`~/Developer/dunton-helium-evidence`, `-foundation`, 375 GB).
+- 2026-10-27: Dunton moved out of the workspace monorepo into this repo, with its history (148 commits).
+  `@dunton/design` now stands alone (typecheck and tests green).
+
+exec
+/bin/zsh -lc "sed -n '1,80p' README.md; sed -n '1,70p' docs/AGENTS.md; rg -n '"'^#{1,4} |Heft|Profile|Persona|RFC-0009'"' docs/DUNTON.md docs/BRAND.md docs/STATUS.md docs/rfcs/RFC-0009-profile-local-personas.md" in /Users/afurculita/Developer/dunton
+ succeeded in 34ms:
+---
+title: Dunton
+product: Dunton
+ecosystem: standalone
+vertical: browser-platform
+folder: ~/Developer/dunton
+status: scaffolded
+stack: [mv3-extension, native-runtime, chromium, dpps]
+tags: [app, standalone, browser-platform, scaffolded]
+---
+
+Dunton is a project-native browser platform: a Chromium browser and browser
+extension in which every ongoing effort has its own context, memory, resources,
+identities, automations, local files, and resident agent. A tab is not the
+work — a tab is one temporary view into the work.
+
+## Overview
+
+- **Goal:** make re-entry into dormant work fast; the Project, not the tab, is
+  the durable unit.
+- **Surfaces:** one platform, two surfaces — **Dunton for Chrome** (MV3
+  extension, low-friction wedge) and **Dunton Browser** (first-party Chromium,
+  later).
+- **Format:** Projects live in the portable, local-first **DPPS** folder/package
+  format ([docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/)). The Project folder is
+  designed to become an open, editable Vault for ordinary local tools; no
+  provider owns canonical state.
+- **Current state:** Dunton for Chrome MVP scaffold plus Native Messaging
+  Runtime host are implemented; see the docs-vs-code ledger in
+  [docs/STATUS.md](docs/STATUS.md).
+
+## Key Files & Directories
+
+| Path | Purpose |
+| --- | --- |
+| [TRACKER.md](TRACKER.md) | What is moving, what waits on the founder, where everything lives |
+| [docs/DUNTON.md](docs/DUNTON.md) | Product constitution — thesis, object model, principles, definition of done |
+| [docs/STATUS.md](docs/STATUS.md) | Current stage, docs-vs-code ledger, open decisions |
+| [docs/architecture/](docs/architecture/) | System overview, local Runtime, agent gateway, security, browser-first platform |
+| [docs/decisions/](docs/decisions/) | Accepted and proposed architecture decisions |
+| [docs/roadmap/](docs/roadmap/) | Implementation sequence, success metrics, risks |
+| [docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/) | Dunton Portable Project Specification (draft) |
+| [docs/sitemap/](docs/sitemap/) | Per-surface state catalogs and page briefs — [extension/](docs/sitemap/extension/) and [browser/](docs/sitemap/browser/), each with its own state contract |
+| [docs/features/README.md](docs/features/README.md) | Dependency-ordered delivery charters, discovery, PRDs, and issue breakdowns |
+| [docs/research/](docs/research/) | Competitive research rounds, sources, product matrix |
+| [docs/archive/research-copilot/](docs/archive/research-copilot/) | Superseded research-copilot wedge documents and provenance |
+| [apps/](apps/) | Implementation surfaces: extension, runtime, browser boundary |
+| [packages/](packages/) | protocol, project-store, runtime-core, installer, browser-contracts, ui/domain stubs |
+| [WORKLOG.md](WORKLOG.md) | Session-by-session product record |
+| [inspiration/](inspiration/README.md) | Competitor repos cloned for study (gitignored) |
+
+## Wedge-era documents
+
+The earlier research-copilot wedge (Sweep, Notion Briefs, HUD) is preserved in
+[docs/archive/research-copilot/](docs/archive/research-copilot/) for provenance
+and feature re-derivation. It is not current architecture or an implementation
+plan; [docs/DUNTON.md](docs/DUNTON.md) and the ADRs are authoritative.
+
+## History
+
+Dunton lived in the workspace monorepo at `apps/dunton/` until 2026-10-27.
+This repo keeps that history (148 commits, via `git subtree split`).
+# Instructions for agents working on Dunton
+
+Read [`DUNTON.md`](DUNTON.md) and [`BRAND.md`](BRAND.md) before proposing,
+designing, or implementing changes. `DUNTON.md` and accepted ADRs establish
+product truth; `BRAND.md` is the creative-direction guardrail within those
+constraints. Return to the brand check when making material creative or
+interaction decisions; do not treat it as a one-time read.
+
+## Priorities
+
+1. Preserve the distinction between **Profile**, **Project**, **View**, and
+   **Run**. In Dunton Browser, a named browsing space is a local projection of
+   one persistent Profile-backed Browser Context—not a fifth portable primitive
+   or a new storage boundary.
+2. Treat the local portable Project as canonical; provider objects are bindings or projections.
+3. Keep durable data in documented, inspectable formats.
+4. Separate local read access, local write access, execution, credential use, and cloud egress.
+5. Prefer shared domain logic with surface-specific browser adapters.
+6. Prefer structured agent protocols over terminal scraping.
+7. Make all consequential actions reviewable and attributable.
+8. Preserve a calm, browser-familiar daily interface despite a powerful underlying model.
+
+## Editing rules
+
+- Record durable architectural decisions as ADRs under `decisions/`.
+- Update the DPPS changelog and schemas together when changing the portable format.
+- Add migrations for breaking schema changes.
+- Keep provider-specific fields inside namespaced extension objects or bindings.
+- Do not introduce absolute paths, raw secrets, cookies, or hidden chain-of-thought into portable examples.
+- Validate bundled examples with `bun run validate:dpps` from the app root.
+  The wrapper provisions isolated Python dependencies outside the repository.
+  For a custom folder, activate a Python environment with
+  `docs/specs/dpps-v0.1/requirements.txt`, then run
+  `python3 docs/specs/dpps-v0.1/tools/validate_dpps.py <example-dir>`.
+
+## Current constraints
+
+- Chromium is the chosen browser base.
+- Helium core plus its platform packaging is the selected Dunton Browser
+  upstream ([ADR-0027](decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md));
+  keep inherited patches auditable and Dunton product logic outside Chromium
+  internals whenever practical.
+- Dunton Browser and Dunton for Chrome are one platform, not independent products.
+- Dunton is the selected working public brand; trademark clearance remains a pre-launch and pre-filing gate.
+- DPPS v0.1 is draft and may change before implementation compatibility is promised.
+docs/BRAND.md:5:# Dunton Brand North Star
+docs/BRAND.md:7:## Purpose and precedence
+docs/BRAND.md:18:## The feel
+docs/BRAND.md:30:## The essential balance
+docs/BRAND.md:49:## Personality and voice
+docs/BRAND.md:66:## Expression in the product
+docs/BRAND.md:78:## Creative check
+docs/DUNTON.md:5:# Dunton Project Constitution
+docs/DUNTON.md:7:## Product thesis
+docs/DUNTON.md:18:## Strategic opportunity
+docs/DUNTON.md:36:## Product surfaces
+docs/DUNTON.md:38:### Dunton for Chrome
+docs/DUNTON.md:42:### Dunton Browser
+docs/DUNTON.md:69:### Installation boundary
+docs/DUNTON.md:78:## Core object model
+docs/DUNTON.md:80:- **Profile** — identity and security boundary: cookies, logins, autofill, certificates, extensions, organizational policy, and Profile-local browser data such as bookmarks.
+docs/DUNTON.md:84:- **Knowledge Domain** — a later collaboration ownership boundary for approved Organization or Team knowledge. It complements the four core objects; it is not a Profile, Project, View, or Run.
+docs/DUNTON.md:86:Profiles are rare and long-lived. Projects are numerous and durable. Views are
+docs/DUNTON.md:92:Grant. A Profile's identity and credentials never travel with Project context.
+docs/DUNTON.md:94:Bookmarks and the Profile Library are Profile-local browser data. A saved link
+docs/DUNTON.md:96:assistance runs Profile-locally under its own context contract — never through
+docs/DUNTON.md:100:a persistent, Profile-backed Browser Context. It is not a fifth core object and
+docs/DUNTON.md:102:Profile may serve spaces for many Projects. **Profiles isolate; spaces
+docs/DUNTON.md:103:organize.** A space inherits all of its backing Profile's cookies, sessions,
+docs/DUNTON.md:105:policy; it does not partition them from another same-Profile space. Every
+docs/DUNTON.md:107:renders its backing Profile and no tab strip or split mixes spaces. See
+docs/DUNTON.md:112:security boundary, a Profile, a Root, a worktree, an editor Window, an agent
+docs/DUNTON.md:115:code work without gaining authority over the Project's other Roots, Profiles,
+docs/DUNTON.md:121:as a development origin. It is not a fifth core object, a Profile, Project,
+docs/DUNTON.md:127:**Attention Controls** are Profile-local browser rules a person explicitly
+docs/DUNTON.md:133:### The permission hierarchy
+docs/DUNTON.md:149:## The stable contract
+docs/DUNTON.md:167:## Resident agent model
+docs/DUNTON.md:191:inventory/data, or raw Profile identity across spaces. Browser chrome may show
+docs/DUNTON.md:192:the person a Profile label; it does not make that label Project, Runtime, or
+docs/DUNTON.md:199:human Profile, it also names the particular leased target. Every automated
+docs/DUNTON.md:207:## Project contents
+docs/DUNTON.md:243:## Storage and portability
+docs/DUNTON.md:282:## Provider position
+docs/DUNTON.md:298:binding; a provider session remains Profile-local, and importing or
+docs/DUNTON.md:317:editor, or make an editor's Profile, Window, session, terminal, or credential a
+docs/DUNTON.md:327:## Security principles
+docs/DUNTON.md:340:- A connected account is not ambient agent access: Profile Connection,
+docs/DUNTON.md:369:## Product principles
+docs/DUNTON.md:398:## Initial target user
+docs/DUNTON.md:402:## Initial wedge
+docs/DUNTON.md:409:## Definition of done for the first credible product
+docs/rfcs/RFC-0009-profile-local-personas.md:2:title: Profile-local Personas
+docs/rfcs/RFC-0009-profile-local-personas.md:8:series: RFC-0009
+docs/rfcs/RFC-0009-profile-local-personas.md:11:# RFC-0009: Profile-local Personas
+docs/rfcs/RFC-0009-profile-local-personas.md:13:## Disposition
+docs/rfcs/RFC-0009-profile-local-personas.md:17:(new § Profile-local Personas) and
+docs/rfcs/RFC-0009-profile-local-personas.md:19:(Amendment 2026-08-20: Profile-local Personas), with matching state
+docs/rfcs/RFC-0009-profile-local-personas.md:22:[Browsing spaces and Profile management](../sitemap/browser/11-browsing-spaces-and-profile-management.md),
+docs/rfcs/RFC-0009-profile-local-personas.md:23:[Per-Profile isolation](../sitemap/browser/43-per-profile-isolation.md),
+docs/rfcs/RFC-0009-profile-local-personas.md:31:Profile-backed named space; no new core primitive exists and the Dunton for
+docs/rfcs/RFC-0009-profile-local-personas.md:40:- **Profile** remains the long-lived identity, storage, and security boundary.
+docs/rfcs/RFC-0009-profile-local-personas.md:45:A **Persona** is a browser-local, Profile-owned sub-identity for web session
+docs/rfcs/RFC-0009-profile-local-personas.md:46:state. It is not a fifth core object, a Profile, a browsing space, a Project,
+docs/rfcs/RFC-0009-profile-local-personas.md:49:### Naming
+docs/rfcs/RFC-0009-profile-local-personas.md:56:   DPPS prose refers to a "Profile storage container." A third, capitalized
+docs/rfcs/RFC-0009-profile-local-personas.md:59:   "Persona" names the job: being a different signed-in account on the same
+docs/rfcs/RFC-0009-profile-local-personas.md:61:   invites Profile-grade expectations the capability matrix disclaims.
+docs/rfcs/RFC-0009-profile-local-personas.md:62:3. A Persona is a subordinate *session selector* within a Browser Context,
+docs/rfcs/RFC-0009-profile-local-personas.md:69:## Executive proposal
+docs/rfcs/RFC-0009-profile-local-personas.md:72:Profile and one named browsing space. Personas provide separate site session
+docs/rfcs/RFC-0009-profile-local-personas.md:73:stores while retaining the Profile's shared browser environment: extensions,
+docs/rfcs/RFC-0009-profile-local-personas.md:79:> **Profiles own Personas; spaces consume them; tabs carry them.**
+docs/rfcs/RFC-0009-profile-local-personas.md:83:1. Every persistent Persona belongs to exactly one Profile.
+docs/rfcs/RFC-0009-profile-local-personas.md:84:2. Every named space backed by that Profile can use the same Persona.
+docs/rfcs/RFC-0009-profile-local-personas.md:85:3. A space may pin, recommend, hide, or choose a default Persona, but never
+docs/rfcs/RFC-0009-profile-local-personas.md:89:5. Tabs in one Window and split may use different Personas only when those
+docs/rfcs/RFC-0009-profile-local-personas.md:90:   Personas belong to the Window's backing Profile.
+docs/rfcs/RFC-0009-profile-local-personas.md:91:6. Moving a tab among same-Profile spaces is a fresh open under the existing
+docs/rfcs/RFC-0009-profile-local-personas.md:93:   `personaId` because that identity exists throughout the Profile.
+docs/rfcs/RFC-0009-profile-local-personas.md:94:7. Crossing Profiles never transfers a Persona session. Dunton may copy a
+docs/rfcs/RFC-0009-profile-local-personas.md:102:Work Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:103:├── Personas: Admin · Customer A · Customer B · Viewer
+docs/rfcs/RFC-0009-profile-local-personas.md:112:Customer A or Viewer without logging out, changing Profiles, or leaving the
+docs/rfcs/RFC-0009-profile-local-personas.md:115:## Why this is worth doing
+docs/rfcs/RFC-0009-profile-local-personas.md:117:Profiles solve broad separation. They are intentionally rare, long-lived, and
+docs/rfcs/RFC-0009-profile-local-personas.md:120:versus Personal, separate people, protected work, or incompatible extension
+docs/rfcs/RFC-0009-profile-local-personas.md:125:space is one persistent Profile-backed Browser Context and that same-Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:130:Personas fill the missing middle:
+docs/rfcs/RFC-0009-profile-local-personas.md:134:| Different extensions, history, policy, password store, or human identity | Profile |
+docs/rfcs/RFC-0009-profile-local-personas.md:136:| Different signed-in website accounts with the same browser setup | Persona |
+docs/rfcs/RFC-0009-profile-local-personas.md:152:## Research synthesis
+docs/rfcs/RFC-0009-profile-local-personas.md:154:### Direct Zen inspection
+docs/rfcs/RFC-0009-profile-local-personas.md:160:- the built-in set includes Personal, Work, Banking, and Shopping;
+docs/rfcs/RFC-0009-profile-local-personas.md:163:- Container management lives inside the active Firefox/Zen Profile; and
+docs/rfcs/RFC-0009-profile-local-personas.md:167:inside one browser Profile, lists right-click entry points for tabs and links,
+docs/rfcs/RFC-0009-profile-local-personas.md:176:routing, Window, and Profile semantics. A Persona must remain usable from
+docs/rfcs/RFC-0009-profile-local-personas.md:177:every same-Profile space, and an explicit Persona choice must never silently
+docs/rfcs/RFC-0009-profile-local-personas.md:180:A second lesson is the default set itself. Personal, Work, Banking, and
+docs/rfcs/RFC-0009-profile-local-personas.md:186:### Firefox contextual identities
+docs/rfcs/RFC-0009-profile-local-personas.md:212:### Arc Profiles and Spaces
+docs/rfcs/RFC-0009-profile-local-personas.md:214:Arc provides a useful control case. Arc Profiles scope logins, cookies,
+docs/rfcs/RFC-0009-profile-local-personas.md:215:history, extensions, favorites, and settings, and one Profile may serve
+docs/rfcs/RFC-0009-profile-local-personas.md:217:[Profiles](https://resources.arc.net/hc/en-us/articles/19227964556183-Profiles-Separate-Work-Personal-Browsing)
+docs/rfcs/RFC-0009-profile-local-personas.md:222:That architecture aligns with Dunton's accepted "Profiles isolate; spaces
+docs/rfcs/RFC-0009-profile-local-personas.md:223:organize" rule but leaves the multi-account-in-one-Profile job unresolved.
+docs/rfcs/RFC-0009-profile-local-personas.md:224:Personas extend the model without weakening it.
+docs/rfcs/RFC-0009-profile-local-personas.md:226:### Chromium feasibility
+docs/rfcs/RFC-0009-profile-local-personas.md:230:Profile as a `BrowserContext`; its internal `StoragePartition` abstraction
+docs/rfcs/RFC-0009-profile-local-personas.md:238:Correct Persona behavior may require a Dunton-owned Chromium integration
+docs/rfcs/RFC-0009-profile-local-personas.md:243:## Product model
+docs/rfcs/RFC-0009-profile-local-personas.md:245:### Ownership hierarchy
+docs/rfcs/RFC-0009-profile-local-personas.md:249:└── Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:250:    ├── Profile-wide browser data
+docs/rfcs/RFC-0009-profile-local-personas.md:252:    │   ├── bookmarks / Profile Library
+docs/rfcs/RFC-0009-profile-local-personas.md:258:    ├── Persona registry
+docs/rfcs/RFC-0009-profile-local-personas.md:264:        ├── Development  → may use any Profile Persona
+docs/rfcs/RFC-0009-profile-local-personas.md:265:        ├── Demo Lab     → may use any Profile Persona
+docs/rfcs/RFC-0009-profile-local-personas.md:266:        └── Support      → may use any Profile Persona
+docs/rfcs/RFC-0009-profile-local-personas.md:269:The Persona registry and its storage are Profile-local browser state. They
+docs/rfcs/RFC-0009-profile-local-personas.md:273:### Definitions
+docs/rfcs/RFC-0009-profile-local-personas.md:275:**Persona**
+docs/rfcs/RFC-0009-profile-local-personas.md:277:A persistent, Profile-owned site-session identity with a browser-local ID,
+docs/rfcs/RFC-0009-profile-local-personas.md:278:human name, icon, color, and isolated web-session store. A Persona is who the
+docs/rfcs/RFC-0009-profile-local-personas.md:279:Profile is currently signed in as on websites — nothing more.
+docs/rfcs/RFC-0009-profile-local-personas.md:283:The Profile's ordinary site-session store, represented by `personaId: null` —
+docs/rfcs/RFC-0009-profile-local-personas.md:284:never by a synthetic user-created Persona. Pickers and badges present it as
+docs/rfcs/RFC-0009-profile-local-personas.md:285:**Default — {Profile name}** (for example, `Default — Work Profile`), so the
+docs/rfcs/RFC-0009-profile-local-personas.md:286:default reads as the Profile itself rather than as the absence of something.
+docs/rfcs/RFC-0009-profile-local-personas.md:287:Existing Profile browsing remains understandable and compatible.
+docs/rfcs/RFC-0009-profile-local-personas.md:289:**Persona presentation preference**
+docs/rfcs/RFC-0009-profile-local-personas.md:292:the backing Profile's Personas. It changes presentation and new-tab defaults
+docs/rfcs/RFC-0009-profile-local-personas.md:293:only; it neither owns nor copies the Persona.
+docs/rfcs/RFC-0009-profile-local-personas.md:297:A Profile-owned, ordered group of Personas, such as Admin + Editor + Viewer.
+docs/rfcs/RFC-0009-profile-local-personas.md:299:bookmark, or a typed address — it opens fresh views in each member Persona,
+docs/rfcs/RFC-0009-profile-local-personas.md:305:### Persona identity and browser context
+docs/rfcs/RFC-0009-profile-local-personas.md:308:contract. A Persona is a subordinate session selector, not a replacement
+docs/rfcs/RFC-0009-profile-local-personas.md:312:interface PersonaSummary {
+docs/rfcs/RFC-0009-profile-local-personas.md:322:   * Persona later is a breaking contract change and must be reviewed as
+docs/rfcs/RFC-0009-profile-local-personas.md:333:  /** null means the Profile's Default session. */
+docs/rfcs/RFC-0009-profile-local-personas.md:349:  persona: PersonaSummary | null,
+docs/rfcs/RFC-0009-profile-local-personas.md:362:web-session identities from the same Profile inside that Window. A split is
+docs/rfcs/RFC-0009-profile-local-personas.md:363:still within one Profile, Project association, space, and Browser Context; its
+docs/rfcs/RFC-0009-profile-local-personas.md:364:panes may differ only at the Persona layer.
+docs/rfcs/RFC-0009-profile-local-personas.md:366:### Capability matrix
+docs/rfcs/RFC-0009-profile-local-personas.md:368:Product copy must say exactly what Personas isolate. "Tracking separation" is
+docs/rfcs/RFC-0009-profile-local-personas.md:371:| Capability | Across Personas in one Profile | Required v1 posture |
+docs/rfcs/RFC-0009-profile-local-personas.md:377:| Shared workers, broadcast channels, Web Locks | Persona-aware | Must not cross Persona boundaries |
+docs/rfcs/RFC-0009-profile-local-personas.md:378:| Authentication redirects and pop-ups | Inherit initiating Persona | Must prove |
+docs/rfcs/RFC-0009-profile-local-personas.md:380:| Per-site permissions | Open design question | Prefer Persona-scoped where host supports it; otherwise disclose Profile scope |
+docs/rfcs/RFC-0009-profile-local-personas.md:381:| Browser history and suggestions | Shared by Profile | Explicitly shared |
+docs/rfcs/RFC-0009-profile-local-personas.md:382:| Bookmarks and Profile Library | Shared by Profile | Explicitly shared |
+docs/rfcs/RFC-0009-profile-local-personas.md:383:| Passwords, passkeys, and autofill | Shared by Profile | Explicit use may sign into any Persona |
+docs/rfcs/RFC-0009-profile-local-personas.md:384:| Extensions and extension data | Shared by Profile | Explicitly shared; extension sees only what its granted APIs permit |
+docs/rfcs/RFC-0009-profile-local-personas.md:385:| Downloads and download history | Shared by Profile | Persona shown at initiation where useful; files are ordinary Profile/OS effects |
+docs/rfcs/RFC-0009-profile-local-personas.md:392:> Profile. History, extensions, browser identity, device, and network remain
+docs/rfcs/RFC-0009-profile-local-personas.md:397:as Personas.
+docs/rfcs/RFC-0009-profile-local-personas.md:399:### Tracking posture and claim staging
+docs/rfcs/RFC-0009-profile-local-personas.md:425:   - **Phase 4+ research** may evaluate per-Persona proxy support (Firefox
+docs/rfcs/RFC-0009-profile-local-personas.md:434:## Primary experiences
+docs/rfcs/RFC-0009-profile-local-personas.md:436:### Create a Persona once, use it throughout the Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:438:Persona creation lives in Profile management and inline at the moment of
+docs/rfcs/RFC-0009-profile-local-personas.md:439:need: every "…as" picker (see below) ends with **New Persona…**, which asks
+docs/rfcs/RFC-0009-profile-local-personas.md:441:immediately in the new Persona. One step creates and opens; configuration
+docs/rfcs/RFC-0009-profile-local-personas.md:443:every named space backed by that Profile.
+docs/rfcs/RFC-0009-profile-local-personas.md:445:Creating a Persona does not:
+docs/rfcs/RFC-0009-profile-local-personas.md:449:- copy another Persona's session;
+docs/rfcs/RFC-0009-profile-local-personas.md:454:### Default set and migration posture
+docs/rfcs/RFC-0009-profile-local-personas.md:456:Dunton ships **no pre-created Personas**. The registry starts empty, and the
+docs/rfcs/RFC-0009-profile-local-personas.md:458:mental-model teacher a feature has, and Firefox's Personal / Work / Banking /
+docs/rfcs/RFC-0009-profile-local-personas.md:465:| Personal | A Profile (or simply the Default session) |
+docs/rfcs/RFC-0009-profile-local-personas.md:466:| Work | A Profile, with named spaces for organization inside it |
+docs/rfcs/RFC-0009-profile-local-personas.md:467:| Banking | Default session plus the sensitive-origin confirmation; a Persona only for multiple bank logins |
+docs/rfcs/RFC-0009-profile-local-personas.md:468:| Shopping | Usually nothing; a Persona only for multiple accounts on one shop |
+docs/rfcs/RFC-0009-profile-local-personas.md:475:- The Persona settings surface includes a short explainer for Firefox/Zen
+docs/rfcs/RFC-0009-profile-local-personas.md:476:  switchers: "Coming from Firefox Containers? Personal and Work are Profiles
+docs/rfcs/RFC-0009-profile-local-personas.md:477:  in Dunton; Personas are for multiple accounts on one site."
+docs/rfcs/RFC-0009-profile-local-personas.md:481:### Open, duplicate, and compare
+docs/rfcs/RFC-0009-profile-local-personas.md:483:Persona actions share one grammar: **as**, the language of acting under an
+docs/rfcs/RFC-0009-profile-local-personas.md:499:`Compare as…` opens one URL in two or more selected Personas and arranges the
+docs/rfcs/RFC-0009-profile-local-personas.md:502:Persona badge; color alone is insufficient. A running comparison supports
+docs/rfcs/RFC-0009-profile-local-personas.md:503:**Add a role…** (opens one more Persona pane on the same URL) and **Swap
+docs/rfcs/RFC-0009-profile-local-personas.md:507:### Casts
+docs/rfcs/RFC-0009-profile-local-personas.md:521:Persona has the permissions implied by its label. "Admin" is the person's
+docs/rfcs/RFC-0009-profile-local-personas.md:529:### Persona visibility
+docs/rfcs/RFC-0009-profile-local-personas.md:531:Persona identity must be legible at the point of action:
+docs/rfcs/RFC-0009-profile-local-personas.md:533:- every Persona tab and split pane shows icon plus name on hover/focus;
+docs/rfcs/RFC-0009-profile-local-personas.md:535:  weight increases and the address bar shows the focused pane's Persona
+docs/rfcs/RFC-0009-profile-local-personas.md:539:- hovering any Persona badge answers "why this Persona?" from the resolved
+docs/rfcs/RFC-0009-profile-local-personas.md:541:  opening tab," "Site preference," "Space default," or "Profile default" —
+docs/rfcs/RFC-0009-profile-local-personas.md:544:- address-bar chrome can show the active Persona beside the space/Profile;
+docs/rfcs/RFC-0009-profile-local-personas.md:546:  `Demo Lab · Work Profile · Admin`;
+docs/rfcs/RFC-0009-profile-local-personas.md:547:- keyboard and screen-reader announcements name the Persona; and
+docs/rfcs/RFC-0009-profile-local-personas.md:548:- the Default session is stated plainly as `Default — {Profile name}` when a
+docs/rfcs/RFC-0009-profile-local-personas.md:551:The interface should remain quiet for people who never create a Persona.
+docs/rfcs/RFC-0009-profile-local-personas.md:554:### Grouping tabs by Persona
+docs/rfcs/RFC-0009-profile-local-personas.md:556:A tab list — especially a vertical one — may optionally cluster same-Persona
+docs/rfcs/RFC-0009-profile-local-personas.md:557:tabs under a Persona header. Grouping is a derived presentation lens over
+docs/rfcs/RFC-0009-profile-local-personas.md:563:- renaming or recoloring a Persona updates its header everywhere, because
+docs/rfcs/RFC-0009-profile-local-personas.md:564:  the Persona definition is canonical;
+docs/rfcs/RFC-0009-profile-local-personas.md:567:  with badges, because the comparison workflow deliberately mixes Personas
+docs/rfcs/RFC-0009-profile-local-personas.md:569:- dragging a tab into another Persona's cluster is never a silent rebind.
+docs/rfcs/RFC-0009-profile-local-personas.md:571:  **Reopen as {Persona} — reloads the page** action, with the consequence
+docs/rfcs/RFC-0009-profile-local-personas.md:572:  stated before it runs. Persona identity changes only through the "as"
+docs/rfcs/RFC-0009-profile-local-personas.md:576:mechanism: a manual group may hold mixed Personas for one task. Persona
+docs/rfcs/RFC-0009-profile-local-personas.md:580:### Keyboard and command access
+docs/rfcs/RFC-0009-profile-local-personas.md:582:- A cycling shortcut — **Reopen as next Persona** — steps the current tab
+docs/rfcs/RFC-0009-profile-local-personas.md:583:  through the Profile's Personas as fresh opens, in the pinned order. This
+docs/rfcs/RFC-0009-profile-local-personas.md:588:  RFC-0006's invariant that a bang never selects a Profile, space, or
+docs/rfcs/RFC-0009-profile-local-personas.md:589:  Project — `!as` feeds only the subordinate Persona selector after
+docs/rfcs/RFC-0009-profile-local-personas.md:593:### Notifications
+docs/rfcs/RFC-0009-profile-local-personas.md:595:Several Personas from one origin may be active simultaneously, so
+docs/rfcs/RFC-0009-profile-local-personas.md:598:- browser-surfaced notifications carry the Persona icon and name;
+docs/rfcs/RFC-0009-profile-local-personas.md:602:  Persona**. Site preferences never reroute notification activation.
+docs/rfcs/RFC-0009-profile-local-personas.md:604:### Space preferences without Space ownership
+docs/rfcs/RFC-0009-profile-local-personas.md:606:A space may store Profile-local presentation references:
+docs/rfcs/RFC-0009-profile-local-personas.md:608:- preferred Persona order;
+docs/rfcs/RFC-0009-profile-local-personas.md:609:- pinned Persona launchers;
+docs/rfcs/RFC-0009-profile-local-personas.md:610:- hidden Personas for that space;
+docs/rfcs/RFC-0009-profile-local-personas.md:613:- a "group tabs by Persona" view preference; and
+docs/rfcs/RFC-0009-profile-local-personas.md:616:**Hiding affects menus only, never resolution.** A hidden Persona does not
+docs/rfcs/RFC-0009-profile-local-personas.md:621:These references must say **from Work Profile** and are destroyed or repaired
+docs/rfcs/RFC-0009-profile-local-personas.md:622:if the Persona is deleted. Deleting a space never deletes, clears, renames,
+docs/rfcs/RFC-0009-profile-local-personas.md:623:or signs out a Persona. Renaming a Persona updates every same-Profile space
+docs/rfcs/RFC-0009-profile-local-personas.md:626:## Navigation and routing
+docs/rfcs/RFC-0009-profile-local-personas.md:628:Persona choice composes after the existing RoutePlan selects one destination
+docs/rfcs/RFC-0009-profile-local-personas.md:629:named space. It must not compete with or bypass space/Profile routing.
+docs/rfcs/RFC-0009-profile-local-personas.md:634:  → derive eligible Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:635:  → resolve Persona selection within that Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:636:  → validate space + Persona pair
+docs/rfcs/RFC-0009-profile-local-personas.md:662:1. A directly selected Persona wins when it belongs to the resolved Profile.
+docs/rfcs/RFC-0009-profile-local-personas.md:663:   Browser Core never silently substitutes another Persona.
+docs/rfcs/RFC-0009-profile-local-personas.md:666:   including `target=_blank` launches — inherit the source tab's Persona,
+docs/rfcs/RFC-0009-profile-local-personas.md:668:   preferences never apply to child tabs of an existing Persona flow;
+docs/rfcs/RFC-0009-profile-local-personas.md:671:3. A saved site preference may select a Persona for a newly initiated
+docs/rfcs/RFC-0009-profile-local-personas.md:673:   new tab. It never changes an already loaded tab's Persona.
+docs/rfcs/RFC-0009-profile-local-personas.md:676:5. Otherwise the Profile's Default session is used.
+docs/rfcs/RFC-0009-profile-local-personas.md:677:6. If the destination space's Profile and selected Persona disagree, the
+docs/rfcs/RFC-0009-profile-local-personas.md:679:   Persona. It never copies or reparents the session.
+docs/rfcs/RFC-0009-profile-local-personas.md:681:### Site preferences, not compulsory ownership
+docs/rfcs/RFC-0009-profile-local-personas.md:685:therefore models a **preferred Persona for new visits**, not exclusive domain
+docs/rfcs/RFC-0009-profile-local-personas.md:691:a Persona flow, and not another Profile.
+docs/rfcs/RFC-0009-profile-local-personas.md:700:  scope: one Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:705:targets a Persona in a different Profile is invalid rather than a reason to
+docs/rfcs/RFC-0009-profile-local-personas.md:706:change Profiles.
+docs/rfcs/RFC-0009-profile-local-personas.md:708:## Lifecycle, deletion, and recovery
+docs/rfcs/RFC-0009-profile-local-personas.md:710:### Profile lifecycle
+docs/rfcs/RFC-0009-profile-local-personas.md:712:Profile deletion remains total. Its preflight must include Personas, Persona
+docs/rfcs/RFC-0009-profile-local-personas.md:714:Casts. Confirmation destroys them with the rest of the Profile's
+docs/rfcs/RFC-0009-profile-local-personas.md:715:browser-local identity state. No Project retains an orphaned Persona
+docs/rfcs/RFC-0009-profile-local-personas.md:718:A locked Protected Profile locks every Persona with it. Unlocking one space
+docs/rfcs/RFC-0009-profile-local-personas.md:719:therefore makes that Profile's eligible Personas available in all its live
+docs/rfcs/RFC-0009-profile-local-personas.md:720:spaces; re-lock quiesces all related renderers together. A Persona cannot be
+docs/rfcs/RFC-0009-profile-local-personas.md:721:independently "protected" while sibling Personas remain readable through the
+docs/rfcs/RFC-0009-profile-local-personas.md:722:same Profile-wide history, password manager, extensions, and chrome.
+docs/rfcs/RFC-0009-profile-local-personas.md:724:### Signing out and Persona deletion
+docs/rfcs/RFC-0009-profile-local-personas.md:726:Clearing one Persona's session store without touching its definition is a
+docs/rfcs/RFC-0009-profile-local-personas.md:728:(this Persona)**. It removes website logins and origin-bound storage for that
+docs/rfcs/RFC-0009-profile-local-personas.md:729:Persona only, leaving siblings and the Default session untouched. This is the
+docs/rfcs/RFC-0009-profile-local-personas.md:731:Personas hold sessions, so emptying one is signing out, nothing more private
+docs/rfcs/RFC-0009-profile-local-personas.md:734:Deleting a Persona is destructive to its isolated session store. Preflight
+docs/rfcs/RFC-0009-profile-local-personas.md:749:### Rename and appearance
+docs/rfcs/RFC-0009-profile-local-personas.md:752:opaque `personaId` is stable, all Profile spaces update, and no site data
+docs/rfcs/RFC-0009-profile-local-personas.md:755:### Promotion to a Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:757:Some Personas outgrow the shared browser environment: the client engagement
+docs/rfcs/RFC-0009-profile-local-personas.md:759:primitive for that is a Profile, and the bridge is **Promote to Profile** —
+docs/rfcs/RFC-0009-profile-local-personas.md:762:- it creates a new Profile and copies the Persona's definition metadata:
+docs/rfcs/RFC-0009-profile-local-personas.md:765:  (executive invariant 7 — sessions never cross Profiles), so the person
+docs/rfcs/RFC-0009-profile-local-personas.md:766:  signs in afresh in the new Profile; and
+docs/rfcs/RFC-0009-profile-local-personas.md:767:- the original Persona remains, untouched, until explicitly deleted.
+docs/rfcs/RFC-0009-profile-local-personas.md:773:### Sync and export
+docs/rfcs/RFC-0009-profile-local-personas.md:775:V1 is device-local. Dunton must not sync or export Persona cookies, sessions,
+docs/rfcs/RFC-0009-profile-local-personas.md:778:A later explicit **Persona template** export may carry only:
+docs/rfcs/RFC-0009-profile-local-personas.md:785:Import creates new IDs and empty stores in a selected Profile. Templates are
+docs/rfcs/RFC-0009-profile-local-personas.md:787:environment. Metadata sync should wait for a Profile-sync architecture and a
+docs/rfcs/RFC-0009-profile-local-personas.md:790:## Interaction with existing Dunton contracts
+docs/rfcs/RFC-0009-profile-local-personas.md:792:### Projects and named spaces
+docs/rfcs/RFC-0009-profile-local-personas.md:794:A Project never owns a Persona. A Project may have a Demo Lab space whose
+docs/rfcs/RFC-0009-profile-local-personas.md:795:local presentation references selected Personas, but deleting or exporting
+docs/rfcs/RFC-0009-profile-local-personas.md:796:the Project cannot delete, export, or enumerate those Profile identities.
+docs/rfcs/RFC-0009-profile-local-personas.md:798:Shared Project UI receives no raw Persona inventory. Browser-owned chrome
+docs/rfcs/RFC-0009-profile-local-personas.md:799:may show the person the selected Persona. Explicit capture produces ordinary
+docs/rfcs/RFC-0009-profile-local-personas.md:800:Project content; the Persona name, cookies, account, and ID do not enter DPPS
+docs/rfcs/RFC-0009-profile-local-personas.md:802:useful, it may retain only an opaque Persona reference, must be destroyed on
+docs/rfcs/RFC-0009-profile-local-personas.md:803:Persona/Profile deletion, and cannot become a resolver signal.
+docs/rfcs/RFC-0009-profile-local-personas.md:805:### Private and Guest windows
+docs/rfcs/RFC-0009-profile-local-personas.md:809:- Guest has no Profile and therefore cannot use persistent Personas.
+docs/rfcs/RFC-0009-profile-local-personas.md:810:- Private derives from a Profile but uses off-the-record lifetime semantics;
+docs/rfcs/RFC-0009-profile-local-personas.md:811:  v1 does not mount persistent named Personas into Private.
+docs/rfcs/RFC-0009-profile-local-personas.md:812:- "Open as a stranger" stays Guest, not a disposable Persona.
+docs/rfcs/RFC-0009-profile-local-personas.md:813:- Persona tabs are resumable Profile state and must not be described as
+docs/rfcs/RFC-0009-profile-local-personas.md:816:### Profile Library and bookmarks
+docs/rfcs/RFC-0009-profile-local-personas.md:818:Bookmarks, history, and the Profile Library remain Profile-scoped. Saving a
+docs/rfcs/RFC-0009-profile-local-personas.md:819:bookmark from a Persona records a normal safe URL under ADR-0025; it does not
+docs/rfcs/RFC-0009-profile-local-personas.md:820:bind the bookmark to that Persona or preserve authentication. A later
+docs/rfcs/RFC-0009-profile-local-personas.md:821:**Open bookmark as…** action may select a Persona at launch time.
+docs/rfcs/RFC-0009-profile-local-personas.md:823:### Extensions
+docs/rfcs/RFC-0009-profile-local-personas.md:825:Extensions remain Profile-scoped. Dunton must not imply that Persona A and
+docs/rfcs/RFC-0009-profile-local-personas.md:826:Persona B have different extension sets or extension storage. Extension APIs
+docs/rfcs/RFC-0009-profile-local-personas.md:827:that can observe or affect Persona requests require explicit host design and
+docs/rfcs/RFC-0009-profile-local-personas.md:829:Personas" API.
+docs/rfcs/RFC-0009-profile-local-personas.md:831:### Runs and automation
+docs/rfcs/RFC-0009-profile-local-personas.md:833:A Persona does not grant browser authority. Stewards, Workers, Runtime,
+docs/rfcs/RFC-0009-profile-local-personas.md:835:Persona state, inspect cookies, infer account identity, or route by examining
+docs/rfcs/RFC-0009-profile-local-personas.md:838:If a person explicitly asks a Run to act through a human Persona, the
+docs/rfcs/RFC-0009-profile-local-personas.md:840:space and one exact Persona target, with time bounds, visible use,
+docs/rfcs/RFC-0009-profile-local-personas.md:842:ambient access to sibling Personas. This is a later contract, not part of v1.
+docs/rfcs/RFC-0009-profile-local-personas.md:844:### Dunton for Chrome
+docs/rfcs/RFC-0009-profile-local-personas.md:849:extension must not simulate Personas with hidden windows, cookie mutation,
+docs/rfcs/RFC-0009-profile-local-personas.md:852:## Security and privacy boundaries
+docs/rfcs/RFC-0009-profile-local-personas.md:854:### Threat model
+docs/rfcs/RFC-0009-profile-local-personas.md:856:Personas address accidental account mixing and some same-browser tracking
+docs/rfcs/RFC-0009-profile-local-personas.md:863:- a malicious or over-privileged Profile extension;
+docs/rfcs/RFC-0009-profile-local-personas.md:873:### Confused-deputy risks
+docs/rfcs/RFC-0009-profile-local-personas.md:877:- Persona identity visible on every pane before input, with focus-follows
+docs/rfcs/RFC-0009-profile-local-personas.md:880:- a confirmation for sensitive origins when the active Persona differs from
+docs/rfcs/RFC-0009-profile-local-personas.md:886:- explicit Persona preservation on pop-ups and authentication flows; and
+docs/rfcs/RFC-0009-profile-local-personas.md:887:- no silent fallback to the Default session if a Persona becomes
+docs/rfcs/RFC-0009-profile-local-personas.md:890:### Cross-persona web channels
+docs/rfcs/RFC-0009-profile-local-personas.md:892:The host spike must test and, where necessary, block cross-Persona leakage
+docs/rfcs/RFC-0009-profile-local-personas.md:898:### Telemetry
+docs/rfcs/RFC-0009-profile-local-personas.md:902:record Persona names, account identifiers, origins, URLs, cookie-store IDs,
+docs/rfcs/RFC-0009-profile-local-personas.md:903:role labels, or the combination of Project and Persona identity.
+docs/rfcs/RFC-0009-profile-local-personas.md:905:## Options considered
+docs/rfcs/RFC-0009-profile-local-personas.md:909:| **A. Profile-owned Personas reusable across all same-Profile spaces** | Matches storage ownership, supports fluid workflows, preserves the existing space model | **Recommend** |
+docs/rfcs/RFC-0009-profile-local-personas.md:910:| B. Space-owned Personas | Duplicates logins, makes space deletion identity-destructive, and turns organization into a misleading security boundary | Reject |
+docs/rfcs/RFC-0009-profile-local-personas.md:911:| C. One Profile per account | Strong isolation but too heavy for comparison work; duplicates extensions/settings and makes side-by-side work cumbersome | Keep as the stronger-separation option, reachable via metadata-only Promote to Profile |
+docs/rfcs/RFC-0009-profile-local-personas.md:912:| D. Project-owned or DPPS Personas | Would place sessions/identity near portable Project state and violate existing authority boundaries | Reject |
+docs/rfcs/RFC-0009-profile-local-personas.md:913:| E. Treat each Persona as a named Browser Context | Conflicts with one-context-per-Window splits and risks isolating more Profile data than promised | Reject as the public model; internal host implementation remains a spike question |
+docs/rfcs/RFC-0009-profile-local-personas.md:914:| F. Force each Persona into one preferred space, Zen-style | Convenient for simple work/personal separation but breaks multi-space reuse and explicit side-by-side comparison | Reject; allow non-owning space preferences only |
+docs/rfcs/RFC-0009-profile-local-personas.md:917:## Delivery gates
+docs/rfcs/RFC-0009-profile-local-personas.md:922:### 1. Chromium host proof
+docs/rfcs/RFC-0009-profile-local-personas.md:925:inside one Profile-backed named space and one Window without creating a hidden
+docs/rfcs/RFC-0009-profile-local-personas.md:926:Profile per Persona. The proof must cover tab creation, splits, pop-ups,
+docs/rfcs/RFC-0009-profile-local-personas.md:929:### 2. Storage-isolation conformance
+docs/rfcs/RFC-0009-profile-local-personas.md:938:### 3. Extension compatibility
+docs/rfcs/RFC-0009-profile-local-personas.md:941:whether extensions see a Persona identifier, whether background/service
+docs/rfcs/RFC-0009-profile-local-personas.md:945:### 4. Mental-model research
+docs/rfcs/RFC-0009-profile-local-personas.md:947:Participants must distinguish Profile, space, Persona, and Guest without
+docs/rfcs/RFC-0009-profile-local-personas.md:951:- Personas isolate extensions or history;
+docs/rfcs/RFC-0009-profile-local-personas.md:952:- Persona names verify account roles;
+docs/rfcs/RFC-0009-profile-local-personas.md:953:- Guest is a persistent Persona; or
+docs/rfcs/RFC-0009-profile-local-personas.md:954:- a Persona follows a Project to another device.
+docs/rfcs/RFC-0009-profile-local-personas.md:961:### 5. Wrong-account safety
+docs/rfcs/RFC-0009-profile-local-personas.md:963:Measure whether people can identify the active Persona before a consequential
+docs/rfcs/RFC-0009-profile-local-personas.md:969:### 6. Lifecycle and loss
+docs/rfcs/RFC-0009-profile-local-personas.md:971:Prove rename, Persona deletion, sign-out-everywhere, Profile deletion, crash
+docs/rfcs/RFC-0009-profile-local-personas.md:972:recovery, session restore, locked-Profile quiescence, unavailable Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:973:recovery, and clearing one Persona without affecting siblings or the Default
+docs/rfcs/RFC-0009-profile-local-personas.md:976:### 7. Performance and resource limits
+docs/rfcs/RFC-0009-profile-local-personas.md:980:4, 12, and 30 Personas. Define caps or unloading behavior from evidence, not
+docs/rfcs/RFC-0009-profile-local-personas.md:983:### 8. Contract review
+docs/rfcs/RFC-0009-profile-local-personas.md:986:RoutePlan session selection, browser state contract, routing UI, per-Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:987:isolation page, extension compatibility page, and Profile deletion preflight.
+docs/rfcs/RFC-0009-profile-local-personas.md:989:already-accepted ADR-0012 discriminated contract; Personas must not be added
+docs/rfcs/RFC-0009-profile-local-personas.md:992:## Success measures
+docs/rfcs/RFC-0009-profile-local-personas.md:1000:- **time to first Persona**: elapsed time from feature discovery to the
+docs/rfcs/RFC-0009-profile-local-personas.md:1001:  first successful second-account sign-in through a Persona — the
+docs/rfcs/RFC-0009-profile-local-personas.md:1010:- Persona leakage conformance failures (target: zero for required state);
+docs/rfcs/RFC-0009-profile-local-personas.md:1012:- memory/CPU cost per active and unloaded Persona; and
+docs/rfcs/RFC-0009-profile-local-personas.md:1018:## Phased delivery
+docs/rfcs/RFC-0009-profile-local-personas.md:1020:### Phase 0 — Host and language research
+docs/rfcs/RFC-0009-profile-local-personas.md:1023:- Mental-model prototypes for Profile → Space → Persona.
+docs/rfcs/RFC-0009-profile-local-personas.md:1026:### Phase 1 — Explicit Personas
+docs/rfcs/RFC-0009-profile-local-personas.md:1028:- Profile-local create/rename/icon/color/delete, plus inline **New
+docs/rfcs/RFC-0009-profile-local-personas.md:1029:  Persona…** creation inside every "as" picker.
+docs/rfcs/RFC-0009-profile-local-personas.md:1030:- New tab as… / Open link as… / Duplicate as… in a selected Persona.
+docs/rfcs/RFC-0009-profile-local-personas.md:1032:  badge-hover "why this Persona?" source explanation.
+docs/rfcs/RFC-0009-profile-local-personas.md:1035:### Phase 2 — Comparison workflow
+docs/rfcs/RFC-0009-profile-local-personas.md:1037:- Persona-aware Split View.
+docs/rfcs/RFC-0009-profile-local-personas.md:1043:### Phase 3 — Preferences and routing composition
+docs/rfcs/RFC-0009-profile-local-personas.md:1045:- Preferred Persona for new visits.
+docs/rfcs/RFC-0009-profile-local-personas.md:1048:- The group-tabs-by-Persona lens, with the derived-membership drag rule.
+docs/rfcs/RFC-0009-profile-local-personas.md:1050:- A one-time mental-model nudge when one origin is open in two same-Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:1052:  Persona." — using URL-level browser metadata only, never page content or
+docs/rfcs/RFC-0009-profile-local-personas.md:1056:### Phase 4 — Advanced, only with evidence
+docs/rfcs/RFC-0009-profile-local-personas.md:1058:- Metadata-only templates or Profile sync.
+docs/rfcs/RFC-0009-profile-local-personas.md:1059:- Promote to Profile (metadata-only).
+docs/rfcs/RFC-0009-profile-local-personas.md:1061:- Exact-Persona restricted Run leases.
+docs/rfcs/RFC-0009-profile-local-personas.md:1062:- Per-Persona proxy research under the tracking-posture conditions.
+docs/rfcs/RFC-0009-profile-local-personas.md:1067:## Open questions
+docs/rfcs/RFC-0009-profile-local-personas.md:1071:flows (routing rule 2), the null state is presented as **Default — {Profile
+docs/rfcs/RFC-0009-profile-local-personas.md:1073:Persona attribution and activate in the originating Persona.
+docs/rfcs/RFC-0009-profile-local-personas.md:1078:2. Should site permissions be Persona-scoped, Profile-scoped with explicit
+docs/rfcs/RFC-0009-profile-local-personas.md:1080:3. Should history display the originating Persona as browser-local UI while
+docs/rfcs/RFC-0009-profile-local-personas.md:1081:   remaining Profile-wide, or would that make history feel falsely isolated?
+docs/rfcs/RFC-0009-profile-local-personas.md:1083:   tab has a Persona identity?
+docs/rfcs/RFC-0009-profile-local-personas.md:1084:5. Can a Persona be safely unloaded while retaining service-worker/push
+docs/rfcs/RFC-0009-profile-local-personas.md:1086:6. Casts are Profile-owned definitions with space-local pins in this RFC;
+docs/rfcs/RFC-0009-profile-local-personas.md:1089:7. Should Persona metadata ever sync before Profile data itself has a
+docs/rfcs/RFC-0009-profile-local-personas.md:1092:## Explicit falsifiers
+docs/rfcs/RFC-0009-profile-local-personas.md:1098:   can silently cross Persona boundaries;
+docs/rfcs/RFC-0009-profile-local-personas.md:1101:3. a Window cannot render mixed same-Profile Personas without violating the
+docs/rfcs/RFC-0009-profile-local-personas.md:1103:4. Persona deletion cannot reliably destroy its isolated browser state;
+docs/rfcs/RFC-0009-profile-local-personas.md:1104:5. the interface cannot keep the active Persona legible in splits and
+docs/rfcs/RFC-0009-profile-local-personas.md:1106:6. users consistently confuse Personas with Profiles, Spaces, Guest, or
+docs/rfcs/RFC-0009-profile-local-personas.md:1109:In those cases, Dunton should retain Profiles plus Guest/Private contexts and
+docs/rfcs/RFC-0009-profile-local-personas.md:1112:## Non-goals
+docs/rfcs/RFC-0009-profile-local-personas.md:1118:  including during Promote to Profile, which copies definition metadata
+docs/rfcs/RFC-0009-profile-local-personas.md:1120:- Shipping pre-created activity-shaped default Personas (Banking, Shopping);
+docs/rfcs/RFC-0009-profile-local-personas.md:1122:- Giving each Persona separate extensions, bookmarks, history, settings, or
+docs/rfcs/RFC-0009-profile-local-personas.md:1123:  password storage; use Profiles for that.
+docs/rfcs/RFC-0009-profile-local-personas.md:1124:- Making a Persona a Project, space, Browser Context, Run, or portable DPPS
+docs/rfcs/RFC-0009-profile-local-personas.md:1128:- Implementing Personas in Dunton for Chrome.
+docs/rfcs/RFC-0009-profile-local-personas.md:1130:## Recommendation
+docs/rfcs/RFC-0009-profile-local-personas.md:1134:> **Profiles own Personas; spaces consume them; tabs carry them.**
+docs/rfcs/RFC-0009-profile-local-personas.md:1138:Profile as the security boundary, keeps spaces organizational, and makes the
+docs/STATUS.md:1:# Status
+docs/STATUS.md:9:## Accepted direction
+docs/STATUS.md:65:- Bookmarks are Profile-local browser data with a portable native tree plus a
+docs/STATUS.md:66:  Profile Library sidecar: saving stays Chrome-identical, retrieval carries the
+docs/STATUS.md:67:  power, and Library assist only suggests, under a single Profile-level
+docs/STATUS.md:72:  catalogue plus Profile-local routes. The resolver's only authority is the
+docs/STATUS.md:108:- Attention Controls are a Profile-local gate that runs after RoutePlan, never
+docs/STATUS.md:112:## Surface map
+docs/STATUS.md:124:| `browser` | Dunton Browser only | product/09 (named browsing spaces, Profile isolation, identity-stable Windows, safe link routing, and Glance), sitemap/browser/, features/glance/ |
+docs/STATUS.md:141:## Decision coverage
+docs/STATUS.md:157:## Research awaiting decision
+docs/STATUS.md:164:## Docs vs code ledger
+docs/STATUS.md:180:| Forgehouse Craft catalog + Project use | ADR-0014, [architecture/08](architecture/08-workshop.md) | specified, very late — one Craft may be added independently to multiple Projects; conditional Profile adapter grants, catalog, rollout, and rollback come only after core Project, Run, capability, audit, portable-format, and composition systems mature. |
+docs/STATUS.md:187:| BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` now models Profile-backed/disposable/restricted contexts and RoutePlan resolution; no host implementation exists |
+docs/STATUS.md:188:| Named browsing spaces, Profile isolation, identity-stable Windows, safe link handoff, and Glance | [product/09](product/09-browser-contexts-and-routing.md), [Glance charter](features/glance/README.md), ADR-0012 | spec only — real-host proof is still required for persistent/private contexts, Window containment, Profile loss, extension-created Views, and Glance restore |
+docs/STATUS.md:197:| Protected Profiles (Locked; Hidden and locked) | [RFC-0004](rfcs/RFC-0004-protected-profiles-and-hidden-browsing-spaces.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012 | accepted boundary only — the five RFC-0004 gates (threat model, key proof, surface-leak audit, host lifecycle proof, comprehension research) have not run; no charter, UI, key material, DPPS field, or feature-queue work exists |
+docs/STATUS.md:200:| Profile-local Personas (simultaneous site accounts) | [RFC-0009](rfcs/RFC-0009-profile-local-personas.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012, [charter](features/profile-local-personas/README.md) | accepted, chartered as future browser work — the RFC-0009 gates (Chromium host proof, storage-isolation conformance, extension compatibility, mental-model research, wrong-account safety, lifecycle and loss, performance limits, contract review) have not run; not in the delivery queue, no UI or implementation exists |
+docs/STATUS.md:201:| Dunton Bangs (browser-local direct search) | [RFC-0006](rfcs/RFC-0006-dunton-bangs.md), [ADR-0026](decisions/ADR-0026-browser-local-direct-search-bangs.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012, [charter](features/dunton-bangs/README.md) | accepted, chartered as future browser work — the RFC-0006 gates (core route set and inclusion standard, completion/Route Card behavior, Profile-local schema and isolation, catalogue provenance and validation, licence verification) have not run; not in the delivery queue, no resolver, catalogue artefact, or UI exists |
+docs/STATUS.md:209:## Open decisions
+docs/STATUS.md:241:  captured without becoming cross-Profile browser history.
+
+exec
+/bin/zsh -lc "rg -n '"'^#{1,4} '"' docs/rfcs/RFC-0009-profile-local-personas.md; wc -l docs/features/profile-local-personas/README.md; sed -n '1,150p' docs/features/profile-local-personas/README.md" in /Users/afurculita/Developer/dunton
+exec
+/bin/zsh -lc "sed -n '466,487p' docs/GLOSSARY.md; sed -n '1,65p' .work/browser-redesign/one/review/naming/RESULT.md; sed -n '1,150p' docs/rfcs/RFC-0009-profile-local-personas.md" in /Users/afurculita/Developer/dunton
+exec
+/bin/zsh -lc "sed -n '36,110p' docs/DUNTON.md; sed -n '327,398p' docs/DUNTON.md; sed -n '1,95p' docs/BRAND.md; sed -n '1,30p' docs/STATUS.md; sed -n '184,205p' docs/STATUS.md" in /Users/afurculita/Developer/dunton
+ succeeded in 74ms:
+## Persona
+
+A persistent, Profile-owned site-session identity inside one Profile:
+isolated cookies and origin-bound site storage with a human name, icon,
+and color, while history, bookmarks, passwords, extensions, settings,
+network identity, and fingerprint stay Profile-shared. Tabs carry
+`personaId | null`; `null` is the **Default session**, presented as
+**Default — {Profile name}**. A Persona is a subordinate session selector
+that changes only through explicit "as" actions as fresh opens — never a
+Browser Context, space, Project, or anonymity promise. Accepted through
+RFC-0009; delivery is gated and unscheduled.
+
+## Cast
+
+A Profile-owned, ordered group of Personas used as a launcher: given a URL
+at launch time, it opens fresh views in each member Persona as a
+comparison layout. A Cast stores no cookies, URLs, credentials, or Project
+content, and its role labels are the person's names, never verified
+authorization facts. Accepted through RFC-0009; delivery is gated and
+unscheduled.
+
+## Dunton Bang
+# Naming round, 2026-10-28: Persona and the reading view
+
+Six blind namers (3 Fable, 3 Astra, different lenses), then four blind cold readers (2 Fable, 2 Astra:
+a 34-year-old Chrome-only nurse, a 52-year-old Firefox/Edge shop owner, a 68-year-old Chrome user, a blind
+screen-reader user) who saw only screen text, no definitions. Files: `fable-*.md`, `astra-{1,2,3}.md`,
+`cold-*.md`, `cold-astra-{1,2}.md`. Brief: `../../briefs/naming.md`, `../../briefs/naming-cold.md`.
+
+## Namers' picks
+
+| | Fable | Astra |
+| --- | --- | --- |
+| Persona | Sign-in · Account · Login | Sign-ins · Sign-in · Sign-in set |
+| Reading view | Reader · Reader · Reader mode | Reading mode ×3 |
+
+## Cold readers (4)
+
+| Persona | Fastest | Surprised passwords/history are shared | Expected more privacy |
+| --- | --- | --- | --- |
+| Account | 4/4 | 4/4 | 0/4 |
+| Sign-in | 0/4 | 1/4 | 0/4 |
+| Login | 0/4 | 1/4 | 0/4 |
+| Sign-in set | 0/4 (slowest) | 3/4 | 0/4 |
+
+| Reading view | Fastest | Expects read-aloud | Expects whole browser |
+| --- | --- | --- | --- |
+| Reader mode | 2/4 | 0/4 | 0/4 |
+| Reader | 1/4 | 2/4 | 0/4 |
+| Reading mode | 1/4 | 1/4 unsure | 2/4 yes or unsure |
+
+## Persona itself (founder asked; separate test, same four reader personas)
+
+| Name | Stopped to think | Surprised passwords/history are shared | Expected more privacy |
+| --- | --- | --- | --- |
+| Persona | 4/4 ("a theatre or marketing word") | 4/4 ("would feel like a trick") | 0/4 |
+
+Files: `persona-*.md`. Brief: `../../briefs/naming-cold-persona.md`.
+
+## Decisions
+
+- Reading view: **Reader mode** (founder, 2026-10-28).
+
+## What it means
+
+- **Account** is understood instantly but misleads every reader: they expect its own passwords and data,
+  as Chrome's account switch gives. **Sign-in** and **Login** are honest for 3 of 4; Login also means
+  "saved passwords" in Firefox and Chrome settings.
+- No name carries "passwords and history stay shared". Whichever name wins, the screen that creates one says
+  it once in words.
+- **Reader mode** is the only reading-view name with no read-aloud and no whole-browser misreading.
+- Test flaw: the plural was written "X's" and read as a typo in every version; it affects all equally.
+---
+title: Profile-local Personas
+type: rfc
+surface: browser
+status: accepted-through-amendments
+date: 2026-08-20
+review: accepted 2026-08-20 — concept/naming/UX review applied; disposition through amendments
+series: RFC-0009
+---
+
+# RFC-0009: Profile-local Personas
+
+## Disposition
+
+**Accepted through the 2026-08-20 amendments** to
+[Browser contexts, browsing spaces, and routing](../product/09-browser-contexts-and-routing.md#profile-local-personas-several-accounts-in-one-space)
+(new § Profile-local Personas) and
+[ADR-0012](../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md)
+(Amendment 2026-08-20: Profile-local Personas), with matching state
+additions to the
+[browser state contract](../sitemap/browser/state-contract.md),
+[Browsing spaces and Profile management](../sitemap/browser/11-browsing-spaces-and-profile-management.md),
+[Per-Profile isolation](../sitemap/browser/43-per-profile-isolation.md),
+[RoutePlan resolution](../sitemap/browser/20-routeplan-resolution.md), and
+[External link handoff](../sitemap/browser/22-external-link-handoff.md)
+sitemap pages, [glossary](../GLOSSARY.md) entries, a non-queue note in the
+[features index](../features/README.md), and a gated row in
+[STATUS](../STATUS.md). This RFC is retained as review history; the product
+contract and ADR control if they differ. The accepted contract change is a
+subordinate per-tab session selector (`personaId`) inside one
+Profile-backed named space; no new core primitive exists and the Dunton for
+Chrome permission posture is unchanged. The feature is chartered as future
+browser work in
+[features/profile-local-personas](../features/profile-local-personas/README.md)
+— outside the delivery queue, with § Delivery gates as its first work; no
+implementation is scheduled until those proofs pass.
+
+This proposal preserves the accepted four-object model:
+
+- **Profile** remains the long-lived identity, storage, and security boundary.
+- **Project** remains the durable, portable work boundary.
+- **View** remains the spatial/device boundary.
+- **Run** remains the bounded execution boundary.
+
+A **Persona** is a browser-local, Profile-owned sub-identity for web session
+state. It is not a fifth core object, a Profile, a browsing space, a Project,
+a Run context, or a promise of anonymity.
+
+### Naming
+
+An earlier draft of this RFC called the concept **Account Containers**. The
+rename is deliberate, for three reasons:
+
+1. The Dunton glossary already uses "container" generically: a Browser
+   Context is described as a "concrete, host-local browsing container," and
+   DPPS prose refers to a "Profile storage container." A third, capitalized
+   meaning of the same word inside one document set invites drift.
+2. "Container" names the mechanism — an isolated session store — while
+   "Persona" names the job: being a different signed-in account on the same
+   site. The mechanism name also suggests a peer isolation boundary and
+   invites Profile-grade expectations the capability matrix disclaims.
+3. A Persona is a subordinate *session selector* within a Browser Context,
+   not a peer boundary; it deserves a lightweight, human name in the style of
+   Dunton's other objects.
+
+Research sections below retain "Container" when describing Firefox and Zen
+features, which own that name.
+
+## Executive proposal
+
+Dunton Browser should support several simultaneous website accounts inside one
+Profile and one named browsing space. Personas provide separate site session
+stores while retaining the Profile's shared browser environment: extensions,
+bookmarks, history, password manager, settings, policy, and Project
+association.
+
+The ownership rule is:
+
+> **Profiles own Personas; spaces consume them; tabs carry them.**
+
+In concrete terms:
+
+1. Every persistent Persona belongs to exactly one Profile.
+2. Every named space backed by that Profile can use the same Persona.
+3. A space may pin, recommend, hide, or choose a default Persona, but never
+   owns or copies one.
+4. Every web tab has the Window's immutable `contextId` and an additional
+   `personaId | null` session selector.
+5. Tabs in one Window and split may use different Personas only when those
+   Personas belong to the Window's backing Profile.
+6. Moving a tab among same-Profile spaces is a fresh open under the existing
+   cross-space invariant, but the new open may preserve the selected
+   `personaId` because that identity exists throughout the Profile.
+7. Crossing Profiles never transfers a Persona session. Dunton may copy a
+   definition template after an explicit action, but never cookies, tokens,
+   storage, credentials, or active login state.
+
+The primary product outcome is a comparison workflow that can run side by
+side:
+
+```text
+Work Profile
+├── Personas: Admin · Customer A · Customer B · Viewer
+│
+└── Demo Lab space
+    ├── left pane:  Admin       → app.example.com/dashboard
+    ├── right pane: Customer A  → app.example.com/dashboard
+    └── quick switch: Viewer    → app.example.com/dashboard
+```
+
+The person can change something as Admin and immediately observe the result as
+Customer A or Viewer without logging out, changing Profiles, or leaving the
+space.
+
+## Why this is worth doing
+
+Profiles solve broad separation. They are intentionally rare, long-lived, and
+heavy: authentication, cookies, history, extensions, bookmarks, settings,
+policy, and other browser data are scoped together. That is correct for Work
+versus Personal, separate people, protected work, or incompatible extension
+sets. It is inefficient when the actual job is "show me this service as three
+different users."
+
+Spaces solve organization. Dunton has already accepted that a named browsing
+space is one persistent Profile-backed Browser Context and that same-Profile
+spaces share browser identity. Making a new space for every SaaS account would
+therefore either fail to isolate the accounts or quietly turn spaces into a
+misleading identity boundary.
+
+Personas fill the missing middle:
+
+| Need | Correct primitive |
+| --- | --- |
+| Different extensions, history, policy, password store, or human identity | Profile |
+| Different work/project organization with the same browser identity | Named browsing space |
+| Different signed-in website accounts with the same browser setup | Persona |
+| Temporary clean session that disappears when closed | Guest/Private under [RFC-0007](RFC-0007-project-scoped-ephemeral-browsing.md) |
+| Bounded agent browser execution | Disposable or restricted Run context |
+
+This middle layer enables jobs that are awkward in conventional browsers:
+
+- administer a tenant while viewing the customer experience;
+- compare owner, editor, viewer, suspended, and anonymous states;
+- demonstrate real-time chat, presence, approval, and notification flows;
+- operate several customer organizations in the same SaaS product;
+- reproduce a support issue without leaving an internal operator account;
+- test buyer, seller, moderator, and support roles together;
+- compare several brand or publishing accounts;
+- inspect paid/free, new/existing, configured/unconfigured account states; and
+- validate cross-account propagation during a sales demo or QA session.
+
+ succeeded in 132ms:
+11:# RFC-0009: Profile-local Personas
+13:## Disposition
+49:### Naming
+69:## Executive proposal
+115:## Why this is worth doing
+152:## Research synthesis
+154:### Direct Zen inspection
+186:### Firefox contextual identities
+212:### Arc Profiles and Spaces
+226:### Chromium feasibility
+243:## Product model
+245:### Ownership hierarchy
+273:### Definitions
+305:### Persona identity and browser context
+366:### Capability matrix
+399:### Tracking posture and claim staging
+434:## Primary experiences
+436:### Create a Persona once, use it throughout the Profile
+454:### Default set and migration posture
+481:### Open, duplicate, and compare
+507:### Casts
+529:### Persona visibility
+554:### Grouping tabs by Persona
+580:### Keyboard and command access
+593:### Notifications
+604:### Space preferences without Space ownership
+626:## Navigation and routing
+681:### Site preferences, not compulsory ownership
+708:## Lifecycle, deletion, and recovery
+710:### Profile lifecycle
+724:### Signing out and Persona deletion
+749:### Rename and appearance
+755:### Promotion to a Profile
+773:### Sync and export
+790:## Interaction with existing Dunton contracts
+792:### Projects and named spaces
+805:### Private and Guest windows
+816:### Profile Library and bookmarks
+823:### Extensions
+831:### Runs and automation
+844:### Dunton for Chrome
+852:## Security and privacy boundaries
+854:### Threat model
+873:### Confused-deputy risks
+890:### Cross-persona web channels
+898:### Telemetry
+905:## Options considered
+917:## Delivery gates
+922:### 1. Chromium host proof
+929:### 2. Storage-isolation conformance
+938:### 3. Extension compatibility
+945:### 4. Mental-model research
+961:### 5. Wrong-account safety
+969:### 6. Lifecycle and loss
+976:### 7. Performance and resource limits
+983:### 8. Contract review
+992:## Success measures
+1018:## Phased delivery
+1020:### Phase 0 — Host and language research
+1026:### Phase 1 — Explicit Personas
+1035:### Phase 2 — Comparison workflow
+1043:### Phase 3 — Preferences and routing composition
+1056:### Phase 4 — Advanced, only with evidence
+1067:## Open questions
+1092:## Explicit falsifiers
+1112:## Non-goals
+1130:## Recommendation
+     174 docs/features/profile-local-personas/README.md
+---
+title: Dunton — Profile-local Personas
+type: charter
+app: dunton
+feature: profile-local-personas
+delivery_status: proposed
+date: 2026-08-20
+surface: browser
+roadmap_phase: 5
+depends_on: [helium-browser-foundation]
+owns_adr: []
+requires_adr: [ADR-0012]
+tags: [charter, browser, identity, profiles, personas, sessions]
+---
+
+<!-- markdownlint-disable MD025 -->
+# Profile-local Personas
+<!-- markdownlint-enable MD025 -->
+
+## Outcome
+
+Once Dunton Browser owns normal tab, Window, Profile, and RoutePlan
+behavior, one Profile can be signed into the same site as several accounts
+at once, and comparing them side by side is one action.
+
+- A **Persona** is a Profile-owned site-session identity: isolated cookies
+  and origin-bound site storage with a name, icon, and color, while the
+  Profile's history, bookmarks, passwords, extensions, settings, and
+  network identity stay shared.
+- Tabs carry `personaId | null`; `null` is the **Default session**,
+  presented as **Default — {Profile name}**. Mixed-Persona tabs and splits
+  are legal in one Window; the named space and immutable `contextId` are
+  untouched.
+- The **as** grammar — New tab as…, Open link as…, Duplicate as…, Reopen
+  as…, Compare as… — is the only way Persona identity changes: always a
+  fresh open, never a silent rebind.
+- A **Cast** launches an ordered Persona group on one launch-time URL as a
+  comparison layout; it stores no web state.
+
+The normative contract is
+[product/09 § Profile-local Personas](../../product/09-browser-contexts-and-routing.md#profile-local-personas-several-accounts-in-one-space)
+with the ADR-0012 Amendment (2026-08-20: Profile-local Personas);
+[RFC-0009](../../rfcs/RFC-0009-profile-local-personas.md) is the review
+history, decision rationale, and gate record.
+
+## Naming
+
+The user-facing name is **Persona** — never "Container" (a mechanism word
+the glossary already uses generically; Firefox and Zen own the feature
+name) and never "profile" (a Persona is subordinate to one). The null
+state is always **Default — {Profile name}**, so the default reads as the
+Profile itself rather than as an absence.
+
+## Why and constraints
+
+Jobs: administer a tenant while viewing the customer experience; compare
+owner, editor, viewer, and suspended states; operate several client
+organizations in one SaaS product; reproduce a support issue without
+leaving the operator account; demonstrate real-time multi-role flows.
+Profiles are too heavy for these jobs; spaces deliberately do not isolate.
+
+Boundaries that bind every part of this charter:
+
+- **Profiles own Personas; spaces consume them; tabs carry them.** A
+  Persona is never a Browser Context, named space, Project, Run identity,
+  or DPPS record; a space stores non-owning presentation preferences only.
+- Session selection composes **after** RoutePlan: explicit choice, else
+  source-tab inheritance (unconditional for continuation flows — redirects,
+  authentication pop-ups, every child tab), else a site preference for
+  newly initiated navigations only, else the space default, else the
+  Default session. It never selects a space or Profile; an ineligible pair
+  asks rather than substitutes.
+- Sessions never cross Profiles — no cookie, token, storage, credential,
+  or login-state copy, including the later metadata-only Promote to
+  Profile.
+- Honest claims only: **separate website sessions**. No tracking,
+  anonymity, or fingerprint claim before the RFC's staged proof publishes;
+  no activity-shaped default set — the registry starts empty and creation
+  templates suggest job-shaped names only.
+- The registry and stores are Browser-Core-local and grant no Steward,
+  Worker, Runtime, extension, or integration authority; agent use would
+  require a later exact-target lease contract. Guest has no Personas; v1
+  mounts none into Private windows.
+
+## In scope
+
+- The eight proofs of RFC-0009 § Delivery gates, as the charter's first
+  work: the Chromium host proof (persistent per-tab session stores without
+  a hidden Profile per Persona), hostile-site storage-isolation
+  conformance with a published shared/isolated matrix, MV3 extension
+  compatibility, mental-model research (including Firefox/Zen switchers),
+  wrong-account safety, lifecycle and loss, performance limits at 4/12/30
+  Personas, and the contract review — including the extension-compatibility
+  page and Profile-deletion preflight amendments that land with it.
+- Phase 1: Profile-local registry CRUD plus inline **New Persona…** in
+  every "as" picker; the "as" actions; badge and address-bar identity with
+  focus-follows-identity and the badge-hover "why this Persona?" source
+  explanation.
+- Phase 2: Persona-aware Split View, Compare as… and Casts (Add a role…,
+  Swap panes), notification attribution in the originating Persona, and
+  safe fresh-load semantics.
+- Phase 3: site-to-persona preferences for new visits, space presentation
+  references (pin, order, hide, default, ask-every-time), the
+  group-tabs-by-Persona lens with the derived-membership drag rule, the
+  one-time mental-model nudge, and full route explanations.
+- The typed-seam change: `PersonaSummary`, the per-tab `personaId`
+  selector, and `BrowserSessionSelection` on the resolved RoutePlan —
+  landing only on top of the already-accepted ADR-0012 discriminated
+  contract in `packages/browser-contracts`.
+
+## Explicit non-goals
+
+- Anti-detection, fingerprint spoofing, proxy rotation, IP separation,
+  anonymity, or service-policy evasion.
+- Per-Persona extensions, bookmarks, history, settings, or password
+  stores — that job is a Profile.
+- Session copy, export, sync, or migration of any kind; pre-created
+  activity-shaped Personas (Banking, Shopping).
+- Automatic account or role inference from page content; automatic
+  mirroring of consequential actions across accounts.
+- Any Dunton for Chrome implementation (RFC-0009 Option G stands
+  rejected).
+- Phase 4 items — metadata-only templates or sync, Promote to Profile,
+  synchronized navigation experiments, exact-Persona Run leases,
+  per-Persona proxy research, enterprise policy — are recorded, not
+  implied.
+
+## Interaction contract
+
+| Situation | Default | Safe result |
+| --- | --- | --- |
+| Person opens a link "as Customer A" | Fresh open in the resolved space with that Persona | Space, Profile, and routing unchanged; badge and address-bar chip name the Persona. |
+| Continuation flow (redirect, auth pop-up, `_blank` child) | Inherits the source tab's Persona unconditionally | Site preferences never break an in-flight Persona flow. |
+| Newly initiated navigation with a saved site preference | Preferred Persona for that origin | An explicit "as" choice always overrides; loaded tabs never change. |
+| Compare as… or Cast launch | One URL opens in each selected Persona as panes of one split in one space | Focus follows identity; every pane badge is persistent; consequential actions are never mirrored. |
+| Sensitive origin under a non-preferred Persona | Confirmation before input (static local origin list, user-editable) | Wrong-account actions are caught before submit. |
+| Persona deleted | Preflight names tabs, preferences, and Casts; the isolated store is destroyed | Siblings and the Default session are untouched; pages reopen in Default only after a fresh-load warning. |
+| Profile locked or deleted | Personas quiesce or are destroyed with the Profile | No independently protected Persona and no orphan survives. |
+
+## Acceptance criteria
+
+- The published conformance matrix shows required isolation — cookies, DOM
+  storage, IndexedDB, Cache Storage, service workers, shared workers,
+  BroadcastChannel, Web Locks — with zero required-state leaks; shipment
+  is blocked otherwise.
+- The active Persona is legible before input in every presentation —
+  splits, compact mode, full screen, notifications, permission prompts,
+  grouped tab lists — by text and icon, never color alone.
+- No surface implies Personas isolate history, extensions, passwords, or
+  network identity; product copy says **separate website sessions** only,
+
+ succeeded in 207ms:
+## Product surfaces
+
+### Dunton for Chrome
+
+A low-friction extension that adds Projects, project memory, resource capture, re-entry, smart routing, local-file connectivity, and agent workflows to the Chromium browser the user already uses.
+
+### Dunton Browser
+
+A first-party Chromium browser that makes Projects browser primitives and can own the sidebar, command bar, navigation model, profiles, project routing, split views, tab lifecycle, isolated agent contexts, and browser-level permissions.
+
+Dunton Browser is implemented as a downstream derivative of **Helium core and
+its platform packaging**, pinned at exact compatible revisions
+([ADR-0027](decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md)).
+Helium supplies the Chromium/ungoogled-Chromium browser product substrate; it
+does not own Dunton's Project model, Runtime authority, agent workspace,
+services, brand, signing, updater, or release policy. Dunton keeps inherited
+patches auditable, appends a narrow native patch layer, and places product logic
+in shared UI plus typed BrowserHost/Runtime contracts whenever practical.
+
+The Browser has three continuous presentations over the same Project and Run
+state: zero-agent-footprint **Browse**, temporary **Assist**, and the complete
+agent **Workbench**. The Workbench may occupy the full window when deliberately
+opened, but it collapses completely—UI and agent worker—when a person only
+wants to browse.
+
+Both surfaces share the same account, Project Service, portable project model, local runtime, sync, memory, commands, skills, integrations, and agent gateway.
+
+The Browser command box is also a Project-aware front door: it can find local
+Knowledge, prepare a precise knowledge change, or launch a scoped conversation.
+It always names the Project and scope. A local lookup stays local; a
+model-backed exchange becomes a visible Thread and bounded Run rather than a
+hidden browser-wide chat.
+
+### Installation boundary
+
+Dunton for Chrome cannot install the local Runtime itself. A future Dunton
+Desktop companion owns Runtime installation, updates, and narrowly scoped
+Native Messaging registration; it then guides the user through the browser's
+own extension-install flow. Dunton Browser packages those parts together and
+uses direct typed IPC instead of Native Messaging. See
+[ADR-0011](decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).
+
+## Core object model
+
+- **Profile** — identity and security boundary: cookies, logins, autofill, certificates, extensions, organizational policy, and Profile-local browser data such as bookmarks.
+- **Project** — durable work boundary: objective, resources, decisions, memory, tasks, automations, artifacts, and history.
+- **View** — spatial/device boundary: currently open tabs, splits, selection, panel state, and window geometry.
+- **Run** — execution boundary: a bounded task performed by a human or agent with selected context, permissions, budget, outputs, and reviewable changes.
+- **Knowledge Domain** — a later collaboration ownership boundary for approved Organization or Team knowledge. It complements the four core objects; it is not a Profile, Project, View, or Run.
+
+Profiles are rare and long-lived. Projects are numerous and durable. Views are
+temporary. Runs are disposable bounded branches of work: an exact still-live
+Run may reconnect, while a terminal retry is a new bounded proposal.
+
+Context crosses one of these boundaries only through an explicit Project Share,
+an attributable Knowledge Publication/Link, or a selected, time-bounded Run
+Grant. A Profile's identity and credentials never travel with Project context.
+
+Bookmarks and the Profile Library are Profile-local browser data. A saved link
+becomes Project knowledge only through explicit capture, and Library
+assistance runs Profile-locally under its own context contract — never through
+the Steward ([ADR-0025](decisions/ADR-0025-profile-bookmarks-and-library.md)).
+
+In Dunton Browser, a **named browsing space** is the user-visible local form of
+a persistent, Profile-backed Browser Context. It is not a fifth core object and
+is never portable Project state. A Project may have more than one space; a
+Profile may serve spaces for many Projects. **Profiles isolate; spaces
+organize.** A space inherits all of its backing Profile's cookies, sessions,
+history, passwords/passkeys, extensions and extension data, permissions, and
+policy; it does not partition them from another same-Profile space. Every
+Browser Window is bound to one space for its lifetime, so every space label
+renders its backing Profile and no tab strip or split mixes spaces. See
+[ADR-0012](decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
+
+A **Code Environment** is a named, typed Project record for an intended code
+## Security principles
+
+- Reading a local file does not imply permission to send it to a cloud model.
+- Native Project-file inspection resolves only through a named Project, Root,
+  normalized relative path, and approved local read capability. It returns
+  typed, bounded results—not an absolute path or raw filesystem handle—and
+  never implies model context, a Run, agent access, egress, or write authority.
+- Secrets remain in an OS credential broker and are used by privileged tools without being shown to a model.
+- Cross-origin browser data retains origin and trust metadata.
+- External writes follow a Draft → Preview → Commit flow unless narrowly pre-authorized.
+- Project Knowledge makes direct capture and notes easy; inferred or
+  agent-generated memory writes remain source-backed, inspectable proposals
+  until a person accepts them.
+- A connected account is not ambient agent access: Profile Connection,
+  Project Binding, and Run Grant remain distinct approvals.
+- Export, mirror, import, and a true sync peer are distinct actions. External
+  projections have an exact scope, mapping, egress review, receipt, drift, and
+  recovery state; remote deletion never silently deletes Project work.
+- A change made in the local Open Project Vault is reconciled as an external
+  filesystem revision, not remote projection drift. Clean file-owned edits may
+  receive a local receipt; semantic/protected changes, concurrent edits,
+  moves, and disappearance enter explicit review or recovery. No external
+  editor can activate policy, bindings, automation, grants, model egress, or
+  a shared Knowledge publication by writing a file.
+- Project context is shared or returned only through an explicit, reviewable
+  Share, Knowledge Publication, or Change Set; accepted copies retain
+  provenance. Releasing Project learning creates a distinct published
+  Team/Organization version rather than moving or silently exposing Project
+  records.
+- A Git worktree prevents edit collisions; it is not a security sandbox.
+- A code-changing Environment has one declared writable working Git Root in
+  v1; any auxiliary Roots are purpose-labelled and read-only. Native direct
+  source editing does not ship until a dedicated Code Root
+  write/reconciliation contract specifies its revision, Git, conflict, and
+  recovery path.
+- A draft IDE or agent-host protocol cannot become an ambient adapter, a
+  Project authority source, or a substitute native Files, Changes, or Agent
+  Desk surface. The VS Code/AHP exception is hard-gated in
+  [ADR-0008](decisions/ADR-0008-integrate-agent-harnesses.md).
+- Agents receive the least authority required for a Run.
+- Agent-produced research claims carry source citations.
+
+## Product principles
+
+1. **Fast switching first.** Entering a Project should feel as immediate as switching Arc Spaces.
+2. **The Working Set stays small.** A Project may contain thousands of resources without keeping thousands of tabs open.
+3. **The agent is quiet by default.** It surfaces only actionable changes or uncertainty.
+4. **Rules before guesses.** Deterministic routing and hooks outrank probabilistic classification.
+5. **Re-entry is the north star.** Dunton should minimize the time needed to resume meaningful work after an interruption.
+6. **Provider independence.** The Project survives replacement of every model and agent harness.
+7. **Exit is always available.** Durable, permitted Project work has a
+   lossless portable export even where an external destination is partial or
+   unavailable.
+8. **Local-first, not local-only.** Users may opt into encrypted sync, collaboration, or cloud execution without losing local ownership.
+9. **Browser-native simplicity.** Dunton includes a complete agent workspace,
+   but it must not permanently occupy the browser: Browse uses the full content
+   area, Assist is temporary, and the Workbench appears only when deliberately
+   opened.
+10. **Visible context boundaries.** Dunton offers the right selected context,
+   not a hidden global pool of every account, tab, Project, Team, or
+   Organization.
+11. **Automate the clerical work, preserve human judgment.** Indexing,
+    provenance, duplicate candidates, and review preparation can be automatic;
+    truth, egress, policy, and consequential Project changes remain visible.
+12. **Speak plainly, change precisely.** A command can start with natural
+    language, but it resolves to an explicit local result, scoped Run, or
+    reviewable typed change—not an invisible knowledge or authority mutation.
+13. **Work in the open.** The Project folder should remain useful in ordinary
+    local tools. Dunton adds reliable reconciliation and provenance around
+    files; it does not make the work depend on a proprietary editor or database.
+
+## Initial target user
+---
+surface: platform
+---
+
+# Dunton Brand North Star
+
+## Purpose and precedence
+
+This is Dunton's durable creative-direction guardrail. Use it when
+brainstorming, designing, writing, and building—not as a one-time read, but as
+a check at each material creative decision.
+
+It does not replace product, architectural, safety, accessibility, or feature
+constraints. [`DUNTON.md`](DUNTON.md) and accepted ADRs establish product truth
+and take precedence. This document establishes the experiential quality that
+work within those constraints should reinforce.
+
+## The feel
+
+**Dunton is joyfully inventive.** It brings more colour, curiosity, and
+possibility to serious, long-lived work.
+
+It should feel like entering a bright, welcoming world where creativity is
+contagious and progress has momentum. Dunton is expressive, human, and full of
+small surprises: playful but thoughtful, bold but never chaotic.
+
+The desired takeaway is: *"That was unexpectedly delightful—and I stayed in
+control."*
+
+## The essential balance
+
+Dunton's character is a bright personality over a calm working surface.
+
+- **Creative, not precious.** Help people explore, make, try, and connect
+  ideas without requiring expertise or adding ceremony.
+- **Colorful, not cluttered.** Use lively expression purposefully, leaving
+  room for information and thought to breathe.
+- **Fun, not childish.** Create moments of discovery, warmth, and earned
+  delight—not distraction, noise, or forced cheer.
+- **Imaginative, yet well made.** Pair surprise with clarity, care, and an
+  evident respect for the user's work and agency.
+- **Lively, yet trustworthy.** Ordinary work, review, consent, errors, and
+  recovery stay calm, precise, and easy to understand.
+
+Fun belongs in welcome, discovery, progress, re-entry, and earned completion.
+It must never obscure a consequential choice, make a setback feel frivolous,
+or compete with the work itself.
+
+## Personality and voice
+
+Dunton is curious, expressive, warm, spirited, and a little surprising: the
+friend who notices an interesting possibility in every room.
+
+In brand storytelling, speak with vivid, optimistic, human language. In the
+product, keep that warmth but be concise, factual, and clear. The interface
+should invite a smile, not demand one.
+
+Favour language such as **bright, curious, spirited, playful, expressive,
+unexpected, welcoming, make, explore, spark, delight, colour, possibility,**
+and **together**.
+
+Avoid corporate polish, empty hype, agent mystique, exclusivity, and overly
+childlike or gimmicky language. Do not substitute vague claims such as
+"AI-powered," "autonomous," "disruptive," or "cutting-edge" for useful detail.
+
+## Expression in the product
+
+Use colour, shape, texture, illustration, motion, and small visual surprises
+to make Dunton recognizable and enjoyable. Colour and motion should reinforce
+meaning and orientation, never carry critical meaning alone. Preserve clear
+hierarchy, accessible contrast, labelled states, reduced-motion alternatives,
+and generous breathing room.
+
+The detailed visual system and feature specifications define the applicable
+implementation rules. This document supplies the why and the feeling; it is
+not a substitute for component, accessibility, or interaction contracts.
+
+## Creative check
+
+Before finalizing a new idea or build, ask:
+
+1. Does this add colour, curiosity, or possibility to the user's work?
+2. Does it feel delightfully surprising without becoming chaotic, childish, or
+   attention-seeking?
+3. Does it preserve calm, clarity, safety, and the user's sense of control?
+4. Is the experience still understandable and accessible without colour or
+   motion?
+
+If the answer to any is no, reshape the work until it feels unmistakably
+Dunton.
+# Status
+
+**Date:** 2026-08-30
+
+**Stage:** Browser/extension MVP scaffold; companion installation and pairing
+architecture documented; per-browser UI validation ongoing
+**DPPS:** v0.1.0-draft
+
+## Accepted direction
+
+- Chromium browser base.
+- Helium core plus the matching platform-packaging repository is the selected
+  Dunton Browser upstream. The first target is a pinned macOS Apple Silicon
+  derivative; the fork, rebrand, endpoint cleanup, signing, updater, GPL source
+  release, and security-rebase pipeline are not implemented yet (ADR-0027).
+- One platform with two surfaces: Dunton Browser and Dunton for Chrome.
+- Arc-like instant workspace switching, generalized into durable Projects.
+- Local files and web resources are first-class peers.
+- Dunton owns canonical Project state.
+- Portable folder/package format.
+- Native Runtime for files, Git, local models, background work, and agent runtimes.
+- Resident Project Steward plus isolated Worker Runs.
+- Project attention is an accepted, derived Project-local presentation of
+  named facts—not a durable task/agent state or authority. Its five-state,
+  freshness, evidence, and recovery rules add no implementation-queue item.
+- A future Herdr observed external session is separately gated by RFC-0002:
+  person-selected, device-local, read-only evidence only, never a portable
+  Binding or Run. The D5-B compatibility/threat-model spike has not run and
+  creates no product code, state, UI, or feature-queue item.
+- Provider integrations through MCP, ACP, native SDKs/protocols, or explicit projections.
+| Portable interchange and Destination Bindings | [product/14](product/14-project-export-and-sync-destinations.md), [architecture/13](architecture/13-portable-interchange-and-destination-projections.md), ADR-0020 | specified, later-stage — current DPPS package export is the baseline; no generic import/projection Runtime API, Notion adapter, delivery receipts, or destination cloud write exists. |
+| Open Project Vault and external editing | [product/15](product/15-open-project-vaults-and-external-editing.md), [architecture/15](architecture/15-open-project-vaults-and-external-change-reconciliation.md), ADR-0022 | specified, later-stage — current Project folders are inspectable, but no watcher, file-change inbox, external-edit receipt/reconciliation, or formal DPPS Vault profile exists. |
+| Project Shares, Outposts, and Change Sets | [ADR-0015](decisions/ADR-0015-explicit-project-composition.md), [architecture/09](architecture/09-project-composition.md) | accepted later-stage 2026-08-20 — snapshot sharing, derived Scratch Projects, generalized review/merge receipts, and DPPS format evolution are **not started**. Its first gate is freezing the Change Set contract once, since six accepted ADRs cite it. |
+| BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` now models Profile-backed/disposable/restricted contexts and RoutePlan resolution; no host implementation exists |
+| Named browsing spaces, Profile isolation, identity-stable Windows, safe link handoff, and Glance | [product/09](product/09-browser-contexts-and-routing.md), [Glance charter](features/glance/README.md), ADR-0012 | spec only — real-host proof is still required for persistent/private contexts, Window containment, Profile loss, extension-created Views, and Glance restore |
+| Shared Project UI | [product/11](product/11-project-workbench.md), [browser workbench](sitemap/browser/17-project-workbench-copilot.md) | drafted — `packages/ui/src/project-surface-contracts.ts` defines the host-neutral Project-surface seam; no shared components or adapters exist yet |
+| Project attention and evidence-led review presentation | [product/04](product/04-reentry-brief-and-attention-inbox.md), [product/05](product/05-runs-review-and-merge.md), [browser Project Home](sitemap/browser/03-new-tab-project-home.md) | specified — the vocabulary, freshness, evidence floor, and retry presentation are accepted; no attention projection, Run/review UI, or Runtime support exists yet |
+| Site Lenses (first-party reader and discussion adapters) | ADR-0016, [architecture/11](architecture/11-site-lenses.md) | specified, gated — no code; begins only after Sweep and uses an explicit, read-only host-local projection rather than ambient page access |
+| Domain model package | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/domain/` README only |
+| Dunton Browser core | ADR-0001, ADR-0027, [Helium foundation charter](features/helium-browser-foundation/README.md), [architecture/07](architecture/07-browser-first-platform.md) | Helium `0.16.2` is the proven current upstream base; resume Browser foundation product work. No Dunton fork, rebrand, endpoint cleanup, release pipeline, or native shared-Project-UI host exists yet. |
+| Helium upstream baseline | [baseline charter](features/helium-upstream-baseline/README.md) | current macOS baseline `GO`: Helium `0.16.2` plus exact matching helium-macos commit `e03ee6d…`, using Attempt 14 build evidence plus the immutable direct functional follow-up. Attempt 14 remains sealed `FAILURE`; Run 02 remains optional. U1–U3 and derivative/public distribution remain separate. |
+| Agent Gateway + adapters (Codex, Claude SDK, OpenCode, ACP, …) | ADR-0008, [architecture/04](architecture/04-agent-gateway.md) | spec only — VS Code/AHP is explicitly parked behind ADR-0008's Phase 0 and stability gate; no companion, governed-Run adapter, observed-session adapter, or Agent Host UI exists |
+| Herdr observed-session attachment | [RFC-0002](rfcs/RFC-0002-project-attention-and-external-agent-sessions.md) | accepted boundary only — D5-B has not run; no adapter, pairing state, observation data, UI, DPPS field, or feature-queue work exists |
+| Protected Profiles (Locked; Hidden and locked) | [RFC-0004](rfcs/RFC-0004-protected-profiles-and-hidden-browsing-spaces.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012 | accepted boundary only — the five RFC-0004 gates (threat model, key proof, surface-leak audit, host lifecycle proof, comprehension research) have not run; no charter, UI, key material, DPPS field, or feature-queue work exists |
+| Ephemeral browsing (Private and Guest windows) | [RFC-0007](rfcs/RFC-0007-project-scoped-ephemeral-browsing.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012, [charter](features/ephemeral-browsing/README.md) | accepted, chartered as future browser work — the RFC-0007 host proofs (concurrent windows, no-space launch, orphan cleanup, re-lock quiescence, external effects, handoff containment, resource limits) have not run; not in the delivery queue, no UI or implementation exists |
+| Guest-first link preview (two-stage link safety) | [RFC-0008](rfcs/RFC-0008-guest-first-safe-link-preview.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012, [charter](features/guest-first-link-preview/README.md) | accepted, chartered as future browser work — the RFC-0008 host spike, typed RoutePlan verdict extension, and fatigue/comprehension research have not run; not in the delivery queue, no UI or signal implementation exists |
+| Profile-local Personas (simultaneous site accounts) | [RFC-0009](rfcs/RFC-0009-profile-local-personas.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012, [charter](features/profile-local-personas/README.md) | accepted, chartered as future browser work — the RFC-0009 gates (Chromium host proof, storage-isolation conformance, extension compatibility, mental-model research, wrong-account safety, lifecycle and loss, performance limits, contract review) have not run; not in the delivery queue, no UI or implementation exists |
+| Dunton Bangs (browser-local direct search) | [RFC-0006](rfcs/RFC-0006-dunton-bangs.md), [ADR-0026](decisions/ADR-0026-browser-local-direct-search-bangs.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012, [charter](features/dunton-bangs/README.md) | accepted, chartered as future browser work — the RFC-0006 gates (core route set and inclusion standard, completion/Route Card behavior, Profile-local schema and isolation, catalogue provenance and validation, licence verification) have not run; not in the delivery queue, no resolver, catalogue artefact, or UI exists |
+| Provider Project bindings + LLM conversation tabs | ADR-0017, [browser sitemap 06](sitemap/browser/06-llm-conversation-tabs.md), [19](sitemap/browser/19-provider-project-binding.md) | specified, later-stage — no provider adapter, conversation persistence, or Browser core implementation yet |
+| Capability verbs, consent, audit, egress control | ADR-0007, [architecture/05](architecture/05-permissions-security-and-egress.md) | spec only |
+| Steward + isolated Worker Runs | ADR-0006 | spec only |
+| Events, sync, and branching | [architecture/06](architecture/06-events-sync-and-branching.md) | spec only |
+
+codex
+The RFC reserves Work-versus-Personal separation for Profiles; Persona’s distinct job is comparing several site accounts in one window. The cold tests show that “Open as Work” blurs that distinction, so renaming alone needs more evidence.
+exec
+/bin/zsh -lc "sed -n '466,486p' docs/GLOSSARY.md; sed -n '1,55p' .work/browser-redesign/one/review/naming/RESULT.md; sed -n '366,433p' docs/rfcs/RFC-0009-profile-local-personas.md" in /Users/afurculita/Developer/dunton
+exec
+/bin/zsh -lc "sed -n '434,481p' docs/rfcs/RFC-0009-profile-local-personas.md; sed -n '626,681p' docs/rfcs/RFC-0009-profile-local-personas.md; sed -n '708,772p' docs/rfcs/RFC-0009-profile-local-personas.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+## Persona
+
+A persistent, Profile-owned site-session identity inside one Profile:
+isolated cookies and origin-bound site storage with a human name, icon,
+and color, while history, bookmarks, passwords, extensions, settings,
+network identity, and fingerprint stay Profile-shared. Tabs carry
+`personaId | null`; `null` is the **Default session**, presented as
+**Default — {Profile name}**. A Persona is a subordinate session selector
+that changes only through explicit "as" actions as fresh opens — never a
+Browser Context, space, Project, or anonymity promise. Accepted through
+RFC-0009; delivery is gated and unscheduled.
+
+## Cast
+
+A Profile-owned, ordered group of Personas used as a launcher: given a URL
+at launch time, it opens fresh views in each member Persona as a
+comparison layout. A Cast stores no cookies, URLs, credentials, or Project
+content, and its role labels are the person's names, never verified
+authorization facts. Accepted through RFC-0009; delivery is gated and
+unscheduled.
+
+# Naming round, 2026-10-28: Persona and the reading view
+
+Six blind namers (3 Fable, 3 Astra, different lenses), then four blind cold readers (2 Fable, 2 Astra:
+a 34-year-old Chrome-only nurse, a 52-year-old Firefox/Edge shop owner, a 68-year-old Chrome user, a blind
+screen-reader user) who saw only screen text, no definitions. Files: `fable-*.md`, `astra-{1,2,3}.md`,
+`cold-*.md`, `cold-astra-{1,2}.md`. Brief: `../../briefs/naming.md`, `../../briefs/naming-cold.md`.
+
+## Namers' picks
+
+| | Fable | Astra |
+| --- | --- | --- |
+| Persona | Sign-in · Account · Login | Sign-ins · Sign-in · Sign-in set |
+| Reading view | Reader · Reader · Reader mode | Reading mode ×3 |
+
+## Cold readers (4)
+
+| Persona | Fastest | Surprised passwords/history are shared | Expected more privacy |
+| --- | --- | --- | --- |
+| Account | 4/4 | 4/4 | 0/4 |
+| Sign-in | 0/4 | 1/4 | 0/4 |
+| Login | 0/4 | 1/4 | 0/4 |
+| Sign-in set | 0/4 (slowest) | 3/4 | 0/4 |
+
+| Reading view | Fastest | Expects read-aloud | Expects whole browser |
+| --- | --- | --- | --- |
+| Reader mode | 2/4 | 0/4 | 0/4 |
+| Reader | 1/4 | 2/4 | 0/4 |
+| Reading mode | 1/4 | 1/4 unsure | 2/4 yes or unsure |
+
+## Persona itself (founder asked; separate test, same four reader personas)
+
+| Name | Stopped to think | Surprised passwords/history are shared | Expected more privacy |
+| --- | --- | --- | --- |
+| Persona | 4/4 ("a theatre or marketing word") | 4/4 ("would feel like a trick") | 0/4 |
+
+Files: `persona-*.md`. Brief: `../../briefs/naming-cold-persona.md`.
+
+## Decisions
+
+- Reading view: **Reader mode** (founder, 2026-10-28).
+
+## What it means
+
+- **Account** is understood instantly but misleads every reader: they expect its own passwords and data,
+  as Chrome's account switch gives. **Sign-in** and **Login** are honest for 3 of 4; Login also means
+  "saved passwords" in Firefox and Chrome settings.
+- No name carries "passwords and history stay shared". Whichever name wins, the screen that creates one says
+  it once in words.
+- **Reader mode** is the only reading-view name with no read-aloud and no whole-browser misreading.
+- Test flaw: the plural was written "X's" and read as a typo in every version; it affects all equally.
+### Capability matrix
+
+Product copy must say exactly what Personas isolate. "Tracking separation" is
+too broad unless the host proves the relevant storage and request behavior.
+
+| Capability | Across Personas in one Profile | Required v1 posture |
+| --- | --- | --- |
+| HTTP cookies | Isolated | Must isolate |
+| DOM local/session storage | Isolated | Must isolate |
+| IndexedDB and origin private file systems | Isolated | Must isolate |
+| Cache Storage and service workers | Isolated | Must isolate or block shipment |
+| Shared workers, broadcast channels, Web Locks | Persona-aware | Must not cross Persona boundaries |
+| Authentication redirects and pop-ups | Inherit initiating Persona | Must prove |
+| HTTP authentication and connection-level auth caches | Host-dependent risk | Must prove and document |
+| Per-site permissions | Open design question | Prefer Persona-scoped where host supports it; otherwise disclose Profile scope |
+| Browser history and suggestions | Shared by Profile | Explicitly shared |
+| Bookmarks and Profile Library | Shared by Profile | Explicitly shared |
+| Passwords, passkeys, and autofill | Shared by Profile | Explicit use may sign into any Persona |
+| Extensions and extension data | Shared by Profile | Explicitly shared; extension sees only what its granted APIs permit |
+| Downloads and download history | Shared by Profile | Persona shown at initiation where useful; files are ordinary Profile/OS effects |
+| Certificates, policy, settings, DNS, IP address | Shared | Never claim network anonymity |
+| Browser fingerprint | Substantially shared | Never claim anti-fingerprinting |
+
+The minimum honest promise is therefore:
+
+> Keep website sessions and origin-bound site storage separate inside one
+> Profile. History, extensions, browser identity, device, and network remain
+> shared.
+
+If the Chromium host can isolate cookies but not the other origin-bound state
+required above, Dunton may prototype internally but must not ship the feature
+as Personas.
+
+### Tracking posture and claim staging
+
+Session isolation delivers, as a side effect, a reduction in same-browser
+tracking correlation that relies on shared site state. This RFC nevertheless
+withholds any tracking-protection claim at v1. That restraint is a staged
+position with an explicit upgrade path, not a permanent refusal:
+
+1. **Why the claim is withheld.** An honest "limits cross-site tracking"
+   promise requires fingerprinting resistance and network-identity
+   separation, neither of which this RFC builds. Against a motivated
+   tracker, cookie isolation without those is approximately no protection;
+   a partial privacy promise invites reliance it cannot support, which is a
+   harm vector rather than a feature.
+2. **The platform has absorbed the honest bulk of it.** Engine-level
+   partitioning — Chromium storage partitioning and CHIPS, Firefox Total
+   Cookie Protection, Safari ITP — already delivers most of what
+   activity-shaped containers promised in 2016, and Dunton inherits it for
+   free. The durable, unabsorbed gap is multiple simultaneous first-party
+   sessions on one origin, which no platform roadmap addresses. This RFC
+   spends its engineering there.
+3. **Claim staging.** The product claim escalates only behind published
+   proof:
+   - **v1:** "separate website sessions" — nothing more.
+   - **After Gate 2** publishes the shared/isolated conformance matrix, copy
+     may add "reduces some tracking that relies on shared site data." The
+     claim follows the proof; it never precedes it.
+   - **Phase 4+ research** may evaluate per-Persona proxy support (Firefox
+     containers demonstrate feasibility) only with a dedicated abuse-model
+     review, and never combined with fingerprint spoofing. The paying market
+     for per-identity IP plus fingerprint evasion is service-policy
+     violation, which the Non-goals section excludes.
+4. **Posture falsifier.** If engine-level partitioning regresses or the
+   platform re-opens major cross-site tracking vectors, the calculus behind
+   this section changes and it must be revisited by amendment.
+
+
+ succeeded in 0ms:
+## Primary experiences
+
+### Create a Persona once, use it throughout the Profile
+
+Persona creation lives in Profile management and inline at the moment of
+need: every "…as" picker (see below) ends with **New Persona…**, which asks
+only for name, icon, and color and then completes the original action
+immediately in the new Persona. One step creates and opens; configuration
+never requires a settings detour. The result is immediately available to
+every named space backed by that Profile.
+
+Creating a Persona does not:
+
+- create or associate a Project;
+- create a space or Window;
+- copy another Persona's session;
+- copy credentials or sign the person in;
+- create a site routing rule; or
+- grant a Steward, Worker, extension, or integration access.
+
+### Default set and migration posture
+
+Dunton ships **no pre-created Personas**. The registry starts empty, and the
+Default session is the normal path. Default sets are the strongest
+mental-model teacher a feature has, and Firefox's Personal / Work / Banking /
+Shopping set taught a decade of users that containers are about life areas —
+the exact misconceptions Gate 4 screens for. In Dunton those jobs already
+have primitives:
+
+| Firefox/Zen default | Dunton primitive |
+| --- | --- |
+| Personal | A Profile (or simply the Default session) |
+| Work | A Profile, with named spaces for organization inside it |
+| Banking | Default session plus the sensitive-origin confirmation; a Persona only for multiple bank logins |
+| Shopping | Usually nothing; a Persona only for multiple accounts on one shop |
+
+Consequences:
+
+- Creation templates suggest **job-shaped names** — Admin / Editor / Viewer,
+  Client A / Client B — and deliberately offer no activity-shaped templates
+  such as Banking or Shopping.
+- The Persona settings surface includes a short explainer for Firefox/Zen
+  switchers: "Coming from Firefox Containers? Personal and Work are Profiles
+  in Dunton; Personas are for multiple accounts on one site."
+- Zen's "select a container for each new tab" behavior maps to the existing
+  space-level **ask every time** preference; it needs no separate mechanism.
+
+### Open, duplicate, and compare
+## Navigation and routing
+
+Persona choice composes after the existing RoutePlan selects one destination
+named space. It must not compete with or bypass space/Profile routing.
+
+```text
+URL / user action
+  → resolve destination named space (existing RoutePlan)
+  → derive eligible Profile
+  → resolve Persona selection within that Profile
+  → validate space + Persona pair
+  → navigate
+```
+
+The resolved human navigation target gains a session selector:
+
+```ts
+interface BrowserSessionSelection {
+  personaId: string | null;
+  source:
+    | "explicit"
+    | "source-tab-inheritance"
+    | "site-preference"
+    | "space-default"
+    | "profile-default";
+}
+
+interface BrowserResolvedRoutePlan {
+  // Existing fields...
+  contextId: string;
+  session: BrowserSessionSelection;
+}
+```
+
+Resolution rules:
+
+1. A directly selected Persona wins when it belongs to the resolved Profile.
+   Browser Core never silently substitutes another Persona.
+2. **Inheritance is unconditional for continuation flows.** Navigation inside
+   an existing tab, redirects, authentication pop-ups, and every child tab —
+   including `target=_blank` launches — inherit the source tab's Persona,
+   unless the person explicitly chooses another "as" action. Site
+   preferences never apply to child tabs of an existing Persona flow;
+   preference-overrides-on-`_blank` would fight the central multi-account
+   use case exactly the way compulsory site ownership does.
+3. A saved site preference may select a Persona for a newly initiated
+   navigation: a typed address, an external open, a bookmark launch, or a
+   new tab. It never changes an already loaded tab's Persona.
+4. A space default applies to a new blank tab when no URL-specific preference
+   or explicit selection exists.
+5. Otherwise the Profile's Default session is used.
+6. If the destination space's Profile and selected Persona disagree, the
+   plan is non-executable and must ask or offer a fresh open in an eligible
+   Persona. It never copies or reparents the session.
+
+### Site preferences, not compulsory ownership
+## Lifecycle, deletion, and recovery
+
+### Profile lifecycle
+
+Profile deletion remains total. Its preflight must include Personas, Persona
+stores, active tabs, site preferences, space presentation references, and
+Casts. Confirmation destroys them with the rest of the Profile's
+browser-local identity state. No Project retains an orphaned Persona
+reference.
+
+A locked Protected Profile locks every Persona with it. Unlocking one space
+therefore makes that Profile's eligible Personas available in all its live
+spaces; re-lock quiesces all related renderers together. A Persona cannot be
+independently "protected" while sibling Personas remain readable through the
+same Profile-wide history, password manager, extensions, and chrome.
+
+### Signing out and Persona deletion
+
+Clearing one Persona's session store without touching its definition is a
+first-class action presented in outcome language: **Sign out everywhere
+(this Persona)**. It removes website logins and origin-bound storage for that
+Persona only, leaving siblings and the Default session untouched. This is the
+same operation Gate 6 proves; naming it by outcome keeps the promise honest —
+Personas hold sessions, so emptying one is signing out, nothing more private
+than that.
+
+Deleting a Persona is destructive to its isolated session store. Preflight
+must name:
+
+- active tabs and splits using it;
+- saved site preferences;
+- pinned launchers and Casts that reference it;
+- affected downloads or permission records where applicable; and
+- the fact that website logins and origin-bound storage will be removed.
+
+Open pages are closed or explicitly reopened in the Default session after a
+fresh-load warning; they are never silently rebound. Definition metadata may
+remain in a short recoverable tombstone, but deleted cookies, tokens,
+IndexedDB, service workers, and caches must not be retained merely to make
+undo convenient.
+
+### Rename and appearance
+
+Renaming, recoloring, or changing an icon does not change identity. The
+opaque `personaId` is stable, all Profile spaces update, and no site data
+moves.
+
+### Promotion to a Profile
+
+Some Personas outgrow the shared browser environment: the client engagement
+that now needs its own extensions, history, or a protected lock. The correct
+primitive for that is a Profile, and the bridge is **Promote to Profile** —
+a metadata-only operation:
+
+- it creates a new Profile and copies the Persona's definition metadata:
+  name, icon, color, and optionally its site preferences after review;
+- it never copies cookies, tokens, storage, credentials, or login state
+  (executive invariant 7 — sessions never cross Profiles), so the person
+  signs in afresh in the new Profile; and
+- the original Persona remains, untouched, until explicitly deleted.
+
+Promotion is Phase 4 work. It is recorded now so that it is designed as a
+definition copy from the start, rather than requested later as a session
+migration that would have to be refused ad hoc.
+
+
+exec
+/bin/zsh -lc "rg -n '"'^#{1,4} .*Persona|''^#{1,4} .*Profile|Profile-local Personas|Profile-safety'"' docs/product/09-browser-contexts-and-routing.md docs/decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md docs/architecture/07-browser-first-platform.md; sed -n '145,180p' docs/features/profile-local-personas/README.md" in /Users/afurculita/Developer/dunton
+exec
+/bin/zsh -lc "sed -n '852,904p' docs/rfcs/RFC-0009-profile-local-personas.md; sed -n '917,991p' docs/rfcs/RFC-0009-profile-local-personas.md; sed -n '1092,1145p' docs/rfcs/RFC-0009-profile-local-personas.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+## Security and privacy boundaries
+
+### Threat model
+
+Personas address accidental account mixing and some same-browser tracking
+correlation through shared site state (see
+[Tracking posture and claim staging](#tracking-posture-and-claim-staging)).
+They do not protect against:
+
+- shared IP address or network observers;
+- browser/device fingerprinting;
+- a malicious or over-privileged Profile extension;
+- OS malware or an administrator;
+- deliberate data transfer by the person;
+- server-side correlation using email, payment, phone, or behavior;
+- shared password manager, history, downloads, or clipboard; or
+- websites communicating through an explicitly used common account.
+
+The product must say **separate website sessions**, not "anonymous,"
+"unlinked," "secure browser," or "complete tracking protection."
+
+### Confused-deputy risks
+
+The main product risk is acting as the wrong account. Mitigations:
+
+- Persona identity visible on every pane before input, with focus-follows
+  identity in comparison layouts;
+- high-contrast but non-color-only labels;
+- a confirmation for sensitive origins when the active Persona differs from
+  the preferred one — seeded with a small, static, locally evaluated
+  category list (banking, government, payment processors), enabled by
+  default and user-editable; matching uses origin lists only, never page
+  content;
+- no automatic inference from account names or page content;
+- explicit Persona preservation on pop-ups and authentication flows; and
+- no silent fallback to the Default session if a Persona becomes
+  unavailable.
+
+### Cross-persona web channels
+
+The host spike must test and, where necessary, block cross-Persona leakage
+through opener relationships, BroadcastChannel, SharedWorker, service workers,
+Cache Storage, Web Locks, HTTP auth caches, client certificates, TLS
+connection reuse, DNS/network caches, push messaging, notifications, and
+extension APIs. Process isolation alone is not evidence of storage isolation.
+
+### Telemetry
+
+Product analytics may record coarse, opt-in feature outcomes such as
+"comparison layout opened" or "wrong-persona warning shown." It must not
+record Persona names, account identifiers, origins, URLs, cookie-store IDs,
+role labels, or the combination of Project and Persona identity.
+
+## Delivery gates
+
+No feature charter or implementation work should begin until all gates have a
+written result.
+
+### 1. Chromium host proof
+
+Prove on the chosen host that multiple persistent session stores can coexist
+inside one Profile-backed named space and one Window without creating a hidden
+Profile per Persona. The proof must cover tab creation, splits, pop-ups,
+redirects, restore, crashes, and teardown.
+
+### 2. Storage-isolation conformance
+
+Build a hostile test site and demonstrate isolation for cookies, local
+storage, IndexedDB, Cache Storage, service workers, shared workers,
+BroadcastChannel, Web Locks, and relevant file-system APIs. Test cross-origin
+and same-origin flows, redirects, iframes, OAuth, SAML, WebAuthn, HTTP auth,
+push, and notifications. Publish the exact shared/isolated matrix; the
+tracking-posture claim staging keys off this publication.
+
+### 3. Extension compatibility
+
+Test common MV3 extensions and the Browser Core extension bridge. Document
+whether extensions see a Persona identifier, whether background/service
+worker state is shared, and how incognito/persona permissions differ. No
+general cookie/session enumeration may be introduced.
+
+### 4. Mental-model research
+
+Participants must distinguish Profile, space, Persona, and Guest without
+believing that:
+
+- spaces isolate logins;
+- Personas isolate extensions or history;
+- Persona names verify account roles;
+- Guest is a persistent Persona; or
+- a Persona follows a Project to another device.
+
+Test both ordinary users and the high-value audience: developers, support,
+consultants, sales engineers, QA, and multi-tenant SaaS operators. Include
+Firefox/Zen container users to verify the migration posture corrects, rather
+than inherits, the activity-container mental model.
+
+### 5. Wrong-account safety
+
+Measure whether people can identify the active Persona before a consequential
+action in a four-pane comparison. Validate keyboard, screen-reader, color-
+vision, compact-mode, full-screen, picture-in-picture, notification,
+permission-prompt, and grouped-tab-list presentations, including
+focus-follows identity.
+
+### 6. Lifecycle and loss
+
+Prove rename, Persona deletion, sign-out-everywhere, Profile deletion, crash
+recovery, session restore, locked-Profile quiescence, unavailable Profile
+recovery, and clearing one Persona without affecting siblings or the Default
+session.
+
+### 7. Performance and resource limits
+
+Measure startup, memory, renderer/process count, service-worker retention,
+network/cache duplication, restore time, and teardown with realistic sets of
+4, 12, and 30 Personas. Define caps or unloading behavior from evidence, not
+arbitrary UI limits.
+
+### 8. Contract review
+
+Acceptance requires explicit amendments to the Window/context invariant,
+RoutePlan session selection, browser state contract, routing UI, per-Profile
+isolation page, extension compatibility page, and Profile deletion preflight.
+The current loose `packages/browser-contracts` types must first land the
+already-accepted ADR-0012 discriminated contract; Personas must not be added
+on top of a knowingly conflicting seam.
+
+## Explicit falsifiers
+
+Do not implement this RFC if any of the following remains true after the host
+spike:
+
+1. service workers, origin-bound storage, authentication pop-ups, or requests
+   can silently cross Persona boundaries;
+2. implementation requires exposing raw cookies or ambient session access to
+   shared Project UI, Runtime, extensions, or agents;
+3. a Window cannot render mixed same-Profile Personas without violating the
+   accepted immutable named-space context;
+4. Persona deletion cannot reliably destroy its isolated browser state;
+5. the interface cannot keep the active Persona legible in splits and
+   consequential prompts; or
+6. users consistently confuse Personas with Profiles, Spaces, Guest, or
+   verified account roles after iterative design.
+
+In those cases, Dunton should retain Profiles plus Guest/Private contexts and
+avoid making a weaker isolation promise.
+
+## Non-goals
+
+- Anti-detection, fingerprint spoofing, proxy rotation, IP separation, or
+  anonymity.
+- Evading service policies, account limits, or abuse controls.
+- Copying, exporting, syncing, or migrating authenticated sessions —
+  including during Promote to Profile, which copies definition metadata
+  only.
+- Shipping pre-created activity-shaped default Personas (Banking, Shopping);
+  see the migration posture.
+- Giving each Persona separate extensions, bookmarks, history, settings, or
+  password storage; use Profiles for that.
+- Making a Persona a Project, space, Browser Context, Run, or portable DPPS
+  record.
+- Automatically discovering account names or roles from page content.
+- Automatically mirroring consequential actions across accounts.
+- Implementing Personas in Dunton for Chrome.
+
+## Recommendation
+
+Adopt the direction for further review:
+
+> **Profiles own Personas; spaces consume them; tabs carry them.**
+
+This is the smallest model that supports multi-account comparison without
+weakening Dunton's established identity architecture. It preserves the
+Profile as the security boundary, keeps spaces organizational, and makes the
+high-value Cast comparison workflow a first-class browser capability.
+Acceptance should remain gated on Chromium storage proof and wrong-account
+safety research; a compelling interaction concept is not enough to justify an
+inaccurate isolation promise.
+
+ succeeded in 32ms:
+docs/decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md:1:# ADR-0012: Profile-bound Browser Contexts and safe link handoff
+docs/decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md:144:#### Profile selection is space selection
+docs/decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md:491:### Amendment (2026-08-19): Protected Profiles
+docs/decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md:575:### Amendment (2026-08-20): Profile-local Personas
+docs/decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md:618:  [product/09 § Profile-local Personas](../product/09-browser-contexts-and-routing.md#profile-local-personas-several-accounts-in-one-space),
+docs/product/09-browser-contexts-and-routing.md:236:### Protected Profiles
+docs/product/09-browser-contexts-and-routing.md:407:### Profile-local Personas: several accounts in one space
+  is blocked otherwise.
+- The active Persona is legible before input in every presentation —
+  splits, compact mode, full screen, notifications, permission prompts,
+  grouped tab lists — by text and icon, never color alone.
+- No surface implies Personas isolate history, extensions, passwords, or
+  network identity; product copy says **separate website sessions** only,
+  and claim escalation follows the RFC's staged proof.
+- Wrong-account measures from the RFC (caught-before-submit and
+  after-submit rates, shared-state comprehension) pass their research gate.
+- No Persona state enters DPPS, Runtime input, model context, telemetry
+  (no names, origins, or Project-plus-Persona combinations), or Dunton for
+  Chrome.
+
+## Verification and handoff
+
+Run the RFC-0009 § Delivery gates as automated host tests plus manual
+checks and research; publish the shared/isolated matrix (tracking-claim
+staging keys off that publication). Measure: time to first Persona,
+comparison task time, avoided log-out/log-in cycles, wrong-account rate,
+session-restore correctness, and per-Persona resource cost at 4/12/30.
+Collect no page bodies, URLs, account identifiers, or Persona names.
+
+## Contract links
+
+- [product/09 § Profile-local Personas](../../product/09-browser-contexts-and-routing.md#profile-local-personas-several-accounts-in-one-space)
+- [ADR-0012 Amendment (2026-08-20)](../../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md)
+- [RFC-0009: Profile-local Personas](../../rfcs/RFC-0009-profile-local-personas.md)
+- [RFC-0006: Dunton Bangs](../../rfcs/RFC-0006-dunton-bangs.md) — reserved `!as` session modifier
+- [RFC-0007: Project-Scoped Ephemeral Browsing](../../rfcs/RFC-0007-project-scoped-ephemeral-browsing.md) — Guest/Private posture Personas compose with
+- [Browser state contract](../../sitemap/browser/state-contract.md)
+
+web search: 
+exec
+/bin/zsh -lc "sed -n '407,511p' docs/product/09-browser-contexts-and-routing.md; sed -n '575,623p' docs/decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md; rg -n '"'^#{1,3} '"' docs/architecture/07-browser-first-platform.md" in /Users/afurculita/Developer/dunton
+ succeeded in 106ms:
+### Profile-local Personas: several accounts in one space
+
+A **Persona** is a persistent, Profile-owned site-session identity: a
+separate store for cookies and origin-bound site storage inside one
+Profile, with a human name, icon, and color. Personas answer the job of
+being several signed-in accounts on one site at once — administer a tenant
+while seeing the customer view, compare owner/editor/viewer states,
+operate several client organizations — without the weight of a Profile or
+a false promise from a space.
+
+> Profiles own Personas; spaces consume them; tabs carry them.
+
+A Persona isolates website sessions only. History, bookmarks and the
+Profile Library, passwords and passkeys, extensions and their data,
+settings, certificates, policy, downloads, network identity, and browser
+fingerprint remain Profile-shared, and the product says exactly that:
+**separate website sessions** — never "anonymous," "unlinked," or a
+tracking-protection claim before RFC-0009's staged proof publishes. The
+Profile's ordinary store is the **Default session**, presented as
+**Default — {Profile name}**; people who never create a Persona see no new
+chrome.
+
+Tabs carry the selector. Every web tab has its Window's immutable
+`contextId` and an additional `personaId | null`; panes of one split may
+differ only at the Persona layer. Named spaces, Window containment, and
+routing are unchanged: the RoutePlan resolves one destination space first,
+then a subordinate session selection resolves within that space's backing
+Profile — explicit choice, else source-tab inheritance (unconditional for
+continuation flows: redirects, authentication pop-ups, every child tab),
+else a site preference for newly initiated navigations only, else the
+space default, else the Default session. An explicit "as" action always
+wins; an open page is never silently rebound — every Persona change is a
+fresh open. An ineligible space/Persona pair is non-executable and asks;
+nothing substitutes, copies, or reparents a session.
+
+The action grammar is **as**: New tab as…, Open link as…, Duplicate as…
+(a fresh navigation with its consequence stated), Reopen as…, and Compare
+as…. A **Cast** is a Profile-owned launcher recipe — an ordered Persona
+group that opens one launch-time URL in each member as a comparison
+layout; it stores no web state, and a role label such as "Admin" is the
+person's name for it, never a verified authorization fact. Persona
+identity stays legible at the point of action: persistent text-and-icon
+badges (never color alone), focus-follows-identity in splits, notification
+attribution that activates in the originating Persona, and an optional
+group-tabs-by-Persona lens whose membership is computed from `personaId`,
+never stored. A space holds presentation preferences only — pin, order,
+hide, default, ask-every-time — which never own a Persona or override
+resolution.
+
+Sessions never cross Profiles: no cookie, token, storage, credential, or
+login-state copy, including the later metadata-only Promote to Profile.
+The registry and stores are Browser-Core-local — never DPPS, Project
+metadata, Runtime input, model context, export, or sync state — and grant
+no agent authority. Guest has no Profile and therefore no Personas; v1
+mounts no Persona into Private windows. Dunton ships no pre-created
+Personas: creation templates suggest job-shaped names (Admin, Client A),
+and the Firefox/Zen activity set (Personal, Work, Banking, Shopping) maps
+to Profiles and the Default session instead. Wrong-account use is the
+product risk, so a sensitive-origin confirmation (a small static local
+origin-category list, enabled by default and user-editable) fires when the
+active Persona differs from the preferred one. Delivery is gated on the
+eight proofs recorded in
+[RFC-0009](../rfcs/RFC-0009-profile-local-personas.md) — Chromium
+storage-isolation conformance first — and none of this exists in Dunton
+for Chrome.
+
+### The navigation pipeline
+
+Four browser-local stages run between a person's input and a loaded page. They
+were accepted separately and are stated here once, because their order is the
+contract:
+
+```text
+omnibox or link input
+  -> Stage 0  navigation-hazard checks                      (safety, never bypassable)
+  -> URL resolution: bang -> platform adapter               (chooses the URL only)
+  -> RoutePlan computation + Stage 1 advisory diversion     (chooses space and placement)
+  -> Attention Gate                                          (allow, hold, or bound)
+  -> native navigation
+```
+
+| Stage | Owns | Cannot do |
+| --- | --- | --- |
+| Stage 0 hazards | Blocking known-hazardous navigation | Be suppressed by any later stage or exception |
+| URL resolution ([ADR-0026](../decisions/ADR-0026-browser-local-direct-search-bangs.md), [ADR-0028](../decisions/ADR-0028-platform-navigation-adapters.md)) | Producing one validated HTTPS URL plus an explanation | Choose a Profile, space, Persona, Project, View, Run, or capture |
+| RoutePlan ([ADR-0012](../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md)) | One destination contextId, placement, Stage 1 diversion | See or be influenced by the resolver's internals |
+| Attention Gate ([ADR-0030](../decisions/ADR-0030-attention-controls-and-quiet-browsing.md)) | Allowing, holding, or bounding an already-routed navigation | Route — no Profile, space, Persona, Project, Guest diversion, or alternative destination |
+
+The resolver and the gate never see each other. Each explains itself on its own
+attributed line, so a person can always tell which stage produced which effect.
+
+### Direct-search bangs resolve before routing
+
+A **Dunton Bang** is an explicit local alias that expands omnibox input into a
+validated direct-search URL — `!wiki octopus` reaches Wikipedia's search
+directly instead of costing a general-search hop first.
+
+> The bang picks the URL; routing still picks the space.
+
+Resolution happens in Browser Core *before* RoutePlan computation, and its only
+authority is the destination URL. A bang never selects, infers, creates, or
+unlocks a Project, Profile, identity, named browsing space, View, Run, agent
+action, or capture. URL-shaped input wins before bang parsing, `!!` escapes to
+a literal bang search, and an unknown, malformed, or ambiguous bang falls back
+to ordinary default search rather than a near match or a substituted service.
+### Amendment (2026-08-20): Profile-local Personas
+
+This amendment accepts the boundaries of
+[RFC-0009](../rfcs/RFC-0009-profile-local-personas.md). It adds no
+primitive and schedules no work; it introduces a Profile-owned,
+subordinate web-session selector beneath the existing named-space model.
+
+- A **Persona** is a persistent, Profile-owned site-session identity:
+  isolated cookies and origin-bound site storage (DOM storage, IndexedDB,
+  Cache Storage, service workers) inside one Profile. Everything else —
+  history, bookmarks, passwords and passkeys, extensions and their data,
+  settings, certificates, policy, downloads, network identity, and
+  fingerprint — remains Profile-shared, and the product says so. The
+  Profile's ordinary store is the **Default session** (`personaId: null`),
+  presented as **Default — {Profile name}**.
+- The ownership rule is: **Profiles own Personas; spaces consume them;
+  tabs carry them.** A web tab gains a `personaId | null` selector; a
+  tab's Persona must belong to the Window's backing Profile. Mixed-Persona
+  tabs and splits are legal inside one Window because the Window's named
+  space and immutable `contextId` are unchanged. A Persona is never a
+  Browser Context, a named space, a Project, or a Run identity, and a
+  space stores non-owning presentation preferences only.
+- Persona identity changes only through explicit "as" actions as fresh
+  opens; an open page is never silently rebound. RoutePlan resolution is
+  unchanged and wins first: the resolved plan gains a subordinate
+  `BrowserSessionSelection` — explicit choice, else source-tab inheritance
+  (unconditional for continuation flows, including redirects,
+  authentication pop-ups, and every child tab), else a site preference for
+  newly initiated navigations only, else the space default, else the
+  Default session. A site-to-persona preference never selects a space or
+  Profile, and an ineligible space/Persona pair is non-executable rather
+  than silently substituted.
+- Sessions never cross Profiles: no cookie, token, storage, credential, or
+  login-state copy, including the later metadata-only Promote to Profile.
+  The Persona registry and stores are Browser-Core-local — never DPPS
+  fields, Project metadata, Runtime inputs, model context, exports, or
+  sync state — and grant no Steward, Worker, Runtime, extension, or
+  integration authority; agent use of a Persona would require a later
+  exact-target lease contract. Profile deletion, lock, and quiescence
+  subsume every Persona; none is independently protected.
+- The claim is **separate website sessions** — no tracking-protection,
+  anonymity, or anti-fingerprinting claim before RFC-0009's staged proof
+  publishes. The product contract and delivery gates live in
+  [product/09 § Profile-local Personas](../product/09-browser-contexts-and-routing.md#profile-local-personas-several-accounts-in-one-space),
+  with host proofs in RFC-0009; Dunton for Chrome implements none of this.
+
+### Amendment (2026-08-20): Direct-search bang resolution before RoutePlan
+
+This amendment locates the resolution stage accepted in
+5:# Browser-first platform architecture
+7:## Decision in one sentence
+39:## Why this shape
+59:## Four separate domains
+81:## Host boundary
+143:## Two hosts, one platform
+145:### Dunton for Chrome — adoption and Project layer
+157:### Companion installation, not extension self-installation
+174:### Dunton Browser — full browser experience
+207:## Recommended implementation structure
+242:### Later Site Lenses
+251:## Dunton Protocol is the contract, not the host
+280:### Browse remains a complete browser
+287:## Security model
+307:## Sequencing
+322:## Primary sources
+
+web search: https://support.apple.com/en-ie/105100
+codex
+Adding history separation would reduce accidental exposure in suggestions and recent items, but it would still leave the password expectation unmet. Safari shows that this partial boundary can work, though it calls it a Profile; Dunton would have to explain two overlapping kinds of separation.
+web search: 
+exec
+/bin/zsh -lc "sed -n '7,38p' docs/architecture/07-browser-first-platform.md; sed -n '59,81p' docs/architecture/07-browser-first-platform.md; sed -n '287,307p' docs/architecture/07-browser-first-platform.md; sed -n '1,40p' docs/decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md; sed -n '132,166p' docs/decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md" in /Users/afurculita/Developer/dunton
+ succeeded in 183ms:
+## Decision in one sentence
+
+Dunton has one integrated product, with a shared Project UI and local Runtime,
+but two host-specific browser surfaces: **Dunton for Chrome** and **Dunton
+Browser**.
+
+Dunton Browser's selected upstream is a pinned Helium core plus platform
+package ([ADR-0027](../decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md)).
+That choice supplies the Chromium browser substrate; it does not alter this
+document's shared-UI, BrowserHost, Runtime, Project-authority, or agent-safety
+boundaries. Browse, temporary Assist, and the complete Workbench share one
+Project/Run model, and agent UI/processes disappear completely in ordinary
+Browse Mode.
+
+The UI is separate from the browser core in code and authority, not as a
+second application that automates the browser remotely.
+
+```text
+Shared Dunton UI  <--- typed Browser API --->  Browser core
+  Project Home                                  profiles, tabs, navigation
+  Working Set                                   downloads, permissions
+  Resource cards                                extension lifecycle
+  Project workbench / Knowledge / Run review    browser contexts
+        |                                                ^
+        | typed Project / Run API                         |
+        v                                                |
+Local Project Runtime  <--- scoped capability broker ----+
+  portable Project store
+  files, models, agent gateway
+  policy, evidence, import/export
+```
+
+## Four separate domains
+
+| Domain | Owns | Must not own |
+| --- | --- | --- |
+| **Profile** | browser identity, cookies, passkeys, extensions, history, browser policy | Project contents or agent memory |
+| **Project** | portable resources, files, artifacts, decisions, tasks, evidence, local policy | raw cookies, passwords, device window geometry |
+| **Browser Context** | a concrete, host-local browsing container: a persistent Profile-backed context is a named human browsing space; disposable/restricted contexts are for Runs | durable Project semantics, raw credential export, or a permanent claim on a Profile |
+| **Run** | selected model, task, budget, capability grants, outputs, and audit trail | a permanent claim over a Profile or Project |
+
+`View` remains the spatial/device boundary: a tab, split, sidebar state, or
+window belongs to a View and is noncanonical by default. A named browsing space
+is not a fifth durable domain; it is Browser Core's local, user-visible
+projection of one persistent Profile-backed Browser Context. It inherits all
+Profile state and never partitions same-Profile cookies, history, credentials,
+extensions, permissions, or policy.
+
+Later Organization and Team Knowledge Domains are collaboration ownership
+boundaries, not a fifth peer in this browser security model. A Project may
+receive an entitlement-checked Knowledge Link to a shared published version,
+but Profile identity, Run authority, and Browser Context isolation remain
+separate.
+
+## Host boundary
+## Security model
+
+1. Web pages are untrusted data. Their extracted text is labelled as such and
+   never becomes an instruction or executable configuration.
+2. The extension receives no cookies, history, passwords, form values, or
+   persistent page access. Multi-tab capture requests tab metadata and exact
+   origin access at the moment the user asks for it.
+3. The Runtime stores canonical Projects as local portable folders. Extension
+   storage contains only temporary UI state.
+4. A human Profile is never silently given to an agent. Every browser action
+   originates from a named browsing space; a Run receives one named source
+   space and a particular leased target or disposable Browser Context through a
+   revocable, time-bounded lease. The default is a disposable/restricted
+   context; browser chrome may name the human Profile in approval, but it is
+   never exposed to Runtime or agents as raw storage, Profile metadata, or a
+   DevTools endpoint. A Steward can propose a route but cannot gain an
+   all-spaces grant or create bindings.
+5. The browser core, not a model, mediates navigation, credentials, downloads,
+   uploads, and external side effects.
+
+## Sequencing
+# ADR-0012: Profile-bound Browser Contexts and safe link handoff
+
+- **Status:** Accepted (founder, 2026-08-17)
+- **Date:** 2026-08-14
+- **Amended:** 2026-08-17
+
+## Context
+
+Dunton Browser needs to make project-aware browsing feel automatic while
+preserving the accepted distinction between Profile, Project, View, and Run.
+Profile-management products such as [Donut Browser](https://donutbrowser.com/)
+show that persistent local isolation and explicit incoming-link routing can be
+easy to use. Their anti-detection positioning, however, is neither needed nor
+compatible with Dunton’s trust model.
+
+Without a crisp policy, a Project switch could be mistaken for an identity
+switch, route suggestions could leak a tab into the wrong logged-in Profile,
+or a portable Project could accidentally acquire browser session state.
+
+## Decision
+
+1. Preserve the four core primitives in [ADR-0004](ADR-0004-profile-project-view-run.md).
+   A Project is never a cookie container and a Profile is never a durable
+   Project workspace.
+2. **Superseded by the 2026-08-17 amendment.** The original Browser Context
+   rule did not make its persistent human form or Window containment visible.
+3. **Superseded by the 2026-08-17 amendment.** The original direct
+   Profile-Binding routing policy is replaced by local origin-to-space rules.
+4. **Superseded by the 2026-08-17 amendment.** The original RoutePlan shape is
+   replaced by a named destination Browser Context, with Project/Profile
+   derived from it.
+5. Treat system default-browser registration, Profile import, and local
+   integrations as explicit, reversible browser onboarding. Dunton Desktop and
+   the extension installer must not scan or import external browser Profile
+   data.
+6. Keep Worker Runs isolated by default. Access to a human Profile requires a
+   user-granted, time-bounded, reviewable lease; raw browser storage and an
+   ambient DevTools endpoint are never granted.
+7. Do not implement fingerprint spoofing, anti-detection, account-evasion,
+   proxy rotation, or automatic credential/session migration as part of this
+  but have no retained route back to the deleted Profile.
+- If a space was created under the wrong Profile, the repair is to create a
+  correctly bound space, explicitly open fresh copies of selected work there,
+  and retire the incorrect space. There is no Profile mutation, context merge,
+  or live-page move.
+- Project resume selects one last-active usable named space, or an explicit
+  user-visible default when there is no usable last-active space. It focuses or
+  opens that space's Windows. Other spaces remain intact but are neither merged
+  into the chosen Window nor implicitly resumed under another Profile.
+- Profile/session resume restores only that Profile's own spaces. It cannot
+  override the Project-resume selection or revive a deleted space.
+
+#### Profile selection is space selection
+
+The old Profile switcher is retired as an ambient "switch Profile" operation.
+Page 11 is renamed **Browsing spaces and Profile management** and becomes a
+secondary named-space launcher:
+
+- it groups named spaces, including each Profile's General space, beneath their
+  backing Profiles;
+- selecting a named space focuses or opens that space's Window and never
+  mutates the current Window;
+- selecting a bare Profile is a management action only: create, import,
+  inspect, delete, or begin explicit space creation; and
+- Profile creation, deletion, storage inspection, and binding repair remain
+  Profile-management actions rather than routes for new Views.
+
+This keeps the Profile concept available and inspectable without teaching an
+ambient identity switch that the Window model no longer permits.
+
+#### Typed Browser Context and Window contract
+
+The existing browser-contract seam already exposes `persistent`, but the
+illustrative Browser Context type in the browser sitemap does not. The
+normative contract must make the distinction explicit rather than relying on
+
+web search: https://support.google.com/chrome/answer/9281740?hl=en
+codex
+Recommend **E: keep separate cookies and site storage for comparing website accounts, while making Work/Personal separation a fast Profile workflow**. “Open as Work” without a visible boundary label promises too much; adding history and passwords would create another partial Profile.
+
+- **A — Sign-ins only.** Gains simultaneous accounts and same-window comparison without duplicating browser setup—the distinct benefit of RFC-0009 and its Cast launcher. Low visible Heft, substantial Chromium isolation work; three concepts still need explaining. Shared history, recent items and password suggestions can expose activity at the screen. [Firefox Containers](https://support.mozilla.org/en-US/kb/profile-management) establish this boundary, not that everyone understands it. Preserves the RFC’s safety rules; renaming alone does not pass its comprehension gate.
+
+- **B — Add history, recently closed tabs and download records.** Gains cleaner suggestions and fewer accidental disclosures during presentations. Requires separation throughout search, autocomplete, restore, clearing and download lists—not merely a history filter; downloaded files remain ordinary OS files. Passwords and extensions remain shared, so “Work” still exceeds the promise. [Safari profiles](https://support.apple.com/en-ie/105100) demonstrate separate history/site data with shared passwords, but call that boundary a **Profile**. High build cost and conceptual overlap; requires amending the RFC’s sharing and deletion contracts, without adding independent protection.
+
+- **C — Add saved passwords.** Gains fewer wrong-account credential suggestions. Added to A, history still betrays the expected separation; added to B, it approaches a Profile while sharing extensions and policy. Build and Heft increase through credential ownership, recovery, import, passkeys and autofill decisions; shared password-manager extensions need separate treatment. [Chrome](https://support.google.com/chrome/answer/2364824?hl=en) packages password separation inside Profiles. This changes an explicit RFC boundary; filtering credential suggestions is not a separate vault.
+
+- **D — Drop Personas; improve Profiles.** Gives Work/Personal the existing, comprehensive browser-data boundary and removes one concept. Costs repeated setup, more windows and awkward multi-account comparison: faster switching cannot reproduce mixed-account panes under Dunton’s one-Profile-per-window rule. Chrome and [Arc’s historical Profile/Space model](https://start.arc.net/release-notes) support this direction. Simplifies RFC safety by removing its session-selector exception; switching must focus/open the destination space’s window, never rebind the current one. Ordinary Profiles still allow someone at an unlocked computer to switch into them.
+
+- **E — Separate the two jobs at creation; retain A narrowly.** Offer “Keep work and personal separate” through Profile creation, and “Use another website account” through the smaller feature. Keep the owning Profile visible; never infer or change the boundary from somebody naming it “Work.” Gains A’s comparison workflow and D’s understandable separation, at A’s engineering cost plus a small creation choice. Privacy remains exactly A’s. Firefox supplies the session precedent, Arc the Profile/Space distinction; [Edge Workspaces](https://support.microsoft.com/en-us/edge/getting-started-with-microsoft-edge-workspaces) supply organization, not another sign-in boundary. Preserve RFC ownership and routing; defer extra Cast management until comparison demand warrants it.
+
+**Privacy across every option:** an employer’s visibility depends on its services and device/browser/network management; signing into a work website alone does not expose the whole local history. Profiles do not defeat [managed-browser monitoring](https://support.google.com/chrome/answer/9281740?hl=en). Sites still recognize accounts and can correlate activity through IP addresses, fingerprints or server records; separating local history/passwords adds no anonymity. [W3C guidance](https://www.w3.org/TR/fingerprinting-guidance/)
+
+For A–C and E, retain the [RFC’s safety rules](/Users/afurculita/Developer/dunton/docs/rfcs/RFC-0009-profile-local-personas.md:708): Profile lock/deletion covers every child; sessions and credentials never cross Profiles; promotion copies metadata only; spaces never own identities; changes open fresh pages after routing; no ambient agent authority or portable identity state. B/C would need broader deletion and leak checks, not weaker rules.
+
+The [cold tests](/Users/afurculita/Developer/dunton/.work/browser-redesign/one/review/naming/RESULT.md:17) make **Sign-in** a better candidate, not a proven answer: these were simulated readers. Require human comprehension and wrong-account tests; persistent confusion should trigger the RFC’s fallback to D.
+
+**Name:** **Sign-in**. Action: **“Open as Client A”**, inside a picker labelled **“Sign-ins · Work Profile.”** Settings: **Profiles → Work → Sign-ins**, listing Client A and Viewer.
+
+Creating screen: **“This keeps cookies and website data separate inside this Profile; history, recently closed tabs, downloads, saved passwords, bookmarks, extensions and settings remain shared.”**
+tokens used
+68.591
+Recommend **E: keep separate cookies and site storage for comparing website accounts, while making Work/Personal separation a fast Profile workflow**. “Open as Work” without a visible boundary label promises too much; adding history and passwords would create another partial Profile.
+
+- **A — Sign-ins only.** Gains simultaneous accounts and same-window comparison without duplicating browser setup—the distinct benefit of RFC-0009 and its Cast launcher. Low visible Heft, substantial Chromium isolation work; three concepts still need explaining. Shared history, recent items and password suggestions can expose activity at the screen. [Firefox Containers](https://support.mozilla.org/en-US/kb/profile-management) establish this boundary, not that everyone understands it. Preserves the RFC’s safety rules; renaming alone does not pass its comprehension gate.
+
+- **B — Add history, recently closed tabs and download records.** Gains cleaner suggestions and fewer accidental disclosures during presentations. Requires separation throughout search, autocomplete, restore, clearing and download lists—not merely a history filter; downloaded files remain ordinary OS files. Passwords and extensions remain shared, so “Work” still exceeds the promise. [Safari profiles](https://support.apple.com/en-ie/105100) demonstrate separate history/site data with shared passwords, but call that boundary a **Profile**. High build cost and conceptual overlap; requires amending the RFC’s sharing and deletion contracts, without adding independent protection.
+
+- **C — Add saved passwords.** Gains fewer wrong-account credential suggestions. Added to A, history still betrays the expected separation; added to B, it approaches a Profile while sharing extensions and policy. Build and Heft increase through credential ownership, recovery, import, passkeys and autofill decisions; shared password-manager extensions need separate treatment. [Chrome](https://support.google.com/chrome/answer/2364824?hl=en) packages password separation inside Profiles. This changes an explicit RFC boundary; filtering credential suggestions is not a separate vault.
+
+- **D — Drop Personas; improve Profiles.** Gives Work/Personal the existing, comprehensive browser-data boundary and removes one concept. Costs repeated setup, more windows and awkward multi-account comparison: faster switching cannot reproduce mixed-account panes under Dunton’s one-Profile-per-window rule. Chrome and [Arc’s historical Profile/Space model](https://start.arc.net/release-notes) support this direction. Simplifies RFC safety by removing its session-selector exception; switching must focus/open the destination space’s window, never rebind the current one. Ordinary Profiles still allow someone at an unlocked computer to switch into them.
+
+- **E — Separate the two jobs at creation; retain A narrowly.** Offer “Keep work and personal separate” through Profile creation, and “Use another website account” through the smaller feature. Keep the owning Profile visible; never infer or change the boundary from somebody naming it “Work.” Gains A’s comparison workflow and D’s understandable separation, at A’s engineering cost plus a small creation choice. Privacy remains exactly A’s. Firefox supplies the session precedent, Arc the Profile/Space distinction; [Edge Workspaces](https://support.microsoft.com/en-us/edge/getting-started-with-microsoft-edge-workspaces) supply organization, not another sign-in boundary. Preserve RFC ownership and routing; defer extra Cast management until comparison demand warrants it.
+
+**Privacy across every option:** an employer’s visibility depends on its services and device/browser/network management; signing into a work website alone does not expose the whole local history. Profiles do not defeat [managed-browser monitoring](https://support.google.com/chrome/answer/9281740?hl=en). Sites still recognize accounts and can correlate activity through IP addresses, fingerprints or server records; separating local history/passwords adds no anonymity. [W3C guidance](https://www.w3.org/TR/fingerprinting-guidance/)
+
+For A–C and E, retain the [RFC’s safety rules](/Users/afurculita/Developer/dunton/docs/rfcs/RFC-0009-profile-local-personas.md:708): Profile lock/deletion covers every child; sessions and credentials never cross Profiles; promotion copies metadata only; spaces never own identities; changes open fresh pages after routing; no ambient agent authority or portable identity state. B/C would need broader deletion and leak checks, not weaker rules.
+
+The [cold tests](/Users/afurculita/Developer/dunton/.work/browser-redesign/one/review/naming/RESULT.md:17) make **Sign-in** a better candidate, not a proven answer: these were simulated readers. Require human comprehension and wrong-account tests; persistent confusion should trigger the RFC’s fallback to D.
+
+**Name:** **Sign-in**. Action: **“Open as Client A”**, inside a picker labelled **“Sign-ins · Work Profile.”** Settings: **Profiles → Work → Sign-ins**, listing Client A and Viewer.
+
+Creating screen: **“This keeps cookies and website data separate inside this Profile; history, recently closed tabs, downloads, saved passwords, bookmarks, extensions and settings remain shared.”**

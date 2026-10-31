@@ -70,9 +70,8 @@
   .bound .sep { flex: 1; }
   .bound .id { display: inline-flex; align-items: center; gap: 6px; }
 
-  /* Datum rule: chain ticks with an accent origin meridian. Closes the context zone. */
-  .datum { position: relative; height: 1px; margin: 0 16px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 10px); }
-  .datum::before { content: ''; position: absolute; left: 0; top: -3px; width: 1px; height: 7px; background: var(--dn-accent); }
+  /* A plain line that closes the context zone. */
+  .ctx-edge { height: 1px; margin: 0 16px; }
 
   .list { flex: 1; min-height: 0; overflow: auto; padding: 8px 8px 6px; }
   .grp { margin: 6px 8px 4px; display: flex; align-items: baseline; gap: 8px; font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
@@ -195,7 +194,7 @@
       <span class="lane-key"><kbd>Tab</kbd> lane</span>
     </div>
     <div class="bound" id="bound" aria-live="polite"></div>
-    <div class="datum" aria-hidden="true"></div>
+    <div class="ctx-edge" aria-hidden="true"></div>
     <div class="list" id="list" role="listbox" aria-label="Results"></div>
     <div class="foot" id="foot"></div>
   </section>

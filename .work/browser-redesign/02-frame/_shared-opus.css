@@ -1,6 +1,6 @@
 /* 02 · Browser frame · Opus variants D, E, F — shared pieces. Load after ../kit/dunton.css.
    Survey language for chrome: contour paper = things Dunton owns (Project, Threads); hatching = Run territory
-   (on survey sheets hatching marks a restricted area); the datum rule closes the chrome and carries progress. */
+   (on survey sheets hatching marks a restricted area); a plain line closes the chrome and carries progress. */
 
 :root {
   --o-contour-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='84' fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M0 12C40 2 80 22 120 12M0 34C30 42 90 26 120 34M0 55C45 47 75 63 120 55M0 74C35 80 85 68 120 74'/%3E%3Cpath d='M40 0v84M100 0v84' stroke-dasharray='1 5'/%3E%3C/svg%3E");
@@ -22,13 +22,10 @@
 /* Paper layer for small surfaces (tabs, rows) that already use ::before/::after for their own shape. */
 .o-paper { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--o-contour-ink, var(--dn-contour-ink)); -webkit-mask: var(--o-contour-tile) 0 0 / 120px 84px repeat; mask: var(--o-contour-tile) 0 0 / 120px 84px repeat; }
 
-/* Datum rule: chain ticks with an accent origin meridian. Its measured span is page-load progress (the traverse). */
-.o-datum { position: relative; height: 7px; flex: none; background:
-  linear-gradient(var(--border-strong), var(--border-strong)) left bottom / 100% 1px no-repeat,
-  repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 12px) left bottom / 100% 4px no-repeat; }
-.o-datum::before { content: ''; position: absolute; left: var(--o-origin, 14px); bottom: 0; width: 2px; height: 9px; background: var(--dn-accent); border-radius: 1px; }
-.o-datum::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--o-load, 0) * 100%); background: var(--dn-accent); opacity: var(--o-load-on, 0); transition: width var(--dn-duration-peak) var(--ease-needle), opacity var(--duration-slow); }
-.o-datum.is-loading { --o-load: 1; --o-load-on: 1; }
+/* Chrome edge: one plain 1 px line. While a page loads, an accent bar runs along it. */
+.o-edge { position: relative; height: 1px; flex: none; } /* no line at rest (founder 2026-10-31): only the load bar shows */
+.o-edge::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--o-load, 0) * 100%); background: var(--dn-accent); opacity: var(--o-load-on, 0); transition: width var(--dn-duration-peak) var(--ease-needle), opacity var(--duration-slow); }
+.o-edge.is-loading { --o-load: 1; --o-load-on: 1; }
 
 /* Profile mark: shape + letter + tint. Shape and letter carry identity in greyscale; tint only reinforces. */
 .o-mark { --s: 20px; position: relative; display: inline-grid; place-items: center; width: var(--s); height: var(--s); flex: none; vertical-align: middle; }

@@ -79,10 +79,8 @@
   .plate.down { background: var(--dn-zone-review-ground); color: var(--dn-zone-review-ink); margin: 0 0 8px; }
   .plate.down .btn { color: var(--dn-zone-review-ink); border-color: var(--dn-zone-review-hair); background: transparent; }
 
-  /* Datum rule: chain-tick divider closing the masthead, opening on the accent origin meridian */
-  .datum { position: relative; height: 10px; margin: 2px var(--mast-pad) 0; flex: none; }
-  .datum::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 5px, transparent 5px 9px); }
-  .datum::after { content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 9px; background: var(--dn-accent); }
+  /* A plain line closing the masthead */
+  .mast-edge { height: 1px; margin: 6px var(--mast-pad) 5px; flex: none; }
 
   /* Zones */
   .zones { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 8px 8px; scrollbar-width: thin; }
@@ -257,7 +255,7 @@
 <div class="win" id="win">
   <aside class="spine" aria-label="Sidebar">
     <header class="mast" id="mast"></header>
-    <div class="datum" aria-hidden="true"></div>
+    <div class="mast-edge" aria-hidden="true"></div>
     <nav class="zones" id="zones" aria-label="Views"></nav>
     <footer class="foot" id="foot"></footer>
     <div class="pop" id="pop" hidden role="menu" aria-label="Switch space"></div>

@@ -26,8 +26,7 @@
 .stack .tick { width: 22px; height: 22px; display: grid; place-items: center; color: var(--muted-foreground); }
 .stack .tick svg, .stack .chev svg { width: 14px; height: 14px; }
 .stack .chev { color: var(--muted-foreground); display: grid; place-items: center; }
-.datum { height: 10px; margin: 6px 6px 0; background: repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 8px) left bottom / 100% 4px no-repeat, linear-gradient(var(--border-strong), var(--border-strong)) left bottom / 100% 1px no-repeat; position: relative; }
-.datum::after { content: ''; position: absolute; left: 10px; bottom: 0; width: 2px; height: 10px; background: var(--dn-accent); }
+.mast-edge { height: 1px; margin: 15px 6px 0; }
 .mark { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 6px; font: 700 11px/1 var(--dn-font-display); color: var(--foreground); background: color-mix(in oklab, var(--tint) 26%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 70%, var(--border-strong)); position: relative; }
 .mark[data-shape='circle'] { border-radius: 50%; }
 .mark[data-shape='shield'] { border-radius: 4px 4px 9px 9px; }
@@ -171,7 +170,7 @@ kbd { font: 500 10.5px/1 var(--dn-font-mono); padding: 2px 5px; border-radius: 4
     <div class="mast">
       <div class="mast-top"><span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="dn-num" style="font-size:11px;color:var(--muted-foreground)" id="clock"></span></div>
       <div class="stack" id="stack" aria-label="Where you are"></div>
-      <div class="datum" aria-hidden="true"></div>
+      <div class="mast-edge" aria-hidden="true"></div>
     </div>
     <div class="sect-h"><h2 id="views-h">views</h2></div>
     <div class="views" id="views" role="list" aria-labelledby="views-h"></div>

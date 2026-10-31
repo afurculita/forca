@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../kit/dunton.css">
 <link rel="stylesheet" href="_shared-opus.css">
 <style>
-/* E · Day page — Home is the Project's day, in time order, with the moment you left drawn as a datum line.
+/* E · Day page — Home is the Project's day, in time order, with the moment you left as its own row.
    Safari-style frame: toolbar with identity + address on top, equal-width tabs below. */
 .o-toolbar--top { height: 46px; padding: 0 12px 0 14px; gap: 4px; border-bottom: 0; }
 .o-toolbar--top .dn-traffic { margin-right: 10px; }
@@ -70,7 +70,6 @@
 .e-now .bd .o-muted { font-weight: 400; }
 .e-datum { padding: 12px 12px 12px 0; }
 .e-datum .ax .orig { width: 13px; height: 13px; margin-top: 5px; border-radius: 50%; border: 2px solid var(--dn-accent); background: var(--background); }
-.e-datum .rule { height: 6px; margin: 2px 0 8px; border-top: 1px solid var(--muted-foreground); background: repeating-linear-gradient(90deg, var(--muted-foreground) 0 1px, transparent 1px 12px) 0 0 / 100% 5px no-repeat; opacity: 0.5; }
 .e-datum .lb { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .e-datum .lb b { font-weight: 600; }
 .e-datum .tm { color: var(--foreground); font-weight: 600; }
@@ -153,7 +152,7 @@
     ${e.act ? `<span class="act"><button class="o-btn sm" data-act="${e.act}">${e.actLabel}</button></span>` : '<span></span>'}</li>`;
   const grp = (k, label, rows, tail = '') => `<li class="e-grp" data-k="${k}"><div class="e-gh"><span></span><span class="ax"></span><span class="lbl">${label}</span></div><ol>${rows.map(r => ev(r)).join('')}</ol>${tail}</li>`;
   const nowRow = (inner = '<span class="o-muted">Nothing running for this Project</span>') => `<li class="e-now"><span class="tm">15:20</span><span class="ax"><span class="mer"></span></span><div class="bd">Now <span class="o-dot">·</span> ${inner}</div><span></span></li>`;
-  const datum = (t, label, resume) => `<li class="e-datum"><span class="tm">${t}</span><span class="ax"><span class="orig"></span></span><div class="bd"><div class="rule" aria-hidden="true"></div><div class="lb">${label}</div></div>${resume ? `<span class="act" style="align-self:end"><button class="o-btn primary" data-act="resume">Resume ${kbd('↵')}</button></span>` : '<span></span>'}</li>`;
+  const datum = (t, label, resume) => `<li class="e-datum"><span class="tm">${t}</span><span class="ax"><span class="orig"></span></span><div class="bd"><div class="lb">${label}</div></div>${resume ? `<span class="act" style="align-self:end"><button class="o-btn primary" data-act="resume">Resume ${kbd('↵')}</button></span>` : '<span></span>'}</li>`;
 
   // ---------- each Project's day (derived from data.js; the times of r-412 and the left moment are illustrative) ----------
   function dayOf(p, { soon } = {}) {

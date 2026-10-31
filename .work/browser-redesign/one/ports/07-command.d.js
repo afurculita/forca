@@ -1,0 +1,85 @@
+// 07 Command box · D Address bar, grown in place (Opus), ported to the one prototype. Reference port for wave 1.
+// Round 1: 07-command/d-address-bar.html. Shared matcher and cards: views/_shared/opus.command.js.
+// Synthesis §4 applied: group names as text headings (no boxed lanes, nothing boxed inside the drop-down); ≤ 5 rows
+// per group; keys on the focused row only; the scope said once; Tab is never swallowed: "Search <Project>" is a
+// focusable action that Tab reaches, with a "Tab ↵" hint the first three times (⌘K still goes straight there);
+// with Answers off the Ask lane does not exist. Typing an address never reads the Project.
+// Opus fidelity pass (wave 1): restored from round 1 the open View in another space named with its space and Profile,
+// the proposal's before/after reviewed in place, the Change preview (what it writes, the revision, what it settles,
+// its source, what stays open), the receipt, the Ask handoff (destination, what leaves the Mac, the budget), both
+// verdicts with the Runtime down (web rows still work) and the No Project state.
+(() => {
+  const { esc, kbd } = DuntonKit;
+  const O = OpusCommand;
+  let hintsShown = 0; // the "Tab ↵" hint shows in the first three drop-downs that offer the Project
+
+  Dunton.view({
+    id: '07-command', variant: 'd', name: 'Address bar, grown in place', familiar: 'chrome',
+    slot: 'overlay', states: O.STATES, quietState: 'rest', taskState: 'find',
+    settings: ['search.engine'],
+    keys: ['Escape'],
+    mount(ctx) {
+      let hintOpen = false; // counted once per open drop-down
+      const c = O.controller(ctx, {
+        draw(x) {
+          const m = c.m, p = ctx.project;
+          if (!m.open) { ctx.root.innerHTML = ''; hintOpen = false; return; }
+          let body = '';
+          const scope = what => `<p class="oc-head" data-text="meta">${what} · only in <span data-heft="content">${esc(p?.name ?? '')}</span></p>`;
+          if (x.lane === 'receipt') body = O.receiptHTML(ctx, m.saved);
+          else if (x.problem === 'noproject') body = O.noProjectHTML(ctx);
+          else if (x.problem === 'down') body = `${O.downHTML(ctx, x.body)}${x.web.rows.length ? O.groupHTML('Still works', x.web.rows, 0, m.sel) : ''}`;
+          else if (x.lane === 'change' && x.change) body = `${scope('Change')}${O.changeHTML(ctx, x.change, { off: m.off })}`;
+          else if (x.lane === 'ask' && x.ask) body = O.askHTML(ctx, x.ask, { dest: m.dest, off: m.off });
+          else if (x.lane === 'find') {
+            body = scope('Find');
+            if (x.found && !x.found.length) body += O.noneHTML(ctx, x.body);
+            else body += O.groupHTML(x.found ? '' : 'Waiting for you, and recent', x.found ? x.findRows.map(r => ({ ...r, tag: '' })) : x.findRows, 0, m.sel); // the scope line names the Project; found rows carry no kind words (fix round)
+          } else {
+            body = x.rows.length ? O.groupHTML('', x.rows, 0, m.sel) : '';
+            if (p && m.q.trim()) {
+              const hint = hintsShown < 3 || hintOpen;
+              if (hint && !hintOpen) { hintOpen = true; hintsShown++; }
+              body += `<p class="od-proj"><button type="button" class="dk-btn dk-quiet" data-act="project">Search <span data-heft="content">${esc(p.name)}</span></button>${hint ? `<span class="oc-hint" data-text="meta">${kbd('Tab')}${kbd('↵')}</span>` : ''}</p>`;
+            }
+          }
+          if (x.lane === 'go') body += O.engineFoot(ctx); // Find reads only the Project, so it names no web engine
+          ctx.root.innerHTML = `<div class="od-drop" role="region" aria-label="Address suggestions">${body}</div>`;
+          place();
+        },
+        // Tab moves on to "Search <Project>" (the next control); Shift+Tab from it comes back. Nothing is trapped.
+        key(e) {
+          if (e.key !== 'Tab' || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return false;
+          const b = ctx.root.querySelector('[data-act="project"]');
+          if (!c.m.open || !b) return false;
+          e.preventDefault(); b.focus(); return true;
+        },
+      });
+      ctx.root.addEventListener('keydown', e => {
+        if (e.key === 'Tab' && e.shiftKey && e.target.matches('[data-act="project"]')) { e.preventDefault(); ctx.shell.address.input()?.focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); c.close(); }
+        else if (e.key === 'Enter' && e.target.matches('[data-act="project"]')) { e.preventDefault(); c.toProject('find'); const i = ctx.shell.address.input(); i?.focus(); i?.setSelectionRange(i.value.length, i.value.length); }
+      }, { signal: ctx.signal });
+      function place() {
+        const box = ctx.root.querySelector('.od-drop'), r = ctx.shell.address.rect();
+        if (!box || !r) return;
+        const width = Math.min(Math.max(r.width + 2, 560), ctx.windowSize.width - r.left - 12);
+        Object.assign(box.style, { left: `${r.left - 1}px`, top: `${r.bottom + 4}px`, width: `${width}px`, maxHeight: `${ctx.windowSize.height - r.bottom - 16}px` });
+      }
+      ctx.shell.address.on('focusin', () => { if (!c.m.open) c.openWith('', 'web'); });
+
+      return {
+        // ⌘K over an open address drop-down (the person was typing an address) keeps the address route and puts focus
+        // back in the address, so the next keys type there (fix round 2: focus was left on the page, typing was lost).
+        setState(s) {
+          const typing = s === 'empty' && !ctx.summoned && c.m.open && c.m.route === 'web';
+          O.setState(ctx, c, s);
+          if (typing) { c.m.route = 'web'; c.draw(); ctx.shell.address.focus(); }
+        },
+        update: () => c.draw(),
+        onKey(k) { if (k === 'Escape' && c.m.open) { c.close(); return true; } return false; },
+        unmount() { c.setDown(false); ctx.shell.address.restoreText(); },
+      };
+    },
+  });
+})();

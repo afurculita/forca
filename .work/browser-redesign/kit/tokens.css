@@ -119,6 +119,10 @@
     0 2px 8px hsl(35 27% 12% / 0.1), 0 20px 48px hsl(35 27% 12% / 0.18);
   --shadow-lg:
     0 6px 20px hsl(35 27% 12% / 0.14), 0 28px 64px hsl(35 27% 12% / 0.22);
+  /* The page in front of the chrome: a lit top edge, a tight contact shadow and a short soft one that fit an 8 px gap */
+  --shadow-page:
+    0 1px 0 hsl(0 0% 100% / 0.55) inset, 0 1px 2px hsl(35 27% 12% / 0.14),
+    0 3px 10px hsl(35 27% 12% / 0.14), 0 10px 28px hsl(35 27% 12% / 0.12);
 
   /* Glass — HYBRID: chrome zones only; content surfaces stay opaque */
   --dn-glass-panel: hsl(47 100% 98% / 0.92);
@@ -242,6 +246,9 @@
   --shadow-lg:
     0 1px 0 hsl(48 22% 91% / 0.06) inset, 0 8px 24px hsl(0 0% 0% / 0.4),
     0 32px 72px hsl(0 0% 0% / 0.5);
+  --shadow-page:
+    0 1px 0 hsl(48 22% 91% / 0.07) inset, 0 1px 2px hsl(0 0% 0% / 0.45),
+    0 3px 12px hsl(0 0% 0% / 0.38), 0 10px 32px hsl(0 0% 0% / 0.32);
 
   --dn-glass-panel: hsl(45 8% 9% / 0.94);
   --dn-glass-edge: hsl(48 22% 91% / 0.08);
@@ -364,4 +371,18 @@
     --ease-needle: linear;
     --ease-pop: linear;
   }
+}
+
+/* ─── Kit block (UX build 2, P2): one type scale, one selected style, one surface width, one Run tint. ───
+   Values point at the theme tokens above, so one block serves Cream, Ink and Paper. Names above are unchanged. */
+:root {
+  --dn-text-meta: 12px; /* metadata only, tagged data-text="meta" */
+  --dn-text-body: 13px; /* body, lists, the sidebar, every control */
+  --dn-text-head: 15px; /* the title of a dialog, popover, panel or picker */
+  --dn-text-title: 24px; /* a page title */
+  --dn-selected-ground: var(--accent); /* the one selected style: a tinted row, no outline, no shadow */
+  --dn-selected-ink: var(--foreground);
+  --dn-surface-w: 560px; /* palettes, the switcher and sheets centred over the page */
+  --dn-run-ground: var(--dn-zone-status-ground); /* the one Run tint: the banner inside the card */
+  --dn-run-ink: var(--dn-zone-status-ink);
 }

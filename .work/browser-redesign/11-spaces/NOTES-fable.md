@@ -35,3 +35,10 @@
 
 ## My pick
 B · Passport. It teaches "a Profile holds, a space organizes" with its shape: the left column is identities, the right column is places inside the chosen identity, and every task, including moving a View, is done by picking a passport first and a place second. It scales down to one column with one Profile and up to a scrolling passport list with fifteen. It should steal A's in-sidebar quick actions (rename and reorder without opening the sheet) so the common edits stay one gesture away, and C's "nothing crosses" wall label as the divider between its two columns, plus C's legend line about moved Views reopening with the new Profile's sign-ins.
+
+## Port to the one prototype (wave 1, 2026-10-28)
+- Files: `one/ports/11-spaces.{a,b,c}.{js,css,paths.js}` + `one/views/_shared/fable.js` (model, menus, dialogs shared by the three).
+- A Shelf → `side-panel` (the frame owns the sidebar now); B Passport → `overlay` (quiet state closed); C Floor plan → `page`. Create, retire, add and remove are `dialog` states; move-a-View and link-a-Project are frame menus with the sign-in consequence on each destination.
+- Frame per Profile / space: the Profile menu and the space ⋯ carry `Browser frame: <value> · <source>` with the four frames and a "Same as …" reset; a row shows "<frame> here" only when it stores its own.
+- Cut for Heft (not hidden): per-Profile "New space" rows (now in the Profile menu and the N key), the manage explainer, the legend to one line, 32 px plaque marks (three hues) to 18 px.
+- Blocked by requests R-10 (space verbs on the shell: local model meanwhile), R-11 (menu notes at 12 px: consequences folded into labels), R-12 (side-panel territory at 960).

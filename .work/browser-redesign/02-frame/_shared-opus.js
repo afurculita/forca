@@ -420,7 +420,7 @@
     setTimeout(() => { S.runtime = 'ok'; S.card = null; O.render(); O.receipt('back', 'Runtime answered at 15:20', 'Project features resumed · nothing was lost'); }, 900);
   }
   O.load = () => {
-    document.querySelectorAll('.o-datum').forEach(d => {
+    document.querySelectorAll('.o-edge').forEach(d => {
       d.classList.remove('is-loading'); void d.offsetWidth; d.classList.add('is-loading');
       setTimeout(() => d.classList.remove('is-loading'), 900);
     });

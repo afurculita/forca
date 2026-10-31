@@ -1,0 +1,64 @@
+{
+  "about": "Words the product uses and words it must not use in labels. Read by scripts/ux/reach.cjs (Words part) and by reviewers. Object names are spelled exactly; never call a Profile a workspace, a space an identity, a Glance a tab, or a Thread just a tab.",
+  "objects": [
+    "Profile",
+    "Project",
+    "space",
+    "View",
+    "Thread",
+    "Run",
+    "Glance",
+    "Sign-in"
+  ],
+  "banned": [
+    "RoutePlan",
+    "resolver",
+    "Browser Context",
+    "lease",
+    "Tier 1",
+    "Persona",
+    "Cast",
+    "Steward",
+    "AI",
+    "config",
+    "preferences",
+    "workspace",
+    "seamless",
+    "magic",
+    "unlock",
+    "Revoke",
+    "Reading view",
+    "Reading mode"
+  ],
+  "bannedNote": "'Persona' is the internal name of the Sign-in object: never in the interface (founder, 2026-10-28). The site Persona (withpersona.com) is web content and is never checked. 'Reading view' and 'Reading mode' are old names of Reader mode. Matching is whole-word and case-sensitive for object names, case-insensitive for the rest.",
+  "exceptions": [
+    {
+      "word": "AI",
+      "settings": [
+        "ai.answers",
+        "ai.acts",
+        "ai.project",
+        "ai.space"
+      ],
+      "why": "the AI on/off switches: the masters (Answers, Acts), the per-Project row \"AI in this Project\" and the per-space row \"AI in this space\""
+    },
+    {
+      "word": "AI",
+      "shapes": [
+        "projects-and-ai"
+      ],
+      "why": "the shape name \"Projects and AI\" (ADR-0034 §12), on an element tagged data-shape=\"projects-and-ai\" inside the core-issued first-run Shape question (ctx.aiTurnOnPlace('shape-question'))"
+    }
+  ],
+  "exceptionsNote": "Founder decision 2026-10-28 (core/REQUESTS.md R-1). A banned word is allowed only where an exception names it: in a setting row's own controls, label, palette line and need phrases (by setting id), or inside an element tagged data-shape=\"<id>\". Everywhere else it stays banned; features say what they do (Answers, Acts). Never add a global unban.",
+  "terms": {
+    "lease": "Never in the interface. A Run's time-boxed use of your tabs is access: \"Run r-412 has access to 2 of your tabs until 15:35\". Its button is End access. In Settings, history and receipts: Browser access.",
+    "Revoke": "End access (it says what stops).",
+    "Persona": "Internal only. In the interface it is a Sign-in: the list is \"Sign-ins\", under the Profile in Settings; the menu says \"Open as Client A\". Creating one first asks one question: \"Keep work and personal separate\" makes a Profile; \"Use another account on a website\" makes a Sign-in. The Sign-in creating screen says once that passwords, history and bookmarks stay shared with the Profile. Sign-in names are jobs (Admin, Client A, Viewer), never Work or Personal (those are Profiles). Keep a Sign-in visually apart from any browser sync sign-in row. Founder, 2026-10-28 (one/review/naming/RESULT.md, RFC-0009 amendment).",
+    "Reading view": "Reader mode (founder, 2026-10-28). Its colours row is \"Reader mode colours\"; its key is ⌃⌘R (API.md § 6).",
+    "Resume": "The one verb for going back to where you were (a space or Project with work to pick up): \"Resume ↵\". Never Open window, Open 6, Open Halden. UX build 2, § 4 addition (OP6).",
+    "Open": "A space or Project with nothing to resume: \"Open\". Resume means there is something to go back to; Open means there is not. UX build 2, § 4 addition.",
+    "New Run": "The title of the Run-starting step (17d): \"New Run\". Never Start this run?, Ask Dunton, Agent Runs as a title. The Settings switch stays \"Agent Runs\" (founder, R-founder-2). UX build 2, § 4 addition.",
+    "fixture names": "A space and a Project never share a name stem: space \"Halden\", Project \"Onboarding redesign\" (the map is at the top of kit/data.js). Captions put the Profile first: \"Studio · Halden\". UX build 2, FF6."
+  }
+}

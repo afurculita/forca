@@ -27,15 +27,16 @@ correct and honest, but crowded with small grey details and mostly varied *where
 
 ## Decisions only you can make
 
-1. **The frame.** The picks above were drawn in different frames: 02-E uses vertical tabs; 03-D, 07-D, 14-D and
-   15-D use a Chrome-style tab strip. Their ideas port to either. Choose the frame first: **vertical tabs with the
-   Profile frame (02-E)** or **Chrome strip with the identity prefix (02-D)**. Either one overturns B1
-   (sidebar-only) and B3 (no resting address bar).
+1. **The frame. Decided 2026-10-27:** the person picks one of four frames during onboarding (Sidebar only 02-A/B,
+   Vertical tabs 02-E, Tab strip 02-D, One row 02-F) and can override it per Profile and per space; the Tab strip is
+   used until they answer. So every view's merged design must work in all four frames: build the frame once as a
+   shared module with four layouts, and mount each view into it.
 2. **Restore without asking.** 14 D–F reopen last session at launch with no question, behind a setting you choose
    once. The sitemap says restoring "is always a deliberate choice". Restoring one Project's Working Set stays a
    deliberate act in all six.
-3. **New Tab Page.** Keep a Home on every new tab (03-D), or have no new-tab page, with ⌘T opening the palette and Home
-   as a pinned tab (03-F).
+3. **New Tab Page. Decided 2026-10-27:** the person chooses at first run what New View does: a new tab showing Home
+   (03-D) or the palette over the current page with Home as a pinned tab (03-F). A new tab is the behaviour until
+   they choose. Both designs are needed.
 4. **When typing may search the Project.** Fable 07-A searches the Project from the first typed word (labelled
    "this Project only · local"). 07-D searches only after Tab or ⌘K. The sitemap asks for "an explicitly labelled
    Project action". I read 07-A as a grey area, not a breach.

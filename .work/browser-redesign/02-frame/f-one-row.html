@@ -9,8 +9,8 @@
 <style>
 /* F · One row. Safari's compact tabs, fixed: one 54px glass row holds who you are, back and forward, and the
    tabs; the active tab is the address and always shows the host, never only a title. Tabs keep their place
-   (the active one widens in place), overflow goes to a counted “+N” that opens a grid. The datum rule under the
-   row is the load traverse; under a lease it becomes a full-width violet countdown that shrinks to expiry. The
+   (the active one widens in place), overflow goes to a counted “+N” that opens a grid. The plain line under the
+   row shows page-load progress; under a lease it carries a violet countdown bar that shrinks to expiry. The
    workbench is a companion sidecar that stays while you change tabs. */
 .f-win { background: var(--card); }
 .f-page { position: absolute; inset: 0; transition: right var(--dn-duration-morph) var(--ease-needle); }
@@ -19,7 +19,7 @@
 
 .f-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; gap: 6px; height: 54px; padding: 0 10px 7px 16px; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.4); backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.4); }
 .f-bar > .dn-traffic { margin-right: 8px; }
-.f-bar > .o-datum { position: absolute; left: 0; right: 0; bottom: 0; --o-origin: 96px; }
+.f-bar > .o-edge { position: absolute; left: 0; right: 0; bottom: 0; }
 .f-idwrap, .f-lwrap, .f-hwrap { position: relative; flex: none; display: flex; align-items: center; gap: 4px; }
 
 /* Who: Profile and space as one plate with two facts; tint reinforces, shape + names carry it. */
@@ -65,16 +65,13 @@
 .f-k { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 6px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); font-size: 12px; }
 .f-k:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); color: var(--foreground); }
 
-/* Lease chip + the datum as a countdown rail */
+/* Lease chip + the edge line as a countdown */
 .f-lchip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; border: 0; border-radius: var(--dn-r-control) 0 0 var(--dn-r-control); background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); box-shadow: inset 0 0 0 1.5px var(--dn-zone-status); font: 600 13px/1 var(--dn-font-ui); white-space: nowrap; animation: o-pop var(--dn-duration-peak) var(--ease-pop); }
 .f-lchip .dn-num { color: var(--foreground); }
 .f-lchip .f-lw { font-weight: 500; }
 .f-rev { height: 36px; margin-left: -4px; border-radius: 0 var(--dn-r-control) var(--dn-r-control) 0; }
-.f-win[data-lease] .f-bar > .o-datum { background:
-  linear-gradient(var(--dn-zone-status-hair), var(--dn-zone-status-hair)) left bottom / 100% 1px no-repeat,
-  repeating-linear-gradient(90deg, var(--dn-zone-status-hair) 0 1px, transparent 1px 12px) left bottom / 100% 4px no-repeat; }
-.f-win[data-lease] .f-bar > .o-datum::after { opacity: 1; height: 3px; width: calc(var(--frac, 0.5) * 100%); background: var(--dn-status-cta); transition: width 1s linear; }
-.f-win[data-lease] .f-bar > .o-datum::before { left: calc(var(--frac, 0.5) * 100% - 1px); height: 10px; background: var(--dn-status-cta); transition: left 1s linear; }
+.f-win[data-lease] .f-bar > .o-edge { background: var(--dn-zone-status-hair); }
+.f-win[data-lease] .f-bar > .o-edge::after { opacity: 1; height: 3px; width: calc(var(--frac, 0.5) * 100%); background: var(--dn-status-cta); transition: width 1s linear; }
 
 .f-pop-left { position: absolute; top: calc(100% + 10px); left: 0; z-index: 50; }
 .f-pop-right { position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; }
@@ -193,7 +190,7 @@
         <button class="f-proj" data-act="wb" aria-pressed="${S.workbench}" title="${esc(w.project?.name ?? 'No Project')} · workbench · ⌘J">${icon('project')}${att}</button>
         <div class="f-hwrap">${O.healthHTML({ short: true })}${S.card && S.card !== 'route' ? `<div class="f-pop-right o-layer">${O.cardHTML(S.card)}</div>` : ''}</div>
         <button class="f-k" data-act="pal-k" title="Find in Project Knowledge">${icon('book', 'o-i--sm')}<span class="kw">Knowledge</span><span class="o-kbd">⌘K</span></button>
-        <div class="o-datum" data-lease-frac aria-hidden="true"></div>
+        <div class="o-edge" data-lease-frac aria-hidden="true"></div>
       </header>
       ${S.workbench ? `<aside class="f-side" aria-label="Project workbench">${O.workbenchHTML({ back: 'Close' })}</aside>` : ''}
       ${S.overview ? overview() : ''}

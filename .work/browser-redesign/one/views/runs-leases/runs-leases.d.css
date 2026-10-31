@@ -1,0 +1,95 @@
+/* Runs & leases · D "Hatch and sentence" (Opus). One hatch marks what a Run can reach; one sentence says the grant.
+   The hatch is a texture (the frame's .fr-leased pattern), so it reads in greyscale and never relies on colour. */
+
+/* ── the Run access bar (frame chrome, lease-bar hook) ── */
+.fr-lease:has(.rld-bar) { display: flex; align-items: stretch; min-width: 0; }
+.fr-lease > .fr-hook:has(> .rld-bar) { display: flex; flex: 1 1 0; min-width: 0; }
+.rld-bar { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; min-height: 40px; padding: 4px 8px 4px 12px; box-sizing: border-box;
+  color: var(--foreground); font: 400 13px/1.35 var(--dn-font-ui);
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--chart-5) 22%, transparent) 0 6px, transparent 6px 12px); }
+.rld-bar .rld-bar-say { flex: 1; min-width: 0; padding: 6px 4px; overflow: hidden; border: 0; border-radius: var(--dn-r-control); background: none; color: inherit;
+  font: inherit; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
+.rld-bar button.rld-bar-say { cursor: pointer; }
+.rld-bar button.rld-bar-say:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rld-bar .rld-bar-say b { font-weight: 600; }
+.rld-bar .dk-plate { display: inline-flex; vertical-align: -3px; }
+.rld-bar .rld-bar-btn { flex: none; height: 32px; padding: 0 14px; background: var(--card); }
+.rld-bar [data-end] { border-color: var(--foreground); font-weight: 600; }
+
+/* the hatch glyph: a small key to the texture, drawn in ink (never a signal) */
+.rld-glyph { display: inline-block; flex: none; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; box-sizing: border-box;
+  border: 1.5px solid currentColor; border-radius: 2px; background: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 4px); }
+.rld-glyph.is-ended { opacity: 0.4; }
+
+/* the grant dialog box is the frame's; a view sets its width (API: --dn-dialog-w on ctx.root) */
+[data-view="51-lease-grant"][data-variant="d"] { --dn-dialog-w: 380px; }
+
+/* ── shared text ── */
+:is([data-view="50-run-context"], [data-view="51-lease-grant"], [data-view="52-lease-audit"], [data-view="53-brokered-actions"])[data-variant="d"] {
+  .rld { color: var(--foreground); font: 400 13px/1.45 var(--dn-font-ui); }
+  .rld p { margin: 0; }
+  .rld-meta { color: var(--muted-foreground); font-size: 12px; }
+  .rld-meta .dk-plate { font-size: 12px; vertical-align: -3px; }
+  .rld-note { color: var(--foreground); }
+  .rld-targets { margin: 0; padding: 0; list-style: none; }
+  .rld-targets li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .rld-ic { display: inline-block; flex: none; width: 15px; height: 15px; margin-right: 6px; vertical-align: -3px; }
+  .rld-mini { height: 26px; padding: 0 8px; }
+  button:focus-visible, [tabindex="-1"]:focus-visible { outline: 2px solid var(--ring, var(--foreground)); outline-offset: 2px; }
+  [tabindex="-1"]:focus:not(:focus-visible), h2[tabindex="-1"]:focus { outline: none; }
+
+  /* ── the Run panel (50, 52, 53) ── */
+  .rld-panel { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; box-sizing: border-box; }
+  .rld-h2 { margin: 0; font: 600 16px/1.3 var(--dn-font-display); }
+  .rld-h3 { margin: 4px 0 0; font: 600 14px/1.35 var(--dn-font-ui); }
+  .rld-h4 { margin: 6px 0 0; font: 600 13px/1.35 var(--dn-font-ui); }
+  .rld-sec { display: flex; flex-direction: column; gap: 6px; }
+  .rld-run { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .rld-run:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rld-say .dk-plate { vertical-align: -3px; }
+  .rld-end { align-self: flex-start; height: 40px; margin-top: 4px; padding: 0 18px; border-color: var(--foreground); font-weight: 600; }
+  .rld-quiet { font-size: 14px; }
+  .rld-sum { font-weight: 500; }
+  .rld-log { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .rld-row { position: relative; padding-right: 44px; }
+  .rld-row .rld-verb { color: var(--muted-foreground); }
+  .rld-row.is-strong .rld-verb { color: var(--foreground); font-weight: 600; }
+  .rld-row .rld-obj { overflow-wrap: anywhere; }
+  .rld-row .rld-why { display: block; color: var(--muted-foreground); }
+  .rld-row .rld-at { position: absolute; top: 1px; right: 0; white-space: nowrap; }
+  /* a refusal is not a thing it did: set apart by a rule and quieter words */
+  .rld-row.is-refused { padding-left: 10px; border-left: 2px solid var(--border); }
+  .rld-row.is-refused .rld-obj { color: var(--muted-foreground); }
+  .rld-row .rld-why .rld-mini { margin-left: 6px; }
+  .rld-jump { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+  .rld-jump:hover { text-decoration-color: currentColor; }
+  .rld-scope .dk-seg { font-weight: 400; }
+  .rld-pic { padding: 6px; border-radius: var(--dn-r-control);
+    background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--chart-5) 30%, transparent) 0 4px, transparent 4px 9px); }
+  .rld-pic .dn-content-region { display: block; overflow: hidden; border-radius: var(--dn-r-inner); }
+  .rld-pic.is-big .dn-content-region { height: 300px; }
+  .rld-warn { display: flex; align-items: baseline; font-weight: 600; }
+  .rld-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rld-acts .dk-btn { height: 34px; }
+  .rld-earlier { margin-top: 8px; }
+  .rld-pasts { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .rld-past { display: flex; flex-direction: column; gap: 2px; }
+  .rld-pastbtn { display: flex; align-items: baseline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .rld-pastbtn .rld-glyph { align-self: center; }
+  .rld-pastbtn:hover span { text-decoration: underline; text-underline-offset: 3px; }
+  .rld-hr { width: 100%; margin: 4px 0 0; border: 0; border-top: 1px solid var(--border); }
+  .rld-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; color: var(--muted-foreground); }
+
+  /* ── the grant dialog (51) ── */
+  .rld-dlg { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 16px 20px 14px; line-height: 1.4; box-sizing: border-box; }
+  .rld-dlg-h { margin: 0 0 2px; font: 600 17px/1.25 var(--dn-font-display); }
+  .rld-dlg-h .rld-glyph { width: 14px; height: 14px; vertical-align: -1px; }
+  .rld-dlg-run { font-weight: 600; }
+  .rld-terms { display: grid; grid-template-columns: 2em minmax(0, 1fr); gap: 4px 8px; align-items: baseline; margin: 4px 0 0; }
+  .rld-terms .rld-scope { font-weight: 600; }
+  .rld-terms .rld-t { color: var(--muted-foreground); }
+  .rld-terms .rld-targets { margin-top: 2px; }
+  .rld-pick { height: 30px; gap: 4px; padding: 0 8px; font-weight: 600; }
+  .rld-dlg-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  .rld-dlg-acts .dk-btn { height: 36px; padding: 0 16px; }
+}

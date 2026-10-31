@@ -1,0 +1,643 @@
+// Project operations · D "The scope sentence" (Opus). Views 13, 17d, 17e, 25, 26 in one module.
+// Design: views/project-ops/NOTES-opus.md. Every Project operation is one plain sentence that says exactly what it
+// touches, shown at three sizes only: a bubble from the chrome control it is about (tell or ask, overlay slot), a
+// one-column sheet (page slot), and a past-tense receipt row in Activity (17e). At rest the cluster draws nothing.
+(() => {
+  const K = DuntonKit, { esc, icon } = K;
+  const L = 'd';
+  const VIEWS = ['13-activation', '17d-run-review', '17e-health', '25-export-sync', '26-vault'];
+
+  // ── small shared pieces ──
+  const C = s => `<span data-heft="content">${esc(s)}</span>`;               // the person's own names (strings in DuntonData)
+  const meta = s => `<span class="opd-meta" data-text="meta">${s}</span>`;
+  const sp = (ctx, id) => ctx.data.spaces.find(s => s.id === id);
+  const pf = (ctx, id) => ctx.data.profiles.find(p => p.id === id);
+  const where = (ctx, id) => { const s = sp(ctx, id); const p = pf(ctx, s?.profile); return `${C(s?.name ?? '')} · ${C(p?.name ?? '')}`; };
+  const whereText = (ctx, id) => { const s = sp(ctx, id); const p = pf(ctx, s?.profile); return `${s?.name} · ${p?.name}`; };
+  const project = ctx => ctx.project ?? ctx.data.projects.find(p => p.id === 'halden');
+  const runsOn = ctx => ctx.ai.on('runs');
+  const btn = (label, act, { kind = 'quiet', attrs = '' } = {}) => `<button type="button" class="dk-btn dk-${kind}" data-act="${act}" ${attrs}>${label}</button>`;
+  const link = (label, act, attrs = '') => `<button type="button" class="dk-link" data-act="${act}" ${attrs}>${label}</button>`;
+  const go = (ctx, view, state) => ctx.go(view, state ? { state } : {});
+
+  // Arrow keys move between the rows of one list (choice rows in a bubble, files in a listing).
+  function arrows(ctx) {
+    ctx.root.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const rows = [...ctx.root.querySelectorAll('[data-row]')].filter(r => r.offsetParent);
+      const i = rows.indexOf(document.activeElement); if (i < 0) return;
+      e.preventDefault(); rows[(i + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length].focus();
+    }, { signal: ctx.signal });
+  }
+
+  // ── Bubble: overlay slot. A tell never takes focus; an ask moves focus to its heading. ──
+  function bubble({ kind = 'tell', glyph = 'info', title, body = '', rows = '', actions = '', feature = '' }) {
+    const role = kind === 'ask' ? 'role="dialog" aria-modal="false" aria-labelledby="opd-bt"' : 'role="status"';
+    return `<div class="opd-bubble" data-f6-region ${role} ${feature ? `data-ai-feature="${feature}"` : ''}>
+      <div class="opd-b-head">${icon(glyph, 16)}<h2 id="opd-bt" tabindex="-1">${title}</h2></div>
+      ${body ? `<p class="opd-b-body">${body}</p>` : ''}${rows ? `<div class="opd-b-rows" data-choice-set>${rows}</div>` : ''}
+      ${actions ? `<div class="opd-b-acts">${actions}</div>` : ''}</div>`;
+  }
+  const close = `<button type="button" class="dk-iconbtn opd-x" data-act="dismiss" aria-label="Close">${icon('close', 14)}</button>`;
+  const choiceRow = (inner, act, attrs = '') => `<button type="button" class="opd-row" data-row data-act="${act}" ${attrs}>${inner}</button>`;
+
+  // Place the bubble against a chrome control, in window coordinates (shell.anchor). Side layouts: to the right.
+  function place(ctx, anchorName) {
+    const el = ctx.root.querySelector('.opd-bubble'); if (!el) return;
+    const W = ctx.windowSize, a = ctx.shell.anchor(anchorName) ?? ctx.shell.anchor('project');
+    const bw = el.offsetWidth, bh = el.offsetHeight;
+    let x, y;
+    if (!a) { const p = ctx.shell.page.rect(); x = p.x + p.width - bw - 16; y = p.y + 12; }
+    else if ((ctx.frame === 'vtabs' || ctx.frame === 'sidebar') && a.x < W.width / 3) { x = a.x + a.width + 10; y = a.y; }
+    else { y = a.y + a.height + 8; x = anchorName === 'plate' ? a.x : a.x + a.width - bw; }
+    el.style.left = `${Math.max(8, Math.min(x, W.width - bw - 8))}px`;
+    el.style.top = `${Math.max(8, Math.min(y, W.height - bh - 8))}px`;
+  }
+  function layer(ctx, html, anchorName, { focus = false } = {}) {
+    ctx.root.style.pointerEvents = 'none';
+    ctx.root.innerHTML = html;
+    if (!html) return;
+    place(ctx, anchorName);
+    requestAnimationFrame(() => place(ctx, anchorName));
+    if (focus) ctx.root.querySelector('.opd-bubble h2')?.focus({ preventScroll: true });
+  }
+
+  // ── Sheet: page slot, one column. Heading, the scope sentence ("This …"), then at most three steps. ──
+  function sheet(ctx, { title, scope = '', menu = '', body = '', backTo }) {
+    const p = project(ctx);
+    return `<div class="opd-sheet"><div class="opd-col">
+      <div class="opd-top">${link(`${icon('back', 14)} <span data-heft="content">${esc(backTo ?? p.name)}</span>`, 'home', 'aria-label="Back to the Project"')}${menu}</div>
+      <h1 tabindex="-1">${title}</h1>${scope ? `<p class="opd-scope">${scope}</p>` : ''}${body}</div></div>`;
+  }
+  const step = (n, head, inner = '', { done = '', open = false } = {}) => done
+    ? `<li class="opd-step is-done"><span class="opd-n" aria-hidden="true">${n}</span><span class="opd-sl">${head}</span><span class="opd-sv">${done}</span>${link('Change', 'noop', `aria-label="Change: ${esc(head)}"`)}</li>`
+    : `<li class="opd-step${open ? ' is-open' : ''}"><span class="opd-n" aria-hidden="true">${n}</span><div class="opd-sb"><h2>${head}</h2>${open ? inner : ''}</div></li>`;
+  const steps = (...items) => `<ol class="opd-steps">${items.join('')}</ol>`;
+  const facts = pairs => `<dl class="opd-facts">${pairs.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  const radios = (name, opts, checked) => `<div class="opd-radios" role="radiogroup" data-choice-set>${opts.map(([v, l, note]) =>
+    `<label class="opd-radio"><input type="radio" name="${name}" value="${v}" ${v === checked ? 'checked' : ''}><span>${l}${note ? ` ${meta(note)}` : ''}</span></label>`).join('')}</div>`;
+  const rowList = rows => `<ul class="opd-list">${rows.join('')}</ul>`;
+  const li = (main, side = '', extra = '') => `<li class="opd-li ${extra}"><span class="opd-li-main">${main}</span>${side ? `<span class="opd-li-side">${side}</span>` : ''}</li>`;
+  const foot = (left, right) => `<p class="opd-foot">${left ?? ''}<span class="opd-foot-r">${right ?? ''}</span></p>`;
+
+  // Shared page behaviour: ← and Escape return to the invoking Project surface without committing anything.
+  function pageKeys(ctx) {
+    return c => { if (c === 'Escape') { go(ctx, '03-home'); return true; } return false; };
+  }
+  function focusHeading(ctx) { ctx.root.querySelector('h1')?.focus({ preventScroll: true }); }
+
+  // ════════════ 13 · Project activation ════════════
+  const S13 = [
+    { id: 'restore', label: 'Restore eligible View (silent)' },
+    { id: 'first-use', label: 'First Project use · choose a Profile' },
+    { id: 'create', label: 'Create new View · its own window' },
+    { id: 'default-space', label: 'Last-active or default space' },
+    { id: 'direct', label: 'Direct named-space activation (silent, across Profiles)' },
+    { id: 'resolver', label: 'Resolver-selected cross-Profile activation · Undo' },
+    { id: 'ambiguous', label: 'Ambiguous resolution · ask' },
+    { id: 'run-context', label: 'Disposable Context · a Run’s window', needsAI: 'acts' },
+    { id: 'unavailable', label: 'Context unavailable' },
+    { id: 'restore-40', label: 'Difficult · restore at 40 tabs (silent)', tabSet: 'month3' },
+  ];
+  const SPACE13 = { restore: 'studio-halden', 'restore-40': 'studio-halden', create: 'studio-runtime', 'first-use': 'studio-general', 'default-space': 'studio-general',
+    direct: 'halden-staging', resolver: 'studio-halden', ambiguous: 'studio-general', 'run-context': 'studio-runtime', unavailable: 'studio-general' };
+
+  function draw13(ctx, m) {
+    const s = m.state;
+    if (m.hidden || s === 'restore' || s === 'restore-40' || s === 'direct') return layer(ctx, '', 'plate');
+    if (s === 'create') return layer(ctx, bubble({ glyph: 'window', title: 'Projects open in their own window.',
+      body: `This is ${where(ctx, 'studio-runtime')}: Studio’s sign-ins and its own tabs.`, actions: btn('Got it', 'dismiss') }), 'plate');
+    if (s === 'first-use') {
+      const q = ctx.data.projects.find(p => p.id === 'q1-hiring');
+      const rows = m.general
+        ? ctx.data.spaces.filter(x => !x.project && x.name === 'General').map(x => choiceRow(`${K.mark(x.profile, 16)}<b>${where(ctx, x.id)}</b>`, 'pick-space', `data-space="${x.id}"`)).join('')
+        : ctx.data.profiles.map(p => choiceRow(`${K.mark(p, 16)}<b data-heft="content">${esc(p.name)}</b>${meta(`<span data-heft="content">${esc(p.managed ? p.policy.split(' · ')[0] : p.account)}</span>`)}`, 'pick-profile', `data-profile="${p.id}"`)).join('');
+      return layer(ctx, bubble({ kind: 'ask', glyph: 'compass', title: `${C(q.name)} has no space yet.`,
+        body: m.general ? 'Open it in a General space. Nothing joins the Project unless you save it there.' : 'Which Profile should it use? Its sign-ins and history come with it.',
+        rows, actions: `${link(m.general ? 'Back to Profiles' : 'Open in a General space instead', 'toggle-general')}${btn('Cancel', 'dismiss')}` }), 'project', { focus: true });
+    }
+    if (s === 'default-space' || m.picker) {
+      const p = ctx.data.projects.find(x => x.id === 'halden');
+      const def = m.def ?? p.defaultSpace;
+      const rows = ctx.data.spaces.filter(x => x.project === 'halden').map(x => choiceRow(`${K.mark(x.profile, 16)}<b>${where(ctx, x.id)}</b>${x.id === def ? meta(x.id === 'studio-halden' ? 'Last used · Default' : 'Default') : x.id === ctx.space.id && m.picker ? meta('Open now') : ''}`,
+        m.setDefault ? 'set-default' : 'pick-space', `data-space="${x.id}"`)).join('');
+      return layer(ctx, bubble({ kind: 'ask', glyph: 'compass', title: m.setDefault ? `Pick the default for ${C(p.name)}` : `${C(p.name)} opens in`, rows,
+        actions: `${link(m.setDefault ? 'Back' : 'Change the default…', 'toggle-default')}${btn('Cancel', 'dismiss')}` }), m.picker ? 'plate' : 'project', { focus: true });
+    }
+    if (s === 'resolver') return layer(ctx, bubble({ glyph: 'compass', title: `Opened in a Studio window: ${C('Halden onboarding')}.`,
+      body: `${C('Onboarding v3 · Flows')} belongs to ${C('Halden onboarding redesign')}. You were in Personal.`,
+      actions: `${btn('Undo', 'undo-route')}${btn('Other spaces', 'other-spaces')}${close}` }), 'plate');
+    if (s === 'ambiguous') {
+      const rows = ['studio-halden', 'halden-staging'].map(id => choiceRow(`${K.mark(sp(ctx, id).profile, 16)}<b>${where(ctx, id)}</b>`, 'pick-space', `data-space="${id}"`)).join('');
+      return layer(ctx, bubble({ kind: 'ask', glyph: 'compass', title: 'Which window should open this link?',
+        body: `${C('halden.atlassian.net')} fits two places with different sign-ins.`, rows,
+        actions: `${btn('Look without signing in', 'glance')}${btn('Cancel', 'dismiss')}` }), 'plate', { focus: true });
+    }
+    if (s === 'run-context') {
+      if (!runsOn(ctx)) return layer(ctx, '', 'plate');
+      return layer(ctx, bubble({ glyph: 'run', feature: 'runs', title: 'This window belongs to Run r-415.',
+        body: 'It is signed out, and it closes when the run ends. Your tabs and sign-ins are closed to it.', actions: `${btn('Stop run', 'stop-run')}${close}` }), 'plate');
+    }
+    if (s === 'unavailable') return layer(ctx, bubble({ kind: 'ask', glyph: 'warning', title: `${where(ctx, 'halden-staging')} can’t open right now.`,
+      body: 'Halden Bank IT’s sign-in check is locking the Profile. Nothing opened, and no other Profile was used.',
+      rows: `${choiceRow('<b>Try again</b>', 'retry')}${choiceRow('<b>Look without signing in</b>', 'glance')}${choiceRow('<b>Open in another space…</b>', 'other-spaces')}`,
+      actions: btn('Cancel', 'dismiss') }), 'plate', { focus: true });
+    return layer(ctx, '', 'plate');
+  }
+
+  Dunton.view({
+    id: '13-activation', variant: L, name: 'Scope sentence', familiar: 'chrome', slot: 'overlay',
+    states: S13, quietState: 'restore', taskState: 'first-use', keys: ['Escape'],
+    mount(ctx) {
+      const m = { state: 'restore' };
+      const draw = () => draw13(ctx, m);
+      arrows(ctx);
+      ctx.shell.address.onMove(() => place(ctx, m.picker || m.state !== 'first-use' && m.state !== 'default-space' ? 'plate' : 'project'));
+      const hide = text => { m.hidden = true; draw(); if (text) ctx.announce(text); };
+      ctx.root.addEventListener('click', e => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const a = b.dataset.act;
+        if (a === 'dismiss') return hide();
+        if (a === 'toggle-general') { m.general = !m.general; return draw(); }
+        if (a === 'toggle-default') { m.setDefault = !m.setDefault; return draw(); }
+        if (a === 'other-spaces') { m.picker = true; m.state = 'default-space'; return draw(); }
+        if (a === 'pick-profile') {
+          const id = ctx.shell.spaces.create({ project: 'q1-hiring', profile: b.dataset.profile, name: 'Q1 hiring' });
+          if (id) ctx.shell.spaces.activate(id);
+          return hide(`New window: Q1 hiring · ${pf(ctx, b.dataset.profile).name}.`);
+        }
+        if (a === 'pick-space') { ctx.shell.spaces.activate(b.dataset.space); return hide(`${whereText(ctx, b.dataset.space)} window.`); }
+        if (a === 'set-default') { m.def = b.dataset.space; m.setDefault = false; draw(); return ctx.toast(`${whereText(ctx, b.dataset.space)} is the default now`); }
+        if (a === 'undo-route') { ctx.shell.spaces.activate('personal-general'); return hide('Back in General · Personal.'); }
+        if (a === 'glance') { hide(); return ctx.toast('Opened in a Glance, signed out'); }
+        if (a === 'retry') return ctx.toast('Still locked. Nothing was opened.');
+        if (a === 'stop-run') { hide(); return ctx.toast('Run r-415 stopped. Nothing was saved.'); }
+      }, { signal: ctx.signal });
+      return {
+        setState(s) {
+          Object.assign(m, { state: s, hidden: false, general: false, picker: false, setDefault: false, def: null });
+          ctx.shell.status({ runWindow: s === 'run-context' && runsOn(ctx) ? 'r-415' : null });
+          const target = SPACE13[s];
+          if (target && ctx.shell.spaces.current() !== target) ctx.shell.spaces.activate(target);
+          if (s === 'restore' || s === 'restore-40') { const t = ctx.shell.tabs.list().find(x => !x.view); if (t) ctx.shell.tabs.select(t.id); ctx.announce('Halden onboarding · Studio window. Onboarding v3 · Flows.'); }
+          if (s === 'create') ctx.announce('New window: Async runtime · Studio. Project Home.');
+          if (s === 'resolver') ctx.announce('Opened in a Studio window: Halden onboarding. You were in Personal. Press F6 for Undo.');
+          draw();
+        },
+        update() { if (m.state === 'run-context') ctx.shell.status({ runWindow: runsOn(ctx) ? 'r-415' : null }); draw(); },
+        onKey(c) { if (c === 'Escape' && ctx.root.querySelector('.opd-bubble')) { hide(); return true; } return false; },
+      };
+    },
+  });
+
+  // ════════════ 17d · Run workspace and review ════════════
+  const S17 = [
+    { id: 'composer', label: 'Scoped composer' }, { id: 'handoff', label: 'Command-box handoff' },
+    { id: 'tray', label: 'Source Tray and payload guard' }, { id: 'shared', label: 'Later shared-domain reference' },
+    { id: 'grant', label: 'Run Grant (a step on the page)' }, { id: 'progress', label: 'Progress · working' },
+    { id: 'recovery', label: 'Progress and recovery · ran out of time' }, { id: 'result', label: 'Cited result and local review' },
+    { id: 'coding', label: 'Coding Run diff and review' }, { id: 'knowledge', label: 'Knowledge Change Set' },
+    { id: 'browser-request', label: 'Browser action request' }, { id: 'visibility', label: 'Visibility line' },
+  ].map(s => ({ ...s, needsAI: 'acts' }));
+  const SPACE17 = { progress: 'studio-runtime', recovery: 'studio-runtime', coding: 'studio-runtime' };
+  const ITEMS = ctx => [
+    { name: 'Pricing · Persona', note: 'captured 24 Oct · sent as text' },
+    { name: 'onfido-pricing-2026.pdf', note: '880 KB · 1 email address will be hidden' },
+  ];
+
+  function runMenuBtn() { return `<button type="button" class="dk-btn dk-quiet opd-more" data-act="run-options" data-setting="ai.acts" aria-haspopup="menu">Agent Runs ${icon('chevron', 14)}</button>`; }
+  function visibility(ctx, n, lib, past = false) {
+    return `<span data-ai-feature="runs">This run ${past ? 'saw' : 'sees'}: this Project + ${n} items you picked${lib ? ', 1 of them from the Studio library' : ''}. Nothing ${lib ? 'else ' : ''}from other Projects or libraries.</span>`;
+  }
+  function itemRows(ctx, { lib, guard = true, from = '' } = {}) {
+    const rows = ITEMS(ctx).map((it, i) => li(`<span class="opd-num">${i + 1}</span>${C(it.name)} ${meta(from || (guard ? it.note : ''))}`, link('Remove', 'noop', `aria-label="Remove ${esc(it.name)}"`)));
+    if (lib) rows.push(li(`<span class="opd-num">3</span>${C(ctx.data.library[0].title)} ${meta(`from the ${esc(ctx.data.library[0].from)} library`)}`, link('Remove', 'noop', `aria-label="Remove ${esc(ctx.data.library[0].title)}"`)));
+    return rowList(rows);
+  }
+  function composer(ctx, st) {
+    const lib = st === 'shared', n = lib ? 3 : 2;
+    const task = st === 'composer' || st === 'visibility' ? '' : 'compare persona and onfido pricing';
+    const field = `<label class="opd-field"><span class="sr-only">Ask Dunton. ${n} items you picked are in scope.</span><textarea rows="2" placeholder="Say what to do. Nothing runs until you press Start.">${esc(task)}</textarea></label>${st === 'handoff' ? `<p>${meta('From the command box. Nothing has run yet.')}</p>` : ''}`;
+    const openList = st === 'tray' || st === 'shared' || st === 'visibility';
+    const two = openList ? `${itemRows(ctx, { lib, guard: st !== 'visibility', from: '' })}<p class="opd-inline">${link(`${icon('plus', 14)} Add from this Project`, 'noop')}${st === 'tray' ? `<details class="opd-details"><summary>See exactly what is sent</summary><p>${C(ctx.data.runOutputs['r-412'][4])}</p><p>${meta('Goes to the Local worker on this Mac.')}</p></details>` : ''}</p>`
+      : `<p>${C('Pricing · Persona')}, ${C('onfido-pricing-2026.pdf')}${st === 'handoff' ? ` ${meta('picked in the command box')}` : ''}</p>`;
+    return sheet(ctx, { title: 'Ask Dunton', menu: runMenuBtn(), scope: visibility(ctx, n, lib),
+      body: steps(step(1, 'What should it do?', field, { open: true }), step(2, `What it gets · ${n} items`, two, { open: true })) });
+  }
+  // The grant is a step on this page, because the person starts this Run (founder, 2026-10-30). The tabs follow the picker.
+  function grant(ctx) {
+    const ex = ctx.data.executor;
+    const g = ctx.data.accessExamples[ctx.runAccess === 'read-only' ? 'readOnly' : 'withSending'];
+    return sheet(ctx, { title: 'Ask Dunton', menu: runMenuBtn(), scope: visibility(ctx, 2, false),
+      body: steps(step(1, 'What', '', { done: 'compare persona and onfido pricing' }), step(2, 'What it gets', '', { done: '2 items' }),
+        step(3, 'Start this run?', `${facts([['Uses', `${C(ex.name)}, on this Mac`], ['Time', 'up to 10 minutes, then it stops and its access ends'],
+          ['Your tabs', `${g.tabs.map(C).join(', ')} ${meta(`in ${C(K.short(pf(ctx, sp(ctx, g.space).profile)))} · ${C(sp(ctx, g.space).name)}`)}`], ['It may', `${K.accessPicker(ctx.runAccess)} ${meta(esc(g.scope))}`]])}
+          <p>It can’t save to the Project without you.</p>
+          <p class="opd-acts">${btn('Not now', 'home')}${btn('Start run', 'start', { kind: 'primary' })}</p>`, { open: true })) });
+  }
+  function progress(ctx, ended, stopped = false) {
+    const r = ctx.data.runs.find(x => x.id === 'r-415');
+    const log = ctx.data.events.filter(e => e.project === 'runtime').map(e => li(`${meta(esc(e.at))} ${C(e.what)}`));
+    const line = stopped ? 'Stopped by you at 6 minutes. Nothing was saved to the Project. It had read 3 of 5 sources.'
+      : ended ? 'Run r-415 ran out of time at 10 minutes. Nothing was saved to the Project. It had read 3 of 5 sources.'
+      : `Working · ${C(r.detail)} · 6 of 10 minutes used`;
+    ended = ended || stopped;
+    const owner = ctx.data.projects.find(p => p.id === r.project); // the Run's own Project names the way back (fix round 2)
+    return sheet(ctx, { title: C(r.title), menu: `${ended ? '' : btn('Stop run', 'stop-run')}${runMenuBtn()}`, backTo: owner?.name,
+      scope: `<span role="status">${line}</span>`,
+      body: `${ended ? `<p class="opd-acts">${btn('Start a new run like this', 'retry', { kind: 'primary' })}</p>` : '<p>You can leave this page. The run keeps going and tells you when it’s done.</p>'}${rowList(log)}` });
+  }
+  function result(ctx, st) {
+    const r = ctx.data.runs.find(x => x.id === 'r-412');
+    const region = ctx.contentRegion('run-output', { blocks: ctx.data.runOutputs['r-412'] });
+    region.classList.add('opd-output');
+    const prop = ctx.data.knowledge.find(k => k.kind === 'proposal');
+    const tail = st === 'knowledge'
+      ? `<h2 class="opd-h2">The run suggests 1 change to what the Project knows</h2>${rowList([li(`${C(prop.title)}<br>${meta(`<span data-heft="content">${esc(prop.meta)}</span>`)}`)])}
+         <p class="opd-acts">${btn('Accept', 'accept')}${btn('Edit', 'noop')}${btn('Reject', 'noop')}${btn('Decide later', 'noop')}</p>`
+      : `<p class="opd-acts">${meta(`${icon('check', 14)} <span data-heft="content">Every finding has a source</span>`)}</p>
+         <p class="opd-acts" data-confirm>${btn('Save to Project…', 'save', { kind: 'primary' })} <span>1 change to save</span></p>`;
+    return { html: sheet(ctx, { title: `Run r-412 finished: ${C(r.detail)}`, menu: runMenuBtn(), scope: `${visibility(ctx, 2, false, true)} ${meta('Checked 13:47')}`, body: `<div class="opd-out-host"></div>${tail}` }), region };
+  }
+  function coding(ctx) {
+    const r = ctx.data.runs.find(x => x.id === 'r-418');
+    return sheet(ctx, { title: `Run r-418 changed ${r.files.length} files`, menu: runMenuBtn(),
+      scope: `${C(r.title)}. Nothing is merged until you choose.`,
+      body: `${facts([['Code', 'the Async runtime folder, attached on this Mac'], ['Branch', 'run/r-418, made from main'], ['Checks', r.checks.map(c => `${C(c.name)} ${C(c.result)}`).join(' · ')], ['Change', `+${r.diff.added} −${r.diff.removed} lines`]])}
+        ${rowList(r.files.map(f => li(C(f), link('Show diff', 'noop', `aria-label="Show diff of ${esc(f)}"`))))}
+        <p class="opd-acts" data-confirm>${btn('Discard', 'noop')}${btn('Open in editor', 'noop')}${btn('Merge into main…', 'merge', { kind: 'primary' })}</p>` });
+  }
+  function browserRequest(ctx) {
+    const r = ctx.data.runs.find(x => x.id === 'r-412');
+    return sheet(ctx, { title: C(r.title), menu: runMenuBtn(), scope: 'Needs you: the run is waiting for your answer.',
+      body: `<section class="opd-ask" aria-labelledby="opd-req"><h2 id="opd-req">Run r-412 asks to use 2 of your tabs in ${where(ctx, 'studio-halden')} for 30 minutes:</h2>
+        <p>${C('Pricing · Persona')} and ${C('Document verification · Onfido')}.</p>
+        <p class="opd-acts">${btn('Don’t allow', 'deny')}${btn('Review request…', 'review-request', { kind: 'primary' })}</p></section>` });
+  }
+
+  Dunton.view({
+    id: '17d-run-review', variant: L, name: 'Scope sentence', familiar: 'new', slot: 'page',
+    states: S17, quietState: 'composer', taskState: 'grant', settings: ['ai.acts'], keys: ['Escape'],
+    mount(ctx) {
+      const m = { state: 'composer', stopped: false };
+      const draw = () => {
+        const st = m.state;
+        if (st === 'result' || st === 'knowledge') { const r = result(ctx, st); ctx.root.innerHTML = r.html; ctx.root.querySelector('.opd-out-host').replaceWith(r.region); return; }
+        ctx.root.innerHTML = st === 'grant' ? grant(ctx) : st === 'progress' ? progress(ctx, false, m.stopped) : st === 'recovery' ? progress(ctx, true)
+          : st === 'coding' ? coding(ctx) : st === 'browser-request' ? browserRequest(ctx) : composer(ctx, st);
+      };
+      const optionsMenu = at => {
+        const ex = ctx.settings.explain('ai.acts');
+        const prof = K.short(ctx.profile);
+        ctx.openMenu([{ heading: `Agent Runs: ${ex.text}` },
+          ...(ctx.project ? [{ label: 'Turn off Agent Runs in this Project', note: ctx.project.name, setting: 'ai.acts', scope: 'project' }] : []),
+          { label: `Turn off Agent Runs for all of ${prof}`, setting: 'ai.acts', scope: 'profile' }], {
+          at, label: 'Agent Runs',
+          onPick: it => { ctx.settings.set('ai.acts', false, { scope: it.scope, toast: it.scope === 'project' ? 'Agent Runs are off in this Project.' : `Agent Runs are off for all of ${prof}.` }); },
+        });
+      };
+      ctx.root.addEventListener('click', e => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const a = b.dataset.act;
+        if (a === 'home') return go(ctx, '03-home');
+        if (a === 'run-options') return optionsMenu(b);
+        if (a === 'start') return go(ctx, '17d-run-review', 'progress');
+        if (a === 'retry') return go(ctx, '17d-run-review', 'grant');
+        if (a === 'stop-run') { m.stopped = true; ctx.shell.status({ projectProgress: null }); draw(); focusHeading(ctx); return; }
+        if (a === 'review-request') return go(ctx, '51-lease-grant');
+        if (a === 'deny') return ctx.toast('Run r-412 can’t use your tabs. It goes on without them.');
+        if (a === 'save' || a === 'merge') {
+          const box = b.closest('[data-confirm]');
+          box.innerHTML = a === 'save' ? `<span>Save 1 change to ${C(project(ctx).name)}?</span>${btn('Cancel', 'redraw')}${btn('Save', 'saved', { kind: 'primary' })}`
+            : `<span>Merge 2 files into main?</span>${btn('Cancel', 'redraw')}${btn('Merge', 'merged', { kind: 'primary' })}`;
+          return box.querySelector('[data-act="redraw"]').focus();
+        }
+        if (a === 'redraw') return draw();
+        if (a === 'saved') { b.closest('[data-confirm]').innerHTML = `<span role="status">Saved 13:52 · receipt rc-3</span>`; return; }
+        if (a === 'merged') { b.closest('[data-confirm]').innerHTML = `<span role="status">Merged into main · receipt r-418</span>`; return; }
+        if (a === 'accept') return ctx.toast('Accepted. It is part of what the Project knows now.', { undo: () => {} });
+      }, { signal: ctx.signal });
+      return {
+        setState(s) {
+          m.state = s; m.stopped = false;
+          const target = SPACE17[s] ?? 'studio-halden';
+          if (ctx.shell.spaces.current() !== target) ctx.shell.spaces.activate(target);
+          ctx.shell.status({ projectProgress: s === 'progress' ? { value: 0.6, label: 'Run r-415: 3 of 5 sources read' } : null });
+          draw(); focusHeading(ctx);
+        },
+        update: draw,
+        onKey: pageKeys(ctx),
+      };
+    },
+  });
+
+  // ════════════ 17e · Health, activity and recovery ════════════
+  const S17E = [
+    { id: 'healthy', label: 'Healthy / quiet (Activity on demand)' },
+    { id: 'problem-starts', label: 'Degraded · the moment it starts (bubble)' },
+    { id: 'degraded', label: 'Degraded / unavailable / incompatible / recovering' },
+    { id: 'receipts', label: 'Receipt and activity · one row opened, one pending' },
+    { id: 'policy', label: 'Policy outcome' },
+    { id: 'run-attention', label: 'Run attention / recovery', needsAI: 'acts' },
+    { id: 'observed', label: 'Future observed-session health', needsAI: 'acts' },
+    { id: 'vault-recovery', label: 'Specified-future Vault/reconciliation recovery' },
+    { id: 'audits', label: 'Separate audits' },
+    { id: 'difficult', label: 'Difficult · saving paused, three things need you' },
+  ];
+  const OUTCOME = { done: 'Done', refused: 'Denied', failed: 'Failed', expired: 'Expired', 'ended by you': 'Taken back', denied: 'Denied' };
+  const RC_FEATURE = r => (/^Run /.test(r.actor) ? 'runs' : r.actor === 'Claude Code' ? 'outside' : '');
+  function actRow(ctx, { at, word, text, actor = '', open = false, feature = '', id = '', validators = [] }) {
+    if (feature && !ctx.ai.on(feature)) return '';
+    return `<li class="opd-act${open ? ' is-open' : ''}" ${feature ? `data-ai-feature="${feature}"` : ''}>${meta(esc(at))}<b class="opd-word">${word}</b><span class="opd-li-main">${text}${actor ? ` ${meta(actor)}` : ''}</span>
+      <button type="button" class="dk-iconbtn opd-more-row" data-act="row" aria-expanded="${open}" aria-label="Details">${icon(open ? 'chevron' : 'right', 14)}</button>
+      ${open ? `<p class="opd-receipt">${meta(`Checked by: ${validators.map(v => `<span data-heft="content">${esc(v)}</span>`).join(' · ')} · Receipt ${esc(id)}`)}</p>` : ''}</li>`;
+  }
+  function needsYou(ctx, keys) {
+    const rows = [];
+    if (keys.includes('problem')) rows.push(li('Saving to Projects is paused. 2 changes wait here; nothing is lost.', link('See what works', 'degraded')));
+    if (keys.includes('run') && runsOn(ctx)) rows.push(`<li class="opd-li" data-ai-feature="runs"><span class="opd-li-main">Run r-412 finished with ${C('3 findings and 1 proposal to review')}</span><span class="opd-li-side">${link('Review', 'review')}</span></li>`);
+    if (keys.includes('draft') && runsOn(ctx)) rows.push(`<li class="opd-li" data-ai-feature="runs"><span class="opd-li-main">${C('Draft the Halden letter')} · ${C('Waiting for you to start it')}</span><span class="opd-li-side">${link('Open run', 'open-run')}</span></li>`);
+    if (keys.includes('vault')) rows.push(li(`${C(ctx.data.vault.missing[0])} is missing from the Project folder. The Project is safe.`, `${link('Find it', 'noop')} ${link('Open in Project files', 'files-moved')}`));
+    if (keys.includes('notion')) rows.push(li(`2 pages were edited in ${C(ctx.data.destinations.notion.name)}. Nothing changed here.`, link('Review', 'drift')));
+    if (keys.includes('outside') && ctx.ai.on('outside')) rows.push(`<li class="opd-li" data-ai-feature="outside"><span class="opd-li-main">halden-app session in Herdr · seen 15:10 · ${meta('can’t check since 15:12')} <b>Decision needed</b></span><span class="opd-li-side">${link('Inspect', 'noop')} ${link('Open in Herdr', 'noop')} ${link('Detach', 'noop')}</span></li>`);
+    return rows.length ? `<h2 class="opd-h2">Needs you</h2>${rowList(rows)}` : '';
+  }
+  function activity(ctx, st) {
+    const rc = ctx.data.receipts;
+    let rows;
+    if (st === 'policy') {
+      rows = [
+        ...ctx.data.pastGrants.filter(g => g.profile === 'studio').map(g => actRow(ctx, { at: g.until, word: OUTCOME[g.ended] ?? g.ended, feature: 'runs',
+          text: `Run ${esc(g.run)}’s access to ${g.tabs.length} ${g.tabs.length === 1 ? 'tab' : 'tabs'} · ${C(g.scope)}` })),
+        ...rc.filter(r => r.outcome !== 'done').map(r => actRow(ctx, { at: r.at, word: OUTCOME[r.outcome], text: C(r.what), actor: C(r.actor), feature: RC_FEATURE(r) })),
+      ];
+    } else {
+      rows = [
+        st === 'receipts' ? `<li class="opd-act"><span class="opd-meta" data-text="meta">15:18</span><b class="opd-word">Pending</b><span class="opd-li-main">Saving 2 notes to ${C('Halden onboarding redesign')} ${meta('waiting for the Project service to confirm')}</span></li>` : '',
+        ...rc.map((r, i) => actRow(ctx, { at: r.at, word: OUTCOME[r.outcome], text: C(r.what), actor: C(r.actor), feature: RC_FEATURE(r), open: st === 'receipts' && i === 0 && runsOn(ctx), id: r.id, validators: r.validators })),
+        actRow(ctx, { at: '13:20', word: 'Done', text: C('You left Halden onboarding') }),
+      ];
+    }
+    const audits = `${runsOn(ctx) ? `<span data-ai-feature="runs">Tabs used by runs: ${link('Tab access', 'audit')}</span> · ` : ''}Your browsing: ${link('History', 'history')}`;
+    return `<h2 class="opd-h2">Today</h2><ul class="opd-list opd-acts-list">${rows.join('')}</ul>${foot(audits, '')}`;
+  }
+  function health(ctx, st) {
+    const p = project(ctx);
+    const down = st === 'degraded' || st === 'difficult';
+    const scope = down ? '<b>Saving to Projects is paused since 15:12.</b> Nothing is lost.'
+      : `Everything is saved · Project service ready · ${meta('checked 15:18')}`;
+    const check = down ? `<dl class="opd-facts opd-check">${[['Browsing', 'works'], ['Reading Projects', 'works'], ['Saving to Projects', 'paused · 2 changes wait here'], ...(runsOn(ctx) ? [['Runs', 'paused']] : [])]
+      .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="opd-acts">${btn('Restart the Project service', 'restart', { kind: 'primary' })}${link('Details for support', 'support')}</p>` : '';
+    const ny = st === 'difficult' ? needsYou(ctx, ['problem', 'run', 'notion']) : st === 'run-attention' ? needsYou(ctx, ['run', 'draft'])
+      : st === 'vault-recovery' ? needsYou(ctx, ['vault']) : st === 'observed' ? needsYou(ctx, ['outside']) : st === 'healthy' || st === 'audits' ? needsYou(ctx, ['run']) : '';
+    return sheet(ctx, { title: 'Activity', scope: `This shows only ${C(p.name)}’s work. Your browsing isn’t here.`,
+      body: `<p class="opd-health" role="status">${scope}</p>${check}${ny}${activity(ctx, st)}` });
+  }
+
+  Dunton.view({
+    id: '17e-health', variant: L, name: 'Scope sentence', familiar: 'chrome', slot: { default: 'page', 'problem-starts': 'overlay' },
+    states: S17E, quietState: 'healthy', taskState: 'receipts', keys: ['Escape'],
+    mount(ctx) {
+      const m = { state: 'healthy', hidden: false };
+      const draw = () => {
+        if (m.state === 'problem-starts') {
+          ctx.root.style.pointerEvents = 'none';
+          return layer(ctx, m.hidden ? '' : bubble({ glyph: 'warning', title: 'Saving to Projects is paused.', body: 'Browsing works, and Projects can still be read.',
+            actions: `${btn('See what works', 'degraded')}${close}` }), 'health');
+        }
+        ctx.root.style.pointerEvents = '';
+        ctx.root.innerHTML = health(ctx, m.state);
+      };
+      ctx.shell.address.onMove(() => m.state === 'problem-starts' && place(ctx, 'health'));
+      ctx.root.addEventListener('click', e => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const a = b.dataset.act;
+        if (a === 'home') return go(ctx, '03-home');
+        if (a === 'dismiss') { m.hidden = true; return draw(); }
+        if (a === 'degraded') return go(ctx, '17e-health', 'degraded');
+        if (a === 'review') return go(ctx, '17d-run-review', 'result');
+        if (a === 'open-run') return go(ctx, '17d-run-review', 'grant');
+        if (a === 'files-moved') return go(ctx, '26-vault', 'moved');
+        if (a === 'drift') return go(ctx, '25-export-sync', 'drift');
+        if (a === 'audit') return go(ctx, '52-lease-audit');
+        if (a === 'history') return go(ctx, '60-history');
+        if (a === 'restart') return ctx.toast('Restarting the Project service… Browsing keeps working.');
+        if (a === 'row') { const li = b.closest('li'); li.classList.toggle('is-open'); b.setAttribute('aria-expanded', li.classList.contains('is-open')); return; }
+      }, { signal: ctx.signal });
+      return {
+        setState(s) {
+          Object.assign(m, { state: s, hidden: false });
+          if (ctx.shell.spaces.current() !== 'studio-halden') ctx.shell.spaces.activate('studio-halden');
+          const down = s === 'degraded' || s === 'problem-starts' || s === 'difficult';
+          ctx.shell.status({ health: down ? { words: 'Saving paused', view: '17e-health', state: 'degraded' } : null, leaseShown: s === 'difficult' && runsOn(ctx) });
+          draw();
+          if (s !== 'problem-starts') focusHeading(ctx); else ctx.announce('Saving to Projects is paused. Browsing works. Press F6 to reach the notice.');
+        },
+        update: draw,
+        onKey(c) {
+          if (c !== 'Escape') return false;
+          if (m.state === 'problem-starts') { if (m.hidden) return false; m.hidden = true; draw(); return true; }
+          go(ctx, '03-home'); return true;
+        },
+      };
+    },
+  });
+
+  // ════════════ 25 · Share & sync ════════════
+  const S25 = [
+    { id: 'choose', label: 'Choose operation and scope' }, { id: 'handoff', label: 'Command handoff' },
+    { id: 'export', label: 'Portable export' }, { id: 'mapping', label: 'Destination capability and mapping' },
+    { id: 'preview', label: 'Preview and approval' }, { id: 'active', label: 'Active destination' },
+    { id: 'drift', label: 'Drift, conflict, and remote disappearance' }, { id: 'receipt', label: 'Receipt and partial recovery' },
+  ];
+  const OPS = [['copy', 'Save a copy', 'a file or folder you keep'], ['mirror', 'Keep a copy updated', 'in Notion or another app'],
+    ['import', 'Bring things in', 'from another app; you review each one'], ['peer', 'Keep in step with another Dunton']];
+  const PARTS = [['all', 'The whole Project'], ['knows', 'What the Project knows'], ['pick', 'Items you pick'], ['one', 'One report or file']];
+  function share(ctx, st) {
+    const N = ctx.data.destinations.notion;
+    const nName = C(N.name);
+    const vaultLine = foot(`Editing the Project’s files in your own editor isn’t sharing. ${link('Use Project files', 'files')}`);
+    if (st === 'choose') return sheet(ctx, { title: 'Share & sync', scope: 'This never changes the Project itself. You choose what leaves Dunton.',
+      body: `${steps(step(1, 'What do you want to do?', radios('op', OPS, ''), { open: true }), step(2, 'Which part?'), step(3, 'Where?'))}<p class="opd-acts">${btn('Continue', 'noop', { kind: 'primary' })}</p>${vaultLine}` });
+    if (st === 'handoff') return sheet(ctx, { title: 'Keep a copy updated in Notion', scope: `This sends only what you choose to ${nName}. Nothing is sent yet.`,
+      body: `<p>${meta('From your command: “mirror this to Notion”. Check each step.')}</p>${steps(step(1, 'What', '', { done: 'Keep a copy updated' }),
+        step(2, 'Which part?', `${radios('part', PARTS, 'knows')}<p>${meta('Not included: the Studio library')}</p>`, { open: true }), step(3, 'Where', '', { done: nName }))}
+        <p class="opd-acts">${btn('Continue', 'noop', { kind: 'primary' })}</p>` });
+    if (st === 'export') return sheet(ctx, { title: 'Save a copy', scope: 'This saves a copy in a folder on this Mac. Nothing goes online.',
+      body: `${steps(step(1, 'What', '', { done: 'Save a copy' }), step(2, 'Which part', '', { done: 'The whole Project' }),
+        step(3, 'How much, and where?', `${radios('size', [['thin', 'Small: records and links', '2 MB'], ['standard', 'Standard: with attachments', '48 MB'], ['archive', 'Everything: with page snapshots', '310 MB']], 'standard')}
+          <p class="opd-inline">${btn('Choose folder…', 'noop')} <label class="opd-radio"><input type="checkbox"> <span>As one .duntonproject file</span></label></p>
+          <details class="opd-details"><summary>What goes in</summary><p>Included: notes, sources, decisions. Never included: sign-ins, passwords, caches. Hidden: 2 email addresses.</p></details>`, { open: true }))}
+        <p class="opd-acts">${btn('Cancel', 'home')}${btn('Save copy', 'saved-copy', { kind: 'primary' })}</p>` });
+    if (st === 'mapping') return sheet(ctx, { title: 'Keep a copy updated in Notion', scope: `This sends what the Project knows to ${nName}. Nothing is sent yet.`,
+      body: `${steps(step(1, 'What', '', { done: 'Keep a copy updated' }), step(2, 'Which part', '', { done: 'What the Project knows' }),
+        step(3, 'What Notion can hold', `${facts([['Notion can', 'make and update pages, keep links between them'], ['Notion can’t', 'hold files over 5 MB (they become links), tell when both sides changed'], ['Layout', `Knowledge pages, version 1 ${link('Change', 'noop', 'aria-label="Change the layout"')}`], ['Not carried', 'page snapshots: Notion has no place for them']])}`, { open: true }))}
+        <p class="opd-acts">${btn('Cancel', 'home')}${btn('Continue', 'noop', { kind: 'primary' })}</p>` });
+    if (st === 'preview') return sheet(ctx, { title: 'Keep a copy updated in Notion', scope: `This sends ${N.counts.pages} items to ${nName}. 1 stays here. Nothing is deleted in Notion.`,
+      body: `${steps(step(1, 'What', '', { done: 'Keep a copy updated' }), step(2, 'Which part', '', { done: 'What the Project knows' }),
+        step(3, 'Check and send', `<p>${meta('From Project version 212, frozen 15:20')}</p>${facts([['Updates', `${N.counts.synced} pages`], ['Creates', '3 pages'], ['Changes shape', '2: files over 5 MB become links'], ['Hidden', '2 email addresses'], ['Left out', `1 ${link('Why?', 'noop', 'aria-label="Why is 1 item left out?"')}`], ['Deletes in Notion', 'none']])}
+          ${radios('when', [['once', 'Just once'], ['daily', 'Then send changes to these items daily at 16:00']], 'once')}`, { open: true }))}
+        <p class="opd-acts">${btn('Cancel', 'home')}${btn(`Send ${N.counts.pages} items to Notion`, 'send', { kind: 'primary' })}</p>` });
+    if (st === 'active') return sheet(ctx, { title: 'Share & sync', scope: `This sends what the Project knows to ${nName}.`,
+      body: `<p>Last sent ${C(N.receipts[0].at)}. ${N.counts.synced} of ${N.counts.pages} pages are up to date; 3 changes here go at 16:00.</p>
+        <p class="opd-acts">${btn('Send now…', 'noop', { kind: 'primary' })}${btn('Pause', 'pause')}</p>
+        <details class="opd-details"><summary>Details</summary>${rowList(N.receipts.map(r => li(`${meta(esc(r.at))} ${C(r.what)}`, r.outcome === 'done' ? 'Done' : 'Failed')))}</details>
+        ${foot(link('Make another copy or mirror', 'noop'))}` });
+    if (st === 'drift') return sheet(ctx, { title: 'Changes in Notion', scope: `This paused sending to 3 pages in ${nName}. None of these change or delete anything in the Project.`,
+      body: rowList([
+        li(`${C(N.drifted[0])} · edited in Notion`, `${link('Bring it in for review', 'noop')} ${link('Replace with the Project’s…', 'noop')}`),
+        li(`${C(N.drifted[1])} · changed in both places, frozen`, link('Compare', 'noop')),
+        li(`${C(N.moved[0])} · moved or deleted in Notion`, `${link('Find it', 'noop')} ${link('Make it again', 'noop')} ${link('Stop sending there', 'noop')}`)]) });
+    // receipt
+    const failed = N.receipts.filter(r => r.outcome === 'failed').length;
+    return sheet(ctx, { title: 'Sent to Notion', scope: `This sent ${N.receipts.length - failed} of ${N.receipts.length} items to ${nName}. ${failed} didn’t go: the page was moved.`,
+      body: `${rowList(N.receipts.map(r => li(`${meta(esc(r.at))} ${C(r.what)}`, r.outcome === 'done' ? 'Done' : '<b>Not sent</b>')))}
+        <p class="opd-acts">${btn(`Try this ${failed} again`, 'retry', { kind: 'primary' })} <span>Sends exactly the same item, nothing more.</span> ${meta('Receipt rc-5')}</p>` });
+  }
+
+  Dunton.view({
+    id: '25-export-sync', variant: L, name: 'Scope sentence', familiar: 'chrome', slot: 'page',
+    states: S25, quietState: 'choose', taskState: 'preview', keys: ['Escape'],
+    mount(ctx) {
+      const m = { state: 'choose' };
+      const draw = () => { ctx.root.innerHTML = share(ctx, m.state); };
+      ctx.root.addEventListener('click', e => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const a = b.dataset.act;
+        if (a === 'home') return go(ctx, '03-home');
+        if (a === 'files') return go(ctx, '26-vault', 'browse');
+        if (a === 'send') return go(ctx, '25-export-sync', 'receipt');
+        if (a === 'saved-copy') return ctx.toast('Saved a copy of Halden onboarding redesign on this Mac');
+        if (a === 'pause') return ctx.toast('Sending to Notion is paused', { undo: () => {} });
+        if (a === 'retry') return ctx.toast('Trying the same 1 item again');
+      }, { signal: ctx.signal });
+      return {
+        setState(s) { m.state = s; if (ctx.shell.spaces.current() !== 'studio-halden') ctx.shell.spaces.activate('studio-halden'); ctx.shell.status({}); draw(); focusHeading(ctx); },
+        update: draw,
+        onKey: pageKeys(ctx),
+      };
+    },
+  });
+
+  // ════════════ 26 · Project files ════════════
+  const S26 = [
+    { id: 'unavailable', label: 'Unavailable, read-only, or no managed root' }, { id: 'browse', label: 'Browse Project files' },
+    { id: 'preview', label: 'Bounded preview/search/compare' }, { id: 'unsupported', label: 'Unsupported preview' },
+    { id: 'watching', label: 'Watching / clean' }, { id: 'applied', label: 'Clean known file-owned revision applied (bubble)' },
+    { id: 'new-file', label: 'New file discovered' }, { id: 'semantic', label: 'Semantic or protected change needs review' },
+    { id: 'conflict', label: 'Concurrent change / conflict' }, { id: 'moved', label: 'Moved, missing, duplicate, invalid, or unsupported' },
+    { id: 'receipt', label: 'Applied / reviewed / paused receipt' },
+  ];
+  function listing(ctx, { sel, newFile, missing } = {}) {
+    const V = ctx.data.vault;
+    const rows = V.listing.filter(f => f.path.startsWith('Halden/')).map(f => `<li class="opd-li${f.path === sel ? ' is-sel' : ''}"><button type="button" class="opd-file" data-row data-act="open-file" data-path="${esc(f.path)}">${C(f.path)}</button><span class="opd-li-side">${meta(esc(f.kind))}</span></li>`);
+    if (newFile) rows.push(`<li class="opd-li"><span class="opd-li-main">${C(V.new[0])}</span><span class="opd-li-side">${meta('not in the Project yet')} ${link('Add', 'adopt', `aria-label="Add ${esc(V.new[0])} to the Project"`)}</span></li>`);
+    if (missing) rows.push(`<li class="opd-li opd-wrap"><span class="opd-li-main">${C(V.missing[0])} ${meta('missing from the folder since 15:14 · Dunton kept a copy')}</span><span class="opd-li-side">${link('Find it', 'noop')} ${link('Put it back', 'noop')} ${link('Let it go', 'noop')} ${link('Delete for good…', 'noop')}</span></li>`,
+      `<li class="opd-li opd-wrap"><span class="opd-li-main">DUNTON.md ${meta('can’t be read: line 4 isn’t valid · the last good version is in use')}</span><span class="opd-li-side">${link('Open in editor', 'noop', 'aria-label="Open DUNTON.md in editor"')}</span></li>`);
+    rows.push(`<li class="opd-li"><span class="opd-li-main">.dunton/</span><span class="opd-li-side">${meta('Dunton’s own · not editable elsewhere')}</span></li>`);
+    return `<ul class="opd-list" aria-label="Files in Notes">${rows.join('')}</ul>`;
+  }
+  function toolbar(ctx, { watch = 'on', search = '' } = {}) {
+    const w = watch === 'on' ? `<p class="opd-watch">Watching notes for edits from other apps · nothing waiting ${link('Pause watching', 'pause-watch')}</p>`
+      : watch === 'paused' ? `<p class="opd-watch">Watching is paused. Edits made now are checked when you resume. ${link('Resume', 'resume-watch')}</p>` : '';
+    return `<div class="opd-tools"><label class="opd-loc">Location <select aria-label="Location"><option>Notes</option><option>Files</option></select></label>
+      <label class="opd-search"><span class="sr-only">Find in Notes</span><input type="search" placeholder="Find in Notes" value="${esc(search)}"></label></div>${w}`;
+  }
+  const filesMenu = () => `<span class="opd-top-r">${btn('Open project folder', 'reveal')}</span>`;
+  function vault(ctx, st) {
+    const V = ctx.data.vault;
+    const scope = 'These files are the Project, on this Mac. Nothing here leaves Dunton.';
+    if (st === 'unavailable') return sheet(ctx, { title: 'Project files', scope: 'Project files need the Dunton app on this Mac. This window can’t reach the folder, so nothing is shown. The Project is safe.',
+      body: `<p class="opd-acts">${btn('Look at the Project', 'home', { kind: 'primary' })}${btn('Save a copy…', 'export')}</p>` });
+    if (st === 'browse' || st === 'watching') return sheet(ctx, { title: 'Project files', menu: filesMenu(), scope, body: `${toolbar(ctx, { watch: st === 'watching' ? 'on' : 'none' })}${listing(ctx)}` });
+    if (st === 'new-file') return sheet(ctx, { title: 'Project files', menu: filesMenu(), scope,
+      body: `${toolbar(ctx)}<p class="opd-health" role="status">New note found: ${C(V.new[0])}. It isn’t part of the Project yet.</p>${listing(ctx, { newFile: true })}` });
+    if (st === 'moved') return sheet(ctx, { title: 'Project files', menu: filesMenu(), scope, body: `${toolbar(ctx)}${listing(ctx, { missing: true })}` });
+    if (st === 'receipt') return sheet(ctx, { title: 'Project files', menu: filesMenu(), scope,
+      body: `${toolbar(ctx, { watch: 'paused' })}<h2 class="opd-h2">Today</h2>${rowList([li(`${meta('15:10')} Saved ${C('Halden/findings/persona-pricing.md')} from another app as a new version`, meta('Receipt rc-6')),
+        li(`${meta('15:16')} Kept the original decision in ${C(V.decisionEdit.path)}`, meta('Receipt rc-7')), li(`${meta('15:22')} Paused watching notes`)])}` });
+    if (st === 'preview') {
+      const path = 'Halden/findings/persona-pricing.md';
+      return sheet(ctx, { title: 'Project files', menu: filesMenu(), scope,
+        body: `${toolbar(ctx, { watch: 'none', search: 'pricing' })}<p>${meta('2 files contain “pricing”')}</p><div class="opd-split">${listing(ctx, { sel: path })}
+          <section class="opd-preview" aria-label="Preview"><h2>${C(path)} ${meta('2 KB · version 14')}</h2><p class="opd-body">${C(V.bodies[path])}</p>
+          <p class="opd-acts">${btn('Open in editor', 'noop')}${btn('Compare with an earlier version', 'noop')}</p><p>${meta('Looking at a file doesn’t add it to anything.')}</p></section></div>` });
+    }
+    if (st === 'unsupported') {
+      const f = ctx.data.files.halden.find(x => x.id === 'f-2');
+      return sheet(ctx, { title: C(f.name), backTo: 'Project files', scope: `research/ · PDF · ${C(f.size)}. Dunton doesn’t show PDF files here.`,
+        body: `<p class="opd-acts">${btn('Open in Preview', 'noop', { kind: 'primary' })}${btn('Show in Finder', 'reveal')}${btn('Back', 'browse')}</p>` });
+    }
+    if (st === 'semantic') {
+      const d = V.decisionEdit;
+      return sheet(ctx, { title: 'A decision was edited in another app', backTo: 'Project files', scope: 'This keeps the accepted version in use until you decide.',
+        body: `<p>${C(d.path)} ${meta('15:12')}</p><div class="opd-cols"><section><h2>Accepted</h2><p class="opd-body">${C(d.before)}</p></section><section><h2>Edited in another app</h2><p class="opd-body">${C(d.after)}</p></section></div>
+          <p class="opd-acts">${btn('Keep the original', 'kept')}${btn('Use the edit', 'noop', { kind: 'primary' })}${btn('Decide later', 'home')}</p>` });
+    }
+    if (st === 'conflict') {
+      const c = V.conflict;
+      const who = runsOn(ctx) ? 'Run r-412, 15:08' : 'you, 15:08';
+      return sheet(ctx, { title: `${C(c.path)} was changed in two places`, backTo: 'Project files', scope: 'This keeps both changes until you choose. Nothing is overwritten.',
+        body: `<div class="opd-cols opd-cols3"><section><h2>Before ${meta('version 14')}</h2><p class="opd-body">${C(c.base)}</p></section><section><h2>In Dunton ${meta(who)}</h2><p class="opd-body">${C(c.mine)}</p></section><section><h2>In another app ${meta('15:10')}</h2><p class="opd-body">${C(c.theirs)}</p></section></div>
+          ${radios('merge', [['both', 'Combine both…'], ['mine', 'Keep Dunton’s'], ['theirs', 'Keep the other app’s'], ['two', 'Keep both as two notes']], '')}<p class="opd-acts">${btn('Continue', 'noop', { kind: 'primary' })}</p>` });
+    }
+    return sheet(ctx, { title: 'Project files', scope, body: listing(ctx) });
+  }
+
+  Dunton.view({
+    id: '26-vault', variant: L, name: 'Scope sentence', familiar: 'safari', slot: { default: 'page', applied: 'overlay' },
+    states: S26, quietState: 'browse', taskState: 'preview', keys: ['Escape'],
+    mount(ctx) {
+      const m = { state: 'browse', hidden: false };
+      const draw = () => {
+        if (m.state === 'applied') return layer(ctx, m.hidden ? '' : bubble({ glyph: 'archive', title: `Saved your edit to ${C('Halden/findings/persona-pricing.md')} as a new version.`,
+          body: 'It came from another app, and the file is yours to edit. Nothing else changed.', actions: `${btn('Open', 'open-applied')}${close}` }), 'project');
+        ctx.root.style.pointerEvents = '';
+        ctx.root.innerHTML = vault(ctx, m.state);
+      };
+      arrows(ctx);
+      ctx.shell.address.onMove(() => m.state === 'applied' && place(ctx, 'project'));
+      ctx.root.addEventListener('click', e => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const a = b.dataset.act;
+        if (a === 'home') return go(ctx, '03-home');
+        if (a === 'browse') return go(ctx, '26-vault', 'browse');
+        if (a === 'export') return go(ctx, '25-export-sync', 'export');
+        if (a === 'open-file' || a === 'open-applied') return go(ctx, '26-vault', 'preview');
+        if (a === 'dismiss') { m.hidden = true; return draw(); }
+        if (a === 'reveal') return ctx.toast('Shown in Finder');
+        if (a === 'adopt') return ctx.toast('Added to the Project as a note', { undo: () => {} });
+        if (a === 'kept') return ctx.toast('Kept the original decision');
+        if (a === 'pause-watch') return go(ctx, '26-vault', 'receipt');
+        if (a === 'resume-watch') return go(ctx, '26-vault', 'watching');
+      }, { signal: ctx.signal });
+      return {
+        setState(s) {
+          Object.assign(m, { state: s, hidden: false });
+          if (ctx.shell.spaces.current() !== 'studio-halden') ctx.shell.spaces.activate('studio-halden');
+          ctx.shell.status({});
+          draw();
+          if (s !== 'applied') focusHeading(ctx); else ctx.announce('Saved your edit to persona-pricing.md as a new version.');
+        },
+        update: draw,
+        onKey(c) {
+          if (c !== 'Escape') return false;
+          if (m.state === 'applied') { if (m.hidden) return false; m.hidden = true; draw(); return true; }
+          go(ctx, '03-home'); return true;
+        },
+      };
+    },
+  });
+
+  // ── Entries: the Project menu (Standard only) and the palette. Hooks add one item each. ──
+  const entry = (view, label, state) => Dunton.frameHook({ view, variant: L, hook: 'menu', menu: 'project',
+    items: info => (info.interfaceLevel === 'standard' && info.project ? [{ label, act: `opd-${view}` }] : []),
+    onPick: (item, info) => info.go(view, { state }) });
+  entry('17e-health', 'Activity', 'healthy');
+  entry('25-export-sync', 'Share & sync…', 'choose');
+  entry('26-vault', 'Project files', 'browse');
+  Dunton.command({ id: 'opd-activity', label: 'See Project activity', need: ['activity', 'what happened', 'is everything saved'], run: ctx => ctx.go('17e-health', { state: 'healthy' }) });
+  Dunton.command({ id: 'opd-share', label: 'Share, export or mirror this Project', need: ['export', 'mirror to Notion', 'save a copy'], run: ctx => ctx.go('25-export-sync', { state: 'choose' }) });
+  Dunton.command({ id: 'opd-files', label: 'Browse Project files', need: ['project files', 'open project folder', 'open in editor'], run: ctx => ctx.go('26-vault', { state: 'browse' }) });
+  void VIEWS;
+})();

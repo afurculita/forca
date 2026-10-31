@@ -48,3 +48,28 @@ Territory: **Evolve**. All three keep the founder's earlier picks (sidebar linea
 ## My pick
 
 **B · Hairline + rail** should win. It is the only one of the three that passes the ten-second test for someone arriving from Chrome or Safari (back, forward, reload, address top-left, tabs in a list) while still making the provenance stack the first thing you read on that line, and its lease band is the strongest answer to B10: the whole strip changes colour and carries Revoke, so a leased window can never look like an ordinary one. It should steal two things: A's Project card with the attention line ("Decision · Pick a document-check vendor") as the sidebar's first row, because the hairline's Project button is too small to carry that sentence, and C's pinnable drawer so the sidebar can get out of the way without a settings trip. If the founder wants the page to feel bigger than any other browser, C is the honest alternative, but only with first-run coaching on the "6 Views" segment.
+
+## Round 2 · ported as frame looks (2026-10-28)
+
+The frame is core now, so A, B and C became `Dunton.frameLook` looks in `one/ports/02-frame.{a,b,c}.*`. A port keeps
+the design and changes nothing the frame owns: no tab list, address field or control of my own.
+
+- **A · Quiet spine** (`quiet-spine`, Sidebar frame only). `decorate()` re-orders the sidebar's own rows: window
+  buttons left with the Project button and menu right; the plate stacks into Profile (mark · name · "Profile") and the
+  space name in the display face; back · forward · reload sit beside the mono address; the datum rule closes the
+  masthead; the contour ground on the column; the selected tab in the accent wash. Window Heft at rest 8.7 (plain 8.3).
+- **B · Hairline + rail** (`hairline-rail`, all four frames, CSS only). The toolbar thins to a 32 px glass hairline
+  (38 px in One row) with Profile ▸ space ▸ mono address; the tab column's selected tab in the accent wash; at 960 in
+  Vertical tabs the column is a 48 px favicon rail that widens to 232 px over the page on hover or focus (checked:
+  48 → 232, titles shown). Heft at rest 6.5–8.3 (= plain); 7.2 in Vertical tabs at 960 (plain 8.3).
+- **C · Frame chip** (`frame-chip`, all four frames, CSS only). A 40 px glass band; the plate is a bordered chip with
+  two segments, Profile | space; the address centred in the mono face like a window title; in the Sidebar frame the
+  column is glass, the page runs edge to edge and the chip's two facts stack without a box. Heft at rest 6.5–8.3 (= plain).
+- Dropped on measure: colouring the lease band with the status zone pushed `lease` red in Vertical tabs and Sidebar
+  (20–24 vs plain 16–19); the core lease (hatching + Revoke) stays. The round-1 lease plate with scope and countdown, the
+  route-announced plate, the loud-on-risk band, the Project card with the attention sentence, the ⌘J workbench entry and
+  the Thread continuation dot are frame or view behaviour, not a look; they wait on their owner views (17, routing).
+- Not measured by the ledger: no checkpoint includes `frameLook=`; numbers above come from a scratch run of
+  `DuntonHeft.measureWindow` over `02-frame/core` × look × frame × width × theme × state (request R-10).
+- Inherited, not mine: `overflow` (40 tabs) is red in every frame with or without a look; One row cuts tabs off inside
+  its tab list at `overflow`.

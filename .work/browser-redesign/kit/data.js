@@ -1,5 +1,16 @@
 // Dunton Browser prototypes — one sample world, used by every view and variant.
 // Use these names, numbers and titles verbatim so the founder can compare variants on the same content.
+//
+// FIXTURE NAMES, UX build 2 (review/ux2/SYNTHESIS.md T8, FF6): a space and a Project never share a name stem, so a
+// person can tell "where I am" (the space) from "what I am working on" (the Project). Old → new, by id:
+//   space   'studio-halden'    'Halden onboarding'          → 'Halden'
+//   Project 'halden'           'Halden onboarding redesign' → 'Onboarding redesign'
+//   space   'studio-runtime'   'Async runtime'              → 'Sync engine'   (Project 'Async runtime evaluation' stays)
+//   space   'personal-lisbon'  'Lisbon move'                → 'Lisbon'        (Project 'Moving to Lisbon' stays)
+//   space   'halden-sso'       'Halden SSO'                 → 'Compliance'    (the Sign-in 'Halden SSO' stays: a space is not a login)
+// In your own files, replace the old string with the new one in selectors, copy and .paths.js; captions follow § 4,
+// Profile first: "Studio · Halden". Web content that names the client's project ("Halden onboarding phase 2.pdf") is
+// a page title, not a fixture name, and stays.
 // The person is Ilinca Radu, a product designer at Tessellate Studio (a small consultancy). Today is
 // Tuesday 27 October 2026, 15:20, on a MacBook (⌘ shortcuts).
 window.DN = {
@@ -19,17 +30,17 @@ window.DN = {
   // shares all of its browser state. A Project space has a Project; a General space does not.
   spaces: [
     { id: 'studio-general', name: 'General', profile: 'studio', project: null },
-    { id: 'studio-halden', name: 'Halden onboarding', profile: 'studio', project: 'halden' },
-    { id: 'studio-runtime', name: 'Async runtime', profile: 'studio', project: 'runtime' },
+    { id: 'studio-halden', name: 'Halden', profile: 'studio', project: 'halden' },
+    { id: 'studio-runtime', name: 'Sync engine', profile: 'studio', project: 'runtime' },
     { id: 'personal-general', name: 'General', profile: 'personal', project: null },
-    { id: 'personal-lisbon', name: 'Lisbon move', profile: 'personal', project: 'lisbon' },
-    { id: 'halden-sso', name: 'Halden SSO', profile: 'halden', project: null },
+    { id: 'personal-lisbon', name: 'Lisbon', profile: 'personal', project: 'lisbon' },
+    { id: 'halden-sso', name: 'Compliance', profile: 'halden', project: null },
   ],
 
   // Projects = portable work records. Never an identity. A Profile serves many Projects.
   // attention: quiet · monitoring · working · decision · result  (the five derived attention states)
   projects: [
-    { id: 'halden', name: 'Halden onboarding redesign', attention: 'decision', why: 'Pick a document-check vendor: Persona or Onfido', last: '2 h ago', defaultSpace: 'studio-halden', counts: { sources: 23, decisions: 7, threads: 3, views: 6 } },
+    { id: 'halden', name: 'Onboarding redesign', attention: 'decision', why: 'Pick a document-check vendor: Persona or Onfido', last: '2 h ago', defaultSpace: 'studio-halden', counts: { sources: 23, decisions: 7, threads: 3, views: 6 } },
     { id: 'runtime', name: 'Async runtime evaluation', attention: 'working', why: 'Run summarizing Tokio issue #6431 · 3 of 5 sources read', last: '25 min ago', defaultSpace: 'studio-runtime', counts: { sources: 14, decisions: 2, threads: 1, views: 4 } },
     { id: 'lisbon', name: 'Moving to Lisbon', attention: 'monitoring', why: 'Watching 4 listings · 1 price drop since Friday', last: 'yesterday', defaultSpace: 'personal-lisbon', counts: { sources: 31, decisions: 4, threads: 1, views: 3 } },
     { id: 'talk', name: 'Talk: local-first browsers', attention: 'result', why: 'Outline draft is ready to review', last: '3 days ago', defaultSpace: 'studio-general', counts: { sources: 9, decisions: 1, threads: 2, views: 2 } },
@@ -138,3 +149,90 @@ window.DN = {
     lost: [{ title: 'Persona sales call notes (unsaved form)', why: 'Form text is not restored after a quit' }],
   },
 };
+
+// ── Additions for the unified prototype (one/, 2026-10-28). Additive only: round-1 files keep working. ──
+(() => {
+  const P = Object.fromEntries(DN.profiles.map(p => [p.id, p]));
+  // Shape + texture make each Profile mark readable in greyscale (REVIEW.md kit fixes).
+  Object.assign(P.studio, { shape: 'square', texture: 'lines',
+    signIns: ['Google Workspace · tessellate.studio', 'Figma', 'Linear', 'Slack', 'GitHub', 'Claude'],
+    extensions: ['1Password', 'uBlock Origin Lite', 'Grammarly', 'React Developer Tools'] });
+  Object.assign(P.personal, { shape: 'circle', texture: 'dots',
+    signIns: ['Google · gmail.com', 'YouTube', 'Idealista'], extensions: ['1Password', 'uBlock Origin Lite'] });
+  Object.assign(P.halden, { shape: 'shield', texture: 'ring', // not hatching: a hatch means "a Run can reach this" (Runs clusters)
+    signIns: ['Halden SSO', 'Confluence', 'Jira'], extensions: ['Halden Secure Access'] });
+
+  // A Project mark is a glyph name from DK.icon, never a letter (Profiles already use letters).
+  const more = {
+    halden: { glyph: 'compass', objective: 'Redesign Halden Bank’s mobile onboarding so a new customer can open an account in under ten minutes and pass the document check first time.' },
+    runtime: { glyph: 'gear', objective: 'Choose an async runtime for the sync engine that keeps p99 latency under 50 ms with 10k sockets.' },
+    lisbon: { glyph: 'house', objective: 'Find a two-bedroom flat in Arroios or Penha de França under €1,500 a month by 1 December.' },
+    talk: { glyph: 'mic', objective: 'Give a 25-minute talk on local-first browsers at Lisbon Design Week.' },
+    pricing: { glyph: 'tag', objective: 'Ship a pricing page that explains the Q4 plans in under a minute of reading.' },
+    taxes: { glyph: 'ledger', objective: 'File the 2026 Portuguese and Romanian tax returns on time.' },
+  };
+  DN.projects.forEach(p => Object.assign(p, more[p.id]));
+  DN.projects.push({ id: 'brand', name: 'Tessellate brand refresh', attention: 'quiet', why: 'Archived on 30 Sep', last: '30 Sep', archived: true,
+    glyph: 'archive', objective: 'Refresh the studio’s logo, type and website.', defaultSpace: 'studio-general', counts: { sources: 18, decisions: 9, threads: 1, views: 0 } });
+
+  // The fixture clock: every view reads time from here, never from Date.now().
+  DN.clock = { iso: '2026-10-27T15:20:00', label: DN.now, zone: 'Europe/Lisbon' };
+  DN.events = [
+    { at: '13:20', project: 'halden', what: 'You left Halden' },
+    { at: '13:41', project: 'halden', what: 'Run r-412 started: Compare Persona and Onfido pricing' },
+    { at: '13:47', project: 'halden', what: 'Run r-412 finished with 3 findings and 1 proposal' },
+    { at: '14:58', project: 'halden', what: 'Andrei P. wrote in #halden-squad: vendor decision needed by Friday' },
+    { at: '15:02', project: 'runtime', what: 'Run r-415 read 3 of 5 sources' },
+  ];
+  // An active lease: Run r-412 may read and fill two tabs in the Halden space.
+  DN.lease = { id: 'l-77', run: 'r-412', project: 'halden', space: 'studio-halden', scope: 'Read pages and fill forms',
+    tabs: ['Pricing · Persona', 'Document verification · Onfido'], granted: '15:05', expires: '15:35', left: '15 min' };
+
+  // Tab loads. "Day 1" is DN.views as it is. "Month 3" adds 34 long-lived tabs to the Halden space (40 in all).
+  const m3 = [
+    ['persona', 'Persona Docs · Inquiry templates and the hosted flow configuration reference', 'docs.withpersona.com/docs/inquiry-templates'],
+    ['onfido', 'Onfido Studio · Building workflows with document and biometric checks', 'documentation.onfido.com/studio'],
+    ['linear', 'HAL-198 Consent screen copy for the data-sharing step', 'linear.app/tessellate/issue/HAL-198'],
+    ['linear', 'HAL-205 Error states when the camera permission is denied', 'linear.app/tessellate/issue/HAL-205'],
+    ['linear', 'HAL-207 Resume an abandoned application from the email link', 'linear.app/tessellate/issue/HAL-207'],
+    ['linear', 'HAL-214 Accessibility review of the document capture screens', 'linear.app/tessellate/issue/HAL-214'],
+    ['figma', 'Onboarding v3 · Document capture · Edge cases', 'figma.com/design/k2Pq/Onboarding-v3?node-id=88'],
+    ['figma', 'Halden design system · Components · Forms and inputs', 'figma.com/design/Hd5s/Halden-DS'],
+    ['drive', 'Halden onboarding research synthesis · September interviews.pdf', 'drive.google.com/file/d/1Rs…/view'],
+    ['drive', 'KYC vendor scoring sheet · draft 3', 'docs.google.com/spreadsheets/d/1Vs…'],
+    ['confluence', 'Mobile onboarding · regulatory requirements for remote identity checks', 'halden.atlassian.net/wiki/spaces/MOB/pages/91'],
+    ['jira', 'MOB-91 Store consent receipts for seven years', 'halden.atlassian.net/browse/MOB-91'],
+    ['github', 'tessellate/halden-app · Pull request #422 · Camera capture fallback for older Android devices', 'github.com/tessellate/halden-app/pull/422'],
+    ['github', 'tessellate/halden-app · Issue #409 · Liveness check times out on slow networks', 'github.com/tessellate/halden-app/issues/409'],
+    ['blog', 'What we learned from 40 identity verification flows', 'brr.engineering/posts/identity-flows'],
+    ['gmail', 'Re: Onfido pricing for 2027 · contract minimums and monthly plans', 'mail.google.com/mail/u/0/#inbox/18f2'],
+    ['gmail', 'Halden weekly · agenda and notes from Thursday', 'mail.google.com/mail/u/0/#inbox/18e9'],
+    ['calendar', 'Halden vendor decision call · Fri 30 Oct 11:00', 'calendar.google.com/calendar/u/0/r/eventedit/7c'],
+    ['slack', '#halden-squad · Tessellate · thread on the document check vendor', 'app.slack.com/client/T02/C05/thread'],
+    ['persona', 'Persona · Government ID verification coverage by country', 'withpersona.com/product/verifications/government-id'],
+    ['onfido', 'Onfido · Supported documents and countries', 'onfido.com/supported-documents'],
+    ['sheets', 'Onboarding funnel · weekly drop-off by step', 'docs.google.com/spreadsheets/d/1Fn…'],
+    ['figma', 'Onboarding v3 · Prototype · Happy path for a new customer', 'figma.com/proto/k2Pq/Onboarding-v3'],
+    ['linear', 'HAL-216 Copy review with Halden brand team', 'linear.app/tessellate/issue/HAL-216'],
+    ['drive', 'Halden brand voice guide 2026.pdf', 'drive.google.com/file/d/1Bv…/view'],
+    ['github', 'tessellate/halden-app · Actions · nightly end-to-end run on device farm', 'github.com/tessellate/halden-app/actions'],
+    ['blog', 'Designing camera permission prompts people actually accept', 'brr.engineering/posts/camera-permission'],
+    ['confluence', 'Mobile onboarding · decision log', 'halden.atlassian.net/wiki/spaces/MOB/pages/97'],
+    ['persona', 'Persona · Pricing calculator for monthly volumes', 'withpersona.com/pricing/calculator'],
+    ['onfido', 'Onfido · Pricing · Monthly plans for growing companies', 'onfido.com/pricing'],
+    ['linear', 'HAL-219 Decide the vendor and sign the order form', 'linear.app/tessellate/issue/HAL-219'],
+    ['gmail', 'Fwd: Security questionnaire from Halden procurement', 'mail.google.com/mail/u/0/#inbox/18d4'],
+    ['sheets', 'Vendor security questionnaire · answers in progress', 'docs.google.com/spreadsheets/d/1Sq…'],
+    ['drive', 'Statement of work · Halden onboarding phase 2.pdf', 'drive.google.com/file/d/1Sw…/view'],
+  ].map(([site, title, url]) => ({ site, title, url }));
+  DN.loads = { day1: DN.views, month3: { ...DN.views, 'studio-halden': [...DN.views['studio-halden'], ...m3] } };
+  // "One tab": the first tab of each space. The frame-at-rest rule compares Dunton with the one-tab browser replicas.
+  DN.loads.one = Object.fromEntries(Object.entries(DN.views).map(([k, v]) => [k, v.slice(0, 1)]));
+
+  // Which stand-in web page (kit/sites.js) renders each site.
+  DN.siteKinds = { figma: 'figma-flows', persona: 'persona-pricing', onfido: 'onfido-docs', drive: 'drive-pdf', linear: 'linear-issue',
+    claude: 'provider-thread', chatgpt: 'provider-thread', gmail: 'gmail-inbox', github: 'github-issue', youtube: 'youtube-watch',
+    idealista: 'idealista-listing', confluence: 'confluence-page', jira: 'linear-issue' };
+})();
+// The unified prototype (one/) reads the sample world as DuntonData. DN stays for the round-1 originals.
+window.DuntonData = window.DN;

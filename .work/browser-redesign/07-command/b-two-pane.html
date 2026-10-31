@@ -60,8 +60,7 @@
   .bound .pm { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; font: 600 9px/1 var(--dn-font-display); color: var(--dn-on-accent); }
   .bound b { color: var(--foreground); font-weight: 500; }
   .bound .sep { flex: 1; }
-  .datum { position: relative; height: 1px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 10px); }
-  .datum::before { content: ''; position: absolute; left: 0; top: -3px; width: 1px; height: 7px; background: var(--dn-accent); }
+  .ctx-edge { height: 1px; }
 
   .body { flex: 1; min-height: 0; display: grid; grid-template-columns: 372px minmax(0, 1fr); }
   .list { min-height: 0; overflow: auto; padding: 8px 8px 8px 8px; border-right: 1px solid var(--border); }
@@ -188,7 +187,7 @@
         <div class="seg" id="seg" role="group" aria-label="Lane"></div>
       </div>
       <div class="bound" id="bound" aria-live="polite"></div>
-      <div class="datum" aria-hidden="true"></div>
+      <div class="ctx-edge" aria-hidden="true"></div>
     </div>
     <div class="body" id="body">
       <div class="list" id="list" role="listbox" aria-label="Results"></div>
