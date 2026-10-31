@@ -4,6 +4,68 @@ Founder, 2026-10-27: "give me some prototypes of the homepage of Dunton that are
 illustrations like `apps/arki/docs/design-prototypes/hero-worlds/greek-colour-meander-calm.html` — make it
 amazing. Look also at novelette and dailycanvas."
 
+## Round 5: five new worlds (founder, 2026-10-28)
+
+"Explore 5 more directions. Consider in 2–3 that Dunton is a village or a city."
+
+Five new worlds, built straight to the Round 4 page (rhythm), with the Round 3 hero (full screen, gently alive).
+Same copy, outline, ids, crops and checks as the four existing worlds. Only the world, its medium, its control, the
+headline and the `Fig.` captions change. Three worlds make Dunton a place, at three scales (hills, aerial, street).
+
+| Page | World | Medium | Headline | The one control (`#dial`) |
+| ---- | ----- | ------ | -------- | ------------------------- |
+| `village-rhythm.html` | **Dunton the village**, on rolling hills. Each Project is a cottage with its name on the gate; lanes join them. Tabs are the market stalls, bunting and washing lines on the green. | Multi-colour linocut: bold carved outlines, gouge marks, flat inks in the five brights, paper grain showing through, slight ink-overlap | "Stalls pack up. The village stays." | **Market day** (07:00→21:00): stalls go up and the green fills, then they pack away at dusk; the cottages stay and their windows light |
+| `city-rhythm.html` | **Dunton the city**, seen from above at an isometric angle. Each Project is a district of blocks in its own colour; a river, bridges, a tram line. Tabs are the traffic: trams, cars, boats on the river. | Risograph print: 3–4 fluorescent inks (magenta, teal, sunflower, a blue), halftone dots, overprint where inks overlap, slight misregistration | "Every Project gets its own street." | **The hour** (06:00→24:00): traffic swells and thins away; the districts stay and light up at night |
+| `highstreet-rhythm.html` | **Dunton's high street** at eye level: a row of shopfronts. Each Project is a shop with a hand-painted sign on its fascia; the window displays are its tabs. | Traditional sign-writing and poster gouache: flat opaque colour, gold-leaf letters with shade lines, pinstripe lining, enamel signs | "Close the tabs. The shop stays open." | **Closing time** (17:00→23:00): window displays clear and awnings roll in; the painted signs light up and stay |
+| `stars-rhythm.html` | **The night sky over Dunton.** Each Project is a constellation named in a cartouche, fixed in place; tabs are shooting stars and passing clouds. | Antique celestial atlas: gold and cream line on deep indigo, figures hand-coloured in the five brights like tinted engravings | "Tabs fall. Projects stay fixed." | **The night turns** (21:00→05:00): the sky wheels slowly, shooting stars fade, the constellations keep their shape |
+| `pantry-rhythm.html` | **A pantry of preserves.** Each Project is a labelled jar on the shelf; tabs are fresh produce on the table that gets used up. | Mid-century cookbook gouache: flat opaque paint, dry-brush texture, hand-lettered labels (magenta jam, sunflower marmalade, teal glass, coral tomatoes) | "Tabs spoil. Projects keep." | **The season** (spring→winter): the light at the window turns, the table goes bare, the jars stay full on the shelf |
+
+Rules on top of Round 4:
+
+- **Dark art is allowed in bands only.** The calm sections (2, 3) stay cream in every world, stars too.
+- **Each place world stays readable as a place**: a viewer should say "a village", "a city", "a street" in one
+  second. Few, large forms; never a busy map of tiny houses.
+- **The product is still the product.** The real browser keeps its own design inside `#real` and the crops.
+- **Files:** start by copying the existing `<world>-rhythm/` folder whose code is closest to your medium (SVG or
+  canvas) to `<new>-rhythm/`. Delete the copied `tmp/` and `shots/` contents with `\rm -rf`, change the build output
+  to `<new>-rhythm.html` **first**, and rewrite the art. (Empty folders make `rm -rf dir/*` fail in zsh and abort an
+  `&&` chain; use `find <new>-rhythm/tmp <new>-rhythm/shots -type f -delete`. Round 5 lost the atlas page twice this way.) Work only in your own folder. Helper files go in `<new>-rhythm/tmp/`.
+  The squint strip goes to `ref/<new>-rhythm-strip.png`.
+
+## Round 4: rhythm (founder, 2026-10-27) — overrides Round 3 below the hero
+
+"You can use full screen or big illustrations in other parts of the page too, just don't make the entire page from
+top to bottom only illustrations."
+
+The page alternates. Big art sections and calm sections take turns, so each one has contrast against its neighbours.
+
+| # | Section | Kind |
+| - | ------- | ---- |
+| 1 | Hero | **Art**: the round-3 full-screen animated hero, unchanged |
+| 2 | The real thing (`#real`) | **Calm**: cream ground, the product leads, as in round 3 |
+| 3 | Features (`#features`) | **Calm**: cream ground, spot drawings (at most 3 here) |
+| 4 | Delight | **Art**: one full-bleed illustrated band, 70–100% of a screen tall, in the world's medium |
+| 5 | Questions (`#faq`) | **Plane**: one deep solid colour plane with cream text, no drawing behind text |
+| 6 | Closing | **Art**: one full-bleed illustrated band, the world's end state, 60–100% of a screen tall |
+
+Rules for the art bands (4 and 6):
+
+- **Never two art sections next to each other.** A calm or plane section always sits between them.
+- **Text sits on a quiet zone of the art** (sky, paper, plain wall, sea) at contrast ≥ 4.5:1. A small paper panel is
+  allowed only where the art has no quiet zone. The section title is the strongest thing in its band.
+- **Fewer, larger elements.** One clear composition per band, not a busy scene. Port and simplify the round-1
+  scene for that section (`<world>/src/`); keep the craft, cut the clutter.
+- **Motion:** at most 1 slow ambient loop per band. Paused off screen; still under `prefers-reduced-motion`.
+- **Edges:** each band meets the cream or the plane with the medium's own edge (wet edge, cut line, lead line,
+  neatline). No hard rectangle boxes.
+- **The calm sections stay calm.** No spill of the bands' art into sections 2, 3 or 5.
+- Each band keeps a drop-in art slot (`art/<world>-delight.jpg`, `art/<world>-close.jpg`).
+- **Squint test per screen** still applies: in a band, the title wins over the art; in a calm section, the
+  product or title wins.
+
+**Files:** copy `<world>-fullhero/` to `<world>-rhythm/`, change the build output to `<world>-rhythm.html`, and
+work only there. Helper scripts and temp files go in `<world>-rhythm/tmp/`.
+
 ## Round 3: full-screen hero, balanced page (founder, 2026-10-27) — overrides Round 2 for the hero only
 
 "For the hero section we can go with full screen animated illustration, but be more balanced in rest."

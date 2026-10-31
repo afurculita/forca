@@ -24,9 +24,10 @@ Last updated: 2026-10-27.
   plus 5 more calls: restore on launch, the New Tab Page, when typing searches the Project, type-to-navigate,
   mixing spaces in a split. 48 prototypes are built, and the Opus versions won all 8 views.
   → [REVIEW.md](.work/browser-redesign/REVIEW.md), open `.work/browser-redesign/index.html`
-- **Homepage colour round: pick a world.** harbour, cutaway, glasshouse or atlas. The `*-fullhero.html` pages are
-  round 3: full-screen animated hero, balanced page below (round 2 `*-balance` is all calm).
-  → [BRIEF.md](.work/hero-worlds-colour/BRIEF.md), compare `.work/hero-worlds-colour/ref/heroes-*-fullhero.png`
+- **Homepage colour round: pick a world.** Round 5 (2026-10-28) added village, city, highstreet, stars, pantry
+  (compare `.work/hero-worlds-colour/ref/r5-desktop.png`, `r5-phone.png`). Round 4 worlds: harbour, cutaway, glasshouse or atlas. The `*-rhythm.html` pages are
+  round 4: big art bands (hero, delight, closing) take turns with calm sections. Earlier rounds kept for comparison.
+  → [BRIEF.md](.work/hero-worlds-colour/BRIEF.md), compare `.work/hero-worlds-colour/ref/rhythm-desktop.png`
 - **Proposed RFCs: yes or no.** RFC-0014 attention admission, 0015 internal app platform, 0016 content blocking,
   0017 Widevine, 0018 observation log. → [docs/rfcs/](docs/rfcs/README.md)
 
