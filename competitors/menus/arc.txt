@@ -1,0 +1,215 @@
+Apple > About This Mac
+Apple > App Store
+Apple > Force Quit Arc
+Apple > Force Quit…
+Apple > Lock Screen
+Apple > Log Out Furculita Alexandru
+Apple > Log Out Furculita Alexandru…
+Apple > Restart
+Apple > Restart…
+Apple > Shut Down
+Apple > Shut Down…
+Apple > Sleep
+Apple > System Information
+Apple > System Settings…
+Arc > About Arc
+Arc > Check for Updates…
+Arc > Hide Arc
+Arc > Hide Other Windows
+Arc > Privacy Policy
+Arc > Quit Arc
+Arc > Services
+Arc > Services > Activity Monitor
+Arc > Services > Allocations & Leaks
+Arc > Services > File Activity
+Arc > Services > Services Settings…
+Arc > Services > System Trace
+Arc > Services > Time Profile Active Application
+Arc > Services > Time Profile App Under Mouse
+Arc > Services > Time Profile Entire System
+Arc > Services > Toggle Instruments Recording
+Arc > Set as Default Browser
+Arc > Settings…
+Arc > Share Arc
+Arc > Show All
+Arc > Sign Out
+Archive > Clear Archive
+Archive > Go Back
+Archive > Go Forward
+Archive > View Archive
+Archive > View History
+Edit > AutoFill
+Edit > AutoFill > Contact…
+Edit > AutoFill > Credit Card…
+Edit > AutoFill > Passwords…
+Edit > Copy
+Edit > Copy URL
+Edit > Copy URL as Markdown
+Edit > Copy URL as Quote
+Edit > Cut
+Edit > Delete
+Edit > Emoji & Symbols
+Edit > Find
+Edit > Find > Find Next
+Edit > Find > Find Previous
+Edit > Find > Find and Replace
+Edit > Find > Find…
+Edit > Find > Jump to Selection
+Edit > Find > Use Selection to Find
+Edit > Format
+Edit > Format > Font
+Edit > Paste
+Edit > Paste and Match Style
+Edit > Redo
+Edit > Select All
+Edit > Speech
+Edit > Speech > Start Speaking
+Edit > Speech > Stop Speaking
+Edit > Spelling and Grammar
+Edit > Spelling and Grammar > Check Document Now
+Edit > Spelling and Grammar > Check Grammar With Spelling
+Edit > Spelling and Grammar > Check Spelling While Typing
+Edit > Spelling and Grammar > Correct Spelling Automatically
+Edit > Spelling and Grammar > Show Spelling and Grammar
+Edit > Start Dictation
+Edit > Substitutions
+Edit > Substitutions > Data Detectors
+Edit > Substitutions > Show Substitutions
+Edit > Substitutions > Smart Copy/Paste
+Edit > Substitutions > Smart Dashes
+Edit > Substitutions > Smart Links
+Edit > Substitutions > Smart Quotes
+Edit > Substitutions > Text Replacement
+Edit > Transformations
+Edit > Transformations > Capitalize
+Edit > Transformations > Make Lower Case
+Edit > Transformations > Make Upper Case
+Edit > Undo
+Extensions > Add Extension…
+Extensions > Manage Extensions…
+File > Archive Tab
+File > Blank Window
+File > Capture Full Page
+File > Capture in Portrait Mode
+File > Capture…
+File > Close Window
+File > New Easel
+File > New Incognito Window
+File > New Little Arc Window
+File > New Note
+File > New Profile
+File > New Tab…
+File > New Window
+File > Open Command Bar
+File > Print
+File > Restore Last Closed Tab
+File > Save Page As
+File > Send to Dia
+File > Share…
+Help > Contact the Team
+Help > Essential Keyboard Shortcuts
+Help > Export Arc Notes
+Help > Getting Started
+Help > Release Notes
+Help > Restore Data
+Help > Troubleshooting
+Help > Troubleshooting > Copy Arc Info
+Help > Troubleshooting > Open Task Manager
+Help > Troubleshooting > Record Trace
+Help > Troubleshooting > Reveal Arc Data
+Help > Visit Help Center
+Spaces > Administrative
+Spaces > Boxador
+Spaces > Boxador 2
+Spaces > Change Profile
+Spaces > Deep Research
+Spaces > Deep Work
+Spaces > Dunton
+Spaces > Edit Theme…
+Spaces > Health
+Spaces > House
+Spaces > Learning
+Spaces > Manage Spaces…
+Spaces > New Space…
+Spaces > Next Space
+Spaces > Previous Space
+Spaces > Rename Space
+Spaces > Shopping
+Spaces > TEMP
+Spaces > Temp 2
+Spaces > Unfocus
+Tabs > Clear Unpinned Tabs
+Tabs > New Folder…
+Tabs > New Tab…
+Tabs > Next Tab
+Tabs > Open Little Arc or Peek in…
+Tabs > Pin/Unpin Tab
+Tabs > Previous Tab
+Tabs > Reset all tabs in this Space
+Tabs > Reveal Tab in Sidebar
+View > Add Split View
+View > Appearance
+View > Appearance > Automatic
+View > Appearance > Dark
+View > Appearance > Light
+View > Appearance > Websites, Easels, and Notes will use:
+View > Cast
+View > Clear Cache and Refresh
+View > Clear Cookies and Refresh
+View > Close this Split Pane
+View > Developer
+View > Developer > Allow JavaScript from Apple Events
+View > Developer > Developer Tools
+View > Developer > Inspect Elements
+View > Developer > JavaScript Console
+View > Developer > Network Inspector
+View > Developer > Toggle Developer Mode
+View > Developer > View Source
+View > Enter/Exit Full Screen
+View > Exit
+View > Expand Current Split
+View > Force Refresh the Page
+View > Refresh the Page
+View > Separate Page from Split View
+View > Show/Hide Sidebar
+View > Stop Loading
+View > Zoom In
+View > Zoom Out
+View > Zoom to Actual Size
+Window > Arrange in Front
+Window > Bring All to Front
+Window > Centre
+Window > Fill
+Window > Full-Screen Tile
+Window > Little Arc — Space 1
+Window > Minimise All
+Window > Minimize Window
+Window > Move & Resize
+Window > Move & Resize > Arrange
+Window > Move & Resize > Bottom
+Window > Move & Resize > Bottom & Quarters
+Window > Move & Resize > Bottom & Top
+Window > Move & Resize > Bottom Left
+Window > Move & Resize > Bottom Right
+Window > Move & Resize > Halves
+Window > Move & Resize > Left
+Window > Move & Resize > Left & Quarters
+Window > Move & Resize > Left & Right
+Window > Move & Resize > Quarters
+Window > Move & Resize > Return to Previous Size
+Window > Move & Resize > Right
+Window > Move & Resize > Right & Left
+Window > Move & Resize > Right & Quarters
+Window > Move & Resize > Top
+Window > Move & Resize > Top & Bottom
+Window > Move & Resize > Top & Quarters
+Window > Move & Resize > Top Left
+Window > Move & Resize > Top Right
+Window > Remove Window from Set
+Window > View Boosts
+Window > View Downloads
+Window > View Easels & Notes
+Window > View Library
+Window > View Media
+Window > Zoom
+Window > Zoom All

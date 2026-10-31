@@ -1,0 +1,694 @@
+{
+ "competitor": "safari",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "27.0.1",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://www.apple.com/safari/",
+   "title": "Apple Safari product page",
+   "kind": "docs"
+  },
+  {
+   "id": "s2",
+   "url": "https://support.apple.com/en-us/guide/safari/welcome/mac",
+   "title": "Safari User Guide (Mac) table of contents",
+   "kind": "help-center"
+  },
+  {
+   "id": "s3",
+   "url": "https://webkit.org/blog/18325/webkit-features-for-safari-27-0/",
+   "title": "WebKit Features for Safari 27.0",
+   "kind": "blog"
+  },
+  {
+   "id": "s4",
+   "url": "https://webkit.org/blog/16993/news-from-wwdc25-webkit-in-safari-26-beta/",
+   "title": "WebKit in Safari 26 beta",
+   "kind": "blog"
+  },
+  {
+   "id": "s5",
+   "url": "https://www.macworld.com/article/3159801/my-fingers-already-love-this-macos-27-safari-feature.html",
+   "title": "Macworld: macOS 27 Safari features",
+   "kind": "press"
+  },
+  {
+   "id": "s6",
+   "url": "https://feedbagel.com/post/save-what-matters-1780954016",
+   "title": "macOS 27 Safari: password updates, page change alerts",
+   "kind": "press"
+  },
+  {
+   "id": "s7",
+   "url": "https://www.technobezz.com/news/safari-27-safari-mcp-844-fixes",
+   "title": "Safari 27.0 brings Safari MCP and 844 fixes",
+   "kind": "press"
+  },
+  {
+   "id": "s8",
+   "url": "https://4ddig.tenorshare.com/mac-update/safari-new-features-in-macos-27.html",
+   "title": "Tenorshare: 6 new Safari features in macOS 27",
+   "kind": "press"
+  },
+  {
+   "id": "s9",
+   "url": "https://www.macworld.com/article/3139330/macos-27-features-siri-apple-intelligence-release-compatibility.html",
+   "title": "Macworld: macOS 27 features, Siri AI, compatibility",
+   "kind": "press"
+  }
+ ],
+ "features": [
+  {
+   "name": "Notify Me page-change alerts",
+   "category": "automation",
+   "summary": "Tell Safari to watch a page for changes (price drops, restocks) and send a push notification.",
+   "status": "ga",
+   "plan": "Apple Intelligence-compatible hardware",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s5",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "Look for Notify Me in the Page/Share menu on a product page."
+  },
+  {
+   "name": "AI automatic tab groups",
+   "category": "tabs-and-windows",
+   "summary": "Apple Intelligence sorts open tabs into topic groups you can save.",
+   "status": "ga",
+   "plan": "Apple Intelligence-compatible hardware",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s5",
+    "s8"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Automatic password updates",
+   "category": "ai-agent",
+   "summary": "Apple Intelligence signs in and changes compromised passwords on multiple sites to strong ones.",
+   "status": "ga",
+   "plan": "Apple Intelligence-compatible hardware",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Describe an Extension",
+   "category": "developer-and-extensions",
+   "summary": "Describe a page change in words to build a custom extension.",
+   "status": "ga",
+   "plan": "Apple Intelligence-compatible hardware",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s5",
+    "s8"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Safari MCP",
+   "category": "ai-agent",
+   "summary": "Lets coding agents see, inspect and test pages in Safari; enable in Settings > Developer.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3",
+    "s7"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open Safari Settings > Developer; confirm the MCP toggle."
+  },
+  {
+   "name": "Web Inspector improvements",
+   "category": "developer-and-extensions",
+   "summary": "Colour contrast checks, redirect hops in Network, grid-lanes badges, richer Timeline.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Extension improvements",
+   "category": "developer-and-extensions",
+   "summary": "Better error reporting, gesture forwarding, move tabs into new windows.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "IDN lookalike display",
+   "category": "privacy-and-blocking",
+   "summary": "Address bar shows internationalised lookalike domains correctly.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Simplified/Traditional Chinese text conversion",
+   "category": "ui-and-accessibility",
+   "summary": "Context menu converts selected text between scripts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Multi-display video genlock",
+   "category": "media-and-drm",
+   "summary": "Video stays synced across multi-display chains on macOS.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Web platform features in Safari 27",
+   "category": "developer-and-extensions",
+   "summary": "80 new web-platform features and 844 resolved issues in 27.0.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Liquid Glass design and compact tab bar",
+   "category": "ui-and-accessibility",
+   "summary": "Redesigned rounded tabs and sidebar in Safari 26 on macOS Tahoe.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "26.0",
+   "sinceDate": "2025-09",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Fingerprinting-script blocking",
+   "category": "privacy-and-blocking",
+   "summary": "Known fingerprinting scripts blocked from device-detail APIs and long-lived storage.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "26.0",
+   "sinceDate": "2025-09",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Report a Website Issue",
+   "category": "sharing-and-collaboration",
+   "summary": "Page menu entry to report a site problem.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "26.0",
+   "sinceDate": "2025-09",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Extension command shortcuts",
+   "category": "developer-and-extensions",
+   "summary": "Extension commands in menu bar with rebindable shortcuts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "26.0",
+   "sinceDate": "2025-09",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Identity documents from Wallet",
+   "category": "integrations",
+   "summary": "Sites can request ID documents from Apple Wallet with approval.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "26.0",
+   "sinceDate": "2025-09",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "WebAuthn Signal API",
+   "category": "privacy-and-blocking",
+   "summary": "Sites update passkey providers about account changes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "26.0",
+   "sinceDate": "2025-09",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Web apps",
+   "category": "platform-and-distribution",
+   "summary": "Save sites to the Dock with a simplified toolbar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "File > Add to Dock; launch the app."
+  },
+  {
+   "name": "Tab Groups",
+   "category": "tabs-and-windows",
+   "summary": "Name, edit, switch and share tab groups across devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "File > New Tab Group; add tabs."
+  },
+  {
+   "name": "Profiles",
+   "category": "spaces-and-profiles",
+   "summary": "Separate history, extensions, Tab Groups, favourites and cookies (Personal, Work).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Safari > Settings > Profiles; create one."
+  },
+  {
+   "name": "Start page customisation",
+   "category": "ui-and-accessibility",
+   "summary": "Custom background, Reading List, Favorites, iCloud Tabs, Siri Suggestions on the start page.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Customise the Safari window",
+   "category": "ui-and-accessibility",
+   "summary": "Customise toolbar and window; keyboard shortcuts and gestures.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Reading List",
+   "category": "notes-and-library",
+   "summary": "Save pages to read later, offline on iCloud devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Favourites and bookmarks",
+   "category": "notes-and-library",
+   "summary": "Bookmarks and Favorites.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Downloads",
+   "category": "notes-and-library",
+   "summary": "Download manager.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Quick Note",
+   "category": "notes-and-library",
+   "summary": "Jot notes in Notes from Safari.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "iCloud Tabs / Handoff",
+   "category": "sync-and-portability",
+   "summary": "Tabs sync and Handoff between Apple devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "iCloud Keychain and Passkeys",
+   "category": "privacy-and-blocking",
+   "summary": "Passwords, passkeys and cards sync via iCloud Keychain.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Apple Pay and AutoFill cards",
+   "category": "integrations",
+   "summary": "Apple Pay in Safari and Wallet card AutoFill.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Intelligent Tracking Prevention",
+   "category": "privacy-and-blocking",
+   "summary": "On-device tracking prevention hides IP from trackers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Privacy Report",
+   "category": "privacy-and-blocking",
+   "summary": "Per-site tracker snapshot and weekly summary.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Click the shield icon / Privacy Report."
+  },
+  {
+   "name": "Private Browsing locking",
+   "category": "privacy-and-blocking",
+   "summary": "Private windows lock when idle and strip tracking params.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Cross-site tracking prevention",
+   "category": "privacy-and-blocking",
+   "summary": "Block third-party cookies and cross-site tracking.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Pop-up blocking and cookies settings",
+   "category": "privacy-and-blocking",
+   "summary": "Manage cookies, block pop-ups, clear history.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "HTTPS upgrade and phishing warnings",
+   "category": "privacy-and-blocking",
+   "summary": "Automatic HTTP-to-HTTPS upgrade; fraud warnings; per-tab process isolation.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Safari Extensions",
+   "category": "developer-and-extensions",
+   "summary": "App Store extensions on Mac, iPhone and iPad.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Translate webpage",
+   "category": "reading-and-capture",
+   "summary": "Whole-page translation plus Live Text and Visual Look Up.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Live Text and Visual Look Up",
+   "category": "reading-and-capture",
+   "summary": "Copy/translate text in images and paused video; identify landmarks and lift subjects.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Website change notifications (legacy guide)",
+   "category": "automation",
+   "summary": "Guide lists getting notified when a website changes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "4K HDR video",
+   "category": "media-and-drm",
+   "summary": "4K HDR playback for YouTube, Netflix and Apple TV+.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Performance and battery",
+   "category": "platform-and-distribution",
+   "summary": "Claims faster loads than Chrome and longer streaming battery (Safari 27 prerelease tests).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "27.0",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Default browser and homepage",
+   "category": "platform-and-distribution",
+   "summary": "Make default, set homepage.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Safari for older macOS",
+   "category": "platform-and-distribution",
+   "summary": "Safari 26.x updates ship for Sequoia and Sonoma.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Siri AI integration (OS level)",
+   "category": "ai-chat",
+   "summary": "macOS 27 brings Siri AI built on next-gen Apple Intelligence; beta, English first; Safari-specific scope unclear.",
+   "status": "beta",
+   "plan": "Apple Intelligence hardware",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

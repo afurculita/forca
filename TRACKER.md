@@ -14,6 +14,12 @@ Last updated: 2026-10-27.
 
 ## Waiting on you
 
+- **Competitor tracker: 5 setup steps, then 222 gaps to decide.** (1) Anthropic key in the keychain
+  (`security add-generic-password -s dunton-competitors-anthropic -a "$USER" -w <key>`); (2) Safari →
+  Develop → Allow Remote Automation; (3) install Opera Neon, Fellou, Genspark, Firefox, BrowserOS;
+  (4) `npm run competitors -- login <id>` with test accounts for AI probes; (5) Accessibility for
+  `/opt/homebrew/bin/node` (weekly job, Mondays 09:30). Dunton statuses are agent proposals.
+  → [competitors/PARITY.md](competitors/PARITY.md), [README](competitors/README.md)
 - **Browser everyday views: pick the frame.** 02-E (Profile frame, vertical tabs) or 02-D (Chrome strip),
   plus 5 more calls: restore on launch, the New Tab Page, when typing searches the Project, type-to-navigate,
   mixing spaces in a split. 48 prototypes are built, and the Opus versions won all 8 views.
@@ -51,6 +57,11 @@ Last updated: 2026-10-27.
 
 - Competitor repos live in [inspiration/](inspiration/README.md) (gitignored): openwork, Crest, ardia.
   `npm run inspiration` updates them and prints new commits.
+- Competitor tracker: 21 competitors, the feature catalog, weekly real-use probes and release-note checks.
+  → [competitors/README.md](competitors/README.md), [PARITY.md](competitors/PARITY.md)
+<!-- competitors:latest -->
+- No weekly run yet.
+<!-- /competitors:latest -->
 
 ## Outside this repo
 

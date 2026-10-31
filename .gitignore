@@ -23,5 +23,8 @@ inspiration/*
 !inspiration/README.md
 !inspiration/repos.txt
 
+# Competitor probe screenshots (one folder per run date); the results live in competitors/snapshot.json.
+competitors/evidence/
+
 # Dunton's own Claude approvals (settings.json is shared from the monorepo).
 .claude/settings.local.json

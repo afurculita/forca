@@ -1,0 +1,621 @@
+{
+ "competitor": "dia",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "1.45.0 installed; feed latest 1.54.2 (2026-10-22)",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://releases.diabrowser.com/BoostBrowser-updates.xml",
+   "title": "Dia Sparkle update feed",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s2",
+   "url": "https://www.diabrowser.com/skills",
+   "title": "Dia product page",
+   "kind": "blog"
+  },
+  {
+   "id": "s3",
+   "url": "https://www.diabrowser.com/release-notes/latest",
+   "title": "Dia release notes",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s4",
+   "url": "https://techcrunch.com/2025/11/03/dias-ai-browser-starts-adding-arcs-greatest-hits-to-its-feature-set",
+   "title": "TechCrunch on Dia adding Arc features",
+   "kind": "press"
+  },
+  {
+   "id": "s5",
+   "url": "/Users/afurculita/Developer/dunton/docs/research/00-ai-browser-landscape/landscape.md",
+   "title": "Dunton landscape research (Dia section)",
+   "kind": "repo"
+  },
+  {
+   "id": "s6",
+   "url": "https://makerstack.co/reviews/dia-review/",
+   "title": "Dia Review 2026 (third party)",
+   "kind": "press"
+  }
+ ],
+ "features": [
+  {
+   "name": "AI chat in URL bar / sidebar",
+   "category": "ai-chat",
+   "summary": "Chat with page, tabs and history from an always-available chat.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Cmd+L, type question; Cmd+E chat"
+  },
+  {
+   "name": "Chat with tabs",
+   "category": "ai-chat",
+   "summary": "Mention tabs or attach pages to chat context.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.53.0",
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "@ mention a tab in chat"
+  },
+  {
+   "name": "Page attachments in chat",
+   "category": "ai-chat",
+   "summary": "Attach pages inline to a chat.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.53.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Attach page in chat"
+  },
+  {
+   "name": "Ask on Page with tool tours",
+   "category": "ai-chat",
+   "summary": "Sample queries on sites with connected tools.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.52.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Visit connected site; see suggestions"
+  },
+  {
+   "name": "Streaming first answer block immediately",
+   "category": "ai-chat",
+   "summary": "Answers begin streaming at once.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.52.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Adaptive deliberation by question complexity",
+   "category": "ai-chat",
+   "summary": "Simple questions answered directly; hard ones get deeper research.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.53.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chat send-now / queue / stop controls",
+   "category": "ai-chat",
+   "summary": "Interrupt immediately or queue follow-ups.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.52.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Send message during answer"
+  },
+  {
+   "name": "Faster Chat starts (preloaded tools)",
+   "category": "ai-chat",
+   "summary": "Built-in tools preloaded for sooner answers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.54.2",
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chat chimes (no headphone takeover)",
+   "category": "ui-and-accessibility",
+   "summary": "Chat and Morning Brief chimes no longer seize headphones.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.53.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Skills",
+   "category": "automation",
+   "summary": "Reusable AI shortcuts (Summarize, Reply, PR Description, custom).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s6"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open skills menu; run a skill"
+  },
+  {
+   "name": "Memory",
+   "category": "ai-memory",
+   "summary": "Learns your preferences over time; can be toggled off.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "Settings > Memory toggle"
+  },
+  {
+   "name": "Memory cross-device sync",
+   "category": "ai-memory",
+   "summary": "Memory syncs across devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Morning Brief",
+   "category": "automation",
+   "summary": "Daily brief of calendar, inbox, key links.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open Morning Brief"
+  },
+  {
+   "name": "Connected apps",
+   "category": "integrations",
+   "summary": "Connect Slack, Notion, Teams, GSuite, GitHub, Atlassian.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "Settings > connected apps"
+  },
+  {
+   "name": "Atlassian connections",
+   "category": "integrations",
+   "summary": "Atlassian Identity sign-in auto-connects Dia.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.52.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Sign in with Atlassian"
+  },
+  {
+   "name": "Decks",
+   "category": "reading-and-capture",
+   "summary": "Turn context into slide decks.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "Ask chat for a deck"
+  },
+  {
+   "name": "Reports across tabs and apps",
+   "category": "ai-chat",
+   "summary": "Reports from tabs, Slack, Notion, Calendar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Sensitive-site exclusions for AI",
+   "category": "privacy-and-blocking",
+   "summary": "Chat does not read sensitive sites.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Split view",
+   "category": "tabs-and-windows",
+   "summary": "Two items side by side, layout remembered.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open Splits from tab menu"
+  },
+  {
+   "name": "Smoother sidebar/splitview transitions",
+   "category": "ui-and-accessibility",
+   "summary": "Less layout churn during transitions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.53.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Favorites",
+   "category": "tabs-and-windows",
+   "summary": "Pinned favorite tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Shift+D pins to Favorites"
+  },
+  {
+   "name": "Pin tabs shortcut",
+   "category": "tabs-and-windows",
+   "summary": "Cmd+Shift+D pins tab to Favorites.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.54.0",
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Press Cmd+Shift+D"
+  },
+  {
+   "name": "Arc-style pinned tabs",
+   "category": "tabs-and-windows",
+   "summary": "Pin tabs outside Favorites or groups.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.52.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Pin a tab; check placement"
+  },
+  {
+   "name": "Tab groups",
+   "category": "tabs-and-windows",
+   "summary": "Group tabs under names.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Create group"
+  },
+  {
+   "name": "Live Groups (GitHub PR)",
+   "category": "tabs-and-windows",
+   "summary": "Live groups for pull-request workflows; imported from Arc Live Folders.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.53.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Selected tab overflow indicator",
+   "category": "tabs-and-windows",
+   "summary": "Shows active tab favicon when scrolled out.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.52.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open many tabs"
+  },
+  {
+   "name": "Close tabs button / Close All Tabs",
+   "category": "tabs-and-windows",
+   "summary": "Close unpinned tabs; menu item for Tabs on Top.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.52.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Click close-tabs button"
+  },
+  {
+   "name": "Tabs on top layout",
+   "category": "ui-and-accessibility",
+   "summary": "Option for tabs on top.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.52.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > layout"
+  },
+  {
+   "name": "Profiles",
+   "category": "spaces-and-profiles",
+   "summary": "Profiles (successor to Arc Spaces).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Switch profile"
+  },
+  {
+   "name": "Import from Arc",
+   "category": "sync-and-portability",
+   "summary": "Import Arc data incl. spaces and Live Folders.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.53.0",
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "Onboarding > import Arc"
+  },
+  {
+   "name": "Sync across devices",
+   "category": "sync-and-portability",
+   "summary": "Syncs tabs, extensions, settings across devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.26.0",
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s6"
+   ],
+   "needsLogin": true,
+   "probeHint": "Sign in on 2 devices"
+  },
+  {
+   "name": "Chrome extensions support",
+   "category": "developer-and-extensions",
+   "summary": "Runs Chrome extensions; unpinned state syncs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.52.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Install extension"
+  },
+  {
+   "name": "Chromium engine updates",
+   "category": "platform-and-distribution",
+   "summary": "Tracks Chromium (M156 in 1.54.2).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.54.2",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "about:version"
+  },
+  {
+   "name": "Perplexity search integration",
+   "category": "navigation-and-search",
+   "summary": "Adopts Chrome Perplexity search integration.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.54.2",
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Address bar search"
+  },
+  {
+   "name": "Keyboard shortcuts in external app dialogs",
+   "category": "ui-and-accessibility",
+   "summary": "Shortcut support for external app dialogs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.54.0",
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Dia for Work (SSO and admin)",
+   "category": "sharing-and-collaboration",
+   "summary": "Business tier with SSO and admin tools.",
+   "status": "plan-gated",
+   "plan": "Dia for Work",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Pro plan",
+   "category": "platform-and-distribution",
+   "summary": "Higher usage limits.",
+   "status": "plan-gated",
+   "plan": "Pro $20/mo",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5",
+    "s6"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "macOS Apple Silicon app",
+   "category": "platform-and-distribution",
+   "summary": "Mac app; Windows download link on site.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Windows version",
+   "category": "platform-and-distribution",
+   "summary": "Windows build listed on product page; sources conflict on availability.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Auto-update via Sparkle feed",
+   "category": "platform-and-distribution",
+   "summary": "Automatic update with release notes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Dia > Check for updates"
+  }
+ ]
+}

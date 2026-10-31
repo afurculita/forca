@@ -1,0 +1,60 @@
+competitor	name	status	summary
+arc	Call Arc	ga	Call Arc feature for fun.
+arc	Chromium security updates	ga	Weekly Chromium bumps only (1.168-1.170).
+arc	Maintenance mode	deprecated	No new features since 2025; Atlassian owns.
+arc	Windows version	ga	Windows 11 Apr 2024, Windows 10 Aug 2024.
+arc	Discontinuation	announced	Arc will be discontinued 2026-12-22 per Wikipedia citing 2026-10-22 announcement.
+ardia	Notifications	ga	Web notifications support.
+ardia	Default browser and launch at login	ga	Default http/https handler, launch at login.
+ardia	Auto-updates (Sparkle)	ga	Quiet updates with changelog, nightly channel.
+ardia	Homebrew and DMG	ga	brew install mantrakp04/tap/ardia; Apple Silicon macOS 14+.
+ardia	Enterprise MDM	ga	Managed-browser policies.
+ardia	Open source (GPLv3)	ga	GPL-3.0 engine patches, Apache-2.0 source.
+aside	CLI self-update	ga	aside update installs newest release.
+aside	Early access program	plan-gated	Early access to features.
+aside	macOS app with auto-update	ga	macOS only; Windows private beta; no mobile or Linux.
+aside	Subscription management	ga	Manage plan in-app/web.
+brave	Brave Origin	plan-gated	Paid minimalist build with Shields only; strips Leo, Rewards, VPN and others; free on Linux.
+brave	Platforms: macOS, Windows, Linux, Android, iOS	ga	Available on all major desktop and mobile platforms.
+browseros	Open-source Chromium browser (macOS, Windows, Linux)	ga	AGPL Chromium fork; Chromium 148 in v0.46.0; Linux ARM64 AppImage/DEB added in neo 0.51.2.3.
+chrome	Gemini in Chrome on Android	regional	Rolled out to US Android incl. auto browse for subscribers.
+chrome	Chromebook Plus support	regional	Gemini in Chrome on Chromebook Plus.
+chrome	Regional/language gating	regional	Limited countries and ~60 languages.
+claude-for-chrome	Chrome-only support	ga	Works on Google Chrome only; other Chromium browsers and mobile are unsupported (sessions can be continued on Claude Mobile).
+comet	Default browser setting	ga	Open links in Comet.
+comet	Auto-update	ga	Update on relaunch or via Settings > About.
+comet	Platforms Mac Windows iOS Android	ga	Available on all four.
+comet	Free for all	ga	Free worldwide since 2025-10.
+crest	Crest on iPhone and iPad	ga	WebKit-only iOS/iPadOS apps with the same Spaces; share extension, edge swipes.
+crest	Distribution and updates	ga	Signed notarized DMG, Sparkle updates, stable/nightly/development channels, Homebrew cask; Apple silicon macOS 26.1+.
+crest	Open source (MPL-2.0)	ga	Source on GitHub under MPL-2.0.
+crest	Local service-worker notifications	ga	Notifications while Crest runs with Space permissions.
+dia	Chromium engine updates	ga	Tracks Chromium (M156 in 1.54.2).
+dia	Pro plan	plan-gated	Higher usage limits.
+dia	macOS Apple Silicon app	ga	Mac app; Windows download link on site.
+dia	Windows version	regional	Windows build listed on product page; sources conflict on availability.
+dia	Auto-update via Sparkle feed	ga	Automatic update with release notes.
+fellou	Credit-based plans (Free 200/day, Premium, Team/Enterprise)	ga	Free tier with daily credits; paid tiers add credits, priority and scheduling (per third-party review).
+firefox	Websites as web apps	ga	Install sites as web apps (Windows taskbar).
+firefox	Launch at startup on macOS	ga	Start Firefox at login.
+firefox	Enterprise support cycles	ga	Enterprise release notes and ESR.
+genspark	macOS and Windows availability	ga	Mac downloadable; Windows reported coming soon in some sources; Android unconfirmed.
+genspark	Credit plans (Free, Plus $24.99, Pro $249.99 per third party)	ga	Daily/monthly credits tiers.
+helium	Automatic updates (Sparkle)	ga	Auto-updates on macOS and Windows via Sparkle; Chromium security updates shipped promptly.
+helium	Platforms	ga	macOS, Linux, Windows; free and open source; no paid tiers; self-hostable services; beta.
+helium	Chromium base updates	ga	Ungoogled Chromium base; 0.20.1.1 on Chromium 156.
+helium	Setup experience	ga	First-launch setup at helium://setup.
+openwork	Desktop agent app (macOS, Windows, Linux)	ga	Run AI agents on your own local files from a free MIT-licensed Electron desktop app.
+openwork	Self-hosting (Den control plane, Helm for EKS/GKE/AKS)	plan-gated	Host the team control plane and web app on your own infrastructure, with one-command server.
+opera-neon	Neon price and platforms	plan-gated	$19.90/month; Windows and macOS.
+opera	Battery Saver	ga	Extends laptop battery life.
+opera	Early Bird beta channel inside browser	ga	Test upcoming features without separate build.
+safari	Web apps	ga	Save sites to the Dock with a simplified toolbar.
+safari	Performance and battery	ga	Claims faster loads than Chrome and longer streaming battery (Safari 27 prerelease tests).
+safari	Default browser and homepage	ga	Make default, set homepage.
+safari	Safari for older macOS	ga	Safari 26.x updates ship for Sequoia and Sonoma.
+vivaldi	PWA install icon, open prompt, vivaldi://apps	ga	Install PWAs from address field; manage at vivaldi://apps.
+vivaldi	Vivaldia game	ga	Built-in arcade game.
+vivaldi	Enterprise technical preview	beta	Policy management and customization for organizations.
+zen	Open at startup on macOS	ga	Launch at login option on macOS.
+zen	Desktop platforms	ga	Windows, macOS, Linux (Flatpak, AppImage, tarball); x86_64 and ARM64; Firefox-based, free and open source.
