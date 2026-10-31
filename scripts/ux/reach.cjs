@@ -161,7 +161,7 @@ async function backstop(page, row) { // Settings search and the palette must eac
   await fresh(page, base);
   await page.keyboard.press('Control+Comma'); await page.waitForTimeout(150);
   for (const q of phrases) {
-    await page.keyboard.press('Meta+A'); await page.keyboard.press('Control+A'); await page.keyboard.type(q, { delay: 2 }); await page.waitForTimeout(120);
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A'); await page.keyboard.press('Backspace'); await page.keyboard.type(q, { delay: 2 }); await page.waitForTimeout(120); // Control+A on Mac moves the caret (R-ux2-P3-3)
     if (!(await page.evaluate(id => { const el = document.querySelector(`[data-setting-row="${id}"]`); return !!el && el.getBoundingClientRect().height > 0; }, row.id))) missS.push(q);
   }
   for (const q of phrases) {

@@ -1,6 +1,9 @@
 // Off means gone (ADR-0034, synthesis §2b): a switched-off AI feature is neither shown nor named, and nothing offers to
 // turn it on outside Settings. Every variant × state × the four frames at 1440, Cream, in each of these setups:
-//   ai=off · answers only (Acts off) · acts only (Answers off) · both on with one feature switch off (one setup per feature).
+//   ai=off · answers only (Acts off) · acts only (Answers off) · both on with one feature switch off (one setup per feature),
+//   each in a space with no Project (studio-general: a plain browser, ux4)
+//   · ai=off in a space in a Project, with that Project's own AI switch off too (ux3 opus-control 8): there the frame's
+//     Project menu is opened, and it must hold no "AI in this Project / space" rows: with both masters off there is no AI to switch off.
 // For every feature that is off in the setup:
 //   - no visible [data-ai-feature="<feature>"];
 //   - no visible feature word (Threads, Reading help, Sweep, Provider conversations, Runs, Scheduled Runs, Outside agents)
@@ -17,10 +20,12 @@ const argv = process.argv.slice(2);
 // --views 03-home,17-workbench/c and --variants 03-home.e choose variants (run.cjs select).
 const FEATURES = { threads: ['answers', '\\bThreads?\\b'], lens: ['answers', '\\bReading help\\b'], sweep: ['answers', '\\bSweeps?\\b'], provider: ['answers', '\\bProvider conversations?\\b'],
   runs: ['acts', '\\bRuns?\\b'], scheduled: ['acts', '\\bScheduled Runs?\\b'], outside: ['acts', '\\bOutside agents?\\b'], helper: ['acts', '\\bProject helper\\b'] };
+const mastersOffBoth = ai => !/answers|acts/.test(ai);
 const offIn = (ai, featureOff) => Object.keys(FEATURES).filter(f => featureOff === f || !(ai === 'answers,acts' || ai === FEATURES[f][0]));
+const PLAIN = 'studio-general'; // a space with no Project (the setups that were "Just a browser" before ux4); no space = the default one, in a Project
 const SETUPS = argv.includes('--bites')
   ? [{ name: 'everything on (must fail)', ai: 'answers,acts', off: Object.keys(FEATURES) }]
-  : [{ name: 'AI off', ai: 'off' }, { name: 'Answers only', ai: 'answers' }, { name: 'Acts only', ai: 'acts' }, ...Object.keys(FEATURES).map(f => ({ name: `${f} off`, ai: 'answers,acts', feature: f }))]
+  : [{ name: 'AI off', ai: 'off', space: PLAIN }, { name: 'AI off, Project AI off', ai: 'off', projectOff: true, menu: true }, { name: 'Answers only', ai: 'answers', space: PLAIN }, { name: 'Acts only', ai: 'acts', space: PLAIN }, ...Object.keys(FEATURES).map(f => ({ name: `${f} off`, ai: 'answers,acts', feature: f, space: PLAIN }))]
     .map(s => ({ ...s, off: offIn(s.ai, s.feature) }));
 
 (async () => {
@@ -35,12 +40,13 @@ const SETUPS = argv.includes('--bites')
   const lastSetup = [];
   await R.pool(jobs, pages.length, async (j, wk) => {
     const { page } = pages[wk];
-    const hash = R.hashFor({ view: j.v.view, letter: j.v.letter, state: j.state, frame: j.frame, extra: { ai: j.setup.ai } });
+    const hash = R.hashFor({ view: j.v.view, letter: j.v.letter, state: j.state, frame: j.frame, extra: { ai: j.setup.ai, ...(j.setup.space ? { space: j.setup.space } : {}) } });
     if (lastSetup[wk] !== j.setup.name) { await R.fresh(page, hash); lastSetup[wk] = j.setup.name; } else await R.route(page, hash);
+    if (j.setup.projectOff) { await page.evaluate(() => { Dunton.settings.set('ai.project', 'off', { silent: true }); Frame.refreshViews(); Dunton.router.render(); }); await page.waitForFunction(() => window.DN_READY === true); await page.waitForTimeout(60); }
     if (j.setup.feature) { await page.evaluate(f => { Dunton.settings.set(`ai.feature.${f}`, false, { scope: 'profile', silent: true }); Frame.refreshViews(); Dunton.router.render(); }, j.setup.feature); await page.waitForFunction(() => window.DN_READY === true); await page.waitForTimeout(60); }
     const masters = { answers: /answers/.test(j.setup.ai), acts: /acts/.test(j.setup.ai) };
     const needs = j.v.needsAI[j.state];
-    const found = await page.evaluate(({ off, words, needsOff, mastersOff }) => {
+    const found = await page.evaluate(({ off, words, needsOff, mastersOff, menu }) => {
       const shown = el => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && +st.opacity > 0; };
       const out = [];
       if (needsOff && !document.querySelector('[data-unavailable]')) out.push('a state that needs a switched-off master opened anyway');
@@ -70,8 +76,16 @@ const SETUPS = argv.includes('--bites')
         for (let n = walk.nextNode(); n; n = walk.nextNode()) { const el = n.parentElement; if (!el || exempt(el) || fixture(n.textContent) || !shown(el)) continue; const m = n.textContent.match(re); if (m) out.push(`"${m[0]}" in "${n.textContent.trim().slice(0, 60)}"`); }
         for (const el of document.querySelectorAll('[aria-label], [title]')) { if (exempt(el) || !shown(el)) continue; for (const t of [el.getAttribute('aria-label'), el.getAttribute('title')]) if (t && re.test(t) && !fixture(t)) out.push(`label "${t}"`); }
       }
+      // The frame's Project menu (opened here, closed again): no AI rows while both masters are off.
+      const pm = menu && document.querySelector('.dn-frame [data-act="project"][aria-label^="Project: "], [data-act="project"][aria-label^="Project: "]'); // the Sidebar's ··· shows on hover; a click still opens it
+      if (pm) {
+        pm.click();
+        for (const el of document.querySelectorAll('.dk-menu [data-setting="ai.project"], .dk-menu [data-setting="ai.space"]')) if (shown(el)) out.push(`Project menu row "${el.textContent.trim().slice(0, 50)}" with AI off`);
+        for (const el of document.querySelectorAll('.dk-menu [role="presentation"], .dk-menu [role^="menuitem"]')) if (shown(el) && /\bAI\b/.test(el.textContent)) out.push(`Project menu says "${el.textContent.trim().slice(0, 50)}" with AI off`);
+        document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      }
       return out;
-    }, { off: j.setup.off, words: Object.fromEntries(Object.entries(FEATURES).map(([f, [, w]]) => [f, w])), needsOff: !!needs && !masters[needs], mastersOff: ['answers', 'acts'].filter(g => !masters[g]) });
+    }, { menu: !!j.setup.menu && mastersOffBoth(j.setup.ai), off: j.setup.off, words: Object.fromEntries(Object.entries(FEATURES).map(([f, [, w]]) => [f, w])), needsOff: !!needs && !masters[needs], mastersOff: ['answers', 'acts'].filter(g => !masters[g]) });
     for (const f of found) fails.push(`${j.setup.name} · ${j.v.view}/${j.v.letter} ${j.state} ${j.frame}: ${f}`);
   });
   const errors = pages.flatMap(p => p.errors);
