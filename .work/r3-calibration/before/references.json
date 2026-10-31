@@ -1,0 +1,266 @@
+{
+ "byWidth": {
+  "960": {
+   "territory": {
+    "onerow": 0.074,
+    "strip": 0.126,
+    "sidebar": 0.271,
+    "vtabs": 0.301
+   },
+   "heft": {
+    "onerow": 0,
+    "strip": 14.3,
+    "sidebar": 19.2,
+    "vtabs": 7.7
+   }
+  },
+  "1440": {
+   "territory": {
+    "onerow": 0.058,
+    "strip": 0.098,
+    "sidebar": 0.181,
+    "vtabs": 0.211
+   },
+   "heft": {
+    "onerow": 0,
+    "strip": 14.3,
+    "sidebar": 19.2,
+    "vtabs": 7.6
+   }
+  }
+ },
+ "measured": {
+  "onerow@1440": {
+   "heft": 0,
+   "raw": {
+    "territory": 0.058,
+    "controls": 7.9,
+    "words": 5,
+    "choices": 6,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 0,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   }
+  },
+  "strip@1440": {
+   "heft": 14.3,
+   "raw": {
+    "territory": 0.098,
+    "controls": 13.8,
+    "words": 6.8,
+    "choices": 6,
+    "hues": 0,
+    "small": 0.014,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 13.1,
+    "words": 0.4,
+    "choices": 0,
+    "hues": 0,
+    "small": 0.9,
+    "nesting": 0,
+    "signals": 0
+   }
+  },
+  "sidebar@1440": {
+   "heft": 19.2,
+   "raw": {
+    "territory": 0.181,
+    "controls": 16.8,
+    "words": 8.8,
+    "choices": 6,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 18,
+    "words": 1.2,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   }
+  },
+  "vtabs@1440": {
+   "heft": 7.6,
+   "raw": {
+    "territory": 0.211,
+    "controls": 10.4,
+    "words": 8.8,
+    "choices": 6,
+    "hues": 0,
+    "small": 0.014,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 5.4,
+    "words": 1.2,
+    "choices": 0,
+    "hues": 0,
+    "small": 0.9,
+    "nesting": 0,
+    "signals": 0
+   }
+  },
+  "bloated@1440": {
+   "heft": 37.8,
+   "raw": {
+    "territory": 0.268,
+    "controls": 20,
+    "words": 16.8,
+    "choices": 6,
+    "hues": 3,
+    "small": 0.01,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 6.3,
+    "controls": 18,
+    "words": 4.8,
+    "choices": 0,
+    "hues": 8,
+    "small": 0.7,
+    "nesting": 0,
+    "signals": 0
+   }
+  },
+  "onerow@960": {
+   "heft": 0,
+   "raw": {
+    "territory": 0.074,
+    "controls": 7.9,
+    "words": 5,
+    "choices": 6,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 0,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   }
+  },
+  "strip@960": {
+   "heft": 14.3,
+   "raw": {
+    "territory": 0.126,
+    "controls": 13.8,
+    "words": 6.8,
+    "choices": 6,
+    "hues": 0,
+    "small": 0.014,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 13.1,
+    "words": 0.4,
+    "choices": 0,
+    "hues": 0,
+    "small": 0.9,
+    "nesting": 0,
+    "signals": 0
+   }
+  },
+  "sidebar@960": {
+   "heft": 19.2,
+   "raw": {
+    "territory": 0.271,
+    "controls": 16.8,
+    "words": 8.8,
+    "choices": 6,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 18,
+    "words": 1.2,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   }
+  },
+  "vtabs@960": {
+   "heft": 7.7,
+   "raw": {
+    "territory": 0.302,
+    "controls": 10.4,
+    "words": 8.8,
+    "choices": 6,
+    "hues": 0,
+    "small": 0.014,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0.1,
+    "controls": 5.4,
+    "words": 1.2,
+    "choices": 0,
+    "hues": 0,
+    "small": 0.9,
+    "nesting": 0,
+    "signals": 0
+   }
+  },
+  "bloated@960": {
+   "heft": 39.9,
+   "raw": {
+    "territory": 0.377,
+    "controls": 20,
+    "words": 16.8,
+    "choices": 6,
+    "hues": 3,
+    "small": 0.01,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 8.4,
+    "controls": 18,
+    "words": 4.8,
+    "choices": 0,
+    "hues": 8,
+    "small": 0.7,
+    "nesting": 0,
+    "signals": 0
+   }
+  }
+ },
+ "at": "2026-10-28T04:47Z",
+ "heftVersion": 1
+}
