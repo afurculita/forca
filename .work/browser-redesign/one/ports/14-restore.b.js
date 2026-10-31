@@ -87,9 +87,9 @@
           <div class="rt-dest"><span data-text="meta">into</span>${plate('studio-halden')}<div role="radiogroup" class="dk-seg" aria-label="Placement">${[['this', 'This window'], ['new', 'New window'], ['split', 'Split']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${m.place === k}" data-place="${k}">${l}</button>`).join('')}</div></div>
           <div class="rt-list"><div class="rt-grp"><div class="rt-grp-line rt-h2">Captured here <span data-text="meta">${here.length}</span></div><div class="rt-rows">${here.map(row).join('')}</div></div>
             <div class="rt-grp"><div class="rt-grp-line rt-h2">Captured under ${plate('halden-sso', { compact: true })} <span data-text="meta">${cross.length}</span></div><div class="rt-rows">${cross.map(row).join('')}</div>
-              <p class="rt-lock">${m.captureSpace ? `These ${cross.length} open in <b>Halden SSO on Halden</b>, a new window. Your choice, so nothing is announced.` : `These ${cross.length} open here on <b>Studio</b>, signed out. Dunton never switches Profile for you.`} <button type="button" class="dk-link" data-act="capture-space">${m.captureSpace ? 'Open them here instead' : 'Open them in Halden SSO instead'}</button></p></div></div>
+              <p class="rt-lock">${m.captureSpace ? `These ${cross.length} open in <b>Compliance on Halden (client)</b>, a new window. Your choice, so nothing is announced.` : `These ${cross.length} open here on <b>Studio</b>, signed out. Dunton never switches Profile for you.`} <button type="button" class="dk-link" data-act="capture-space">${m.captureSpace ? 'Open them here instead' : 'Open them in Compliance instead'}</button></p></div></div>
           <p class="rt-fine rt-verd" data-text="meta">Browser core ready · Runtime ok</p>
-          <div class="rt-foot">${launchLine()}<button type="button" class="dk-btn dk-quiet" data-act="later">Not now ${kbd('esc')}</button><button type="button" class="dk-btn dk-primary rt-pri" data-act="project-go">${m.captureSpace ? `Restore ${here.length} here and ${cross.length} in Halden SSO` : `Restore ${set.length} into Halden onboarding`} ${kbd('↩')}</button></div></div></div>`;
+          <div class="rt-foot">${launchLine()}<button type="button" class="dk-btn dk-quiet" data-act="later">Not now ${kbd('esc')}</button><button type="button" class="dk-btn dk-primary rt-pri" data-act="project-go">${m.captureSpace ? `Restore ${here.length} here and ${cross.length} in Compliance` : `Restore ${set.length} into KYC flow`} ${kbd('↩')}</button></div></div></div>`;
       }
       function palEmpty() {
         const pj = ctx.data.projects.find(p => p.id === 'halden');
@@ -106,8 +106,8 @@
       function draw() {
         const s = m.state, hadFocus = document.activeElement?.id === 'rt-filter';
         if (s === 'done') return drawDone();
-        if (s === 'project-set' && ctx.interfaceLevel === 'standard') { ctx.root.innerHTML = palProject(); return; }
-        if (s === 'empty' && ctx.interfaceLevel === 'standard') { ctx.root.innerHTML = palEmpty(); return; }
+        if (s === 'project-set' && ctx.project) { ctx.root.innerHTML = palProject(); return; }
+        if (s === 'empty' && ctx.project) { ctx.root.innerHTML = palEmpty(); return; }
         ctx.root.innerHTML = palLaunch(s === 'restoring');
         if (hadFocus) { const f = ctx.root.querySelector('#rt-filter'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
       }
@@ -163,7 +163,7 @@
         if (act === 'home') return ctx.go('03-home', {});
         if (act === 'reopen') { selectAll(); m.notice = ''; return ctx.go('14-restore', { state: 'launch' }); }
         if (act === 'stop') return finish(true);
-        if (act === 'unlock') { m.locked = null; m.notice = 'Personal unlocked. Lisbon move is back in the list.'; return draw(); }
+        if (act === 'unlock') { m.locked = null; m.notice = 'Personal unlocked. House hunt is back in the list.'; return draw(); }
         if (act === 'elsewhere') { m.notice = 'Your choice: 3 Views would open as new Views on Studio, signed out. Nothing is announced.'; return draw(); }
         if (act === 'capture-space') { m.captureSpace = !m.captureSpace; return draw(); }
         if (act === 'project-go') { m.done = { n: workingSetOf(ctx).length, wins: m.captureSpace ? 2 : 1 }; return ctx.go('14-restore', { state: 'done' }); }
@@ -203,7 +203,7 @@
             const { n, wins } = m.done, needs = chosen().filter(x => x.v.note).length;
             ctx.announce(`${n} Views back in ${wins} windows.`);
             ctx.toast(`${n} Views back in ${wins} window${wins === 1 ? '' : 's'}${needs ? ` · ${needs} need you` : ''}`, { undo });
-          } else if (id === 'project-set' || id === 'empty') { m.place = 'this'; m.captureSpace = false; if (ctx.interfaceLevel !== 'standard' && (fresh || !m.sel.size)) { selectAll(); m.locked = null; m.tick = [0, 0, 0]; } }
+          } else if (id === 'project-set' || id === 'empty') { m.place = 'this'; m.captureSpace = false; if (!ctx.project && (fresh || !m.sel.size)) { selectAll(); m.locked = null; m.tick = [0, 0, 0]; } }
           draw();
         },
         update: draw,

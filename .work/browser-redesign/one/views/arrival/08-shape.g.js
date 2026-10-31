@@ -1,4 +1,6 @@
 // Arrival · Astra g. Shape is a deliberate settings page, never a browsing offer.
+// UX build 4 (founder, 2026-10-31: "Projects are subtle, never a mode"): no "How much Dunton shows" row. The place
+// decides (a space with no Project is a plain browser), so Shape keeps only the model switches.
 (() => {
   const esc = DuntonKit.esc;
   const FEATURE_GROUPS = { answers: ['threads', 'lens', 'sweep', 'provider'], acts: ['helper', 'runs', 'scheduled', 'outside'] };
@@ -8,7 +10,6 @@
     helper: 'Keeps a Project organized.', runs: 'Works in the browser.', scheduled: 'Starts work at a time you set.', outside: 'External agents request work through Dunton.',
   };
   const STATES = [
-    { id: 'minimal', label: 'Minimal browser', tabSet: 'one' }, { id: 'standard', label: 'Standard browser', tabSet: 'one' },
     { id: 'profile-off', label: 'Profile Shape · all off' }, { id: 'answers-on', label: 'Profile Shape · Answers on', needsAI: 'answers' },
     { id: 'mixed', label: 'Profile Shape · mixed Answers', needsAI: 'answers' }, { id: 'acts-features', label: 'Acts features' },
     { id: 'answers-features', label: 'Answers features', needsAI: 'answers' }, { id: 'acts-on', label: 'Acts on · features', needsAI: 'acts' },
@@ -16,14 +17,9 @@
     { id: 'profile-limit', label: 'Project row limited by Profile' }, { id: 'refused', label: 'Refused request receipt' },
     { id: 'unavailable', label: 'Difficult · saved choices unavailable' },
   ];
-  const SETTINGS = ['shape.level', 'ai.answers', 'ai.acts', 'ai.project', ...Object.values(FEATURE_GROUPS).flat().map(f => `ai.feature.${f}`)];
+  const SETTINGS = ['ai.answers', 'ai.acts', 'ai.project', ...Object.values(FEATURE_GROUPS).flat().map(f => `ai.feature.${f}`)];
   const isProject = s => ['project', 'project-ready', 'profile-limit'].includes(s);
 
-  function level(ctx, scope) {
-    const ex = ctx.settings.explain('shape.level', { scope });
-    const options = ctx.settings.values('shape.level');
-    return `<fieldset class="as-g-level" data-setting-row="shape.level"><legend>How much Dunton shows</legend><div class="as-g-radios" data-choice-set>${scope === 'project' ? `<span class="as-g-option"><input type="radio" name="shape-level" data-setting="shape.level" data-value="inherit" data-focus="level-inherit" ${ex.stored === undefined ? 'checked' : ''} aria-label="Same as ${esc(ctx.profile.name)}"> <span>Same as ${esc(ctx.profile.name)}</span></span>` : ''}${options.map(o => `<span class="as-g-option"><input type="radio" name="shape-level" data-setting="shape.level" data-value="${esc(o.value)}" data-focus="level-${esc(o.value)}" ${ex.value === o.value && !(scope === 'project' && ex.stored === undefined) ? 'checked' : ''} aria-label="${esc(o.value === 'standard' ? 'Browser and Projects — show Projects' : o.label)}"><span>${esc(o.label)}</span></span>`).join('')}</div><p class="as-g-source">${esc(ex.text)}</p></fieldset>`;
-  }
   function location(ctx, feature) {
     // aiFeatureWhere describes UI placement, not processing location. Do not turn it into a locality claim.
     const value = ctx.data.aiFeatureExecution?.[feature];
@@ -66,13 +62,12 @@
 
   Dunton.view({
     id: '08-shape', variant: 'g', name: 'One choice, one scope', familiar: 'chrome', states: STATES,
-    quietState: 'minimal', taskState: 'profile-off', slot: 'page', frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: SETTINGS,
+    quietState: 'profile-off', taskState: 'acts-features', slot: 'page', frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: SETTINGS,
     mount(ctx) {
       const m = { state: null, expanded: null, seeded: new Set() };
       const draw = () => {
         const old = ctx.root.contains(document.activeElement) ? document.activeElement?.dataset.focus : null;
         const scroll = ctx.root.scrollTop;
-        if (m.state === 'minimal' || m.state === 'standard') { ctx.root.replaceChildren(); return; }
         const scope = isProject(m.state) ? 'project' : 'profile';
         const owner = scope === 'project' ? ctx.project?.name : ctx.profile.name;
         const outer = document.createElement('section'); outer.className = 'as-g-shape'; outer.setAttribute('data-f6-region', 'Shape'); outer.setAttribute('aria-label', 'Shape'); outer.tabIndex = -1;
@@ -85,7 +80,6 @@
           const receipt = ctx.data.refusals?.[0];
           body = `<h1 tabindex="-1">Request refused</h1>${receipt ? `<p data-heft="content">${esc(receipt.what)}</p><dl class="as-g-receipt"><div><dt>Caller</dt><dd data-heft="content">${esc(receipt.from)}</dd></div><div><dt>Feature</dt><dd>${esc(receipt.feature ?? 'Not recorded')}</dd></div><div><dt>Time</dt><dd data-heft="content">${esc(receipt.at)}</dd></div></dl>${receipt.reason ? `<p>${esc(receipt.reason)}</p>` : ''}` : '<p>No refused requests.</p>'}<button type="button" class="dk-link" data-act="profile" data-focus="back">Back to Shape</button>`;
         } else {
-          body += level(ctx, scope);
           if (scope === 'project') body += projectMaster(ctx);
           body += group(ctx, m, 'answers') + group(ctx, m, 'acts');
           if (scope === 'project' && m.expanded !== 'answers') body += projectRow(ctx, 'ai.feature.threads', 'Threads');
@@ -95,7 +89,7 @@
         if (old) [...ctx.root.querySelectorAll('[data-focus]')].find(el => el.dataset.focus === old)?.focus({ preventScroll: true });
       };
       const set = (id, value, scope) => {
-        const label = id === 'shape.level' ? 'How much Dunton shows' : id === 'ai.project' ? 'AI in this Project' : id.startsWith('ai.feature.') ? LABELS[id.slice(11)] : id === 'ai.answers' ? 'Answers' : 'Acts';
+        const label = id === 'ai.project' ? 'AI in this Project' : id.startsWith('ai.feature.') ? LABELS[id.slice(11)] : id === 'ai.answers' ? 'Answers' : 'Acts';
         const where = scope === 'project' ? ctx.project?.name ?? 'this Project' : ctx.profile.name;
         const words = value === undefined ? `Same as ${ctx.profile.name}` : ctx.settings.labelOf(id, value);
         try {
@@ -117,7 +111,7 @@
         const input = event.target.closest('input[data-setting]'); if (!input) return;
         const id = input.dataset.setting, scope = isProject(m.state) ? 'project' : 'profile';
         const raw = input.dataset.value;
-        const value = id === 'shape.level' ? (raw === 'inherit' ? undefined : raw) : id === 'ai.project' ? raw : raw === 'off' ? false : undefined;
+        const value = id === 'ai.project' ? raw : raw === 'off' ? false : undefined;
         set(id, value, scope);
       }, { signal: ctx.signal });
       for (const id of SETTINGS) ctx.settings.on(id, draw);
@@ -129,16 +123,15 @@
           if (!m.seeded.has(state)) {
             m.seeded.add(state);
             const seed = (id, value, scope = 'profile') => ctx.settings.set(id, value, { scope, silent: true });
-            if (['minimal', 'standard', 'profile-off', 'acts-features', 'unavailable'].includes(state)) { seed('ai.answers', false); seed('ai.acts', false); }
-            if (['minimal', 'standard', 'profile-off'].includes(state)) seed('shape.level', state === 'standard' ? 'standard' : 'minimal');
-            if (state === 'answers-on' || state === 'mixed') { seed('ai.acts', false); seed('shape.level', 'standard'); }
+            if (['profile-off', 'acts-features', 'unavailable'].includes(state)) { seed('ai.answers', false); seed('ai.acts', false); }
+            if (state === 'answers-on' || state === 'mixed') seed('ai.acts', false);
             if (state === 'mixed') { seed('ai.feature.lens', false); seed('ai.feature.sweep', false); }
             if (state === 'acts-features') for (const f of FEATURE_GROUPS.acts) seed(`ai.feature.${f}`, false);
             if (state === 'project') seed('ai.feature.threads', false, 'project');
             if (state === 'profile-limit') seed('ai.feature.threads', false);
           }
           draw();
-          if (!['minimal', 'standard'].includes(state)) ctx.root.querySelector('h1')?.focus({ preventScroll: true });
+          ctx.root.querySelector('h1')?.focus({ preventScroll: true });
         },
         update: draw,
       };

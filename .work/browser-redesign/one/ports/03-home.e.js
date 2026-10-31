@@ -8,8 +8,8 @@
 (() => {
   const { esc, icon, kbd } = DuntonKit;
   const STATES = [
-    { id: 'reentry', label: 'Re-entry · Halden, back after 2 h' }, { id: 'first-tab', label: 'First new tab (New View not chosen)' },
-    { id: 'soon', label: 'Back after 3 min · nothing new' }, { id: 'selected', label: 'Selected · Lisbon (preview of its day)' },
+    { id: 'reentry', label: 'Re-entry · KYC flow, back after 2 h' }, { id: 'first-tab', label: 'First new tab (New View not chosen)' },
+    { id: 'soon', label: 'Back after 3 min · nothing new' }, { id: 'selected', label: 'Selected · House hunt (preview of its day)' },
     { id: 'general', label: 'General space · today across Projects' }, { id: 'first-run', label: 'First run · no Projects' },
     { id: 'created', label: 'Project created' }, { id: 'runtime-down', label: 'Runtime unavailable' },
     { id: 'missing', label: 'Project missing' }, { id: 'archived', label: 'Project archived' },
@@ -30,7 +30,7 @@
     if (p.id === 'halden') {
       const ev = Object.fromEntries(ctx.data.events.filter(e => e.project === 'halden').map(e => [e.at, e.what]));
       const msg = { t: '14:58', html: c(ev['14:58']) };
-      const run = runs ? { t: '13:47', html: `${esc(ev['13:47'])}. <button type="button" class="dk-link" data-act="review">Review</button>`, ai: 'runs' } : null;
+      const run = runs ? { t: '15:13', html: `${esc(ev['15:13'])}. <button type="button" class="dk-link" data-act="review">Review</button>`, ai: 'runs' } : null;
       const kn = k => ctx.data.knowledge.find(x => x.kind === k[0] && x.title.startsWith(k[1]));
       const today = [threads ? { t: '13:20', html: `Thread · ${c(ctx.data.threads[0].title)}`, ai: 'threads' } : null,
         { t: '10:42', html: `Downloaded ${c(ctx.data.downloads[0].name)}` }].filter(Boolean);
@@ -108,7 +108,7 @@
     } else if (state === 'general') {
       const P = id => c(proj(ctx, id).name);
       const day = { now: runs ? { html: `${P('runtime')} · Run r-415 is reading · 3 of 5 sources`, ai: 'runs' } : null, datum: null, groups: [
-        { label: 'Today', rows: [{ t: '14:58', html: `${P('halden')} · ${c(ctx.data.events.find(e => e.at === '14:58').what)}` }, runs ? { t: '13:47', html: `${P('halden')} · Run r-412 finished with 3 findings and 1 proposal. <button type="button" class="dk-link" data-act="review">Review</button>`, ai: 'runs' } : null, { t: '10:42', html: `${P('halden')} · Downloaded ${c(ctx.data.downloads[0].name)}` }].filter(Boolean) },
+        { label: 'Today', rows: [{ t: '14:58', html: `${P('halden')} · ${c(ctx.data.events.find(e => e.at === '14:58').what)}` }, runs ? { t: '15:13', html: `${P('halden')} · Run r-412 finished with 3 findings and 1 proposal. <button type="button" class="dk-link" data-act="review">Review</button>`, ai: 'runs' } : null, { t: '10:42', html: `${P('halden')} · Downloaded ${c(ctx.data.downloads[0].name)}` }].filter(Boolean) },
         { label: 'Yesterday', rows: [{ t: 'Mon 26', html: `${P('lisbon')} · Downloaded ${c(ctx.data.downloads[2].name)}` }] },
         { label: 'This week', rows: [runs ? { t: 'Sat 24', html: `${P('talk')} · Outline draft is ready to review`, ai: 'runs' } : null, { t: 'Fri 23', html: `${P('lisbon')} · 1 price drop on 4 watched listings` }].filter(Boolean) },
       ] };
@@ -118,14 +118,14 @@
       side = `${waiting(ctx, [{ title: `${c(proj(ctx, 'halden').why)}<span class="dy-sub" data-text="meta">${esc(whereText(dest(ctx, proj(ctx, 'halden'))))}</span>`, act: 'decide', verb: 'Decide' },
         runs ? { title: 'Review Run r-412', sub: 'Halden onboarding redesign', act: 'review', verb: 'Review', ai: 'runs' } : null].filter(Boolean))}${others(ctx, null, null)}`;
     } else if (state === 'runtime-down') {
-      main = `${head(ctx, null, { title: ctx.space?.name ?? 'Halden onboarding', sub: '<p class="dy-obj">Today’s Project activity can’t be read right now. This page is not empty: it is unknown.</p>' })}
+      main = `${head(ctx, null, { title: ctx.space?.name ?? 'KYC flow', sub: '<p class="dy-obj">Today’s Project activity can’t be read right now. This page is not empty: it is unknown.</p>' })}
         <div class="dy-verdicts" role="status"><p><b>Browsing works.</b> Your tabs, sign-ins, search and downloads are fine.</p><p><b>The Runtime is not answering</b> since 15:18. Nothing saved is lost. <button type="button" class="dk-link" data-act="retry">Try again</button></p></div>
         ${line(ctx, here, { datum: { t: '13:20', label: 'You left here · 2 h ago', sub: 'front', resume: true }, groups: [] }, m)}`;
       side = '<p class="dy-sub dy-others">Other Projects show when the Runtime answers.</p>';
     } else if (state === 'missing') {
       main = m.detached
-        ? `${head(ctx, null, { title: `${ctx.space?.name ?? 'Halden onboarding'} · no Project`, sub: '<p class="dy-obj">This space keeps its tabs and its Profile, with no Project.</p>' })}`
-        : `${head(ctx, null, { title: 'This space’s Project can’t be found', sub: `<p class="dy-obj">${esc(ctx.space?.name ?? 'Halden onboarding')} was linked to a Project the Runtime no longer has. Dunton did not pick a replacement. Your tabs here are untouched.</p>` })}
+        ? `${head(ctx, null, { title: `${ctx.space?.name ?? 'KYC flow'} · no Project`, sub: '<p class="dy-obj">This space keeps its tabs and its Profile, with no Project.</p>' })}`
+        : `${head(ctx, null, { title: 'This space’s Project can’t be found', sub: `<p class="dy-obj">${esc(ctx.space?.name ?? 'KYC flow')} was linked to a Project the Runtime no longer has. Dunton did not pick a replacement. Your tabs here are untouched.</p>` })}
         <p class="dy-acts"><button type="button" class="dk-btn dk-primary" data-act="all">Choose another Project</button><button type="button" class="dk-btn dk-quiet" data-act="detach">Keep this space without a Project</button></p>
         ${line(ctx, here, { datum: { t: '13:20', label: 'You left here · 2 h ago', sub: 'front', resume: true }, groups: [] }, m)}`;
       side = '';

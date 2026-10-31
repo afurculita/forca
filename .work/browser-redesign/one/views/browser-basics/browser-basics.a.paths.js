@@ -11,15 +11,15 @@
       surface: 'band', entry: 'the blocked pop-up line', path: [{ click: 'role=button[name="Allow pop-ups on figma.com"]' }],
       keys: { strip: ['F6', 'F6', 'F6', { tabTo: 'role=button[name="Allow pop-ups on figma.com"]' }, 'Enter'], onerow: ['F6', 'F6', 'F6', { tabTo: 'role=button[name="Allow pop-ups on figma.com"]' }, 'Enter'], default: ['F6', 'F6', { tabTo: 'role=button[name="Allow pop-ups on figma.com"]' }, 'Enter'] },
       expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo }],
-    'site.blocking': [{ id: 'site-button', state: 'popup', frame: 'any', primaryMoment: true, doing: 'This site does not work',
+    'site.blocking': [{ id: 'site-button', state: 'popup', frame: 'sidebar', primaryMoment: true, doing: 'This site does not work',
       surface: 'frame', entry: 'the site button at the start of the address', path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemcheckbox[name="Blocking on this site"]' }],
-      keys: ['Control+L', 'Shift+Tab', 'Enter', 'Enter'], expect: { value: false, scope: 'site', site: 'figma.com' }, undo }],
+      keys: ['Control+L', { tabTo: 'role=button[name="Site settings for figma.com"]' }, 'Enter', 'Enter'], expect: { value: false, scope: 'site', site: 'figma.com' }, undo }],
   });
 
   Dunton.paths('05-extensions', 'a', {
     'ext.siteAccess': [{ id: 'site-line', state: 'list', frame: 'any', primaryMoment: true, doing: 'Stop extensions reading figma.com',
-      surface: 'page', entry: 'the "Can read figma.com" line under the title', path: [{ click: 'role=button[name*="Extensions can read figma.com"]' }, { click: 'role=menuitemradio[name="Never on this site"]' }],
-      keys: [...page, { tabTo: 'role=button[name*="Extensions can read figma.com"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'never', scope: 'site', site: 'figma.com' }, undo }],
+      surface: 'page', entry: 'the "On figma.com, extensions run …" sentence under the title', path: [{ click: 'role=button[name*="Extensions on figma.com run"]' }, { click: 'role=menuitemradio[name="Never on this site"]' }],
+      keys: [...page, { tabTo: 'role=button[name*="Extensions on figma.com run"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'never', scope: 'site', site: 'figma.com' }, undo }],
   });
 
   Dunton.paths('60-history', 'a', {
@@ -42,8 +42,8 @@
 
   Dunton.paths('63-bangs', 'a', {
     'search.engine': [{ id: 'card-foot', state: 'typed', frame: 'any', primaryMoment: true, doing: 'I want DuckDuckGo',
-      surface: 'overlay', entry: 'the last line of the Route Card: "Search with Google"', path: [{ click: 'role=button[name*="Search with Google"]' }, { click: 'role=menuitemradio[name="DuckDuckGo"]' }],
-      keys: ['Control+L', 'ArrowDown', { tabTo: 'role=button[name*="Search with Google"]' }, 'Enter', 'ArrowDown', 'Enter'], expect: { value: 'duckduckgo', scope: 'profile' }, undo }],
+      surface: 'overlay', entry: 'the last line of the ⌘K box: "Search with Google · Change"', path: [{ click: 'role=button[name="Change search engine"]' }, { click: 'role=menuitemradio[name="DuckDuckGo"]' }],
+      keys: ['Control+L', { tabTo: 'role=button[name="Change search engine"]' }, 'Enter', 'ArrowDown', 'Enter'], expect: { value: 'duckduckgo', scope: 'profile' }, undo }],
   });
 
   Dunton.paths('70-lens', 'a', {

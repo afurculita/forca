@@ -1,22 +1,22 @@
 // Opus shared pieces for the 17-workbench ports (D Letter, E One at a time, F Record): Run r-412's output, the review
 // model, routes, menus, verdicts, status, receipts, capture and the scoped composer. Round 1: 17-workbench/_shared-opus.js.
-// Off means gone: every Run, Thread and provider piece checks its own feature (ctx.ai.on) and the interface level.
+// Off means gone: every Run, Thread and provider piece checks its own feature (ctx.ai.on) and the place (ctx.project).
 // Nesting: kbd hints sit beside buttons, never inside (a kbd is a box; a box in a box in a box blocks).
 (() => {
   const { esc, icon, kbd, fav } = DuntonKit;
 
-  // A feature is on only at Standard level and with its own switch and master on. Minimal level shows no AI at all.
-  const on = (ctx, f) => ctx.interfaceLevel === 'standard' && ctx.ai.on(f);
+  // A feature is on only in a space with a Project and with its own switch and master on. A space with no Project shows no Project AI at all.
+  const on = (ctx, f) => !!ctx.project && ctx.ai.on(f);
   const proj = ctx => ctx.data.projects.find(p => p.id === 'halden');
   const run = ctx => ctx.data.runs.find(r => r.id === 'r-412');
 
   // Run r-412: what it read, found and proposes. Not in DuntonData yet (requested in core/REQUESTS.md), so it is
   // measured as Dunton UI. `dd` marks the strings that are DuntonData (tagged as content).
   const SOURCES = [
-    { id: 'S1', site: 'persona', title: 'Pricing · Persona', url: 'withpersona.com/pricing', read: '13:43' },
-    { id: 'S2', site: 'onfido', title: 'Pricing · Onfido', url: 'onfido.com/pricing', read: '13:44' },
-    { id: 'S3', site: 'drive', title: 'onfido-pricing-2026.pdf', url: 'onfido-pricing-2026.pdf', read: '13:45' },
-    { id: 'S4', site: 'drive', title: 'Halden KYC requirements v2.pdf', url: 'drive.google.com/file/d/1hK…/view', read: '13:46' },
+    { id: 'S1', site: 'persona', title: 'Pricing · Persona', url: 'withpersona.com/pricing', read: '15:05' },
+    { id: 'S2', site: 'onfido', title: 'Pricing · Onfido', url: 'onfido.com/pricing', read: '15:07' },
+    { id: 'S3', site: 'drive', title: 'onfido-pricing-2026.pdf', url: 'onfido-pricing-2026.pdf', read: '15:09' },
+    { id: 'S4', site: 'drive', title: 'Halden KYC requirements v2.pdf', url: 'drive.google.com/file/d/1hK…/view', read: '15:11' },
   ];
   const REVIEW = [
     { id: 'f1', type: 'finding', dd: true, t: 'Persona charges $1.50 per verification above 500 a month', ok: true, q: 'Volume pricing: $1.50 per verification after the first 500 each month.', c: 'S1', known: 'Already in Project Knowledge since 24 Oct. Nothing new to keep.' },
@@ -85,23 +85,16 @@
   const KINDS = [['decision', 'Decisions'], ['finding', 'Findings'], ['note', 'Notes'], ['question', 'Open questions'], ['memory', 'Memory'], ['proposal', 'Proposals']];
   const KIND_GLYPH = { decision: 'check', finding: 'search', note: 'book', question: 'info', memory: 'pin', proposal: 'tag' };
 
-  // Two independent checks, each with its own verdict.
-  const VERDICTS = {
-    capture: [[1, 'Browser core', 'can read this View: not a sign-in, payment or private page'], [1, 'Runtime', 'this Project accepts web sources']],
-    captureMany: [[1, 'Browser core', 'can read every chosen View'], [1, 'Runtime', 'this Project accepts web sources']],
-  };
-  const verdicts = mode => `<ul class="ow-verdicts" aria-label="Two separate checks">${VERDICTS[mode].map(([okay, who, what]) => `<li>${icon(okay ? 'check' : 'close', 14)}<span><b>${who}</b> · ${esc(what)}</span></li>`).join('')}</ul>`;
-
   // Status: what failed → what is still safe → one or two safe next actions. Unboxed: a rule on the left only.
   const STATUS = {
     runtime: { title: 'The Runtime is not answering', since: 'since 15:16', lines: ['Browsing, tabs and downloads still work. What you see here was confirmed at 15:14.', 'Keeping pages, reviews and decisions wait until it is back. Nothing is lost.'], acts: [['Try again', 'h-retry'], ['Open Project health', 'h-health']] },
-    runfail: { feature: 'runs', title: 'Run r-412 stopped at source 3 of 4', since: '13:45', lines: ['onfido-pricing-2026.pdf was moved after the grant, so the Run could not open it.', 'Sources 1 and 2 were read. Nothing was written to Project Knowledge.'], acts: [['See what it read', 'h-runlog'], ['Set up again', 'h-rerun']] },
+    runfail: { feature: 'runs', title: 'Run r-412 stopped at source 3 of 4', since: '15:09', lines: ['onfido-pricing-2026.pdf was moved after the grant, so the Run could not open it.', 'Sources 1 and 2 were read. Nothing was written to Project Knowledge.'], acts: [['See what it read', 'h-runlog'], ['Set up again', 'h-rerun']] },
     provider: { feature: 'threads', title: 'Claude is not answering', since: 'since 15:02', lines: ['Your Thread “KYC vendor comparison” is kept in this Project: 18 messages, readable any time.', 'Sending waits until Claude is back. ChatGPT still works.'], acts: [['Read it', 'h-readthread'], ['Check again', 'h-recheck']] },
   };
   const status = kind => { const s = STATUS[kind]; return `<section class="ow-status" role="status"${s.feature ? ` data-ai-feature="${s.feature}"` : ''}><h3>${icon('warning', 16)}<span>${esc(s.title)}</span><small data-text="meta">${esc(s.since)}</small></h3>${s.lines.map(l => `<p>${esc(l)}</p>`).join('')}<p class="ow-acts">${s.acts.map(([l, a], i) => `<button type="button" class="dk-btn ${i ? 'dk-quiet' : ''}" data-act="${a}">${esc(l)}</button>`).join('')}</p></section>`; };
 
   // The receipt: printed matter, a lowercase word at hero scale, one stamp. No confetti (small marks count as signals).
-  const receipt = ({ word, lines, tail }, acts = '') => `<div class="ow-receipt" role="status"><span class="ow-stamp" aria-hidden="true">d</span><div class="ow-word">${esc(word)}</div>${lines.map(l => `<div class="ow-line">${esc(l)}</div>`).join('')}<div class="ow-tail" data-text="meta">${esc(tail)}</div>${acts ? `<p class="ow-acts">${acts}</p>` : ''}</div>`;
+  const receipt = ({ word, lines, tail }, acts = '') => `<div class="ow-receipt" role="status"><span class="ow-stamp" aria-hidden="true">d</span><div class="ow-word">${esc(word)}</div>${lines.map(l => `<div class="ow-line">${esc(l)}</div>`).join('')}${tail ? `<div class="ow-tail" data-text="meta">${esc(tail)}</div>` : ''}${acts ? `<p class="ow-acts">${acts}</p>` : ''}</div>`;
   const doneActs = '<button type="button" class="dk-btn dk-primary" data-act="home">Done</button><button type="button" class="dk-btn dk-quiet" data-act="receipt">Open the receipt</button>';
 
   // The page the person came from: the active web tab, else the first one.
@@ -160,8 +153,8 @@
   const evButton = (which, label = 'Evidence') => `<button type="button" class="dk-link ow-ev" data-act="ev" data-ev="${which}" aria-haspopup="menu">${label}</button>`;
   function evidence(ctx, at, which, onFacts) {
     const lines = {
-      run: ['Run r-412 finished at 13:47 · 4 sources · took 6 min', 'Receipt rcpt-9a41, checked by the Runtime at 15:19'],
-      runfail: ['Run r-412 stopped at 13:45 · 2 of 4 sources read', 'Receipt rcpt-9a41, checked by the Runtime at 15:19'],
+      run: ['Run r-412 finished at 15:13 · 4 sources · took 9 min', 'Receipt rcpt-9a41, checked by the Runtime at 15:19'],
+      runfail: ['Run r-412 stopped at 15:09 · 2 of 4 sources read', 'Receipt rcpt-9a41, checked by the Runtime at 15:19'],
       squad: ['Andrei P. wrote in #halden-squad at 14:58', 'Shown because #halden-squad is kept in this Project'],
       decision: ['Decision opened on 21 Oct', on(ctx, 'runs') ? 'Uses 2 findings and 1 open question; Run r-412 changes one of them' : 'Uses 2 findings and 1 open question', 'Checked by the Runtime at 15:19'],
     }[which];
@@ -220,7 +213,7 @@
     return `<article class="ow-card" aria-label="${esc(label)}"><p class="ow-kind" data-text="meta">${esc(label)}</p>${title}${quote}${note ? `<p class="ow-note">${esc(note)}</p>` : ''}${verbs}</article>`;
   }
   const saveBar = M => { const s = summary(M); return `<p class="ow-savebar"><span>${s.open ? `${s.open} left. Nothing is written until you save.` : `Ready: ${esc(s.parts.join(', ') || 'nothing to keep')}.`}</span><button type="button" class="dk-btn dk-primary" data-act="save-review" ${s.open ? 'disabled' : ''}>Save to Project</button></p>`; };
-  const runHead = (ctx, title) => { const r = run(ctx); return `<header class="ow-rhead"><h2 tabindex="-1">${title}</h2><p data-text="meta"><span data-heft="content">${esc(r.title)}</span> · ${r.sources} sources · finished 13:47</p></header>`; };
+  const runHead = (ctx, title) => { const r = run(ctx); return `<header class="ow-rhead"><h2 tabindex="-1">${title}</h2><p data-text="meta"><span data-heft="content">${esc(r.title)}</span> · ${r.sources} sources · finished 15:13</p></header>`; };
   function reviewHTML(ctx, M) {
     if (M.reviewed) return receipt(reviewReceipt(ctx, M), doneActs);
     const s = summary(M);
@@ -255,9 +248,10 @@
   }
   const focusKind = (ctx, M) => { if (!M.kind) return; ctx.root.querySelector(`[data-kind="${M.kind}"]`)?.focus(); M.kind = null; };
 
-  const noProjectHTML = ctx => `<section class="ow-none"><h1 tabindex="-1">No Project in this space</h1><p>General · ${esc(DuntonKit.short(ctx.profile))}. Pages here are not part of a Project, so nothing waits for you here.</p><p class="ow-acts"><button type="button" class="dk-btn dk-primary" data-act="to-halden">Open <span data-heft="content">${esc(proj(ctx).name)}</span></button><button type="button" class="dk-btn dk-quiet" data-act="all">All Projects</button></p></section>`;
+  const noProjectHTML = ctx => `<section class="ow-none"><h1 tabindex="-1">No Project in this space</h1><p>${esc(DuntonKit.short(ctx.profile))} · General. Pages here are not part of a Project, so nothing waits for you here.</p><p class="ow-acts"><button type="button" class="dk-btn dk-quiet" data-act="all">All Projects</button><button type="button" class="dk-btn dk-primary" data-act="to-halden">Resume <span data-heft="content">${esc(proj(ctx).name)}</span></button></p></section>`;
 
-  // Keep (capture): the exact target and effect, both verdicts, then a receipt. Undo takes it out again.
+  // Save to Project (capture): the exact target and its effect, then a toast with Undo (OP11). The two checks that
+  // allow it (Browser core, Runtime) and the receipt code live in the log only (17e), never in this sheet.
   function keepable(ctx) { return ctx.shell.tabs.list().filter(t => !t.view && !isThreadTab(ctx, t)); }
   function chosen(ctx, M, mode) {
     const act = pageTab(ctx), list = keepable(ctx);
@@ -265,23 +259,24 @@
     if (!M.sel) M.sel = new Set((act && !isThreadTab(ctx, act) ? [act] : list.slice(0, 1)).map(t => t.id));
     return list.filter(t => M.sel.has(t.id));
   }
+  const tabsWord = n => `${n} tab${n === 1 ? '' : 's'}`;
   function captureHTML(ctx, M, mode) {
     const p = proj(ctx), list = keepable(ctx), picked = chosen(ctx, M, mode);
-    const head = `<h2 tabindex="-1">Keep in <span data-heft="content">${esc(p.name)}</span></h2>`;
-    if (!list.length) return `${head}<p>This space has no open page to keep.</p><p class="ow-acts"><button type="button" class="dk-btn" data-act="cancel">Close</button></p>`;
-    const keepBtn = n => `<button type="button" class="dk-btn dk-primary" data-act="keep" ${M.saving || !n ? 'disabled' : ''}>${M.saving ? 'Keeping…' : n === 1 && mode === 'one' ? 'Keep' : `Keep ${n} View${n === 1 ? '' : 's'}`}</button>`;
+    const head = `<h2 class="dk-head" tabindex="-1">Save to <span data-heft="content">${esc(p.name)}</span></h2>`;
+    if (!list.length) return `${head}<p>This space has no open page to save.</p>${DuntonKit.buttons({ secondary: { label: 'Close', act: 'cancel' } })}`;
+    const save = n => ({ label: M.saving ? 'Saving…' : n === 1 && mode === 'one' ? 'Save' : `Save ${tabsWord(n)}`, act: 'keep', disabled: M.saving || !n });
     if (mode === 'one') {
       const t = picked[0];
       return `${head}<p class="ow-target">${fav(t.site)}<span><b data-heft="content">${esc(t.title)}</b><small data-text="meta" data-heft="content">${esc(t.url)}</small></span></p>
-        <p>Adds this View to Project Knowledge as a source. Nothing else is read.</p>${verdicts('capture')}
-        <p class="ow-acts">${keepBtn(1)}${kbd('↵')}<button type="button" class="dk-btn" data-act="choose-views">Choose Views…</button><button type="button" class="dk-btn dk-quiet" data-act="cancel">Cancel</button></p>`;
+        <p>Saves this page to the Project as a source. Nothing else is read.</p>
+        ${DuntonKit.buttons({ extra: [{ label: 'Choose tabs…', act: 'choose-views' }], secondary: { label: 'Cancel', act: 'cancel' }, primary: save(1) })}`;
     }
     const n = picked.length, sel = M.sel;
     const pick = mode === 'stage'
-      ? `<div class="ow-stage" role="group" aria-label="Views in this space" data-choice-set>${list.map(t => `<button type="button" class="ow-shot" data-tab="${esc(t.id)}" aria-pressed="${sel.has(t.id)}"><div class="ow-thumb" data-ow-thumb="${esc(t.id)}" aria-hidden="true"></div><span class="ow-shot-name">${sel.has(t.id) ? icon('check', 14) : ''}<span data-heft="content">${esc(t.title)}</span></span></button>`).join('')}</div>`
-      : `<fieldset class="ow-pick" data-choice-set><legend>Views in this space</legend>${list.map(t => `<label><input type="checkbox" data-tab="${esc(t.id)}" ${sel.has(t.id) ? 'checked' : ''}>${fav(t.site)}<span data-heft="content">${esc(t.title)}</span></label>`).join('')}</fieldset>`;
-    return `${head}${pick}<p>${n ? `Adds ${n} View${n === 1 ? '' : 's'} to Project Knowledge as sources. Nothing else is read.` : 'Choose at least one View.'}</p>${verdicts('captureMany')}
-      <p class="ow-acts">${keepBtn(n)}<button type="button" class="dk-btn dk-quiet" data-act="cancel">Cancel</button></p>`;
+      ? `<div class="ow-stage" role="group" aria-label="Tabs in this space" data-choice-set>${list.map(t => `<button type="button" class="ow-shot" data-tab="${esc(t.id)}" aria-pressed="${sel.has(t.id)}"><div class="ow-thumb" data-ow-thumb="${esc(t.id)}" aria-hidden="true"></div><span class="ow-shot-name">${sel.has(t.id) ? icon('check', 14) : ''}<span data-heft="content">${esc(t.title)}</span></span></button>`).join('')}</div>`
+      : `<fieldset class="ow-pick" data-choice-set><legend>Tabs in this space</legend>${list.map(t => `<label><input type="checkbox" data-tab="${esc(t.id)}" ${sel.has(t.id) ? 'checked' : ''}>${fav(t.site)}<span data-heft="content">${esc(t.title)}</span></label>`).join('')}</fieldset>`;
+    return `${head}${pick}<p>${n ? `Saves ${n === 1 ? 'it' : 'them'} to the Project as ${n === 1 ? 'a source' : 'sources'}. Nothing else is read.` : 'Choose at least one tab.'}</p>
+      ${DuntonKit.buttons({ secondary: { label: 'Cancel', act: 'cancel' }, primary: save(n) })}`;
   }
   // Page pictures come from the core (contentRegion 'page-picture'); the Stage only places them.
   const fillThumbs = ctx => ctx.root.querySelectorAll('[data-ow-thumb]').forEach(el => el.append(ctx.contentRegion('page-picture', { tabId: el.dataset.owThumb })));
@@ -292,22 +287,23 @@
     setTimeout(() => {
       if (ctx.signal.aborted) return;
       M.saving = false;
-      M.receipt = { word: 'saved', lines: [`${picked.length} source${picked.length > 1 ? 's' : ''} · ${picked.map(t => t.title).join(' · ')}`, `to ${proj(ctx).name} · 15:21`], tail: 'rcpt-9a52 · Browser core ✓ · Runtime ✓' };
-      ctx.toast(`Kept ${picked.length === 1 ? picked[0].title : `${picked.length} Views`} in ${proj(ctx).name}`, { undo: () => { M.receipt = null; ctx.toast('Taken out of the Project again. Nothing else changed.'); } });
+      M.receipt = { word: 'saved', lines: [`${picked.length} source${picked.length > 1 ? 's' : ''} · ${picked.map(t => t.title).join(' · ')}`, `to ${proj(ctx).name} · 15:21`], tail: '' };
+      M.toasted = true;
+      ctx.toast(savedText(ctx, picked), { undo: () => { M.receipt = null; ctx.toast('Taken out of the Project again. Nothing else changed.'); } });
       S.go(ctx, after);
     }, 500);
   }
   function savedReceipt(ctx, M) {
     if (M.receipt) return M.receipt;
     const t = pageTab(ctx);
-    return { word: 'saved', lines: [`1 source · ${t ? t.title : 'this View'}`, `to ${proj(ctx).name} · 15:21`], tail: 'rcpt-9a52 · Browser core ✓ · Runtime ✓' };
+    return { word: 'saved', lines: [`1 source · ${t ? t.title : 'this page'}`, `to ${proj(ctx).name} · 15:21`], tail: '' };
   }
-  // An overlay box hangs under the address field; it moves when the chrome moves.
-  function place(ctx, width = 460) {
+  // The plain receipt (T3): "Saved Onboarding v3 · Flows to Onboarding redesign" · Undo, in the frame's toast.
+  const savedText = (ctx, picked) => `Saved ${picked.length === 1 ? picked[0].title : tabsWord(picked.length)} to ${proj(ctx).name}`;
+  // A sheet (D4): centred over the page card, one width, one shadow. The frame keeps it placed.
+  function place(ctx) {
     const box = ctx.root.querySelector('.ow-pop'); if (!box) return;
-    const a = ctx.shell.address.rect(), b = ctx.bounds(), w = Math.min(width, b.width - 32);
-    const x = a ? Math.max(16, Math.min(a.x, b.width - w - 16)) : (b.width - w) / 2, y = (a ? a.y + a.height : 56) + 8;
-    box.style.cssText = `left:${x}px;top:${y}px;width:${w}px;max-height:${b.height - y - 16}px`;
+    ctx.shell.place(box, { sheet: true });
   }
 
   // One model per port file, kept across slot changes (page → overlay may remount). A route from outside starts fresh.
@@ -387,5 +383,5 @@
   const KEYS = ['Escape', 'Enter', 'Shift+Meta+S', 'K', 'S', 'A', 'E', 'R', '1', '2'];
 
   window.OpusWB = { on, proj, run, REVIEW, summary, knowledge, status, receipt, doneActs, pageTab, backToPage, route, projectMenuButton, evButton,
-    composer, bindComposer, reviewHTML, changesHTML, decideHTML, knowledgeHTML, focusKind, noProjectHTML, captureHTML, fillThumbs, savedReceipt, place, session, bind, keys, KEYS };
+    composer, bindComposer, reviewHTML, changesHTML, decideHTML, knowledgeHTML, focusKind, noProjectHTML, captureHTML, fillThumbs, savedReceipt, savedText, place, session, bind, keys, KEYS };
 })();

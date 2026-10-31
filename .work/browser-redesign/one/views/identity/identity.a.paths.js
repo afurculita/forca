@@ -8,8 +8,8 @@ Dunton.paths('41-profile-groups', 'a', {
     id: 'resume-space', state: 'resume', frame: 'any', primaryMoment: true,
     doing: 'It opened the wrong space; this Project should resume in Bank review',
     surface: 'page', entry: 'the "This Project opens in" radios under the resume line',
-    path: [{ click: 'role=radio[name="Bank review · Studio"]' }],
-    keys: [...idPage, { tabTo: 'role=radio[name="Bank review · Studio"]' }, 'Enter'],
+    path: [{ click: 'role=radio[name="Studio · Bank review"]' }],
+    keys: [...idPage, { tabTo: 'role=radio[name="Studio · Bank review"]' }, 'Enter'],
     expect: { value: 'studio-halden-review', scope: 'project' }, undo: idUndo,
   }],
 });

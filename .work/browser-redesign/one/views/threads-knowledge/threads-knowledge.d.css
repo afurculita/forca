@@ -44,7 +44,7 @@
 :is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 :is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-fact dd .dk-btn { margin-left: -10px; }
 :is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-effect { margin: 12px 0 8px; font-size: 13px; color: var(--muted-foreground); }
-:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-sheet .dk-btn-pair { justify-content: flex-start; margin-top: 8px; }
 :is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-choice { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
 :is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-choice .dk-btn { justify-content: flex-start; height: 40px; font-size: 14px; }
 :is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-radios { margin: 8px 0; padding: 0; border: 0; }
@@ -70,3 +70,9 @@
 [data-view='06-threads'][data-variant='d'] .tk-cmd { position: absolute; box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-md); }
 [data-view='06-threads'][data-variant='d'] .tk-cmd .tk-ah { margin-top: 0; font-size: 16px; }
 :is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-gl { list-style: none; }
+/* the panel head: tabs, then ··· and ✕ together at the right (FD9) */
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-head > .tk-tabs { flex: 1; min-width: 0; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-head { gap: 2px; }
+/* the reply box under a page answer: the field, then Send on the same line */
+[data-view='06-threads'][data-variant='d'] .tk-reply { display: flex; gap: 8px; align-items: center; margin: 12px 0 4px; }
+[data-view='06-threads'][data-variant='d'] .tk-reply .tk-search { flex: 1; min-width: 0; margin: 0; }

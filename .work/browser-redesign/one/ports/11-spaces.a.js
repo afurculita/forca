@@ -14,13 +14,13 @@
   ];
 
   function render(ctx, m, manage) {
-    const here = ctx.shell.spaces.current(); const projects = F.showProjects(ctx); const one = m.oneProfile;
+    const here = ctx.shell.spaces.current(); const one = m.oneProfile;
     let groups = '';
     for (const p of F.profiles(ctx, m)) {
       const down = m.unavailable === p.id;
       groups += `<li class="sh-grp">${one ? '' : `<button type="button" class="sh-prof" aria-label="${esc(p.name)}" aria-haspopup="menu" data-prof="${esc(p.id)}">${mark(p, 16)}<b data-heft="content">${esc(short(p))}</b>${p.managed ? `<span data-text="meta">managed</span>` : ''}${icon('chevron', 14)}</button>`}
         ${down ? F.unavailableNote(ctx, m, p.id) : ''}
-        <ul class="sh-rows" aria-label="Spaces in ${esc(p.name)}">${F.spaces(ctx, m, p.id).map(s => row(ctx, m, s, here, projects, down, manage)).join('')}
+        <ul class="sh-rows" aria-label="Spaces in ${esc(p.name)}">${F.spaces(ctx, m, p.id).map(s => row(ctx, m, s, here, down, manage)).join('')}
 </ul></li>`;
     }
     ctx.root.innerHTML = `<div class="sh">
@@ -30,10 +30,10 @@
     </div>`;
     const inp = ctx.root.querySelector('input.fs-rename'); if (inp) { inp.focus(); inp.select(); }
   }
-  function row(ctx, m, s, here, projects, down, manage) {
-    const vs = F.viewsOf(ctx, s.id); const cur = s.id === here; const pj = projects && s.project ? F.project(ctx, s.project) : null;
+  function row(ctx, m, s, here, down, manage) {
+    const vs = F.viewsOf(ctx, s.id); const cur = s.id === here; const pj = s.project ? F.project(ctx, s.project) : null;
     const fx = cur ? ctx.settings.explain('frame.space') : null;
-    const meta = [pj ? `<span data-heft="content">${esc(pj.name)}</span>` : (s.project && !projects ? '' : 'General'), cur ? 'this window' : vs.length ? F.plural(vs.length, 'View') : 'closed', fx && fx.stored !== undefined ? `${esc(fx.label)} here` : ''].filter(Boolean).join(' · ');
+    const meta = [pj ? `<span data-heft="content">${esc(pj.name)}</span>` : 'General', cur ? 'this window' : vs.length ? F.plural(vs.length, 'View') : 'closed', fx && fx.stored !== undefined ? `${esc(fx.label)} here` : ''].filter(Boolean).join(' · ');
     return `<li class="sh-row" data-sid="${esc(s.id)}" ${cur ? 'aria-current="true"' : ''} ${manage && !down ? 'draggable="true"' : ''}>
       ${manage ? `<span class="sh-grip" aria-hidden="true">${icon('gearbox', 12)}</span>` : ''}
       <button type="button" class="sh-sp" aria-label="${esc(s.name)}" data-open="${esc(s.id)}" ${down ? 'disabled' : ''}>${m.renaming === s.id ? F.renameInput(ctx, m, s.id) : `<span class="sh-name" data-heft="content">${esc(s.name)}</span>`}<span class="sh-meta" data-text="meta">${meta}</span></button>

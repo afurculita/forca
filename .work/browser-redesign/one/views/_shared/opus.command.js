@@ -12,8 +12,36 @@
   const KINDS = [{ id: 'decision', label: 'Decision' }, { id: 'note', label: 'Note' }, { id: 'memory', label: 'Memory' }];
   const PREFIX = { decision: 'decide: ', note: 'note: ', memory: 'remember: ' };
   const KL = { finding: 'finding', proposal: 'proposal', decision: 'Decision', question: 'open question', note: 'note', memory: 'Memory', source: 'source', run: 'Run result', thread: 'Thread' };
-  const ICON = { finding: 'search', proposal: 'tag', decision: 'check', question: 'info', note: 'ledger', memory: 'pin', source: 'book', run: 'run', thread: 'thread', url: 'forward', search: 'search', setting: 'gear', vault: 'archive' };
+  const ICON = { finding: 'search', proposal: 'tag', decision: 'check', question: 'info', note: 'ledger', memory: 'pin', source: 'book', run: 'run', thread: 'thread', url: 'forward', search: 'search', setting: 'gear', 'setting-apply': 'right', vault: 'archive',
+    command: 'right', hook: 'forward', 'ai-ask': 'thread', 'ai-run': 'run' };
   const ENGINE = { google: 'google.com/search?q=', duckduckgo: 'duckduckgo.com/?q=', kagi: 'kagi.com/search?q=', ecosia: 'ecosia.org/search?q=' };
+
+  // The first-row hook (UX build 2, FD11): another view puts one row at the top of this box instead of drawing its own
+  // box under the address (the bang row: "!wiki octopus" → "Wikipedia · octopus"). Register at load, beside Dunton.view:
+  //   OpusCommand.firstRow.add(id, (ctx, text) => null | { label, meta?, site?, action?, run(ctx, text) })
+  // The row draws like every other row (icon or favicon · label · meta · "<action> ↵" when focused); Enter or a click
+  // closes the box and calls run. Return null when the text is not yours. Only the first provider that answers is shown.
+  const firstRows = new Map();
+  const firstRow = { add(id, fn) { firstRows.set(id, fn); }, remove(id) { firstRows.delete(id); } };
+  function hookRow(ctx, text) {
+    for (const fn of firstRows.values()) { const r = fn(ctx, text); if (r) return { kind: 'hook', content: true, action: 'Go', ...r }; }
+    return null;
+  }
+  // Dunton pages and tools by name ("Threads", "Knowledge", "Access you gave Runs"): Dunton.command, minus the
+  // Settings Backstop rows (the Settings rows already list those). A command whose AI feature is off is not listed.
+  const commandRows = text => (window.Dunton?.searchCommands?.(text) ?? []).filter(cm => !String(cm.id).startsWith('setting:')).slice(0, 2)
+    .map(cm => ({ kind: 'command', command: cm, label: cm.label, action: 'Open', feature: cm.aiFeature }));
+  // The AI front door (founder D2): with AI on, two fixed last rows. "Ask about this page" (Reading help, answered in a
+  // Thread) and "Start a Run: “…”" (Runs). The Run row only opens Run review with the task filled in: nothing runs until
+  // the person presses Start run there. With the feature off the row does not exist.
+  function aiRows(ctx, text) {
+    const t = String(text).trim(), out = [];
+    if (!t || !ctx.project || hookRow(ctx, t)) return out; // a first-row answer (a bang) is a place to go, not a question
+    const tab = ctx.shell.tabs.list().find(x => x.id === ctx.shell.tabs.activeId());
+    if (ctx.ai.on('lens') && ctx.ai.on('threads') && tab && !tab.view) out.push({ kind: 'ai-ask', label: 'Ask about this page', meta: tab.title, metaContent: true, action: 'Ask', feature: 'lens' });
+    if (ctx.ai.on('runs')) out.push({ kind: 'ai-run', label: `Start a Run: “${t}”`, input: t, meta: 'Opens Run review. Nothing runs until you press Start run.', action: 'Review', feature: 'runs' });
+    return out;
+  }
 
   // A verb at the start picks the lane. "ask" exists only while Threads is on; otherwise the words are a Find.
   function parse(raw, ctx) {
@@ -50,8 +78,36 @@
   const findRows = (list, q) => list.map(r => ({ kind: r.kind, label: r.title, html: hl(r.title, toks(q)), content: true, tag: KL[r.kind], meta: r.meta, metaContent: true,
     nested: r.nested, flag: r.flag, action: r.kind === 'proposal' ? 'Review' : 'Open', detail: r.kind === 'proposal', route: r.kind === 'thread' ? '06-threads' : r.kind === 'run' ? '17d-run-review' : '16-knowledge' }));
 
+  // A setting as an action (UX build 5 · Q3). The typed words name one of the row's options that is not in use ("vertical
+  // tabs" → Vertical tabs), or say off / turn on for an On/Off row. AI is turned on only in Settings (API.md § 8), and a
+  // value the operating system must allow first goes through Settings, so neither gets a row here.
+  const LINKED = /\s(with|for|to|as|in|show)$/i; // "Search with" + "DuckDuckGo" reads as one instruction
+  const lc = s => (/^[A-Z][a-z]+ [a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s); // "Vertical tabs" → "vertical tabs"; names stay ("DuckDuckGo", "Studio · General")
+  const settingsLabel = name => (LINKED.test(name) || /\bI\b/.test(name) ? `Settings: ${name}${LINKED.test(name) ? ' …' : ''}` : `${name} settings`);
+  function applyRow(ctx, r, { name, text, scope, site }) {
+    if (r.onInSettingsOnly) return null;
+    const ex = ctx.settings.explain(r.id, site ? { site } : {}), values = ctx.settings.values(r.id), t = toks(text), low = ` ${text.toLowerCase()} `;
+    let pick;
+    if (values.length && values.every(o => typeof o.value === 'boolean')) {
+      const want = /\b(off|disable)\b/.test(low) ? false : /\b(turn on|enable)\b/.test(low) ? true : null;
+      if (want !== null && want !== ex.value) pick = values.find(o => o.value === want);
+    } else {
+      const own = new Set(toks(r.label));
+      pick = values.find(o => { const k = toks(o.label); return o.value !== ex.value && k.length && k.every(w => t.includes(w)) && k.some(w => !own.has(w)); });
+    }
+    if (!pick || ctx.settings.confirmOf(r.id)?.value === pick.value) return null;
+    // Where it applies: the site; a scoped copy's own scope; a scope the words name; else the scope the value comes from now,
+    // so the change always shows (a Profile's own frame is not hidden under an All Profiles change).
+    const sc = site ? 'site' : r.of ? r.scope : scope && r.scopes.includes(scope) ? scope : r.scopes.includes(ex.from) ? ex.from : r.scope;
+    const where = { site: `Only on ${site}`, browser: Dunton.SCOPE_LABEL.browser, profile: `Only in ${DuntonKit.short(ctx.profile)}`, space: 'Only in this space', project: 'Only in this Project' }[sc];
+    const on = typeof pick.value === 'boolean';
+    const label = on ? `Turn ${pick.value ? 'on' : 'off'} ${/\bI\b/.test(name) ? `“${name}”` : lc(name)}` : LINKED.test(name) ? `${name} ${lc(pick.label)}` : `Use ${lc(pick.label)}`;
+    return { kind: 'setting-apply', setting: r.id, value: pick.value, applyScope: r.of ? undefined : sc, siteHost: site, label, meta: on || LINKED.test(name) ? where : `${name} · ${where}`,
+      toast: `${name}: ${pick.label}`, action: 'Apply' };
+  }
+
   // Ordinary navigation: open tabs here and in other spaces (named with their space and Profile), an address, settings, a search.
-  function web(ctx, q) {
+  function web(ctx, q, { front = false } = {}) {
     const text = String(q).trim(), out = [];
     const tabs = ctx.shell.tabs.list(), active = ctx.shell.tabs.activeId();
     if (!text) { for (const t of tabs) if (!t.view && t.id !== active && out.length < 5) out.push({ kind: 'tab', tabId: t.id, label: t.title, content: true, site: t.site, meta: 'Open tab', action: 'Switch' }); return { rows: out, completion: '' }; }
@@ -66,26 +122,35 @@
         meta: `${s.name} space · ${DuntonKit.short(prof)} · ${prof?.id === ctx.profile?.id ? 'switches to its Window' : 'another Profile'}`, action: 'Switch Window' });
     }
     const completion = url ? (views.find(v => v.url?.toLowerCase().startsWith(lower))?.url ?? '') : '';
-    // Settings rows: a whole word of the row's name ranks first ("AI" finds "AI in this Project", not a letter match),
-    // and such a row comes before tabs that only share letters. Words naming a scope carry it to Settings.
+    // Settings rows say what they do, never the current value (UX build 5 · Q3, fable-afternoon ux4 item 2): "vertical tabs"
+    // offers "Use vertical tabs" (applies here, Undo in the toast) and "Browser frame settings" (opens Settings at the row).
+    // A row with a whole word of its name typed comes before tabs that only share letters. Words naming a scope carry it.
+    // One row per setting: a scoped copy ("Browser frame for this Profile") shows only when it ranks above its row.
     const wordHit = r => toks(r.label).some(w => t.includes(w));
-    // A per-site row names the tab's own site and its value there; on a tab with no site (a Dunton page) it never
-    // claims "this site" or a value (fix round 2: "Links from this site: No rule" sat over a page showing a rule).
+    // A per-site row names the tab's own site; on a tab with no site (a Dunton page) it never claims "this site"
+    // (fix round 2: "Links from this site: No rule" sat over a page showing a rule).
     const tab = tabs.find(x => x.id === active), host = tab && !tab.view ? (tab.url ?? '').split('/')[0] : '';
-    const siteLabel = r => (!/\bthis site\b/.test(r.label) ? `${r.label}: ${ctx.settings.explain(r.id).label}`
-      : host ? `${r.label.replace(/\bthis site\b/, host)}: ${ctx.settings.explain(r.id, { site: host }).label}`
-      : `${r.label.replace(/\bthis site\b/, 'a site')} · set for each site in Settings`);
     const scope = /\bthis profile\b/i.test(text) ? 'profile' : /\bthis space\b/i.test(text) ? 'space' : /\bthis project\b/i.test(text) ? 'project' : undefined;
-    const sets = ctx.settings.search(text).sort((a, b) => wordHit(b) - wordHit(a)).slice(0, 2)
-      .map(r => ({ kind: 'setting', setting: r.id, scope, word: wordHit(r), label: siteLabel(r), action: 'Settings' }));
+    const seen = new Set(), found = [];
+    for (const r of ctx.settings.search(text)) { const base = r.of ?? r.id; if (!seen.has(base)) { seen.add(base); found.push(r); } }
+    // Settings search's own order (label words first). Two rows, plus every row these exact words were written for, so
+    // "AI off" shows each AI switch it names (the palette backstop: every need phrase finds its own row).
+    const sets = found.filter((r, i) => i < 2 || (r.exact && i < 4)).map(r => {
+      const perSite = /\bthis site\b/.test(r.label);
+      if (perSite && !host) return { kind: 'setting', setting: r.id, scope, word: wordHit(r), label: `${r.label.replace(/\bthis site\b/, 'a site')} · set for each site in Settings`, action: 'Settings' };
+      const name = perSite ? r.label.replace(/\bthis site\b/, host) : r.label;
+      return { kind: 'setting', setting: r.id, scope, word: wordHit(r), label: settingsLabel(name), action: 'Settings', apply: applyRow(ctx, r, { name, text, scope, site: perSite ? host : null }) };
+    });
     // A typed address goes there, here, by default: it never starts on a row that switches Window.
     if (url) out.push({ kind: 'url', label: completion || text, meta: `Opens here · ${ctx.space?.name ?? ''} · ${DuntonKit.short(ctx.profile)}`, action: 'Go' });
-    out.push(...sets.filter(r => r.word), ...views.slice(0, 3));
+    if (front) { const h = hookRow(ctx, text); if (h) out.unshift(h); out.push(...commandRows(text)); }
+    out.push(...sets.map(r => r.apply).filter(Boolean), ...sets.filter(r => r.word), ...views.slice(0, 3));
     out.push(...sets.filter(r => !r.word));
     out.push({ kind: 'search', label: `Search ${engine(ctx)} for “${text}”`, action: 'Search' });
     return { rows: out, completion };
   }
   const engine = ctx => ctx.settings.explain('search.engine').label;
+  const searchUrl = (ctx, q) => `${ENGINE[ctx.settings.get('search.engine')] ?? ENGINE.google}${encodeURIComponent(q)}`; // the engine the Profile picked
 
   function change(ctx, p, kind) {
     const k = kind ?? p.kind ?? 'note', body = String(p.body).trim(), t = toks(body);
@@ -101,17 +166,23 @@
     const sources = [...[...new Set(pool)].slice(0, 3).map(k => ({ title: k.title, stale: k === stale(ctx) })), ...(pdf ? [{ title: pdf.name }] : [])].map((s, i) => ({ ...s, n: i + 1 }));
     return { question: cap(body) || '…', sources, thread: d.threads.find(x => x.project === pr.id) };
   }
-  const dests = (ctx, a) => [
-    { title: 'Continue', name: a.thread.title, meta: `${a.thread.messages} messages · ${a.thread.last}`, btn: 'Send to Thread', lands: `the “${a.thread.title}” tab` },
+  // "Ask about this page": the question and this page's text, answered in a Thread of this Project.
+  function askPage(ctx, body) {
+    const tab = ctx.shell.tabs.list().find(x => x.id === ctx.shell.tabs.activeId());
+    return { question: cap(String(body).trim()) || '…', page: true, sources: [{ n: 1, title: tab?.title ?? 'This page' }], thread: ctx.data.threads.find(x => x.project === ctx.project?.id) };
+  }
+  // "Ask about this page" has one place to land: a new Thread, answered in the Threads panel beside the page (06/d).
+  const dests = (ctx, a) => a.page ? [{ title: 'New Thread', meta: `kept in ${ctx.project.name}`, btn: 'Ask', lands: 'the Threads panel, beside this page' }] : [
+    ...(a.thread ? [{ title: 'Continue', name: a.thread.title, meta: `${a.thread.messages} messages · ${a.thread.last}`, btn: 'Send to Thread', lands: `the “${a.thread.title}” tab` }] : []),
     { title: 'New Thread', meta: `kept in ${ctx.project.name}`, btn: 'Start Thread', lands: 'a new Thread tab' },
-    ...(ctx.ai.on('runs') ? [{ title: 'New Run', meta: 'works through the sources, then asks you to review', btn: 'Propose Run', lands: 'Review, as a Run proposal' }] : []),
+    ...(ctx.ai.on('runs') && !a.page ? [{ title: 'New Run', meta: 'works through the sources, then asks you to review', btn: 'Propose Run', lands: 'Review, as a Run proposal' }] : []),
   ];
 
   // ---- cards (flat: text lines and buttons, never a box inside the drop-down) ----
   function rowHTML(r, i, sel) {
     const on = i === sel;
     const ic = r.site ? DuntonKit.fav(r.site) : icon(ICON[r.kind] ?? 'right', 15);
-    return `<div role="option" id="oc-o${i}" class="oc-row${r.nested ? ' oc-nested' : ''}" aria-selected="${on}" data-i="${i}"${r.setting ? ` data-setting="${esc(r.setting)}"` : ''}>
+    return `<div role="option" id="oc-o${i}" class="oc-row${r.nested ? ' oc-nested' : ''}" aria-selected="${on}" data-i="${i}"${r.setting ? ` data-setting="${esc(r.setting)}"` : ''}${r.feature ? ` data-ai-feature="${esc(r.feature)}"` : ''}>
       <span class="oc-ic">${ic}</span>
       <span class="oc-text"><span${r.content ? ' data-heft="content"' : ''}>${r.html ?? esc(r.label)}</span>${r.tag || r.meta ? `<span class="oc-meta" data-text="meta">${r.mark ? DuntonKit.mark(r.mark, 12) : ''}${r.tag ? `<span>${esc(r.tag)}</span>` : ''}${r.meta ? `<span${r.metaContent ? ' data-heft="content"' : ''}>${esc(r.meta)}</span>` : ''}</span>` : ''}${r.flag ? `<span class="oc-flag" data-text="meta">${esc(r.flag)}</span>` : ''}</span>
       ${on ? `<span class="oc-act" data-text="meta">${esc(r.action)} ${kbd('↵')}</span>` : ''}</div>${on && r.detail ? diffHTML() : ''}`;
@@ -121,7 +192,7 @@
   const diffHTML = () => `<div class="oc-diff" role="group" aria-label="The proposed change">
       <p class="oc-plus"><span aria-hidden="true">+</span><span>Marked out of date: the new pricing page lists monthly plans</span></p>
       <p class="oc-why" data-text="meta">Base rev 41 · the old text stays in history</p>
-      <p class="oc-btns"><button type="button" class="dk-btn dk-primary" data-act="accept">Accept ${kbd('⌥A')}</button><button type="button" class="dk-btn dk-quiet" data-act="reject">Reject ${kbd('⌥R')}</button><button type="button" class="dk-btn dk-quiet" data-act="defer">Defer ${kbd('⌥D')}</button></p></div>`;
+      <p class="oc-btns"><button type="button" class="dk-btn dk-quiet" data-act="reject">Reject ${kbd('⌥R')}</button><button type="button" class="dk-btn dk-quiet" data-act="defer">Not now ${kbd('⌥N')}</button><button type="button" class="dk-btn dk-quiet" data-act="edit">Edit ${kbd('⌥E')}</button><button type="button" class="dk-btn dk-primary" data-act="accept">Accept ${kbd('⌥A')}</button></p></div>`;
 
   function changeHTML(ctx, c, { off = new Set(), short = false } = {}) {
     const k = KINDS.find(x => x.id === c.kind);
@@ -148,11 +219,11 @@
   function askHTML(ctx, a, { dest = 0, off = new Set() } = {}) {
     const ds = dests(ctx, a), d = ds[Math.min(dest, ds.length - 1)];
     const on = a.sources.filter(s => !off.has(s.n)).length;
-    return `<section class="oc-ask" data-ai-feature="threads" aria-label="Hand off to a Thread">
+    return `<section class="oc-ask" data-ai-feature="${a.page ? 'lens' : 'threads'}" aria-label="${a.page ? 'Ask about this page' : 'Hand off to a Thread'}">
       <p class="oc-title">${esc(a.question)}</p>
       <p class="oc-line" data-text="meta">Nothing is sent until you press ↵. The answer lands in ${esc(d.lands)}.</p>
       <p class="oc-dests" role="radiogroup" aria-label="Goes to">${ds.map((x, i) => `<button type="button" role="radio" aria-checked="${x === d}" data-dest="${i}">${esc(x.title)}${x.name ? ` <span data-heft="content">${esc(x.name)}</span>` : ''}</button>`).join('')}</p>
-      <p class="oc-line" data-text="meta">Sends your question and ${on} of ${a.sources.length} sources · not this page, other tabs or history</p>
+      <p class="oc-line" data-text="meta">${a.page ? (on ? 'Sends your question and the text of this page · not other tabs or history' : 'Sends your question only · not this page, other tabs or history') : `Sends your question and ${on} of ${a.sources.length} sources · not this page, other tabs or history`}</p>
       <ul class="oc-srcs">${a.sources.map(s => `<li><label><input type="checkbox" data-src="${s.n}" ${off.has(s.n) ? '' : 'checked'}><span data-heft="content">${esc(s.title)}</span></label>${s.stale ? '<span class="oc-flag" data-text="meta">may be out of date</span>' : ''}</li>`).join('')}</ul>
       <p class="oc-line" data-text="meta">Claude · 1 answer · up to 20k tokens · ends 15:50 · checked by the Runtime and the browser</p>
       <p class="oc-btns"><button type="button" class="dk-btn dk-primary" data-act="send">${esc(d.btn)} ${kbd('↵')}</button></p>
@@ -177,21 +248,25 @@
     if (run) out.push({ kind: 'run', label: run.title, content: true, tag: 'Run result', meta: run.detail, metaContent: true, action: 'Open result', route: '17d-run-review' });
     const th = ctx.ai.on('threads') && d.threads.find(x => x.project === p.id);
     if (th) out.push({ kind: 'thread', label: th.title, content: true, tag: 'Thread', meta: th.last, metaContent: true, action: 'Open Thread', route: '06-threads' });
-    out.push({ kind: 'vault', label: 'Open in your Vault', meta: `local folder · base rev 41 · not an export or sync`, action: 'Open', route: '26-vault' });
+    out.push({ kind: 'vault', label: 'Open the Project folder', meta: 'on this Mac', action: 'Open', route: '26-vault' });
     return out;
   }
 
   // ---- the controller: the address is the input; each variant draws ----
   // v: { draw(model), lanes?: true (E: a lane can be focused by hand), reverse?: () => bool (F: rows rise), key?(event) }
   function controller(ctx, v) {
-    const m = { open: false, route: 'web', q: '', sel: 0, kind: null, dest: 0, off: new Set(), saved: null, down: false, lane: null, statusSet: false };
+    const m = { open: false, route: 'web', q: '', sel: 0, kind: null, dest: 0, off: new Set(), saved: null, down: false, lane: null, statusSet: false, askPage: false };
+    // `v.front` (07/d): the AI front door, Dunton pages by name and the first-row hook. A space with no Project has no Project
+    // route: ⌘K is the plain address box there.
+    const plain = () => !!v.front && !ctx.project;
     const c = {
       m,
       model() {
+        if (plain()) m.route = 'web';
         const p = m.route === 'project' ? parse(m.q, ctx) : { lane: 'go', body: m.q };
         const body = p.body.trim();
-        const x = { p, body, web: web(ctx, m.q), project: ctx.project, problem: null };
-        x.lane = m.saved ? 'receipt' : m.lane ?? (m.route === 'web' ? 'go' : p.lane);
+        const x = { p, body, web: web(ctx, m.q, { front: !!v.front }), project: ctx.project, problem: null };
+        x.lane = m.saved ? 'receipt' : m.askPage ? 'ask' : m.lane ?? (m.route === 'web' ? 'go' : p.lane);
         if (m.route === 'project' || m.saved) x.problem = !ctx.project ? 'noproject' : m.down ? 'down' : null;
         if (ctx.project && !x.problem && m.route === 'project') {
           x.found = body ? find(ctx, body) : null;
@@ -199,13 +274,16 @@
           x.ask = body && ctx.ai.on('threads') ? ask(ctx, p) : null;
         }
         x.findRows = m.route !== 'project' || x.problem ? [] : x.found ? findRows(x.found, body) : emptyRows(ctx); // the web route never reads the Project
-        x.rows = x.lane === 'go' ? x.web.rows : x.lane === 'find' ? x.findRows : [];
+        if (m.askPage) x.ask = ctx.ai.on('lens') && ctx.ai.on('threads') && ctx.project ? askPage(ctx, m.q) : null;
+        // 07/d: Dunton pages by name after the Project's own rows, and the two AI rows last (founder D2).
+        x.extra = v.front && !x.problem ? [...(x.lane === 'find' ? commandRows(body) : []), ...aiRows(ctx, x.lane === 'go' ? m.q : body)] : [];
+        x.rows = x.lane === 'go' ? [...x.web.rows, ...x.extra] : x.lane === 'find' ? [...x.findRows, ...x.extra] : [];
         return x;
       },
       draw() { v.draw(c.model()); },
-      openWith(q, route, extra = {}) { Object.assign(m, { open: true, q, route, sel: 0, kind: null, dest: 0, off: new Set(), saved: null, lane: null }, extra); c.draw(); },
-      close() { m.open = false; m.saved = null; c.draw(); ctx.shell.address.restoreText(); if (ctx.summoned) ctx.close(); },
-      toProject(lane = null) { if (!ctx.project) return; m.route = 'project'; m.lane = lane; m.sel = 0; c.draw(); },
+      openWith(q, route, extra = {}) { Object.assign(m, { open: true, q, route, sel: 0, kind: null, dest: 0, off: new Set(), saved: null, lane: null, askPage: false }, extra); c.draw(); },
+      close() { m.open = false; m.saved = null; m.askPage = false; c.draw(); ctx.shell.address.restoreText(); if (ctx.summoned) ctx.close(); },
+      toProject(lane = null) { if (!ctx.project || plain()) return; m.route = 'project'; m.lane = lane; m.sel = 0; c.draw(); },
       setDown(on) { m.down = on; if (on || m.statusSet) ctx.shell.status({ runtimeProblem: on ? 'Runtime not answering' : null }); m.statusSet = on; },
       move(d) {
         const x = c.model();
@@ -224,8 +302,9 @@
         const d = dests(ctx, x.ask)[Math.min(m.dest, dests(ctx, x.ask).length - 1)];
         const n = x.ask.sources.filter(s => !m.off.has(s.n)).length;
         c.close();
-        if (m.dest === 0) { const t = ctx.shell.tabs.list().find(tb => tb.title === x.ask.thread.title); if (t) ctx.shell.tabs.activate(t.id); }
-        ctx.toast(`Sending your question and ${n} sources to ${d.lands}`, { undo: () => ctx.announce('Not sent') });
+        if (x.ask.page) return ctx.go('06-threads', { state: 'thread-in-the-project-rail', input: x.ask.question }); // the panel shows the question and its answer (I2)
+        if (d.title === 'Continue') { const t = ctx.shell.tabs.list().find(tb => tb.title === x.ask.thread.title); if (t) ctx.shell.tabs.activate(t.id); }
+        ctx.toast(`Sending your question${x.ask.page ? (n ? ' and this page' : '') : ` and ${n} sources`} to ${d.lands}`, { undo: () => ctx.announce('Not sent') });
       },
       activate(i) {
         const x = c.model(), r = x.rows[i]; if (!r) return;
@@ -234,18 +313,23 @@
           if (r.spaceId) { ctx.shell.spaces.activate(r.spaceId); const t = ctx.shell.tabs.list().find(tb => tb.url === r.url); if (t) ctx.shell.tabs.activate(t.id); }
           else ctx.shell.tabs.activate(r.tabId);
         } else if (r.kind === 'setting') { c.close(); ctx.openSettings({ setting: r.setting, scope: r.scope }); }
+        else if (r.kind === 'setting-apply') { c.close(); ctx.settings.set(r.setting, r.value, { scope: r.applyScope, site: r.siteHost ?? undefined, toast: r.toast }); }
         else if (r.kind === 'url') { c.close(); ctx.shell.tabs.open({ title: r.label, url: r.label, site: null }); }
         else if (r.kind === 'search') c.webSearch();
+        else if (r.kind === 'hook') { const q = m.q; c.close(); r.run?.(ctx, q); }
+        else if (r.kind === 'command') { c.close(); r.command.run(ctx); }
+        else if (r.kind === 'ai-ask') { m.q = x.lane === 'go' ? m.q : x.body; m.askPage = true; m.dest = 0; m.off = new Set(); c.draw(); }
+        else if (r.kind === 'ai-run') { c.close(); ctx.go('17d-run-review', { state: 'handoff', input: r.input }); } // the typed words go with it (R-ux2-P5-1)
         else if (r.template) { m.q = r.template; m.lane = null; m.route = 'project'; ctx.shell.address.setText(r.template); ctx.shell.address.input()?.focus(); c.draw(); }
         else { c.close(); ctx.go(r.route ?? '16-knowledge'); }
       },
       webSearch() {
         const q = (m.route === 'project' ? parse(m.q, ctx).body : m.q).trim(); if (!q) return;
-        c.close(); ctx.shell.tabs.open({ title: `${q} · ${engine(ctx)}`, url: `${ENGINE[ctx.settings.get('search.engine')] ?? ENGINE.google}${encodeURIComponent(q)}`, site: null });
+        c.close(); ctx.shell.tabs.open({ title: `${q} · ${engine(ctx)}`, url: searchUrl(ctx, q), site: null });
       },
       review(how) {
         const undo = () => ctx.announce('Undone · the proposal waits in Review again');
-        ctx.toast(how === 'accept' ? 'Accepted · the Onfido finding is marked out of date · rev 42' : how === 'reject' ? 'Rejected · the finding stays as it was' : 'Deferred · the proposal waits in Review', { undo });
+        ctx.toast(how === 'accept' ? 'Accepted · the Onfido finding is marked out of date · rev 42' : how === 'reject' ? 'Rejected · the finding stays as it was' : 'Not now · the proposal waits in Review', { undo });
         c.close();
       },
       engineMenu(at) {
@@ -261,6 +345,7 @@
         if (act === 'save') return c.save();
         if (act === 'send') return c.send();
         if (act === 'cancel') { m.lane = null; return c.draw(); }
+        if (act === 'edit') { c.close(); return ctx.go('16-knowledge'); }
         if (act === 'web') return c.webSearch();
         if (act === 'toask') { m.route = 'project'; m.q = `ask ${x.body || m.q}`; m.lane = null; ctx.shell.address.setText(m.q); return c.draw(); }
         if (act === 'project') return c.toProject('find');
@@ -274,7 +359,7 @@
     };
 
     ctx.shell.address.on('input', e => {
-      m.q = e.target.value; m.sel = 0; m.open = true; m.kind = null; m.saved = null; m.dest = 0; m.off = new Set();
+      m.q = e.target.value; m.sel = 0; m.open = true; m.kind = null; m.saved = null; m.dest = 0; m.off = new Set(); m.askPage = false;
       const lane = parse(m.q, ctx).lane;
       if ((lane === 'change' || lane === 'ask') && ctx.project) { m.route = 'project'; m.lane = null; } // a typed verb is an explicit choice
       c.draw();
@@ -283,7 +368,7 @@
       if (v.key?.(e)) return;
       const x = c.model(), cmd = e.metaKey || e.ctrlKey;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); return c.move(e.key === 'ArrowDown' ? 1 : -1); }
-      if (cmd && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!m.open) c.openWith(m.q, 'project'); else c.toProject(); return; }
+      if (cmd && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!m.open) c.openWith(m.q, plain() ? 'web' : 'project'); else c.toProject(); return; }
       if (cmd && e.key.toLowerCase() === 'z' && m.saved) { e.preventDefault(); return c.act('undo-save'); }
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -295,7 +380,8 @@
         return c.activate(m.sel);
       }
       if (e.key === 'Escape') { e.preventDefault(); c.close(); e.target.blur(); return; }
-      if (e.altKey && ['KeyA', 'KeyR', 'KeyD'].includes(e.code) && x.rows[m.sel]?.kind === 'proposal' && x.lane === 'find') { e.preventDefault(); return c.review({ KeyA: 'accept', KeyR: 'reject', KeyD: 'defer' }[e.code]); }
+      if (e.altKey && e.code === 'KeyE' && x.rows[m.sel]?.kind === 'proposal' && x.lane === 'find') { e.preventDefault(); return c.act('edit'); }
+      if (e.altKey && ['KeyA', 'KeyR', 'KeyD', 'KeyN'].includes(e.code) && x.rows[m.sel]?.kind === 'proposal' && x.lane === 'find') { e.preventDefault(); return c.review({ KeyA: 'accept', KeyR: 'reject', KeyD: 'defer', KeyN: 'defer' }[e.code]); }
       if (e.altKey && /^Digit[1-4]$/.test(e.code) && (x.change || x.ask)) { e.preventDefault(); const n = +e.code.slice(5); m.off.has(n) ? m.off.delete(n) : m.off.add(n); return c.draw(); }
     });
     ctx.root.addEventListener('click', e => {
@@ -339,5 +425,5 @@
     if (ctx.summoned && !fromAddress) ctx.shell.address.focus();
   }
 
-  window.OpusCommand = { toks, parse, find, findRows, web, change, ask, dests, rowHTML, groupHTML, diffHTML, changeHTML, receiptHTML, askHTML, downHTML, noneHTML, noProjectHTML, engineFoot, emptyRows, lanesWord, controller, setState, STATES, KINDS, PREFIX };
+  window.OpusCommand = { firstRow, searchUrl, commandRows, aiRows, askPage, toks, parse, find, findRows, web, change, ask, dests, rowHTML, groupHTML, diffHTML, changeHTML, receiptHTML, askHTML, downHTML, noneHTML, noProjectHTML, engineFoot, emptyRows, lanesWord, controller, setState, STATES, KINDS, PREFIX };
 })();

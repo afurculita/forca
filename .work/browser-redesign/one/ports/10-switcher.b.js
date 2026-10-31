@@ -15,7 +15,7 @@
     states: [
       { id: 'quiet', label: 'Quiet · closed' }, { id: 'open', label: 'Open · previous preselected, same Profile' },
       { id: 'filter', label: 'Typing “lis”' }, { id: 'cross', label: 'Selection crosses to Personal' },
-      { id: 'after-same', label: 'After Halden → Async runtime' }, { id: 'after-cross', label: 'After Halden → Lisbon' },
+      { id: 'after-same', label: 'After KYC flow → Sync engine' }, { id: 'after-cross', label: 'After KYC flow → House hunt' },
       { id: 'first-space', label: 'First space · choose a Profile' }, { id: 'archived', label: 'Archived Project' },
       { id: 'runtime-down', label: 'Runtime unavailable' },
     ],

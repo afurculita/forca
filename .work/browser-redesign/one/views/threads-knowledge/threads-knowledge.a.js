@@ -3,7 +3,7 @@
 // unfolds under its line in one sheet of the same shape (what it is · from · now · used by · ≤ 3 actions).
 // Status is a phrase, never a mark. Undo bands, not confirm dialogs. 16, 18 and 19 are one Library page.
 (() => {
-  const { esc, icon } = DuntonKit;
+  const { esc, icon, buttons } = DuntonKit;
   const A = 'a';
   const pending = { thread: null }; // set by the tab-menu hook; read by 06 at mount (hooks have no ctx)
 
@@ -20,9 +20,19 @@
       <div class="tk-line">${selected === null ? '' : `<input type="checkbox" class="tk-pick" data-pick="${esc(id)}" aria-label="Select ${esc(title)}"${selected ? ' checked' : ''}>`}<button type="button" class="tk-row" data-row="${esc(id)}"${current ? ' aria-current="true"' : ''}><span class="tk-title" data-heft="content">${esc(title)}</span>${phrase ? `<span class="tk-phrase" data-text="meta">${esc(phrase)}</span>` : ''}</button>
       <button type="button" class="tk-more" data-sheet="${esc(id)}" aria-expanded="${open}" aria-label="Where this came from: ${esc(title)}">${icon('more', 14)}</button></div>`;
   // A sheet: up to four plain sentences, then at most three actions. No border, no fill: a rule would be a box.
-  const sheet = (lines, actions = [], extra = '') => `<div class="tk-sheet" role="group" aria-label="Where this came from">${lines.filter(Boolean).map(l => `<p>${l}</p>`).join('')}${actions.length ? `<p class="tk-acts">${actions.map(a => `<button type="button" class="dk-btn${a.primary ? ' dk-primary' : ''}" data-act="${esc(a.act)}" data-id="${esc(a.id ?? '')}">${esc(a.label)}</button>`).join('')}</p>` : ''}${extra}</div>`;
-  const group = (title, count, items, { more = null, ai = '' } = {}) => (items ? `<section class="tk-group"${ai ? ` data-ai-feature="${ai}"` : ''}><h2>${esc(title)}${count != null ? ` <span data-text="meta">${count}</span>` : ''}</h2><ul class="tk-list">${items}</ul>${more ? `<button type="button" class="dk-link tk-moreln" data-act="${esc(more.act)}">${esc(more.label)}</button>` : ''}</section>` : '');
-  const minimalLine = ctx => `<p class="tk-minimal" data-setting-entry="shape.level">Dunton shows just a browser here. <button type="button" class="dk-link" data-act="show-projects">Show Projects</button></p>`;
+  // `menu` (optional): the other choices in a "···" menu, each { act, label, note } (OA11: one primary, the rest in ···).
+  const sheet = (lines, actions = [], extra = '', menu = null) => `<div class="tk-sheet" role="group" aria-label="Where this came from">${lines.filter(Boolean).map(l => `<p>${l}</p>`).join('')}${actions.length || menu ? `<p class="tk-acts">${menu ? `<button type="button" class="dk-iconbtn" data-act="item-menu" data-id="${esc(menu.id)}" aria-haspopup="menu" aria-label="More for this guide">${icon('more', 16)}</button>` : ''}${sheetActions(actions)}</p>` : ''}${extra}</div>`;
+  // A main action makes the kit pair (secondary as text, main last); without one the actions stay hairline buttons.
+  const sheetActions = actions => {
+    const main = actions.find(a => a.primary), rest = actions.filter(a => a !== main);
+    const spec = a => (a ? { label: a.label, act: a.act, attr: `data-id="${esc(a.id ?? '')}"` } : undefined);
+    if (main) return buttons({ primary: spec(main), secondary: spec(rest[0]), extra: rest.slice(1).map(spec) });
+    return actions.map(a => `<button type="button" class="dk-btn" data-act="${esc(a.act)}" data-id="${esc(a.id ?? '')}">${esc(a.label)}</button>`).join('');
+  };
+  const group = (title, count, items, { more = null, ai = '' } = {}) => (items ? `<section class="tk-group dn-page-section"${ai ? ` data-ai-feature="${ai}"` : ''}><h2>${esc(title)}${count != null ? ` <span data-text="meta">${count}</span>` : ''}</h2><ul class="tk-list">${items}</ul>${more ? `<button type="button" class="dk-btn dk-quiet tk-moreln" data-act="${esc(more.act)}">${esc(more.label)}</button>` : ''}</section>` : '');
+  // A space with no Project keeps no Knowledge and binds no provider (UX build 4: the place decides, not a setting). The
+  // page says so plainly and offers the one quiet way to start a Project here (the frame's step), or the switcher.
+  const noProjectPage = (ctx, heading) => `<div class="tk tk-lib tk-empty"><h1 tabindex="-1">${esc(heading)}</h1><p><span data-heft="content">${esc(ctx.space.name)}</span> is not a Project.</p>${buttons({ secondary: { label: 'Go to a Project…', act: 'choose-project' }, primary: { label: 'Make this a Project…', act: 'make-project' } })}</div>`;
   const toggleSheet = (m, id) => { m.open = m.open === id ? null : id; };
   const focusIn = (root, sel) => { const el = root.querySelector(sel); if (el) el.focus(); return !!el; };
   // Rows move with ↑↓; Enter is the row's own click; Control+I unfolds the focused or current row.
@@ -59,7 +69,7 @@
     return sheet([`Thread, kept with <b data-heft="content">${esc(projName(ctx))}</b>`, `From ${esc(p)}, last message ${esc(t.last)}`, now, t.id === 'tm-1' ? 'Used by: the decision “Use passkeys for step-up authentication”' : ''], acts, foot);
   }
   function renderRail(ctx, m) {
-    if (ctx.interfaceLevel === 'minimal' || !ctx.ai.on('threads')) { ctx.root.innerHTML = ''; return; }
+    if (!ctx.project || !ctx.ai.on('threads')) { ctx.root.innerHTML = ''; return; }
     const all = haldenThreads(ctx).filter(t => !m.archived.has(t.id));
     const q = m.q.trim().toLowerCase();
     const openTitles = new Set(ctx.shell.tabs.list().map(t => t.title));
@@ -142,7 +152,7 @@
       return {
         setState(s) {
           clear(); m.q = ''; m.more = false; m.open = null;
-          if (!ctx.ai.on('threads') || ctx.interfaceLevel === 'minimal') return draw(); // gone: no tab, no note, no announcement
+          if (!ctx.ai.on('threads') || !ctx.project) return draw(); // gone: no tab, no note, no announcement
           const first = ctx.shell.tabs.list()[0];
           if (s === 'rail') { if (first) ctx.shell.tabs.select(first.id); if (pending.thread) { const t = haldenThreads(ctx).find(x => x.title === pending.thread); pending.thread = null; if (t) { m.open = t.id; const tab = tabFor(ctx, t); if (tab) ctx.shell.tabs.select(tab.id); } } }
           if (s === 'open' || s === 'already-open') { openThread(ctx, T(0), m); if (s === 'already-open') ctx.announce(`${T(0).title} is already open; showing its tab`); }
@@ -168,11 +178,11 @@
   });
 
   // Frame hooks for 06: the Thread tab's own menu, the top of the side list, the Project menu. Only with Threads on.
-  const threadsOn = info => info.interfaceLevel === 'standard' && info.project && info.ai.on('threads');
+  const threadsOn = info => !!info.project && info.ai.on('threads');
   Dunton.frameHook({ view: '06-threads', variant: A, hook: 'menu', menu: 'tab', items: info => (threadsOn(info) && info.tab && ['claude', 'chatgpt'].includes(info.tab.site) && !info.tab.view ? [{ label: 'Where this came from', act: 'sheet' }] : []),
     onPick: (item, info) => { pending.thread = info.tab.title; info.go('06-threads', { state: 'rail' }); } });
   Dunton.frameHook({ view: '06-threads', variant: A, hook: 'menu', menu: 'project', items: info => (threadsOn(info) ? [{ label: 'Threads', act: 'threads' }] : []), onPick: (item, info) => info.go('06-threads', { state: 'rail' }) });
-  Dunton.frameHook({ view: '06-threads', variant: A, hook: 'side-entry', render: info => (threadsOn(info) ? `<button type="button" class="dk-btn dk-quiet" data-ai-feature="threads">${icon('thread', 14)} Threads</button>` : ''), onClick: (el, info) => info.go('06-threads', { state: 'rail' }) });
+  // No side-entry row (OA13): the Threads list has one home, the panel, opened by name from ⌘K or the Project menu.
 
   // ── 16 + 18 · the Library (slot page). One page: Project groups, a scope row when a Team is connected, Sources. ──
   const KS = (ctx, id) => (ctx.data.knowledgeStates ?? []).find(k => k.id === id);
@@ -182,7 +192,7 @@
     const P = projName(ctx), runs = ctx.ai.on('runs'), threads = ctx.ai.on('threads'), prov = ctx.ai.on('provider');
     const it = [];
     // For your review
-    if (runs && !m.decided.has('proposal')) it.push({ id: 'proposal', grp: 'review', ai: 'runs', title: KN(ctx, 6).title, phrase: 'proposed by Run “Compare Persona and Onfido pricing”', lines: ['Proposed change to a kept finding', 'From Run “Compare Persona and Onfido pricing”, 13:47, 2 sources, confidence medium', 'Now: waiting for your review; nothing changed yet'], acts: [{ act: 'accept', label: 'Accept', primary: true }, { act: 'edit', label: 'Edit' }, { act: 'later', label: 'Not now' }, { act: 'reject', label: 'Reject' }] });
+    if (runs && !m.decided.has('proposal')) it.push({ id: 'proposal', grp: 'review', ai: 'runs', title: KN(ctx, 6).title, phrase: 'proposed by Run “Compare Persona and Onfido pricing”', lines: ['Proposed change to a kept finding', 'From Run “Compare Persona and Onfido pricing”, 15:13, 2 sources, confidence medium', 'Now: waiting for your review; nothing changed yet'], acts: [{ act: 'accept', label: 'Accept', primary: true }, { act: 'edit', label: 'Edit' }, { act: 'later', label: 'Not now' }, { act: 'reject', label: 'Reject' }] });
     if (m.vault) it.push({ id: 'vault', grp: 'review', title: 'decisions/passkeys.md', phrase: 'edited outside Dunton', lines: ['A file in the Project folder changed', `Edited at ${esc(ctx.data.vaultEdit.at)} in another app`, `Before: “${esc(ctx.data.vaultEdit.before)}”`, `After: “${esc(ctx.data.vaultEdit.after)}”`], acts: [{ act: 'accept', label: 'Accept the change', primary: true }, { act: 'open-file', label: 'Open the file' }, { act: 'later', label: 'Not now' }] });
     if (!m.decided.has('ks-7')) it.push({ id: 'ks-7', grp: 'review', title: KS(ctx, 'ks-7').title, phrase: 'changed since kept', lines: ['Finding, kept 20 Oct by you', 'From KYC requirements v2.pdf', 'Now: the source changed on 27 Oct; the finding may be out of date'], acts: [{ act: 'open', label: 'Open the source' }, { act: 'still', label: 'Still true' }, { act: 'archive', label: 'Archive' }] });
     if (!m.decided.has('ks-8')) it.push({ id: 'ks-8', grp: 'review', title: KS(ctx, 'ks-8').title, phrase: 'disagrees with a note', lines: ['Decision, accepted 15 Oct', 'From you, after the Thursday call', 'Now: disagrees with the note “Halden compliance wants a liveness check on every new device” (MOB-91 says seven years)'], acts: [{ act: 'keep-both', label: 'Keep both' }, { act: 'keep-this', label: 'Keep this one' }, { act: 'open-both', label: 'Open both' }] });
@@ -206,41 +216,56 @@
     if (m.scope !== 'project' && dom && !m.accessLost) for (const r of dom.rules) {
       const v = r.versions[r.versions.length - 1], pinned = m.pinned[r.id];
       const phrase = r.state === 'withdrawn' ? `withdrawn by ${dom.name}` : r.state === 'conflict' ? 'disagrees with your decision' : pinned ? `pinned v${pinned}` : r.versions.length > 1 ? `v${v.v}, ${v.at}, new version` : `v${v.v}, ${v.at}`;
-      const now = r.state === 'withdrawn' ? `Now: withdrawn by ${dom.name}; your pin at v1 still works, no new readers` : r.state === 'conflict' ? 'Now: disagrees with your decision “Keep consent receipts for five years”' : r.versions.length > 1 ? `Now: version ${v.v} is available (you pinned v${pinned ?? r.versions[0].v})` : '';
-      it.push({ id: r.id, grp: 'team', title: r.title, phrase, lines: [`Team guide, ${esc(dom.name)}, version ${v.v}`, `From ${esc(v.by)}, published ${esc(v.at)}`, now, pinned ? `Used by: pinned at v${pinned} in this Project` : '', r.state === 'conflict' || r.state === 'withdrawn' ? '' : `Pin follows ${esc(dom.name)}: it tells you when a new version is out. Keep a copy makes it this Project’s own; it stops following.`], acts: r.state === 'conflict' ? [{ act: 'open', label: 'Open both' }, { act: 'correct', label: 'Suggest a correction' }] : r.state === 'withdrawn' ? [{ act: 'open', label: 'Open the last version' }] : [{ act: 'open', label: 'Open' }, { act: 'pin', label: `Pin version ${v.v}`, id: r.id }, { act: 'copy', label: 'Keep a copy in this Project' }, { act: 'correct', label: 'Suggest a correction' }] });
+      const using = pinned ?? (r.versions.length > 1 ? r.versions[0].v : null);
+      const now = r.state === 'withdrawn' ? `Now: withdrawn by ${dom.name}; your pin at v1 still works, no new readers` : r.state === 'conflict' ? 'Now: disagrees with your decision “Keep consent receipts for five years”'
+        : using && using < v.v ? `You use version ${using}. Version ${v.v} is out.` : using ? `You use version ${using}, the newest.` : '';
+      const upToDate = pinned === v.v;
+      it.push({ id: r.id, grp: 'team', title: r.title, phrase, lines: [`Team guide, ${esc(dom.name)}, version ${v.v}`, `From ${esc(v.by)}, published ${esc(v.at)}`, now],
+        acts: r.state === 'conflict' ? [{ act: 'open', label: 'Open both' }, { act: 'correct', label: 'Suggest a correction' }] : r.state === 'withdrawn' ? [{ act: 'open', label: 'Open the last version' }]
+          : upToDate ? [{ act: 'open', label: 'Open' }] : [{ act: 'pin', label: `Use version ${v.v}`, id: r.id, primary: true }],
+        menu: r.state === 'conflict' || r.state === 'withdrawn' ? null : [{ act: 'open', label: 'Open' },
+          { act: 'copy', label: 'Keep my own copy', note: `This Project’s copy; it stops following ${dom.name}` },
+          { act: 'correct', label: 'Suggest a correction', note: `${dom.name} reviews it; nothing changes until then` }] });
     }
     return it;
   }
-  const GRP = { review: 'For your review', kept: 'Kept pages and passages', notes: 'Notes', decisions: 'Decisions', sources: 'Sources', team: 'Design team' };
+  // One Knowledge page (OA4): Waiting for you · Kept · Sources · From <team>. The 16/d panel is its short form.
+  const GRP = { review: 'Waiting for you', kept: 'Kept', sources: 'Sources', team: 'From Design team' };
+  const GRP_OF = { review: 'review', kept: 'kept', notes: 'kept', decisions: 'kept', sources: 'sources', team: 'team' };
   function renderLibrary(ctx, m, view) {
-    if (ctx.interfaceLevel === 'minimal') { ctx.root.innerHTML = `<div class="tk tk-lib">${minimalLine(ctx)}</div>`; return; }
+    if (!ctx.project) { ctx.root.innerHTML = noProjectPage(ctx, 'Knowledge belongs to a Project'); return; }
     const P = projName(ctx);
-    if (!ctx.project) { ctx.root.innerHTML = `<div class="tk tk-lib tk-empty"><h1 tabindex="-1">Pick a Project to see what it kept.</h1><p><button type="button" class="dk-btn dk-primary" data-act="home">Project Home</button></p></div>`; return; }
     if (m.page === 'correction') return renderCorrection(ctx, m);
     if (m.page === 'release') return renderRelease(ctx, m);
     const items = libItems(ctx, m), q = m.q.trim().toLowerCase();
     const hits = q ? items.filter(i => `${i.title} ${i.phrase}`.toLowerCase().includes(q)) : items;
-    const row = i => line({ id: i.id, title: i.title, phrase: i.phrase, open: m.open === i.id, selected: m.selecting ? m.sel.has(i.id) : null, ai: i.ai ?? '' }) + (m.open === i.id ? sheet(i.lines, i.acts.map(a => ({ ...a, id: a.id ?? i.id }))) : '') + '</li>';
-    const grp = (key, { ai = '' } = {}) => { const g = hits.filter(i => i.grp === key); if (!g.length) return ''; const full = m.expanded.has(key) || q; return group(key === 'team' ? (ctx.data.domains[0]?.name ?? 'Team') : GRP[key], g.length, (full ? g : g.slice(0, 6)).map(row).join(''), { more: g.length > 6 && !full ? { act: `expand:${key}`, label: 'More…' } : null, ai }); };
+    const row = i => line({ id: i.id, title: i.title, phrase: i.phrase, open: m.open === i.id, selected: m.selecting ? m.sel.has(i.id) : null, ai: i.ai ?? '' }) + (m.open === i.id ? sheet(i.lines, i.acts.map(a => ({ ...a, id: a.id ?? i.id })), '', i.menu ? { id: i.id } : null) : '') + '</li>';
+    const grp = (key, { ai = '' } = {}) => { const g = hits.filter(i => GRP_OF[i.grp] === key); if (!g.length) return ''; const full = m.expanded.has(key) || q; return group(key === 'team' ? `From ${ctx.data.domains[0]?.name ?? 'your team'}` : GRP[key], g.length, (full ? g : g.slice(0, 6)).map(row).join(''), { more: g.length > 6 && !full ? { act: `expand:${key}`, label: 'More…' } : null, ai }); };
     const dom = (ctx.data.domains ?? [])[0], teamOn = m.teamConnected && dom;
     const searchIn = !teamOn || m.scope === 'project' ? 'Search what this Project kept' : m.scope === 'team' ? `Search ${dom.name}` : m.scope === 'org' ? `Search ${dom.org}` : `Search this Project and ${dom.name}`;
-    const scope = teamOn ? `<div class="tk-scope" role="radiogroup" aria-label="Search in" data-choice-set>${[['project', 'This Project'], ['team', dom.name], ['org', `${dom.org} (company)`], ['all', 'All']].map(([v, l]) => `<button type="button" role="radio" aria-checked="${m.scope === v}" data-scope="${v}">${esc(l)}</button>`).join('')}</div>` : '';
+    // The scope is the title row's one menu (page template), not a row of chips under the search (OA4, FS3).
+    const scopeLabel = { project: 'This Project', team: dom?.name, org: dom?.org, all: 'All' }[m.scope];
+    const scope = teamOn ? `<button type="button" class="dk-btn dn-page-scope" data-act="scope-menu" aria-haspopup="menu" aria-label="Search in: ${esc(scopeLabel)}">${esc(scopeLabel)} ${icon('chevron', 14)}</button>` : '';
     const lost = m.accessLost && teamOn ? `<p class="tk-note" role="status">${esc(dom.name)} knowledge is no longer available to you since ${esc(dom.accessLostAt)}. Your pins keep their last version. <button type="button" class="dk-link" data-act="ask-access">Ask ${esc(dom.name)} for access</button></p>` : '';
-    const projectGroups = m.scope === 'team' || m.scope === 'org' ? '' : grp('review') + grp('kept') + grp('notes') + grp('decisions') + grp('sources', { ai: 'provider' });
+    const projectGroups = m.scope === 'team' || m.scope === 'org' ? '' : grp('review') + grp('kept') + grp('sources', { ai: 'provider' });
     const teamGroups = m.scope === 'project' ? '' : m.scope === 'org' ? `<p class="tk-note">Nothing shared by ${esc(dom.org)} yet.</p>` : grp('team');
     const empty = items.length === 0 || (hits.length === 0 && q) ? `<p class="tk-note">${q ? `Nothing in ${esc(!teamOn || m.scope === 'project' ? P : m.scope === 'all' ? `${P} or ${dom.name}` : dom.name)} matches “${esc(m.q)}”.${teamOn && m.scope !== 'project' ? '' : ' Only this Project is searched.'}${teamOn ? '' : ' Team knowledge joins when your Team connects it.'}` : ''}</p>` : '';
     const selbar = m.selecting ? `<p class="tk-selbar" role="status">${m.sel.size} selected${ctx.ai.on('runs') ? ` · <button type="button" class="dk-link" data-act="run" data-ai-feature="runs">Use in a Run</button>` : ''} · <button type="button" class="dk-link" data-act="export">Export…</button>${teamOn ? ` · <button type="button" class="dk-link" data-act="share">Share with ${esc(dom.name)}…</button>` : ''} · <button type="button" class="dk-link" data-act="clear">Clear</button>${m.selNote ? ` <span data-text="meta">${esc(m.selNote)}</span>` : ''}</p>` : '';
     const emptyLib = m.emptyLib ? `<section class="tk-empty"><h1 tabindex="-1">Nothing kept yet</h1><p>Knowledge is what you choose to keep here: pages, passages, notes, decisions, answers. Press Keep on any page to keep it.</p>${(() => { const t = ctx.shell.tabs.list().find(x => !x.view); return t ? `<p><button type="button" class="dk-btn dk-primary" data-act="keep-active">Keep “<span data-heft="content">${esc(t.title)}</span>”</button></p>` : ''; })()}</section>` : '';
-    ctx.root.innerHTML = `<div class="tk tk-lib" data-f6-region>
-      <header class="tk-head"><h1 tabindex="-1"><span data-heft="content">${esc(P)}</span> · Knowledge</h1><button type="button" class="dk-iconbtn" data-act="page-menu" aria-label="Knowledge menu" aria-haspopup="menu">${icon('more')}</button></header>
-      ${emptyLib ? emptyLib : `<input class="tk-q" type="search" placeholder="${esc(searchIn)}" aria-label="${esc(searchIn)}" value="${esc(m.q)}">${scope}${lost}${projectGroups}${teamGroups}${empty}${selbar}`}</div>`;
+    const waiting = items.filter(i => i.grp === 'review').length, kept = items.filter(i => GRP_OF[i.grp] === 'kept').length;
+    const status = `${waiting ? `${waiting} waiting for you · ` : ''}${kept} kept in ${esc(P)}, on this Mac`;
+    // The page template (core/pages.css): book glyph · Knowledge · scope menu · search; one status line; sections.
+    ctx.root.innerHTML = `<div class="tk dn-page" data-f6-region><div class="dn-page-body">
+      <header class="dn-page-title">${icon('book', 20)}<h1 tabindex="-1">Knowledge</h1>${emptyLib ? '' : `${scope}<input class="tk-q dn-page-search" type="search" placeholder="${esc(searchIn)}" aria-label="${esc(searchIn)}" value="${esc(m.q)}">`}</header>
+      ${emptyLib ? emptyLib : `<p class="dn-page-status">${status}</p>${lost}${projectGroups}${teamGroups}${empty}${selbar}
+      <p class="dn-page-actions"><button type="button" class="dk-btn dk-quiet" data-act="select-items">Select items</button><button type="button" class="dk-btn dk-quiet" data-act="vault">Open the Project folder</button>${m.teamConnected && dom ? `<button type="button" class="dk-btn dk-quiet" data-act="share">Share with ${esc(dom.name)}…</button>` : ''}</p>`}</div></div>`;
   }
   function renderCorrection(ctx, m) {
     const dom = ctx.data.domains[0], r = dom.rules.find(x => x.id === m.page_id) ?? dom.rules[0], v = r.versions[r.versions.length - 1];
     ctx.root.innerHTML = `<div class="tk tk-lib tk-form" data-f6-region><header class="tk-head"><h1 tabindex="-1">Correction to “<span data-heft="content">${esc(r.title)}</span>”, version ${v.v}</h1></header>
       <p>${esc(dom.name)} keeps its copy. Your correction goes to ${esc(v.by)} for review; this Project keeps a note of it meanwhile.</p>
       <label>What should change<textarea class="tk-ta" rows="4"></textarea></label>
-      <p class="tk-acts"><button type="button" class="dk-btn dk-primary" data-act="send-correction">Send to ${esc(dom.name)}</button><button type="button" class="dk-btn dk-quiet" data-act="back">Cancel</button></p></div>`;
+      ${buttons({ primary: { label: `Send to ${dom.name}`, act: 'send-correction' }, secondary: { label: 'Cancel', act: 'back' } })}</div>`;
   }
   function renderRelease(ctx, m) {
     const dom = ctx.data.domains[0], inc = [KS(ctx, 'ks-1'), KS(ctx, 'ks-3'), ctx.data.knowledge[3]], out = [KS(ctx, 'ks-4')];
@@ -251,7 +276,7 @@
       ${group('Left out', out.length, out.map(k => li(k, 'expired')).join(''))}
       <p>Hidden words <span data-text="meta">2</span>: prices and the client’s name are replaced with “[hidden]”.</p>
       <p>Who sees it: ${esc(dom.name)} · Until: no end date <button type="button" class="dk-link" data-act="until">Change</button></p>
-      <p class="tk-acts"><button type="button" class="dk-btn dk-primary" data-act="send-release">Send for review</button><button type="button" class="dk-btn dk-quiet" data-act="back">Cancel</button></p></div>`;
+      ${buttons({ primary: { label: 'Send for review', act: 'send-release' }, secondary: { label: 'Cancel', act: 'back' } })}</div>`;
   }
   function libraryMount(ctx, view) {
     const m = { q: '', open: null, sel: new Set(), selecting: false, selNote: '', expanded: new Set(), decided: new Set(), kept: false, history: false, vault: false, emptyLib: false, teamConnected: false, scope: 'project', pinned: {}, accessLost: false, page: null, page_id: null };
@@ -267,11 +292,21 @@
       if (b.dataset.row) { toggleSheet(m, b.dataset.row); draw(); return focusIn(ctx.root, m.open ? '.tk-sheet button' : `.tk-row[data-row="${CSS.escape(b.dataset.row)}"]`); }
       if (b.dataset.sheet) { toggleSheet(m, b.dataset.sheet); draw(); return focusIn(ctx.root, m.open ? '.tk-sheet button' : `.tk-more[data-sheet="${CSS.escape(b.dataset.sheet)}"]`); }
       if (b.dataset.scope) { m.scope = b.dataset.scope; m.open = null; draw(); return focusIn(ctx.root, `[data-scope="${b.dataset.scope}"]`); }
-      const act = b.dataset.act, id = b.dataset.id, P = projName(ctx), D = dom();
+      run(b.dataset.act, b.dataset.id, b);
+    }, { signal: ctx.signal });
+    // One place for every action, from a button or from an item's "···" menu (anchored at its button `b`).
+    function run(act, id, b) {
+      const P = projName(ctx), D = dom();
       if (act.startsWith('expand:')) { m.expanded.add(act.slice(7)); return draw(); }
       if (act === 'home') return ctx.go('03-home', {});
-      if (act === 'show-projects') return ctx.openSettings({ setting: 'shape.level' });
+      if (act === 'choose-project') return ctx.summon('10-switcher', 'open') || undefined;
+      if (act === 'make-project') return ctx.shell.spaces.makeProject() || undefined;
       if (act === 'back') { m.page = null; draw(); return focusIn(ctx.root, 'h1'); }
+      if (act === 'scope-menu') return ctx.openMenu([{ heading: 'Search in' }, ...[['project', 'This Project'], ['team', D.name], ['org', `${D.org} (company)`], ['all', 'All']].map(([v, l]) => ({ label: l, role: 'menuitemradio', checked: m.scope === v, v }))],
+        { at: b, label: 'Search in', onPick: it => { m.scope = it.v; m.open = null; draw(); focusIn(ctx.root, '[data-act="scope-menu"]'); } });
+      if (act === 'item-menu') { const item = libItems(ctx, m).find(x => x.id === id); return ctx.openMenu(item?.menu ?? [], { at: b, label: 'More for this guide', onPick: it => run(it.act, id, b) }); }
+      if (act === 'select-items') { m.selecting = true; return draw(); }
+      if (act === 'vault') return ctx.go('26-vault', {});
       if (act === 'page-menu') return ctx.openMenu([{ label: 'Select items', act: 'select' }, { label: 'Open the Project folder on this Mac', act: 'vault' }, ...(m.teamConnected && D ? [{ label: `Share with ${D.name}…`, act: 'share' }] : [])], { at: b, label: 'Knowledge', onPick: it => { if (it.act === 'select') { m.selecting = true; draw(); } else if (it.act === 'vault') ctx.go('26-vault', {}); else if (it.act === 'share') { m.page = 'release'; draw(); focusIn(ctx.root, 'h1'); } } });
       if (act === 'keep-active') { m.emptyLib = false; m.kept = true; draw(); return ctx.toast(`Kept the page Pricing · Persona in ${P}`, { undo: () => { m.kept = false; draw(); }, action: { label: 'Add a note', run: () => ctx.toast('Type your note under the kept page') } }); }
       if (act === 'open' || act === 'open-both' || act === 'open-file' || act === 'open-rep' || act === 'binding') { if (act === 'binding') return ctx.go('19-provider-binding', { state: 'bound' }); return openSource(id); }
@@ -294,7 +329,7 @@
       if (act === 'run') return ctx.go('17d-run-review', {});
       if (act === 'export') return ctx.go('25-export-sync', {});
       if (act === 'clear') { m.sel.clear(); m.selecting = false; m.selNote = ''; return draw(); }
-    }, { signal: ctx.signal });
+    }
     const select = ids => { m.selecting = true; m.sel = new Set(ids); };
     return {
       m, draw,
@@ -325,7 +360,7 @@
           if (s === 'access-lost') { m.scope = 'team'; m.accessLost = true; }
         }
         draw();
-        if (m.open) focusIn(ctx.root, '.tk-sheet button'); else focusIn(ctx.root, m.q ? '.tk-q' : 'h1');
+        focusIn(ctx.root, m.q ? '.tk-q' : 'h1');
       },
       update: draw,
       onKey(c) {
@@ -357,22 +392,26 @@
     quietState: 'available', taskState: 'result', keys: ['Control+I', 'Escape'],
     mount: ctx => libraryMount(ctx, '18-domains'),
   });
-  const knowledgeOn = info => info.interfaceLevel === 'standard' && info.project;
+  const knowledgeOn = info => !!info.project;
   Dunton.frameHook({ view: '16-knowledge', variant: A, hook: 'menu', menu: 'project', items: info => (knowledgeOn(info) ? [{ label: 'Knowledge', act: 'knowledge' }] : []), onPick: (item, info) => info.go('16-knowledge', { state: 'browse' }) });
-  Dunton.frameHook({ view: '16-knowledge', variant: A, hook: 'side-entry', render: info => (knowledgeOn(info) ? `<button type="button" class="dk-btn dk-quiet">${icon('book', 14)} Knowledge</button>` : ''), onClick: (el, info) => info.go('16-knowledge', { state: 'browse' }) });
+  // No side-entry row: Knowledge opens by name from ⌘K or the Project menu, so the sidebar does not list it twice.
   // Knowledge presence (B25): one control in the address box. "Keep" on a page not yet kept; "Kept" opens its record.
   const KEPT_URLS = ['withpersona.com/pricing', 'onfido.com/document-verification', 'drive.google.com/file/d/1hK…/view'];
   Dunton.frameHook({ view: '16-knowledge', variant: A, hook: 'address-end',
     render: info => (knowledgeOn(info) && info.tab && !info.tab.view ? (KEPT_URLS.includes(info.tab.url) ? `<button type="button" class="dk-btn dk-quiet tk-kept" aria-label="Kept in ${esc(info.data.projects.find(p => p.id === info.project)?.name ?? 'the Project')}; open its record">${icon('check', 14)} Kept</button>` : `<button type="button" class="dk-iconbtn" aria-label="Keep this page in the Project">${icon('book', 16)}</button>`) : ''),
     onClick: (el, info) => info.go('16-knowledge', { state: KEPT_URLS.includes(info.tab?.url) ? 'browse' : 'keep' }) });
-  Dunton.command({ id: 'knowledge:open', label: 'Knowledge: what this Project kept', need: ['knowledge', 'what I kept', 'kept pages', 'notes and decisions'], run: ctx => ctx.go('16-knowledge', { state: 'browse' }) });
+  // The palette command "Knowledge" lives in threads-knowledge.d.js: one name, one row (OA1).
 
   // ── 19 · Connect a ChatGPT or Claude Project (slot page; the Library's Sources). Feature "provider". ──
+  // This page's own tab shows the glyph of the page on screen: the Sources part of Knowledge (book) or the connect page (thread).
+  const tabGlyph = (ctx, glyph) => { const own = ctx.shell.tabs.list().find(t => t.view === ctx.view.id); if (own && own.glyph !== glyph) ctx.shell.tabs.update(own.id, { glyph }); };
   function render19(ctx, m) {
-    if (ctx.interfaceLevel === 'minimal') { ctx.root.innerHTML = `<div class="tk tk-lib">${minimalLine(ctx)}</div>`; return; }
-    if (!ctx.ai.on('provider') || !ctx.project) { ctx.root.innerHTML = ''; return; }
+    if (!ctx.ai.on('provider')) { ctx.root.innerHTML = ''; return; }
+    if (!ctx.project) { ctx.root.innerHTML = noProjectPage(ctx, 'Connecting a ChatGPT or Claude Project belongs to a Project'); return; }
     const b = bindingOf(ctx), P = projName(ctx), n = b.conversations.length, chosen = b.conversations.filter(c => c.chosen).length;
-    const head = title => `<header class="tk-head"><h1 tabindex="-1">${title}</h1></header>`;
+    // The page template (core/pages.css): one glyph · one h1 · one status line, sections split by space (OA10: no rules).
+    const head = (title, glyph = 'thread') => `<header class="dn-page-title">${icon(glyph, 20)}<h1 tabindex="-1">${title}</h1></header>`;
+    const page = (inner, cls = '') => `<div class="tk dn-page${cls}" data-f6-region data-ai-feature="provider"><div class="dn-page-body">${inner}</div></div>`;
     let body;
     if (m.step === 'bound' || m.step === 'reference' || m.step === 'error' || m.step === 'deleted' || m.step === 'refresh') {
       const phrase = { bound: `${n} conversations, checked today`, reference: 'link only, not a copy', error: m.signIn ? 'needs sign-in' : 'can’t reach ChatGPT', deleted: 'gone from ChatGPT', refresh: `${n} conversations, checked today` }[m.step];
@@ -383,19 +422,23 @@
       body = `${group('Sources', 1, bindingRow)}
         ${group(m.step === 'refresh' ? 'New in ChatGPT since 12 Oct' : 'Conversations', m.step === 'refresh' ? b.refreshDiff.added : n, convs, { more: m.step !== 'refresh' && !m.expanded && n > 6 ? { act: 'expand', label: 'More…' } : null })}
         ${m.step === 'refresh' ? `<p class="tk-note">1 renamed in ChatGPT: the name changes here too. 0 removed. Nothing here is removed when ChatGPT removes it.</p>` : ''}`;
-      ctx.root.innerHTML = `<div class="tk tk-lib" data-f6-region data-ai-feature="provider">${head(`<span data-heft="content">${esc(P)}</span> · Knowledge`)}${body}</div>`;
+      // The Sources section of the one Knowledge page (OA4): same title, same sections, the way back to the rest.
+      tabGlyph(ctx, 'book'); // the tab says what the page says: Knowledge, with Knowledge's book (I2)
+      ctx.root.innerHTML = page(`${head('Knowledge', 'book')}<p class="dn-page-status">${esc(phrase.charAt(0).toUpperCase() + phrase.slice(1))} · kept in <span data-heft="content">${esc(P)}</span></p>${body}
+        <p class="dn-page-actions"><button type="button" class="dk-btn dk-quiet" data-act="all-knowledge">All of Knowledge</button></p>`);
       return;
     }
     // The connect page: three parts on one page, revealed in order.
     const part1 = `<p>A Dunton Project is yours. A ChatGPT Project stays in ChatGPT; connecting keeps links to its conversations here. Nothing is copied yet.</p>
       <label class="tk-field">Paste the Project’s web address, or drop its export file<input class="tk-url" type="url" value="${esc(m.url)}" placeholder="chatgpt.com/g/…"></label>`;
     const part2 = m.step === 'source' || m.step === 'consent' || m.step === 'existing' ? (m.step === 'existing'
-      ? `<hr class="tk-rule"><p role="status">Already connected to <b data-heft="content">${esc(P)}</b>.</p><p class="tk-acts"><button type="button" class="dk-btn dk-primary" data-act="show">Show it</button><button type="button" class="dk-btn dk-quiet" data-act="separate">Connect a separate copy to another Project…</button></p>`
-      : `<hr class="tk-rule"><p>ChatGPT Project “<b data-heft="content">${esc(b.name)}</b>” <span data-text="meta">${n} conversations, ${b.files.length} files</span></p>
+      ? `<p role="status">Already connected to <b data-heft="content">${esc(P)}</b>.</p>${buttons({ primary: { label: 'Show it', act: 'show' }, secondary: { label: 'Connect a separate copy to another Project…', act: 'separate' } })}`
+      : `<p>ChatGPT Project “<b data-heft="content">${esc(b.name)}</b>” <span data-text="meta">${n} conversations, ${b.files.length} files</span></p>
       <div class="tk-dest" role="radiogroup" aria-label="Put “${esc(b.name)}”" data-choice-set><span>Put “<span data-heft="content">${esc(b.name)}</span>”</span><button type="button" role="radio" aria-checked="${m.dest === 'existing'}" data-dest="existing">in ${esc(P)}</button><button type="button" role="radio" aria-checked="${m.dest === 'new'}" data-dest="new">in a new Project “${esc(b.name)}”</button></div>`) : '';
-    const part3 = m.step === 'consent' ? `<hr class="tk-rule"><p>Dunton will keep links to its ${n} conversations, and show you its instructions and ${b.files.length} files before keeping any of them.</p><p>Dunton will not read ChatGPT’s cookies or send anything to ChatGPT.</p>
-      <p class="tk-acts"><button type="button" class="dk-btn dk-primary" data-act="connect">Connect</button><button type="button" class="dk-btn dk-quiet" data-act="cancel">Cancel</button></p>` : m.step === 'source' ? `<p class="tk-acts"><button type="button" class="dk-btn dk-primary" data-act="preview">Next</button><button type="button" class="dk-btn dk-quiet" data-act="cancel">Cancel</button></p>` : '';
-    ctx.root.innerHTML = `<div class="tk tk-lib tk-form" data-f6-region data-ai-feature="provider">${head('Connect a ChatGPT or Claude Project')}${part1}${part2}${part3}</div>`;
+    const part3 = m.step === 'consent' ? `<p>Dunton will keep links to its ${n} conversations, and show you its instructions and ${b.files.length} files before keeping any of them.</p><p>Dunton will not read ChatGPT’s cookies or send anything to ChatGPT.</p>
+      ${buttons({ primary: { label: 'Connect', act: 'connect' }, secondary: { label: 'Cancel', act: 'cancel' } })}` : m.step === 'source' ? buttons({ primary: { label: 'Next', act: 'preview' }, secondary: { label: 'Cancel', act: 'cancel' } }) : '';
+    tabGlyph(ctx, 'thread');
+    ctx.root.innerHTML = page(`${head('Connect a ChatGPT or Claude Project')}${part1}${part2 ? `<section class="dn-page-section">${part2}</section>` : ''}${part3 ? `<section class="dn-page-section">${part3}</section>` : ''}`, ' tk-form');
   }
   Dunton.view({
     id: '19-provider-binding', variant: A, name: 'One line, one sheet', familiar: 'new', slot: 'page',
@@ -420,8 +463,10 @@
         if (act === 'preview') { m.step = 'consent'; draw(); return focusIn(ctx.root, '[data-act="connect"]'); }
         if (act === 'cancel') { m.step = 'none'; m.url = ''; draw(); return focusIn(ctx.root, '.tk-url'); }
         if (act === 'connect') { m.step = 'bound'; draw(); focusIn(ctx.root, 'h1'); return ctx.toast(`Connected ChatGPT Project “${bindingOf(ctx).name}” to ${P} · ${bindingOf(ctx).conversations.length} conversations linked`, { undo: () => { m.step = 'none'; m.url = ''; draw(); } }); }
-        if (act === 'show-projects') return ctx.openSettings({ setting: 'shape.level' });
+        if (act === 'choose-project') return ctx.summon('10-switcher', 'open') || undefined;
+      if (act === 'make-project') return ctx.shell.spaces.makeProject() || undefined;
         if (act === 'show') { m.step = 'bound'; return draw(); }
+        if (act === 'all-knowledge') return ctx.go('16-knowledge', {});
         if (act === 'separate') return ctx.toast('Choose the other Project; it gets its own preview');
         if (act === 'expand') { m.expanded = true; return draw(); }
         if (act === 'refresh') { m.step = 'refresh'; return draw(); }
@@ -438,7 +483,7 @@
         setState(s) {
           m.signIn = false; m.expanded = false; m.dest = 'existing';
           m.step = s; m.url = s === 'none' ? '' : URL;
-          draw(); focusIn(ctx.root, s === 'none' ? '.tk-url' : s === 'consent' ? '[data-act="connect"]' : 'h1');
+          draw(); focusIn(ctx.root, s === 'none' ? '.tk-url' : 'h1');
         },
         update: draw,
         onKey(c) { if (c === 'Escape' && (m.step === 'source' || m.step === 'consent')) { m.step = 'none'; m.url = ''; draw(); return true; } return false; },

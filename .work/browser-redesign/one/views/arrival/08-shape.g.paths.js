@@ -7,9 +7,6 @@
     path: [{ click: target }], keys: [...pageKeys, { tabTo: target }, 'Space'], expect: { value, scope }, undo, ...extra,
   });
   const paths = {
-    'shape.level': [moment('show-projects', 'profile-off', 'role=radio[name="Browser and Projects — show Projects"]', 'standard', 'profile', {
-      doing: 'I want Dunton to show Projects', keys: [...pageKeys, { tabTo: 'role=radio[name="Just a browser"]' }, 'ArrowRight'],
-    })],
     'ai.answers': [moment('no-chat-here', 'answers-on', 'role=switch[name="Answers — turn off Threads"]', false, 'profile', { doing: 'I want to turn off Threads here', config: 'heaviest' }),
       moment('turn-on-answers', 'profile-off', 'role=switch[name="Answers — turn on answers"]', true, 'profile', { primaryMoment: false, doing: 'I want to turn on answers' })],
     'ai.acts': [moment('nothing-runs-on-its-own', 'acts-on', 'role=switch[name="Acts — nothing runs on its own"]', false, 'profile', { doing: 'I want nothing to run on its own', config: 'heaviest' }),

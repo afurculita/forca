@@ -21,8 +21,7 @@
   Dunton.frameHook({ view: '60-history', variant: 'g', hook: 'menu', menu: 'browser',
     items: () => [{ label: 'History', act: 'history' }],
     onPick: (_item, info) => info.go('60-history', { variant: 'g', state: 'unattributed' }) });
-  Dunton.command({ id: 'astra-browser-basics-history', label: 'History in this Profile', need: ['find a page I visited', 'search history'],
-    run: ctx => ctx.go('60-history', { variant: 'g', state: 'unattributed' }) });
+  // ⌘K lists History once: "Show my history" (browser-basics.a.js) holds this command's need phrases too (ux3 cleanup).
   Dunton.view({
     id: '60-history', variant: 'g', name: 'Open the history row', familiar: 'chrome', states,
     quietState: 'unattributed', taskState: 'capture',

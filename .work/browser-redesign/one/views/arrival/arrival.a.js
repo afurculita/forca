@@ -3,7 +3,8 @@
 // alternatives with the current one marked Now. Choosing applies at once and the sentence rewrites itself. Leaving is
 // the answer. Import is the same card as a list whose rows change tense (choose → writing → result).
 (() => {
-  const { esc, icon, settingRow, receipt, short } = DuntonKit;
+  const { esc, icon, settingRow, receipt, short, buttons } = DuntonKit;
+  const pageHead = h1 => `<header class="dn-page-title">${icon('gear', 20)}${h1}</header>`;
   const K = {};
 
   // ── shared ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -44,10 +45,12 @@
   const radio = (o, checked, extra = '') => `<button type="button" role="radio" aria-checked="${checked}" aria-label="${esc(o.name ?? o.label)}" tabindex="${checked ? 0 : -1}" data-value="${esc(o.value)}" ${extra}><span class="ar-pic" data-heft="picture">${o.pic ?? ''}</span><span class="ar-opt-name">${esc(o.label)}</span>${o.what ? `<span class="ar-opt-what">${esc(o.what)}</span>` : ''}</button>`;
 
   // ── 00 · first run ─────────────────────────────────────────────────────────────────────────────────────────────
-  const SHAPES = ctx => [
-    { value: 'minimal', label: 'Just a browser', what: 'Tabs and an address bar.', pic: icon('window', 40), level: 'minimal', answers: false },
-    { value: 'standard', label: 'Browser and Projects', what: 'Tabs and files grouped into Projects.', pic: icon('compass', 40), level: 'standard', answers: false },
-    { value: 'ai', label: 'Projects and AI', name: 'Projects and AI, turn on answers', what: 'Projects, and a model that answers when asked.', pic: icon('thread', 40), level: 'standard', answers: true, shape: 'projects-and-ai' },
+  // UX build 4 (founder, 2026-10-31: "Projects are subtle, never a mode"): first run asks two things, where tabs go and
+  // whether a model answers, then it is done. It never asks about Projects: a space with no Project is a plain browser,
+  // and "Make this a Project…" starts one when the person wants it.
+  const ANSWERS = [
+    { value: 'off', label: 'Off', what: 'Nothing reads your pages and nothing replies.', pic: icon('window', 40), answers: false },
+    { value: 'on', label: 'Answers', name: 'Answers, a model replies when you ask', what: 'A model replies when you ask. It never acts on its own.', pic: icon('thread', 40), answers: true },
   ];
   // Drawn here: in the kit, tabsTop and oneRow are the same picture, and so are tabsSide and sidebar (review 00/a).
   const FRAME_PATHS = {
@@ -60,47 +63,47 @@
   // Three choices a person can tell apart (UX build 2, OP8): Vertical tabs reads the same as Sidebar, so it is not asked
   // here; it stays in Settings › Appearance. The arrow keys apply as they move, so the frame changes live behind the page.
   const FRAME_SENTENCE = { strip: 'Tabs go across the top.', onerow: 'Tabs and the address share one row.', sidebar: 'Tabs live in a sidebar.' };
-  const shapeNow = ctx => (ctx.ai.answers ? 'ai' : ctx.settings.get('shape.level'));
+  const answersNow = ctx => (ctx.ai.answers ? 'on' : 'off');
 
-  function renderShape(ctx) {
-    const now = shapeNow(ctx), r = ctx.root;
-    r.innerHTML = `<div class="ar-card"><h1 id="ar-q" tabindex="-1">How much should Dunton show?</h1></div>`;
+  // The Answers question lives in the core-issued place (ctx.aiTurnOnPlace), the one place outside Settings that may
+  // turn a model on (ADR-0034 §12).
+  function renderAnswers(ctx) {
+    const now = answersNow(ctx), r = ctx.root;
+    r.innerHTML = `<div class="dn-page"><div class="dn-page-body ar-card">${pageHead('<h1 id="ar-q" tabindex="-1">Should a model answer when you ask?</h1>')}</div></div>`;
     const place = ctx.aiTurnOnPlace('shape-question');
-    place.innerHTML = `<div role="radiogroup" class="ar-options ar-three" aria-labelledby="ar-q" data-choice-set data-setting="shape.level">${SHAPES(ctx).map(o => radio(o, o.value === now, o.shape ? `data-shape="${o.shape}" data-setting="ai.answers"` : '')).join('')}</div>`;
-    r.firstElementChild.append(place);
-    r.firstElementChild.insertAdjacentHTML('beforeend', `<p class="ar-foot">${K.import.sources.length ? `<button type="button" class="dk-link" data-act="import">Bring over bookmarks and history from ${esc(K.import.sources[0].name)}</button>` : '<span></span>'}<button type="button" class="dk-btn dk-primary" data-act="done">Next</button></p>`);
+    place.innerHTML = `<div role="radiogroup" class="ar-options" aria-labelledby="ar-q" data-choice-set data-setting="ai.answers">${ANSWERS.map(o => radio(o, o.value === now)).join('')}</div>`;
+    const card = r.querySelector('.ar-card');
+    card.append(place);
+    card.insertAdjacentHTML('beforeend', `<p class="ar-foot">${buttons({ primary: { label: 'Done', act: 'done' } })}</p>`);
   }
   function renderFrame(ctx) {
     const now = ctx.settings.get('frame');
-    ctx.root.innerHTML = `<div class="ar-card"><h1 id="ar-q" tabindex="-1">Where should tabs go?</h1>
+    ctx.root.innerHTML = `<div class="dn-page"><div class="dn-page-body ar-card">${pageHead('<h1 id="ar-q" tabindex="-1">Where should tabs go?</h1>')}
       <div role="radiogroup" class="ar-options ar-three" aria-labelledby="ar-q" data-choice-set data-setting="frame">${ctx.settings.values('frame').filter(o => FRAME_SENTENCE[o.value]).map(o => radio({ ...o, what: FRAME_SENTENCE[o.value], pic: framePic(o.value) }, o.value === now)).join('')}</div>
-      <p class="ar-foot"><span></span><button type="button" class="dk-btn dk-primary" data-act="done">Done</button></p></div>`;
+      <p class="ar-foot">${K.import.sources.length ? `<button type="button" class="dk-link" data-act="import">Bring over bookmarks and history from ${esc(K.import.sources[0].name)}</button>` : ''}${buttons({ primary: { label: 'Next', act: 'done' } })}</p></div></div>`;
   }
-  function pickShape(ctx, value) {
-    const o = SHAPES(ctx).find(x => x.value === value); if (!o) return;
-    const who = profileName(ctx);
-    if (ctx.settings.get('shape.level') !== o.level) ctx.settings.set('shape.level', o.level, { scope: 'profile', toast: `${o.label} for ${who}` });
-    if (ctx.ai.answers !== o.answers) ctx.settings.set('ai.answers', o.answers, { scope: 'profile', toast: `${o.label} for ${who}` });
-    ctx.announce(`${o.label}, now`);
+  function pickAnswers(ctx, value) {
+    const o = ANSWERS.find(x => x.value === value); if (!o) return;
+    if (ctx.ai.answers !== o.answers) ctx.settings.set('ai.answers', o.answers, { scope: 'profile', toast: `Answers ${o.answers ? 'on' : 'off'} for ${profileName(ctx)}` });
+    ctx.announce(`Answers ${o.answers ? 'on' : 'off'}, now`);
   }
 
   Dunton.view({
     id: '00-first-run', variant: 'a', name: 'Already set', familiar: 'new', slot: 'page',
     states: [
-      { id: 'shape', label: 'First paint · Shape offered, import offered', tabSet: 'one' },
-      { id: 'shape-projects', label: 'Shape · Browser and Projects chosen', tabSet: 'one' },
-      { id: 'frame', label: 'Frame offered', tabSet: 'one' },
+      { id: 'frame', label: 'First paint · Frame offered, import offered', tabSet: 'one' },
+      { id: 'answers', label: 'Answers offered', tabSet: 'one' },
       { id: 'import', label: 'Import · data types (from the first-run line)', tabSet: 'one' },
       { id: 'declined', label: 'Ignored · just browsing (never asked again)', tabSet: 'one' },
     ],
-    quietState: 'shape', taskState: 'frame',
-    settings: ['shape.level', 'ai.answers', 'frame'],
+    quietState: 'frame', taskState: 'answers',
+    settings: ['ai.answers', 'frame'],
     keys: ['Enter'],
     mount(ctx) {
       const imp = importModel(ctx, { firstRun: true });
       const draw = () => refocus(ctx, () => {
         const s = ctx.state;
-        if (s === 'shape' || s === 'shape-projects') renderShape(ctx);
+        if (s === 'answers') renderAnswers(ctx);
         else if (s === 'frame') renderFrame(ctx);
         else if (s === 'import') renderImport(ctx, imp, 'select');
         else webPage(ctx);
@@ -111,22 +114,23 @@
         if (b.getAttribute('role') === 'radio') {
           const g = b.closest('[role="radiogroup"]').dataset.setting;
           if (g === 'frame') { ctx.settings.set('frame', b.dataset.value, { scope: 'browser', toast: `${ctx.settings.labelOf('frame', b.dataset.value)} everywhere` }); ctx.announce(`${ctx.settings.labelOf('frame', b.dataset.value)}, now`); }
-          else pickShape(ctx, b.dataset.value);
+          else pickAnswers(ctx, b.dataset.value);
           return;
         }
         const act = b.dataset.act;
-        if (act === 'done') return ctx.go('00-first-run', { state: ctx.state === 'frame' ? 'declined' : 'frame' });
+        if (act === 'done') return ctx.go('00-first-run', { state: ctx.state === 'frame' ? 'answers' : 'declined' });
         if (act === 'import') return ctx.go('00-first-run', { state: 'import' });
         if (importAct(ctx, imp, b)) return;
       }, { signal: ctx.signal });
-      for (const id of ['shape.level', 'ai.answers', 'frame']) ctx.settings.on(id, () => { if (ctx.state !== 'import') draw(); });
+      for (const id of ['ai.answers', 'frame']) ctx.settings.on(id, () => { if (ctx.state !== 'import') draw(); });
       return {
         setState(s) {
-          if (s === 'shape-projects') ctx.settings.set('shape.level', 'standard', { scope: 'profile', silent: true });
+          // A first run has no Project yet: it happens in a plain space, so the frame shows no Project title (UX build 4).
+          if (ctx.project) ctx.shell.spaces.activate('studio-general');
           if (s === 'import') imp.reset('select');
-          if (s === 'shape' || s === 'shape-projects' || s === 'frame') ctx.shell.asks.claim('arrival-shape'); else ctx.shell.asks.release('arrival-shape');
+          if (s === 'answers' || s === 'frame') ctx.shell.asks.claim('arrival-shape'); else ctx.shell.asks.release('arrival-shape');
           draw();
-          if (s === 'shape' || s === 'shape-projects' || s === 'frame') requestAnimationFrame(() => {
+          if (s === 'answers' || s === 'frame') requestAnimationFrame(() => {
             if (ctx.signal.aborted || ctx.state !== s) return;
             ctx.root.querySelector('[role="radio"][aria-checked="true"]')?.focus();
           });
@@ -180,7 +184,7 @@
     if (ph === 'nothing' || ph === 'none-found') {
       title = ph === 'nothing' ? 'Nothing to bring over.' : 'No other browser was found on this Mac.';
       rows = ph === 'nothing' ? `<p class="ar-plain">${esc(m.source.name)} has no bookmarks, history or saved passwords that Dunton can read.</p>` : '';
-      foot = `<span></span><button type="button" class="dk-btn" data-act="back">Back</button>`;
+      foot = `<button type="button" class="dk-btn" data-act="back">Back</button>`;
     } else if (ph === 'select') {
       title = `Bring over from ${srcBtn} into ${destCtl}`; // no period: after a picker it read as a stray " ." (review 42/a)
       label = `Bring over from ${m.source.name} into ${dest}`;
@@ -194,7 +198,7 @@
       rows = `<ul class="ar-list" role="group" aria-label="What to bring over" data-choice-set>${plain.map(row).join('')}</ul><p class="ar-heavy">Each of these asks you first.</p><ul class="ar-list" role="group" aria-label="These ask you first">${heavy.map(row).join('')}</ul>`;
       const things = K.import.types.filter(t => m.chosen.has(t.id)).map(t => t.thing);
       const list = things.length ? things.slice(0, -1).join(', ') + (things.length > 1 ? ' and ' : '') + things.at(-1) : '';
-      foot = `<span class="ar-preview">${things.length ? `Writes ${esc(list)} into ${esc(dest)}. Nothing else.` : 'Nothing chosen. Nothing will be written.'}</span><button type="button" class="dk-btn dk-primary" data-act="run" ${things.length ? '' : 'disabled'}>Bring over ${things.length} ${things.length === 1 ? 'thing' : 'things'}</button>`;
+      foot = `<span class="ar-preview">${things.length ? `Writes ${esc(list)} into ${esc(dest)}. Nothing else.` : 'Nothing chosen. Nothing will be written.'}</span>${buttons({ primary: { label: `Bring over ${things.length} ${things.length === 1 ? 'thing' : 'things'}`, act: 'run', disabled: !things.length } })}`;
     } else {
       title = { running: `Bringing over from ${esc(m.source.name)} into ${esc(dest)}.`, stopped: 'Stopped. What came over stays.', results: `${K.import.types.some(t => m.chosen.has(t.id) && ['part', 'fail'].includes(TENSE.results[t.id]?.[0])) ? 'Most of it came over' : 'Brought over'} from ${esc(m.source.name)} into ${esc(dest)}.` }[ph]; // honest when a row failed or came over in part (review 42/a)
       const tense = TENSE[ph];
@@ -204,11 +208,11 @@
         const bar = kind === 'busy' ? '<span class="ar-bar" aria-hidden="true"></span>' : '';
         return `<li class="ar-row ar-${kind}"><span class="ar-glyph" aria-hidden="true">${GLYPH[kind]}</span><span class="ar-row-name">${esc(t.name)}</span><span class="ar-row-what">${esc(fill(ctx, m, text))}${retry}</span>${bar}</li>`;
       }).join('')}</ul>`;
-      foot = ph === 'running' ? `<span></span><button type="button" class="dk-btn" data-act="stop">Stop</button>`
-        : ph === 'stopped' ? `<span></span><span class="ar-btns"><button type="button" class="dk-btn" data-act="rest">Bring over the rest</button><button type="button" class="dk-btn dk-primary" data-act="finish">Done</button></span>`
-        : `<span></span><button type="button" class="dk-btn dk-primary" data-act="finish">Done</button>`;
+      foot = ph === 'running' ? `<button type="button" class="dk-btn" data-act="stop">Stop</button>`
+        : ph === 'stopped' ? buttons({ primary: { label: 'Done', act: 'finish' }, secondary: { label: 'Bring over the rest', act: 'rest' } })
+        : buttons({ primary: { label: 'Done', act: 'finish' } });
     }
-    ctx.root.innerHTML = `<div class="ar-card ar-import" data-phase="${ph}"><h1 id="ar-q" tabindex="-1"${label ? ` aria-label="${esc(label)}"` : ''}>${title}</h1>${rows}<p class="ar-foot">${foot}</p></div>`;
+    ctx.root.innerHTML = `<div class="dn-page"><div class="dn-page-body ar-card ar-import" data-phase="${ph}">${pageHead(`<h1 id="ar-q" tabindex="-1"${label ? ` aria-label="${esc(label)}"` : ''}>${title}</h1>`)}${rows}<p class="ar-foot">${foot}</p></div></div>`;
     if (m.confirming) ctx.root.querySelector('[data-act="yes"]')?.focus();
     else if (ph === 'results' || ph === 'stopped') { ctx.root.querySelector('h1')?.focus(); ctx.announce(ctx.root.querySelector('h1').textContent); }
   }
@@ -354,10 +358,9 @@
   // "Scheduled Runs" names Runs: while Runs is off the row says what it does instead (gone.cjs word rule).
   const nameOk = (ctx, fid) => ctx.ai.on(fid) && !(fid === 'scheduled' && !ctx.ai.on('runs'));
   function shapeTitle(ctx) {
-    const who = profileName(ctx), level = ctx.settings.labelOf('shape.level', ctx.settings.get('shape.level')).toLowerCase();
-    const a = ctx.ai.answers, c = ctx.ai.acts;
-    const tail = !a && !c ? 'Nothing answers or acts on its own.' : a && c ? 'A model answers when you ask and can work on its own.' : a ? 'A model answers when you ask; nothing acts on its own.' : 'A model can work on its own; nothing answers.';
-    return `${who} shows ${level}. ${tail}`;
+    // UX build 4: no level to name. The sentence says only what a model does for this Profile.
+    const who = profileName(ctx), a = ctx.ai.answers, c = ctx.ai.acts;
+    return !a && !c ? `In ${who}, nothing answers or acts on its own.` : a && c ? `In ${who}, a model answers when you ask and can work on its own.` : a ? `In ${who}, a model answers when you ask; nothing acts on its own.` : `In ${who}, a model can work on its own; nothing answers.`;
   }
   function masterRow(ctx, g, open) {
     const id = `ai.${g}`, on = ctx.settings.get(id), ex = ctx.settings.explain(id), n = onCount(ctx, g), total = FEATURES[g].length;
@@ -372,7 +375,7 @@
   }
   function renderProfileShape(ctx, { open = null, withReceipt = false } = {}) {
     const r = ctx.root;
-    r.innerHTML = `<div class="ar-card ar-settings"><h1 tabindex="-1">${esc(shapeTitle(ctx))}</h1>${settingRow({ id: 'shape.level', label: 'How much Dunton shows', values: ctx.settings.values('shape.level') }, ctx.settings.explain('shape.level'))}</div>`;
+    r.innerHTML = `<div class="ar-card ar-settings"><h1 tabindex="-1">${esc(shapeTitle(ctx))}</h1></div>`;
     const place = ctx.aiTurnOnPlace('shape-question');
     place.innerHTML = masterRow(ctx, 'answers', open === 'answers') + masterRow(ctx, 'acts', open === 'acts');
     r.firstElementChild.append(place);
@@ -382,7 +385,7 @@
     const who = profileName(ctx), p = ctx.project ?? ctx.data.projects[0], off = ctx.settings.get('ai.project') === 'off';
     const anyProfile = ctx.ai.answers || ctx.ai.acts;
     let body = '';
-    if (!anyProfile) body = `<p class="ar-plain">${esc(who)} shows just a browser and sets the limit. Nothing to change here.</p>`;
+    if (!anyProfile) body = `<p class="ar-plain">Nothing answers or acts on its own in ${esc(who)}, and ${esc(who)} sets the limit. Nothing to change here.</p>`;
     else {
       body = settingRow({ id: 'ai.project', label: 'AI in this Project', values: ctx.settings.values('ai.project') }, ctx.settings.explain('ai.project', { scope: 'project' }));
       if (off) body += `<p class="ar-plain">Everything a model could do here is off for this Project.</p>`;
@@ -398,20 +401,18 @@
   Dunton.view({
     id: '08-shape', variant: 'a', name: 'Already set', familiar: 'new', slot: 'page',
     states: [
-      { id: 'minimal', label: 'Minimal browser (frame)', tabSet: 'one' }, { id: 'standard', label: 'Standard browser (frame)', tabSet: 'one' },
       { id: 'profile-off', label: 'Profile Shape · all off' }, { id: 'profile-answers', label: 'Profile Shape · Answers on, Acts off', needsAI: 'answers' },
       { id: 'profile-mixed', label: 'Profile Shape · Acts mixed, expanded', needsAI: 'acts' },
       { id: 'project', label: 'Project Shape · Threads off here', needsAI: 'answers' }, { id: 'project-locked', label: 'Project row locked by the Profile', needsAI: 'answers' },
       { id: 'receipt', label: 'Refused request receipt' },
     ],
     quietState: 'profile-off', taskState: 'profile-mixed',
-    settings: ['shape.level', 'ai.answers', 'ai.acts', 'ai.project'],
+    settings: ['ai.answers', 'ai.acts', 'ai.project'],
     mount(ctx) {
       const m = { open: null };
       const draw = () => refocus(ctx, () => {
         const s = ctx.state;
-        if (s === 'minimal' || s === 'standard') webPage(ctx);
-        else if (s === 'project' || s === 'project-locked') renderProjectShape(ctx);
+        if (s === 'project' || s === 'project-locked') renderProjectShape(ctx);
         else renderProfileShape(ctx, { open: m.open, withReceipt: s === 'receipt' });
       });
       ctx.root.addEventListener('toggle', e => { const d = e.target; if (!d.matches('details.ar-feats')) return; const g = d.dataset.group; if (d.open && m.open !== g) { m.open = g; draw(); } else if (!d.open && m.open === g) { m.open = null; draw(); } }, { capture: true, signal: ctx.signal });
@@ -433,14 +434,12 @@
         const on = ctx.settings.explain(fid, { scope: 'profile' }).value;
         return ctx.settings.set(fid, !on, { scope: 'profile', toast: `${on ? 'Off' : 'On'} for ${who}` });
       }, { signal: ctx.signal });
-      for (const id of ['shape.level', 'ai.answers', 'ai.acts', 'ai.project', ...Object.values(FEATURES).flat().map(([f]) => `ai.feature.${f}`)]) ctx.settings.on(id, draw);
+      for (const id of ['ai.answers', 'ai.acts', 'ai.project', ...Object.values(FEATURES).flat().map(([f]) => `ai.feature.${f}`)]) ctx.settings.on(id, draw);
       return {
         setState(s) {
           for (const [id, scope] of touched.splice(0)) ctx.settings.reset(id, { scope });
           m.open = s === 'profile-mixed' ? 'acts' : null;
           if (s === 'project' || s === 'project-locked') { if (!ctx.project) ctx.shell.spaces.activate('studio-halden'); }
-          if (s === 'minimal') put('shape.level', 'minimal', 'profile');
-          if (s === 'standard') put('shape.level', 'standard', 'profile');
           if (s === 'profile-answers') put('ai.acts', false, 'profile');
           if (s === 'profile-mixed') put('ai.feature.scheduled', false, 'profile');
           if (s === 'project') put('ai.feature.threads', false, 'project');

@@ -6,9 +6,9 @@
 (() => {
   const O = OpusSwitch;
   const STATES = [
-    { id: 'quiet', label: 'Quiet · closed' }, { id: 'open', label: 'Open · previous first' },
+    { id: 'quiet', label: 'Quiet · closed' }, { id: 'open', label: 'Open · this Project first' },
     { id: 'filter-cross', label: 'Typing “lis” · door to Personal' }, { id: 'gen', label: 'Two spaces called General' },
-    { id: 'after-same', label: 'After Halden → Async runtime' }, { id: 'after-cross', label: 'After Halden → Lisbon (direct, silent)' },
+    { id: 'after-same', label: 'After KYC flow → Sync engine' }, { id: 'after-cross', label: 'After KYC flow → House hunt (direct, silent)' },
     { id: 'resolver', label: 'Resolver route · announced + undo' }, { id: 'first-space', label: 'First space · choose a Profile' },
     { id: 'missing', label: 'Archived Project' }, { id: 'runtime-down', label: 'Runtime unavailable' },
   ];
@@ -26,7 +26,8 @@
       ctx.root.innerHTML = '<div class="e-line-host"></div><div class="e-band-host"></div>';
       const band = ctx.root.querySelector('.e-band-host');
       const close = () => { L.close(); ctx.close(); };
-      const L = O.line(ctx, ctx.root.querySelector('.e-line-host'), { done: () => ctx.close(), plainRows: true });
+      // The first row opens the current Project's own page, Project Home (ux3 FA1; D1 keeps this one switcher on the title).
+      const L = O.line(ctx, ctx.root.querySelector('.e-line-host'), { done: () => ctx.close(), plainRows: true, openProject: () => ctx.go('03-home', { state: 'reentry' }) });
       const H = O.hold({ show: () => L.open({ held: true }), step: d => L.step(d), commit: () => L.commit(), previous: () => L.go(O.previous(ctx)) });
       let holdUsed = false;
       ctx.root.addEventListener('click', e => { const b = e.target.closest('[data-act^="route-"]'); if (b) O.routeBandAct(ctx, b.dataset.act); }, { signal: ctx.signal });

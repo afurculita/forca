@@ -44,9 +44,9 @@
   function door(ctx) {
     return `<div class="rw-door"><span class="rw-mark">${mark('personal', 40)}${icon('lock', 16)}</span>
       <h1>Personal Profile is locked</h1>
-      <p>Lisbon move’s ${views(ctx, 'personal-lisbon').length} Views wait behind it, as you left them. They open only on Personal, never on another Profile.</p>
+      <p>House hunt’s ${views(ctx, 'personal-lisbon').length} Views wait behind it, as you left them. They open only on Personal, never on another Profile.</p>
       <ul>${views(ctx, 'personal-lisbon').map(v => `<li>${fav(v.site)}<span data-heft="content">${esc(v.title)}</span></li>`).join('')}</ul>
-      <p class="rw-go"><button type="button" class="dk-btn dk-primary" data-act="open-personal">Open with Touch ID ${kbd('↵')}</button><button type="button" class="dk-btn" data-act="back-halden">Back to Halden onboarding ${kbd(key(ctx, 'studio-halden'))}</button></p></div>`;
+      <p class="rw-go"><button type="button" class="dk-btn dk-primary" data-act="open-personal">Open with Touch ID ${kbd('↵')}</button><button type="button" class="dk-btn" data-act="back-halden">Back to KYC flow ${kbd(key(ctx, 'studio-halden'))}</button></p></div>`;
   }
   function wsPage(ctx, m) {
     const ws = workingSet(ctx);
@@ -57,20 +57,20 @@
     const place = ['This window', 'New window', 'Split'][m.place];
     const tiles = here.map(([r, i]) => `<li${r.kind === 'thread' ? ' data-ai-feature="threads"' : ''}><button type="button" role="checkbox" class="rw-tile" aria-checked="${!m.drop.has(i)}" data-keep="${i}">${fav(r.site)}<span class="rw-tt" data-heft="content">${esc(r.title)}</span>${r.kind === 'thread' ? `<span data-text="meta">New Thread tab</span>` : ''}</button></li>`).join('');
     return `<div class="rw-page"><p class="rw-plate">${plate('studio-halden')}<span data-text="meta">Nothing open in this space yet</span></p>
-      <h1>Pick up <span data-heft="content">Halden onboarding redesign</span></h1>
+      <h1>Pick up <span data-heft="content">Onboarding redesign</span></h1>
       <p class="rw-lede">Its Working Set has ${ws.length} saved Resources. Each opens as a new View and loads when you open it.</p>
       <ul class="rw-shelf" data-choice-set aria-label="Captured in this space">${tiles}</ul>
       <h2>Captured under Halden (client)</h2>
       <p class="rw-x">${fav(conf.site)}<span class="rw-t"><b data-heft="content">${esc(conf.title)}</b> opens here in Studio, signed out.</span></p>
-      <p class="rw-x">${fav(jira.site)}<span class="rw-t"><b data-heft="content">${esc(jira.title)}</b> cannot open in Studio: Halden Bank IT keeps Jira on the Halden (client) Profile. ${verdicts('blocked by policy', 'allowed')}</span><button type="button" class="dk-btn dk-quiet" data-act="sso">Open in Halden SSO</button></p>
+      <p class="rw-x">${fav(jira.site)}<span class="rw-t"><b data-heft="content">${esc(jira.title)}</b> cannot open in Studio: Halden Bank IT keeps Jira on the Halden (client) Profile. ${verdicts('blocked by policy', 'allowed')}</span><button type="button" class="dk-btn dk-quiet" data-act="sso">Open in Compliance</button></p>
       <p class="rw-go"><button type="button" class="dk-btn dk-primary" data-act="open">Open ${can} here ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="place" aria-haspopup="menu" aria-label="Where it opens: ${place}">${place} ${icon('chevron', 14)}</button>${m.running ? `<span role="status">Opening <b class="dn-num">${m.done} of ${can}</b></span>` : ''}</p></div>`;
   }
   function partial(ctx) {
     const ws = workingSet(ctx);
     const fails = ws.filter(r => ['404', 'thread', 'policy'].includes(r.result));
     const line = { 404: 'onfido.com answered 404: the page moved.', thread: 'claude.ai did not answer. The Thread and its 18 messages are safe.', policy: 'Halden Bank IT keeps Jira on the Halden (client) Profile.' };
-    return `<section class="rw-card" aria-label="Restore result"><h2><span class="dn-num">${ws.length - fails.length} of ${ws.length}</span> back in Halden onboarding</h2>
-      <ul>${fails.map(r => `<li${r.result === 'thread' ? ' data-ai-feature="threads"' : ''}>${icon(r.result === 'thread' ? 'thread' : 'warning', 15)}<span class="rw-t"><b data-heft="content">${esc(r.title)}</b><span>${line[r.result]}</span>${r.result === 'policy' ? verdicts('blocked', 'allowed') : ''}</span><button type="button" class="dk-btn dk-quiet" data-act="${r.result === 'policy' ? 'sso' : 'retry-one'}">${r.result === 'policy' ? 'Open in Halden SSO' : 'Retry'}</button></li>`).join('')}</ul>
+    return `<section class="rw-card" aria-label="Restore result"><h2><span class="dn-num">${ws.length - fails.length} of ${ws.length}</span> back in KYC flow</h2>
+      <ul>${fails.map(r => `<li${r.result === 'thread' ? ' data-ai-feature="threads"' : ''}>${icon(r.result === 'thread' ? 'thread' : 'warning', 15)}<span class="rw-t"><b data-heft="content">${esc(r.title)}</b><span>${line[r.result]}</span>${r.result === 'policy' ? verdicts('blocked', 'allowed') : ''}</span><button type="button" class="dk-btn dk-quiet" data-act="${r.result === 'policy' ? 'sso' : 'retry-one'}">${r.result === 'policy' ? 'Open in Compliance' : 'Retry'}</button></li>`).join('')}</ul>
       <p data-text="meta">Opened signed out: HAL-212 and the compliance notes.</p>
       <p class="rw-go"><button type="button" class="dk-btn dk-primary" data-act="done">Done</button></p></section>`;
   }
@@ -79,7 +79,7 @@
     const r = ctx.root;
     const s = m.mode;
     if (s === 'linear') {
-      r.innerHTML = `<div class="rw-view"><p class="rw-note" role="status">${icon('info', 16)}<span><b>Sign in again.</b> Linear signed you out while Dunton was closed. You are in Halden onboarding on the Studio Profile. Dunton never signs in for you.</span><button type="button" class="dk-btn" data-act="ok">OK</button></p></div>`;
+      r.innerHTML = `<div class="rw-view"><p class="rw-note" role="status">${icon('info', 16)}<span><b>Sign in again.</b> Linear signed you out while Dunton was closed. You are in KYC flow on the Studio Profile. Dunton never signs in for you.</span><button type="button" class="dk-btn" data-act="ok">OK</button></p></div>`;
       r.firstChild.append(ctx.contentRegion('web-page', { site: 'linear', title: 'HAL-212 Step-up auth with passkeys', url: 'linear.app/tessellate/issue/HAL-212' }));
     } else if (s === 'locked') r.innerHTML = door(ctx);
     else if (s === 'ws') r.innerHTML = wsPage(ctx, m);
@@ -103,7 +103,7 @@
         { at, label: 'Waiting', onPick: it => { if (it.sid) return ctx.shell.spaces.activate(it.sid); const t = ctx.shell.tabs.list().find(x => x.title === it.title); if (t) ctx.shell.tabs.activate(t.id); } }));
       const run = () => {
         const total = workingSet(ctx).filter((r, i) => r.result !== 'policy' && !m.drop.has(i)).length;
-        m.running = true; m.done = 0; draw(); ctx.announce(`Opening ${total} Views into Halden onboarding.`);
+        m.running = true; m.done = 0; draw(); ctx.announce(`Opening ${total} Views into KYC flow.`);
         const step = () => { if (!m.running) return; if (m.done >= total) return go('partial'); m.done++; draw(); m.timer = setTimeout(step, 160); };
         m.timer = setTimeout(step, 120);
       };
@@ -123,14 +123,14 @@
           const sid = m.entered; m.waiting.add(sid); m.entered = null; m.here = 'studio-halden'; ctx.shell.spaces.activate('studio-halden');
           return ctx.toast(`${spaceName(ctx, sid)} waits again`, { undo: () => ctx.shell.spaces.activate(sid) });
         }
-        if (act === 'open-personal') { ctx.toast('Personal is open. Lisbon move is back as you left it'); m.waiting.delete('personal-lisbon'); return go('launch'); }
+        if (act === 'open-personal') { ctx.toast('Personal is open. House hunt is back as you left it'); m.waiting.delete('personal-lisbon'); return go('launch'); }
         if (act === 'back-halden') { ctx.shell.spaces.activate('studio-halden'); return go('launch'); }
         if (act === 'retry') return ctx.toast('The Runtime is still not answering. Your spaces are fine');
         if (act === 'ok' || act === 'done') return ctx.go('02-frame', { state: 'rest' });
         if (act === 'home') return ctx.go('03-home', {});
         if (act === 'place') return (m.menu = ctx.openMenu(['This window', 'New window', 'Split'].map((label, i) => ({ label, role: 'menuitemradio', checked: m.place === i, i })), { at: b, label: 'Where it opens', onPick: it => { m.place = it.i; draw(); } }));
         if (act === 'open') return run();
-        if (act === 'sso') return ctx.toast('Opening in Halden SSO, on the Halden (client) Profile');
+        if (act === 'sso') return ctx.toast('Opening in Compliance, on the Halden (client) Profile');
         if (act === 'retry-one') return ctx.toast('Retrying. The rest stay as they are');
       }, { signal: ctx.signal });
       ctx.settings.on('launch', draw);

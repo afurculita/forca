@@ -107,20 +107,8 @@
       if (m.note?.leaves) later(m.note.leaves, () => { m.note = null; draw(); });
       focusAfter();
     }
-    // 34 hangs from the Browser menu, where Closed Glances lives; with no menu in sight it stays centred on the page.
-    function placeArch() {
-      const box = ctx.root.querySelector('.gl-arch'), el = box && ctx.shell.anchor('menu');
-      if (!el) return;
-      const w = ctx.windowSize, root = ctx.root.getBoundingClientRect(), scale = root.width ? root.width / w.width : 1, r = el.getBoundingClientRect?.();
-      const a = r ? { left: (r.left - root.left) / scale, top: (r.top - root.top) / scale, right: (r.right - root.left) / scale, bottom: (r.bottom - root.top) / scale }
-        : { left: el.x, top: el.y, right: el.x + el.width, bottom: el.y + el.height };
-      if (!(a.right > a.left)) return;
-      const bw = box.offsetWidth, side = a.right < w.width * 0.35; // Sidebar: the menu sits at the left, so open to its right
-      const left = Math.max(12, Math.min(side ? a.right + 8 : a.right - bw, w.width - bw - 12)), top = side ? a.top : a.bottom + 6;
-      box.classList.remove('dk-on-page');
-      Object.assign(box.style, { position: 'absolute', left: `${left}px`, top: `${top}px`, maxHeight: `${Math.max(200, Math.min(520, w.height - top - 16))}px` });
-    }
-    if (kind === V.archive) ctx.shell.address.onMove(placeArch);
+    // 34 is a sheet: centred over the page card, the one width (D4); the frame keeps it placed.
+    function placeArch() { const box = ctx.root.querySelector('.gl-arch'); if (box) { box.classList.remove('dk-on-page'); ctx.shell.place(box, { sheet: true }); } }
     function focusAfter() {
       const r = ctx.root;
       const inp = r.querySelector('.gl-addr-in'); if (inp) { inp.focus(); inp.select(); return; }

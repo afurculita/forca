@@ -1,15 +1,15 @@
 // Reach paths for the Glance cluster, Opus (d). Format: core/API.md § 13. Every control sits on the Glance itself
-// (the bar, its note line) or in the Closed Glances panel; nothing is in the frame's chrome.
+// (the bar's chevron, the route bubble, the receipt) or in the Closed Glances panel; nothing is in the frame's chrome.
 (() => {
 const GLANCE_D_UNDO = [{ click: 'role=button[name="Undo"]' }];
 Dunton.paths('35-glance-overflow', 'd', {
   'glance.limit': [
     { id: 'repeated', state: 'cap-reached-repeatedly', frame: 'any', primaryMoment: true, doing: 'It keeps closing my Glances',
-      surface: 'overlay', entry: 'the note line under the Glance bar', path: [{ click: 'role=radio[name="Glance limit: 10"]' }],
-      keys: [{ tabTo: 'role=radio[name="Glance limit: 5"]' }, 'ArrowRight'], expect: { value: '10', scope: 'space' }, undo: GLANCE_D_UNDO },
+      surface: 'overlay', entry: 'Change limit on the receipt (the bottom pill)', path: [{ click: 'role=button[name="Change limit"]' }, { click: 'role=menuitemradio[name="10"]' }],
+      keys: [{ tabTo: 'role=button[name="Change limit"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: '10', scope: 'space' }, undo: GLANCE_D_UNDO },
     { id: 'evicted', state: 'overflow-safe-eviction', frame: 'any', doing: 'I want more Glances open at once',
-      surface: 'overlay', entry: 'Change limit in the eviction note', path: [{ click: 'role=button[name="Change limit"]' }, { click: 'role=radio[name="Glance limit: 10"]' }],
-      keys: [{ tabTo: 'role=button[name="Change limit"]' }, 'Enter', 'ArrowRight'], expect: { value: '10', scope: 'space' }, undo: GLANCE_D_UNDO },
+      surface: 'overlay', entry: 'Change limit on the receipt (the bottom pill)', path: [{ click: 'role=button[name="Change limit"]' }, { click: 'role=menuitemradio[name="10"]' }],
+      keys: [{ tabTo: 'role=button[name="Change limit"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: '10', scope: 'space' }, undo: GLANCE_D_UNDO },
   ],
 });
 Dunton.paths('34-glance-archive', 'd', {
@@ -28,16 +28,16 @@ Dunton.paths('34-glance-archive', 'd', {
 Dunton.paths('30-window-glance', 'd', {
   'links.externalSpace': [
     { id: 'why-here', state: 'route-explained-when-needed', frame: 'any', primaryMoment: true, doing: 'Slack links should open in Studio, not Personal',
-      surface: 'overlay', entry: 'the Profile and space on the Glance bar',
-      path: [{ click: 'role=button[name="Opened in Personal · General. How links open: change where and how links from other apps open"]' }, { click: 'role=menuitemradio[name="Open links in General · Studio"]' }],
-      keys: [{ tabTo: 'role=button[name="Opened in Personal · General. How links open: change where and how links from other apps open"]' }, 'Enter', 'ArrowDown', 'Enter'],
+      surface: 'overlay', entry: 'Change, in the route bubble under the Profile · space chip',
+      path: [{ click: 'role=button[name="Change where links from other apps open"]' }, { click: 'role=menuitemradio[name="Open links in Studio · General"]' }],
+      keys: [{ tabTo: 'role=button[name="Change where links from other apps open"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'],
       expect: { value: 'studio-general', scope: 'browser' }, undo: GLANCE_D_UNDO },
   ],
   'links.external': [
     { id: 'as-tabs', state: 'opened', frame: 'any', doing: 'I want links from other apps as normal tabs',
-      surface: 'overlay', entry: 'the Profile and space on the Glance bar',
-      path: [{ click: 'role=button[name="Opened in Personal · General. How links open: change where and how links from other apps open"]' }, { click: 'role=menuitemradio[name="Open links from other apps as tabs"]' }],
-      keys: [{ tabTo: 'role=button[name="Opened in Personal · General. How links open: change where and how links from other apps open"]' }, 'Enter', 'End', 'Enter'],
+      surface: 'overlay', entry: 'the chevron after Open as tab on the Glance bar',
+      path: [{ click: 'role=button[name="More ways to open"]' }, { click: 'role=menuitemradio[name="Open links from other apps as tabs"]' }],
+      keys: [{ tabTo: 'role=button[name="More ways to open"]' }, 'Enter', 'End', 'Enter'],
       expect: { value: 'tab', scope: 'browser' }, undo: GLANCE_D_UNDO },
   ],
 });

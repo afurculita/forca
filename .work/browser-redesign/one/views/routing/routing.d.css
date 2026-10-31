@@ -9,53 +9,33 @@
   display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0;
 }
 
-/* W1 · the note under the site button */
-:is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-note {
-  position: absolute; z-index: 24; box-sizing: border-box; padding: 10px 12px 10px 14px; border: 1px solid var(--rd-line); border-radius: 10px;
-  background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); font: 400 14px/20px var(--dn-font-ui);
-  transform-origin: var(--ax, 24px) -8px; transition: transform 200ms var(--ease-exit, ease), opacity 200ms ease;
-}
-:is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-note::before {
-  content: ''; position: absolute; width: 12px; height: 12px; background: var(--popover); border: 1px solid var(--rd-line); border-right: 0; border-bottom: 0;
-  top: -7px; left: var(--ax, 24px); transform: rotate(45deg);
-}
-:is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-note[data-side='left']::before { top: 18px; left: -7px; transform: rotate(-45deg); }
+/* W1 · the route note: a kit popover, placed by the frame under the Profile · space caption (D4) */
+:is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-note { z-index: 24; transition: transform 200ms var(--ease-exit, ease), opacity 200ms ease; transform-origin: 24px -8px; }
+:is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-note .dk-popover { padding: 12px 14px; }
+:is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-note .dk-popover .dk-btn-pair { margin-top: 8px; }
 :is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-note.rd-fold { transform: scale(0.2); opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   :is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-note.rd-fold { transform: none; }
 }
-:is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-block + .rd-block { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rd-line); }
 :is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-l1 { margin: 0; font-weight: 500; }
 :is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-l2 { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--rd-soft); }
-:is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-block { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
-:is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-words { flex: 1 1 220px; min-width: 0; }
-:is([data-view='20-routeplan'], [data-view='23-route-announce'])[data-variant='d'] .rd-block .rd-acts { margin: 6px 0; flex: none; }
 
-/* W3 · a Glance window, over the other app (or in the window after a question) */
+/* W3 · a Glance for a link from another app: the kit bar, the page, one bubble under the Profile · space chip. Centred over the page card. */
 :is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-glance {
   position: absolute; z-index: 24; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
-  border: 1px solid var(--rd-line); border-radius: 12px; background: var(--card); color: var(--card-foreground); box-shadow: var(--shadow-lg);
+  border-radius: 14px; background: var(--card); color: var(--card-foreground); box-shadow: var(--shadow-lg);
   font: 400 14px/20px var(--dn-font-ui);
 }
-:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-card { padding: 16px; }
-:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-gbar {
-  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 6px 4px 12px;
-}
-:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-gurl {
-  flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--rd-soft);
-}
-:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-route {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 32px; margin: 0; padding: 4px 12px;
-  border: 0; border-top: 1px solid var(--rd-line); background: none; color: var(--rd-ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
-}
-:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-route:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
-:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-route-still { cursor: default; }
-:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-tail { color: var(--rd-soft); }
-:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] :is(.rd-cue, .rd-guest, .rd-done) {
-  margin: 0; padding: 8px 12px 10px; border-top: 1px solid var(--rd-line); font-size: 13px; line-height: 18px;
-}
-:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-cue p { margin: 0; }
-:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-gpage { flex: 1; min-height: 0; overflow: hidden; border-top: 1px solid var(--rd-line); }
+:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-glance .dk-glance-head { flex: none; padding: 6px 6px 6px 14px; }
+/* Where this link opened: one quiet line under the bar, on the Glance's own surface (never over its page title). */
+:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-origin { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; flex: none; margin: 0; padding: 0 8px 6px 14px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-origin > span { min-width: 0; }
+:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-origin .dk-btn-pair { margin-left: auto; gap: 4px; }
+:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-origin .dk-btn { height: 26px; }
+:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-glance .dk-glance-head .dk-btn[data-act='promote'] { margin-left: auto; font-weight: 500; }
+:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-guest-chip { flex: none; font-size: 13px; color: var(--rd-soft); }
+:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-card { overflow: visible; border-radius: var(--dn-r-card); box-shadow: none; background: none; }
+:is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-gpage { flex: 1; min-height: 0; overflow: hidden; }
 :is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-gpage > * { height: 100%; overflow: auto; }
 
 /* W2 · the question (inside the frame's dialog box) */
@@ -68,10 +48,13 @@
 :is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-line { font-size: 13px; color: var(--rd-soft); }
 :is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-cands { display: grid; gap: 2px; margin: 4px 0 8px; }
 :is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-cand {
-  display: grid; gap: 0; justify-items: start; width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 8px;
   background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-:is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-cand:hover { border-color: var(--rd-line); }
+:is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-cand-main { display: grid; gap: 0; justify-items: start; min-width: 0; }
+:is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-open { flex: none; font-size: 16px; color: var(--rd-soft); }
+:is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-cand:hover, :is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-cand:focus-visible { background: var(--muted); }
+:is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-cand:hover .rd-open { color: var(--rd-ink); }
 :is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-cand:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
 :is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-cand[aria-disabled='true'] { cursor: not-allowed; opacity: 0.62; }
 :is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'])[data-variant='d'] .rd-why { padding-left: 22px; font-size: 13px; line-height: 18px; color: var(--rd-soft); }
@@ -110,17 +93,16 @@
 [data-view='24-route-rules'][data-variant='d'] .rd-row.rd-hit { outline: 2px solid var(--ring); outline-offset: -2px; }
 [data-view='24-route-rules'][data-variant='d'] .rd-meta { font-size: 12px; color: var(--rd-soft); }
 [data-view='24-route-rules'][data-variant='d'] .rd-fields { display: grid; gap: 12px; margin: 16px 0; }
-[data-view='24-route-rules'][data-variant='d'] .rd-fields label { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; }
-[data-view='24-route-rules'][data-variant='d'] .rd-fields select { height: 34px; max-width: 100%; border: 1px solid var(--input); border-radius: var(--dn-r-control, 8px); background: var(--background); color: inherit; font: inherit; }
+[data-view='24-route-rules'][data-variant='d'] .rd-field { display: grid; grid-template-columns: 96px auto; align-items: center; justify-content: start; gap: 12px; }
+[data-view='24-route-rules'][data-variant='d'] .rd-field .dk-btn { gap: 4px; }
 [data-view='24-route-rules'][data-variant='d'] .rd-prov { margin: 0 0 12px; font-size: 12px; color: var(--rd-soft); }
 @container dn-slot (max-width: 640px) {
   [data-view='24-route-rules'][data-variant='d'] .rd-page { padding: 20px 16px 32px; }
-  [data-view='24-route-rules'][data-variant='d'] .rd-fields label { grid-template-columns: 1fr; gap: 4px; }
+  [data-view='24-route-rules'][data-variant='d'] .rd-field { grid-template-columns: 1fr; gap: 4px; }
 }
+:is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'], [data-view='24-route-rules'])[data-variant='d'] .rd-sheet .dk-btn-pair { margin-top: 8px; }
 /* The frame's dialog box is an inline-size container, so it cannot size to its content: the question sets its width. */
 :is([data-view='20-routeplan'], [data-view='21-route-conflict'], [data-view='22-external-link'], [data-view='24-route-rules'])[data-variant='d'][data-surface='dialog'] { width: 380px; }
 
-/* 22 · the cue's remember control sits in the button row; the Glance itself takes focus on arrival (no ring) */
-[data-view='22-external-link'][data-variant='d'] .rd-cue .rd-acts { align-items: center; }
-[data-view='22-external-link'][data-variant='d'] .rd-cue .rd-always { display: inline-block; padding-left: 0; text-indent: 0; }
+/* 22 · the Glance itself takes focus on arrival (no ring) */
 :is([data-view='20-routeplan'], [data-view='22-external-link'], [data-view='23-route-announce'])[data-variant='d'] .rd-glance:focus { outline: none; }

@@ -2,9 +2,9 @@
 // Duration and "remember" are not settings (ADR-0033): the Run asks, the person narrows, every time.
 Dunton.paths('52-lease-audit', 'a', {
   'ai.acts': [{ id: 'audit-menu', state: 'none', frame: 'any', primaryMoment: true, config: 'heaviest', doing: 'I want nothing to run on its own',
-    surface: 'page', entry: 'Runs menu at the top of the access page',
-    path: [{ click: 'role=button[name="Runs menu"]' }, { click: 'role=menuitem[name="Turn off Runs for Halden onboarding redesign"]' }],
-    keys: ['F6', 'F6', 'F6', { tabTo: 'role=button[name="Runs menu"]' }, 'Enter', 'Enter'],
+    surface: 'page', entry: 'the Runs section at the end of the access page: Turn off Runs',
+    path: [{ click: 'role=button[name="Turn off Runs"]' }, { click: 'role=menuitem[name="Turn off Runs for Onboarding redesign"]' }],
+    keys: ['F6', 'F6', 'F6', { tabTo: 'role=button[name="Turn off Runs"]' }, 'Enter', 'Enter'],
     expect: { value: false, scope: 'project' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
 });
 Dunton.paths('50-run-context', 'a', {

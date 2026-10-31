@@ -10,7 +10,8 @@
   const esc = K.esc;
   const VIEWS = ['50-run-context', '51-lease-grant', '52-lease-audit', '53-brokered-actions'];
   const END_KEYS = ['Control+Alt+Period', 'Alt+Meta+Period'];
-  const PANEL = 'What Runs can use';
+  // The side panel's title says what it holds (OA4): 53 is one Run's log; 52 is the access page's short form.
+  const PANEL = { '50-run-context': 'What this Run can use', '52-lease-audit': 'Access you gave Runs', '53-brokered-actions': 'What this Run did' };
 
   // What the bar shows. The mounted view sets it; the lease-bar hook reads it (hooks have no ctx).
   const bar = { owner: null, spec: null, act: null, pending: null };
@@ -25,7 +26,7 @@
   const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
   const at = (t, add = 0) => { const [h, m] = t.split(':').map(Number); const x = h * 60 + m + add; return `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
   const nowOf = ctx => ctx.clock.iso.slice(11, 16);
-  // `read` and `send` follow Run access: may send (default) or read-only. The log of past sends always shows the sending grant.
+  // `read` and `send` follow Run access: read-only (the default, Dunton.RUN_ACCESS_DEFAULT, "Read and fill only") or may send. The log of past sends always shows the sending grant.
   const G = ctx => { const D = ctx.data, mine = ctx.runAccess === 'read-only' ? D.accessExamples.readOnly : D.accessExamples.withSending; return { read: mine, fill: D.lease, send: mine, lisbon: D.accessExamples.lisbon }; };
   const glyph = (ended = false) => `<span class="rld-glyph${ended ? ' is-ended' : ''}" aria-hidden="true"></span>`;
   const chev = K.icon('chevron', 14);
@@ -57,22 +58,24 @@
     const D = info.data;
     const s = bar.spec ?? (bar.owner ? null : { mode: 'now', grant: D.lease });
     if (!s) return '';
+    // One Run signal on the page card: this bar, one plain tint inside the card's top edge (OA5, FD6). It always holds
+    // End access, and during a countdown also Don't send, so both work from every tab.
     const btn = (act, label, extra = '') => `<button type="button" class="dk-btn rld-bar-btn" data-rld="${act}"${extra}>${esc(label)}</button>`;
     if (s.mode === 'two') {
       const say = `2 Runs can use your tabs: ${K.plate(s.grants[0].space)} and ${K.plate(s.grants[1].space)}`;
-      return `<div class="rld-bar" role="region" aria-label="Run access" data-ai-feature="runs">${glyph()}<button type="button" class="rld-bar-say" data-rld="open">${say}</button>${btn('end', 'End all access', ' data-end')}</div>`;
+      return `<div class="rld-bar" role="region" aria-label="Run access" data-ai-feature="runs"><button type="button" class="rld-bar-say" data-rld="open">${say}</button>${btn('end', 'End all access', ' data-end')}</div>`;
     }
     const g = s.grant;
     const who = `<b>Run</b> ${runName(D, g.run)}`;
     let say, acts = '';
-    if (s.mode === 'about') { // the countdown bar names the tab first and offers one thing: Don't send
-      return `<div class="rld-bar" role="region" aria-label="Run access" data-ai-feature="runs">${glyph()}<span class="rld-bar-say" role="status">${c(s.target)}: ${who} will send the form in 10 seconds</span>${btn('dont-send', 'Don’t send')}</div>`;
+    if (s.mode === 'about') { // the countdown names the task first, then the tab: Don't send, and End access beside it
+      return `<div class="rld-bar" role="region" aria-label="Run access" data-ai-feature="runs"><span class="rld-bar-say" role="status">${who} will send the form on ${c(s.target)} in 10 seconds</span>${btn('dont-send', 'Don’t send')}${btn('end', 'End access', ' data-end')}</div>`;
     }
     else if (s.mode === 'just') { say = `${who} downloaded ${c(s.file)} to ${esc(profileOfSpace(D, g.space)?.name ?? '')}’s downloads`; acts = btn('show-file', 'Show file'); }
     else if (s.mode === 'upload') { say = `${who} wants to upload ${c(s.file)} to ${c(s.target)}`; acts = btn('upload-yes', 'Upload this file') + btn('upload-no', 'Don’t upload'); }
     else say = `${who} can ${esc(lower(g.scope))} ${where(g)}, until ${c(g.expires)}`;
     const sayEl = s.mode === 'now' ? `<button type="button" class="rld-bar-say" data-rld="open">${say}</button>` : `<span class="rld-bar-say" role="status">${say}</span>`;
-    return `<div class="rld-bar" role="region" aria-label="Run access" data-ai-feature="runs">${glyph()}${sayEl}${acts}${btn('end', 'End access', ' data-end')}</div>`;
+    return `<div class="rld-bar" role="region" aria-label="Run access" data-ai-feature="runs">${sayEl}${acts}${btn('end', 'End access', ' data-end')}</div>`;
   }
   function barClick(el, info) {
     const act = el.dataset.rld;
@@ -86,24 +89,19 @@
   }
 
   // ── the Run panel parts ──
-  function row(D, a, extra = {}) {
-    const verb = { opened: 'Opened', filled: 'Filled', sent: 'Sent', downloaded: 'Downloaded', uploaded: 'Uploaded', refused: 'Refused', 'not-sent': 'Not sent', 'about': 'About to send', 'asks': 'Wants to upload' }[a.kind];
-    const fields = a.fields?.length ? `<span class="rld-why">${a.fields.map(c).join(', ')}</span>` : '';
-    const tab = `<button type="button" class="rld-jump" data-act="jump" data-tab="${esc(a.target ?? '')}">${c(a.target)}</button>`; // a jump to the tab it acted in
-    const obj = {
-      opened: () => tab + (a.times?.length > 1 ? `, ${a.times.length} times` : ''),
-      filled: () => `${a.fields.length} fields on ${tab}${fields}`,
-      sent: () => `the form on ${tab}${fields}`,
-      downloaded: () => `${c(a.target)} <button type="button" class="dk-btn dk-quiet rld-mini" data-act="show-file">Show file</button>`,
-      uploaded: () => `${c(a.target)}<span class="rld-why">you said yes</span>`,
-      refused: () => `${a.what ?? `opening ${c(a.target)}`}<span class="rld-why">${a.why ?? 'Not one of the tabs you allowed. The Run was told.'}</span>`,
-      'not-sent': () => `the form on ${tab}<span class="rld-why">You stopped it at ${esc(a.at)}. The ${a.fields.length} fields it filled are still filled.</span>`,
-      about: () => `the form on ${tab}<span class="rld-why">in 10 seconds</span>`, // Don't send is the bar's, above the page it sends (fix round 3: one, not two)
-      asks: () => `${c(a.target)}<span class="rld-why">It waits for your yes in the bar above the page.</span>`,
-    }[a.kind]();
-    const strong = ['sent', 'downloaded', 'uploaded', 'about', 'asks', 'not-sent'].includes(a.kind);
-    const ic = { sent: 'sent', about: 'sent', 'not-sent': 'refused', downloaded: 'downloaded', uploaded: 'uploaded', asks: 'uploaded', refused: 'refused' }[a.kind];
-    return `<li class="rld-row${strong ? ' is-strong' : ''}${a.kind === 'refused' ? ' is-refused' : ''}"><span class="rld-verb">${mark(ic)}${verb}</span> <span class="rld-obj">${obj}</span><span class="rld-at" data-text="meta">${esc(a.times ? a.times[0] : a.at ?? '')}</span></li>`;
+  // One log row everywhere (OA4): the kit's time · verb · object · outcome, in plain words. Don't send and Show file
+  // live in the bar, so the log only reports.
+  function row(D, a) {
+    const verb = { opened: 'Opened', filled: 'Filled a form on', sent: 'Sent the form on', downloaded: 'Downloaded', uploaded: 'Uploaded', refused: 'Refused', 'not-sent': 'Did not send the form on', about: 'Will send the form on', asks: 'Wants to upload' }[a.kind];
+    const outcome = {
+      opened: a.times?.length > 1 ? `${a.times.length} times` : '',
+      filled: a.fields?.join(', '), sent: a.fields?.join(', '),
+      uploaded: 'you said yes',
+      refused: a.why ?? 'not a tab you allowed · the Run was told',
+      'not-sent': `you stopped it · the ${a.fields?.length ?? 0} fields stay filled`,
+      about: 'in 10 seconds', asks: 'waits for your yes',
+    }[a.kind] ?? '';
+    return K.logRow({ time: a.times ? a.times[0] : a.at ?? '', verb, object: a.what ?? a.target ?? '', outcome });
   }
   function didList(D, log, { top = [], tail = [], sum: withSum = true } = {}) {
     // Newest first. Navigations to one tab fold into one line; consequential actions always stand alone.
@@ -117,7 +115,7 @@
     const bits = [n('sent') && `sent ${n('sent') === 1 ? '1 form' : `${n('sent')} forms`}`, n('downloaded') && `downloaded ${n('downloaded') === 1 ? '1 file' : `${n('downloaded')} files`}`,
       n('uploaded') && `uploaded ${n('uploaded') === 1 ? '1 file' : `${n('uploaded')} files`}`].filter(Boolean);
     const sum = bits.length ? `It ${bits.length > 1 ? `${bits.slice(0, -1).join(', ')} and ${bits.at(-1)}` : bits[0]}.` : 'It hasn’t sent, downloaded or uploaded anything.';
-    return `<h4 class="rld-h4">What it did</h4>${withSum ? `<p class="rld-sum">${sum}</p>` : ''}<ul class="rld-log">${all.map(a => row(D, a)).join('')}</ul>`;
+    return `${withSum ? `<h4 class="rld-h4">What it did</h4><p class="rld-sum">${sum}</p>` : ''}<ol class="dk-log rld-log" aria-label="What this Run did">${all.map(a => row(D, a)).join('')}</ol>`;
   }
   const runHead = (D, runId) => `<h3 class="rld-h3"><button type="button" class="rld-run" data-act="open-run">${runName(D, runId)}</button></h3>`;
   // `brief` (53): the bar already says what the Run may do, and the frame names the Project, so the panel keeps only what it did.
@@ -127,7 +125,7 @@
     return `<section class="rld-sec">${runHead(D, g.run)}
       ${brief ? '' : `<p class="rld-say">${glyph()}${sayNow(D, g)}</p>`}
       ${g.tabs.length > 1 ? `<ul class="rld-targets">${g.tabs.map(t => `<li>${c(t)}</li>`).join('')}</ul>` : ''}
-      ${brief ? '' : `<p class="rld-meta" data-text="meta">${p && ctx.interfaceLevel !== 'minimal' ? `${c(p.name)} · ` : ''}you allowed it at ${c(g.granted)}</p>`}
+      ${brief ? '' : `<p class="rld-meta" data-text="meta">${p ? `${c(p.name)} · ` : ''}you allowed it at ${c(g.granted)}</p>`}
       ${end ? `<button type="button" class="dk-btn rld-end" data-act="end" data-grant="${esc(g.id)}" aria-label="End access for ${esc(label)}">End access</button>` : ''}
       ${note}${log ? didList(D, log, { top, tail, sum }) : ''}</section>`;
   }
@@ -154,9 +152,10 @@
   }
   function foot(ctx) {
     const ex = ctx.settings.explain('ai.acts');
-    return `<hr class="rld-hr"><p class="rld-foot" data-setting-entry="ai.acts"><span>Runs: ${esc(ex.text)}</span><button type="button" class="dk-btn dk-quiet" data-act="acts-off" data-setting="ai.acts" aria-haspopup="menu">Turn off Runs ${chev}</button></p>`;
+    return `<p class="rld-foot" data-setting-entry="ai.acts"><span>Runs: ${esc(ex.text)}</span><button type="button" class="dk-btn dk-quiet" data-act="acts-off" data-setting="ai.acts" aria-haspopup="menu">Turn off Runs ${chev}</button></p>`;
   }
-  const panel = (ctx, body, withFoot = true) => `<div class="rld rld-panel" data-ai-feature="runs"><h2 class="rld-h2" tabindex="-1">${PANEL}</h2>${body}${withFoot ? foot(ctx) : ''}</div>`;
+  // The kit's side panel: title · ✕ Close (FD9); Escape closes it too (the frame).
+  const panel = (ctx, body, withFoot = true) => `<div class="rld" data-ai-feature="runs">${K.panel({ id: 'rld-panel', title: PANEL[ctx.view.id] ?? PANEL['52-lease-audit'], body: `<div class="rld-panel">${body}${withFoot ? foot(ctx) : ''}</div>` })}</div>`;
   const NONE = '<p class="rld-quiet">No Run can use your tabs right now.</p>';
 
   // 50: a Run's own browser (no Profile, keeps nothing).
@@ -171,32 +170,33 @@
         ${outlived ? `<p class="rld-warn" role="status">${mark('warn')}Still open, but the Run ended at 15:09.</p>` : `<p class="rld-meta" data-text="meta">Opened 15:02 · browsing now · closes when the Run ends</p>`}
         <p class="rld-acts">${outlived ? '' : `<button type="button" class="dk-btn" data-act="${big ? 'look-back' : 'look'}">${big ? 'Back' : 'Look closer'}</button>`}<button type="button" class="dk-btn" data-act="close-browser">${outlived ? 'Close it now' : 'Close its browser'}</button></p>`;
     }
-    return `<section class="rld-sec">${runHead(D, runId)}${body}${refused ? `<ul class="rld-log">${row(D, refused)}</ul>` : ''}</section>`;
+    return `<section class="rld-sec">${runHead(D, runId)}${body}${refused ? `<ol class="dk-log rld-log" aria-label="What this Run did">${row(D, refused)}</ol>` : ''}</section>`;
   }
 
-  // ── 51: the grant dialog ──
+  // ── 51: the grant ask ──
+  // A notice under the tab it asks for (founder D4, OA6): it sits on that tab's row in the sidebar, never over the page.
+  // What the Run may do is two radio rows with a ✓ (the kit's accessPicker); Allow is the one primary, on the right.
   const MINS = [{ v: 'once', label: 'Once: ends when it’s done, at most 30 minutes' }, { v: 15, label: '15 minutes' }, { v: 30, label: '30 minutes' }];
   function dialogHTML(ctx, d) {
     const D = ctx.data, g = d.grant;
-    return `<div class="rld rld-dlg" data-ai-feature="runs">
-      <h2 class="rld-dlg-h" id="rld-dlg-h" tabindex="-1">${glyph()}A Run asks${d.fresh ? ' again' : ''} for ${g.tabs.length} of your tabs</h2>
+    return `<div class="rld rld-dlg dk-popover" role="group" aria-labelledby="rld-dlg-h" aria-describedby="rld-dlg-d" data-ai-feature="runs">
+      <h2 class="rld-dlg-h dk-head" id="rld-dlg-h" tabindex="-1">A Run asks${d.fresh ? ' again' : ''} for ${g.tabs.length === 1 ? 'this tab' : `${g.tabs.length} of your tabs`}</h2>
       <p class="rld-dlg-run">${runName(D, g.run)}</p>
       <div class="rld-terms" id="rld-dlg-d">
-        <span class="rld-t"></span><span class="rld-scope">${K.accessPicker(ctx.runAccess)}</span>
-        <span class="rld-t">on</span><span><button type="button" class="dk-btn rld-pick" data-act="pick-tabs" aria-haspopup="menu"><span data-fill="tabs"></span>${chev}</button><ul class="rld-targets" data-fill="list"></ul></span>
-        <span class="rld-t">for</span><span><button type="button" class="dk-btn rld-pick" data-act="pick-time" aria-haspopup="menu"><span data-fill="time"></span>${chev}</button></span>
+        ${K.accessPicker(ctx.runAccess)}
+        <p class="rld-t" data-text="meta">Which tabs</p><button type="button" class="dk-btn rld-pick" data-act="pick-tabs" aria-haspopup="menu" aria-label="Which tabs"><span data-fill="tabs"></span>${chev}</button>
+        <p class="rld-t" data-text="meta">How long</p><button type="button" class="dk-btn rld-pick" data-act="pick-time" aria-haspopup="menu" aria-label="How long"><span data-fill="time"></span>${chev}</button>
       </div>
-      <div class="rld-dlg-acts" data-choice-set><button type="button" class="dk-btn" data-act="deny">Don’t allow</button><button type="button" class="dk-btn rld-allow" data-act="allow" data-fill="allow"></button></div>
+      ${K.buttons({ secondary: { label: 'Don’t allow', act: 'deny' }, primary: { label: 'Allow', act: 'allow', attr: 'data-fill="allow"' } })}
     </div>`;
   }
   function paintDialog(ctx, d) {
     const q = k => ctx.root.querySelector(`[data-fill="${k}"]`);
     if (!q('tabs')) return;
-    q('tabs').textContent = tabsWord(d.tabs.length);
-    q('list').innerHTML = d.tabs.map(t => `<li>${c(t)}</li>`).join('');
+    q('tabs').innerHTML = d.tabs.length === 1 ? c(d.tabs[0]) : esc(tabsWord(d.tabs.length));
     q('time').textContent = d.mins === 'once' ? 'Once' : `${d.mins} minutes`;
-    q('allow').textContent = `Allow ${d.tabs.length < d.grant.tabs.length ? `${tabsWord(d.tabs.length)}, ` : ''}${d.mins === 'once' ? 'once' : `${d.mins} minutes`}`;
-    markAsked(ctx, d.tabs);
+    // The button reads "Allow" (the terms sit right above it, and the pair stays on one line in the sidebar); its name says the terms.
+    q('allow').setAttribute('aria-label', `Allow ${d.tabs.length < d.grant.tabs.length ? `${tabsWord(d.tabs.length)}, ` : ''}${d.mins === 'once' ? 'once' : `${d.mins} minutes`}`);
   }
   function markAsked(ctx, titles) {
     for (const t of ctx.shell.tabs.list()) {
@@ -214,10 +214,10 @@
         status: m.closed ? {} : { health: { words: 'A Run’s browser is still open', view: '50-run-context', state: 'created-active-destroyed' } } }),
       inspected: (ctx, m) => ({ html: panel(ctx, browserSec(ctx, m, { big: !m.small, closed: m.closed })) }),
       'terminated-by-the-person': (ctx, m) => ({ html: panel(ctx, browserSec(ctx, m, { closed: true })) }),
-      denied: ctx => ({ html: panel(ctx, `<section class="rld-sec">${runHead(ctx.data, 'r-412')}<ul class="rld-log">${row(ctx.data, { kind: 'refused', at: '15:03',
-        what: `a signed-in browser in ${K.plate('halden-sso')}`, why: 'Halden Bank IT doesn’t allow Runs in this Profile. The Run was told and won’t ask for more.' })}</ul></section>`) }),
+      denied: ctx => ({ html: panel(ctx, `<section class="rld-sec">${runHead(ctx.data, 'r-412')}<ol class="dk-log rld-log" aria-label="What this Run did">${row(ctx.data, { kind: 'refused', at: '15:03',
+        what: 'a signed-in browser in Halden (client)', why: 'Halden Bank IT doesn’t allow Runs in this Profile · the Run was told' })}</ol></section>`) }),
       'never-ambient': (ctx, m) => ({ html: panel(ctx, browserSec(ctx, m, { picture: false, refused: { kind: 'refused', at: '15:04', what: 'the tab you have open',
-        why: 'A Run must name the tabs it wants, and you must allow them.' } })) }),
+        why: 'a Run must name the tabs it wants, and you must allow them' } })) }),
     },
     '51-lease-grant': {
       requested: () => ({ dialog: { key: 'read', from: '15:05', tabs: null, mins: 30 } }),
@@ -245,12 +245,12 @@
     },
     '53-brokered-actions': {
       navigate: (ctx, m) => act(ctx, m, 'read', { foot: false }), // no Turn off Runs line while End access sits in the bar (fix round 3)
-      'form-fill': (ctx, m) => act(ctx, m, 'fill', { tail: [], top: [{ kind: 'refused', at: '15:08', what: `the password field on ${c('Pricing · Persona')}`, why: 'Runs never fill passwords.' }] }),
+      'form-fill': (ctx, m) => act(ctx, m, 'fill', { tail: [], top: [{ kind: 'refused', at: '15:08', what: 'the password field on Pricing · Persona', why: 'Runs never fill passwords' }] }),
       submit: (ctx, m) => act(ctx, m, 'send', { before: 'sent', top: [{ kind: 'about', at: '15:09', target: 'Pricing · Persona' }], bar: { mode: 'about', target: 'Pricing · Persona' }, foot: false }),
       download: (ctx, m) => act(ctx, m, 'send', { through: 'downloaded', bar: { mode: 'just', file: 'onfido-pricing-2026.pdf' } }),
       upload: (ctx, m) => act(ctx, m, 'send', { before: 'uploaded', top: [{ kind: 'asks', at: '15:11', target: 'Statement of work · Halden onboarding phase 2.pdf' }],
         bar: { mode: 'upload', file: 'Statement of work · Halden onboarding phase 2.pdf', target: 'Pricing · Persona' } }),
-      refused: (ctx, m) => act(ctx, m, 'read', { top: [{ kind: 'refused', at: '15:08', what: `filling the form on ${c('Pricing · Persona')}`, why: 'You allowed reading pages only. The Run was told.' },
+      refused: (ctx, m) => act(ctx, m, 'read', { top: [{ kind: 'refused', at: '15:08', what: 'filling the form on Pricing · Persona', why: 'you allowed reading pages only · the Run was told' },
         { kind: 'refused', at: '15:12', target: 'Inbox (12) · ilinca@tessellate.studio' }] }),
       interrupted: (ctx, m) => act(ctx, m, 'send', { before: 'sent', top: [{ kind: 'not-sent', at: '15:09', target: 'Pricing · Persona', fields: ['Company', 'Monthly volume'] }] }),
     },
@@ -263,11 +263,11 @@
   function act(ctx, m, key, o) {
     const g = G(ctx)[key];
     if (m.stopped && o.bar?.mode === 'about') o = { ...o, bar: null, top: [{ kind: 'not-sent', at: '15:09', target: 'Pricing · Persona', fields: ['Company', 'Monthly volume'] }] };
-    if (m.uploadDone !== undefined && o.bar?.mode === 'upload') o = { ...o, bar: null, top: m.uploadDone ? [{ kind: 'uploaded', at: '15:11', target: o.bar.file }] : [{ kind: 'refused', at: '15:11', what: `uploading ${c(o.bar.file)}`, why: 'You said no. The Run was told.' }] };
+    if (m.uploadDone !== undefined && o.bar?.mode === 'upload') o = { ...o, bar: null, top: m.uploadDone ? [{ kind: 'uploaded', at: '15:11', target: o.bar.file }] : [{ kind: 'refused', at: '15:11', what: `uploading ${o.bar.file}`, why: 'you said no · the Run was told' }] };
     if (m.endedAt) return live(ctx, m, g, null);
     const log = logOf(ctx.data, g, { before: o.before, through: o.through }).filter(a => !(a.kind === 'refused' && o.top?.some(t => t.target === a.target)));
-    // The bar holds End access, except in the countdown, where it holds only Don't send: then End access stays here.
-    return { bar: { ...(o.bar ?? {}), mode: o.bar?.mode ?? 'now', grant: g }, html: panel(ctx, activeSec(ctx, g, { log, top: o.top ?? [], end: o.bar?.mode === 'about', sum: false, brief: true }), o.foot !== false) };
+    // The bar holds End access in every mode (and Don't send during the countdown), so the panel only reports.
+    return { bar: { ...(o.bar ?? {}), mode: o.bar?.mode ?? 'now', grant: g }, html: panel(ctx, activeSec(ctx, g, { log, top: o.top ?? [], end: false, sum: false, brief: true }), o.foot !== false) };
   }
 
   // ── one definition per view ──
@@ -304,8 +304,9 @@
             d.grant = { ...d.grant, scope: G(ctx)[spec.dialog.key].scope }; // the picker changes what it may do, never which tabs it asked for
             bar.spec = null; setStatus({});
             ctx.root.innerHTML = dialogHTML(ctx, d);
-            ctx.root.setAttribute('aria-labelledby', 'rld-dlg-h'); ctx.root.setAttribute('aria-describedby', 'rld-dlg-d');
             paintDialog(ctx, d);
+            const want = ctx.shell.tabs.list().find(t => d.tabs.includes(t.title));
+            ctx.shell.place(ctx.root.querySelector('.rld-dlg'), { under: want ? { tab: want.id } : 'active-tab' });
             return;
           }
           if (id === '51-lease-grant') markAsked(ctx, []);
@@ -325,7 +326,7 @@
           ctx.toast('Access to your tabs ended. It was told.');
           ctx.announce('Access to your tabs ended. The Run was told.');
           if (id === '51-lease-grant') { ctx.go('51-lease-grant', { state: 'revoked-mid-run', variant: 'd' }); return true; }
-          draw(); focusIn('.rld-note') || focusIn('.rld-h2');
+          draw(); focusIn('.rld-note') || focusIn('[data-act="close"]');
           return true;
         }
         function handle(a) {
@@ -372,6 +373,7 @@
           const b = e.target.closest('[data-act], [data-past]'); if (!b || !ctx.root.contains(b)) return;
           if (b.dataset.past) { m.open = m.open === b.dataset.past ? null : b.dataset.past; draw(); focusIn(`[data-past="${b.dataset.past}"]`); return; }
           switch (b.dataset.act) {
+            case 'close': return ctx.close();
             case 'end': return endAll();
             case 'dont-send': return handle('dont-send');
             case 'jump': { const t = ctx.shell.tabs.list().find(x => x.title === b.dataset.tab); if (t) ctx.shell.tabs.activate(t.id); return; }
@@ -389,15 +391,6 @@
             case 'deny': return deny();
           }
         }, { signal: ctx.signal });
-        // The dialog keeps focus inside it while it is open (51 is modal).
-        ctx.root.addEventListener('keydown', e => {
-          if (e.key !== 'Tab' || !isDialog()) return;
-          const f = [...ctx.root.querySelectorAll('button:not([disabled]):not([tabindex="-1"])')]; // the picker's unchecked radio is not a Tab stop
-          if (!f.length) return;
-          const i = f.indexOf(document.activeElement);
-          if (e.shiftKey && (i <= 0)) { e.preventDefault(); f.at(-1).focus(); }
-          else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
-        }, { signal: ctx.signal });
 
         return {
           setState(s) {
@@ -407,7 +400,7 @@
             if (toast) { ctx.toast(toast); ctx.announce(toast); }
             // Expired is the quiet end of most grants: the bar and the hatch simply go; the line is spoken, not shown.
             if (id === '51-lease-grant' && s === 'expired') ctx.announce('Access to your tabs ended at 15:35, on time. The Run was told.');
-            if (isDialog()) { // the ask sits over the tab it wants, and focus starts in the dialog
+            if (isDialog()) { // the ask sits under the tab it wants, and focus starts on its heading
               const want = ctx.shell.tabs.list().find(t => m.dialog?.tabs.includes(t.title)); if (want) ctx.shell.tabs.select(want.id);
               const focusHead = () => ctx.root.querySelector('#rld-dlg-h')?.focus();
               focusHead(); requestAnimationFrame(() => { if (isDialog() && !ctx.root.contains(document.activeElement)) focusHead(); }); // the slot may still be hidden on the first pass
@@ -425,7 +418,6 @@
           },
           unmount() {
             markAsked(ctx, []);
-            ctx.root.removeAttribute('aria-labelledby'); ctx.root.removeAttribute('aria-describedby');
             if (bar.owner === id) { bar.owner = null; bar.spec = null; bar.act = null; }
           },
         };
@@ -433,11 +425,9 @@
     });
   }
   define('50-run-context', { slot: 'side-panel', settings: ['ai.acts'] });
-  define('51-lease-grant', { slot: { default: 'overlay', requested: 'dialog', 'requested-sending': 'dialog', 'fresh-grant-required': 'dialog', narrowed: 'dialog' } });
+  define('51-lease-grant', { slot: 'overlay' });
   define('52-lease-audit', { slot: 'side-panel', settings: ['ai.acts'] });
   define('53-brokered-actions', { slot: 'side-panel', settings: ['ai.acts'] });
 
-  Dunton.command({ id: 'runs-see-access', label: 'See what Runs can use', aiFeature: 'runs',
-    need: ['what can Runs use', 'end Run access', 'what did the Run do', 'which tabs can a Run use'],
-    run: ctx => ctx.go('52-lease-audit', { state: 'no-leases', variant: 'd' }) });
+  // The palette command for this page lives in runs-leases.a.js ("Access you gave Runs"): one name, one row.
 })();

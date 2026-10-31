@@ -1,18 +1,21 @@
-[data-view="70-lens"][data-variant="g"] { overflow:hidden; }
+[data-view="70-lens"][data-variant="g"] { height:100%; overflow:hidden; }
 [data-view="70-lens"][data-variant="g"] .lg-page { height:100%; min-height:0; display:flex; flex-direction:column; background:var(--background); color:var(--foreground); font-size:15px; }
-[data-view="70-lens"][data-variant="g"] .lg-bar { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; padding:10px 16px; border-bottom:1px solid var(--border); flex:none; }
-[data-view="70-lens"][data-variant="g"] .lg-origin { margin-right:auto; font-size:13px; overflow-wrap:anywhere; }
+[data-view="70-lens"][data-variant="g"] .lg-bar { display:flex; align-items:center; gap:8px; padding:8px 12px 8px 16px; flex:none; }
+[data-view="70-lens"][data-variant="g"] .lg-bar .dk-close { margin-left:0; } /* the origin already pushes the controls right; ··· and ✕ sit together at the end */
+[data-view="70-lens"][data-variant="g"] .lg-origin { display:inline-flex; align-items:center; gap:6px; margin-right:auto; min-width:0; font-size:13px; color:var(--muted-foreground); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 [data-view="70-lens"][data-variant="g"] button { min-height:36px; white-space:normal; }
-[data-view="70-lens"][data-variant="g"] .lg-edit { padding:12px 16px; border-bottom:1px solid var(--border); flex:none; max-height:38%; overflow:auto; overflow-wrap:anywhere; }
+[data-view="70-lens"][data-variant="g"] .lg-edit { margin:0 16px 8px; padding:12px 16px; border-radius:var(--dn-r-control); background:var(--secondary); flex:none; max-height:38%; overflow:auto; overflow-wrap:anywhere; }
+[data-view="70-lens"][data-variant="g"] .lg-edit .dk-btn-pair { margin-top:8px; }
+[data-view="70-lens"][data-variant="g"] .lg-edit .dk-btn { gap:4px; }
 [data-view="70-lens"][data-variant="g"] .lg-edit p { margin:6px 0; }
 [data-view="70-lens"][data-variant="g"] .lg-options { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; }
-[data-view="70-lens"][data-variant="g"] [aria-pressed="true"] { box-shadow:inset 0 -2px var(--primary); }
-[data-view="70-lens"][data-variant="g"] select { display:block; max-width:100%; margin-top:6px; min-height:36px; background:var(--card); border:1px solid var(--border-strong); border-radius:5px; }
 [data-view="70-lens"][data-variant="g"] .lg-notice { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:12px 16px; flex:none; }
 [data-view="70-lens"][data-variant="g"] .lg-panes { display:flex; flex:1; min-height:0; overflow:hidden; }
 [data-view="70-lens"][data-variant="g"] .lg-pane { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; }
-[data-view="70-lens"][data-variant="g"] .lg-caption { font-size:13px; padding:8px 16px; margin:0; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }
+[data-view="70-lens"][data-variant="g"] .lg-caption { font-size:13px; padding:8px 16px; margin:0; color:var(--muted-foreground); overflow-wrap:anywhere; }
 [data-view="70-lens"][data-variant="g"] .lg-original { flex:1; min-height:0; overflow:auto; }
+[data-view="70-lens"][data-variant="g"] .lg-fill { height:100%; }
+[data-view="70-lens"][data-variant="g"] .lg-reader:focus { outline:none; }
 [data-view="70-lens"][data-variant="g"] .lg-reader { flex:1; min-height:0; overflow:auto; background:var(--background); color:var(--foreground); padding:20px clamp(16px,5cqw,64px) 60px; font-size:18px; line-height:1.7; }
 [data-view="70-lens"][data-variant="g"] .lg-reader article { max-width:680px; margin:0 auto; }
 [data-view="70-lens"][data-variant="g"] .lg-reader h1 { font:600 32px/1.25 var(--dn-font-display); }
@@ -21,6 +24,5 @@
 [data-view="70-lens"][data-variant="g"] .lg-contents { display:flex; flex-direction:column; align-items:flex-start; font-size:15px; margin:0 0 14px; }
 @container dn-slot (max-width: 1000px) {
   [data-view="70-lens"][data-variant="g"] .lg-split { flex-direction:column; }
-  [data-view="70-lens"][data-variant="g"] .lg-split .lg-pane + .lg-pane { border-top:1px solid var(--border-strong); }
   [data-view="70-lens"][data-variant="g"] .lg-reader { padding:16px 20px 40px; }
 }

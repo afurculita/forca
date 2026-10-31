@@ -14,7 +14,7 @@
   const tabsWord = n => `${n} tab${n === 1 ? '' : 's'}`;
   const leasedTab = (ctx, l) => ctx.shell.tabs.list().find(t => l.tabs.includes(t.title));
   const inSpace = (ctx, id) => { if (ctx.shell.spaces.current() !== id) ctx.shell.spaces.activate(id); };
-  // The live grant follows the grant's own choice (Read and fill / Also send), so 50, 52 and 53 count the same tabs.
+  // The live grant follows the grant's own choice (Read and fill only / Read, fill and send), so 50, 52 and 53 count the same tabs.
   const grantOf = ctx => ctx.data.accessExamples[ctx.runAccess === 'read-only' ? 'readOnly' : 'withSending'];
   // Where a grant reaches: the tab's own name when it is one, else the count and the space (one grant, one count).
   const reach = l => (l.tabs.length === 1 ? `in ${content(l.tabs[0])}` : `in ${tabsWord(l.tabs.length)} in ${plate(l.space)}`);
@@ -27,13 +27,13 @@
     ctx.announce(`Access ended. Run ${l.run} was told.`);
     then?.();
   };
-  // The Agent Runs switch, off in place (on is Settings-only). Shows the effective value and its source in the heading.
+  // The Runs switch, off in place (on is Settings-only). Shows the effective value and its source in the heading.
   const ALSO = 'Scheduled Runs and outside agents stop too';
   // The Project the window is in now: ctx.project can lag a space switch made in the first setState (R-fix2-1).
   const liveProject = ctx => { const sp = ctx.shell.spaces.list().find(s => s.id === ctx.shell.spaces.current()); return ctx.data.projects.find(p => p.id === sp?.project) ?? null; };
   const runsOffItems = (ctx, extra = []) => {
     const ex = ctx.settings.explain('ai.acts'), proj = liveProject(ctx);
-    return [...extra, { heading: `Agent Runs: ${ex.text}` },
+    return [...extra, { heading: `Runs: ${ex.text}` },
       ...(proj ? [{ label: `Turn off Runs for ${proj.name}`, note: ALSO, setting: 'ai.acts', scope: 'project' }] : []),
       { label: `Turn off Runs for ${DuntonKit.short(ctx.profile)}`, note: ALSO, setting: 'ai.acts', scope: 'profile' }];
   };
@@ -64,8 +64,9 @@
     const s = ctx.state, l = grantOf(ctx), rb = ctx.data.runBrowsers['r-415'];
     const restricted = s === 'restricted';
     const run = restricted ? l.run : 'r-415';
-    // The heading is the task, so the tab's title is the task too (the tab follows the page's h1).
-    const h1 = `<h1 class="rl-h1">${content(runTitle(ctx, run))}</h1>`;
+    // The heading is the task, so the tab's title is the task too (the tab follows the page's h1). The frame's title
+    // line already reads "Run: <task>", so the band says only what this window is (OA5: "Run" once, not three times).
+    const h1 = `<h1 class="sr-only">${esc(runTitle(ctx, run))}</h1>`;
     if (restricted) { // the person's own tab: the frame's access bar is the one bar, and End access there the one way out
       r.innerHTML = `<section class="rl-win rl-mine" aria-label="Your tab, which the Run can use"><h1 class="sr-only">${esc(runTitle(ctx, run))}</h1><div class="rl-watch"></div></section>`;
       const tab = leasedTab(ctx, l);
@@ -74,15 +75,15 @@
     }
     let line1, line2, buttons = `<button type="button" class="dk-btn" data-act="stop">Stop Run</button><button type="button" class="dk-iconbtn" data-act="menu" aria-label="Run menu" aria-haspopup="menu">${icon('more')}</button>`;
     if (m.stopped) {
-      line1 = `${hatch()}<b>Run</b> ${h1} stopped ${NOW} · the Run was told · its window is closed`;
+      line1 = `${h1}Stopped ${NOW} · the Run was told · its window is closed`;
       line2 = ''; buttons = '';
     } else {
       const life = s === 'lifecycle' ? ' · started 15:02 · browsing now' : '';
-      line1 = `${hatch()}<b>Run</b> ${h1} · its own window · nobody signed in · nothing kept${life}`;
+      line1 = `${h1}Its own window · nobody signed in · nothing kept${life}`;
       line2 = {
         lifecycle: m.closed ? 'Its window closed. Nothing was kept.' : `<b>Run ${esc(run)} ended 15:11 but its window is still open.</b> <button type="button" class="dk-btn" data-act="close-now">Close it now</button>`,
-        denied: `Asked to use your Halden SSO tabs · not allowed without you · the Run was told and will not ask for more. ${m.why ? '<span>A Run never gets a signed-in Profile unless you give it specific tabs for a set time.</span>' : '<button type="button" class="dk-link" data-act="why">Why</button>'}`,
-        ambient: 'Your tabs in Studio, Personal and Halden SSO are not reachable from here.',
+        denied: `Asked to use your Halden (client) tabs · not allowed without you · the Run was told and will not ask for more. ${m.why ? '<span>A Run never gets a signed-in Profile unless you give it specific tabs for a set time.</span>' : '<button type="button" class="dk-link" data-act="why">Why</button>'}`,
+        ambient: 'Your tabs in Studio, Personal and Halden (client) are not reachable from here.',
       }[s] ?? 'You are watching. Your clicks do nothing here.';
     }
     r.innerHTML = `<section class="rl-win" aria-label="Run window">
@@ -237,44 +238,58 @@
     { id: 'revoked', label: 'Revoked', needsAI: 'acts' }, { id: 'expired', label: 'Expired', needsAI: 'acts' }, { id: 'multifault', label: 'Multi-fault', needsAI: 'acts' }, { id: 'historical', label: 'Historical', needsAI: 'acts' },
   ];
   const VERBS = { opened: 'Opened', filled: 'Filled a form on', sent: 'Sent a form on', downloaded: 'Downloaded', uploaded: 'Uploaded', refused: 'Not allowed', stopped: 'Stopped by you' };
+  // The kit's one log row (OA4): time · verb · object · outcome, the same in 52 and 53.
+  const logRowOf = a => DuntonKit.logRow({ time: a.at, verb: VERBS[a.kind] ?? a.kind, object: a.target,
+    outcome: [a.fields ? `${a.fields.length} field${a.fields.length === 1 ? '' : 's'}: ${a.fields.join(', ')}` : '', a.kind === 'refused' ? 'outside the tabs you gave · the Run was told' : '', a.note ?? ''].filter(Boolean).join(' · ') });
+  const kitLog = (log, label = 'What this Run did') => `<ol class="dk-log" aria-label="${esc(label)}">${log.map(logRowOf).join('')}</ol>`;
+  // A past grant is titled by its task (OA12); the Run's code is a detail. Fixtures without a task name the tabs it had.
+  const pastTitle = (ctx, g) => { const t = g.task ?? runOf(ctx, g.run)?.title; return t ? content(t) : g.tabs.map(content).join(', '); };
   const LOUD = new Set(['sent', 'downloaded', 'uploaded', 'refused', 'stopped']);
   const summary = log => { const n = log.length, sent = log.filter(a => a.kind === 'sent').length, dl = log.filter(a => a.kind === 'downloaded').length;
     return `${n} action${n === 1 ? '' : 's'}, ${sent ? `${sent} sent` : 'nothing sent'}${dl ? `, ${dl} download${dl === 1 ? '' : 's'}` : ''}`; };
   // A target that is one of the grant's tabs jumps to that tab.
   const targetOf = (a, tabs) => (tabs.includes(a.target) ? `<button type="button" class="dk-link" data-act="jump" data-tab="${esc(a.target)}">${content(a.target)}</button>` : content(a.target));
   const actionLine = (a, tabs = []) => `<li class="rl-act ${LOUD.has(a.kind) ? 'rl-loud' : ''}"><time data-text="meta">${esc(a.at)}</time><span class="rl-verb">${esc(VERBS[a.kind] ?? a.kind)}</span><span class="rl-target">${targetOf(a, tabs)}${a.fields ? ` · ${a.fields.length} field${a.fields.length === 1 ? '' : 's'}: ${a.fields.map(content).join(', ')}` : ''}${a.kind === 'refused' ? ' · outside the tabs you gave · the Run was told' : ''}</span></li>`;
-  const logList = (log, tabs) => `<ul class="rl-log">${log.map(a => actionLine(a, tabs)).join('')}</ul>`;
-  // What a read-and-fill grant could never do does not show under it.
-  const logFor = (ctx, l) => (ctx.data.actionLog[l.run] ?? []).filter(a => l !== ctx.data.accessExamples.readOnly || !['sent', 'downloaded', 'uploaded'].includes(a.kind));
+  // What a read-and-fill grant could never do does not show under it. An action on a tab outside the grant was blocked,
+  // so the log never says the Run opened a tab the grant doesn't name (UX3 F1: one grant, one tab list).
+  const logFor = (ctx, l) => (ctx.data.actionLog[l.run] ?? []).filter(a => l !== ctx.data.accessExamples.readOnly || !['sent', 'downloaded', 'uploaded'].includes(a.kind))
+    .map(a => (['opened', 'filled', 'sent'].includes(a.kind) && !l.tabs.includes(a.target) ? { ...a, kind: 'refused' } : a));
+  // 52 on the page template (core/pages.css, API.md "Internal pages"): shield glyph · title, one status sentence that is
+  // true now, then Now and Before split by space. Rows are titled by task; the Run's code is in the meta line.
   function render52(ctx, m) {
     const r = ctx.root;
     const s = ctx.state, l = grantOf(ctx), log = logFor(ctx, l);
     const live = (s === 'active' || s === 'log') && !m.ended;
     const endedHow = m.ended ? 'you' : s === 'expired' ? 'time' : s === 'revoked' || s === 'multifault' ? 'you' : null;
-    let now;
+    const status = live ? `One Run can use ${tabsWord(l.tabs.length)} until ${esc(l.expires)}. End access is in the bar at the top of every page.`
+      : s === 'multifault' ? `Access ended ${NOW}. The Runtime is not answering, so the Run may not know yet.`
+      : 'No Run has access to your tabs right now. Runs ask you each time; nothing is remembered.';
+    let now = '';
     if (live) { // sends, downloads, uploads and refusals each get their own line; the pages it opened or filled fold away
       const loud = log.filter(a => LOUD.has(a.kind)), quiet = log.filter(a => !LOUD.has(a.kind));
-      now = `<li class="rl-row rl-live"><p class="rl-line">${hatch()}<b>Run</b> ${content(runTitle(ctx, l.run))} · ${reach(l)}</p>
-        <p class="rl-line rl-line2"><span class="rl-text">${content(l.scope)} · since ${esc(l.granted)} · until ${esc(l.expires)} · ${esc(l.left)} left</span></p>
-        ${loud.length ? logList(loud, l.tabs) : ''}
-        ${quiet.length ? `<details class="rl-details" ${s === 'log' ? 'open' : ''}><summary>Pages it opened or filled · ${quiet.length}</summary>${logList(quiet, l.tabs)}</details>` : ''}</li>`;
-    } else if (s === 'multifault') {
-      now = `<li class="rl-row"><p class="rl-line">Access ended ${NOW}. Your tabs are closed to Run ${esc(l.run)}. The Runtime is not answering, so the Run may not know yet.</p></li>`;
-    } else {
-      now = `<li class="rl-row rl-none"><p class="rl-line">No Run has access to your tabs right now. Runs ask you each time; nothing is remembered.</p></li>`;
+      now = `<section class="dn-page-section" aria-labelledby="rl-now"><h2 id="rl-now">Now</h2>
+        <p class="rl-title">${hatch()}${content(runTitle(ctx, l.run))}</p>
+        <p class="rl-meta" data-text="meta">${content(l.scope)} ${reach(l)} · since ${esc(l.granted)} · until ${esc(l.expires)} · ${esc(l.left)} left · Run ${esc(l.run)}</p>
+        ${loud.length ? kitLog(loud) : ''}
+        ${quiet.length ? `<details class="rl-details" ${s === 'log' ? 'open' : ''}><summary>Pages it opened or filled · ${quiet.length}</summary>${kitLog(quiet, 'Pages it opened or filled')}</details>` : ''}</section>`;
     }
-    const justEnded = endedHow ? `<li class="rl-row"><p class="rl-line"><b>Run</b> ${content(runTitle(ctx, l.run))} · ${reach(l)}</p>
-      <p class="rl-line rl-line2"><span class="rl-text">since ${esc(l.granted)} · ${endedHow === 'you' ? `you ended it ${NOW} · the Run was told` : 'time ran out 15:35'} · ${esc(summary(log))}</span><button type="button" class="dk-link" data-act="open-run">Open the Run</button></p></li>` : '';
-    const past = s === 'none' && !m.ended ? ctx.data.pastGrants.slice(0, 2) : s === 'historical' ? ctx.data.pastGrants : ctx.data.pastGrants.slice(0, 3);
     const ENDED = { expired: 'time ran out', 'ended by you': 'you ended it', denied: 'you said not now' };
-    const before = past.map(g => `<li class="rl-row"><p class="rl-line"><b>Run ${esc(g.run)}</b> · ${tabsWord(g.tabs.length)} in ${plate(g.space)}</p>
-      <p class="rl-line rl-line2"><span class="rl-text">${content(g.scope)} · ${esc(g.from)} → ${esc(g.until.replace(/^.*· /, ''))} · ${esc(ENDED[g.ended] ?? g.ended)}</span></p></li>`).join('');
-    r.innerHTML = `<article class="rl-audit">
-      <header class="rl-audit-head"><h1 tabindex="-1">Access you gave Runs</h1><button type="button" class="dk-iconbtn" data-act="menu" aria-label="Runs menu" aria-haspopup="menu">${icon('more')}</button></header>
-      <h2 class="rl-sub">Now</h2><ul class="rl-rows">${now}</ul>
-      <h2 class="rl-sub">Before</h2><ul class="rl-rows">${justEnded}${before || '<li class="rl-row rl-none"><p class="rl-line">No Run has used your tabs yet.</p></li>'}</ul>
-      <p class="rl-foot" data-text="meta">Kept on this Mac only · Agent Runs: ${esc(ctx.settings.explain('ai.acts').text)} · <button type="button" class="dk-link" data-act="settings" data-setting-entry="ai.acts">Change in Settings</button></p>
-    </article>`;
+    const justEnded = endedHow ? `<div class="rl-item"><p class="rl-title">${content(runTitle(ctx, l.run))}</p>
+      <p class="rl-meta" data-text="meta">${reach(l)} · since ${esc(l.granted)} · ${endedHow === 'you' ? `you ended it ${NOW} · the Run was told` : 'time ran out 15:35'} · ${esc(summary(log))} · Run ${esc(l.run)}</p>
+      <p class="dn-page-actions"><button type="button" class="dk-btn dk-quiet" data-act="open-run">Open the Run</button></p></div>` : '';
+    const past = s === 'none' && !m.ended ? ctx.data.pastGrants.slice(0, 2) : s === 'historical' ? ctx.data.pastGrants : ctx.data.pastGrants.slice(0, 3);
+    const before = past.map(g => `<div class="rl-item"><p class="rl-title">${pastTitle(ctx, g)}</p>
+      <p class="rl-meta" data-text="meta">${content(g.scope)} · ${tabsWord(g.tabs.length)} in ${plate(g.space)} · ${esc(g.from)} → ${esc(g.until.replace(/^.*· /, ''))} · ${esc(ENDED[g.ended] ?? g.ended)} · Run ${esc(g.run)}</p></div>`).join('');
+    const acts = ctx.settings.explain('ai.acts');
+    r.innerHTML = `<div class="dn-page"><div class="dn-page-body">
+      <header class="dn-page-title">${icon('shield', 20)}<h1 tabindex="-1">Access you gave Runs</h1></header>
+      <p class="dn-page-status">${status}</p>
+      ${now}
+      <section class="dn-page-section" aria-labelledby="rl-before"><h2 id="rl-before">Before</h2>${justEnded}${before || '<p class="rl-meta">No Run has used your tabs yet.</p>'}</section>
+      <section class="dn-page-section" aria-labelledby="rl-runs"><h2 id="rl-runs">Runs</h2>
+        <p class="rl-meta" data-text="meta" data-setting-entry="ai.acts">Kept on this Mac only · Runs: ${esc(acts.text)}</p>
+        <p class="dn-page-actions"><button type="button" class="dk-btn" data-act="menu" aria-haspopup="menu">Turn off Runs ${icon('chevron', 14)}</button><button type="button" class="dk-btn dk-quiet" data-act="settings" data-setting-entry="ai.acts">Runs in Settings</button></p></section>
+    </div></div>`;
   }
   Dunton.view({
     id: '52-lease-audit', variant: 'a', name: 'One sentence, one hatch', familiar: 'new', slot: 'page',
@@ -386,6 +401,8 @@
     },
   });
 
-  Dunton.command({ id: 'fable:see-runs-access', label: 'See what Runs can use', need: ['what can Runs use', 'access I gave Runs', 'end a Run’s access'],
+  // One command for the page, named as its title (OA1). Gone while Runs is off.
+  Dunton.command({ id: 'fable:see-runs-access', label: 'Access you gave Runs', aiFeature: 'runs',
+    need: ['what can Runs use', 'access I gave Runs', 'end a Run’s access', 'what did the Run do', 'which tabs can a Run use'],
     run: ctx => ctx.go('52-lease-audit', { state: 'active' }) });
 })();

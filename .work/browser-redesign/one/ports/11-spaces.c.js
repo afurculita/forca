@@ -13,7 +13,7 @@
   ];
 
   function render(ctx, m) {
-    const here = ctx.shell.spaces.current(); const projects = F.showProjects(ctx); const one = m.oneProfile; const cur = F.space(ctx, m, here);
+    const here = ctx.shell.spaces.current(); const one = m.oneProfile; const cur = F.space(ctx, m, here);
     const ps = F.profiles(ctx, m);
     let rooms = '';
     ps.forEach((p, i) => {
@@ -22,7 +22,7 @@
       rooms += `<section class="fp-room" aria-label="${esc(p.name)}" ${down ? 'data-down' : ''}>
         <div class="fp-plaque">${mark(p, 18)}<div><h2 data-heft="content">${esc(short(p))}</h2><span data-text="meta" data-heft="content">${esc(p.account)}</span></div><button type="button" class="dk-iconbtn" aria-label="${esc(short(p))} actions" aria-haspopup="menu" data-prof="${esc(p.id)}">${icon('more', 16)}</button></div>
         ${down ? F.unavailableNote(ctx, m, p.id) : `<p class="fp-holds" data-text="meta">${(p.signIns ?? []).length} sign-ins · ${(p.extensions ?? []).length} extensions${p.managed ? ' · Halden Bank IT sets them' : ''}</p>`}
-        <ul class="fp-desks" aria-label="Spaces in ${esc(p.name)}">${list.map(s => desk(ctx, m, s, here, projects, down)).join('')}</ul>
+        <ul class="fp-desks" aria-label="Spaces in ${esc(p.name)}">${list.map(s => desk(ctx, m, s, here, down)).join('')}</ul>
         ${m.creating === p.id ? createForm(ctx, m, p, list.length) : `<button type="button" class="fp-new" data-new="${esc(p.id)}" ${down ? 'disabled' : ''}>${icon('plus', 14)}New space in ${esc(short(p))}</button>`}</section>`;
     });
     rooms += `${one ? '' : `<div class="fp-wall" aria-hidden="true"><span data-text="meta">nothing crosses</span></div>`}<button type="button" class="fp-addroom" data-act="add-profile">${icon('plus', 18)}<span>Add a Profile or Sign-in</span></button>`;
@@ -30,13 +30,13 @@
       <h1>Spaces and Profiles</h1>
       <p class="fp-sub">${one ? 'One Profile.' : `${ps.length} Profiles, a wall between them.`} A space uses everything its Profile has. This window: <b data-heft="content">${esc(cur?.name ?? '')}</b> in <b data-heft="content">${esc(short(ctx.profile))}</b>.</p>
       <div class="fp-rooms">${rooms}</div>
-      <p class="fp-legend" data-text="meta">Sign-ins, extensions and history stay in the room. Views can move${projects ? '; Projects link anywhere' : ''}.</p>
+      <p class="fp-legend" data-text="meta">Sign-ins, extensions and history stay in the room. Views can move; Projects link anywhere.</p>
     </div></div>`;
     const inp = ctx.root.querySelector('input.fs-rename, #fp-name'); if (inp) { inp.focus(); if (inp.classList.contains('fs-rename')) inp.select(); }
   }
-  function desk(ctx, m, s, here, projects, down) {
-    const vs = F.viewsOf(ctx, s.id); const cur = s.id === here; const pj = projects && s.project ? F.project(ctx, s.project) : null; const fx = cur ? ctx.settings.explain('frame.space') : null;
-    const meta = [pj ? `<span data-heft="content">${esc(pj.name)}</span>` : (s.project && !projects ? '' : 'General'), cur ? 'this window' : vs.length ? F.plural(vs.length, 'View') : 'closed', fx && fx.stored !== undefined ? `${esc(fx.label)} here` : ''].filter(Boolean).join(' · ');
+  function desk(ctx, m, s, here, down) {
+    const vs = F.viewsOf(ctx, s.id); const cur = s.id === here; const pj = s.project ? F.project(ctx, s.project) : null; const fx = cur ? ctx.settings.explain('frame.space') : null;
+    const meta = [pj ? `<span data-heft="content">${esc(pj.name)}</span>` : 'General', cur ? 'this window' : vs.length ? F.plural(vs.length, 'View') : 'closed', fx && fx.stored !== undefined ? `${esc(fx.label)} here` : ''].filter(Boolean).join(' · ');
     return `<li class="fp-desk" data-sid="${esc(s.id)}" ${cur ? 'aria-current="true"' : ''} draggable="${!down}"><button type="button" class="fp-sp" aria-label="${esc(s.name)}" data-open="${esc(s.id)}" ${down ? 'disabled' : ''}>${m.renaming === s.id ? F.renameInput(ctx, m, s.id) : `<span class="fp-name" data-heft="content">${esc(s.name)}</span>`}<span class="fp-meta" data-text="meta">${meta}</span></button><button type="button" class="dk-iconbtn fp-more" aria-label="Actions for ${esc(s.name)}" aria-haspopup="menu" data-more="${esc(s.id)}" ${down ? 'disabled' : ''}>${icon('more', 16)}</button></li>`;
   }
   function createForm(ctx, m, p, n) {

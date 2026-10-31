@@ -6,8 +6,8 @@
 (() => {
   const { esc, icon, kbd, fav, short } = DuntonKit;
   const STATES = [
-    { id: 'reentry', label: 'Re-entry · Halden, back after 2 h' }, { id: 'first-tab', label: 'First new tab' },
-    { id: 'selected', label: 'Selected · Lisbon (nothing opened)' }, { id: 'general', label: 'General space · no Project' },
+    { id: 'reentry', label: 'Re-entry · KYC flow, back after 2 h' }, { id: 'first-tab', label: 'First new tab' },
+    { id: 'selected', label: 'Selected · House hunt (nothing opened)' }, { id: 'general', label: 'General space · no Project' },
     { id: 'first-run', label: 'First run · no Projects' }, { id: 'created', label: 'Project created' },
     { id: 'runtime-down', label: 'Runtime unavailable' }, { id: 'missing', label: 'Project missing' }, { id: 'archived', label: 'Project archived' },
     { id: 'lifted', label: 'Board lifted (Esc) · the page beneath' },

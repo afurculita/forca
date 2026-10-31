@@ -99,7 +99,7 @@
             ctx.shell.spaces.activate('halden-staging');
             const t = ctx.data.views['halden-staging'][0];
             routedTab = ctx.shell.tabs.open({ title: t.title, url: t.url, site: t.site });
-            ctx.announce('Opened in Halden staging, Halden client Profile. Undo is available.');
+            ctx.announce('Opened in Staging, Halden (client) Profile. Undo is available.');
           }
           if (['restricted','disposable'].includes(s) && ctx.ai.on('runs')) ctx.shell.status({ runWindow: 'r-412', leaseShown: false });
           else ctx.shell.status({ runWindow:null, leaseShown:false });

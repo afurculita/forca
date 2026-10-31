@@ -1,15 +1,14 @@
-// Glance · Opus (d): one bar, one note line. Views 30–35. Design: views/glance/NOTES-opus.md.
-// Every Glance, window or inline, wears one bar: Close, the address, its Profile and space, Open as tab. When a Glance
-// has something to say or ask, the bar grows one note line under itself, on that Glance only. The frame's chrome never
-// shows a Glance stack, count, archive button or limit. Closed Glances live in History › Closed Glances (view 34).
-// Build departures from the notes: the ask line is not modal (focus moves into it, Tab is never trapped) and there is
-// no veil over a page, so the Glance stays an overlay; the plate reads Profile · space like the frame's plate.
+// Glance · Opus (d): one bar. Views 30–35. Design: views/glance/NOTES-opus.md; UX build 2: review/ux2/SYNTHESIS.md T3.
+// Every Glance, window or inline, wears the kit's one bar (✕ Close · domain · Profile · space · Open as tab ⌄). A question
+// (closing would lose something) is a kit note under the bar; a fact about the route is a bubble under the Profile · space
+// chip; a plain receipt is the bottom pill with Undo. The frame's chrome never shows a Glance stack, count or limit.
+// Closed Glances live in the floor's Library (view 34). No desktop stage: nothing slides over the sidebar (D4).
 (() => {
   const { esc, icon, plate, short, space, profileOf, fav } = DuntonKit;
   let DATA = null; // ctx.data, set at each mount (module helpers below read it)
   const D = () => DATA;
   const ID = { win: '30-window-glance', inline: '31-inline-glance', promo: '32-glance-promotion', close: '33-glance-close', archive: '34-glance-archive', over: '35-glance-overflow' };
-  const WINDOW_KEYS = ['Meta+W', 'Control+W', 'Meta+L', 'Control+L', 'F6', 'Shift+F6'];
+  const WINDOW_KEYS = ['Meta+W', 'Control+W', 'F6', 'Shift+F6'];
   const KEYS = ['Escape', 'Meta+O', 'Shift+Meta+O'];
   const statesOf = (id, extra = []) => [...Dunton.facts.get(id).states, ...extra];
   const where = sp => `${short(profileOf(sp))} · ${space(sp).name}`;
@@ -23,88 +22,72 @@
   const btn = (a, label, { primary, quiet = !primary, name, attrs = '' } = {}) =>
     `<button type="button" class="dk-btn${primary ? ' dk-primary' : quiet ? ' dk-quiet' : ''}" data-act="${a}"${name ? ` aria-label="${esc(name)}"` : ''} ${attrs}>${esc(label)}</button>`;
 
-  // ── The note line: what each Glance can say (say) or ask (ask). Text is HTML built from escaped parts. ──
+  // ── What a Glance says. A question (close safeguards) is a kit note under the bar. A fact about the route is a bubble
+  // under the Profile · space chip (§ 4). A plain receipt ("closed X") is the bottom pill with Undo (FD5). ──
   const NOTE = {
     typing: g => ({ ask: true, text: `You typed in 2 fields on this page. Closing loses it.${g && !g.cantMove ? ' Open as tab keeps it.' : ''}`, acts: [['keep', 'Keep open', true], ['discard', 'Close anyway']] }),
-    download: g => ({ ask: true, text: `A file from ${esc(domainOf(g.url))} is still downloading (${Math.round((g.progress ?? 0.45) * 100)}%). It keeps going if you close.`, acts: [['discard', 'Close', true], ['keep', 'Keep open']] }),
-    permission: g => ({ ask: true, text: `${esc(domainOf(g.url))} is asking to use your location. Closing says no, this time only.`, acts: [['discard', 'Close', true], ['keep', 'Keep open']] }),
+    download: g => ({ ask: true, text: `A file from ${domainOf(g.url)} is still downloading (${Math.round((g.progress ?? 0.45) * 100)}%). It keeps going if you close.`, acts: [['discard', 'Close', true], ['keep', 'Keep open']] }),
+    permission: g => ({ ask: true, text: `${domainOf(g.url)} is asking to use your location. Closing says no, this time only.`, acts: [['discard', 'Close', true], ['keep', 'Keep open']] }),
     media: () => ({ ask: true, text: 'A video is playing. Closing stops it.', acts: [['discard', 'Close', true], ['keep', 'Keep open']] }),
-    loss: g => ({ ask: true, text: `As a tab this page loads again, so what you typed in 2 fields and your sign-in on ${esc(domainOf(g.url))} would be lost. In the Glance, both stay.`, acts: [['keep', 'Stay in Glance', true], ['fresh-tab', 'Open a fresh copy as tab']] }),
-    quit: () => ({ ask: true, text: 'Dunton is quitting. You typed in 2 fields here.', acts: [['promote', 'Open as tab and quit', true], ['discard', 'Quit anyway'], ['keep', 'Don’t quit']] }),
-    full: sp => ({ ask: true, text: `${esc(where(sp))} is at its limit of 5 Glances and each has something in progress, so none was closed. Keep this one open too?`, acts: [['keep-all', 'Keep all 6 open', true], ['discard', 'Close this one']] }),
-    // Read from the settings at each draw, so the note follows a change made from the plate (and its Undo).
+    loss: g => ({ ask: true, text: `As a tab this page loads again, so what you typed in 2 fields and your sign-in on ${domainOf(g.url)} would be lost. In the Glance, both stay.`, acts: [['keep', 'Stay in Glance', true], ['fresh-tab', 'Open a fresh copy as tab']] }),
+    quit: () => ({ ask: true, text: 'Dunton is quitting. You typed in 2 fields here.', acts: [['promote', 'Open as tab and quit', true], ['discard', 'Quit anyway']] }),
+    full: sp => ({ ask: true, text: `${where(sp)} is at its limit of 5 Glances and each has something in progress, so none was closed. Keep this one open too?`, acts: [['keep-all', 'Keep all 6 open', true], ['discard', 'Close this one']] }),
+    paused: g => ({ ask: true, text: `${profileOf(g.space).name} is not available right now, so this Glance is paused. It comes back when the Profile does.`, acts: [['discard', 'Close']] }),
+    // Read from the settings at each draw, so the bubble follows a change made from the menu (and its Undo).
     route: (g, ctx) => {
       const xs = ctx.settings.get('links.externalSpace'), asTab = ctx.settings.get('links.external') === 'tab';
       const to = xs === 'last-general' ? 'the General space of your last Profile' : where(xs);
       const text = !asTab && (xs === 'last-general' || xs === g.space)
         ? `Links from other apps open in ${esc(to)}${xs === 'last-general' ? `, so this one opened in ${esc(where(g.space))}` : ''}.`
         : `From the next link on, links from other apps open ${asTab ? 'as tabs' : 'in a Glance'} in ${esc(to)}. This one stays in ${esc(where(g.space))}.`;
-      return { route: g, text, acts: [['plate', 'Change', false, 'Change where links from other apps open']] };
+      return { bubble: true, route: g, text, acts: [['more', 'Change', 'Change where links from other apps open']] };
     },
-    rule: (g, site) => ({ text: `Your rule for ${esc(site)} links opened this in its own window, in ${esc(where(g.space))}.`, acts: [['rule', 'Change rule']] }),
-    evicted: (g, sp) => ({ sp, text: `The Glance limit in ${esc(where(sp))} is 5, so Dunton closed ${content(g.title)}, where nothing was in progress.`, acts: [['reopen', 'Reopen'], ['limit', 'Change limit']] }),
-    typingKept: (g, sp) => ({ sp, text: `The Glance limit in ${esc(where(sp))} is 5, so Dunton closed ${content(g.title)}. The one you were typing in stays.`, acts: [['reopen', 'Reopen'], ['limit', 'Change limit']] }),
-    repeated: (g, sp) => ({ sp, text: `Dunton closed ${content(g.title)} to stay at the limit of 5 in ${esc(where(sp))}, the 3rd time today.`, acts: [['reopen', 'Reopen']], limit: true }),
-    duplicate: g => ({ text: `Already open. You opened this at ${esc(g.openedAt)} from ${esc(g.from)}.`, acts: [['another', 'Open another copy']], transient: true }),
+    rule: (g, site) => ({ bubble: true, text: `Your rule for ${esc(site)} links opened this in its own window, in ${esc(where(g.space))}.`, acts: [['rule', 'Change rule']] }),
+  };
+  const SAY = {
+    evicted: (g, sp) => ({ text: `Closed ${g.title}: the Glance limit in ${where(sp)} is 5, and nothing was in progress there.`, undo: 'reopen', action: ['Change limit', 'limit'] }),
+    typingKept: (g, sp) => ({ text: `Closed ${g.title}: the Glance limit in ${where(sp)} is 5. The one you were typing in stays.`, undo: 'reopen', action: ['Change limit', 'limit'] }),
+    repeated: (g, sp) => ({ text: `Closed ${g.title} to stay at the limit of 5 in ${where(sp)}, the 3rd time today.`, undo: 'reopen', action: ['Change limit', 'limit'] }),
+    duplicate: g => ({ text: `Already open. You opened this at ${g.openedAt} from ${g.from}.`, action: ['Open another copy', 'another'] }),
     fresh: () => ({ text: 'A fresh copy, loaded again from Closed Glances.' }),
     restart: () => ({ text: 'Dunton restarted. This is a fresh copy; what you typed could not be kept.' }),
-    paused: g => ({ text: `${esc(profileOf(g.space).name)} is not available right now, so this Glance is paused. It comes back when the Profile does.`, acts: [['discard', 'Close']] }),
     auto: () => ({ text: 'Links out of linear.app open in a Glance because you turned that on for this site.' }),
   };
 
   // ── One stage per mount: Window Glances (front last), an Inline Glance, or a split pane. ──
-  // was: 34/d is a runner-up and keeps the bar it was reviewed with (filled Open as tab, plain plate); the fix round
-  // changed the bar for the picks 30–33 and 35 only.
-  function stage(ctx, { was = false } = {}) {
+  function stage(ctx) {
     DATA = ctx.data;
     const root = ctx.root;
     let m = blank();
-    function blank() { return { wins: [], inline: null, split: null, note: null, desktop: false, inactive: false, paused: false, lift: false, limitOpen: false, undo: null, evicted: null, editing: false, opener: null }; }
-    let deskShown = null;
+    function blank() { return { wins: [], inline: null, split: null, note: null, say: null, inactive: false, paused: false, lift: false, evicted: null, opener: null }; }
 
     const front = () => m.inline ?? m.wins[m.wins.length - 1] ?? null;
     const frontEl = () => root.querySelector('.g-win.g-front, .g-sheet');
     const toWin = el => { const a = el.getBoundingClientRect(), r = root.getBoundingClientRect(); return { x: a.left - r.left, y: a.top - r.top, width: a.width, height: a.height }; };
 
-    function barHTML(g, inline) {
+    // One bar for every Glance (the kit's glanceHead): domain · title · Profile · space · Open as tab · one chevron for the
+    // other ways to open · ✕ at the top right, like every close. "Open as tab" is one click; the chevron holds Side by side
+    // and where links open.
+    function dress(el, g, inline) {
       const d = domainOf(g.url);
-      const addr = m.editing
-        ? `<input class="g-addr g-addr-input" aria-label="Address" value="${esc(g.url)}" spellcheck="false">`
-        : `<button type="button" class="g-addr" data-act="addr" aria-label="Address: ${esc(g.url)}"><span data-heft="content"><b>${esc(d)}</b>${esc(g.url.slice(d.length))}</span></button>`;
-      const plateEl = inline
-        ? `<span class="g-plate g-plate-text" title="This Glance runs in ${esc(where(g.space))}, like the page under it">${plate(g.space)}</span>`
-        : `<button type="button" class="g-plate${was ? ' g-plate-was' : ''}" data-act="plate" aria-label="Opened in ${esc(where(g.space))}. ${was ? 'Change where links from other apps open' : 'How links open: change where and how links from other apps open'}">${plate(g.space)}${was ? '' : '<span class="g-plate-what g-roomy">· How links open</span>'}${icon('chevron', 14)}</button>`;
-      return `<div class="g-bar" role="toolbar" aria-label="Glance: ${esc(g.title)}" data-f6-region>
-        <button type="button" class="dk-btn dk-quiet g-close" data-act="close" aria-label="Close this Glance" aria-keyshortcuts="Escape" title="${inline ? 'Close · Esc' : 'Close · find it later in History › Closed Glances'}">${icon('close', 16)}<span${inline ? ' class="g-wide"' : ''}>Close</span></button>
-        ${g.back ? `<button type="button" class="dk-iconbtn" data-act="back" aria-label="Back">${icon('back', 16)}</button>` : ''}
-        ${addr}${plateEl}
-        ${inline ? `<button type="button" class="dk-btn dk-quiet g-side" data-act="side" aria-label="Side by side" aria-keyshortcuts="Shift+Meta+O" title="Side by side · ⇧⌘O">${icon('tabsSide', 16)}<span class="g-wide">Side by side</span></button>` : ''}
-        <span class="g-promote${m.note?.ask ? ' g-dim' : ''}"><button type="button" class="dk-btn${was ? ' dk-primary' : ''}" data-act="promote" aria-keyshortcuts="Meta+O" title="${was ? 'Open as tab' : 'Open this link as a tab, this time only'} · ⌘O">${was ? 'Open as tab' : '<span class="g-roomy">This link</span><span class="g-tight">Open</span> as tab'}</button><button type="button" class="dk-btn${was ? ' dk-primary' : ''} g-chev" data-act="more" aria-label="${was ? 'More ways to open' : 'More ways to open this link'}" aria-haspopup="menu">${icon('chevron', 14)}</button></span>
-      </div>`;
+      const ask = m.note?.ask ? `<div class="g-note">${DuntonKit.note(m.note.text, m.note.acts.map(([act, label, primary]) => ({ act, label, primary })))}</div>` : '';
+      el.innerHTML = DuntonKit.glanceHead({ space: g.space, domain: d, title: g.title === g.url ? '' : g.title, promote: { menu: false } }) + ask + '<div class="g-page"></div>';
+      el.querySelector('.dk-glance-head .dk-close').insertAdjacentHTML('beforebegin', `<button type="button" class="dk-iconbtn g-more" data-act="more" aria-label="More ways to open" aria-haspopup="menu">${icon('chevron', 14)}</button>`);
+      el.querySelector('.dk-glance-head').setAttribute('data-f6-region', '');
+      el.querySelector('.g-page').append(ctx.contentRegion('web-page', { site: g.site, title: g.title, url: g.url }));
+      if (inline) el.querySelector('[data-act="close"]').setAttribute('aria-keyshortcuts', 'Escape');
     }
-
-    // A row of radios for one setting, inside the note or the archive panel (shared with 34).
-    function noteHTML(n) {
-      const acts = (n.acts ?? []).map(([a, label, primary, name]) => btn(a, label, { primary, name })).join('');
-      if (n.ask) return `<div class="g-rule"></div><div class="g-note g-ask" role="group" aria-labelledby="g-q" data-f6-region>
-        <p id="g-q" class="g-q">${n.text}</p><div class="g-acts" data-choice-set>${acts}</div></div>`;
-      const lim = n.limit || m.limitOpen ? radiosHTML(ctx, 'glance.limit', { scope: 'space', head: `Glance limit in ${where(n.sp ?? ctx.space.id)}`, name: v => `Glance limit: ${v.label}`, undo: m.undo === 'glance.limit' }) : '';
-      return `<div class="g-rule"></div><div class="g-note" data-f6-region><p class="g-say">${n.text}</p>${acts ? `<span class="g-acts">${acts}</span>` : ''}${lim}</div>`;
-    }
-
     function winEl(g) {
       const el = document.createElement('section');
       el.className = `g-win g-front${m.inactive ? ' g-inactive' : ''}${m.lift ? ' g-lift' : ''}${m.paused ? ' g-paused' : ''}`;
       el.setAttribute('aria-label', `Glance: ${g.title}`); el.tabIndex = -1;
-      el.innerHTML = barHTML(g, false) + (m.note ? noteHTML(m.note) : '') + '<div class="g-page"></div>';
-      el.querySelector('.g-page').append(ctx.contentRegion('web-page', { site: g.site, title: g.title, url: g.url }));
+      dress(el, g, false);
       return el;
     }
     function sheetEl(g) {
       const el = document.createElement('section');
       el.className = 'g-sheet'; el.setAttribute('aria-label', `Glance over your page: ${g.title}`); el.tabIndex = -1;
-      el.innerHTML = barHTML(g, true) + (m.note ? noteHTML(m.note) : '') + '<div class="g-page"></div>';
-      el.querySelector('.g-page').append(ctx.contentRegion('web-page', { site: g.site, title: g.title, url: g.url }));
+      dress(el, g, true);
       return el;
     }
     function splitEl(g) {
@@ -112,6 +95,14 @@
       el.className = 'g-split'; el.setAttribute('aria-label', `Side by side: ${g.title}`); el.tabIndex = -1;
       el.innerHTML = `<div class="g-pane-head" data-f6-region>${content(g.title)}<button type="button" class="dk-btn dk-quiet" data-act="close-pane">${icon('close', 14)}<span>Close pane</span></button></div><div class="g-page"></div>`;
       el.querySelector('.g-page').append(ctx.contentRegion('web-page', { site: g.site, title: g.title, url: g.url }));
+      return el;
+    }
+    // The route bubble: a kit popover under the Profile · space chip of the front Glance (§ 4: never over the page title).
+    function bubbleEl(n) {
+      const el = document.createElement('div');
+      el.className = 'g-bubble'; el.setAttribute('data-f6-region', '');
+      const [act, label, name] = n.acts[0];
+      el.innerHTML = DuntonKit.popover({ label: 'Where this Glance opened', body: `<p>${n.text}</p>`, buttons: { secondary: { label, act, attr: name ? `aria-label="${esc(name)}"` : '' } } });
       return el;
     }
 
@@ -124,32 +115,40 @@
       if (sheet) {
         const sw = Math.min(p.width - 24, Math.max(520, Math.min(880, Math.round(p.width * 0.62))));
         Object.assign(sheet.style, { left: `${p.x + p.width - 12 - sw}px`, top: `${p.y + 12}px`, width: `${sw}px`, height: `${p.height - 24}px` });
-        sheet.classList.toggle('g-narrow', sw < 600);
       }
       const split = root.querySelector('.g-split');
       if (split) { const sw = Math.round(p.width / 2); Object.assign(split.style, { left: `${p.x + p.width - sw}px`, top: `${p.y}px`, width: `${sw}px`, height: `${p.height}px` }); }
       const here = root.querySelector('.g-here');
       if (here && m.opener) { const r = m.opener; Object.assign(here.style, { left: `${r.x}px`, top: `${r.y + r.height - 2}px`, width: `${r.width}px` }); }
+      const bubble = root.querySelector('.g-bubble'), chip = frontEl()?.querySelector('.dk-plate'), box = frontEl();
+      if (bubble && chip && box) {
+        const c = toWin(chip), b = toWin(box), bw = Math.min(360, b.width - 16);
+        const x = Math.max(b.x + 8, Math.min(c.x, b.x + b.width - 8 - bw));
+        Object.assign(bubble.style, { left: `${x}px`, top: `${c.y + c.height + 8}px`, width: `${bw}px` });
+        bubble.style.setProperty('--ax', `${Math.max(14, Math.min(bw - 28, c.x + c.width / 2 - x - 6))}px`);
+      }
     }
 
     function render() {
-      const want = m.desktop ? 'slackapp' : null;
-      if (want !== deskShown) { ctx.shell.desktop(want ? { site: 'slackapp', title: 'Slack' } : null); deskShown = want; }
       root.innerHTML = '';
       if (m.note?.route) m.note = NOTE.route(m.note.route, ctx);
       const n = m.wins.length;
       if (n) root.append(winEl(m.wins[n - 1]));
       if (m.inline) { if (m.opener) { const h = document.createElement('div'); h.className = 'g-here'; h.setAttribute('aria-hidden', 'true'); root.append(h); } root.append(sheetEl(m.inline)); }
       if (m.split) root.append(splitEl(m.split));
+      if (m.note?.bubble && frontEl()) root.append(bubbleEl(m.note));
       place();
-      if (m.editing) { const i = root.querySelector('.g-addr-input'); i?.focus(); i?.select(); }
     }
-
-    function set(next) { m = { ...blank(), ...next }; render(); }
+    // A receipt: the bottom pill, at the Glance's foot, with Undo or one action.
+    function speak(s) {
+      if (!s) return;
+      ctx.toast(s.text, { undo: s.undo ? () => act[s.undo]() : undefined, action: s.action ? { label: s.action[0], run: () => act[s.action[1]]() } : undefined });
+    }
+    function set(next) { m = { ...blank(), ...next }; render(); const s = m.say; m.say = null; speak(s); }
     const focusFront = () => frontEl()?.focus({ preventScroll: true });
-    const focusAsk = () => root.querySelector('.g-ask [data-act]')?.focus();
-    const focusRadio = row => root.querySelector(`[data-row="${row}"][aria-checked="true"]`)?.focus();
-    const plainNote = () => root.querySelector('.g-note p')?.textContent ?? '';
+    // A question under the bar: the Glance itself takes focus (no ring on an answer nobody chose yet); Tab reaches the answers.
+    const focusAsk = () => focusFront();
+    const plainNote = () => root.querySelector('.g-note .dk-note-text, .g-bubble .dk-body')?.textContent ?? '';
 
     function requestClose() {
       const g = front(); if (!g) return false;
@@ -159,14 +158,14 @@
     }
     function closeFront() {
       if (m.inline) { m.inline = null; m.note = null; render(); ctx.announce('Back on your page.'); m.openerEl?.focus(); return; }
-      m.wins.pop(); m.note = null; m.limitOpen = false; m.undo = null; render();
+      m.wins.pop(); m.note = null; render();
       if (m.wins.length) focusFront();
     }
     function promote({ fresh = false } = {}) {
       const g = front(), el = frontEl(); if (!g || !el) return;
       if (g.cantMove && !fresh) { m.note = NOTE.loss(g); render(); focusAsk(); ctx.announce(plainNote()); return; }
       const rect = toWin(el);
-      m.desktop = false; if (m.inline) m.inline = null; else m.wins.pop();
+      if (m.inline) m.inline = null; else m.wins.pop();
       m.note = null; render();
       const r = ctx.shell.spaces.activate(g.space);
       const had = ctx.shell.tabs.list().find(t => t.url === g.url);
@@ -175,49 +174,38 @@
     }
     function sideBySide() {
       const g = front(); if (!g) return;
-      if (!m.inline) { m.desktop = false; m.wins.pop(); ctx.shell.spaces.activate(g.space); }
+      if (!m.inline) { m.wins.pop(); ctx.shell.spaces.activate(g.space); }
       m.inline = null; m.note = null; m.split = g; render();
       ctx.announce(`Side by side in ${where(g.space)}.`);
     }
-    function freshIn(sp) {
-      const g = front(); if (!g) return;
-      m.desktop = false; m.inactive = true; render();
-      ctx.shell.spaces.activate(sp);
-      if (!ctx.shell.tabs.list().find(t => t.url === g.url)) ctx.shell.tabs.open({ title: g.title, url: g.url, site: g.site });
-      ctx.announce(`Opened a fresh copy in ${where(sp)}. This Glance is still open.`);
-    }
+    // The chevron: Side by side, and (a window Glance) where links from other apps open. One menu, one place.
     function moreMenu(at) {
       const g = front(); if (!g) return;
-      const others = ctx.shell.spaces.list().filter(s => s.id !== g.space && profileOf(s.id));
-      ctx.openMenu([
-        ...(was ? [{ label: 'Open as tab', shortcut: '⌘O', act: 'promote' }] : []),
-        { label: m.inline ? 'Side by side' : 'Open beside the current tab', shortcut: '⇧⌘O', act: 'side' },
-        'separator', { heading: 'Open a fresh copy in' },
-        ...others.map(s => ({ label: where(s.id), act: 'fresh', sp: s.id })),
-      ], { at, label: was ? 'More ways to open' : 'More ways to open this link', onPick: it => (it.act === 'fresh' ? freshIn(it.sp) : act[it.act]()) });
-    }
-    function plateMenu(at) {
-      const g = front(); if (!g || !at) return;
-      const xs = ctx.settings.explain('links.externalSpace'), xt = ctx.settings.explain('links.external');
-      ctx.openMenu([
-        { heading: `Opened in ${where(g.space)}` },
-        ...(g.rule ? [{ heading: `Your rule for ${g.rule} links chose it` }] : was ? [{ heading: `Links from ${g.from ?? 'other apps'} have no rule` }] : []),
-        'separator', { heading: `Links from other apps open in${xs.source ? ` · ${xs.source}` : ''}` },
-        ...ctx.settings.values('links.externalSpace').map(v => ({ label: `Open links in ${v.label}`, role: 'menuitemradio', checked: v.value === xs.value, setting: 'links.externalSpace', row: 'links.externalSpace', value: v.value })),
-        'separator', { heading: `Links from other apps open as${xt.source ? ` · ${xt.source}` : ''}` },
-        { label: 'Open links from other apps in a Glance', role: 'menuitemradio', checked: xt.value === 'glance', setting: 'links.external', row: 'links.external', value: 'glance' },
-        { label: 'Open links from other apps as tabs', role: 'menuitemradio', checked: xt.value === 'tab', setting: 'links.external', row: 'links.external', value: 'tab' },
-      ], { at, label: 'Where links from other apps open', onPick: it => {
+      const items = [{ label: m.inline ? 'Side by side' : 'Open beside the current tab', shortcut: '⇧⌘O', act: 'side' }];
+      if (!m.inline) {
+        const xs = ctx.settings.explain('links.externalSpace'), xt = ctx.settings.explain('links.external');
+        items.push('separator', { heading: `Links from other apps open in${xs.source ? ` · ${xs.source}` : ''}` },
+          ...ctx.settings.values('links.externalSpace').map(v => ({ label: `Open links in ${v.label}`, role: 'menuitemradio', checked: v.value === xs.value, setting: 'links.externalSpace', row: 'links.externalSpace', value: v.value })),
+          { heading: `Links from other apps open as${xt.source ? ` · ${xt.source}` : ''}` },
+          { label: 'Open links from other apps in a Glance', role: 'menuitemradio', checked: xt.value === 'glance', setting: 'links.external', row: 'links.external', value: 'glance' },
+          { label: 'Open links from other apps as tabs', role: 'menuitemradio', checked: xt.value === 'tab', setting: 'links.external', row: 'links.external', value: 'tab' });
+      }
+      ctx.openMenu(items, { at: at instanceof Element ? at : root.querySelector('.g-more'), label: 'More ways to open', onPick: it => {
+        if (it.act) return act[it.act]();
         if (!it.row) return;
         const back = change(ctx, it.row, it.value, 'browser');
-        ctx.toast(`${it.label}, from the next link on. This Glance stays where it is.`, { undo: back, at: frontEl() });
+        ctx.toast(`${it.label}, from the next link on. This Glance stays where it is.`, { undo: back });
       } });
     }
-    function navigate(url) {
-      const g = front(); if (!g || !url || url === g.url) { m.editing = false; render(); focusFront(); return; }
-      const next = { ...g, url, title: url, back: true, prev: g };
-      if (m.inline) m.inline = next; else m.wins[m.wins.length - 1] = next;
-      m.editing = false; render(); focusFront();
+    function limitMenu() {
+      const sp = ctx.space.id, ex = ctx.settings.explain('glance.limit');
+      ctx.openMenu([{ heading: `Glance limit in ${where(sp)}${ex.source ? ` · ${ex.source}` : ''}` },
+        ...ctx.settings.values('glance.limit').map(v => ({ label: v.label, role: 'menuitemradio', checked: v.value === ex.value, setting: 'glance.limit', value: v.value }))],
+        { at: frontEl()?.querySelector('.dk-plate') ?? root.querySelector('.g-more'), label: 'Glance limit', onPick: it => {
+          if (!it.value || ctx.settings.get('glance.limit') === it.value) return;
+          const back = change(ctx, 'glance.limit', it.value, 'space');
+          ctx.toast(`Glance limit in ${where(sp)}: ${it.label}`, { undo: back });
+        } });
     }
 
     const act = {
@@ -225,59 +213,35 @@
       keep: () => { m.note = null; render(); focusFront(); ctx.announce('Still open.'); },
       'keep-all': () => { m.note = null; render(); focusFront(); ctx.announce('All 6 stay open.'); },
       promote: () => promote(), 'fresh-tab': () => promote({ fresh: true }),
-      side: () => sideBySide(), more: b => moreMenu(b), plate: () => plateMenu(root.querySelector('.g-front .g-plate')),
-      addr: () => { m.editing = true; render(); },
-      back: () => { const g = front(); if (g?.prev) { if (m.inline) m.inline = g.prev; else m.wins[m.wins.length - 1] = g.prev; render(); focusFront(); } },
-      reopen: () => { const g = m.evicted; if (!g) return; m.evicted = null; m.limitOpen = false; m.undo = null; m.wins.push({ ...g, busy: null }); m.note = NOTE.fresh(); render(); focusFront(); ctx.announce(`Opened again: ${g.title}. A fresh copy.`); },
-      limit: () => { m.limitOpen = true; render(); focusRadio('glance.limit'); },
+      side: () => sideBySide(), more: b => moreMenu(b),
+      reopen: () => { const g = m.evicted; if (!g) return; m.evicted = null; m.wins.push({ ...g, busy: null }); render(); focusFront(); speak(SAY.fresh()); ctx.announce(`Opened again: ${g.title}. A fresh copy.`); },
+      limit: () => limitMenu(),
       another: () => { const g = front(); m.note = null; m.lift = false; m.wins.push({ ...g, id: `${g.id}-copy` }); render(); focusFront(); ctx.announce(`Opened another copy of ${g.title}.`); },
       rule: () => ctx.openSettings({ search: 'where links open' }),
       'close-pane': () => { m.split = null; render(); ctx.announce('Pane closed.'); },
-      undo: () => { const row = m.undo; m.back?.(); m.undo = null; m.back = null; render(); focusRadio(row); },
     };
-    function pickRadio(r) {
-      const row = r.dataset.row, value = r.dataset.value, scope = r.dataset.scope || undefined;
-      if (ctx.settings.get(row) === value) return;
-      m.back = change(ctx, row, value, scope);
-      m.undo = row; render(); focusRadio(row);
-      ctx.announce(`${ctx.settings.labelOf(row, value)}. Undo is next to it.`);
-    }
 
     root.addEventListener('click', e => {
-      const r = e.target.closest('[role="radio"][data-row]'); if (r && root.contains(r)) return pickRadio(r);
       const b = e.target.closest('[data-act]'); if (b && root.contains(b)) act[b.dataset.act]?.(b);
     }, { signal: ctx.signal });
     root.addEventListener('pointerdown', e => { if (m.inactive && e.target.closest('.g-win')) { m.inactive = false; e.target.closest('.g-win').classList.remove('g-inactive'); } }, { signal: ctx.signal });
-    root.addEventListener('keydown', e => {
-      const r = e.target.closest?.('[role="radio"][data-row]');
-      if (r && /^Arrow(Right|Left|Up|Down)$/.test(e.key)) {
-        e.preventDefault(); e.stopPropagation();
-        const all = [...r.parentElement.querySelectorAll('[role="radio"]')], d = /Right|Down/.test(e.key) ? 1 : -1;
-        pickRadio(all[(all.indexOf(r) + d + all.length) % all.length]); return;
-      }
-      if (e.target.matches?.('.g-addr-input')) {
-        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); navigate(e.target.value.trim()); }
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); m.editing = false; render(); focusFront(); }
-      }
-    }, { signal: ctx.signal });
     // Click-away on the source page dismisses an Inline Glance (a busy one asks first).
     document.addEventListener('pointerdown', e => { if (m.inline && !m.note?.ask && e.target.closest?.('.fr-page')) requestClose(); }, { signal: ctx.signal });
     ctx.shell.address.onMove(place);
-    const routeNote = () => { if (!m.note?.route) return; m.note = NOTE.route(m.note.route, ctx); const p = root.querySelector('.g-note .g-say'); if (p) p.innerHTML = m.note.text; };
+    const routeNote = () => { if (!m.note?.route) return; m.note = NOTE.route(m.note.route, ctx); const p = root.querySelector('.g-bubble .dk-body p'); if (p) p.innerHTML = m.note.text; };
     ctx.settings.on('links.externalSpace', routeNote); ctx.settings.on('links.external', routeNote);
 
-    function inGlance() { const el = frontEl(), a = document.activeElement; return !!el && (el.contains(a) || (m.inline && (a === document.body || a?.closest?.('.fr-page')))); }
+    function inGlance() { const el = frontEl(), a = document.activeElement; return !!el && (el.contains(a) || root.querySelector('.g-bubble')?.contains(a) || (m.inline && (a === document.body || a?.closest?.('.fr-page')))); }
     function onKey(c) {
       const el = frontEl();
       if (c === 'Escape') { if (!el) return false; if (m.note?.ask) { act.keep(); return true; } return requestClose(); }
       if (!inGlance()) return false;
       if (c === 'Meta+W' || c === 'Control+W') return requestClose();
-      if (c === 'Meta+L' || c === 'Control+L') { m.editing = true; render(); return true; }
       if (c === 'Meta+O') { promote(); return true; }
       if (c === 'Shift+Meta+O') { sideBySide(); return true; }
       if (c === 'F6' || c === 'Shift+F6') {
-        const stops = [el, el.querySelector('.g-bar [data-act], .g-bar input'), el.querySelector('.g-note [data-act], .g-note [role="radio"][tabindex="0"]')].filter(Boolean);
-        const a = document.activeElement, zone = a?.closest?.('.g-note') ? 2 : a?.closest?.('.g-bar') ? 1 : 0;
+        const stops = [el, el.querySelector('.dk-glance-head [data-act]'), el.querySelector('.g-note [data-act]') ?? root.querySelector('.g-bubble [data-act]')].filter(Boolean);
+        const a = document.activeElement, zone = a?.closest?.('.g-note, .g-bubble') ? 2 : a?.closest?.('.dk-glance-head') ? 1 : 0;
         const at = Math.min(zone, stops.length - 1), next = stops[(at + (c === 'F6' ? 1 : -1) + stops.length) % stops.length];
         next.focus(); return true;
       }
@@ -291,7 +255,7 @@
     const prev = ctx.settings.set(row, value, { scope, toast: false });
     return () => (prev === undefined ? ctx.settings.reset(row, { scope }) : ctx.settings.set(row, prev, { scope, silent: true }));
   }
-  // Radios for one setting row: plain buttons (no bordered group), the value's source beside them, Undo after a change.
+  // Radios for one setting row (the Closed Glances panel, 34/d): plain buttons, the value's source beside them, Undo after a change.
   function radiosHTML(ctx, row, { scope, head, name, undo }) {
     const ex = ctx.settings.explain(row);
     return `<div class="g-radios" role="radiogroup" aria-label="${esc(head)}" data-setting="${row}" data-choice-set>
@@ -309,28 +273,28 @@
   function windowState(ctx, s) {
     const octo = openG('gl-2');
     switch (s) {
-      case 'opened': return { desktop: true, wins: [octo] };
-      case 'main-workspace-untouched': return { desktop: false, wins: [octo] };
-      case 'route-explained-when-needed': return { desktop: true, wins: [octo], note: NOTE.route(octo, ctx) };
-      case 'navigated-within': return { desktop: true, wins: [{ ...openG('gl-3'), busy: null, back: true, from: 'Slack', prev: octo }] };
-      case 'closed-untouched': return { desktop: true, wins: [] };
-      case 'closed-interactive': { const g = openG('gl-1'); return { desktop: true, wins: [g], note: NOTE.typing(g) }; }
+      case 'opened': return { wins: [octo] };
+      case 'main-workspace-untouched': return { wins: [octo] };
+      case 'route-explained-when-needed': return { wins: [octo], note: NOTE.route(octo, ctx) };
+      case 'navigated-within': return { wins: [{ ...openG('gl-3'), busy: null, from: 'Slack' }] };
+      case 'closed-untouched': return { wins: [] };
+      case 'closed-interactive': { const g = openG('gl-1'); return { wins: [g], note: NOTE.typing(g) }; }
       case 'overflow': return overflowState(ctx, 'overflow-safe-eviction');
-      case 'difficult': { const g = viewG('halden-sso', 'confluence', { from: 'Mail', rule: 'halden.atlassian.net', back: true }); g.prev = { ...g, back: false }; return { desktop: true, wins: [g], note: NOTE.rule(g, 'halden.atlassian.net') }; }
-      default: return { desktop: true, wins: [octo] };
+      case 'difficult': { const g = viewG('halden-sso', 'confluence', { from: 'Mail', rule: 'halden.atlassian.net' }); return { wins: [g], note: NOTE.rule(g, 'halden.atlassian.net') }; }
+      default: return { wins: [octo] };
     }
   }
   function overflowState(ctx, s) {
     const five = deck('gl-3', 'gl-4', 'gl-5', 'gl-1', 'gl-2'); // oldest first; gl-2 is the only one with nothing in progress
     ctx.shell.spaces.activate(PS); // the limit is set per space: the note and its radios name the same one
     switch (s) {
-      case 'duplicate-within-one-space': { const g = openG('gl-2'); return { desktop: true, wins: [...deck('gl-3', 'gl-4', 'gl-1'), g], note: NOTE.duplicate(g), lift: true }; }
-      case 'same-url-another-space': return { desktop: true, wins: [openG('gl-2'), { ...openG('gl-2'), id: 'gl-2-studio', space: 'studio-general', from: 'Mail' }] };
-      case 'overflow-safe-eviction': case 'overflow': return { desktop: true, wins: [...deck('gl-3', 'gl-4', 'gl-5', 'gl-1'), NIF()], note: NOTE.evicted(five[4], PS), evicted: five[4] };
-      case 'overflow-nothing-safe-to-evict': return { desktop: true, wins: [...deck('gl-3', 'gl-4', 'gl-5', 'gl-1'), { ...openG('gl-2'), busy: 'typing' }, NIF()].slice(-6), note: NOTE.full(PS) };
-      case 'cap-reached-repeatedly': { const gone = { ...viewG('studio-halden', 'figma'), space: PS }; return { desktop: true, wins: [...deck('gl-3', 'gl-4', 'gl-5', 'gl-1', 'gl-2'), NIF()].slice(-5), note: NOTE.repeated(gone, PS), evicted: gone }; }
-      case 'cap-disabled': return { desktop: true, wins: [...deck('gl-3', 'gl-4', 'gl-5', 'gl-1', 'gl-2'), NIF()] };
-      default: return { desktop: true, wins: [openG('gl-2')] }; // under the cap: an ordinary open, no words
+      case 'duplicate-within-one-space': { const g = openG('gl-2'); return { wins: [...deck('gl-3', 'gl-4', 'gl-1'), g], say: SAY.duplicate(g), lift: true }; }
+      case 'same-url-another-space': return { wins: [openG('gl-2'), { ...openG('gl-2'), id: 'gl-2-studio', space: 'studio-general', from: 'Mail' }] };
+      case 'overflow-safe-eviction': case 'overflow': return { wins: [...deck('gl-3', 'gl-4', 'gl-5', 'gl-1'), NIF()], say: SAY.evicted(five[4], PS), evicted: five[4] };
+      case 'overflow-nothing-safe-to-evict': return { wins: [...deck('gl-3', 'gl-4', 'gl-5', 'gl-1'), { ...openG('gl-2'), busy: 'typing' }, NIF()].slice(-6), note: NOTE.full(PS) };
+      case 'cap-reached-repeatedly': { const gone = { ...viewG('studio-halden', 'figma'), space: PS }; return { wins: [...deck('gl-3', 'gl-4', 'gl-5', 'gl-1', 'gl-2'), NIF()].slice(-5), say: SAY.repeated(gone, PS), evicted: gone }; }
+      case 'cap-disabled': return { wins: [...deck('gl-3', 'gl-4', 'gl-5', 'gl-1', 'gl-2'), NIF()] };
+      default: return { wins: [openG('gl-2')] }; // under the cap: an ordinary open, no words
     }
   }
   function inlineState(ctx, s) {
@@ -345,7 +309,7 @@
       case 'dismissed': return {};
       case 'promoted-split': return { split: tokio };
       case 'interactive-glance': { const g = { ...tokio, busy: 'typing' }; return { inline: g, note: NOTE.typing(g) }; }
-      case 'opt-in-automatic-glance': return { inline: { ...viewG('studio-general', 'github'), space: 'studio-halden' }, note: NOTE.auto() };
+      case 'opt-in-automatic-glance': return { inline: { ...viewG('studio-general', 'github'), space: 'studio-halden' }, say: SAY.auto() };
       default: return { inline: tokio };
     }
   }
@@ -353,14 +317,14 @@
     const octo = openG('gl-2');
     switch (s) {
       case 'promotion-to-split': ctx.shell.spaces.activate('studio-runtime'); return { split: viewG('studio-runtime', 'tokio') };
-      case 'state-loss-warning': { const g = { ...openG('gl-1'), cantMove: true }; return { desktop: true, wins: [g], note: NOTE.loss(g) }; }
+      case 'state-loss-warning': { const g = { ...openG('gl-1'), cantMove: true }; return { wins: [g], note: NOTE.loss(g) }; }
       case 'another-space-request': {
         ctx.shell.spaces.activate('studio-general');
         if (!ctx.shell.tabs.list().find(t => t.url === octo.url)) ctx.shell.tabs.open({ title: octo.title, url: octo.url, site: octo.site });
         return { wins: [octo], inactive: true };
       }
-      case 'promotion-declined': return { desktop: true, wins: [{ ...openG('gl-1'), cantMove: true }] };
-      case 'promotion-after-archive-restore': { const g = closedG('gc-3'); ctx.shell.spaces.activate(g.space); return { wins: [g], note: NOTE.fresh() }; }
+      case 'promotion-declined': return { wins: [{ ...openG('gl-1'), cantMove: true }] };
+      case 'promotion-after-archive-restore': { const g = closedG('gc-3'); ctx.shell.spaces.activate(g.space); return { wins: [g], say: SAY.fresh() }; }
       default: { // clean promotion: the live page moved into a tab of its own space; no dialog, no toast
         ctx.shell.spaces.activate(octo.space);
         const had = ctx.shell.tabs.list().find(t => t.url === octo.url);
@@ -371,12 +335,12 @@
   }
   function closeState(ctx, s) {
     const busy = { 'typed-input-present': 'gl-1', 'download-in-progress': 'gl-3', 'permission-request-open': 'gl-5', 'active-media': 'gl-4' }[s];
-    if (busy) { const g = openG(busy); return { desktop: true, wins: [g], note: NOTE[g.busy](g) }; }
+    if (busy) { const g = openG(busy); return { wins: [g], note: NOTE[g.busy](g) }; }
     switch (s) {
-      case 'overflow-eviction': { ctx.shell.spaces.activate(PS); const gone = openG('gl-2'); return { desktop: true, wins: [...deck('gl-3', 'gl-4', 'gl-5', 'gl-1'), NIF()], note: NOTE.typingKept(gone, PS), evicted: gone }; }
-      case 'session-end-or-restart': return { desktop: false, wins: [{ ...openG('gl-1'), busy: null }], note: NOTE.restart() };
-      case 'profile-loss': { const g = closedG('gc-9'); return { desktop: true, wins: [g], note: NOTE.paused(g), paused: true }; }
-      default: return { desktop: true, wins: [] }; // untouched close: nothing, no delay
+      case 'overflow-eviction': { ctx.shell.spaces.activate(PS); const gone = openG('gl-2'); return { wins: [...deck('gl-3', 'gl-4', 'gl-5', 'gl-1'), NIF()], say: SAY.typingKept(gone, PS), evicted: gone }; }
+      case 'session-end-or-restart': return { wins: [{ ...openG('gl-1'), busy: null }], say: SAY.restart() };
+      case 'profile-loss': { const g = closedG('gc-9'); return { wins: [g], note: NOTE.paused(g), paused: true }; }
+      default: return { wins: [] }; // untouched close: nothing, no delay
     }
   }
 
@@ -397,7 +361,7 @@
             if (S.m.note?.ask) S.focusAsk(); else S.focusFront();
             if (s === 'dismissed') ctx.announce('Back on your page.');
             else if (S.m.note) ctx.announce(S.plainNote());
-            else if (S.m.wins.length && S.m.desktop) ctx.announce(`Glance: ${S.m.wins[S.m.wins.length - 1].title}, in ${where(S.m.wins[S.m.wins.length - 1].space)}.`);
+            else if (S.m.wins.length) ctx.announce(`Glance: ${S.m.wins[S.m.wins.length - 1].title}, in ${where(S.m.wins[S.m.wins.length - 1].space)}.`);
             ownState?.(ctx, s);
           },
           update() { S.render(); },
@@ -408,13 +372,13 @@
     });
   }
 
-  windowView(ID.win, 'One bar, one note', windowState, { quiet: 'opened', task: 'route-explained-when-needed', settings: ['links.external', 'links.externalSpace'],
+  windowView(ID.win, 'One bar', windowState, { quiet: 'opened', task: 'route-explained-when-needed', settings: ['links.external', 'links.externalSpace'],
     extra: [{ id: 'difficult', label: 'Difficult: Halden, a rule, long address' }] });
-  windowView(ID.inline, 'One bar, one note', inlineState, { quiet: 'glance-open', task: 'interactive-glance' });
+  windowView(ID.inline, 'One bar', inlineState, { quiet: 'glance-open', task: 'interactive-glance' });
   // Quiet is the Glance before a choice: the clean promotion's result is the frame with one more tab (measured with the frame).
-  windowView(ID.promo, 'One bar, one note', promoState, { quiet: 'promotion-declined', task: 'state-loss-warning' });
-  windowView(ID.close, 'One bar, one note', closeState, { quiet: 'untouched-close', task: 'typed-input-present', familiar: 'new' });
-  windowView(ID.over, 'One bar, one note', overflowState, { quiet: 'under-the-cap', task: 'overflow-safe-eviction', settings: ['glance.limit'] });
+  windowView(ID.promo, 'One bar', promoState, { quiet: 'promotion-declined', task: 'state-loss-warning' });
+  windowView(ID.close, 'One bar', closeState, { quiet: 'untouched-close', task: 'typed-input-present', familiar: 'new' });
+  windowView(ID.over, 'One bar', overflowState, { quiet: 'under-the-cap', task: 'overflow-safe-eviction', settings: ['glance.limit'] });
 
   // ── 34 Closed Glances: a side panel opened from History, the palette or an eviction note. ──
   const ARCH_STATES = statesOf(ID.archive);
@@ -429,9 +393,9 @@
       DATA = ctx.data;
       const root = ctx.root;
       if (ctx.state === 'restored') {
-        const S = stage(ctx, { was: true });
+        const S = stage(ctx);
         return {
-          setState() { const g = closedG(chosen ?? 'gc-3'); ctx.shell.spaces.activate(g.space); S.set({ wins: [g], note: NOTE.fresh() }); S.focusFront(); ctx.announce(`Opened again: ${g.title}. A fresh copy, loaded again.`); },
+          setState() { const g = closedG(chosen ?? 'gc-3'); ctx.shell.spaces.activate(g.space); S.set({ wins: [g], say: SAY.fresh() }); S.focusFront(); ctx.announce(`Opened again: ${g.title}. A fresh copy, loaded again.`); },
           update() { S.render(); }, onKey: c => S.onKey(c),
         };
       }
@@ -531,7 +495,7 @@
           if (['empty', 'populated', 'expired-cleared'].includes(s)) root.querySelector('.g-arch-head h2')?.focus({ preventScroll: true }); // the person opened it: focus lands on its name
           if (s === 'retention-configured') root.querySelector('[data-row="glance.keep"][aria-checked="true"]')?.focus();
           if (s === 'space-temporarily-unavailable') focusRec('gc-2');
-          if (s === 'promoted-from-archive') ctx.announce('Opened a fresh copy as a tab in Studio · Halden onboarding.');
+          if (s === 'promoted-from-archive') ctx.announce('Opened a fresh copy as a tab in Studio · KYC flow.');
           if (s === 'profile-deleted') root.querySelector('[data-act="del-cancel"]')?.focus();
         },
         update() { draw(); },

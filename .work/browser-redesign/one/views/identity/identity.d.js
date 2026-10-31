@@ -9,7 +9,23 @@
   const id = l => Dunton.slug(l);
 
   // ── world helpers (read only; live space names come from the shell) ──
-  const allProfiles = ctx => [...ctx.data.profiles, ...(ctx.data.manyProfiles ?? [])];
+  // OP14: no two Profiles share one tile (colour · shape · texture). A Profile whose tile is already taken shows the
+  // next colour that makes it unique. The fixture's own clash (Northwind = Studio) is REQUESTS R-ux2-P4-10.
+  const TINTS = ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'];
+  const tileOf = p => `${p.tint}|${p.shape ?? 'square'}|${p.texture ?? 'lines'}`;
+  const allProfiles = ctx => {
+    const seen = new Set();
+    return [...ctx.data.profiles, ...(ctx.data.manyProfiles ?? [])].map(p => {
+      let q = p;
+      if (seen.has(tileOf(p))) {
+        const i = TINTS.indexOf(p.tint);
+        const tint = TINTS.map((_, k) => TINTS[(i + 1 + k) % TINTS.length]).find(t => !seen.has(tileOf({ ...p, tint: t })));
+        if (tint) q = { ...p, tint };
+      }
+      seen.add(tileOf(q));
+      return q;
+    });
+  };
   const prof = (ctx, pid) => allProfiles(ctx).find(p => p.id === pid) ?? null;
   const nameOf = p => K.short(p);
   const proj = (ctx, pid) => ctx.data.projects.find(p => p.id === pid) ?? null;
@@ -19,16 +35,16 @@
   const tabsIn = (ctx, sid) => (ctx.data.views[sid] ?? []).length;
   const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   const truth = n => (n < 2 ? '' : `<p class="idd-truth">${n === 2 ? 'Both share' : `These ${n} share`} saved logins, passwords, extensions and history.</p>`);
-  const minimal = ctx => ctx.interfaceLevel === 'minimal';
+  const noProject = ctx => !ctx.project; // a space with no Project shows a plain browser (UX build 4)
 
   // ── the grammar ──
   function spaceLine(ctx, s, { right, retired, gone, extra = '', more = false } = {}) {
     const p = prof(ctx, s.profile);
     const r = right ?? (s.id === ctx.space.id ? 'open now' : tabsIn(ctx, s.id) ? plural(tabsIn(ctx, s.id), 'tab') : 'no tabs yet');
-    const proj1 = !minimal(ctx) && s.project && proj(ctx, s.project) && proj(ctx, s.project).name !== s.name ? ` <span class="idd-meta">· ${esc(proj(ctx, s.project).name)}</span>` : '';
+    const proj1 = !noProject(ctx) && s.project && proj(ctx, s.project) && proj(ctx, s.project).name !== s.name ? ` <span class="idd-meta">· ${esc(proj(ctx, s.project).name)}</span>` : '';
     const btn = retired || gone
       ? `<span class="idd-lbtn idd-still"><span class="idd-ln" data-heft="content">${esc(s.name)}</span><span class="idd-meta">${esc(r)}</span></span>`
-      : `<button type="button" class="idd-lbtn" data-act="open-space" data-space="${esc(s.id)}" aria-label="Open ${esc(s.name)} · ${esc(nameOf(p))}"><span class="idd-ln"><span data-heft="content">${esc(s.name)}</span>${proj1}</span><span class="idd-meta">${esc(r)}</span></button>`;
+      : `<button type="button" class="idd-lbtn" data-act="open-space" data-space="${esc(s.id)}" aria-label="${tabsIn(ctx, s.id) ? 'Resume' : 'Open'} ${esc(nameOf(p))} · ${esc(s.name)}"><span class="idd-ln"><span data-heft="content">${esc(s.name)}</span>${proj1}</span><span class="idd-meta">${esc(r)}</span></button>`;
     const m = more ? `<button type="button" class="dk-iconbtn idd-more" data-act="line-menu" data-space="${esc(s.id)}" aria-label="More for ${esc(s.name)}" aria-haspopup="menu">${icon('more')}</button>` : '';
     return `<li class="idd-line">${btn}${m}</li>${extra}`;
   }
@@ -58,7 +74,7 @@
       : `<p class="idd-under">${esc(n)} downloaded no files.</p>`;
     return `${lead}${box(ctx, p, `<p class="idd-gone-h">These go from this Mac for good:</p><ul class="idd-gone">${items}</ul>`, { cls: 'idd-danger', more: false, title: `Delete <span data-heft="content">${esc(p.name)}</span>` })}
       <p class="idd-under">These stay: your Projects with their ${ctx.ai.on('threads') ? 'Threads and ' : ''}Sources.</p>${dl}
-      <p class="idd-actions"><button type="button" class="dk-btn" data-act="cancel-delete">Cancel</button><button type="button" class="dk-btn idd-dbtn" data-act="confirm-delete" data-profile="${esc(p.id)}">Delete ${esc(n)}</button></p>`;
+      ${K.buttons({ destructive: { label: `Delete ${n}`, act: 'confirm-delete', attr: `data-profile="${esc(p.id)}"` }, secondary: { label: 'Cancel', act: 'cancel-delete' } })}`;
   }
   const deletedLine = (ctx, p) => `<p class="idd-receipt" role="status">${esc(p.name)} was deleted. Nothing on this Mac points to it now.</p>`;
 
@@ -150,7 +166,7 @@
     return `<form class="idd-pick idd-create" aria-label="${isSignin ? 'Add a Sign-in' : 'New Profile'}" novalidate>${kinds}
       <div class="idd-namerow">${isSignin ? icon('person', 20) : K.mark(markP, 20)}<label class="idd-field"><span>Name</span><input type="text" data-act="name" aria-label="${isSignin ? 'Name of the new Sign-in' : 'Name of the new Profile'}" placeholder="${isSignin ? 'Admin, Client A' : 'Freelance'}" value="${esc(m.name ?? '')}"></label>
       ${isSignin ? '' : `<label class="idd-field idd-group"><span>Group</span><select data-act="group-pick" aria-label="Group (optional)"><option>None</option>${groupsOf(ctx).map(g => `<option>${esc(g)}</option>`).join('')}<option>New group…</option></select></label>`}</div>
-      ${err}${body}<p class="idd-actions"><button type="button" class="dk-btn" data-act="back12">Cancel</button><button type="submit" class="dk-btn dk-primary" data-act="create">${isSignin ? 'Add Sign-in' : 'Create'}</button></p></form>`;
+      ${err}${body}${K.buttons({ primary: { label: isSignin ? 'Add Sign-in' : 'Create', act: 'create', attr: 'type="submit"' }, secondary: { label: 'Cancel', act: 'back12' } })}</form>`;
   }
   function created12(ctx) {
     const d = ctx.data.profileDraft;
@@ -255,7 +271,7 @@
     }).join('');
   }
   function head40(ctx, pj, extra = '') {
-    if (minimal(ctx)) return `<header class="idd-head"><h1 tabindex="-1">Spaces</h1><p class="idd-lead">Each space belongs to one Profile. The Profile holds the sign-ins.</p>${extra}</header>`;
+    if (noProject(ctx)) return `<header class="idd-head"><h1 tabindex="-1">Spaces</h1><p class="idd-lead">Each space belongs to one Profile. The Profile holds the sign-ins.</p>${extra}</header>`;
     return `<header class="idd-head"><h1 tabindex="-1"><span data-heft="content">${esc(pj.name)}</span> <span class="idd-h-sub">› Spaces</span></h1><p class="idd-lead">Each space belongs to one Profile. The Profile holds the sign-ins.</p>${extra}</header>`;
   }
   function retireAsk(ctx, s) {
@@ -276,7 +292,7 @@
       ${box(ctx, to, `<ul class="idd-lines"><li class="idd-line"><span class="idd-lbtn idd-still"><span class="idd-ln">+ <span data-heft="content">${esc(from.name)}</span></span><span class="idd-meta">new space</span></span></li></ul>
         <p class="idd-gone-h">Reopen here, signed out:</p><div class="idd-ticks">${checks}</div>${moreBtn}`, { more: false, headRight: `<button type="button" class="dk-btn dk-quiet" data-act="to-menu" aria-haspopup="menu" aria-label="Profile for the new space: ${esc(to.name)}">Change ${icon('chevron', 14)}</button>` })}
       ${box(ctx, prof(ctx, from.profile), `<ul class="idd-lines"><li class="idd-line"><span class="idd-lbtn idd-still"><span class="idd-ln" data-heft="content">${esc(from.name)}</span><label class="idd-check"><input type="checkbox" data-act="retire-old" ${m.retireOld === false ? '' : 'checked'}> retire after the new space opens</label></span></li></ul>`, { more: false })}
-      <p class="idd-actions"><button type="button" class="dk-btn" data-act="cancel-repair">Cancel</button><button type="button" class="dk-btn dk-primary" data-act="do-repair">Make it and reopen ${plural(ticked.size, 'page')}</button></p>`;
+      ${K.buttons({ primary: { label: `Make it and reopen ${plural(ticked.size, 'page')}`, act: 'do-repair' }, secondary: { label: 'Cancel', act: 'cancel-repair' } })}`;
   }
   function pick40(ctx) {
     const pj = proj(ctx, 'q1-hiring'), g = generalOf(ctx, ctx.profile.id);
@@ -304,7 +320,7 @@
     };
     const run = s === 'run-in-space' && ctx.ai.on('runs') ? `<p class="idd-run" data-ai-feature="runs">A Run is using <b data-heft="content">${esc(ctx.space.name)}</b>. Retiring it or deleting ${esc(nameOf(ctx.profile))} stops the Run first.</p>` : '';
     const gone = s === id('Profile deleted') ? `<p class="idd-receipt" role="status">Studio was deleted. Its spaces for this Project went with it. Nothing points back to it.</p>` : '';
-    const add = minimal(ctx) ? '' : `<p class="idd-under"><button type="button" class="dk-btn" data-act="add-space">Add a space…</button></p>`;
+    const add = noProject(ctx) ? '' : `<p class="idd-under"><button type="button" class="dk-btn" data-act="add-space">Add a space…</button></p>`;
     return `${head40(ctx, pj)}${gone}${run}${projectBoxes(ctx, pj, m, opts)}${add}`;
   }
 
@@ -366,7 +382,7 @@
         if (a === 'all-pages') { m.all = true; return draw(); }
         if (a === 'cancel-repair') return ctx.go('40-space-binding', { state: id('Several spaces') });
         if (a === 'do-repair') {
-          const many = ctx.state === 'repair-many', name = many ? 'Halden onboarding' : 'Bank review', to = prof(ctx, m.to ?? 'halden');
+          const many = ctx.state === 'repair-many', name = many ? 'KYC flow' : 'Bank review', to = prof(ctx, m.to ?? 'halden');
           ctx.toast(`${name} now has a space on ${nameOf(to)} with ${plural(m.ticks.size, 'page')}.${m.retireOld === false ? '' : ' The old space is retired.'}`, { undo: () => ctx.go('40-space-binding', { state: ctx.state }) });
           return ctx.go('40-space-binding', { state: id('Several spaces') });
         }
@@ -402,7 +418,11 @@
     'Other Project spaces', 'Profile resume available', 'Nothing to resume', 'Temporary Profile unavailability', 'Deletion']);
   const RESUME_STATES = [id('Project resume available'), id('Project resume needs a default'), id('Other Project spaces')];
 
-  const head41 = right => `<header class="idd-head idd-head-row"><h1 tabindex="-1">Profiles</h1>${right}<button type="button" class="dk-btn" data-act="new-profile">New Profile…</button></header>`;
+  // The internal-page template (API.md "Internal pages"): glyph · h1 · search at the right; nothing else in the row.
+  const pageTitle = (glyph, h1, right = '') => `<header class="dn-page-title">${glyph}<h1 tabindex="-1">${h1}</h1>${right}</header>`;
+  const head41 = right => pageTitle(icon('person', 20), 'Profiles', right);
+  const newProfile = (lead = '') => `<div class="dn-page-actions">${lead}<button type="button" class="dk-btn" data-act="new-profile">New Profile…</button></div>`;
+  const pageWrap = inner => `<div class="idd idd-scroll"><div class="dn-page"><div class="dn-page-body">${inner}</div></div></div>`;
   function profileBox(ctx, p, m, { resume = false, unavailable = false, nothing = false } = {}) {
     if (m.deletedP === p.id) return deletedLine(ctx, p);
     const sp = spacesOf(ctx, p.id);
@@ -412,19 +432,19 @@
     const lines = sp.length ? `<ul class="idd-lines">${sp.map(s => spaceLine(ctx, s)).join('')}</ul>${truth(sp.length)}` : `<p class="idd-truth">General is its only space. Nothing opened yet.</p>`;
     const st = ctx.data.profileStats?.[p.id];
     const res = resume && st ? `<p class="idd-resume">Reopen ${esc(nameOf(p))}’s last session: ${plural(st.windows, 'window')} from ${esc(st.lastSession)} <button type="button" class="dk-btn" data-act="profile-resume" data-profile="${esc(p.id)}" aria-label="Reopen ${esc(nameOf(p))}’s ${plural(st.windows, 'window')}">Reopen</button></p>` : '';
-    const none = nothing ? `<p class="idd-resume">Nothing to reopen. <button type="button" class="dk-btn" data-act="open-space" data-space="${esc(generalOf(ctx, p.id)?.id ?? '')}">New window in ${esc(generalOf(ctx, p.id)?.name ?? 'General')}</button></p>` : '';
+    const none = nothing ? `<p class="idd-resume">Nothing to reopen. <button type="button" class="dk-btn" data-act="open-space" data-space="${esc(generalOf(ctx, p.id)?.id ?? '')}">Open ${esc(nameOf(p))} · ${esc(generalOf(ctx, p.id)?.name ?? 'General')}</button></p>` : '';
     return box(ctx, p, `${policy(p)}${lines}${res}${none}`);
   }
   function browse41(ctx, m, grouped) {
-    const base = ctx.data.profiles, more = ctx.data.manyProfiles ?? [];
+    const more = ctx.data.manyProfiles ?? [];
     const pinned = m.pinned ?? new Set([ctx.profile.id, ...more.filter(p => p.pinned).map(p => p.id)]);
     m.pinned = pinned;
-    const all = [...base, ...more];
+    const all = allProfiles(ctx);
     const metaOf = p => { const n = spacesOf(ctx, p.id).length || 1; return `${p.id === ctx.profile.id ? 'this window · ' : ''}${plural(n, 'space')}`; };
     const groupOf = p => m.groupOf?.[p.id] ?? p.group ?? 'No group';
     const groups = [...new Set(all.filter(p => !pinned.has(p.id)).map(groupOf))].sort((a, b) => (a === 'No group') - (b === 'No group'));
     const list = (ps, label) => `<ul class="idd-plist" aria-label="${esc(label)}">${ps.map(p => (m.open === p.id ? `<li>${profileBox(ctx, p, m)}</li>` : profileLine(ctx, p, metaOf(p)))).join('')}</ul>`;
-    const pins = `<h2 class="idd-gh">Pinned</h2>${list(all.filter(p => pinned.has(p.id)), 'Pinned')}`;
+    const pins = `<h2 class="idd-gh idd-gh-first">Pinned</h2>${list(all.filter(p => pinned.has(p.id)), 'Pinned')}`;
     const gs = groups.map(g => {
       const ps = all.filter(p => !pinned.has(p.id) && groupOf(p) === g), open = m.group === g;
       return `<h2 class="idd-gh"><button type="button" class="idd-gbtn" data-act="group-toggle" data-group="${esc(g)}" aria-expanded="${open}">${esc(g)} · ${ps.length} ${icon(open ? 'chevron' : 'right', 16)}</button></h2>
@@ -432,7 +452,7 @@
     }).join('');
     return m.q ? results41(ctx, m, all, metaOf) : `${pins}${gs}`;
   }
-  const many41 = (ctx, m, grouped) => `${head41(`<input type="search" class="idd-find" data-act="find" aria-label="Find a Profile" placeholder="Find a Profile" value="${esc(m.q ?? '')}">`)}<div class="idd-results">${browse41(ctx, m, grouped)}</div>`;
+  const many41 = (ctx, m, grouped) => `${head41(`<input type="search" class="idd-find dn-page-search" data-act="find" aria-label="Find a Profile" placeholder="Find a Profile" value="${esc(m.q ?? '')}">`)}<section class="dn-page-section idd-results" aria-label="Profiles">${browse41(ctx, m, grouped)}</section>${newProfile()}`;
   function results41(ctx, m, all, metaOf) {
     const q = m.q.toLowerCase();
     const hits = all.filter(p => `${p.name} ${p.account} ${p.group ?? ''}`.toLowerCase().includes(q) || spacesOf(ctx, p.id).some(s => s.name.toLowerCase().includes(q)));
@@ -447,32 +467,32 @@
     const def = ctx.settings.get('project.defaultSpace');
     const usable = projectSpaces(ctx, pj.id).filter(x => !m.retired?.has(x.id) && x.profile !== m.unavailable);
     const target = def && def !== 'last' ? usable.find(x => x.id === def) : (s === id('Project resume needs a default') ? null : usable.find(x => x.id === 'studio-halden'));
-    const label = t => `Resume in ${t.name} · ${nameOf(prof(ctx, t.profile))}`;
+    const label = t => `Resume ${nameOf(prof(ctx, t.profile))} · ${t.name}`;
     let top;
     if (s === id('Project resume needs a default')) {
       const btn = target ? `<p class="idd-resume-row"><button type="button" class="dk-btn dk-primary" data-act="resume" data-space="${esc(target.id)}">${K.mark(prof(ctx, target.profile), 16)} ${esc(label(target))}</button> <span class="idd-meta">this Project’s default</span></p>` : '';
       top = `<p class="idd-say"><span data-heft="content">${esc(pj.name)}</span> has nothing to resume: its last space, Bank review, was retired.</p>${btn}
         <div class="idd-defaults" data-setting-row="project.defaultSpace"><p class="idd-meta">This Project opens in: ${esc(ex.text)}</p>
-        ${usable.map(x => `<div class="idd-defrow"><span data-heft="content">${esc(x.name)}</span> · ${esc(nameOf(prof(ctx, x.profile)))}<button type="button" class="dk-btn" data-setting="project.defaultSpace" data-act="set-default" data-space="${esc(x.id)}" aria-pressed="${def === x.id}" aria-label="Resume here by default: ${esc(x.name)} · ${esc(nameOf(prof(ctx, x.profile)))}">Resume here by default</button></div>`).join('')}</div>`;
+        ${usable.map(x => `<div class="idd-defrow"><span>${esc(nameOf(prof(ctx, x.profile)))} · <span data-heft="content">${esc(x.name)}</span></span><button type="button" class="dk-btn" data-setting="project.defaultSpace" data-act="set-default" data-space="${esc(x.id)}" aria-pressed="${def === x.id}" aria-label="Resume here by default: ${esc(nameOf(prof(ctx, x.profile)))} · ${esc(x.name)}">Resume here by default</button></div>`).join('')}</div>`;
     } else if (s === id('Other Project spaces')) {
-      top = `<p class="idd-receipt" role="status">Resumed in ${esc(ctx.space.name)} · ${esc(nameOf(ctx.profile))}. The other spaces were not reopened.</p>`;
+      top = `<p class="idd-receipt" role="status">Resumed ${esc(nameOf(ctx.profile))} · ${esc(ctx.space.name)}. The other spaces were not reopened.</p>`;
     } else {
       top = target ? `<p class="idd-resume-row"><button type="button" class="dk-btn dk-primary" data-act="resume" data-space="${esc(target.id)}">${K.mark(prof(ctx, target.profile), 16)} ${esc(label(target))}</button> <span class="idd-meta">Brings its window forward. Other windows stay as they are.</span></p>` : '';
     }
     const right = x => (s === id('Other Project spaces') && x.id !== ctx.space.id ? 'not reopened' : undefined);
-    return `<header class="idd-head"><h1 tabindex="-1"><span data-heft="content">${esc(pj.name)}</span></h1></header>${top}${projectBoxes(ctx, pj, m, { right, more: false })}`;
+    return `${pageTitle(icon('person', 20), `<span data-heft="content">${esc(pj.name)}</span>`)}<div class="dn-page-section">${top}${projectBoxes(ctx, pj, m, { right, more: false })}</div>`;
   }
   function render41(ctx, s, m) {
-    if (minimal(ctx) && RESUME_STATES.includes(s)) s = id('Few Profiles');
+    if (noProject(ctx) && RESUME_STATES.includes(s)) s = id('Few Profiles');
     if (RESUME_STATES.includes(s)) return resume41(ctx, s, m);
-    if (m.deleting) return `${head41('')}${preflight(ctx, prof(ctx, m.deleting))}`;
+    if (m.deleting) return `${head41('')}<div class="dn-page-section">${preflight(ctx, prof(ctx, m.deleting))}</div>`;
     if (s === id('Many Profiles') || s === id('Grouped')) return many41(ctx, m, s === id('Grouped'));
     if (s === id('Single Profile')) {
-      return `${head41('')}${profileBox(ctx, ctx.profile, m)}<p class="idd-under">Want separate saved logins? A new Profile starts empty.</p>`;
+      return `${head41('')}<div class="dn-page-section">${profileBox(ctx, prof(ctx, ctx.profile.id), m)}</div>${newProfile('<span class="idd-under">Want separate saved logins? A new Profile starts empty.</span>')}`;
     }
-    const order = [ctx.profile, ...ctx.data.profiles.filter(p => p.id !== ctx.profile.id)];
+    const order = [ctx.profile, ...ctx.data.profiles.filter(p => p.id !== ctx.profile.id)].map(p => prof(ctx, p.id));
     const nothingHere = s === id('Nothing to resume');
-    const pjNothing = nothingHere && !minimal(ctx) ? `<p class="idd-say"><span data-heft="content">Q1 hiring</span> has nothing to resume yet. <button type="button" class="dk-btn" data-act="pick-space">Pick a space…</button></p>` : '';
+    const pjNothing = nothingHere && !noProject(ctx) ? `<p class="idd-say"><span data-heft="content">Q1 hiring</span> has nothing to resume yet. <button type="button" class="dk-btn" data-act="pick-space">Pick a space…</button></p>` : '';
     // Only the window's Profile and the one the state is about stay open; the others are lines (measured: all open
     // was amber at 960). A closed line opens in place.
     const focus = { [id('Profile resume available')]: 'personal', [id('Temporary Profile unavailability')]: 'halden', [id('Nothing to resume')]: 'halden' }[s];
@@ -486,7 +506,7 @@
       html += profileBox(ctx, p, m, { resume: p.id === focus && s === id('Profile resume available'), unavailable: p.id === focus && s === id('Temporary Profile unavailability'), nothing: p.id === focus && nothingHere });
     }
     flush();
-    return `${head41('')}${pjNothing}${html}`;
+    return `${head41('')}<div class="dn-page-section">${pjNothing}${html}</div>${newProfile()}`;
   }
 
   Dunton.view({
@@ -496,7 +516,7 @@
     keys: ['Escape', 'Slash'],
     mount(ctx) {
       const m = {};
-      const draw = () => { ctx.root.innerHTML = `<div class="idd idd-page">${render41(ctx, ctx.state, m)}</div>`; };
+      const draw = () => { ctx.root.innerHTML = pageWrap(render41(ctx, ctx.state, m)); };
       const redrawResults = () => { const r = ctx.root.querySelector('.idd-results'); if (r) r.innerHTML = browse41(ctx, m, ctx.state === id('Grouped')); };
       arrows(ctx);
       ctx.settings.on('project.defaultSpace', () => { const f = document.activeElement?.dataset?.space; draw(); if (f) focusFirst(ctx, `[data-act="set-default"][data-space="${f}"]`); });
@@ -515,7 +535,7 @@
         if (a === 'resume') { ctx.shell.spaces.activate(b.dataset.space); ctx.announce(b.textContent.trim()); return ctx.go('41-profile-groups', { state: id('Other Project spaces') }); }
         if (a === 'set-default') {
           const sp = ctx.shell.spaces.list().find(x => x.id === b.dataset.space);
-          return ctx.settings.set('project.defaultSpace', sp.id, { scope: 'project', toast: `Halden onboarding redesign now resumes in ${sp.name} · ${nameOf(prof(ctx, sp.profile))}` });
+          return ctx.settings.set('project.defaultSpace', sp.id, { scope: 'project', toast: `${proj(ctx, 'halden').name} now resumes in ${nameOf(prof(ctx, sp.profile))} · ${sp.name}` });
         }
         if (a === 'cancel-delete') { m.deleting = null; draw(); return focusFirst(ctx, 'h1'); }
         if (a === 'confirm-delete') { m.deletedP = m.deleting; m.deleting = null; draw(); return ctx.announce(`${prof(ctx, m.deletedP).name} was deleted.`); }
@@ -543,7 +563,7 @@
   });
   // The Project menu reaches resume: the item names the destination before it opens.
   Dunton.frameHook({ view: '41-profile-groups', variant: 'd', hook: 'menu', menu: 'project',
-    items: info => (info.project && info.interfaceLevel !== 'minimal' ? [{ label: 'Spaces and resume…', act: 'spaces' }] : []),
+    items: info => (info.project ? [{ label: 'Spaces and resume…', act: 'spaces' }] : []),
     onPick: (item, info) => info.go('41-profile-groups', { state: id('Project resume available') }) });
 
   // ══════════ 43 · Per-Profile isolation (one box as a page) ══════════
@@ -555,9 +575,9 @@
     private: id('Ephemeral contexts (later, gated)'), signins: 'personas-later-gated', protect: id('Protected Profile (later, gated)') };
   const SITES = ['figma.com', 'linear.app', 'github.com', 'slack.com'];
 
+  // FS14: the Profile is the page title; a section is one h2 under it. The crumb above the title leads back.
   function sectionHead(ctx, p, title, extra = '') {
-    // Fix round: no inner back button; the Profile's name in the heading leads back to its list (one "Studio", not two).
-    return `<div class="idd-sec-h"><h2 class="idd-sec-t"><button type="button" class="dk-link" data-act="back43" aria-label="Back to everything in ${esc(nameOf(p))}"><span data-heft="content">${esc(nameOf(p))}</span></button> › ${esc(title)}</h2>${extra}</div>`;
+    return `<div class="idd-sec-h"><h2 class="idd-sec-t">${esc(title)}</h2>${extra}</div>`;
   }
   function list43(ctx, p, s) {
     const st = ctx.data.profileStats?.[p.id] ?? {}, sp = spacesOf(ctx, p.id);
@@ -589,15 +609,19 @@
   function storage43(ctx, p, m) {
     const clearing = m.clearing;
     const st = ctx.data.profileStats?.[p.id] ?? {}, sp = spacesOf(ctx, p.id), n = nameOf(p);
-    const pick = m.pick ?? { logins: false, cache: true, offline: false };
+    // FS14: the person came here for site data and saved logins, so that is ticked; cached files go with it.
+    const pick = m.pick ?? CLEAR_DEFAULT;
     const tick = (k, label) => `<label class="idd-check"><input type="checkbox" data-act="clear-pick" data-pick="${k}" ${pick[k] ? 'checked' : ''}> ${label}</label>`;
+    const others = ctx.data.profiles.filter(x => x.id !== p.id).map(x => esc(x.name)).join(' and ');
     const ask = clearing ? `<div class="idd-ask" role="group" aria-label="Clear from ${esc(n)}">
-        <p class="idd-gone-h">Clear from ${esc(n)}:</p><p>${tick('logins', 'Site data and saved logins')} ${tick('cache', 'Faster loading')} ${tick('offline', 'Offline apps')}</p>
+        <p class="idd-gone-h" tabindex="-1">Clear from ${esc(n)}</p><div class="idd-checks">${tick('logins', 'Site data and saved logins')}${tick('cache', 'Cached files (faster loading)')}${tick('offline', 'Offline apps')}</div>
         <p data-signout ${pick.logins ? '' : 'hidden'}>You’ll be signed out of <span data-heft="content">${esc((p.signIns ?? []).join(', '))}</span> in all ${plural(sp.length, `${n} space`)}.</p>
-        <p class="idd-actions"><button type="button" class="dk-btn" data-act="cancel-clear">Cancel</button><button type="button" class="dk-btn idd-dbtn" data-act="do-clear">Clear</button></p></div>`
+        <p class="idd-meta">${others} are not touched.</p>
+        ${K.buttons({ destructive: { label: 'Clear', act: 'do-clear' }, secondary: { label: 'Cancel', act: 'cancel-clear' } })}</div>`
       : `<p class="idd-actions"><button type="button" class="dk-btn" data-act="clear">Clear…</button></p>`;
     return `${sectionHead(ctx, p, 'Saved logins and site data', `<p class="idd-meta">${esc(st.storage ?? '')} in all</p>`)}<p class="idd-say">Signed in to <span data-heft="content">${esc((p.signIns ?? []).join(', '))}</span></p>${ask}`;
   }
+  const CLEAR_DEFAULT = { logins: true, cache: true, offline: false };
   function body43(ctx, p, s, m) {
     const n = nameOf(p), st = ctx.data.profileStats?.[p.id] ?? {}, sp = spacesOf(ctx, p.id);
     if (s === SEC.spaces) return `${sectionHead(ctx, p, 'Spaces')}<ul class="idd-lines">${sp.map(x => spaceLine(ctx, x)).join('')}</ul>
@@ -619,7 +643,7 @@
       const list = ctx.data.signInsByProfile?.[p.id] ?? [], choice = ctx.data.createChoice ?? [];
       const rows = list.map(x => `<li class="idd-line"><span class="idd-lbtn idd-still"><span class="idd-ln"><span data-heft="content">${esc(x.name)}</span> <span class="idd-meta" data-heft="content">${esc(x.account)}</span></span><span class="idd-meta">${x.default ? 'the Profile’s own account' : ''}</span></span><button type="button" class="dk-iconbtn idd-more" data-act="signin-menu" data-si="${esc(x.id)}" aria-label="More for ${esc(x.name)}" aria-haspopup="menu">${icon('more')}</button></li>`).join('');
       const add = m.adding ? `<div class="idd-ask" role="group" aria-label="Add"><div role="radiogroup" class="idd-kinds" aria-label="What do you want?">${choice.map(c => `<button type="button" role="radio" class="idd-kind" aria-checked="${m.adding === c.id}" data-act="add-kind" data-kind="${esc(c.id)}">${esc(c.label)}<span class="idd-meta idd-block">Makes a ${esc(c.makes)}</span></button>`).join('')}</div>
-        ${m.adding === 'sign-in' ? `<label class="idd-field"><span>Name</span><input type="text" aria-label="Name of the new Sign-in" placeholder="Admin, Client A"></label><p class="idd-actions"><button type="button" class="dk-btn" data-act="add-cancel">Cancel</button><button type="button" class="dk-btn dk-primary" data-act="add-signin">Add Sign-in</button></p>` : ''}</div>`
+        ${m.adding === 'sign-in' ? `<label class="idd-field"><span>Name</span><input type="text" aria-label="Name of the new Sign-in" placeholder="Admin, Client A"></label>${K.buttons({ primary: { label: 'Add Sign-in', act: 'add-signin' }, secondary: { label: 'Cancel', act: 'add-cancel' } })}` : ''}</div>`
         : `<p class="idd-actions"><button type="button" class="dk-btn" data-act="add">Add…</button></p>`;
       return `${sectionHead(ctx, p, 'Sign-ins')}<p class="idd-say">A Sign-in is another account on a website inside ${esc(n)}. Passwords, history, bookmarks, extensions and downloads stay ${esc(n)}’s.</p><ul class="idd-lines">${rows}</ul>${add}`;
     }
@@ -636,17 +660,22 @@
   function render43(ctx, s, m) {
     const scopeId = m.scope ?? ([id('Locked Profile'), id('Temporarily unavailable Profile'), 'managed-extensions'].includes(s) ? 'halden' : ctx.profile.id);
     const p = prof(ctx, scopeId), n = nameOf(p);
-    const back = `<p class="idd-crumb"><button type="button" class="dk-btn dk-quiet" data-act="profiles">${icon('back', 14)} Profiles</button></p>`;
-    if (s === id('Profile deleted')) return `${back}${deletedLine(ctx, p)}`;
-    if (m.deleting) return `${back}<h1 class="sr-only" tabindex="-1">Delete ${esc(p.name)}</h1>${preflight(ctx, p)}`;
-    const switcher = `<button type="button" class="dk-btn" data-act="scope" aria-haspopup="menu" aria-label="Profile shown: ${esc(p.name)}">${esc(n)} ${icon('chevron', 14)}</button>`;
-    if (s === id('Locked Profile') && !m.opened) return `${back}${box(ctx, p, '', { cls: 'idd-locked', more: false, headRight: `<span class="idd-lock">${icon('lock', 16)} Locked</span><button type="button" class="dk-btn" data-act="touch">Open with Touch ID</button>`, title: `<span data-heft="content">${esc(p.name)}</span>` })}`;
-    if (s === id('Temporarily unavailable Profile')) return `${back}${box(ctx, p, `<p class="idd-say">Its windows are paused: they can’t load, send, download or upload. Links that open here wait. Everything comes back as it was when it returns.</p><p class="idd-actions"><button type="button" class="dk-btn" data-act="retry">Try again</button></p>`, { cls: 'idd-dashed', more: false, title: `<span data-heft="content">${esc(p.name)}</span> can’t be opened right now` })}`;
+    const inSection = Object.values(SEC).includes(s) || s === id('Clear data') || s === 'managed-extensions';
+    // One crumb: back to everything in this Profile from a section, back to Profiles from the list.
+    const crumb = inSection && s !== id('Hidden and locked Profile')
+      ? `<p class="idd-crumb"><button type="button" class="dk-btn dk-quiet" data-act="back43" aria-label="Back to everything in ${esc(n)}">${icon('back', 14)} ${esc(n)}</button></p>`
+      : `<p class="idd-crumb"><button type="button" class="dk-btn dk-quiet" data-act="profiles">${icon('back', 14)} Profiles</button></p>`;
+    if (s === id('Profile deleted')) return `${crumb}${deletedLine(ctx, p)}`;
+    if (m.deleting) return `${crumb}<h1 class="sr-only" tabindex="-1">Delete ${esc(p.name)}</h1>${preflight(ctx, p)}`;
+    const switcher = `<button type="button" class="dk-btn dk-quiet dn-page-scope" data-act="scope" aria-haspopup="menu">Switch Profile ${icon('chevron', 14)}</button>`;
+    const title = (status, right = switcher) => `<header class="dn-page-title">${K.mark(p, 20)}<h1 tabindex="-1" data-heft="content">${esc(p.name)}</h1>${right}</header><p class="dn-page-status">${status}</p>`;
+    const account = `<span data-heft="content">${esc(p.account)}</span>${p.managed ? ' · managed by Halden Bank IT' : ''}`;
+    if (s === id('Locked Profile') && !m.opened) return `${crumb}${title(`${icon('lock', 14)} Locked. Nothing in ${esc(n)} shows until you open it.`, '')}<div class="dn-page-actions"><button type="button" class="dk-btn dk-primary" data-act="touch">Open with Touch ID</button></div>`;
+    if (s === id('Temporarily unavailable Profile')) return `${crumb}${title('Can’t be opened right now.', '')}<section class="dn-page-section"><p class="idd-say">Its windows are paused: they can’t load, send, download or upload. Links that open here wait. Everything comes back as it was when it returns.</p><div class="dn-page-actions"><button type="button" class="dk-btn" data-act="retry">Try again</button></div></section>`;
     const hidden = s === id('Hidden and locked Profile') ? `<p class="idd-under"><button type="button" class="idd-pline" data-act="hidden">${icon('eyeOff', 18)}<span class="idd-pn">Hidden spaces</span>${icon('right', 16)}</button></p>` : '';
-    const under = s === SEC.session ? `<p class="idd-under">Only ${esc(n)}’s windows come back.</p>` : s === SEC.private ? '<p class="idd-under">Guest windows belong to no Profile.</p>'
-      : (s === SEC.storage || s === id('Clear data')) && m.clearing ? `<p class="idd-under">${ctx.data.profiles.filter(x => x.id !== p.id).map(x => esc(x.name)).join(' and ')} are not touched.</p>` : '';
+    const under = s === SEC.session ? `<p class="idd-under">Only ${esc(n)}’s windows come back.</p>` : s === SEC.private ? '<p class="idd-under">Guest windows belong to no Profile.</p>' : '';
     const receipt = m.cleared ? `<p class="idd-receipt" role="status">Cleared from ${esc(n)}.${m.cleared === 'logins' ? ` You’re signed out of ${plural((p.signIns ?? []).length, 'site')}.` : ''}</p>` : '';
-    return `${back}<h1 class="sr-only" tabindex="-1">${esc(p.name)}</h1>${box(ctx, p, `${receipt}${body43(ctx, p, s, m)}`, { more: false, headRight: switcher })}${under}${hidden}`;
+    return `${crumb}${title(account)}<section class="dn-page-section">${receipt}${body43(ctx, p, s, m)}${under}${hidden}</section>`;
   }
 
   Dunton.view({
@@ -656,13 +685,13 @@
     keys: ['Escape'],
     mount(ctx) {
       const m = {};
-      const draw = () => { ctx.root.innerHTML = `<div class="idd idd-page idd-narrow">${render43(ctx, ctx.state, m)}</div>`; };
+      const draw = () => { ctx.root.innerHTML = pageWrap(render43(ctx, ctx.state, m)); };
       const go = state => ctx.go('43-isolation', { state });
       arrows(ctx);
       for (const sid of ['site.permissions', 'protect.relockOnSwitch']) ctx.settings.on(sid, () => { const a = document.activeElement?.dataset?.act; draw(); if (a) focusFirst(ctx, a === 'perm' ? '.idd-seg [aria-checked="true"]' : `[data-act="${a}"]`); });
       ctx.root.addEventListener('change', e => {
         if (e.target.dataset.act !== 'clear-pick') return;
-        m.pick = { ...(m.pick ?? { logins: false, cache: true, offline: false }), [e.target.dataset.pick]: e.target.checked };
+        m.pick = { ...(m.pick ?? CLEAR_DEFAULT), [e.target.dataset.pick]: e.target.checked };
         ctx.root.querySelector('[data-signout]')?.toggleAttribute('hidden', !m.pick.logins);
       }, { signal: ctx.signal });
       ctx.root.addEventListener('click', e => {
@@ -680,7 +709,7 @@
         }
         if (a === 'perm') return ctx.settings.set('site.permissions', b.dataset.value, { site: 'figma.com', toast: `Microphone for figma.com in ${n}: ${ctx.settings.labelOf('site.permissions', b.dataset.value)}` });
         if (a === 'relock') return ctx.settings.set('protect.relockOnSwitch', !ctx.settings.get('protect.relockOnSwitch'), { scope: 'profile', toast: ctx.settings.get('protect.relockOnSwitch') ? `${n} no longer asks when you switch spaces` : `${n} asks for Touch ID when you switch spaces` });
-        if (a === 'clear') { m.clearing = true; draw(); return focusFirst(ctx, '[data-act="cancel-clear"]'); }
+        if (a === 'clear') { m.clearing = true; draw(); return focusFirst(ctx, '.idd-ask .idd-gone-h'); }
         if (a === 'cancel-clear') { m.clearing = false; draw(); return focusFirst(ctx, '[data-act="clear"]'); }
         if (a === 'do-clear') { m.clearing = false; m.cleared = m.pick?.logins ? 'logins' : 'data'; draw(); return ctx.announce(`Cleared from ${n}.`); }
         if (a === 'ext') { m.off = m.off ?? new Set(); const x = b.dataset.ext; const was = m.off.has(x); was ? m.off.delete(x) : m.off.add(x); draw(); return ctx.toast(`${x} is ${was ? 'on' : 'off'} in every ${n} space`, { undo: () => { was ? m.off.add(x) : m.off.delete(x); draw(); } }); }
@@ -711,7 +740,7 @@
           if (s === id('Clear data')) m.clearing = true;
           if (s === id('Profile deletion preflight')) m.deleting = true;
           draw();
-          focusFirst(ctx, m.deleting || m.clearing ? (m.deleting ? '[data-act="cancel-delete"]' : '[data-act="cancel-clear"]') : 'h1');
+          focusFirst(ctx, m.deleting ? '[data-act="cancel-delete"]' : m.clearing ? '.idd-ask .idd-gone-h' : 'h1');
         },
         update: draw,
         onKey(c) {

@@ -324,7 +324,7 @@
         case 'promoted': base(['persona']); render(); ctx.toast('Pricing · Persona is the only View now, page as it was. The other tabs are still open.'); mirror(); return;
         case 'closed': base(['figma', 'persona']); render(); closePane(1); return;
         case 'narrow': base(['figma', 'persona']); M.forcedNarrow = true; break;
-        case 'restored': base(['figma', 'persona']); M.notice = `<b>Restored from last night</b> (${esc(ctx.data.lastSession.quit)}): Figma and Persona side by side, in <span data-heft="content">Halden onboarding</span> on Studio, as before. The third pane, Onfido, did not come back: its page state was lost in the quit. Its tab is open as a fresh load, in this same space.`; break;
+        case 'restored': base(['figma', 'persona']); M.notice = `<b>Restored from last night</b> (${esc(ctx.data.lastSession.quit)}): Figma and Persona side by side, in <span data-heft="content">KYC flow</span> on Studio, as before. The third pane, Onfido, did not come back: its page state was lost in the quit. Its tab is open as a fresh load, in this same space.`; break;
         default: base(['figma', 'persona'], V === 'b' ? 1 : 0);
       }
       render(); mirror();

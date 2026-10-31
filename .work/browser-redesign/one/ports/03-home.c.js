@@ -6,7 +6,7 @@
   const { esc, icon, kbd, fav, short } = DuntonKit;
   const STATES = [
     { id: 'reentry', label: 'Re-entry · one line' }, { id: 'first-tab', label: 'First new tab' }, { id: 'details', label: 'Re-entry · details open (↓)' },
-    { id: 'selected', label: 'Selected · Lisbon (nothing opened)' }, { id: 'general', label: 'General space · no Project' },
+    { id: 'selected', label: 'Selected · House hunt (nothing opened)' }, { id: 'general', label: 'General space · no Project' },
     { id: 'first-run', label: 'First run · no Projects' }, { id: 'created', label: 'Project created' },
     { id: 'runtime-down', label: 'Runtime unavailable' }, { id: 'missing', label: 'Project missing' }, { id: 'archived', label: 'Project archived' },
   ];
@@ -53,7 +53,7 @@
       <h1 class="hm-obj" data-heft="content">${esc(p.objective)}</h1>
       ${v ? `<div class="hm-resume"><div class="hm-what"><div class="hm-t">${fav(v.site)}<span data-heft="content">${esc(v.title)}</span></div><div data-text="meta">Where you left off · ${p.counts.views} Views kept in <span data-heft="content">${esc(s.name)}</span></div></div></div>` : ''}
       ${state === 'runtime-down' ? '' : `<ul class="hm-since" aria-label="Since you left">${changes(ctx, p).slice(0, 3).map(c => `<li ${c.ai ? `data-ai-feature="${c.ai}"` : ''}><div><div class="hm-t">${esc(c.t)}</div><div data-text="meta">${esc(c.d)}</div></div>${c.act ? `<button type="button" class="dk-btn" data-act="${c.go}">${esc(c.act)}</button>` : ''}</li>`).join('')}</ul>`}
-      ${ctx.interfaceLevel === 'minimal' ? '' : `<p class="hm-facts" data-text="meta">${run ? `<span data-ai-feature="runs">Run ${esc(run.id)} · ${esc(run.took)} · ${run.sources} sources</span> · ` : ''}<button type="button" class="dk-link" data-act="files">Project files</button></p>`}`;
+      ${!ctx.project ? '' : `<p class="hm-facts" data-text="meta">${run ? `<span data-ai-feature="runs">Run ${esc(run.id)} · ${esc(run.took)} · ${run.sources} sources</span> · ` : ''}<button type="button" class="dk-link" data-act="files">Project files</button></p>`}`;
     return line(ctx, icon(p.glyph, 16), text, `<button type="button" class="dk-btn dk-primary" data-act="resume">Resume ${kbd('↵')}</button>`, details);
   }
   function tiles(ctx, current) {

@@ -4,11 +4,8 @@ const undo = [{ click: 'role=button[name="Undo"]' }];
 const page = sel => ['F6', 'F6', 'F6', { tabTo: sel }];
 
 Dunton.paths('00-first-run', 'a', {
-  'shape.level': [{ id: 'first-paint', state: 'shape', frame: 'any', primaryMoment: true, doing: 'This looks like a plain browser; I wanted Projects',
-    surface: 'page', entry: 'the three Shape cards under the sentence', path: [{ click: 'role=radio[name="Browser and Projects"]' }],
-    keys: ['ArrowRight'], expect: { value: 'standard', scope: 'profile' }, undo }],
-  'ai.answers': [{ id: 'projects-and-ai', state: 'shape-projects', frame: 'any', doing: 'I want the model too',
-    surface: 'page', entry: 'the third Shape card (ADR-0034 §12)', path: [{ click: 'role=radio[name="Projects and AI, turn on answers"]' }],
+  'ai.answers': [{ id: 'first-run-answers', state: 'answers', frame: 'any', doing: 'I want a model to answer when I ask',
+    surface: 'page', entry: 'the second first-run card, Answers (ADR-0034 §12)', path: [{ click: 'role=radio[name="Answers, a model replies when you ask"]' }],
     keys: ['ArrowRight'], expect: { value: true, scope: 'profile' }, undo }],
   frame: [{ id: 'first-run', state: 'frame', frame: 'strip', doing: 'I want my tabs down the side',
     surface: 'page', entry: 'the three frame pictures', path: [{ click: 'role=radio[name="Sidebar only"]' }],
@@ -16,9 +13,6 @@ Dunton.paths('00-first-run', 'a', {
 });
 
 Dunton.paths('08-shape', 'a', {
-  'shape.level': [{ id: 'settings-level', state: 'profile-off', frame: 'any', doing: 'Show me Projects',
-    surface: 'page', entry: 'How much Dunton shows', path: [{ click: 'role=radio[name="Browser and Projects"]' }],
-    keys: [...page('role=radio[name="Browser and Projects"]'), 'Enter'], expect: { value: 'standard', scope: 'profile' }, undo }],
   'ai.answers': [{ id: 'settings-answers-off', state: 'profile-answers', frame: 'any', primaryMoment: true, config: 'heaviest', doing: 'Nothing should answer me in Studio',
     surface: 'page', entry: 'the Answers switch', path: [{ click: 'role=switch[name="Answers"]' }],
     keys: [...page('role=switch[name="Answers"]'), 'Enter'], expect: { value: false, scope: 'profile' }, undo }],

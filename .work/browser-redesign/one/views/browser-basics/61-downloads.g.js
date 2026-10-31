@@ -20,8 +20,7 @@
   const button = (act, label, attrs = '') => `<button type="button" class="dk-btn dk-quiet" data-act="${act}" ${attrs}>${label}</button>`;
   Dunton.frameHook({ view: '61-downloads', variant: 'g', hook: 'menu', menu: 'browser',
     items: () => [{ label: 'Downloads', act: 'downloads' }], onPick: (_item, info) => info.go('61-downloads', { variant: 'g', state: 'complete' }) });
-  Dunton.command({ id: 'astra-browser-basics-downloads', label: 'Downloads in this Profile', need: ['find a downloaded file', 'my downloads'],
-    run: ctx => ctx.go('61-downloads', { variant: 'g', state: 'complete' }) });
+  // ⌘K lists Downloads once: "Show my downloads" (browser-basics.a.js) holds this command's need phrases too (ux3 cleanup).
   Dunton.view({
     id: '61-downloads', variant: 'g', name: 'Open the file row', familiar: 'chrome', states,
     quietState: 'complete', taskState: 'attach',

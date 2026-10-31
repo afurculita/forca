@@ -1,7 +1,7 @@
 // 02 Browser frame · E Profile frame (Opus), ported as a frame look. Round 1: 02-frame/e-profile-frame.html.
 // Synthesis §4 (02-E), the actions in this look: tint matte 4 px around the page; plate = mark + Profile + space
-// (the account on hover, from the core plate); health as icons unless something is wrong (F's rule), at the Standard
-// level; a lease shown once: the matte turns to hatching and the frame's lease band keeps the one Revoke.
+// (the account on hover, from the core plate); health as icons unless something is wrong (F's rule), in a space with a
+// Project; a lease shown once: the matte turns to hatching and the frame's lease band keeps the one Revoke.
 // The four layouts, the right-click frame menu and Profile colour off are core.
 (() => {
   const svg = d => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -10,7 +10,7 @@
   const OK = svg('<path d="m5.5 12.5 4 4 9-9.5"/>');
   // Two verdicts, checked separately: quiet icons while both are fine; the frame's own words appear when the Runtime is not.
   function health(win) {
-    if (win.dataset.level !== 'standard') return;
+    if (!win.dataset.project) return; // the Runtime holds Projects: its health shows only in a space with a Project (UX build 4)
     // One row below 1180 px has no room: the icons would push the tabs out, so the frame's words (when wrong) stay alone.
     if (win.dataset.layout === 'onerow' && win.getBoundingClientRect().width < 1180) return;
     const problem = win.querySelector('.fr-health');

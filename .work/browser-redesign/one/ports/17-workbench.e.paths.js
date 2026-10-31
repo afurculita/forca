@@ -1,9 +1,15 @@
 // Reach paths for 17-workbench/e (format: core/API.md § 13). The runner replays each in all four frames at 1440 and 960.
+(() => { // block scope: every .paths.js shares one global scope
+// The frame's Project menu: Open Project Home · (Switch Project…, not in the Sidebar: the title line is that door) ·
+// Turn off AI in this Project · Turn off AI in <space> only. So the arrow count differs by frame.
+const projectMenuMoments = (base, downs) => ['sidebar', 'strip', 'vtabs', 'onerow'].map(frame => ({ ...base, id: frame === 'sidebar' ? base.id : `${base.id}-${frame}`, frame, primaryMoment: frame === 'sidebar',
+  keys: ['F6', { tabTo: 'role=button[name="Project: Onboarding redesign"]' }, 'Enter', ...Array(downs + (frame === 'sidebar' ? 0 : 1)).fill('ArrowDown'), 'Enter'] }));
 Dunton.paths('17-workbench', 'e', {
-  'ai.project': [{ id: 'sensitive', state: 'open', frame: 'any', primaryMoment: true, doing: 'Keep AI out of the whole Halden Project', config: 'heaviest',
-    surface: 'frame', entry: 'the frame Project menu', path: [{ click: 'role=button[name="Project: Halden onboarding redesign"]' }, { click: 'role=menuitem[name="Turn off AI in this Project"]' }],
-    keys: ['F6', { tabTo: 'role=button[name="Project: Halden onboarding redesign"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'off', scope: 'project' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
-  'ai.space': [{ id: 'bank-work', state: 'bank', frame: 'any', primaryMoment: true, doing: 'Keep AI out of the bank work', config: 'heaviest',
-    surface: 'frame', entry: 'the frame Project menu, in the Bank review space', path: [{ click: 'role=button[name="Project: Halden onboarding redesign"]' }, { click: 'role=menuitem[name="Turn off AI in Bank review only"]' }],
-    keys: ['F6', { tabTo: 'role=button[name="Project: Halden onboarding redesign"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'off', scope: 'space' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
+  'ai.project': projectMenuMoments({ id: 'sensitive', state: 'open', doing: 'Keep AI out of the whole Onboarding redesign Project', config: 'heaviest',
+    surface: 'frame', entry: 'the frame Project menu', path: [{ click: 'role=button[name="Project: Onboarding redesign"]' }, { click: 'role=menuitem[name="Turn off AI in this Project"]' }],
+    expect: { value: 'off', scope: 'project' }, undo: [{ click: 'role=button[name="Undo"]' }] }, 1),
+  'ai.space': projectMenuMoments({ id: 'bank-work', state: 'bank', doing: 'Keep AI out of the bank work', config: 'heaviest',
+    surface: 'frame', entry: 'the frame Project menu, in the Bank review space', path: [{ click: 'role=button[name="Project: Onboarding redesign"]' }, { click: 'role=menuitem[name="Turn off AI in Bank review only"]' }],
+    expect: { value: 'off', scope: 'space' }, undo: [{ click: 'role=button[name="Undo"]' }] }, 2),
 });
+})();

@@ -12,10 +12,11 @@
   const meta = s => `<span class="opd-meta" data-text="meta">${s}</span>`;
   const sp = (ctx, id) => ctx.data.spaces.find(s => s.id === id);
   const pf = (ctx, id) => ctx.data.profiles.find(p => p.id === id);
-  const where = (ctx, id) => { const s = sp(ctx, id); const p = pf(ctx, s?.profile); return `${C(s?.name ?? '')} · ${C(p?.name ?? '')}`; };
-  const whereText = (ctx, id) => { const s = sp(ctx, id); const p = pf(ctx, s?.profile); return `${s?.name} · ${p?.name}`; };
+  const where = (ctx, id) => { const s = sp(ctx, id); const p = pf(ctx, s?.profile); return `${C(p?.name ?? '')} · ${C(s?.name ?? '')}`; }; // Profile first (§ 4)
+  const whereText = (ctx, id) => { const s = sp(ctx, id); const p = pf(ctx, s?.profile); return `${p?.name} · ${s?.name}`; };
   const project = ctx => ctx.project ?? ctx.data.projects.find(p => p.id === 'halden');
   const runsOn = ctx => ctx.ai.on('runs');
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   const btn = (label, act, { kind = 'quiet', attrs = '' } = {}) => `<button type="button" class="dk-btn dk-${kind}" data-act="${act}" ${attrs}>${label}</button>`;
   const link = (label, act, attrs = '') => `<button type="button" class="dk-link" data-act="${act}" ${attrs}>${label}</button>`;
   const go = (ctx, view, state) => ctx.go(view, state ? { state } : {});
@@ -63,14 +64,18 @@
   }
 
   // ── Sheet: page slot, one column. Heading, the scope sentence ("This …"), then at most three steps. ──
+  // On the internal-page template (core/pages.css): glyph · h1 · its one menu, then one status line. The sidebar title
+  // names the Project, so there is no "← Project" link; a page inside Project files keeps its way back to the listing.
+  const GLYPH = { '17d-run-review': 'run', '17e-health': 'list', '25-export-sync': 'popup', '26-vault': 'archive' };
   function sheet(ctx, { title, scope = '', menu = '', body = '', backTo }) {
-    const p = project(ctx);
-    return `<div class="opd-sheet"><div class="opd-col">
-      <div class="opd-top">${link(`${icon('back', 14)} <span data-heft="content">${esc(backTo ?? p.name)}</span>`, 'home', 'aria-label="Back to the Project"')}${menu}</div>
-      <h1 tabindex="-1">${title}</h1>${scope ? `<p class="opd-scope">${scope}</p>` : ''}${body}</div></div>`;
+    const back = backTo ? `<p class="opd-top">${link(`${icon('back', 14)} <span data-heft="content">${esc(backTo)}</span>`, 'home', `aria-label="Back to ${esc(backTo)}"`)}</p>` : '';
+    return `<div class="opd-sheet"><div class="dn-page"><div class="dn-page-body">${back}
+      <header class="dn-page-title">${icon(GLYPH[ctx.view.id] ?? 'info', 20)}<h1 tabindex="-1">${title}</h1>${menu ? `<span class="opd-menu">${menu}</span>` : ''}</header>
+      ${scope ? `<p class="dn-page-status opd-scope">${scope}</p>` : ''}${body}</div></div></div>`;
   }
-  const step = (n, head, inner = '', { done = '', open = false } = {}) => done
-    ? `<li class="opd-step is-done"><span class="opd-n" aria-hidden="true">${n}</span><span class="opd-sl">${head}</span><span class="opd-sv">${done}</span>${link('Change', 'noop', `aria-label="Change: ${esc(head)}"`)}</li>`
+  // A finished step shows Change only when the page can reopen it (`change` names the act); never a button that does nothing.
+  const step = (n, head, inner = '', { done = '', open = false, change = '' } = {}) => done
+    ? `<li class="opd-step is-done"><span class="opd-n" aria-hidden="true">${n}</span><span class="opd-sl">${head}</span><span class="opd-sv">${done}</span>${change ? btn('Change', change, { attrs: `aria-label="Change: ${esc(head)}"` }) : ''}</li>`
     : `<li class="opd-step${open ? ' is-open' : ''}"><span class="opd-n" aria-hidden="true">${n}</span><div class="opd-sb"><h2>${head}</h2>${open ? inner : ''}</div></li>`;
   const steps = (...items) => `<ol class="opd-steps">${items.join('')}</ol>`;
   const facts = pairs => `<dl class="opd-facts">${pairs.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
@@ -124,8 +129,8 @@
       return layer(ctx, bubble({ kind: 'ask', glyph: 'compass', title: m.setDefault ? `Pick the default for ${C(p.name)}` : `${C(p.name)} opens in`, rows,
         actions: `${link(m.setDefault ? 'Back' : 'Change the default…', 'toggle-default')}${btn('Cancel', 'dismiss')}` }), m.picker ? 'plate' : 'project', { focus: true });
     }
-    if (s === 'resolver') return layer(ctx, bubble({ glyph: 'compass', title: `Opened in a Studio window: ${C('Halden onboarding')}.`,
-      body: `${C('Onboarding v3 · Flows')} belongs to ${C('Halden onboarding redesign')}. You were in Personal.`,
+    if (s === 'resolver') return layer(ctx, bubble({ glyph: 'compass', title: `Opened in a Studio window: ${C('KYC flow')}.`,
+      body: `${C('Onboarding v3 · Flows')} belongs to ${C('Onboarding redesign')}. You were in Personal.`,
       actions: `${btn('Undo', 'undo-route')}${btn('Other spaces', 'other-spaces')}${close}` }), 'plate');
     if (s === 'ambiguous') {
       const rows = ['studio-halden', 'halden-staging'].map(id => choiceRow(`${K.mark(sp(ctx, id).profile, 16)}<b>${where(ctx, id)}</b>`, 'pick-space', `data-space="${id}"`)).join('');
@@ -135,8 +140,8 @@
     }
     if (s === 'run-context') {
       if (!runsOn(ctx)) return layer(ctx, '', 'plate');
-      return layer(ctx, bubble({ glyph: 'run', feature: 'runs', title: 'This window belongs to Run r-415.',
-        body: 'It is signed out, and it closes when the run ends. Your tabs and sign-ins are closed to it.', actions: `${btn('Stop run', 'stop-run')}${close}` }), 'plate');
+      return layer(ctx, bubble({ glyph: 'run', feature: 'runs', title: 'This window belongs to a Run.',
+        body: 'It is signed out, and it closes when the Run ends. Your tabs and sign-ins are closed to it.', actions: `${btn('Stop Run', 'stop-run')}${close}` }), 'plate');
     }
     if (s === 'unavailable') return layer(ctx, bubble({ kind: 'ask', glyph: 'warning', title: `${where(ctx, 'halden-staging')} can’t open right now.`,
       body: 'Halden Bank IT’s sign-in check is locking the Profile. Nothing opened, and no other Profile was used.',
@@ -171,7 +176,7 @@
         if (a === 'undo-route') { ctx.shell.spaces.activate('personal-general'); return hide('Back in General · Personal.'); }
         if (a === 'glance') { hide(); return ctx.toast('Opened in a Glance, signed out'); }
         if (a === 'retry') return ctx.toast('Still locked. Nothing was opened.');
-        if (a === 'stop-run') { hide(); return ctx.toast('Run r-415 stopped. Nothing was saved.'); }
+        if (a === 'stop-run') { hide(); return ctx.toast('The Run stopped. Nothing was saved.'); }
       }, { signal: ctx.signal });
       return {
         setState(s) {
@@ -179,9 +184,9 @@
           ctx.shell.status({ runWindow: s === 'run-context' && runsOn(ctx) ? 'r-415' : null });
           const target = SPACE13[s];
           if (target && ctx.shell.spaces.current() !== target) ctx.shell.spaces.activate(target);
-          if (s === 'restore' || s === 'restore-40') { const t = ctx.shell.tabs.list().find(x => !x.view); if (t) ctx.shell.tabs.select(t.id); ctx.announce('Halden onboarding · Studio window. Onboarding v3 · Flows.'); }
-          if (s === 'create') ctx.announce('New window: Async runtime · Studio. Project Home.');
-          if (s === 'resolver') ctx.announce('Opened in a Studio window: Halden onboarding. You were in Personal. Press F6 for Undo.');
+          if (s === 'restore' || s === 'restore-40') { const t = ctx.shell.tabs.list().find(x => !x.view); if (t) ctx.shell.tabs.select(t.id); ctx.announce('Studio · KYC flow window. Onboarding v3 · Flows.'); }
+          if (s === 'create') ctx.announce('New window: Studio · Sync engine. Project Home.');
+          if (s === 'resolver') ctx.announce('Opened in a Studio window: KYC flow. You were in Personal. Press F6 for Undo.');
           draw();
         },
         update() { if (m.state === 'run-context') ctx.shell.status({ runWindow: runsOn(ctx) ? 'r-415' : null }); draw(); },
@@ -199,133 +204,264 @@
     { id: 'coding', label: 'Coding Run diff and review' }, { id: 'knowledge', label: 'Knowledge Change Set' },
     { id: 'browser-request', label: 'Browser action request' }, { id: 'visibility', label: 'Visibility line' },
   ].map(s => ({ ...s, needsAI: 'acts' }));
-  const SPACE17 = { progress: 'studio-runtime', recovery: 'studio-runtime', coding: 'studio-runtime' };
-  const ITEMS = ctx => [
+  // Where a Run lives. A Run the person typed (⌘K "Start a Run: “…”", the words in the link) runs in the space it was
+  // started from, with that space's Project; nothing moves them. A link without typed words shows the catalogue's
+  // fixture Run in KYC flow. Only the coding Run works in its own Project's space, and its page says so (UX3 F1).
+  const SPACE17 = { coding: 'studio-runtime' };
+  const typed = () => Dunton.input() != null;
+  const ITEMS = [
     { name: 'Pricing · Persona', note: 'captured 24 Oct · sent as text' },
     { name: 'onfido-pricing-2026.pdf', note: '880 KB · 1 email address will be hidden' },
   ];
+  const nowOf = ctx => ctx.clock.iso.slice(11, 16);
 
-  function runMenuBtn() { return `<button type="button" class="dk-btn dk-quiet opd-more" data-act="run-options" data-setting="ai.acts" aria-haspopup="menu">Agent Runs ${icon('chevron', 14)}</button>`; }
-  function visibility(ctx, n, lib, past = false) {
-    return `<span data-ai-feature="runs">This run ${past ? 'saw' : 'sees'}: this Project + ${n} items you picked${lib ? ', 1 of them from the Studio library' : ''}. Nothing ${lib ? 'else ' : ''}from other Projects or libraries.</span>`;
+  // One grant, said the same everywhere: its tabs and its length come from the grant record that Run access (ctx.runAccess,
+  // the core default) chose, so step 3, the progress line, a later request and the tab notice (51) cannot disagree.
+  const grantOf = ctx => ctx.data.accessExamples[ctx.runAccess === 'read-only' ? 'readOnly' : 'withSending'];
+  const minutes = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const lengthOf = g => minutes(g.expires) - minutes(g.granted);
+  const RUN_WANTS = ['Pricing · Persona', 'Document verification · Onfido']; // every tab the fixture task needs; a smaller grant means a later request
+  const count = (n, one, many) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
+
+  // What the Run did under its grant. A kind the grant never allowed could not happen; an action on a tab outside the
+  // grant was blocked. The result names every send, download and upload (UX3 F1 item 4).
+  const LEVEL = scope => (/send/i.test(scope) ? 3 : /fill/i.test(scope) ? 2 : 1);
+  const NEEDS = { opened: 1, filled: 2, sent: 3, downloaded: 3, uploaded: 3, refused: 1 };
+  const VERB = { opened: 'Opened', filled: 'Filled a form on', sent: 'Sent the form on', downloaded: 'Downloaded', uploaded: 'Uploaded', refused: 'Blocked' };
+  function didUnder(ctx, g) {
+    return (ctx.data.actionLog[g.run] ?? []).filter(a => (NEEDS[a.kind] ?? 1) <= LEVEL(g.scope))
+      .map(a => (['opened', 'filled', 'sent'].includes(a.kind) && !g.tabs.includes(a.target) ? { ...a, kind: 'refused' } : a));
   }
-  function itemRows(ctx, { lib, guard = true, from = '' } = {}) {
-    const rows = ITEMS(ctx).map((it, i) => li(`<span class="opd-num">${i + 1}</span>${C(it.name)} ${meta(from || (guard ? it.note : ''))}`, link('Remove', 'noop', `aria-label="Remove ${esc(it.name)}"`)));
-    if (lib) rows.push(li(`<span class="opd-num">3</span>${C(ctx.data.library[0].title)} ${meta(`from the ${esc(ctx.data.library[0].from)} library`)}`, link('Remove', 'noop', `aria-label="Remove ${esc(ctx.data.library[0].title)}"`)));
+
+  // The Run's world, built once per draw from where it lives: the Halden fixture Run in its own Project, or a Run the
+  // person typed anywhere else, which may read only the first tab of its space and reports only that.
+  function runWorld(ctx, home) {
+    const space = home?.space ?? ctx.space, project = home ? home.project : ctx.project;
+    const tab = home ? home.tab : firstTab(ctx);
+    if (project?.id === 'halden') {
+      const r = ctx.data.runs.find(x => x.id === 'r-412'), g = grantOf(ctx);
+      // A Run the person just started acted just now (the clock is fixed), so its steps carry the clock's time, the
+      // same on the working page, the stopped page and the result.
+      const log = didUnder(ctx, g).map(a => (typed() ? { ...a, at: nowOf(ctx) } : a)), read = sourcesOf(ITEMS, log);
+      // The fixture's own "Sources: …" line names things this Run was never given (opus-control 3.1); the result
+      // states its sources from `read` instead, so it can only name what the person gave it.
+      const blocks = ctx.data.runOutputs['r-412'].filter(b => !b.startsWith('Sources:'));
+      return { space, project, items: ITEMS, grant: g, log, blocks, read, detail: r.detail, sources: read.length, proposal: true, fixture: true };
+    }
+    const g = { ...grantOf(ctx), id: 'l-new', run: 'new', project: project?.id ?? null, space: space.id, tabs: tab ? [tab.title] : [] };
+    return { space, project, items: [], grant: g, log: tab ? [{ at: nowOf(ctx), kind: 'opened', target: tab.title }] : [],
+      blocks: null, said: tab ? `It read ${C(tab.title)} and found nothing to save.` : 'It had no tab to read, so it found nothing.', // run-output takes only DuntonData strings
+      detail: tab ? '1 source read · nothing to save' : 'nothing to report', sources: tab ? 1 : 0, proposal: false, fixture: false };
+  }
+  // What a result may cite: the items the person gave it and the allowed tabs it opened. A blocked step read nothing.
+  const sourcesOf = (items, log) => [...new Set([...items.map(it => it.name), ...log.filter(a => a.kind === 'opened').map(a => a.target)])];
+  const andList = xs => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0] ?? '');
+  // Sources read part-way through: fewer than all, never more than it has.
+  const partway = n => Math.min(2, Math.max(n - 1, 1));
+  const firstTab = ctx => ctx.shell.tabs.list().find(t => !t.view) ?? null;
+  function didSentence(log) {
+    const of = k => log.filter(a => a.kind === k);
+    const named = (k, verb, one, many) => { const xs = of(k); return xs.length === 1 ? `${verb} ${C(xs[0].target)}` : xs.length ? `${verb} ${count(xs.length, one, many)}` : ''; };
+    const bits = [named('sent', 'sent the form on', 'form', 'forms'), named('downloaded', 'downloaded', 'file', 'files'), named('uploaded', 'uploaded', 'file', 'files')].filter(Boolean);
+    const did = bits.length ? `It ${bits.length > 1 ? `${bits.slice(0, -1).join(', ')} and ${bits.at(-1)}` : bits[0]}.` : 'It didn’t send, download or upload anything.';
+    const blocked = of('refused').length;
+    return `${did}${blocked ? ` Dunton blocked ${count(blocked, 'thing', 'things')} outside what you allowed.` : ''}`;
+  }
+  const didRow = a => ({ time: a.at, verb: VERB[a.kind] ?? a.kind, object: a.target, // a K.log row
+    outcome: a.kind === 'refused' ? 'outside what you allowed · the Run was told' : a.fields?.join(', ') ?? '' });
+
+  function runMenuBtn() { return `<button type="button" class="dk-btn dk-quiet opd-more" data-act="run-options" data-setting="ai.acts" aria-haspopup="menu">Runs ${icon('chevron', 14)}</button>`; }
+  // What the Run sees, counted from what it really gets. Nobody "picked" anything here, so the line never says so.
+  function visibility(ctx, w, lib, past = false) {
+    const sees = past ? 'saw' : 'sees', n = w.items.length + (lib ? 1 : 0);
+    // After it ran, the tabs it read count too, so this line and the result's Sources name the same things.
+    const tabs = past && w.read ? w.read.length - w.items.length : 0, also = tabs ? ` and ${count(tabs, 'of your tabs', 'of your tabs')}` : '';
+    const from = lib ? `, ${count(n - 1, 'item', 'items')} from it and 1 from the Studio library` : n ? `${also ? ',' : ' and'} ${count(n, 'item', 'items')} from it${also}` : also;
+    const what = w.project ? `${C(w.project.name)}${from}` : 'only your words and the tab you allow. No Project';
+    return `<span data-ai-feature="runs">This Run ${sees}: ${what}. Nothing ${w.project ? 'from other Projects or libraries' : 'else'}.</span>`;
+  }
+  function itemRows(ctx, w, { lib, guard = true } = {}) {
+    const rows = w.items.map((it, i) => li(`<span class="opd-num">${i + 1}</span>${C(it.name)} ${meta(guard ? it.note : '')}`, link('Remove', 'noop', `aria-label="Remove ${esc(it.name)}"`)));
+    if (lib) rows.push(li(`<span class="opd-num">${rows.length + 1}</span>${C(ctx.data.library[0].title)} ${meta(`from the ${esc(ctx.data.library[0].from)} library`)}`, link('Remove', 'noop', `aria-label="Remove ${esc(ctx.data.library[0].title)}"`)));
     return rowList(rows);
   }
-  function composer(ctx, st) {
-    const lib = st === 'shared', n = lib ? 3 : 2;
-    const task = st === 'composer' || st === 'visibility' ? '' : 'compare persona and onfido pricing';
-    const field = `<label class="opd-field"><span class="sr-only">Ask Dunton. ${n} items you picked are in scope.</span><textarea rows="2" placeholder="Say what to do. Nothing runs until you press Start.">${esc(task)}</textarea></label>${st === 'handoff' ? `<p>${meta('From the command box. Nothing has run yet.')}</p>` : ''}`;
+  // The task: the words the person typed in ⌘K's "Start a Run: “…”" ride in the link (router part `input`, R-ux2-P5-1)
+  // and go with every move inside this page (Start run, the progress, the result); only a link without one shows the
+  // fixture's task. Truth: Run review never shows a task the person did not type.
+  const FIXTURE_TASK = 'compare persona and onfido pricing';
+  const runTask = () => Dunton.input() ?? FIXTURE_TASK;
+  // Step 3 is on every composing page, so "Start run" is always there when the page speaks of it (UX3 F1 item 1).
+  function before(ctx, w) {
+    const ex = ctx.data.executor, g = w.grant;
+    const tabs = g.tabs.length ? `${g.tabs.map(C).join(', ')} ${meta(`in ${C(K.short(pf(ctx, w.space.profile)))} · ${C(w.space.name)}`)}` : 'none';
+    return step(3, 'Before it starts', `${facts([['Uses', `${C(ex.name)}, on this Mac`], ['Time', `up to ${lengthOf(g)} minutes, then it stops and its access ends`],
+      ['Your tabs', tabs], ['It may', K.accessPicker(ctx.runAccess)]])}
+      <p>${w.project ? 'It can’t save to the Project without you.' : 'There is no Project here, so it saves nothing.'}</p>
+      <div class="opd-acts">${K.buttons({ secondary: { label: 'Not now', act: 'home' }, primary: { label: 'Start run', act: 'start' } })}</div>`, { open: true });
+  }
+  // `edit`: the grant page with its finished steps reopened by Change.
+  function composer(ctx, w, st, draft) {
+    const lib = st === 'shared' && w.fixture, n = w.items.length + (lib ? 1 : 0);
+    const task = draft ?? (st === 'composer' || st === 'visibility' ? '' : runTask());
+    const field = `<label class="opd-field"><span class="sr-only">What should it do?</span><textarea rows="2" placeholder="Say what to do, then press Start run. Nothing runs before that.">${esc(task)}</textarea></label>${st === 'handoff' ? `<p>${meta('From the command box. Nothing has run yet.')}</p>` : ''}`;
+    const add = w.project ? link(`${icon('plus', 14)} Add from this Project`, 'noop') : meta('No Project in this space, so there is nothing to add.');
     const openList = st === 'tray' || st === 'shared' || st === 'visibility';
-    const two = openList ? `${itemRows(ctx, { lib, guard: st !== 'visibility', from: '' })}<p class="opd-inline">${link(`${icon('plus', 14)} Add from this Project`, 'noop')}${st === 'tray' ? `<details class="opd-details"><summary>See exactly what is sent</summary><p>${C(ctx.data.runOutputs['r-412'][4])}</p><p>${meta('Goes to the Local worker on this Mac.')}</p></details>` : ''}</p>`
-      : `<p>${C('Pricing · Persona')}, ${C('onfido-pricing-2026.pdf')}${st === 'handoff' ? ` ${meta('picked in the command box')}` : ''}</p>`;
-    return sheet(ctx, { title: 'Ask Dunton', menu: runMenuBtn(), scope: visibility(ctx, n, lib),
-      body: steps(step(1, 'What should it do?', field, { open: true }), step(2, `What it gets · ${n} items`, two, { open: true })) });
+    const two = !n ? `<p class="opd-inline">${add}</p>`
+      : openList ? `${itemRows(ctx, w, { lib, guard: st !== 'visibility' })}<p class="opd-inline">${add}${st === 'tray' ? `<details class="opd-details"><summary>See exactly what is sent</summary><p>${C(ctx.data.runOutputs['r-412'][4])}</p><p>${meta('Goes to the Local worker on this Mac.')}</p></details>` : ''}</p>`
+      : `<p>${w.items.map(it => C(it.name)).join(', ')} ${meta('from this Project')}</p>`;
+    return sheet(ctx, { title: task ? esc(cap(task)) : 'New Run', menu: runMenuBtn(), scope: visibility(ctx, w, lib),
+      body: steps(step(1, 'What should it do?', field, { open: true }), step(2, n ? `What it gets · ${count(n, 'item', 'items')}` : 'What it gets · nothing yet', two, { open: true }), before(ctx, w)) });
   }
   // The grant is a step on this page, because the person starts this Run (founder, 2026-10-30). The tabs follow the picker.
-  function grant(ctx) {
-    const ex = ctx.data.executor;
-    const g = ctx.data.accessExamples[ctx.runAccess === 'read-only' ? 'readOnly' : 'withSending'];
-    return sheet(ctx, { title: 'Ask Dunton', menu: runMenuBtn(), scope: visibility(ctx, 2, false),
-      body: steps(step(1, 'What', '', { done: 'compare persona and onfido pricing' }), step(2, 'What it gets', '', { done: '2 items' }),
-        step(3, 'Start this run?', `${facts([['Uses', `${C(ex.name)}, on this Mac`], ['Time', 'up to 10 minutes, then it stops and its access ends'],
-          ['Your tabs', `${g.tabs.map(C).join(', ')} ${meta(`in ${C(K.short(pf(ctx, sp(ctx, g.space).profile)))} · ${C(sp(ctx, g.space).name)}`)}`], ['It may', `${K.accessPicker(ctx.runAccess)} ${meta(esc(g.scope))}`]])}
-          <p>It can’t save to the Project without you.</p>
-          <p class="opd-acts">${btn('Not now', 'home')}${btn('Start run', 'start', { kind: 'primary' })}</p>`, { open: true })) });
+  function grant(ctx, w) {
+    const n = w.items.length;
+    return sheet(ctx, { title: esc(cap(runTask())), menu: runMenuBtn(), scope: visibility(ctx, w, false),
+      body: steps(step(1, 'What', '', { done: esc(runTask()), change: 'change' }), step(2, 'What it gets', '', { done: n ? count(n, 'item', 'items') : 'nothing yet', change: 'change' }), before(ctx, w)) });
   }
-  function progress(ctx, ended, stopped = false) {
-    const r = ctx.data.runs.find(x => x.id === 'r-415');
-    const log = ctx.data.events.filter(e => e.project === 'runtime').map(e => li(`${meta(esc(e.at))} ${C(e.what)}`));
-    const line = stopped ? 'Stopped by you at 6 minutes. Nothing was saved to the Project. It had read 3 of 5 sources.'
-      : ended ? 'Run r-415 ran out of time at 10 minutes. Nothing was saved to the Project. It had read 3 of 5 sources.'
-      : `Working · ${C(r.detail)} · 6 of 10 minutes used`;
-    ended = ended || stopped;
-    const owner = ctx.data.projects.find(p => p.id === r.project); // the Run's own Project names the way back (fix round 2)
-    return sheet(ctx, { title: C(r.title), menu: `${ended ? '' : btn('Stop run', 'stop-run')}${runMenuBtn()}`, backTo: owner?.name,
-      scope: `<span role="status">${line}</span>`,
-      body: `${ended ? `<p class="opd-acts">${btn('Start a new run like this', 'retry', { kind: 'primary' })}</p>` : '<p>You can leave this page. The run keeps going and tells you when it’s done.</p>'}${rowList(log)}` });
+  // The Run the person started: their words, their space. `live` = they just pressed Start run on this page; it finishes
+  // in place and offers its result. Without `live` this is the catalogue moment, part-way through.
+  // A live Run shows its steps as it takes them (`shown` of them so far), so the log is never empty while it works and
+  // a stop names exactly the steps above it (opus-control 3.4, 3.5).
+  function progress(ctx, w, { ended = false, stopped = false, live = null, shown = 0 } = {}) {
+    const mins = lengthOf(w.grant), part = partway(w.sources);
+    const sofar = live ? w.log.slice(0, live === 'done' ? w.log.length : shown) : w.log.filter(a => a.kind === 'opened' || a.kind === 'filled');
+    const line = stopped && live ? `${shown ? `Stopped by you after ${count(shown, 'step', 'steps')}` : 'Stopped by you before its first step'}. Nothing was saved to the Project.`
+      : stopped ? `Stopped by you at 6 minutes. Nothing was saved to the Project. It had read ${part} of ${w.sources} sources.`
+      : ended ? `It ran out of time at ${mins} minutes. Nothing was saved to the Project. It had read ${part} of ${w.sources} sources.`
+      : live === 'done' ? `Finished · ${C(w.detail)}`
+      : live ? `Working · started just now · it stops by itself after ${mins} minutes`
+      : `Working · read ${part} of ${w.sources} sources · 6 of ${mins} minutes used`;
+    const over = ended || stopped;
+    const body = over ? `<p class="opd-acts">${btn('Start a new Run like this', 'retry', { kind: 'primary' })}</p>${sofar.length ? K.log(sofar.map(didRow)) : ''}`
+      : live === 'done' ? `<p class="opd-acts">${btn('See the result', 'see-result', { kind: 'primary' })}</p>${K.log(sofar.map(didRow))}`
+      : live ? `<p>Its steps show here as it takes them. You can leave this page; the Run keeps going and tells you when it’s done.</p>${K.log(sofar.map(didRow))}`
+      : `<p>You can leave this page. The Run keeps going and tells you when it’s done.</p>${sofar.length ? K.log(sofar.map(didRow)) : ''}`;
+    return sheet(ctx, { title: esc(cap(runTask())), menu: `${over || live === 'done' ? '' : btn('Stop Run', 'stop-run')}${runMenuBtn()}`,
+      scope: `<span role="status">${line}</span>`, body });
   }
-  function result(ctx, st) {
-    const r = ctx.data.runs.find(x => x.id === 'r-412');
-    const region = ctx.contentRegion('run-output', { blocks: ctx.data.runOutputs['r-412'] });
-    region.classList.add('opd-output');
+  function result(ctx, w, st) {
+    const region = w.blocks ? ctx.contentRegion('run-output', { blocks: w.blocks }) : null;
+    region?.classList.add('opd-output');
     const prop = ctx.data.knowledge.find(k => k.kind === 'proposal');
-    const tail = st === 'knowledge'
-      ? `<h2 class="opd-h2">The run suggests 1 change to what the Project knows</h2>${rowList([li(`${C(prop.title)}<br>${meta(`<span data-heft="content">${esc(prop.meta)}</span>`)}`)])}
+    const did = `<div class="opd-did" data-ai-feature="runs"><p>${didSentence(w.log)}</p>
+      ${w.log.length ? `<details class="opd-details"><summary>See what it did</summary>${K.log(w.log.map(didRow))}</details>` : ''}</div>`;
+    const tail = !w.proposal ? ''
+      : st === 'knowledge'
+      ? `<h2 class="opd-h2">The Run suggests 1 change to what the Project knows</h2>${rowList([li(`${C(prop.title)}<br>${meta(`<span data-heft="content">${esc(prop.meta)}</span>`)}`)])}
          <p class="opd-acts">${btn('Accept', 'accept')}${btn('Edit', 'noop')}${btn('Reject', 'noop')}${btn('Decide later', 'noop')}</p>`
       : `<p class="opd-acts">${meta(`${icon('check', 14)} <span data-heft="content">Every finding has a source</span>`)}</p>
          <p class="opd-acts" data-confirm>${btn('Save to Project…', 'save', { kind: 'primary' })} <span>1 change to save</span></p>`;
-    return { html: sheet(ctx, { title: `Run r-412 finished: ${C(r.detail)}`, menu: runMenuBtn(), scope: `${visibility(ctx, 2, false, true)} ${meta('Checked 13:47')}`, body: `<div class="opd-out-host"></div>${tail}` }), region };
+    const cites = w.read?.length ? `<p class="opd-output">Sources: ${andList(w.read.map(C))}. ${meta('Only what you gave it and the tabs you allowed.')}</p>` : '';
+    return { html: sheet(ctx, { title: esc(cap(runTask())), menu: runMenuBtn(), scope: `Finished · ${C(w.detail)} · ${visibility(ctx, w, false, true)}`, body: `${did}${region ? '<div class="opd-out-host"></div>' : `<p class="opd-output">${w.said}</p>`}${cites}${tail}` }), region };
   }
   function coding(ctx) {
     const r = ctx.data.runs.find(x => x.id === 'r-418');
-    return sheet(ctx, { title: `Run r-418 changed ${r.files.length} files`, menu: runMenuBtn(),
-      scope: `${C(r.title)}. Nothing is merged until you choose.`,
+    return sheet(ctx, { title: C(r.title), menu: runMenuBtn(),
+      scope: `Changed ${r.files.length} files. Nothing is merged until you choose. ${meta(`This Run works in ${where(ctx, SPACE17.coding)}, its own Project’s space.`)}`,
       body: `${facts([['Code', 'the Async runtime folder, attached on this Mac'], ['Branch', 'run/r-418, made from main'], ['Checks', r.checks.map(c => `${C(c.name)} ${C(c.result)}`).join(' · ')], ['Change', `+${r.diff.added} −${r.diff.removed} lines`]])}
         ${rowList(r.files.map(f => li(C(f), link('Show diff', 'noop', `aria-label="Show diff of ${esc(f)}"`))))}
         <p class="opd-acts" data-confirm>${btn('Discard', 'noop')}${btn('Open in editor', 'noop')}${btn('Merge into main…', 'merge', { kind: 'primary' })}</p>` });
   }
-  function browserRequest(ctx) {
-    const r = ctx.data.runs.find(x => x.id === 'r-412');
-    return sheet(ctx, { title: C(r.title), menu: runMenuBtn(), scope: 'Needs you: the run is waiting for your answer.',
-      body: `<section class="opd-ask" aria-labelledby="opd-req"><h2 id="opd-req">Run r-412 asks to use 2 of your tabs in ${where(ctx, 'studio-halden')} for 30 minutes:</h2>
-        <p>${C('Pricing · Persona')} and ${C('Document verification · Onfido')}.</p>
-        <p class="opd-acts">${btn('Don’t allow', 'deny')}${btn('Review request…', 'review-request', { kind: 'primary' })}</p></section>` });
+  // A request for more than the grant says exactly what is more; it never restates the grant with other numbers (UX3 F1 item 3).
+  function browserRequest(ctx, w, answer = null) {
+    const g = w.grant, more = RUN_WANTS.filter(t => !g.tabs.includes(t));
+    const ask = more.length
+      ? { what: `${count(more.length, 'more tab', 'more tabs')}`, detail: `${more.map(C).join(', ')}. You allowed ${g.tabs.map(C).join(', ')}.`, allow: `Allow ${count(more.length, 'more tab', 'more tabs')}` }
+      : { what: 'sending', detail: `It wants to send the form on ${C(g.tabs[0])}. You allowed reading and filling only.`, allow: 'Allow sending' };
+    const said = answer === 'allow' ? `${more.length ? `It can use ${more.map(C).join(', ')} too` : `It may send the form on ${C(g.tabs[0])} too`}, until the rest of its access ends.`
+      : 'It goes on with only what you allowed.';
+    return sheet(ctx, { title: esc(cap(runTask())), menu: runMenuBtn(), scope: answer ? `<span role="status">You answered. ${said}</span>` : 'Needs you: the Run is waiting for your answer.',
+      body: answer ? '' : `<section class="opd-ask" aria-labelledby="opd-req"><h2 id="opd-req">This Run asks for more than you allowed: ${ask.what}</h2>
+        <p>${ask.detail}</p><p>${meta('No extra time: it ends when the rest of its access ends.')}</p>
+        <p class="opd-acts">${btn('Don’t allow', 'deny')}${btn(ask.allow, 'allow-more', { kind: 'primary' })}</p></section>` });
   }
 
   Dunton.view({
     id: '17d-run-review', variant: L, name: 'Scope sentence', familiar: 'new', slot: 'page',
     states: S17, quietState: 'composer', taskState: 'grant', settings: ['ai.acts'], keys: ['Escape'],
     mount(ctx) {
-      const m = { state: 'composer', stopped: false };
+      // live: the Run the person just started here ('working', then 'done'); draft: the words in step 1 kept across a redraw;
+      // home: the space and Project a typed Run belongs to, fixed when it arrives; editing: Change reopened steps 1 and 2.
+      // shown: how many of a live Run's steps are on screen so far.
+      const m = { state: 'composer', stopped: false, live: null, shown: 0, starting: false, draft: undefined, timer: 0, home: null, editing: false, answer: null };
+      const quiet = () => clearTimeout(m.timer);
+      ctx.signal.addEventListener('abort', quiet);
+      const ring = () => ctx.shell.status({ projectProgress: m.state !== 'progress' || m.stopped || m.live === 'done' || !(m.home?.project ?? ctx.project) ? null
+        : m.live ? { value: 0.05, label: `${cap(runTask())}: just started` } : (n => ({ value: 0.5, label: `${cap(runTask())}: ${partway(n)} of ${n} sources read` }))(runWorld(ctx, m.home).sources) });
       const draw = () => {
-        const st = m.state;
-        if (st === 'result' || st === 'knowledge') { const r = result(ctx, st); ctx.root.innerHTML = r.html; ctx.root.querySelector('.opd-out-host').replaceWith(r.region); return; }
-        ctx.root.innerHTML = st === 'grant' ? grant(ctx) : st === 'progress' ? progress(ctx, false, m.stopped) : st === 'recovery' ? progress(ctx, true)
-          : st === 'coding' ? coding(ctx) : st === 'browser-request' ? browserRequest(ctx) : composer(ctx, st);
+        const st = m.state, w = runWorld(ctx, m.home);
+        if (st === 'result' || st === 'knowledge') { const r = result(ctx, w, st); ctx.root.innerHTML = r.html; if (r.region) ctx.root.querySelector('.opd-out-host').replaceWith(r.region); return; }
+        ctx.root.innerHTML = st === 'grant' ? (m.editing ? composer(ctx, w, 'edit', m.draft) : grant(ctx, w)) : st === 'progress' ? progress(ctx, w, { stopped: m.stopped, live: m.live, shown: m.shown })
+          : st === 'recovery' ? progress(ctx, w, { ended: true }) : st === 'coding' ? coding(ctx) : st === 'browser-request' ? browserRequest(ctx, w, m.answer) : composer(ctx, w, st, m.draft);
       };
+      // The prototype's Run takes one step a moment, each added to the log in place (the page is not redrawn, so focus
+      // on Stop Run stays), then finishes and offers its result.
+      const finishSoon = () => { quiet(); m.timer = setTimeout(() => {
+        if (m.state !== 'progress' || m.live !== 'working' || m.stopped) return;
+        const log = runWorld(ctx, m.home).log;
+        if (m.shown < log.length) {
+          ctx.root.querySelector('.dk-log')?.insertAdjacentHTML('beforeend', K.logRow(didRow(log[m.shown])));
+          m.shown += 1; finishSoon(); return;
+        }
+        const had = ctx.root.contains(document.activeElement);
+        m.live = 'done'; ring(); draw(); if (had) focusHeading(ctx); ctx.announce(`The Run finished: ${runTask()}. See the result.`);
+      }, 700); };
       const optionsMenu = at => {
         const ex = ctx.settings.explain('ai.acts');
         const prof = K.short(ctx.profile);
-        ctx.openMenu([{ heading: `Agent Runs: ${ex.text}` },
-          ...(ctx.project ? [{ label: 'Turn off Agent Runs in this Project', note: ctx.project.name, setting: 'ai.acts', scope: 'project' }] : []),
-          { label: `Turn off Agent Runs for all of ${prof}`, setting: 'ai.acts', scope: 'profile' }], {
-          at, label: 'Agent Runs',
-          onPick: it => { ctx.settings.set('ai.acts', false, { scope: it.scope, toast: it.scope === 'project' ? 'Agent Runs are off in this Project.' : `Agent Runs are off for all of ${prof}.` }); },
+        ctx.openMenu([{ heading: `Runs: ${ex.text}` },
+          ...(ctx.project ? [{ label: 'Turn off Runs in this Project', note: ctx.project.name, setting: 'ai.acts', scope: 'project' }] : []),
+          { label: `Turn off Runs for all of ${prof}`, setting: 'ai.acts', scope: 'profile' }], {
+          at, label: 'Runs',
+          onPick: it => { ctx.settings.set('ai.acts', false, { scope: it.scope, toast: it.scope === 'project' ? 'Runs are off in this Project.' : `Runs are off for all of ${prof}.` }); },
         });
+      };
+      // Start run takes the words in step 1 as they are now; the Run keeps them on every page that follows (UX3 F1 item 2).
+      const start = () => {
+        const field = ctx.root.querySelector('.opd-field textarea');
+        const task = field ? field.value.trim() : runTask();
+        if (!task) { field.focus(); ctx.announce('Say what it should do first.'); return; }
+        m.starting = true;
+        ctx.go('17d-run-review', { state: 'progress', input: task });
       };
       ctx.root.addEventListener('click', e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const a = b.dataset.act;
         if (a === 'home') return go(ctx, '03-home');
         if (a === 'run-options') return optionsMenu(b);
-        if (a === 'start') return go(ctx, '17d-run-review', 'progress');
-        if (a === 'retry') return go(ctx, '17d-run-review', 'grant');
-        if (a === 'stop-run') { m.stopped = true; ctx.shell.status({ projectProgress: null }); draw(); focusHeading(ctx); return; }
-        if (a === 'review-request') return go(ctx, '51-lease-grant');
-        if (a === 'deny') return ctx.toast('Run r-412 can’t use your tabs. It goes on without them.');
+        if (a === 'start') return start();
+        if (a === 'change') { m.editing = true; draw(); ctx.root.querySelector('.opd-field textarea')?.focus(); return; }
+        if (a === 'see-result') return ctx.go('17d-run-review', { state: 'result', input: runTask() });
+        if (a === 'retry') return ctx.go('17d-run-review', { state: 'grant', input: runTask() });
+        if (a === 'stop-run') { quiet(); m.stopped = true; ring(); draw(); focusHeading(ctx); return; }
+        if (a === 'deny' || a === 'allow-more') { m.answer = a === 'deny' ? 'deny' : 'allow'; draw(); focusHeading(ctx); return; }
         if (a === 'save' || a === 'merge') {
           const box = b.closest('[data-confirm]');
-          box.innerHTML = a === 'save' ? `<span>Save 1 change to ${C(project(ctx).name)}?</span>${btn('Cancel', 'redraw')}${btn('Save', 'saved', { kind: 'primary' })}`
-            : `<span>Merge 2 files into main?</span>${btn('Cancel', 'redraw')}${btn('Merge', 'merged', { kind: 'primary' })}`;
+          box.innerHTML = a === 'save' ? `<span>Save 1 change to ${C(project(ctx).name)}?</span>${K.buttons({ secondary: { label: 'Cancel', act: 'redraw' }, primary: { label: 'Save', act: 'saved' } })}`
+            : `<span>Merge 2 files into main?</span>${K.buttons({ secondary: { label: 'Cancel', act: 'redraw' }, primary: { label: 'Merge', act: 'merged' } })}`;
           return box.querySelector('[data-act="redraw"]').focus();
         }
         if (a === 'redraw') return draw();
-        if (a === 'saved') { b.closest('[data-confirm]').innerHTML = `<span role="status">Saved 13:52 · receipt rc-3</span>`; return; }
-        if (a === 'merged') { b.closest('[data-confirm]').innerHTML = `<span role="status">Merged into main · receipt r-418</span>`; return; }
+        if (a === 'saved') { b.closest('[data-confirm]').innerHTML = `<span role="status">Saved to ${C(project(ctx).name)} at ${nowOf(ctx)}</span>`; return; }
+        if (a === 'merged') { b.closest('[data-confirm]').innerHTML = `<span role="status">Merged into main at ${nowOf(ctx)}</span>`; return; }
         if (a === 'accept') return ctx.toast('Accepted. It is part of what the Project knows now.', { undo: () => {} });
       }, { signal: ctx.signal });
       return {
         setState(s) {
-          m.state = s; m.stopped = false;
-          const target = SPACE17[s] ?? 'studio-halden';
-          if (ctx.shell.spaces.current() !== target) ctx.shell.spaces.activate(target);
-          ctx.shell.status({ projectProgress: s === 'progress' ? { value: 0.6, label: 'Run r-415: 3 of 5 sources read' } : null });
-          draw(); focusHeading(ctx);
+          quiet();
+          m.state = s; m.stopped = false; m.shown = 0; m.draft = undefined; m.answer = null; m.editing = false;
+          m.live = s === 'progress' && m.starting ? 'working' : null; m.starting = false;
+          // A typed Run stays where it was started: its home is fixed the first time it arrives and kept while its words do.
+          if (typed() && s !== 'coding') { if (s === 'handoff' || !m.home) m.home = { space: ctx.space, project: ctx.project, tab: firstTab(ctx) }; }
+          else {
+            m.home = null;
+            const target = SPACE17[s] ?? 'studio-halden';
+            if (ctx.shell.spaces.current() !== target) ctx.shell.spaces.activate(target);
+          }
+          ring(); draw(); focusHeading(ctx);
+          if (m.live) finishSoon();
         },
-        update: draw,
+        update() { m.draft = ctx.root.querySelector('.opd-field textarea')?.value; draw(); }, // the access picker redraws; the words stay
         onKey: pageKeys(ctx),
       };
     },
@@ -355,8 +491,8 @@
   function needsYou(ctx, keys) {
     const rows = [];
     if (keys.includes('problem')) rows.push(li('Saving to Projects is paused. 2 changes wait here; nothing is lost.', link('See what works', 'degraded')));
-    if (keys.includes('run') && runsOn(ctx)) rows.push(`<li class="opd-li" data-ai-feature="runs"><span class="opd-li-main">Run r-412 finished with ${C('3 findings and 1 proposal to review')}</span><span class="opd-li-side">${link('Review', 'review')}</span></li>`);
-    if (keys.includes('draft') && runsOn(ctx)) rows.push(`<li class="opd-li" data-ai-feature="runs"><span class="opd-li-main">${C('Draft the Halden letter')} · ${C('Waiting for you to start it')}</span><span class="opd-li-side">${link('Open run', 'open-run')}</span></li>`);
+    if (keys.includes('run') && runsOn(ctx)) rows.push(`<li class="opd-li" data-ai-feature="runs"><span class="opd-li-main">A Run finished with ${C('3 findings and 1 proposal to review')}</span><span class="opd-li-side">${link('Review', 'review')}</span></li>`);
+    if (keys.includes('draft') && runsOn(ctx)) rows.push(`<li class="opd-li" data-ai-feature="runs"><span class="opd-li-main">${C('Draft the Halden letter')} · ${C('Waiting for you to start it')}</span><span class="opd-li-side">${link('Open Run', 'open-run')}</span></li>`);
     if (keys.includes('vault')) rows.push(li(`${C(ctx.data.vault.missing[0])} is missing from the Project folder. The Project is safe.`, `${link('Find it', 'noop')} ${link('Open in Project files', 'files-moved')}`));
     if (keys.includes('notion')) rows.push(li(`2 pages were edited in ${C(ctx.data.destinations.notion.name)}. Nothing changed here.`, link('Review', 'drift')));
     if (keys.includes('outside') && ctx.ai.on('outside')) rows.push(`<li class="opd-li" data-ai-feature="outside"><span class="opd-li-main">halden-app session in Herdr · seen 15:10 · ${meta('can’t check since 15:12')} <b>Decision needed</b></span><span class="opd-li-side">${link('Inspect', 'noop')} ${link('Open in Herdr', 'noop')} ${link('Detach', 'noop')}</span></li>`);
@@ -373,9 +509,9 @@
       ];
     } else {
       rows = [
-        st === 'receipts' ? `<li class="opd-act"><span class="opd-meta" data-text="meta">15:18</span><b class="opd-word">Pending</b><span class="opd-li-main">Saving 2 notes to ${C('Halden onboarding redesign')} ${meta('waiting for the Project service to confirm')}</span></li>` : '',
+        st === 'receipts' ? `<li class="opd-act"><span class="opd-meta" data-text="meta">15:18</span><b class="opd-word">Pending</b><span class="opd-li-main">Saving 2 notes to ${C('Onboarding redesign')} ${meta('waiting for the Project service to confirm')}</span></li>` : '',
         ...rc.map((r, i) => actRow(ctx, { at: r.at, word: OUTCOME[r.outcome], text: C(r.what), actor: C(r.actor), feature: RC_FEATURE(r), open: st === 'receipts' && i === 0 && runsOn(ctx), id: r.id, validators: r.validators })),
-        actRow(ctx, { at: '13:20', word: 'Done', text: C('You left Halden onboarding') }),
+        actRow(ctx, { at: '13:20', word: 'Done', text: `You left ${C('KYC flow')}` }),
       ];
     }
     const audits = `${runsOn(ctx) ? `<span data-ai-feature="runs">Tabs used by runs: ${link('Tab access', 'audit')}</span> · ` : ''}Your browsing: ${link('History', 'history')}`;
@@ -507,7 +643,7 @@
         if (a === 'home') return go(ctx, '03-home');
         if (a === 'files') return go(ctx, '26-vault', 'browse');
         if (a === 'send') return go(ctx, '25-export-sync', 'receipt');
-        if (a === 'saved-copy') return ctx.toast('Saved a copy of Halden onboarding redesign on this Mac');
+        if (a === 'saved-copy') return ctx.toast('Saved a copy of Onboarding redesign on this Mac');
         if (a === 'pause') return ctx.toast('Sending to Notion is paused', { undo: () => {} });
         if (a === 'retry') return ctx.toast('Trying the same 1 item again');
       }, { signal: ctx.signal });
@@ -576,7 +712,7 @@
     }
     if (st === 'conflict') {
       const c = V.conflict;
-      const who = runsOn(ctx) ? 'Run r-412, 15:08' : 'you, 15:08';
+      const who = runsOn(ctx) ? 'a Run, 15:08' : 'you, 15:08';
       return sheet(ctx, { title: `${C(c.path)} was changed in two places`, backTo: 'Project files', scope: 'This keeps both changes until you choose. Nothing is overwritten.',
         body: `<div class="opd-cols opd-cols3"><section><h2>Before ${meta('version 14')}</h2><p class="opd-body">${C(c.base)}</p></section><section><h2>In Dunton ${meta(who)}</h2><p class="opd-body">${C(c.mine)}</p></section><section><h2>In another app ${meta('15:10')}</h2><p class="opd-body">${C(c.theirs)}</p></section></div>
           ${radios('merge', [['both', 'Combine both…'], ['mine', 'Keep Dunton’s'], ['theirs', 'Keep the other app’s'], ['two', 'Keep both as two notes']], '')}<p class="opd-acts">${btn('Continue', 'noop', { kind: 'primary' })}</p>` });
@@ -631,13 +767,13 @@
 
   // ── Entries: the Project menu (Standard only) and the palette. Hooks add one item each. ──
   const entry = (view, label, state) => Dunton.frameHook({ view, variant: L, hook: 'menu', menu: 'project',
-    items: info => (info.interfaceLevel === 'standard' && info.project ? [{ label, act: `opd-${view}` }] : []),
+    items: info => (info.project ? [{ label, act: `opd-${view}` }] : []),
     onPick: (item, info) => info.go(view, { state }) });
   entry('17e-health', 'Activity', 'healthy');
   entry('25-export-sync', 'Share & sync…', 'choose');
   entry('26-vault', 'Project files', 'browse');
-  Dunton.command({ id: 'opd-activity', label: 'See Project activity', need: ['activity', 'what happened', 'is everything saved'], run: ctx => ctx.go('17e-health', { state: 'healthy' }) });
-  Dunton.command({ id: 'opd-share', label: 'Share, export or mirror this Project', need: ['export', 'mirror to Notion', 'save a copy'], run: ctx => ctx.go('25-export-sync', { state: 'choose' }) });
-  Dunton.command({ id: 'opd-files', label: 'Browse Project files', need: ['project files', 'open project folder', 'open in editor'], run: ctx => ctx.go('26-vault', { state: 'browse' }) });
+  Dunton.command({ id: 'opd-activity', project: true, label: 'See Project activity', need: ['activity', 'what happened', 'is everything saved'], run: ctx => ctx.go('17e-health', { state: 'healthy' }) });
+  Dunton.command({ id: 'opd-share', project: true, label: 'Share, export or mirror this Project', need: ['export', 'mirror to Notion', 'save a copy'], run: ctx => ctx.go('25-export-sync', { state: 'choose' }) });
+  Dunton.command({ id: 'opd-files', project: true, label: 'Browse Project files', need: ['project files', 'open project folder', 'open in editor'], run: ctx => ctx.go('26-vault', { state: 'browse' }) });
   void VIEWS;
 })();

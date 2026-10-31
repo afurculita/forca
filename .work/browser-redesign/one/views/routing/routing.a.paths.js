@@ -1,7 +1,7 @@
 // Reach paths for the routing cluster, variant a (core/API.md § 13). Replayed in all four frames at 1440 and 960.
 const rtUndo = [{ click: 'role=button[name="Undo"]' }];
 Dunton.paths('23-route-announce', 'a', {
-  routes: [{ id: 'announced', state: 'cross', frame: 'any', primaryMoment: true, doing: 'Why did this open in Halden onboarding? Stop that.',
+  routes: [{ id: 'announced', state: 'cross', frame: 'any', primaryMoment: true, doing: 'Why did this open in Halden? Stop that.',
     surface: 'band', entry: 'Change… on the route sentence under the address',
     path: [{ click: 'role=button[name="Change rule for figma.com"]' }, { click: 'role=menuitemradio[name="Stop opening here · ask each time"]' }],
     keys: ['F6', 'F6', 'F6', { tabTo: 'role=button[name="Change rule for figma.com"]' }, 'Enter', 'Enter'],

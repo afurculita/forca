@@ -13,6 +13,7 @@
   ].map(([id, label]) => ({ id, label }));
   const content = text => `<span data-heft="content">${esc(text)}</span>`;
   const button = (action, text, extra = '') => `<button type="button" class="rg24-button" data-action="${action}" ${extra}>${text}</button>`;
+  const pill = (action, text, extra = '') => `<button type="button" class="dk-btn" data-action="${action}" ${extra}>${text}</button>`; // a chrome action under the content
 
   Dunton.view({
     id: '24-route-rules', variant: 'g', name: 'The saved destination', familiar: 'chrome',
@@ -31,7 +32,7 @@
         return s && p ? `${content(DuntonKit.short(p))} · ${content(s.name)}` : 'Destination unavailable';
       };
       const match = r => `${r.site}${r.path ?? ''}`;
-      const title = text => `<h1 tabindex="-1">${text}</h1>`;
+      const title = (text, right = '') => `<header class="dn-page-title">${DuntonKit.icon('branch', 20)}<h1 tabindex="-1">${text}</h1>${right}</header>`;
       const actions = html => `<div class="rg24-actions">${html}</div>`;
       const seedAll = () => { for (const r of ctx.data.rules) if (!r.path && !r.paused && ctx.settings.explain('routes', { site: r.site }).stored === undefined) ctx.settings.set('routes', r.policy === 'ask' ? 'ask' : r.space, { site: r.site, silent: true }); };
       // What a rule does now: a whole-site rule follows the store; a path rule is its fixture.
@@ -56,9 +57,9 @@
         if (m.state === 'retired') explanation = 'Choose a destination for future links. Open pages stay where they are.';
         const provenance = r.correction ? content(r.correction) : 'Created by you';
         const meta = `<p class="rg24-meta">${provenance} · ${content(r.created)}<br>${state ? `${state} · ` : ''}${r.lastFired ? `Last used ${content(r.lastFired)}` : 'Not used yet'}</p>`;
-        const primary = m.state === 'paused' ? button('resume', 'Resume rule') : ['unavailable', 'retired'].includes(m.state) ? button('edit', 'Choose another space') : button('policy', 'Change rule', 'data-setting-entry="routes" aria-haspopup="menu"');
-        const extra = ['unavailable', 'retired'].includes(m.state) ? button('manage', 'Manage spaces') : ''; // one Change: editing sits in its menu
-        return `${title('Where links open')}${routeHeader(r)}${meta}${explanation ? `<p>${explanation}</p>` : ''}${actions(primary + extra + button('more', 'More', 'aria-haspopup="menu"') + button('back', 'Back'))}`;
+        const primary = m.state === 'paused' ? pill('resume', 'Resume rule') : ['unavailable', 'retired'].includes(m.state) ? pill('edit', 'Choose another space') : pill('policy', 'Change rule', 'data-setting-entry="routes" aria-haspopup="menu"');
+        const extra = ['unavailable', 'retired'].includes(m.state) ? pill('manage', 'Manage spaces') : ''; // one Change: editing sits in its menu
+        return `${title('Where links open')}${routeHeader(r)}${meta}${explanation ? `<p>${explanation}</p>` : ''}${actions(primary + extra + pill('more', 'More', 'aria-haspopup="menu"') + pill('back', 'Back'))}`;
       };
       function drawList() {
         const q = m.query.toLowerCase().trim();
@@ -66,38 +67,40 @@
         const grouped = new Map();
         const groupOf = r => (space(policyOf(r)) && !r.paused ? policyOf(r) : r.space);
         for (const r of rules) { if (!grouped.has(groupOf(r))) grouped.set(groupOf(r), []); grouped.get(groupOf(r)).push(r); }
-        return `<header class="rg24-heading">${title('Where links open')}${button('test', 'Test a link')}</header>${m.state === 'many' ? `<label class="rg24-field">Find a site or space<input type="search" name="rule-search" value="${esc(m.query)}" autocomplete="off"></label>` : ''}<div class="rg24-rule-list" aria-label="Saved rules" data-choice-set>${[...grouped].map(([id, rows]) => `<section class="rg24-group"><h2>${destinationHTML(id)}</h2><ul>${rows.map(r => `<li>${button('detail', `${content(match(r))}${r.paused ? '<span class="rg24-state">Paused</span>' : policyOf(r) === 'ask' ? '<span class="rg24-state">Ask each time</span>' : ''}`, `data-rule="${esc(r.id)}" aria-label="${esc(match(r))} in ${esc(destination(groupOf(r)))}"`)}</li>`).join('')}</ul></section>`).join('') || '<p>No matching rules.</p>'}</div>${actions(button('add', 'Add a rule'))}`;
+        const search = m.state === 'many' ? `<label class="dk-address dn-page-search">${DuntonKit.icon('search', 16)}<input type="search" name="rule-search" value="${esc(m.query)}" aria-label="Find a site or space" placeholder="Find a site or space" autocomplete="off"></label>` : '';
+        const n = ctx.data.rules.length;
+        return `${title('Where links open', search)}<p class="dn-page-status">${n} saved ${n === 1 ? 'rule' : 'rules'}. Links with no rule stay in their source space.</p><div class="rg24-rule-list" aria-label="Saved rules" data-choice-set>${[...grouped].map(([id, rows]) => `<section class="rg24-group"><h2>${destinationHTML(id)}</h2><ul>${rows.map(r => `<li>${button('detail', `${content(match(r))}${r.paused ? '<span class="rg24-state">Paused</span>' : policyOf(r) === 'ask' ? '<span class="rg24-state">Ask each time</span>' : ''}`, `data-rule="${esc(r.id)}" aria-label="${esc(match(r))} in ${esc(destination(groupOf(r)))}"`)}</li>`).join('')}</ul></section>`).join('') || '<p>No matching rules.</p>'}</div>${actions(pill('add', 'Add a rule') + pill('test', 'Test a link'))}`;
       }
       function drawEditor() {
         const r = rule();
         if (r.path && m.state !== 'scope-preview') {
-          return `${title('Edit this rule')}${routeHeader(r)}<p>This path rule could not be edited. Its scope and destination are unchanged.</p>${actions(button('back-detail', 'Back to rule') + button('test', 'Test a link'))}`;
+          return `${title('Edit this rule')}${routeHeader(r)}<p>This path rule could not be edited. Its scope and destination are unchanged.</p>${actions(pill('back-detail', 'Back to rule') + pill('test', 'Test a link'))}`;
         }
         if (m.state === 'scope-preview') {
-          return `${title('Save this site rule?')}<p>Always open every path on ${content(m.site)}<br>in ${destinationHTML(m.target)}.</p><p>Other subdomains are excluded. Future links only.</p>${actions(button('save', 'Save rule', 'data-setting="routes"') + button('edit', 'Back') + button('back-detail', 'Cancel'))}`;
+          return `${title('Save this site rule?')}<p>Always open every path on ${content(m.site)}<br>in ${destinationHTML(m.target)}.</p><p>Other subdomains are excluded. Future links only.</p>${actions(pill('save', 'Save rule', 'data-setting="routes"') + pill('edit', 'Back') + pill('back-detail', 'Cancel'))}`;
         }
         const values = ctx.settings.values('routes').filter(v => space(v.value) && v.value !== m.blockedSpace);
-        return `${title('Edit this rule')}<p>Whole site. Every path; other subdomains excluded.</p><label class="rg24-field">Site<input name="rule-site" value="${esc(m.site)}" autocomplete="off" spellcheck="false"></label><label class="rg24-field">Open in<select name="rule-target">${!m.target ? '<option value="" selected>Choose a named space</option>' : ''}${values.map(o => `<option value="${esc(o.value)}"${m.target === o.value ? ' selected' : ''}>${esc(destination(o.value))}</option>`).join('')}</select></label><p>Future links only. Open pages stay where they are.</p>${actions(button('preview', 'Review scope') + button('back-detail', 'Cancel'))}`;
+        return `${title('Edit this rule')}<p>Whole site. Every path; other subdomains excluded.</p><label class="rg24-field">Site<input name="rule-site" value="${esc(m.site)}" autocomplete="off" spellcheck="false"></label><label class="rg24-field">Open in<select name="rule-target">${!m.target ? '<option value="" selected>Choose a named space</option>' : ''}${values.map(o => `<option value="${esc(o.value)}"${m.target === o.value ? ' selected' : ''}>${esc(destination(o.value))}</option>`).join('')}</select></label><p>Future links only. Open pages stay where they are.</p>${actions(pill('preview', 'Review scope') + pill('back-detail', 'Cancel'))}`;
       }
       function draw() {
         seedAll(); const r = rule(); let body;
         if (m.state === 'no-rules') {
           const preferred = ctx.settings.get('links.externalSpace');
           const fallback = preferred === 'last-general' ? ctx.data.spaces.find(s => s.name === 'General' && s.profile === ctx.profile.id)?.id : preferred;
-          body = `${title('Where links open')}<p>No saved rules.</p><p>Browser links stay in their source space. Links from other apps use ${destinationHTML(fallback)} until you choose a destination.</p>${actions(button('external', 'Links from other apps') + button('add', 'Add a rule'))}`;
+          body = `${title('Where links open')}<p>No saved rules.</p><p>Browser links stay in their source space. Links from other apps use ${destinationHTML(fallback)} until you choose a destination.</p>${actions(pill('external', 'Links from other apps') + pill('add', 'Add a rule'))}`;
         } else if (['list', 'many'].includes(m.state)) body = drawList();
         else if (['editing', 'scope-preview'].includes(m.state)) body = drawEditor();
         else if (m.state === 'deleted-profile') {
           const affected = ctx.data.rules.filter(x => space(x.space)?.profile === 'halden');
-          body = `${title('Rules affected by Profile deletion')}<p>Deleting this Profile also deletes its saved rules.</p><ul class="rg24-plain">${affected.map(x => `<li>${content(match(x))} → ${destinationHTML(x.space)}</li>`).join('')}</ul>${actions(button('manage', 'Review Profile deletion') + button('back', 'Back'))}`;
+          body = `${title('Rules affected by Profile deletion')}<p>Deleting this Profile also deletes its saved rules.</p><ul class="rg24-plain">${affected.map(x => `<li>${content(match(x))} → ${destinationHTML(x.space)}</li>`).join('')}</ul>${actions(pill('manage', 'Review Profile deletion') + pill('back', 'Back'))}`;
         } else if (m.state === 'conflicting') {
-          body = `${title('Two rules disagree')}<p>Links will ask until you change or remove a rule.</p><p>Could not load both rules. No rule has changed.</p>${actions(button('rules', 'View saved rules') + button('back', 'Back'))}`;
+          body = `${title('Two rules disagree')}<p>Links will ask until you change or remove a rule.</p><p>Could not load both rules. No rule has changed.</p>${actions(pill('rules', 'View saved rules') + pill('back', 'Back'))}`;
         } else if (m.state === 'test') {
-          body = `${title('Test where a link would open')}<label class="rg24-field">Link<input name="test-url" type="url" value="${esc(m.url)}" autocomplete="off" spellcheck="false"></label>${actions(button('run-test', 'Test') + button('back-detail', 'Back'))}<p class="rg24-result" role="status">${esc(m.result || 'Testing opens no page and changes no rule.')}</p>`;
+          body = `${title('Test where a link would open')}<label class="rg24-field">Link<input name="test-url" type="url" value="${esc(m.url)}" autocomplete="off" spellcheck="false"></label>${actions(pill('run-test', 'Test') + pill('back-detail', 'Back'))}<p class="rg24-result" role="status">${esc(m.result || 'Testing opens no page and changes no rule.')}</p>`;
         } else if (['save-error', 'delete-error'].includes(m.state)) {
-          body = `${title(m.state === 'delete-error' ? 'Could not delete this rule' : 'Could not save this rule')}${routeHeader(r)}<p>Your rule is unchanged.</p>${actions(button('retry', 'Try again') + button('back-detail', 'Cancel'))}`;
+          body = `${title(m.state === 'delete-error' ? 'Could not delete this rule' : 'Could not save this rule')}${routeHeader(r)}<p>Your rule is unchanged.</p>${actions(pill('retry', 'Try again') + pill('back-detail', 'Cancel'))}`;
         } else body = detail();
-        ctx.root.innerHTML = `<main class="rg24">${body}<p class="rg24-error" role="status">${esc(m.error)}</p></main>`;
+        ctx.root.innerHTML = `<main class="dn-page rg24"><div class="dn-page-body">${body}<p class="rg24-error" role="status">${esc(m.error)}</p></div></main>`;
       }
       const syncPolicy = () => {
         const line = ctx.root.querySelector('.rg24-sentence');

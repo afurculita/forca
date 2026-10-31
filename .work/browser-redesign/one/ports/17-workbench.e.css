@@ -3,21 +3,23 @@
 [data-view='17-workbench'][data-variant='e'] .ow-e { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'page' 'drawer'; height: 100%; background: var(--background); }
 [data-view='17-workbench'][data-variant='e'] .ow-e-page { grid-area: page; position: relative; min-height: 0; overflow: hidden; }
 [data-view='17-workbench'][data-variant='e'] .ow-e-page > * { position: absolute; inset: 0; overflow: hidden; }
-[data-view='17-workbench'][data-variant='e'] .ow-e-drawer { grid-area: drawer; display: grid; align-content: start; gap: 12px; min-height: 0; overflow: auto; padding: 16px 32px 20px; border-top: 1px solid var(--border-strong); background: var(--background); }
+[data-view='17-workbench'][data-variant='e'] .ow-e-drawer { grid-area: drawer; display: grid; align-content: start; gap: 12px; min-height: 0; overflow: auto; padding: 16px 32px 20px; background: var(--background); box-shadow: var(--shadow-md); }
+[data-view='17-workbench'][data-variant='e'] .ow-e[data-up='none'] .ow-e-drawer { display: none; }
 [data-view='17-workbench'][data-variant='e'] .ow-e[data-up='line'] .ow-e-drawer { padding: 10px 24px; }
 [data-view='17-workbench'][data-variant='e'] .ow-e[data-up='up'] { grid-template-rows: minmax(0, 1fr) fit-content(62%); } /* fix round: as tall as its one card */
 [data-view='17-workbench'][data-variant='e'] .ow-e[data-up='tall'] { grid-template-rows: minmax(0, 1fr) 76%; }
 [data-view='17-workbench'][data-variant='e'] .ow-e-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
-[data-view='17-workbench'][data-variant='e'] .ow-e-name { margin: 0; font: 600 14px/1.5 var(--dn-font-ui); white-space: nowrap; }
-[data-view='17-workbench'][data-variant='e'] .ow-e-sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); }
+[data-view='17-workbench'][data-variant='e'] .ow-e-name { margin: 0; font: 600 13px/1.5 var(--dn-font-ui); white-space: nowrap; }
+[data-view='17-workbench'][data-variant='e'] .ow-e-line > .dk-btn { margin-left: auto; } /* Open stays at the right edge */
 [data-view='17-workbench'][data-variant='e'] .ow-e-head { display: flex; align-items: center; gap: 6px; }
-[data-view='17-workbench'][data-variant='e'] .ow-e-head h1 { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; font: 600 18px/1.25 var(--dn-font-display); }
-[data-view='17-workbench'][data-variant='e'] .ow-e-segs { display: flex; flex-wrap: wrap; gap: 18px; border-bottom: 1px solid var(--border); }
-[data-view='17-workbench'][data-variant='e'] .ow-e-segs [role='tab'] { margin-bottom: -1px; padding: 6px 0 8px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted-foreground); font: 500 14px/1 var(--dn-font-ui); }
-[data-view='17-workbench'][data-variant='e'] .ow-e-segs [role='tab'][aria-selected='true'] { border-bottom-color: var(--foreground); color: var(--foreground); }
+[data-view='17-workbench'][data-variant='e'] .ow-e-head h1 { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; font: 600 15px/1.25 var(--dn-font-ui); }
+[data-view='17-workbench'][data-variant='e'] .ow-e-segs { display: flex; flex-wrap: wrap; gap: 4px; }
+[data-view='17-workbench'][data-variant='e'] .ow-e-segs [role='tab'] { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--muted-foreground); font: 500 13px/1 var(--dn-font-ui); }
+[data-view='17-workbench'][data-variant='e'] .ow-e-segs [role='tab'][aria-selected='true'] { background: var(--dn-selected-ground); color: var(--dn-selected-ink); }
+[data-view='17-workbench'][data-variant='e'] .ow-e-segs [role='tab']:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 [data-view='17-workbench'][data-variant='e'] .ow-e-one { display: grid; gap: 10px; max-width: 720px; }
 [data-view='17-workbench'][data-variant='e'] .ow-e-card { display: grid; gap: 6px; }
-[data-view='17-workbench'][data-variant='e'] .ow-e-card h3 { font: 600 19px/1.35 var(--dn-font-display); }
+[data-view='17-workbench'][data-variant='e'] .ow-e-card h3 { font: 600 15px/1.35 var(--dn-font-ui); }
 [data-view='17-workbench'][data-variant='e'] .ow-e-card .ow-acts { margin-top: 4px; }
 [data-view='17-workbench'][data-variant='e'] .ow-e-scroll { max-width: 760px; }
 [data-view='17-workbench'][data-variant='e'] .ow-comp { max-width: 720px; }

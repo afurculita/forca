@@ -3,7 +3,7 @@
 // composer. Changes is a pull-request review: every change by its claim and state, the open one with its source and
 // verbs. What you keep is printed into the record as a receipt. Wave 1: the Stage of thumbnails left the rest state
 // (the frame shows the tabs) and lives only in capture, where it is the exact View picker; fake toasts became routes;
-// Project ⋯ → "AI in this Project"; with Minimal level or a feature off, its tab, rows and actions are gone.
+// Project ⋯ → "AI in this Project"; in a space with no Project or with a feature off, its tab, rows and actions are gone.
 (() => {
   const W = OpusWB, { esc, icon } = DuntonKit;
   const STATES = [
@@ -30,7 +30,7 @@
     const [left, ...after] = events;
     const row = e => {
       const run = /^Run /.test(e.what);
-      if (run && st === 'run-failed' && /finished/.test(e.what)) return `<li class="ow-tl-item" data-ai-feature="runs"><time data-text="meta">13:45</time>${W.status('runfail')}</li>`;
+      if (run && st === 'run-failed' && /finished/.test(e.what)) return `<li class="ow-tl-item" data-ai-feature="runs"><time data-text="meta">15:09</time>${W.status('runfail')}</li>`;
       const act = /finished/.test(e.what) ? '<button type="button" class="dk-link" data-to="changes">See the changes</button>' : /^Andrei/.test(e.what) ? '<button type="button" class="dk-link" data-act="open-squad">Open #halden-squad</button>' : '';
       return `<li class="ow-tl-item"${run ? ' data-ai-feature="runs"' : ''}><time data-text="meta">${e.at}</time><span><span data-heft="content">${esc(e.what)}</span>${act}</span></li>`;
     };

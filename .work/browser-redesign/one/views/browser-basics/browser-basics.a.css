@@ -1,20 +1,18 @@
 /* Browser basics · a (Fable). One title, run headers, plain rows. Tokens only; one accent (links). No borders on rows,
    no fills inside fills: nesting stays at one box. Scoped per view so nothing leaks. */
-[data-view^='0'][data-variant='a'] .bb-page, [data-view^='6'][data-variant='a'] .bb-page, [data-view^='7'][data-variant='a'] .bb-page {
-  max-width: 920px; margin: 0 auto; padding: 28px 32px 56px; font: 400 14px/1.45 var(--dn-font-ui); color: var(--foreground); }
-[data-variant='a'] .bb-head h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0; font: 600 24px/1.2 var(--dn-font-display); letter-spacing: -0.01em; }
-[data-variant='a'] .bb-head h1:focus { outline: none; }
-[data-view='60-history'][data-variant='a'] .bb-h1row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font: 600 24px/1.2 var(--dn-font-display); }
+/* The pages sit on the core template (.dn-page, core/pages.css): one 760 px column, glyph · h1 · scope · search. */
+[data-view^='0'][data-variant='a'] .bb-page, [data-view^='6'][data-variant='a'] .bb-page, [data-view^='7'][data-variant='a'] .bb-page { font-size: 14px; line-height: 1.45; }
+[data-variant='a'] .bb-page .dn-page-title .dk-iconbtn { flex: none; }
+[data-variant='a'] .bb-page .dn-page-scope { gap: 2px; color: var(--muted-foreground); }
 [data-variant='a'] .bb-dot { color: var(--muted-foreground); }
-[data-variant='a'] .bb-chooser { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); font: 500 20px/1 var(--dn-font-display); letter-spacing: -0.01em; }
-[data-variant='a'] .bb-chooser:hover { background: var(--muted); color: var(--foreground); }
-[data-variant='a'] .bb-head .dk-iconbtn { margin-left: 2px; }
-[data-variant='a'] .bb-search { display: block; width: min(360px, 100%); height: 32px; margin: 14px 0 0; padding: 0 10px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font: 400 13px/1 var(--dn-font-ui); }
+[data-variant='a'] .bb-search { display: block; width: 100%; height: 36px; margin: 0; padding: 0 10px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font: 400 13px/1 var(--dn-font-ui); }
 [data-variant='a'] .bb-sub { margin: 10px 0 0; color: var(--muted-foreground); font-size: 13px; }
-[data-variant='a'] .bb-line { margin: 12px 0 0; }
+[data-variant='a'] .bb-line { margin: 12px 0 0; font-size: 14px; }
 [data-variant='a'] .bb-linebtn { height: 28px; padding: 0 8px; margin-left: -8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 400 13px/1 var(--dn-font-ui); text-align: left; }
 [data-variant='a'] .bb-linebtn:hover { background: var(--muted); }
-[data-view='05-extensions'][data-variant='a'] .bb-press { display: inline-flex; align-items: center; gap: 4px; margin-left: 0; border: 1px solid var(--border-strong); }
+[data-view='05-extensions'][data-variant='a'] .bb-press { height: 28px; padding: 0 6px; gap: 2px; font-size: 14px; }
+[data-view='05-extensions'][data-variant='a'] .bb-why-btn { height: 24px; padding: 0 6px; font-size: 13px; }
+[data-view='05-extensions'][data-variant='a'] .bb-why { margin: -2px 0 8px; max-width: 56ch; color: var(--muted-foreground); font-size: 13px; }
 [data-variant='a'] .bb-day { margin: 26px 0 4px; font: 600 14px/1.3 var(--dn-font-ui); }
 [data-variant='a'] .bb-run { margin: 10px 0 2px; color: var(--muted-foreground); font: 500 13px/1.3 var(--dn-font-ui); }
 [data-variant='a'] .bb-row { display: flex; align-items: center; gap: 12px; min-height: 34px; padding: 2px 0; }
@@ -57,12 +55,6 @@
 [data-variant='a'] .bb-pop-line { margin-top: 8px !important; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; color: var(--muted-foreground); font-size: 13px; }
 [data-variant='a'] .bb-save em { font-style: italic; color: var(--muted-foreground); }
 [data-variant='a'] .bb-save-row > span { color: var(--muted-foreground); }
-[data-variant='a'] .bb-card-main q { quotes: '“' '”'; }
-[data-view='63-bangs'][data-variant='a'] .bb-enter { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin: -6px -8px 0; padding: 6px 8px; border-radius: var(--dn-r-control); background: var(--muted); }
-[data-view='63-bangs'][data-variant='a'] .bb-change { margin-left: 6px; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
-[data-variant='a'] .bb-card-main .bb-disclose { display: block; margin-top: 4px; color: var(--muted-foreground); font-size: 13px; }
-[data-variant='a'] .bb-card-foot { margin-top: 8px !important; padding-top: 8px; border-top: 1px solid var(--border); }
-[data-variant='a'] .bb-card .bb-actions .dk-btn { height: 26px; }
 
 /* Band slot: one line under the chrome. */
 [data-variant='a'] .bb-band { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 12px; color: var(--foreground); font: 400 13px/1.35 var(--dn-font-ui); }
@@ -127,3 +119,8 @@
 
 /* Frame hook: the star is a character, not a tinted glyph. */
 .bb-hook-star { font-size: 15px; }
+/* 63: the ⌘K box for a typed bang (rows from the palette, bang row first); its edge and shadow are .bb-pop's */
+[data-view='63-bangs'][data-variant='a'] .bb-drop { padding: 8px; overflow: auto; font-size: var(--dn-text-body); line-height: 1.35; }
+/* The keep and clear dialogs ask one thing: a menu button on its own line under the question */
+[data-variant='a'] .bb-dlg .bb-dest { display: flex; align-items: center; gap: 8px; }
+[data-variant='a'] .bb-dlg .bb-dlg-pick { gap: 4px; }

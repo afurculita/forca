@@ -33,10 +33,10 @@
     reset('rest');
 
     // Feature gates. Threads and the composer are the Threads feature of Answers; Runs and their results are the Runs
-    // feature of Acts. Minimal level shows just the browser, so the Project's helpers are gone there too (ADR-0034).
-    const std = () => ctx.interfaceLevel !== 'minimal';
-    const threadsOn = () => std() && ctx.ai.on('threads');
-    const runsOn = () => std() && ctx.ai.on('runs');
+    // feature of Acts. A space with no Project shows just the browser, so the Project’s helpers are gone there too (ADR-0034).
+    const inProject = () => !!ctx.project;
+    const threadsOn = () => inProject() && ctx.ai.on('threads');
+    const runsOn = () => inProject() && ctx.ai.on('runs');
     const down = () => m.state === 'runtime-down';
     const project = () => ctx.project;
     const tabs = () => ctx.shell.tabs.list().filter(t => !t.view);
@@ -149,7 +149,7 @@
           ${m.edit ? `<textarea id="fw-edit" aria-label="Edit the proposal" rows="2">Mark “Onfido requires a 12-month minimum contract” as out of date: onfido.com/pricing lists monthly plans (checked 27 Oct).</textarea>` : ''}
           <p class="fw-acts">${m.edit ? `<button type="button" class="dk-btn dk-primary" data-act="accept-edit">Save edited</button><button type="button" class="dk-btn dk-quiet" data-act="edit-cancel">Keep the original</button>` : `<button type="button" class="dk-btn dk-primary" data-act="accept" ${need()}>Accept ${kbd('A')}</button><button type="button" class="dk-btn" data-act="edit">Edit ${kbd('E')}</button><button type="button" class="dk-btn dk-quiet" data-act="reject">Reject ${kbd('R')}</button>`}</p></section>`;
       else if (!failed) proposal = m.receipt ? tape('marked', m.receipt, 'r-412 · rcpt-9a54 · nothing deleted', `<button type="button" class="dk-btn dk-quiet" data-act="home">Done</button>`) : `<p class="fw-need">Proposal rejected · finding kept as it was · 15:21.</p>`;
-      return `<div class="fw-panel" data-ai-feature="runs"><h2><span data-heft="content">${esc(ctx.data.runs[0].title)}</span> <span data-text="meta">Run r-412 · ${failed ? 'stopped at source 3 of 4' : 'finished 13:47 · 4 sources · 6 min'}</span></h2>
+      return `<div class="fw-panel" data-ai-feature="runs"><h2><span data-heft="content">${esc(ctx.data.runs[0].title)}</span> <span data-text="meta">Run r-412 · ${failed ? 'stopped at source 3 of 4' : 'finished 15:13 · 4 sources · 9 min'}</span></h2>
         ${failed ? `<p class="fw-problem" role="status">onfido-pricing-2026.pdf could not be opened (moved after the grant). Sources 1 and 2 were read. No Knowledge was written. <button type="button" class="dk-link" data-act="retry">Retry from source 3</button></p>` : ''}
         <p class="fw-sources" data-text="meta">${SOURCES.map(([s, t], i) => `[${s}] <span data-heft="content">${esc(t)}</span>${failed && i >= 2 ? ' (not read)' : ''}`).join(' · ')}</p>
         ${findings}${proposal}<p class="fw-acts"><button type="button" class="dk-link" data-act="run-workspace">Open the Run workspace</button></p></div>`;

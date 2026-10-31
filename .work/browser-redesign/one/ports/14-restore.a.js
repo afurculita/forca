@@ -17,7 +17,7 @@
     const threads = ctx.ai.on('threads');
     return ctx.data.lastSession.windows.map((w, i) => ({
       i, id: w.space, space: space(w.space), profile: profileOf(w.space),
-      project: ctx.interfaceLevel === 'standard' ? ctx.data.projects.find(p => p.id === space(w.space).project) ?? null : null,
+      project: ctx.data.projects.find(p => p.id === space(w.space).project) ?? null,
       views: (ctx.data.views[w.space] ?? []).filter(v => threads || v.kind !== 'thread').map(v => ({ ...v, note: NOTE[v.url] ?? null })),
     }));
   }
@@ -93,8 +93,8 @@
           <div class="rs-dest"><span data-text="meta">into</span>${plate('studio-halden')}<div role="radiogroup" class="dk-seg" aria-label="Placement">${[['this', 'This window'], ['new', 'New window'], ['split', 'Split']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${m.place === k}" data-place="${k}">${l}</button>`).join('')}</div></div>
           <div class="rs-groups"><section><h2 class="rs-h2">Captured here <span data-text="meta">${here.length}</span></h2><div class="rs-rows">${here.map(row).join('')}</div></section>
             <section><h2 class="rs-h2">Captured under ${plate('halden-sso', { compact: true })} <span data-text="meta">${cross.length}</span></h2><div class="rs-rows">${cross.map(row).join('')}</div>
-              <p class="rs-lock">${m.captureSpace ? `These ${cross.length} open in <b>Halden SSO on Halden</b>, a new window. Your choice, so nothing is announced.` : `These ${cross.length} open here on <b>Studio</b>, signed out. Dunton never switches Profile for you.`} <button type="button" class="dk-link" data-act="capture-space">${m.captureSpace ? 'Open them here instead' : 'Open them in Halden SSO instead'}</button></p></section></div>
-          <div class="rs-acts"><button type="button" class="dk-btn dk-primary rs-pri" data-act="project-go">${m.captureSpace ? `Restore ${here.length} here and ${cross.length} in Halden SSO` : `Restore ${set.length} into Halden onboarding`} ${kbd('↩')}</button><button type="button" class="dk-btn dk-quiet" data-act="later">Not now ${kbd('esc')}</button><span class="rs-help" data-text="meta">Both checks passed: browser core and Runtime.</span></div></div>`;
+              <p class="rs-lock">${m.captureSpace ? `These ${cross.length} open in <b>Compliance on Halden (client)</b>, a new window. Your choice, so nothing is announced.` : `These ${cross.length} open here on <b>Studio</b>, signed out. Dunton never switches Profile for you.`} <button type="button" class="dk-link" data-act="capture-space">${m.captureSpace ? 'Open them here instead' : 'Open them in Compliance instead'}</button></p></section></div>
+          <div class="rs-acts"><button type="button" class="dk-btn dk-primary rs-pri" data-act="project-go">${m.captureSpace ? `Restore ${here.length} here and ${cross.length} in Compliance` : `Restore ${set.length} into KYC flow`} ${kbd('↩')}</button><button type="button" class="dk-btn dk-quiet" data-act="later">Not now ${kbd('esc')}</button><span class="rs-help" data-text="meta">Both checks passed: browser core and Runtime.</span></div></div>`;
       }
       function sheetEmpty() {
         const pj = ctx.data.projects.find(p => p.id === 'halden');
@@ -112,8 +112,8 @@
       function draw() {
         const s = m.state;
         if (s === 'done') return drawDone();
-        if (s === 'project-set' && ctx.interfaceLevel === 'standard') { ctx.root.innerHTML = sheetProject(); return; }
-        if (s === 'empty' && ctx.interfaceLevel === 'standard') { ctx.root.innerHTML = sheetEmpty(); return; }
+        if (s === 'project-set' && ctx.project) { ctx.root.innerHTML = sheetProject(); return; }
+        if (s === 'empty' && ctx.project) { ctx.root.innerHTML = sheetEmpty(); return; }
         ctx.root.innerHTML = sheetLaunch(s === 'restoring');
       }
 
@@ -167,7 +167,7 @@
         if (act === 'home') return ctx.go('03-home', {});
         if (act === 'reopen') { selectAll(); m.notice = ''; return ctx.go('14-restore', { state: 'launch' }); }
         if (act === 'stop') return finish(true);
-        if (act === 'unlock') { m.locked = null; m.notice = 'Personal unlocked. Lisbon move is back in the list.'; return draw(); }
+        if (act === 'unlock') { m.locked = null; m.notice = 'Personal unlocked. House hunt is back in the list.'; return draw(); }
         if (act === 'elsewhere') { m.notice = 'Your choice: 3 Views would open as new Views on Studio, signed out. Nothing is announced.'; return draw(); }
         if (act === 'capture-space') { m.captureSpace = !m.captureSpace; return draw(); }
         if (act === 'project-go') { m.done = { n: workingSetOf(ctx).length, wins: m.captureSpace ? 2 : 1 }; return ctx.go('14-restore', { state: 'done' }); }
@@ -205,7 +205,7 @@
             const needs = chosen().filter(x => x.v.note).length;
             ctx.announce(`${n} Views back in ${wins} windows.`);
             ctx.toast(`${n} Views back in ${wins} window${wins === 1 ? '' : 's'}${needs ? ` · ${needs} need you` : ''}`, { undo });
-          } else if (id === 'project-set' || id === 'empty') { m.place = 'this'; m.captureSpace = false; if (ctx.interfaceLevel !== 'standard' && (fresh || !m.sel.size)) { selectAll(); m.locked = null; m.tick = [0, 0, 0]; } }
+          } else if (id === 'project-set' || id === 'empty') { m.place = 'this'; m.captureSpace = false; if (!ctx.project && (fresh || !m.sel.size)) { selectAll(); m.locked = null; m.tick = [0, 0, 0]; } }
           draw();
         },
         update: draw,

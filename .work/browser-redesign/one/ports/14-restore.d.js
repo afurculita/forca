@@ -2,6 +2,9 @@
 // Synthesis §4 (14-D): banner = one line "13 tabs back in 3 windows · 2 need you · Undo", plus "Next time: Reopen like
 // this · Start fresh" asked once at the first restore, then silent; failed items only where recovery happens; Undo
 // scoped to the restore (no global ⌘Z). Ghost tabs in the strip wait for R-25 (the frame owns the strip).
+// UX build 2 (P4): the launch line is the kit's one notice (DuntonKit.band, inside the card's top edge; the card never
+// moves, OP3). Check names ("Browser: … Runtime: …") live only in the log. The Working Set page is on the page template
+// and lists only what is not already open in the sidebar (D5 B, OP5). Fixture names follow kit/data.js.
 (() => {
   const { esc, icon, plate, kbd, fav } = DuntonKit;
   const STATES = [
@@ -11,79 +14,81 @@
     { id: 'restoring', label: 'Restoring' }, { id: 'partial', label: 'Partial · each failure named' }, { id: 'none', label: 'No Working Set' },
   ];
   // Threads are an Answers feature: with it off, the Thread tab and every mention of it are gone.
+  const spaceName = (ctx, sid) => ctx.data.spaces.find(s => s.id === sid)?.name ?? sid;
   const views = (ctx, sid) => (ctx.data.views[sid] ?? []).filter(v => v.kind !== 'thread' || ctx.ai.on('threads'));
   const lastWins = ctx => ctx.data.lastSession.windows.map(w => ({ sid: w.space, list: views(ctx, w.space) }));
   const count = ctx => lastWins(ctx).reduce((n, w) => n + w.list.length, 0);
-  // Halden's Working Set: the Resources captured in Halden onboarding (Studio) and in Halden SSO (Halden client).
-  const workingSet = ctx => [...views(ctx, 'studio-halden').map(v => ({ ...v, at: 'studio-halden' })), ...views(ctx, 'halden-sso').map(v => ({ ...v, at: 'halden-sso' }))]
+  // Onboarding redesign's Working Set: the pages saved in KYC flow (Studio), open or closed now, and in Compliance (Halden (client)).
+  const saved = (ctx, sid) => [...(ctx.data.workingSet?.halden ?? []), ...views(ctx, sid)].filter((v, i, all) => all.findIndex(x => x.title === v.title) === i);
+  const workingSet = ctx => [...saved(ctx, 'studio-halden').map(v => ({ ...v, at: 'studio-halden' })), ...views(ctx, 'halden-sso').map(v => ({ ...v, at: 'halden-sso' }))]
     .map(r => ({ ...r, result: r.site === 'onfido' ? '404' : r.kind === 'thread' ? 'thread' : r.site === 'jira' ? 'policy' : r.site === 'linear' || r.site === 'confluence' ? 'signedOut' : 'ok' }));
   const lostTitle = ctx => ctx.data.lastSession.lost[0].title.replace(/ \(.*\)$/, '');
-  const verdicts = (core, rt) => `<span class="rs-vd"><span>${icon(core ? 'check' : 'close', 14)}Browser: ${core ? 'restored' : 'blocked by policy'}</span><span>${icon(rt ? 'check' : 'close', 14)}Runtime: ${rt ? 'allowed' : 'not answering'}</span></span>`;
+  // Already open in this space's sidebar: the Working Set page does not list those again (D5 B).
+  const openTitles = ctx => new Set(ctx.shell.tabs.list().map(t => t.title));
+  const SSO = 'Halden (client) · Compliance';
 
-  // The launch setting, in place: asked once at the first restore, silent once answered (synthesis #11). One menu
-  // button; its heading names where the value comes from.
-  function nextTime(ctx) {
-    if (ctx.settings.explain('launch').from !== 'default') return '';
-    return `<button type="button" class="dk-btn dk-quiet" data-setting-entry="launch" data-act="next" aria-haspopup="menu" aria-label="When Dunton opens next time">Next time ${icon('chevron', 14)}</button>`;
-  }
-
+  // The launch setting, in place: asked once at the first restore, silent once answered (synthesis #11): "Next time ⌄"
+  // in the notice, while the value is still the default. Its menu heading names where the value comes from.
+  // One notice (kit band): one sentence, then its buttons. Menus are quiet buttons with a chevron; Undo is the text button.
+  const menuBtn = (act, label, aria) => `<button type="button" class="dk-btn dk-quiet" data-act="${act}" aria-haspopup="menu"${aria ? ` aria-label="${esc(aria)}"` : ''}${act === 'next' ? ' data-setting-entry="launch"' : ''}>${esc(label)}${icon('chevron', 14)}</button>`;
+  const btn = (act, label, cls = 'dk-quiet', aria) => `<button type="button" class="dk-btn ${cls}" data-act="${act}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(label)}</button>`;
+  const notice = (text, buttons) => DuntonKit.band({ text, buttons: `<div class="dk-btn-pair" data-choice-set>${buttons.join('')}</div>` });
   function band(ctx, state) {
     const n = count(ctx);
-    if (state === 'undone') return `<div class="rs" role="status"><span class="rs-msg">${icon('undo', 15)}<span><b>Put back.</b> ${n} tabs closed. Last session stays in History for 30 days.</span></span>
-      <button type="button" class="dk-btn dk-quiet" data-act="redo">Bring it back</button></div>`;
+    if (state === 'undone') return notice(`Put back: ${n} tabs closed. Your last session stays in History for 30 days.`, [btn('redo', 'Resume', 'dk-primary')]);
     if (state === 'locked') {
       const lis = views(ctx, 'personal-lisbon').length;
-      return `<div class="rs" role="status"><span class="rs-msg">${icon('lock', 15)}<span><b>${n - lis} tabs back</b> in 2 windows. Lisbon move waits: Personal is locked.</span></span>
-        <button type="button" class="dk-btn dk-quiet" data-act="open-personal">Open Personal…</button><button type="button" class="dk-btn dk-quiet" data-act="undo" aria-label="Undo restore">Undo</button></div>`;
+      return notice(`${n - lis} tabs back in 2 windows. ${spaceName(ctx, 'personal-lisbon')} waits: Personal is locked.`, [btn('undo', 'Undo', 'dk-quiet', 'Undo restore'), btn('open-personal', 'Unlock Personal…', 'dk-primary')]);
     }
-    if (state === 'runtime') return `<div class="rs" role="status"><span class="rs-msg">${verdicts(true, false).replace('Browser: restored', `Browser: ${n} tabs back in 3 windows`)}<span>Working Set restore waits.</span></span>
-      <button type="button" class="dk-btn dk-quiet" data-act="retry">Try again</button><button type="button" class="dk-btn dk-quiet" data-act="undo" aria-label="Undo restore">Undo</button></div>`;
-    return `<div class="rs" role="status"><span class="rs-msg">${icon('check', 15)}<span><b>${n} tabs back</b> in 3 windows</span></span>
-      <button type="button" class="dk-btn dk-quiet" data-act="need" aria-haspopup="menu">2 tabs need you ${icon('chevron', 14)}</button>
-      <button type="button" class="dk-btn dk-quiet" data-act="undo" aria-label="Undo restore">Undo</button>${nextTime(ctx)}</div>`;
+    if (state === 'runtime') return notice(`${n} tabs back in 3 windows. The Working Set waits until the Runtime answers.`, [btn('undo', 'Undo', 'dk-quiet', 'Undo restore'), btn('retry', 'Try again')]);
+    const next = ctx.settings.explain('launch').from === 'default' ? [menuBtn('next', 'Next time', 'When Dunton opens next time')] : [];
+    return notice(`${n} tabs back in 3 windows.`, [menuBtn('need', '2 tabs need you'), ...next, btn('undo', 'Undo', 'dk-quiet', 'Undo restore')]);
   }
 
   function row(ctx, r, i, m) {
     const st = m.mode === 'restoring' ? (i < m.done ? `<span class="rs-ok">${icon('check', 14)}open</span>` : 'waiting') : '';
     if (r.result === 'policy' && m.mode === 'ws') return `<li class="rs-blocked">${fav(r.site)}<span class="rs-t"><b data-heft="content">${esc(r.title)}</b><span class="rs-why" data-text="meta">Opens only on Halden (client)</span></span>
-      <button type="button" class="dk-btn dk-quiet" data-act="sso">Open in Halden SSO</button></li>`; // fix round: the ws page drops the policy lines
-    if (r.result === 'policy') return `<li class="rs-blocked">${fav(r.site)}<span class="rs-t"><b data-heft="content">${esc(r.title)}</b><span class="rs-why">Halden Bank IT keeps Jira on the Halden (client) Profile, so it cannot open in Studio.</span>${verdicts(false, true)}</span>
-      ${m.mode === 'ws' ? '<button type="button" class="dk-btn dk-quiet" data-act="sso">Open in Halden SSO</button>' : ''}</li>`;
+      <button type="button" class="dk-btn dk-quiet" data-act="sso">Open in ${SSO}</button></li>`; // fix round: the ws page drops the policy lines
+    if (r.result === 'policy') return `<li class="rs-blocked">${fav(r.site)}<span class="rs-t"><b data-heft="content">${esc(r.title)}</b><span class="rs-why">Halden Bank IT keeps Jira on the Halden (client) Profile, so it cannot open in Studio.</span></span>
+      ${m.mode === 'ws' ? `<button type="button" class="dk-btn dk-quiet" data-act="sso">Open in ${SSO}</button>` : ''}</li>`;
     const meta = r.at === 'halden-sso' ? '<span class="rs-why" data-text="meta">Opens signed out in Studio</span>' : r.kind === 'thread' ? '<span class="rs-why" data-text="meta" data-ai-feature="threads">New Thread tab · no messages replayed</span>' : '';
     if (m.mode !== 'ws') return `<li>${fav(r.site)}<span class="rs-t"><b data-heft="content">${esc(r.title)}</b>${meta}</span><span class="rs-st" data-text="meta">${st}</span></li>`;
     return `<li${r.kind === 'thread' ? ' data-ai-feature="threads"' : ''}><button type="button" role="checkbox" aria-checked="${!m.drop.has(i)}" data-keep="${i}" class="rs-pick"><span class="rs-box">${icon('check', 12)}</span>${fav(r.site)}<span class="rs-t"><b data-heft="content">${esc(r.title)}</b>${meta}</span></button></li>`;
   }
+  const title = status => `<header class="dn-page-title">${icon('undo', 20)}<h1 tabindex="-1">Working Set</h1></header><p class="dn-page-status">${status}</p>`;
   function wsPage(ctx, m) {
-    const ws = workingSet(ctx);
-    const here = ws.map((r, i) => [r, i]).filter(([r]) => r.at === 'studio-halden');
-    const there = ws.map((r, i) => [r, i]).filter(([r]) => r.at === 'halden-sso');
-    const can = ws.filter((r, i) => r.result !== 'policy' && !m.drop.has(i)).length;
-    const total = ws.filter(r => r.result !== 'policy').length;
+    const open = openTitles(ctx);
+    // Only what is not open yet: the sidebar already shows the rest (D5 B).
+    const ws = workingSet(ctx).map((r, i) => [r, i]).filter(([r]) => !open.has(r.title));
+    const here = ws.filter(([r]) => r.at === 'studio-halden');
+    const there = ws.filter(([r]) => r.at === 'halden-sso');
+    const can = ws.filter(([r, i]) => r.result !== 'policy' && !m.drop.has(i)).length;
+    const total = ws.filter(([r]) => r.result !== 'policy').length;
+    const already = workingSet(ctx).length - ws.length;
     const place = ['This window', 'New window', 'Split'][m.place];
+    const status = `<span data-heft="content">Onboarding redesign</span> · the pages you saved to this Project.${already ? ` ${already} are open in the sidebar already.` : ''}`;
     const go = m.mode === 'restoring'
-      ? `<span class="rs-rail" style="--p:${Math.round((m.done / total) * 100)}%"><i></i></span><span>Opening <b class="dn-num">${m.done} of ${total}</b>. Opened tabs stay if you stop.</span><button type="button" class="dk-btn" data-act="stop">Stop ${kbd('esc')}</button>`
-      : `<button type="button" class="dk-btn dk-primary" data-act="open">Open ${can} ${kbd('↵')}</button>`;
-    return `<div class="rs-page"><h1><span data-heft="content">Halden onboarding redesign</span> <span class="rs-sub">Working Set</span></h1>
-      <p class="rs-lede">A Working Set is the pages you saved to this Project, opened together.</p>
+      ? `<span class="rs-rail" style="--p:${Math.round((m.done / Math.max(total, 1)) * 100)}%"><i></i></span><span>Opening <b class="dn-num">${m.done} of ${total}</b>. Opened tabs stay if you stop.</span>${DuntonKit.buttons({ secondary: { label: 'Stop', act: 'stop' } })}`
+      : `${DuntonKit.buttons({ primary: { label: `Open ${can} tab${can === 1 ? '' : 's'}`, act: 'open', disabled: !can } })}`;
+    const section = (id, head, rows) => (rows.length ? `<section class="dn-page-section" aria-labelledby="${id}"><h2 id="${id}">${head}</h2><ul class="rs-list" data-choice-set>${rows.map(([r, i]) => row(ctx, r, i, m)).join('')}</ul></section>` : '');
+    return `<div class="dn-page rs-page"><div class="dn-page-body">${title(status)}
       <p class="rs-dest">Opens in ${plate('studio-halden')} <button type="button" class="dk-btn dk-quiet" data-act="place" aria-haspopup="menu" aria-label="Where it opens: ${place}">${place} ${icon('chevron', 14)}</button></p>
-      <ul class="rs-list" data-choice-set aria-label="Captured in this space">${here.map(([r, i]) => row(ctx, r, i, m)).join('')}</ul>
-      <h2>Captured under Halden (client)</h2><ul class="rs-list" aria-label="Captured under Halden (client)">${there.map(([r, i]) => row(ctx, r, i, m)).join('')}</ul>
-      <p class="rs-go">${go}</p></div>`;
+      ${section('rs-here', `Saved in ${spaceName(ctx, 'studio-halden')}`, here)}${section('rs-there', 'Saved under Halden (client)', there)}
+      <div class="dn-page-actions rs-go">${go}</div></div></div>`;
   }
   function partialPage(ctx) {
-    const ws = workingSet(ctx);
-    const fails = ws.filter(r => ['404', 'thread', 'policy'].includes(r.result));
+    const ws = workingSet(ctx), open = openTitles(ctx);
+    // Only what the restore tried to open can fail; a page already open in the sidebar is simply back.
+    const fails = ws.filter(r => !open.has(r.title) && ['404', 'thread', 'policy'].includes(r.result));
     const back = ws.length - fails.length;
     const line = r => r.result === '404' ? 'onfido.com answered 404: the page moved. The saved record is kept.'
       : r.result === 'thread' ? 'claude.ai did not answer, so the live Thread could not open. The Thread and its 18 messages are safe.'
       : 'Halden Bank IT keeps Jira on the Halden (client) Profile, so it cannot open in Studio.';
-    const act = r => r.result === 'policy' ? 'Open in Halden SSO' : 'Retry';
     const retry = fails.filter(r => r.result !== 'policy').length;
-    return `<div class="rs-page"><h1><span class="dn-num">${back} of ${ws.length}</span> are back <span class="rs-sub" data-heft="content">Halden onboarding redesign</span></h1>
-      <p class="rs-lede">${fails.length} did not open, each for its own reason.</p>
-      <ul class="rs-fails" aria-label="Did not open">${fails.map(r => `<li${r.result === 'thread' ? ' data-ai-feature="threads"' : ''}>${icon(r.result === 'thread' ? 'thread' : 'warning', 16)}<span class="rs-t"><b data-heft="content">${esc(r.title)}</b><span class="rs-why">${line(r)}</span>${r.result === 'policy' ? verdicts(false, true) : ''}</span><button type="button" class="dk-btn" data-act="${r.result === 'policy' ? 'sso' : 'retry-one'}">${act(r)}</button></li>`).join('')}</ul>
+    return `<div class="dn-page rs-page"><div class="dn-page-body">${title(`<span class="dn-num">${back} of ${ws.length}</span> are back. ${fails.length === 1 ? '1 did not open.' : `${fails.length} did not open, each for its own reason.`}`)}
+      <ul class="rs-fails" aria-label="Did not open">${fails.map(r => `<li${r.result === 'thread' ? ' data-ai-feature="threads"' : ''}>${icon(r.result === 'thread' ? 'thread' : 'warning', 16)}<span class="rs-t"><b data-heft="content">${esc(r.title)}</b><span class="rs-why">${line(r)}</span></span><button type="button" class="dk-btn" data-act="${r.result === 'policy' ? 'sso' : 'retry-one'}">${r.result === 'policy' ? `Open in ${SSO}` : 'Retry'}</button></li>`).join('')}</ul>
       <p class="rs-lede" data-text="meta">Opened signed out: HAL-212 (Linear asks you to sign in) and the compliance notes (Studio has no Halden sign-in).</p>
-      <p class="rs-go"><button type="button" class="dk-btn dk-primary" data-act="retry-all">Retry ${retry} ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="first">Go to the first tab</button></p></div>`;
+      <div class="dn-page-actions rs-go">${DuntonKit.buttons(retry ? { secondary: { label: 'Go to the first tab', act: 'first' }, primary: { label: `Retry ${retry}`, act: 'retry-all' } } : { primary: { label: 'Go to the first tab', act: 'first' } })}</div></div></div>`;
   }
 
   function render(ctx, m) {
@@ -95,10 +100,13 @@
       r.firstChild.append(ctx.contentRegion('web-page', { site: 'persona', title: 'Pricing · Persona', url: 'withpersona.com/pricing' }));
       return;
     }
-    if (s === 'none') {
-      r.innerHTML = `<div class="rs-page rs-empty"><h1>Nothing to restore for <span data-heft="content">Talk: local-first browsers</span></h1><p class="rs-lede">A Working Set holds only what you capture, one gesture at a time. Restoring never guesses from your history.</p><p class="rs-go"><button type="button" class="dk-btn dk-primary" data-act="home">Open Project Home</button></p></div>`;
+    if (s === 'none' && ctx.project) {
+      r.innerHTML = `<div class="dn-page rs-page"><div class="dn-page-body">${title('<span data-heft="content">Talk: local-first browsers</span> has no saved pages yet. A Working Set holds only what you save, one page at a time; it never guesses from your history.')}<div class="dn-page-actions">${DuntonKit.buttons({ primary: { label: 'Open Home', act: 'home' } })}</div></div></div>`;
       return;
     }
+    // A space with no Project has no Working Set to show (UX build 4: the place decides). The one quiet way to start
+    // one is the frame's "Make this a Project…" step (ctx.shell.spaces.makeProject), offered here, never a setting.
+    if (!ctx.project) { r.innerHTML = `<div class="dn-page rs-page"><div class="dn-page-body">${title(`A Working Set holds the pages saved to a Project. <span data-heft="content">${esc(ctx.space.name)}</span> is not a Project, so there is nothing to restore here.`)}<div class="dn-page-actions">${DuntonKit.buttons({ secondary: { label: 'Make this a Project…', act: 'make-project' } })}</div></div></div>`; return; }
     r.innerHTML = s === 'partial' ? partialPage(ctx) : wsPage(ctx, m);
   }
 
@@ -113,8 +121,8 @@
       const go = state => ctx.go('14-restore', { state, variant: 'd' });
       const run = () => {
         m.mode = 'restoring'; m.done = 0; draw();
-        const total = workingSet(ctx).filter(r => r.result !== 'policy').length;
-        ctx.announce(`Opening ${total} tabs into Halden onboarding.`);
+        const open = openTitles(ctx), total = workingSet(ctx).filter(r => r.result !== 'policy' && !open.has(r.title)).length;
+        ctx.announce(`Opening ${total} tabs into ${spaceName(ctx, 'studio-halden')}.`);
         const step = () => { if (m.mode !== 'restoring') return; if (m.done >= total) return go('partial'); m.done++; draw(); m.timer = setTimeout(step, 160); };
         m.timer = setTimeout(step, 120);
       };
@@ -130,23 +138,24 @@
         }
         if (act === 'need') {
           const items = [{ title: 'Pricing · Persona', why: 'form text not kept' }, { title: 'HAL-212 Step-up auth with passkeys', why: 'sign in again' }];
-          return (m.menu = ctx.openMenu([{ heading: 'In Halden onboarding' }, ...items.map(it => ({ label: `${it.title}: ${it.why}`, title: it.title }))], { at: b, label: '2 tabs need you', onPick: it => {
+          return (m.menu = ctx.openMenu([{ heading: `In Studio · ${spaceName(ctx, 'studio-halden')}` }, ...items.map(it => ({ label: `${it.title}: ${it.why}`, title: it.title }))], { at: b, label: '2 tabs need you', onPick: it => {
             if (ctx.space.id !== 'studio-halden') ctx.shell.spaces.activate('studio-halden');
             const t = ctx.shell.tabs.list().find(x => x.title === it.title); if (t) ctx.shell.tabs.activate(t.id);
           } }));
         }
         if (act === 'undo') { go('undone'); return ctx.toast(`Put back ${count(ctx)} tabs`, { undo: () => go('launch') }); }
         if (act === 'redo') { go('launch'); return ctx.toast(`${count(ctx)} tabs back in 3 windows`, { undo: () => go('undone') }); }
-        if (act === 'open-personal') { go('launch'); return ctx.toast('Personal is open. Lisbon move is back in its window', { undo: () => go('locked') }); }
+        if (act === 'open-personal') { go('launch'); return ctx.toast(`Personal is unlocked. ${spaceName(ctx, 'personal-lisbon')} is back in its window`, { undo: () => go('locked') }); }
         if (act === 'retry') return ctx.toast('The Runtime is still not answering. Your windows are fine');
         if (act === 'ok') return ctx.go('02-frame', { state: 'rest' });
         if (act === 'home') return ctx.go('03-home', {});
+        if (act === 'make-project') return ctx.shell.spaces.makeProject() || undefined;
         if (act === 'place') {
           return (m.menu = ctx.openMenu(['This window', 'New window', 'Split'].map((label, i) => ({ label, role: 'menuitemradio', checked: m.place === i, i })), { at: b, label: 'Where it opens', onPick: it => { m.place = it.i; draw(); } }));
         }
         if (act === 'open') return run();
         if (act === 'stop') { clearTimeout(m.timer); m.mode = 'ws'; draw(); return ctx.toast(`Stopped. ${m.done} tabs opened and stay`); }
-        if (act === 'sso') return ctx.toast('Opening in Halden SSO, on the Halden (client) Profile');
+        if (act === 'sso') return ctx.toast('Opening in Compliance, on the Halden (client) Profile');
         if (act === 'retry-one' || act === 'retry-all') return ctx.toast('Retrying. The rest stay as they are');
         if (act === 'first') return ctx.go('02-frame', { state: 'rest' });
       }, { signal: ctx.signal });

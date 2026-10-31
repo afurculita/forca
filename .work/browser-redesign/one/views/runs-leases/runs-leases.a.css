@@ -12,7 +12,7 @@
 /* 50 · the Run window: a hatched outline is the only container. The page inside is a core content region. */
 [data-view='50-run-context'][data-variant='a'] .rl-win { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; border: 4px solid transparent;
   border-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted-foreground) 60%, transparent) 0 3px, transparent 3px 7px) 4; }
-[data-view='50-run-context'][data-variant='a'] .rl-win-head { flex: none; padding: 10px 16px 8px; border-bottom: 1px solid var(--border); }
+[data-view='50-run-context'][data-variant='a'] .rl-win-head { flex: none; padding: 8px 16px; background: var(--dn-run-ground); } /* the one Run tint, inside the card */
 [data-view='50-run-context'][data-variant='a'] .rl-watch { flex: 1; min-height: 0; overflow: auto; cursor: default; }
 [data-view='50-run-context'][data-variant='a'] .rl-watch > * { pointer-events: none; }
 [data-view='50-run-context'][data-variant='a'] .rl-h1 { margin: 0; font: inherit; }
@@ -33,19 +33,14 @@
 [data-view='51-lease-grant'][data-variant='a'] .rl-dlg-acts .dk-btn[disabled] { opacity: 0.5; }
 [data-view='51-lease-grant'][data-variant='a'] .rl-page { position: absolute; inset: 0; overflow: auto; }
 
-/* 52 · the audit page: rows are sentences, the panic button is big, nothing is a card. */
-[data-view='52-lease-audit'][data-variant='a'] .rl-audit { max-width: 880px; margin: 0 auto; padding: 36px 40px 48px; font: 400 14px/1.45 var(--dn-font-ui); color: var(--foreground); }
-[data-view='52-lease-audit'][data-variant='a'] .rl-audit-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-[data-view='52-lease-audit'][data-variant='a'] h1 { margin: 0; font: 600 26px/1.2 var(--dn-font-display); letter-spacing: -0.01em; outline: none; }
-[data-view='52-lease-audit'][data-variant='a'] .rl-sub { margin: 28px 0 6px; color: var(--muted-foreground); font: 500 13px/1.3 var(--dn-font-ui); text-transform: none; }
-[data-view='52-lease-audit'][data-variant='a'] .rl-rows { margin: 0; padding: 0; list-style: none; }
-[data-view='52-lease-audit'][data-variant='a'] .rl-row { padding: 12px 0; border-top: 1px solid var(--border); }
-[data-view='52-lease-audit'][data-variant='a'] .rl-row:first-child { border-top: 0; }
-[data-view='52-lease-audit'][data-variant='a'] .rl-none .rl-line { color: var(--muted-foreground); }
-[data-view='52-lease-audit'][data-variant='a'] .rl-end, [data-view='53-brokered-actions'][data-variant='a'] .rl-end { height: 36px; padding: 0 16px; font-size: 14px; flex: none; }
+/* 52 · on the page template (core/pages.css): rows are a title and a meta line, split by space, never rules. */
+[data-view='52-lease-audit'][data-variant='a'] .rl-title { display: block; margin: 0; font: 600 var(--dn-text-body)/1.4 var(--dn-font-ui); }
+[data-view='52-lease-audit'][data-variant='a'] .rl-meta { margin: 2px 0 0; color: var(--muted-foreground); font-size: 12px; }
+[data-view='52-lease-audit'][data-variant='a'] .rl-meta .dk-plate { display: inline-flex; align-items: center; gap: 4px; vertical-align: -3px; }
+[data-view='52-lease-audit'][data-variant='a'] .rl-item + .rl-item { margin-top: 16px; }
+[data-view='52-lease-audit'][data-variant='a'] .dk-log { margin-top: 8px; }
 [data-view='52-lease-audit'][data-variant='a'] .rl-details { margin-top: 8px; }
-[data-view='52-lease-audit'][data-variant='a'] .rl-details summary { cursor: default; color: var(--dn-accent-text); font-size: 14px; }
-[data-view='52-lease-audit'][data-variant='a'] .rl-foot { margin: 36px 0 0; color: var(--muted-foreground); font-size: 12px; }
+[data-view='52-lease-audit'][data-variant='a'] .rl-details summary { cursor: default; color: var(--foreground); font-size: var(--dn-text-body); }
 
 /* Action lines (52 log, 53 feed): time · verb · target. Loud verbs by weight, never colour. */
 [data-variant='a'] .rl-log { margin: 8px 0 0; padding: 0; list-style: none; }
@@ -67,3 +62,4 @@
 [data-view='53-brokered-actions'][data-variant='a'] .rl-act .rl-verb { grid-column: 2; }
 [data-view='53-brokered-actions'][data-variant='a'] .rl-act .rl-target { grid-column: 2; }
 [data-view='53-brokered-actions'][data-variant='a'] .rl-act .dk-btn { grid-column: 3; grid-row: 1 / span 2; }
+[data-view='53-brokered-actions'][data-variant='a'] .rl-end { height: 36px; padding: 0 16px; font-size: 14px; flex: none; }

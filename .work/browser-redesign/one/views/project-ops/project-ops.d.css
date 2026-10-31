@@ -1,5 +1,5 @@
 /* Project operations · D "The scope sentence". Three shapes only: bubble (overlay), sheet (page), receipt row.
-   One hue (the accent on the primary button). No cards: hairlines split steps; a bubble is the only box. */
+   One hue (the accent on the primary button). No cards and no rules: space splits steps; a bubble is the only box. */
 :is([data-view='13-activation'], [data-view='17d-run-review'], [data-view='17e-health'], [data-view='25-export-sync'], [data-view='26-vault'])[data-variant='d'] {
   --opd-col: 600px;
   font: 400 14px/1.5 var(--dn-font-ui); color: var(--foreground);
@@ -8,7 +8,7 @@
   & h1[tabindex='-1']:focus, & h2[tabindex='-1']:focus { outline: none; }
   & .opd-meta { font-size: 12px; color: var(--muted-foreground); }
   & .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  & .dk-btn + .dk-btn, & .dk-link + .dk-btn, & .dk-btn + .dk-link { margin-left: 6px; }
+  & :not(.dk-btn-pair) > :is(.dk-btn, .dk-link) + :is(.dk-btn, .dk-link) { margin-left: 6px; }
 }
 
 /* ── Bubble ── */
@@ -37,17 +37,14 @@
 /* ── Sheet ── */
 :is([data-view='17d-run-review'], [data-view='17e-health'], [data-view='25-export-sync'], [data-view='26-vault'])[data-variant='d'] .opd-sheet {
   position: absolute; inset: 0; overflow: auto;
-  & .opd-col { max-width: var(--opd-col); margin: 0 auto 0 max(24px, calc((100% - 880px) / 2)); padding: 28px 24px 56px; }
-  & .opd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+  & .opd-top { margin: 0 0 8px; }
   & .opd-top > .dk-link { display: inline-flex; align-items: center; gap: 4px; }
-  & .opd-top .opd-more, & .opd-top .dk-btn { margin-left: auto; }
-  & .opd-top .opd-more { margin-left: 6px; }
-  & h1 { margin: 12px 0 0; font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
-  & .opd-scope { margin: 8px 0 0; font-size: 16px; line-height: 1.45; }
+  & .opd-menu { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+  & .dn-page-title h1 { flex: 0 1 auto; min-width: 0; }
   & .opd-h2 { margin: 24px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
   & p { margin: 8px 0 0; }
-  & .opd-steps { list-style: none; margin: 20px 0 0; padding: 0; }
-  & .opd-step { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+  & .opd-steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; }
+  & .opd-step { display: flex; align-items: baseline; gap: 12px; padding: 8px 0; }
   & .opd-step h2 { margin: 0; font-size: 15px; font-weight: 600; }
   & .opd-step:not(.is-open):not(.is-done) h2 { color: var(--muted-foreground); font-weight: 500; }
   & .opd-n { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--border-strong); border-radius: 50%; font-size: 13px; }
@@ -57,7 +54,7 @@
   & .opd-field { display: block; margin-top: 8px; }
   & textarea { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: transparent; color: inherit; font: inherit; resize: vertical; }
   & .opd-list { list-style: none; margin: 6px 0 0; padding: 0; }
-  & .opd-li, & .opd-act { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  & .opd-li, & .opd-act { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; flex-wrap: wrap; }
   & .opd-li.is-sel { font-weight: 600; }
   & .opd-li-main { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
   & .opd-li-side { display: inline-flex; gap: 10px; flex-wrap: wrap; }
@@ -74,12 +71,14 @@
   & .opd-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
   & .opd-radios { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
   & .opd-radio { display: inline-flex; align-items: baseline; gap: 8px; cursor: pointer; }
-  & .opd-ask { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border); }
+  & .opd-ask { margin-top: 24px; }
   & .opd-ask h2 { margin: 0; font-size: 15px; font-weight: 600; }
   & .opd-health { margin-top: 14px; }
   & .opd-check { margin-top: 10px; }
   & .opd-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; color: var(--muted-foreground); }
   & .opd-output { margin-top: 16px; }
+  & .opd-did { margin-top: 16px; }
+  & .opd-did p { margin: 0 0 6px; }
   & .opd-output p { margin: 0 0 8px; }
   & .opd-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
   & .opd-tools select, & .opd-tools input { height: 32px; padding: 0 8px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: transparent; color: inherit; font: inherit; }
@@ -92,13 +91,11 @@
   & .opd-body { white-space: pre-wrap; }
   & .opd-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 8px; }
   & .opd-cols3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  & .opd-cols section + section { padding-left: 24px; border-left: 1px solid var(--border); }
 }
 @container dn-slot (max-width: 760px) {
   :is([data-view='17d-run-review'], [data-view='17e-health'], [data-view='25-export-sync'], [data-view='26-vault'])[data-variant='d'] .opd-sheet {
-    & .opd-col { margin: 0; padding: 20px 20px 48px; }
     & .opd-split, & .opd-cols, & .opd-cols3 { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-    & .opd-cols section + section { padding-left: 0; border-left: 0; border-top: 1px solid var(--border); }
+    & .opd-cols section + section { margin-top: 16px; }
     & .opd-receipt { margin-left: 0; }
   }
 }

@@ -8,6 +8,10 @@
 // the proposal's before/after reviewed in place, the Change preview (what it writes, the revision, what it settles,
 // its source, what stays open), the receipt, the Ask handoff (destination, what leaves the Mac, the budget), both
 // verdicts with the Runtime down (web rows still work) and the No Project state.
+// UX build 2 (P5, founder D2 and D4): the box is one sheet centred over the page (ctx.shell.place), the same box for a
+// typed address, ⌘K and a bang (the bang is its first row: OpusCommand.firstRow). With AI on it ends with two fixed
+// rows, "Ask about this page" and "Start a Run: “…”"; Dunton pages open by name ("Threads", "Knowledge"). At "Just a
+// browser" it is the plain address box: no Project route.
 (() => {
   const { esc, kbd } = DuntonKit;
   const O = OpusCommand;
@@ -21,6 +25,7 @@
     mount(ctx) {
       let hintOpen = false; // counted once per open drop-down
       const c = O.controller(ctx, {
+        front: true,
         draw(x) {
           const m = c.m, p = ctx.project;
           if (!m.open) { ctx.root.innerHTML = ''; hintOpen = false; return; }
@@ -35,6 +40,7 @@
             body = scope('Find');
             if (x.found && !x.found.length) body += O.noneHTML(ctx, x.body);
             else body += O.groupHTML(x.found ? '' : 'Waiting for you, and recent', x.found ? x.findRows.map(r => ({ ...r, tag: '' })) : x.findRows, 0, m.sel); // the scope line names the Project; found rows carry no kind words (fix round)
+            if (x.extra.length) body += O.groupHTML('', x.extra, x.findRows.length, m.sel);
           } else {
             body = x.rows.length ? O.groupHTML('', x.rows, 0, m.sel) : '';
             if (p && m.q.trim()) {
@@ -46,6 +52,7 @@
           if (x.lane === 'go') body += O.engineFoot(ctx); // Find reads only the Project, so it names no web engine
           ctx.root.innerHTML = `<div class="od-drop" role="region" aria-label="Address suggestions">${body}</div>`;
           place();
+          ctx.root.querySelector('.oc-row[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
         },
         // Tab moves on to "Search <Project>" (the next control); Shift+Tab from it comes back. Nothing is trapped.
         key(e) {
@@ -60,11 +67,11 @@
         else if (e.key === 'Escape') { e.preventDefault(); c.close(); }
         else if (e.key === 'Enter' && e.target.matches('[data-act="project"]')) { e.preventDefault(); c.toProject('find'); const i = ctx.shell.address.input(); i?.focus(); i?.setSelectionRange(i.value.length, i.value.length); }
       }, { signal: ctx.signal });
+      // D4: a sheet centred over the page card, 48 px below its top; the frame keeps it placed. Only its height is ours.
       function place() {
-        const box = ctx.root.querySelector('.od-drop'), r = ctx.shell.address.rect();
-        if (!box || !r) return;
-        const width = Math.min(Math.max(r.width + 2, 560), ctx.windowSize.width - r.left - 12);
-        Object.assign(box.style, { left: `${r.left - 1}px`, top: `${r.bottom + 4}px`, width: `${width}px`, maxHeight: `${ctx.windowSize.height - r.bottom - 16}px` });
+        const box = ctx.root.querySelector('.od-drop'); if (!box) return;
+        ctx.shell.place(box, { sheet: true });
+        box.style.maxHeight = `${Math.max(240, ctx.shell.page.rect().height - 72)}px`;
       }
       ctx.shell.address.on('focusin', () => { if (!c.m.open) c.openWith('', 'web'); });
 

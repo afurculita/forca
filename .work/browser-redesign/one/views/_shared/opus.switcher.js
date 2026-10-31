@@ -55,7 +55,7 @@
   // Resolver-picked cross-Profile route, announced with its reason and an undo. Never shown for a direct choice.
   function routeBand(ctx) {
     return `<div class="op-band" role="status">${mark('studio', 18)}${icon('right', 14)}${mark('personal', 18)}
-      <p>Opened in <b data-heft="content">Lisbon move</b> on Personal: your rule for idealista.pt links.</p>
+      <p>Opened in <b data-heft="content">House hunt</b> on Personal: your rule for idealista.pt links.</p>
       <button type="button" class="dk-btn" data-act="route-undo">Undo</button><button type="button" class="dk-btn dk-quiet" data-act="route-rule">Change the rule</button></div>`;
   }
   function routeBandAct(ctx, act) {
@@ -80,8 +80,12 @@
   // ── The one line: at most five answers, big type; a door appears only when the answer crosses Profiles ──
   // plainRows (10/e fix round): a Project with several spaces leads its row with the space name, the attention mark
   // has its words beside it, and a same-Profile move needs no sentence under the list.
-  function line(ctx, host, { done, allWindows, plainRows } = {}) {
+  // openProject (10/e, ux3 FA1): with nothing typed, the first row is the current Project ("Open Onboarding redesign"); Enter
+  // on it calls openProject, which shows the Project's own page. Enter on the current Project never moves to another one.
+  function line(ctx, host, { done, allWindows, plainRows, openProject } = {}) {
     const m = { open: false, q: '', sel: 0, pick: null, down: false, missing: false, held: false };
+    const hereRow = () => { const s = spaceOf(ctx, ctx.shell.spaces.current()), p = s && project(ctx, s.project); return openProject && p ? { kind: 'here', id: s.id, s, p, name: p.name } : null; };
+    const offset = list => (list[0]?.kind === 'here' ? 1 : 0); // the here row carries no ⌃ number: ⌃1 stays the first other place
 
     function answers() {
       const q = m.q.trim().toLowerCase(), here = ctx.shell.spaces.current(), prev = previous(ctx);
@@ -97,14 +101,42 @@
       else {
         const hay = a => `${a.name} ${a.s ? `${a.s.name} ${profile(ctx, a.s.profile).name}` : ''}`.toLowerCase();
         const word = a => (a.name.toLowerCase().split(/[\s:]+/).some(w => w.startsWith(q)) ? 0 : 1);
-        return all.filter(a => hay(a).includes(q)).sort((a, b) => word(a) - word(b) || rank(a) - rank(b)).slice(0, 5);
+        return grouped(all.filter(a => hay(a).includes(q)).sort((a, b) => word(a) - word(b) || rank(a) - rank(b)).slice(0, 5));
       }
-      return list.sort((a, b) => rank(a) - rank(b)).slice(0, 5);
+      list.sort((a, b) => rank(a) - rank(b));
+      const h = q ? null : hereRow();
+      return grouped(h ? [h, ...list.slice(0, 4)] : list.slice(0, 5));
     }
+    // 10/e (ux3 cleanup): a Project shows once. Its other spaces follow it as quiet lines (`follower`), never as more
+    // bold rows that repeat its name.
+    function grouped(rows) {
+      if (!plainRows) return rows;
+      const out = [];
+      for (const a of rows) {
+        if (out.includes(a)) continue;
+        out.push(a);
+        if (a.p) out.push(...rows.filter(b => b !== a && b.kind === 'space' && b.p?.id === a.p.id && !out.includes(b)));
+      }
+      return out;
+    }
+    const follower = (a, i, list) => plainRows && a.kind === 'space' && !!a.p && list.slice(0, i).some(b => b.p?.id === a.p.id);
 
     // Merged for weight (port, synthesis § 2a): a glyph only when the Project needs you (decision, result; Von Restorff),
     // the reason only on the selected row, the space name only when its Project has more than one space.
-    function row(a, i) {
+    function row(a, i, list) {
+      if (a.kind === 'here') {
+        const pr = profile(ctx, a.s.profile);
+        return `<div class="ol-row ol-row-here" role="option" id="ol-o${i}" data-i="${i}" aria-selected="${i === m.sel}"><span class="op-att">${icon('check', 16)}</span>
+        <div class="ol-main"><div class="ol-nm">Open <span data-heft="content">${esc(a.name)}</span></div><div class="ol-sub" data-text="meta"><span data-heft="content">${esc(a.s.name)}</span> · ${esc(short(pr))} · you are here</div></div>
+        <div class="ol-where" data-text="meta">${plainRows && !m.down && /decision|result/.test(attOf(ctx, a.p)) ? `<em${runsTag(ctx, a.p)}>${LABEL[attOf(ctx, a.p)]}</em>` : ''}${mark(pr, 18)}</div></div>`;
+      }
+      const n = i - offset(list) + 1;
+      if (follower(a, i, list)) {
+        const pr = profile(ctx, a.s.profile), sel = i === m.sel, prev = a.id === previous(ctx);
+        return `<div class="ol-row ol-row-sub" role="option" id="ol-o${i}" data-i="${i}" aria-selected="${sel}"><span class="op-att" aria-hidden="true"></span>
+        <div class="ol-main"><div class="ol-nm"><span data-heft="content">${hit(a.s.name, m.q.trim())}</span> <span class="ol-of">· ${esc(short(pr))}</span></div></div>
+        <div class="ol-where" data-text="meta">${mark(pr, 18)}${kbd(prev ? '⌥Tab' : `⌃${n}`)}</div></div>`;
+      }
       const prev = a.kind === 'space' && a.id === previous(ctx), sel = i === m.sel;
       const needs = a.p && !m.down && /decision|result/.test(attOf(ctx, a.p));
       let g = needs ? glyph(ctx, a.p) : `<span class="op-att" aria-hidden="true"></span>`;
@@ -115,17 +147,19 @@
       let where, name = '';
       if (a.kind === 'space') {
         const pr = profile(ctx, a.s.profile), several = a.p && ctx.shell.spaces.list().filter(s => s.project === a.p.id).length > 1;
-        where = `${several && !plainRows ? `<span data-heft="content">${esc(a.s.name)}</span>` : ''}${plainRows && needs ? `<em${runsTag(ctx, a.p)}>${LABEL[attOf(ctx, a.p)]}</em>` : ''}${mark(pr, 18)}<b>${esc(short(pr))}</b>`;
-        if (plainRows && several) name = `<span data-heft="content">${esc(a.s.name)}</span> <span class="ol-of" data-text="meta">${hit(a.name, m.q.trim())}</span>`;
+        where = `${several && !plainRows ? `<span data-heft="content">${esc(a.s.name)}</span>` : ''}${plainRows && needs ? `<em${runsTag(ctx, a.p)}>${LABEL[attOf(ctx, a.p)]}</em>` : ''}${mark(pr, 18)}${plainRows ? '' : `<b>${esc(short(pr))}</b>`}`;
+        // 10/e (ux3 FA3): the Project is the bold name; its space and Profile are one quiet caption under it.
+        if (plainRows) sub = `${a.p ? `${a.s.name} · ` : ''}${short(pr)}${sel && a.p ? ` · ${sub}` : ''}`;
       } else where = `<span>${a.kind === 'archived' ? 'No space' : m.down ? 'Needs the Runtime' : 'No space yet'}</span>`;
       if (plainRows && a.kind === 'ghost' && needs) where = `<em${runsTag(ctx, a.p)}>${LABEL[attOf(ctx, a.p)]}</em>${where}`;
       const off = m.down && a.kind === 'ghost';
       return `<div class="ol-row" role="option" id="ol-o${i}" data-i="${i}" aria-selected="${sel}"${off ? ' aria-disabled="true" data-off' : ''}>${g}
-        <div class="ol-main"><div class="ol-nm"${name ? '' : ' data-heft="content"'}>${name || hit(a.name, m.q.trim())}</div>${sel || a.kind === 'archived' ? `<div class="ol-sub" data-text="meta"${a.p && !m.down ? runsTag(ctx, a.p) : ''}>${esc(sub)}</div>` : ''}</div>
-        <div class="ol-where" data-text="meta">${where}${kbd(prev ? '⌥Tab' : `⌃${i + 1}`)}</div></div>`;
+        <div class="ol-main"><div class="ol-nm"${name ? '' : ' data-heft="content"'}>${name || hit(a.name, m.q.trim())}</div>${sel || a.kind === 'archived' || (plainRows && a.kind === 'space') ? `<div class="ol-sub" data-text="meta"${a.p && !m.down ? runsTag(ctx, a.p) : ''}>${esc(sub)}</div>` : ''}</div>
+        <div class="ol-where" data-text="meta">${where}${kbd(prev ? '⌥Tab' : `⌃${n}`)}</div></div>`;
     }
 
     function below(a) {
+      if (a?.kind === 'here') return `<p class="ol-same">${kbd('↵')} Shows what <b data-heft="content">${esc(a.name)}</b> holds: its spaces, tabs and notes.</p>`;
       if (!a) return `<p class="ol-same">No Project or space matches “${esc(m.q)}”. Esc clears.</p>`;
       if (a.kind === 'archived') return m.missing
         ? `<div class="ol-msg" role="alert"><h3><span data-heft="content">${esc(a.name)}</span> is archived</h3><p>${esc(a.p.why)}, so it has no space here. Nothing opened: you are still in <b data-heft="content">${esc(placeName(ctx, ctx.shell.spaces.current()))}</b>.</p>
@@ -157,10 +191,10 @@
         const hereS = spaceOf(ctx, ctx.shell.spaces.current()), hereP = project(ctx, hereS?.project), hereProf = profile(ctx, hereS?.profile);
         const here = hereS ? `<p class="ol-here" data-text="meta">${icon('check', 14)}<span>Now in <b data-heft="content">${esc(hereP?.name ?? hereS.name)}</b> · ${esc(short(hereProf))} · <span data-heft="content">${esc(hereS.name)}</span></span></p>` : '';
         body = `<div class="ol-line">${icon('search', 20)}<input class="ol-q" autocomplete="off" spellcheck="false" placeholder="Go to a Project…" value="${esc(m.q)}" aria-label="Go to a Project or space" role="combobox" aria-expanded="true" aria-controls="ol-lb" aria-activedescendant="ol-o${m.sel}"></div>
-          ${m.q ? '' : here}${down}<div class="ol-list" id="ol-lb" role="listbox" aria-label="Projects and spaces">${list.map(row).join('')}</div>${below(list[m.sel])}
+          ${m.q || list[0]?.kind === 'here' ? '' : here}${down}<div class="ol-list" id="ol-lb" role="listbox" aria-label="Projects and spaces">${list.map(row).join('')}</div>${below(list[m.sel])}
           ${allWindows ? `<div class="ol-foot"><button type="button" class="dk-btn dk-quiet" data-act="all-windows">${icon('window', 14)}All windows</button></div>` : ''}`;
       }
-      host.innerHTML = `<div class="ol-panel" role="dialog" aria-label="Switch Project">${body}</div>`;
+      host.innerHTML = `<div class="ol-panel${plainRows ? ' ol-plain' : ''}" role="dialog" aria-label="Switch Project">${body}</div>`;
       ctx.shell.place(host.firstElementChild, { sheet: true }); // a sheet: centred over the page, one width (API.md § 5b)
       const q = host.querySelector('.ol-q');
       if (q && !m.held) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
@@ -180,6 +214,7 @@
       const a = answers()[m.sel]; if (!a) return;
       if (a.kind === 'archived') { m.missing = true; m.held = false; return draw(); }
       if (a.kind === 'ghost') { if (m.down) return; m.pick = a.id; m.held = false; return draw(); }
+      if (a.kind === 'here') { m.open = false; m.held = false; draw(); done?.(); return openProject(); }
       go(a.id);
     }
     function create(profileId) { const id = ctx.shell.spaces.create({ project: m.pick, profile: profileId, name: project(ctx, m.pick).name }); if (id) go(id); }
@@ -214,11 +249,12 @@
 
     return {
       m, answers, draw, commit, go,
-      open({ held = false } = {}) { Object.assign(m, { open: true, q: '', sel: 0, pick: null, missing: false, held }); draw(); },
+      // Held ⌥Tab starts on the previous place, as ⌘Tab does; the here row stays first above it.
+      open({ held = false } = {}) { Object.assign(m, { open: true, q: '', sel: 0, pick: null, missing: false, held }); if (held && answers()[0]?.kind === 'here') m.sel = 1; draw(); },
       close() { Object.assign(m, { open: false, pick: null, held: false, missing: false }); draw(); },
       step(d) { const n = answers().length; if (n) { m.sel = (m.sel + d + n) % n; draw(); } },
       back() { if (m.pick) { m.pick = null; return draw(), true; } if (m.missing) { m.missing = false; return draw(), true; } if (m.q) { m.q = ''; m.sel = 0; return draw(), true; } return false; },
-      row(n) { if (m.open && !m.pick && n <= answers().length) { m.sel = n - 1; commit(); } },
+      row(n) { const list = answers(), i = n - 1 + offset(list); if (m.open && !m.pick && i < list.length) { m.sel = i; commit(); } },
     };
   }
 

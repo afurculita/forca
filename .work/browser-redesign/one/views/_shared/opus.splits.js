@@ -1,5 +1,5 @@
 // 15 Splits and layout · Opus ports (D Lean, E Margin, F Columns): shared helpers. Public API only (core/API.md).
-// A page in a split is one of the person's Views in Halden onboarding, keyed by its site (the Thread by 'thread').
+// A page in a split is one of the person's Views in KYC flow, keyed by its site (the Thread by 'thread').
 // Pages are core content regions (API § 10), cached per mount so a page keeps its scroll when the layout changes.
 (() => {
   const { esc, mark, short, space, profileOf } = DuntonKit;

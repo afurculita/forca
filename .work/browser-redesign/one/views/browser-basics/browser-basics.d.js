@@ -19,7 +19,7 @@
   const pr = (ctx, id) => ctx.data.profiles.find(p => p.id === id);
   const pj = (ctx, id) => ctx.data.projects.find(p => p.id === id);
   const spacesOf = (ctx, pid) => ctx.data.spaces.filter(s => s.profile === pid);
-  const std = ctx => ctx.interfaceLevel === 'standard';
+  const inProject = ctx => !!ctx.project; // Project actions show only in a space that has a Project (UX build 4)
   const hostOf = url => (url ?? '').replace(/^[a-z]+:\/\//, '').split('/')[0];
   const fav = site => (site ? K.fav(site) : '<span class="bb-fav-none" aria-hidden="true"></span>');
   const listAnd = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
@@ -99,7 +99,7 @@
     if (key === 'glance') return 'Glance';
     if (key === 'none') return 'No space recorded';
     const s = sp(ctx, key);
-    return `${C(s.name)}${!s.project && std(ctx) ? ' · no Project' : ''}`;
+    return `${C(s.name)}${!s.project && inProject(ctx) ? ' · no Project' : ''}`;
   }
   function histFilterWord(ctx, m) {
     const f = m.filter ?? 'all';
@@ -156,9 +156,9 @@
     const f = m.filter ?? 'all';
     const items = [{ heading: `${short(p)}’s spaces share one history. Show where pages were opened:` },
       { label: 'All spaces', role: 'menuitemradio', checked: f === 'all', v: 'all' },
-      ...sps.map(s => ({ label: s.name, role: 'menuitemradio', checked: f === s.id, v: s.id, note: std(ctx) && s.project ? `For ${pj(ctx, s.project).name}` : undefined })),
+      ...sps.map(s => ({ label: s.name, role: 'menuitemradio', checked: f === s.id, v: s.id, note: inProject(ctx) && s.project ? `For ${pj(ctx, s.project).name}` : undefined })),
       { label: 'Not in a Project', role: 'menuitemradio', checked: f === 'none', v: 'none' },
-      ...(std(ctx) && projects.length ? ['separator', { heading: 'By Project, in this Profile only' }, ...projects.map(x => ({ label: x.name, role: 'menuitemradio', checked: f === `project:${x.id}`, v: `project:${x.id}` }))] : [])];
+      ...(inProject(ctx) && projects.length ? ['separator', { heading: 'By Project, in this Profile only' }, ...projects.map(x => ({ label: x.name, role: 'menuitemradio', checked: f === `project:${x.id}`, v: `project:${x.id}` }))] : [])];
     ctx.openMenu(items, { at, label: 'Show history from', onPick(it) { m.filter = it.v; draw(); ctx.announce(it.v === 'all' ? `Showing all of ${short(p)}’s history.` : `Showing pages opened in ${it.label}. ${short(p)}’s other spaces share this history.`); } });
   }
   function historyRowMenu(ctx, m, at, id, draw) {
@@ -166,7 +166,7 @@
     const proj = pj(ctx, sp(ctx, r.space)?.project);
     const kept = r.kind === 'kept' || H.kept.has(r.id);
     const items = [{ label: 'Open in new tab', act: 'newtab' },
-      ...(std(ctx) ? (kept && proj ? [{ heading: `Kept in ${proj.name}` }] : [...(proj ? [{ label: `Keep in ${proj.name}`, act: 'keep' }] : []), { label: proj ? 'Keep in another Project…' : 'Keep in a Project…', act: 'keep-other' }]) : []),
+      ...(inProject(ctx) ? (kept && proj ? [{ heading: `Kept in ${proj.name}` }] : [...(proj ? [{ label: `Keep in ${proj.name}`, act: 'keep' }] : []), { label: proj ? 'Keep in another Project…' : 'Keep in a Project…', act: 'keep-other' }]) : []),
       'separator', { label: 'Remove from history', act: 'remove' }, { label: `More from ${hostOf(r.url)}`, act: 'more' }];
     const keep = project => { H.kept.add(r.id); draw(); ctx.toast(keepReceipt(ctx, project, 'Your history is unchanged.'), { undo: () => { H.kept.delete(r.id); draw(); } }); };
     ctx.openMenu(items, { at, label: `More for ${r.title}`, onPick(it) {
@@ -249,9 +249,10 @@
     const danger = bad ? `<section class="bb-day"><h2>${esc(dayOf(bad.when))} <span class="bb-dot">·</span> ${C(ctx.space.name)}</h2><ul class="bb-rows"><li class="bb-li"><span class="bb-row bb-row-file">${icon('warning', 16)}<span class="bb-title" data-heft="content">${esc(bad.name)}</span><span class="bb-host" data-text="meta">${esc(bad.reason)}, so Dunton blocked it.</span></span><button type="button" class="dk-btn dk-primary" data-dl="delete-danger">Delete</button><button type="button" class="dk-btn dk-quiet" data-dl="anyway">Download anyway…</button></li></ul></section>` : '';
     const list = groups.filter(g => !m.filter || m.filter === 'all' || g.space.id === m.filter);
     const one = m.filter && m.filter !== 'all';
-    return `<div class="bb-page"><div class="bb-col">
-      <div class="bb-headrow"><h1 class="bb-title-word" tabindex="-1">Downloads</h1><input type="search" class="bb-search" aria-label="Search downloads" placeholder="Search downloads"></div>
-      ${scopeLine(ctx, 'downloads', { h: 'h2', word: `<button type="button" class="bb-word" data-act="dlfilter" aria-haspopup="menu" aria-label="Show downloads from: ${one ? esc(sp(ctx, m.filter).name) : 'all spaces'}">${one ? `From ${C(sp(ctx, m.filter).name)}` : 'All spaces'}${icon('chevron', 14)}</button>` })}
+    const p = ctx.profile, n = spacesOf(ctx, p.id).length, others = ctx.data.profiles.filter(x => x.id !== p.id).map(x => C(short(x)));
+    return `<div class="dn-page bb-dl"><div class="dn-page-body">
+      <header class="dn-page-title">${icon('download', 20)}<h1 tabindex="-1">Downloads</h1><button type="button" class="dk-btn dk-quiet dn-page-scope" data-act="dlfilter" aria-haspopup="menu" aria-label="Show downloads from: ${one ? esc(sp(ctx, m.filter).name) : 'all spaces'}">${one ? `From ${C(sp(ctx, m.filter).name)}` : 'All spaces'}${icon('chevron', 14)}</button><label class="dn-page-search"><input type="search" class="bb-search" aria-label="Search downloads" placeholder="Search downloads"></label></header>
+      <p class="dn-page-status" data-f6-region><button type="button" class="bb-word" data-act="profile" aria-haspopup="menu" aria-label="${esc(short(p))}: show another Profile's downloads">${C(short(p))}’s</button> downloads${n > 1 ? ` · shared by its ${n} spaces` : ''}. ${listAnd(others)} keep their own.</p>
       ${folderLine(ctx)}
       ${runGroup}${danger}
       ${list.length ? list.map(g => `<section class="bb-day"><h2>${esc(g.day)} <span class="bb-dot">·</span> ${C(g.space.name)}</h2><ul class="bb-rows">${g.rows.map(d => dlRow(ctx, d, state)).join('')}</ul></section>`).join('') : `<p class="bb-empty">No downloads in ${C(short(ctx.profile))} yet.</p>`}
@@ -264,7 +265,7 @@
     const keep = p => { DL.kept.set(name, p.id); draw(); ctx.toast(keepReceipt(ctx, p, 'The file stays in Downloads.'), { undo: () => { DL.kept.delete(name); draw(); } }); };
     const keptSpace = kept && projectSpace(ctx, kept, ctx.profile.id);
     const items = [{ label: 'Open', act: 'open' }, { label: 'Show in Finder', act: 'finder' },
-      ...(std(ctx) ? (kept ? [hintGone ? { heading: `${keptSpace?.name ?? 'That space'} isn’t available right now, so “Open it there” is off until it returns.` } : keptSpace ? { label: `Open it in ${keptSpace.name} (where you kept it)`, act: 'hint' } : { label: 'Open it in… (choose a space)', act: 'choose' }]
+      ...(inProject(ctx) ? (kept ? [hintGone ? { heading: `${keptSpace?.name ?? 'That space'} isn’t available right now, so “Open it there” is off until it returns.` } : keptSpace ? { label: `Open it in ${keptSpace.name} (where you kept it)`, act: 'hint' } : { label: 'Open it in… (choose a space)', act: 'choose' }]
         : [...(proj && space?.project ? [{ label: `Keep in ${proj.name}`, act: 'keep' }] : []), { label: 'Keep in a Project…', act: 'keep-other' }]) : []),
       'separator', { label: 'Copy download link', act: 'copy' }, { label: 'Remove from list', act: 'remove' }, { label: 'Delete file', act: 'delete' }];
     ctx.openMenu(items, { at, label: `More for ${name}`, onPick(it) {
@@ -277,15 +278,17 @@
       ctx.toast({ open: `Opened ${name}`, finder: `Shown in Finder`, copy: 'Link copied' }[it.act]);
     } });
   }
-  function bubble(ctx, state) {
+  // The bubble: one notice under the floor's Library button (D4), the file in progress, Cancel and the way to the list.
+  function bubble(ctx) {
     const ex = ctx.settings.explain('downloads.folder');
-    const rows = dlRows(ctx, 'progress').slice(0, 3);
-    return `<div class="bb-pop bb-bubble" data-f6-region role="region" aria-label="Downloads">
-      <p class="bb-pop-lead">${mark(ctx.profile, 16)} ${C(short(ctx.profile))} <span class="bb-dot">·</span> saved to ${esc(ex.label)}</p>
-      <ul class="bb-rows">${rows.map(d => { const s = dlState(ctx, d, state === 'download' ? 'progress' : state); return `<li class="bb-li"><span class="bb-row bb-row-file">${icon('download', 15)}<span class="bb-title" data-heft="content">${esc(d.name)}</span><span class="bb-host" data-text="meta">${s.progress ? s.line : `${C(d.size)} · Done`}</span>${s.progress ? `<span class="bb-bar" role="progressbar" aria-label="${esc(d.name)}" aria-valuenow="43" aria-valuemin="0" aria-valuemax="100"><i style="width:43%"></i></span>` : ''}</span>${s.progress ? `<button type="button" class="dk-btn" data-dl="cancel" data-name="${esc(d.name)}">Cancel</button>` : `<button type="button" class="dk-btn dk-quiet" data-dl="finder" data-name="${esc(d.name)}">Show in Finder</button>`}</li>`; }).join('')}</ul>
-      <p class="bb-pop-foot"><button type="button" class="dk-link" data-act="all-downloads">Show all downloads</button> ${kbd('⇧⌘J')}</p></div>`;
+    const d = ctx.data.downloads.find(x => x.name === PROGRESS), s = dlState(ctx, d, 'progress');
+    return `<div class="bb-bubble" data-f6-region>${K.popover({ label: 'Downloads',
+      body: `<p class="bb-pop-lead">${icon('download', 15)} <span class="bb-title" data-heft="content">${esc(d.name)}</span></p><p class="bb-pop-sub">${s.line} · to ${esc(ex.label)}, in ${C(short(ctx.profile))}</p><span class="bb-bar" role="progressbar" aria-label="${esc(d.name)}" aria-valuenow="43" aria-valuemin="0" aria-valuemax="100"><i style="width:43%"></i></span>`,
+      buttons: { extra: [{ label: 'Show all downloads', act: 'all-downloads' }], secondary: { label: 'Cancel', act: 'cancel', attr: `data-name="${esc(d.name)}"` } } })}</div>`;
   }
-  function placeBubble(ctx) { place(ctx, ctx.root.querySelector('.bb-bubble'), document.querySelector('[data-bb-dl]') ?? ctx.shell.anchor('menu'), { align: 'right', width: 380 }); }
+  // Under the address row for now: a notice under the floor's Library button runs off the bottom of the window until the
+  // frame opens floor notices upward (REQUESTS R-ux2-P6-1); then this becomes { under: 'library' } (R-ux2-P1-3).
+  function placeBubble(ctx) { const el = ctx.root.querySelector('.bb-bubble'); if (el) ctx.shell.place(el, { under: 'address' }); }
 
   // ══ 05 Extensions ══
   const EX = { added: false, off: new Set() };
@@ -345,11 +348,11 @@
   }
   function bkRow(ctx, b, m) {
     if (b.type === 'note') return `<li class="bb-li"><span class="bb-row">${icon('book', 15)}<span class="bb-title">Note: <span data-heft="content">${esc(b.title)}</span></span></span></li>`;
-    if (b.type === 'collection') return `<li class="bb-li"><button type="button" class="bb-row" data-coll="${esc(b.id)}">${icon('tag', 15)}<span class="bb-title">Collection: <span data-heft="content">${esc(b.title)}</span></span>${meta(`${b.items.length} pages`)}</button></li>`;
+    if (b.type === 'collection') return `<li class="bb-li"><button type="button" class="bb-row" data-coll="${esc(b.id)}">${icon('tag', 15)}<span class="bb-title">Collection: <span data-heft="content">${esc(b.title)}</span></span></button></li>`;
     const kept = keptOf(ctx, b);
     const why = m.q ? whyMatched(b, m.q.toLowerCase()) : '';
     const repair = m.repair === b.id ? `<span class="bb-repair" data-text="meta">Your note couldn’t be saved. The bookmark works. <button type="button" class="dk-link" data-act="repair">Try again</button></span>` : '';
-    return `<li class="bb-li"><button type="button" class="bb-row" data-bk="${esc(b.id)}">${fav(b.site)}<span class="bb-title" data-heft="content">${esc(b.title)}</span></button>${why ? meta(esc(why)) : ''}${kept && std(ctx) ? meta(`Also kept in ${C(kept.name)}`, 'bb-kept') : ''}${repair}<button type="button" class="dk-iconbtn bb-more" data-bkmore="${esc(b.id)}" aria-label="More for ${esc(b.title)}" aria-haspopup="menu">${icon('more')}</button></li>`;
+    return `<li class="bb-li"><button type="button" class="bb-row" data-bk="${esc(b.id)}">${fav(b.site)}<span class="bb-title" data-heft="content">${esc(b.title)}</span></button>${why ? meta(esc(why)) : ''}${kept && inProject(ctx) ? meta(`Also kept in ${C(kept.name)}`, 'bb-kept') : ''}${repair}<button type="button" class="dk-iconbtn bb-more" data-bkmore="${esc(b.id)}" aria-label="More for ${esc(b.title)}" aria-haspopup="menu">${icon('more')}</button></li>`;
   }
   function libraryPanel(ctx, m, state) {
     const p = ctx.profile, all = bookmarksOf(ctx);
@@ -358,34 +361,32 @@
     const folders = [];
     for (const b of rows) { let f = folders.find(x => x.name === b.folder); if (!f) folders.push(f = { name: b.folder, rows: [] }); f.rows.push(b); }
     const dead = all.filter(b => b.dead), dup = all.filter(b => b.duplicateOf);
-    const head = `<div class="bb-scope" data-f6-region><h2 class="bb-lead" tabindex="-1">${mark(p, 18)}Your bookmarks in ${C(short(p))}</h2><button type="button" class="dk-iconbtn" data-act="lib-menu" aria-label="Your bookmarks menu" aria-haspopup="menu">${icon('more')}</button></div>`;
+    const panel = body => K.panel({ id: 'bb-lib', title: 'Your bookmarks', more: 'Your bookmarks menu', body: `<p class="bb-rest">${mark(p, 16)} Saved in ${C(short(p))}. Not part of any Project.</p>${body}` });
     const search = `<input type="search" class="bb-search" aria-label="Search your bookmarks" placeholder="Search your bookmarks" value="${esc(m.q ?? '')}">`;
-    if (!all.length) return `<div class="bb-panel">${head}<p class="bb-empty">You have no bookmarks in ${C(short(p))} yet. Press ${kbd('⌘D')} on any page. Bookmarks are yours; they aren’t part of any Project.</p></div>`;
+    if (!all.length) return panel(`<p class="bb-empty">You have no bookmarks in ${C(short(p))} yet. Press ${kbd('⌘D')} on any page.</p>`);
     const tidy = `<section class="bb-tidy" aria-label="Tidy up"><h3>Tidy up</h3><ul class="bb-rows">${dead.map(b => `<li class="bb-li"><span class="bb-row"><span class="bb-title" data-heft="content">${esc(b.title)}</span>${meta('This link doesn’t open any more.')}</span><button type="button" class="dk-btn" data-act="tidy-remove" data-b="${esc(b.id)}">Remove</button></li>`).join('')}${dup.map(b => `<li class="bb-li"><span class="bb-row"><span class="bb-title" data-heft="content">${esc(b.title)}</span>${meta('Saved twice')}</span><button type="button" class="dk-btn" data-act="tidy-remove" data-b="${esc(b.id)}">Keep one</button></li>`).join('')}</ul><p data-text="meta">Ignore any of these and nothing changes.</p></section>`;
     const trash = m.trash ? `<section class="bb-tidy" aria-label="Trash"><h3>Trash · kept for 30 days</h3><ul class="bb-rows">${(ctx.data.bookmarks?.[p.id] ?? []).filter(b => BK.trashed.has(b.id)).map(b => `<li class="bb-li"><span class="bb-row"><span class="bb-title" data-heft="content">${esc(b.title)}</span></span><button type="button" class="dk-btn" data-act="untrash" data-b="${esc(b.id)}">Put back</button><button type="button" class="dk-btn dk-quiet" data-act="delete-all" data-b="${esc(b.id)}">Delete bookmark and its note</button></li>`).join('')}</ul></section>` : '';
     // Tidy up and Trash replace the tree while they are open (one list at a time), with one way back.
-    if (m.tidy || m.trash) return `<div class="bb-panel">${head}${m.tidy ? tidy : trash}<p class="bb-foot"><button type="button" class="dk-link" data-act="back-tree">Back to your bookmarks</button></p></div>`;
-    return `<div class="bb-panel">${head}${search}
-      <div class="bb-list" data-list>${folders.map(f => `<section class="bb-folder-g"><h3>${C(f.name)}</h3><ul class="bb-rows">${f.rows.map(b => bkRow(ctx, b, m)).join('')}</ul></section>`).join('') || `<p class="bb-empty">No bookmark matches “${esc(m.q)}”.</p>`}</div>
-      ${trash}</div>`;
+    if (m.tidy || m.trash) return panel(`${m.tidy ? tidy : trash}<p class="bb-foot"><button type="button" class="dk-btn dk-quiet" data-act="back-tree">Back to your bookmarks</button></p>`);
+    // "Research › Competitors" is a row nested under "Research", not one long heading.
+    let lastTop = null;
+    const tree = folders.map(f => { const [top, ...rest] = f.name.split(' › '); const head = `${top !== lastTop ? `<h3>${C(top)}</h3>` : ''}${rest.length ? `<h4>${C(rest.join(' › '))}</h4>` : ''}`; lastTop = top; return `<section class="bb-folder-g${rest.length ? ' bb-folder-sub' : ''}">${head}<ul class="bb-rows">${f.rows.map(b => bkRow(ctx, b, m)).join('')}</ul></section>`; }).join('');
+    return panel(`${search}<div class="bb-list" data-list>${tree || `<p class="bb-empty">No bookmark matches “${esc(m.q)}”.</p>`}</div>${trash}`);
   }
-  function starBubble(ctx, state) {
+  const starFolders = (ctx, first) => (first ? ['Bookmarks bar', 'Other bookmarks', 'Dunton inbox'] : [...new Set(bookmarksOf(ctx).map(b => b.folder))]);
+  function starBubble(ctx, m, state) {
     const p = ctx.profile, t = ctx.shell.tabs.list().find(x => x.id === ctx.shell.tabs.activeId());
-    const all = bookmarksOf(ctx), had = all.find(b => b.url === t?.url);
-    const folders = [...new Set(all.map(b => b.folder))];
-    if (state === 'already' && had) return `<div class="bb-pop bb-star" data-f6-region role="region" aria-label="Bookmark">
-      <p class="bb-pop-lead">${icon('star', 15)} Already bookmarked in ${C(had.folder)}</p><p class="bb-pop-sub">Saved in ${C(short(p))}.</p>
-      <p class="bb-acts"><button type="button" class="dk-btn" data-act="add-coll" aria-haspopup="menu">Add to Collection</button><button type="button" class="dk-btn dk-quiet" data-act="copy-to">Save another copy to…</button></p>
-      <p class="bb-acts bb-end"><button type="button" class="dk-btn dk-quiet" data-act="bk-remove">Remove</button><button type="button" class="dk-btn dk-primary" data-act="done">Done</button></p></div>`;
+    const had = bookmarksOf(ctx).find(b => b.url === t?.url);
+    const wrap = (body, buttons) => `<div class="bb-star" data-f6-region>${K.popover({ label: 'Bookmark', body, buttons })}</div>`;
+    const pair = { extra: [{ label: 'Remove', act: 'bk-remove' }], primary: { label: 'Done', act: 'done' } };
+    if (state === 'already' && had) return wrap(`<p class="bb-pop-lead">${icon('star', 15)} Already bookmarked in ${C(had.folder)}</p><p class="bb-pop-sub">Saved in ${C(short(p))}.</p>`, pair);
     const first = state === 'first';
-    const folder = first ? 'Bookmarks bar' : 'Halden';
-    return `<div class="bb-pop bb-star" data-f6-region role="region" aria-label="Bookmark">
-      <p class="bb-pop-lead">${icon('star', 15)} Bookmarked <span class="bb-dot">·</span> saved in ${C(short(p))}</p>
-      ${first ? `<p class="bb-pop-sub">Bookmarks stay in ${C(short(p))}. They aren’t part of any Project.</p>` : ''}
-      <label class="bb-field"><span>Name</span><input type="text" value="${esc(t?.title ?? '')}"></label>
-      <label class="bb-field"><span>Folder</span><select>${(first ? ['Bookmarks bar', 'Other bookmarks', 'Dunton inbox'] : folders).map(f => `<option${f === folder ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
-      ${first && !BK.indexAsked ? `<p class="bb-optin">Also search inside the pages you bookmark? It stays on this Mac and is never shared with Projects. <button type="button" class="dk-link" data-act="index-on">Turn on</button> <button type="button" class="dk-link" data-act="index-no">Not now</button></p>` : ''}
-      <p class="bb-acts bb-end"><button type="button" class="dk-btn dk-quiet" data-act="bk-remove">Remove</button><button type="button" class="dk-btn" data-act="bk-more" aria-haspopup="menu">More ${icon('chevron', 14)}</button><button type="button" class="dk-btn dk-primary" data-act="done">Done</button></p></div>`;
+    const folder = m.folder ?? (first ? 'Bookmarks bar' : 'Halden');
+    return wrap(`<p class="bb-pop-lead">${icon('star', 15)} Bookmarked</p>
+      <p class="bb-pop-sub">${first ? `Bookmarks stay in ${C(short(p))}. They aren’t part of any Project.` : `Saved in ${C(short(p))}.`}</p>
+      <label class="bb-field bb-field-stack"><span>Name</span><input type="text" value="${esc(t?.title ?? '')}"></label>
+      <span class="bb-field"><span id="bb-folder-l">Folder</span><button type="button" class="dk-btn bb-folder-btn" data-act="folder" aria-haspopup="menu" aria-labelledby="bb-folder-l bb-folder-v"><span id="bb-folder-v">${esc(folder)}</span>${icon('chevron', 14)}</button></span>
+      ${first && !BK.indexAsked ? `<p class="bb-optin">Also search inside the pages you bookmark? It stays on this Mac and is never shared with Projects. <button type="button" class="dk-link" data-act="index-on">Turn on</button> <button type="button" class="dk-link" data-act="index-no">Not now</button></p>` : ''}`, pair);
   }
 
   // ══ 63 Bangs ══
@@ -460,7 +461,7 @@
     return `<header class="bb-lens-head" data-f6-region><button type="button" class="dk-btn" data-act="return">${icon('back', 15)}Return to original</button>
       <p class="bb-lens-scope"><b>Reader mode</b> · ${C(host)} · in ${C(ctx.space.name)} · ${C(short(ctx.profile))}</p>
       <span class="bb-lens-tools"><button type="button" class="dk-iconbtn" data-act="tone" data-setting="reading.appearance" aria-label="Reader mode colours" aria-haspopup="menu"><span aria-hidden="true">Aa</span></button><button type="button" class="dk-btn dk-quiet" data-act="split" aria-pressed="${state === 'split'}">${state === 'split' ? 'Close split' : 'Split'}</button><button type="button" class="dk-iconbtn" data-act="lens-menu" aria-label="Reader mode menu" aria-haspopup="menu">${icon('more')}</button></span></header>
-      <p class="bb-lens-rest" role="status">${state === 'rendering' ? 'Reading this page once, for this tab only · 15:12.' : LN.kept && std(ctx) && ctx.project ? `Kept in ${C(ctx.project.name)}: the article and its link. Reader mode still closes when you leave.` : 'Closes when you leave the page. Nothing is kept unless you keep it.'}</p>`;
+      <p class="bb-lens-rest" role="status">${state === 'rendering' ? 'Reading this page once, for this tab only · 15:12.' : LN.kept && ctx.project ? `Kept in ${C(ctx.project.name)}: the article and its link. Reader mode still closes when you leave.` : 'Closes when you leave the page. Nothing is kept unless you keep it.'}</p>`;
   }
   function lensPage(ctx, state) {
     const spec = state === 'hn' ? ARTICLE.hn : ARTICLE.wikipedia;
@@ -534,14 +535,15 @@
           r.innerHTML = `<div class="bb-band" data-f6-region><p>Dunton quit unexpectedly. Your ${n} tabs in ${C(ctx.space.name)} (${C(short(ctx.profile))}) are back.${m.more ? ` <span class="bb-lost">${C(lost.title)}: ${C(lost.why)}.</span>` : ''}</p>${m.more ? '' : '<button type="button" class="dk-btn dk-quiet" data-act="lost" aria-expanded="false">1 couldn’t return</button>'}<button type="button" class="dk-btn" data-act="band-close">OK</button></div>`;
           return;
         }
-        if (s === 'download') { r.innerHTML = bubble(ctx, 'download'); later(() => placeBubble(ctx)); return; }
+        if (s === 'download') { r.innerHTML = bubble(ctx); placeBubble(ctx); return; }
         if (s === 'permission') {
           const h = site();
-          r.innerHTML = `<div class="bb-pop bb-prompt" data-f6-region role="region" aria-label="Permission request from ${esc(h)}"><p class="bb-pop-lead">${icon('mic', 16)} ${C(h)} wants to use your microphone</p>
-            <p class="bb-pop-sub">Only for ${C(short(ctx.profile))}. Other Profiles will ask again.</p>
-            <p class="bb-acts bb-end"><button type="button" class="dk-btn" data-act="mic-no">Don’t allow</button><button type="button" class="dk-btn dk-primary" data-act="mic-yes" data-setting="site.permissions">Allow microphone</button></p></div>`;
-          // The prompt takes focus, on the answer that grants nothing (Tab reaches Allow microphone).
-          later(() => { place(ctx, r.querySelector('.bb-prompt'), ctx.shell.anchor('site'), { width: 400 }); r.querySelector('[data-act="mic-no"]')?.focus(); });
+          r.innerHTML = `<div class="bb-prompt" data-f6-region>${K.popover({ label: `Permission request from ${h}`,
+            body: `<p class="bb-pop-lead">${icon('mic', 16)} ${C(h)} wants to use your microphone</p><p class="bb-pop-sub">Only in ${C(short(ctx.profile))}.</p>`,
+            buttons: { secondary: { label: 'Don’t allow', act: 'mic-no' }, primary: { label: 'Allow', act: 'mic-yes', setting: 'site.permissions', attr: 'aria-label="Allow microphone"' } } })}</div>`;
+          ctx.shell.place(r.firstElementChild, { under: 'site' }); // the notice sits under the address row (D4)
+          // The prompt itself takes focus (no ring on an answer nobody chose); Tab reaches Don’t allow first, then Allow.
+          later(() => r.querySelector('.dk-popover')?.focus());
           return;
         }
         const E = {
@@ -569,7 +571,6 @@
         if (a === 'finder') return ctx.toast('Shown in Finder');
         if (a === 'unsafe') return ctx.toast('Dunton kept you on the safe page in this prototype.');
       }, { signal: ctx.signal });
-      ctx.shell.address.onMove(() => { if (ctx.state === 'permission') place(ctx, ctx.root.querySelector('.bb-prompt'), ctx.shell.anchor('site'), { width: 400 }); if (ctx.state === 'download') placeBubble(ctx); });
       for (const id of ['site.popups', 'site.permissions']) ctx.settings.on(id, () => { if (ctx.state === 'popup') draw(); });
       return {
         setState(s) {
@@ -648,7 +649,7 @@
   // ── 60 History ──
   Dunton.view({ ...common, id: V.hist, variant: 'd', name: 'Scope line', tabTitle: 'History',
     states: [{ id: 'attributed', label: 'All spaces · attributed rows' }, { id: 'unattributed', label: 'Not in a Project (unattributed)' },
-      { id: 'space-filter', label: 'Same-Profile space filter · Halden onboarding' }, { id: 'project', label: 'Filtered by Project · Halden (spans two Profiles)' },
+      { id: 'space-filter', label: 'Same-Profile space filter · KYC flow' }, { id: 'project', label: 'Filtered by Project · Onboarding redesign (spans two Profiles)' },
       { id: 'kept', label: 'Kept from history' }, { id: 'glance', label: 'Glance history (search “glance”)' }, { id: 'search', label: 'Search · “octopus”' },
       { id: 'personal', label: 'Personal window · long title' }, { id: 'unavailable', label: 'Temporary Profile unavailability' },
       { id: 'retention', label: 'Retention and deletion' }, { id: 'capture-default', label: 'Scope of capture-by-default · Keep chooser' }],
@@ -685,7 +686,7 @@
       const m = { filter: 'all' };
       const draw = () => {
         const s = ctx.state;
-        if (s === 'progress') { ctx.root.innerHTML = bubble(ctx, s); later(() => placeBubble(ctx)); return; }
+        if (s === 'progress') { ctx.root.innerHTML = bubble(ctx); placeBubble(ctx); return; }
         if (s === 'deletion') {
           const n = dlRows(ctx, 'complete').length;
           ctx.root.innerHTML = `<div class="bb-dlg"><h2 tabindex="-1">Delete the Profile ${C(short(ctx.profile))}?</h2><p>This also deletes ${C(short(ctx.profile))}’s downloads list (${n} items) and 1 note on where a file was kept.</p><p>Files you kept in Projects stay there. The files themselves stay in your Downloads folder.</p><p class="bb-acts"><button type="button" class="dk-btn dk-primary" data-act="dlg-close">Keep ${esc(short(ctx.profile))}</button><button type="button" class="dk-btn dk-quiet" data-act="dlg-delete">Delete ${esc(short(ctx.profile))}…</button></p></div>`;
@@ -730,7 +731,6 @@
         ctx.toast({ cancel: 'Download cancelled. Nothing was left on disk.', retry: 'Downloading again…', finder: 'Shown in Finder', 'delete-danger': 'Deleted. Nothing was opened.', anyway: 'Dunton still blocks this file in the prototype.' }[a] ?? 'Done');
       }, { signal: ctx.signal });
       ctx.settings.on('downloads.folder', draw);
-      ctx.shell.address.onMove(() => { if (ctx.state === 'progress') placeBubble(ctx); });
       return {
         setState(s) {
           m.filter = 'all'; DL.kept.clear(); DL.removed.clear();
@@ -757,14 +757,13 @@
     settings: ['bookmarks.search'], summonKeys: { 'Meta+D': 'save', 'Alt+Meta+B': 'placement' }, keys: ['Escape', 'Enter'],
     mount(ctx) {
       const m = {};
-      ctx.root.style.setProperty('--dn-panel-w', '300px'); // a narrower side panel: the page keeps the room (Heft territory)
-      const placeStar = () => place(ctx, ctx.root.querySelector('.bb-star'), document.querySelector('[data-bb-star]') ?? ctx.shell.anchor('address'), { align: 'right', width: 380 });
+      const placeStar = () => { const el = ctx.root.querySelector('.bb-star'); if (el) ctx.shell.place(el, { under: 'address' }); }; // a notice under the address row (D4)
       const draw = () => {
         const s = ctx.state;
-        if (s === 'first' || s === 'save' || s === 'already') { ctx.root.innerHTML = starBubble(ctx, s); later(placeStar); return; }
+        if (s === 'first' || s === 'save' || s === 'already') { ctx.root.innerHTML = starBubble(ctx, m, s); placeStar(); return; }
         if (s === 'resurface') {
           const b = bookmarksOf(ctx).find(x => x.id === 'bs-2');
-          ctx.root.innerHTML = `<div class="bb-band bb-band-profile" data-f6-region><p>${mark(ctx.profile, 16)} From your bookmarks: “${C(b.title)}”, saved next to this page in ${C(b.folder)}.</p><button type="button" class="dk-btn" data-act="open-bk">Open</button>${std(ctx) ? `<button type="button" class="dk-btn dk-quiet" data-act="keep-bk">Keep in ${C(pj(ctx, 'halden').name)}</button>` : ''}<button type="button" class="dk-iconbtn" data-act="band-close" aria-label="Close">${icon('close')}</button></div>`;
+          ctx.root.innerHTML = `<div class="bb-band bb-band-profile" data-f6-region><p>${mark(ctx.profile, 16)} From your bookmarks: “${C(b.title)}”, saved next to this page in ${C(b.folder)}.</p><button type="button" class="dk-btn" data-act="open-bk">Open</button>${inProject(ctx) ? `<button type="button" class="dk-btn dk-quiet" data-act="keep-bk">Keep in ${C(pj(ctx, 'halden').name)}</button>` : ''}<button type="button" class="dk-iconbtn" data-act="band-close" aria-label="Close">${icon('close')}</button></div>`;
           return;
         }
         if (s === 'export') {
@@ -785,7 +784,7 @@
         if (b.dataset.coll) { m.q = all.find(y => y.id === b.dataset.coll).items[0]; return draw(); }
         if (b.dataset.bkmore) {
           const x = all.find(y => y.id === b.dataset.bkmore), kept = keptOf(ctx, x), home = pj(ctx, ctx.project?.id ?? 'halden');
-          return ctx.openMenu([{ label: 'Open in new tab', act: 'new' }, ...(std(ctx) ? (kept ? [{ heading: `Also kept in ${kept.name}` }] : [{ label: `Keep in ${home.name}`, act: 'keep' }, { label: 'Keep in another Project…', act: 'keep-other' }]) : []), 'separator', { label: 'Add note', act: 'note' }, { label: 'Move to folder…', act: 'move' }, { label: 'Delete', act: 'trash' }],
+          return ctx.openMenu([{ label: 'Open in new tab', act: 'new' }, ...(inProject(ctx) ? (kept ? [{ heading: `Also kept in ${kept.name}` }] : [{ label: `Keep in ${home.name}`, act: 'keep' }, { label: 'Keep in another Project…', act: 'keep-other' }]) : []), 'separator', { label: 'Add note', act: 'note' }, { label: 'Move to folder…', act: 'move' }, { label: 'Delete', act: 'trash' }],
             { at: b, label: `More for ${x.title}`, onPick(it) {
               if (it.act === 'keep') return keepBk(x, home);
               if (it.act === 'keep-other') return later(() => keepMenu(ctx, b, { title: x.title, onKeep: p => keepBk(x, p) }));
@@ -795,7 +794,9 @@
             } });
         }
         const a = b.dataset.act;
-        if (a === 'lib-menu') {
+        if (a === 'close') return ctx.close();
+        if (a === 'folder') { const first = ctx.state === 'first', cur = m.folder ?? (first ? 'Bookmarks bar' : 'Halden'); return ctx.openMenu(starFolders(ctx, first).map(f => ({ label: f, role: 'menuitemradio', checked: f === cur })), { at: b, label: 'Folder', onPick: it => { m.folder = it.label; draw(); ctx.root.querySelector('[data-act="folder"]')?.focus(); } }); }
+        if (a === 'more') {
           const on = !!ctx.settings.get('bookmarks.search');
           const mine = bookmarksOf(ctx), dead = mine.filter(x => x.dead).length, dup = mine.filter(x => x.duplicateOf).length, src = ctx.settings.explain('bookmarks.search').source;
           return ctx.openMenu([...(src ? [{ heading: `Find bookmarks as I type an address · ${src}` }] : []), { label: 'Find bookmarks as I type an address', role: 'menuitemcheckbox', checked: on, setting: 'bookmarks.search', act: 'search' }, 'separator',
@@ -814,12 +815,6 @@
         if (a === 'repair') { m.repair = null; draw(); return ctx.toast('Note saved'); }
         if (a === 'done') return ctx.go(V.lib, { state: 'placement' });
         if (a === 'bk-remove') { ctx.toast('Bookmark removed'); return ctx.go(V.lib, { state: 'placement' }); }
-        if (a === 'bk-more' || a === 'add-coll') {
-          const home = pj(ctx, ctx.project?.id ?? 'halden');
-          return ctx.openMenu(a === 'add-coll' ? [{ heading: 'Collections are filters inside a folder' }, { label: 'Vendor pricing pages', act: 'coll' }] : [{ label: 'Add note', act: 'note' }, { label: 'Add to Collection', act: 'coll' }, { label: 'Read later', act: 'later' }, ...(std(ctx) ? [{ label: `Keep in ${home.name}`, act: 'keep' }] : [])],
-            { at: b, label: 'More', onPick: it => ctx.toast(it.act === 'keep' ? keepReceipt(ctx, home, 'Your bookmark stays here.') : it.act === 'coll' ? 'Added to Vendor pricing pages' : it.act === 'later' ? 'Marked to read later' : 'Note added') });
-        }
-        if (a === 'copy-to') return ctx.toast('Choose a folder for the copy');
         if (a === 'index-on' || a === 'index-no') { BK.indexAsked = true; draw(); return ctx.toast(a === 'index-on' ? 'Pages you bookmark are searched on this Mac only' : 'Only titles and addresses are searched'); }
         if (a === 'open-bk') { const x = all.find(y => y.id === 'bs-2'); const t = siteTab(ctx, x.site); if (t) ctx.shell.tabs.activate(t.id); return; }
         if (a === 'keep-bk') return keepBk(all.find(y => y.id === 'bs-2'), pj(ctx, 'halden'));
@@ -828,10 +823,9 @@
         if (a === 'export') { ctx.toast('Saved bookmarks.html to Downloads'); return ctx.go(V.lib, { state: 'placement' }); }
       }, { signal: ctx.signal });
       ctx.settings.on('bookmarks.search', draw);
-      ctx.shell.address.onMove(() => { if (['first', 'save', 'already'].includes(ctx.state)) placeStar(); });
       return {
         setState(s) {
-          Object.assign(m, { q: s === 'search' ? 'pricing' : '', tidy: s === 'hygiene', trash: s === 'trash', repair: s === 'repair' ? 'bs-4' : null });
+          Object.assign(m, { q: s === 'search' ? 'pricing' : '', tidy: s === 'hygiene', trash: s === 'trash', repair: s === 'repair' ? 'bs-4' : null, folder: null });
           BK.kept.clear(); BK.trashed.clear(); if (s === 'trash') BK.trashed.add('bs-7'); BK.indexAsked = false;
           const halden = s === 'first' || s === 'empty';
           scene(ctx, halden ? 'halden-sso' : HALDEN, halden ? 'confluence' : s === 'already' || s === 'resurface' ? 'persona' : 'linear');
@@ -934,7 +928,7 @@
   });
 
   // ── 70 Reader mode ──
-  Dunton.view({ ...common, id: V.lens, variant: 'd', name: 'Scope line', tabTitle: 'Reader mode',
+  Dunton.view({ ...common, id: V.lens, variant: 'd', name: 'Scope line', tabTitle: 'Reader mode', tab: 'current',
     states: [{ id: 'unavailable', label: 'Not available · figma.com' }, { id: 'rendering', label: 'Reading the page once' }, { id: 'rendered', label: 'Rendered · Return to original' },
       { id: 'split', label: 'Split · original beside Reader mode' }, { id: 'anchored', label: 'Anchored · back to the original' }, { id: 'hn', label: 'Rendered · Hacker News thread' },
       { id: 'navigated', label: 'Navigated away · nothing kept' }, { id: 'captured', label: 'Kept in a Project' }],
@@ -963,7 +957,7 @@
         }
         if (a === 'lens-menu') {
           const p = ctx.project;
-          return ctx.openMenu([{ heading: 'Read once, for this page only · recorded 15:12' }, ...(std(ctx) && p ? [{ label: `Keep in ${p.name}`, act: 'keep' }] : []), ...(ctx.ai.on('lens') ? [{ label: 'Ask about this page', act: 'ask' }] : [])],
+          return ctx.openMenu([{ heading: 'Read once, for this page only · recorded 15:12' }, ...(inProject(ctx) && p ? [{ label: `Keep in ${p.name}`, act: 'keep' }] : []), ...(ctx.ai.on('lens') ? [{ label: 'Ask about this page', act: 'ask' }] : [])],
             { at: b, label: 'Reader mode menu', onPick(it) {
               if (it.act === 'keep') { LN.kept = true; draw(); return ctx.toast(keepReceipt(ctx, p, 'Reader mode still closes when you leave.'), { undo: () => { LN.kept = false; draw(); } }); }
               ctx.toast('Your question opens beside the article');
@@ -977,7 +971,7 @@
           const page = !['unavailable', 'navigated'].includes(s);
           scene(ctx, HALDEN, page ? null : 'figma');
           draw();
-          if (s === 'captured' && std(ctx) && ctx.project) ctx.toast(keepReceipt(ctx, ctx.project, 'Reader mode still closes when you leave.'), { undo: () => { LN.kept = false; draw(); } });
+          if (s === 'captured' && ctx.project) ctx.toast(keepReceipt(ctx, ctx.project, 'Reader mode still closes when you leave.'), { undo: () => { LN.kept = false; draw(); } });
           if (s === 'navigated') { ctx.announce('Reader mode closed. Nothing was kept.'); ctx.toast('Reader mode closed. Nothing was kept.'); }
           if (s === 'rendered' || s === 'hn') later(() => ctx.root.querySelector('.bb-lens-head .dk-btn')?.focus());
         },

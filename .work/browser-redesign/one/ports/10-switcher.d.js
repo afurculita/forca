@@ -10,8 +10,8 @@
   const STATES = [
     { id: 'quiet', label: 'Quiet · closed' }, { id: 'open', label: 'Tap ⌥Tab · one line, previous first' },
     { id: 'stage', label: 'Hold ⌥Tab · every Window on its Profile' }, { id: 'filter-cross', label: 'Typing “lis” · crosses to Personal' },
-    { id: 'mid', label: 'Mid-switch · Lisbon comes forward' }, { id: 'after-same', label: 'After Halden → Async runtime' },
-    { id: 'after-cross', label: 'After Halden → Lisbon (direct, silent)' }, { id: 'resolver', label: 'Resolver route · announced + undo' },
+    { id: 'mid', label: 'Mid-switch · House hunt comes forward' }, { id: 'after-same', label: 'After KYC flow → Sync engine' },
+    { id: 'after-cross', label: 'After KYC flow → House hunt (direct, silent)' }, { id: 'resolver', label: 'Resolver route · announced + undo' },
     { id: 'first-space', label: 'First space · choose a Profile' }, { id: 'missing', label: 'Archived Project' },
     { id: 'runtime-down', label: 'Runtime unavailable' },
   ];

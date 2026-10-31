@@ -13,7 +13,7 @@
     { id: 'three', label: 'Three pages: margin top and bottom' },
     { id: 'switch', label: 'A new main page: the margin stays' },
     { id: 'menu', label: 'Margin menu: swap, main page, width' },
-    { id: 'cross', label: 'Lisbon page opens its own Window' },
+    { id: 'cross', label: 'House hunt page opens its own Window' },
     { id: 'closed', label: 'Margin closed, Undo offered' },
     { id: 'restored', label: 'Restored after a restart' },
   ];

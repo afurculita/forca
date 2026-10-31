@@ -13,7 +13,7 @@
     { id: 'three', label: 'A third page opens as a tab' },
     { id: 'thread', label: 'The Thread in its own column' },
     { id: 'menu', label: 'Column menu: move, swap, widths' },
-    { id: 'cross', label: 'Lisbon page opens its own Window' },
+    { id: 'cross', label: 'House hunt page opens its own Window' },
     { id: 'closed', label: 'A page taken out, Undo offered' },
     { id: 'restored', label: 'Restored after a restart' },
   ];

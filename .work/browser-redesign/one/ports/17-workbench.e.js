@@ -3,8 +3,10 @@
 // thing at a time: one segment (Needs you, Changed, Known, Threads), one card in it, one review item. At rest it is a
 // single line. The drawer has the slot's own ground and a hairline on top, so it is a surface, not a box.
 // Wave 1: the frame owns tabs and address; fake toasts became routes (17d source picker and Run setup, 17e health,
-// Project activity); with Minimal level or a feature off, its segment and cards are gone. Fix round: "AI in this Project"
+// Project activity); in a space with no Project or with a feature off, its segment and cards are gone. Fix round: "AI in this Project"
 // is in the frame's one Project menu, so the drawer draws no second one.
+// UX build 2 (P4): the drawer is not a tab (tab: 'current', OP11): the web tab stays selected and keeps its address. The
+// frame's title line names the Project above the tabs (D5 B). In a space with no Project there is no drawer (UX build 4: the place decides). Saving a page ends in the frame's toast with Undo (T3), no receipt card.
 (() => {
   const W = OpusWB, { esc, icon, kbd } = DuntonKit;
   const STATES = [
@@ -15,7 +17,7 @@
     { id: 'runtime-down', label: 'Runtime unavailable' }, { id: 'run-failed', label: 'A Run stopped', needsAI: 'acts' },
     { id: 'provider-down', label: 'A provider is not answering', needsAI: 'answers' }, { id: 'no-project', label: 'No active Project' },
   ];
-  const OVERLAY = ['capture', 'picker', 'saved'];
+  const OVERLAY = ['capture', 'picker'];
   const UP = ['open', 'bank', 'runtime-down', 'run-failed', 'provider-down'];
   const S = W.session();
 
@@ -27,7 +29,7 @@
     if (M.seg === 'needs') {
       const out = [];
       if (runs) out.push(st === 'run-failed' ? W.status('runfail')
-        : card('Run r-412 finished at 13:47', '<h3>3 findings and 1 proposal wait for your review</h3><p data-text="meta">About 2 minutes · nothing is written until you save</p>', `<button type="button" class="dk-btn dk-primary" data-act="review" ${off}>Review</button>${kbd('↵')}${W.evButton('run')}`, 'runs'));
+        : card('A Run finished at 15:13', '<h3>3 findings and 1 proposal wait for your review</h3><p data-text="meta">About 2 minutes · nothing is written until you save</p>', `<button type="button" class="dk-btn dk-primary" data-act="review" ${off}>Review</button>${kbd('↵')}${W.evButton('run')}`, 'runs'));
       const first = !runs || st === 'run-failed';
       out.push(card('Needs a decision', `<h3><span data-heft="content">${esc(p.why)}</span></h3><p data-text="meta">Needed by Friday · Andrei P. asked at 14:58</p>`, `<button type="button" class="dk-btn ${first ? 'dk-primary' : ''}" data-act="decide" ${off}>Decide</button>${W.evButton('decision')}`));
       return out;
@@ -44,7 +46,7 @@
   function drawer(ctx, M, st) {
     const p = W.proj(ctx), runs = W.on(ctx, 'runs');
     const name = `<span data-heft="content">${esc(p.name)}</span>`;
-    if (st === 'rest') return `<div class="ow-e-line">${icon(p.glyph, 16)}<h1 class="ow-e-name">${name}</h1><span class="ow-e-sum">${runs ? '<span data-ai-feature="runs">A Run result and 1 decision wait for you.</span>' : '1 decision waits for you.'}</span><button type="button" class="dk-btn" data-act="raise">Open</button>${kbd('⌘J')}</div>`; // the h1 names the tab
+    if (st === 'rest' || st === 'saved') return `<div class="ow-e-line">${icon(p.glyph, 16)}<h1 class="ow-e-name">${name}</h1><button type="button" class="dk-btn" data-act="raise">Open</button>${kbd('⌘J')}</div>`; // the h1 names the tab
     if (st === 'no-project') return W.noProjectHTML(ctx);
     if (!UP.includes(st)) {
       const inner = st === 'review' && runs ? `<div data-ai-feature="runs">${W.reviewHTML(ctx, M)}</div>` : st === 'decide' ? W.decideHTML(ctx, M) : st === 'knowledge' ? W.knowledgeHTML(ctx, M) : '';
@@ -55,7 +57,7 @@
     const list = cards(ctx, M, st), i = Math.min(M.ci, list.length - 1);
     M.ci = i;
     const pager = list.length > 1 ? `<p class="ow-pager"><button type="button" class="dk-iconbtn" data-act="ci" data-d="-1" aria-label="Previous">${icon('back', 15)}</button><span data-text="meta">${i + 1} of ${list.length}</span><button type="button" class="dk-iconbtn" data-act="ci" data-d="1" aria-label="Next">${icon('forward', 15)}</button></p>` : '';
-    return `<header class="ow-e-head"><h1 tabindex="-1">${icon(p.glyph, 18)}${name}</h1><button type="button" class="dk-iconbtn" data-act="lower" aria-label="Lower the drawer">${icon('chevron')}</button></header>
+    return `<header class="ow-e-head"><h1 tabindex="-1">${icon(p.glyph, 18)}${name}</h1><button type="button" class="dk-iconbtn dk-close" data-act="lower" aria-label="Close the drawer">${icon('close')}</button></header>
       <div class="ow-e-segs" role="tablist" aria-label="One thing at a time">${segs.map(([id, l]) => `<button type="button" role="tab" aria-selected="${id === M.seg}" tabindex="${id === M.seg ? 0 : -1}" data-seg="${id}"${id === 'threads' ? ' data-ai-feature="threads"' : ''}>${l}</button>`).join('')}</div>
       ${st === 'runtime-down' ? W.status('runtime') : ''}
       <div class="ow-e-one" role="tabpanel">${list[i] ?? '<p>Nothing here right now.</p>'}${pager}</div>
@@ -68,8 +70,7 @@
     const M = S.M, st = ctx.state;
     if (OVERLAY.includes(st)) {
       regionTab = null;
-      const inner = st === 'saved' ? W.receipt(W.savedReceipt(ctx, M), W.doneActs) : W.captureHTML(ctx, M, st === 'picker' ? 'pick' : 'one');
-      ctx.root.innerHTML = `<section class="ow-pop ${st === 'saved' ? 'ow-pop-receipt' : ''}" aria-label="Keep in Project">${inner}</section>`;
+      ctx.root.innerHTML = `<section class="ow-pop" aria-label="Save to Project">${W.captureHTML(ctx, M, st === 'picker' ? 'pick' : 'one')}</section>`;
       return W.place(ctx);
     }
     let shell = ctx.root.querySelector('.ow-e');
@@ -80,18 +81,31 @@
       regionTab = t?.id ?? null;
       if (t) shell.querySelector('.ow-e-page').append(ctx.contentRegion('web-page', { tabId: t.id }));
     }
-    shell.dataset.up = st === 'rest' ? 'line' : UP.includes(st) ? 'up' : 'tall';
-    shell.querySelector('.ow-e-drawer').innerHTML = drawer(ctx, M, st);
+    const atRest = st === 'rest' || st === 'saved';
+    // No drawer in a space with no Project; in the Sidebar and Vertical tabs the Project header (side entry) replaces the line.
+    const none = !ctx.project;
+    shell.dataset.up = none ? 'none' : atRest ? 'line' : UP.includes(st) ? 'up' : 'tall';
+    shell.querySelector('.ow-e-drawer').innerHTML = none ? '' : drawer(ctx, M, st);
     W.focusKind(ctx, M);
+    syncStatus(ctx);
+  }
+  // The frame's status: the runtime problem, and the Sidebar title line's quiet "1 decision" while the vendor decision
+  // still waits (R-ux2-P4-1). It opens the state where that decision is. Sent only when it changes.
+  let statusKey = null;
+  function syncStatus(ctx) {
+    const waiting = !!ctx.project && ctx.state !== 'no-project' && !S.M.decided;
+    const st = { runtimeProblem: ctx.state === 'runtime-down' ? 'Runtime not answering' : null, projectWaiting: waiting ? { words: '1 decision', view: '17-workbench', state: 'decide' } : null };
+    const key = JSON.stringify(st);
+    if (key !== statusKey) { statusKey = key; ctx.shell.status(st); }
   }
 
   Dunton.view({
     id: '17-workbench', variant: 'e', name: 'One at a time', familiar: 'new',
-    slot: { default: 'page', capture: 'overlay', picker: 'overlay', saved: 'overlay' },
+    slot: { default: 'page', capture: 'overlay', picker: 'overlay' }, tab: 'current',
     states: STATES, quietState: 'rest', taskState: 'open',
     settings: ['ai.project', 'ai.space'], keys: W.KEYS, summonKeys: ['Meta+J'], summonState: 'open',
     mount(ctx) {
-      regionTab = null;
+      regionTab = null; statusKey = null;
       const draw = () => render(ctx);
       const M = S.M;
       const { verb, acts } = W.bind(ctx, S, {
@@ -113,7 +127,7 @@
         seg(ids[e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + ids.length) % ids.length]);
       }, { signal: ctx.signal });
       for (const id of ['ai.project', 'ai.space']) ctx.settings.on(id, draw);
-      ctx.shell.address.onMove(() => W.place(ctx));
+      ctx.shell.address.onMove(() => W.place(ctx)); // a sheet: the frame keeps it placed; this only re-asks after a redraw
       return {
         setState(s) {
           S.enter();
@@ -122,21 +136,26 @@
           if (s === 'no-project') ctx.shell.spaces.activate('studio-general');
           else if (s === 'bank') ctx.shell.spaces.activate('studio-halden-review'); // the Halden Project's other space, where the bank work is
           else if (ctx.project?.id !== 'halden') ctx.shell.spaces.activate('studio-halden');
-          ctx.shell.status({ runtimeProblem: s === 'runtime-down' ? 'Runtime not answering' : null });
-          draw();
+          draw(); // draw also sends the frame its status
+          // Saved: the receipt is the toast. keep() already showed it when the person saved from the sheet.
+          if (s === 'saved' && !M.toasted && ctx.project) { const t = W.pageTab(ctx); if (t) ctx.toast(W.savedText(ctx, [t]), { undo: () => ctx.toast('Taken out of the Project again. Nothing else changed.') }); }
+          M.toasted = false;
         },
         update: draw,
         onKey(c, e) {
           if (c === 'Escape' && UP.includes(ctx.state)) { S.go(ctx, 'rest'); return true; }
-          if (c === 'Escape' && ctx.state === 'rest') return false;
+          if (c === 'Escape' && (ctx.state === 'rest' || ctx.state === 'saved')) return false;
           if (c === 'Enter' && UP.includes(ctx.state) && (document.activeElement === document.body || document.activeElement === ctx.root.querySelector('h1'))) {
             if (W.on(ctx, 'runs') && ctx.state !== 'run-failed') acts.review(); else acts.decide();
             return true;
           }
           return W.keys(ctx, S, c, e, { states: { home: 'open' }, reviewState: 'review', overlay: OVERLAY, verb, acts });
         },
-        unmount() { ctx.shell.status({ runtimeProblem: null }); },
+        unmount() { statusKey = null; ctx.shell.status({ runtimeProblem: null, projectWaiting: null }); },
       };
     },
   });
+
+  // What waits is the frame's to say: the Sidebar title line carries "1 decision" (status projectWaiting, R-ux2-P4-1),
+  // so the drawer's line at rest names only the Project and its Open.
 })();

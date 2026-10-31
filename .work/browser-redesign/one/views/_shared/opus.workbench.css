@@ -68,10 +68,10 @@
 :is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-receipt .ow-acts { margin-top: 12px; font-family: var(--dn-font-ui); }
 
 /* Capture and the picker: an overlay box under the address field. */
-:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pop { position: absolute; display: grid; gap: 12px; overflow: auto; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pop { position: absolute; display: grid; gap: 16px; overflow: auto; padding: 24px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); }
 :is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pop.ow-pop-receipt { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
 :is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pop-receipt .ow-receipt { box-shadow: var(--shadow-lg); }
-:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pop h2 { font: 600 17px/1.3 var(--dn-font-ui); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pop h2 { font: 600 15px/1.3 var(--dn-font-ui); }
 :is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-target { display: flex; align-items: flex-start; gap: 10px; }
 :is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-target > span { display: grid; min-width: 0; }
 :is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-target small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

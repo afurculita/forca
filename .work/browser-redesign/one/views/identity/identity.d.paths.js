@@ -14,7 +14,7 @@ Dunton.paths('43-isolation', 'd', {
 Dunton.paths('41-profile-groups', 'd', {
   'project.defaultSpace': [{ id: 'resume-default', state: 'project-resume-needs-a-default', frame: 'any', primaryMoment: true, config: 'heaviest',
     doing: 'Monday it opened the wrong space; I want this Project to resume here', surface: 'page', entry: 'the Project head, beside each usable space',
-    path: [{ click: 'role=button[name="Resume here by default: Halden onboarding · Studio"]' }],
-    keys: [{ tabTo: 'role=button[name="Resume here by default: Halden onboarding · Studio"]' }, 'Enter'],
+    path: [{ click: 'role=button[name="Resume here by default: Studio · KYC flow"]' }],
+    keys: [{ tabTo: 'role=button[name="Resume here by default: Studio · KYC flow"]' }, 'Enter'],
     expect: { value: 'studio-halden', scope: 'project' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
 });

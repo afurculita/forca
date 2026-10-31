@@ -7,7 +7,7 @@
 [data-variant='d'] .idd-meta { color: var(--muted-foreground); font-size: 13px; }
 [data-variant='d'] .idd-block { display: block; }
 [data-variant='d'] .idd h1 { margin: 0; font: 600 26px/1.2 var(--dn-font-display); }
-[data-variant='d'] .idd h1:focus, [data-variant='d'] .idd .idd-pick-h:focus { outline: none; }
+[data-variant='d'] .idd h1:focus, [data-variant='d'] .idd .idd-pick-h:focus, [data-variant='d'] .idd .idd-gone-h:focus { outline: none; }
 [data-variant='d'] .idd-h-sub { color: var(--muted-foreground); font-weight: 500; }
 [data-variant='d'] .idd-head { margin-bottom: 20px; }
 [data-variant='d'] .idd-head-row { display: flex; align-items: center; gap: 12px; }
@@ -16,6 +16,7 @@
 [data-variant='d'] .idd-say { color: var(--foreground); }
 [data-variant='d'] .idd-under { margin: 10px 0 0; color: var(--muted-foreground); }
 [data-variant='d'] .idd-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 0; }
+[data-variant='d'] .idd .dk-btn-pair { justify-content: flex-start; margin-top: 14px; }
 
 /* The box: the one bordered thing. Neutral edge, page background, no fill. */
 [data-variant='d'] .idd-box { margin: 0 auto 16px; padding: 4px 16px 12px; border: 1px solid var(--idd-line); border-radius: var(--dn-r-card); background: transparent; }
@@ -125,3 +126,16 @@
 [data-variant='d'] .idd-pline, [data-variant='d'] .idd-gbtn { box-sizing: border-box; width: calc(100% + 16px); }
 /* 43 is a settings page: a narrower column, like System Settings (measured: 720 px was amber at 960). */
 [data-variant='d'] .idd-page.idd-narrow { padding-left: max(24px, calc((100% - 600px) / 2)); padding-right: max(24px, calc((100% - 600px) / 2)); }
+/* UX build 2 (P4): 41/d and 43/d sit on the internal-page template (core/pages.css); only our own pieces here. */
+[data-variant='d'] .idd-scroll { box-sizing: border-box; height: 100%; overflow: auto; }
+[data-variant='d'] .idd .dn-page-title h1 { flex: 0 1 auto; min-width: 0; font: 600 24px/1.2 var(--dn-font-display); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+[data-variant='d'] .idd .dn-page-title > .dk-mark { flex: none; }
+[data-variant='d'] .idd .dn-page-title .idd-find { width: auto; }
+[data-variant='d'] .idd .dn-page-status .dk-icon { vertical-align: -2px; }
+[data-variant='d'] .idd .idd-gh-first { margin-top: 0; }
+[data-variant='d'] .idd .dn-page-actions .idd-under { margin: 0; align-self: center; }
+[data-variant='d'] .idd .idd-crumb { margin: 0 0 8px; }
+[data-variant='d'] .idd .idd-crumb .dk-btn { margin-left: -8px; }
+/* FS14: the clear question is rows on the page, not a card; ticks stacked, the sentence under them. */
+[data-variant='d'] .idd-checks { display: grid; gap: 4px; margin: 4px 0 8px; }
+[data-variant='d'] .idd-checks .idd-check { margin: 0; }

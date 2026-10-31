@@ -5,6 +5,6 @@ Dunton.paths('14-restore', 'd', {
     doing: 'Dunton just reopened my windows; tomorrow I want a clean start',
     surface: 'band', entry: 'the restore line under the address',
     path: [{ click: 'role=button[name="When Dunton opens next time"]' }, { click: 'role=menuitemradio[name="Start fresh"]' }],
-    keys: ['F6', { tabTo: 'role=button[name="When Dunton opens next time"]' }, 'Enter', 'ArrowDown', 'Enter'],
+    keys: { sidebar: ['F6', 'F6', { tabTo: 'role=button[name="When Dunton opens next time"]' }, 'Enter', 'ArrowDown', 'Enter'], default: ['F6', { tabTo: 'role=button[name="When Dunton opens next time"]' }, 'Enter', 'ArrowDown', 'Enter'] },
     expect: { value: 'fresh', scope: 'browser' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
 });

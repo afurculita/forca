@@ -43,24 +43,25 @@
   }
   const focusIn = ctx => document.activeElement && ctx.root.contains(document.activeElement);
 
-  // ── Shape (00 and 08): the three starting shapes of ADR-0034 §12 ──
+  // ── Answers (00): the first-run question about a model (ADR-0034 §12) ──
+  // UX build 4 (founder, 2026-10-31: "Projects are subtle, never a mode"): first run never asks about Projects. A space
+  // with no Project is a plain browser; "Make this a Project…" starts one. So the one question left is Answers.
   const SHAPES = [
-    { id: 'just', label: 'Just a browser', note: 'Tabs and an address bar, nothing more.', level: 'minimal', answers: false },
-    { id: 'projects', label: 'Browser and Projects', note: 'Also keeps your work together in Projects.', level: 'standard', answers: false },
-    { id: 'ai', label: 'Projects and AI', note: 'Also a model that replies when you ask.', level: 'standard', answers: true },
+    { id: 'off', label: 'Off', note: 'Nothing reads your pages and nothing replies.', answers: false },
+    { id: 'answers', label: 'Answers', note: 'A model replies when you ask. It never acts on its own.', answers: true },
   ];
-  const shapeNow = ctx => (ctx.settings.get('ai.answers') ? 'ai' : ctx.settings.get('shape.level') === 'standard' ? 'projects' : 'just');
-  const shapeOpt = s => ({ id: s.id, cls: 'ar-opt', attrs: ` aria-label="${esc(s.label)}" aria-describedby="ar-n-${s.id}"${s.id === 'ai' ? ' data-shape="projects-and-ai"' : ''}`,
+  const shapeNow = ctx => (ctx.settings.get('ai.answers') ? 'answers' : 'off');
+  const shapeOpt = s => ({ id: s.id, cls: 'ar-opt', attrs: ` aria-label="${esc(s.label)}" aria-describedby="ar-n-${s.id}"`,
     html: `<span class="ar-opt-l">${esc(s.label)}</span><span class="ar-opt-n" id="ar-n-${s.id}">${esc(s.note)}</span>` });
   // Picking applies at once. Only rows whose value changes are written; Undo puts each one back exactly.
   function applyShape(ctx, id) {
     const s = SHAPES.find(x => x.id === id);
-    const want = [['shape.level', s.level], ['ai.answers', s.answers], ['ai.acts', false]];
+    const want = [['ai.answers', s.answers], ['ai.acts', false]];
     const prev = [];
     for (const [row, v] of want) if (ctx.settings.get(row) !== v) prev.push([row, ctx.settings.set(row, v, { scope: 'profile', silent: true })]);
     if (!prev.length) return;
-    ctx.toast(`${s.label} for ${short(ctx.profile)}`, { undo: () => { for (const [row, old] of prev.reverse()) ctx.settings.set(row, old, { scope: 'profile', silent: true }); } });
-    ctx.announce(s.level === 'standard' ? `${s.label}. Projects now show beside General · ${short(ctx.profile)}.` : `${s.label}.`);
+    ctx.toast(`Answers ${s.answers ? 'on' : 'off'} for ${short(ctx.profile)}`, { undo: () => { for (const [row, old] of prev.reverse()) ctx.settings.set(row, old, { scope: 'profile', silent: true }); } });
+    ctx.announce(`Answers ${s.answers ? 'on' : 'off'}.`);
   }
 
   // ── Frame pictures (00): drawn schematics, one radio each ──
@@ -234,8 +235,7 @@
 
   // ═════ 00 · First run and import ═════
   const S00 = [
-    { id: 'shape', label: 'First paint · Shape offered', tabSet: 'empty' },
-    { id: 'shape-projects', label: 'Shape · Browser and Projects picked', tabSet: 'empty' },
+    { id: 'shape', label: 'First paint · Answers offered', tabSet: 'empty' },
     { id: 'frame', label: 'Frame offered', tabSet: 'empty' },
     { id: 'import', label: 'Import offered', tabSet: 'empty' },
     { id: 'declined', label: 'Declined or skipped · plain browsing', tabSet: 'empty' },
@@ -245,11 +245,11 @@
     { id: 'results', label: 'Per-item results (one failed)', tabSet: 'empty' },
     { id: 'nothing', label: 'Nothing to import', tabSet: 'empty' },
   ];
-  const QUESTIONS = new Set(['shape', 'shape-projects', 'frame', 'import']);
+  const QUESTIONS = new Set(['shape', 'frame', 'import']);
   Dunton.view({
     id: '00-first-run', variant: 'd', name: 'One card', familiar: 'chrome', slot: 'overlay',
     states: S00, quietState: 'shape', taskState: 'results',
-    settings: ['shape.level', 'ai.answers', 'frame'],
+    settings: ['ai.answers', 'frame'],
     keys: ['Escape'],
     mount(ctx) {
       const m = { step: 'shape', hidden: false, I: freshImport('personal'), place: ctx.aiTurnOnPlace('shape-question') };
@@ -258,10 +258,10 @@
       const imp = importer(ctx, m, { firstRun: true, route });
       const render = () => {
         const s = m.step, prof = short(ctx.profile);
-        if (s === 'shape' || s === 'shape-projects') {
-          const src = ctx.settings.explain('shape.level', { scope: 'profile' }).source;
-          m.place.innerHTML = radios('How much should Dunton show?', SHAPES.map(shapeOpt), shapeNow(ctx));
-          return card({ key: 'q', title: 'How much should Dunton show?', body: '<div data-part="place"></div>',
+        if (s === 'shape') {
+          const src = ctx.settings.explain('ai.answers', { scope: 'profile' }).source;
+          m.place.innerHTML = radios('Should a model answer when you ask?', SHAPES.map(shapeOpt), shapeNow(ctx));
+          return card({ key: 'q', title: 'Should a model answer when you ask?', body: '<div data-part="place"></div>',
             home: `1 of ${total} · ${esc(src)} · ${link('home-shape', 'Settings › Shape')}`, buttons: btn('skip', 'Skip', { aria: 'Skip setup questions' }) + btn('next-frame', 'Next', { primary: true }) });
         }
         if (s === 'frame') {
@@ -293,7 +293,7 @@
         const pick = e.target.closest('[data-pick]');
         if (pick) {
           if (m.step === 'frame') { const v = pick.dataset.pick; if (v !== ctx.settings.get('frame')) ctx.settings.set('frame', v, { scope: 'browser', toast: `${ctx.settings.labelOf('frame', v)} for every Profile` }); return; }
-          if (m.step === 'shape' || m.step === 'shape-projects') return applyShape(ctx, pick.dataset.pick);
+          if (m.step === 'shape') return applyShape(ctx, pick.dataset.pick);
           if (m.step === 'from') { m.I.src = +pick.dataset.pick; return m.draw(); }
         }
         const b = e.target.closest('[data-act]'); if (!b) return;
@@ -302,7 +302,7 @@
         if (act === 'next-import') return sources ? route('import') : hide();
         if (act === 'skip' || act === 'decline' || act === 'close') { ctx.announce(act === 'close' ? 'Closed.' : 'Setup closed. Nothing more will be asked.'); return route('declined'); }
         if (act === 'choose') return route('what');
-        if (act === 'home-shape') return ctx.openSettings({ setting: 'shape.level' });
+        if (act === 'home-shape') return ctx.openSettings({ setting: 'ai.answers' });
         if (act === 'home-frame') return ctx.openSettings({ setting: 'frame' });
         if (act === 'run' && m.step === 'import') { m.I = freshImport('personal'); return imp.run(); }
         imp.click(act, b);
@@ -310,12 +310,11 @@
       // Ignoring is a final answer: an unanswered question leaves when the person starts browsing.
       ctx.shell.address.on('keydown', e => { if (e.key === 'Enter' && QUESTIONS.has(m.step) && !m.hidden) { m.hidden = true; m.draw(); } });
       ctx.shell.page.onLink(() => { if (QUESTIONS.has(m.step) && !m.hidden) { m.hidden = true; m.draw(); } return false; });
-      for (const id of ['shape.level', 'ai.answers', 'frame']) ctx.settings.on(id, () => m.draw());
+      for (const id of ['ai.answers', 'frame']) ctx.settings.on(id, () => m.draw());
       return {
         setState(s) {
           if (ctx.shell.spaces.current() !== 'personal-general') ctx.shell.spaces.activate('personal-general');
           m.hidden = s === 'declined'; m.step = s;
-          if (s === 'shape-projects' && ctx.settings.get('shape.level') !== 'standard') ctx.settings.set('shape.level', 'standard', { scope: 'profile', silent: true });
           if (!QUESTIONS.has(s) && s !== 'declined' && s !== 'nothing') imp.stage(s, 'personal');
           m.draw();
           if (s === 'frame') { const c = ctx.root.querySelector('.ar-card'); const r = c?.getBoundingClientRect(), w = ctx.root.getBoundingClientRect(); m.pin = r ? { left: r.left - w.left, top: r.top - w.top } : null; }
@@ -437,13 +436,9 @@
   });
 
   // ═════ 08 · Browser Shape ═════
-  // The same three shapes in the same words as first run (00-first-run/a, arrival.a.js SHAPES), so a person who picked
-  // "Projects and AI" finds it here. The radio owns Answers; only Agent Runs keeps a switch of its own.
-  const SHAPES08 = [
-    { id: 'just', label: 'Just a browser', note: 'Tabs and an address bar.', level: 'minimal', answers: false },
-    { id: 'projects', label: 'Browser and Projects', note: 'Tabs and files grouped into Projects.', level: 'standard', answers: false },
-    { id: 'ai', label: 'Projects and AI', note: 'Projects, and a model that answers when asked.', level: 'standard', answers: true },
-  ];
+  // UX build 4 (founder, 2026-10-31: "Projects are subtle, never a mode"): no "How much Dunton shows" question. A space
+  // with no Project is a plain browser and a space in a Project shows it; the place decides, so Shape is only AI here.
+  // Answers and Agent Runs each own one switch, the same words as first run (00-first-run/a).
   const GROUPS = {
     answers: { label: 'Answers', note: 'A model replies when you ask. It never acts on its own.' },
     acts: { label: 'Agent Runs', note: 'A model starts or continues work on its own: Runs, scheduled Runs and outside agents. Turning this off stops all three.' },
@@ -457,9 +452,7 @@
   };
   const feats = g => Object.values(Dunton.aiFeatures).filter(f => f.group === g);
   const S08 = [
-    { id: 'minimal', label: 'Minimal browser' }, { id: 'standard', label: 'Standard browser' },
     { id: 'settings-off', label: 'Profile Shape · all AI off' },
-    { id: 'settings-projects', label: 'Profile Shape · Browser and Projects, AI off' }, // like 00's shape-projects: the step before "Projects and AI"
     { id: 'settings-answers', label: 'Profile Shape · Answers on, Agent Runs off', needsAI: 'answers' },
     { id: 'settings-mixed', label: 'Profile Shape · mixed (Answers open)', needsAI: 'answers' },
     { id: 'project', label: 'Project Shape · Threads off here', needsAI: 'answers' },
@@ -469,9 +462,9 @@
   ];
   Dunton.view({
     id: '08-shape', variant: 'd', name: 'One card at home', familiar: 'chrome',
-    slot: { default: 'page', minimal: 'overlay', standard: 'overlay' },
+    slot: 'page',
     states: S08, quietState: 'settings-off', taskState: 'settings-mixed',
-    settings: ['shape.level', 'ai.answers', 'ai.acts'],
+    settings: ['ai.answers', 'ai.acts'],
     mount(ctx) {
       const m = { open: { answers: false, acts: false }, place: ctx.aiTurnOnPlace('shape-question'), stopped: null };
       const P = () => short(ctx.profile);
@@ -480,7 +473,7 @@
 
       function master(g) {
         const G = GROUPS[g], on = !!ex(`ai.${g}`, 'profile').value, list = feats(g);
-        const open = m.open[g], owned = g === 'acts'; // Answers is the third shape above, not a second control
+        const open = m.open[g];
         const run = g === 'acts' && ctx.state === 'acts-on' ? ctx.data.runs.find(r => r.state === 'working') : null;
         const line = g === 'acts' && m.stopped ? `<p class="ar-src">Stopped ${C(m.stopped)}.</p>`
           : run && on ? `<p class="ar-src">Working now: ${C(run.title)}</p>` : '';
@@ -490,15 +483,15 @@
         const ctl = f => f.id === 'provider' ? link('provider', 'Choose a provider in Settings') : sw(`ai.feature.${f.id}`, f.label, !!ex(`ai.feature.${f.id}`, 'profile').value);
         const items = !open ? '' : on
           ? `<ul class="ar-feats">${list.map(f => `<li><span class="ar-f-l">${esc(f.label)}</span>${ctl(f)}<span class="ar-f-n">${where(f)}</span></li>`).join('')}</ul>`
-          : `<p class="ar-src">${owned ? `Turn on ${G.label} to choose these.` : 'Pick Projects and AI to choose these.'}</p><ul class="ar-feats ar-plain">${list.map(f => `<li><span class="ar-f-l">${esc(f.label)}</span><span class="ar-f-n">${where(f)}</span></li>`).join('')}</ul>`;
-        return `<section class="ar-sec" aria-labelledby="ar-g-${g}"><div class="ar-mrow"><h2 id="ar-g-${g}">${G.label}</h2>${owned ? sw(`ai.${g}`, G.label, on) : ''}</div>
+          : `<p class="ar-src">Turn on ${G.label} to choose these.</p><ul class="ar-feats ar-plain">${list.map(f => `<li><span class="ar-f-l">${esc(f.label)}</span><span class="ar-f-n">${where(f)}</span></li>`).join('')}</ul>`;
+        return `<section class="ar-sec dn-page-section" aria-labelledby="ar-g-${g}"><div class="ar-mrow"><h2 id="ar-g-${g}">${G.label}</h2>${sw(`ai.${g}`, G.label, on)}</div>
           <p class="ar-gn">${G.note}</p>${line}${refused}
           <button type="button" class="dk-link ar-disc" aria-expanded="${open}" data-act="disc" data-g="${g}" data-k="disc:${g}">${icon(open ? 'chevron' : 'right', 14)}What ${G.label} includes (${list.length})</button>${items}</section>`;
       }
       function profilePage() {
-        m.place.innerHTML = `<section class="ar-sec"><h2>How much Dunton shows</h2>${radios('How much Dunton shows', SHAPES08.map(x => { const o = shapeOpt(x); o.attrs += ` data-setting="${x.answers ? 'ai.answers' : 'shape.level'}"`; return o; }), shapeNow(ctx))}</section>
-          <hr>${master('answers')}<hr>${master('acts')}`;
-        return `<div class="ar-shape"><header><h1 tabindex="-1">Shape</h1><p>Only in ${DuntonKit.mark(ctx.profile, 16)}${C(ctx.profile.name)}.</p></header><div data-part="place"></div></div>`;
+        m.place.innerHTML = `${master('answers')}${master('acts')}`;
+        // On the internal-page template (API.md § Internal pages): one left edge, title row, status line, space between sections.
+        return `<div class="dn-page ar-shape"><div class="dn-page-body"><header class="dn-page-title">${icon('gear', 20)}<h1 tabindex="-1">Shape</h1></header><p class="dn-page-status">Only in ${DuntonKit.mark(ctx.profile, 16)}${C(ctx.profile.name)}.</p><div data-part="place"></div></div></div>`;
       }
       // Project › Shape: each row shows the Profile's value and offers only "From Studio" or "Off" (ADR-0034 §3).
       function prow(id, label, depth = 0) {
@@ -519,22 +512,14 @@
         const rows = aiOff ? '<li class="ar-prow"><span class="ar-f-n">Answers and Agent Runs are off in this Project.</span></li>'
           : ['answers', 'acts'].map(g => prow(`ai.${g}`, GROUPS[g].label) + (g === 'answers' && ex('ai.answers', 'project').inherited && ex('ai.answers', 'project').stored !== false ? feats(g).map(f => prow(`ai.feature.${f.id}`, f.label, 1)).join('') : '')).join('');
         m.place.innerHTML = `<ul class="ar-plist">${top}${rows}</ul>`;
-        return `<div class="ar-shape"><header><h1 tabindex="-1">Shape for ${C(p?.name ?? '')}</h1><p>Only in this Project. ${esc(P())} can turn it off for all.</p></header><div data-part="place"></div></div>`;
+        return `<div class="dn-page ar-shape"><div class="dn-page-body"><header class="dn-page-title">${icon('gear', 20)}<h1 tabindex="-1">Shape for ${C(p?.name ?? '')}</h1></header><p class="dn-page-status">Only in this Project. ${esc(P())} can turn it off for all.</p><div data-part="place"></div></div></div>`;
       }
       const draw = () => {
         const s = ctx.state;
-        if (s === 'minimal' || s === 'standard') return painter(ctx, '');
         painter(ctx, s === 'project' || s === 'project-locked' ? projectPage() : profilePage(), { place: m.place });
       };
       roving(ctx);
       ctx.root.addEventListener('click', e => {
-        const pick = e.target.closest('[data-pick]');
-        if (pick && !pick.dataset.act) {
-          // Same effect as the first-run pick: the level, and Answers on only for "Projects and AI". Agent Runs is its own switch.
-          const s = SHAPES08.find(x => x.id === pick.dataset.pick), want = [['shape.level', s.level], ['ai.answers', s.answers]].filter(([row, v]) => ctx.settings.get(row) !== v);
-          want.forEach(([row, v], i) => ctx.settings.set(row, v, { scope: 'profile', ...(i === want.length - 1 ? { toast: `${s.label} for ${P()}` } : { silent: true }) }));
-          return;
-        }
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
         if (act === 'provider') return ctx.openSettings({ search: 'Provider conversations' });
@@ -550,14 +535,10 @@
         if (act === 'to-profile') return ctx.go('08-shape', { state: 'settings-off' });
         return undefined;
       }, { signal: ctx.signal });
-      for (const id of ['shape.level', 'ai.answers', 'ai.acts', 'ai.project', ...Object.keys(Dunton.aiFeatures).map(f => `ai.feature.${f}`)]) ctx.settings.on(id, () => { if (id === 'ai.acts' && ctx.settings.get('ai.acts')) m.stopped = null; draw(); });
+      for (const id of ['ai.answers', 'ai.acts', 'ai.project', ...Object.keys(Dunton.aiFeatures).map(f => `ai.feature.${f}`)]) ctx.settings.on(id, () => { if (id === 'ai.acts' && ctx.settings.get('ai.acts')) m.stopped = null; draw(); });
       return {
         setState(s) {
           m.stopped = null;
-          // Answers on means the third shape, "Projects and AI": its level is standard, or the radio would name a shape the window does not have.
-          if (ctx.settings.get('ai.answers') && ctx.settings.get('shape.level') !== 'standard' && s !== 'minimal') ctx.settings.set('shape.level', 'standard', { scope: 'profile', silent: true });
-          if (s === 'minimal' || s === 'standard') { if (ctx.settings.get('shape.level') !== s) ctx.settings.set('shape.level', s, { scope: 'profile', silent: true }); }
-          if (s === 'settings-projects') for (const [row, v] of [['shape.level', 'standard'], ['ai.answers', false]]) if (ctx.settings.get(row) !== v) ctx.settings.set(row, v, { scope: 'profile', silent: true });
           if (s === 'settings-answers' && ctx.settings.get('ai.acts')) ctx.settings.set('ai.acts', false, { scope: 'profile', silent: true });
           if (s === 'settings-mixed' && ex('ai.feature.sweep', 'profile').stored !== false) ctx.settings.set('ai.feature.sweep', false, { scope: 'profile', silent: true });
           if (s === 'project' || s === 'project-locked') {

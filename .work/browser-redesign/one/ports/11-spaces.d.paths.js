@@ -8,7 +8,7 @@ Dunton.paths('11-spaces', 'd', {
     expect: { value: 'vtabs', scope: 'profile' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
   'frame.space': [{ id: 'space-strip', state: 'menu', frame: 'any', primaryMoment: true, doing: 'Plain tabs in this space for screen-sharing',
     surface: 'overlay', entry: 'the current space’s ⋯ menu in the Spaces menu',
-    path: [{ click: 'role=button[name="More for Halden onboarding"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }],
-    keys: [{ tabTo: 'role=button[name="More for Halden onboarding"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'],
+    path: [{ click: 'role=button[name="More for KYC flow"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }],
+    keys: [{ tabTo: 'role=button[name="More for KYC flow"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'],
     expect: { value: 'strip', scope: 'space' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
 });

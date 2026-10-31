@@ -1,10 +1,10 @@
 // Reach paths for the browser-basics D module (format: core/API.md § 13). One call per view.
 const BB_UNDO = [{ click: 'role=button[name="Undo"]' }];
 Dunton.paths('04-browsing', 'd', {
-  'site.blocking': [{ id: 'broken-site', state: 'navigation', frame: 'any', primaryMoment: true, doing: 'This site doesn’t work',
+  'site.blocking': [{ id: 'broken-site', state: 'navigation', frame: 'sidebar', primaryMoment: true, doing: 'This site doesn’t work',
     surface: 'frame', entry: 'site settings button at the start of the address',
     path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemcheckbox[name="Blocking on this site"]' }],
-    keys: ['Control+L', 'Shift+Tab', 'Enter', 'Enter'], expect: { value: false, scope: 'site', site: 'figma.com' }, undo: BB_UNDO }],
+    keys: ['Control+L', { tabTo: 'role=button[name="Site settings for figma.com"]' }, 'Enter', 'Enter'], expect: { value: false, scope: 'site', site: 'figma.com' }, undo: BB_UNDO }],
   'site.permissions': [{ id: 'prompt', state: 'permission', frame: 'any', primaryMoment: true, doing: 'Let this site use the microphone',
     surface: 'overlay', entry: 'the permission prompt under the site button',
     path: [{ click: 'role=button[name="Allow microphone"]' }],
@@ -15,10 +15,10 @@ Dunton.paths('04-browsing', 'd', {
     keys: ['Shift+F6', { tabTo: 'role=button[name="Always allow pop-ups on figma.com"]' }, 'Enter'], expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo: BB_UNDO }],
 });
 Dunton.paths('05-extensions', 'd', {
-  'ext.siteAccess': [{ id: 'on-site', state: 'this-site', frame: 'any', primaryMoment: true, doing: 'An extension can read this site and I don’t want it to',
+  'ext.siteAccess': [{ id: 'on-site', state: 'this-site', frame: 'sidebar', primaryMoment: true, doing: 'An extension can read this site and I don’t want it to',
     surface: 'frame', entry: 'site settings button › Extensions on this site',
     path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemradio[name="Never on this site"]' }],
-    keys: ['Control+L', 'Shift+Tab', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'],
+    keys: ['Control+L', { tabTo: 'role=button[name="Site settings for figma.com"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'],
     expect: { value: 'never', scope: 'site', site: 'figma.com' }, undo: BB_UNDO }],
 });
 Dunton.paths('60-history', 'd', {

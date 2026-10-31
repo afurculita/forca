@@ -47,7 +47,7 @@
 
   Dunton.frameHook({ view: '41-profile-groups', variant: 'g', hook: 'menu', menu: 'project',
     items(info) {
-      if (!info.project || info.interfaceLevel === 'minimal') return [];
+      if (!info.project) return [];
       const project = typeof info.project === 'string' ? info.data.projects.find(p => p.id === info.project) : info.project;
       if (!project) return [];
       const preference = resumePreferences.get(project.id) ?? 'last';

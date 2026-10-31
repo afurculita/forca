@@ -1,5 +1,5 @@
 // Routing · D "The site button speaks" (Opus). Views 20–24 in one module. Design: views/routing/NOTES-opus.md.
-// One sentence, one place: "Links to figma.com open in Halden onboarding · Studio Profile", hung from the site button.
+// One sentence, one place: "Opened in Studio · KYC flow · Your rule for figma.com", a bubble under the Profile · space caption.
 // Silent when the person chose or the window decided; a note (W1) when a rule or the General fallback chose; a question
 // (W2, the dialog slot: it traps focus) only when nothing can decide; a Glance route line (W3) for links from other apps;
 // a row in the site button's menu (W4, frame hook) any time; and Settings › Where links open (24) lists the same sentences.
@@ -13,7 +13,7 @@
   const pf = id => DN().profiles.find(p => p.id === sp(id)?.profile);
   const hostOf = url => (url ?? '').replace(/^[a-z]+:\/\//, '').split('/')[0];
   const C = s => `<span data-heft="content">${esc(s)}</span>`;
-  // A space is always written with its Profile, Profile first, as the frame's space button does: "Studio · Halden onboarding".
+  // A space is always written with its Profile, Profile first, as the frame's caption does: "Studio · KYC flow".
   const who = (id, size = 16) => { const s = sp(id), p = pf(id); return s && p ? `<span class="rd-who">${mark(p, size)}<span>${C(DuntonKit.short(p))} · ${C(s.name)}</span></span>` : ''; };
   const whoText = id => `${DuntonKit.short(pf(id))} · ${sp(id)?.name}`;
   const ext = id => DN().external.find(e => e.id === id);
@@ -47,64 +47,51 @@
   }
   function selectTab(ctx, test) { const t = ctx.shell.tabs.list().find(test); if (t) ctx.shell.tabs.select(t.id); return t; }
 
-  // ── W1 · the note that hangs from the site button (overlay; never takes focus; F6 reaches it) ──
+  // ── W1 · the route note: a kit popover under the Profile · space caption (D4; § 4: never over the page title). It never
+  // takes focus; F6 reaches it. One sentence, one detail, at most two buttons. Plain receipts go to the toast (FD5). ──
   function Note(ctx, onAct) {
     const host = document.createElement('div'); host.className = 'rd-note-host'; ctx.root.append(host);
     let timer = 0;
-    function place() {
-      const box = host.querySelector('.rd-note'); if (!box) return;
-      const plate = rectOf(ctx.shell.anchor('plate')); // the space button (the anchor is a rect in window coordinates)
-      const a = (plate?.width ? plate : null) ?? rectOf(ctx.shell.address.rect()) ?? { left: 96, top: 40, right: 600, bottom: 76 }, p = rectOf(ctx.shell.page.rect()), W = ctx.windowSize.width;
-      const w = Math.min(560, W - 32); box.style.width = 'auto'; box.style.maxWidth = `${w}px`;
-      if (p && a.right <= p.left + 4) { // the address sits in a side column: open to its right, arrow pointing left
-        box.dataset.side = 'left'; Object.assign(box.style, { left: `${p.left + 12}px`, top: `${Math.max(8, a.top - 4)}px` });
-      } else {
-        const left = Math.max(16, Math.min(a.left, W - w - 16));
-        box.dataset.side = 'up'; box.style.setProperty('--ax', `${Math.max(14, Math.min(w - 28, a.left + 12 - left))}px`);
-        Object.assign(box.style, { left: `${left}px`, top: `${a.bottom + 8}px` });
-      }
-    }
     function fold() { clearTimeout(timer); const box = host.querySelector('.rd-note'); if (!box) return; box.classList.add('rd-fold'); setTimeout(() => { host.innerHTML = ''; }, 220); }
     function arm() { clearTimeout(timer); timer = setTimeout(fold, 60000); } // stays a minute; the clock stops while used
     function draw(m) {
       clearTimeout(timer);
       if (!m) { host.innerHTML = ''; return; }
-      host.innerHTML = `<section class="rd-note" data-f6-region aria-label="${esc(m.label ?? 'Where this page opened')}"${m.ai ? ` data-ai-feature="${m.ai}"` : ''}>
-        ${m.blocks.map((b, i) => `<div class="rd-block" data-b="${i}"><div class="rd-words"><p class="rd-l1">${b.title}</p>${b.detail ? `<p class="rd-l2">${b.detail}</p>` : ''}</div>
-          ${b.actions?.length ? `<p class="rd-acts">${b.actions.map(x => `<button type="button" class="dk-btn${x.primary ? ' dk-primary' : ''}" data-act="${x.act}"${x.name ? ` aria-label="${esc(x.name)}"` : ''}${x.menu ? ' aria-haspopup="menu"' : ''}>${esc(x.label)}${x.menu ? ` ${icon('chevron', 12)}` : ''}</button>`).join('')}</p>` : ''}</div>`).join('')}
-</section>`;
-      place(); arm();
+      const [first, second] = m.actions ?? [];
+      const b = x => (x ? { label: x.label, act: x.act, attr: `${x.name ? `aria-label="${esc(x.name)}"` : ''}${x.menu ? ' aria-haspopup="menu"' : ''}` } : undefined);
+      host.innerHTML = `<section class="rd-note" data-f6-region aria-label="${esc(m.label ?? 'Where this page opened')}"${m.ai ? ` data-ai-feature="${m.ai}"` : ''}>${DuntonKit.popover({
+        label: m.label ?? 'Where this page opened', body: `<p class="rd-l1">${m.title}</p>${m.detail ? `<p class="rd-l2">${m.detail}</p>` : ''}`,
+        buttons: first ? { extra: second ? [b(first)] : [], secondary: b(second ?? first) } : undefined })}</section>`;
+      ctx.shell.place(host.firstElementChild, { under: 'caption' });
+      arm();
     }
-    host.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; onAct(b.dataset.act, b, +(b.closest('[data-b]')?.dataset.b ?? 0)); }, { signal: ctx.signal });
+    host.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; onAct(b.dataset.act, b, 0); }, { signal: ctx.signal });
     host.addEventListener('pointerenter', () => clearTimeout(timer), { signal: ctx.signal, capture: true });
     host.addEventListener('focusin', () => clearTimeout(timer), { signal: ctx.signal });
     host.addEventListener('focusout', arm, { signal: ctx.signal });
-    ctx.shell.address.onMove(place);
     const focus = sel => later(() => host.querySelector(sel)?.focus());
     const has = el => host.contains(el);
-    return { draw, place, fold, focus, has, stop: () => clearTimeout(timer) };
+    return { draw, place() {}, fold, focus, has, stop: () => clearTimeout(timer) };
   }
 
   // The routed page: a rule chose the space; the note says so, with Undo and Change rule (20 rule-selected, all of 23).
   function Routed(ctx, N) {
-    // The route a rule made: a Jira link clicked in Studio's Halden onboarding opened in the client's own Profile.
+    // The route a rule made: a Jira link clicked in Studio's KYC flow space opened in the client's own Profile.
     const R = { site: JIRA_SITE, dest: 'halden-sso', from: 'studio-halden', kind: 'cross' };
     const models = {
-      cross: () => ({ blocks: [{ title: `Opened in ${who(R.dest, 18)}`, detail: `Your rule for ${C(R.site)}`, actions: [{ act: 'undo-nav', label: 'Undo' }, { act: 'change', label: 'Change rule', menu: true }] }] }),
-      same: () => ({ blocks: [{ title: `Opened in ${who(R.dest, 18)}`, detail: `Your rule for ${C(R.site)} · From ${who('halden-staging', 14)}: same Profile, same sign-ins`, actions: [{ act: 'undo-nav', label: 'Undo' }, { act: 'change', label: 'Change rule', menu: true }] }] }),
-      'undo-used': () => ({ blocks: [{ title: `Closed it and brought you back to ${who(R.from, 18)}`, detail: `Your rule for ${C(R.site)} hasn’t changed.`, actions: [{ act: 'here', label: 'Open here instead', name: `Open in ${whoText(R.from)} this time` }, { act: 'change', label: 'Change rule', menu: true }] }] }),
-      paused: () => ({ blocks: [{ title: 'Rule paused', detail: `Links to ${C(R.site)} now open where you click them.`, actions: [{ act: 'unpause', label: 'Undo' }, { act: 'all', label: 'See all rules' }] }] }),
-      repeated: () => ({ blocks: [
-        { title: `3 links to ${C(R.site)} opened in ${who(R.dest, 18)}`, detail: `Your rule for ${C(R.site)}`, actions: [{ act: 'undo-nav', label: 'Undo last', name: 'Undo the last one' }, { act: 'change', label: 'Change rule', menu: true }] },
-        { title: `Opened in ${who('studio-halden', 18)}`, detail: `Your rule for ${C(FIGMA)}`, actions: [{ act: 'undo-nav', label: 'Undo', name: 'Undo the figma.com link' }, { act: 'change-2', label: 'Change rule', name: 'Change rule for figma.com', menu: true }] }] }),
+      cross: () => ({ title: `Opened in ${who(R.dest, 18)}`, detail: `Your rule for ${C(R.site)}`, actions: [{ act: 'undo-nav', label: 'Undo' }, { act: 'change', label: 'Change rule', menu: true }] }),
+      same: () => ({ title: `Opened in ${who(R.dest, 18)}`, detail: `Your rule for ${C(R.site)} · From ${who('halden-staging', 14)}: same Profile, same sign-ins`, actions: [{ act: 'undo-nav', label: 'Undo' }, { act: 'change', label: 'Change rule', menu: true }] }),
+      repeated: () => ({ title: `3 links to ${C(R.site)} opened in ${who(R.dest, 18)}`, detail: `Your rule for ${C(R.site)}`, actions: [{ act: 'undo-nav', label: 'Undo last', name: 'Undo the last one' }, { act: 'change', label: 'Change rule', menu: true }] }),
     };
+    const back = () => models[R.kind === 'same' ? 'same' : 'cross']();
     function enter(kind) {
       R.kind = kind; R.back = null; R.from = kind === 'same' ? 'halden-staging' : 'studio-halden';
       ctx.shell.spaces.activate(kind === 'undo-used' ? R.from : R.dest);
       seed(ctx, JIRA_SITE, true); seed(ctx, FIGMA, true);
-      if (kind === 'paused') { change(ctx, 'routes', 'none', { site: R.site }); ctx.announce(`Rule paused. Links to ${R.site} now open where you click them.`); }
       if (kind !== 'undo-used') selectTab(ctx, t => hostOf(t.url) === R.site);
       if (kind === 'expired') { M.lastRoute = { site: R.site, space: R.dest }; return N.draw(null); }
+      if (kind === 'paused') { N.draw(null); change(ctx, 'routes', 'none', { site: R.site }); return ctx.toast(`Rule paused. Links to ${R.site} now open where you click them.`, { undo: () => { undoChange(); N.draw(back()); ctx.announce('Put back. The rule works as before.'); } }); }
+      if (kind === 'undo-used') { N.draw(null); return ctx.toast(`Closed it. You are back in ${whoText(R.from)}. Your rule did not change.`, { action: { label: 'Open here instead', run: () => ctx.announce(`Opened in ${whoText(R.from)}`) } }); }
       N.draw(models[kind === 'undo-available' ? 'cross' : kind]());
       if (kind === 'cross' || kind === 'same') ctx.announce(`Opened in ${whoText(R.dest)} by your rule for ${R.site}. Press F6 to undo or change it.`);
       if (kind === 'undo-available') N.focus('[data-act="undo-nav"]');
@@ -115,124 +102,113 @@
         { label: 'Ask each time', act: 'ask', setting: 'routes' }, { label: 'Stop opening here', act: 'none', setting: 'routes' },
         { label: 'Pause this rule', act: 'pause' }, { label: 'See all rules', act: 'all' }], { at, label: 'Change rule', onPick: it => pick(it, site) });
     }
+    // Every change confirms in the toast, with Undo (FD5); the note folds, since its fact is no longer the latest.
+    const receipt = (text, after) => { N.draw(null); ctx.announce(text); ctx.toast(text, { undo: () => { undoChange(); if (R.back) { ctx.shell.spaces.activate(R.back); R.back = null; } after?.(); N.draw(back()); ctx.announce('Put back. The rule works as before.'); N.focus('[data-act="change"]'); } }); };
     function pick(it, site) {
       if (it.act === 'all') return ctx.go(VIEWS.rules, { state: 'list', variant: 'd' });
-      if (it.act === 'pause') { change(ctx, 'routes', 'none', { site }); N.draw(models.paused()); ctx.announce(`Rule paused. Links to ${site} now open where you click them.`); return N.focus('[data-act="unpause"]'); }
+      if (it.act === 'pause') { change(ctx, 'routes', 'none', { site }); return receipt(`Rule paused. Links to ${site} now open where you click them.`); }
       // The space menu opens after "Change rule" has closed: opened inside onPick, the closing menu took it along (fix round 2).
       // It changes the rule, not only this link (fix round 3: "Open this link in" left a tester unsure which changed).
       if (it.act === 'move') return later(() => spaceMenu(ctx, N.has(document.activeElement) ? document.activeElement : null, `Always open ${site} links in`, id => {
         R.back = ctx.space.id; change(ctx, 'routes', id, { site }); ctx.shell.spaces.activate(id);
-        const text = `Links to ${site} now open in ${whoText(id)}. This one moved there too.`;
-        ctx.announce(text);
-        N.draw({ blocks: [{ title: `Links to ${C(site)} now open in ${who(id, 18)}`, detail: 'This one moved there too.', actions: [{ act: 'undo-set', label: 'Undo' }, { act: 'all', label: 'See all rules' }] }] });
-        N.focus('[data-act="undo-set"]');
+        receipt(`Links to ${site} now open in ${whoText(id)}. This one moved there too.`);
       }, { current: ctx.settings.get('routes', { site }), from: R.from }));
       change(ctx, 'routes', it.act, { site });
-      const text = it.act === 'ask' ? `Links to ${site} will ask each time.` : `Links to ${site} now open where you click them.`;
-      ctx.announce(text);
-      N.draw({ blocks: [{ title: esc(text), detail: 'Nothing else changed.', actions: [{ act: 'undo-set', label: 'Undo' }, { act: 'all', label: 'See all rules' }] }] });
-      N.focus('[data-act="undo-set"]');
+      receipt(it.act === 'ask' ? `Links to ${site} will ask each time.` : `Links to ${site} now open where you click them.`);
     }
-    function act(a, el, i) {
+    function act(a, el) {
       if (a === 'change') return menu(el, R.site);
-      if (a === 'change-2') return menu(el, FIGMA);
-      if (a === 'undo-nav') { R.kind = 'undo-used'; ctx.shell.spaces.activate(R.from); seed(ctx, R.site); N.draw(models['undo-used']()); ctx.announce(`Closed it. You are back in ${whoText(R.from)}. Your rule did not change.`); return N.focus('[data-act="here"]'); }
-      if (a === 'here') { N.draw(null); return ctx.announce(`Opened in ${whoText(R.from)}`); }
-      if (a === 'unpause' || a === 'undo-set') { undoChange(); if (R.back) { ctx.shell.spaces.activate(R.back); R.back = null; } N.draw(models[R.kind === 'same' ? 'same' : 'cross']()); ctx.announce('Put back. The rule works as before.'); return N.focus('[data-act="change"]'); }
+      if (a === 'undo-nav') { R.kind = 'undo-used'; ctx.shell.spaces.activate(R.from); seed(ctx, R.site); return enter('undo-used'); }
       if (a === 'all') return ctx.go(VIEWS.rules, { state: 'list', variant: 'd' });
-      return i;
     }
     return { enter, act };
   }
 
   // A menu of every usable space, grouped by Profile (an explicit, exactly labelled choice: silent afterwards).
   // A rule's menu (`rule`: { current, from }) writes Profile first, ticks the rule's space and marks where the link was clicked.
+  // `rule.values` (a setting's own choices) limits the menu to them, so it never offers a space the setting cannot hold,
+  // and lists first the choices that are not one space ("General of your last Profile").
   function spaceMenu(ctx, at, heading, done, rule) {
-    const groups = DN().profiles.map(p => DN().spaces.filter(s => s.profile === p.id));
+    const allowed = rule?.values ? new Set(rule.values.map(o => o.value)) : null;
+    const spaceIds = new Set(DN().spaces.map(s => s.id));
+    const groups = DN().profiles.map(p => DN().spaces.filter(s => s.profile === p.id && (!allowed || allowed.has(s.id)))).filter(g => g.length);
     const items = [{ heading }];
-    groups.forEach((g, i) => { if (i) items.push('separator'); for (const s of g) items.push(rule ? { label: whoText(s.id), role: 'menuitemradio', checked: s.id === rule.current, note: s.id === rule.from ? 'You clicked the link here' : undefined, act: 'space', value: s.id } : { label: `${s.name} · ${DuntonKit.short(pf(s.id))}`, act: 'space', value: s.id }); });
+    for (const o of rule?.values ?? []) if (!spaceIds.has(o.value)) items.push({ label: o.label, role: 'menuitemradio', checked: o.value === rule.current, act: 'space', value: o.value });
+    groups.forEach(g => { if (items.length > 1) items.push('separator'); for (const s of g) items.push(rule ? { label: whoText(s.id), role: 'menuitemradio', checked: s.id === rule.current, note: s.id === rule.from ? 'You clicked the link here' : undefined, act: 'space', value: s.id } : { label: whoText(s.id), act: 'space', value: s.id }); });
     ctx.openMenu(items, { at: at ?? { x: (rectOf(ctx.shell.page.rect())?.left ?? 0) + 160, y: (rectOf(ctx.shell.page.rect())?.top ?? 0) + 120 }, label: heading, onPick: it => it.value && done(it.value) });
   }
 
-  // ── W3 · a Glance window (links from other apps; also the in-window Glance after a question) ──
+  // ── W3 · a Glance for a link from another app (also the in-window Glance after a question). One bar (the kit's
+  // glanceHead); the route fact is one bubble under the Profile · space chip (FD4, OA7). Centred over the page card. ──
   function Glance(ctx) {
     const host = document.createElement('div'); host.className = 'rd-glance-host'; ctx.root.append(host);
     let g = null;
     function place() {
       const box = host.querySelector('.rd-glance'); if (!box) return;
-      const W = ctx.windowSize.width, H = ctx.windowSize.height;
-      if (g.inWindow) { const p = rectOf(ctx.shell.page.rect()); const w = Math.min(680, p.width - 48), h = Math.min(460, p.height - 48); return Object.assign(box.style, { width: `${w}px`, height: `${h}px`, left: `${p.left + (p.width - w) / 2}px`, top: `${p.top + 24}px` }); }
-      const w = Math.min(720, W - 200), h = g.card ? null : Math.min(520, H - 140);
-      Object.assign(box.style, { width: `${g.card ? Math.min(420, W - 200) : w}px`, height: h ? `${h}px` : '', left: `${Math.round((W - (g.card ? Math.min(420, W - 200) : w)) / 2 + 40)}px`, top: '92px' });
+      if (g.card) return ctx.shell.place(box, { sheet: true });
+      const p = rectOf(ctx.shell.page.rect());
+      const w = Math.min(g.inWindow ? 680 : 720, p.width - 48), h = Math.min(g.inWindow ? 460 : 520, p.height - 96);
+      Object.assign(box.style, { width: `${w}px`, height: `${h}px`, left: `${p.left + (p.width - w) / 2}px`, top: `${p.top + 48}px` });
     }
     const site = () => hostOf(g.url);
-    function route() {
-      if (g.inWindow) return `<p class="rd-route rd-route-still">Glance in ${who(g.space, 14)}</p>`;
-      if (g.guest) return `<div class="rd-guest"><p class="rd-l1">From ${C(g.app)} · Opened as a guest, signed in nowhere</p>${g.guestKept ? '' : `<p class="rd-l2">This address is new and looks like halden-bank.eu.</p>
-        <p class="rd-acts"><button type="button" class="dk-btn" data-act="guest-open" aria-label="Open in ${esc(whoText('studio-general'))}">Open in ${who('studio-general', 14)}</button><button type="button" class="dk-btn" data-act="guest-keep">Keep browsing as guest</button></p>`}</div>`;
-      const why = g.why === 'rule' ? `your rule for ${C(site())}` : g.why === 'none' ? `no rule for ${C(site())}` : '';
-      const as = g.signIn ? ` · as ${C(g.signIn)}` : '';
-      return `<button type="button" class="rd-route" data-act="route" aria-haspopup="menu" aria-label="Opened in ${esc(whoText(g.space))} from ${esc(g.app)}. Change where links open">
-        <span>From ${C(g.app)} · ${who(g.space, 14)}${why ? ` · ${why}` : ''}${as}</span>${g.tail ? `<span class="rd-tail" data-text="meta"> · already open, brought forward</span>` : ''}<span class="rd-change"> · Change</span>${icon('chevron', 12)}</button>`;
-    }
-    function cue() {
-      if (g.cue === 'general') return `<div class="rd-cue"><p>Links from other apps open in General until you pick a space for a site.</p>
-        <p class="rd-acts"><button type="button" class="dk-btn" data-act="once">Open in another space…</button><label class="rd-always"><input type="checkbox" data-act="remember"${g.always ? ' checked' : ''}> Always use the space I pick for ${C(site())}</label><button type="button" class="dk-btn dk-quiet" data-act="keep">Hide this tip</button></p></div>`;
-      if (g.cue === 'default-browser') return `<div class="rd-cue"><p>Dunton isn’t your default browser.</p><p class="rd-acts"><button type="button" class="dk-btn" data-act="make-default">Make it the default</button><button type="button" class="dk-btn" data-act="keep">Not now</button></p></div>`;
-      return '';
+    // The one origin line under the bar: where this link came from, said once (the bar already names the space), and
+    // its (at most two) buttons. No engine talk: a missing rule is not a reason the person needs (ux4, fable-afternoon 4).
+    function originLine() {
+      if (g.inWindow) return null;
+      const from = `Opened here from ${C(g.app)}`;
+      if (g.guest) return g.guestKept
+        ? { text: `${from} as a guest, signed in nowhere.` }
+        : { text: `${from} as a guest, signed in nowhere. This address is new and looks like halden-bank.eu.`, extra: { label: 'Keep browsing as guest', act: 'guest-keep' }, main: { label: `Open in ${whoText('studio-general')}`, act: 'guest-open' } };
+      if (g.cue === 'default-browser') return { text: 'Dunton isn’t your default browser.', extra: { label: 'Not now', act: 'keep' }, main: { label: 'Make it the default', act: 'make-default', primary: true } };
+      const changeBtn = { label: 'Change', act: 'route', attr: `aria-haspopup="menu" aria-label="Opened in ${esc(whoText(g.space))} from ${esc(g.app)}. Change where links open"` };
+      const why = g.why === 'rule' ? `, by your rule for ${C(site())}` : '';
+      const as = g.signIn ? ` as ${C(g.signIn)}` : '';
+      return { text: `${from}${as}${why}${g.tail ? ` <span data-text="meta">· already open, brought forward</span>` : ''}`, main: changeBtn };
     }
     function draw(m) {
       g = m; if (!g) { host.innerHTML = ''; return; }
       if (g.card) {
-        host.innerHTML = `<section class="rd-glance rd-card" data-f6-region aria-label="Link from ${esc(g.app)} not opened"><p class="rd-l1">Dunton didn’t open this link from ${C(g.app)}</p>
-          <p class="rd-l2">It would run code instead of opening a page.</p><p class="rd-acts"><button type="button" class="dk-btn" data-act="close-card">Close</button></p></section>`;
+        host.innerHTML = `<section class="rd-glance rd-card" data-f6-region aria-label="Link from ${esc(g.app)} not opened">${DuntonKit.popover({ title: `Dunton didn’t open this link from ${g.app}`, body: '<p>It would run code instead of opening a page.</p>', buttons: { primary: { label: 'Close', act: 'close-card' } } })}</section>`;
         place(); return later(() => host.querySelector('[data-act="close-card"]')?.focus());
       }
+      const ln = originLine();
       host.innerHTML = `<section class="rd-glance${g.inWindow ? ' rd-inwindow' : ''}" data-f6-region tabindex="-1" aria-label="Glance from ${esc(g.app ?? 'this window')}">
-        <header class="rd-gbar">${fav(g.site)}<span class="rd-gurl">${C(g.url)}</span>
-          <button type="button" class="dk-btn dk-quiet" data-act="promote">${g.closed ? 'Open in a new window' : 'Open as tab'}</button>
-          <button type="button" class="dk-iconbtn" data-act="close" aria-label="${g.inWindow ? 'Close this Glance' : `Close and go back to ${esc(g.app)}`}">${icon('close', 14)}</button></header>
-        ${route()}${cue()}${g.done ? `<p class="rd-done">${g.done} <button type="button" class="dk-btn" data-act="undo">Undo</button></p>` : ''}<div class="rd-gpage"></div></section>`;
+        ${DuntonKit.glanceHead({ space: g.space ?? 'studio-general', domain: site(), title: g.title, promote: { label: g.closed ? 'Open in a new window' : 'Open as tab', menu: false } })}
+        ${ln ? `<div class="rd-origin" role="group" aria-label="Where this link opened"><span>${ln.text}</span>${ln.main ? DuntonKit.buttons({ extra: ln.extra ? [ln.extra] : [], [ln.main.primary ? 'primary' : 'secondary']: ln.main }) : ''}</div>` : ''}<div class="rd-gpage"></div></section>`;
+      if (g.guest) host.querySelector('.dk-plate').replaceWith(Object.assign(document.createElement('span'), { className: 'rd-guest-chip', textContent: 'Guest · signed in nowhere' }));
+      host.querySelector('[data-act="close"]').setAttribute('aria-label', g.inWindow ? 'Close this Glance' : `Close and go back to ${g.app}`);
       host.querySelector('.rd-gpage').append(ctx.contentRegion('web-page', { site: g.site, title: g.title, url: g.url }));
       place();
     }
+    // "Change": this link, its site, then the two browser-wide rows as one item each (a checkbox, a space picker), in at
+    // most five items; no radio groups in a menu (ux4, fable-afternoon 5). "Where links open…" holds the rest.
     function routeMenu(at) {
-      const exS = ctx.settings.explain('links.externalSpace', { scope: 'browser' }), exP = ctx.settings.explain('links.external', { scope: 'browser' });
-      const s = site();
-      const items = [
-        ...(g.why === 'rule' ? [{ label: 'Open in another space…', act: 'once' }, { label: `Ask each time for ${s}`, act: 'ask' }, { label: 'Stop opening here', act: 'stop' }]
-          : [{ label: `Always use the space I pick for ${s}`, role: 'menuitemcheckbox', checked: !!g.always, act: 'remember' }, { label: 'Open in another space…', act: 'once' }]),
-        ...(g.signIn ? [{ heading: 'Open as' }, ...(DN().signInsByProfile[pf(g.space)?.id] ?? []).map(x => ({ label: `Open as ${x.name}`, role: 'menuitemradio', checked: x.name === g.signIn, act: 'sign-in', value: x.name }))] : []),
-        { heading: `Links from other apps open in · ${exS.label}${exS.source ? ` · ${exS.source}` : ''}` }, // the value after the dot, never a bare dot (fix round 2)
-        ...ctx.settings.values('links.externalSpace').map(o => ({ label: o.label, role: 'menuitemradio', checked: exS.value === o.value, act: 'xspace', value: o.value, setting: 'links.externalSpace' })),
-        { heading: `Open as · ${exP.label}${exP.source ? ` · ${exP.source}` : ''}` },
-        ...ctx.settings.values('links.external').map(o => ({ label: o.label, role: 'menuitemradio', checked: exP.value === o.value, act: 'xplace', value: o.value, setting: 'links.external' })),
-        'separator', { label: 'Where links open…', act: 'all' }];
-      ctx.openMenu(items, { at, label: 'Where links open', onPick: it => { if (it.act === 'remember') { g.always = !g.always; it.checked = g.always; return true; } return act(it.act, at, it); } });
+      const s = site(), asTab = ctx.settings.get('links.external') === 'tab';
+      const items = g.why === 'rule'
+        ? [{ label: 'Move to another space…', act: 'once' }, { label: `Ask each time for ${s}`, act: 'ask' }, { label: 'Stop opening here', act: 'stop' }]
+        : [{ label: 'Move to another space…', act: 'once' }, { label: `Always open ${s} here`, act: 'here' }];
+      items.push({ label: 'Open links from other apps as tabs', role: 'menuitemcheckbox', checked: asTab, act: 'xplace', setting: 'links.external' });
+      if (g.why !== 'rule') items.push({ label: 'Open links from other apps in another space…', act: 'xspace', setting: 'links.externalSpace' });
+      if (g.signIn) items.push({ heading: 'Open as' }, ...(DN().signInsByProfile[pf(g.space)?.id] ?? []).map(x => ({ label: `Open as ${x.name}`, role: 'menuitemradio', checked: x.name === g.signIn, act: 'sign-in', value: x.name })));
+      items.push('separator', { label: 'Where links open…', act: 'all' });
+      ctx.openMenu(items, { at, label: 'Where links open', onPick: it => act(it.act, at, it) });
     }
-    const confirm = (text, focusUndo = true) => { g.done = esc(text); draw(g); ctx.announce(text); if (focusUndo) later(() => host.querySelector('[data-act="undo"]')?.focus()); };
+    // A plain receipt is the toast, with Undo (FD5); the bubble keeps saying where this Glance is.
+    const confirm = text => { draw(g); ctx.announce(text); ctx.toast(text, { undo: () => { undoChange(); draw(g); ctx.announce('Put back'); later(() => host.querySelector('[data-act="route"]')?.focus()); } }); };
     function act(a, el, it) {
       const s = g && site();
       if (a === 'route') return routeMenu(el);
-      if (a === 'xspace' || a === 'xplace') {
-        const id = a === 'xspace' ? 'links.externalSpace' : 'links.external';
-        change(ctx, id, it.value);
-        return confirm(a === 'xspace' ? `Links from other apps now open in ${ctx.settings.labelOf(id, it.value)}.` : `Links from other apps now open as ${ctx.settings.labelOf(id, it.value).toLowerCase()}.`);
-      }
-      if (a === 'undo') { undoChange(); g.done = null; draw(g); ctx.announce('Put back'); return later(() => host.querySelector('[data-act="route"]')?.focus()); }
-      if (a === 'remember') { g.always = !!el.checked; return; }
-      if (a === 'once') return later(() => spaceMenu(ctx, el, g.always ? `Always open ${s} links in` : 'Open this link in', id => {
-        const always = !!g.always; g.space = id; g.why = always ? 'rule' : 'picked'; g.cue = null; g.always = false;
-        if (always) { ctx.settings.set('routes', id, { site: s }); return confirm(`Saved: links to ${s} open in ${whoText(id)}.`); }
-        g.done = null; draw(g); ctx.announce(`Opened in ${whoText(id)}`);
-      }));
-      if (a === 'ask' || a === 'stop') { ctx.settings.set('routes', a === 'ask' ? 'ask' : 'none', { site: s }); g.why = a === 'ask' ? 'picked' : 'none'; return confirm(a === 'ask' ? `Links to ${s} will ask each time.` : `Links to ${s} now open where you click them.`); }
+      if (a === 'xplace') { const tab = ctx.settings.get('links.external') !== 'tab'; change(ctx, 'links.external', tab ? 'tab' : 'glance'); return confirm(`Links from other apps now open ${tab ? 'as tabs' : 'in a Glance'}.`); }
+      if (a === 'xspace') return later(() => spaceMenu(ctx, el, 'Links from other apps open in', id => { change(ctx, 'links.externalSpace', id); confirm(`Links from other apps now open in ${DN().spaces.some(s => s.id === id) ? whoText(id) : ctx.settings.values('links.externalSpace').find(o => o.value === id).label}.`); }, { values: ctx.settings.values('links.externalSpace'), current: ctx.settings.get('links.externalSpace') }));
+      if (a === 'here') { change(ctx, 'routes', g.space, { site: s }); g.why = 'rule'; g.cue = null; return confirm(`Saved: links to ${s} open in ${whoText(g.space)}.`); }
+      if (a === 'once') return later(() => spaceMenu(ctx, el, 'Move this link to', id => { g.space = id; g.why = 'picked'; g.cue = null; draw(g); ctx.announce(`Opened in ${whoText(id)}`); }));
+      if (a === 'ask' || a === 'stop') { change(ctx, 'routes', a === 'ask' ? 'ask' : 'none', { site: s }); g.why = a === 'ask' ? 'picked' : 'none'; return confirm(a === 'ask' ? `Links to ${s} will ask each time.` : `Links to ${s} now open where you click them.`); }
       if (a === 'sign-in') { g.signIn = it.value; draw(g); return ctx.announce(`Opened as ${it.value}`); }
-      if (a === 'keep') { g.cue = null; draw(g); ctx.announce('Tip hidden. Links from other apps keep opening in General.'); return later(() => host.querySelector('[data-act="route"]')?.focus()); }
+      if (a === 'keep') { g.cue = null; draw(g); ctx.announce('Tip hidden.'); return later(() => host.querySelector('[data-act="route"]')?.focus()); }
       if (a === 'make-default') { g.cue = null; draw(g); return ctx.announce('Your Mac will ask you to confirm Dunton as the default browser.'); }
       if (a === 'guest-open') { Object.assign(g, { guest: false, space: 'studio-general', why: 'picked' }); draw(g); return ctx.announce(`Opened in ${whoText('studio-general')}`); }
       if (a === 'guest-keep') { g.guestKept = true; draw(g); return ctx.announce('Browsing as a guest. The page has no sign-ins.'); }
-      if (a === 'promote') { const sp0 = g.space, t = { title: g.title, url: g.url, site: g.site }; draw(null); ctx.shell.desktop(null); ctx.shell.spaces.activate(sp0); ctx.shell.tabs.open(t);
+      if (a === 'promote') { const sp0 = g.space, t = { title: g.title, url: g.url, site: g.site }; draw(null); ctx.shell.spaces.activate(sp0); ctx.shell.tabs.open(t);
         // Open as tab acts once (S19): say so, and offer the setting beside the receipt.
         const once = `Opened this link as a tab in ${whoText(sp0)}. Links from other apps still open as a Glance.`;
         if (ctx.settings.get('links.external') === 'tab') return ctx.announce(`Opened as a tab in ${whoText(sp0)}`);
@@ -247,38 +223,35 @@
   }
   // The links from other apps, from the fixtures (DuntonData.external), as Glance models.
   const fromExt = (id, extra = {}) => { const e = ext(id); const r = ruleOf(hostOf(e.url)); return { app: e.app, url: e.url, title: e.title, site: e.site, space: r && !r.paused ? r.space : 'studio-general', why: r && !r.paused ? 'rule' : 'none', ...extra }; };
-  const APP_SITE = { Slack: 'slackapp', Mail: 'gmail', Calendar: 'calendar', Linear: 'linear' };
-  function stage(ctx, app) { ctx.shell.desktop({ site: APP_SITE[app] ?? 'slackapp', title: app }); }
 
-  // ── W2 · the question (dialog slot: it holds focus until answered) ──
+  // ── W2 · the question (dialog slot: it holds focus until answered). It says where the click came from and why it asks
+  // (OA9); the choices are rows that open on click. ──
   const ASKS = {
-    explicit: { url: REVIEW, scope: FIGMA, line: 'Neither wins on its own.', cands: [{ space: 'studio-halden', why: `Your rule for ${C(FIGMA)}` }, { space: 'studio-halden-review', why: `${C('Halden onboarding redesign')} keeps this page here` }] },
-    'same-profile': { url: REVIEW, scope: FIGMA, title: 'Which Studio space should this open in?', line: 'Neither wins on its own.',
+    explicit: { url: REVIEW, scope: FIGMA, from: 'studio-halden', line: `Your rule and ${C('Onboarding redesign')} disagree about ${C(FIGMA)}.`, cands: [{ space: 'studio-halden', why: 'Your rule' }, { space: 'studio-halden-review', why: 'The Project' }] },
+    'same-profile': { url: REVIEW, scope: FIGMA, from: 'studio-halden', title: 'Which Studio space should this open in?', line: `Two of your rules match ${C(FIGMA)}.`,
       cands: [{ space: 'studio-halden', why: `Your rule for ${C(FIGMA)}` }, { space: 'studio-halden-review', why: `Your rule for ${C('figma.com/design')}` }] },
-    'cross-profile': { url: SHEETS_URL, scope: SHEETS, line: 'Neither wins on its own.',
-      cands: [{ space: 'personal-lisbon', why: `Your rule from ${C('21 Oct 2026')}` }, { space: 'studio-general', why: `Your rule from ${C('12 Oct 2026')}` }] },
-    unavailable: { url: JIRA, scope: 'halden.atlassian.net', line: 'Your rule sends this link to a Profile that is locked.', cands: [{ space: 'halden-sso', why: 'Your rule', disabled: true }, { space: 'studio-halden', why: 'This window’s space' }] },
-    low: { url: PR, scope: 'github.com', line: 'No rule covers this link.', low: true,
+    'cross-profile': { url: SHEETS_URL, scope: SHEETS, app: 'Gmail', line: `Two of your rules match ${C(SHEETS)}.`,
+      cands: [{ space: 'personal-lisbon', why: `Rule from ${C('21 Oct')}` }, { space: 'studio-general', why: `Rule from ${C('12 Oct')}` }] },
+    unavailable: { url: JIRA, scope: 'halden.atlassian.net', from: 'studio-halden', line: 'Your rule sends this link to a Profile that is locked.', cands: [{ space: 'halden-sso', why: 'Your rule', disabled: true }, { space: 'studio-halden', why: 'This window’s space' }] },
+    low: { url: PR, scope: 'github.com', from: 'halden-sso', line: `No rule covers ${C('github.com')}.`, low: true,
       cands: [{ space: 'halden-sso', why: 'The Profile you used last' }, { space: 'studio-general', why: '' }, { space: 'personal-general', why: '' }] },
   };
   function Sheet(ctx, { onOpen, onGlance, onCancel }) {
     const host = document.createElement('div'); host.className = 'rd-sheet-host'; ctx.root.append(host);
     let cfg = null, m = { always: false, step2: null };
+    const always = () => `<label class="rd-always"><input type="checkbox" data-act="always"${m.always ? ' checked' : ''}> Always use the space I pick for ${C(cfg.scope)}</label>`;
     function draw() {
       if (!cfg) { host.innerHTML = ''; return; }
       if (m.step2) {
         host.innerHTML = `<div class="rd-sheet"><h2 class="rd-h" tabindex="-1">Open it in ${who(m.step2, 18)} as</h2><p class="rd-url">${C(cfg.url)}</p>
-          <div class="rd-how" data-choice-set><button type="button" class="dk-btn dk-primary" data-act="glance">A Glance</button><button type="button" class="dk-btn" data-act="tab">A tab</button></div>
-          <label class="rd-always"><input type="checkbox" data-act="always"${m.always ? ' checked' : ''}> Always use the space I pick for ${C(cfg.scope)}</label>
-          <p class="rd-foot"><button type="button" class="dk-btn dk-quiet" data-act="back">Back</button></p></div>`;
+          ${always()}${DuntonKit.buttons({ extra: [{ label: 'Back', act: 'back' }], secondary: { label: 'A tab', act: 'tab' }, primary: { label: 'A Glance', act: 'glance' } })}</div>`;
         return;
       }
-      host.innerHTML = `<div class="rd-sheet"><h2 class="rd-h" tabindex="-1">${esc(cfg.title ?? `Where should this link${cfg.app ? ` from ${cfg.app}` : ''} open?`)}</h2>
-        <p class="rd-url">${C(cfg.url)}</p>${cfg.line ? `<p class="rd-line">${esc(cfg.line)}</p>` : ''}
-        <div class="rd-cands" data-choice-set>${cfg.cands.map(c => `<button type="button" class="rd-cand" data-pick="${c.space}"${c.disabled ? ' aria-disabled="true"' : cfg.low ? '' : ' title="⌥-click opens it as a Glance" aria-keyshortcuts="Alt+Enter"'}>${who(c.space, 16)}${c.why ? `<span class="rd-why">${c.why}</span>` : ''}</button>`).join('')}</div>
-        ${cfg.low ? '' : `<label class="rd-always"><input type="checkbox" data-act="always"${m.always ? ' checked' : ''}> Always use the space I pick for ${C(cfg.scope)}</label>
-`}
-        <p class="rd-foot"><button type="button" class="dk-btn dk-quiet" data-act="cancel">Don’t open</button></p></div>`;
+      const from = cfg.app ? `From ${C(cfg.app)}.` : cfg.from ? `From ${who(cfg.from, 14)}.` : '';
+      host.innerHTML = `<div class="rd-sheet"><h2 class="rd-h" tabindex="-1">${esc(cfg.title ?? 'Where should this link open?')}</h2>
+        <p class="rd-url">${C(cfg.url)}</p><p class="rd-line">${from} ${cfg.line ?? ''}</p>
+        <div class="rd-cands" data-choice-set>${cfg.cands.map(c => `<button type="button" class="rd-cand" data-pick="${c.space}"${c.disabled ? ' aria-disabled="true"' : cfg.low ? '' : ' title="⌥-click opens it as a Glance" aria-keyshortcuts="Alt+Enter"'}><span class="rd-cand-main">${who(c.space, 16)}${c.why ? `<span class="rd-why">${c.why}</span>` : ''}</span><span class="rd-open" aria-hidden="true">${c.disabled ? 'Locked' : '›'}</span></button>`).join('')}</div>
+        ${cfg.low ? '' : always()}${DuntonKit.buttons({ secondary: { label: 'Don’t open', act: 'cancel' } })}</div>`;
     }
     const focusables = () => [...host.querySelectorAll('button:not([aria-disabled="true"]), input, button[aria-disabled="true"]')];
     host.addEventListener('click', e => {
@@ -368,7 +341,7 @@
         if (a === 'suggest-open') { ctx.shell.spaces.activate('studio-halden'); N.draw(null); return ctx.announce(`Opened in ${whoText('studio-halden')}`); }
         if (a === 'suggest-no') { N.draw(null); return ctx.announce('Dunton won’t suggest a space for github.com again.'); }
       }
-      function clearExtras() { if (noted) { ctx.shell.tabs.note(noted, null); noted = null; } ctx.shell.desktop(null); }
+      function clearExtras() { if (noted) { ctx.shell.tabs.note(noted, null); noted = null; } }
       return {
         setState(s) {
           cur = s; clearExtras(); N.draw(null); G.draw(null);
@@ -378,23 +351,23 @@
           if (s === 'deliberate') { ctx.shell.spaces.activate('studio-general'); return ctx.announce(`New window: ${whoText('studio-general')}`); }
           if (s === 'inherited' || s === 'run') { ctx.shell.spaces.activate('studio-general'); return; } // an ordinary page; nothing added
           if (s === 'rule' || s === 'busy') return route.enter('cross');
-          if (s === 'general') { stage(ctx, 'Calendar'); G.draw(fromExt('ext-4')); return G.arrive(); }
-          if (s === 'hazard') { ctx.shell.spaces.activate('studio-general'); return N.draw({ blocks: [{ title: 'Didn’t open that link', detail: `It has a password written into it (ilinca:•••@${C('drive.google.com')}), a common trick.`, actions: [{ act: 'nopass', label: 'Open without the password' }] }] }); }
-          if (s === 'guest') { stage(ctx, 'Mail'); G.draw({ app: 'Mail', url: 'halden-bank.eu-secure.example/login', title: 'Sign in', site: 'onfido', space: null, guest: true }); return G.arrive(); }
+          if (s === 'general') { G.draw(fromExt('ext-4')); return G.arrive(); }
+          if (s === 'hazard') { ctx.shell.spaces.activate('studio-general'); return N.draw({ title: 'Didn’t open that link', detail: `It has a password written into it (ilinca:•••@${C('drive.google.com')}), a common trick.`, actions: [{ act: 'nopass', label: 'Open without the password' }] }); }
+          if (s === 'guest') { G.draw({ app: 'Mail', url: 'halden-bank.eu-secure.example/login', title: 'Sign in', site: 'onfido', space: null, guest: true }); return G.arrive(); }
           // The sign-in inside the space follows the page it came from, silently; "Open as Client A" is the explicit way, shown
           // on the Glance route line (22 · sign-in). Measured: drawing the link menu here costs 26.4 on the frame-at-rest budget.
           if (s === 'session') { ctx.shell.spaces.activate('studio-general'); return ctx.announce(`Opened signed in as ${DN().signInsByProfile.studio.find(x => x.default)?.name}, like the page it came from`); }
           if (s === 'suggested') {
-            if (!ctx.ai.on('sweep') || ctx.interfaceLevel !== 'standard') return;
+            if (!ctx.ai.on('sweep') || !ctx.project) return;
             ctx.shell.spaces.activate('studio-general'); selectTab(ctx, t => /github/.test(t.url));
-            return N.draw({ ai: 'sweep', label: 'A suggested space', blocks: [{ title: `This page may belong in ${who('studio-halden', 18)}`, detail: 'It matches pages kept there.', actions: [{ act: 'suggest-open', label: 'Open it there', name: `Open in ${whoText('studio-halden')}` }, { act: 'suggest-no', label: 'Not for this site' }] }] });
+            return N.draw({ ai: 'sweep', label: 'A suggested space', title: `This page may belong in ${who('studio-halden', 18)}`, detail: 'It matches pages kept there.', actions: [{ act: 'suggest-no', label: 'Not for this site' }, { act: 'suggest-open', label: 'Open it there', name: `Open in ${whoText('studio-halden')}` }] });
           }
           if (s === 'conflict') return S.show(ASKS.explicit);
           if (s === 'deferred') { const id = M.pick?.space ?? 'studio-general'; ctx.shell.spaces.activate(id); G.draw({ inWindow: true, app: null, url: M.pick?.url ?? PR, title: 'Add passkey step-up flow #418', site: 'github', space: id }); return; }
           if (s === 'thread') {
             if (!ctx.ai.on('provider') || !ctx.ai.on('threads')) return;
             ctx.shell.spaces.activate('studio-halden'); const t = selectTab(ctx, x => /claude\.ai/.test(x.url)); if (!t) return;
-            noted = t.id; ctx.shell.tabs.note(t.id, { icon: 'thread', text: 'This Thread can only be read here.', actions: [{ label: 'Open on claude.ai in Halden onboarding', run: () => ctx.announce('Opened on claude.ai in Halden onboarding') }] });
+            noted = t.id; ctx.shell.tabs.note(t.id, { icon: 'thread', text: 'This Thread can only be read here.', actions: [{ label: 'Open on claude.ai in KYC flow', run: () => ctx.announce('Opened on claude.ai in KYC flow') }] });
           }
         },
         update() { N.place(); G.place(); },
@@ -468,14 +441,13 @@
         setState(s) {
           cur = s; G.draw(null); if (s !== 'conflict') S.clear();
           const e = { default: 'ext-4', cue: 'ext-4', 'not-default': 'ext-4', closed: 'ext-4', saved: 'ext-1', 'sign-in': 'ext-1', duplicate: 'ext-2', unsafe: 'ext-1', conflict: 'ext-3' }[s];
-          stage(ctx, s === 'guest' ? 'Mail' : ext(e).app);
           if (s === 'conflict') return S.show({ ...ASKS.low, app: ext('ext-3').app });
           if (s === 'unsafe') return G.draw({ card: true, app: 'Slack' });
           if (s === 'guest') { G.draw({ app: 'Mail', url: 'halden-bank.eu-secure.example/login', title: 'Sign in', site: 'onfido', space: null, guest: true }); return G.arrive(); }
           const m = fromExt(e, { cue: s === 'cue' ? 'general' : s === 'not-default' ? 'default-browser' : null, tail: s === 'duplicate', closed: s === 'closed', signIn: s === 'sign-in' ? 'Client A' : null });
           if (s === 'default' && M.pick?.space && M.pick.url === PR) Object.assign(m, { space: M.pick.space, why: 'picked' });
           G.draw(m); G.arrive();
-          ctx.announce(`From ${m.app}. Opened in ${whoText(m.space)}${m.why === 'none' ? `, because ${hostOf(m.url)} has no rule` : m.why === 'rule' ? `, by your rule for ${hostOf(m.url)}` : ''}.`);
+          ctx.announce(`From ${m.app}. Opened in ${whoText(m.space)}${m.why === 'rule' ? `, by your rule for ${hostOf(m.url)}` : ''}.`);
         },
         update() { G.place(); },
         onKey(c) {
@@ -483,7 +455,6 @@
           if (c === 'Escape' && cur === 'conflict') { ctx.go(VIEWS.ext, { state: 'default', variant: 'd' }); return true; }
           return false;
         },
-        unmount() { ctx.shell.desktop(null); },
       };
     },
   });
@@ -507,13 +478,13 @@
       const G = Glance(ctx);
       return {
         setState(s) {
-          G.draw(null); ctx.shell.desktop(null);
-          if (s === 'general') { N.draw(null); stage(ctx, 'Calendar'); G.draw(fromExt('ext-4')); return G.arrive(); }
+          G.draw(null);
+          if (s === 'general') { N.draw(null); G.draw(fromExt('ext-4')); return G.arrive(); }
           route.enter(s);
         },
         update() { N.place(); G.place(); },
         onKey(c) { if (c === 'Escape' && N.has(document.activeElement)) { N.fold(); ctx.shell.anchor('active-tab')?.focus(); return true; } return false; },
-        unmount() { N.stop(); ctx.shell.desktop(null); },
+        unmount() { N.stop(); },
       };
     },
   });
@@ -545,7 +516,7 @@
     settings: ['links.external', 'links.externalSpace'],
     mount(ctx) {
       hold(ctx);
-      let st = 'list', q = '', edit = null;
+      let st = 'list', q = '', edit = null; const fields = {};
       const LABEL = { 'links.external': 'Links from other apps open as', 'links.externalSpace': 'Links from other apps open in' }; // settings.js row labels
       const row = id => ({ id, label: LABEL[id], values: ctx.settings.values(id) });
       const settingsHTML = () => ['links.externalSpace', 'links.external'].map(id => DuntonKit.settingRow(row(id), ctx.settings.explain(id, { scope: 'browser' }))).join('');
@@ -575,14 +546,14 @@
         if (st === 'detail' || st === 'edit' || st === 'paused' || st === 'unavailable') {
           const r = DN().rules.find(x => x.id === (st === 'paused' ? 'rule-linear' : st === 'unavailable' ? 'rule-confluence' : M.detail ?? 'rule-figma')) ?? DN().rules[0];
           const target = edit ?? r.space;
-          const opts = DN().spaces.filter(s => s.id !== LOCKED || st !== 'unavailable').map(s => `<option value="${s.id}"${s.id === target ? ' selected' : ''}>${esc(whoText(s.id))}</option>`).join('');
+          const pick = (f, label, name) => `<button type="button" class="dk-btn" data-act="field" data-f="${f}" aria-haspopup="menu" aria-label="${esc(name)}">${esc(label)}${icon('chevron', 14)}</button>`;
           const status = r.paused ? `<p class="rd-status">Paused on ${C(r.lastFired ?? r.created)}. Links to ${scopeOf(r)} open where you click them until you resume it.</p>`
             : st === 'unavailable' ? `<p class="rd-status">The ${C(pf(r.space).name)} Profile is locked right now. Until it’s back, these links ask where to open. Dunton won’t send them anywhere else.</p>` : '';
           const preview = target !== r.space ? `<p class="rd-preview" role="status">After you save: links to ${scopeOf(r)} open in ${who(target, 14)}. Windows already open stay as they are.</p><p class="rd-acts"><button type="button" class="dk-btn dk-primary" data-act="save">Save</button><button type="button" class="dk-btn dk-quiet" data-act="cancel">Cancel</button></p>` : '';
           return `<p><button type="button" class="dk-link" data-act="back">‹ Where links open</button></p><h1 tabindex="-1">Links to ${scopeOf(r)}</h1>${status}
-            <div class="rd-fields"><label>Open in <select data-f="space">${opts}</select></label>
-            <label>Covers <select data-f="covers"><option>${esc(r.path ? `Only pages under ${r.site}${r.path}` : `${r.site} and all its pages`)}</option><option>Only pages that start with…</option><option>Only this page</option></select></label>
-            <label>Opens as <select data-f="as"><option>A new tab in that space</option><option>A Glance in that space</option></select></label></div>
+            <div class="rd-fields"><span class="rd-field"><span>Open in</span>${pick('space', whoText(target), 'Open in')}</span>
+            <span class="rd-field"><span>Covers</span>${pick('covers', fields.covers ?? (r.path ? `Only pages under ${r.site}${r.path}` : `${r.site} and all its pages`), 'Covers')}</span>
+            <span class="rd-field"><span>Opens as</span>${pick('as', fields.as ?? 'A new tab in that space', 'Opens as')}</span></div>
             <p class="rd-prov" data-text="meta">${r.correction ? C(r.correction) : `You made it on ${C(r.created)}`}. ${r.lastFired ? `Last used ${C(r.lastFired)}, ${r.fired} links so far.` : 'Not used yet.'}</p>
             ${preview || `<p class="rd-acts">${r.paused ? '<button type="button" class="dk-btn" data-act="resume">Resume rule</button>' : '<button type="button" class="dk-btn" data-act="pause">Pause rule</button>'}<button type="button" class="dk-btn dk-quiet" data-act="delete">Delete rule</button></p>`}`;
         }
@@ -600,6 +571,9 @@
         for (const el of ctx.root.querySelectorAll('.dk-setting-source')) el.dataset.text = 'meta'; // the row's “value · source” line is metadata
       }
       ctx.root.addEventListener('click', e => {
+        // A row with long values is one menu button (kit settingRow, R-ux2-p2-3): the page opens its menu.
+        const mb = e.target.closest('[data-setting-menu]');
+        if (mb) { const id = mb.dataset.setting; return ctx.openMenu(DuntonKit.settingMenuItems(row(id), ctx.settings.get(id)), { at: mb, label: LABEL[id], onPick: it => { const said = `${LABEL[id]}: ${it.label}`; ctx.settings.set(id, it.value, { toast: said }); ctx.announce(said); draw(); ctx.root.querySelector(`[data-setting="${id}"][data-setting-menu]`)?.focus(); } }); }
         const radio = e.target.closest('[data-setting] [role=radio]');
         if (radio) { const id = radio.closest('[data-setting]').dataset.setting, v = radio.dataset.value; const said = `${LABEL[id]}: ${ctx.settings.labelOf(id, v)}`; ctx.settings.set(id, v, { toast: said }); ctx.announce(said); draw(); return ctx.root.querySelector(`[data-setting="${id}"] [data-value="${v}"]`)?.focus(); }
         const rw = e.target.closest('[data-rule]'); if (rw) { M.detail = rw.dataset.rule; edit = null; return ctx.go(VIEWS.rules, { state: 'detail', variant: 'd' }); }
@@ -610,12 +584,17 @@
         if (a === 'back') return ctx.go(VIEWS.rules, { state: 'list', variant: 'd' });
         if (a === 'save') { edit = null; draw(); return ctx.announce('Saved. Future links follow the new rule.'); }
         if (a === 'cancel') { edit = null; draw(); return ctx.root.querySelector('[data-f="space"]')?.focus(); }
+        if (a === 'field') {
+          const f = b.dataset.f, r = DN().rules.find(x => x.id === (M.detail ?? 'rule-figma')) ?? DN().rules[0];
+          if (f === 'space') return spaceMenu(ctx, b, 'Open in', id => { edit = id; draw(); ctx.root.querySelector('[data-act="save"]')?.focus(); }, { current: edit ?? r.space });
+          const opts = f === 'covers' ? [r.path ? `Only pages under ${r.site}${r.path}` : `${r.site} and all its pages`, 'Only pages that start with…', 'Only this page'] : ['A new tab in that space', 'A Glance in that space'];
+          return ctx.openMenu(opts.map(label => ({ label, role: 'menuitemradio', checked: (fields[f] ?? opts[0]) === label })), { at: b, label: f === 'covers' ? 'Covers' : 'Opens as', onPick: it => { fields[f] = it.label; draw(); ctx.root.querySelector(`[data-f="${f}"]`)?.focus(); } });
+        }
         if (a === 'pause' || a === 'resume' || a === 'delete') return ctx.announce(a === 'pause' ? 'Rule paused' : a === 'resume' ? 'Rule resumed' : 'Rule deleted');
         if (a === 'repair') return spaceMenu(ctx, b, 'Future links open in', id => { st = 'list'; draw(); ctx.announce(`Repaired: links go to ${whoText(id)}`); });
         if (a === 'delete-retired') { st = 'list'; draw(); return ctx.announce('Rule deleted'); }
         if (a === 'cancel-delete' || a === 'confirm-delete') return ctx.go(VIEWS.rules, { state: a === 'cancel-delete' ? 'list' : 'none', variant: 'd' });
       }, { signal: ctx.signal });
-      ctx.root.addEventListener('change', e => { if (e.target.matches('[data-f="space"]')) { edit = e.target.value; draw(); ctx.root.querySelector('[data-act="save"]')?.focus(); } }, { signal: ctx.signal });
       ctx.root.addEventListener('input', e => { if (!e.target.matches('.rd-find input')) return; q = e.target.value; const l = ctx.root.querySelector('.rd-list'); if (l) l.innerHTML = listHTML(); }, { signal: ctx.signal });
       ctx.settings.on('links.external', () => st !== 'deleted' && draw());
       ctx.settings.on('links.externalSpace', () => st !== 'deleted' && draw());

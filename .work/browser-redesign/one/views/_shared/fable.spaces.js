@@ -28,7 +28,6 @@
   const viewsOf = (ctx, sid) => (sid === ctx.shell.spaces.current() ? ctx.shell.tabs.list().map(t => ({ title: t.title, url: t.url, site: t.site, id: t.id })) : (ctx.data.views[sid] ?? []));
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const host = url => String(url ?? '').replace(/^https?:\/\//, '').split('/')[0];
-  const showProjects = ctx => ctx.interfaceLevel !== 'minimal';
   // The browser knows a sign-in for an origin when the Profile's saved logins name that site (kit/data.js signIns).
   const signedIn = (ctx, pid, site) => { const name = ctx.data.sites[site]?.name?.toLowerCase() ?? ''; return !!name && (profile(ctx, pid).signIns ?? []).some(s => s.toLowerCase().includes(name.split(' ')[0])); };
 
@@ -82,7 +81,7 @@
     const items = [{ heading: `${s.name} · ${short(p)}` },
       { label: here ? 'This window' : 'Open in its window', act: 'open', shortcut: '↵' },
       { label: 'Rename', act: 'rename', shortcut: 'R' },
-      ...(showProjects(ctx) ? [{ label: s.project ? 'Change Project…' : 'Link to a Project…', act: 'link' }] : []),
+      { label: s.project ? 'Change Project…' : 'Link to a Project…', act: 'link' }, // UX build 4: Projects are never hidden, so a space's own Project is always named
       { label: here ? 'Move a tab out…' : 'Move a tab out… (open the space first)', act: 'move' }, 'separator'];
     if (here) items.push(...frameItems(ctx, 'frame.space', sid), 'separator'); else items.push({ heading: 'Browser frame: set from inside the space' });
     items.push({ label: 'Retire space…', act: 'retire', shortcut: '⌫' });
@@ -140,7 +139,7 @@
         <p>It uses ${esc(short(p))}'s ${plural((p.signIns ?? []).length, 'saved login')} and ${plural((p.extensions ?? []).length, 'extension')} as they are. Nothing to set up. It shares history with ${esc(short(p))}'s other ${plural(n, 'space')}.</p>
         <div class="fs-acts"><button type="button" class="dk-btn dk-quiet" data-act="back">Not now ${kbd('esc')}</button><button type="button" class="dk-btn dk-primary" data-act="create">Create space ${kbd('↵')}</button></div>`;
     } else if (kind === 'retire') {
-      const s = space(ctx, m, arg); const p = profile(ctx, s.profile); const vs = viewsOf(ctx, s.id); const pj = s.project && showProjects(ctx) ? project(ctx, s.project) : null;
+      const s = space(ctx, m, arg); const p = profile(ctx, s.profile); const vs = viewsOf(ctx, s.id); const pj = s.project ? project(ctx, s.project) : null;
       html = `<h2>Retire “<span data-heft="content">${esc(s.name)}</span>”?</h2>
         <p>${vs.length ? `Its ${plural(vs.length, 'open tab')} close; their pages stay in ${esc(short(p))}'s history.` : 'It has no open tabs.'} Sign-ins and extensions stay in ${esc(short(p))}: a space never owned them.${pj ? ` <span data-heft="content">${esc(pj.name)}</span> keeps its ${pj.counts.sources} sources; it just has no space until you link one.` : ''}</p>
         <div class="fs-acts"><button type="button" class="dk-btn dk-quiet" data-act="back">Keep space ${kbd('esc')}</button><button type="button" class="dk-btn fs-danger" data-act="retire">Retire space</button></div>`;
@@ -188,5 +187,5 @@
   }
   const unavailableNote = (ctx, m, pid) => `<p class="fs-note" role="status">${esc(short(profile(ctx, pid)))} can't open now: another Dunton holds its storage. Nothing is lost. <button type="button" class="dk-link" data-retry>Try again</button></p>`;
 
-  window.FableSpaces = { model, reset, openMenu, closeMenu, profiles, spaces, space, profile, project, viewsOf, plural, host, showProjects, reorder, frameItems, pickFrame, profileMenu, spaceMenu, linkMenu, moveMenu, dialog, rowKeys, renameInput, wireRename, unavailableNote };
+  window.FableSpaces = { model, reset, openMenu, closeMenu, profiles, spaces, space, profile, project, viewsOf, plural, host, reorder, frameItems, pickFrame, profileMenu, spaceMenu, linkMenu, moveMenu, dialog, rowKeys, renameInput, wireRename, unavailableNote };
 })();

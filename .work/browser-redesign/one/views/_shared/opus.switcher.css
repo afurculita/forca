@@ -27,6 +27,8 @@
 [data-view='10-switcher'] .ol-where { display: flex; align-items: center; gap: 8px; flex: none; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
 [data-view='10-switcher'] .ol-where b { color: var(--foreground); font-weight: 600; }
 [data-view='10-switcher'] .ol-where em { font-style: normal; color: var(--foreground); } /* 10/e: the attention mark's words */
+[data-view='10-switcher'] .ol-plain .ol-nm { font-weight: 600; } /* 10/e: the Project is the bold name; space · Profile is the quiet caption */
+[data-view='10-switcher'] .ol-plain .ol-row-sub .ol-nm { font-weight: 400; } /* a Project's other space: a quiet line under the Project, its name said once */
 [data-view='10-switcher'] .ol-nm .ol-of { font: 400 14px/1.2 var(--dn-font-ui); color: var(--muted-foreground); }
 [data-view='10-switcher'] .ol-same { margin: 0 8px 8px; padding: 8px 14px; font-size: 13px; color: var(--muted-foreground); }
 [data-view='10-switcher'] .ol-same b { color: var(--foreground); }

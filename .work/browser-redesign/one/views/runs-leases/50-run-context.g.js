@@ -12,7 +12,7 @@
     keys:['Escape','Alt+Meta+Period','Control+Alt+Period'],
     mount(ctx) {
       let state = '', previous = '';
-      const sending = () => ctx.runAccess !== 'read-only'; // follows Run access: may send (default) or read-only
+      const sending = () => ctx.runAccess !== 'read-only'; // follows Run access: read-only (the default, Dunton.RUN_ACCESS_DEFAULT) or may send
       const go = s => { state = s; draw(); ctx.root.querySelector('h1')?.focus(); };
       const leave = () => ctx.go('17d-run-review');
       const stop = () => { A.approved = null; go('terminated'); ctx.announce('Browser session ended. Temporary data deleted. Run notified.'); };

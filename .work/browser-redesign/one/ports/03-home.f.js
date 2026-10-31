@@ -9,8 +9,8 @@
 (() => {
   const { esc, icon, kbd } = DuntonKit;
   const STATES = [
-    { id: 'home', label: 'Home · Halden, back after 2 h' }, { id: 'first-tab', label: 'First new tab (New View not chosen)' },
-    { id: 'selected', label: 'Selected · Lisbon (nothing opened)' }, { id: 'general', label: 'General space · Projects by need' },
+    { id: 'home', label: 'Home · KYC flow, back after 2 h' }, { id: 'first-tab', label: 'First new tab (New View not chosen)' },
+    { id: 'selected', label: 'Selected · House hunt (nothing opened)' }, { id: 'general', label: 'General space · Projects by need' },
     { id: 'first-run', label: 'First run · no Projects' }, { id: 'created', label: 'Project created' },
     { id: 'runtime-down', label: 'Runtime unavailable' }, { id: 'missing', label: 'Project missing' }, { id: 'archived', label: 'Project archived' },
   ];
@@ -49,7 +49,7 @@
   function since(ctx) {
     const ev = Object.fromEntries(ctx.data.events.filter(e => e.project === 'halden').map(e => [e.at, e.what]));
     const rows = [`<li><span class="ph-t" data-text="meta">14:58</span>${c(ev['14:58'])}</li>`,
-      ctx.ai.on('runs') ? `<li data-ai-feature="runs"><span class="ph-t" data-text="meta">13:47</span>${esc(ev['13:47'])}. <button type="button" class="dk-link" data-act="review">Review</button></li>` : ''].join('');
+      ctx.ai.on('runs') ? `<li data-ai-feature="runs"><span class="ph-t" data-text="meta">15:13</span>${esc(ev['15:13'])}. <button type="button" class="dk-link" data-act="review">Review</button></li>` : ''].join('');
     return `<section><h2>Since you left · 13:20 → 15:20</h2><ul class="ph-rows">${rows}</ul><p class="ph-dim">That’s everything since you left.</p></section>`;
   }
   function pickUp(ctx) {
@@ -83,12 +83,12 @@
       main = `${head(ctx, null, { kick: `General · ${esc(DuntonKit.short(ctx.profile))} Profile · no Project`, title: `General · ${DuntonKit.short(ctx.profile)}`, sub: '<p class="ph-obj">Everyday browsing here stays browsing. Your Projects, by what needs you, and where each one opens:</p>' })}
         <ul class="ph-all" data-choice-set aria-label="Projects, by what needs you">${ranked(ctx).map(p => projRow(ctx, p, m, true)).join('')}</ul>`;
     } else if (state === 'runtime-down') {
-      main = `${head(ctx, null, { title: ctx.space?.name ?? 'Halden onboarding', sub: '<p class="ph-obj">Project details wait for the Runtime. Browsing does not.</p>' })}
+      main = `${head(ctx, null, { title: ctx.space?.name ?? 'KYC flow', sub: '<p class="ph-obj">Project details wait for the Runtime. Browsing does not.</p>' })}
         <div class="ph-verdicts" role="status"><p><b>Browsing works.</b> Your tabs, sign-ins, search and downloads are fine.</p><p><b>The Runtime is not answering</b> since 15:18. Nothing saved is lost. <button type="button" class="dk-link" data-act="retry">Try again</button></p></div>`;
       side = `${pickUp(ctx)}<p class="ph-dim">Other Projects show when the Runtime answers.</p>`;
     } else if (state === 'missing') {
       main = m.detached
-        ? head(ctx, null, { title: `${ctx.space?.name ?? 'Halden onboarding'} · no Project`, sub: '<p class="ph-obj">This space keeps its tabs and its Profile, with no Project.</p>' })
+        ? head(ctx, null, { title: `${ctx.space?.name ?? 'KYC flow'} · no Project`, sub: '<p class="ph-obj">This space keeps its tabs and its Profile, with no Project.</p>' })
         : `${head(ctx, null, { kick: `${esc(ctx.space?.name ?? '')} · Home`, title: 'This space’s Project can’t be found', sub: '<p class="ph-obj">Dunton did not pick a replacement.</p>' })}
           <div class="ph-verdicts" role="status"><p><b>What happened.</b> ${esc(ctx.space?.name ?? 'This space')} was linked to a Project the Runtime no longer has. It may have been deleted on another device, or its folder moved.</p><p><b>What is safe.</b> Your tabs here and everything on the ${esc(DuntonKit.short(ctx.profile))} Profile are untouched.</p>
           <p class="ph-acts"><button type="button" class="dk-btn dk-primary" data-act="all">Choose another Project</button><button type="button" class="dk-btn dk-quiet" data-act="detach">Keep this space without a Project</button></p></div>`;

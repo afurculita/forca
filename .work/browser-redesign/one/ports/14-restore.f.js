@@ -42,7 +42,7 @@
     }
     if (x.result === 'policy' || x.fail) {
       const f = x.fail ?? x.result;
-      return `<li class="rf-open"${thread}>${fav(x.v.site)}<span class="rf-t"><b data-heft="content">${esc(x.v.title)}</b><span>${why[f]}</span>${f === 'policy' ? verdicts('', 'allowed') : ''}<button type="button" class="dk-btn" data-act="${f === 'policy' ? 'sso' : 'retry-one'}">${f === 'policy' ? 'Open in Halden SSO' : 'Retry'}</button></span></li>`;
+      return `<li class="rf-open"${thread}>${fav(x.v.site)}<span class="rf-t"><b data-heft="content">${esc(x.v.title)}</b><span>${why[f]}</span>${f === 'policy' ? verdicts('', 'allowed') : ''}<button type="button" class="dk-btn" data-act="${f === 'policy' ? 'sso' : 'retry-one'}">${f === 'policy' ? 'Open in Compliance' : 'Retry'}</button></span></li>`;
     }
     const note = x.v.at === 'halden-sso' ? 'Opens signed out in Studio' : m.mode === 'ws' ? '' : flagOf(x.v);
     return `<li${thread}><button type="button" role="checkbox" class="rf-row" aria-checked="${x.keep}" data-i="${i}">${fav(x.v.site)}<span class="rf-t"><span data-heft="content">${esc(x.v.title)}</span>${note ? `<span data-text="meta">${note}</span>` : ''}</span></button></li>`;
@@ -135,11 +135,11 @@
         if (act === 'ink') return ink();
         if (act === 'stop') { clearTimeout(m.timer); m.mode = 'back'; m.total = null; draw(); return ctx.toast('Stopped. What came back stays', { undo: putBack }); }
         if (act === 'putback') return putBack();
-        if (act === 'open-personal') { m.locked = false; draw(); return ctx.toast('Personal is open. Lisbon move can come back'); }
+        if (act === 'open-personal') { m.locked = false; draw(); return ctx.toast('Personal is open. House hunt can come back'); }
         if (act === 'retry') return ctx.toast('The Runtime is still not answering. Your tabs are fine');
         if (act === 'home') return ctx.go('03-home', {});
         if (act === 'place') return (m.menu = ctx.openMenu(['This window', 'New window', 'Split'].map((label, i) => ({ label, role: 'menuitemradio', checked: m.place === i, i })), { at: b, label: 'Where it opens', onPick: it => { m.place = it.i; draw(); } }));
-        if (act === 'sso') return ctx.toast('Opening in Halden SSO, on the Halden (client) Profile');
+        if (act === 'sso') return ctx.toast('Opening in Compliance, on the Halden (client) Profile');
         if (act === 'retry-one' || act === 'retry-all') return ctx.toast('Retrying. The rest stay as they are');
       }, { signal: ctx.signal });
       // ↑ ↓ move between rows inside the panel (keys inside my own list are mine, API § 6).

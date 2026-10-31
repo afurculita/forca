@@ -13,25 +13,26 @@
   ];
 
   function render(ctx, m) {
-    const here = ctx.shell.spaces.current(); const projects = F.showProjects(ctx); const one = m.oneProfile;
+    const here = ctx.shell.spaces.current(); (m.lastOf ??= {})[ctx.profile.id] = here; const one = m.oneProfile;
     const pid = one ? 'studio' : (m.pid ?? ctx.profile.id); const p = F.profile(ctx, pid); const down = m.unavailable === pid; const list = F.spaces(ctx, m, pid);
-    const passports = one ? '' : `<nav class="pp-left" aria-label="Profiles"><h2>Spaces and Profiles</h2><ul>${F.profiles(ctx, m).map(x => `<li><button type="button" class="pp-pass" aria-label="${esc(x.name)}" aria-pressed="${x.id === pid}" data-pass="${esc(x.id)}">${mark(x, 20)}<span><b data-heft="content">${esc(short(x))}</b><small data-text="meta">${m.unavailable === x.id ? "can't open now" : `${F.plural((x.signIns ?? []).length, 'saved login')} · ${F.plural((x.extensions ?? []).length, 'extension')}`}${x.managed ? ' · managed' : ''}</small></span></button></li>`).join('')}</ul>
+    const passports = one ? '' : `<nav class="pp-left" aria-label="Profiles"><h2>Spaces and Profiles</h2><ul>${F.profiles(ctx, m).map(x => `<li><button type="button" class="pp-pass" aria-label="${esc(x.name)}" title="${x.id === ctx.profile.id ? `Spaces in ${esc(short(x))}` : `Switch to ${esc(short(x))}`}" aria-pressed="${x.id === pid}" data-pass="${esc(x.id)}">${mark(x, 20)}<span><b data-heft="content">${esc(short(x))}</b>${m.unavailable === x.id ? `<small data-text="meta">can't open now</small>` : x.managed ? '<small data-text="meta">managed</small>' : ''}</span></button></li>`).join('')}</ul>
       <button type="button" class="pp-add" data-act="add-profile">${icon('plus', 14)}New Profile or Sign-in…</button></nav>`;
     const rows = list.map(s => {
-      const vs = F.viewsOf(ctx, s.id); const cur = s.id === here; const pj = projects && s.project ? F.project(ctx, s.project) : null; const fx = cur ? ctx.settings.explain('frame.space') : null;
-      const meta = [pj ? `<span data-heft="content">${esc(pj.name)}</span>` : (s.project && !projects ? '' : 'General'), cur ? 'this window' : vs.length ? F.plural(vs.length, 'tab') : 'closed', fx && fx.stored !== undefined ? `${esc(fx.label)} here` : ''].filter(Boolean).join(' · ');
+      const vs = F.viewsOf(ctx, s.id); const cur = s.id === here; const pj = s.project ? F.project(ctx, s.project) : null; const fx = cur ? ctx.settings.explain('frame.space') : null;
+      const meta = [pj ? `<span data-heft="content">${esc(pj.name)}</span>` : 'General', cur ? 'this window' : vs.length ? F.plural(vs.length, 'tab') : 'closed', fx && fx.stored !== undefined ? `${esc(fx.label)} here` : ''].filter(Boolean).join(' · ');
       return `<li class="pp-row" data-sid="${esc(s.id)}" ${cur ? 'aria-current="true"' : ''} draggable="${!down}"><button type="button" class="pp-sp" aria-label="${esc(s.name)}" data-open="${esc(s.id)}" ${down ? 'disabled' : ''}>${m.renaming === s.id ? F.renameInput(ctx, m, s.id) : `<span class="pp-name" data-heft="content">${esc(s.name)}</span>`}<span class="pp-meta" data-text="meta">${meta}</span></button><button type="button" class="dk-iconbtn pp-more" aria-label="Actions for ${esc(s.name)}" aria-haspopup="menu" data-more="${esc(s.id)}" ${down ? 'disabled' : ''}>${icon('more', 16)}</button></li>`;
     }).join('');
-    ctx.root.innerHTML = `<div class="pp" role="group" aria-label="Spaces and Profiles" ${one ? 'data-one' : ''}>${passports}
+    ctx.root.innerHTML = `<div class="pp" role="group" aria-label="Spaces and Profiles" tabindex="-1" ${one ? 'data-one' : ''}>${passports}
       <section class="pp-right"><header><h2>${mark(p, 20)}<span>Spaces in <span data-heft="content">${esc(short(p))}</span></span></h2><button type="button" class="dk-iconbtn" aria-label="${esc(short(p))} actions" aria-haspopup="menu" data-prof="${esc(pid)}">${icon('more', 16)}</button></header>
-        ${down ? F.unavailableNote(ctx, m, pid) : `<p class="pp-lede">${list.length === 1 ? 'Uses' : 'All share'} ${esc(short(p))}'s saved logins, extensions and history.${p.managed ? ' Halden Bank IT sets its extensions.' : ''}</p>`}
+        ${down ? F.unavailableNote(ctx, m, pid) : `<p class="pp-lede">${list.length === 1 ? 'Uses' : 'All use'} ${esc(short(p))}'s logins, extensions, history.${p.managed ? ' Halden Bank IT sets its extensions.' : ''}</p>`}
         <ul class="pp-rows" aria-label="Spaces in ${esc(p.name)}">${rows}</ul>
         <button type="button" class="pp-new" data-new="${esc(pid)}" ${down ? 'disabled' : ''}>${icon('plus', 14)}New space in ${esc(short(p))}</button></section></div>`;
     place(ctx);
     const inp = ctx.root.querySelector('input.fs-rename'); if (inp) { inp.focus(); inp.select(); }
   }
   // A sheet: centred over the page, one width (core/API.md § 5b). The frame keeps it placed.
-  function place(ctx) { const box = ctx.root.querySelector('.pp'); if (box) ctx.shell.place(box, { sheet: true }); }
+  // 480 px holds both panes at every window size; the default narrow sheet (520) covered a quarter of a 960 window (red).
+  function place(ctx) { const box = ctx.root.querySelector('.pp'); if (box) ctx.shell.place(box, { sheet: true, width: 480 }); }
 
   // The sheet's visible door (fix round): the Browser menu names it and its key.
   Dunton.frameHook({ view: ID, variant: L, hook: 'menu', menu: 'browser', items: () => [{ label: 'Spaces and Profiles', shortcut: '⇧⌘M', act: 'spaces-b' }],
@@ -49,7 +50,8 @@
       const draw = () => { if (DIALOGS.includes(ctx.state)) return; if (ctx.state === 'closed') { ctx.root.innerHTML = ''; return; } render(ctx, m); };
       const hooks = {
         refresh: draw,
-        open: sid => { ctx.shell.spaces.activate(sid); m.pid = F.space(ctx, m, sid)?.profile ?? m.pid; draw(); },
+        // Picking a space closes the sheet so the page you switched to is in view (ux3 FA5); ⌥-click keeps it open.
+        open: (sid, keep = false) => { ctx.shell.spaces.activate(sid); m.pid = F.space(ctx, m, sid)?.profile ?? m.pid; if (keep) draw(); else ctx.close(); },
         rename: sid => { m.renaming = sid; draw(); },
         newSpace: pid => { m.creating = pid; m.returnTo = 'sheet'; goState('create'); },
         retire: sid => { m.retiring = sid; m.returnTo = 'sheet'; goState('retire'); },
@@ -57,19 +59,29 @@
         link: (sid, pj) => { m.links[sid] = pj; draw(); },
         back: () => goState(m.returnTo ?? 'sheet'),
       };
+      // A Profile's last space: where its window was this session, else where it was at quit, else its first space.
+      const lastSpaceOf = pid => [m.lastOf?.[pid], ...(ctx.data.lastSession?.windows ?? []).map(w => w.space)]
+        .find(sid => sid && F.space(ctx, m, sid)?.profile === pid) ?? F.spaces(ctx, m, pid)[0]?.id;
       const moreOf = sid => { const b = ctx.root.querySelector(`[data-more="${sid}"]`); b?.closest('.pp-row')?.querySelector('.pp-sp')?.focus(); return b; };
-      const focusStart = () => (ctx.root.querySelector('[data-prof]') ?? ctx.root.querySelector('button'))?.focus();
+      // Focus starts where you are: the current space's row (never its "···"), so its actions are one Tab away.
+      const focusStart = () => (ctx.root.querySelector('.pp-row[aria-current="true"] .pp-sp') ?? ctx.root.querySelector('.pp'))?.focus();
       F.wireRename(ctx, m, hooks);
       ctx.root.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b || b.disabled) return;
         if (b.dataset.act === 'close') return ctx.close();
         if (b.dataset.act === 'add-profile') return goState('add-profile');
-        if (b.dataset.pass) { m.pid = b.dataset.pass; draw(); ctx.root.querySelector(`[data-pass="${m.pid}"]`)?.focus(); return; }
+        // A Profile click goes where it says (ux3 FA6): another Profile opens its last space; this Profile, or one that
+        // can't open now, shows its spaces. Arrow keys only preview. The counts live in the Profile ⋯ (Sign-ins · N).
+        if (b.dataset.pass) {
+          const pid = b.dataset.pass, last = pid !== ctx.profile.id && m.unavailable !== pid ? lastSpaceOf(pid) : null;
+          if (last) return hooks.open(last, e.altKey);
+          m.pid = pid; draw(); ctx.root.querySelector(`[data-pass="${m.pid}"]`)?.focus(); return;
+        }
         if (b.dataset.prof) return F.profileMenu(ctx, m, b.dataset.prof, b, hooks);
         if (b.dataset.more) return F.spaceMenu(ctx, m, b.dataset.more, b, hooks);
         if (b.dataset.new) return hooks.newSpace(b.dataset.new);
         if (b.hasAttribute('data-retry')) { m.unavailable = null; return draw(); }
-        if (b.dataset.open && !e.target.closest('input')) return hooks.open(b.dataset.open);
+        if (b.dataset.open && !e.target.closest('input')) return hooks.open(b.dataset.open, e.altKey);
       }, { signal: ctx.signal });
       ctx.root.addEventListener('dblclick', e => { const r = e.target.closest('.pp-row'); if (r) hooks.rename(r.dataset.sid); }, { signal: ctx.signal });
       ctx.root.addEventListener('contextmenu', e => { const r = e.target.closest('.pp-row'); if (!r) return; e.preventDefault(); F.spaceMenu(ctx, m, r.dataset.sid, moreOf(r.dataset.sid) ?? r, hooks); }, { signal: ctx.signal });

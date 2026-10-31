@@ -46,21 +46,14 @@
   const field = (id, label, value, { placeholder = '', type = 'text' } = {}) => `<label class="id-field"><span>${esc(label)}</span><input type="${type}" id="${esc(id)}" data-field="${esc(id)}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off"></label>`;
 
   // ── the sheet (overlay slot): hung from the address field, over the page, never modal ──
+  // Placement rule (API.md § 5b, D4): a picker or sheet is centred over the page; the frame keeps it placed.
   function placeSheet(ctx) {
     const box = ctx.root.querySelector('.id-sheet');
-    const r = ctx.shell.address.rect();
-    if (!box) return;
-    const W = ctx.windowSize.width, H = ctx.windowSize.height;
-    const width = Math.min(440, W - 32);
-    let left, top;
-    if (ctx.frame === 'sidebar' || !r) { const pr = ctx.shell.page.rect(); left = pr.x + 8; top = r ? r.y : pr.y + 8; }
-    else { left = r.x; top = r.y + r.height + 6; }
-    left = Math.max(16, Math.min(left, W - width - 16));
-    Object.assign(box.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, maxHeight: `${H - top - 16}px` });
+    if (box) ctx.shell.place(box, { sheet: true });
   }
   function sheet({ label, title, sub = '', body = '', options = [], foot = '', back = false }) {
     return `<section class="id-sheet dk-sheet" role="dialog" aria-modal="false" aria-label="${esc(label)}">
-      <header class="id-sheet-head"><h2>${title}</h2>${back ? `<button type="button" class="dk-btn dk-quiet" data-act="back">${icon('arrow-left', 14)} Back</button>` : ''}</header>
+      <header class="id-sheet-head"><h2>${title}</h2>${back ? `<button type="button" class="dk-btn dk-quiet" data-act="back">${icon('back', 14)} Back</button>` : ''}</header>
       ${sub ? `<p class="id-sub">${sub}</p>` : ''}
       ${options.length ? `<div class="id-options" role="group" data-choice-set aria-label="${esc(label)}">${options.map(o => `<button type="button" class="id-option" data-act="${esc(o.act)}" ${o.data ?? ''}>${o.mark ?? ''}<span class="id-option-label">${o.label}</span>${o.note ? `<span class="id-option-note">${o.note}</span>` : ''}${o.kbd ? kbd(o.kbd) : ''}</button>`).join('')}</div>` : ''}
       ${body}
@@ -203,8 +196,13 @@
   // ═══════════════════════════════════ 40 · 41 · 43 · the Profiles page and its sheets ═══════════════════════════════════
   const RESET = () => ({ screen: 'profiles', profile: 'studio', project: 'halden', only: null, expand: null, many: false, grouped: false, single: false, find: '', showAll: false, hidden: new Set(), unavailable: new Set(), locked: new Set(), retired: new Set(), replaced: null, repairFor: null, deleted: null, notice: '', nothing: false, gated: false, resume: false, resumeReceipt: '', sheet: null, pick: null, clear: { data: true, cache: false, history: false }, alsoFiles: false, unlock: false });
 
-  function pageWrap(ctx, m, inner, { back = null, title = '', titleHtml = '' } = {}) {
-    return `<div class="id-page"><div class="id-col">${back ? `<nav class="id-back"><button type="button" class="dk-link" data-act="${esc(back.act)}">${icon('arrow-left', 14)} ${esc(back.label)}</button></nav>` : ''}
+  function pageWrap(ctx, m, inner, { back = null, title = '', titleHtml = '', glyph = 'person' } = {}) {
+    const backNav = back ? `<nav class="id-back"><button type="button" class="dk-link" data-act="${esc(back.act)}">${icon('back', 14)} ${esc(back.label)}</button></nav>` : '';
+    // 40/a sits on the internal-page template (core/API.md "Internal pages"): one 760 px column, one title row with the
+    // page glyph. The runner-up pages (41/a, 43/a) keep their own column, as the build rules ask.
+    if (ctx.view.id === V.binding) return `<div class="dn-page id-tpl"><div class="dn-page-body">${backNav}
+      ${titleHtml || `<header class="dn-page-title">${icon(glyph, 20)}<h1 tabindex="-1">${esc(title)}</h1></header>`}${inner}</div></div>`;
+    return `<div class="id-page"><div class="id-col">${backNav}
       ${titleHtml || `<h1 tabindex="-1">${esc(title)}</h1>`}${inner}</div></div>`;
   }
   const sentence = t => `<p class="id-sentence">${t}</p>`;
@@ -271,7 +269,7 @@
     const signins = ctx.data.signInsByProfile?.[p.id] ?? [];
     const deleteX = m.expand === 'delete' ? deletePreflight(ctx, m, p) : '';
     const inner = `${head}${sentence(scope)}
-      ${row('Spaces', spacesV, `${ctx.interfaceLevel === 'standard' ? btn('project', 'Where Projects browse') : ''}${btn('toggle-spaces', m.expand === 'spaces' ? 'Less' : 'More', { quiet: true, aria: m.expand === 'spaces' ? 'Less about the spaces' : 'More about the spaces' })}`, spacesX)}
+      ${row('Spaces', spacesV, `${ctx.project ? btn('project', 'Where Projects browse') : ''}${btn('toggle-spaces', m.expand === 'spaces' ? 'Less' : 'More', { quiet: true, aria: m.expand === 'spaces' ? 'Less about the spaces' : 'More about the spaces' })}`, spacesX)}
       ${row('Browser frame', `<span data-setting-entry="frame.profile">${esc(fr.text)}</span>`, btn('frame', 'Change', { aria: `Browser frame for ${short(p)}: change` }))}
       ${row('Colour', `${esc(short(p))}’s colour on the frame: ${esc(col.label)} · ${esc(col.source)}`, btn('colour', colOn ? 'Turn off' : 'Turn on', { aria: `Profile colour on the frame: turn ${colOn ? 'off' : 'on'}`, setting: 'profile.colour' }))}
       ${signins.length ? row('Sign-ins', `${signins.map(s => `<span data-heft="content">${esc(s.name)}</span>`).join(', ')} · each is another account on a website; passwords, history and bookmarks stay ${esc(short(p))}’s`, btn('signins', 'Sign-ins')) : ''}
@@ -298,7 +296,7 @@
         <li>${plural(st.glanceArchive, 'Glance archive')} and ${plural(st.linkRules, 'saved link rule')} that point to ${esc(short(p))}</li>
         <li>The note of which space each saved page came from (the page’s Project copy stays)</li>
       </ul>
-      ${projects.length && ctx.interfaceLevel === 'standard' ? sentence(`${projects.map(pr => `<span data-heft="content">${esc(pr.name)}</span>`).join(' and ')} stay${projects.length === 1 ? 's' : ''} and will ask for a Profile next time.`) : ''}
+      ${projects.length && ctx.project ? sentence(`${projects.map(pr => `<span data-heft="content">${esc(pr.name)}</span>`).join(' and ')} stay${projects.length === 1 ? 's' : ''} and will ask for a Profile next time.`) : ''}
       ${sentence(`Downloaded files stay in your Downloads folder.`)}
       ${st.downloads ? `<label class="id-check"><input type="checkbox" data-field="also-files" ${m.alsoFiles ? 'checked' : ''}> Also delete ${esc(short(p))}’s ${plural(st.downloads, 'downloaded file')}</label>` : ''}
       <p class="id-actions">${btn('delete-go', `Delete ${esc(short(p))} and everything listed`, { danger: true })}${btn('collapse', `Keep ${esc(short(p))}`, { primary: true })}</p>
@@ -377,7 +375,8 @@
         if (m.retired.has(s.id)) return spaceLine(ctx, s, { retired: true, note: `${plural(windowsOf(ctx, s), 'window')} closed, ${plural(1, 'link rule')} paused. ${btn('unretire', 'Bring back', { quiet: true, data: `data-space="${esc(s.id)}"` })}` });
         if (unavailable) return spaceLine(ctx, s, { paused: true });
         const isNew = m.replaced?.id === s.id;
-        const acts = isNew ? '' : `${btn('open-space', 'Open window', { data: `data-space="${esc(s.id)}"`, aria: `Open window: ${s.name} · ${short(p)}` })}${more('space-menu', `More for ${s.name}`, `data-space="${esc(s.id)}"`)}`;
+        const verb = tabsOf(ctx, s) ? 'Resume' : 'Open'; // § 4: Resume goes back to where you were; Open a space with nothing to resume
+        const acts = isNew ? '' : `${btn('open-space', verb, { data: `data-space="${esc(s.id)}"`, aria: `${verb} ${short(p)} · ${s.name}` })}${more('space-menu', `More for ${s.name}`, `data-space="${esc(s.id)}"`)}`;
         let note = '';
         if (m.repairFor === s.id && !m.replaced) note = repairForm(ctx, m, s, p);
         if (isNew) note = `New and empty. Open fresh copies of pages from <span data-heft="content">${esc(m.repairSource.name)}</span> here: ${btn('choose-pages', 'Choose pages…', { data: `data-space="${esc(s.id)}"` })} then ${btn('retire', `Retire ${esc(m.repairSource.name)} (${esc(short(byId(ctx.data.profiles, m.repairSource.profile)))})`, { data: `data-space="${esc(m.repairSource.id)}"` })}<br>Saved logins and history never move between Profiles.`;
@@ -392,7 +391,7 @@
       ${sentence(general ? `No space of its own yet. It browses in ${esc(short(byId(ctx.data.profiles, general.profile)))} · General: ordinary browsing, no Project.` : 'Each space is a window of its own. Spaces on the same Profile share that Profile’s saved logins, history and extensions.')}
       ${blocks}
       <p class="id-foot">${linkBtn('add-space', 'Add a space on another Profile…')}</p>`;
-    return pageWrap(ctx, m, inner, { back: { act: 'profiles', label: 'Profiles' }, title: `Where ${pr.name} browses` });
+    return pageWrap(ctx, m, inner, { back: { act: 'profiles', label: 'Profiles' }, title: `Where ${pr.name} browses` }); // the person glyph, as its tab (views.js)
   }
   function repairForm(ctx, m, s, p) {
     const others = ctx.data.profiles.filter(x => x.id !== p.id);
@@ -402,32 +401,55 @@
   }
 
   // 40 no space · 41 resume needs a default: the sheet
-  function noSpaceSheet(ctx, m) {
+  // One Profile picker (kit, OP7): mark · name · email, this window's Profile selected, Esc cancels (no Cancel row).
+  function noSpaceRows(ctx, m) {
     const pr = projectOf(ctx, m.project);
     const retired = m.sheet === 'resume-default' ? spacesOfProject(ctx, pr.id).filter(s => m.retired.has(s.id)) : [];
-    const chosen = m.pick ? profile(ctx, m, m.pick) : null;
-    const options = [
-      ...retired.map(s => ({ act: 'unretire-open', data: `data-space="${esc(s.id)}"`, label: `Bring back <span data-heft="content">${esc(s.name)}</span> · ${esc(short(byId(ctx.data.profiles, s.profile)))}` })),
-      ...ctx.data.profiles.map(p => profileOption(p, 'pick-profile', { note: p.id === ctx.profile.id ? 'this window’s Profile' : '' })),
-      { act: 'no-space', label: 'No space yet', note: `browse in ${esc(short(ctx.profile))} · General` },
+    const general = spacesOf(ctx, ctx.profile.id).find(s => !s.project);
+    return [
+      ...retired.map(s => ({ space: s.id, value: `unretire:${s.id}`, note: `Bring back · ${short(byId(ctx.data.profiles, s.profile))}` })),
+      ...ctx.data.profiles.map(p => ({ profile: p.id, value: `profile:${p.id}`, selected: p.id === ctx.profile.id })),
+      ...(general ? [{ space: general.id, value: 'no-space', note: `No space yet · ordinary browsing in ${short(ctx.profile)}` }] : []),
     ];
-    const title = m.sheet === 'resume-default' ? `<span data-heft="content">${esc(pr.name)}</span> has no space to resume into. Which Profile should it browse with?` : `<span data-heft="content">${esc(pr.name)}</span> has no space yet. Which Profile should it browse with?`;
-    const sub = m.sheet === 'resume-default' ? 'Nothing opens until you choose. Other spaces are not touched.' : 'A Project browses in a space of its own window. The space uses one Profile’s saved logins, history and extensions.';
-    return sheet({ label: `Project · ${pr.name}`, title, sub, options,
-      body: `<p class="id-sentence">The new space will be called “<span data-heft="content">${esc(pr.name)}</span>”. Rename later.</p>`,
-      foot: `${kbd('esc')} nothing changes` });
+  }
+  function noSpaceSheet(ctx, m) {
+    const pr = projectOf(ctx, m.project);
+    const resume = m.sheet === 'resume-default';
+    const title = resume ? `Which Profile should ${pr.name} resume in?` : `Which Profile should ${pr.name} browse with?`;
+    const sub = resume ? 'Its last space was retired. Nothing opens until you choose.' : `It has no space yet. The new space is called “<span data-heft="content">${esc(pr.name)}</span>”; rename it later.`;
+    return `<section class="id-sheet dk-sheet id-pick-sheet" aria-label="${esc(`Project · ${pr.name}`)}">${DuntonKit.picker({ id: 'id-pick', title, rows: noSpaceRows(ctx, m) })}<p class="id-sub">${sub}</p></section>`;
   }
 
   function mountPage(ctx, viewId) {
     let m = RESET();
     const current = () => profile(ctx, m, m.profile);
+    let unbehave = null, lastKey = '';
+    ctx.root.addEventListener('keydown', e => { lastKey = e.key; }, { capture: true, signal: ctx.signal });
     function draw() {
       const r = ctx.root;
-      if (m.sheet) { r.innerHTML = noSpaceSheet(ctx, m); placeSheet(ctx); return; }
+      unbehave?.(); unbehave = null;
+      if (m.sheet) {
+        r.innerHTML = noSpaceSheet(ctx, m); placeSheet(ctx);
+        const rows = noSpaceRows(ctx, m);
+        // pickerBehave closes on Tab too; the sheet only closes on Esc (Tab stays a plain focus move).
+        unbehave = DuntonKit.pickerBehave(r.querySelector('.dk-picker'), rows, { onPick: row => pickRow(row.value), onClose: () => { if (lastKey === 'Escape') closeSheet(); } });
+        return;
+      }
       const screens = { profiles: profilesPage, profile: profilePage, project: projectPage, sites: sitesPage, extensions: extensionsPage, signins: signinsPage, protect: protectPage, history: historyPage };
       r.innerHTML = (screens[m.screen] ?? profilesPage)(ctx, m);
     }
     const redraw = (focusSel = 'h1[tabindex]') => { draw(); focusFirst(ctx, focusSel); };
+    function closeSheet() { m.sheet = null; m.screen = m.screen === 'profiles' && viewId === V.binding ? 'project' : m.screen; redraw(); ctx.announce('Nothing changed.'); }
+    function pickRow(value) {
+      const pr = projectOf(ctx, m.project);
+      if (value === 'no-space') { const g = spacesOf(ctx, ctx.profile.id).find(s => !s.project); m.sheet = null; m.screen = 'project'; redraw(); if (g) ctx.shell.spaces.activate(g.id); return ctx.announce(`Browsing in ${short(ctx.profile)} · General. Nothing was remembered.`); }
+      if (value.startsWith('unretire:')) { const sid = value.slice(9); m.retired.delete(sid); m.sheet = null; m.screen = 'project'; redraw(); return ctx.toast(`${byId(ctx.data.spaces, sid).name} is back`); }
+      const np = byId(ctx.data.profiles, value.slice(8));
+      const id = ctx.shell.spaces.create({ project: pr.id, profile: np.id, name: pr.name }) ?? spacesOfProject(ctx, pr.id).find(s => s.profile === np.id)?.id;
+      m.sheet = null; m.screen = 'project'; m.only = null; redraw();
+      if (id) ctx.shell.spaces.activate(id);
+      return ctx.toast(`${pr.name} now browses in ${short(np)}`, { undo: () => { m.sheet = 'no-space'; redraw(); } });
+    }
     const toProfile = id => { m.profile = id; m.screen = 'profile'; m.expand = null; m.find = ''; redraw(); };
     const announceUnavailable = () => ctx.announce(`${current().name} is not available right now. Its windows are paused.`);
 
@@ -481,7 +503,7 @@
         // 40
         case 'open-space': { const sp = byId(ctx.data.spaces, sid); const res = ctx.shell.spaces.activate(sp.id); if (res && !res.windowChanged) ctx.announce(`${sp.name} is in front.`); return; }
         case 'space-menu': { const sp = byId(ctx.data.spaces, sid);
-          return ctx.openMenu([{ label: 'Open window', act: 'open' }, { label: 'Make this the resume space', act: 'resume', setting: 'project.defaultSpace' }, { label: 'Rename', act: 'rename' }, 'separator', { label: 'Replace with a space on another Profile…', act: 'repair' }, { label: 'Retire this space…', act: 'retire' }], { at: b, label: sp.name, onPick: it => {
+          return ctx.openMenu([{ label: tabsOf(ctx, sp) ? 'Resume' : 'Open', act: 'open' }, { label: 'Make this the resume space', act: 'resume', setting: 'project.defaultSpace' }, { label: 'Rename', act: 'rename' }, 'separator', { label: 'Replace with a space on another Profile…', act: 'repair' }, { label: 'Retire this space…', act: 'retire' }], { at: b, label: sp.name, onPick: it => {
             if (it.act === 'open') return ctx.shell.spaces.activate(sp.id);
             if (it.act === 'resume') return ctx.settings.set('project.defaultSpace', sp.id, { scope: 'project', toast: `${projectOf(ctx, m.project).name} resumes in ${sp.name}` });
             if (it.act === 'repair') { m.repairFor = sp.id; m.retireFor = null; return redraw('.id-options-inline .id-option'); }
@@ -496,16 +518,9 @@
         case 'retire': m.retireFor = sid; return redraw('[data-act="retire-go"]');
         case 'retire-go': { const sp = byId(ctx.data.spaces, sid); m.retired.add(sid); m.retireFor = null; redraw();
           return ctx.toast(`${sp.name} retired · ${plural(windowsOf(ctx, sp), 'window')} closed`, { undo: () => { m.retired.delete(sid); redraw(); } }); }
-        case 'unretire': case 'unretire-open': { m.retired.delete(sid); if (act === 'unretire-open') { m.sheet = null; m.screen = 'project'; } redraw(); return ctx.toast(`${byId(ctx.data.spaces, sid).name} is back`); }
+        case 'unretire': { m.retired.delete(sid); redraw(); return ctx.toast(`${byId(ctx.data.spaces, sid).name} is back`); }
         case 'add-space': m.sheet = 'no-space'; return redraw();
         case 'resume-pick': return ctx.settings.set('project.defaultSpace', b.dataset.value, { scope: 'project', toast: `${projectOf(ctx, m.project).name} opens in ${ctx.settings.labelOf('project.defaultSpace', b.dataset.value)}` });
-        // the sheet
-        case 'pick-profile': { const np = byId(ctx.data.profiles, pid), pr = projectOf(ctx, m.project);
-          const id = ctx.shell.spaces.create({ project: pr.id, profile: np.id, name: pr.name }) ?? spacesOfProject(ctx, pr.id).find(s => s.profile === np.id)?.id;
-          m.sheet = null; m.screen = 'project'; m.only = null; redraw();
-          if (id) ctx.shell.spaces.activate(id);
-          return ctx.toast(`${pr.name} now browses in ${short(np)}`, { undo: () => { m.sheet = 'no-space'; redraw(); } }); }
-        case 'no-space': { const g = spacesOf(ctx, ctx.profile.id).find(s => !s.project); m.sheet = null; m.screen = 'project'; redraw(); if (g) ctx.shell.spaces.activate(g.id); return ctx.announce(`Browsing in ${short(ctx.profile)} · General. Nothing was remembered.`); }
         case 'back': m.sheet = null; return redraw();
       }
     }, { signal: ctx.signal });
@@ -538,7 +553,7 @@
         grouped: () => { m.many = true; m.grouped = true; },
         resume: () => { m.screen = 'project'; m.resume = true; },
         'resume-default': () => { m.sheet = 'resume-default'; m.project = 'talk'; },
-        'other-spaces': () => { m.screen = 'project'; m.resumeReceipt = `Opened <span data-heft="content">Halden onboarding</span> · Studio. <span data-heft="content">Bank review</span> and <span data-heft="content">Halden staging</span> were not touched.`; },
+        'other-spaces': () => { m.screen = 'project'; m.resumeReceipt = `Resumed Studio · <span data-heft="content">KYC flow</span>. <span data-heft="content">Bank review</span> and <span data-heft="content">Staging</span> were not touched.`; },
         'profile-resume': () => { m.screen = 'profile'; m.expand = 'reopen'; },
         nothing: () => { m.screen = 'profile'; m.profile = 'personal'; m.nothing = true; },
         unavailable: () => { m.unavailable.add('halden'); },
@@ -572,7 +587,7 @@
         (STATE[s] ?? STATE[Object.keys(STATE)[0]])();
         if (m.screen === 'profile' && !profile(ctx, m, m.profile)) m.profile = 'studio';
         draw();
-        if (m.sheet) { focusFirst(ctx); ctx.announce(`${projectOf(ctx, m.project).name}: which Profile should it browse with? Nothing opens until you choose.`); return; }
+        if (m.sheet) { ctx.announce(`${projectOf(ctx, m.project).name}: which Profile should it browse with? Nothing opens until you choose.`); return; }
         if (m.expand === 'delete') { focusFirst(ctx, `[data-act="collapse"]`); return; }
         if (m.unavailable.has(m.profile) && m.screen === 'profile') announceUnavailable();
         focusFirst(ctx);
@@ -580,7 +595,7 @@
       update: draw,
       onKey(c) {
         if (c !== 'Escape') return false;
-        if (m.sheet) { m.sheet = null; m.screen = m.screen === 'profiles' && viewId === V.binding ? 'project' : m.screen; redraw(); ctx.announce('Nothing changed.'); return true; }
+        if (m.sheet) { closeSheet(); return true; }
         if (m.expand || m.repairFor || m.retireFor || m.unlock) { m.expand = null; m.repairFor = null; m.retireFor = null; m.unlock = false; redraw(); return true; }
         return false;
       },
@@ -638,14 +653,14 @@
     mount: ctx => mountPage(ctx, V.isolation),
   });
 
-  // The Project button menu: "Resume in <space> · <Profile>" and the way to 40 (integrator answer R-a2: a menu hook from 41).
+  // The Project button menu: "Resume <Profile> · <space>" and the way to 40 (integrator answer R-a2: a menu hook from 41).
   Dunton.frameHook({ view: V.groups, variant: 'a', hook: 'menu', menu: 'project',
     items: info => {
       if (!info.project) return [];
       const sp = info.data.spaces.find(s => s.id === info.project.defaultSpace), p = sp && info.data.profiles.find(x => x.id === sp.profile);
-      return [sp && sp.project ? { label: `Resume in ${sp.name} · ${short(p)}`, act: 'resume' } : { label: 'Choose where this Project browses…', act: 'where' }, { label: 'Where this Project browses', act: 'where' }].filter(Boolean);
+      return [sp && sp.project ? { label: `Resume ${short(p)} · ${sp.name}`, act: 'resume' } : { label: 'Choose where this Project browses…', act: 'where' }, { label: 'Where this Project browses', act: 'where' }].filter(Boolean);
     },
     onPick: (it, info) => { if (it.act === 'resume') info.go(V.groups, { state: 'other-spaces' }); else info.go(V.binding, { state: it.act === 'where' && !info.project?.defaultSpace ? 'no-space' : 'several' }); } });
   Dunton.command({ id: 'fable-identity:profiles', label: 'Profiles', need: ['my Profiles', 'delete a Profile', 'clear data for a Profile', 'which Profile am I in'], run: ctx => ctx.go(V.groups, { state: 'few' }) });
-  Dunton.command({ id: 'fable-identity:where-browses', label: 'Where this Project browses', need: ['which space this Project opens in', 'where this Project browses', 'wrong Profile for this Project'], run: ctx => ctx.go(V.binding, { state: 'several' }) });
+  Dunton.command({ id: 'fable-identity:where-browses', project: true, label: 'Where this Project browses', need: ['which space this Project opens in', 'where this Project browses', 'wrong Profile for this Project'], run: ctx => ctx.go(V.binding, { state: 'several' }) });
 })();

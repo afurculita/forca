@@ -4,8 +4,8 @@
 (() => {
   const { esc, icon, kbd, fav, short } = DuntonKit;
   const STATES = [
-    { id: 'reentry', label: 'Re-entry · Halden, back after 2 h' }, { id: 'first-tab', label: 'First new tab' },
-    { id: 'selected', label: 'Selected · Lisbon (nothing opened)' }, { id: 'general', label: 'General space · no Project' },
+    { id: 'reentry', label: 'Re-entry · KYC flow, back after 2 h' }, { id: 'first-tab', label: 'First new tab' },
+    { id: 'selected', label: 'Selected · House hunt (nothing opened)' }, { id: 'general', label: 'General space · no Project' },
     { id: 'first-run', label: 'First run · no Projects' }, { id: 'created', label: 'Project created' },
     { id: 'runtime-down', label: 'Runtime unavailable' }, { id: 'missing', label: 'Project missing' }, { id: 'archived', label: 'Project archived' },
   ];
@@ -53,7 +53,7 @@
     return `<section class="hm-since" aria-labelledby="hm-since-h"><h2 id="hm-since-h" data-text="meta">Since you left · ${esc(p.last)}</h2><ul>${rows.map(c => `<li ${c.ai ? `data-ai-feature="${c.ai}"` : ''}><div><div class="hm-t">${esc(c.t)}</div><div data-text="meta">${esc(c.d)}</div></div>${c.act ? `<button type="button" class="dk-btn" data-act="${c.go}">${esc(c.act)}</button>` : ''}</li>`).join('')}</ul></section>`;
   }
   function facts(ctx, p) {
-    if (ctx.interfaceLevel === 'minimal') return '';
+    if (!ctx.project) return '';
     const run = ctx.ai.on('runs') ? ctx.data.runs.find(r => r.project === p.id && r.state === 'result') : null;
     return `<p class="hm-facts" data-text="meta">${run ? `<span data-ai-feature="runs">Last receipt · Run ${esc(run.id)} · ${esc(run.took)} · ${run.sources} sources</span> · ` : ''}${p.counts.sources} sources · ${p.counts.decisions} decisions · <button type="button" class="dk-link" data-act="files">Project files</button></p>`;
   }

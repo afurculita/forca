@@ -10,7 +10,7 @@
     mount(ctx) {
       const hero = m => {
         if (m.state === 'runtime-down') return 'Runtime not answering · browsing works';
-        const runs = ctx.interfaceLevel !== 'minimal' && ctx.ai.on('runs');
+        const runs = !!ctx.project && ctx.ai.on('runs');
         const failed = runs && m.state === 'run-failed';
         const n = (m.decision ? 0 : 1) + (runs && m.proposal === 'open' && !failed ? 1 : 0) + (failed ? 1 : 0);
         const changed = failed ? '1 Run stopped' : runs ? (m.proposal === 'open' ? '1 Run finished' : '1 Run reviewed') : '1 message';

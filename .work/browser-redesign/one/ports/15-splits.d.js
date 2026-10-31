@@ -14,7 +14,7 @@
     { id: 'follow', label: 'Room follows the focused page (opt-in)' },
     { id: 'three', label: 'A third page joins a pane as a tab' },
     { id: 'thread', label: 'Thread beside Onfido' },
-    { id: 'cross', label: 'Lisbon page opens its own Window' },
+    { id: 'cross', label: 'House hunt page opens its own Window' },
     { id: 'closed', label: 'A page left the split, Undo offered' },
     { id: 'restored', label: 'Restored after a restart' },
   ];

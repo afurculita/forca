@@ -7,10 +7,10 @@ Dunton.paths('43-isolation', 'g', {
     keys: ['F6', 'F6', 'F6', { tabTo: 'role=radio[name="Ask — let it use the microphone"]' }, 'ArrowDown'],
     expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo: [{ click: 'role=button[name="Undo"]' }],
   }, {
-    id: 'call-page-site-menu', state: 'permissions', frame: 'any',
+    id: 'call-page-site-menu', state: 'permissions', frame: 'sidebar',
     doing: 'The call page cannot use my microphone', surface: 'frame', entry: 'Site settings for figma.com',
     path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemradio[name="Allow"]' }],
-    keys: ['Control+L', 'Shift+Tab', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'],
+    keys: ['Control+L', { tabTo: 'role=button[name="Site settings for figma.com"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'],
     expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo: [{ click: 'role=button[name="Undo"]' }],
   }],
   'protect.relockOnSwitch': [{
