@@ -98,6 +98,7 @@ Two strategic notes have unapplied decisions, and one proposal is in review:
 - [`03-native-content-blocking/`](03-native-content-blocking/) — native content-blocking evidence
 - [`04-internal-app-platform/`](04-internal-app-platform/) — internal-app hosting, development-loop, trust-boundary, and future signed-plugin evidence; proposal in [RFC-0015](../rfcs/RFC-0015-dunton-internal-app-platform.md)
 - [`05-widevine-cdm-spike/`](05-widevine-cdm-spike/) — in progress: can DRM playback work on the Helium base without a Widevine licence (option D); desk legs found the release packaging omits the CDM-hosting Plugin helper entirely; feeds open work item 5
+- [`06-password-managers/`](06-password-managers/findings.md) — awaiting decision: password managers as first-class providers (Fable + Astra, merged); recommends a staged browser-owned provider seam proved with KeePassXC, no bundled vault, `credential.use` kept off for passwords; 8 founder decisions (D-1..D-8)
 - [`SOURCES.md`](SOURCES.md) — source registry
 - [`REVALIDATION.md`](REVALIDATION.md) — claims requiring freshness checks
 - [`PRODUCT_MATRIX.md`](PRODUCT_MATRIX.md) — product comparison matrix
