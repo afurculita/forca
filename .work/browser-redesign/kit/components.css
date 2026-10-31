@@ -47,13 +47,15 @@
 .dk-iconbtn[disabled] { opacity: 0.4; cursor: default; }
 /* The pair, macOS order left → right: destructive (apart) · secondary (text) · primary (default, rightmost). */
 .dk-btn-pair { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-.dk-btn-pair .dk-destructive { margin-right: auto; }
+.dk-btn-pair .dk-destructive:not(:last-child) { margin-right: auto; }
+.dn-page .dk-btn-pair { justify-content: flex-start; }
 .dk-dialog .dk-btn-pair, .dk-popover .dk-btn-pair { margin-top: 16px; }
 .dk-btn-pair .dk-btn:not(.dk-primary):not(.dk-destructive) { border-color: transparent; background: transparent; }
 .dk-btn-pair .dk-btn:not(.dk-primary):not(.dk-destructive):hover { background: var(--muted); }
-/* One close: ✕ at the surface's top right; the Glance header shows the word too. */
+/* One close: ✕ at the surface's top right, icon only, on every surface that has one (panel, drawer, popover, Glance bar, Reader mode). */
 .dk-close { margin-left: auto; }
-.dk-close-word { padding-left: 6px; }
+/* Native controls' "on" state is the one accent, like the switch and the checked row: never black. */
+input[type='checkbox'], input[type='radio'], progress, meter { accent-color: var(--primary); }
 /* Links are ink; a chrome action is a quiet button, not a link. Underline on hover and focus; .dk-jump (to another page) at rest. */
 .dk-link { border: 0; padding: 0; background: none; color: var(--foreground); font: inherit; text-decoration: none; cursor: pointer; }
 .dk-link:hover, .dk-link:focus-visible, .dk-link.dk-jump { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--border-strong); }
@@ -90,6 +92,7 @@
 .dk-dialog { width: 100%; padding: 24px; border: 1px solid var(--border); border-radius: var(--dn-r-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); }
 .dk-dialog .dk-head { margin-bottom: 8px; }
 .dk-popover { position: relative; padding: 16px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); }
+.dk-popover:focus-visible { outline: none; } /* a popover takes focus quietly when it opens; Tab reaches its first control, which then shows the ring */
 .dk-popover .dk-popover-head { display: flex; align-items: center; gap: 8px; min-height: 28px; margin-bottom: 8px; }
 .dk-popover .dk-popover-head .dk-close { margin: -6px -8px -6px auto; }
 /* Under its sidebar row (D4): the view sets --row-x/-y/-w/-h to the anchor row's window-relative rect. */
@@ -102,7 +105,8 @@
 .dk-band { display: flex; align-items: center; gap: 16px; min-height: 40px; padding: 6px 8px 6px 16px; border-radius: var(--dn-r-card) var(--dn-r-card) 0 0; background: var(--secondary); color: var(--foreground); font: 400 var(--dn-text-body)/1.35 var(--dn-font-ui); }
 .dk-band .dk-band-text { flex: 1; min-width: 0; }
 .dk-band .dk-btn-pair { flex: none; gap: 4px; }
-.dk-glance-head { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 4px 8px 4px 4px; color: var(--foreground); font: 400 var(--dn-text-body)/1.2 var(--dn-font-ui); }
+.dk-glance-head { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 4px 6px 4px 12px; color: var(--foreground); font: 400 var(--dn-text-body)/1.2 var(--dn-font-ui); }
+.dk-glance-head .dk-close { flex: none; margin-left: 0; }
 .dk-glance-head .dk-glance-site { display: inline-flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
 .dk-glance-head .dk-glance-domain { font-weight: 600; }
 .dk-glance-head .dk-glance-title { overflow: hidden; text-overflow: ellipsis; color: var(--muted-foreground); }
@@ -113,8 +117,9 @@
 .dk-note .dk-note-text, .dk-receipt .dk-receipt-text { flex: 1 1 200px; min-width: 0; }
 .dk-note .dk-note-acts { display: inline-flex; gap: 4px; flex: none; margin-left: auto; }
 .dk-receipt .dk-btn:first-of-type { margin-left: auto; }
-.dk-toast { display: inline-flex; align-items: center; gap: 12px; max-width: 560px; padding: 9px 8px 9px 16px; border-radius: var(--dn-r-control); background: var(--foreground); color: var(--background); box-shadow: var(--shadow-lg); font: 500 var(--dn-text-body)/1.3 var(--dn-font-ui); }
-.dk-toast .dk-btn { height: 26px; border-color: transparent; background: transparent; color: inherit; font-weight: 600; }
+.dk-toast { display: inline-flex; align-items: center; gap: 12px; max-width: min(560px, calc(100% - 32px)); padding: 9px 8px 9px 16px; border-radius: var(--dn-r-control); background: var(--foreground); color: var(--background); box-shadow: var(--shadow-lg); font: 500 var(--dn-text-body)/1.3 var(--dn-font-ui); }
+.dk-toast > span { min-width: 0; }
+.dk-toast .dk-btn { flex: none; height: 26px; border-color: transparent; background: transparent; color: inherit; font-weight: 600; }
 .dk-toast .dk-btn:hover { background: hsl(0 0% 100% / 0.12); }
 
 /* Picker: mark · name · email; the selected row is the one tint, no outline. */

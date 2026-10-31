@@ -24,11 +24,13 @@
 //   .dk-destructive = dark red filled. Pink appears on nothing but .dk-primary.
 //   buttons({ primary, secondary, destructive })  → <div class="dk-btn-pair" data-choice-set>, in the macOS order
 //     (Apple HIG: the default action is rightmost): destructive · secondary · primary, left → right. The destructive
-//     button sits apart, left of the secondary. Each: { label, act, attr?, setting?, disabled? }. Esc does what
-//     `secondary` does. Inside the pair the secondary is text; `extra: [...]` adds quiet buttons at the far left.
-//   closeButton(label, { word })  → ✕ icon button, aria-label "Close <label>", data-act="close"; { word: true } shows
-//     the word "Close" beside the ✕ (the Glance header). Dialogs have no ✕ (Esc + secondary); panels, popovers and
-//     Glance headers have one.
+//     button sits apart, left of the secondary. With no primary the destructive action is the main one and goes
+//     rightmost (Cancel · Delete). Each: { label, act, attr?, setting?, disabled? }. Esc does what `secondary` does.
+//     Inside the pair the secondary is text; `extra: [...]` adds quiet buttons at the far left. On a page the pair sits
+//     left under its content (.dn-page); in a dialog, popover or band it sits right.
+//   closeButton(label, { act })  → ✕ icon button, aria-label "Close <label>", data-act="close" (or `act`). One close
+//     everywhere: the ✕ sits at the surface's top right (a panel, a drawer, a popover with `close`, the Glance bar,
+//     Reader mode). Dialogs have no ✕ (Esc + secondary).
 //   Links: .dk-link is ink, underlined on hover and focus only; a chrome action is a quiet .dk-btn, not a link.
 //     A jump to another page adds .dk-jump (underlined at rest). Never a pink link.
 //
@@ -46,9 +48,11 @@
 //                                                .dk-primary and one text button at most. The card never moves
 //                                                (frame placement: REQUESTS R-ux2-p2-1).
 //   glanceHead({ space, domain, title?, promote?, closeLabel? })  one bar for window and inline Glances:
-//                                                ✕ Close · domain · Profile · space · "Open as tab ⌄". data-act =
-//                                                close / promote (aria-haspopup when promote.menu) ; `title` is the
-//                                                page title shown after the domain when there is room.
+//                                                domain · title · Profile · space · "Open as tab ⌄" · ✕ (top right,
+//                                                like every other close). data-act = close / promote (aria-haspopup
+//                                                when promote.menu); `title` is the page title shown after the domain
+//                                                when there is room. A view that adds its own chevron inserts it
+//                                                before the ✕ (`.dk-close`).
 //   toast(text, { undo, action })                "did X · Undo", the bottom pill. Views call ctx.shell.toast; the frame
 //                                                places and times it. Every plain receipt is this (FD5).
 //   note(text, buttons)                          a question row in place ("Closing loses it." · Keep open · Close anyway).
@@ -71,7 +75,12 @@
 //                                                setting, value) for that button: REQUESTS R-ux2-p2-3.
 //   lease(l)                                     the Run banner: one tint inside the card, no hatching. The hatch is
 //                                                the tab glyph, icon('hatch'). Shown once, by the frame.
-//   icon, mark, plate, kbd, fav, tab, menu, menuBehave, space, profileOf, short, esc: unchanged.
+//   icon(name)                                   the line set below; `DuntonKit.icons` lists the names. Internal pages:
+//                                                puzzle (Extensions), clock (History), star (Bookmarks), cog (Settings),
+//                                                download (Downloads), folder (Project files).
+//   fav(site)                                    a site's favicon stand-in: a letter tile in its colour. An AI provider
+//                                                (claude, chatgpt) shows its own mark instead, never a letter.
+//   mark, plate, kbd, tab, menu, menuBehave, space, profileOf, short, esc: unchanged.
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -97,7 +106,9 @@
     hatch: 'M4 5h16v14H4zM4 13l8-8M4 19l14-14M10 19l10-10M16 19l4-4', // a Run can reach this tab (the one hatch glyph)
     shield: 'M12 3l8 3v5.5c0 4.6-3.4 8.3-8 9.5-4.6-1.2-8-4.9-8-9.5V6z', branch: 'M6 4v10a4 4 0 0 0 4 4h8M18 14l-3 4 3 4M6 4a1 1 0 1 0 0-.01',
     list: 'M5 7h.01M5 12h.01M5 17h.01M9 7h10M9 12h10M9 17h10', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+    folder: 'M3 6h6l2 2h10v11H3z', // Project files (26-vault, R-ux2-P1-4)
   };
+  PATHS.cog = PATHS.gear; // Settings, by the name the internal-page template uses (R-ux2-P6-4)
   const icon = (name, size = 16, label) =>
     `<svg class="dk-icon" width="${size}" height="${size}" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><path d="${PATHS[name] ?? PATHS.info}"/></svg>`;
 
@@ -128,7 +139,13 @@
   }
 
   const kbd = keys => `<kbd class="dk-kbd">${esc(keys)}</kbd>`;
-  const fav = key => (window.Proto?.fav ? Proto.fav(key) : `<span class="dn-fav" style="background:${DuntonData.sites[key]?.color ?? '#8a8172'}" aria-hidden="true">${esc(DuntonData.sites[key]?.letter ?? '?')}</span>`);
+  // An AI provider shows its own mark in its own colour, never a letter tile: ChatGPT's "G" read as Google (OA13, R-ux2-P5-4).
+  const PROVIDER_MARKS = {
+    claude: '<path d="M10 2.5v15M2.5 10h15M4.7 4.7l10.6 10.6M15.3 4.7L4.7 15.3" stroke-width="2.2" stroke-linecap="round"/>',
+    chatgpt: '<g fill="none" stroke-width="1.6"><ellipse cx="10" cy="10" rx="7.5" ry="3.4"/><ellipse cx="10" cy="10" rx="7.5" ry="3.4" transform="rotate(60 10 10)"/><ellipse cx="10" cy="10" rx="7.5" ry="3.4" transform="rotate(120 10 10)"/></g>',
+  };
+  const providerMark = key => `<span class="dn-fav dk-provider-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" stroke="${DuntonData.sites[key].color}">${PROVIDER_MARKS[key]}</svg></span>`;
+  const fav = key => (PROVIDER_MARKS[key] && DuntonData.sites[key] ? providerMark(key) : window.Proto?.fav ? Proto.fav(key) : `<span class="dn-fav" style="background:${DuntonData.sites[key]?.color ?? '#8a8172'}" aria-hidden="true">${esc(DuntonData.sites[key]?.letter ?? '?')}</span>`);
   const uid = (() => { let n = 0; return p => `${p}-${++n}`; })();
 
   // A tab may carry a glyph (instead of the favicon), a trailing phrase, a tooltip, and streaming (a loading ring while a
@@ -174,11 +191,12 @@
   const attrs = b => `${b.act ? ` data-act="${esc(b.act)}"` : ''}${b.setting ? ` data-setting="${esc(b.setting)}"` : ''}${b.disabled ? ' disabled' : ''}${b.attr ? ` ${b.attr}` : ''}`;
   const btn = (b, cls) => (b ? `<button type="button" class="dk-btn${cls ? ` ${cls}` : ''}"${attrs(b)}>${esc(b.label)}</button>` : '');
   // macOS order, left → right: destructive (dark red, apart) · secondary (text) · primary (pink filled, rightmost). `extra` quiet buttons go first.
+  // No primary: the destructive action is the main one, so it takes the rightmost place (Cancel · Delete).
   const buttons = ({ primary, secondary, destructive, extra = [] } = {}) =>
-    `<div class="dk-btn-pair" data-choice-set>${extra.map(b => btn(b, 'dk-quiet')).join('')}${btn(destructive, 'dk-destructive')}${btn(secondary, 'dk-quiet')}${btn(primary, 'dk-primary')}</div>`;
+    `<div class="dk-btn-pair" data-choice-set>${extra.map(b => btn(b, 'dk-quiet')).join('')}${primary ? btn(destructive, 'dk-destructive') + btn(secondary, 'dk-quiet') : btn(secondary, 'dk-quiet') + btn(destructive, 'dk-destructive')}${btn(primary, 'dk-primary')}</div>`;
   const pair = b => (typeof b === 'string' ? b : b ? buttons(b) : '');
-  const closeButton = (label, { word = false, act = 'close' } = {}) =>
-    `<button type="button" class="${word ? 'dk-btn dk-quiet dk-close-word' : 'dk-iconbtn dk-close'}" data-act="${esc(act)}" aria-label="Close ${esc(label)}">${icon('close', 16)}${word ? 'Close' : ''}</button>`;
+  const closeButton = (label, { act = 'close' } = {}) =>
+    `<button type="button" class="dk-iconbtn dk-close" data-act="${esc(act)}" aria-label="Close ${esc(label)}">${icon('close', 16)}</button>`;
   const head = (id, title, tag = 'h2') => `<${tag} class="dk-head" id="${esc(id)}">${esc(title)}</${tag}>`;
 
   // ── Surfaces ──
@@ -197,7 +215,7 @@
   const band = ({ text, buttons: b } = {}) => `<div class="dk-band" role="status"><span class="dk-band-text">${esc(text)}</span>${pair(b)}</div>`;
   function glanceHead({ space: spaceId, domain, title, promote = { label: 'Open as tab' }, closeLabel = 'Glance' } = {}) {
     const open = promote ? `<button type="button" class="dk-btn" data-act="${esc(promote.act ?? 'promote')}"${promote.menu ? ' aria-haspopup="menu"' : ''}>${esc(promote.label ?? 'Open as tab')}${promote.menu ? icon('chevron', 14) : ''}</button>` : '';
-    return `<div class="dk-glance-head">${closeButton(closeLabel, { word: true })}<span class="dk-glance-site"><span class="dk-glance-domain" data-heft="content">${esc(domain)}</span>${title ? `<span class="dk-glance-title" data-heft="content">${esc(title)}</span>` : ''}</span>${plate(spaceId)}${open}</div>`;
+    return `<div class="dk-glance-head"><span class="dk-glance-site"><span class="dk-glance-domain" data-heft="content">${esc(domain)}</span>${title ? `<span class="dk-glance-title" data-heft="content">${esc(title)}</span>` : ''}</span>${plate(spaceId)}${open}${closeButton(closeLabel)}</div>`;
   }
   const toast = (text, { undo = false, action = null } = {}) => `<div class="dk-toast" data-heft="transient"><span>${esc(text)}</span>${action ? `<button type="button" class="dk-btn" data-toast-action>${esc(action)}</button>` : ''}${undo ? '<button type="button" class="dk-btn" data-undo>Undo</button>' : ''}</div>`;
   const note = (text, actions = []) => `<div class="dk-note" role="group"><span class="dk-note-text">${esc(text)}</span>${actions.length ? `<span class="dk-note-acts">${[...actions].sort((a, b) => (a.primary ? 1 : 0) - (b.primary ? 1 : 0)).map(a => `<button type="button" class="dk-btn ${a.primary ? 'dk-primary' : 'dk-quiet'}" ${a.attr ?? ''}${a.act ? ` data-act="${esc(a.act)}"` : ''}>${esc(a.label)}</button>`).join('')}</span>` : ''}</div>`;

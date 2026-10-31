@@ -17,7 +17,7 @@
   D.projects.push({ id: 'q1-hiring', name: 'Q1 hiring', attention: 'quiet', why: 'No space yet', last: 'yesterday', glyph: 'person',
     objective: 'Hire two product designers by March.', counts: { sources: 3, decisions: 0, threads: 0, views: 0 } });
   D.spaces.push({ id: 'studio-halden-review', name: 'Bank review', profile: 'studio', project: 'halden' });
-  D.spaces.push({ id: 'halden-staging', name: 'Halden staging', profile: 'halden', project: 'halden' });
+  D.spaces.push({ id: 'halden-staging', name: 'Staging', profile: 'halden', project: 'halden' });
   D.views['studio-halden-review'] = [
     { site: 'figma', title: 'Onboarding v3 · Review notes', url: 'figma.com/design/k2Pq/Onboarding-v3?node-id=140' },
     { site: 'drive', title: 'Halden bank review checklist.pdf', url: 'drive.google.com/file/d/1Bk…/view' },
@@ -32,8 +32,10 @@
   D.loads.one['studio-halden-review'] = D.views['studio-halden-review'].slice(0, 1);
   D.loads.one['halden-staging'] = D.views['halden-staging'].slice(0, 1);
 
+  // No two Profiles share a tile (colour · shape · texture, OP14): Northwind Freight is chart-4, not Studio's chart-1 square
+  // with lines (R-ux2-P4-10). Five chart colours serve 15 Profiles, so a colour repeats only with another shape and texture.
   D.manyProfiles = [
-    { id: 'c-northwind', name: 'Northwind Freight', account: 'ilinca@northwind.example', mark: 'N', tint: 'chart-1', shape: 'square', texture: 'lines', group: 'Clients', pinned: true },
+    { id: 'c-northwind', name: 'Northwind Freight', account: 'ilinca@northwind.example', mark: 'N', tint: 'chart-4', shape: 'square', texture: 'lines', group: 'Clients', pinned: true },
     { id: 'c-arcadia', name: 'Arcadia Health', account: 'i.radu@arcadia.example', mark: 'A', tint: 'chart-3', shape: 'shield', texture: 'ring', group: 'Clients' },
     { id: 'c-fabrica', name: 'Fabrica Textile Cooperative of Northern Portugal (design contract)', account: 'ilinca@fabrica.example', mark: 'F', tint: 'chart-4', shape: 'hexagon', texture: 'dots', group: 'Clients' },
     { id: 'c-kestrel', name: 'Kestrel Energy', account: 'ilinca@kestrel.example', mark: 'K', tint: 'chart-2', shape: 'circle', texture: 'lines', group: 'Clients' },
@@ -152,7 +154,7 @@
     broken: '!old',
   };
   // A file a Run downloaded, and a dangerous file Dunton blocked (REQUESTS R-browser-basics-d-1).
-  D.downloads.push({ name: 'persona-onfido-price-table.csv', size: '14 KB', when: '13:47', project: 'halden', run: 'r-412', origin: 'withpersona.com', status: 'complete' },
+  D.downloads.push({ name: 'persona-onfido-price-table.csv', size: '14 KB', when: '15:13', project: 'halden', run: 'r-412', origin: 'withpersona.com', status: 'complete' },
     { name: 'invoice-viewer.dmg', size: '31 MB', when: '11:20', project: null, origin: 'invoices-secure-view.net', status: 'dangerous', reason: 'This file can harm your Mac' });
   D.downloads.push({ name: 'brr-talk-slides.key', size: '48 MB', when: '14:31', project: 'talk', failed: true, reason: 'Network error at 61 %', origin: 'drive.google.com', status: 'failed' });
   D.extensions = [
@@ -194,7 +196,7 @@
     { from: 'an outside agent', what: 'asked to read the page in your active tab', at: '11:47', count: 1 },
   ];
   D.aiFeatureWhere = {
-    threads: 'Threads appear in the tab strip next to your pages, and in each Project under Threads.',
+    threads: 'Threads appear in your tab list next to your pages, and in each Project under Threads.',
     lens: 'The page lens opens from the address bar and reads only the page you are on.',
     sweep: 'The sweep appears in the Home view and offers to tidy tabs you have not used for a week.',
     provider: 'The provider is chosen once in Settings under Providers, and you can change it for each Project.',
@@ -380,20 +382,29 @@
   D.receipts = [
     { id: 'rc-1', at: '15:05', actor: 'Run r-412', outcome: 'done', what: 'Filled the quote form on Pricing · Persona', validators: ['Form had no password field', 'Access was still active'] },
     { id: 'rc-2', at: '14:02', actor: 'Claude Code', outcome: 'refused', what: 'Asked to use your Studio tabs', validators: ['No access had been given'] },
-    { id: 'rc-3', at: '13:47', actor: 'Run r-412', outcome: 'done', what: 'Saved 3 findings and 1 proposal to Halden onboarding redesign', validators: ['Every finding has a source'] },
-    { id: 'rc-4', at: '13:50', actor: 'Notion · Halden wiki', outcome: 'done', what: 'Sent one finding to the wiki', validators: ['Page exists', 'Content matches'] },
+    { id: 'rc-3', at: '15:16', actor: 'Run r-412', outcome: 'done', what: 'Saved 3 findings and 1 proposal to Onboarding redesign', validators: ['Every finding has a source'] },
+    { id: 'rc-4', at: '15:18', actor: 'Notion · Halden wiki', outcome: 'done', what: 'Sent one finding to the wiki', validators: ['Page exists', 'Content matches'] },
     { id: 'rc-5', at: '23 Oct · 09:40', actor: 'Notion · Halden wiki', outcome: 'failed', what: 'Could not send Halden brand voice', validators: ['Page was moved'] },
   ];
 
   // ── 8. Runs and access ──
   D.executor = { id: 'local-worker', name: 'Local worker', mode: 'Ask' };
+  // A Project's Working Set (14): pages saved to it, beyond the tabs open now. These three are saved to Onboarding
+  // redesign but closed in the day-one sidebar, so the Working Set page has something to open (the month-three load has
+  // them open, and the page then lists only what is still closed).
+  D.workingSet = { halden: [
+    { site: 'drive', title: 'Halden onboarding research synthesis · September interviews.pdf', url: 'drive.google.com/file/d/1Rs…/view' },
+    { site: 'figma', title: 'Onboarding v3 · Prototype · Happy path for a new customer', url: 'figma.com/proto/k2Pq/Onboarding-v3' },
+    { site: 'persona', title: 'Persona · Pricing calculator for monthly volumes', url: 'withpersona.com/pricing/calculator' },
+  ] };
+  // Each past grant carries its Run's task, so 52/a titles the row by what the Run did; the code shows only in the meta (R-ux2-P5-3).
   D.pastGrants = [
-    { id: 'pg-1', run: 'r-409', profile: 'studio', space: 'studio-halden', scope: 'Read pages', tabs: ['Pricing · Persona'], from: 'Mon 26 Oct · 10:05', until: 'Mon 26 Oct · 10:35', ended: 'expired' },
-    { id: 'pg-2', run: 'r-407', profile: 'studio', space: 'studio-runtime', scope: 'Read pages', tabs: ['Spawning · Tokio tutorial', 'Thread-per-core, measured'], from: 'Sun 25 Oct · 16:00', until: 'Sun 25 Oct · 16:30', ended: 'ended by you' },
-    { id: 'pg-3', run: 'r-403', profile: 'personal', space: 'personal-lisbon', scope: 'Read pages', tabs: ['T2 apartment in Arroios · €1,450/month'], from: 'Sat 24 Oct · 09:10', until: 'Sat 24 Oct · 09:40', ended: 'expired' },
-    { id: 'pg-4', run: 'r-401', profile: 'studio', space: 'studio-halden', scope: 'Read pages, fill forms and send them', tabs: ['Document verification · Onfido'], from: 'Fri 23 Oct · 14:20', until: 'Fri 23 Oct · 14:50', ended: 'denied' },
-    { id: 'pg-5', run: 'r-398', profile: 'personal', space: 'personal-lisbon', scope: 'Read pages and fill forms', tabs: ['Book a NIF appointment · e-balcão'], from: 'Thu 22 Oct · 18:00', until: 'Thu 22 Oct · 18:30', ended: 'ended by you' },
-    { id: 'pg-6', run: 'r-395', profile: 'studio', space: 'studio-halden', scope: 'Read pages', tabs: ['Onboarding v3 · Flows'], from: 'Wed 21 Oct · 11:00', until: 'Wed 21 Oct · 11:30', ended: 'expired' },
+    { id: 'pg-1', run: 'r-409', task: 'Check Persona’s pricing page', profile: 'studio', space: 'studio-halden', scope: 'Read pages', tabs: ['Pricing · Persona'], from: 'Mon 26 Oct · 10:05', until: 'Mon 26 Oct · 10:35', ended: 'expired' },
+    { id: 'pg-2', run: 'r-407', task: 'Compare Tokio’s spawning with thread-per-core', profile: 'studio', space: 'studio-runtime', scope: 'Read pages', tabs: ['Spawning · Tokio tutorial', 'Thread-per-core, measured'], from: 'Sun 25 Oct · 16:00', until: 'Sun 25 Oct · 16:30', ended: 'ended by you' },
+    { id: 'pg-3', run: 'r-403', task: 'Check the Arroios apartment listing', profile: 'personal', space: 'personal-lisbon', scope: 'Read pages', tabs: ['T2 apartment in Arroios · €1,450/month'], from: 'Sat 24 Oct · 09:10', until: 'Sat 24 Oct · 09:40', ended: 'expired' },
+    { id: 'pg-4', run: 'r-401', task: 'Send Onfido’s demo request form', profile: 'studio', space: 'studio-halden', scope: 'Read pages, fill forms and send them', tabs: ['Document verification · Onfido'], from: 'Fri 23 Oct · 14:20', until: 'Fri 23 Oct · 14:50', ended: 'denied' },
+    { id: 'pg-5', run: 'r-398', task: 'Fill in the NIF appointment form', profile: 'personal', space: 'personal-lisbon', scope: 'Read pages and fill forms', tabs: ['Book a NIF appointment · e-balcão'], from: 'Thu 22 Oct · 18:00', until: 'Thu 22 Oct · 18:30', ended: 'ended by you' },
+    { id: 'pg-6', run: 'r-395', task: 'Read the Onboarding v3 flows', profile: 'studio', space: 'studio-halden', scope: 'Read pages', tabs: ['Onboarding v3 · Flows'], from: 'Wed 21 Oct · 11:00', until: 'Wed 21 Oct · 11:30', ended: 'expired' },
   ];
   // Times start at the grant (accessExamples, 15:05): a Run never acts before it is allowed (R-fix-runs-leases-1, S5).
   D.actionLog = { 'r-412': [

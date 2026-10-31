@@ -8,6 +8,11 @@
 //   space   'studio-runtime'   'Async runtime'              → 'Sync engine'   (Project 'Async runtime evaluation' stays)
 //   space   'personal-lisbon'  'Lisbon move'                → 'Lisbon'        (Project 'Moving to Lisbon' stays)
 //   space   'halden-sso'       'Halden SSO'                 → 'Compliance'    (the Sign-in 'Halden SSO' stays: a space is not a login)
+// UX build 3 (review/ux3/fable-afternoon.md FA2): no two of Profile, space and Project share a word. The Profile
+// 'Halden (client)' keeps the client's name, so the spaces drop it, and the Lisbon space drops the Project's word:
+//   space   'studio-halden'    'Halden'                     → 'KYC flow'
+//   space   'halden-staging'   'Halden staging'             → 'Staging'       (kit/data-clusters.js)
+//   space   'personal-lisbon'  'Lisbon'                     → 'House hunt'    (Project 'Moving to Lisbon' stays)
 // In your own files, replace the old string with the new one in selectors, copy and .paths.js; captions follow § 4,
 // Profile first: "Studio · Halden". Web content that names the client's project ("Halden onboarding phase 2.pdf") is
 // a page title, not a fixture name, and stays.
@@ -30,10 +35,10 @@ window.DN = {
   // shares all of its browser state. A Project space has a Project; a General space does not.
   spaces: [
     { id: 'studio-general', name: 'General', profile: 'studio', project: null },
-    { id: 'studio-halden', name: 'Halden', profile: 'studio', project: 'halden' },
+    { id: 'studio-halden', name: 'KYC flow', profile: 'studio', project: 'halden' },
     { id: 'studio-runtime', name: 'Sync engine', profile: 'studio', project: 'runtime' },
     { id: 'personal-general', name: 'General', profile: 'personal', project: null },
-    { id: 'personal-lisbon', name: 'Lisbon', profile: 'personal', project: 'lisbon' },
+    { id: 'personal-lisbon', name: 'House hunt', profile: 'personal', project: 'lisbon' },
     { id: 'halden-sso', name: 'Compliance', profile: 'halden', project: null },
   ],
 
@@ -47,6 +52,8 @@ window.DN = {
     { id: 'pricing', name: 'Q4 pricing page', attention: 'quiet', why: 'Nothing new since 6 Oct', last: '3 weeks ago', defaultSpace: 'studio-general', counts: { sources: 6, decisions: 3, threads: 0, views: 2 } },
     { id: 'taxes', name: '2026 taxes', attention: 'quiet', why: 'Nothing new since 14 Sep', last: '14 Sep', defaultSpace: 'personal-general', counts: { sources: 12, decisions: 0, threads: 0, views: 1 } },
   ],
+  // "Make this a Project…" (ux4): the name the prototype gives the Project made from a space with none (by space id).
+  madeProjects: { 'studio-general': 'Passkey rollout', 'personal-general': 'Neighbourhood guide', 'halden-sso': 'Liveness checks' },
 
   sites: {
     figma: { name: 'Figma', color: '#1e1e1e', letter: 'F' },
@@ -178,13 +185,14 @@ window.DN = {
   // The fixture clock: every view reads time from here, never from Date.now().
   DN.clock = { iso: '2026-10-27T15:20:00', label: DN.now, zone: 'Europe/Lisbon' };
   DN.events = [
-    { at: '13:20', project: 'halden', what: 'You left Halden' },
-    { at: '13:41', project: 'halden', what: 'Run r-412 started: Compare Persona and Onfido pricing' },
-    { at: '13:47', project: 'halden', what: 'Run r-412 finished with 3 findings and 1 proposal' },
+    // Run r-412's times agree with its action log, 15:05–15:12, grant until 15:35 (R-ux3-F1-1). In time order.
+    { at: '13:20', project: 'halden', what: 'You left KYC flow' },
     { at: '14:58', project: 'halden', what: 'Andrei P. wrote in #halden-squad: vendor decision needed by Friday' },
     { at: '15:02', project: 'runtime', what: 'Run r-415 read 3 of 5 sources' },
+    { at: '15:04', project: 'halden', what: 'Run r-412 started: Compare Persona and Onfido pricing' },
+    { at: '15:13', project: 'halden', what: 'Run r-412 finished with 3 findings and 1 proposal' },
   ];
-  // An active lease: Run r-412 may read and fill two tabs in the Halden space.
+  // An active lease: Run r-412 may read and fill two tabs in the KYC flow space.
   DN.lease = { id: 'l-77', run: 'r-412', project: 'halden', space: 'studio-halden', scope: 'Read pages and fill forms',
     tabs: ['Pricing · Persona', 'Document verification · Onfido'], granted: '15:05', expires: '15:35', left: '15 min' };
 
