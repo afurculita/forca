@@ -6,9 +6,9 @@
 15-splits/d: checks=240 problems=0
 17-workbench/e: checks=312 problems=0
 01-default-browser/g: checks=312 problems=0
-00-first-run/a: checks=120 problems=0
+00-first-run/a: checks=96 problems=0
 42-profile-import/a: checks=216 problems=0
-08-shape/d: checks=240 problems=0
+08-shape/d: checks=168 problems=0
 70-lens/g: checks=432 problems=0
 05-extensions/a: checks=168 problems=0
 60-history/a: checks=168 problems=0
@@ -44,5 +44,5 @@
 19-provider-binding/a: checks=216 problems=0
 06-threads/d: checks=216 problems=0
 16-knowledge/d: checks=288 problems=0
-verify: 10944 checks, 0 problems
+verify: 10848 checks, 0 problems
 Every module has a current Heft row for all its checkpoints (46 variants).

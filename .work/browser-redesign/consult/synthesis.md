@@ -501,3 +501,15 @@ arrive at their moment of need, which is also where Reach scores them.
 Sidebar is the default layout. Sidebar top: Project name over "Profile · space". The address field asks AI and starts a
 Run (after "Start run") when AI is on. The sidebar resizes (200–360 px) and hides (⌃⌘S). One panel rule: notices under
 their sidebar row, palettes and sheets centred over the page. No rulers or plain divider lines; the page is a raised card.
+
+## Founder decisions, 2026-10-31 (after blind verdicts on build 2)
+
+The AI switches (Answers, Agent Runs) also offer "All Profiles". A Run's access defaults to "Read and fill only";
+"Read, fill and send" is a choice the person makes.
+
+## Founder decision, 2026-10-31 16:30 — Projects are subtle, never a mode
+
+"Why do we need to ask? Make Projects something subtle that can be used when you want to use things as a simple
+browser and when you want full project management." No "Just a browser / Browser and Projects" level, no first-run
+question. A space without a Project is a plain browser; a space in a Project quietly shows the Project (name over the
+space, its page, its switcher). Starting a Project is one quiet action ("Make this a Project…"), never a mode.

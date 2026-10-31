@@ -252,3 +252,138 @@ Astra reviews the final combination after 2026-11-04 08:37.
 - Fixed in core during review: Settings `land()` now focuses the checked radio (FS4).
 - Build round 2 (`briefs/ux-build-2.md`): P1 sidebar frame (Opus), P2 surface kit (Fable), P3 Settings + page template
   + fixture names (Fable) started. P4 Projects, P5 AI front door, P6 browsing start when P1–P3 land their shared pieces.
+- P2 done (kit API, one surface each, macOS button order). P1 done (API.md § 5b sidebar contract; identity block; only
+  the tab list scrolls; one Library button as the floor, Heft at rest 5.9 vs 10.4 with four icons; resize, ⌃⌘S, peek;
+  tab menu = tab verbs; Dunton pages get their own glyphs). 5 frame Reach moments wait on P3's settings.js paths
+  (R-ux2-P1-6, sent to P3). P4 (Opus), P5 (Opus), P6 (Fable) started on P1–P3's shared pieces.
+- P3 done: page template (`core/pages.css`, API.md "Internal pages"); Settings 19 → 8 sections with a rail, ~2,370 px
+  (target 1,800 not met: 30 rows), scope as a caption menu, ranked word-start search, one site section; 00/a, 08/d, 01/g,
+  42/a reworded; fixture names (Halden, Onboarding redesign, Sync engine, Lisbon, Compliance). Reach 02-frame core 11/11.
+- Integrator: R-ux2-P3-3 answered (reach backstop clears the field on Mac). Held for after P4–P6: the space button's
+  name should read Profile first ("Studio · Halden: switch space"; frame.js:220 + settings.js + identity paths), and
+  R-ux2-P3-1 (`kit/data-clusters.js` names and "tab strip" words).
+- P5 done: ⌘K/address is one centred sheet; with AI on it ends with "Ask about this page" and "Start a Run: “…”" (gone
+  when off; Run starts only after "Start run"); one plain Run bar with End access on every tab; 51/d grant is a notice
+  under its tab with the kit access rows; 52/a on the page template; one Knowledge page (18/a + 19/a), 16/d its short
+  form (cleared a 35.4 red); 06/d one row per provider. verify 1,376/0, reach 6/6, gone 3,520/0, no red.
+- Integration list (owners done): R-ux2-P5-1 typed task → 17d (17d always shows the fixture task: truth), R-ux2-P5-3
+  past-grant task field, R-ux2-P5-4 provider glyphs (ChatGPT "G" reads as Google), R-ux2-P5-5 lease bar card width,
+  R-ux2-p2-2 RUN_ACCESS labels, "Ask about this page" answer is only a toast, 19/a tab glyph.
+- P6 done: one kit `glanceHead` for 30/31/33/22 (open as tab is one click); receipts are toasts with Undo; 04/d
+  permission under the site row; route notes under the caption; 22/d nothing over the sidebar; 21/d says source + why
+  (Heft 32.3 → 21.3); 62/d kit panel; no native selects; Reader sets `tab: 'current'`. verify 1,528/0, reach 18/18,
+  gone 6,996/0, no red on its variants.
+- More for integration: R-ux2-P6-1 (`under: 'library'` opens upward), R-ux2-P6-2 (`.fr-desktop` covers the sidebar),
+  R-ux2-P6-3 (bangs into ⌘K via P5's `firstRow`), R-ux2-P6-4 (kit glyphs); check 60-history/a keep/clear rows (red in
+  ledger run 20261031115215) and the "Unexpected identifier 's'" console error (another package, likely P4 mid-edit).
+- P4 done: "Just a browser" Home is a plain start page; 13/a and 14/d use the kit notice inside the card; "Resume" /
+  "Open" everywhere; one kit picker (12/g, 40/a, 13/a); 17/e drawer keeps the tab (`tab: 'current'`); Home, Working Set,
+  Record, Send, Files and 17d on the page template. verify 0, reach 19/19 + 8/8, gone 0, no red.
+- All scripts parse (`node --check`); the console errors builders saw were mid-edit.
+- Merge pass (`briefs/ux-integrate-2.md`): I1 (frame, kit, Reach paths) and I2 (views, words, data), Opus each.
+  Next: full checks over the 46 picks, then fresh blind testers.
+- I2 done: typed task reaches 17d (`input` link part; driven); "Ask about this page" opens a Thread with the question
+  (no fake answer); past grants carry tasks; RUN_ACCESS words; bangs inside ⌘K via `firstRow`; 13/a off at Just a
+  browser; fixture names + Profile marks; 40/a on the template; 60/a keep/clear 35.1 → 11.2. gone 7,524/0, reach 18/18.
+- I1 done: space button names Profile first; floor notices open upward; `.fr-desktop` never covers the sidebar; Run
+  bar spans the card; `projectWaiting` / `pendingProject` status keys; rest rule fixed (address-end hooks show on hover
+  in the Sidebar: 10.4 → 8.1); provider marks (Claude spark, ChatGPT knot), folder/cog glyphs; `ctx.input` documented.
+- Integrator: Settings search keeps the base "Browser frame" row unless the words name a scope (R-ux2-I1-2); the
+  reach backstop's wait was inside a comment (mine, from R-ux2-P3-3) — fixed. 02-frame core reach 11/11, verify 56/0.
+  Six runner-up side panels lack a ✕ (R-ux2-I1-1): runner-ups stay as they are. Adoption of the two status keys in
+  17/e and 13/a dispatched.
+
+## 2026-10-31 15:30 · Blind verdicts on build 2, and build 3
+
+- Final checks (partial, stopped for build 3): reach 61/61 over the picks.
+- Fresh blind reviewers (`review/ux3/`): fable-afternoon ALMOST (felt: sidebar 2, ⌘K 3, Settings 3, Home 2; a Project
+  cannot be opened, names collide, ⌘K only an address box); fable-consistency ALMOST (button pairs, page headings,
+  selected style drift; "Change limitUndo"); opus-control NO (Run from ⌘K has no Start run; Start run opens another Run;
+  time/tab counts disagree; result omits the sent form; AI off leaves a Thread mark).
+- Founder: AI switches get "All Profiles"; Run access default becomes "Read and fill only" (written once in dunton.js).
+- Build 3 (`briefs/ux-build-3.md`): F1 Run path (Opus), F2 frame, names, ⌘K, off-means-gone, the two decisions (Opus),
+  F3 one-product consistency (Fable).
+- F1 done: Run review always shows step 3 with Start run; Start run opens the person's own Run in the space it was
+  started from (driven from Studio · Sync engine); one grant = one time and tab list; the result names the sent form
+  and the files; counts never claim picks; "Change" reopens steps. verify 280/0, reach 4/4, gone 1,680/0.
+- F3 done: one button pair (main last, secondary as text; lone destructive rightmost), `dn-page` headings on 00/a,
+  42/a, 08/d, 24/g, 61/d; kit selected fill; toast actions never run together; 70/g full height; no stray rings.
+  verify 1,784/0, reach 20/21 (gap: runner-up 12/d).
+- F2 done: switcher's first row opens the current Project's page ("What Onboarding redesign holds"); spaces renamed
+  (KYC flow, Staging, House hunt); Project bold in switcher rows; spaces sheet closes on pick; ⌘K finds Settings and
+  Extensions; Library vs Browser menu split; Profile colour scope shown; with AI off no AI rows in menus (gone.cjs
+  gained a menu setup that failed before); `RUN_ACCESS_DEFAULT` written once; AI switches offer All Profiles; fixture
+  Run times 15:04–15:13. verify 504/0, gone 4,800/0, reach 32/32 on Recommended owners.
+- Cleanup agent dispatched: old space names in copy (14/d), stale comments, link keeps All-Profiles colour, 11/b sheet
+  red 32.5 at 960 (pre-existing), switcher repeats the Project per space, Project page tab title, Profile click in the
+  spaces sheet, ⌘K History/Downloads twice.
+- Cleanup done: old space names out of ~30 view files (14/d reads `ctx.data.spaces`); 11/b sheet 33.1 → 28.7 (rename
+  state still 33.6, was 38); switcher shows a Project once with its other spaces as quiet rows; the Project page's tab
+  carries the Project name (frame `tabFromHeading`); a Profile click in 11/b opens its last space; ⌘K History and
+  Downloads once each; the link keeps an All-Profiles colour Off. verify 3,456/0, gone 0, no blocking red.
+- Final round started: every check over the 46 picks (background) + three fresh blind reviewers (`review/ux4/`), same
+  briefs as ux3 so the verdicts compare.
+
+## 2026-10-31 16:35 · Blind verdicts on build 3; Projects become subtle
+
+- Verdicts (`review/ux4/`): fable-afternoon ALMOST (felt: sidebar 1, ⌘K 2, Settings 3, Home 2; Projects hidden behind
+  "Just a browser"); fable-consistency ALMOST (shell, pages, rails, palettes agree; small surfaces differ: secondary
+  buttons, close controls, header dropdowns, on-states); opus-control ALMOST, up from NO (control model beats Arc, Dia,
+  Chrome+Gemini; Run result lists sources it was not given; All-Profiles AI off reads "From Studio"; Ask never answers).
+- Final checks: reach 61/61 over the picks; the rest stopped for build 4.
+- Founder: Projects are subtle, never a mode (no level, no first-run question). Build 4 (`briefs/ux-build-4.md`): B1
+  core + checks, B2 views. Polish from ux4 follows.
+- B1 done: `shape.level`, `ctx.interfaceLevel`, the `level` link part and "Show Projects" removed; a plain space draws
+  only the caption; "Make this a Project…" on the caption right-click and in ⌘K (names the tabs, Undo); palette
+  commands carry `project: true|false`; gone.cjs plain-space setups; API.md § 5c.
+- B2 done: every level check is `ctx.project`; first run = tabs, Answers, Done; 08/d keeps only the AI switches; Home
+  in a plain space is the start page; Project-only pages offer "Make this a Project…"; 11 ⌘K commands marked
+  `project: true`. verify ≈6,900/0, gone 0, reach pass on touched picks, 0 console errors.
+- Open: the frame's heaviest Sidebar state is 15.7 amber (10.9 green on 10-30), cause unknown.
+- Build 5 (`briefs/ux-build-5.md`): Q1 AI truth + Settings (Opus), Q2 small surfaces (Fable), Q3 frame Heft + ⌘K
+  actions (Opus).
+
+## 2026-10-31 17:58 · build 5 closed, keys paths fixed, full run started
+
+- Q2 done (report in session): one-line secondary buttons, one icon ✕ on Glance/drawers/Reader, magenta "on" states,
+  51/d fits at 1024, 62/d popover fits, 11/b no stuck ring, Calendar Glance names its origin once (Change ≤ 5 items).
+  Q2 also edited `views/routing/routing.d.*` (unowned in build 5; item 5 lives there).
+- Focus order (WCAG 2.4.3): the Sidebar site icon now follows the address field in the DOM, not via CSS `order`.
+  Keys paths updated: site-icon moments tab forward to it in the Sidebar; `site-menu-strip` twins in `core/settings.js`
+  keep Shift+Tab for the strip; view moments that walk to the icon are pinned to `frame: 'sidebar'`. Browser menu is
+  one Shift+Tab before the address.
+- 63/a: Tab from the address skipped the whole sidebar (11 stops) to reach the centred box. Tab now goes to the box's
+  Change and Shift+Tab comes back, as 07/d does (`browser-basics.a.js`).
+- 17/e: Project-menu arrow counts lost "Show less" (gone since build 4): 1 and 2.
+- 22/d: the "in another space…" picker offered Project spaces the setting cannot hold (pageerror
+  `halden-staging is not one of its values`). It now lists only the setting's values, "General of your last Profile"
+  first. The keys path uses Home + Down, so a late-opening picker cannot swallow the step.
+- Checks: Reach on all touched views pass (22/d twice); verify 1416 checks / 0 problems; Settings page checked by
+  hand at 1440/1024 (no errors, no unnamed controls, "turn off ai" → Answers, Agent Runs); ⌘K → Ask driven: the
+  Thread says plainly the prototype cannot answer this page and nothing was sent.
+- Gap found: `verify.cjs` never checks the Settings page (`settings.core` is not in the variant list).
+- Full run over 46 picks started 17:58 (`review/final-measure-picks.sh`).
+
+## 2026-10-31 20:10 · full run over 46 picks, and 11/b
+
+- Full run (`review/final/*.log`): verify 10848 checks / 0 problems; gone 21696 checks / 0 problems; Reach 57/59, the two
+  fails both 11/b. Ledger blocks among picks: 11/b only (runner-ups 06/g, 19/g, 61/a, 62/a, 25/d are not picks).
+- 11/b Reach: Q2 made the sheet focus itself, leaving "Actions for KYC flow" 9 Tabs away and Enter dead. The sheet now
+  opens with focus on the current space's row (never a "···"): its actions are one Tab away, "Studio actions" two
+  Shift+Tabs back. Paths updated; Reach 2/2, verify 288/0.
+- 11/b Heft: the sheet at 960 was overlay red (33.3; territory 25% of the window with the default 520 px narrow sheet).
+  Now `width: 480` and a shorter lede ("All use Studio's logins, extensions, history."): Sidebar 960 amber, strip /
+  vtabs / onerow 960 still red at 30.5. Not tuned further: trimming row padding only to cross the line would game the
+  measure. Open for the founder.
+
+## 2026-10-31 20:18 · third blind round (`review/ux5/`): almost × 3
+
+- fable-afternoon ALMOST (felt: sidebar 2, ⌘K 2, Settings 3, Home 3). Top: after switching to Bank review the frame
+  shows figma.com and a Review tab while the page is still Home (truth); space rows carry three nouns and bold the
+  Profile; ⌘K list repeats visible tabs and drops mid-page far from the sidebar field.
+- opus-control ALMOST (felt: ⌘K 2, Run ask 3, Run log 2, Settings 3). Top: in "Read, fill and send" a Run uploads a
+  file not in "What it gets" (truth); Answers at "All Profiles" draws a mixed state as off and the press turns AI on
+  everywhere; no single "AI off everywhere" row, "AI in this space" never names the space.
+- fable-consistency ALMOST (43/46 sampled). Top: secondary buttons outlined vs plain (reviewer wants outlined; the kit
+  rule since build 3 is plain text: founder call); black/red checkboxes in 14, 42, 43; tab selection underline (06, 16)
+  vs pink pill (17).
