@@ -3,26 +3,40 @@
 // ctx.openSettings({ settingId, scope }). Turning an AI switch on happens only here. UX build 2: FS1–FS7, FD8.
 (() => {
   const { esc, settingRow, icon } = DuntonKit;
-  const ORDER = ['General', 'Appearance', 'Profiles and spaces', 'Answers and Runs', 'Links and search', 'Sites', 'Browsing', 'Glance'];
+  // The site section comes last: it is about one page, not the browser (fable-afternoon 3).
+  const ORDER = ['General', 'Appearance', 'Profiles and spaces', 'Answers and Runs', 'Links and search', 'Browsing', 'Glance', 'Sites'];
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const siteOf = r => (r.target === 'site' ? Frame.currentSite() : undefined); // site rows show the site of the last page
   // The names the captions use: Profile first, then space, then Project (§ 4).
   const names = () => {
     const at = Dunton.settings.context();
-    return { profile: DuntonKit.short(DuntonKit.profileOf(at.space)), space: DuntonData.spaces.find(s => s.id === at.space)?.name ?? '', project: Dunton.settings.get('shape.level') === 'minimal' ? '' : DuntonData.projects.find(p => p.id === at.project)?.name ?? '' };
+    return { profile: DuntonKit.short(DuntonKit.profileOf(at.space)), space: DuntonData.spaces.find(s => s.id === at.space)?.name ?? '', project: DuntonData.projects.find(p => p.id === at.project)?.name ?? '' };
   };
   // Where a change lands, in § 4's words. The button shows the short form; the menu names the space and the Project.
-  const scopeWord = sc => ({ browser: 'Everywhere', profile: `Only in ${names().profile}`, space: 'Only in this space', project: 'Only in this Project' })[sc];
-  const scopeName = sc => { const n = names(); return { browser: 'Everywhere', profile: `Only in ${n.profile}`, space: `Only in this space, ${n.space}`, project: `Only in this Project, ${n.project || 'none open'}` }[sc]; };
+  const scopeWord = sc => ({ browser: Dunton.SCOPE_LABEL.browser, profile: `Only in ${names().profile}`, space: 'Only in this space', project: 'Only in this Project' })[sc];
+  const scopeName = sc => { const n = names(); return { browser: Dunton.SCOPE_LABEL.browser, profile: `Only in ${n.profile}`, space: `Only in this space, ${n.space}`, project: `Only in this Project, ${n.project || 'none open'}` }[sc]; };
 
-  function rowHTML(r, scope) {
+  // An `of` row (frame.space) draws only as a search hit, and then as its base row "Browser frame" at its fixed scope (FS2).
+  // Every row says its value once: the control shows it, so the line under the label carries only what the control
+  // cannot (where it applies, where an inherited value comes from). UX5 Q1 item 4 (fable-afternoon 10, opus-control 3.10).
+  function rowHTML(r, scope, { inSite = false } = {}) {
+    // Off means gone (ux3 opus-control 8): the Project and space AI rows mean nothing while both AI masters are off.
+    if ((r.id === 'ai.project' || r.id === 'ai.space') && !Dunton.settings.get('ai.answers') && !Dunton.settings.get('ai.acts')) return '';
     const site = siteOf(r);
     if (r.target === 'site' && !site) return '';
-    const ex = Dunton.settings.explain(r.id, { scope: site ? undefined : scope, site });
-    const scoped = !site && r.scopes.length > 1; // the scope is part of the caption, as a small menu (FS3)
-    const html = settingRow(r, scoped ? { ...ex, text: '' } : ex, { scopeLabel: site ? `on ${site}` : undefined });
-    const value = ex.stored !== undefined || ex.from === 'default' ? ex.label : `${ex.label} · ${ex.source}`; // inherited at this scope: say from where
-    const caption = scoped ? `<p class="sp-caption"><span>${esc(value)}</span><span aria-hidden="true">·</span><button type="button" class="sp-scope-btn" aria-haspopup="menu" aria-label="Where this applies: ${esc(scopeName(scope))}" data-scope-menu>${esc(scopeWord(scope))}${icon('chevron', 12)}</button></p>` : '';
+    const base = r.of ? Dunton.settings.row(r.of) : r;
+    if (r.of) scope = r.scope;
+    // All Profiles off is off in every Profile: the row then edits All Profiles, the only switch that can turn it back on.
+    if (base.resolve === 'stricter' && Dunton.settings.explain(r.id).from === 'browser' && !Dunton.settings.get(r.id)) scope = 'browser';
+    const ex = Dunton.settings.explain(r.id, { scope: site || r.of ? undefined : scope, site });
+    const scoped = !site && base.scopes.length > 1; // the scope is part of the caption, as a small menu (FS3)
+    // A site row in its own section needs no "on figma.com"; found by search, it keeps it.
+    const html = settingRow({ ...base, id: r.id }, { ...ex, text: site && !inSite ? ex.text : '' }, { scopeLabel: site && !inSite ? `on ${site}` : undefined });
+    const opts = Dunton.settings.values(base.id), isSwitch = opts.length === 2 && opts.every(o => typeof o.value === 'boolean');
+    // inherited at this scope: say from where; a switch says On or Off beside where it applies; other controls show their value
+    const value = ex.stored === undefined && ex.from !== 'default' ? `${ex.label} · ${ex.source}` : isSwitch ? ex.label : '';
+    const scopeCtl = r.of ? `<span>${esc(scopeWord(scope))}</span>` : `<button type="button" class="sp-scope-btn" aria-haspopup="menu" aria-label="Where this applies: ${esc(scopeName(scope))}" data-scope-menu>${esc(scopeWord(scope))}${icon('chevron', 12)}</button>`;
+    const caption = scoped ? `<p class="sp-caption">${value ? `<span>${esc(value)}</span><span aria-hidden="true">·</span>` : ''}${scopeCtl}</p>` : '';
     const note = r.note ? `<p class="sp-note">${esc(r.note)}</p>` : '';
     const feats = r.id === 'ai.answers' || r.id === 'ai.acts' ? features(r.id.split('.')[1]) : '';
     return `<div class="sp-row" data-row="${esc(r.id)}" data-scope="${scope}">${html}${caption}${note}${feats}</div>`;
@@ -34,12 +48,20 @@
     const found = searchQ.trim().length > 1 && Dunton.settings.search(searchQ).some(r => r.group === group);
     return `<details class="sp-features" data-list="${group}"${found || openLists.has(group) ? ' open' : ''}><summary>${list.length} features</summary>${list.map(r => `<div class="sp-row" data-row="${esc(r.id)}" data-scope="profile">${settingRow(r, Dunton.settings.explain(r.id, { scope: 'profile' }))}<p class="sp-note">${esc(r.note)}</p></div>`).join('')}</details>`;
   }
-  // Searching lists the hits in rank order, label hits first. A hit on an `of` row (frame.space) is its base row with
-  // that scope chosen, so the row a Change link or a search lands on is the one row "Browser frame" (FS2).
+  // Searching lists the hits in rank order, label hits first. An `of` row (frame.space) shows only when its base row is
+  // not itself a hit, and then as that base row at its scope: one "Browser frame" row per search (FS2).
+  // A hidden feature switch ("Reading help") draws inside its master's list, so a hit on it lists the master (R-06a-1).
   const hitsOf = q => {
-    const want = [], preferred = {};
-    for (const r of Dunton.settings.search(q)) { const id = r.of ?? r.id; if (r.of) preferred[id] ??= r.scope; if (!want.includes(id)) want.push(id); }
-    return { rows: want.map(id => Dunton.settings.row(id)).filter(r => r && !r.hidden), preferred };
+    const all = Dunton.settings.search(q), masters = all.filter(r => r.hidden && r.group).map(r => Dunton.settings.row(`ai.${r.group}`));
+    const hits = [...all.filter(r => !r.hidden), ...masters].filter((r, i, l) => r && l.indexOf(r) === i);
+    // One "Browser frame" row per search. When the base and one of its `of` rows both hit, the `of` row wins only if the
+    // words named its scope, a word the base row lacks ("tabs for Studio"); "vertical tabs" stays the base row (R-ux2-I1-2).
+    const textOf = r => [r.label, ...(r.need ?? []), ...(r.values ?? []).map(v => (typeof v === 'string' ? v : v.label))].join(' ').toLowerCase();
+    const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+    const scoped = r => { const base = textOf(Dunton.settings.row(r.of)), own = textOf(r); return qWords.some(w => own.includes(w) && !base.includes(w)); };
+    const hitIds = new Set(hits.map(r => r.id));
+    const ofWins = new Set(hits.filter(r => r.of && (!hitIds.has(r.of) || scoped(r))).map(r => r.of)), seen = new Set();
+    return hits.filter(r => { const key = r.of ?? r.id; if (seen.has(key) || (r.of ? !ofWins.has(r.of) : ofWins.has(r.id))) return false; seen.add(key); return true; });
   };
   const SITE_NOTE = 'The last page you had open. Each row here is set for that site only.';
 
@@ -60,10 +82,10 @@
       };
       const input = () => ctx.root.querySelector('input');
       const roving = () => { for (const g of ctx.root.querySelectorAll('[role=radiogroup]')) { const radios = [...g.querySelectorAll('[role=radio]')], on = radios.find(b => b.getAttribute('aria-checked') === 'true') ?? radios[0]; for (const b of radios) b.tabIndex = b === on ? 0 : -1; } };
-      const sectionHTML = (sec, rows, preferred) => {
-        const html = rows.map(r => rowHTML(r, scopes[r.id] ?? preferred[r.id] ?? r.scope)).join(''); if (!html) return ''; // a site row with no site draws nothing
+      const sectionHTML = (sec, rows) => {
         const site = sec === 'Sites' ? Frame.currentSite() : null;
-        const h = site ?? sec, id = `sp-h-${slug(sec)}`;
+        const html = rows.map(r => rowHTML(r, scopes[r.id] ?? r.scope, { inSite: !!site })).join(''); if (!html) return ''; // a site row with no site draws nothing
+        const h = site ? `This site · ${site}` : sec, id = `sp-h-${slug(sec)}`; // the rail says what the domain is (fable-afternoon 3)
         const note = site ? `<p class="dn-page-section-note">${SITE_NOTE}</p>` : '';
         const actions = sec === 'Profiles and spaces' && !q ? '<p class="dn-page-actions"><button type="button" class="dk-btn" data-act="import">Import from another browser…</button></p>' : '';
         return `<section class="dn-page-section" data-section="${esc(sec)}" aria-labelledby="${id}"><h2 id="${id}">${esc(h)}</h2>${note}${html}${actions}</section>`;
@@ -76,8 +98,8 @@
         const target = p.setting && Dunton.settings.row(p.setting);
         const noSite = target?.target === 'site' && !siteOf(target) ? `<p class="sp-empty">“${esc(target.label)}” is set per site. Open a site, then come back.</p>` : '';
         let sections;
-        if (q) { const { rows, preferred } = hitsOf(q); sections = rows.length ? [sectionHTML('Matches', rows, preferred)] : []; }
-        else { const rows = Dunton.settings.rows().filter(r => !r.hidden && !r.of); sections = ORDER.map(sec => sectionHTML(sec, rows.filter(r => r.section === sec), {})).filter(Boolean); }
+        if (q) { const rows = hitsOf(q); sections = rows.length ? [sectionHTML('Matches', rows)] : []; }
+        else { const rows = Dunton.settings.rows().filter(r => !r.hidden && !r.of); sections = ORDER.map(sec => sectionHTML(sec, rows.filter(r => r.section === sec))).filter(Boolean); }
         ctx.root.querySelector('.sp-list').innerHTML = noSite + (sections.length ? sections.join('') : `<p class="sp-empty">No setting matches “${esc(q)}”. Try fewer words.</p>`);
         ctx.root.querySelector('.dn-page-rail').innerHTML = q ? '' : [...ctx.root.querySelectorAll('[data-section]')].map(s => `<button type="button" data-jump="${esc(s.dataset.section)}">${esc(s.querySelector('h2').textContent)}</button>`).join('');
         if (p.setting) ctx.root.querySelector(`[data-row="${CSS.escape(p.setting)}"]`)?.classList.add('sp-target');
@@ -122,7 +144,7 @@
         const jump = e.target.closest('[data-jump]');
         if (jump) { ctx.root.querySelector(`[data-section="${CSS.escape(jump.dataset.jump)}"]`)?.scrollIntoView({ block: 'start' }); return; }
         const row = e.target.closest('[data-row]'); if (!row) return;
-        const id = row.dataset.row, r = Dunton.settings.row(id);
+        const id = row.dataset.row, r0 = Dunton.settings.row(id), r = r0.of ? { ...Dunton.settings.row(r0.of), id } : r0; // an `of` row acts as its base at its own scope
         const choice = e.target.closest('[data-system-choice]');
         if (choice) { // the system prompt answered: only its yes writes; any other answer leaves the row as it was
           const ask = asking; asking = null; choice.closest('.dn-content-region').remove();
@@ -143,7 +165,7 @@
         const site = siteOf(r);
         const sw = e.target.closest('[role=switch]');
         const choose = v => {
-          const opts = { scope: site ? undefined : scope, site, toast: `${r.label}: ${Dunton.settings.labelOf(r.id, v)}${site ? ` on ${site}` : ''}` };
+          const opts = { scope: site || r0.of ? undefined : scope, site, toast: `${r.label}: ${Dunton.settings.labelOf(r.id, v)}${site ? ` on ${site}` : ''}` };
           // A value the operating system must allow (the default browser) shows its own prompt first, as macOS does (R-fix-arrival-2).
           if (r.confirm?.value === v && Dunton.settings.get(id, { site }) !== v) {
             row.querySelector('.dn-content-region')?.remove();
@@ -155,16 +177,18 @@
         };
         const menu = e.target.closest('[data-setting-menu]');
         if (menu) { // a row the kit draws as one menu button (FS1): its values as checked items
-          const now = Dunton.settings.explain(id, { scope: site ? undefined : scope, site }).value;
-          ctx.openMenu(Dunton.settings.values(id).map(o => ({ label: o.label, role: 'menuitemradio', checked: o.value === now, value: o.value, setting: id })), {
-            at: menu, label: r.label,
-            onPick: it => { if (it.value !== now) requestAnimationFrame(() => choose(it.value)); }, // after the menu gives focus back
+          const ex = Dunton.settings.explain(id, { scope: site || r0.of ? undefined : scope, site });
+          ctx.openMenu(Dunton.settings.values(id).map(o => ({ label: o.label, role: 'menuitemradio', checked: o.value === ex.value, value: o.value, setting: id })), {
+            at: menu, label: r.label, // the base label, "Browser frame"
+            // Picking the value this scope inherits still writes it here (it pins it), as clicking a checked radio does.
+            onPick: it => { if (it.value !== ex.stored) requestAnimationFrame(() => choose(it.value)); }, // after the menu gives focus back
           });
           return;
         }
         if (radio) {
           choose(r.values.map(o => (typeof o === 'string' ? o : o.value)).find(x => String(x) === radio.dataset.value));
-        } else if (sw) { const on = !!Dunton.settings.get(id, { site }); ctx.settings.set(id, !on, { scope: site ? undefined : scope, site, toast: `${r.label}: ${on ? 'Off' : 'On'}${site ? ` on ${site}` : ''}` }); }
+        } else if (sw) { // a switch flips the value this row shows, at its scope (not the value in force: All Profiles On can sit under a Profile's Off)
+          const on = !!Dunton.settings.explain(id, { scope: site || r0.of ? undefined : scope, site }).value; ctx.settings.set(id, !on, { scope: site || r0.of ? undefined : scope, site, toast: `${r.label}: ${on ? 'Off' : 'On'}${site ? ` on ${site}` : ''}` }); }
       }, { signal: ctx.signal });
       const off = Dunton.bus.on('setting', () => ctx.root.isConnected && draw()); ctx.signal.addEventListener('abort', off);
       follow();

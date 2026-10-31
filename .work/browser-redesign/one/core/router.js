@@ -1,14 +1,17 @@
 // Router: the whole combination lives in the hash, readable and validated. Unknown parts are dropped with a notice.
-//   #/<view>/<letter>?state=find&frame=vtabs&frameProfile=&frameSpace=&newTabs=palette&level=standard&ai=answers,acts
+//   #/<view>/<letter>?state=find&frame=vtabs&frameProfile=&frameSpace=&newTabs=palette&ai=answers,acts
 //     &textSize=larger&profileColour=off&theme=ink&density=compact&greyscale=on&width=960&tabSet=month3&space=studio-general
 //     &variants=arrival.a,routing.d,03-home.c&frameLook=&tour=monday:3&screenshot=on&config=heaviest
 //   #/settings?search=…&setting=…     #/catalog?search=…
+//   #/17d-run-review?state=handoff&input=…   #/06-threads?state=…&input=… : the words the person typed in ⌘K ("Start a Run: “…”",
+//   "Ask about this page") go with the move, so the view they open holds those words, never a fixture's (R-ux2-P5-1). A move
+//   that does not name an input drops it.
 // Review axes map to settings at their scope (frame = the browser default, frameProfile = this Profile, frameSpace = this space).
 // Render sequence (core/API.md § 3): axes and context → chrome → views (ctx refreshed, update(), setState()).
 (() => {
   const WIDTHS = { 1440: [1440, 900], 1280: [1280, 800], 960: [960, 700], 1024: [1024, 640] };
   const THEMES = { cream: null, ink: 'dark', paper: 'paper' };
-  const AXES = ['state', 'frame', 'frameProfile', 'frameSpace', 'newTabs', 'level', 'ai', 'textSize', 'profileColour', 'theme', 'density', 'greyscale', 'width', 'tabSet', 'space', 'scope', 'variants', 'frameLook', 'runAccess', 'tour', 'search', 'setting', 'screenshot', 'config'];
+  const AXES = ['state', 'frame', 'frameProfile', 'frameSpace', 'newTabs', 'ai', 'textSize', 'profileColour', 'theme', 'density', 'greyscale', 'width', 'tabSet', 'space', 'scope', 'variants', 'frameLook', 'runAccess', 'tour', 'search', 'setting', 'input', 'screenshot', 'config'];
   const AI_VALUES = { off: [false, false], answers: [true, false], acts: [false, true], 'answers,acts': [true, true] };
   let cur = null;
   let applying = false;
@@ -20,7 +23,7 @@
     for (const k of Object.keys(p)) if (!AXES.includes(k)) { Dunton.notice(`Dropped unknown link part "${k}"`); delete p[k]; }
     if (p.ai && !AI_VALUES[p.ai]) { Dunton.notice(`Dropped ai=${p.ai} (off, answers, acts or answers,acts)`); delete p.ai; }
     if (p.runAccess && !Dunton.RUN_ACCESS.some(o => o.value === p.runAccess)) { Dunton.notice(`Dropped runAccess=${p.runAccess} (may-send or read-only)`); delete p.runAccess; }
-    if (p.config === 'heaviest') Object.assign(p, { level: 'standard', ai: 'answers,acts', frame: p.frame ?? 'vtabs' });
+    if (p.config === 'heaviest') Object.assign(p, { ai: 'answers,acts', frame: p.frame ?? 'vtabs' }); // the default space is in a Project, so its chrome shows
     return { view: view || '02-frame', letter, p };
   }
   const build = (view, letter, p) => {
@@ -60,9 +63,8 @@
     const want = (id, scope, v) => { v = val(id, v); if (s.raw(id, scope) !== v) s.set(id, v, { scope, silent: true }); };
     want('frame', 'browser', p.frame); want('frame', 'profile', p.frameProfile); want('frame', 'space', p.frameSpace);
     want('newView', 'browser', p.newTabs === 'home' ? 'tab' : p.newTabs === 'palette' ? 'palette' : undefined);
-    want('shape.level', 'profile', p.level);
     // A grant holds what the Run may do. A link (the review panel's switch) sets it; a person's own pick survives their moves.
-    if (!movedByPerson) Frame.setRunAccess(p.runAccess ?? 'may-send');
+    if (!movedByPerson) Frame.setRunAccess(p.runAccess ?? Dunton.RUN_ACCESS_DEFAULT);
     const [a, c] = AI_VALUES[p.ai] ?? [undefined, undefined];
     want('ai.answers', 'profile', a); want('ai.acts', 'profile', c);
     want('text.size', 'browser', p.textSize);
@@ -74,10 +76,11 @@
     const s = Dunton.settings, out = { ...p };
     out.frame = s.raw('frame', 'browser'); out.frameProfile = s.raw('frame', 'profile'); out.frameSpace = s.raw('frame', 'space');
     const nv = s.raw('newView', 'browser'); out.newTabs = nv === 'tab' ? 'home' : nv;
-    out.level = s.raw('shape.level', 'profile');
-    const a = s.raw('ai.answers', 'profile'), c = s.raw('ai.acts', 'profile');
+    // An AI master turned off for All Profiles (founder, 2026-10-31) is off in the link too, so a reload keeps it off here.
+    const master = id => (s.raw(id, 'browser') === false ? false : s.raw(id, 'profile'));
+    const a = master('ai.answers'), c = master('ai.acts');
     out.ai = a === undefined && c === undefined ? undefined : Object.keys(AI_VALUES).find(k => AI_VALUES[k][0] === !!a && AI_VALUES[k][1] === !!c);
-    out.textSize = s.raw('text.size', 'browser'); out.profileColour = s.raw('profile.colour', 'profile') === false ? 'off' : undefined;
+    out.textSize = s.raw('text.size', 'browser'); out.profileColour = master('profile.colour') === false ? 'off' : undefined; // an All Profiles "Off" (its default scope, ux3 FA7) stays off too
     delete out.config;
     return out;
   }
@@ -136,10 +139,10 @@
     document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { window.DN_RENDERS = (window.DN_RENDERS ?? 0) + 1; window.DN_READY = true; Dunton.bus.emit('ready', cur); })));
   }
 
-  function go(view, { state, variant, search, setting, scope, replace = false } = {}) {
+  function go(view, { state, variant, search, setting, scope, input, replace = false } = {}) {
     personMove = true;
     const r = parse();
-    const p = { ...axesFromSettings(r.p), state, search, setting, scope };
+    const p = { ...axesFromSettings(r.p), state, search, setting, scope, input };
     if (view === 'settings' || view === 'catalog') delete p.state;
     const letter = view === 'settings' || view === 'catalog' ? '' : variant ?? letterFor(view, { ...r, view: r.view, p: r.p }) ?? '';
     const next = build(view, letter, p);
@@ -148,7 +151,7 @@
   // Keep the link true when the person changes an axis-backed setting inside the prototype.
   Dunton.bus.on('setting', e => {
     if (applying || e.silent) return;
-    if (!['frame', 'newView', 'shape.level', 'ai.answers', 'ai.acts', 'text.size', 'profile.colour'].includes(e.id)) return;
+    if (!['frame', 'newView', 'ai.answers', 'ai.acts', 'text.size', 'profile.colour'].includes(e.id)) return;
     const r = parse(); history.replaceState(null, '', build(r.view, r.letter, axesFromSettings(r.p)));
     Dunton.bus.emit('route', cur);
   });

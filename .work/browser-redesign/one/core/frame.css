@@ -57,7 +57,9 @@ html[data-mode='review'] .dn-window { border-radius: 12px; box-shadow: var(--sha
 .fr-tablist .dk-tab .dk-tab-kind, .fr-tablist .dk-tab .fr-hatch { order: 1; }
 .fr-tablist .dk-tab .dk-tab-close { order: 2; }
 .fr-hint { display: inline-flex; align-items: center; gap: 4px; flex: none; padding-left: 6px; color: var(--muted-foreground); font: 400 13px/1 var(--dn-font-ui); white-space: nowrap; }
-.fr-lease .dk-lease { flex: 1; }
+/* The Run access bar fills the card width in every layout, whoever draws it: the frame's own or a view's lease-bar hook (R-ux2-P5-5). */
+.fr-lease > .fr-hook { display: flex; flex: 1; min-width: 0; }
+.fr-lease .dk-lease, .fr-lease > .fr-hook > * { flex: 1; min-width: 0; }
 .fr-newrow { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-foreground); font: 400 13px/1 var(--dn-font-ui); text-align: left; }
 .fr-newrow:hover { background: var(--muted); color: var(--foreground); }
 
@@ -76,6 +78,9 @@ html[data-mode='review'] .dn-window { border-radius: 12px; box-shadow: var(--sha
 .fr-run-plate b { font-weight: 600; }
 /* The desktop stage (shell.desktop): another app's window in front; the Dunton window behind is inactive. */
 .fr-desktop { position: absolute; inset: 56px 0 0 96px; z-index: 15; overflow: hidden; border-top-left-radius: 10px; box-shadow: var(--shadow-lg, 0 12px 40px rgb(0 0 0 / 0.18)); background: var(--background); }
+/* In the Sidebar the other app's window stands over the page card only: nothing covers the column (D4, R-ux2-P6-2). */
+.dn-window[data-layout='sidebar'] .fr-desktop { top: 48px; left: calc(var(--fr-side-w, 248px) + 48px); }
+.dn-window[data-layout='sidebar'][data-side-hidden] .fr-desktop { left: 56px; }
 .fr-desktop[hidden] { display: none; }
 .fr-desktop > .dn-content-region { height: 100%; overflow: auto; }
 .dn-window[data-inactive] .dn-traffic i { background: var(--border) !important; }

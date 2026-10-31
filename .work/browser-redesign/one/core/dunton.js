@@ -22,7 +22,13 @@
   const RUN_ONLY_VIEWS = [...RUN_VIEWS, '17d-run-review']; // views that exist only with Runs on
   // Views that are one AI feature: with it off the view never mounts and its tab reads "Turned off" (R-fix-threads-knowledge-1).
   const FEATURE_VIEWS = { ...Object.fromEntries(RUN_ONLY_VIEWS.map(id => [id, 'runs'])), '06-threads': 'threads', '19-provider-binding': 'provider' };
-  const RUN_ACCESS = [{ value: 'read-only', label: 'Read and fill' }, { value: 'may-send', label: 'Also send' }]; // what a grant holds; the ids are internal, default may-send (founder, 2026-10-30)
+  // What a grant holds; the ids are internal. The words are the grant rows' own (kit accessPicker, OA6, R-ux2-p2-2): each
+  // row says the whole of what the Run may do, so neither reads as a toggle. The default is "Read and fill only" (founder,
+  // 2026-10-31; it was may-send since 2026-10-30). Written here once: frame, router, presets and review panel read it.
+  const RUN_ACCESS = [{ value: 'read-only', label: 'Read and fill only' }, { value: 'may-send', label: 'Read, fill and send' }];
+  const RUN_ACCESS_DEFAULT = 'read-only';
+  // Where a setting applies, in the captions' words (§ 4). The browser scope reaches every Profile (founder, 2026-10-31).
+  const SCOPE_LABEL = Object.freeze({ browser: 'All Profiles', space: 'Only in this space', project: 'Only in this Project' });
   const ASSIGNED_KEYS = Object.freeze({ 'Alt+Space': ['10-switcher'], 'Control+Meta+R': ['70-lens'], 'Control+Alt+Period': RUN_VIEWS, 'Alt+Meta+Period': RUN_VIEWS });
   const RESERVED = ['T', 'L', 'K', 'W', 'N', 'Comma'].flatMap(k => [`Meta+${k}`, `Control+${k}`]).concat(['Control+Backslash', 'F6', 'Shift+F6', 'Shift+F10', 'ContextMenu', 'Meta+BracketLeft', 'Meta+BracketRight']); // ⌘[ ⌘]: Back and Forward (a split claims them with page.onNav)
   const summonChordsOf = v => (Array.isArray(v.summonKeys) ? v.summonKeys : Object.keys(v.summonKeys ?? {}));
@@ -143,12 +149,16 @@
       const r0 = rows.get(id); if (!r0) return { value: undefined, from: null };
       if (r0.of) return resolve(r0.of, { site, where, skip });
       const row = r0;
-      if (row.resolve === 'stricter') { // AI: on only if the Profile allows it and the Project did not turn it off (ADR-0034 §3)
-        const prof = read(id, 'profile', where);
+      if (row.resolve === 'stricter') { // AI: on only if All Profiles allows it, the Profile allows it and the Project did not turn it off (ADR-0034 §3)
+        // All Profiles off is off in every Profile, even one that turned it on for itself; a Profile can still turn it off alone.
+        const brow = row.scopes.includes('browser') && !skip.includes('browser') ? read(id, 'browser', where) : undefined;
+        const prof = skip.includes('profile') ? undefined : read(id, 'profile', where); // All Profiles never inherits one Profile's value
         const proj = where.project ? read(id, 'project', where) : undefined;
-        if (!(prof ?? row.default)) return { value: false, from: prof === undefined ? 'default' : 'profile' };
+        if (brow === false) return { value: false, from: 'browser' };
+        const from = prof !== undefined ? 'profile' : brow !== undefined ? 'browser' : 'default';
+        if (!(prof ?? brow ?? row.default)) return { value: false, from };
         if (proj === false && !skip.includes('project')) return { value: false, from: 'project' };
-        return { value: true, from: prof === undefined ? 'default' : 'profile' };
+        return { value: true, from };
       }
       if (row.target === 'site') { needSite(row, site); const v = site && !skip.includes('site') ? read(id, 'site', where, site) : undefined; return v === undefined ? { value: row.default, from: 'default' } : { value: v, from: 'site' }; }
       for (const scope of ORDER) {
@@ -160,8 +170,8 @@
     }
     const sourceText = (row, from, asked, site) => {
       if (from === 'default') return ''; // a value at its default shows no caption
-      if (from === asked) return { browser: 'Everywhere', profile: `Only in ${shortName(at.profile)}`, space: 'Only in this space', project: 'Only in this Project', site: `Only on ${site}` }[from];
-      return { browser: 'From Everywhere', profile: `From ${shortName(at.profile)}`, space: 'From this space', project: 'From this Project', site: `Only on ${site}` }[from];
+      if (from === asked) return { ...SCOPE_LABEL, profile: `Only in ${shortName(at.profile)}`, site: `Only on ${site}` }[from];
+      return { browser: `From ${SCOPE_LABEL.browser}`, profile: `From ${shortName(at.profile)}`, space: 'From this space', project: 'From this Project', site: `Only on ${site}` }[from];
     };
     // explain(id, { scope, site }) → { stored, inherited, value, effective, from, source, label, text }.
     // With a scope: stored = what that scope itself holds, inherited = what it would get without it, value = stored ?? inherited
@@ -176,9 +186,20 @@
       const inh = resolve(row.id, { site, skip: narrower });
       const scoped = !!(scope || r0.of); // without a scope: what the person gets now (effective)
       const own = scoped && stored !== undefined;
-      const value = !scoped ? eff.value : own ? stored : inh.value;
-      const from = !scoped ? eff.from : own ? asked : inh.from;
-      const source = from === 'default' ? '' : row.resolve === 'stricter' ? (from === 'project' ? 'Only in this Project' : `From ${shortName(at.profile)}`) : sourceText(row, from, asked, site);
+      // All Profiles off is off at every scope, so every scope of that row reads "Off · All Profiles" (UX5 Q1 item 2).
+      const allOff = row.resolve === 'stricter' && eff.from === 'browser' && eff.value === false;
+      const value = allOff ? false : !scoped ? eff.value : own ? stored : inh.value;
+      const from = allOff ? 'browser' : !scoped ? eff.from : own ? asked : inh.from;
+      const source = from === 'default' ? '' : row.resolve === 'stricter' ? (from === 'project' ? 'Only in this Project' : from === 'browser' ? SCOPE_LABEL.browser : sourceText(row, from, asked, site)) : sourceText(row, from, asked, site);
+      // An AI row at All Profiles, unless All Profiles is off: its switch shows what All Profiles holds (nothing held: on
+      // only if AI is on in every Profile), and its words name each Profile where it is off. It never borrows one
+      // Profile's value ("Off · From Studio" under "All Profiles", opus-control 3.2).
+      if (row.resolve === 'stricter' && scoped && asked === 'browser' && stored !== false) {
+        const offIn = DuntonData.profiles.filter(p => !resolve(row.id, { where: { profile: p.id } }).value).map(p => shortName(p.id));
+        const v = stored ?? !offIn.length, list = offIn.length > 1 ? `${offIn.slice(0, -1).join(', ')} and ${offIn.at(-1)}` : offIn[0];
+        const words = !offIn.length ? labelOf(row.id, true) : v ? `On, but off in ${list}` : offIn.length === DuntonData.profiles.length ? labelOf(row.id, false) : `Off in ${list}`;
+        return { stored, inherited: v, value: v, effective: eff.value, from: 'default', source: '', label: words, text: words };
+      }
       const label = labelOf(row.id, value);
       return { stored, inherited: inh.value, value, effective: eff.value, from, source, label, text: source ? `${label} · ${source}` : label };
     }
@@ -244,7 +265,7 @@
   const clock = { iso: DuntonData.clock.iso, label: DuntonData.clock.label, now: () => new Date(DuntonData.clock.iso) };
 
   window.Dunton = {
-    api: 1, apiMinor: 1, RUN_VIEWS, RUN_ONLY_VIEWS, FEATURE_VIEWS, RUN_ACCESS, summonChordsOf, summonStateOf, TAB_SETS, LANES, SLOTS, FRAMES, AI_GROUPS, AI_TURN_ON_PLACES, WINDOW_KEYS, ASSIGNED_KEYS, KEY_COMBO, RESERVED, comboOf, bus, notice, notices, slug, clock, settings,
+    api: 1, apiMinor: 1, RUN_VIEWS, RUN_ONLY_VIEWS, FEATURE_VIEWS, RUN_ACCESS, RUN_ACCESS_DEFAULT, SCOPE_LABEL, summonChordsOf, summonStateOf, TAB_SETS, LANES, SLOTS, FRAMES, AI_GROUPS, AI_TURN_ON_PLACES, WINDOW_KEYS, ASSIGNED_KEYS, KEY_COMBO, RESERVED, comboOf, bus, notice, notices, slug, clock, settings,
     facts, variants, pathRegistry: paths, treatments, tours, presets, commands,
     defineViews, view, slotFor,
     variant: (id, letter) => variants.get(`${id}/${letter}`),
@@ -277,7 +298,13 @@
       return true;
     },
     frameHooks,
-    searchCommands(q) { const t = q.toLowerCase().trim(); if (t.length < 2) return []; return [...commands.values()].filter(c => !c.aiFeature || !!window.Frame?.aiOn?.(c.aiFeature)).filter(c => [c.label, ...(c.need ?? [])].some(s => s.toLowerCase().includes(t))); },
+    // A variant's own cross-view hook (OpusCommand.firstRow) answers only while that variant is the pick in play, as frame
+    // hooks do: the letter the router would show for the view, on screen or not (API.md § 7b).
+    inPlay: (id, letter) => window.Dunton.router?.letterFor?.(id) === letter,
+    // The words the person typed that came with this move (link part `input`, `ctx.go(view, { state, input })`): the task
+    // of "Start a Run: “…”" or the question of "Ask about this page" (R-ux2-P5-1). null when the move named none.
+    input: () => window.Dunton.router?.params?.().input || null,
+    searchCommands(q) { const t = q.toLowerCase().trim(); if (t.length < 2) return []; const inProject = !!settings.context().project; return [...commands.values()].filter(c => !c.aiFeature || !!window.Frame?.aiOn?.(c.aiFeature)).filter(c => c.project === undefined || c.project === inProject).filter(c => [c.label, ...(c.need ?? [])].some(s => s.toLowerCase().includes(t))); },
     toast: (text, opts) => bus.emit('toast', { text, ...opts }),
     announce: text => bus.emit('announce', text),
   };

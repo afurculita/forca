@@ -7,7 +7,7 @@
   const LAYOUT_NAMES = { strip: 'Tab strip', vtabs: 'Vertical tabs', onerow: 'One row', sidebar: 'Sidebar only' };
 
   const S = { // frame state (not settings)
-    space: 'studio-halden', tabSet: 'day1', bySpace: {}, status: { leaseShown: false, runtimeProblem: null, health: null, runWindow: null, projectProgress: null }, statusOwner: null,
+    space: 'studio-halden', tabSet: 'day1', bySpace: {}, status: { leaseShown: false, runtimeProblem: null, health: null, runWindow: null, projectProgress: null, pendingProject: null, projectWaiting: null }, statusOwner: null,
     preview: null, desktop: null, ask: null, linkSubs: [], activateSubs: [], navSubs: [], // owned by a view (API.md § 4 shell): cleared when it unmounts
     notes: {}, // tabId → { icon, text, actions }: a one-line notice on that tab's page (shell.tabs.note); kept until cleared
     heldGrant: null, retired: null, // a live grant kept by the frame after its view left; a panel a switch closed (Undo brings it back)
@@ -23,7 +23,8 @@
   const project = () => DuntonData.projects.find(p => p.id === space()?.project) ?? null;
   const profile = () => DuntonKit.profileOf(S.space);
   const layout = () => S.preview?.layout ?? Dunton.settings.get('frame'); // a view may preview a layout (shell.previewFrame)
-  const level = () => Dunton.settings.get('shape.level');
+  // Views a key summons only in a space with a Project: the switcher and the Project drawer (ux4: no Project, no Project chrome).
+  const PROJECT_ONLY_VIEWS = ['10-switcher', '17-workbench'];
   const projectAiOff = () => Dunton.settings.get('ai.project') === 'off' || Dunton.settings.get('ai.space') === 'off'; // the Project or this one space
   const featureOff = id => { const f = Dunton.FEATURE_VIEWS[id]; return !!f && !ai().on(f); }; // a view that is one AI feature, with it off
   const ai = () => {
@@ -82,7 +83,7 @@
     window.addEventListener('resize', () => { placeSlots(); placeAll(); });
     Dunton.bus.on('toast', showToast);
     Dunton.bus.on('announce', t => { const l = win.querySelector('#dn-live'); l.textContent = ''; requestAnimationFrame(() => (l.textContent = t)); });
-    Dunton.bus.on('setting', e => { if (applying()) return; if (['frame', 'shape.level', 'ai.answers', 'ai.acts', 'ai.project', 'ai.space', 'profile.colour', 'text.size', 'newView'].includes(e.id) || e.id.startsWith('ai.feature.')) { render(); refreshViews(); } });
+    Dunton.bus.on('setting', e => { if (applying()) return; if (['frame', 'ai.answers', 'ai.acts', 'ai.project', 'ai.space', 'profile.colour', 'text.size', 'newView'].includes(e.id) || e.id.startsWith('ai.feature.')) { render(); refreshViews(); } });
     return api;
   }
 
@@ -90,7 +91,7 @@
   // only while its variant is the one the current combination picks for its view. The frame keeps placement. ──
   const hookInfo = (extra = {}) => ({ space: S.space, profile: profile().id, project: project()?.id ?? null, site: hostOf(activeTab()?.url) || null,
     tab: activeTab() ? { id: activeTab().id, title: activeTab().title, url: activeTab().url ?? '', site: activeTab().site ?? null, view: activeTab().view ?? null } : null,
-    frame: layout(), interfaceLevel: level(), ai: ai(), data: DuntonData,
+    frame: layout(), ai: ai(), data: DuntonData,
     go: (view, o = {}) => Dunton.router.go(view, o), // a hook routes to its own view (views never touch the router)
     toast: (text, o) => Dunton.toast(text, o), // a receipt in place, with undo or action (R-16a-1)
     announce: t => Dunton.announce(t),
@@ -130,7 +131,13 @@
     const url = activeTab()?.url ?? '';
     const host = hostOf(url);
     // At rest the field shows the domain only ("figma.com"); focus puts the full URL back (FF4). dataset keeps both.
-    return `<div class="dk-address fr-address"><button type="button" class="dk-siteinfo" aria-label="Site settings for ${esc(host || 'this page')}" data-act="siteinfo">${icon('siteinfo', 15)}</button><input type="text" aria-label="Address" spellcheck="false" autocomplete="off" value="${esc(host || url)}" data-url="${esc(url)}" data-rest="${esc(host || url)}" title="${esc(url)}" placeholder="Search or type an address">${hookHTML('address-end')}</div>`;
+    const site = `<button type="button" class="dk-siteinfo" aria-label="Site settings for ${esc(host || 'this page')}" data-act="siteinfo">${icon('siteinfo', 15)}</button>`;
+    const field = `<input type="text" aria-label="Address" spellcheck="false" autocomplete="off" value="${esc(host || url)}" data-url="${esc(url)}" data-rest="${esc(host || url)}" title="${esc(url)}" placeholder="Search or type an address">`;
+    // In the Sidebar the icon sits at the field's right end, so it comes after the field in the markup too: Tab order
+    // follows what the person sees (WCAG 2.4.3), never a CSS `order` that reverses it.
+    return layout() === 'sidebar'
+      ? `<div class="dk-address fr-address">${field}${hookHTML('address-end')}${site}</div>`
+      : `<div class="dk-address fr-address">${site}${field}${hookHTML('address-end')}</div>`;
   }
   function projectButton() {
     const rw = S.status.runWindow && DuntonData.runs.find(r => r.id === S.status.runWindow);
@@ -138,29 +145,39 @@
     const pr = S.status.projectProgress;
     const ring = pr ? `<span class="fr-progress" role="img" aria-label="${esc(pr.label ?? '')}" style="--p:${Math.max(0, Math.min(1, +pr.value || 0))}"></span>` : '';
     const p = project();
-    const std = level() === 'standard';
-    if (!std) return ''; // Just a browser: no Project control at all (off means gone, OP2); "Show Projects" is in the Browser menu
-    if (!p) return `<button type="button" class="dk-btn dk-quiet fr-project" aria-label="Projects" data-act="project">${icon('compass', 15)}${std ? '<span>Projects</span>' : ''}${ring}</button>`;
-    return `<button type="button" class="dk-btn dk-quiet fr-project" aria-label="Project: ${esc(p.name)}" data-act="project" title="${esc(p.name)}">${icon(p.glyph ?? 'compass', 15)}${std ? `<span class="fr-project-name" data-heft="content">${esc(p.name)}</span>` : ''}${ring}</button>`;
+    // A space with no Project is a plain browser: no Project control (ux4). "Make this a Project…" is on the plate's right-click and in ⌘K.
+    if (!p) return '';
+    return `<button type="button" class="dk-btn dk-quiet fr-project" aria-label="Project: ${esc(p.name)}" data-act="project" title="${esc(p.name)}">${icon(p.glyph ?? 'compass', 15)}<span class="fr-project-name" data-heft="content">${esc(p.name)}</span>${ring}</button>`;
   }
   // The Sidebar's identity block (API.md § 5b, D1): the Project title opens the one switcher; the "Profile · space" caption
-  // under it opens spaces and Profiles. At Just a browser only the caption is left. A Run's own window says Run instead.
+  // under it opens spaces and Profiles. A space with no Project shows the caption only (ux4). A Run's own window says Run instead.
   function identity() {
     const sp = space(), pr = profile();
     const rw = S.status.runWindow && DuntonData.runs.find(r => r.id === S.status.runWindow);
     if (rw) return `<div class="fr-ident"><button type="button" class="fr-title fr-project-run" data-act="project" aria-label="Run: ${esc(rw.title)}">${icon('run', 15)}<span class="fr-title-name" data-heft="content">Run: ${esc(rw.title)}</span></button><span class="dk-plate fr-run-plate" title="A separate browser for Run ${esc(S.status.runWindow)}"><b>Run</b></span></div>`;
-    const caption = `<button type="button" class="fr-plate-btn fr-caption" data-act="caption" aria-label="${esc(pr?.name ?? '')} · ${esc(sp?.name ?? '')}: spaces and Profiles">${plate(S.space)}</button>`;
-    if (level() !== 'standard') return `<div class="fr-ident">${caption}</div>`;
-    const p = project(), pg = S.status.projectProgress;
+    const caption = `<button type="button" class="fr-plate-btn fr-caption" data-act="caption" aria-label="${esc(pr ? DuntonKit.short(pr) : '')} · ${esc(sp?.name ?? '')}: spaces and Profiles">${plate(S.space)}</button>`;
+    const pend = S.status.pendingProject && DuntonData.projects.find(x => x.id === S.status.pendingProject); // a Project opened, its space not yet picked (R-ux2-P4-20)
+    const p = pend || project(), pg = S.status.projectProgress;
+    if (!p) return `<div class="fr-ident">${caption}</div>`;
     const ring = pg ? `<span class="fr-progress" role="img" aria-label="${esc(pg.label ?? '')}" style="--p:${Math.max(0, Math.min(1, +pg.value || 0))}"></span>` : '';
-    const title = p ? `<span class="fr-title-name" data-heft="content">${esc(p.name)}</span>` : '<span class="fr-title-name fr-title-none">No Project</span>';
-    const menuBtn = p ? `<button type="button" class="dk-iconbtn fr-project-menu" data-act="project" aria-label="Project menu">${icon('more')}</button>` : '';
-    return `<div class="fr-ident"><div class="fr-title-row"><button type="button" class="fr-title" data-act="title" aria-label="${p ? `Project: ${esc(p.name)}` : 'No Project'}. Switch Project">${title}${ring}</button>${menuBtn}</div>${caption}</div>`;
+    const title = `<span class="fr-title-name" data-heft="content">${esc(p.name)}</span>`;
+    // The ··· is the Project menu, named like the Project control in the other layouts ("Project: <name>"); it shows on hover and focus.
+    const menuBtn = !pend ? `<button type="button" class="dk-iconbtn fr-project-menu" data-act="project" aria-label="Project: ${esc(p.name)}" title="Project menu" aria-haspopup="menu">${icon('more')}</button>` : '';
+    // What waits in this Project, as a quiet count after its name ("1 decision", dropping under it when the column is narrow); it opens that view (R-ux2-P4-1).
+    const wt = !pend && p && S.status.projectWaiting;
+    const count = wt ? `<button type="button" class="fr-title-count" data-act="project-waiting" aria-label="${esc(wt.words)} in ${esc(p.name)}">${esc(wt.words)}</button>` : '';
+    return `<div class="fr-ident"><div class="fr-title-row"${count ? ' data-count' : ''}><button type="button" class="fr-title" data-act="title" aria-label="${esc(p.name)}, switch Project">${title}${ring}</button>${count}${menuBtn}</div>${caption}</div>`;
   }
-  // The Sidebar's floor: the browser's own places, always in the same spot (FF10). Glance places follow the Glance views.
-  const FLOOR = [{ label: 'Downloads', view: '61-downloads', glyph: 'download', key: 'downloads' }, { label: 'History', view: '60-history', glyph: 'clock', key: 'history' },
-    { label: 'Closed Glances', view: '34-glance-archive', glyph: 'archive', key: 'glances' }, { label: 'Settings', view: 'settings', glyph: 'gear', key: 'settings' }];
-  const floor = () => `<nav class="fr-floor" aria-label="Browser places">${FLOOR.map(f => `<button type="button" class="dk-iconbtn" data-act="floor" data-floor="${f.key}" aria-label="${f.label}" title="${f.label}">${icon(f.glyph, 16)}</button>`).join('')}</nav>`;
+  // The Sidebar's floor: one Library button, always in the same place (FF10, Arc's Library). It lists the browser's own
+  // places. One control, not four: the Sidebar at rest stays within its replica + 5 (API.md § 11).
+  // ux3 FA8: the Library holds the things you keep; the Browser menu holds window actions, Extensions and Settings. No item is in both.
+  const LIBRARY = [{ label: 'Downloads', view: '61-downloads', shortcut: '⇧⌘J' }, { label: 'History', view: '60-history', shortcut: '⌘Y' }, { label: 'Bookmarks', view: '62-library' },
+    { label: 'Closed Glances', view: '34-glance-archive' }];
+  // UX build 5 · Q3: an icon with its name on hover, as Arc's own footer (the replica) draws it. ··· (FF10) and this button made the column at rest amber (14.2 controls).
+  const floor = () => `<div class="fr-floor"><button type="button" class="dk-iconbtn fr-library" data-act="library" aria-haspopup="menu" aria-label="Library" title="Library">${icon('archive', 16)}</button></div>`;
+  function libraryMenu(at) {
+    openMenu(LIBRARY.map(x => ({ ...x, act: 'place' })), { at, label: 'Library', onPick: it => Dunton.router.go(it.view, {}) });
+  }
   const BROWSER_PLACES = [{ label: 'History', act: 'place', view: '60-history', shortcut: '⌘Y', word: /history/i }, { label: 'Downloads', act: 'place', view: '61-downloads', shortcut: '⇧⌘J', word: /downloads/i },
     { label: 'Bookmarks', act: 'place', view: '62-library', word: /bookmarks/i }, { label: 'Extensions', act: 'place', view: '05-extensions', word: /extensions/i }];
   const more = () => `<button type="button" class="dk-iconbtn" aria-label="Browser menu" data-act="menu">${icon('more')}</button>`;
@@ -204,7 +221,7 @@
     // A tab left open on a feature's view follows that feature: no feature name stays in the frame after it is off (R-founder-2026-10-30).
     T().tabs.forEach((t, i) => { if (i !== T().active && Dunton.FEATURE_VIEWS[t.view]) t.title = featureOff(t.view) ? 'Turned off' : t.ownTitle ?? t.title; });
     win.dataset.layout = L;
-    win.dataset.level = level();
+    if (project()) win.dataset.project = project().id; else delete win.dataset.project; // a space in a Project (ux4); none = a plain browser
     win.dataset.profile = p.id;
     win.dataset.tint = Dunton.settings.get('profile.colour') ? 'on' : 'off';
     win.dataset.textSize = Dunton.settings.get('text.size');
@@ -212,7 +229,7 @@
     const t = activeTab(); if (t && !t.view && t.url) { S.lastHost[S.space] = hostOf(t.url); S.lastWeb[S.space] = t.id; }
     const sp = space(), pr = profile();
     const pl = S.status.runWindow ? `<span class="dk-plate fr-run-plate" title="A separate browser for Run ${esc(S.status.runWindow)}"><b>Run</b></span>`
-      : `<button type="button" class="fr-plate-btn" data-act="space-switch" aria-label="${esc(sp?.name ?? '')} · ${esc(pr?.name ?? '')}: switch space">${plate(S.space)}</button>`;
+      : `<button type="button" class="fr-plate-btn" data-act="space-switch" aria-label="${esc(pr ? DuntonKit.short(pr) : '')} · ${esc(sp?.name ?? '')}: switch space">${plate(S.space)}</button>`;
     els.tabs.innerHTML = ''; els.top.innerHTML = ''; els.side.innerHTML = '';
     if (L === 'strip') {
       els.tabs.innerHTML = `${traffic()}${tabsHTML()}${newTab()}<span class="fr-hint-slot"></span>`;
@@ -283,12 +300,16 @@
     });
   }
   // ── the placement rule (API.md § 5b, D4): a notice under its sidebar row, or a sheet centred over the page ──
-  const NOTICE_W = 320, SHEET_W = 640;
+  const NOTICE_W = 320, SHEET_W = 640, SHEET_W_NARROW = 520; // a page under 1000 px gets the narrower sheet
   function placeOne(el, spec) {
     if (!el.isConnected) return;
     const W = win.offsetWidth, page = rel(els.page.getBoundingClientRect());
-    const set = (x, y, w, kind) => { Object.assign(el.style, { position: 'absolute', left: `${Math.round(x)}px`, top: `${Math.round(y)}px`, width: `${Math.round(w)}px` }); el.dataset.placed = kind; };
-    if (spec.sheet) { const w = Math.min(spec.width ?? SHEET_W, page.width - 48); return set(page.left + (page.width - w) / 2, page.top + 48, w, 'sheet'); }
+    // x, y are window coordinates; the element is positioned in its offset parent (the overlay is the window, a page slot is not).
+    const set = (x, y, w, kind) => {
+      const op = el.offsetParent, o = op && op !== win ? rel(op.getBoundingClientRect()) : { left: 0, top: 0 }, sx = op && op !== win ? op.scrollLeft : 0, sy = op && op !== win ? op.scrollTop : 0;
+      Object.assign(el.style, { position: 'absolute', left: `${Math.round(x - o.left + sx)}px`, top: `${Math.round(y - o.top + sy)}px`, width: `${Math.round(w)}px` }); el.dataset.placed = kind;
+    };
+    if (spec.sheet) { const w = Math.min(spec.width ?? (page.width < 1000 ? SHEET_W_NARROW : SHEET_W), page.width - 48); return set(page.left + (page.width - w) / 2, page.top + 48, w, 'sheet'); }
     const rowOf = () => {
       if (spec.under?.tab) { const t = [...win.querySelectorAll('[data-chrome] [role=tab][data-tab]')].find(x => x.dataset.tab === spec.under.tab); return t; }
       const sel = ANCHORS[spec.under]; return sel ? [...win.querySelectorAll(sel)].find(x => x.getClientRects().length && x.checkVisibility({ visibilityProperty: true })) : null;
@@ -301,7 +322,11 @@
     if (!onScreen(row)) row = win.querySelector('.fr-address');
     if (!row) return set(page.left + 16, page.top + 16, NOTICE_W, 'notice');
     const r = rel(row.getBoundingClientRect());
-    if (layout() === 'sidebar') { const sd = rel(els.side.getBoundingClientRect()); return set(sd.left + 8, r.top + r.height + 4, sd.width - 16, 'notice'); }
+    if (layout() === 'sidebar') {
+      const sd = rel(els.side.getBoundingClientRect()); set(sd.left + 8, r.top + r.height + 4, sd.width - 16, 'notice');
+      if (row.closest('.fr-floor')) set(sd.left + 8, r.top - 4 - el.offsetHeight, sd.width - 16, 'notice'); // nothing is under the floor: a notice there opens upward (R-ux2-P6-1)
+      return undefined;
+    }
     return set(Math.max(8, Math.min(r.left, W - NOTICE_W - 8)), r.top + r.height + 4, NOTICE_W, 'notice');
   }
   function placeAll() { for (const [el, p] of S.placed) { if (!el.isConnected) S.placed.delete(el); else placeOne(el, p.spec); } }
@@ -334,7 +359,7 @@
     return st ? summon(viewId, st, { invoker: document.activeElement, by }) : null;
   }
   function switcher(at) {
-    if (level() !== 'standard' && !S.status.runWindow) return spacesSheet(at); // Just a browser has no Project switcher (OP2)
+    if (!project() && !S.status.runWindow) return spacesSheet(at); // a space with no Project has no Project switcher (ux4)
     if (summonFor('10-switcher', 'title')) return;
     const items = DuntonData.projects.map(p => { const sp = DuntonData.spaces.find(x => x.project === p.id); return sp && { label: p.name, note: `${DuntonKit.short(DuntonKit.profileOf(sp.id))} · ${sp.name}`, role: 'menuitemradio', checked: project()?.id === p.id, act: 'space', space: sp.id }; }).filter(Boolean);
     openMenu(items, { at, label: 'Switch Project', onPick: it => { if (it.act === 'space' && it.space !== S.space) setSpace(it.space); } });
@@ -345,6 +370,28 @@
     for (const p of DuntonData.profiles) { const list = DuntonData.spaces.filter(x => x.profile === p.id); if (!list.length) continue; items.push({ heading: p.name }); for (const x of list) items.push({ label: x.name, role: 'menuitemradio', checked: x.id === S.space, act: 'space', space: x.id }); }
     items.push('separator', { label: 'Spaces on one Profile share its saved logins', note: 'Each Profile keeps its own', act: 'none' });
     openMenu(items, { at, label: 'Spaces and Profiles', onPick: it => { if (it.act === 'space' && it.space !== S.space) setSpace(it.space); } });
+  }
+  // "Make this a Project…" (ux4, founder 2026-10-31): Projects are a quiet action, never a mode. One step names the tabs
+  // the Project will hold; picking it makes this space's fixture Project in place (kit/data.js `madeProjects`), with Undo.
+  const MAKE_PROJECT = 'Make this a Project…';
+  const shownEl = sel => [...win.querySelectorAll(sel)].find(el => el.getClientRects().length > 0) ?? null;
+  function askMakeProject(at) {
+    const sp = space(); if (!sp || project() || S.status.runWindow) return false;
+    const name = DuntonData.madeProjects?.[sp.id] ?? 'New Project';
+    const web = T().tabs.filter(t => !t.view), sites = [...new Set(web.map(t => DuntonData.sites[t.site]?.name ?? hostOf(t.url)).filter(Boolean))];
+    const holds = !web.length ? 'It starts with no tabs' : `It holds this space’s ${web.length === 1 ? 'tab' : `${web.length} tabs`}: ${sites.join(', ')}`;
+    openMenu([{ heading: `New Project: ${name}` }, { label: 'Make Project', act: 'make', note: holds }, { label: 'Cancel', act: 'cancel' }],
+      { at: at ?? shownEl('.fr-caption, .fr-plate-btn') ?? { x: 8, y: 8 }, label: MAKE_PROJECT, onPick: it => { if (it.act === 'make') makeProject(sp.id, name, web.length); } });
+    return true;
+  }
+  function makeProject(spaceId, name, tabCount) {
+    const sp = space(spaceId);
+    const p = { id: `made-${spaceId}`, name, attention: 'quiet', why: 'Made from this space just now', last: 'just now', defaultSpace: spaceId, counts: { sources: 0, decisions: 0, threads: 0, views: tabCount } };
+    const placeChanged = () => { if (S.space === spaceId) Dunton.settings.setContext({ space: spaceId, profile: sp.profile, project: sp.project ?? null }); spacesChanged(); };
+    DuntonData.projects.push(p); sp.project = p.id; placeChanged();
+    Dunton.toast(`${name} is a Project now, with ${sp.name}’s ${tabCount === 1 ? 'tab' : `${tabCount} tabs`}`, {
+      undo: () => { const i = DuntonData.projects.indexOf(p); if (i >= 0) DuntonData.projects.splice(i, 1); sp.project = null; placeChanged(); },
+    });
   }
   function tooSmallHint() {
     const slot = win.querySelector('.fr-hint-slot'); if (!slot) return;
@@ -475,7 +522,7 @@
       ...Object.entries(LAYOUT_NAMES).map(([v, l]) => ({ label: l, role: 'menuitemradio', checked: layout() === v, act: 'frame', value: v, setting: 'frame' })),
       { label: 'Only in this space', role: 'menuitemcheckbox', checked: spaceOnlyArmed, act: 'space-only', setting: 'frame.space', note: ex.text },
       'separator',
-      { label: 'Profile colour on the frame', role: 'menuitemcheckbox', checked: !!Dunton.settings.get('profile.colour'), act: 'tint', setting: 'profile.colour', note: Dunton.settings.explain('profile.colour').text },
+      { label: 'Profile colour on the frame', role: 'menuitemcheckbox', checked: !!Dunton.settings.get('profile.colour'), act: 'tint', setting: 'profile.colour', note: tintNote() },
     ];
   };
   let spaceOnlyArmed = false;
@@ -483,15 +530,21 @@
   // space or on the space caption (that one adds this space's AI switch first, R-fix3-1). Never on a tab (FF3).
   function frameMenu(at, onSpace = false) {
     spaceOnlyArmed = Dunton.settings.explain('frame', { scope: 'space' }).stored !== undefined;
-    const spaceHead = onSpace && spaceAiShown() ? [{ heading: `This space: ${space().name}` }, spaceAiItem(), 'separator'] : [];
+    // On the space: in a Project, this space's AI switch (R-fix3-1); with no Project, the one quiet way to start one (ux4).
+    const spaceHead = !onSpace || S.status.runWindow ? [] : project() ? (spaceAiShown() ? [{ heading: `This space: ${space().name}` }, spaceAiItem(), 'separator'] : [])
+      : [{ heading: `This space: ${space().name}` }, { label: MAKE_PROJECT, act: 'make-project' }, 'separator'];
     const hide = layout() === 'sidebar' ? ['separator', { label: S.side.hidden ? 'Show sidebar' : 'Hide sidebar', act: 'side-hide', shortcut: '⌃⌘S' }] : [];
     openMenu(() => [...spaceHead, ...frameItems(), ...hide], {
       at, label: 'Browser frame',
       onPick(it) {
         if (pickSpaceAi(it)) return false;
+        if (it.act === 'make-project') { setTimeout(() => askMakeProject(at)); return false; }
         if (it.act === 'frame') { const scope = spaceOnlyArmed ? 'space' : 'browser'; Dunton.settings.set('frame', it.value, { scope, toast: `${LAYOUT_NAMES[it.value]}${scope === 'space' ? ' in this space' : ''}` }); }
         else if (it.act === 'space-only') { spaceOnlyArmed = !spaceOnlyArmed; if (!spaceOnlyArmed && Dunton.settings.explain('frame.space').stored !== undefined) Dunton.settings.reset('frame.space', { toast: 'This space uses the default frame again' }); return true; }
-        else if (it.act === 'tint') Dunton.settings.set('profile.colour', !Dunton.settings.get('profile.colour'), { toast: Dunton.settings.get('profile.colour') ? 'Profile colour is off' : 'Profile colour is on' });
+        else if (it.act === 'tint') { // it changes where the colour comes from: All Profiles, or the Profile that set its own
+        const own = Dunton.settings.explain('profile.colour').from === 'profile', on = !!Dunton.settings.get('profile.colour');
+        Dunton.settings.set('profile.colour', !on, { scope: own ? 'profile' : 'browser', toast: `Profile colour is ${on ? 'off' : 'on'} ${own ? `in ${DuntonKit.short(profile())}` : 'in all Profiles'}` });
+      }
         else if (it.act === 'side-hide') toggleSide();
         return false;
       },
@@ -538,12 +591,10 @@
       { heading: `Browser text · ${Dunton.settings.explain('text.size').text}` },
       ...(bigger ? [{ label: 'Bigger browser text', act: 'text', value: bigger, setting: 'text.size' }] : []),
       ...(smaller ? [{ label: 'Smaller browser text', act: 'text', value: smaller, setting: 'text.size' }] : []),
-      'separator', ...BROWSER_PLACES.filter(p => !hooked.some(h => h.label && p.word.test(h.label))), { label: 'Settings', act: 'settings', shortcut: '⌘,' },
+      'separator', ...BROWSER_PLACES.filter(p => !hooked.some(h => h.label && p.word.test(h.label)) && !(layout() === 'sidebar' && LIBRARY.some(l => l.view === p.view))), { label: 'Settings', act: 'settings', shortcut: '⌘,' },
       ...hooked,
       'separator', { label: 'Frame…', act: 'frame-menu' },
       ...(layout() === 'sidebar' ? [{ label: S.side.hidden ? 'Show sidebar' : 'Hide sidebar', act: 'side-hide', shortcut: '⌃⌘S' }] : []),
-      // Just a browser shows no Project anywhere; this is the one way back (OP2, Reach). Projects shown: the Project menu has the way down.
-      ...(level() === 'standard' ? [] : [{ heading: Dunton.settings.explain('shape.level').text }, { label: 'Show Projects', act: 'level', value: 'standard', setting: 'shape.level' }]),
     ];
     openMenu(items, { at, label: 'Browser menu', onPick(it) {
       if (it.hookOwner) return pickHook(it);
@@ -553,16 +604,16 @@
       else if (it.act === 'place') Dunton.router.go(it.view, {});
       else if (it.act === 'frame-menu') setTimeout(() => frameMenu(at));
       else if (it.act === 'side-hide') toggleSide();
-      else if (it.act === 'level') Dunton.settings.set('shape.level', it.value, { toast: 'Projects are shown' });
     } });
   }
+  // The colour switch says where it applies before you flip it (ux3 FA7): All Profiles, unless a Profile set its own.
+  const tintNote = () => { const ex = Dunton.settings.explain('profile.colour'); return ex.source ? ex.text : `${ex.label} · ${Dunton.SCOPE_LABEL.browser}`; };
   function projectMenu(at) {
     const p = project();
-    const std = level() === 'standard', aiOffHere = Dunton.settings.get('ai.project') === 'off'; // the one Project menu: views add to it, never a second one
+    const aiOffHere = Dunton.settings.get('ai.project') === 'off'; // the one Project menu: views add to it, never a second one
     const items = [
       ...(p ? [{ heading: p.name }, { label: 'Open Project Home', act: 'home' }] : [{ label: 'Open Home', act: 'home' }]),
       ...(layout() === 'sidebar' ? [] : [{ label: 'Switch Project…', act: 'switch', shortcut: '⌥Space' }]), // in the Sidebar the title is that door
-      ...(std ? [{ heading: Dunton.settings.explain('shape.level').text }, { label: 'Show less: just a browser', act: 'level', value: 'minimal', setting: 'shape.level' }] : []),
       ...(spaceAiShown() ? [{ heading: `AI in this Project · ${Dunton.settings.explain('ai.project').text}` }, aiOffHere ? { label: 'Change in Settings', act: 'ai-settings' } : { label: 'Turn off AI in this Project', act: 'ai-off', setting: 'ai.project' },
         spaceAiItem()] : []),
       ...hookItems('project'),
@@ -571,7 +622,6 @@
       if (it.hookOwner) return pickHook(it);
       if (it.act === 'home') Dunton.router.go('03-home', {});
       else if (it.act === 'switch') setTimeout(() => switcher(at));
-      else if (it.act === 'level') Dunton.settings.set('shape.level', it.value, { toast: it.value === 'standard' ? 'Projects are shown' : 'Just a browser' });
       else if (it.act === 'ai-off') Dunton.settings.set('ai.project', 'off', { toast: 'AI is off in this Project' });
       else if (it.act === 'ai-settings') openSettings({ setting: 'ai.project' });
       else pickSpaceAi(it);
@@ -579,7 +629,10 @@
   }
   // The space's own AI switch: in the Project menu and on the space button's right-click, where a person looking for
   // "keep AI out of the bank work" goes first (final-round cold finds, R-fix3-1). One item and one pick for both menus.
-  const spaceAiShown = () => !!project() && (ai().answers || ai().acts || Dunton.settings.get('ai.project') === 'off' || Dunton.settings.get('ai.space') === 'off');
+  // Off means gone (ux3 opus-control 8): with both AI masters off there is no AI to switch off here, so no row, whatever
+  // the Project or space switch says. With a master on and this Project's AI off, the row stays: it is the way back.
+  const aiMasterOn = () => !!Dunton.settings.get('ai.answers') || !!Dunton.settings.get('ai.acts');
+  const spaceAiShown = () => !!project() && aiMasterOn();
   const spaceAiItem = () => { const sp = space(); return Dunton.settings.get('ai.space') === 'off' ? { label: `AI is off in ${sp.name} · Change in Settings`, act: 'ai-space-settings' } : { label: `Turn off AI in ${sp.name} only`, act: 'ai-space-off', setting: 'ai.space' }; };
   function pickSpaceAi(it) {
     if (it.act === 'ai-space-off') Dunton.settings.set('ai.space', 'off', { toast: `AI is off in ${space().name}. The rest of ${project().name} keeps it.` });
@@ -626,7 +679,7 @@
       case 'all-tabs': return allTabsMenu(b);
       case 'space-switch': case 'caption': return spacesSheet(b);
       case 'title': return switcher(b);
-      case 'floor': { const f = FLOOR.find(x => x.key === b.dataset.floor); return f && (f.view === 'settings' ? openSettings({}) : Dunton.router.go(f.view, {})); }
+      case 'library': return libraryMenu(b);
       case 'note-action': { const t = activeTab(); const n = t && S.notes[t.id]; const act = n?.actions?.[+b.dataset.i]; if (!act) return; delete S.notes[t.id]; webPage(); act.run?.(); return; }
       case 'menu': return browserMenu(b);
       case 'project': return S.status.runWindow ? Dunton.router.go('17d-run-review', {}) : projectMenu(b);
@@ -634,6 +687,7 @@
       case 'put-side': return Dunton.settings.set('frame', 'vtabs', { toast: 'Tabs are on the side now' });
       case 'hint-off': S.hintDismissed = true; return tooSmallHint();
       case 'health': return Dunton.toast('The Runtime is not answering. Browsing works; Project features wait.');
+      case 'project-waiting': { const pw = S.status.projectWaiting; return pw?.view ? Dunton.router.go(pw.view, { state: pw.state }) : undefined; }
       case 'health-words': { const hw = S.status.health; return hw?.view ? Dunton.router.go(hw.view, { state: hw.state }) : Dunton.toast(hw?.words ?? ''); }
     }
   }
@@ -700,7 +754,7 @@
     for (const id of Dunton.facts.keys()) {
       const l = Dunton.router.letterFor(id); const def = l && Dunton.variant(id, l);
       if (!def || !Dunton.summonChordsOf(def).includes(c) || S.instances.some(i => i.def === def)) continue;
-      if (id === '10-switcher' && level() !== 'standard') continue; // Just a browser has no Project switcher (OP2): the chord does nothing
+      if (PROJECT_ONLY_VIEWS.includes(id) && !project()) continue; // a space with no Project has no switcher and no drawer (ux4): the chord does nothing
       e.preventDefault(); return summon(id, Dunton.summonStateOf(def, c), { invoker: document.activeElement, by: c });
     }
     if (c === 'Escape') {
@@ -861,11 +915,12 @@
   function context() {
     const at = Dunton.settings.context();
     return {
-      runAccess: DuntonData.lease.access ?? 'may-send', // what the grant holds: 'may-send' (Also send, the default) or 'read-only' (Read and fill)
-      frame: layout(), newTabShows: Dunton.settings.get('newView') === 'palette' ? 'palette' : 'home', interfaceLevel: level(), ai: ai(),
+      runAccess: DuntonData.lease.access ?? Dunton.RUN_ACCESS_DEFAULT, // what the grant holds: 'read-only' (Read and fill only, the default) or 'may-send'
+      frame: layout(), newTabShows: Dunton.settings.get('newView') === 'palette' ? 'palette' : 'home', ai: ai(),
       theme: document.documentElement.dataset.protoTheme ?? 'cream', density: document.documentElement.dataset.density ?? 'comfortable',
       greyscale: 'grey' in document.documentElement.dataset, windowSize: { width: win.offsetWidth, height: win.offsetHeight },
       profile: profile(), space: space(), project: project(), contextIds: `${at.profile}|${at.space}|${at.project}`, ask: S.ask?.id ?? null,
+      input: Dunton.input(), // the words typed with this move (link part `input`), or null (R-ux2-I2-1)
     };
   }
   const keyOf = c => JSON.stringify({ ...c, ai: { answers: c.ai.answers, acts: c.ai.acts, f: Object.keys(Dunton.aiFeatures ?? {}).filter(f => c.ai.on(f)) }, profile: c.profile?.id, space: c.space?.id, project: c.project?.id });
@@ -874,7 +929,7 @@
     const { def, ctl, slot } = inst;
     const settings = {
       get: (id, o) => Dunton.settings.get(id, o), explain: (id, o) => Dunton.settings.explain(id, o), values: id => Dunton.settings.values(id), labelOf: (id, v) => Dunton.settings.labelOf(id, v), confirmOf: id => Dunton.settings.row(id)?.confirm ?? null,
-      search: q => Dunton.settings.search(q).map(r => ({ id: r.id, label: r.label })),
+      search: q => { const typed = String(q).trim().toLowerCase(); return Dunton.settings.search(q).map(r => ({ id: r.id, label: r.label, of: r.of ?? null, scope: r.scope, scopes: r.scopes, onInSettingsOnly: !!r.onInSettingsOnly, exact: (r.need ?? []).some(p => p.toLowerCase() === typed) })); },
       set: (id, v, o) => Dunton.settings.set(id, v, o), reset: (id, o) => Dunton.settings.reset(id, o),
       undo: () => Dunton.settings.undo(), // the last set, as the toast's Undo does (REQUESTS R-23d-1)
       // fires when the row's stored value changes at any scope, and when a context change (space, Profile, Project) changes its effective value
@@ -929,6 +984,7 @@
         current: () => S.space, activate: id => setSpace(id), create: spec => createSpace(spec),
         rename: (id, name) => { const x = DuntonData.spaces.find(y => y.id === id); const n = String(name ?? '').trim(); if (!x || !n) return false; x.name = n; spacesChanged(); return true; },
         retire: id => retireSpace(id), // → { undo() } or null (the last space cannot be retired)
+        makeProject: () => askMakeProject(), // "Make this a Project…" for the current space (ux4): true when its step opened
         move: (id, beforeId = null) => { const L = DuntonData.spaces; const i = L.findIndex(x => x.id === id); if (i < 0) return false; const [x] = L.splice(i, 1); const j = beforeId ? L.findIndex(y => y.id === beforeId) : -1; L.splice(j < 0 ? L.length : j, 0, x); spacesChanged(); return true; },
       },
       status: patch => { S.statusOwner = inst; setStatus({ ...S.status, ...patch }); },
@@ -994,8 +1050,10 @@
   }
   function tabFromHeading() {
     const owner = S.instances.find(i => i.slot === els.page && !i.def.card), t = owner && T().tabs.find(x => x.view === owner.def.id);
-    if (!t || ['settings', '03-home'].includes(t.view) || t.title === 'Turned off') return; // Home and Settings keep their one-word names
-    const h = els.page.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim();
+    if (!t || t.view === 'settings' || t.title === 'Turned off') return; // Settings keeps its one-word name
+    let h = els.page.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim();
+    // Home is "Home", except a Project's page, which takes the Project's name (ux3 cleanup, 03-home/d).
+    if (t.view === '03-home') h = h && (window.DN?.projects ?? []).some(p => p.name === h) ? h : 'Home';
     if (h && h !== t.title) { t.title = h; t.ownTitle = h; render(); }
   }
   // A person leaving for another view (Home, Settings, ⌘K) does not end a grant: the frame keeps the bar, End access and the
@@ -1009,7 +1067,7 @@
     inst.ctl.abort();
     if (inst.slot) { inst.slot.innerHTML = ''; delete inst.slot.dataset.view; delete inst.slot.dataset.variant; }
     let redraw = false; // what a view owned ends with it: status, a layout preview, the desktop stage, the one ask
-    if (S.statusOwner === inst) { S.statusOwner = null; S.status = { leaseShown: false, leaseStop: null, runtimeProblem: null, health: null, runWindow: null, projectProgress: null }; redraw = true; }
+    if (S.statusOwner === inst) { S.statusOwner = null; S.status = { leaseShown: false, leaseStop: null, runtimeProblem: null, health: null, runWindow: null, projectProgress: null, pendingProject: null, projectWaiting: null }; redraw = true; }
     if (S.preview?.owner === inst) { S.preview = null; redraw = true; }
     if (S.desktop?.owner === inst) { S.desktop = null; els.desktop.innerHTML = ''; els.desktop.hidden = true; redraw = true; }
     if (S.ask?.owner === inst) S.ask = null;
@@ -1053,7 +1111,7 @@
   // API.md § 5b. `project` and `plate` are the old names of `title` and `caption` (strip layouts: the Project control and the plate).
   const ANCHORS = { address: '.fr-address', site: '.dk-siteinfo', title: '.fr-title, .fr-project', project: '.fr-title, .fr-project', caption: '.fr-caption, .fr-plate-btn, .fr-run-plate', plate: '.fr-caption, .fr-plate-btn, .fr-run-plate',
     health: '.fr-health', tabs: '.fr-tablist', 'active-tab': '.fr-tablist [aria-selected="true"]', 'new-tab': '.fr-newtab, .fr-newrow', menu: '[data-act="menu"]',
-    floor: '.fr-floor', downloads: '[data-floor="downloads"]', history: '[data-floor="history"]', settings: '[data-floor="settings"]', lease: '.fr-lease' };
+    floor: '.fr-library', library: '.fr-library', lease: '.fr-lease' };
   // The desktop stage: another app's window in front of the Dunton window (a Window Glance opens over it). The app is
   // a core-issued web-page region; the Dunton window behind is inactive. Cleared when the view that asked unmounts.
   function setDesktop(inst, spec) {
@@ -1098,7 +1156,10 @@
   function setStatus(st) {
     const known = DuntonData.runs.some(r => r.id === st.runWindow);
     if (st.runWindow && !known) Dunton.notice(`shell.status: unknown Run "${st.runWindow}"`);
-    S.status = { leaseTabs: Array.isArray(st.leaseTabs) ? st.leaseTabs.map(String) : null, leaseShown: !!st.leaseShown, leaseStop: st.leaseStop?.run ? st.leaseStop : null, leaseEnd: typeof st.leaseEnd === 'function' ? st.leaseEnd : null, runtimeProblem: st.runtimeProblem ?? null, health: st.health?.words ? st.health : null, runWindow: known ? st.runWindow : null, projectProgress: st.projectProgress ?? null };
+    const pendKnown = DuntonData.projects.some(p => p.id === st.pendingProject);
+    if (st.pendingProject && !pendKnown) Dunton.notice(`shell.status: unknown Project "${st.pendingProject}"`);
+    S.status = { leaseTabs: Array.isArray(st.leaseTabs) ? st.leaseTabs.map(String) : null, leaseShown: !!st.leaseShown, leaseStop: st.leaseStop?.run ? st.leaseStop : null, leaseEnd: typeof st.leaseEnd === 'function' ? st.leaseEnd : null, runtimeProblem: st.runtimeProblem ?? null, health: st.health?.words ? st.health : null, runWindow: known ? st.runWindow : null, projectProgress: st.projectProgress ?? null,
+      pendingProject: pendKnown ? st.pendingProject : null, projectWaiting: st.projectWaiting?.words ? st.projectWaiting : null };
     render();
   }
   function newView() {
@@ -1136,5 +1197,8 @@
       T().active = i;
     },
   };
+  // ⌘K finds the same quiet action (ux4). `project: false`: listed only in a space with no Project (API.md § 7b).
+  Dunton.command({ id: 'core:make-project', label: MAKE_PROJECT, project: false, need: ['make this a Project', 'start a Project', 'new Project', 'show Projects', 'keep these tabs together'],
+    run: () => setTimeout(() => askMakeProject()) }); // after the command box has closed and given focus back
   window.Frame = api;
 })();

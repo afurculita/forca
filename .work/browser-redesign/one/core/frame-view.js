@@ -10,7 +10,7 @@ Dunton.view({
     { id: 'palette', label: 'Palette summoned' },
   ],
   quietState: 'rest', taskState: 'rest',
-  settings: ['frame', 'frame.space', 'profile.colour', 'text.size', 'shape.level', 'site.blocking', 'site.permissions'],
+  settings: ['frame', 'frame.space', 'profile.colour', 'text.size', 'site.blocking', 'site.permissions'],
   mount(ctx) {
     const apply = state => {
       const p = Dunton.router.params();

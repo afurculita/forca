@@ -21,7 +21,7 @@ A third port, `review/api/regression/10-switcher.e.*`, proves the contract: it w
 | surface | a measured box; every slot is one (`data-surface`) |
 | summon | open a view over the current one without routing (the palette over a page) |
 | primary view | the view the link (`#/view/letter`) names. Routing to a new one closes summoned views |
-| space | a place for one Project on one Profile, with its own tabs. Switching keeps every space's tabs |
+| space | a place on one Profile, with its own tabs; it may hold one Project (§ 5c). Switching keeps every space's tabs |
 | Profile | Studio or Personal: sign-ins, extensions, its own Window |
 | Sign-in | another account on a website inside one Profile, named by job (Admin, Client A, Viewer); passwords, history and bookmarks stay the Profile's. Internal name Persona, never shown (founder, 2026-10-28; `kit/vocabulary.json`) |
 | Reader mode | the browser's reading view (view `70-lens`, ⌃⌘R). Never "Reading view" or "Reading mode" |
@@ -106,7 +106,7 @@ States default to the sitemap labels in `core/views.js` (ids are slugs of the la
 shows the frame's "needs … on" card, and a summon shows a toast instead. CI measures such states with `config=heaviest`.
 A Run-only view (`Dunton.RUN_ONLY_VIEWS`: 50, 51, 52, 53, 17d) never mounts with Runs off. Every state shows the unavailable card, and the tab says "Turned off". You need no Runs check of your own in these views.
 
-**A tab's title is its page heading** (founder, 2026-10-30). The frame reads the page's `<h1>` and follows it when it changes, so give a page view one `<h1>`. `heading` in `views.js` is the fallback, and a variant's `tabTitle` is used only by a page with no `<h1>`. Home and Settings keep their one-word names.
+**A tab's title is its page heading** (founder, 2026-10-30). The frame reads the page's `<h1>` and follows it when it changes, so give a page view one `<h1>`. `heading` in `views.js` is the fallback, and a variant's `tabTitle` is used only by a page with no `<h1>`. Settings keeps its one-word name; Home is "Home" except a Project's page, which takes the Project's name (ux3 cleanup).
 
 ## 3. Lifecycle
 
@@ -138,6 +138,7 @@ Lifetime: one `ctx` per mount. It lives until `unmount()`. Fields marked "kept c
 | `root` | your slot element, tagged `data-view` and `data-variant`. A container query box (§ 9). In the `dialog` slot it is 480 px wide (capped by the window); set `ctx.root.style.setProperty('--dn-dialog-w', '560px')` for another width. In the `side-panel` slot it is 360 px (300 px at ≤ 1024); `--dn-panel-w` sets another |
 | `view` | `{ id, variant }` |
 | `state` | the current state id (kept current) |
+| `input` | the words the person typed that came with this move (`ctx.go(view, { state, input })`, link part `input`), or `null`; kept current. The same as `Dunton.input()` |
 | `summoned` | `true` when you were summoned over another view; `ctx.close()` then dismisses you |
 | `summonedBy` | the chord that summoned you (`'Alt+Space'`), or `null` (a click, `ctx.summon`, a route) |
 | `data` | `DuntonData`, the fixtures in `kit/data.js`. Read only |
@@ -146,17 +147,16 @@ Lifetime: one `ctx` per mount. It lives until `unmount()`. Fields marked "kept c
 | `bounds()` | `{ width, height }` of your slot in CSS px, now. Use it for layout maths, not `innerWidth` |
 | `frame` | the layout: `strip` · `vtabs` · `onerow` · `sidebar` (kept current) |
 | `newTabShows` | what ⌘T opens: `'home'` or `'palette'` (kept current) |
-| `runAccess` | what the grant holds: `'may-send'` shown as "Also send" (the default) or `'read-only'` shown as "Read and fill". It comes from the grant (§ 12), not from the link; the review panel's switch writes the grant. Pick the fixture with `data.accessExamples[ctx.runAccess === 'read-only' ? 'readOnly' : 'withSending']`; `data.lease.scope` follows it. Kept current |
-| `interfaceLevel` | `'minimal'` or `'standard'` (kept current) |
+| `runAccess` | what the grant holds: `'read-only'` shown as "Read and fill" (the default, `Dunton.RUN_ACCESS_DEFAULT`, founder 2026-10-31) or `'may-send'` shown as "Also send". It comes from the grant (§ 12), not from the link; the review panel's switch writes the grant. Pick the fixture with `data.accessExamples[ctx.runAccess === 'read-only' ? 'readOnly' : 'withSending']`; `data.lease.scope` follows it. Kept current |
 | `ai` | `{ answers, acts, on(featureId) }`. `on` is false when the feature or its master is off (kept current) |
 | `theme`, `density`, `greyscale` | review axes: `cream`/`ink`/`paper`, `comfortable`/`compact`, boolean. Style with tokens; never branch on theme (kept current) |
 | `windowSize` | `{ width, height }` of the simulated window (kept current) |
-| `profile`, `space`, `project` | the current Profile, space and Project objects from `data`; `project` may be `null` (kept current) |
+| `profile`, `space`, `project` | the current Profile, space and Project objects from `data` (kept current). `project` is `null` when the space has no Project: then the view is a plain browser and shows no Project (§ 5c). It is the only check of "how much Dunton shows": there is no level setting (ux4) |
 | `contextIds` | `'<profile>\|<space>\|<project>'`, handy as a cache key (kept current) |
 
 | Method | Arguments → returns | Notes |
 | --- | --- | --- |
-| `go(viewId, { state, variant })` | → nothing | routes; the link changes, your view may unmount |
+| `go(viewId, { state, variant, input })` | → nothing | routes; the link changes, your view may unmount. `input` carries the words the person typed (the ⌘K "Start a Run: “…”" row) to the target's `ctx.input`; any move that does not name it drops it |
 | `back()` | → nothing | history back |
 | `close()` | → nothing | summoned: dismiss (focus returns to the invoker). Primary: route to your `quietState` |
 | `summon(viewId, state?)` | → `true` if it opened | opens that view's current variant in its slot over you. `state` defaults to its `summonState`, else `taskState` |
@@ -202,11 +202,12 @@ the same box `position: absolute` uses in the `overlay` slot.
 | `asks.current()`, `asks.claim(id)`, `asks.release(id)` | → id · `true`/`false` · nothing | one ask on screen at a time (a card that asks the person something); `ctx.ask` holds the current one |
 | `spaces.rename(id, name)`, `spaces.move(id, beforeId)` | → `true` if done | the plate, the switcher and every view redraw |
 | `spaces.retire(id)` | → `{ undo() }` or `null` | the last space cannot be retired; the window moves to another space of the same Profile |
+| `spaces.makeProject()` | → `true` if its step opened | "Make this a Project…" for the current space (§ 5c): the frame's one step names the tabs it will hold, then makes it with Undo. `false` in a space that has a Project and in a Run window. A plain-space view offers this, never a setting |
 | `spaces.list()` | → `[{ id, name, profile, project }]` | every space, all Profiles |
 | `spaces.current()` | → space id | |
 | `spaces.activate(id)` | → `{ windowChanged }` or `null` | switches space. Each space keeps its own tabs and selected tab. `windowChanged` is `true` when the Profile changed: the frame brings that Profile's Window forward and announces it; do not announce it again |
 | `spaces.create({ project, profile, name })` | → the new space id, or `null` | the first space of a Project on a Profile. Then `activate` it |
-| `status({ leaseShown, leaseTabs, leaseStop, leaseEnd, runtimeProblem, health, runWindow, projectProgress })` | → nothing | frame-level status. A lease only shows while Runs is on; `leaseTabs: [titles]` hatches the grant's own tabs and marks them "Run has access"; always pass it, or the frame falls back to the 2-tab fixture. `leaseStop: { label, run }` adds a stop button to the bar while a send is on hold. `leaseEnd: fn` runs when the person presses End access in the frame's bar: stop your clock there. Only the status owner's `lease-bar` hook renders; a sibling view in a cluster follows the letter on screen. `health: { words, view, state }` (a quiet word that opens that view); `runWindow: 'r-415'` (this window is a Run's browser); `projectProgress: { value 0–1, label }` (a ring on the Project control) |
+| `status({ leaseShown, leaseTabs, leaseStop, leaseEnd, runtimeProblem, health, runWindow, projectProgress, pendingProject, projectWaiting })` | → nothing | frame-level status. A lease only shows while Runs is on; `leaseTabs: [titles]` hatches the grant's own tabs and marks them "Run has access"; always pass it, or the frame falls back to the 2-tab fixture. `leaseStop: { label, run }` adds a stop button to the bar while a send is on hold. `leaseEnd: fn` runs when the person presses End access in the frame's bar: stop your clock there. Only the status owner's `lease-bar` hook renders; a sibling view in a cluster follows the letter on screen. `health: { words, view, state }` (a quiet word that opens that view); `runWindow: 'r-415'` (this window is a Run's browser); `projectProgress: { value 0–1, label }` (a ring on the Project control); `pendingProject: 'talk'` (Sidebar: the title line names that Project while its space is still being picked; the caption keeps the current "Profile · space"; no Project menu until it is set up); `projectWaiting: { words: '1 decision', view, state }` (Sidebar: a quiet count after the Project name, "1 decision", that opens that view) |
 
 Status, preview, desktop, the ask and every subscription belong to the view that set them and end when it unmounts.
 
@@ -249,22 +250,22 @@ does the floor. A long tab list never pushes them away.
 
 | Region | What it holds | Click |
 | --- | --- | --- |
-| head | window buttons · Back · Forward · Reload · `···` Browser menu (full ink) | |
-| address | site icon + domain at rest ("figma.com"); the full URL on focus. `address-end` hooks at its right end | focus summons the command box |
-| identity, title line | the Project name, bold 15 px, up to two lines, never cut. Then `···` = the Project menu. Gone at "Just a browser". A space with no Project says "No Project" | the one switcher (`10-switcher`) |
-| identity, caption | "Profile · space" ("Studio · Halden"), Profile mark first. Right-click: this space's AI switch and the frame block | spaces and Profiles (`11-spaces`) |
+| head | window buttons · Back · Forward (only when there is a page to go forward to, as Edge does) · Reload · `···` Browser menu (full ink) | |
+| address | the domain at rest ("figma.com"); the full URL on focus. The site icon (site settings) and the `address-end` hooks sit at its right end and show with the pointer or focus in the address (Arc); a hook in an on state (`aria-pressed="true"`) stays | focus summons the command box |
+| identity, title line | the Project name, bold 15 px, wrapping to two lines (only a longer name ends in …); named "<name>, switch Project". Then `···` = the Project menu, named "Project: <name>" as in the other layouts; it shows on hover and focus. A space with no Project has no title line, only the caption (§ 5c). `status({ projectWaiting })` adds "1 decision" after the name (its own quiet button, it opens the view named); `status({ pendingProject })` names a Project being opened | the one switcher (`10-switcher`) |
+| identity, caption | "Profile · space" ("Studio · Halden"), Profile mark first; named "Studio · Halden: spaces and Profiles" (in the strip layouts the plate is "Studio · Halden: switch space"). Right-click: this space's AI switch and the frame block | spaces and Profiles (`11-spaces`) |
 | status | the health word or the runtime problem, when a view sets one | its view |
 | side entries | `side-entry` hooks (Threads, Knowledge) | |
 | New tab | one fixed row | ⌘T |
 | tab list | pinned tabs, then open tabs. × on hover and on focus. A Thread mark after the name. A split is one row | |
-| floor | Downloads · History · Closed Glances · Settings, four labelled icons | that page |
+| floor | one Library button, an icon named "Library" (as Arc's footer): Downloads, History, Bookmarks, Closed Glances. One control, so the column at rest stays within Arc + 5 (§ 11) and green (UX build 5) | the Library menu |
 
 - Hide and resize (D3): drag the right edge, 200–360 px (default 248). ⌃⌘S hides and shows the column. Hidden, the left
   8 px of the window peeks it: the column slides over the page until the pointer leaves it. The page card never moves
   while it peeks.
 - The Run window: the title line reads `Run: <task>` and opens `17d-run-review`; the caption shows the dashed Run plate.
 - `toolbar` hooks are not drawn in the Sidebar: the floor already holds Downloads and the places. A view that needs a
-  chrome control for its place anchors to the floor (`anchor('downloads')`) and adds a `menu: 'browser'` item.
+  chrome control for its place anchors to the Library button (`anchor('library')`) and adds a `menu: 'browser'` item.
 - Strip, Vertical tabs and One row keep their own chrome. The rules that are not about the column hold there too:
   the tab menu, the domain-only address, internal-page glyphs, the placement rule.
 - The tab menu (right-click a tab) holds tab verbs only: Close · Reload · Duplicate · Pin · Open beside this page ·
@@ -278,14 +279,16 @@ does the floor. A long tab list never pushes them away.
 - A split view hands the frame its two pages, `ctx.shell.tabs.update(id, { pages: [{ title, url, site }, { … }] })`
   (`pages: null` ends it): its tab row shows both favicons and both names, and the two tabs it holds leave the list.
 - In the `side-panel` slot, Escape and `ctx.close()` close the panel; the page keeps its tab.
-- At "Just a browser" the frame shows no Project: no title line, no Project menu, no switcher on ⌥Space. "Show
-  Projects" is in the Browser menu.
-- The `band` slot and the Run access bar sit inside the top of the page card, full card width. The card itself never
+- A space with no Project shows no Project in any layout (§ 5c): no title line, no Project control or menu, no
+  switcher on ⌥Space, no drawer on ⌘J.
+- `ctx.shell.desktop(...)` (another app's window) stands over the page card only, 48 px in from its left edge, never
+  over the column.
+- The `band` slot and the Run access bar sit inside the top of the page card, full card width (a `lease-bar` hook too). The card itself never
   moves. A tab a Run can use shows a small hatch mark after its name (title kept whole); the address is not hatched.
 
 **Anchors** (`ctx.shell.anchor(name)` → a rect in window coordinates, or `null` when it is not on screen):
 `address` · `site` · `title` (old name `project`) · `caption` (old name `plate`) · `health` · `tabs` · `active-tab` ·
-`new-tab` · `menu` (the Browser menu button) · `floor` · `downloads` · `history` · `settings` · `lease`. In a strip
+`new-tab` · `menu` (the Browser menu button) · `library` (old name `floor`: the Library button, where Downloads and History live) · `lease`. In a strip
 layout `title` and `caption` are the Project control and the plate. `ctx.shell.tabs.rect(id)` gives one tab's row.
 
 **The placement rule (D4).** Two kinds of transient surface. Nothing else floats.
@@ -293,7 +296,7 @@ layout `title` and `caption` are the Project control and the plate. `ctx.shell.t
 | Kind | Examples | Where |
 | --- | --- | --- |
 | notice | a permission ask, a route bubble, a grant ask, a "why" note, a short receipt about one row | under its sidebar row, at the column's inner width (column − 16 px), 4 px below the row. It may cover the rows under it, never its own row or the page |
-| sheet | the command palette, a bang box, the switcher, the spaces sheet, a picker, a confirm sheet | centred over the page card, 48 px below its top, 640 px wide (page − 48 px at most), `--shadow-lg`, one radius |
+| sheet | the command palette, a bang box, the switcher, the spaces sheet, a picker, a confirm sheet | centred over the page card, 48 px below its top, 640 px wide (520 px when the page is under 1000 px; page − 48 px at most), `--shadow-lg`, one radius |
 
 Side panels are neither: they take width from the page (§ 5). Modal questions use the `dialog` slot, which is already
 centred on the page.
@@ -310,12 +313,34 @@ ctx.shell.place(el, null);                      // stop placing it (it keeps its
 - The frame sets `position: absolute`, `left`, `top` and `width` on `el` and tags it `data-placed="notice"` or
   `"sheet"`. It places it again when the chrome moves, the tab list scrolls, the column is resized or hidden, and the
   window size changes. It stops at unmount. Do not set those four properties yourself.
+- A notice under the floor (`library`) opens upward: its bottom edge 4 px above the Library row, since nothing is
+  under the floor.
 - A notice whose row is off screen (scrolled away, column hidden) goes under the address. Hidden column: 16 px in from
   the page's left edge, 320 px wide. In Tab strip, Vertical tabs and One row a notice hangs under its anchor, 320 px
   wide, kept inside the window.
 - `.dk-on-page` (kit) is the CSS-only form of a sheet. `place(el, { sheet: true })` is the same box and also keeps
   the width rule; prefer it in new code.
 - A notice is short: one sentence and at most two buttons, stacked when they do not fit the column.
+
+## 5c. Projects are a place, never a mode (UX build 4, founder 2026-10-31 16:30)
+
+There is no "How much Dunton shows" setting, no first-run level question and no "Show Projects" item. What Dunton shows
+follows the place: `ctx.project` (hooks: `info.project`).
+
+- **A space with no Project** (`ctx.project === null`) is a plain browser: no Project title, no Project control or
+  menu, no Project Home sections (Home is the plain start page), no Project rows in ⌘K, no drawer, no switcher chord.
+- **A space in a Project** shows it quietly: its name over the space (it opens the switcher), its page, its ⌘K rows,
+  its drawer (⌘J).
+- **Starting a Project** is one quiet action, "Make this a Project…": on the space's right-click (the Sidebar caption,
+  the plate in the other layouts) and in ⌘K. Its one step names the tabs the Project will hold ("It holds this space's
+  4 tabs: Gmail, Google Calendar, Slack, GitHub"); "Make Project" makes it in place, with Undo in the receipt. In the
+  prototype the Project is the space's fixture (`DuntonData.madeProjects[spaceId]`, id `made-<spaceId>`); every view
+  hears it as a context change (`update()`), as after a space switch.
+- A view never asks the person to pick a level and never offers "Show Projects". To point at Projects from a plain
+  space, route to the action's words ("Make this a Project…"), never to a setting.
+- The window carries `data-project="<id>"` while the space is in a Project (absent otherwise), for a frame look's CSS.
+- Off means gone holds for AI as before; `scripts/ux/gone.cjs` runs its plain setups in `studio-general` (no Project)
+  and its Project AI setup in the default space (in a Project).
 
 ## 6. Keys
 
@@ -381,12 +406,14 @@ Dunton.frameHook({ view: '62-library', variant: 'd', hook: 'address-end',
 | `side-entry` | the top of the side list (Vertical tabs, Sidebar) | `render`, `onClick` |
 | `lease-bar` | replaces the frame's access band while a Run has access | `render(lease)`, `onClick` |
 
-`info` = `{ space, profile, project, site, tab, frame, interfaceLevel, ai, data, go, toast, announce, settings }` (`settings` = `get`, `explain`, `values`, `labelOf`, `confirmOf`, `set`, `reset`, `undo`, as on `ctx`) (`info.toast(text, { undo, action })` shows a receipt in place). To act on the picked tab in your
+`info` = `{ space, profile, project, site, tab, frame, ai, data, go, toast, announce, settings }` (`settings` = `get`, `explain`, `values`, `labelOf`, `confirmOf`, `set`, `reset`, `undo`, as on `ctx`) (`info.toast(text, { undo, action })` shows a receipt in place). To act on the picked tab in your
 own view, keep `info.tab.id` and route there with `info.go('15-splits', { state: 'split' })` (hooks have no `ctx`).
 
 **Palette commands.** `Dunton.command({ id, label, need: ['the person’s words', …], run: ctx => ctx.go('23-route-announce', { state: 'recall' }) })`
 at load, beside `Dunton.view`. The palette lists it and Settings search's Backstop finds it by every `need` phrase. Ids are
-unique; name a command for what it does ("See what Runs can use"); `aiFeature: 'runs'` hides it while that feature is off. Hook HTML is frame chrome: it is measured with the frame, so keep it to one control.
+unique; name a command for what it does ("See what Runs can use"); `aiFeature: 'runs'` hides it while that feature is off.
+`project: true` lists it only in a space in a Project (a Project row: "Keep in Project", "Knowledge"); `project: false` only in a space
+with no Project (the core's "Make this a Project…"). Leave it out for a command that belongs everywhere. Hook HTML is frame chrome: it is measured with the frame, so keep it to one control.
 
 ## 8. Settings
 
@@ -404,7 +431,7 @@ variants must offer it, or `reach.cjs` reports a gap. Ruling on REQUESTS R-30 an
 | `values(id)` | `[{ value, label }]`: the row's options. Never hard-code them |
 | `labelOf(id, value)` | the label for one value |
 | `confirmOf(id)` | `{ value, sheet, yes }` or `null`: a value the operating system must allow first. Show `contentRegion('system-sheet', { sheet })` and `set` only on its `yes` choice |
-| `search(words)` | `[{ id, label }]`: rows whose need phrases match, like Settings search |
+| `search(words)` | `[{ id, label, of, scope, scopes, onInSettingsOnly }]`: rows whose need phrases match, like Settings search. `of` names the row a scoped copy belongs to (`frame.profile` → `frame`); `onInSettingsOnly`: AI that is turned on only in Settings; `exact`: the words are one of the row's need phrases |
 | `set(id, value, { scope, site, toast, silent })` | the previous stored value. Throws on an unknown scope, value or a missing `site` |
 | `reset(id, { scope, site })` | removes the stored value at that scope |
 | `on(id, fn)` | calls `fn(event)` when the stored value changes at any scope, and when a context change moves the effective value. Ends with your signal |
@@ -412,7 +439,7 @@ variants must offer it, or `reach.cjs` reports a gap. Ruling on REQUESTS R-30 an
 - `explain` without a scope describes what the person gets now: `value` = `effective`, `from` = the scope it came from.
 - `explain` with a scope describes an editor for that scope: `stored` is what that scope holds (`undefined` if none),
   `inherited` is what it would get without it, `value` = `stored ?? inherited`.
-- `source` is a short phrase: `Everywhere`, `Studio only`, `This space only`, `This Project only`, `figma.com only`,
+- `source` is a short phrase: `All Profiles` (`Dunton.SCOPE_LABEL.browser`; the AI masters and Profile colour take it too), `Studio only`, `This space only`, `This Project only`, `figma.com only`,
   `Same as Studio`, `Same as default`, `Not chosen yet`. `text` is `"<label> · <source>"`.
 - **Where `source` goes.** Every in-place control for a setting shows `explain(...).source` (or `text`) in the same
   menu heading, row or footer line as the control. Reach scores InPlace 1 only when the control's container shows the
@@ -510,7 +537,7 @@ One row → Safari 26.4 Compact, Sidebar → Arc. `measure.cjs --rest` checks it
 A window with a live grant is a window with a task, not a window at rest: the access bar is a `band` surface (`.fr-lease`), and
 the window is scored against the window-with-task row (founder, 2026-10-30). The rest rule applies only when no grant is live.
 
-**A grant holds "Read and fill" or "Also send", default "Also send"** (founder, 2026-10-30). Put the picker in the grant; the frame handles the click and the arrow keys, and `update()` runs with the new `ctx.runAccess`:
+**A grant holds "Read and fill" or "Also send", default "Read and fill"** (founder, 2026-10-31; read `Dunton.RUN_ACCESS_DEFAULT`, never write the id). Put the picker in the grant; the frame handles the click and the arrow keys, and `update()` runs with the new `ctx.runAccess`:
 
 ```js
 ctx.root.querySelector('.my-grant').innerHTML = `<h2>Let this Run use your tabs</h2>${DuntonKit.accessPicker(ctx.runAccess)}<button class="dk-btn" data-act="allow">Allow</button>`;
@@ -578,7 +605,6 @@ Dunton.paths('22-external-link', 'd', {
 | `state` | a state id | the variant's state |
 | `frame`, `frameProfile`, `frameSpace` | `strip` · `vtabs` · `onerow` · `sidebar` | the layout, set everywhere / for this Profile / for this space |
 | `newTabs` | `home` · `palette` | what ⌘T opens |
-| `level` | `minimal` · `standard` | interface level |
 | `ai` | `off` · `answers` · `acts` · `answers,acts` | the AI masters |
 | `textSize` | a `text.size` value | text size |
 | `profileColour` | `off` | Profile colour off |
@@ -588,12 +614,18 @@ Dunton.paths('22-external-link', 'd', {
 | `space` | a space id | the current space (a switch inside the prototype writes it back) |
 | `variants` | `everyday.d,07-command.d` | which letter each cluster or view shows |
 | `frameLook` | a frame look id | § 15 |
-| `runAccess` | `may-send` (default) · `read-only` | what a Run may do from the start; the review panel's More section switches it |
+| `runAccess` | `read-only` (default) · `may-send` | what a Run may do from the start; the review panel's More section switches it |
 | `tour` | a tour id | starts a tour |
 | `screenshot` | `on` | hides review tools for captures |
-| `config` | `heaviest` | the heaviest config |
+| `config` | `heaviest` | the heaviest config: both AI masters on, Vertical tabs, in the default space (in a Project) |
+| `input` | text | the words typed with this move (`ctx.go(view, { state, input })`); dropped by any move that does not name it. Read it as `ctx.input` |
 
 Also `#/settings?search=&setting=` and `#/catalog?search=`.
+
+Public helpers (`core/dunton.js`) for code outside a view's ctx: `Dunton.input()` → the link's `input` or `null`;
+`Dunton.inPlay(view, letter)` → `true` when the router would show that letter of that view (the test a frame hook or
+a shared hook such as `OpusCommand.firstRow` uses to act only while its own letter is in play). Views never read
+`Dunton.router` themselves (verify.cjs: private core).
 
 ## 15. Review panel, frame looks, tours
 

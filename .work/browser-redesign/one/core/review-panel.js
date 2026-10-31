@@ -42,10 +42,9 @@
     const chk = (label, act, on) => `<label class="tw-check"><input type="checkbox" data-act="${act}" ${on ? 'checked' : ''}> ${esc(label)}</label>`;
     const more = `
       ${sel('New tabs show', 'newTabs', [['', 'Home (not chosen yet)'], ['home', 'Home'], ['palette', 'The palette']], p.newTabs ?? '')}
-      ${sel('How much Dunton shows', 'level', [['', 'Just a browser (not chosen yet)'], ['minimal', 'Just a browser'], ['standard', 'Browser and Projects']], p.level ?? '')}
       <div class="tw-pair">${chk('Answers', 'answers', /answers/.test(p.ai ?? ''))}${chk('Agent Runs', 'acts', /acts/.test(p.ai ?? ''))}</div>
       ${sel('Theme', 'theme', [['cream', 'Cream'], ['ink', 'Ink'], ['paper', 'Paper']], p.theme ?? 'cream')}
-      ${sel('Run access', 'runAccess', [['may-send', 'Also send'], ['read-only', 'Read and fill']], p.runAccess ?? 'may-send')}
+      ${sel('Run access', 'runAccess', [['read-only', 'Read and fill'], ['may-send', 'Also send']], p.runAccess ?? Dunton.RUN_ACCESS_DEFAULT)}
       <div class="tw-pair">${chk('Compact', 'density', p.density === 'compact')}${chk('Greyscale', 'greyscale', p.greyscale === 'on')}</div>
       ${sel('Window', 'width', Object.entries(WIDTH_LABEL), p.width ?? 1440)}
       ${(() => { const list = [...Dunton.treatments.values()].filter(t => !t.frames || t.frames.includes(p.frame ?? Dunton.settings.get('frame'))); return list.length ? sel('Frame look', 'frameLook', [['', 'Plain'], ...list.map(t => [t.id, t.name])], p.frameLook ?? '') : ''; })()}
@@ -86,7 +85,7 @@
     if (act === 'preset') return applyPreset(t.value);
     if (act === 'variant') { setMix(r.view, t.value); return Dunton.router.go(r.view, { variant: t.value, state: r.state }); }
     if (act === 'state') return Dunton.router.go(r.view, { variant: r.letter, state: t.value });
-    if (['newTabs', 'level', 'theme', 'width', 'tabSet', 'frameLook', 'runAccess'].includes(act)) return Dunton.router.set({ [act]: t.value || null, ...(act === 'width' && t.value === '1024' ? { textSize: 'larger' } : {}) });
+    if (['newTabs', 'theme', 'width', 'tabSet', 'frameLook', 'runAccess'].includes(act)) return Dunton.router.set({ [act]: t.value || null, ...(act === 'width' && t.value === '1024' ? { textSize: 'larger' } : {}) });
     if (act === 'answers' || act === 'acts') { const a = act === 'answers' ? t.checked : /answers/.test(p.ai ?? ''), c = act === 'acts' ? t.checked : /acts/.test(p.ai ?? ''); return Dunton.router.set({ ai: a && c ? 'answers,acts' : a ? 'answers' : c ? 'acts' : 'off' }); }
     if (act === 'density') return Dunton.router.set({ density: t.checked ? 'compact' : null });
     if (act === 'greyscale') return Dunton.router.set({ greyscale: t.checked ? 'on' : null });

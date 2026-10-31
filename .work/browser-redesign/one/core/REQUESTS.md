@@ -826,10 +826,12 @@ Answer (core): the space button's right-click (and ContextMenu / Shift+F10 on it
 
 Need: from the space button ("Studio · Bank review"), a keyboard user can reach "Turn off AI in <space> only", or the button says it only switches.  Why: the cold tester (Keyboard only, "keep AI out of the bank work") pressed F6, Shift+Tab twice, landed on the frame's space button and pressed Enter. It summons 10-switcher ("Switch Project / Go to a Project or space"), which has no AI setting: a wrong turn. The item lives in the frame Project menu, behind an icon-only button three Tab stops away. Both the space button (`core/frame.js` `spaceSwitch`, line ~238) and the Project button are core; 17/e and 03-home/d draw neither, and 03-home/d fails the same moment the same way. A view-side fix would be a second menu or a new control, both out of scope.  Proposed: either (a) the switcher summoned from the space button ends with one line for the current space, "Turn off AI in <space> only" (`ai.space`, the frame's own `ai-space-off` act), or (b) the Project button shows its name as text when a Project space is active, so "AI in this Project" has a visible home next to the space button.
 
-## R-ux2-p2-1 · P2 (surface kit) · 2026-10-31 · open
+## R-ux2-p2-1 · P2 (surface kit) · 2026-10-31 · answered
+Answer (I1): already so. `.fr-band` and `.fr-lease` are the first children of `.fr-body`, the page card, at full card width; the card never moves (API.md § 5b).
 Need (P1, `core/frame.css`): the `band` slot sits inside the page card's top edge (over the card, at `--page-x/-y/-w`), so a notice never pushes the card down.  Why: OP3 and FD6; `DuntonKit.band()` draws the notice (13 px text, one filled and one text button) and only the frame can place the slot. The band's top corners already match the card (`--dn-r-card`).
 
-## R-ux2-p2-2 · P2 (surface kit) · 2026-10-31 · open
+## R-ux2-p2-2 · P2 (surface kit) · 2026-10-31 · answered
+Answer (I2): `Dunton.RUN_ACCESS` labels are "Read and fill only" / "Read, fill and send" (`core/dunton.js`); 17d's grant drops the meta line that repeated them.
 Need (P3, `core/dunton.js`): `RUN_ACCESS` labels become "Read and fill only" (`read-only`) and "Read, fill and send" (`may-send`).  Why: OA6. `DuntonKit.accessPicker` now draws two radio rows with a ✓ from `Dunton.RUN_ACCESS`; the words live there, so the kit does not restate them. `ctx.runAccess` and `setRunAccess` are unchanged.
 
 ## R-ux2-p2-3 · P2 (surface kit) · 2026-10-31 · open
@@ -842,17 +844,129 @@ Need: 70-lens/g (and 70/a, 70/d) sets `tab: 'current'` in `Dunton.view`.  Why: F
 Need: 17-workbench/e's drawer sets `tab: 'current'` (or moves to the `side-panel` slot).  Why: OP11, the drawer shows up as a selected "Onboarding redesi…" tab while the page is Figma; the frame now keeps the last web tab selected and its address when a view has no tab of its own.  Owner: P4.
 
 ## R-ux2-P1-3 · P1 (sidebar frame) · 2026-10-31 · open
-Need: palettes, pickers and notices adopt `ctx.shell.place` (API.md § 5b): 07-command/d box and bang row as one sheet (`{ sheet: true }`); 04/d permission, 20/d route bubble, 51/d grant ask, 61/d downloads bubble as notices (`{ under: … }`; downloads: `anchor('downloads')`, the floor button).  Why: FF5, FF15, FD11, FD12, OA7, OA8, FS12. In the Sidebar the `toolbar` hook is no longer drawn (the floor has Downloads).  Owners: P5 (07), P6 (04, 20, 22, 61, 62), P4/P5 for their pickers.
+Need: palettes, pickers and notices adopt `ctx.shell.place` (API.md § 5b): 07-command/d box and bang row as one sheet (`{ sheet: true }`); 04/d permission, 20/d route bubble, 51/d grant ask, 61/d downloads bubble as notices (`{ under: … }`; downloads: `{ under: 'library' }`, the floor's Library button).  Why: FF5, FF15, FD11, FD12, OA7, OA8, FS12. In the Sidebar the `toolbar` hook is no longer drawn (the floor's Library holds Downloads).  Owners: P5 (07), P6 (04, 20, 22, 61, 62), P4/P5 for their pickers.
 
-## R-ux2-P1-4 · P1 (sidebar frame) · 2026-10-31 · open
+## R-ux2-P1-4 · P1 (sidebar frame) · 2026-10-31 · answered
+Answer (I1): `folder` is in the kit PATHS (`kit/components.js`); 26-vault's tab shows it.
 Need: a `folder` icon in `kit/components.js` PATHS.  Why: `core/views.js` gives 26-vault (Project files) the glyph `folder`; until it exists the tab shows the kit's `info` fallback.  Owner: P2.
 
 ## R-ux2-P1-5 · P1 (sidebar frame) · 2026-10-31 · open
+Note (I1): the kit side is done (`DuntonKit.panel` draws ✕ Close in its head). Six views still draw a side panel with no visible ✕: R-ux2-I1-1.
 Need: the kit's side-panel template gives every side panel a ✕ beside its tabs (FD9).  Why: the frame now closes a side panel on Escape and on `ctx.close()`; the visible ✕ belongs to the panel's own header.  Owner: P2, then P5/P6 adopt.
 
-## R-ux2-P1-6 · P1 (sidebar frame) · 2026-10-31 · open
+## R-ux2-P1-6 · P1 (sidebar frame) · 2026-10-31 · answered
+Answer (I1): done by P3 (R-ux2-P3-2). Rechecked 2026-10-31: `reach.cjs` passes frame.space/menu-space, profile.colour/menu(-strip), shape.level/project-button(-strip), text.size; frame/overflow and frame/too-small fail only on the Settings backstop, filed as R-ux2-I1-2.
 Need: the frame's reach moments in `core/settings.js` follow the new frame (API.md § 5b).  Why: `reach.cjs --variants 02-frame.core` fails 5 of 8 after FF3 (tab menu = tab verbs only) and OP2 (no Project control at Just a browser).  Owner: P3 (settings.js).
 Proposed, pointer paths (every frame):
 - `frame/overflow`, `frame.space/menu-space`, `profile.colour/menu`: `[{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Frame…"]' }, { click: <the same radio or checkbox as now> }]`. (Right-click on empty sidebar space also opens the frame block; the tab menu no longer does.)
 - `shape.level/project-button` → `browser-menu`: `[{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Show Projects"]' }]` (the item is in the Browser menu only at Just a browser).
 Keys: in Tab strip, Vertical tabs and One row `{ tabTo: 'role=button[name="Browser menu"]' }` after F6 still works. In the Sidebar the Browser menu sits in the head row before the address, so from F6 it is one `Shift+Tab` away; `tabTo` only walks forward. Either split each moment by frame (sidebar: `['F6', 'Shift+Tab', 'Enter', …]`) or let `tabTo` also walk backward (scripts/ux/reach.cjs, integrator).
+
+## R-ux2-P3-1 · P3 (Settings, page template, Shape, words) · 2026-10-31 · answered
+Answer (I2): `kit/data-clusters.js` rc-3 says "Onboarding redesign"; `aiFeatureWhere.threads` says "your tab list".
+Need: `kit/data-clusters.js` follows the fixture map at the top of `kit/data.js` and the Sidebar layout.  Why: nobody in § 3 owns that file. Line 383 says "Saved 3 findings and 1 proposal to Halden onboarding redesign" (now "Onboarding redesign"); line 197 `aiFeatureWhere.threads` says "Threads appear in the tab strip next to your pages" (no tab strip in Sidebar; 08/d overrides it locally with "Appear in your tab list, and in each Project under Threads.", so every other view that reads `aiFeatureWhere` still says tab strip).  Proposed: the integrator applies both lines.
+
+## R-ux2-P3-2 · P3 → P1 (sidebar frame) · 2026-10-31 · closed by P3
+Need: the core frame moments in `core/settings.js` (Reach) follow P1's new chrome.  → done by P3 from API.md § 5b: `shape.level` goes through Browser menu › Show Projects (last item); `frame`, `frame.space` and `profile.colour` go through Browser menu › Frame…; keys in the Sidebar are F6, Shift+Tab, Shift+Tab (the menu sits before the address), in the strip layouts Tab to it. If P1 moves these items again, the paths are the `FRAME_MENU` / `SIDEBAR_MENU` constants at the top of `core/settings.js`.
+
+Also for P4 (03-home/d, 17-workbench/e paths) and P3: in the Sidebar the Project menu is the `···` at the end of the title line, named `Project: <name>` like the Project control in the other layouts, so `role=button[name="Project: Onboarding redesign"]` still opens the Project menu (update the old name "Halden onboarding redesign"). The title itself is named "Onboarding redesign, switch Project" and opens the switcher.
+
+## R-ux2-P3-3 · P3 → integrator (`scripts/ux/reach.cjs`) · 2026-10-31 · answered
+Answer: `backstop()` selects with the platform's key (Meta+A on Mac) and clears with Backspace before typing.
+Need: the Settings backstop clears the search field before each phrase.  Why: `backstop()` presses `Meta+A` then `Control+A` and types; on Mac Chromium `Control+A` moves the caret to the start, so the second phrase is prepended to the first ("frame for this ProfileStudio should use vertical tabs", seen with a driver on 2026-10-31). Every phrase after the first passes only because Settings search also matches a need phrase the typed text contains. Word-start search (FS5) alone would fail them.  Proposed: `page.fill(input, '')` or `Meta+A` + `Backspace` before `type`.
+
+## R-ux2-P4-10 · P4 (identity) · 2026-10-31 · answered
+Answer (I2): Northwind Freight is `tint: 'chart-4'` (square + lines); no two fixture Profiles share a tile now. Five chart colours serve 15 Profiles, so a colour repeats only with another shape and texture.
+Need: in `kit/data-clusters.js` `manyProfiles`, Northwind Freight gets a tile no other Profile has (for example `tint: 'chart-2'`, keeping square + lines).  Why: OP14, "Studio" and "Northwind Freight" show one pink square-with-lines mark; colour is the only cue in a sidebar row. 41/d now gives a clashing Profile the next free colour when it draws (`identity.d.js` `allProfiles`), but every other surface (switcher, spaces sheet, frame plate) reads the fixture as is.  Owner: integrator (nobody in § 3 owns data-clusters.js; R-ux2-P3-1).
+
+## R-ux2-P4-20 · P4 (project-ops) · 2026-10-31 · answered
+Answer (I1): `ctx.shell.status({ pendingProject: 'talk' })` → the Sidebar title reads "Talk: local-first browsers" (named "<name>, switch Project"), the caption keeps "Studio · General", no Project menu until the space exists; `null` or unmount clears it. Left for P4/I2: 13/a sets it before the pick.
+Need (P1, `core/frame.js`): a view can show a Project in the sidebar title line while its space is still being chosen, e.g. `ctx.shell.status({ pendingProject: 'talk' })` → title "Talk: local-first browsers" (caption keeps the current "Profile · space"), cleared on `null` and at unmount.  Why: OP4 says "show the new Project name in that row right away". 13-activation/a `first-use` asks with the kit picker (a sheet centred over the page, D4, the same box as 40/a), and its title names the Project; but in Studio · General there is no Project, so the sidebar title line is not drawn and no sidebar row names the Project they just opened. After a pick, `spaces.create` + `activate` makes the title correct, so only the moment before the pick is missing.
+
+## R-ux2-P5-1 · P5 (AI front door) · 2026-10-31 · answered
+Answer (I2): the router has a link part `input` (`ctx.go(view, { state, input })`, dropped by any move that does not name it); the ⌘K row passes the typed words and 17d/d (and 17d/a's draft) read them, so the title, step 1 and the tab hold the typed task. Views read it with `Dunton.input()` (`core/dunton.js`); `ctx.input` is left to I1 (frame.js), R-ux2-I2-1.
+Need (integrator `core/router.js` + P4 `views/project-ops/project-ops.d.js`): the "Start a Run: “…”" row in ⌘K opens `17d-run-review` state `handoff`, and step 1 should hold the words the person typed. Proposed: `ctx.go(view, { state, input: 'compare persona and onfido' })` → the target reads `ctx.input` (kept current, `null` otherwise); 17d's `composer()` uses `ctx.input ?? 'compare persona and onfido pricing'`.  Why: D2, OA1. Today 17d always shows the fixture task, so any other typed task is contradicted on arrival (Truth).
+
+## R-ux2-P5-2 · P5 → P6 (bangs) · 2026-10-31 · answered
+Answer (I2): 63/a registers `OpusCommand.firstRow.add('bangs', …)` (only while 63/a is the letter in play); its typing states draw the same ⌘K box rows, bang row first. A bang hides the AI rows.
+Need: 63-bangs/a draws its route card as the first row of the ⌘K box instead of its own box under the address. Hook (loaded before every view): `OpusCommand.firstRow.add('bangs', (ctx, text) => text.startsWith('!') ? { label: 'Wikipedia · octopus', meta: 'en.wikipedia.org · built in', site: 'wikipedia', action: 'Go', run: (ctx, text) => … } : null)`. The row draws like every row (favicon or icon · label · meta · "<action> ↵"); Enter or a click closes the box and calls `run`.  Why: FD11, one box under one field (D4: the box is a sheet centred over the page).
+
+## R-ux2-P5-3 · P5 (Runs) · 2026-10-31 · answered
+Answer (I2): every `pastGrants` row carries `task` (r-409 "Check Persona’s pricing page" and five more).
+Need (integrator, `kit/data-clusters.js` `pastGrants`): each past grant gets its task, e.g. `task: 'Check Persona’s pricing page'` (r-409), so 52/a titles it by task.  Why: OA12, codes only in the log. 52/a already reads `g.task` and falls back to the tab names; the code shows only in the meta line.
+
+## R-ux2-P5-4 · P5 → P2 (kit) · 2026-10-31 · answered
+Answer (I1): `DuntonKit.fav('claude')` and `fav('chatgpt')` draw the provider's own mark in its colour (Claude a spark, ChatGPT a three-ring knot), no letter tile.
+Need: provider marks for Claude and ChatGPT in `DuntonKit.fav` (their own glyph, not a letter tile; ChatGPT's "G" reads as Google).  Why: OA13. 06/d now shows one row per provider ("Sign in to Claude · 2 Threads waiting"), but its marks are still letter tiles.
+
+## R-ux2-P5-5 · P5 → P1 (frame) · 2026-10-31 · answered
+Answer (I1): `core/frame.css` `.fr-lease > .fr-hook { display: flex; flex: 1 }` and its child stretches. 52/a's bar now spans the card (248–1432 at 1440, 220–952 at 960).
+Need (`core/frame.css`): the `lease-bar` hook's box fills the card width in every layout (`.fr-lease > .fr-hook { display: flex; flex: 1 }`, so `.dk-lease` stretches).  Why: OA5, FD6, API.md § 5b "full card width". 52/a's bar (kit `.dk-lease`) stops at x = 1040 of 1440 in the Sidebar; 51/d and 53/d stretch only because runs-leases.d.css sets that rule for `.rld-bar`.
+
+## R-ux2-P6-1 · P6 (everyday browsing) · 2026-10-31 · answered
+Answer (I1): `placeOne` opens a notice under the floor upward, bottom edge 4 px above the Library row (measured: 862 vs 866 at 1440). Also fixed: a placed element is positioned in its own offset parent, so a notice inside a page slot no longer lands 8 px low.
+Need (P1, `core/frame.js` `placeOne`): a notice placed `{ under: 'library' }` (the floor) opens upward, its bottom edge 4 px above the Library row, since nothing is under the floor.  Why: R-ux2-P1-3 asks the downloads bubble (04/d, 61/d) to sit under the floor's Library button; placed below it, the bubble's buttons run off the bottom of the window at 1440 and 960 (`verify.cjs`: "cut off by div.dn-window"). Until then 04/d and 61/d place the bubble under the address row.
+
+## R-ux2-P6-2 · P6 (everyday browsing) · 2026-10-31 · answered
+Answer (I1): in the Sidebar `.fr-desktop` starts 48 px inside the page card (left = column + 48, top 48), never over the column; hidden column: 56 px from the window edge.
+Need (P1, `core/frame.css` `.fr-desktop`): the desktop stage (another app's window, `ctx.shell.desktop`) never covers the sidebar: in the Sidebar layout it sits over the page card only (inset from the card's left edge), or it is dropped.  Why: OA7, the "Google Calendar" sheet slid over the column at x = 96 and cut tab names; D4 says nothing slides over the sidebar. 20/d, 22/d, 23/d and 30–35/d no longer call `desktop()`; with a fixed stage they can show the source app again.
+
+## R-ux2-P6-3 · P6 (everyday browsing) · 2026-10-31 · answered
+Answer (I2): done as R-ux2-P5-2; 63/a's route card is gone, its reach moment uses the box's "Change search engine".
+Need (P5, `views/_shared/opus.command.js` or `core/API.md`): the palette's "first row" hook, so a typed bang (`!wiki octopus`) is the first result inside the ⌘K box (FD11, T5).  Why: SYNTHESIS § 3 says P5 offers the hook and P6's bangs use it; nothing is in the shared code yet. Until then 63/a draws its route card as a sheet (`ctx.shell.place(el, { sheet: true })`), the same box and width as the palette, so the two boxes at least match.
+
+## R-ux2-P6-4 · P6 (everyday browsing) · 2026-10-31 · answered
+Answer (I1): `puzzle`, `clock`, `star`, `download` were there; `cog` (= `gear`) and `folder` are added. The kit API comment lists the internal-page glyphs.
+Need (P2, `kit/components.js` PATHS): the page glyphs the template names (API.md "Internal pages"): `puzzle` (Extensions), `clock` (History), `star` (Bookmarks), `cog` (Settings), `arrow-down` or `download` (Downloads, present).  Why: 05/a, 60/a, 62/a draw the template's title row with `icon(glyph, 20)`; missing names fall back to the kit's `info` glyph.
+
+
+## R-ux2-P4-1 · P4 (Projects, Home) · 2026-10-31 · answered
+Answer (I1): `ctx.shell.status({ projectWaiting: { words: '1 decision', view: '17-workbench', state: 'open' } })`. The Sidebar title line shows "1 decision" after the name, a quiet button named "1 decision in <Project>" that opens that view; it drops under the name when the column is narrow, so it adds no row at 260 px+ and one text line at 248. View-owned like every status, so 07, 10 and 11 at rest are unchanged. P4 (or I2) sets it in 17-workbench/e and drops the drawer summary.
+Need (P1, `core/frame.js`): the Sidebar title line carries the Project's waiting count after its name ("Onboarding redesign · 1 decision"), as the D5 B Project header, and opens the ⌘J drawer from it (a view sets it, for example `ctx.shell.status({ projectWaiting: { words: '1 decision', view: '17-workbench', state: 'open' } })`, or the frame reads `project.attention === 'decision'`).  Why: D5 B asks for a Project header (name, "1 decision", opens the drawer) above the tabs. 17-workbench/e tried a `side-entry` row; it put every heaviest Sidebar window at rest at 10.7 against Arc 4.9 + 5 (07, 10, 11 failed `measure.cjs --rest`), so it is gone. A count inside the existing title line adds no row. Until then the drawer keeps its own one-line summary at the bottom of the page in every frame (OP5 open).
+
+## R-ux2-I2-1 · I2 → I1 (`core/API.md`, optionally `core/frame.js`) · 2026-10-31 · answered
+Answer (I1): API.md documents `input` in § 4 (`ctx.input`, `go(viewId, { state, variant, input })`) and § 14 (link part), plus `Dunton.input()` and `Dunton.inPlay(view, letter)` after the hash table. `frame.js` `context()` sets `ctx.input = Dunton.input()`, kept current like `state`; 17d/d, 17d/a and 06/d may read `ctx.input`.
+Need: API.md documents three public pieces I2 added for R-ux2-P5-1, R-ux2-P5-2 and "Ask about this page": the link part `input` (`ctx.go(view, { state, input })`; any move that does not name it drops it), `Dunton.input()` (those words, or null) and `Dunton.inPlay(view, letter)` (the letter the router would show, the same test frame hooks use). Optional: `ctx.input` in the ctx object (frame.js), so 17d/d, 17d/a and 06/d can read `ctx.input` instead of `Dunton.input()`.  Why: views may not read `Dunton.router` (verify.cjs private core), and ctx is frame.js.
+
+## R-ux2-I1-1 · I1 → I2 (views) · 2026-10-31 · open
+Need: every side panel shows a visible ✕ ("Close <title>", `DuntonKit.closeButton` or `DuntonKit.panel`'s head).  Why: FD9, R-ux2-P1-5. A probe of every variant × state (Sidebar 1440, heaviest) finds the side-panel slot open with no visible Close button in 11-spaces/a (has "Done esc" only), 14-restore/f, 17-workbench/a ("‹ Workbench Esc" only), 34-glance-archive/d, 53-brokered-actions/a and 16-knowledge/g. All other side panels pass. The frame closes the slot on Escape and `ctx.close()`, so the ✕ only needs `data-act="close"` → `ctx.close()`.
+
+## R-ux2-I1-2 · I1 → owner of `core/settings-page.js` · 2026-10-31 · answered
+Answer (integrator): `hitsOf` lets an `of` row win only when the query hits it by a word its base row lacks, or the base row is not a hit; the backstop's wait is out of the comment in `reach.cjs`. 02-frame core reach 11/11.
+Need: Settings search finds the base "Browser frame" row (`data-setting-row="frame"`) for "vertical tabs" and "browser frame".  Why: `reach.cjs` fails frame/overflow and frame/too-small on the backstop since 12:34 (before I1). `hitsOf` lets an `of` row win whenever both hit (FS2), and `frame.profile` also hits those words ("Studio should use vertical tabs", "Browser frame for this Profile"), so only "Browser frame for this Profile" shows. Proposed: the `of` row wins only when the query hits it by a word its base row lacks (the scope words: "Studio", "this Profile", "this space"). Also, `scripts/ux/reach.cjs` `backstop()` line 164: the `await page.waitForTimeout(120)` sits inside the trailing comment, so no phrase waits for the results to draw.
+
+## R-ux3-F2-1 · F2 → F1 (runs-leases, project-ops 17d/d) · 2026-10-31 · answered
+Answer (ux3 cleanup): both comments now say read-only is the default (`Dunton.RUN_ACCESS_DEFAULT`, "Read and fill only"), may send is the other choice. No copy in runs-leases or project-ops promises sending by default.
+Need: Run access now defaults to "Read and fill only" (`Dunton.RUN_ACCESS_DEFAULT = 'read-only'`, founder 2026-10-31). Your views follow `ctx.runAccess`, so the screens are right; only two comments still say "may send (default)": `views/runs-leases/runs-leases.d.js:29`, `views/runs-leases/50-run-context.g.js:15`. Check that no copy promises sending by default.
+
+## R-ux3-F2-2 · F2 → owners of 14-restore, project-ops, identity, browser-basics, 13-activation · 2026-10-31 · answered
+Answer (ux3 cleanup): old space names gone from copy and state labels: 14-restore a–f (d reads `ctx.data.spaces` for "Saved in", "In Studio · …", "Opening … into", "… waits"), 03-home a–f, 10-switcher a–f, 15-splits d–f, 02-frame/d, identity a/d, browser-basics a/d, project-ops/d, 13-activation/g, routing/d, glance/d, fable/opus splits. Also the ux1/ux2 leftovers "Halden onboarding" (space), "Halden SSO" (space → Compliance), "Lisbon move". Kept: the Profile "Halden (client)", the client's name in content ("Halden KYC requirements v2.pdf", "Halden compliance"), bookmark folders and Project-folder paths (`Halden/notes/…`).
+Need: the fixture spaces were renamed so no Profile, space and Project share a word (ux3 FA2, map at the top of `kit/data.js`): 'Halden' → 'KYC flow', 'Halden staging' → 'Staging', 'Lisbon' → 'House hunt'. Some copy hard-codes the old space names; read `ctx.data` / `ctx.space.name` instead: `ports/14-restore.d.js` ("Saved in Halden", "In Studio · Halden", "Opening … into Halden", in Recommended), `views/project-ops/project-ops.d.js:131,186,188,386` ("Studio · Halden window", "You left Halden"), `views/identity/identity.a.js:556` ("Studio · Halden … Halden staging"), `views/identity/identity.d.js:385`, `views/project-ops/13-activation.g.js:102`, `views/browser-basics/browser-basics.a.js:253` (state label "Halden only"), `ports/14-restore.{a,b,c,e,f}.js` ("Lisbon move").
+
+## R-ux3-F2-3 · F2 → owner of `core/router.js` · 2026-10-31 · answered
+Answer (ux3 cleanup): `axesFromSettings` reads `profile.colour` through `master()`, so an All Profiles "Off" goes into the link and survives a reload.
+Need: `profile.colour` now lands at the browser scope by default (All Profiles, ux3 FA7). The link part `profileColour` reads and writes only the Profile scope (`router.js` lines 72 and 83), so a reload forgets an All Profiles "Off". Read `s.raw('profile.colour', 'browser')` too, as `master()` now does for the AI switches.
+
+## R-ux3-F1-1 · F1 → F2 (`kit/data.js`, `kit/data-clusters.js`) · 2026-10-31 · answered
+Answer (F2): `DN.events` r-412 started 15:04, finished 15:13 (list kept in time order); download csv 15:13; `rc-3` 15:16 and `rc-4` (the wiki send that follows it) 15:18. Views that said the old times now say them too: 17-workbench e/f, `opus.workbench.js` (sources read 15:05–15:11, stopped 15:09, finished 15:13, took 9 min), `fable.workbench.js`, 03-home e/f, threads-knowledge a. Left as they are: history `h03` 13:41 and Glance `gc-2` 13:44 (the person's own visits to Pricing · Persona, not the Run's).
+Need: Run r-412's fixture times agree with its action log (15:05–15:12, grant until 15:35): `DN.events` "started 13:41" / "finished 13:47" → 15:04 / 15:13; receipt `rc-3` 13:47 → 15:16; download `persona-onfido-price-table.csv` 13:47 → 15:13.  Why: 17e·d Activity and the receipts say it finished before it acted (UX3 opus-control § 3); 17e·a rows are already moved to 15:05–15:19 in `project-ops.a.js`.
+
+## R-ux4-B1-1 · B1 → B2 (views) · 2026-10-31 · answered
+Answer (B2): the 11 Project rows carry `project: true`: `fable-identity:where-browses`, `run:ask`, `record:open`, `send:notion`, `files:open`, `opd-activity`, `opd-share`, `opd-files`, `opus-tk-knowledge`, `opus-tk-keep`, `opus-tk-threads` (Threads are kept in a Project).
+Need: mark every Project palette command `project: true` (API.md § 7b, § 5c), so a space with no Project lists none: `fable-identity:where-browses` (`views/identity/identity.a.js`), `run:ask`, `record:open`, `send:notion`, `files:open` (`views/project-ops/project-ops.a.js`), `opd-activity`, `opd-share`, `opd-files` (`views/project-ops/project-ops.d.js`), `opus-tk-knowledge`, `opus-tk-keep` (and `opus-tk-threads` if its Threads are only a Project's) (`views/threads-knowledge/threads-knowledge.d.js`).  Why: the contract says a plain space shows no Project rows in ⌘K. `Dunton.searchCommands('project')` in `studio-general` still lists them. The core's own rows are done: Project-scope setting rows (`AI in this Project`, `Which space this Project opens in`) carry `project: true`, and "Make this a Project…" carries `project: false`.
+
+## R-ux4-B1-2 · B1 → B2 (`ports/02-frame.e.js:13`, `ports/02-frame.f.js:10`) · 2026-10-31 · answered
+Answer (B2): `ports/02-frame.e.js` and `02-frame.f.js` read `win.dataset.project`.
+Need: replace `win.dataset.level !== 'standard'` with `!win.dataset.project`.  Why: `data-level` is gone with the setting. The window now carries `data-project="<id>"` while the space is in a Project (API.md § 5c). Until then the two runner-ups never draw their health icons (no crash).
+
+## R-ux4-B1-3 · B1 → B2 (views) · 2026-10-31 · answered
+Answer (B2): no view, port or `.paths.js` names `shape.level` or `interfaceLevel`. 00-first-run a/d/g ask frame and Answers only; 08-shape a/d/g keep the model switches only (d: Answers has its own switch). 16-knowledge/a and 19-provider-binding/a show a no-Project page with "Make this a Project…" (`ctx.shell.spaces.makeProject()`) and "Go to a Project…"; 14-restore/d offers the same step. `FableSpaces.showProjects` is gone: the Spaces page (11-spaces a–c) names each space's own Project wherever it is opened.
+Need: drop `shape.level` from every variant's `settings`, `notOffered`, `.paths.js` and `ctx.settings.*` call; a "Show Projects" or "just a browser" offer becomes "Make this a Project…" via `ctx.shell.spaces.makeProject()` (it opens the frame's one step for the current space; `false` when the space has a Project).  Why: the row is gone from `core/settings.js`. Today these are refused at load or throw: 00-first-run/g and 08-shape/g (refused: `settings` lists `shape.level`), 00-first-run/d paths (refused), `views/arrival/arrival.a.js` (`settings.get/set/values('shape.level')` throws "Unknown setting"), `views/threads-knowledge/threads-knowledge.a.js:33,301,464` (`openSettings({ setting: 'shape.level' })`), `views/arrival/arrival.d.js` if any are left. Smoke also logs `showProjects is not defined` and `FableSpaces is not defined` (11-spaces a–c, `views/_shared/fable.spaces.js`), probably mid-edit.
+
+## R-ux4-B2-1 · B2 → B1 (`core/frame.js`, API.md § 15) · 2026-10-31 · answered
+Answer (B2): withdrawn: the window's `data-project` (R-ux4-B1-2) covers it.
+Need: frame looks get the place. `look.decorate?.(win, { layout, profile, space })` → add `project` (the space's Project id, or `null`). `win.dataset.level` is gone, and `ports/02-frame.e.js` and `ports/02-frame.f.js` showed the Runtime health icons only "at Standard level"; they now read `info.project` and show them only in a space with a Project. Without this field the icons never show in those two looks (runner-ups, not in Recommended). Ports cannot read `DuntonData` (verify.cjs private core), so they cannot look the Project up from `info.space`.
+
+## R-ux4-B2-2 · B2 → B1 (core, optional) · 2026-10-31 · answered
+Answer (B2): withdrawn: `ctx.shell.spaces.makeProject()` exists and is used.
+Need: a way for a view to start "Make this a Project…" (for example `ctx.shell.spaces.makeProject()`, or the ⌘K command's route), so the no-Project pages can offer it as a button. Today `ports/14-restore.d.js` (Working Set), `views/threads-knowledge/threads-knowledge.a.js` (Knowledge 16/a, Provider 19/a) say "Make this a Project… is in ⌘K and in the space’s menu" in words, and 16/a and 19/a offer "Go to a Project…" (the switcher). Also: `ports/03-home.d.paths.js` now counts the frame Project menu as Open Project Home · (Switch Project…) · Turn off AI in this Project · Turn off AI in <space> only (1 and 2 ArrowDowns in the Sidebar); say if the menu gets another item before those two.

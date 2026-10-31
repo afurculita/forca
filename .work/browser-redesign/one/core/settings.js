@@ -15,14 +15,18 @@
   const ONOFF = [{ value: true, label: 'On' }, { value: false, label: 'Off' }];
   const openSettings = q => [{ key: 'Control+Comma' }, { type: q }];
   const undo = [{ click: 'role=button[name="Undo"]' }];
+  // UX build 2 (P1, API.md § 5b): the frame block (layout, Only in this space, Profile colour) lives in Browser menu › Frame….
+  // In the Sidebar the Browser menu sits in the head, one Shift+Tab before the address (the site icon follows the field); in the strip layouts it is after it.
+  const FRAME_MENU = [{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Frame…"]' }];
+  const SIDEBAR_MENU = ['F6', 'Shift+Tab', 'Enter'];
 
   Dunton.settings.define([
     { id: 'frame', owners: ['02-frame'], label: 'Browser frame', values: FRAME, scope: 'browser', scopes: ['browser', 'profile', 'space'], default: 'sidebar', unanswered: true, section: 'Appearance',
       need: ['tabs too small', 'tabs on the side', 'vertical tabs', 'more room for the page', 'browser frame'], palette: 'Browser frame: Vertical tabs',
       moments: [
         { id: 'overflow', view: '02-frame', variant: 'core', state: 'overflow', frame: 'strip', primaryMoment: true, doing: 'My tabs shrank to icons; I cannot read them',
-          surface: 'frame', entry: 'tab context menu', path: [{ click: 'role=tab[name="Pricing · Persona"]', button: 'right' }, { click: 'role=menuitemradio[name="Vertical tabs"]' }],
-          keys: ['F6', 'F6', 'Shift+F10', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'vtabs', scope: 'browser' }, undo },
+          surface: 'frame', entry: 'Browser menu › Frame…', path: [...FRAME_MENU, { click: 'role=menuitemradio[name="Vertical tabs"]' }],
+          keys: ['F6', { tabTo: 'role=button[name="Browser menu"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter'], expect: { value: 'vtabs', scope: 'browser' }, undo },
         { id: 'too-small', view: '02-frame', variant: 'core', state: 'overflow', frame: 'strip', doing: 'Tabs are too small to read',
           surface: 'frame', entry: 'one-time line at the end of the strip', path: [{ click: 'role=button[name="Put tabs on the side"]' }],
           keys: ['F6', 'F6', { tabTo: 'role=button[name="Put tabs on the side"]' }, 'Enter'], expect: { value: 'vtabs', scope: 'browser' }, undo },
@@ -36,30 +40,22 @@
     { id: 'frame.space', owners: ['11-spaces'], of: 'frame', label: 'Browser frame for this space', scope: 'space', section: 'Appearance',
       need: ['plain tabs in this space', 'frame for this space', 'only in this space'], palette: 'Browser frame for this space',
       moments: [
-        { id: 'menu-space', view: '02-frame', variant: 'core', state: 'rest', frame: 'vtabs', doing: 'Plain tabs in Halden for screen-sharing',
-          surface: 'frame', entry: 'chrome context menu', path: [{ click: 'role=tab[name="Pricing · Persona"]', button: 'right' }, { click: 'role=menuitemcheckbox[name="Only in this space"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }],
-          keys: ['F6', 'F6', 'Shift+F10', 'End', 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter'], expect: { value: 'strip', scope: 'space' }, undo },
+        { id: 'menu-space', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', doing: 'Plain tabs in KYC flow for screen-sharing',
+          surface: 'frame', entry: 'Browser menu › Frame…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Only in this space"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }],
+          keys: [...SIDEBAR_MENU, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter'], expect: { value: 'strip', scope: 'space' }, undo },
       ],
       fallback: { path: [...openSettings('frame for this space'), { click: 'role=button[name="Browser frame"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }] } },
     { id: 'newView', owners: ['03-home'], label: 'New tabs show', values: [{ value: 'tab', label: 'Home' }, { value: 'palette', label: 'The palette over my page' }], scope: 'browser', default: 'tab', unanswered: true, section: 'General',
       need: ['new tab', 'just type an address', 'palette over my page', 'new tabs show'], palette: 'New tabs show: the palette',
       fallback: { path: [...openSettings('new tab'), { click: 'role=radio[name="The palette over my page"]' }] } },
-    { id: 'shape.level', owners: ['02-frame', '00-first-run', '08-shape'], label: 'How much Dunton shows', values: [{ value: 'minimal', label: 'Just a browser' }, { value: 'standard', label: 'Browser and Projects' }], scope: 'profile', scopes: ['profile', 'project'], default: 'minimal', unanswered: true, section: 'General',
-      need: ['show less', 'just a browser', 'show Projects', 'too much'], palette: 'Show less: just a browser',
-      moments: [
-        { id: 'project-button', view: '02-frame', variant: 'core', state: 'rest', frame: 'any', primaryMoment: true, doing: 'This is more than I want',
-          surface: 'frame', entry: 'Project button menu', path: [{ click: 'role=button[name="Project: Onboarding redesign"]' }, { click: 'role=menuitem[name="Show Projects"]' }],
-          keys: ['F6', { tabTo: 'role=button[name="Project: Onboarding redesign"]' }, 'Enter', 'ArrowDown', 'Enter'], expect: { value: 'standard', scope: 'profile' }, undo },
-      ],
-      fallback: { path: [...openSettings('just a browser'), { click: 'role=radio[name="Browser and Projects"]' }] } },
     // 06 owns ai.feature.threads, not this master (REQUESTS R-notes-threads-knowledge-*).
-    { id: 'ai.answers', owners: ['08-shape', '00-first-run'], label: 'Answers', values: ONOFF, scope: 'profile', scopes: ['profile', 'project'], resolve: 'stricter', default: false, section: 'Answers and Runs', onInSettingsOnly: true, inPlaceForbidden: true,
+    { id: 'ai.answers', owners: ['08-shape', '00-first-run'], label: 'Answers', values: ONOFF, scope: 'profile', scopes: ['browser', 'profile', 'project'], resolve: 'stricter', default: false, section: 'Answers and Runs', onInSettingsOnly: true, inPlaceForbidden: true,
       note: 'A model replies when you ask: Threads, reading help, Sweep, provider conversations.',
-      need: ['turn off Threads', 'no chat here', 'turn on answers', 'Answers', 'Projects and AI'], palette: null,
+      need: ['turn off AI', 'turn AI off', 'turn off Threads', 'no chat here', 'turn on answers', 'Answers', 'Projects and AI'], palette: null,
       fallback: { path: [...openSettings('answers'), { click: 'role=switch[name="Answers"]' }] } },
-    { id: 'ai.acts', owners: ['17d-run-review', '08-shape'], label: 'Agent Runs', values: ONOFF, scope: 'profile', scopes: ['profile', 'project'], resolve: 'stricter', default: false, section: 'Answers and Runs', onInSettingsOnly: true, inPlaceForbidden: true,
+    { id: 'ai.acts', owners: ['17d-run-review', '08-shape'], label: 'Agent Runs', values: ONOFF, scope: 'profile', scopes: ['browser', 'profile', 'project'], resolve: 'stricter', default: false, section: 'Answers and Runs', onInSettingsOnly: true, inPlaceForbidden: true,
       note: 'A model starts or continues work on its own: Runs, scheduled Runs, outside agents. Turning this off stops all three.',
-      need: ['nothing runs on its own', 'turn off Runs', 'turn on Agent Runs', 'stop scheduled Runs', 'stop outside agents'], palette: null,
+      need: ['turn off AI', 'turn AI off', 'nothing runs on its own', 'turn off Runs', 'turn on Agent Runs', 'stop scheduled Runs', 'stop outside agents'], palette: null,
       fallback: { path: [...openSettings('runs'), { click: 'role=switch[name="Agent Runs"]' }] } },
     { id: 'ai.project', owners: ['17-workbench', '03-home'], label: 'AI in this Project', values: [{ value: 'inherit', label: 'From Profile' }, { value: 'off', label: 'Off' }], scope: 'project', default: 'inherit', section: 'Answers and Runs',
       // "AI" is allowed in this row by a scoped exception in kit/vocabulary.json (founder, R-1); nowhere else.
@@ -72,7 +68,11 @@
     { id: 'site.blocking', owners: ['04-browsing'], label: 'Blocking on this site', values: ONOFF, target: 'site', default: true, section: 'Sites',
       need: ['this site does not work', 'site is broken', 'turn off blocking'], palette: 'Turn off blocking on this site',
       moments: [
-        { id: 'site-menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'any', doing: 'This site does not work',
+        { id: 'site-menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', doing: 'This site does not work',
+          surface: 'frame', entry: 'site settings button at the end of the address', path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemcheckbox[name="Blocking on this site"]' }],
+          keys: ['Control+L', { tabTo: 'role=button[name="Site settings for figma.com"]' }, 'Enter', 'Enter'], expect: { value: false, scope: 'site', site: 'figma.com' }, undo },
+        // In the strip layouts the site icon comes before the field, so the keys go back to it.
+        { id: 'site-menu-strip', view: '02-frame', variant: 'core', state: 'rest', frame: 'strip', doing: 'This site does not work',
           surface: 'frame', entry: 'site settings button at the start of the address', path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemcheckbox[name="Blocking on this site"]' }],
           keys: ['Control+L', 'Shift+Tab', 'Enter', 'Enter'], expect: { value: false, scope: 'site', site: 'figma.com' }, undo },
       ],
@@ -80,7 +80,10 @@
     { id: 'site.permissions', owners: ['04-browsing', '43-isolation'], label: 'Microphone for this site', values: [{ value: 'ask', label: 'Ask' }, { value: 'allow', label: 'Allow' }, { value: 'block', label: 'Block' }], target: 'site', default: 'ask', section: 'Sites',
       need: ['let it use the microphone', 'microphone', 'site permissions'], palette: 'Site permissions',
       moments: [
-        { id: 'site-menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'any', doing: 'Let this site use the microphone',
+        { id: 'site-menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', doing: 'Let this site use the microphone',
+          surface: 'frame', entry: 'site settings button at the end of the address', path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemradio[name="Allow"]' }],
+          keys: ['Control+L', { tabTo: 'role=button[name="Site settings for figma.com"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo },
+        { id: 'site-menu-strip', view: '02-frame', variant: 'core', state: 'rest', frame: 'strip', doing: 'Let this site use the microphone',
           surface: 'frame', entry: 'site settings button at the start of the address', path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemradio[name="Allow"]' }],
           keys: ['Control+L', 'Shift+Tab', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo },
       ],
@@ -89,7 +92,7 @@
       need: ['start fresh', 'don’t reopen', 'open my tabs again', 'clean start'], palette: 'Start fresh next time',
       fallback: { path: [...openSettings('start fresh'), { click: 'role=radio[name="Start fresh"]' }] } },
     // A saved rule names its destination space (never a relative "here"), so it can say "open in another space" (R-notes-routing-*).
-    { id: 'routes', owners: ['23-route-announce'], label: 'Links from this site', values: [{ value: 'ask', label: 'Ask each time' }, { value: 'none', label: 'No rule' }, ...DuntonData.spaces.map(sp => ({ value: sp.id, label: `Always open in ${DuntonKit.short(DuntonKit.profileOf(sp.id))} · ${sp.name}` }))], target: 'site', default: 'none', section: 'Links and search',
+    { id: 'routes', owners: ['23-route-announce'], label: 'Links from this site', values: [{ value: 'ask', label: 'Ask each time' }, { value: 'none', label: 'No rule' }, ...DuntonData.spaces.map(sp => ({ value: sp.id, label: `Always open in ${DuntonKit.short(DuntonKit.profileOf(sp.id))} · ${sp.name}` }))], target: 'site', default: 'none', section: 'Sites',
       need: ['why did this open here', 'change rule', 'where links open', 'open in another space', 'stop opening here'], palette: 'Where links open',
       fallback: { path: [...openSettings('where links open'), { click: 'role=button[name="Links from this site"]' }, { click: 'role=menuitemradio[name="Ask each time"]' }] } },
     // Placement and destination are two rows (R-notes-routing-*): how a link from another app opens, and in which space.
@@ -108,17 +111,23 @@
     { id: 'text.size', owners: ['02-frame'], label: 'Browser text size', values: [{ value: 'standard', label: 'Standard' }, { value: 'larger', label: 'Larger' }, { value: 'largest', label: 'Largest' }], scope: 'browser', default: 'standard', section: 'Appearance',
       need: ['the browser text is too small', 'bigger browser text', 'text size'], palette: 'Bigger browser text',
       moments: [
-        { id: 'menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'any', primaryMoment: true, doing: 'The browser’s own text is too small',
+        { id: 'menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', primaryMoment: true, doing: 'The browser’s own text is too small',
+          surface: 'frame', entry: 'browser menu', path: [{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Bigger browser text"]' }],
+          keys: [...SIDEBAR_MENU, 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'larger', scope: 'browser' }, undo },
+        { id: 'menu-strip', view: '02-frame', variant: 'core', state: 'rest', frame: 'strip', doing: 'The browser’s own text is too small',
           surface: 'frame', entry: 'browser menu', path: [{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Bigger browser text"]' }],
           keys: ['F6', { tabTo: 'role=button[name="Browser menu"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'larger', scope: 'browser' }, undo },
       ],
       fallback: { path: [...openSettings('text size'), { click: 'role=radio[name="Larger"]' }] } },
-    { id: 'profile.colour', owners: ['02-frame'], label: 'Profile colour on the frame', values: ONOFF, scope: 'profile', default: true, section: 'Appearance',
+    { id: 'profile.colour', owners: ['02-frame'], label: 'Profile colour on the frame', values: ONOFF, scope: 'browser', scopes: ['browser', 'profile'], default: true, section: 'Appearance',
       need: ['why is my browser green', 'Profile colour', 'colour on the frame'], palette: 'Profile colour on the frame',
       moments: [
-        { id: 'menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'any', primaryMoment: true, doing: 'Why is my browser tinted?',
-          surface: 'frame', entry: 'chrome context menu', path: [{ click: 'role=tab[name="Pricing · Persona"]', button: 'right' }, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
-          keys: ['F6', 'F6', 'Shift+F10', 'End', 'Enter'], expect: { value: false, scope: 'profile' }, undo },
+        { id: 'menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', primaryMoment: true, doing: 'Why is my browser tinted?',
+          surface: 'frame', entry: 'Browser menu › Frame…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
+          keys: [...SIDEBAR_MENU, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: false, scope: 'browser' }, undo },
+        { id: 'menu-strip', view: '02-frame', variant: 'core', state: 'rest', frame: 'strip', doing: 'Why is my browser tinted?',
+          surface: 'frame', entry: 'Browser menu › Frame…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
+          keys: ['F6', { tabTo: 'role=button[name="Browser menu"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: false, scope: 'browser' }, undo },
       ],
       fallback: { path: [...openSettings('Profile colour'), { click: 'role=switch[name="Profile colour on the frame"]' }] } },
     { id: 'home.pictures', owners: ['03-home'], label: 'Pictures on Home', values: [{ value: 'local', label: 'Kept on this Mac' }, { value: 'off', label: 'Off' }], scope: 'profile', default: 'local', section: 'Appearance',
@@ -179,8 +188,12 @@
       need: ['stop asking me to sign in', 'which Profile to sign in with', 'ask when I sign in'], palette: 'Ask which Profile to use when I sign in', fallback: flip('sign in', 'Ask which Profile to use when I sign in') },
   ]);
 
-  // Palette commands for every row with a palette label: the Backstop part of Reach.
-  for (const r of Dunton.settings.rows()) if (r.palette) Dunton.command({ id: `setting:${r.id}`, label: r.palette, need: r.need, setting: r.of ?? r.id, aiFeature: r.id.startsWith('ai.feature.') ? r.id.slice(11) : undefined, run: ctx => ctx.openSettings({ settingId: r.id }) });
+  // Palette commands for every row with a palette label: the Backstop part of Reach. A Project-scope row is a Project row in ⌘K (ux4, API.md § 5c).
+  for (const r of Dunton.settings.rows()) if (r.palette) Dunton.command({ id: `setting:${r.id}`, label: r.palette, need: r.need, setting: r.of ?? r.id, aiFeature: r.id.startsWith('ai.feature.') ? r.id.slice(11) : undefined, project: r.scope === 'project' ? true : undefined, run: ctx => ctx.openSettings({ settingId: r.id }) });
   // Actions that are not settings (R-notes-identity-*): importing is a task with its own view.
+  // Dunton's own places by name (ux3 FA3): "settings" opens Settings before any web search. History, Downloads and
+  // Bookmarks already have commands from their views.
+  Dunton.command({ id: 'open-settings', label: 'Settings', need: ['preferences', 'options', 'open settings'], run: ctx => ctx.openSettings({}) });
+  Dunton.command({ id: 'open-extensions', label: 'Extensions', need: ['add-ons', 'plugins', 'manage extensions'], run: ctx => ctx.go('05-extensions', {}) });
   Dunton.command({ id: 'import-browser', label: 'Import from another browser', need: ['bring my bookmarks over', 'import from Chrome', 'import passwords'], run: ctx => ctx.go('42-profile-import', {}) });
 })();
