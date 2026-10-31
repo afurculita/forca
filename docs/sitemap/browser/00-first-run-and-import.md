@@ -41,6 +41,18 @@ results, not a progress bar with a checkmark.
   ([08](08-browser-shape.md), [ADR-0034](../../decisions/ADR-0034-browser-shape.md)).
   Until answered, first paint is Minimal with every AI feature off. Ignoring
   the offer is final and silent, like declining import.
+- **New View is not asked here** (founder, 2026-10-28). It is asked at the
+  moment it matters: a quiet line on Home during the first three new tabs of
+  the first session ([03](03-new-tab-project-home.md)). First run asks two
+  questions, Shape and Frame, both pre-answered. The default-browser offer is
+  not here either; it comes at the first link from another app
+  ([01](01-default-browser-handoff.md)).
+- **Frame offered** — beside the working browser, the four frames side by side:
+  *Sidebar only*, *Vertical tabs*, *Tab strip*, *One row*
+  ([02](02-browser-chrome-anatomy.md)). Picking one changes this window at
+  once and can be undone. Until answered, and if ignored, the frame is the Tab
+  strip. Later, each Profile and each space can choose its own frame
+  ([11](11-browsing-spaces-and-profile-management.md)).
 - **Data-type selection** — each type is listed with what it means and its
   sensitivity. The default selection is the least-sensitive set. Sessions,
   cookies, passwords, and extensions are never selected by default and each
@@ -78,7 +90,8 @@ it comes only after the routing model has been experienced.
 
 - **B14 — onboarding and import register** (primary): full-screen wizard vs
   inline non-blocking checklist vs post-hoc offer.
-- **B1 — shell geometry**: first paint must already show the winning shell.
+- **B1 — shell geometry**: first paint shows the Tab strip until the person
+  picks a frame; every onboarding offer must work inside all four frames.
 
 See [_challenges.md](_challenges.md).
 

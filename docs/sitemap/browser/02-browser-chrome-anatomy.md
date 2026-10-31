@@ -10,10 +10,30 @@ resolved-by: ../../specs/2026-08-20-sidebar-only-chrome-design.md
 
 ## Purpose
 
-Define the persistent frame of Dunton Browser. The shell is **sidebar-only**
-(B1 resolved 2026-08-20): one vertical column carries provenance, tabs, and
-utilities; there is no horizontal tab strip, no resting toolbar, and no
-bookmarks bar in any configuration. The viewport belongs to the page.
+Define the persistent frame of Dunton Browser. **The frame is the person's
+choice** (founder, 2026-10-27; replaces B1's 2026-08-20 "sidebar-only"). It is
+asked once during onboarding ([00](00-first-run-and-import.md)) and can be
+overridden per Profile and per space ([11](11-browsing-spaces-and-profile-management.md)):
+
+- **Sidebar only** — one vertical column carries provenance, Views, and
+  utilities; no tab strip and no resting toolbar. The 2026-08-20 design; the
+  Density Ladder applies to this frame.
+- **Vertical tabs** — Views in a list on the left under a full-width address
+  bar; the window takes the Profile's tint.
+- **Tab strip** — Views across the top with the address bar below; identity
+  leads the address (`[S] Studio › Halden onboarding`).
+- **One row** — Views and the address share one compact row.
+
+A space follows its Profile's frame and a Profile follows the onboarding
+choice, unless either is overridden. A Window shows its space's frame (a
+Window never mixes spaces, so this is always well defined). Until the person
+answers the onboarding question, and if they ignore it, the frame is the
+**Tab strip**. The frame changes layout only: every frame carries every
+contract on this page, and no frame has a bookmarks bar. Pages that place
+something "in the sidebar" or "on the rail" describe the Sidebar-only frame;
+each other frame must give that element a home. In every frame the viewport
+belongs to the page. Prototypes of all four: `.work/browser-redesign/02-frame/`
+(A/B sidebar only, E vertical tabs, D tab strip, F one row).
 
 This frame carries the product's central safety promise through the
 **Provenance Invariant** — *at least one always-visible surface shows
@@ -25,10 +45,10 @@ not; the last surface standing inherits the whole stack.*
 | Concern | Contract |
 | --- | --- |
 | Trigger | Always present. Updates on named-space selection, route resolution, Run lease, density change, and Runtime health change. |
-| Visible content | The sidebar column in four zones: (1) **provenance spine** masthead — Profile, named space, and active-tab origin as three stacked facts; (2) **Kept** — the durable working set, captured resources, and Threads; (3) **Now** — ephemeral session tabs below the tide line, sinking into "Earlier today"; (4) **utility footer** — downloads, Library, extensions tray, history, mini-player, Runtime health when degraded. Optional per-space **Hairline** (~24px breadcrumb strip at viewport top) per the Density Ladder. Thread tabs carry a legible provider/continuation state without replacing the tab's title. An active lease renders in the provenance surface. |
-| Allowed actions | Ordinary browser actions; summon the palette (`⌘L`/`⌘T`/`⌘K`/type-to-navigate); switch or open a named browsing space; open Profile management; open/focus a Project Thread; open the central Project workbench; drag tabs across the tide line (capture/demote); keep to Project or bookmark to Library as two distinct actions; find Project Knowledge; inspect the current route; revoke an active lease; collapse the sidebar to rail or Ghost. |
+| Visible content | The same four zones in every frame (Sidebar only stacks them in one column; the other frames place them in their tab list or strip and toolbar): (1) **provenance spine** masthead — Profile, named space, and active-tab origin as three stacked facts; (2) **Kept** — the durable working set, captured resources, and Threads; (3) **Now** — ephemeral session tabs below the tide line, sinking into "Earlier today"; (4) **utility footer** — downloads, Library, extensions tray, history, mini-player, Runtime health when degraded. Optional per-space **Hairline** (~24px breadcrumb strip at viewport top) per the Density Ladder. Thread tabs carry a legible provider/continuation state without replacing the tab's title. An active lease renders in the provenance surface. |
+| Allowed actions | Ordinary browser actions; summon the palette (`⌘L`/`⌘T`/`⌘K`/type-to-navigate); switch or open a named browsing space; open Profile management; open/focus a Project Thread; open the central Project workbench; drag tabs across the tide line (capture/demote); keep to Project or bookmark to Library as two distinct actions; find Project Knowledge; inspect the current route; revoke an active lease; collapse the sidebar to rail or Ghost; change the frame for this space or its Profile. |
 | Identity and route | A Window has exactly one Browser Context. The space and backing Profile are rendered as distinct facts, never merged into a workspace control. Colour may reinforce but never carry identity alone. A deliberate selection of a labelled space is silent; a resolver-selected cross-Profile route is announced through the provenance surface (Route Plate) with rationale and undo. In split views each pane carries a persistent corner origin tag; the spine tracks the focused pane. |
-| Preserved data | Chrome state is View state — geometry, zone order, sidebar width, per-window density override. The per-space density default is space-local. None of it is portable Project data. |
+| Preserved data | Chrome state is View state — geometry, zone order, sidebar width, per-window density override. The per-space density default is space-local. The frame choice is browser-local: one onboarding default, an optional per-Profile override, and an optional per-space override. None of it is portable Project data. |
 | Durable owner | Browser core owns every element here. The embedded Project UI contributes the Project zones and provenance read models through typed interfaces, never raw browser objects. |
 | Recovery / next state | Degraded Runtime keeps browsing fully functional and marks Project features as unavailable in the spine/footer rather than failing silently. A missing or archived Project shows in chrome and routes to Project Home. |
 | Focus / accessibility | Standard browser keyboard model first (Jakob's Law), plus type-to-navigate. Every keyboard verb has a pointer twin. Spine, zones, and palette are keyboard-reachable with visible focus, and provenance changes are announced. |
@@ -65,10 +85,13 @@ not; the last surface standing inherits the whole stack.*
   acknowledged.
 - **Split view** — each pane gains a persistent corner origin tag the moment
   the window splits.
-- **Palette summoned** — `⌘L`/`⌘T`/`⌘K`/typing opens the centered overlay;
-  knowledge mode names Project and scope per
-  [07](07-knowledge-aware-command-box.md). There is no resting text field and
-  no New Tab Page.
+- **Palette summoned** — `⌘L`/`⌘K`/typing opens the centered overlay, and so
+  does `⌘T` when the person chose the palette for New View; otherwise `⌘T`
+  opens a new tab with Project Home ([03](03-new-tab-project-home.md)).
+  Knowledge mode names Project and scope per
+  [07](07-knowledge-aware-command-box.md). In the Sidebar-only frame there is
+  no resting text field; the other three frames have an address bar, and `⌘L`
+  focuses it.
 - **Runtime degraded / unavailable** — Project features are visibly
   unavailable; ordinary browsing is untouched.
 - **Narrow / reflow** — below the width threshold the sidebar auto-collapses
@@ -119,16 +142,18 @@ permanent unscoped chat rail.
 
 ## Resolved and open challenges
 
-**B1** (shell geometry → sidebar-only), **B2** (identity → Provenance
-Invariant + Density Ladder), **B3** (command surface → summoned palette), and
-**B16** (Thread identity → object/view split) were resolved 2026-08-20 — see
+**B1** (shell geometry → sidebar-only; since 2026-10-27 the person's choice of
+four frames, see Purpose), **B2** (identity → Provenance Invariant + Density
+Ladder), **B3** (command surface → summoned palette), and **B16** (Thread
+identity → object/view split) were resolved 2026-08-20 — see
 the [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md) and
 [_challenges.md](_challenges.md). Still open on this surface: **B10** (lease
 visibility detail) and **B17** (central workbench presence).
 
 ## Claude Design prompt
 
-> **Goal.** Design the sidebar-only frame of Dunton Browser — the surface
+> **Goal.** Design the four frames of Dunton Browser (sidebar only, vertical
+> tabs, tab strip, one row) — the surface
 > every other screen lives inside — such that the provenance stack (Profile,
 > named space, origin) is legible at a glance without the browser feeling
 > administrative. Behavior is locked per the design record; this pass decides

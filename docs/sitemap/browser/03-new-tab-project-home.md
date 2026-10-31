@@ -15,19 +15,31 @@ to the extension's New Tab surface, with one structural difference — activatin
 a Project here resolves or creates a named Browser Context/space whose backing
 Profile is visible, which the extension can only approximate.
 
-> **Resolved direction (2026-08-20):** Dunton Browser has **no New Tab
-> Page** — `⌘T` summons the palette over current content, and a tab
-> materializes only on commit. Project Home is a deliberate destination
-> (masthead, `/home`, the pinned rail row per B22/B24) and auto-appears only
-> when a window has no Views to fill the viewport. B22's
-> "first-omnibox-result standing" reads as first-palette-result. See the
+> **New View is the person's choice (founder, 2026-10-27; replaces the
+> 2026-08-20 "no New Tab Page" rule).** What New View does (`⌘T`, the
+> sidebar's New View row) is asked at the moment it matters: a quiet line on
+> Home during the first three new tabs of the first session (founder,
+> 2026-10-28; not an onboarding screen, see [00](00-first-run-and-import.md)).
+> It can be changed in Settings:
+>
+> - **Open a new tab.** The tab shows Project Home for the window's space
+>   (the General Home in a General space). This is the behaviour until the
+>   person answers, and if they ignore the question, because it is what every
+>   other browser does.
+> - **Open the palette over the current page.** No tab exists until the
+>   person picks a destination.
+>
+> In both modes Project Home is also a deliberate destination (masthead,
+> `/home`, the pinned rail row per B22/B24) and appears on its own when a
+> window has no Views to fill the viewport. B22's "first-omnibox-result
+> standing" reads as first-palette-result. See the
 > [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md).
 
 ## State brief
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | A new tab opens, or the person navigates to Project Home from the sidebar or command bar. Per **B22**, Home is also reachable as the Project's own pinned, uncloseable rail row (**B24** treats this row as chrome — no heading, no count, nothing to close, fixed position), a stable address with a dedicated shortcut and first-omnibox-result standing, and — when every View in a Project's space closes — as that space's own fallback rather than a blank page. |
+| Trigger | New View opens a new tab (when the person chose that behaviour; see above), or the person navigates to Project Home from the sidebar or command bar. Per **B22**, Home is also reachable as the Project's own pinned, uncloseable rail row (**B24** treats this row as chrome — no heading, no count, nothing to close, fixed position), a stable address with a dedicated shortcut and first-omnibox-result standing, and — when every View in a Project's space closes — as that space's own fallback rather than a blank page. |
 | Visible content | Project list with title, objective, safe Resource/Working Set counts, and recent Thread summary where present; each Project's last-active or default named space and backing Profile when one exists; explicit provider Project Binding health where present; recent and favourite Projects first; Runtime health when degraded; and, only when separately chartered, the compact derived Project-attention roll-up with a route to source, freshness, evidence, and one safe next action. |
 | Allowed actions | Create a Project; select one; activate it; open its Working Set or a recent Thread; open a Project-bound knowledge command; where the specified-future capability is available, browse its Project files or open its local Project Vault; connect/inspect an explicit provider Project Binding; recover a Runtime connection. |
 | Identity and route | Listing a Project reveals its last-active/default named space when one exists. **Selecting is not activating** — no Window, Browser Context, or navigation changes until the person activates. Activation either names its destination space visibly or asks/creates one; it never inherits an ambient Profile. |

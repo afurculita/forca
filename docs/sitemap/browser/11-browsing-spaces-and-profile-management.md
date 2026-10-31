@@ -22,7 +22,7 @@ when it is actually needed.
 | --- | --- |
 | Trigger | The person opens the space/Profile control, chooses **Open in a space under another Profile**, wants another Project space, or a route resolution requires a destination choice. |
 | Visible content | Named Project spaces and each Profile's General space, grouped beneath backing Profiles by name and icon; groups and search when there are many; the current Window's space; and a plain statement of what a Profile holds and what a space does not. |
-| Allowed actions | Focus or open a named space; search and filter; open groups; create a space after selecting its Profile; create, import, inspect, or delete a Profile ([12](12-create-profile.md)); open the binding manager ([40](40-profile-binding-manager.md)). |
+| Allowed actions | Focus or open a named space; search and filter; open groups; create a space after selecting its Profile; create, import, inspect, or delete a Profile ([12](12-create-profile.md)); open the binding manager ([40](40-profile-binding-manager.md)); choose the frame for a Profile or a space ([02](02-browser-chrome-anatomy.md)). |
 | Identity and route | Selecting a named space focuses or opens a Window with that exact Browser Context. Selecting a bare Profile is a management action, not a route for new Views. No action here mutates the current Window's Profile. |
 | Preserved data | Profile storage is browser-local and Profile-scoped. Nothing about a Profile enters a Project record or DPPS beyond an opaque relinkable reference. |
 | Durable owner | Browser core owns Profiles entirely. |
@@ -53,6 +53,11 @@ when it is actually needed.
 - **Logged-in state hint** — where the browser can tell that a Profile already
   has a session for the origin under discussion, it says so. This is what makes
   a route conflict decidable ([21](21-route-conflict-prompt.md)).
+- **Frame per Profile or space** — each Profile and each space shows which
+  frame it uses ([02](02-browser-chrome-anatomy.md)): *Same as everywhere* (the
+  onboarding choice) for a Profile, *Same as Studio* (its Profile) for a space,
+  or one of the four frames. Changing it redraws that space's open Windows at
+  once; Views, sign-ins, and Projects are untouched.
 - **Ephemeral actions (later, gated)** — each named space row offers **New
   private window**, deriving from that space's backing Profile; Guest lives
   at Project/browser level because it derives nothing from a space.

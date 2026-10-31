@@ -89,6 +89,11 @@ For extension UI work, load `apps/extension/` unpacked in Chrome and verify the
 changed capture/re-entry flow. Record the exact manual result in the feature QA
 artifact.
 
+Every UI change re-measures Heft and Reach for the views it touches:
+`measure.cjs --views … --states …`, `reach.cjs`, `gone.cjs`, then `verify.cjs`.
+Record felt scores and Cold finds with `scripts/ux/ledger.cjs`, never by hand.
+How and why: [docs/product/16-heft-and-reach.md](docs/product/16-heft-and-reach.md).
+
 ## Current implementation facts
 
 The intentionally build-free extension implements side panel/New Tab, explicit

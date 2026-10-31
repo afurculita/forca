@@ -129,11 +129,32 @@ is resolved per browsing space. See
 
 One on/off control per Dunton feature that runs a model or integrates an AI
 provider, grouped under two master switches: **Answers** (a model replies
-when asked) and **Acts** (a model works on its own). A feature is on only
+when asked) and **Agent Runs** (a model works on its own). A feature is on only
 when its master and its own switch are both on. The Profile sets the limit; a
-Project can only turn a switch off.
+Project can only turn a switch off. **AI in this space** can turn AI off for
+one space.
 The Runtime refuses model requests for a feature that is off and fails closed.
-Off means no UI trace and no model started.
+Off means no UI trace and no model started (see **Off means gone**).
+
+## Agent Runs
+
+The master switch for every AI feature where a model works on its own: Runs,
+Scheduled Runs, and outside agents. It was called **Acts**; "Acts" no longer
+appears on any screen. It is set per Profile, and a Project can only turn it
+off. It is turned on in Settings only.
+
+## AI in this space
+
+A space's own AI switch: **Allowed here** (the default) or **Off here**. Off
+overrides the Project, so a space for bank work stays free of AI even inside a
+Project that allows it. Founder decision, 2026-10-30. Setting `ai.space` in
+`.work/browser-redesign/one/core/settings.js`.
+
+## All Profiles
+
+The scope of a setting that applies to every Profile in the browser. It
+replaces the old label "Everywhere". The narrower scopes are one Profile, this
+space, this Project, and one site. Founder decision, 2026-10-30.
 
 ## Browser Runner
 
@@ -473,7 +494,8 @@ network identity, and fingerprint stay Profile-shared. Tabs carry
 **Default — {Profile name}**. A Persona is a subordinate session selector
 that changes only through explicit "as" actions as fresh opens — never a
 Browser Context, space, Project, or anonymity promise. Accepted through
-RFC-0009; delivery is gated and unscheduled.
+RFC-0009; delivery is gated and unscheduled. **UI name: Sign-in** (list:
+Sign-ins); "Persona" is the internal term only (founder, 2026-10-28).
 
 ## Cast
 
@@ -786,3 +808,40 @@ Agent or deterministic executor created for one bounded Run.
 ## Working Set
 
 Small set of resources currently open or needed for active work, selected from a much larger durable Project.
+
+## Heft
+
+How heavy, or bloated, a Dunton screen is, from 0 to 100. Lower is calmer. A
+machine measures it from the page (`scripts/ux/heft-core.js`), per surface.
+Green and amber limits: frame 12/20, page 25/40, overlay 20/30, dialog 22/32,
+side panel 22/35, band 20/30, window 32/45. Above amber is red. The person's
+own content is never counted. Definition:
+[product/16](product/16-heft-and-reach.md).
+
+## Reach
+
+How easily a person finds a setting from the screen where they need it, from 0
+to 100. Higher is better. It is scored for one setting at one moment of need
+(`scripts/ux/reach-core.js`); `scripts/ux/reach.cjs` replays every moment. A
+primary moment needs 80, any other 60.
+
+## Felt score
+
+A reviewer's sense of how heavy a screen is, from 1 (calm) to 5 (bloated),
+after five seconds. Two reviewers who did not build it each score it. Only each
+reviewer's latest score counts. A mean of 4 or more, or any 5, is red.
+Recorded with `scripts/ux/ledger.cjs felt`, never by hand.
+
+## Cold find
+
+A reviewer who did not build a screen tries to find a setting from a person's
+words alone, playing one of four people: Chrome newcomer, Keyboard only, Arc
+user, or 65 years old at 1024. It passes with at most one extra step, no wrong
+turn, confidence 4 or 5, and the right scope. Recorded with
+`scripts/ux/ledger.cjs cold`, never by hand.
+
+## Off means gone
+
+With an AI feature off, no screen shows it or names it, and nothing outside
+Settings and the first-run Shape question offers to turn it on.
+`scripts/ux/gone.cjs` checks this on every screen.

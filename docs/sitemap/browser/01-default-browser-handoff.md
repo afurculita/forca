@@ -19,7 +19,7 @@ consequence of trust already earned, not a growth prompt.
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | The person has experienced routing — external links resolved, at least one route explained or corrected — and opens settings, or accepts a single non-blocking offer. |
+| Trigger | The person has experienced routing — external links resolved, at least one route explained or corrected — and opens settings, or accepts a single non-blocking offer. The offer appears once, at the first link opened from another app while Dunton is not the default: "Dunton isn't your default browser · Make it · Not now" (founder, 2026-10-28; never in first run). |
 | Visible content | What changes when Dunton is default: OS and protocol links use the same RoutePlan rules and never silently open in an arbitrary signed-in Profile. The current default browser and the named browsing-space fallback are stated. |
 | Allowed actions | Set as default; decline; revert at any later time; open the route-rule manager to inspect what would apply. |
 | Identity and route | Once default, OS and protocol links resolve through the same seven-tier resolver as any other navigation, with the same Profile-safety rules. The fallback for an unruled external link is a Window Glance in the current or last-active Profile's **General** browsing space; it never infers a Project. |

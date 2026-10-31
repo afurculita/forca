@@ -133,6 +133,9 @@ contract — axis registry with scopes and defaults, page coverage table, fold-i
 rule, and the combination checks that catch options which are individually fine
 but jointly incoherent.
 
+The October 2026 redesign round built a static prototype of every view and
+picked one design per view: [_redesign-picks.md](_redesign-picks.md).
+
 ## State coverage matrix
 
 | State family | States covered | Pages |

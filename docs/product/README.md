@@ -46,6 +46,7 @@ from their filename or prose.
 | 13 | [Scoped Knowledge Domains](13-scoped-knowledge-domains.md) | Later collaboration boundary |
 | 14 | [Project export and sync destinations](14-project-export-and-sync-destinations.md) | Portable interchange and projections |
 | 15 | [Open Project Vaults and external editing](15-open-project-vaults-and-external-editing.md) | Local-file openness and reconciliation |
+| 16 | [Heft and Reach](16-heft-and-reach.md) | How heavy a screen feels and how easily a setting is found |
 
 Use the [feature index](../features/README.md) for current order and the
 [docs/code ledger](../STATUS.md#docs-vs-code-ledger) for implementation truth.

@@ -35,6 +35,12 @@ the registry owns the *mechanism* — scope and status live there and only there
 
 ## B1 — Navigation shell geometry
 
+> **Amended 2026-10-27 (founder): the frame is the person's choice.** Sidebar
+> only, Vertical tabs, Tab strip, or One row; asked during onboarding and
+> overridable per Profile and per space. Options B/C/D are back as choices.
+> See [02](02-browser-chrome-anatomy.md). The 2026-08-20 resolution below now
+> describes the Sidebar-only frame.
+>
 > **Resolved 2026-08-20 → Option A, and A only.** Dunton Browser is
 > sidebar-only: no horizontal strip, no resting toolbar, no bookmarks bar in
 > any configuration. Options B/C/D are retired. Chrome density is the
@@ -131,10 +137,12 @@ Compare in [02](02-browser-chrome-anatomy.md), [10](10-project-switcher.md),
 ## B3 — Command surface
 
 > **Resolved 2026-08-20 → summoned palette that absorbs the omnibox (A+B
-> merger).** There is no resting text field anywhere: `⌘L` (current URL),
-> `⌘T` (new intention), `⌘K` (knowledge mode), and permanent
-> type-to-navigate all summon one centered overlay. There is no New Tab
-> Page — a tab materializes only on commit. The Find/Change/Ask constraint
+> merger).** In the Sidebar-only frame there is no resting text field (the
+> other frames have an address bar; see B1): `⌘L` (current URL),
+> `⌘K` (knowledge mode), and permanent type-to-navigate all summon one
+> centered overlay. `⌘T` does too when the person chose the palette for New
+> View; otherwise it opens a new tab with Project Home (founder, 2026-10-27:
+> a first-run choice, see [03](03-new-tab-project-home.md)). The Find/Change/Ask constraint
 > below is unchanged. See the
 > [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md).
 

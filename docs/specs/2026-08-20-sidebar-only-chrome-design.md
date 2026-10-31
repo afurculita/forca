@@ -12,6 +12,14 @@ decision below founder-approved). This document carries the system-level
 rationale; the sitemap pages carry per-surface contracts. Where this document
 and a page brief disagree, fix the page — this is the newer intent.
 
+> **Amended 2026-10-27 (founder) — this amendment wins over the record below.**
+> The shell is no longer one frame. The person picks one of four during
+> onboarding (Sidebar only, Vertical tabs, Tab strip, One row) and can override
+> it per Profile and per space; the Tab strip is used until they answer. New
+> View is also the person's choice (see the amendment in the palette section).
+> This record now describes the **Sidebar-only** frame. Contract:
+> [02](../sitemap/browser/02-browser-chrome-anatomy.md).
+
 ## Decision summary
 
 Dunton Browser ships **one navigation shell: the vertical sidebar**
@@ -114,6 +122,11 @@ serves navigation and the knowledge-aware command box:
 materializes only on commit. Project Home becomes a deliberate destination
 (masthead click, `/home`), auto-shown only when a window has no tabs to fill
 the viewport.
+
+> **Amended 2026-10-27 (founder):** the palette is now one of two New View
+> behaviours the person chooses at first run. The other opens a new tab showing
+> Project Home, and it is the behaviour until they choose. See
+> [03](../sitemap/browser/03-new-tab-project-home.md).
 
 ## Sidebar anatomy: four zones and the tide line
 

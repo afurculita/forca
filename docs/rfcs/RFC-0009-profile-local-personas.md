@@ -10,6 +10,15 @@ series: RFC-0009
 
 # RFC-0009: Profile-local Personas
 
+> **Amendment 2026-10-28 (founder): the UI name is "Sign-in", and creation splits the two jobs.** "Persona"
+> stays the internal and glossary term; people see **Sign-in** (Settings list: **Sign-ins**, under the
+> Profile; menu: "Open as Client A"). Creating asks one question: *Keep work and personal separate* makes a
+> **Profile**; *Use another account on a website* makes a **Sign-in**. The Sign-in creating screen says once
+> that passwords, history and bookmarks stay shared with the Profile. The feature's boundary is unchanged
+> (sign-ins only). Evidence: blind naming and cold-read rounds in
+> `.work/browser-redesign/one/review/naming/RESULT.md`. If real people keep confusing Sign-ins with
+> Profiles, this RFC's own fallback applies (drop it for fast Profiles).
+
 ## Disposition
 
 **Accepted through the 2026-08-20 amendments** to
