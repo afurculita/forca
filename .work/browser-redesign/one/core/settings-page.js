@@ -16,12 +16,62 @@
   const scopeWord = sc => ({ browser: Dunton.SCOPE_LABEL.browser, profile: `Only in ${names().profile}`, space: 'Only in this space', project: 'Only in this Project' })[sc];
   const scopeName = sc => { const n = names(); return { browser: Dunton.SCOPE_LABEL.browser, profile: `Only in ${n.profile}`, space: `Only in this space, ${n.space}`, project: `Only in this Project, ${n.project || 'none open'}` }[sc]; };
 
+  // ── AI, said as it is (opus-control 3.2, 3.3, 3.7) ──
+  // Whether a master ("AI in Dunton" counts as both) is on in one space: its own switches, then that Project's and that
+  // space's own AI rows. A switch draws what holds across the places its scope covers: on, off, or mixed.
+  const R = (id, where) => Dunton.settings.resolve(id, { where }).value;
+  const whereOf = sp => ({ profile: sp.profile, space: sp.id, project: sp.project ?? null });
+  const onIn = (id, sp) => { const w = whereOf(sp); return R('ai.project', w) !== 'off' && R('ai.space', w) !== 'off' && (Dunton.settings.row(id).all ?? [id]).some(x => !!R(x, w)); };
+  const spacesIn = sc => { const at = Dunton.settings.context(); return DuntonData.spaces.filter(sp => sc === 'browser' || (sc === 'profile' ? sp.profile === at.profile : sc === 'project' ? sp.project === at.project : sp.id === at.space)); };
+  const andList = xs => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0] ?? '');
+  const profName = pid => DuntonKit.short(DuntonData.profiles.find(p => p.id === pid));
+  const isMaster = r => ['ai.all', 'ai.answers', 'ai.acts'].includes(r.id);
+  function aiState(id, scope) {
+    const list = spacesIn(scope).map(sp => ({ sp, on: onIn(id, sp) })), on = list.filter(x => x.on), off = list.filter(x => !x.on);
+    if (!off.length) return { state: 'on' };
+    if (!on.length) return { state: 'off' };
+    if (scope !== 'browser') return { state: 'mixed', words: on.length >= off.length ? `On, except in ${andList(off.map(x => x.sp.name))}` : `Off, except in ${andList(on.map(x => x.sp.name))}` };
+    // All Profiles: name each Profile, and the spaces where a Profile that is on keeps it off.
+    const pids = [...new Set(list.map(x => x.sp.profile))];
+    const onParts = [], offNames = [];
+    for (const pid of pids) {
+      const mine = list.filter(x => x.sp.profile === pid), offHere = mine.filter(x => !x.on);
+      if (offHere.length === mine.length) offNames.push(profName(pid));
+      else onParts.push(offHere.length ? `${profName(pid)} (not ${andList(offHere.map(x => x.sp.name))})` : profName(pid));
+    }
+    return { state: 'mixed', words: offNames.length ? `On in ${andList(onParts)} · off in ${andList(offNames)}` : `On in ${andList(onParts)}` };
+  }
+  const mixedSwitch = html => html.replace(/role="switch" class="dk-switch" aria-checked="(true|false)"/, 'role="switch" class="dk-switch is-mixed" aria-checked="mixed"');
+  // The place rows name their place (opus-control 3.7): "AI in KYC flow", not "AI in this space".
+  // Any other row keeps its base row's label: a scoped copy (frame.profile) draws as "Browser frame" at its scope (FS2).
+  const placeLabel = r => (r.id === 'ai.space' ? `AI in ${names().space}` : r.id === 'ai.project' ? `AI in ${names().project}` : (r.of ? Dunton.settings.row(r.of) : r).label);
+
+  // A Run working right now stops when Runs turn off where it works, so the switch asks first (opus-control 3.6).
+  const RUN_SWITCHES = ['ai.acts', 'ai.all', 'ai.feature.runs', 'ai.project', 'ai.space'];
+  function runStoppedBy(id, value, scope) {
+    const w = Dunton.runs.working(); if (!w || !RUN_SWITCHES.includes(id)) return null;
+    if ((id === 'ai.project' || id === 'ai.space') ? value !== 'off' : value !== false) return null;
+    const at = Dunton.settings.context(), sc = id === 'ai.project' ? 'project' : id === 'ai.space' ? 'space' : scope ?? 'browser';
+    const hits = sc === 'browser' || (sc === 'profile' ? w.profile === at.profile : sc === 'project' ? w.project === at.project : w.space === at.space);
+    return hits ? w : null;
+  }
+
+  // Until the person picks a scope, a row is drawn at the scope its value in force comes from, so it never reads On
+  // while a narrower scope (a link's profileColour=off, a space's own frame) has it Off.
+  const inForce = r => { const from = r.target === 'site' || r.of ? null : Dunton.settings.explain(r.id).from; return from && r.scopes?.includes(from) ? from : r.scope; };
+
   // An `of` row (frame.space) draws only as a search hit, and then as its base row "Browser frame" at its fixed scope (FS2).
   // Every row says its value once: the control shows it, so the line under the label carries only what the control
   // cannot (where it applies, where an inherited value comes from). UX5 Q1 item 4 (fable-afternoon 10, opus-control 3.10).
   function rowHTML(r, scope, { inSite = false } = {}) {
     // Off means gone (ux3 opus-control 8): the Project and space AI rows mean nothing while both AI masters are off.
     if ((r.id === 'ai.project' || r.id === 'ai.space') && !Dunton.settings.get('ai.answers') && !Dunton.settings.get('ai.acts')) return '';
+    if (r.id === 'ai.project' && !names().project) return ''; // no Project here, so there is no Project to keep AI out of
+    if (r.id === 'ai.all') { // one switch over both masters, everywhere: on, off everywhere, or mixed with the places named
+      const st = aiState('ai.all', 'browser'), words = st.state === 'on' ? 'On' : st.state === 'off' ? 'Off everywhere' : st.words;
+      const row = settingRow(r, { value: st.state === 'on', text: '' });
+      return `<div class="sp-row" data-row="ai.all" data-scope="browser" data-ai-state="${st.state}">${st.state === 'mixed' ? mixedSwitch(row) : row}<p class="sp-caption"><span>${esc(words)}</span></p><p class="sp-note">${esc(r.note)}</p></div>`;
+    }
     const site = siteOf(r);
     if (r.target === 'site' && !site) return '';
     const base = r.of ? Dunton.settings.row(r.of) : r;
@@ -31,15 +81,18 @@
     const ex = Dunton.settings.explain(r.id, { scope: site || r.of ? undefined : scope, site });
     const scoped = !site && base.scopes.length > 1; // the scope is part of the caption, as a small menu (FS3)
     // A site row in its own section needs no "on figma.com"; found by search, it keeps it.
-    const html = settingRow({ ...base, id: r.id }, { ...ex, text: site && !inSite ? ex.text : '' }, { scopeLabel: site && !inSite ? `on ${site}` : undefined });
+    // A master draws what holds across its scope's places: a press on a mixed switch turns it off (opus-control 3.2).
+    const ai = isMaster(r) ? aiState(r.id, scope) : null;
+    let html = settingRow({ ...base, id: r.id, label: placeLabel(r) }, { ...ex, ...(ai ? { value: ai.state === 'on' } : {}), text: site && !inSite ? ex.text : '' }, { scopeLabel: site && !inSite ? `on ${site}` : undefined });
+    if (ai?.state === 'mixed') html = mixedSwitch(html);
     const opts = Dunton.settings.values(base.id), isSwitch = opts.length === 2 && opts.every(o => typeof o.value === 'boolean');
     // inherited at this scope: say from where; a switch says On or Off beside where it applies; other controls show their value
-    const value = ex.stored === undefined && ex.from !== 'default' ? `${ex.label} · ${ex.source}` : isSwitch ? ex.label : '';
+    const value = ai ? (ai.state === 'mixed' ? ai.words : ai.state === 'on' ? 'On' : ex.label) : ex.stored === undefined && ex.from !== 'default' ? `${ex.label} · ${ex.source}` : isSwitch ? ex.label : '';
     const scopeCtl = r.of ? `<span>${esc(scopeWord(scope))}</span>` : `<button type="button" class="sp-scope-btn" aria-haspopup="menu" aria-label="Where this applies: ${esc(scopeName(scope))}" data-scope-menu>${esc(scopeWord(scope))}${icon('chevron', 12)}</button>`;
     const caption = scoped ? `<p class="sp-caption">${value ? `<span>${esc(value)}</span><span aria-hidden="true">·</span>` : ''}${scopeCtl}</p>` : '';
     const note = r.note ? `<p class="sp-note">${esc(r.note)}</p>` : '';
     const feats = r.id === 'ai.answers' || r.id === 'ai.acts' ? features(r.id.split('.')[1]) : '';
-    return `<div class="sp-row" data-row="${esc(r.id)}" data-scope="${scope}">${html}${caption}${note}${feats}</div>`;
+    return `<div class="sp-row" data-row="${esc(r.id)}" data-scope="${scope}"${ai ? ` data-ai-state="${ai.state}"` : ''}>${html}${caption}${note}${feats}</div>`;
   }
   let searchQ = ''; // the current search: a feature switch it finds opens its list (REQUESTS R-06a-1)
   const openLists = new Set(); // the feature lists the person opened stay open through a redraw
@@ -72,6 +125,16 @@
       let q = p.search ?? '';
       const scopes = {};
       let asking = null; // a value waiting for the operating system's own yes (a row's `confirm`)
+      let stopping = null; // a change waiting for "Turn off and stop it": it would stop the Run working now
+      // Turning Runs off where a Run works asks first, in the row: what stops, and that nothing it did is lost from view.
+      const guardRun = (row, id, v, opts) => {
+        const w = runStoppedBy(id, v, opts.scope); if (!w) return false;
+        row.querySelector('.sp-confirm')?.remove();
+        stopping = { id, v, opts };
+        row.insertAdjacentHTML('beforeend', `<div class="sp-confirm" role="group" aria-label="Stop the working Run?"><p class="sp-note" role="status">1 Run is working: “${esc(w.task)}”. Turning Runs off here stops it. Nothing it did is saved to the Project.</p>${DuntonKit.buttons({ secondary: { label: 'Cancel', act: 'run-keep' }, primary: { label: 'Turn off and stop it', act: 'run-stop' } })}</div>`);
+        row.querySelector('[data-act="run-keep"]').focus(); // the safe answer first
+        return true;
+      };
       openLists.clear();
       // Where focus is, so a redraw can put it back on the same control (or the radio the arrow keys just reached).
       const focusMark = () => { const a = document.activeElement, row = a?.closest?.('[data-row]'); return a && a !== input() && row && ctx.root.contains(a) ? { row: row.dataset.row, value: a.dataset.value, role: a.getAttribute('role'), summary: a.matches('summary'), scopeMenu: a.hasAttribute('data-scope-menu'), settingMenu: a.hasAttribute('data-setting-menu') } : null; };
@@ -84,7 +147,7 @@
       const roving = () => { for (const g of ctx.root.querySelectorAll('[role=radiogroup]')) { const radios = [...g.querySelectorAll('[role=radio]')], on = radios.find(b => b.getAttribute('aria-checked') === 'true') ?? radios[0]; for (const b of radios) b.tabIndex = b === on ? 0 : -1; } };
       const sectionHTML = (sec, rows) => {
         const site = sec === 'Sites' ? Frame.currentSite() : null;
-        const html = rows.map(r => rowHTML(r, scopes[r.id] ?? r.scope, { inSite: !!site })).join(''); if (!html) return ''; // a site row with no site draws nothing
+        const html = rows.map(r => rowHTML(r, scopes[r.id] ?? inForce(r), { inSite: !!site })).join(''); if (!html) return ''; // a site row with no site draws nothing
         const h = site ? `This site · ${site}` : sec, id = `sp-h-${slug(sec)}`; // the rail says what the domain is (fable-afternoon 3)
         const note = site ? `<p class="dn-page-section-note">${SITE_NOTE}</p>` : '';
         const actions = sec === 'Profiles and spaces' && !q ? '<p class="dn-page-actions"><button type="button" class="dk-btn" data-act="import">Import from another browser…</button></p>' : '';
@@ -141,6 +204,12 @@
       }, { signal: ctx.signal });
       ctx.root.addEventListener('click', e => {
         if (e.target.closest('[data-act="import"]')) return ctx.go('42-profile-import', {}); // an action, not a setting (R-notes-identity-*)
+        const runAct = e.target.closest('[data-act="run-keep"], [data-act="run-stop"]');
+        if (runAct) { // the answer to "Turning Runs off stops it": only Turn off writes, and the Run's own words go in the toast
+          const ask = stopping; stopping = null; const box = runAct.closest('.sp-confirm'), row = box.closest('[data-row]'); box.remove();
+          if (ask && runAct.dataset.act === 'run-stop') { const said = Dunton.runs.stopForOff(); ctx.settings.set(ask.id, ask.v, { ...ask.opts, toast: `${ask.opts.toast}. ${said}` }); }
+          return row?.querySelector('[role=switch], [role=radio][aria-checked="true"]')?.focus();
+        }
         const jump = e.target.closest('[data-jump]');
         if (jump) { ctx.root.querySelector(`[data-section="${CSS.escape(jump.dataset.jump)}"]`)?.scrollIntoView({ block: 'start' }); return; }
         const row = e.target.closest('[data-row]'); if (!row) return;
@@ -165,7 +234,8 @@
         const site = siteOf(r);
         const sw = e.target.closest('[role=switch]');
         const choose = v => {
-          const opts = { scope: site || r0.of ? undefined : scope, site, toast: `${r.label}: ${Dunton.settings.labelOf(r.id, v)}${site ? ` on ${site}` : ''}` };
+          const opts = { scope: site || r0.of ? undefined : scope, site, toast: `${placeLabel(r)}: ${Dunton.settings.labelOf(r.id, v)}${site ? ` on ${site}` : ''}` };
+          if (guardRun(row, id, v, opts)) return;
           // A value the operating system must allow (the default browser) shows its own prompt first, as macOS does (R-fix-arrival-2).
           if (r.confirm?.value === v && Dunton.settings.get(id, { site }) !== v) {
             row.querySelector('.dn-content-region')?.remove();
@@ -188,7 +258,11 @@
         if (radio) {
           choose(r.values.map(o => (typeof o === 'string' ? o : o.value)).find(x => String(x) === radio.dataset.value));
         } else if (sw) { // a switch flips the value this row shows, at its scope (not the value in force: All Profiles On can sit under a Profile's Off)
-          const on = !!Dunton.settings.explain(id, { scope: site || r0.of ? undefined : scope, site }).value; ctx.settings.set(id, !on, { scope: site || r0.of ? undefined : scope, site, toast: `${r.label}: ${on ? 'Off' : 'On'}${site ? ` on ${site}` : ''}` }); }
+          // A mixed switch (on in some places it covers, off in others) turns off on the first press, never on (opus-control 3.2).
+          const on = sw.getAttribute('aria-checked') !== 'false';
+          const opts = { scope: site || r0.of || id === 'ai.all' ? undefined : scope, site, toast: `${r.label}: ${on ? Dunton.settings.labelOf(id, false) : 'On'}${site ? ` on ${site}` : ''}` };
+          if (guardRun(row, id, !on, opts)) return;
+          ctx.settings.set(id, !on, opts); }
       }, { signal: ctx.signal });
       const off = Dunton.bus.on('setting', () => ctx.root.isConnected && draw()); ctx.signal.addEventListener('abort', off);
       follow();

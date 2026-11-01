@@ -4,6 +4,9 @@ html[data-mode='review'] .dn-app { background: color-mix(in srgb, var(--foregrou
 .dn-window { --fr-chrome: var(--secondary); --fr-bar: var(--card); position: relative; display: grid; overflow: hidden; width: var(--win-w, 100vw); height: var(--win-h, 100vh); background: var(--fr-chrome); color: var(--foreground); }
 html[data-mode='review'] .dn-window { border-radius: 12px; box-shadow: var(--shadow-lg); }
 .dn-window[data-tint='on'] { --fr-chrome: color-mix(in srgb, var(--dn-profile) 9%, var(--secondary)); }
+/* Profile colour off: the chrome is plain --secondary, the address field's own fill, so the field keeps a lighter fill of its
+   own (ux6 S1.5, fable-afternoon 9: turning the colour off took the field away and left the address reading as plain text). */
+.dn-window[data-tint='off'] .fr-address:not(:focus-within) { background: color-mix(in srgb, var(--card) 65%, var(--secondary)); }
 .dn-window[data-text-size='larger'] [data-chrome], .dn-window[data-text-size='larger'] .fr-menus { zoom: 1.15; }
 .dn-window[data-text-size='largest'] [data-chrome], .dn-window[data-text-size='largest'] .fr-menus { zoom: 1.3; }
 
@@ -36,8 +39,11 @@ html[data-mode='review'] .dn-window { border-radius: 12px; box-shadow: var(--sha
 .fr-dialog-box { position: relative; display: block; width: min(var(--dn-dialog-w, 480px), calc(100% - 48px)); min-width: min(280px, calc(100% - 48px)); /* a size container cannot fit its content (R-51a-1): a definite width; a view sets --dn-dialog-w on ctx.root */ max-height: calc(100% - 48px); overflow: auto; border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-lg); }
 .fr-menus { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
 .fr-menus > * { pointer-events: auto; }
-.fr-toast { position: absolute; left: 50%; bottom: 20px; z-index: 50; transform: translateX(-50%); }
+.fr-toast { position: absolute; left: 50%; bottom: 20px; z-index: 50; width: max-content; max-width: calc(100% - 48px); transform: translateX(-50%); } /* one line while it fits (fable-afternoon 9) */
+/* In the Sidebar the toast centres on the page card, not on the window, so it never sits half over the column. */
+.dn-window[data-layout='sidebar']:not([data-side-hidden]) .fr-toast:not([data-at]) { left: calc(var(--fr-side-w, 248px) + (100% - var(--fr-side-w, 248px)) / 2); max-width: calc(100% - var(--fr-side-w, 248px) - 48px); }
 .fr-toast:empty { display: none; }
+.fr-toast > .dk-toast { max-width: none; } /* the host caps the width; the kit's own 100% − 32 px cap, resolved against a max-content host, wrapped a short receipt onto two lines */
 .fr-notbuilt { margin: 48px auto; max-width: 480px; padding: 20px; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--dn-r-card); color: var(--muted-foreground); font: 400 14px/1.5 var(--dn-font-ui); text-align: center; }
 
 /* Shared chrome parts */
@@ -117,3 +123,8 @@ html[data-mode='review'] .dn-window { border-radius: 12px; box-shadow: var(--sha
 /* A split's tab (shell.tabs.update pages): both favicons and both names; the Sidebar stacks them (layouts/sidebar.css). */
 .fr-pair { display: inline-flex; gap: 2px; flex: none; }
 .fr-pair-names > span + span::before { content: ' · '; }
+
+/* A space with no open tab: its own page (ux6 S1.1). */
+.fr-page > .fr-empty { flex-direction: column; justify-content: center; gap: 14px; height: 100%; padding: 24px; color: var(--muted-foreground); font: 400 var(--dn-text-body)/1.4 var(--dn-font-ui); }
+.fr-page > .fr-empty p { margin: 0; }
+.fr-page > .fr-empty b { color: var(--foreground); font-weight: 600; }

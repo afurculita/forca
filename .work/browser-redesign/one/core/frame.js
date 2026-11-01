@@ -3,7 +3,7 @@
 // draw chrome. Layout = space override ?? Profile override ?? onboarding answer ?? 'strip' (settings 'frame').
 // The view lifecycle (core/API.md § 3) lives here: one sequence for state, space, context and review-axis changes.
 (() => {
-  const { esc, icon, plate, menu, menuBehave, toast } = DuntonKit;
+  const { esc, icon, mark, menu, menuBehave, toast } = DuntonKit;
   const LAYOUT_NAMES = { strip: 'Tab strip', vtabs: 'Vertical tabs', onerow: 'One row', sidebar: 'Sidebar only' };
 
   const S = { // frame state (not settings)
@@ -15,9 +15,11 @@
     side: { w: null, hidden: false, peek: false }, // the Sidebar column (API.md § 5b): width set by its edge (null = the layout's default), ⌃⌘S hides it
     placed: new Map(), // el → { spec, inst }: notices and sheets a view placed (shell.place, API.md § 5b)
     instances: [], // [{ def, state, slot, api, ctl, ctx, summoned, invoker, ctxKey }] primary first
+    arranging: 0, // > 0 while a view's mount, setState or update runs: a space it switches to there is its own fixture (setSpace)
   };
   let win, els = {};
   const applying = () => !!Dunton.router?.isApplying?.();
+  const arrange = fn => { S.arranging++; try { return fn(); } finally { S.arranging--; } }; // a view's own lifecycle call (S.arranging)
 
   const space = id => DuntonKit.space(id ?? S.space);
   const project = () => DuntonData.projects.find(p => p.id === space()?.project) ?? null;
@@ -149,13 +151,21 @@
     if (!p) return '';
     return `<button type="button" class="dk-btn dk-quiet fr-project" aria-label="Project: ${esc(p.name)}" data-act="project" title="${esc(p.name)}">${icon(p.glyph ?? 'compass', 15)}<span class="fr-project-name" data-heft="content">${esc(p.name)}</span>${ring}</button>`;
   }
-  // The Sidebar's identity block (API.md § 5b, D1): the Project title opens the one switcher; the "Profile · space" caption
+  // The space plate (ux6 S1.2, fable-afternoon 2): the space is the bold word and the Profile is its mark. The Profile's
+  // name shows only where the space's name alone is not clear (another Profile has a space of that name: two Generals).
+  // So the Sidebar's identity reads "Onboarding redesign / KYC flow", never three nouns.
+  function spacePlate(id = S.space) {
+    const sp = space(id), pr = DuntonKit.profileOf(id); if (!sp || !pr) return '';
+    const twin = DuntonData.spaces.some(x => x.id !== id && x.name === sp.name && x.profile !== sp.profile);
+    return `<span class="dk-plate" title="${esc(pr.name)} · ${esc(pr.account)}">${mark(pr, 16)}<b data-heft="content">${esc(sp.name)}</b>${twin ? `<span class="dk-plate-sep">·</span><span class="dk-plate-space">${esc(DuntonKit.short(pr))}</span>` : ''}</span>`;
+  }
+  // The Sidebar's identity block (API.md § 5b, D1): the Project title opens the one switcher; the space caption
   // under it opens spaces and Profiles. A space with no Project shows the caption only (ux4). A Run's own window says Run instead.
   function identity() {
     const sp = space(), pr = profile();
     const rw = S.status.runWindow && DuntonData.runs.find(r => r.id === S.status.runWindow);
     if (rw) return `<div class="fr-ident"><button type="button" class="fr-title fr-project-run" data-act="project" aria-label="Run: ${esc(rw.title)}">${icon('run', 15)}<span class="fr-title-name" data-heft="content">Run: ${esc(rw.title)}</span></button><span class="dk-plate fr-run-plate" title="A separate browser for Run ${esc(S.status.runWindow)}"><b>Run</b></span></div>`;
-    const caption = `<button type="button" class="fr-plate-btn fr-caption" data-act="caption" aria-label="${esc(pr ? DuntonKit.short(pr) : '')} · ${esc(sp?.name ?? '')}: spaces and Profiles">${plate(S.space)}</button>`;
+    const caption = `<button type="button" class="fr-plate-btn fr-caption" data-act="caption" aria-label="${esc(sp?.name ?? '')} · ${esc(pr ? DuntonKit.short(pr) : '')}: spaces and Profiles">${spacePlate()}</button>`;
     const pend = S.status.pendingProject && DuntonData.projects.find(x => x.id === S.status.pendingProject); // a Project opened, its space not yet picked (R-ux2-P4-20)
     const p = pend || project(), pg = S.status.projectProgress;
     if (!p) return `<div class="fr-ident">${caption}</div>`;
@@ -229,7 +239,7 @@
     const t = activeTab(); if (t && !t.view && t.url) { S.lastHost[S.space] = hostOf(t.url); S.lastWeb[S.space] = t.id; }
     const sp = space(), pr = profile();
     const pl = S.status.runWindow ? `<span class="dk-plate fr-run-plate" title="A separate browser for Run ${esc(S.status.runWindow)}"><b>Run</b></span>`
-      : `<button type="button" class="fr-plate-btn" data-act="space-switch" aria-label="${esc(pr ? DuntonKit.short(pr) : '')} · ${esc(sp?.name ?? '')}: switch space">${plate(S.space)}</button>`;
+      : `<button type="button" class="fr-plate-btn" data-act="space-switch" aria-label="${esc(sp?.name ?? '')} · ${esc(pr ? DuntonKit.short(pr) : '')}: switch space">${spacePlate()}</button>`;
     els.tabs.innerHTML = ''; els.top.innerHTML = ''; els.side.innerHTML = '';
     if (L === 'strip') {
       els.tabs.innerHTML = `${traffic()}${tabsHTML()}${newTab()}<span class="fr-hint-slot"></span>`;
@@ -310,6 +320,14 @@
       Object.assign(el.style, { position: 'absolute', left: `${Math.round(x - o.left + sx)}px`, top: `${Math.round(y - o.top + sy)}px`, width: `${Math.round(w)}px` }); el.dataset.placed = kind;
     };
     if (spec.sheet) { const w = Math.min(spec.width ?? (page.width < 1000 ? SHEET_W_NARROW : SHEET_W), page.width - 48); return set(page.left + (page.width - w) / 2, page.top + 48, w, 'sheet'); }
+    if (spec.from) { // a popover from its control (ux6 S1.3, S1.5): under it, or beside the Sidebar column at its row
+      const ctl = [...win.querySelectorAll(ANCHORS[spec.from])].find(x => x.getClientRects().length && x.checkVisibility({ visibilityProperty: true }));
+      if (!ctl) return placeOne(el, { sheet: true, width: spec.width }); // its control is not on screen (column hidden): a sheet
+      const r = rel(ctl.getBoundingClientRect()), H = win.offsetHeight, w = Math.min(Math.max(spec.width ?? 0, r.width), W - 16);
+      const beside = spec.beside && layout() === 'sidebar' && ctl.closest('.fr-side');
+      const x = beside ? rel(els.side.getBoundingClientRect()).right + 4 : r.left, y = beside ? r.top - 6 : r.top + r.height + 4;
+      return set(Math.max(8, Math.min(x, W - w - 8)), Math.max(8, Math.min(y, H - el.offsetHeight - 8)), w, 'popover');
+    }
     const rowOf = () => {
       if (spec.under?.tab) { const t = [...win.querySelectorAll('[data-chrome] [role=tab][data-tab]')].find(x => x.dataset.tab === spec.under.tab); return t; }
       const sel = ANCHORS[spec.under]; return sel ? [...win.querySelectorAll(sel)].find(x => x.getClientRects().length && x.checkVisibility({ visibilityProperty: true })) : null;
@@ -361,7 +379,7 @@
   function switcher(at) {
     if (!project() && !S.status.runWindow) return spacesSheet(at); // a space with no Project has no Project switcher (ux4)
     if (summonFor('10-switcher', 'title')) return;
-    const items = DuntonData.projects.map(p => { const sp = DuntonData.spaces.find(x => x.project === p.id); return sp && { label: p.name, note: `${DuntonKit.short(DuntonKit.profileOf(sp.id))} · ${sp.name}`, role: 'menuitemradio', checked: project()?.id === p.id, act: 'space', space: sp.id }; }).filter(Boolean);
+    const items = DuntonData.projects.map(p => { const sp = DuntonData.spaces.find(x => x.project === p.id); return sp && { label: p.name, note: [sp.name, sp.profile === profile().id ? null : DuntonKit.short(DuntonKit.profileOf(sp.id))].filter(Boolean).join(' · '), role: 'menuitemradio', checked: project()?.id === p.id, act: 'space', space: sp.id }; }).filter(Boolean);
     openMenu(items, { at, label: 'Switch Project', onPick: it => { if (it.act === 'space' && it.space !== S.space) setSpace(it.space); } });
   }
   function spacesSheet(at) {
@@ -406,8 +424,10 @@
     const t = activeTab();
     const n = t && !t.view && el === els.page ? S.notes[t.id] : null;
     const note = n ? `<div class="fr-tab-note" role="status" data-chrome>${icon(n.icon, 15)}<span>${esc(n.text)}</span>${n.actions.map((x, i) => `<button type="button" class="dk-btn" data-act="note-action" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>` : '';
-    el.innerHTML = t && !t.view ? note + Sites.forView(t) : '';
+    el.innerHTML = t && !t.view ? note + Sites.forView(t) : !t && el === els.page ? emptySpace() : '';
   }
+  // A space with no open tab shows its own page, never another space's tab or address (ux6 S1.1).
+  const emptySpace = () => `<div class="fr-empty" data-chrome><p><b data-heft="content">${esc(space()?.name ?? '')}</b> has no open tabs.</p><button type="button" class="dk-btn dk-primary" data-act="newtab">New tab</button></div>`;
 
   // ── content regions (API.md § 10): the person's content inside a view, issued and filled by the core ──
   // web-page: a tab's or link's page (a Glance). article: that page's own words, re-rendered (reading mode).
@@ -928,7 +948,8 @@
   function makeCtx(inst) {
     const { def, ctl, slot } = inst;
     const settings = {
-      get: (id, o) => Dunton.settings.get(id, o), explain: (id, o) => Dunton.settings.explain(id, o), values: id => Dunton.settings.values(id), labelOf: (id, v) => Dunton.settings.labelOf(id, v), confirmOf: id => Dunton.settings.row(id)?.confirm ?? null,
+      // `where` reads the value for another place ({ space, profile, project }), as set() writes it (R-ux6-S2-5).
+      get: (id, o) => (o?.where ? Dunton.settings.resolve(id, { site: o.site, where: { ...Dunton.settings.context(), ...o.where } }).value : Dunton.settings.get(id, o)), explain: (id, o) => Dunton.settings.explain(id, o), values: id => Dunton.settings.values(id), labelOf: (id, v) => Dunton.settings.labelOf(id, v), confirmOf: id => Dunton.settings.row(id)?.confirm ?? null,
       search: q => { const typed = String(q).trim().toLowerCase(); return Dunton.settings.search(q).map(r => ({ id: r.id, label: r.label, of: r.of ?? null, scope: r.scope, scopes: r.scopes, onInSettingsOnly: !!r.onInSettingsOnly, exact: (r.need ?? []).some(p => p.toLowerCase() === typed) })); },
       set: (id, v, o) => Dunton.settings.set(id, v, o), reset: (id, o) => Dunton.settings.reset(id, o),
       undo: () => Dunton.settings.undo(), // the last set, as the toast's Undo does (REQUESTS R-23d-1)
@@ -967,7 +988,8 @@
       place: (el, spec) => {
         if (!el || !inst.slot?.contains(el)) { Dunton.notice(`shell.place: the element must be inside ${def.id}/${def.variant}'s own slot`); return; }
         if (!spec) { S.placed.delete(el); return; }
-        if (!spec.sheet && !spec.under) { Dunton.notice('shell.place: pass { under: <anchor> | { tab } } or { sheet: true }'); return; }
+        if (!spec.sheet && !spec.under && !spec.from) { Dunton.notice('shell.place: pass { under: <anchor> | { tab } }, { from: <anchor> } or { sheet: true }'); return; }
+        if (spec.from && !ANCHORS[spec.from]) { Dunton.notice(`shell.place: unknown anchor "${spec.from}" (${Object.keys(ANCHORS).join(', ')})`); return; }
         if (typeof spec.under === 'string' && !ANCHORS[spec.under]) { Dunton.notice(`shell.place: unknown anchor "${spec.under}" (${Object.keys(ANCHORS).join(', ')})`); return; }
         S.placed.set(el, { spec, inst }); placeOne(el, spec);
         if (!inst.placing) { inst.placing = true; ctl.signal.addEventListener('abort', () => { for (const [e, p] of S.placed) if (p.inst === inst) S.placed.delete(e); }); }
@@ -1005,7 +1027,10 @@
   }
   // A card in place of a view that cannot run here (not built for this frame, or its AI switch is off).
   const cardDef = (def, why, state) => { const row = offSetting(def, state); return { id: def.id, variant: def.variant, card: true, origin: row ? { def, state } : null, slot: { default: 'page' }, quietState: 'none', taskState: 'none', states: [{ id: 'none', label: why }], frames: Dunton.FRAMES,
-    mount: ctx => { ctx.root.innerHTML = `<div class="fr-notbuilt" data-unavailable><p>${esc(why)}</p>${row ? '<button type="button" class="dk-btn">Open Settings</button>' : ''}</div>`; ctx.root.querySelector('button')?.addEventListener('click', () => openSettings({ setting: row }), { signal: ctx.signal }); return {}; } }; };
+    // A Run that turning Runs off stopped leaves its sentence here, under the off line, so the page it was on says what
+    // happened (R-ux6-S2-3, opus-control 3.6). Only on a Runs page: another feature's page never shows a Run's words.
+    mount: ctx => { const f = Dunton.FEATURE_VIEWS[def.id], note = f && Dunton.aiFeatures[f]?.group === 'acts' && featureOff(def.id) ? Dunton.runs.offNote() : null;
+      ctx.root.innerHTML = `<div class="fr-notbuilt" data-unavailable><p>${esc(why)}</p>${note ? `<p>${esc(note)}</p>` : ''}${row ? '<button type="button" class="dk-btn">Open Settings</button>' : ''}</div>`; ctx.root.querySelector('button')?.addEventListener('click', () => openSettings({ setting: row }), { signal: ctx.signal }); return {}; } }; };
   // The switch that keeps this state from showing, if one does.
   const offSetting = (def, state) => {
     const f = Dunton.FEATURE_VIEWS[def.id];
@@ -1030,7 +1055,7 @@
     let inst = S.instances.find(i => i.def === def && !def.card);
     if (inst && inst.slot === slot) {
       const changed = refresh(inst); inst.state = state; inst.ctx.state = state;
-      try { if (changed) inst.api?.update?.(); inst.api?.setState?.(state); } catch (err) { console.error(err); }
+      try { arrange(() => { if (changed) inst.api?.update?.(); inst.api?.setState?.(state); }); } catch (err) { console.error(err); }
       after(); return inst;
     }
     if (inst) unmountInst(inst);
@@ -1040,11 +1065,11 @@
     if (slot) { slot.dataset.view = def.id; slot.dataset.variant = def.variant; }
     inst = { def, state, slot, ctl, summoned, invoker, by };
     inst.ctx = makeCtx(inst); refresh(inst);
-    try { inst.api = def.mount(inst.ctx) ?? {}; inst.api.setState?.(state); }
+    try { arrange(() => { inst.api = def.mount(inst.ctx) ?? {}; inst.api.setState?.(state); }); }
     catch (err) { console.error(err); (slot ?? els.page).innerHTML = `<div class="fr-notbuilt">${esc(def.id)}/${esc(def.variant)} failed to mount: ${esc(err.message)}</div>`; inst.api = {}; }
     S.instances.push(inst);
     // A view that switched space while mounting was not listed yet, so refreshViews() skipped it: catch its ctx up now (R-fix2-1).
-    if (refresh(inst)) { try { inst.api?.update?.(); } catch (err) { console.error(err); } }
+    if (refresh(inst)) { try { arrange(() => inst.api?.update?.()); } catch (err) { console.error(err); } }
     after();
     return inst;
   }
@@ -1084,7 +1109,7 @@
     Dunton.bus.emit('frame:changed');
   }
   // After a context or axis change: refresh every ctx and call update() where something changed.
-  function refreshViews() { for (const inst of [...S.instances]) { if (refresh(inst)) { try { inst.api?.update?.(); } catch (e) { console.error(e); } } } queueMicrotask(() => { if (!applying()) retireOff(); }); } // after every listener of this change has run: a view's own listener must not draw over the card
+  function refreshViews() { for (const inst of [...S.instances]) { if (refresh(inst)) { try { arrange(() => inst.api?.update?.()); } catch (e) { console.error(e); } } } queueMicrotask(() => { if (!applying()) retireOff(); }); } // after every listener of this change has run: a view's own listener must not draw over the card
   // A switch turned off in place leaves nothing blank (synthesis S2): a page shows the card, whose button opens Settings; a
   // panel or overlay closes. Undo turns the switch back on and brings the view back.
   function retireOff() {
@@ -1133,9 +1158,18 @@
     if (!applying()) {
       Dunton.bus.emit('space', { id, windowChanged }); // the router keeps the link true
       render(); if (!S.instances.some(i => i.slot === els.page)) webPage(); refreshViews();
+      if (!S.arranging) showSelected(); // a person's switch: the page follows the space's selected tab (ux6 S1.1)
       if (windowChanged) { win.dataset.windowSwap = ''; setTimeout(() => delete win.dataset.windowSwap, 400); Dunton.announce(`${DuntonKit.short(profile())}’s window came forward`); }
     }
     return { windowChanged };
+  }
+  // After a person switches space, the address, the selected tab and the page always agree (ux6 S1.1, fable-afternoon 1):
+  // the page shows that space's selected tab, its view or its web page, and a space with no tab shows its own empty page.
+  // A view that switches space inside its own mount, setState or update (a review fixture) arranges the page itself.
+  function showSelected() {
+    const t = activeTab(), owner = S.instances.find(i => i.slot === els.page && !i.summoned);
+    if (t?.view) { if (owner?.def.id !== t.view) Dunton.router.go(t.view, {}); return; }
+    if (owner) Dunton.router.go('02-frame', { state: 'rest' }); // a page view gives way to the web page (or the empty page)
   }
   function createSpace({ project: pid = null, profile: prof, name } = {}) {
     if (!DuntonData.profiles.some(p => p.id === prof)) { Dunton.notice(`createSpace: unknown Profile ${prof}`); return null; }

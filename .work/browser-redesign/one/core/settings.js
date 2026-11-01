@@ -48,6 +48,13 @@
     { id: 'newView', owners: ['03-home'], label: 'New tabs show', values: [{ value: 'tab', label: 'Home' }, { value: 'palette', label: 'The palette over my page' }], scope: 'browser', default: 'tab', unanswered: true, section: 'General',
       need: ['new tab', 'just type an address', 'palette over my page', 'new tabs show'], palette: 'New tabs show: the palette',
       fallback: { path: [...openSettings('new tab'), { click: 'role=radio[name="The palette over my page"]' }] } },
+    // One plain way to turn every AI part off (opus-control 3.3): above the finer rows, found by Settings search and ⌘K.
+    // It writes Off for All Profiles on both masters and keeps what they held, so On puts that back (dunton.js `all`).
+    // Its On turns AI on, so it lives in Settings only, like the masters.
+    { id: 'ai.all', owners: [], all: ['ai.answers', 'ai.acts'], label: 'AI in Dunton', values: [{ value: true, label: 'On' }, { value: false, label: 'Off everywhere' }], scope: 'browser', default: false, section: 'Answers and Runs', onInSettingsOnly: true, inPlaceForbidden: true,
+      note: 'Off turns off Answers and Agent Runs in every Profile, space and Project. Nothing is sent to a model.',
+      need: ['turn off AI everywhere', 'turn off AI', 'turn AI off', 'AI off', 'no AI', 'all AI'], palette: 'Turn off AI everywhere',
+      fallback: { path: [...openSettings('AI in Dunton'), { click: 'role=switch[name="AI in Dunton"]' }] } },
     // 06 owns ai.feature.threads, not this master (REQUESTS R-notes-threads-knowledge-*).
     { id: 'ai.answers', owners: ['08-shape', '00-first-run'], label: 'Answers', values: ONOFF, scope: 'profile', scopes: ['browser', 'profile', 'project'], resolve: 'stricter', default: false, section: 'Answers and Runs', onInSettingsOnly: true, inPlaceForbidden: true,
       note: 'A model replies when you ask: Threads, reading help, Sweep, provider conversations.',
@@ -57,14 +64,14 @@
       note: 'A model starts or continues work on its own: Runs, scheduled Runs, outside agents. Turning this off stops all three.',
       need: ['turn off AI', 'turn AI off', 'nothing runs on its own', 'turn off Runs', 'turn on Agent Runs', 'stop scheduled Runs', 'stop outside agents'], palette: null,
       fallback: { path: [...openSettings('runs'), { click: 'role=switch[name="Agent Runs"]' }] } },
-    { id: 'ai.project', owners: ['17-workbench', '03-home'], label: 'AI in this Project', values: [{ value: 'inherit', label: 'From Profile' }, { value: 'off', label: 'Off' }], scope: 'project', default: 'inherit', section: 'Answers and Runs',
+    { id: 'ai.project', owners: ['17-workbench', '03-home'], label: 'AI in this Project', values: [{ value: 'inherit', label: 'Allowed' }, { value: 'off', label: 'Off' }], scope: 'project', default: 'inherit', section: 'Answers and Runs',
       // "AI" is allowed in this row by a scoped exception in kit/vocabulary.json (founder, R-1); nowhere else.
       need: ['keep AI out', 'no AI in this Project', 'AI in this Project', 'turn off AI', 'turn AI off', 'AI off'], palette: 'AI in this Project: Off',
       fallback: { path: [...openSettings('AI in this Project'), { click: 'role=radio[name="Off"]' }] } },
     // A space keeps AI out of itself only, e.g. the bank work inside a Project (founder, 2026-10-30). Same AI exception as ai.project.
-    { id: 'ai.space', owners: [], label: 'AI in this space', values: [{ value: 'inherit', label: 'Allowed here' }, { value: 'off', label: 'Off here' }], scope: 'space', default: 'inherit', section: 'Answers and Runs',
+    { id: 'ai.space', owners: [], label: 'AI in this space', values: [{ value: 'inherit', label: 'Allowed' }, { value: 'off', label: 'Off' }], scope: 'space', default: 'inherit', section: 'Answers and Runs',
       need: ['keep AI out of this space', 'no AI in this space', 'AI in this space', 'keep AI out of the bank work'], palette: 'AI in this space: Off',
-      fallback: { path: [...openSettings('AI in this space'), { click: 'role=radio[name="Off here"]' }] } },
+      fallback: { path: [...openSettings('AI in this space'), { click: 'role=radio[name="Off"]' }] } },
     { id: 'site.blocking', owners: ['04-browsing'], label: 'Blocking on this site', values: ONOFF, target: 'site', default: true, section: 'Sites',
       need: ['this site does not work', 'site is broken', 'turn off blocking'], palette: 'Turn off blocking on this site',
       moments: [
@@ -99,7 +106,7 @@
     { id: 'links.external', owners: ['22-external-link'], label: 'Links from other apps open as', values: [{ value: 'glance', label: 'A Glance' }, { value: 'tab', label: 'A tab' }], scope: 'browser', default: 'glance', section: 'Links and search',
       need: ['Slack links open in a small window', 'open links from other apps as tabs', 'links from other apps'], palette: 'Links from other apps',
       fallback: { path: [...openSettings('links from other apps'), { click: 'role=radio[name="A tab"]' }] } },
-    { id: 'links.externalSpace', owners: ['22-external-link'], label: 'Links from other apps open in', values: [{ value: 'last-general', label: 'General of your last Profile' }, ...DuntonData.spaces.filter(sp => !sp.project).map(sp => ({ value: sp.id, label: `${DuntonKit.short(DuntonKit.profileOf(sp.id))} · General` }))], scope: 'browser', default: 'last-general', section: 'Links and search',
+    { id: 'links.externalSpace', owners: ['22-external-link'], label: 'Links from other apps open in', values: [{ value: 'last-general', label: 'The General space of your last Profile' }, ...DuntonData.spaces.filter(sp => !sp.project).map(sp => ({ value: sp.id, label: `${DuntonKit.short(DuntonKit.profileOf(sp.id))} · General` }))], scope: 'browser', default: 'last-general', section: 'Links and search',
       need: ['Slack links should open in Studio', 'links from other apps open in', 'open links in'], palette: 'Where links from other apps open',
       fallback: { path: [...openSettings('links from other apps open in'), { click: 'role=button[name="Links from other apps open in"]' }, { click: 'role=menuitemradio[name="Studio · General"]' }] } },
     { id: 'glance.limit', owners: ['35-glance-overflow'], label: 'Glances kept at once', values: [{ value: '3', label: '3' }, { value: '5', label: '5' }, { value: '10', label: '10' }, { value: 'off', label: 'No limit' }], scope: 'space', scopes: ['space'], default: '5', section: 'Glance',

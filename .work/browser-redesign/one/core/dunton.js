@@ -149,6 +149,12 @@
       const r0 = rows.get(id); if (!r0) return { value: undefined, from: null };
       if (r0.of) return resolve(r0.of, { site, where, skip });
       const row = r0;
+      // A row over other rows ("AI in Dunton" over Answers and Agent Runs, opus-control 3.3): on while any of them is on
+      // in any Profile; off at All Profiles when every one of them is.
+      if (row.all) {
+        const on = row.all.some(x => DuntonData.profiles.some(p => resolve(x, { where: { profile: p.id } }).value));
+        return { value: on, from: !on && row.all.every(x => read(x, 'browser') === false) ? 'browser' : 'default' };
+      }
       if (row.resolve === 'stricter') { // AI: on only if All Profiles allows it, the Profile allows it and the Project did not turn it off (ADR-0034 §3)
         // All Profiles off is off in every Profile, even one that turned it on for itself; a Profile can still turn it off alone.
         const brow = row.scopes.includes('browser') && !skip.includes('browser') ? read(id, 'browser', where) : undefined;
@@ -179,6 +185,7 @@
     function explain(id, { scope, site } = {}) {
       const r0 = rows.get(id); if (!r0) return { value: undefined, text: '' };
       const row = r0.of ? rows.get(r0.of) : r0;
+      if (row.all) { const v = resolve(row.id).value, label = labelOf(row.id, v); return { stored: undefined, inherited: v, value: v, effective: v, from: 'default', source: '', label, text: label }; }
       const asked = r0.of ? r0.scope : scope ?? (row.target === 'site' ? 'site' : row.scope);
       const eff = resolve(row.id, { site });
       const stored = row.resolve === 'stricter' && asked === 'project' ? read(row.id, 'project', at) : read(row.id, asked, at, site);
@@ -203,16 +210,18 @@
       const label = labelOf(row.id, value);
       return { stored, inherited: inh.value, value, effective: eff.value, from, source, label, text: source ? `${label} · ${source}` : label };
     }
-    function set(id, value, { scope, site, toast, silent = false } = {}) {
+    // `where`: another place than the one Settings was opened from ({ space, profile, project }), e.g. a space's own menu.
+    function set(id, value, { scope, site, toast, silent = false, where } = {}) {
       const r0 = rows.get(id);
       if (!r0) throw new Error(`Unknown setting ${id}`);
-      if (r0.of) return set(r0.of, value, { scope: r0.scope, site, toast, silent });
+      if (r0.of) return set(r0.of, value, { scope: r0.scope, site, toast, silent, where });
       const row = r0;
+      if (row.all) return setAll(row, value, { toast, silent });
       const sc = scope ?? (row.target === 'site' ? 'site' : row.scope);
       if (!row.scopes.includes(sc)) throw new Error(`${id} cannot be set for scope ${sc}`);
       if (sc === 'site' && !site) throw new Error(`${id} is set per site: pass { site }`);
       if (value !== undefined && !valuesOf(id).some(o => o.value === value)) throw new Error(`${id}: ${value} is not one of its values`);
-      const w = { ...at };
+      const w = { ...at, ...where };
       const prev = read(id, sc, w, site);
       write(id, sc, value, w, site);
       if (!silent) undoStack.push({ id, scope: sc, prev, where: w, site });
@@ -220,8 +229,31 @@
       if (toast && !silent) Dunton.toast(toast, { undo: () => undo() });
       return prev;
     }
+    // Off writes Off for All Profiles on each row it covers and keeps what they held; On puts that back, and when that
+    // leaves every one off (nothing was on before), turns each on for All Profiles. One press, one Undo.
+    let beforeAllOff = null;
+    function setAll(row, value, { toast, silent }) {
+      if (!valuesOf(row.id).some(o => o.value === value)) throw new Error(`${row.id}: ${value} is not one of its values`);
+      const w = { ...at }, many = row.all.map(x => ({ id: x, scope: 'browser', prev: read(x, 'browser'), where: w }));
+      if (value === false) { beforeAllOff = Object.fromEntries(many.map(e => [e.id, e.prev])); for (const x of row.all) write(x, 'browser', false); }
+      else {
+        for (const x of row.all) write(x, 'browser', beforeAllOff?.[x]);
+        beforeAllOff = null;
+        if (!resolve(row.id).value) for (const x of row.all) write(x, 'browser', true);
+      }
+      if (!silent) undoStack.push({ many });
+      for (const e of many) bus.emit('setting', { id: e.id, scope: 'browser', value: read(e.id, 'browser'), prev: e.prev, silent });
+      bus.emit('setting', { id: row.id, scope: 'browser', value, silent });
+      if (toast && !silent) Dunton.toast(toast, { undo: () => undo() });
+    }
     function undo() {
       const u = undoStack.pop(); if (!u) return false;
+      if (u.many) {
+        for (const e of u.many) write(e.id, e.scope, e.prev, e.where);
+        for (const e of u.many) bus.emit('setting', { id: e.id, scope: e.scope, value: e.prev, undo: true });
+        Dunton.announce('Put back');
+        return true;
+      }
       write(u.id, u.scope, u.prev, u.where, u.site);
       bus.emit('setting', { id: u.id, scope: u.scope, site: u.site, value: u.prev, undo: true });
       Dunton.announce('Put back');
@@ -261,11 +293,29 @@
     };
   })();
 
+  // ── Runs at the moment they ask (opus-control 3.1, 3.4, 3.6) ──
+  // answer(run, target[, value]): what the person said when a Run paused to ask for something outside what they gave it
+  // (a file to upload, a tab to open): 'allow' (once) or 'block'; null while nobody has answered. working(): the Run
+  // working right now ({ run, task, space, profile, project, steps(), stop() }), so Settings can say what turning Runs
+  // off stops. offNote(): the sentence that Run left when it was stopped that way, for the page it was on.
+  const runs = (() => {
+    const answers = new Map(); let now = null, note = null;
+    return {
+      answer(run, target, value) { const k = `${run}|${target}`; if (value !== undefined) { answers.set(k, value); bus.emit('run-answer', { run, target, value }); } return answers.get(k) ?? null; },
+      clear(run) { for (const k of [...answers.keys()]) if (k.startsWith(`${run}|`)) answers.delete(k); },
+      working(w) { if (w !== undefined) now = w; return now; },
+      stopForOff() { const w = now; if (!w) return null; const n = w.steps(); now = null; w.stop();
+        note = `Your Run “${w.task}” stopped when you turned Runs off, ${n ? `after ${n === 1 ? '1 step' : `${n} steps`}` : 'before its first step'}. Nothing was saved${w.project ? ' to the Project' : ''}.`;
+        return note; },
+      offNote: () => note,
+    };
+  })();
+
   // ── fixture clock: views never read Date.now() ──
   const clock = { iso: DuntonData.clock.iso, label: DuntonData.clock.label, now: () => new Date(DuntonData.clock.iso) };
 
   window.Dunton = {
-    api: 1, apiMinor: 1, RUN_VIEWS, RUN_ONLY_VIEWS, FEATURE_VIEWS, RUN_ACCESS, RUN_ACCESS_DEFAULT, SCOPE_LABEL, summonChordsOf, summonStateOf, TAB_SETS, LANES, SLOTS, FRAMES, AI_GROUPS, AI_TURN_ON_PLACES, WINDOW_KEYS, ASSIGNED_KEYS, KEY_COMBO, RESERVED, comboOf, bus, notice, notices, slug, clock, settings,
+    api: 1, apiMinor: 1, RUN_VIEWS, RUN_ONLY_VIEWS, FEATURE_VIEWS, RUN_ACCESS, RUN_ACCESS_DEFAULT, SCOPE_LABEL, summonChordsOf, summonStateOf, TAB_SETS, LANES, SLOTS, FRAMES, AI_GROUPS, AI_TURN_ON_PLACES, WINDOW_KEYS, ASSIGNED_KEYS, KEY_COMBO, RESERVED, comboOf, bus, notice, notices, slug, clock, settings, runs,
     facts, variants, pathRegistry: paths, treatments, tours, presets, commands,
     defineViews, view, slotFor,
     variant: (id, letter) => variants.get(`${id}/${letter}`),

@@ -126,7 +126,9 @@ One sequence for every change. No view hears the intermediate steps.
 - The frame never rebuilds a view that stays. Your typed drafts and focus survive unless your own `update()` redraws
   them: keep drafts in your own model and redraw from it.
 - `setState` may run more than once with the same id (a reviewer re-renders). It must be idempotent.
-- `ctx.shell.spaces.activate()` and `ctx.settings.set()` inside `setState` are allowed; step 4 runs after them.
+- `ctx.shell.spaces.activate()` and `ctx.settings.set()` inside `setState` are allowed; step 4 runs after them. A
+  space a view switches to inside its own `mount`, `setState` or `update` is its fixture: the view arranges the page.
+  From a person's click or key, the frame shows that space's selected tab (§ 4 `spaces.activate`).
 
 ## 4. `ctx`
 
@@ -196,7 +198,7 @@ the same box `position: absolute` uses in the `overlay` slot.
 | `page.onLink(fn)` | → nothing | `fn({ url, title, element, rect, how, inGlance })` for links inside a web page; `how`: `click` · `alt-click` · `new-tab-click` · `enter` · `alt-enter`. Return `true` to take the link |
 | `page.onNav(fn)` | → nothing | `fn('back' \| 'forward' \| 'reload')` from the frame's buttons and ⌘[ ⌘]; return `true` to take it (the focused pane of a split) |
 | `anchor(name)` | → `{ x, y, width, height }` or `null` | a chrome control to place things against, in window coordinates. Names in § 5b |
-| `place(el, { under } \| { sheet, width } \| null)` | → nothing | the placement rule (§ 5b): a notice under its sidebar row, or a sheet centred over the page. The frame keeps it placed |
+| `place(el, { under } \| { sheet, width } \| { from, beside, width } \| null)` | → nothing | the placement rule (§ 5b): a notice under its sidebar row, a sheet centred over the page, or a popover from its control. The frame keeps it placed |
 | `desktop({ site, title, url } \| null)` | → nothing | a second window on the desktop (a window Glance); the main window shows inactive |
 | `previewFrame(layout \| null)` | → nothing | shows the frame in another layout while you are mounted (a Shape question) |
 | `asks.current()`, `asks.claim(id)`, `asks.release(id)` | → id · `true`/`false` · nothing | one ask on screen at a time (a card that asks the person something); `ctx.ask` holds the current one |
@@ -205,7 +207,7 @@ the same box `position: absolute` uses in the `overlay` slot.
 | `spaces.makeProject()` | → `true` if its step opened | "Make this a Project…" for the current space (§ 5c): the frame's one step names the tabs it will hold, then makes it with Undo. `false` in a space that has a Project and in a Run window. A plain-space view offers this, never a setting |
 | `spaces.list()` | → `[{ id, name, profile, project }]` | every space, all Profiles |
 | `spaces.current()` | → space id | |
-| `spaces.activate(id)` | → `{ windowChanged }` or `null` | switches space. Each space keeps its own tabs and selected tab. `windowChanged` is `true` when the Profile changed: the frame brings that Profile's Window forward and announces it; do not announce it again |
+| `spaces.activate(id)` | → `{ windowChanged }` or `null` | switches space. Each space keeps its own tabs and selected tab. After a switch the address, the selected tab and the page agree (UX build 6): the page shows that space's selected tab (its view, or its web page), and a space with no open tab shows its own empty page ("<space> has no open tabs" · New tab). A view that then activates a tab or routes elsewhere still may. `windowChanged` is `true` when the Profile changed: the frame brings that Profile's Window forward and announces it; do not announce it again |
 | `spaces.create({ project, profile, name })` | → the new space id, or `null` | the first space of a Project on a Profile. Then `activate` it |
 | `status({ leaseShown, leaseTabs, leaseStop, leaseEnd, runtimeProblem, health, runWindow, projectProgress, pendingProject, projectWaiting })` | → nothing | frame-level status. A lease only shows while Runs is on; `leaseTabs: [titles]` hatches the grant's own tabs and marks them "Run has access"; always pass it, or the frame falls back to the 2-tab fixture. `leaseStop: { label, run }` adds a stop button to the bar while a send is on hold. `leaseEnd: fn` runs when the person presses End access in the frame's bar: stop your clock there. Only the status owner's `lease-bar` hook renders; a sibling view in a cluster follows the letter on screen. `health: { words, view, state }` (a quiet word that opens that view); `runWindow: 'r-415'` (this window is a Run's browser); `projectProgress: { value 0–1, label }` (a ring on the Project control); `pendingProject: 'talk'` (Sidebar: the title line names that Project while its space is still being picked; the caption keeps the current "Profile · space"; no Project menu until it is set up); `projectWaiting: { words: '1 decision', view, state }` (Sidebar: a quiet count after the Project name, "1 decision", that opens that view) |
 
@@ -253,7 +255,7 @@ does the floor. A long tab list never pushes them away.
 | head | window buttons · Back · Forward (only when there is a page to go forward to, as Edge does) · Reload · `···` Browser menu (full ink) | |
 | address | the domain at rest ("figma.com"); the full URL on focus. The site icon (site settings) and the `address-end` hooks sit at its right end and show with the pointer or focus in the address (Arc); a hook in an on state (`aria-pressed="true"`) stays | focus summons the command box |
 | identity, title line | the Project name, bold 15 px, wrapping to two lines (only a longer name ends in …); named "<name>, switch Project". Then `···` = the Project menu, named "Project: <name>" as in the other layouts; it shows on hover and focus. A space with no Project has no title line, only the caption (§ 5c). `status({ projectWaiting })` adds "1 decision" after the name (its own quiet button, it opens the view named); `status({ pendingProject })` names a Project being opened | the one switcher (`10-switcher`) |
-| identity, caption | "Profile · space" ("Studio · Halden"), Profile mark first; named "Studio · Halden: spaces and Profiles" (in the strip layouts the plate is "Studio · Halden: switch space"). Right-click: this space's AI switch and the frame block | spaces and Profiles (`11-spaces`) |
+| identity, caption | the space, bold, after the Profile's mark ("▣ KYC flow"). The Profile's name shows only where the space's name alone is not clear (another Profile has a space of that name: "General · Personal"); it is always in the tooltip and the name, "KYC flow · Studio: spaces and Profiles" (in the strip layouts the plate is "KYC flow · Studio: switch space"). UX build 6: the space is the bold word, never three nouns on one line. Right-click: this space's AI switch and the frame block | spaces and Profiles (`11-spaces`) |
 | status | the health word or the runtime problem, when a view sets one | its view |
 | side entries | `side-entry` hooks (Threads, Knowledge) | |
 | New tab | one fixed row | ⌘T |
@@ -291,12 +293,13 @@ does the floor. A long tab list never pushes them away.
 `new-tab` · `menu` (the Browser menu button) · `library` (old name `floor`: the Library button, where Downloads and History live) · `lease`. In a strip
 layout `title` and `caption` are the Project control and the plate. `ctx.shell.tabs.rect(id)` gives one tab's row.
 
-**The placement rule (D4).** Two kinds of transient surface. Nothing else floats.
+**The placement rule (D4, UX build 6).** Three kinds of transient surface. Nothing else floats.
 
 | Kind | Examples | Where |
 | --- | --- | --- |
 | notice | a permission ask, a route bubble, a grant ask, a "why" note, a short receipt about one row | under its sidebar row, at the column's inner width (column − 16 px), 4 px below the row. It may cover the rows under it, never its own row or the page |
-| sheet | the command palette, a bang box, the switcher, the spaces sheet, a picker, a confirm sheet | centred over the page card, 48 px below its top, 640 px wide (520 px when the page is under 1000 px; page − 48 px at most), `--shadow-lg`, one radius |
+| sheet | the switcher, a picker, a confirm sheet | centred over the page card, 48 px below its top, 640 px wide (520 px when the page is under 1000 px; page − 48 px at most), `--shadow-lg`, one radius |
+| popover | the command box's list, the spaces sheet: a list that belongs to the control that opened it | from its control (UX build 6, fable-afternoon 3 and 4: a list mid-page, away from where you typed or clicked, read as unanchored). Under the control, left-aligned, at least the control's width; `beside: true` in the Sidebar puts it just right of the column at the control's row instead. Kept inside the window. When the control is not on screen (column hidden) it falls back to a sheet |
 
 Side panels are neither: they take width from the page (§ 5). Modal questions use the `dialog` slot, which is already
 centred on the page.
@@ -307,12 +310,14 @@ A view asks with one call. Both kinds live in the `overlay` slot; the element mu
 ctx.shell.place(el, { under: 'active-tab' });   // a notice: any anchor name above, or { tab: '<tab id>' }
 ctx.shell.place(el, { sheet: true });           // a sheet, centred over the page
 ctx.shell.place(el, { sheet: true, width: 760 }); // a wider sheet (a Knowledge result); never wider than page − 48 px
+ctx.shell.place(el, { from: 'address', width: 560 }); // a popover under the address field (the command box's list)
+ctx.shell.place(el, { from: 'caption', beside: true, width: 520 }); // beside the Sidebar at the caption's row (spaces)
 ctx.shell.place(el, null);                      // stop placing it (it keeps its last position)
 ```
 
 - The frame sets `position: absolute`, `left`, `top` and `width` on `el` and tags it `data-placed="notice"` or
   `"sheet"`. It places it again when the chrome moves, the tab list scrolls, the column is resized or hidden, and the
-  window size changes. It stops at unmount. Do not set those four properties yourself.
+  window size changes. It stops at unmount. Do not set those four properties yourself. A popover is tagged `"popover"`.
 - A notice under the floor (`library`) opens upward: its bottom edge 4 px above the Library row, since nothing is
   under the floor.
 - A notice whose row is off screen (scrolled away, column hidden) goes under the address. Hidden column: 16 px in from
@@ -426,13 +431,13 @@ variants must offer it, or `reach.cjs` reports a gap. Ruling on REQUESTS R-30 an
 
 | Method | Returns |
 | --- | --- |
-| `get(id, { site })` | the effective value |
+| `get(id, { site, where })` | the effective value; `where: { space, profile, project }` reads it for another place, as `set(id, v, { where })` writes it (UX build 6) |
 | `explain(id, { scope, site })` | `{ stored, inherited, value, effective, from, source, label, text }` |
 | `values(id)` | `[{ value, label }]`: the row's options. Never hard-code them |
 | `labelOf(id, value)` | the label for one value |
 | `confirmOf(id)` | `{ value, sheet, yes }` or `null`: a value the operating system must allow first. Show `contentRegion('system-sheet', { sheet })` and `set` only on its `yes` choice |
 | `search(words)` | `[{ id, label, of, scope, scopes, onInSettingsOnly }]`: rows whose need phrases match, like Settings search. `of` names the row a scoped copy belongs to (`frame.profile` → `frame`); `onInSettingsOnly`: AI that is turned on only in Settings; `exact`: the words are one of the row's need phrases |
-| `set(id, value, { scope, site, toast, silent })` | the previous stored value. Throws on an unknown scope, value or a missing `site` |
+| `set(id, value, { scope, site, toast, silent, where })` | the previous stored value. `where` writes for another place (`{ space, profile, project }`). Throws on an unknown scope, value or a missing `site` |
 | `reset(id, { scope, site })` | removes the stored value at that scope |
 | `on(id, fn)` | calls `fn(event)` when the stored value changes at any scope, and when a context change moves the effective value. Ends with your signal |
 
