@@ -513,3 +513,10 @@ The AI switches (Answers, Agent Runs) also offer "All Profiles". A Run's access 
 browser and when you want full project management." No "Just a browser / Browser and Projects" level, no first-run
 question. A space without a Project is a plain browser; a space in a Project quietly shows the Project (name over the
 space, its page, its switcher). Starting a Project is one quiet action ("Make this a Project…"), never a mode.
+
+## Founder decisions, 2026-10-31 21:45 (after the third blind round)
+
+- Secondary buttons are plain text everywhere (the kit rule since build 3); the primary is the only filled button,
+  rightmost. Views still drawing outlined secondary pills get fixed.
+- The Spaces and Profiles sheet (11/b) shows one pane under 1000 px: Profiles or spaces, not both side by side.
+- Commit the current state, then fix the ux5 findings (build 6), truth bugs first.

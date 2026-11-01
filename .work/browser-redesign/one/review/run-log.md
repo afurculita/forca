@@ -387,3 +387,10 @@ Astra reviews the final combination after 2026-11-04 08:37.
 - fable-consistency ALMOST (43/46 sampled). Top: secondary buttons outlined vs plain (reviewer wants outlined; the kit
   rule since build 3 is plain text: founder call); black/red checkboxes in 14, 42, 43; tab selection underline (06, 16)
   vs pink pill (17).
+
+## 2026-11-01 00:30 — full run after build 6 (46 picks)
+
+- reach 0 · gone 21696 checks, 0 problems · measure `--looks --fresh` 0 · verify 10848 checks, 0 problems.
+- Ledger status exits 1 on 7 blocked rows. All are runner-ups, none is a pick: 06/g, 19/g, 61/a, 62/a (Reach), 25/d (red), 52/d (red + Reach), 17/d (amber + Reach).
+- Worst pick window: 06/d 37.3 (thread in the Project rail, vtabs 960). Typical 14.2.
+- Every module has a current Heft row for all its checkpoints.

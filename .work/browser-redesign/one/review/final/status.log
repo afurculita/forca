@@ -1,4 +1,4 @@
-latest.js: 63 variants · 47/47 views checked · 93 moments pending
+latest.js: 66 variants · 47/47 views checked · 93 moments pending
 accepted      13-activation/d      band green
 blocked       06-threads/g         band green · Reach: ai.feature.threads/threads-unwanted · needs 4 reviews
 needs review  16-knowledge/g       band green · needs 2 reviews
@@ -11,7 +11,7 @@ accepted      14-restore/d         band amber
 needs review  03-home/d            band amber · needs 6 reviews
 accepted      07-command/d         band amber
 accepted      10-switcher/e        band amber
-blocked       11-spaces/b          band amber · Reach: frame.profile/profile-actions, frame.space/space-menu
+accepted      11-spaces/b          band amber
 accepted      15-splits/d          band amber
 needs review  17-workbench/e       band amber · needs 6 reviews
 accepted      01-default-browser/g band green
@@ -62,3 +62,6 @@ blocked       61-downloads/a       band green · Reach: downloads.folder/folder-
 blocked       62-library/a         band green · Reach: bookmarks.search/options
 needs review  70-lens/a            band green · needs 1 reviews
 blocked       25-export-sync/d     band red
+blocked       52-lease-audit/d     band red · Reach: ai.acts/ended-it
+blocked       17-workbench/d       band amber · Reach: ai.project/sensitive
+needs review  17-workbench/f       band green · needs 3 reviews
