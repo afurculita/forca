@@ -31,8 +31,8 @@
       <dt>Can</dt><dd>${esc(g.scope)}</dd>${g.useLimit ? `<dt>Use</dt><dd>${esc(g.useLimit)}</dd>` : ''}
     </dl>`;
   };
-  const logRow = a => `<li><time>${esc(a.at)}</time><div>${esc({ opened: 'Opened', filled: 'Filled fields on', sent: 'Sent form on', downloaded: 'Downloaded', uploaded: 'Uploaded', refused: 'Refused' }[a.kind] ?? a.kind)} ${content(a.target)}${a.fields?.length ? `<p>Fields: ${a.fields.map(content).join(', ')}. Values not kept.</p>` : ''}</div></li>`;
-  const filterLog = (rows, filter) => rows.filter(a => filter === 'all' || (filter === 'sent' ? a.kind === 'sent' : filter === 'files' ? ['downloaded', 'uploaded'].includes(a.kind) : a.kind === 'refused'));
+  const logRow = a => `<li><time>${esc(a.at)}</time><div>${esc({ opened: 'Opened', filled: 'Filled fields on', sent: 'Sent form on', downloaded: 'Downloaded', uploaded: 'Uploaded', held: 'Asked to upload, not uploaded:', refused: 'Refused' }[a.kind] ?? a.kind)} ${content(a.target)}${a.fields?.length ? `<p>Fields: ${a.fields.map(content).join(', ')}. Values not kept.</p>` : ''}</div></li>`;
+  const filterLog = (rows, filter) => rows.filter(a => filter === 'all' || (filter === 'sent' ? a.kind === 'sent' : filter === 'files' ? ['downloaded', 'uploaded', 'held'].includes(a.kind) : a.kind === 'refused'));
 
   Dunton.view({
     id: VIEW, variant: 'g', name: 'The access record', familiar: 'new', slot: 'page',
@@ -70,7 +70,8 @@
         });
       };
       const log = g => {
-        const rows = (ctx.data.actionLog[g.run] ?? []).filter(a => a.at >= g.granted);
+        // A Run is given no file to upload: without the person's yes on Run review (Dunton.runs) it stayed on this Mac (opus-control 3.1).
+        const rows = (ctx.data.actionLog[g.run] ?? []).filter(a => a.at >= g.granted).map(a => (a.kind === 'uploaded' && Dunton.runs.answer(g.run, a.target) !== 'allow' ? { ...a, kind: 'held', fields: null } : a));
         const visible = filterLog(rows, m.filter);
         const older = m.state === 'action-log' ? filterLog((ctx.data.actionLog[g.run] ?? []).filter(a => a.at < g.granted), m.filter) : [];
         return `<section class="ag-audit-log" aria-label="Actions">

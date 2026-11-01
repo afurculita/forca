@@ -246,7 +246,7 @@
     const runFile = run && ctx.data.downloads.find(d => d.run === run.id);
     const runGroup = runFile ? `<section class="bb-day" data-ai-feature="runs"><h2>${esc(dayOf(runFile.when))} <span class="bb-dot">·</span> Run: ${C(run.title)}</h2><ul class="bb-rows"><li class="bb-li"><span class="bb-row bb-row-file">${icon('download', 16)}<span class="bb-title" data-heft="content">${esc(runFile.name)}</span><span class="bb-host" data-text="meta">Downloaded by the Run from ${C(runFile.origin)}. Never kept on its own.</span></span><button type="button" class="dk-btn" data-act="review-run">Review what it did</button></li></ul></section>` : '';
     const bad = (state === 'dangerous' || state === 'busy') && ctx.data.downloads.find(d => d.status === 'dangerous');
-    const danger = bad ? `<section class="bb-day"><h2>${esc(dayOf(bad.when))} <span class="bb-dot">·</span> ${C(ctx.space.name)}</h2><ul class="bb-rows"><li class="bb-li"><span class="bb-row bb-row-file">${icon('warning', 16)}<span class="bb-title" data-heft="content">${esc(bad.name)}</span><span class="bb-host" data-text="meta">${esc(bad.reason)}, so Dunton blocked it.</span></span><button type="button" class="dk-btn dk-primary" data-dl="delete-danger">Delete</button><button type="button" class="dk-btn dk-quiet" data-dl="anyway">Download anyway…</button></li></ul></section>` : '';
+    const danger = bad ? `<section class="bb-day"><h2>${esc(dayOf(bad.when))} <span class="bb-dot">·</span> ${C(ctx.space.name)}</h2><ul class="bb-rows"><li class="bb-li"><span class="bb-row bb-row-file">${icon('warning', 16)}<span class="bb-title" data-heft="content">${esc(bad.name)}</span><span class="bb-host" data-text="meta">${esc(bad.reason)}, so Dunton blocked it.</span></span><button type="button" class="dk-btn dk-quiet" data-dl="anyway">Download anyway…</button><button type="button" class="dk-btn dk-primary" data-dl="delete-danger">Delete</button></li></ul></section>` : '';
     const list = groups.filter(g => !m.filter || m.filter === 'all' || g.space.id === m.filter);
     const one = m.filter && m.filter !== 'all';
     const p = ctx.profile, n = spacesOf(ctx, p.id).length, others = ctx.data.profiles.filter(x => x.id !== p.id).map(x => C(short(x)));
@@ -547,9 +547,9 @@
           return;
         }
         const E = {
-          'error-pages': ['Can’t find figma.cm', 'Check the address for a typo. No site answers at figma.cm.', '<button type="button" class="dk-btn dk-primary" data-act="retry">Try again</button><button type="button" class="dk-btn dk-quiet" data-act="go-figma">Go to figma.com</button>'],
+          'error-pages': ['Can’t find figma.cm', 'Check the address for a typo. No site answers at figma.cm.', '<button type="button" class="dk-btn dk-quiet" data-act="go-figma">Go to figma.com</button><button type="button" class="dk-btn dk-primary" data-act="retry">Try again</button>'],
           offline: ['You’re offline', 'figma.com will load when you’re back online. Check your Wi-Fi.', '<button type="button" class="dk-btn dk-primary" data-act="retry">Try again</button>'],
-          certificate: ['This connection isn’t private', 'Someone may be pretending to be halden-bank.eu. Nothing you typed has been sent.', `<button type="button" class="dk-btn dk-primary" data-act="go-back">Go back</button><button type="button" class="dk-btn dk-quiet" data-act="details" aria-expanded="${!!m.details}">Details</button>${m.details ? '<p class="bb-detail">The certificate expired on 20 Oct. <button type="button" class="dk-link" data-act="unsafe">Continue to halden-bank.eu (not safe)</button></p>' : ''}`],
+          certificate: ['This connection isn’t private', 'Someone may be pretending to be halden-bank.eu. Nothing you typed has been sent.', `<button type="button" class="dk-btn dk-quiet" data-act="details" aria-expanded="${!!m.details}">Details</button><button type="button" class="dk-btn dk-primary" data-act="go-back">Go back</button>${m.details ? '<p class="bb-detail">The certificate expired on 20 Oct. <button type="button" class="dk-link" data-act="unsafe">Continue to halden-bank.eu (not safe)</button></p>' : ''}`],
         }[s];
         r.innerHTML = `<div class="bb-page"><div class="bb-error"><h1 tabindex="-1">${E[0]}</h1><p>${E[1]}</p><p class="bb-acts">${E[2]}</p></div></div>`;
       };
@@ -689,7 +689,7 @@
         if (s === 'progress') { ctx.root.innerHTML = bubble(ctx); placeBubble(ctx); return; }
         if (s === 'deletion') {
           const n = dlRows(ctx, 'complete').length;
-          ctx.root.innerHTML = `<div class="bb-dlg"><h2 tabindex="-1">Delete the Profile ${C(short(ctx.profile))}?</h2><p>This also deletes ${C(short(ctx.profile))}’s downloads list (${n} items) and 1 note on where a file was kept.</p><p>Files you kept in Projects stay there. The files themselves stay in your Downloads folder.</p><p class="bb-acts"><button type="button" class="dk-btn dk-primary" data-act="dlg-close">Keep ${esc(short(ctx.profile))}</button><button type="button" class="dk-btn dk-quiet" data-act="dlg-delete">Delete ${esc(short(ctx.profile))}…</button></p></div>`;
+          ctx.root.innerHTML = `<div class="bb-dlg"><h2 tabindex="-1">Delete the Profile ${C(short(ctx.profile))}?</h2><p>This also deletes ${C(short(ctx.profile))}’s downloads list (${n} items) and 1 note on where a file was kept.</p><p>Files you kept in Projects stay there. The files themselves stay in your Downloads folder.</p><p class="bb-acts"><button type="button" class="dk-btn dk-quiet" data-act="dlg-delete">Delete ${esc(short(ctx.profile))}…</button><button type="button" class="dk-btn dk-primary" data-act="dlg-close">Keep ${esc(short(ctx.profile))}</button></p></div>`;
           later(() => ctx.root.querySelector('[data-act="dlg-close"]')?.focus());
           return;
         }

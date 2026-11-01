@@ -8,7 +8,8 @@
 // the proposal's before/after reviewed in place, the Change preview (what it writes, the revision, what it settles,
 // its source, what stays open), the receipt, the Ask handoff (destination, what leaves the Mac, the budget), both
 // verdicts with the Runtime down (web rows still work) and the No Project state.
-// UX build 2 (P5, founder D2 and D4): the box is one sheet centred over the page (ctx.shell.place), the same box for a
+// UX build 6 (S1.3): the box hangs under the address field (ctx.shell.place from 'address'); with the field empty it lists
+// a few browser places, never the open tabs the tab list already shows. UX build 2 (P5, founder D2): the same box for a
 // typed address, ⌘K and a bang (the bang is its first row: OpusCommand.firstRow). With AI on it ends with two fixed
 // rows, "Ask about this page" and "Start a Run: “…”"; Dunton pages open by name ("Threads", "Knowledge"). At "Just a
 // browser" it is the plain address box: no Project route.
@@ -67,11 +68,14 @@
         else if (e.key === 'Escape') { e.preventDefault(); c.close(); }
         else if (e.key === 'Enter' && e.target.matches('[data-act="project"]')) { e.preventDefault(); c.toProject('find'); const i = ctx.shell.address.input(); i?.focus(); i?.setSelectionRange(i.value.length, i.value.length); }
       }, { signal: ctx.signal });
-      // D4: a sheet centred over the page card, 48 px below its top; the frame keeps it placed. Only its height is ours.
+      // ux6 S1.3 (fable-afternoon 3): the list sits under the field you type in, never mid-page. In the Sidebar it hangs
+      // from the sidebar's address field and reaches over the page; elsewhere it is the address bar's own width. The frame
+      // keeps it placed (core/API.md § 5b); only its height is ours.
       function place() {
         const box = ctx.root.querySelector('.od-drop'); if (!box) return;
-        ctx.shell.place(box, { sheet: true });
-        box.style.maxHeight = `${Math.max(240, ctx.shell.page.rect().height - 72)}px`;
+        ctx.shell.place(box, { from: 'address', width: 560 });
+        const a = ctx.shell.address.rect();
+        box.style.maxHeight = `${Math.max(240, ctx.windowSize.height - (a ? a.y + a.height : 48) - 24)}px`;
       }
       ctx.shell.address.on('focusin', () => { if (!c.m.open) c.openWith('', 'web'); });
 

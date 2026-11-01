@@ -119,6 +119,9 @@
       }
       return out;
     }
+    // One key column with no gaps (ux6 S1.5, fable-afternoon 7): ⌃1–⌃5 down the rows in order; ⌥Tab is the switcher's
+    // own key for the previous place and is never drawn on a row in place of its number.
+    const key = n => (n >= 1 && n <= 5 ? kbd(`⌃${n}`) : '');
     const follower = (a, i, list) => plainRows && a.kind === 'space' && !!a.p && list.slice(0, i).some(b => b.p?.id === a.p.id);
 
     // Merged for weight (port, synthesis § 2a): a glyph only when the Project needs you (decision, result; Von Restorff),
@@ -127,17 +130,17 @@
       if (a.kind === 'here') {
         const pr = profile(ctx, a.s.profile);
         return `<div class="ol-row ol-row-here" role="option" id="ol-o${i}" data-i="${i}" aria-selected="${i === m.sel}"><span class="op-att">${icon('check', 16)}</span>
-        <div class="ol-main"><div class="ol-nm">Open <span data-heft="content">${esc(a.name)}</span></div><div class="ol-sub" data-text="meta"><span data-heft="content">${esc(a.s.name)}</span> · ${esc(short(pr))} · you are here</div></div>
+        <div class="ol-main"><div class="ol-nm"><span data-heft="content">${esc(a.name)}</span></div><div class="ol-sub" data-text="meta"><span data-heft="content">${esc(a.s.name)}</span> · you are here</div></div>
         <div class="ol-where" data-text="meta">${plainRows && !m.down && /decision|result/.test(attOf(ctx, a.p)) ? `<em${runsTag(ctx, a.p)}>${LABEL[attOf(ctx, a.p)]}</em>` : ''}${mark(pr, 18)}</div></div>`;
       }
       const n = i - offset(list) + 1;
       if (follower(a, i, list)) {
-        const pr = profile(ctx, a.s.profile), sel = i === m.sel, prev = a.id === previous(ctx);
+        const pr = profile(ctx, a.s.profile), sel = i === m.sel;
         return `<div class="ol-row ol-row-sub" role="option" id="ol-o${i}" data-i="${i}" aria-selected="${sel}"><span class="op-att" aria-hidden="true"></span>
-        <div class="ol-main"><div class="ol-nm"><span data-heft="content">${hit(a.s.name, m.q.trim())}</span> <span class="ol-of">· ${esc(short(pr))}</span></div></div>
-        <div class="ol-where" data-text="meta">${mark(pr, 18)}${kbd(prev ? '⌥Tab' : `⌃${n}`)}</div></div>`;
+        <div class="ol-main"><div class="ol-nm"><span data-heft="content">${hit(a.s.name, m.q.trim())}</span>${pr.id === ctx.profile.id ? '' : ` <span class="ol-of">· ${esc(short(pr))}</span>`}</div></div>
+        <div class="ol-where" data-text="meta">${mark(pr, 18)}${key(n)}</div></div>`;
       }
-      const prev = a.kind === 'space' && a.id === previous(ctx), sel = i === m.sel;
+      const sel = i === m.sel;
       const needs = a.p && !m.down && /decision|result/.test(attOf(ctx, a.p));
       let g = needs ? glyph(ctx, a.p) : `<span class="op-att" aria-hidden="true"></span>`;
       if (!a.p) g = `<span class="op-att">${icon('window', 16)}</span>`;
@@ -148,14 +151,16 @@
       if (a.kind === 'space') {
         const pr = profile(ctx, a.s.profile), several = a.p && ctx.shell.spaces.list().filter(s => s.project === a.p.id).length > 1;
         where = `${several && !plainRows ? `<span data-heft="content">${esc(a.s.name)}</span>` : ''}${plainRows && needs ? `<em${runsTag(ctx, a.p)}>${LABEL[attOf(ctx, a.p)]}</em>` : ''}${mark(pr, 18)}${plainRows ? '' : `<b>${esc(short(pr))}</b>`}`;
-        // 10/e (ux3 FA3): the Project is the bold name; its space and Profile are one quiet caption under it.
-        if (plainRows) sub = `${a.p ? `${a.s.name} · ` : ''}${short(pr)}${sel && a.p ? ` · ${sub}` : ''}`;
+        // 10/e (ux3 FA3): the Project is the bold name; its space is one quiet caption under it. The Profile is the mark,
+        // named only when it is not yours now (ux6 S1.2: no row carries three nouns).
+        const other = pr.id === ctx.profile.id ? null : short(pr);
+        if (plainRows) sub = (a.p ? [a.s.name, other, sel ? sub : null] : [other, `${viewsOf(ctx, a.id).length} tabs`]).filter(Boolean).join(' · ');
       } else where = `<span>${a.kind === 'archived' ? 'No space' : m.down ? 'Needs the Runtime' : 'No space yet'}</span>`;
       if (plainRows && a.kind === 'ghost' && needs) where = `<em${runsTag(ctx, a.p)}>${LABEL[attOf(ctx, a.p)]}</em>${where}`;
       const off = m.down && a.kind === 'ghost';
       return `<div class="ol-row" role="option" id="ol-o${i}" data-i="${i}" aria-selected="${sel}"${off ? ' aria-disabled="true" data-off' : ''}>${g}
         <div class="ol-main"><div class="ol-nm"${name ? '' : ' data-heft="content"'}>${name || hit(a.name, m.q.trim())}</div>${sel || a.kind === 'archived' || (plainRows && a.kind === 'space') ? `<div class="ol-sub" data-text="meta"${a.p && !m.down ? runsTag(ctx, a.p) : ''}>${esc(sub)}</div>` : ''}</div>
-        <div class="ol-where" data-text="meta">${where}${kbd(prev ? '⌥Tab' : `⌃${n}`)}</div></div>`;
+        <div class="ol-where" data-text="meta">${where}${key(n)}</div></div>`;
     }
 
     function below(a) {
@@ -163,7 +168,7 @@
       if (!a) return `<p class="ol-same">No Project or space matches “${esc(m.q)}”. Esc clears.</p>`;
       if (a.kind === 'archived') return m.missing
         ? `<div class="ol-msg" role="alert"><h3><span data-heft="content">${esc(a.name)}</span> is archived</h3><p>${esc(a.p.why)}, so it has no space here. Nothing opened: you are still in <b data-heft="content">${esc(placeName(ctx, ctx.shell.spaces.current()))}</b>.</p>
-           <div class="ol-acts"><button type="button" class="dk-btn dk-primary" data-act="restore">Restore and open</button><button type="button" class="dk-btn" data-act="another">Choose another</button></div></div>`
+           <div class="ol-acts"><button type="button" class="dk-btn dk-quiet" data-act="another">Choose another</button><button type="button" class="dk-btn dk-primary" data-act="restore">Restore and open</button></div></div>`
         : `<p class="ol-same">Archived. Enter shows what you can do.</p>`;
       if (a.kind === 'ghost') return `<p class="ol-same"><b>No space yet.</b> Enter asks which Profile it should live on. Nothing is created until you choose.</p>`;
       const pr = profile(ctx, a.s.profile);
@@ -188,9 +193,9 @@
         const down = m.down ? `<div class="ol-msg" role="status"><p class="ol-verd"><span>${icon('check', 14)} Browser core · ${ctx.shell.spaces.list().length} spaces ready</span><span class="bad">${icon('close', 14)} Runtime · not answering since 15:18</span></p>
           <p><b>Project details can’t be checked right now.</b> Your Windows and their Views are safe, and switching still works.</p><div class="ol-acts"><button type="button" class="dk-btn" data-act="retry">Try again</button></div></div>` : '';
         // Where you are now comes first, checked (OP1): the switcher answers "where am I" before "where to".
-        const hereS = spaceOf(ctx, ctx.shell.spaces.current()), hereP = project(ctx, hereS?.project), hereProf = profile(ctx, hereS?.profile);
-        const here = hereS ? `<p class="ol-here" data-text="meta">${icon('check', 14)}<span>Now in <b data-heft="content">${esc(hereP?.name ?? hereS.name)}</b> · ${esc(short(hereProf))} · <span data-heft="content">${esc(hereS.name)}</span></span></p>` : '';
-        body = `<div class="ol-line">${icon('search', 20)}<input class="ol-q" autocomplete="off" spellcheck="false" placeholder="Go to a Project…" value="${esc(m.q)}" aria-label="Go to a Project or space" role="combobox" aria-expanded="true" aria-controls="ol-lb" aria-activedescendant="ol-o${m.sel}"></div>
+        const hereS = spaceOf(ctx, ctx.shell.spaces.current()), hereP = project(ctx, hereS?.project);
+        const here = hereS ? `<p class="ol-here" data-text="meta">${icon('check', 14)}<span>Now in <b data-heft="content">${esc(hereP?.name ?? hereS.name)}</b>${hereP ? ` · <span data-heft="content">${esc(hereS.name)}</span>` : ''}</span></p>` : '';
+        body = `<div class="ol-line">${icon('search', 20)}<input class="ol-q" autocomplete="off" spellcheck="false" placeholder="Go to a Project or space…" value="${esc(m.q)}" aria-label="Go to a Project or space" role="combobox" aria-expanded="true" aria-controls="ol-lb" aria-activedescendant="ol-o${m.sel}"></div>
           ${m.q || list[0]?.kind === 'here' ? '' : here}${down}<div class="ol-list" id="ol-lb" role="listbox" aria-label="Projects and spaces">${list.map(row).join('')}</div>${below(list[m.sel])}
           ${allWindows ? `<div class="ol-foot"><button type="button" class="dk-btn dk-quiet" data-act="all-windows">${icon('window', 14)}All windows</button></div>` : ''}`;
       }

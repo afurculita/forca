@@ -39,7 +39,7 @@
   position: absolute; inset: 0; overflow: auto;
   & .opd-top { margin: 0 0 8px; }
   & .opd-top > .dk-link { display: inline-flex; align-items: center; gap: 4px; }
-  & .opd-menu { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+  & .opd-menu { display: inline-flex; align-items: center; gap: 8px; } /* beside the title, as 60, 61 and 18 (fable-consistency) */
   & .dn-page-title h1 { flex: 0 1 auto; min-width: 0; }
   & .opd-h2 { margin: 24px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
   & p { margin: 8px 0 0; }
@@ -79,6 +79,12 @@
   & .opd-output { margin-top: 16px; }
   & .opd-did { margin-top: 16px; }
   & .opd-did p { margin: 0 0 6px; }
+  /* What the Run tried and did not get leads the result; a send, upload, pause or block stands out in the log (opus-control 3.1, 3.4). */
+  & .opd-tried { margin: 0 0 10px; padding: 0; list-style: none; font-weight: 600; }
+  & .opd-tried li + li { margin-top: 4px; }
+  & .dk-log-row.opd-loud .dk-log-verb { font-weight: 600; }
+  & .opd-ask + .dk-log { margin-top: 20px; }
+  & .dk-log-row.opd-loud .dk-log-outcome { color: var(--foreground); }
   & .opd-output p { margin: 0 0 8px; }
   & .opd-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
   & .opd-tools select, & .opd-tools input { height: 32px; padding: 0 8px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: transparent; color: inherit; font: inherit; }

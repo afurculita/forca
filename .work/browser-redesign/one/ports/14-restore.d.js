@@ -30,7 +30,7 @@
   // The launch setting, in place: asked once at the first restore, silent once answered (synthesis #11): "Next time ⌄"
   // in the notice, while the value is still the default. Its menu heading names where the value comes from.
   // One notice (kit band): one sentence, then its buttons. Menus are quiet buttons with a chevron; Undo is the text button.
-  const menuBtn = (act, label, aria) => `<button type="button" class="dk-btn dk-quiet" data-act="${act}" aria-haspopup="menu"${aria ? ` aria-label="${esc(aria)}"` : ''}${act === 'next' ? ' data-setting-entry="launch"' : ''}>${esc(label)}${icon('chevron', 14)}</button>`;
+  const menuBtn = (act, label, aria, cls = 'dk-quiet') => `<button type="button" class="dk-btn ${cls}" data-act="${act}" aria-haspopup="menu"${aria ? ` aria-label="${esc(aria)}"` : ''}${act === 'next' ? ' data-setting-entry="launch"' : ''}>${esc(label)}${icon('chevron', 14)}</button>`;
   const btn = (act, label, cls = 'dk-quiet', aria) => `<button type="button" class="dk-btn ${cls}" data-act="${act}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(label)}</button>`;
   const notice = (text, buttons) => DuntonKit.band({ text, buttons: `<div class="dk-btn-pair" data-choice-set>${buttons.join('')}</div>` });
   function band(ctx, state) {
@@ -40,9 +40,9 @@
       const lis = views(ctx, 'personal-lisbon').length;
       return notice(`${n - lis} tabs back in 2 windows. ${spaceName(ctx, 'personal-lisbon')} waits: Personal is locked.`, [btn('undo', 'Undo', 'dk-quiet', 'Undo restore'), btn('open-personal', 'Unlock Personal…', 'dk-primary')]);
     }
-    if (state === 'runtime') return notice(`${n} tabs back in 3 windows. The Working Set waits until the Runtime answers.`, [btn('undo', 'Undo', 'dk-quiet', 'Undo restore'), btn('retry', 'Try again')]);
+    if (state === 'runtime') return notice(`${n} tabs back in 3 windows. The Working Set waits until the Runtime answers.`, [btn('undo', 'Undo', 'dk-quiet', 'Undo restore'), btn('retry', 'Try again', 'dk-primary')]);
     const next = ctx.settings.explain('launch').from === 'default' ? [menuBtn('next', 'Next time', 'When Dunton opens next time')] : [];
-    return notice(`${n} tabs back in 3 windows.`, [menuBtn('need', '2 tabs need you'), ...next, btn('undo', 'Undo', 'dk-quiet', 'Undo restore')]);
+    return notice(`${n} tabs back in 3 windows.`, [btn('undo', 'Undo', 'dk-quiet', 'Undo restore'), ...next, menuBtn('need', '2 tabs need you', null, 'dk-primary')]); // one row like every band: text, then the one filled button rightmost (UX build 6)
   }
 
   function row(ctx, r, i, m) {

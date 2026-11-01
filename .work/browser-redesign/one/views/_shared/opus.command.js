@@ -106,15 +106,29 @@
       toast: `${name}: ${pick.label}`, action: 'Apply' };
   }
 
+  // 07/d with the field empty (ux6 S1.3, fable-afternoon 3): a few places of the browser itself, never the open tabs the
+  // tab list already shows. "Make this a Project…" only in a space with no Project (core/API.md § 5c). Each opens after
+  // the box has closed and given focus back.
+  function startRows(ctx) {
+    const later = fn => ({ run: () => setTimeout(fn) });
+    const rows = [
+      { kind: 'command', label: 'Spaces and Profiles', action: 'Open', command: later(() => ctx.summon('11-spaces', 'sheet')) },
+      { kind: 'command', label: 'History', action: 'Open', command: later(() => ctx.go('60-history', {})) },
+      { kind: 'command', label: 'Settings', action: 'Open', command: later(() => ctx.openSettings({})) },
+    ];
+    if (!ctx.project) rows.splice(1, 0, { kind: 'command', label: 'Make this a Project…', meta: 'keeps these tabs together', action: 'Start', command: later(() => ctx.shell.spaces.makeProject()) });
+    return rows;
+  }
   // Ordinary navigation: open tabs here and in other spaces (named with their space and Profile), an address, settings, a search.
   function web(ctx, q, { front = false } = {}) {
     const text = String(q).trim(), out = [];
     const tabs = ctx.shell.tabs.list(), active = ctx.shell.tabs.activeId();
+    if (!text && front) return { rows: startRows(ctx), completion: '' };
     if (!text) { for (const t of tabs) if (!t.view && t.id !== active && out.length < 5) out.push({ kind: 'tab', tabId: t.id, label: t.title, content: true, site: t.site, meta: 'Open tab', action: 'Switch' }); return { rows: out, completion: '' }; }
     const url = isUrl(text), lower = text.toLowerCase().replace(/^https?:\/\//, ''), t = toks(text);
     const hit = (title, u, site) => (url ? (u ?? '').toLowerCase().startsWith(lower) : t.length && t.every(k => `${title} ${u} ${ctx.data.sites[site]?.name ?? ''}`.toLowerCase().includes(k)));
     const views = [];
-    for (const tab of tabs) if (!tab.view && hit(tab.title, tab.url, tab.site)) views.push({ kind: 'tab', tabId: tab.id, url: tab.url, label: tab.title, content: true, site: tab.site, meta: tab.id === active ? 'This tab' : 'Open tab · this space', action: 'Switch' });
+    for (const tab of tabs) if (!tab.view && hit(tab.title, tab.url, tab.site)) views.push({ kind: 'tab', tabId: tab.id, url: tab.url, label: tab.title, content: true, site: tab.site, meta: tab.id === active ? 'This tab' : 'Already open here · switch to it', action: 'Switch' });
     for (const s of ctx.shell.spaces.list()) {
       if (s.id === ctx.space?.id) continue;
       const prof = ctx.data.profiles.find(p => p.id === (s.profile?.id ?? s.profile));
@@ -204,7 +218,7 @@
       ${c.settles ? `<p class="oc-line">Settles <span data-heft="content">${esc(c.settles)}</span></p>` : ''}
       ${c.sources.map((s, i) => `<label class="oc-line oc-src"><input type="checkbox" data-src="${i + 1}" ${off.has(i + 1) ? '' : 'checked'}> <span>Source <q data-heft="content">${esc(s.title)}</q></span></label>`).join('')}
       ${c.open.map(q => `<p class="oc-line oc-quiet">Still open: <span data-heft="content">${esc(q.title)}</span></p>`).join('')}
-      <p class="oc-btns"><button type="button" class="dk-btn dk-primary" data-act="save">${c.kind === 'memory' ? 'Send to Review' : short ? 'Save' : `Save to ${esc(ctx.project.name)}`} ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="cancel">Keep editing</button></p>
+      <p class="oc-btns"><button type="button" class="dk-btn dk-quiet" data-act="cancel">Keep editing</button><button type="button" class="dk-btn dk-primary" data-act="save">${c.kind === 'memory' ? 'Send to Review' : short ? 'Save' : `Save to ${esc(ctx.project.name)}`} ${kbd('↵')}</button></p>
     </section>`;
   }
   function receiptHTML(ctx, saved) {
@@ -223,9 +237,8 @@
       <p class="oc-title">${esc(a.question)}</p>
       <p class="oc-line" data-text="meta">Nothing is sent until you press ↵. The answer lands in ${esc(d.lands)}.</p>
       <p class="oc-dests" role="radiogroup" aria-label="Goes to">${ds.map((x, i) => `<button type="button" role="radio" aria-checked="${x === d}" data-dest="${i}">${esc(x.title)}${x.name ? ` <span data-heft="content">${esc(x.name)}</span>` : ''}</button>`).join('')}</p>
-      <p class="oc-line" data-text="meta">${a.page ? (on ? 'Sends your question and the text of this page · not other tabs or history' : 'Sends your question only · not this page, other tabs or history') : `Sends your question and ${on} of ${a.sources.length} sources · not this page, other tabs or history`}</p>
+      <p class="oc-line" data-text="meta">${a.page ? (on ? 'Sent to Claude (Anthropic): your question and this page’s text. Nothing else.' : 'Sent to Claude (Anthropic): your question only. Nothing else.') : `Sent to Claude (Anthropic): your question and ${on} of ${a.sources.length} sources. Nothing else.`}</p>
       <ul class="oc-srcs">${a.sources.map(s => `<li><label><input type="checkbox" data-src="${s.n}" ${off.has(s.n) ? '' : 'checked'}><span data-heft="content">${esc(s.title)}</span></label>${s.stale ? '<span class="oc-flag" data-text="meta">may be out of date</span>' : ''}</li>`).join('')}</ul>
-      <p class="oc-line" data-text="meta">Claude · 1 answer · up to 20k tokens · ends 15:50 · checked by the Runtime and the browser</p>
       <p class="oc-btns"><button type="button" class="dk-btn dk-primary" data-act="send">${esc(d.btn)} ${kbd('↵')}</button></p>
     </section>`;
   }

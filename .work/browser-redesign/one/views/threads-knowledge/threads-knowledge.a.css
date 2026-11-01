@@ -67,9 +67,6 @@
 [data-variant='a'] .tk-form label { display: block; max-width: 62ch; margin: 14px 0; }
 [data-variant='a'] .tk-form .tk-url, [data-variant='a'] .tk-form .tk-ta { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: var(--background); color: var(--foreground); font: inherit; }
 [data-variant='a'] .tk-form .tk-url { height: var(--dn-control-h); }
-[data-variant='a'] .tk-dest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
-[data-variant='a'] .tk-dest [role='radio'] { height: var(--dn-control-h-sm); padding: 0 10px; border: 1px solid var(--border); border-radius: var(--dn-r-pill); background: transparent; color: var(--foreground); font: 500 13px/1 var(--dn-font-ui); }
-[data-variant='a'] .tk-dest [role='radio'][aria-checked='true'] { background: var(--secondary); border-color: var(--border-strong); }
 [data-variant='a'] .tk-kept { height: 22px; padding: 0 6px; }
 
 @container dn-slot (max-width: 640px) {

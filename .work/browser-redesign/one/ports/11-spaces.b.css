@@ -3,8 +3,10 @@
 @supports not (backdrop-filter: blur(1px)) { [data-view='11-spaces'][data-variant='b'] .pp { background: var(--popover); } }
 [data-view='11-spaces'][data-variant='b'] .pp:focus-visible { outline: none; } /* the sheet takes focus quietly when it opens; its controls show the ring */
 [data-view='11-spaces'][data-variant='b'] .pp[data-one] { grid-template-columns: minmax(0, 1fr); }
-@container dn-slot (max-width: 1000px) { [data-view='11-spaces'][data-variant='b'] .pp { grid-template-columns: 190px minmax(0, 1fr); } }
-@container dn-slot (max-width: 700px) { [data-view='11-spaces'][data-variant='b'] .pp { grid-template-columns: minmax(0, 1fr); } }
+/* Under 1000 px one pane (founder 2026-10-31 21:45): the spaces or the Profiles, with "‹ Profiles" leading between them. */
+[data-view='11-spaces'][data-variant='b'] .pp[data-pane] { grid-template-columns: minmax(0, 1fr); }
+[data-view='11-spaces'][data-variant='b'] .pp-back { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; height: 26px; margin: -6px 0 4px; padding: 0 8px 0 4px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); font: 500 13px var(--dn-font-ui); }
+[data-view='11-spaces'][data-variant='b'] .pp-back:hover { color: var(--foreground); background: var(--secondary); }
 [data-view='11-spaces'][data-variant='b'] .pp-left { display: flex; flex-direction: column; min-height: 0; padding: 14px 10px 12px; }
 [data-view='11-spaces'][data-variant='b'] .pp h2 { display: flex; align-items: center; gap: 8px; margin: 0 6px 8px; font: 600 16px/1.2 var(--dn-font-display); letter-spacing: -0.01em; }
 [data-view='11-spaces'][data-variant='b'] .pp ul { margin: 0; padding: 0; list-style: none; }
@@ -23,6 +25,11 @@
 [data-view='11-spaces'][data-variant='b'] .pp-row { position: relative; display: flex; align-items: center; min-height: 42px; border-radius: var(--dn-r-control); }
 [data-view='11-spaces'][data-variant='b'] .pp-row:hover { background: var(--secondary); }
 [data-view='11-spaces'][data-variant='b'] .pp-row[aria-current='true'] { background: var(--dn-selected-ground); }
+/* One selected style in the sheet (R-ux6-S3-5): a focused row shows the kit's row fill, as menus and pickers do, never an
+   outline; the current row, already filled, deepens a step so focus still shows on it. */
+[data-view='11-spaces'][data-variant='b'] .pp-sp:focus-visible, [data-view='11-spaces'][data-variant='b'] .pp-pass:focus-visible { outline: none; }
+[data-view='11-spaces'][data-variant='b'] .pp-row:has(.pp-sp:focus-visible), [data-view='11-spaces'][data-variant='b'] .pp-pass:focus-visible { background: var(--dn-selected-ground); }
+[data-view='11-spaces'][data-variant='b'] .pp-row[aria-current='true']:has(.pp-sp:focus-visible), [data-view='11-spaces'][data-variant='b'] .pp-pass[aria-pressed='true']:focus-visible { background: color-mix(in srgb, var(--foreground) 7%, var(--dn-selected-ground)); }
 [data-view='11-spaces'][data-variant='b'] .pp-row[aria-current='true'] .pp-name { color: var(--dn-selected-ink); font-weight: 600; }
 [data-view='11-spaces'][data-variant='b'] .pp-row[data-dragging] { opacity: 0.45; }
 [data-view='11-spaces'][data-variant='b'] .pp-row[data-over='before'] { box-shadow: inset 0 2px 0 0 var(--dn-accent); }
@@ -42,7 +49,8 @@
 [data-view='11-spaces'][data-variant='b'] .fs-dialog input { width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font: 400 14px var(--dn-font-ui); }
 [data-view='11-spaces'][data-variant='b'] .fs-dialog p { margin: 12px 0 0; }
 [data-view='11-spaces'][data-variant='b'] .fs-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-[data-view='11-spaces'][data-variant='b'] .fs-danger { color: var(--destructive); border-color: color-mix(in oklab, var(--destructive) 50%, transparent); }
+/* "Retire space" and "Remove <Profile>" are their dialog's main action: the kit's filled destructive button, last (R-ux6-S3-5). */
+[data-view='11-spaces'][data-variant='b'] .fs-danger { background: var(--destructive); border-color: var(--destructive); color: var(--destructive-foreground); }
 [data-view='11-spaces'][data-variant='b'] .fs-choices { display: grid; gap: 4px 0; margin-top: 10px; }
 [data-view='11-spaces'][data-variant='b'] .fs-choices .dk-btn { justify-content: flex-start; height: 34px; margin-top: 8px; }
 [data-view='11-spaces'][data-variant='b'] .fs-choices span { font-size: 12px; color: var(--muted-foreground); padding-left: 10px; }

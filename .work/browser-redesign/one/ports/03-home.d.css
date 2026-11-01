@@ -21,7 +21,7 @@
 [data-view='03-home'][data-variant='d'] .hm-when { margin-right: 8px; color: var(--muted-foreground); }
 [data-view='03-home'][data-variant='d'] .hm-label { margin: 24px 0 0; color: var(--muted-foreground); }
 [data-view='03-home'][data-variant='d'] .hm-others ul { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
-[data-view='03-home'][data-variant='d'] .hm-others li button { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 500 13px/1 var(--dn-font-ui); cursor: pointer; }
+[data-view='03-home'][data-variant='d'] .hm-others li button { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 500 13px/1 var(--dn-font-ui); cursor: pointer; }
 [data-view='03-home'][data-variant='d'] .hm-others li button:hover { background: var(--secondary); }
 [data-view='03-home'][data-variant='d'] .hm-others li button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 [data-view='03-home'][data-variant='d'] .hm-others em { font-style: normal; font-weight: 400; color: var(--muted-foreground); }

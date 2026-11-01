@@ -434,7 +434,7 @@
     const part2 = m.step === 'source' || m.step === 'consent' || m.step === 'existing' ? (m.step === 'existing'
       ? `<p role="status">Already connected to <b data-heft="content">${esc(P)}</b>.</p>${buttons({ primary: { label: 'Show it', act: 'show' }, secondary: { label: 'Connect a separate copy to another Project…', act: 'separate' } })}`
       : `<p>ChatGPT Project “<b data-heft="content">${esc(b.name)}</b>” <span data-text="meta">${n} conversations, ${b.files.length} files</span></p>
-      <div class="tk-dest" role="radiogroup" aria-label="Put “${esc(b.name)}”" data-choice-set><span>Put “<span data-heft="content">${esc(b.name)}</span>”</span><button type="button" role="radio" aria-checked="${m.dest === 'existing'}" data-dest="existing">in ${esc(P)}</button><button type="button" role="radio" aria-checked="${m.dest === 'new'}" data-dest="new">in a new Project “${esc(b.name)}”</button></div>`) : '';
+      <p>Put “<span data-heft="content">${esc(b.name)}</span>”</p>${DuntonKit.radioRows([{ value: 'existing', label: `in ${P}` }, { value: 'new', label: `in a new Project “${b.name}”` }], m.dest, { label: `Put “${b.name}”`, attr: 'data-tk-dest data-choice-set' })}`) : '';
     const part3 = m.step === 'consent' ? `<p>Dunton will keep links to its ${n} conversations, and show you its instructions and ${b.files.length} files before keeping any of them.</p><p>Dunton will not read ChatGPT’s cookies or send anything to ChatGPT.</p>
       ${buttons({ primary: { label: 'Connect', act: 'connect' }, secondary: { label: 'Cancel', act: 'cancel' } })}` : m.step === 'source' ? buttons({ primary: { label: 'Next', act: 'preview' }, secondary: { label: 'Cancel', act: 'cancel' } }) : '';
     tabGlyph(ctx, 'thread');
@@ -455,9 +455,14 @@
       const draw = () => render19(ctx, m);
       const URL = 'chatgpt.com/g/g-p-halden-kyc-research';
       ctx.root.addEventListener('input', e => { if (e.target.matches('.tk-url')) { m.url = e.target.value; if (m.url.length > 8 && m.step === 'none') { m.step = 'source'; draw(); const u = ctx.root.querySelector('.tk-url'); u.focus(); u.setSelectionRange(m.url.length, m.url.length); } } }, { signal: ctx.signal });
+      // The kit's radio rows (one tab stop): the arrow keys move and choose, as every radio group here does.
+      ctx.root.addEventListener('keydown', e => {
+        const r = e.target.closest?.('[data-tk-dest] [role=radio]'), step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!r || !step) return;
+        e.preventDefault(); const all = [...r.parentElement.querySelectorAll('[role=radio]')]; all[(all.indexOf(r) + step + all.length) % all.length].click();
+      });
       ctx.root.addEventListener('click', e => {
-        const b = e.target.closest('[data-act], [data-dest], [data-row], [data-sheet]'); if (!b) return;
-        if (b.dataset.dest) { m.dest = b.dataset.dest; return draw(); }
+        const b = e.target.closest('[data-act], [data-tk-dest] [role=radio], [data-row], [data-sheet]'); if (!b) return;
+        if (b.closest('[data-tk-dest]')) { m.dest = b.dataset.value; draw(); return ctx.root.querySelector('[data-tk-dest] [aria-checked="true"]')?.focus(); }
         if (b.dataset.row || b.dataset.sheet) { const c = bindingOf(ctx).conversations.find(x => x.id === (b.dataset.row ?? b.dataset.sheet)); return ctx.toast(c ? `Opens “${c.title}” as a Thread` : 'Where this came from is open above'); }
         const act = b.dataset.act, P = projName(ctx);
         if (act === 'preview') { m.step = 'consent'; draw(); return focusIn(ctx.root, '[data-act="connect"]'); }

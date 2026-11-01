@@ -195,3 +195,6 @@
 @media (prefers-reduced-motion: reduce) {
   :is([data-view='62-library'], [data-view='70-lens'])[data-variant='d'] * { transition: none !important; animation: none !important; }
 }
+/* UX build 6 (fable-consistency): the download popover's two actions sit on one line, like every other popover. */
+[data-view='61-downloads'][data-variant='d'] .bb-bubble .dk-btn-pair { flex-wrap: nowrap; gap: 4px; }
+[data-view='61-downloads'][data-variant='d'] .bb-bubble .dk-btn-pair .dk-btn { padding: 0 8px; }

@@ -53,7 +53,7 @@
         let heading = '', copy = '', controls = '';
         if (state === 'offered') {
           heading = 'Dunton isn’t your default browser.';
-          controls = actions(button('make', 'Make it', true, 'data-setting="browser.default" aria-label="Make Dunton my default browser"') + button('decline', 'Not now'));
+          controls = actions(button('decline', 'Not now') + button('make', 'Make it', true, 'data-setting="browser.default" aria-label="Make Dunton my default browser"'));
         } else if (state === 'pending') {
           heading = 'Default browser';
           copy = 'Choose in the system dialog.';

@@ -50,7 +50,7 @@
     const ev = Object.fromEntries(ctx.data.events.filter(e => e.project === 'halden').map(e => [e.at, e.what]));
     const rows = [`<li><span class="ph-t" data-text="meta">14:58</span>${c(ev['14:58'])}</li>`,
       ctx.ai.on('runs') ? `<li data-ai-feature="runs"><span class="ph-t" data-text="meta">15:13</span>${esc(ev['15:13'])}. <button type="button" class="dk-link" data-act="review">Review</button></li>` : ''].join('');
-    return `<section><h2>Since you left · 13:20 → 15:20</h2><ul class="ph-rows">${rows}</ul><p class="ph-dim">That’s everything since you left.</p></section>`;
+    return `<section><h2>Since you left at 13:20</h2><ul class="ph-rows">${rows}</ul><p class="ph-dim">That’s everything since you left.</p></section>`;
   }
   function pickUp(ctx) {
     const t = ctx.shell.tabs.list().find(x => !x.view);

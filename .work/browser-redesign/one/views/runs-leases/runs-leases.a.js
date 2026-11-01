@@ -237,14 +237,14 @@
     { id: 'none', label: 'No access given', needsAI: 'acts' }, { id: 'active', label: 'Active access', needsAI: 'acts' }, { id: 'log', label: 'Action log', needsAI: 'acts' },
     { id: 'revoked', label: 'Revoked', needsAI: 'acts' }, { id: 'expired', label: 'Expired', needsAI: 'acts' }, { id: 'multifault', label: 'Multi-fault', needsAI: 'acts' }, { id: 'historical', label: 'Historical', needsAI: 'acts' },
   ];
-  const VERBS = { opened: 'Opened', filled: 'Filled a form on', sent: 'Sent a form on', downloaded: 'Downloaded', uploaded: 'Uploaded', refused: 'Not allowed', stopped: 'Stopped by you' };
+  const VERBS = { opened: 'Opened', filled: 'Filled a form on', sent: 'Sent a form on', downloaded: 'Downloaded', uploaded: 'Uploaded', held: 'Did not upload', refused: 'Not allowed', stopped: 'Stopped by you' };
   // The kit's one log row (OA4): time · verb · object · outcome, the same in 52 and 53.
   const logRowOf = a => DuntonKit.logRow({ time: a.at, verb: VERBS[a.kind] ?? a.kind, object: a.target,
     outcome: [a.fields ? `${a.fields.length} field${a.fields.length === 1 ? '' : 's'}: ${a.fields.join(', ')}` : '', a.kind === 'refused' ? 'outside the tabs you gave · the Run was told' : '', a.note ?? ''].filter(Boolean).join(' · ') });
   const kitLog = (log, label = 'What this Run did') => `<ol class="dk-log" aria-label="${esc(label)}">${log.map(logRowOf).join('')}</ol>`;
   // A past grant is titled by its task (OA12); the Run's code is a detail. Fixtures without a task name the tabs it had.
   const pastTitle = (ctx, g) => { const t = g.task ?? runOf(ctx, g.run)?.title; return t ? content(t) : g.tabs.map(content).join(', '); };
-  const LOUD = new Set(['sent', 'downloaded', 'uploaded', 'refused', 'stopped']);
+  const LOUD = new Set(['sent', 'downloaded', 'uploaded', 'held', 'refused', 'stopped']);
   const summary = log => { const n = log.length, sent = log.filter(a => a.kind === 'sent').length, dl = log.filter(a => a.kind === 'downloaded').length;
     return `${n} action${n === 1 ? '' : 's'}, ${sent ? `${sent} sent` : 'nothing sent'}${dl ? `, ${dl} download${dl === 1 ? '' : 's'}` : ''}`; };
   // A target that is one of the grant's tabs jumps to that tab.
@@ -252,8 +252,12 @@
   const actionLine = (a, tabs = []) => `<li class="rl-act ${LOUD.has(a.kind) ? 'rl-loud' : ''}"><time data-text="meta">${esc(a.at)}</time><span class="rl-verb">${esc(VERBS[a.kind] ?? a.kind)}</span><span class="rl-target">${targetOf(a, tabs)}${a.fields ? ` · ${a.fields.length} field${a.fields.length === 1 ? '' : 's'}: ${a.fields.map(content).join(', ')}` : ''}${a.kind === 'refused' ? ' · outside the tabs you gave · the Run was told' : ''}</span></li>`;
   // What a read-and-fill grant could never do does not show under it. An action on a tab outside the grant was blocked,
   // so the log never says the Run opened a tab the grant doesn't name (UX3 F1: one grant, one tab list).
+  // A Run is given no file to upload, so an upload waited for the person's yes (opus-control 3.1): the answer on Run
+  // review (Dunton.runs) says whether it went; without a yes the file stayed on this Mac.
+  const uploadOf = (l, a) => { const said = Dunton.runs.answer(l.run, a.target);
+    return said === 'allow' ? { ...a, note: 'it asked first · you said yes' } : { ...a, kind: 'held', fields: null, note: said === 'block' ? 'it asked first · you said no' : 'it asked first · nobody said yes, so it stayed on this Mac' }; };
   const logFor = (ctx, l) => (ctx.data.actionLog[l.run] ?? []).filter(a => l !== ctx.data.accessExamples.readOnly || !['sent', 'downloaded', 'uploaded'].includes(a.kind))
-    .map(a => (['opened', 'filled', 'sent'].includes(a.kind) && !l.tabs.includes(a.target) ? { ...a, kind: 'refused' } : a));
+    .map(a => (['opened', 'filled', 'sent'].includes(a.kind) && !l.tabs.includes(a.target) ? { ...a, kind: 'refused' } : a.kind === 'uploaded' ? uploadOf(l, a) : a));
   // 52 on the page template (core/pages.css, API.md "Internal pages"): shield glyph · title, one status sentence that is
   // true now, then Now and Before split by space. Rows are titled by task; the Run's code is in the meta line.
   function render52(ctx, m) {

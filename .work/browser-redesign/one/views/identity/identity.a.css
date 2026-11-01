@@ -83,7 +83,7 @@
   .id-preflight { margin: 18px 0 0; padding: 0; }
   .id-consequences { margin: 8px 0 0; padding: 0 0 0 20px; }
   .id-consequences li { margin: 4px 0; }
-  .dk-btn.id-danger { border-color: var(--destructive); color: var(--destructive); background: transparent; }
+  .dk-btn.id-danger { color: var(--destructive); } /* text like every secondary; the colour says what it does */
   .dk-btn.id-danger:hover { background: var(--destructive); color: var(--primary-foreground); }
 
   /* ── the sheet (overlay) ── */

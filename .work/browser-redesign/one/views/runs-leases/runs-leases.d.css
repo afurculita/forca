@@ -12,7 +12,7 @@
 .rld-bar button.rld-bar-say:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rld-bar .rld-bar-say b { font-weight: 600; }
 .rld-bar .dk-plate { display: inline-flex; vertical-align: -3px; }
-.rld-bar .rld-bar-btn { flex: none; height: 32px; padding: 0 14px; background: var(--card); }
+.rld-bar .rld-bar-btn { flex: none; height: 32px; padding: 0 14px; }
 .rld-bar [data-end] { font-weight: 600; }
 
 /* the hatch glyph: a small key to the texture, drawn in ink (never a signal) */

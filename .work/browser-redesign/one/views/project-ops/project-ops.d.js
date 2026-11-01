@@ -227,11 +227,28 @@
   // grant was blocked. The result names every send, download and upload (UX3 F1 item 4).
   const LEVEL = scope => (/send/i.test(scope) ? 3 : /fill/i.test(scope) ? 2 : 1);
   const NEEDS = { opened: 1, filled: 2, sent: 3, downloaded: 3, uploaded: 3, refused: 1 };
-  const VERB = { opened: 'Opened', filled: 'Filled a form on', sent: 'Sent the form on', downloaded: 'Downloaded', uploaded: 'Uploaded', refused: 'Blocked' };
-  function didUnder(ctx, g) {
-    return (ctx.data.actionLog[g.run] ?? []).filter(a => (NEEDS[a.kind] ?? 1) <= LEVEL(g.scope))
-      .map(a => (['opened', 'filled', 'sent'].includes(a.kind) && !g.tabs.includes(a.target) ? { ...a, kind: 'refused' } : a));
+  const VERB = { opened: 'Opened', filled: 'Filled a form on', sent: 'Sent the form on', downloaded: 'Downloaded', uploaded: 'Uploaded', refused: 'Blocked', held: 'Did not upload' };
+  // Nothing outside what the person gave it leaves, or opens, without their yes (opus-control 3.1, 3.4). A file it was
+  // not given, or a tab the task needs that is not one of Your tabs, makes the Run pause and ask ('asks'); the answer
+  // (Dunton.runs, so 52 and 53 say the same) makes it happen once or not at all ('held', or 'refused' for a tab).
+  // Any other tab outside Your tabs is blocked.
+  function didUnder(ctx, g, items) {
+    const given = items.map(it => it.name);
+    return (ctx.data.actionLog[g.run] ?? []).filter(a => (NEEDS[a.kind] ?? 1) <= LEVEL(g.scope)).map(a => {
+      const said = Dunton.runs.answer(g.run, a.target);
+      if (['opened', 'filled', 'sent'].includes(a.kind) && !g.tabs.includes(a.target)) {
+        if (a.kind !== 'opened' || !RUN_WANTS.includes(a.target)) return { ...a, kind: 'refused' };
+        return said === 'allow' ? { ...a, allowed: true } : said === 'block' ? { ...a, kind: 'refused', said: 'no' } : { ...a, kind: 'asks', want: 'open' };
+      }
+      if (a.kind === 'uploaded' && !given.includes(a.target)) return said === 'allow' ? { ...a, allowed: true } : said === 'block' ? { ...a, kind: 'held', said: 'no' } : { ...a, kind: 'asks', want: 'upload' };
+      return a;
+    });
   }
+  // A finished Run never waits: a question nobody answered left the file where it was and the tab closed to it.
+  const settled = log => log.map(a => (a.kind !== 'asks' ? a : a.want === 'open' ? { ...a, kind: 'refused' } : { ...a, kind: 'held' }));
+  // What the Run typed into a form, so the log says what about you left the browser (opus-control 3.10).
+  const TYPED = { Company: 'Tessellate Studio', 'Monthly volume': '800' };
+  const typedOf = a => a.fields?.map(f => (TYPED[f] ? `${f}: ${TYPED[f]}` : f)).join(' · ') ?? '';
 
   // The Run's world, built once per draw from where it lives: the Halden fixture Run in its own Project, or a Run the
   // person typed anywhere else, which may read only the first tab of its space and reports only that.
@@ -242,7 +259,7 @@
       const r = ctx.data.runs.find(x => x.id === 'r-412'), g = grantOf(ctx);
       // A Run the person just started acted just now (the clock is fixed), so its steps carry the clock's time, the
       // same on the working page, the stopped page and the result.
-      const log = didUnder(ctx, g).map(a => (typed() ? { ...a, at: nowOf(ctx) } : a)), read = sourcesOf(ITEMS, log);
+      const log = didUnder(ctx, g, ITEMS).map(a => (typed() ? { ...a, at: nowOf(ctx) } : a)), read = sourcesOf(ITEMS, log);
       // The fixture's own "Sources: …" line names things this Run was never given (opus-control 3.1); the result
       // states its sources from `read` instead, so it can only name what the person gave it.
       const blocks = ctx.data.runOutputs['r-412'].filter(b => !b.startsWith('Sources:'));
@@ -263,12 +280,29 @@
     const of = k => log.filter(a => a.kind === k);
     const named = (k, verb, one, many) => { const xs = of(k); return xs.length === 1 ? `${verb} ${C(xs[0].target)}` : xs.length ? `${verb} ${count(xs.length, one, many)}` : ''; };
     const bits = [named('sent', 'sent the form on', 'form', 'forms'), named('downloaded', 'downloaded', 'file', 'files'), named('uploaded', 'uploaded', 'file', 'files')].filter(Boolean);
-    const did = bits.length ? `It ${bits.length > 1 ? `${bits.slice(0, -1).join(', ')} and ${bits.at(-1)}` : bits[0]}.` : 'It didn’t send, download or upload anything.';
-    const blocked = of('refused').length;
-    return `${did}${blocked ? ` Dunton blocked ${count(blocked, 'thing', 'things')} outside what you allowed.` : ''}`;
+    return bits.length ? `It ${bits.length > 1 ? `${bits.slice(0, -1).join(', ')} and ${bits.at(-1)}` : bits[0]}.` : 'It didn’t send, download or upload anything.';
   }
-  const didRow = a => ({ time: a.at, verb: VERB[a.kind] ?? a.kind, object: a.target, // a K.log row
-    outcome: a.kind === 'refused' ? 'outside what you allowed · the Run was told' : a.fields?.join(', ') ?? '' });
+  // What it tried and did not get, first and in plain words (opus-control 3.4), not as the last grey line of the log.
+  function tried(log, w) {
+    const to = w.grant.tabs[0];
+    const lines = log.filter(a => a.kind === 'refused' || a.kind === 'held').map(a => (a.kind === 'held'
+      ? `It wanted to upload ${C(a.target)}${to ? ` to ${C(to)}` : ''}. It is not in What it gets, so ${a.said === 'no' ? 'you said no and ' : ''}it was not uploaded.`
+      : a.said === 'no' ? `It asked to open ${C(a.target)}. You said no.` : `It tried to open ${C(a.target)}. Dunton blocked it: it is not one of Your tabs.`));
+    return lines.length ? `<ul class="opd-tried">${lines.map(l => `<li>${l}</li>`).join('')}</ul>` : '';
+  }
+  const DID_OUTCOME = {
+    refused: a => (a.said === 'no' ? 'not one of Your tabs · you said no' : 'Dunton blocked it · not one of Your tabs'),
+    asks: a => (a.want === 'upload' ? 'not in What it gets · waits for you' : 'not one of Your tabs · waits for you'),
+    held: a => (a.said === 'no' ? 'not in What it gets · you said no' : 'not in What it gets · nobody said yes'),
+    uploaded: a => (a.allowed ? 'not in What it gets · you allowed it once' : ''),
+    opened: a => (a.allowed ? 'not one of Your tabs · you allowed it once' : ''),
+  };
+  const didRow = a => ({ time: a.at, verb: a.kind === 'asks' ? `Paused: wants to ${a.want}` : VERB[a.kind] ?? a.kind, object: a.target, // a K.log row
+    outcome: DID_OUTCOME[a.kind]?.(a) || typedOf(a) });
+  // Sends, uploads, downloads and every pause or block stand out from "Opened" (opus-control § 2, Run log).
+  const LOUD = new Set(['sent', 'uploaded', 'downloaded', 'asks', 'held', 'refused']);
+  const logRow = a => K.logRow(didRow(a)).replace('<li class="dk-log-row"', `<li class="dk-log-row${LOUD.has(a.kind) ? ' opd-loud' : ''}"`);
+  const logList = log => `<ol class="dk-log" aria-label="What this Run did">${log.map(logRow).join('')}</ol>`;
 
   function runMenuBtn() { return `<button type="button" class="dk-btn dk-quiet opd-more" data-act="run-options" data-setting="ai.acts" aria-haspopup="menu">Runs ${icon('chevron', 14)}</button>`; }
   // What the Run sees, counted from what it really gets. Nobody "picked" anything here, so the line never says so.
@@ -292,12 +326,16 @@
   const runTask = () => Dunton.input() ?? FIXTURE_TASK;
   // Step 3 is on every composing page, so "Start run" is always there when the page speaks of it (UX3 F1 item 1).
   function before(ctx, w) {
-    const ex = ctx.data.executor, g = w.grant;
+    const g = w.grant;
     const tabs = g.tabs.length ? `${g.tabs.map(C).join(', ')} ${meta(`in ${C(K.short(pf(ctx, w.space.profile)))} · ${C(w.space.name)}`)}` : 'none';
-    return step(3, 'Before it starts', `${facts([['Uses', `${C(ex.name)}, on this Mac`], ['Time', `up to ${lengthOf(g)} minutes, then it stops and its access ends`],
-      ['Your tabs', tabs], ['It may', K.accessPicker(ctx.runAccess)]])}
+    // Send mode gets fewer tabs than the task needs; say so, and what happens then (opus-control 3.5).
+    const left = w.fixture ? RUN_WANTS.filter(t => !g.tabs.includes(t)) : [];
+    const leftNote = left.length ? `<br>${meta(`Sending gets only the tab with the form. If it needs ${andList(left.map(C))}, it stops and asks you.`)}` : '';
+    // Who gets the words, in plain words (opus-control 3.9): the model and its maker, and only what is listed here.
+    return step(3, 'Before it starts', `${facts([['Sent to', 'Claude (Anthropic), only what it gets and your tabs'], ['Time', `up to ${lengthOf(g)} minutes, then it stops and its access ends`],
+      ['Your tabs', `${tabs}${leftNote}`], ['It may', K.accessPicker(ctx.runAccess)]])}
       <p>${w.project ? 'It can’t save to the Project without you.' : 'There is no Project here, so it saves nothing.'}</p>
-      <div class="opd-acts">${K.buttons({ secondary: { label: 'Not now', act: 'home' }, primary: { label: 'Start run', act: 'start' } })}</div>`, { open: true });
+      <div class="opd-acts">${K.buttons({ secondary: { label: 'Cancel', act: 'home' }, primary: { label: 'Start run', act: 'start' } })}</div>`, { open: true });
   }
   // `edit`: the grant page with its finished steps reopened by Change.
   function composer(ctx, w, st, draft) {
@@ -307,7 +345,7 @@
     const add = w.project ? link(`${icon('plus', 14)} Add from this Project`, 'noop') : meta('No Project in this space, so there is nothing to add.');
     const openList = st === 'tray' || st === 'shared' || st === 'visibility';
     const two = !n ? `<p class="opd-inline">${add}</p>`
-      : openList ? `${itemRows(ctx, w, { lib, guard: st !== 'visibility' })}<p class="opd-inline">${add}${st === 'tray' ? `<details class="opd-details"><summary>See exactly what is sent</summary><p>${C(ctx.data.runOutputs['r-412'][4])}</p><p>${meta('Goes to the Local worker on this Mac.')}</p></details>` : ''}</p>`
+      : openList ? `${itemRows(ctx, w, { lib, guard: st !== 'visibility' })}<p class="opd-inline">${add}${st === 'tray' ? `<details class="opd-details"><summary>See exactly what is sent</summary><p>${C(ctx.data.runOutputs['r-412'][4])}</p><p>${meta('Sent to Claude (Anthropic). Nothing else is.')}</p></details>` : ''}</p>`
       : `<p>${w.items.map(it => C(it.name)).join(', ')} ${meta('from this Project')}</p>`;
     return sheet(ctx, { title: task ? esc(cap(task)) : 'New Run', menu: runMenuBtn(), scope: visibility(ctx, w, lib),
       body: steps(step(1, 'What should it do?', field, { open: true }), step(2, n ? `What it gets · ${count(n, 'item', 'items')}` : 'What it gets · nothing yet', two, { open: true }), before(ctx, w)) });
@@ -322,9 +360,18 @@
   // in place and offers its result. Without `live` this is the catalogue moment, part-way through.
   // A live Run shows its steps as it takes them (`shown` of them so far), so the log is never empty while it works and
   // a stop names exactly the steps above it (opus-control 3.4, 3.5).
-  function progress(ctx, w, { ended = false, stopped = false, live = null, shown = 0 } = {}) {
+  // `asking`: the step it paused on, waiting for the person's answer (opus-control 3.1).
+  function progress(ctx, w, { ended = false, stopped = false, live = null, shown = 0, asking = null } = {}) {
     const mins = lengthOf(w.grant), part = partway(w.sources);
-    const sofar = live ? w.log.slice(0, live === 'done' ? w.log.length : shown) : w.log.filter(a => a.kind === 'opened' || a.kind === 'filled');
+    const sofar = live ? w.log.slice(0, live === 'done' ? w.log.length : shown) : settled(w.log).filter(a => a.kind === 'opened' || a.kind === 'filled');
+    if (asking && live === 'working' && !stopped) {
+      const up = asking.want === 'upload';
+      const ask = `<section class="opd-ask" aria-labelledby="opd-pause"><h2 id="opd-pause" tabindex="-1">${up ? `Upload ${C(asking.target)} to ${C(w.grant.tabs[0])}?` : `Let it open ${C(asking.target)}?`}</h2>
+        <p>${up ? 'You didn’t give it this file: it is not in What it gets.' : 'It is not one of Your tabs.'} The Run waits until you answer.</p>
+        <div class="opd-acts">${K.buttons({ secondary: { label: 'Allow once', act: 'ask-allow' }, primary: { label: up ? 'Don’t upload' : 'Don’t allow', act: 'ask-block' } })}</div></section>`;
+      return sheet(ctx, { title: esc(cap(runTask())), menu: `${btn('Stop Run', 'stop-run')}${runMenuBtn()}`,
+        scope: `<span role="status">Paused · it needs your answer before it goes on</span>`, body: `${ask}${logList([...sofar, asking])}` });
+    }
     const line = stopped && live ? `${shown ? `Stopped by you after ${count(shown, 'step', 'steps')}` : 'Stopped by you before its first step'}. Nothing was saved to the Project.`
       : stopped ? `Stopped by you at 6 minutes. Nothing was saved to the Project. It had read ${part} of ${w.sources} sources.`
       : ended ? `It ran out of time at ${mins} minutes. Nothing was saved to the Project. It had read ${part} of ${w.sources} sources.`
@@ -332,10 +379,10 @@
       : live ? `Working · started just now · it stops by itself after ${mins} minutes`
       : `Working · read ${part} of ${w.sources} sources · 6 of ${mins} minutes used`;
     const over = ended || stopped;
-    const body = over ? `<p class="opd-acts">${btn('Start a new Run like this', 'retry', { kind: 'primary' })}</p>${sofar.length ? K.log(sofar.map(didRow)) : ''}`
-      : live === 'done' ? `<p class="opd-acts">${btn('See the result', 'see-result', { kind: 'primary' })}</p>${K.log(sofar.map(didRow))}`
-      : live ? `<p>Its steps show here as it takes them. You can leave this page; the Run keeps going and tells you when it’s done.</p>${K.log(sofar.map(didRow))}`
-      : `<p>You can leave this page. The Run keeps going and tells you when it’s done.</p>${sofar.length ? K.log(sofar.map(didRow)) : ''}`;
+    const body = over ? `<p class="opd-acts">${btn('Start a new Run like this', 'retry', { kind: 'primary' })}</p>${sofar.length ? logList(sofar) : ''}`
+      : live === 'done' ? `<p class="opd-acts">${btn('See the result', 'see-result', { kind: 'primary' })}</p>${logList(sofar)}`
+      : live ? `<p>Its steps show here as it takes them. It stops and asks before it uploads a file you didn’t give it. You can leave this page; the Run keeps going and tells you when it’s done.</p>${logList(sofar)}`
+      : `<p>You can leave this page. The Run keeps going and tells you when it’s done.</p>${sofar.length ? logList(sofar) : ''}`;
     return sheet(ctx, { title: esc(cap(runTask())), menu: `${over || live === 'done' ? '' : btn('Stop Run', 'stop-run')}${runMenuBtn()}`,
       scope: `<span role="status">${line}</span>`, body });
   }
@@ -343,8 +390,9 @@
     const region = w.blocks ? ctx.contentRegion('run-output', { blocks: w.blocks }) : null;
     region?.classList.add('opd-output');
     const prop = ctx.data.knowledge.find(k => k.kind === 'proposal');
-    const did = `<div class="opd-did" data-ai-feature="runs"><p>${didSentence(w.log)}</p>
-      ${w.log.length ? `<details class="opd-details"><summary>See what it did</summary>${K.log(w.log.map(didRow))}</details>` : ''}</div>`;
+    const log = settled(w.log);
+    const did = `<div class="opd-did" data-ai-feature="runs">${tried(log, w)}<p>${didSentence(log)}</p>
+      ${log.length ? `<details class="opd-details"><summary>See what it did</summary>${logList(log)}</details>` : ''}</div>`;
     const tail = !w.proposal ? ''
       : st === 'knowledge'
       ? `<h2 class="opd-h2">The Run suggests 1 change to what the Project knows</h2>${rowList([li(`${C(prop.title)}<br>${meta(`<span data-heft="content">${esc(prop.meta)}</span>`)}`)])}
@@ -383,15 +431,21 @@
       // live: the Run the person just started here ('working', then 'done'); draft: the words in step 1 kept across a redraw;
       // home: the space and Project a typed Run belongs to, fixed when it arrives; editing: Change reopened steps 1 and 2.
       // shown: how many of a live Run's steps are on screen so far.
-      const m = { state: 'composer', stopped: false, live: null, shown: 0, starting: false, draft: undefined, timer: 0, home: null, editing: false, answer: null };
+      const m = { state: 'composer', stopped: false, live: null, shown: 0, starting: false, draft: undefined, timer: 0, home: null, editing: false, answer: null, asking: null };
       const quiet = () => clearTimeout(m.timer);
-      ctx.signal.addEventListener('abort', quiet);
+      // The Run working now is known to Settings, so turning Runs off there says it stops this one (opus-control 3.6).
+      const unlist = () => { if (Dunton.runs.working()?.owner === m) Dunton.runs.working(null); };
+      const list = () => { const w = runWorld(ctx, m.home);
+        Dunton.runs.working({ owner: m, run: w.grant.run, task: runTask(), space: w.space.id, profile: w.space.profile, project: w.project?.id ?? null, steps: () => m.shown, stop: () => { quiet(); m.stopped = true; m.asking = null; } }); };
+      // Leaving the page does not end a working Run (the page says it keeps going), so it stays known to Settings until
+      // this page is opened again or the Run is stopped.
+      ctx.signal.addEventListener('abort', () => { quiet(); m.dead = true; if (m.live !== 'working' || m.stopped) unlist(); });
       const ring = () => ctx.shell.status({ projectProgress: m.state !== 'progress' || m.stopped || m.live === 'done' || !(m.home?.project ?? ctx.project) ? null
         : m.live ? { value: 0.05, label: `${cap(runTask())}: just started` } : (n => ({ value: 0.5, label: `${cap(runTask())}: ${partway(n)} of ${n} sources read` }))(runWorld(ctx, m.home).sources) });
       const draw = () => {
         const st = m.state, w = runWorld(ctx, m.home);
         if (st === 'result' || st === 'knowledge') { const r = result(ctx, w, st); ctx.root.innerHTML = r.html; if (r.region) ctx.root.querySelector('.opd-out-host').replaceWith(r.region); return; }
-        ctx.root.innerHTML = st === 'grant' ? (m.editing ? composer(ctx, w, 'edit', m.draft) : grant(ctx, w)) : st === 'progress' ? progress(ctx, w, { stopped: m.stopped, live: m.live, shown: m.shown })
+        ctx.root.innerHTML = st === 'grant' ? (m.editing ? composer(ctx, w, 'edit', m.draft) : grant(ctx, w)) : st === 'progress' ? progress(ctx, w, { stopped: m.stopped, live: m.live, shown: m.shown, asking: m.asking })
           : st === 'recovery' ? progress(ctx, w, { ended: true }) : st === 'coding' ? coding(ctx) : st === 'browser-request' ? browserRequest(ctx, w, m.answer) : composer(ctx, w, st, m.draft);
       };
       // The prototype's Run takes one step a moment, each added to the log in place (the page is not redrawn, so focus
@@ -400,11 +454,17 @@
         if (m.state !== 'progress' || m.live !== 'working' || m.stopped) return;
         const log = runWorld(ctx, m.home).log;
         if (m.shown < log.length) {
-          ctx.root.querySelector('.dk-log')?.insertAdjacentHTML('beforeend', K.logRow(didRow(log[m.shown])));
+          const next = log[m.shown];
+          if (next.kind === 'asks') { // it pauses here: the question goes on the page, and nothing happens until the answer
+            m.asking = next; draw(); ctx.root.querySelector('#opd-pause')?.focus({ preventScroll: true });
+            ctx.announce(next.want === 'upload' ? `The Run paused. It wants to upload ${next.target}, which you didn’t give it.` : `The Run paused. It wants to open ${next.target}.`);
+            return;
+          }
+          ctx.root.querySelector('.dk-log')?.insertAdjacentHTML('beforeend', logRow(next));
           m.shown += 1; finishSoon(); return;
         }
         const had = ctx.root.contains(document.activeElement);
-        m.live = 'done'; ring(); draw(); if (had) focusHeading(ctx); ctx.announce(`The Run finished: ${runTask()}. See the result.`);
+        m.live = 'done'; unlist(); ring(); draw(); if (had) focusHeading(ctx); ctx.announce(`The Run finished: ${runTask()}. See the result.`);
       }, 700); };
       const optionsMenu = at => {
         const ex = ctx.settings.explain('ai.acts');
@@ -422,6 +482,7 @@
         const task = field ? field.value.trim() : runTask();
         if (!task) { field.focus(); ctx.announce('Say what it should do first.'); return; }
         m.starting = true;
+        Dunton.runs.clear(grantOf(ctx).run); // a new Run asks again: an earlier answer was for once
         ctx.go('17d-run-review', { state: 'progress', input: task });
       };
       ctx.root.addEventListener('click', e => {
@@ -433,7 +494,15 @@
         if (a === 'change') { m.editing = true; draw(); ctx.root.querySelector('.opd-field textarea')?.focus(); return; }
         if (a === 'see-result') return ctx.go('17d-run-review', { state: 'result', input: runTask() });
         if (a === 'retry') return ctx.go('17d-run-review', { state: 'grant', input: runTask() });
-        if (a === 'stop-run') { quiet(); m.stopped = true; ring(); draw(); focusHeading(ctx); return; }
+        if (a === 'stop-run') { quiet(); m.stopped = true; m.asking = null; unlist(); ring(); draw(); focusHeading(ctx); return; }
+        if (a === 'ask-allow' || a === 'ask-block') { // the answer goes in the log; then the Run goes on
+          const q = m.asking; if (!q) return;
+          const yes = a === 'ask-allow';
+          Dunton.runs.answer(runWorld(ctx, m.home).grant.run, q.target, yes ? 'allow' : 'block');
+          m.asking = null; m.shown += 1; draw(); focusHeading(ctx);
+          ctx.announce(yes ? (q.want === 'upload' ? 'Allowed once. It uploads this file.' : 'Allowed once.') : (q.want === 'upload' ? 'Not uploaded. The Run goes on without it.' : 'Not allowed. The Run goes on without it.'));
+          finishSoon(); return;
+        }
         if (a === 'deny' || a === 'allow-more') { m.answer = a === 'deny' ? 'deny' : 'allow'; draw(); focusHeading(ctx); return; }
         if (a === 'save' || a === 'merge') {
           const box = b.closest('[data-confirm]');
@@ -449,8 +518,9 @@
       return {
         setState(s) {
           quiet();
-          m.state = s; m.stopped = false; m.shown = 0; m.draft = undefined; m.answer = null; m.editing = false;
+          m.state = s; m.stopped = false; m.shown = 0; m.draft = undefined; m.answer = null; m.editing = false; m.asking = null;
           m.live = s === 'progress' && m.starting ? 'working' : null; m.starting = false;
+          unlist(); if (Dunton.runs.working()?.owner?.dead) Dunton.runs.working(null);
           // A typed Run stays where it was started: its home is fixed the first time it arrives and kept while its words do.
           if (typed() && s !== 'coding') { if (s === 'handoff' || !m.home) m.home = { space: ctx.space, project: ctx.project, tab: firstTab(ctx) }; }
           else {
@@ -459,7 +529,7 @@
             if (ctx.shell.spaces.current() !== target) ctx.shell.spaces.activate(target);
           }
           ring(); draw(); focusHeading(ctx);
-          if (m.live) finishSoon();
+          if (m.live) { list(); finishSoon(); }
         },
         update() { m.draft = ctx.root.querySelector('.opd-field textarea')?.value; draw(); }, // the access picker redraws; the words stay
         onKey: pageKeys(ctx),

@@ -30,7 +30,7 @@
     if (runs && state === 'run-failed') out.push(`<li data-ai-feature="runs">${W.status('runfail')}</li>`);
     else if (runs) out.push(`<li data-ai-feature="runs"><span class="ow-n" aria-hidden="true">1</span><span class="ow-what"><b>Review what Run r-412 found</b><small data-text="meta">3 findings and 1 proposal · about 2 minutes</small></span><span class="ow-do"><button type="button" class="dk-btn dk-primary" data-act="review" ${off}>Review</button>${kbd('↵')}</span></li>`);
     const first = !out.length || state === 'run-failed';
-    out.push(`<li><span class="ow-n" aria-hidden="true">${runs ? 2 : 1}</span><span class="ow-what"><b data-heft="content">${esc(p.why)}</b><small data-text="meta">Needed by Friday</small></span><span class="ow-do"><button type="button" class="dk-btn ${first ? 'dk-primary' : 'dk-quiet'}" data-act="decide" ${off}>Decide</button>${first ? kbd('↵') : ''}${W.evButton('decision')}</span></li>`);
+    out.push(`<li><span class="ow-n" aria-hidden="true">${runs ? 2 : 1}</span><span class="ow-what"><b data-heft="content">${esc(p.why)}</b><small data-text="meta">Needed by Friday</small></span><span class="ow-do">${W.evButton('decision')}<button type="button" class="dk-btn ${first ? 'dk-primary' : 'dk-quiet'}" data-act="decide" ${off}>Decide</button>${first ? kbd('↵') : ''}</span></li>`);
     return `<ol class="ow-steps">${out.join('')}</ol>`;
   }
   function letter(ctx, M, state) {

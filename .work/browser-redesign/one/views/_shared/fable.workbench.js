@@ -66,7 +66,7 @@
     const needs = () => {
       const p = halden();
       if (m.decision) return `<p class="fw-need">Decided: <b>${esc(m.decision)}</b> for the document check · 15:21.</p>`;
-      return `<p class="fw-need"><b data-heft="content">${esc(p.why)}</b> <button type="button" class="dk-btn dk-primary" data-act="decide" ${need()}>Decide</button>${threadsOn() ? `<button type="button" class="dk-btn dk-quiet" data-act="open-thread" data-i="0" data-ai-feature="threads">Open the Thread</button>` : ''}</p>`;
+      return `<p class="fw-need"><b data-heft="content">${esc(p.why)}</b> ${threadsOn() ? `<button type="button" class="dk-btn dk-quiet" data-act="open-thread" data-i="0" data-ai-feature="threads">Open the Thread</button>` : ''}<button type="button" class="dk-btn dk-primary" data-act="decide" ${need()}>Decide</button></p>`; // text first, the primary last (founder, UX build 6)
     };
     const keep = () => {
       const t = activeTab();
@@ -96,7 +96,7 @@
         <textarea id="fw-ask" rows="1" placeholder="Ask about ${esc(p.name)}…" aria-label="Ask about this Project" ${need()}>${esc(m.text)}</textarea>
         ${open ? `<p class="fw-scope" data-text="meta">The Thread gets: ${chips || 'your words only'} <button type="button" class="dk-link" data-act="scope">Add sources</button></p>
         ${q.length >= 3 ? `<p class="fw-found" data-text="meta">${hits.length ? `In this Project: ${hits.length} match · ${esc(hits[0].title)}` : 'In this Project: no match'} · found on this Mac, no model</p>` : ''}
-        <p class="fw-handoff"><button type="button" class="dk-btn dk-primary" data-act="thread-menu" aria-haspopup="menu" ${need()}>Continue in a Thread</button>${runsOn() ? `<button type="button" class="dk-btn" data-act="run" data-ai-feature="runs" ${need()}>Set up a Run</button>` : ''}<span data-text="meta">Nothing is sent until you choose.</span></p>` : ''}</section>`;
+        <p class="fw-handoff">${runsOn() ? `<button type="button" class="dk-btn" data-act="run" data-ai-feature="runs" ${need()}>Set up a Run</button>` : ''}<button type="button" class="dk-btn dk-primary" data-act="thread-menu" aria-haspopup="menu" ${need()}>Continue in a Thread</button><span data-text="meta">Nothing is sent until you choose.</span></p>` : ''}</section>`;
     };
     const health = () => (down() ? `<p class="fw-problem" role="status">The Runtime stopped answering at 15:04. Browsing works; these facts are from 15:04. Keep and decide${threadsOn() ? ', and Threads,' : ''} wait until it is back. <button type="button" class="dk-link" data-act="retry-runtime">Check again</button></p>` : '');
 

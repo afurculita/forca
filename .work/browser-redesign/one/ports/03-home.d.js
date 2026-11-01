@@ -41,8 +41,8 @@
   function since(ctx, p, state) {
     if (state === 'runtime-down') return `<p class="hm-since">The Runtime is not answering, so changes since 13:20 are not known yet. Resume and browsing still work. <button type="button" class="dk-link" data-act="retry">Try again</button></p>`;
     if (p.id !== 'halden') return '';
-    if (!ctx.ai.on('runs')) return `<p class="hm-since"><span class="hm-when" data-text="meta">Since you left · 13:20 → 15:20</span> Andrei P. wrote in #halden-squad: vendor decision needed by Friday.</p>`;
-    return `<p class="hm-since" data-ai-feature="runs"><span class="hm-when" data-text="meta">Since you left · 13:20 → 15:20</span> A Run finished with 3 findings and 1 proposal. <button type="button" class="dk-link" data-act="review">Review</button></p>`;
+    if (!ctx.ai.on('runs')) return `<p class="hm-since"><span class="hm-when" data-text="meta">Since you left at 13:20</span> Andrei P. wrote in #halden-squad: vendor decision needed by Friday.</p>`;
+    return `<p class="hm-since" data-ai-feature="runs"><span class="hm-when" data-text="meta">Since you left at 13:20</span> A Run finished with 3 findings and 1 proposal. <button type="button" class="dk-btn dk-quiet" data-act="review">Review</button></p>`;
   }
   function others(ctx, current, state) {
     if (state === 'runtime-down') return `<p class="hm-others hm-label">Other Projects show when the Runtime answers. Your spaces still open as usual.</p>`;
@@ -57,8 +57,9 @@
     const tabsOf = sid => (sid === here ? ctx.shell.tabs.list().filter(t => !t.view) : ctx.data.views[sid] ?? []);
     const rows = ctx.shell.spaces.list().filter(s => s.project === p.id).map(s => {
       const pr = ctx.data.profiles.find(x => x.id === s.profile), tabs = tabsOf(s.id), cur = s.id === here;
+      const twin = ctx.data.spaces.some(x => x.id !== s.id && x.name === s.name && x.profile !== s.profile); // the Profile's name only when it tells spaces apart (R-ux6-S1-1)
       const names = tabs.slice(0, 3).map(t => `<span data-heft="content">${esc(t.title)}</span>`).join(', ') + (tabs.length > 3 ? ` and ${tabs.length - 3} more` : ''); // titles hold " · " themselves
-      return `<li class="hm-space"><div class="hm-space-main"><p><b data-heft="content">${esc(s.name)}</b> <span class="hm-meta" data-text="meta">${esc(DuntonKit.short(pr))} · ${tabs.length === 1 ? '1 tab' : `${tabs.length} tabs`}${cur ? ' · you are here' : ''}</span></p><p class="hm-tabs" data-text="meta">${names || 'No tabs open'}</p></div>${cur ? '' : `<button type="button" class="dk-btn" data-space="${esc(s.id)}" aria-label="Go to ${esc(s.name)}">Go there</button>`}</li>`;
+      return `<li class="hm-space"><div class="hm-space-main"><p><b data-heft="content">${esc(s.name)}</b> <span class="hm-meta" data-text="meta">${twin ? `${esc(DuntonKit.short(pr))} · ` : ''}${tabs.length === 1 ? '1 tab' : `${tabs.length} tabs`}${cur ? ' · you are here' : ''}</span></p><p class="hm-tabs" data-text="meta">${names || 'No tabs open'}</p></div>${cur ? '' : `<button type="button" class="dk-btn" data-space="${esc(s.id)}" aria-label="Go to ${esc(s.name)}">Go there</button>`}</li>`;
     }).join('');
     const c = p.counts ?? {}, threads = ctx.ai.on('threads') && c.threads ? ` · <span data-ai-feature="threads">${c.threads === 1 ? '1 Thread' : `${c.threads} Threads`}</span>` : '';
     return `<section class="dn-page-section hm-holds" aria-labelledby="hm-holds-h"><h2 id="hm-holds-h"><span>What <span data-heft="content">${esc(p.name)}</span> holds</span></h2><ul>${rows}</ul>
@@ -133,7 +134,7 @@
         if (t) ctx.shell.tabs.activate(t.id); else ctx.go('03-home', { state: d.space?.project ? 'reentry' : 'general' });
       };
       ctx.root.addEventListener('click', e => {
-        const b = e.target.closest('[data-act], [data-open]'); if (!b) return;
+        const b = e.target.closest('[data-act], [data-open], [data-space]'); if (!b) return;
         const act = b.dataset.act;
         if (b.dataset.open) return select(b.dataset.open);
         if (b.dataset.space) return ctx.shell.spaces.activate(b.dataset.space);

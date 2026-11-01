@@ -276,8 +276,8 @@
     const effect = runs ? (sharedChosen ? `The Run sees version ${latest(dom().rules[0]).v} only.` : "You see what the Run gets first.")
       : sharedChosen ? 'Design team items go out as a link only, not a copy.' : 'You see what is sent first.';
     return `<div class="tk-bar" role="region" aria-label="Chosen items"><p class="tk-effect">${effect}</p><div class="tk-bar-row"><span>${m.chosen.size} chosen</span>
-      <button type="button" class="dk-btn dk-primary" data-act="${runs ? 'use-in-run' : 'export'}"${runs ? ' data-ai-feature="runs"' : ''}>${runs ? 'Use in a Run' : 'Export…'}</button>
-      <button type="button" class="dk-btn dk-quiet" data-act="bar-more" aria-haspopup="menu">More ${icon('chevron', 14)}</button><button type="button" class="dk-btn dk-quiet" data-act="clear">Clear</button></div></div>`;
+      <button type="button" class="dk-btn dk-quiet" data-act="bar-more" aria-haspopup="menu">More ${icon('chevron', 14)}</button><button type="button" class="dk-btn dk-quiet" data-act="clear">Clear</button>
+      <button type="button" class="dk-btn dk-primary" data-act="${runs ? 'use-in-run' : 'export'}"${runs ? ' data-ai-feature="runs"' : ''}>${runs ? 'Use in a Run' : 'Export…'}</button></div></div>`; // the primary last (founder, 21:45)
   }
 
   // ── 19 sheets ──

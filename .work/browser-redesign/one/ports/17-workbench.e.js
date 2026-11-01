@@ -29,9 +29,9 @@
     if (M.seg === 'needs') {
       const out = [];
       if (runs) out.push(st === 'run-failed' ? W.status('runfail')
-        : card('A Run finished at 15:13', '<h3>3 findings and 1 proposal wait for your review</h3><p data-text="meta">About 2 minutes · nothing is written until you save</p>', `<button type="button" class="dk-btn dk-primary" data-act="review" ${off}>Review</button>${kbd('↵')}${W.evButton('run')}`, 'runs'));
+        : card('A Run finished at 15:13', '<h3>3 findings and 1 proposal wait for your review</h3><p data-text="meta">About 2 minutes · nothing is written until you save</p>', `${W.evButton('run')}<button type="button" class="dk-btn dk-primary" data-act="review" ${off}>Review</button>${kbd('↵')}`, 'runs'));
       const first = !runs || st === 'run-failed';
-      out.push(card('Needs a decision', `<h3><span data-heft="content">${esc(p.why)}</span></h3><p data-text="meta">Needed by Friday · Andrei P. asked at 14:58</p>`, `<button type="button" class="dk-btn ${first ? 'dk-primary' : ''}" data-act="decide" ${off}>Decide</button>${W.evButton('decision')}`));
+      out.push(card('Needs a decision', `<h3><span data-heft="content">${esc(p.why)}</span></h3><p data-text="meta">Needed by Friday · Andrei P. asked at 14:58</p>`, `${W.evButton('decision')}<button type="button" class="dk-btn ${first ? 'dk-primary' : ''}" data-act="decide" ${off}>Decide</button>`));
       return out;
     }
     if (M.seg === 'changed') return ctx.data.events.filter(e => e.project === 'halden' && e.at > '13:20' && (runs || !/^Run /.test(e.what))).reverse().map(e => {

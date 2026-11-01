@@ -80,7 +80,7 @@
     const now = ctx.settings.get('frame');
     ctx.root.innerHTML = `<div class="dn-page"><div class="dn-page-body ar-card">${pageHead('<h1 id="ar-q" tabindex="-1">Where should tabs go?</h1>')}
       <div role="radiogroup" class="ar-options ar-three" aria-labelledby="ar-q" data-choice-set data-setting="frame">${ctx.settings.values('frame').filter(o => FRAME_SENTENCE[o.value]).map(o => radio({ ...o, what: FRAME_SENTENCE[o.value], pic: framePic(o.value) }, o.value === now)).join('')}</div>
-      <p class="ar-foot">${K.import.sources.length ? `<button type="button" class="dk-link" data-act="import">Bring over bookmarks and history from ${esc(K.import.sources[0].name)}</button>` : ''}${buttons({ primary: { label: 'Next', act: 'done' } })}</p></div></div>`;
+      <p class="ar-foot">${K.import.sources.length ? `<button type="button" class="dk-btn dk-quiet" data-act="import">Bring over bookmarks and history from ${esc(K.import.sources[0].name)}</button>` : ''}${buttons({ primary: { label: 'Next', act: 'done' } })}</p></div></div>`;
   }
   function pickAnswers(ctx, value) {
     const o = ANSWERS.find(x => x.value === value); if (!o) return;
@@ -190,7 +190,7 @@
       label = `Bring over from ${m.source.name} into ${dest}`;
       const row = t => {
         const on = m.chosen.has(t.id);
-        if (m.confirming === t.id) return `<li class="ar-row ar-confirm"><button type="button" role="checkbox" aria-checked="false" aria-label="${esc(t.name)}" data-type="${t.id}" tabindex="-1"></button><span class="ar-row-name">${esc(t.name)}</span><span class="ar-row-what">${esc(fill(ctx, m, t.confirm))} <button type="button" class="dk-btn dk-primary" data-act="yes" data-type="${t.id}">${esc(t.yes)}</button> <button type="button" class="dk-btn" data-act="no">No</button></span></li>`;
+        if (m.confirming === t.id) return `<li class="ar-row ar-confirm"><button type="button" role="checkbox" aria-checked="false" aria-label="${esc(t.name)}" data-type="${t.id}" tabindex="-1"></button><span class="ar-row-name">${esc(t.name)}</span><span class="ar-row-what">${esc(fill(ctx, m, t.confirm))} <button type="button" class="dk-btn" data-act="no">No</button> <button type="button" class="dk-btn dk-primary" data-act="yes" data-type="${t.id}">${esc(t.yes)}</button></span></li>`;
         const what = on && t.sensitive ? `${esc(fill(ctx, m, t.what).split('.')[0])} · will move` : esc(fill(ctx, m, t.what));
         return `<li class="ar-row"><button type="button" role="checkbox" aria-checked="${on}" aria-label="${esc(t.name)}" data-type="${t.id}"></button><span class="ar-row-name">${esc(t.name)}</span><span class="ar-row-what">${what}</span></li>`;
       };
@@ -198,7 +198,7 @@
       rows = `<ul class="ar-list" role="group" aria-label="What to bring over" data-choice-set>${plain.map(row).join('')}</ul><p class="ar-heavy">Each of these asks you first.</p><ul class="ar-list" role="group" aria-label="These ask you first">${heavy.map(row).join('')}</ul>`;
       const things = K.import.types.filter(t => m.chosen.has(t.id)).map(t => t.thing);
       const list = things.length ? things.slice(0, -1).join(', ') + (things.length > 1 ? ' and ' : '') + things.at(-1) : '';
-      foot = `<span class="ar-preview">${things.length ? `Writes ${esc(list)} into ${esc(dest)}. Nothing else.` : 'Nothing chosen. Nothing will be written.'}</span>${buttons({ primary: { label: `Bring over ${things.length} ${things.length === 1 ? 'thing' : 'things'}`, act: 'run', disabled: !things.length } })}`;
+      foot = `<span class="ar-preview">${things.length ? `Writes ${esc(list)} into ${esc(dest)}. Nothing else.` : 'Nothing chosen. Nothing will be written.'}</span>${buttons(m.confirming ? { extra: [{ label: `Bring over ${things.length} ${things.length === 1 ? 'thing' : 'things'}`, act: 'run', disabled: !things.length }] } : { primary: { label: `Bring over ${things.length} ${things.length === 1 ? 'thing' : 'things'}`, act: 'run', disabled: !things.length } })}`; // while a question is open, its Yes is the one filled button
     } else {
       title = { running: `Bringing over from ${esc(m.source.name)} into ${esc(dest)}.`, stopped: 'Stopped. What came over stays.', results: `${K.import.types.some(t => m.chosen.has(t.id) && ['part', 'fail'].includes(TENSE.results[t.id]?.[0])) ? 'Most of it came over' : 'Brought over'} from ${esc(m.source.name)} into ${esc(dest)}.` }[ph]; // honest when a row failed or came over in part (review 42/a)
       const tense = TENSE[ph];

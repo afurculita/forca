@@ -40,7 +40,7 @@
     if (st === 'saved') printed.push(`<li class="ow-tl-item ow-tl-new"><time data-text="meta">15:21</time>${W.receipt(W.savedReceipt(ctx, M))}</li>`);
     const wait = M.decided
       ? `<section class="ow-wait" aria-label="Waiting for you"><p class="ow-kind" data-text="meta">Waiting for you</p><p>Nothing waits for you. The open question stays open.</p></section>`
-      : `<section class="ow-wait" aria-label="Waiting for you"><p class="ow-kind" data-text="meta">Waiting for you</p><p class="ow-wait-what"><span data-heft="content">${esc(p.why)}</span></p><p class="ow-acts"><button type="button" class="dk-btn dk-primary" data-act="decide" ${off}>Decide</button>${W.evButton('decision')}</p></section>`;
+      : `<section class="ow-wait" aria-label="Waiting for you"><p class="ow-kind" data-text="meta">Waiting for you</p><p class="ow-wait-what"><span data-heft="content">${esc(p.why)}</span></p><p class="ow-acts">${W.evButton('decision')}<button type="button" class="dk-btn dk-primary" data-act="decide" ${off}>Decide</button></p></section>`;
     return `${st === 'runtime-down' ? W.status('runtime') : ''}
       <ol class="ow-tl" aria-label="Project record">
         <li class="ow-tl-item ow-before"><time data-text="meta">${left.at}</time><span data-heft="content">${esc(left.what)}</span></li>

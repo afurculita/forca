@@ -84,9 +84,17 @@
       { label: s.project ? 'Change Project…' : 'Link to a Project…', act: 'link' }, // UX build 4: Projects are never hidden, so a space's own Project is always named
       { label: here ? 'Move a tab out…' : 'Move a tab out… (open the space first)', act: 'move' }, 'separator'];
     if (here) items.push(...frameItems(ctx, 'frame.space', sid), 'separator'); else items.push({ heading: 'Browser frame: set from inside the space' });
+    // AI for this one space, from here, without switching to it first (R-ux6-S2-5, opus-control 3.7). Only while an AI
+    // master is on: with AI off everywhere there is nothing to allow.
+    const where = { space: sid, profile: s.profile, project: s.project ?? null };
+    if (ctx.settings.get('ai.answers') || ctx.settings.get('ai.acts')) {
+      const off = ctx.settings.get('ai.space', { where }) === 'off';
+      items.push({ heading: `AI in ${s.name}` }, { label: 'Allowed', role: 'menuitemradio', checked: !off, aiSpace: 'inherit' }, { label: 'Off', role: 'menuitemradio', checked: off, aiSpace: 'off' }, 'separator');
+    }
     items.push({ label: 'Retire space…', act: 'retire', shortcut: '⌫' });
     return openMenu(ctx, items, { at, label: `${s.name} actions`, onPick(it) {
       if (pickFrame(ctx, it)) return;
+      if (it.aiSpace) { ctx.settings.set('ai.space', it.aiSpace === 'off' ? 'off' : undefined, { where, toast: it.aiSpace === 'off' ? `AI is off in ${s.name}` : `AI is allowed in ${s.name} again` }); return hooks.refresh?.(); }
       if (it.act === 'open') return hooks.open(sid);
       if (it.act === 'rename') return hooks.rename(sid);
       if (it.act === 'link') return linkMenu(ctx, m, sid, at, hooks);

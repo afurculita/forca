@@ -26,6 +26,7 @@
   const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
   const at = (t, add = 0) => { const [h, m] = t.split(':').map(Number); const x = h * 60 + m + add; return `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
   const nowOf = ctx => ctx.clock.iso.slice(11, 16);
+  const SOW = 'Statement of work · Halden onboarding phase 2.pdf'; // the one file the fixture Run wants to upload, never given to it
   // `read` and `send` follow Run access: read-only (the default, Dunton.RUN_ACCESS_DEFAULT, "Read and fill only") or may send. The log of past sends always shows the sending grant.
   const G = ctx => { const D = ctx.data, mine = ctx.runAccess === 'read-only' ? D.accessExamples.readOnly : D.accessExamples.withSending; return { read: mine, fill: D.lease, send: mine, lisbon: D.accessExamples.lisbon }; };
   const glyph = (ended = false) => `<span class="rld-glyph${ended ? ' is-ended' : ''}" aria-hidden="true"></span>`;
@@ -40,11 +41,18 @@
   // granted tabs; a log is read as "what happened under this grant".
   const level = scope => (/send/i.test(scope) ? 3 : /fill/i.test(scope) ? 2 : 1);
   const NEEDS = { opened: 1, filled: 2, sent: 3, downloaded: 3, uploaded: 3, refused: 1 };
+  // A Run is given no file to upload, so every upload waited for the person's yes (opus-control 3.1): with it, the log
+  // says so; without it, the file stayed on this Mac. The answer is the one given on Run review (Dunton.runs).
+  const asked = (g, a) => {
+    if (a.kind !== 'uploaded') return a;
+    const said = Dunton.runs.answer(g.run, a.target);
+    return said === 'allow' ? a : said === 'block' ? { kind: 'refused', at: a.at, what: `uploading ${a.target}`, why: 'you said no · the Run was told' } : { ...a, kind: 'held' };
+  };
   function logOf(D, g, { before, through } = {}) {
     let log = (D.actionLog[g.run] ?? []).filter(a => NEEDS[a.kind] <= level(g.scope) && (!['opened', 'filled', 'sent'].includes(a.kind) || g.tabs.includes(a.target)));
     if (before) { const i = log.findIndex(a => a.kind === before); if (i >= 0) log = log.slice(0, i); }
     if (through) { const i = log.findIndex(a => a.kind === through); if (i >= 0) log = log.slice(0, i + 1); }
-    return log;
+    return log.map(a => asked(g, a));
   }
 
   // ── the sentence, in each tense ──
@@ -92,11 +100,12 @@
   // One log row everywhere (OA4): the kit's time · verb · object · outcome, in plain words. Don't send and Show file
   // live in the bar, so the log only reports.
   function row(D, a) {
-    const verb = { opened: 'Opened', filled: 'Filled a form on', sent: 'Sent the form on', downloaded: 'Downloaded', uploaded: 'Uploaded', refused: 'Refused', 'not-sent': 'Did not send the form on', about: 'Will send the form on', asks: 'Wants to upload' }[a.kind];
+    const verb = { opened: 'Opened', filled: 'Filled a form on', sent: 'Sent the form on', downloaded: 'Downloaded', uploaded: 'Uploaded', held: 'Did not upload', refused: 'Refused', 'not-sent': 'Did not send the form on', about: 'Will send the form on', asks: 'Wants to upload' }[a.kind];
     const outcome = {
       opened: a.times?.length > 1 ? `${a.times.length} times` : '',
       filled: a.fields?.join(', '), sent: a.fields?.join(', '),
-      uploaded: 'you said yes',
+      uploaded: 'it asked first · you said yes',
+      held: 'it asked first · nobody said yes, so it stayed on this Mac',
       refused: a.why ?? 'not a tab you allowed · the Run was told',
       'not-sent': `you stopped it · the ${a.fields?.length ?? 0} fields stay filled`,
       about: 'in 10 seconds', asks: 'waits for your yes',
@@ -248,8 +257,8 @@
       'form-fill': (ctx, m) => act(ctx, m, 'fill', { tail: [], top: [{ kind: 'refused', at: '15:08', what: 'the password field on Pricing · Persona', why: 'Runs never fill passwords' }] }),
       submit: (ctx, m) => act(ctx, m, 'send', { before: 'sent', top: [{ kind: 'about', at: '15:09', target: 'Pricing · Persona' }], bar: { mode: 'about', target: 'Pricing · Persona' }, foot: false }),
       download: (ctx, m) => act(ctx, m, 'send', { through: 'downloaded', bar: { mode: 'just', file: 'onfido-pricing-2026.pdf' } }),
-      upload: (ctx, m) => act(ctx, m, 'send', { before: 'uploaded', top: [{ kind: 'asks', at: '15:11', target: 'Statement of work · Halden onboarding phase 2.pdf' }],
-        bar: { mode: 'upload', file: 'Statement of work · Halden onboarding phase 2.pdf', target: 'Pricing · Persona' } }),
+      upload: (ctx, m) => act(ctx, m, 'send', { before: 'uploaded', top: [{ kind: 'asks', at: '15:11', target: SOW }],
+        bar: { mode: 'upload', file: SOW, target: 'Pricing · Persona' } }),
       refused: (ctx, m) => act(ctx, m, 'read', { top: [{ kind: 'refused', at: '15:08', what: 'filling the form on Pricing · Persona', why: 'you allowed reading pages only · the Run was told' },
         { kind: 'refused', at: '15:12', target: 'Inbox (12) · ilinca@tessellate.studio' }] }),
       interrupted: (ctx, m) => act(ctx, m, 'send', { before: 'sent', top: [{ kind: 'not-sent', at: '15:09', target: 'Pricing · Persona', fields: ['Company', 'Monthly volume'] }] }),
@@ -332,7 +341,7 @@
         function handle(a) {
           if (a === 'end') return endAll();
           if (a === 'dont-send') { m.stopped = true; draw(); ctx.announce('Not sent. The Run still has access until 15:35.'); return true; }
-          if (a === 'upload-yes' || a === 'upload-no') { m.uploadDone = a === 'upload-yes'; draw(); ctx.announce(a === 'upload-yes' ? 'Uploaded.' : 'Not uploaded. The Run was told.'); return true; }
+          if (a === 'upload-yes' || a === 'upload-no') { m.uploadDone = a === 'upload-yes'; Dunton.runs.answer(G(ctx).send.run, SOW, m.uploadDone ? 'allow' : 'block'); draw(); ctx.announce(a === 'upload-yes' ? 'Uploaded.' : 'Not uploaded. The Run was told.'); return true; }
           return false;
         }
         function turnOff(scope) {

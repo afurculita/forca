@@ -15,24 +15,30 @@
   function render(ctx, m) {
     const here = ctx.shell.spaces.current(); (m.lastOf ??= {})[ctx.profile.id] = here; const one = m.oneProfile;
     const pid = one ? 'studio' : (m.pid ?? ctx.profile.id); const p = F.profile(ctx, pid); const down = m.unavailable === pid; const list = F.spaces(ctx, m, pid);
-    const passports = one ? '' : `<nav class="pp-left" aria-label="Profiles"><h2>Spaces and Profiles</h2><ul>${F.profiles(ctx, m).map(x => `<li><button type="button" class="pp-pass" aria-label="${esc(x.name)}" title="${x.id === ctx.profile.id ? `Spaces in ${esc(short(x))}` : `Switch to ${esc(short(x))}`}" aria-pressed="${x.id === pid}" data-pass="${esc(x.id)}">${mark(x, 20)}<span><b data-heft="content">${esc(short(x))}</b>${m.unavailable === x.id ? `<small data-text="meta">can't open now</small>` : x.managed ? '<small data-text="meta">managed</small>' : ''}</span></button></li>`).join('')}</ul>
+    // Under 1000 px the sheet shows one pane (founder 2026-10-31 21:45): the spaces, or the Profiles. "‹ Profiles" over the
+    // spaces and a Profile's own row lead between them; a Profile picked there shows its spaces, it does not switch yet.
+    const narrow = !one && ctx.windowSize.width < 1000, pane = narrow ? (m.pane ?? 'spaces') : null;
+    const passports = one || pane === 'spaces' ? '' : `<nav class="pp-left" aria-label="Profiles"><h2>${narrow ? 'Profiles' : 'Spaces and Profiles'}</h2><ul>${F.profiles(ctx, m).map(x => `<li><button type="button" class="pp-pass" aria-label="${esc(x.name)}" title="${x.id === ctx.profile.id || narrow ? `Spaces in ${esc(short(x))}` : `Switch to ${esc(short(x))}`}" aria-pressed="${x.id === pid}" data-pass="${esc(x.id)}">${mark(x, 20)}<span><b data-heft="content">${esc(short(x))}</b>${m.unavailable === x.id ? `<small data-text="meta">can't open now</small>` : x.managed ? '<small data-text="meta">managed</small>' : ''}</span></button></li>`).join('')}</ul>
       <button type="button" class="pp-add" data-act="add-profile">${icon('plus', 14)}New Profile or Sign-in…</button></nav>`;
     const rows = list.map(s => {
       const vs = F.viewsOf(ctx, s.id); const cur = s.id === here; const pj = s.project ? F.project(ctx, s.project) : null; const fx = cur ? ctx.settings.explain('frame.space') : null;
-      const meta = [pj ? `<span data-heft="content">${esc(pj.name)}</span>` : 'General', cur ? 'this window' : vs.length ? F.plural(vs.length, 'tab') : 'closed', fx && fx.stored !== undefined ? `${esc(fx.label)} here` : ''].filter(Boolean).join(' · ');
+      // The space is the row's bold word; under it its Project (when it has one) and where it is. The Profile is the
+      // pane's heading, so no row repeats it (ux6 S1.2: never three nouns, never "General / General").
+      const meta = [pj ? `<span data-heft="content">${esc(pj.name)}</span>` : '', cur ? 'this window' : vs.length ? F.plural(vs.length, 'tab') : 'no open tabs', fx && fx.stored !== undefined ? `${esc(fx.label)} here` : ''].filter(Boolean).join(' · ');
       return `<li class="pp-row" data-sid="${esc(s.id)}" ${cur ? 'aria-current="true"' : ''} draggable="${!down}"><button type="button" class="pp-sp" aria-label="${esc(s.name)}" data-open="${esc(s.id)}" ${down ? 'disabled' : ''}>${m.renaming === s.id ? F.renameInput(ctx, m, s.id) : `<span class="pp-name" data-heft="content">${esc(s.name)}</span>`}<span class="pp-meta" data-text="meta">${meta}</span></button><button type="button" class="dk-iconbtn pp-more" aria-label="Actions for ${esc(s.name)}" aria-haspopup="menu" data-more="${esc(s.id)}" ${down ? 'disabled' : ''}>${icon('more', 16)}</button></li>`;
     }).join('');
-    ctx.root.innerHTML = `<div class="pp" role="group" aria-label="Spaces and Profiles" tabindex="-1" ${one ? 'data-one' : ''}>${passports}
-      <section class="pp-right"><header><h2>${mark(p, 20)}<span>Spaces in <span data-heft="content">${esc(short(p))}</span></span></h2><button type="button" class="dk-iconbtn" aria-label="${esc(short(p))} actions" aria-haspopup="menu" data-prof="${esc(pid)}">${icon('more', 16)}</button></header>
+    const spacesPane = pane === 'profiles' ? '' : `<section class="pp-right">${narrow ? `<button type="button" class="pp-back" data-act="profiles">${icon('back', 14)}Profiles</button>` : ''}<header><h2>${mark(p, 20)}<span>Spaces in <span data-heft="content">${esc(short(p))}</span></span></h2><button type="button" class="dk-iconbtn" aria-label="${esc(short(p))} actions" aria-haspopup="menu" data-prof="${esc(pid)}">${icon('more', 16)}</button></header>
         ${down ? F.unavailableNote(ctx, m, pid) : `<p class="pp-lede">${list.length === 1 ? 'Uses' : 'All use'} ${esc(short(p))}'s logins, extensions, history.${p.managed ? ' Halden Bank IT sets its extensions.' : ''}</p>`}
         <ul class="pp-rows" aria-label="Spaces in ${esc(p.name)}">${rows}</ul>
-        <button type="button" class="pp-new" data-new="${esc(pid)}" ${down ? 'disabled' : ''}>${icon('plus', 14)}New space in ${esc(short(p))}</button></section></div>`;
-    place(ctx);
+        <button type="button" class="pp-new" data-new="${esc(pid)}" ${down ? 'disabled' : ''}>${icon('plus', 14)}New space in ${esc(short(p))}</button></section>`;
+    ctx.root.innerHTML = `<div class="pp" role="group" aria-label="Spaces and Profiles" tabindex="-1" ${one ? 'data-one' : ''}${pane ? ` data-pane="${pane}"` : ''}>${passports}${spacesPane}</div>`;
+    place(ctx, narrow || one);
     const inp = ctx.root.querySelector('input.fs-rename'); if (inp) { inp.focus(); inp.select(); }
   }
-  // A sheet: centred over the page, one width (core/API.md § 5b). The frame keeps it placed.
-  // 480 px holds both panes at every window size; the default narrow sheet (520) covered a quarter of a 960 window (red).
-  function place(ctx) { const box = ctx.root.querySelector('.pp'); if (box) ctx.shell.place(box, { sheet: true, width: 480 }); }
+  // A popover from the space caption (ux6 S1.5, fable-afternoon 4: it opened mid-page, far from its row): beside the
+  // Sidebar column at the caption's row, under the plate in the other layouts (core/API.md § 5b). The frame keeps it placed.
+  // Two panes take 520 px (a row's Project and "this window" fit); one pane (under 1000 px, or one Profile) 320.
+  function place(ctx, onePane) { const box = ctx.root.querySelector('.pp'); if (box) ctx.shell.place(box, { from: 'caption', beside: true, width: onePane ? 320 : 520 }); }
 
   // The sheet's visible door (fix round): the Browser menu names it and its key.
   Dunton.frameHook({ view: ID, variant: L, hook: 'menu', menu: 'browser', items: () => [{ label: 'Spaces and Profiles', shortcut: '⇧⌘M', act: 'spaces-b' }],
@@ -70,6 +76,8 @@
         const b = e.target.closest('button'); if (!b || b.disabled) return;
         if (b.dataset.act === 'close') return ctx.close();
         if (b.dataset.act === 'add-profile') return goState('add-profile');
+        if (b.dataset.act === 'profiles') { m.pane = 'profiles'; draw(); ctx.root.querySelector('.pp-pass[aria-pressed="true"]')?.focus(); return; }
+        if (b.dataset.pass && ctx.root.querySelector('.pp[data-pane]')) { m.pid = b.dataset.pass; m.pane = 'spaces'; draw(); (ctx.root.querySelector('.pp-row[aria-current="true"] .pp-sp') ?? ctx.root.querySelector('.pp-sp') ?? ctx.root.querySelector('.pp'))?.focus(); return; } // one pane: a Profile shows its spaces
         // A Profile click goes where it says (ux3 FA6): another Profile opens its last space; this Profile, or one that
         // can't open now, shows its spaces. Arrow keys only preview. The counts live in the Profile ⋯ (Sign-ins · N).
         if (b.dataset.pass) {
@@ -89,6 +97,9 @@
         if (F.rowKeys(ctx, m, e, hooks)) return e.preventDefault();
         const pass = e.target.closest('.pp-pass');
         if (pass && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); const all = [...ctx.root.querySelectorAll('.pp-pass')]; const i = all.indexOf(pass); const n = all[Math.max(0, Math.min(all.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (n) { m.pid = n.dataset.pass; draw(); ctx.root.querySelector(`[data-pass="${m.pid}"]`)?.focus(); } return; }
+        const onePane = ctx.root.querySelector('.pp[data-pane]'); // under 1000 px the arrows lead between the two panes
+        if (onePane && e.key === 'ArrowRight' && e.target.closest('.pp-left')) { e.preventDefault(); m.pane = 'spaces'; draw(); focusStart(); return; }
+        if (onePane && e.key === 'ArrowLeft' && e.target.closest('.pp-right') && !e.target.matches('input')) { e.preventDefault(); m.pane = 'profiles'; draw(); ctx.root.querySelector('.pp-pass[aria-pressed="true"]')?.focus(); return; }
         if (e.key === 'ArrowRight' && e.target.closest('.pp-left')) { e.preventDefault(); (ctx.root.querySelector('.pp-row[aria-current="true"] .pp-sp') ?? ctx.root.querySelector('.pp-sp'))?.focus(); }
         if (e.key === 'ArrowLeft' && e.target.closest('.pp-right') && !e.target.matches('input')) { e.preventDefault(); ctx.root.querySelector('.pp-pass[aria-pressed="true"]')?.focus(); }
       }, { signal: ctx.signal });
@@ -102,7 +113,7 @@
         setState(s) {
           F.closeMenu();
           if (DIALOGS.includes(s)) { let arg = { create: m.creating ?? 'studio', retire: m.retiring ?? 'studio-runtime', 'remove-profile': m.removing ?? 'personal' }[s] ?? null; if (s === 'retire' && !F.space(ctx, m, arg)) m.retiring = arg = F.spaces(ctx, m)[0]?.id; return F.dialog(ctx, m, s, arg, hooks); }
-          m.oneProfile = s === 'one-profile'; m.unavailable = s === 'unavailable' ? 'personal' : null;
+          m.oneProfile = s === 'one-profile'; m.pane = null; m.unavailable = s === 'unavailable' ? 'personal' : null;
           if (s === 'unavailable') m.pid = 'personal'; else if (s === 'managed') m.pid = 'halden'; else if (s === 'sheet' && m.returnTo !== 'sheet') m.pid = m.pid ?? ctx.profile.id;
           if (s === 'rename') m.renaming = 'studio-runtime'; else m.renaming = null;
           draw();
