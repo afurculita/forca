@@ -26,7 +26,7 @@
 //     (Apple HIG: the default action is rightmost): destructive · secondary · primary, left → right. The destructive
 //     button sits apart, left of the secondary. With no primary the destructive action is the main one and goes
 //     rightmost (Cancel · Delete). Each: { label, act, attr?, setting?, disabled? }. Esc does what `secondary` does.
-//     Inside the pair the secondary is text; `extra: [...]` adds quiet buttons at the far left. On a page the pair sits
+//     Every secondary is text (in a pair or alone; founder, UX build 6); `extra: [...]` adds text buttons at the far left. On a page the pair sits
 //     left under its content (.dn-page); in a dialog, popover or band it sits right.
 //   closeButton(label, { act })  → ✕ icon button, aria-label "Close <label>", data-act="close" (or `act`). One close
 //     everywhere: the ✕ sits at the surface's top right (a panel, a drawer, a popover with `close`, the Glance bar,
@@ -131,11 +131,13 @@
   const profileById = id => (typeof id === 'string' ? DuntonData.profiles.find(p => p.id === id) : id);
   const short = p => p.name.replace(/ \(.*\)$/, '');
 
-  // Identity plate: always name + mark; the account is on hover.
+  // Identity plate (UX build 6, R-ux6-S1-2, the frame's rule): the Profile's mark, then the space in bold; the Profile's
+  // name follows only when another Profile has a space of the same name. `compact` never adds the name. Account on hover.
   function plate(spaceId, { compact = false } = {}) {
     const s = space(spaceId), p = profileOf(spaceId);
     if (!s || !p) return '';
-    return `<span class="dk-plate" title="${esc(p.name)} · ${esc(p.account)}">${mark(p, 16)}<b data-heft="content">${esc(short(p))}</b>${compact ? '' : `<span class="dk-plate-sep">·</span><span class="dk-plate-space" data-heft="content">${esc(s.name)}</span>`}</span>`;
+    const twin = !compact && DuntonData.spaces.some(x => x.id !== s.id && x.name === s.name && x.profile !== s.profile);
+    return `<span class="dk-plate" title="${esc(p.name)} · ${esc(p.account)}">${mark(p, 16)}<b data-heft="content">${esc(s.name)}</b>${twin ? `<span class="dk-plate-sep">·</span><span class="dk-plate-space" data-heft="content">${esc(short(p))}</span>` : ''}</span>`;
   }
 
   const kbd = keys => `<kbd class="dk-kbd">${esc(keys)}</kbd>`;

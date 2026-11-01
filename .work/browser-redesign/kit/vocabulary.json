@@ -35,12 +35,13 @@
     {
       "word": "AI",
       "settings": [
+        "ai.all",
         "ai.answers",
         "ai.acts",
         "ai.project",
         "ai.space"
       ],
-      "why": "the AI on/off switches: the masters (Answers, Acts), the per-Project row \"AI in this Project\" and the per-space row \"AI in this space\""
+      "why": "the AI on/off switches: \"AI in Dunton\" (off everywhere, R-ux6-S2-2), the masters (Answers, Acts), the per-Project row \"AI in this Project\" and the per-space row \"AI in this space\""
     },
     {
       "word": "AI",
