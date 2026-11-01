@@ -95,7 +95,7 @@ function checkChange(label, before, after, row, m, rowsById) {
   if (!changed.includes(key)) fails.push(`${label}: ${key} did not change`);
   const other = changed.filter(k => k !== key); if (other.length) fails.push(`${label}: other settings changed too (${other.join(', ')})`);
   const base = row.of ?? row.id;
-  const moved = diff(before.effective, after.effective).filter(id => id !== base && rowsById[id]?.of !== base);
+  const moved = diff(before.effective, after.effective).filter(id => id !== base && rowsById[id]?.of !== base && !(rowsById[id]?.all ?? []).includes(base)); // a row worked out from this one (`all`) moves with it
   if (moved.length) fails.push(`${label}: effective values moved for ${moved.join(', ')}`);
   return fails;
 }
@@ -191,7 +191,7 @@ async function fallback(page, row) {
   const browser = await R.chromium.launch();
   const pages = await Promise.all([0, 1, 2, 3].map(async () => { const { page, errors } = await R.open(browser, 1440); return { page, errors }; }));
   const { rows, moments, variants, refused } = await pages[0].page.evaluate(() => {
-    const rows = Dunton.settings.rows().map(r => ({ id: r.id, of: r.of ?? null, owners: r.owners ?? [], scope: r.scope, target: r.target ?? null, need: r.need, fallback: r.fallback, hidden: !!r.hidden, inPlaceForbidden: !!r.inPlaceForbidden }));
+    const rows = Dunton.settings.rows().map(r => ({ id: r.id, of: r.of ?? null, all: r.all ?? null, owners: r.owners ?? [], scope: r.scope, target: r.target ?? null, need: r.need, fallback: r.fallback, hidden: !!r.hidden, inPlaceForbidden: !!r.inPlaceForbidden }));
     const ms = [];
     for (const r of Dunton.settings.rows()) for (const m of r.moments ?? []) ms.push({ ...m, setting: r.id });
     for (const list of Dunton.pathRegistry.values()) for (const m of list) ms.push(m);
