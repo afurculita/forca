@@ -54,7 +54,10 @@ function feltBand(scores) {
 }
 function writeLatest({ typical = null } = {}) {
   const V = heftCore.version;
-  const reach = read('reach'), felt = read('felt'), cold = read('cold');
+  // The ledgers are history and are never rewritten; a setting renamed since keeps its rows through this map (2026-11-03).
+  const RENAMED = { frame: 'layout', 'frame.profile': 'layout.profile', 'frame.space': 'layout.space' };
+  const renamed = r => (RENAMED[r.id] ? { ...r, id: RENAMED[r.id] } : r);
+  const reach = read('reach').map(renamed), felt = read('felt'), cold = read('cold').map(renamed);
   const prevPath = path.join(DIR, 'latest.js');
   let prev = {}; try { prev = JSON.parse(fs.readFileSync(prevPath, 'utf8').replace(/^window\.DN_LEDGER = /, '').replace(/;\s*$/, '')); } catch {}
   // One pass over heft.jsonl. A variant's numbers come from the newest row of each checkpoint on its current files, so a
