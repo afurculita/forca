@@ -16,3 +16,7 @@ echo "--- reach tail";   tail -6 "$OUT/reach.log"
 echo "--- gone tail";    tail -3 "$OUT/gone.log"
 echo "--- measure tail"; tail -12 "$OUT/measure.log"
 echo "--- verify tail";  tail -4 "$OUT/verify.log"
+# Status lists blocked rows for every letter, runner-ups too. Show only the picks (picks.txt writes `06-threads.d`, status `06-threads/d`).
+echo "--- blocked picks"
+tr ',' '\n' < "$OUT/picks.txt" | sed -E 's/\.([a-i])$/\/\1/' \
+  | awk 'NR==FNR { pick[$1] = 1; next } $1 == "blocked" && pick[$2] { print; n++ } END { print (n ? n : "no") " blocked picks" }' - "$OUT/status.log"
