@@ -8,7 +8,7 @@
   const MANAGE = ['manage', 'rename'];
   const STATES = [
     { id: 'spaces', label: 'Shelf · browsing' }, { id: 'manage', label: 'Manage' }, { id: 'create', label: 'New space' },
-    { id: 'move-view', label: 'Move a View across Profiles' }, { id: 'frame', label: 'Frame for this space' }, { id: 'retire', label: 'Retire a space' },
+    { id: 'move-view', label: 'Move a View across Profiles' }, { id: 'frame', label: 'Layout for this space' }, { id: 'retire', label: 'Retire a space' },
     { id: 'managed', label: 'Managed Profile · locked' }, { id: 'unavailable', label: 'Profile unavailable' }, { id: 'one-profile', label: 'One Profile' },
     { id: 'rename', label: 'Rename inline' }, { id: 'add-profile', label: 'Add a Profile' }, { id: 'remove-profile', label: 'Remove a Profile' },
   ];
@@ -32,7 +32,7 @@
   }
   function row(ctx, m, s, here, down, manage) {
     const vs = F.viewsOf(ctx, s.id); const cur = s.id === here; const pj = s.project ? F.project(ctx, s.project) : null;
-    const fx = cur ? ctx.settings.explain('frame.space') : null;
+    const fx = cur ? ctx.settings.explain('layout.space') : null;
     const meta = [pj ? `<span data-heft="content">${esc(pj.name)}</span>` : 'General', cur ? 'this window' : vs.length ? F.plural(vs.length, 'View') : 'closed', fx && fx.stored !== undefined ? `${esc(fx.label)} here` : ''].filter(Boolean).join(' · ');
     return `<li class="sh-row" data-sid="${esc(s.id)}" ${cur ? 'aria-current="true"' : ''} ${manage && !down ? 'draggable="true"' : ''}>
       ${manage ? `<span class="sh-grip" aria-hidden="true">${icon('gearbox', 12)}</span>` : ''}
@@ -44,7 +44,7 @@
     id: ID, variant: L, name: 'Shelf', familiar: 'arc',
     slot: { default: 'side-panel', create: 'dialog', retire: 'dialog', 'add-profile': 'dialog', 'remove-profile': 'dialog' },
     states: STATES, quietState: 'spaces', taskState: 'manage',
-    settings: ['frame.profile', 'frame.space'],
+    settings: ['layout.profile', 'layout.space'],
     keys: ['Escape', 'Shift+Meta+M'], summonKeys: ['Shift+Meta+M'], summonState: 'spaces',
     mount(ctx) {
       const m = F.model(L);
@@ -82,7 +82,7 @@
       ctx.root.addEventListener('dragover', e => { const r = e.target.closest('.sh-row'); ctx.root.querySelectorAll('[data-over]').forEach(x => delete x.dataset.over); if (!r || !drag || r.dataset.sid === drag) return; if (F.space(ctx, m, r.dataset.sid).profile !== F.space(ctx, m, drag).profile) return; e.preventDefault(); const rc = r.getBoundingClientRect(); r.dataset.over = e.clientY < rc.top + rc.height / 2 ? 'before' : 'after'; }, { signal: ctx.signal });
       ctx.root.addEventListener('drop', e => { const r = e.target.closest('.sh-row'); if (!r || !drag) return; e.preventDefault(); const s = F.space(ctx, m, drag); const ids = F.spaces(ctx, m, s.profile).map(x => x.id).filter(x => x !== drag); let j = ids.indexOf(r.dataset.sid); if (r.dataset.over === 'after') j += 1; ids.splice(j, 0, drag); m.order[s.profile] = ids; drag = null; draw(); }, { signal: ctx.signal });
       ctx.root.addEventListener('dragend', () => { drag = null; draw(); }, { signal: ctx.signal });
-      ctx.settings.on('frame', draw);
+      ctx.settings.on('layout', draw);
       return {
         setState(s) {
           F.closeMenu();

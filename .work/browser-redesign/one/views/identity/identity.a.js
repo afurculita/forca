@@ -262,7 +262,7 @@
     const reopenV = m.nothing || !st.lastSession ? `Nothing to reopen for ${esc(short(p))}.` : `Last time, ${esc(short(p))} had ${plural(st.windows, 'window')} (${plural(st.tabs, 'tab')}) open · ${esc(st.lastSession)}`;
     const reopenA = m.nothing || !st.lastSession ? btn('new-window', `New window in ${esc(short(p))}`) : btn('reopen', `Reopen ${esc(short(p))}’s windows`);
     const reopenX = m.expand === 'reopen' ? sentence(`Only ${esc(short(p))}’s own windows come back, in ${esc(short(p))}. Nothing signs in again and the window you are in is not touched.`) : '';
-    const fr = ctx.settings.explain('frame.profile');
+    const fr = ctx.settings.explain('layout.profile');
     const col = ctx.settings.explain('profile.colour');
     const colOn = col.value === true;
     const privateRow = m.gated ? row('Private windows', `One shared set for ${esc(short(p))}, cleared when the last one closes. Guest windows belong to no Profile.`) : '';
@@ -270,7 +270,7 @@
     const deleteX = m.expand === 'delete' ? deletePreflight(ctx, m, p) : '';
     const inner = `${head}${sentence(scope)}
       ${row('Spaces', spacesV, `${ctx.project ? btn('project', 'Where Projects browse') : ''}${btn('toggle-spaces', m.expand === 'spaces' ? 'Less' : 'More', { quiet: true, aria: m.expand === 'spaces' ? 'Less about the spaces' : 'More about the spaces' })}`, spacesX)}
-      ${row('Browser frame', `<span data-setting-entry="frame.profile">${esc(fr.text)}</span>`, btn('frame', 'Change', { aria: `Browser frame for ${short(p)}: change` }))}
+      ${row('Layout', `<span data-setting-entry="layout.profile">${esc(fr.text)}</span>`, btn('layout', 'Change', { aria: `Layout for ${short(p)}: change` }))}
       ${row('Colour', `${esc(short(p))}’s colour on the frame: ${esc(col.label)} · ${esc(col.source)}`, btn('colour', colOn ? 'Turn off' : 'Turn on', { aria: `Profile colour on the frame: turn ${colOn ? 'off' : 'on'}`, setting: 'profile.colour' }))}
       ${signins.length ? row('Sign-ins', `${signins.map(s => `<span data-heft="content">${esc(s.name)}</span>`).join(', ')} · each is another account on a website; passwords, history and bookmarks stay ${esc(short(p))}’s`, btn('signins', 'Sign-ins')) : ''}
       ${row('Storage', storageV, `${btn('clear', 'Clear…')}`, clearX || storageX)}
@@ -486,8 +486,8 @@
         case 'project': m.screen = 'project'; m.project = ctx.project?.id ?? 'halden'; m.only = null; return redraw();
         case 'reopen': return ctx.toast(`${short(p)}’s ${plural(stats(ctx, p.id).windows, 'window')} are back. This window was not touched.`);
         case 'new-window': { const g = spacesOf(ctx, p.id).find(s => !s.project); if (g) ctx.shell.spaces.activate(g.id); return; }
-        case 'frame': { const ex = ctx.settings.explain('frame.profile');
-          return ctx.openMenu([{ heading: `Browser frame for ${short(p)}: ${ex.text}` }, ...ctx.settings.values('frame').map(o => ({ label: `${o.label} for ${short(p)}`, role: 'menuitemradio', checked: ex.value === o.value, value: o.value, setting: 'frame.profile' }))], { at: b, label: `Browser frame for ${short(p)}`, onPick: it => ctx.settings.set('frame.profile', it.value, { scope: 'profile', toast: `${it.label.replace(` for ${short(p)}`, '')} for ${short(p)}` }) }); }
+        case 'layout': { const ex = ctx.settings.explain('layout.profile');
+          return ctx.openMenu([{ heading: `Layout for ${short(p)}: ${ex.text}` }, ...ctx.settings.values('layout').map(o => ({ label: `${o.label} for ${short(p)}`, role: 'menuitemradio', checked: ex.value === o.value, value: o.value, setting: 'layout.profile' }))], { at: b, label: `Layout for ${short(p)}`, onPick: it => ctx.settings.set('layout.profile', it.value, { scope: 'profile', toast: `${it.label.replace(` for ${short(p)}`, '')} for ${short(p)}` }) }); }
         case 'colour': { const on = ctx.settings.get('profile.colour') === true; return ctx.settings.set('profile.colour', !on, { scope: 'profile', toast: on ? `${short(p)}’s colour on the frame is off` : `${short(p)}’s colour on the frame is on` }); }
         case 'mic': { const host = b.dataset.host; const ex = ctx.settings.explain('site.permissions', { site: host });
           const words = { allow: 'Allow the microphone', ask: 'Ask about the microphone', block: 'Block the microphone' };
@@ -532,7 +532,7 @@
     }, { signal: ctx.signal });
     arrowNav(ctx.root, ctx.signal);
     ctx.shell.address.onMove(() => placeSheet(ctx));
-    for (const id of ['frame.profile', 'profile.colour', 'site.permissions', 'protect.relockOnSwitch', 'project.defaultSpace']) ctx.settings.on(id, () => draw());
+    for (const id of ['layout.profile', 'profile.colour', 'site.permissions', 'protect.relockOnSwitch', 'project.defaultSpace']) ctx.settings.on(id, () => draw());
 
     const STATE = {
       [V.binding]: {
@@ -641,7 +641,7 @@
   });
   Dunton.view({
     id: V.isolation, variant: 'a', name: NAME, familiar: 'chrome', frames: FRAMES, keys: ['Escape'], slot: 'page',
-    settings: ['site.permissions', 'protect.relockOnSwitch', 'profile.colour', 'frame.profile'],
+    settings: ['site.permissions', 'protect.relockOnSwitch', 'profile.colour', 'layout.profile'],
     states: [
       { id: 'scoped', label: 'Scoped list' }, { id: 'shared-spaces', label: 'Same-Profile spaces' }, { id: 'storage', label: 'Storage usage' }, { id: 'clear', label: 'Clear data' },
       { id: 'permissions', label: 'Permissions' }, { id: 'extensions', label: 'Extensions' }, { id: 'history', label: 'History and downloads' }, { id: 'restore', label: 'Session restore' },

@@ -7,7 +7,7 @@
   const DIALOGS = ['create', 'retire', 'add-profile', 'remove-profile'];
   const STATES = [
     { id: 'closed', label: 'Closed · browsing' }, { id: 'sheet', label: 'Passport sheet' }, { id: 'create', label: 'New space' },
-    { id: 'move-view', label: 'Move a View across Profiles' }, { id: 'frame', label: 'Frame for this space' }, { id: 'retire', label: 'Retire a space' },
+    { id: 'move-view', label: 'Move a View across Profiles' }, { id: 'frame', label: 'Layout for this space' }, { id: 'retire', label: 'Retire a space' },
     { id: 'managed', label: 'Managed Profile · locked' }, { id: 'unavailable', label: 'Profile unavailable' }, { id: 'one-profile', label: 'One Profile' },
     { id: 'rename', label: 'Rename inline' }, { id: 'add-profile', label: 'Add a Profile' }, { id: 'remove-profile', label: 'Remove a Profile' },
   ];
@@ -21,7 +21,7 @@
     const passports = one || pane === 'spaces' ? '' : `<nav class="pp-left" aria-label="Profiles"><h2>${narrow ? 'Profiles' : 'Spaces and Profiles'}</h2><ul>${F.profiles(ctx, m).map(x => `<li><button type="button" class="pp-pass" aria-label="${esc(x.name)}" title="${x.id === ctx.profile.id || narrow ? `Spaces in ${esc(short(x))}` : `Switch to ${esc(short(x))}`}" aria-pressed="${x.id === pid}" data-pass="${esc(x.id)}">${mark(x, 20)}<span><b data-heft="content">${esc(short(x))}</b>${m.unavailable === x.id ? `<small data-text="meta">can't open now</small>` : x.managed ? '<small data-text="meta">managed</small>' : ''}</span></button></li>`).join('')}</ul>
       <button type="button" class="pp-add" data-act="add-profile">${icon('plus', 14)}New Profile or Sign-in…</button></nav>`;
     const rows = list.map(s => {
-      const vs = F.viewsOf(ctx, s.id); const cur = s.id === here; const pj = s.project ? F.project(ctx, s.project) : null; const fx = cur ? ctx.settings.explain('frame.space') : null;
+      const vs = F.viewsOf(ctx, s.id); const cur = s.id === here; const pj = s.project ? F.project(ctx, s.project) : null; const fx = cur ? ctx.settings.explain('layout.space') : null;
       // The space is the row's bold word; under it its Project (when it has one) and where it is. The Profile is the
       // pane's heading, so no row repeats it (ux6 S1.2: never three nouns, never "General / General").
       const meta = [pj ? `<span data-heft="content">${esc(pj.name)}</span>` : '', cur ? 'this window' : vs.length ? F.plural(vs.length, 'tab') : 'no open tabs', fx && fx.stored !== undefined ? `${esc(fx.label)} here` : ''].filter(Boolean).join(' · ');
@@ -48,7 +48,7 @@
     id: ID, variant: L, name: 'Passport', familiar: 'chrome',
     slot: { default: 'overlay', create: 'dialog', retire: 'dialog', 'add-profile': 'dialog', 'remove-profile': 'dialog' },
     states: STATES, quietState: 'closed', taskState: 'sheet',
-    settings: ['frame.profile', 'frame.space'],
+    settings: ['layout.profile', 'layout.space'],
     keys: ['Escape', 'Shift+Meta+M'], summonKeys: ['Shift+Meta+M'], summonState: 'sheet',
     mount(ctx) {
       const m = F.model(L);
@@ -108,7 +108,7 @@
       ctx.root.addEventListener('dragover', e => { const r = e.target.closest('.pp-row'); ctx.root.querySelectorAll('[data-over]').forEach(x => delete x.dataset.over); if (!r || !drag || r.dataset.sid === drag) return; e.preventDefault(); const rc = r.getBoundingClientRect(); r.dataset.over = e.clientY < rc.top + rc.height / 2 ? 'before' : 'after'; }, { signal: ctx.signal });
       ctx.root.addEventListener('drop', e => { const r = e.target.closest('.pp-row'); if (!r || !drag) return; e.preventDefault(); const s = F.space(ctx, m, drag); const ids = F.spaces(ctx, m, s.profile).map(x => x.id).filter(x => x !== drag); let j = ids.indexOf(r.dataset.sid); if (r.dataset.over === 'after') j += 1; ids.splice(j, 0, drag); m.order[s.profile] = ids; drag = null; draw(); }, { signal: ctx.signal });
       ctx.root.addEventListener('dragend', () => { drag = null; draw(); }, { signal: ctx.signal });
-      ctx.settings.on('frame', draw);
+      ctx.settings.on('layout', draw);
       return {
         setState(s) {
           F.closeMenu();

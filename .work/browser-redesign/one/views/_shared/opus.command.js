@@ -137,9 +137,9 @@
     }
     const completion = url ? (views.find(v => v.url?.toLowerCase().startsWith(lower))?.url ?? '') : '';
     // Settings rows say what they do, never the current value (UX build 5 · Q3, fable-afternoon ux4 item 2): "vertical tabs"
-    // offers "Use vertical tabs" (applies here, Undo in the toast) and "Browser frame settings" (opens Settings at the row).
+    // offers "Use vertical tabs" (applies here, Undo in the toast) and "Layout settings" (opens Settings at the row).
     // A row with a whole word of its name typed comes before tabs that only share letters. Words naming a scope carry it.
-    // One row per setting: a scoped copy ("Browser frame for this Profile") shows only when it ranks above its row.
+    // One row per setting: a scoped copy ("Layout for this Profile") shows only when it ranks above its row.
     const wordHit = r => toks(r.label).some(w => t.includes(w));
     // A per-site row names the tab's own site; on a tab with no site (a Dunton page) it never claims "this site"
     // (fix round 2: "Links from this site: No rule" sat over a page showing a rule).

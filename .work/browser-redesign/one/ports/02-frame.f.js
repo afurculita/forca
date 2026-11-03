@@ -1,4 +1,4 @@
-// 02 Browser frame · F One row (Opus), ported as a frame look. Round 1: 02-frame/f-one-row.html.
+// 02 Browser chrome · F One row (Opus), ported as a frame look. Round 1: 02-frame/f-one-row.html.
 // The identity look only: a two-line plate ("Studio Profile" over the space) in a tinted pill, health as icons unless
 // something is wrong (in a space with a Project). Tabs, address, the chrome's lower edge and the lease band stay core.
 (() => {

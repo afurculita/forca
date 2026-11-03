@@ -1,6 +1,6 @@
 // The frame: the Dunton window in four layouts (Tab strip, Vertical tabs, One row, Sidebar only), the slots views
 // render into, the identity plate, tabs, address, menus, New View, keys and toasts. Integrator-owned; views never
-// draw chrome. Layout = space override ?? Profile override ?? onboarding answer ?? 'strip' (settings 'frame').
+// draw chrome. Layout = space override ?? Profile override ?? onboarding answer ?? 'sidebar' (settings 'layout').
 // The view lifecycle (core/API.md § 3) lives here: one sequence for state, space, context and review-axis changes.
 (() => {
   const { esc, icon, mark, menu, menuBehave, toast } = DuntonKit;
@@ -24,7 +24,7 @@
   const space = id => DuntonKit.space(id ?? S.space);
   const project = () => DuntonData.projects.find(p => p.id === space()?.project) ?? null;
   const profile = () => DuntonKit.profileOf(S.space);
-  const layout = () => S.preview?.layout ?? Dunton.settings.get('frame'); // a view may preview a layout (shell.previewFrame)
+  const layout = () => S.preview?.layout ?? Dunton.settings.get('layout'); // a view may preview a layout (shell.previewFrame)
   // Views a key summons only in a space with a Project: the switcher and the Project drawer (ux4: no Project, no Project chrome).
   const PROJECT_ONLY_VIEWS = ['10-switcher', '17-workbench'];
   const projectAiOff = () => Dunton.settings.get('ai.project') === 'off' || Dunton.settings.get('ai.space') === 'off'; // the Project or this one space
@@ -85,7 +85,7 @@
     window.addEventListener('resize', () => { placeSlots(); placeAll(); });
     Dunton.bus.on('toast', showToast);
     Dunton.bus.on('announce', t => { const l = win.querySelector('#dn-live'); l.textContent = ''; requestAnimationFrame(() => (l.textContent = t)); });
-    Dunton.bus.on('setting', e => { if (applying()) return; if (['frame', 'ai.answers', 'ai.acts', 'ai.project', 'ai.space', 'profile.colour', 'text.size', 'newView'].includes(e.id) || e.id.startsWith('ai.feature.')) { render(); refreshViews(); } });
+    Dunton.bus.on('setting', e => { if (applying()) return; if (['layout', 'ai.answers', 'ai.acts', 'ai.project', 'ai.space', 'profile.colour', 'text.size', 'newView'].includes(e.id) || e.id.startsWith('ai.feature.')) { render(); refreshViews(); } });
     return api;
   }
 
@@ -536,31 +536,31 @@
   }
 
   const frameItems = () => {
-    const ex = Dunton.settings.explain('frame', { scope: 'space' });
+    const ex = Dunton.settings.explain('layout', { scope: 'space' });
     return [
-      { heading: `Browser frame · ${Dunton.settings.explain('frame').source}` },
-      ...Object.entries(LAYOUT_NAMES).map(([v, l]) => ({ label: l, role: 'menuitemradio', checked: layout() === v, act: 'frame', value: v, setting: 'frame' })),
-      { label: 'Only in this space', role: 'menuitemcheckbox', checked: spaceOnlyArmed, act: 'space-only', setting: 'frame.space', note: ex.text },
+      { heading: `Layout · ${Dunton.settings.explain('layout').source}` },
+      ...Object.entries(LAYOUT_NAMES).map(([v, l]) => ({ label: l, role: 'menuitemradio', checked: layout() === v, act: 'frame', value: v, setting: 'layout' })),
+      { label: 'Only in this space', role: 'menuitemcheckbox', checked: spaceOnlyArmed, act: 'space-only', setting: 'layout.space', note: ex.text },
       'separator',
       { label: 'Profile colour on the frame', role: 'menuitemcheckbox', checked: !!Dunton.settings.get('profile.colour'), act: 'tint', setting: 'profile.colour', note: tintNote() },
     ];
   };
   let spaceOnlyArmed = false;
-  // The frame block: layout, "Only in this space", Profile colour. Browser menu › Frame…, and right-click on empty sidebar
+  // The frame block: layout, "Only in this space", Profile colour. Browser menu › Layout…, and right-click on empty sidebar
   // space or on the space caption (that one adds this space's AI switch first, R-fix3-1). Never on a tab (FF3).
   function frameMenu(at, onSpace = false) {
-    spaceOnlyArmed = Dunton.settings.explain('frame', { scope: 'space' }).stored !== undefined;
+    spaceOnlyArmed = Dunton.settings.explain('layout', { scope: 'space' }).stored !== undefined;
     // On the space: in a Project, this space's AI switch (R-fix3-1); with no Project, the one quiet way to start one (ux4).
     const spaceHead = !onSpace || S.status.runWindow ? [] : project() ? (spaceAiShown() ? [{ heading: `This space: ${space().name}` }, spaceAiItem(), 'separator'] : [])
       : [{ heading: `This space: ${space().name}` }, { label: MAKE_PROJECT, act: 'make-project' }, 'separator'];
     const hide = layout() === 'sidebar' ? ['separator', { label: S.side.hidden ? 'Show sidebar' : 'Hide sidebar', act: 'side-hide', shortcut: '⌃⌘S' }] : [];
     openMenu(() => [...spaceHead, ...frameItems(), ...hide], {
-      at, label: 'Browser frame',
+      at, label: 'Layout',
       onPick(it) {
         if (pickSpaceAi(it)) return false;
         if (it.act === 'make-project') { setTimeout(() => askMakeProject(at)); return false; }
-        if (it.act === 'frame') { const scope = spaceOnlyArmed ? 'space' : 'browser'; Dunton.settings.set('frame', it.value, { scope, toast: `${LAYOUT_NAMES[it.value]}${scope === 'space' ? ' in this space' : ''}` }); }
-        else if (it.act === 'space-only') { spaceOnlyArmed = !spaceOnlyArmed; if (!spaceOnlyArmed && Dunton.settings.explain('frame.space').stored !== undefined) Dunton.settings.reset('frame.space', { toast: 'This space uses the default frame again' }); return true; }
+        if (it.act === 'frame') { const scope = spaceOnlyArmed ? 'space' : 'browser'; Dunton.settings.set('layout', it.value, { scope, toast: `${LAYOUT_NAMES[it.value]}${scope === 'space' ? ' in this space' : ''}` }); }
+        else if (it.act === 'space-only') { spaceOnlyArmed = !spaceOnlyArmed; if (!spaceOnlyArmed && Dunton.settings.explain('layout.space').stored !== undefined) Dunton.settings.reset('layout.space', { toast: 'This space uses the default frame again' }); return true; }
         else if (it.act === 'tint') { // it changes where the colour comes from: All Profiles, or the Profile that set its own
         const own = Dunton.settings.explain('profile.colour').from === 'profile', on = !!Dunton.settings.get('profile.colour');
         Dunton.settings.set('profile.colour', !on, { scope: own ? 'profile' : 'browser', toast: `Profile colour is ${on ? 'off' : 'on'} ${own ? `in ${DuntonKit.short(profile())}` : 'in all Profiles'}` });
@@ -613,7 +613,7 @@
       ...(smaller ? [{ label: 'Smaller browser text', act: 'text', value: smaller, setting: 'text.size' }] : []),
       'separator', ...BROWSER_PLACES.filter(p => !hooked.some(h => h.label && p.word.test(h.label)) && !(layout() === 'sidebar' && LIBRARY.some(l => l.view === p.view))), { label: 'Settings', act: 'settings', shortcut: '⌘,' },
       ...hooked,
-      'separator', { label: 'Frame…', act: 'frame-menu' },
+      'separator', { label: 'Layout…', act: 'frame-menu' },
       ...(layout() === 'sidebar' ? [{ label: S.side.hidden ? 'Show sidebar' : 'Hide sidebar', act: 'side-hide', shortcut: '⌃⌘S' }] : []),
     ];
     openMenu(items, { at, label: 'Browser menu', onPick(it) {
@@ -704,7 +704,7 @@
       case 'menu': return browserMenu(b);
       case 'project': return S.status.runWindow ? Dunton.router.go('17d-run-review', {}) : projectMenu(b);
       case 'siteinfo': return siteMenu(b);
-      case 'put-side': return Dunton.settings.set('frame', 'vtabs', { toast: 'Tabs are on the side now' });
+      case 'put-side': return Dunton.settings.set('layout', 'vtabs', { toast: 'Tabs are on the side now' });
       case 'hint-off': S.hintDismissed = true; return tooSmallHint();
       case 'health': return Dunton.toast('The Runtime is not answering. Browsing works; Project features wait.');
       case 'project-waiting': { const pw = S.status.projectWaiting; return pw?.view ? Dunton.router.go(pw.view, { state: pw.state }) : undefined; }

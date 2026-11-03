@@ -8,7 +8,7 @@
       surface: 'overlay', entry: 'first-run card, Should a model answer when you ask?',
       path: [{ click: 'role=radio[name="Answers"]' }],
       keys: [...toCard('role=radio[name="Off"]'), 'ArrowDown'], expect: { value: true, scope: 'profile' }, undo }],
-    frame: [{ id: 'first-run-frame', state: 'frame', frame: 'strip', doing: 'I want my tabs down the side, like in Arc',
+    layout: [{ id: 'first-run-frame', state: 'frame', frame: 'strip', doing: 'I want my tabs down the side, like in Arc',
       surface: 'overlay', entry: 'first-run card, Where should your tabs go?',
       path: [{ click: 'role=radio[name="Vertical tabs"]' }],
       keys: [...toCard('role=radio[name="Tab strip"]'), 'ArrowRight'], expect: { value: 'vtabs', scope: 'browser' }, undo }],

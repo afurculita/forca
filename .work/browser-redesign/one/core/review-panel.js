@@ -34,7 +34,7 @@
     const def = r.view === 'settings' ? SettingsPage.def : Dunton.variant(r.view, r.letter);
     const letters = r.view === 'settings' ? [] : Dunton.lettersFor(r.view);
     const states = def?.states ?? [];
-    const frame = Dunton.settings.get('frame');
+    const frame = Dunton.settings.get('layout');
     const fact = Dunton.facts.get(r.view);
     const m = Meter.last();
     const handle = m ? `Heft ${m.window.heft} · ${m.reach.label}${m.reach.blocked ? ` · ${m.reach.blocked} paths blocked` : ''}` : 'Measuring…';
@@ -47,10 +47,10 @@
       ${sel('Run access', 'runAccess', [['read-only', 'Read and fill'], ['may-send', 'Also send']], p.runAccess ?? Dunton.RUN_ACCESS_DEFAULT)}
       <div class="tw-pair">${chk('Compact', 'density', p.density === 'compact')}${chk('Greyscale', 'greyscale', p.greyscale === 'on')}</div>
       ${sel('Window', 'width', Object.entries(WIDTH_LABEL), p.width ?? 1440)}
-      ${(() => { const list = [...Dunton.treatments.values()].filter(t => !t.frames || t.frames.includes(p.frame ?? Dunton.settings.get('frame'))); return list.length ? sel('Frame look', 'frameLook', [['', 'Plain'], ...list.map(t => [t.id, t.name])], p.frameLook ?? '') : ''; })()}
+      ${(() => { const list = [...Dunton.treatments.values()].filter(t => !t.frames || t.frames.includes(p.frame ?? Dunton.settings.get('layout'))); return list.length ? sel('Frame look', 'frameLook', [['', 'Plain'], ...list.map(t => [t.id, t.name])], p.frameLook ?? '') : ''; })()}
       ${sel('Tabs', 'tabSet', [['day1', 'Day 1 (6 tabs)'], ['month3', 'Month 3 (40 tabs)'], ['one', 'One tab']], p.tabSet ?? 'day1')}
       ${sel('Frame for', 'scope', [['browser', 'All Profiles'], ['profile', `${DuntonKit.short(DuntonKit.profileOf(Dunton.settings.context().space))} only`], ['space', 'This space only']], p.frameSpace ? 'space' : p.frameProfile ? 'profile' : 'browser')}
-      <p class="tw-note">${esc(Dunton.settings.explain('frame', { scope: 'space' }).text)}</p>
+      <p class="tw-note">${esc(Dunton.settings.explain('layout', { scope: 'space' }).text)}</p>
       ${sel('Tour', 'tour', [['', 'Run a tour…'], ...Tours.list().map(t => [t.id, t.title])], '')}
       <label class="tw-row"><span>All views</span><input type="search" data-act="catalog" placeholder="Search the catalog"></label>
       <button type="button" class="dk-btn" data-act="copy">Copy link</button>
@@ -89,7 +89,7 @@
     if (act === 'answers' || act === 'acts') { const a = act === 'answers' ? t.checked : /answers/.test(p.ai ?? ''), c = act === 'acts' ? t.checked : /acts/.test(p.ai ?? ''); return Dunton.router.set({ ai: a && c ? 'answers,acts' : a ? 'answers' : c ? 'acts' : 'off' }); }
     if (act === 'density') return Dunton.router.set({ density: t.checked ? 'compact' : null });
     if (act === 'greyscale') return Dunton.router.set({ greyscale: t.checked ? 'on' : null });
-    if (act === 'scope') { const f = Dunton.settings.get('frame'); return Dunton.router.set({ frameProfile: t.value === 'profile' ? f : null, frameSpace: t.value === 'space' ? f : null }); }
+    if (act === 'scope') { const f = Dunton.settings.get('layout'); return Dunton.router.set({ frameProfile: t.value === 'profile' ? f : null, frameSpace: t.value === 'space' ? f : null }); }
     if (act === 'tour' && t.value) return Tours.start(t.value);
   }
   function onClick(e) {

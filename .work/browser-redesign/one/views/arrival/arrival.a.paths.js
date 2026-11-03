@@ -7,7 +7,7 @@ Dunton.paths('00-first-run', 'a', {
   'ai.answers': [{ id: 'first-run-answers', state: 'answers', frame: 'any', doing: 'I want a model to answer when I ask',
     surface: 'page', entry: 'the second first-run card, Answers (ADR-0034 §12)', path: [{ click: 'role=radio[name="Answers, a model replies when you ask"]' }],
     keys: ['ArrowRight'], expect: { value: true, scope: 'profile' }, undo }],
-  frame: [{ id: 'first-run', state: 'frame', frame: 'strip', doing: 'I want my tabs down the side',
+  layout: [{ id: 'first-run', state: 'frame', frame: 'strip', doing: 'I want my tabs down the side',
     surface: 'page', entry: 'the three frame pictures', path: [{ click: 'role=radio[name="Sidebar only"]' }],
     keys: ['ArrowLeft'], expect: { value: 'sidebar', scope: 'browser' }, undo }],
 });

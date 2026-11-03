@@ -1,4 +1,4 @@
-/* 02 Browser frame · B Hairline + rail (Fable). All four frames. Tokens only; scoped to the look. */
+/* 02 Browser chrome · B Hairline + rail (Fable). All four frames. Tokens only; scoped to the look. */
 /* The hairline: the toolbar row thins to 32 px of glass. */
 .dn-window[data-frame-look='hairline-rail'] .fr-top { height: 32px; padding: 0 8px 0 12px; gap: 4px; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border-bottom: 1px solid var(--dn-glass-edge); }
 .dn-window[data-frame-look='hairline-rail'][data-layout='onerow'] .fr-top { height: 38px; }

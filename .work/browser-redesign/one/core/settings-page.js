@@ -43,7 +43,7 @@
   }
   const mixedSwitch = html => html.replace(/role="switch" class="dk-switch" aria-checked="(true|false)"/, 'role="switch" class="dk-switch is-mixed" aria-checked="mixed"');
   // The place rows name their place (opus-control 3.7): "AI in KYC flow", not "AI in this space".
-  // Any other row keeps its base row's label: a scoped copy (frame.profile) draws as "Browser frame" at its scope (FS2).
+  // Any other row keeps its base row's label: a scoped copy (layout.profile) draws as "Layout" at its scope (FS2).
   const placeLabel = r => (r.id === 'ai.space' ? `AI in ${names().space}` : r.id === 'ai.project' ? `AI in ${names().project}` : (r.of ? Dunton.settings.row(r.of) : r).label);
 
   // A Run working right now stops when Runs turn off where it works, so the switch asks first (opus-control 3.6).
@@ -60,7 +60,7 @@
   // while a narrower scope (a link's profileColour=off, a space's own frame) has it Off.
   const inForce = r => { const from = r.target === 'site' || r.of ? null : Dunton.settings.explain(r.id).from; return from && r.scopes?.includes(from) ? from : r.scope; };
 
-  // An `of` row (frame.space) draws only as a search hit, and then as its base row "Browser frame" at its fixed scope (FS2).
+  // An `of` row (layout.space) draws only as a search hit, and then as its base row "Layout" at its fixed scope (FS2).
   // Every row says its value once: the control shows it, so the line under the label carries only what the control
   // cannot (where it applies, where an inherited value comes from). UX5 Q1 item 4 (fable-afternoon 10, opus-control 3.10).
   function rowHTML(r, scope, { inSite = false } = {}) {
@@ -101,13 +101,13 @@
     const found = searchQ.trim().length > 1 && Dunton.settings.search(searchQ).some(r => r.group === group);
     return `<details class="sp-features" data-list="${group}"${found || openLists.has(group) ? ' open' : ''}><summary>${list.length} features</summary>${list.map(r => `<div class="sp-row" data-row="${esc(r.id)}" data-scope="profile">${settingRow(r, Dunton.settings.explain(r.id, { scope: 'profile' }))}<p class="sp-note">${esc(r.note)}</p></div>`).join('')}</details>`;
   }
-  // Searching lists the hits in rank order, label hits first. An `of` row (frame.space) shows only when its base row is
-  // not itself a hit, and then as that base row at its scope: one "Browser frame" row per search (FS2).
+  // Searching lists the hits in rank order, label hits first. An `of` row (layout.space) shows only when its base row is
+  // not itself a hit, and then as that base row at its scope: one "Layout" row per search (FS2).
   // A hidden feature switch ("Reading help") draws inside its master's list, so a hit on it lists the master (R-06a-1).
   const hitsOf = q => {
     const all = Dunton.settings.search(q), masters = all.filter(r => r.hidden && r.group).map(r => Dunton.settings.row(`ai.${r.group}`));
     const hits = [...all.filter(r => !r.hidden), ...masters].filter((r, i, l) => r && l.indexOf(r) === i);
-    // One "Browser frame" row per search. When the base and one of its `of` rows both hit, the `of` row wins only if the
+    // One "Layout" row per search. When the base and one of its `of` rows both hit, the `of` row wins only if the
     // words named its scope, a word the base row lacks ("tabs for Studio"); "vertical tabs" stays the base row (R-ux2-I1-2).
     const textOf = r => [r.label, ...(r.need ?? []), ...(r.values ?? []).map(v => (typeof v === 'string' ? v : v.label))].join(' ').toLowerCase();
     const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
@@ -189,7 +189,7 @@
       const follow = () => {
         raw = Dunton.router.params(); p = raw; q = p.search ?? '';
         const asked = p.setting && Dunton.settings.row(p.setting);
-        if (asked?.of) p = { ...p, setting: asked.of, scope: asked.scope }; // a link to frame.space lands on "Browser frame" for this space (FS2)
+        if (asked?.of) p = { ...p, setting: asked.of, scope: asked.scope }; // a link to layout.space lands on "Layout" for this space (FS2)
         if (p.setting && p.scope && Dunton.settings.row(p.setting)?.scopes?.includes(p.scope)) scopes[p.setting] = p.scope;
         input().value = q; draw(); requestAnimationFrame(() => land() || input().focus());
       };
@@ -249,7 +249,7 @@
         if (menu) { // a row the kit draws as one menu button (FS1): its values as checked items
           const ex = Dunton.settings.explain(id, { scope: site || r0.of ? undefined : scope, site });
           ctx.openMenu(Dunton.settings.values(id).map(o => ({ label: o.label, role: 'menuitemradio', checked: o.value === ex.value, value: o.value, setting: id })), {
-            at: menu, label: r.label, // the base label, "Browser frame"
+            at: menu, label: r.label, // the base label, "Layout"
             // Picking the value this scope inherits still writes it here (it pins it), as clicking a checked radio does.
             onPick: it => { if (it.value !== ex.stored) requestAnimationFrame(() => choose(it.value)); }, // after the menu gives focus back
           });

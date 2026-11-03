@@ -1,4 +1,4 @@
-/* 02 Browser frame · C Frame chip (Fable). All four frames. Tokens only; scoped to the look. */
+/* 02 Browser chrome · C Frame chip (Fable). All four frames. Tokens only; scoped to the look. */
 /* The band: glass on the window frame line. */
 .dn-window[data-frame-look='frame-chip'] .fr-top { height: 40px; padding: 0 10px 0 12px; gap: 6px; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border-bottom: 1px solid var(--dn-glass-edge); }
 .dn-window[data-frame-look='frame-chip'][data-layout='strip'] .fr-tabs { background: var(--dn-glass-panel); }

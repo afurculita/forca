@@ -19,7 +19,7 @@
       const st = DuntonReach.staticReach(row, m);
       const recorded = ledger().reach?.[`${row.id}/${m.id}/${route.view}/${route.letter}`];
       const parts = { ...st.parts, ...(recorded?.parts ?? {}) };
-      const here = m.state === route.state && (m.frame === 'any' || !m.frame || m.frame === Dunton.settings.get('frame'));
+      const here = m.state === route.state && (m.frame === 'any' || !m.frame || m.frame === Dunton.settings.get('layout'));
       if (here && !st.firstFound) blocked++;
       const t = DuntonReach.total(parts, { inPlaceForbidden: !!(m.inPlaceForbidden || (row.inPlaceForbidden && m.expect?.value === true)) });
       return { id: row.id, moment: m.id, label: row.label, total: t, here, found: st.firstFound };

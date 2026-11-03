@@ -1,4 +1,4 @@
-// 02 Browser frame · A Quiet spine (Fable), ported as a frame look (core/API.md § 15). Round 1: 02-frame/a-quiet-spine.html.
+// 02 Browser chrome · A Quiet spine (Fable), ported as a frame look (core/API.md § 15). Round 1: 02-frame/a-quiet-spine.html.
 // Sidebar frame only. The column reads as three stacked facts: Profile (mark + name), the space name in the display face,
 // then back · forward · reload beside the address. Tabs below. The frame owns every control;
 // this look only re-orders the sidebar's own rows and sets type, ground and the active-tab wash.

@@ -7,7 +7,7 @@
 // - scope: where a change lands by default; scopes: where it may be set (browser › profile › space; project).
 // - resolve 'override': the nearest scope wins (space, then Profile, then browser). 'stricter' (AI): on only when the
 //   Profile allows it and the Project did not turn it off (ADR-0034 §3).
-// - of: an inventory row that is another row at a fixed scope (frame for this Profile / this space).
+// - of: an inventory row that is another row at a fixed scope (layout for this Profile / this space).
 // - moments: the moments of need this core owns (the frame). Variants add theirs in <file>.paths.js.
 // Values are strings or booleans. Labels are the person's words. Banned words: kit/vocabulary.json.
 (() => {
@@ -15,36 +15,36 @@
   const ONOFF = [{ value: true, label: 'On' }, { value: false, label: 'Off' }];
   const openSettings = q => [{ key: 'Control+Comma' }, { type: q }];
   const undo = [{ click: 'role=button[name="Undo"]' }];
-  // UX build 2 (P1, API.md § 5b): the frame block (layout, Only in this space, Profile colour) lives in Browser menu › Frame….
+  // UX build 2 (P1, API.md § 5b): the frame block (layout, Only in this space, Profile colour) lives in Browser menu › Layout….
   // In the Sidebar the Browser menu sits in the head, one Shift+Tab before the address (the site icon follows the field); in the strip layouts it is after it.
-  const FRAME_MENU = [{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Frame…"]' }];
+  const FRAME_MENU = [{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Layout…"]' }];
   const SIDEBAR_MENU = ['F6', 'Shift+Tab', 'Enter'];
 
   Dunton.settings.define([
-    { id: 'frame', owners: ['02-frame'], label: 'Browser frame', values: FRAME, scope: 'browser', scopes: ['browser', 'profile', 'space'], default: 'sidebar', unanswered: true, section: 'Appearance',
-      need: ['tabs too small', 'tabs on the side', 'vertical tabs', 'more room for the page', 'browser frame'], palette: 'Browser frame: Vertical tabs',
+    { id: 'layout', owners: ['02-frame'], label: 'Layout', values: FRAME, scope: 'browser', scopes: ['browser', 'profile', 'space'], default: 'sidebar', unanswered: true, section: 'Appearance',
+      need: ['tabs too small', 'tabs on the side', 'vertical tabs', 'more room for the page', 'layout', 'browser frame'], palette: 'Layout: Vertical tabs',
       moments: [
         { id: 'overflow', view: '02-frame', variant: 'core', state: 'overflow', frame: 'strip', primaryMoment: true, doing: 'My tabs shrank to icons; I cannot read them',
-          surface: 'frame', entry: 'Browser menu › Frame…', path: [...FRAME_MENU, { click: 'role=menuitemradio[name="Vertical tabs"]' }],
+          surface: 'frame', entry: 'Browser menu › Layout…', path: [...FRAME_MENU, { click: 'role=menuitemradio[name="Vertical tabs"]' }],
           keys: ['F6', { tabTo: 'role=button[name="Browser menu"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter'], expect: { value: 'vtabs', scope: 'browser' }, undo },
         { id: 'too-small', view: '02-frame', variant: 'core', state: 'overflow', frame: 'strip', doing: 'Tabs are too small to read',
           surface: 'frame', entry: 'one-time line at the end of the strip', path: [{ click: 'role=button[name="Put tabs on the side"]' }],
           keys: ['F6', 'F6', { tabTo: 'role=button[name="Put tabs on the side"]' }, 'Enter'], expect: { value: 'vtabs', scope: 'browser' }, undo },
       ],
       // Rows whose four labels pass 40 characters draw a menu button (kit settingRow, FS1): the Settings path is button, then item.
-      fallback: { path: [...openSettings('vertical tabs'), { click: 'role=button[name="Browser frame"]' }, { click: 'role=menuitemradio[name="Vertical tabs"]' }] } },
-    // `of` rows do not draw on the Settings page (FS2): a link to them lands on "Browser frame" with their scope chosen.
-    { id: 'frame.profile', owners: ['11-spaces'], of: 'frame', label: 'Browser frame for this Profile', scope: 'profile', section: 'Appearance',
-      need: ['Studio should use vertical tabs', 'frame for this Profile', 'tabs for Studio'], palette: 'Browser frame for this Profile',
-      fallback: { path: [...openSettings('frame for this Profile'), { click: 'role=button[name="Browser frame"]' }, { click: 'role=menuitemradio[name="Vertical tabs"]' }] } },
-    { id: 'frame.space', owners: ['11-spaces'], of: 'frame', label: 'Browser frame for this space', scope: 'space', section: 'Appearance',
-      need: ['plain tabs in this space', 'frame for this space', 'only in this space'], palette: 'Browser frame for this space',
+      fallback: { path: [...openSettings('vertical tabs'), { click: 'role=button[name="Layout"]' }, { click: 'role=menuitemradio[name="Vertical tabs"]' }] } },
+    // `of` rows do not draw on the Settings page (FS2): a link to them lands on "Layout" with their scope chosen.
+    { id: 'layout.profile', owners: ['11-spaces'], of: 'layout', label: 'Layout for this Profile', scope: 'profile', section: 'Appearance',
+      need: ['Studio should use vertical tabs', 'layout for this Profile', 'tabs for Studio'], palette: 'Layout for this Profile',
+      fallback: { path: [...openSettings('layout for this Profile'), { click: 'role=button[name="Layout"]' }, { click: 'role=menuitemradio[name="Vertical tabs"]' }] } },
+    { id: 'layout.space', owners: ['11-spaces'], of: 'layout', label: 'Layout for this space', scope: 'space', section: 'Appearance',
+      need: ['plain tabs in this space', 'layout for this space', 'only in this space'], palette: 'Layout for this space',
       moments: [
         { id: 'menu-space', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', doing: 'Plain tabs in KYC flow for screen-sharing',
-          surface: 'frame', entry: 'Browser menu › Frame…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Only in this space"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }],
+          surface: 'frame', entry: 'Browser menu › Layout…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Only in this space"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }],
           keys: [...SIDEBAR_MENU, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter'], expect: { value: 'strip', scope: 'space' }, undo },
       ],
-      fallback: { path: [...openSettings('frame for this space'), { click: 'role=button[name="Browser frame"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }] } },
+      fallback: { path: [...openSettings('layout for this space'), { click: 'role=button[name="Layout"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }] } },
     { id: 'newView', owners: ['03-home'], label: 'New tabs show', values: [{ value: 'tab', label: 'Home' }, { value: 'palette', label: 'The palette over my page' }], scope: 'browser', default: 'tab', unanswered: true, section: 'General',
       need: ['new tab', 'just type an address', 'palette over my page', 'new tabs show'], palette: 'New tabs show: the palette',
       fallback: { path: [...openSettings('new tab'), { click: 'role=radio[name="The palette over my page"]' }] } },
@@ -130,10 +130,10 @@
       need: ['why is my browser green', 'Profile colour', 'colour on the frame'], palette: 'Profile colour on the frame',
       moments: [
         { id: 'menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', primaryMoment: true, doing: 'Why is my browser tinted?',
-          surface: 'frame', entry: 'Browser menu › Frame…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
+          surface: 'frame', entry: 'Browser menu › Layout…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
           keys: [...SIDEBAR_MENU, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: false, scope: 'browser' }, undo },
         { id: 'menu-strip', view: '02-frame', variant: 'core', state: 'rest', frame: 'strip', doing: 'Why is my browser tinted?',
-          surface: 'frame', entry: 'Browser menu › Frame…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
+          surface: 'frame', entry: 'Browser menu › Layout…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
           keys: ['F6', { tabTo: 'role=button[name="Browser menu"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: false, scope: 'browser' }, undo },
       ],
       fallback: { path: [...openSettings('Profile colour'), { click: 'role=switch[name="Profile colour on the frame"]' }] } },

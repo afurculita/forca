@@ -39,12 +39,12 @@ Dunton.paths('43-isolation', 'a', {
     keys: [...idPage, { tabTo: 'role=button[name="Profile colour on the frame: turn off"]' }, 'Enter'],
     expect: { value: false, scope: 'profile' }, undo: idUndo,
   }],
-  'frame.profile': [{
+  'layout.profile': [{
     id: 'frame-row', state: 'scoped', frame: 'strip', primaryMoment: true,
     doing: 'Studio should use vertical tabs',
-    surface: 'page', entry: 'the Browser frame row of the Profile’s page',
-    path: [{ click: 'role=button[name="Browser frame for Studio: change"]' }, { click: 'role=menuitemradio[name="Vertical tabs for Studio"]' }],
-    keys: [...idPage, { tabTo: 'role=button[name="Browser frame for Studio: change"]' }, 'Enter', 'ArrowDown', 'Enter'],
+    surface: 'page', entry: 'the Layout row of the Profile’s page',
+    path: [{ click: 'role=button[name="Layout for Studio: change"]' }, { click: 'role=menuitemradio[name="Vertical tabs for Studio"]' }],
+    keys: [...idPage, { tabTo: 'role=button[name="Layout for Studio: change"]' }, 'Enter', 'ArrowDown', 'Enter'],
     expect: { value: 'vtabs', scope: 'profile' }, undo: idUndo,
   }],
 });

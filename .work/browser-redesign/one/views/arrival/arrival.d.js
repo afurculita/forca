@@ -236,7 +236,7 @@
   // ═════ 00 · First run and import ═════
   const S00 = [
     { id: 'shape', label: 'First paint · Answers offered', tabSet: 'empty' },
-    { id: 'frame', label: 'Frame offered', tabSet: 'empty' },
+    { id: 'frame', label: 'Layout offered', tabSet: 'empty' },
     { id: 'import', label: 'Import offered', tabSet: 'empty' },
     { id: 'declined', label: 'Declined or skipped · plain browsing', tabSet: 'empty' },
     { id: 'what', label: 'Data-type selection', tabSet: 'empty' },
@@ -249,7 +249,7 @@
   Dunton.view({
     id: '00-first-run', variant: 'd', name: 'One card', familiar: 'chrome', slot: 'overlay',
     states: S00, quietState: 'shape', taskState: 'results',
-    settings: ['ai.answers', 'frame'],
+    settings: ['ai.answers', 'layout'],
     keys: ['Escape'],
     mount(ctx) {
       const m = { step: 'shape', hidden: false, I: freshImport('personal'), place: ctx.aiTurnOnPlace('shape-question') };
@@ -265,8 +265,8 @@
             home: `1 of ${total} · ${esc(src)} · ${link('home-shape', 'Settings › Shape')}`, buttons: btn('skip', 'Skip', { aria: 'Skip setup questions' }) + btn('next-frame', 'Next', { primary: true }) });
         }
         if (s === 'frame') {
-          const cur = ctx.settings.get('frame'), src = ctx.settings.explain('frame', { scope: 'browser' }).source;
-          const opts = ctx.settings.values('frame').map(v => ({ id: v.value, cls: 'ar-pic', html: `<span class="ar-pic-img" data-heft="picture" aria-hidden="true">${FRAME_PICS[v.value] ?? ''}</span><span class="ar-opt-l">${esc(v.label)}</span>` }));
+          const cur = ctx.settings.get('layout'), src = ctx.settings.explain('layout', { scope: 'browser' }).source;
+          const opts = ctx.settings.values('layout').map(v => ({ id: v.value, cls: 'ar-pic', html: `<span class="ar-pic-img" data-heft="picture" aria-hidden="true">${FRAME_PICS[v.value] ?? ''}</span><span class="ar-opt-l">${esc(v.label)}</span>` }));
           const last = total === 2;
           return card({ key: 'q', title: 'Where should your tabs go?', body: radios('Where should your tabs go?', opts, cur),
             home: `2 of ${total} · ${esc(src)} · ${link('home-frame', 'Settings › Appearance')}`, buttons: btn('skip', 'Skip', { aria: 'Skip setup questions' }) + btn(last ? 'skip' : 'next-import', last ? 'Done' : 'Next', { primary: true, k: 'next-import' }) });
@@ -292,7 +292,7 @@
         const ch = e.target.closest('[data-system-choice]'); if (ch) return imp.sheetChoice(ch.dataset.systemChoice);
         const pick = e.target.closest('[data-pick]');
         if (pick) {
-          if (m.step === 'frame') { const v = pick.dataset.pick; if (v !== ctx.settings.get('frame')) ctx.settings.set('frame', v, { scope: 'browser', toast: `${ctx.settings.labelOf('frame', v)} for every Profile` }); return; }
+          if (m.step === 'frame') { const v = pick.dataset.pick; if (v !== ctx.settings.get('layout')) ctx.settings.set('layout', v, { scope: 'browser', toast: `${ctx.settings.labelOf('layout', v)} for every Profile` }); return; }
           if (m.step === 'shape') return applyShape(ctx, pick.dataset.pick);
           if (m.step === 'from') { m.I.src = +pick.dataset.pick; return m.draw(); }
         }
@@ -303,14 +303,14 @@
         if (act === 'skip' || act === 'decline' || act === 'close') { ctx.announce(act === 'close' ? 'Closed.' : 'Setup closed. Nothing more will be asked.'); return route('declined'); }
         if (act === 'choose') return route('what');
         if (act === 'home-shape') return ctx.openSettings({ setting: 'ai.answers' });
-        if (act === 'home-frame') return ctx.openSettings({ setting: 'frame' });
+        if (act === 'home-frame') return ctx.openSettings({ setting: 'layout' });
         if (act === 'run' && m.step === 'import') { m.I = freshImport('personal'); return imp.run(); }
         imp.click(act, b);
       }, { signal: ctx.signal });
       // Ignoring is a final answer: an unanswered question leaves when the person starts browsing.
       ctx.shell.address.on('keydown', e => { if (e.key === 'Enter' && QUESTIONS.has(m.step) && !m.hidden) { m.hidden = true; m.draw(); } });
       ctx.shell.page.onLink(() => { if (QUESTIONS.has(m.step) && !m.hidden) { m.hidden = true; m.draw(); } return false; });
-      for (const id of ['ai.answers', 'frame']) ctx.settings.on(id, () => m.draw());
+      for (const id of ['ai.answers', 'layout']) ctx.settings.on(id, () => m.draw());
       return {
         setState(s) {
           if (ctx.shell.spaces.current() !== 'personal-general') ctx.shell.spaces.activate('personal-general');

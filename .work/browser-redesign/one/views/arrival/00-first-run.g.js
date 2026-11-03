@@ -10,7 +10,7 @@
     { id: 'shape', label: 'Answers offered' },
     { id: 'import-offered', label: 'Import offered beside Answers' },
     { id: 'import-declined', label: 'Import declined permanently' },
-    { id: 'frame', label: 'Frame offered' },
+    { id: 'frame', label: 'Layout offered' },
     { id: 'difficult', label: 'Difficult · frame with forty tabs', tabSet: 'month3' },
     ...A.IMPORT_STATES,
   ];
@@ -23,7 +23,7 @@
   Dunton.view({
     id: ID, variant: 'g', name: 'One question, then browse', familiar: 'chrome',
     states: STATES, slot: 'page', quietState: 'first-paint', taskState: 'frame',
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['ai.answers', 'frame'],
+    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['ai.answers', 'layout'],
     keys: ['Escape'], shared: ['astra.arrival.js', 'astra.arrival.css'],
     mount(ctx) {
       let initialized = false, page = null, draft = 'off', preview = null;
@@ -49,22 +49,22 @@
           <legend class="sr-only">Should a model answer when you ask?</legend>
           <label><input type="radio" name="arrival-shape" value="off" data-focus="shape-off" data-setting="ai.answers" aria-label="Off" ${draft === 'off' ? 'checked' : ''}><span>Off<small>Nothing reads your pages and nothing replies.</small></span></label>
           <label><input type="radio" name="arrival-shape" value="answers" data-focus="shape-answers" data-setting="ai.answers" aria-label="Answers" ${draft === 'answers' ? 'checked' : ''}><span>Answers<small>Replies when asked. Nothing works on its own.</small></span></label>
-          </fieldset><div class="ag-actions"><button type="button" class="dk-btn dk-primary" data-arrival="choose-frame" data-setting="ai.answers" aria-label="Choose frame — ${draft === 'answers' ? 'turn on answers' : 'answers off'}">Choose frame</button>${A.button('keep-browsing', 'Keep browsing')}</div>
+          </fieldset><div class="ag-actions"><button type="button" class="dk-btn dk-primary" data-arrival="choose-frame" data-setting="ai.answers" aria-label="Choose layout — ${draft === 'answers' ? 'turn on answers' : 'answers off'}">Choose layout</button>${A.button('keep-browsing', 'Keep browsing')}</div>
           ${flag.importDeclined ? '' : `<div class="ag-actions ag-import-offer">${A.button('import', 'Import from another browser')}${A.button('decline-import', 'No thanks')}</div>`}`;
         ctx.root.querySelector('.ag-shape-place').append(place);
       }
       function frame() {
-        const ex = ctx.settings.explain('frame', { scope: 'browser' });
-        const options = ctx.settings.values('frame');
+        const ex = ctx.settings.explain('layout', { scope: 'browser' });
+        const options = ctx.settings.values('layout');
         const order = ['sidebar', 'vtabs', 'strip', 'onerow'];
         ctx.root.innerHTML = A.wrap(`<p class="ag-address">Browser default</p>${A.heading('Where should your tabs go?')}
-          <fieldset class="ag-frames" data-choice-set data-setting-row="frame"><legend class="sr-only">Browser frame</legend>
+          <fieldset class="ag-frames" data-choice-set data-setting-row="layout"><legend class="sr-only">Layout</legend>
           ${order.map(value => {
             const o = options.find(x => x.value === value);
             return `<label data-frame-choice="${value}"><span class="ag-frame-picture" data-heft="picture" aria-hidden="true"><svg viewBox="0 0 92 55"><rect x="1" y="1" width="90" height="53" rx="3"/>${drawings[value]}</svg></span>
-              <span><input type="radio" name="arrival-frame" value="${value}" data-focus="frame-${value}" data-setting="frame" aria-label="Browser frame: ${esc(o.label)}" ${ex.value === value ? 'checked' : ''}>${esc(o.label)}</span></label>`;
+              <span><input type="radio" name="arrival-frame" value="${value}" data-focus="frame-${value}" data-setting="layout" aria-label="Layout: ${esc(o.label)}" ${ex.value === value ? 'checked' : ''}>${esc(o.label)}</span></label>`;
           }).join('')}<p class="ag-meta">${esc(ex.text)}</p></fieldset>
-          <div class="ag-actions">${A.button('keep-browsing', 'Start browsing', true)}${A.button('keep-browsing', ex.stored === undefined ? 'Decide later' : 'Keep this frame')}</div>`, 'Browser frame');
+          <div class="ag-actions">${A.button('keep-browsing', 'Start browsing', true)}${A.button('keep-browsing', ex.stored === undefined ? 'Decide later' : 'Keep this layout')}</div>`, 'Layout');
       }
       function draw() {
         if (flow.active()) return flow.update();
@@ -82,7 +82,7 @@
           draft = defaultDraft(); go('shape'); focusHeading(); setTimeout(focusHeading, 0);
           ctx.announce(`Answers restored for ${profileName()}.`);
         } });
-        ctx.announce(`Answers ${draft === 'answers' ? 'on' : 'off'} for ${profileName()}. Choose a browser frame, or start browsing.`);
+        ctx.announce(`Answers ${draft === 'answers' ? 'on' : 'off'} for ${profileName()}. Choose a layout, or start browsing.`);
       }
       ctx.root.addEventListener('click', e => {
         const act = e.target.closest('[data-arrival]')?.dataset.arrival;
@@ -99,8 +99,8 @@
         if (e.target.name === 'arrival-shape') { draft = e.target.value; draw(); }
         if (e.target.name === 'arrival-frame') {
           preview = null; ctx.shell.previewFrame(null);
-          ctx.settings.set('frame', e.target.value, { scope: 'browser', toast: `Browser frame: ${ctx.settings.labelOf('frame', e.target.value)} · Browser default` });
-          ctx.announce(`Browser frame: ${ctx.settings.labelOf('frame', e.target.value)}. Browser default.`);
+          ctx.settings.set('layout', e.target.value, { scope: 'browser', toast: `Layout: ${ctx.settings.labelOf('layout', e.target.value)} · Browser default` });
+          ctx.announce(`Layout: ${ctx.settings.labelOf('layout', e.target.value)}. Browser default.`);
         }
       }, { signal: ctx.signal });
       ctx.root.addEventListener('pointerover', e => {
@@ -111,7 +111,7 @@
         const label = e.target.closest('[data-frame-choice]');
         if (label && !label.contains(e.relatedTarget)) { preview = null; ctx.shell.previewFrame(null); }
       }, { signal: ctx.signal });
-      for (const id of ['ai.answers', 'frame']) ctx.settings.on(id, () => { if (!preview) draw(); });
+      for (const id of ['ai.answers', 'layout']) ctx.settings.on(id, () => { if (!preview) draw(); });
       return {
         setState(state) {
           if (!initialized) {

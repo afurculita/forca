@@ -38,18 +38,18 @@
     ids.splice(i, 1); ids.splice(j, 0, sid); m.order[s.profile] = ids; return true;
   }
 
-  // Browser frame rows for a Profile or a space: the heading shows stored › inherited › effective honestly.
+  // Layout rows for a Profile or a space: the heading shows stored › inherited › effective honestly.
   function frameItems(ctx, rowId, who) {
     const ex = ctx.settings.explain(rowId);
-    const items = [{ heading: `Browser frame: ${ex.text}` }];
-    if (rowId === 'frame.profile') { const sp = ctx.settings.explain('frame.space'); if (sp.stored !== undefined) items.push({ heading: `${ctx.space.name} keeps its own: ${sp.text}` }); }
-    for (const o of ctx.settings.values('frame')) items.push({ label: o.label, role: 'menuitemradio', checked: ex.value === o.value, frame: o.value, setting: rowId, row: rowId, who });
-    if (ex.stored !== undefined) items.push({ label: rowId === 'frame.profile' ? 'Same as everywhere' : `Same as ${short(ctx.profile)}`, role: 'menuitemradio', checked: false, frameReset: true, row: rowId, setting: rowId });
+    const items = [{ heading: `Layout: ${ex.text}` }];
+    if (rowId === 'layout.profile') { const sp = ctx.settings.explain('layout.space'); if (sp.stored !== undefined) items.push({ heading: `${ctx.space.name} keeps its own: ${sp.text}` }); }
+    for (const o of ctx.settings.values('layout')) items.push({ label: o.label, role: 'menuitemradio', checked: ex.value === o.value, frame: o.value, setting: rowId, row: rowId, who });
+    if (ex.stored !== undefined) items.push({ label: rowId === 'layout.profile' ? 'Same as everywhere' : `Same as ${short(ctx.profile)}`, role: 'menuitemradio', checked: false, frameReset: true, row: rowId, setting: rowId });
     return items;
   }
   function pickFrame(ctx, it) {
-    if (it.frameReset) { ctx.settings.reset('frame', { scope: it.row === 'frame.profile' ? 'profile' : 'space' }); ctx.toast(`${it.row === 'frame.profile' ? short(ctx.profile) : ctx.space.name} follows the shared frame again`); return true; }
-    if (it.row) { ctx.settings.set(it.row, it.frame, { toast: `${ctx.settings.labelOf('frame', it.frame)} ${it.row === 'frame.profile' ? 'for ' + short(ctx.profile) : 'in ' + ctx.space.name}` }); return true; }
+    if (it.frameReset) { ctx.settings.reset('layout', { scope: it.row === 'layout.profile' ? 'profile' : 'space' }); ctx.toast(`${it.row === 'layout.profile' ? short(ctx.profile) : ctx.space.name} follows the shared frame again`); return true; }
+    if (it.row) { ctx.settings.set(it.row, it.frame, { toast: `${ctx.settings.labelOf('layout', it.frame)} ${it.row === 'layout.profile' ? 'for ' + short(ctx.profile) : 'in ' + ctx.space.name}` }); return true; }
     return false;
   }
 
@@ -60,7 +60,7 @@
       { label: `Sign-ins · ${h.signIns.length}`, act: 'signins' },
       p.managed ? { heading: 'Extensions locked · Halden Bank IT' } : { label: `Extensions · ${h.extensions.length}`, act: 'ext' },
       { label: `New space in ${short(p)}`, act: 'new' }, 'separator',
-      ...frameItems(ctx, 'frame.profile', pid), 'separator',
+      ...frameItems(ctx, 'layout.profile', pid), 'separator',
       p.managed ? { heading: 'Managed by Halden Bank IT · cannot be removed here' } : { label: 'Remove Profile…', act: 'remove' }];
     return openMenu(ctx, items, { at, label: p.name, onPick(it) {
       if (pickFrame(ctx, it)) return;
@@ -83,7 +83,7 @@
       { label: 'Rename', act: 'rename', shortcut: 'R' },
       { label: s.project ? 'Change Project…' : 'Link to a Project…', act: 'link' }, // UX build 4: Projects are never hidden, so a space's own Project is always named
       { label: here ? 'Move a tab out…' : 'Move a tab out… (open the space first)', act: 'move' }, 'separator'];
-    if (here) items.push(...frameItems(ctx, 'frame.space', sid), 'separator'); else items.push({ heading: 'Browser frame: set from inside the space' });
+    if (here) items.push(...frameItems(ctx, 'layout.space', sid), 'separator'); else items.push({ heading: 'Layout: set from inside the space' });
     // AI for this one space, from here, without switching to it first (R-ux6-S2-5, opus-control 3.7). Only while an AI
     // master is on: with AI off everywhere there is nothing to allow.
     const where = { space: sid, profile: s.profile, project: s.project ?? null };

@@ -10,8 +10,8 @@
   const STATES = [
     { id: 'quiet', label: 'Browsing · the frame names the Profile' },
     { id: 'list', label: 'Spaces list · all six' },
-    { id: 'space-actions', label: 'Space actions · Browser frame for this space' },
-    { id: 'frame-profile', label: 'Profile actions · Browser frame for Studio' },
+    { id: 'space-actions', label: 'Space actions · Layout for this space' },
+    { id: 'frame-profile', label: 'Profile actions · Layout for Studio' },
     { id: 'profile-actions', label: 'Profile actions · Halden locks' },
     { id: 'create', label: 'New space (typed “new”)' },
     { id: 'move-view', label: 'Move a View · sign-in hints' },
@@ -27,7 +27,7 @@
   Dunton.view({
     id: '11-spaces', variant: 'f', name: 'Rail', familiar: 'new', slot: 'overlay',
     states: STATES, quietState: 'quiet', taskState: 'list',
-    settings: ['frame.profile', 'frame.space'],
+    settings: ['layout.profile', 'layout.space'],
     summonKeys: ['Shift+Meta+M'], summonState: 'list',
     keys: ['Escape', 'Shift+Meta+M'],
     mount(ctx) {
@@ -156,11 +156,11 @@
           const p = P(key.slice(3)), isCur = p.id === ctx.profile.id, items = [{ heading: `${p.name} · Profile` }];
           items.push({ label: `New space in ${short(p)}`, act: 'new', pid: p.id });
           if (isCur) {
-            const ex = ctx.settings.explain('frame.profile');
-            items.push({ heading: `Browser frame for ${short(p)}: ${ex.text}` },
-              { label: 'Same as everywhere', role: 'menuitemradio', checked: ex.stored === undefined, act: 'pf-reset', setting: 'frame.profile' },
-              ...ctx.settings.values('frame.profile').map(o => ({ label: o.label, role: 'menuitemradio', checked: ex.stored === o.value, act: 'pf-frame', value: o.value, setting: 'frame.profile' })));
-          } else items.push({ heading: 'Open one of its spaces to choose its Browser frame' });
+            const ex = ctx.settings.explain('layout.profile');
+            items.push({ heading: `Layout for ${short(p)}: ${ex.text}` },
+              { label: 'Same as everywhere', role: 'menuitemradio', checked: ex.stored === undefined, act: 'pf-reset', setting: 'layout.profile' },
+              ...ctx.settings.values('layout.profile').map(o => ({ label: o.label, role: 'menuitemradio', checked: ex.stored === o.value, act: 'pf-frame', value: o.value, setting: 'layout.profile' })));
+          } else items.push({ heading: 'Open one of its spaces to choose its layout' });
           items.push('separator', { label: `Sign-ins · ${p.signIns.length}`, act: 'signins' },
             p.managed ? { label: 'Extensions are locked by Halden Bank IT', act: 'locked' } : { label: `Extensions · ${p.extensions.length}`, act: 'extensions' },
             { label: 'Add a Profile…', act: 'add' },
@@ -172,10 +172,10 @@
         if (!isHere && tabsOf(here()).length > 1) items.push({ label: `Move “${tabsOf(here())[1].title}” here`, act: 'move-here' });
         items.push({ label: s.project ? 'Change Project…' : 'Link to a Project…', act: 'link' });
         if (isHere) {
-          const ex = ctx.settings.explain('frame.space');
-          items.push({ heading: `Browser frame for this space: ${ex.text}` },
-            { label: `Same as ${short(ctx.profile)}`, role: 'menuitemradio', checked: ex.stored === undefined, act: 'frame-reset', setting: 'frame.space' },
-            ...ctx.settings.values('frame.space').map(o => ({ label: o.label, role: 'menuitemradio', checked: ex.stored === o.value, act: 'frame', value: o.value, setting: 'frame.space' })));
+          const ex = ctx.settings.explain('layout.space');
+          items.push({ heading: `Layout for this space: ${ex.text}` },
+            { label: `Same as ${short(ctx.profile)}`, role: 'menuitemradio', checked: ex.stored === undefined, act: 'frame-reset', setting: 'layout.space' },
+            ...ctx.settings.values('layout.space').map(o => ({ label: o.label, role: 'menuitemradio', checked: ex.stored === o.value, act: 'frame', value: o.value, setting: 'layout.space' })));
         }
         items.push('separator', { label: 'Retire space…', act: 'retire' });
         return { items, label: `Actions for ${s.name}` };
@@ -187,10 +187,10 @@
       }
       function pick(key, it) {
         const s = key.startsWith('pf:') ? null : S(key), p = key.startsWith('pf:') ? P(key.slice(3)) : null;
-        if (it.act === 'pf-frame') return ctx.settings.set('frame.profile', it.value, { toast: `${it.label} for ${short(p)}` });
-        if (it.act === 'pf-reset') return ctx.settings.reset('frame.profile', { toast: `${short(p)} uses the frame set for everywhere` });
-        if (it.act === 'frame') return ctx.settings.set('frame.space', it.value, { toast: `${it.label} in ${s.name} only` });
-        if (it.act === 'frame-reset') return ctx.settings.reset('frame.space', { toast: `${s.name} uses ${short(ctx.profile)}’s frame` });
+        if (it.act === 'pf-frame') return ctx.settings.set('layout.profile', it.value, { toast: `${it.label} for ${short(p)}` });
+        if (it.act === 'pf-reset') return ctx.settings.reset('layout.profile', { toast: `${short(p)} uses the frame set for everywhere` });
+        if (it.act === 'frame') return ctx.settings.set('layout.space', it.value, { toast: `${it.label} in ${s.name} only` });
+        if (it.act === 'frame-reset') return ctx.settings.reset('layout.space', { toast: `${s.name} uses ${short(ctx.profile)}’s frame` });
         if (it.act === 'new') return startCreate(it.pid);
         if (it.act === 'signins') return ctx.openSettings({ search: 'sign-ins' });
         if (it.act === 'extensions') return ctx.go('05-extensions', {});
@@ -300,7 +300,7 @@
         if (k === 'ArrowRight' && atEnd && m.sel && !m.move) { e.preventDefault(); e.stopPropagation(); return openActions(m.sel); }
         if (k === 'Enter' && e.target.matches('.rl-q-input')) { e.preventDefault(); return activate(m.sel); }
       }, { signal: ctx.signal });
-      for (const id of ['frame.profile', 'frame.space']) ctx.settings.on(id, () => draw());
+      for (const id of ['layout.profile', 'layout.space']) ctx.settings.on(id, () => draw());
 
       const enter = s => {
         Object.assign(m, { open: s !== 'quiet', q: '', sel: here(), mode: null, target: null, create: null, move: null, confirm: null, broken: null, one: false });

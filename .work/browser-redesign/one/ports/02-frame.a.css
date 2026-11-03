@@ -1,4 +1,4 @@
-/* 02 Browser frame · A Quiet spine (Fable). Sidebar frame. Tokens only; scoped to the look. */
+/* 02 Browser chrome · A Quiet spine (Fable). Sidebar frame. Tokens only; scoped to the look. */
 .dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] { --fr-chrome: var(--card); }
 .dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .fr-side { gap: 2px; padding: 10px 10px 8px; border-right: 1px solid var(--border);
   background-image: repeating-linear-gradient(0deg, var(--dn-contour-ink) 0 1px, transparent 1px 48px); }

@@ -61,7 +61,7 @@
     s.setContext({ space: sp, profile: space.profile, project: space.project ?? null });
     const val = (id, v) => (v === undefined || s.values(id).some(o => o.value === v) ? v : (Dunton.notice(`Dropped ${id}=${v}`), undefined));
     const want = (id, scope, v) => { v = val(id, v); if (s.raw(id, scope) !== v) s.set(id, v, { scope, silent: true }); };
-    want('frame', 'browser', p.frame); want('frame', 'profile', p.frameProfile); want('frame', 'space', p.frameSpace);
+    want('layout', 'browser', p.frame); want('layout', 'profile', p.frameProfile); want('layout', 'space', p.frameSpace);
     want('newView', 'browser', p.newTabs === 'home' ? 'tab' : p.newTabs === 'palette' ? 'palette' : undefined);
     // A grant holds what the Run may do. A link (the review panel's switch) sets it; a person's own pick survives their moves.
     if (!movedByPerson) Frame.setRunAccess(p.runAccess ?? Dunton.RUN_ACCESS_DEFAULT);
@@ -74,7 +74,7 @@
   // A setting the person changed in the prototype that is also an axis goes back into the link.
   function axesFromSettings(p) {
     const s = Dunton.settings, out = { ...p };
-    out.frame = s.raw('frame', 'browser'); out.frameProfile = s.raw('frame', 'profile'); out.frameSpace = s.raw('frame', 'space');
+    out.frame = s.raw('layout', 'browser'); out.frameProfile = s.raw('layout', 'profile'); out.frameSpace = s.raw('layout', 'space');
     const nv = s.raw('newView', 'browser'); out.newTabs = nv === 'tab' ? 'home' : nv;
     // An AI master turned off for All Profiles (founder, 2026-10-31) is off in the link too, so a reload keeps it off here.
     const master = id => (s.raw(id, 'browser') === false ? false : s.raw(id, 'profile'));
@@ -151,7 +151,7 @@
   // Keep the link true when the person changes an axis-backed setting inside the prototype.
   Dunton.bus.on('setting', e => {
     if (applying || e.silent) return;
-    if (!['frame', 'newView', 'ai.answers', 'ai.acts', 'text.size', 'profile.colour'].includes(e.id)) return;
+    if (!['layout', 'newView', 'ai.answers', 'ai.acts', 'text.size', 'profile.colour'].includes(e.id)) return;
     const r = parse(); history.replaceState(null, '', build(r.view, r.letter, axesFromSettings(r.p)));
     Dunton.bus.emit('route', cur);
   });

@@ -77,9 +77,9 @@
     card.insertAdjacentHTML('beforeend', `<p class="ar-foot">${buttons({ primary: { label: 'Done', act: 'done' } })}</p>`);
   }
   function renderFrame(ctx) {
-    const now = ctx.settings.get('frame');
+    const now = ctx.settings.get('layout');
     ctx.root.innerHTML = `<div class="dn-page"><div class="dn-page-body ar-card">${pageHead('<h1 id="ar-q" tabindex="-1">Where should tabs go?</h1>')}
-      <div role="radiogroup" class="ar-options ar-three" aria-labelledby="ar-q" data-choice-set data-setting="frame">${ctx.settings.values('frame').filter(o => FRAME_SENTENCE[o.value]).map(o => radio({ ...o, what: FRAME_SENTENCE[o.value], pic: framePic(o.value) }, o.value === now)).join('')}</div>
+      <div role="radiogroup" class="ar-options ar-three" aria-labelledby="ar-q" data-choice-set data-setting="layout">${ctx.settings.values('layout').filter(o => FRAME_SENTENCE[o.value]).map(o => radio({ ...o, what: FRAME_SENTENCE[o.value], pic: framePic(o.value) }, o.value === now)).join('')}</div>
       <p class="ar-foot">${K.import.sources.length ? `<button type="button" class="dk-btn dk-quiet" data-act="import">Bring over bookmarks and history from ${esc(K.import.sources[0].name)}</button>` : ''}${buttons({ primary: { label: 'Next', act: 'done' } })}</p></div></div>`;
   }
   function pickAnswers(ctx, value) {
@@ -91,13 +91,13 @@
   Dunton.view({
     id: '00-first-run', variant: 'a', name: 'Already set', familiar: 'new', slot: 'page',
     states: [
-      { id: 'frame', label: 'First paint · Frame offered, import offered', tabSet: 'one' },
+      { id: 'frame', label: 'First paint · Layout offered, import offered', tabSet: 'one' },
       { id: 'answers', label: 'Answers offered', tabSet: 'one' },
       { id: 'import', label: 'Import · data types (from the first-run line)', tabSet: 'one' },
       { id: 'declined', label: 'Ignored · just browsing (never asked again)', tabSet: 'one' },
     ],
     quietState: 'frame', taskState: 'answers',
-    settings: ['ai.answers', 'frame'],
+    settings: ['ai.answers', 'layout'],
     keys: ['Enter'],
     mount(ctx) {
       const imp = importModel(ctx, { firstRun: true });
@@ -113,7 +113,7 @@
         const b = e.target.closest('[role="radio"], [data-act]'); if (!b) return;
         if (b.getAttribute('role') === 'radio') {
           const g = b.closest('[role="radiogroup"]').dataset.setting;
-          if (g === 'frame') { ctx.settings.set('frame', b.dataset.value, { scope: 'browser', toast: `${ctx.settings.labelOf('frame', b.dataset.value)} everywhere` }); ctx.announce(`${ctx.settings.labelOf('frame', b.dataset.value)}, now`); }
+          if (g === 'layout') { ctx.settings.set('layout', b.dataset.value, { scope: 'browser', toast: `${ctx.settings.labelOf('layout', b.dataset.value)} everywhere` }); ctx.announce(`${ctx.settings.labelOf('layout', b.dataset.value)}, now`); }
           else pickAnswers(ctx, b.dataset.value);
           return;
         }
@@ -122,7 +122,7 @@
         if (act === 'import') return ctx.go('00-first-run', { state: 'import' });
         if (importAct(ctx, imp, b)) return;
       }, { signal: ctx.signal });
-      for (const id of ['ai.answers', 'frame']) ctx.settings.on(id, () => { if (ctx.state !== 'import') draw(); });
+      for (const id of ['ai.answers', 'layout']) ctx.settings.on(id, () => { if (ctx.state !== 'import') draw(); });
       return {
         setState(s) {
           // A first run has no Project yet: it happens in a plain space, so the frame shows no Project title (UX build 4).

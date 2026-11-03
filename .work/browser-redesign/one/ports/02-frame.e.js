@@ -1,4 +1,4 @@
-// 02 Browser frame · E Profile frame (Opus), ported as a frame look. Round 1: 02-frame/e-profile-frame.html.
+// 02 Browser chrome · E Profile frame (Opus), ported as a frame look. Round 1: 02-frame/e-profile-frame.html.
 // Synthesis §4 (02-E), the actions in this look: tint matte 4 px around the page; plate = mark + Profile + space
 // (the account on hover, from the core plate); health as icons unless something is wrong (F's rule), in a space with a
 // Project; a lease shown once: the matte turns to hatching and the frame's lease band keeps the one Revoke.
