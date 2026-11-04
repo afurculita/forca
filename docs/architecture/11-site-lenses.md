@@ -25,7 +25,8 @@ presentation adapter for one supported document.
 | State | Scope | Rule |
 | --- | --- | --- |
 | Lens session and `LensPageProjection` | temporary View / document epoch | Untrusted, host-local, discarded on close or navigation. |
-| Reader density, theme, and default-use settings | Profile-local preference | Inspectable and resettable; never portable Project state. |
+| Reader density, theme, and default-use settings | Host-local preference per Profile, space or site; most specific wins | Inspectable and resettable; never portable Project state. ADR-0016 amendment 2026-11-04. |
+| Kept page arrangement (a model's map of a site's page parts) | Host-local, per site, only by explicit choice | Non-executable data; later visits send nothing to a model. |
 | Captured page, note, clip, or bookmark | Project Resource / Artifact | Created only by an explicit user action with provenance. |
 | AI answer, summary, timeline, or verification | Run output | Uses selected captured Resources, a Run Grant, citations, and review. |
 
@@ -166,6 +167,11 @@ lease. A Lens cannot use visual adaptation to bypass those decisions.
 5. **X Conversation Lens** — later, public read-only routes first and only
    after sensitive-surface, reliability, and legal/product review. DMs,
    composer, drafts, account/admin, and settings routes remain excluded.
+
+Amended 2026-11-04 ([ADR-0016](../decisions/ADR-0016-site-lenses.md)): the
+first release pairs the foundation and the article layout with "Arrange this
+page", a model-made map of any other page. The named site layouts above follow
+where those maps are weak or a site is visited often.
 
 ## Relationship to Runs and Forgehouse
 

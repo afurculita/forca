@@ -66,5 +66,5 @@ rule that prevents a sync from quietly forking a person's work.
 ## 5. Import volume
 
 Every imported Thread is tab-capable; import **never opens every historic
-conversation as a tab**. The Project rail and library are the browsing surface;
+conversation as a tab**. The Project rail and the Library panel are the browsing surface;
 tabs are the working surface.

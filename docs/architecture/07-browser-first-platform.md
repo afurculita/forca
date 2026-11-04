@@ -181,7 +181,7 @@ component and calls the same Project Runtime.
 That embedded UI is the browser's native continuation of every shared Project
 workflow proved in the extension—not a reduced browser-only Project layer.
 Project Home, re-entry, explicit capture, Working Set restore, Project
-Knowledge Library, knowledge-aware command intent, workbench, health/recovery, activity, and the later scoped Ask Dunton / Run
+Knowledge, knowledge-aware command intent, workbench, health/recovery, activity, and the later scoped Ask Dunton / Run
 review flow each have a native Browser presentation. The browser need not
 reproduce Chrome's Side Panel or injected HUD: it may use a native sidebar,
 invoked workbench, Project View, or review surface. It must preserve the same

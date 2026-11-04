@@ -25,7 +25,7 @@ resolver-selected identity destination is never silent
 
 The Browser also natively carries every shared Project workflow the extension
 has shipped. Project Home, explicit capture, re-entry, Working Set restore,
-the Project Knowledge Library, the central Project workbench, Project
+the Project Knowledge, the central Project workbench, Project
 health/activity, portable export/destination recovery, later scoped Knowledge Domains, and the later scoped Run workspace are not optional browser
 add-ons. They use the same Runtime/Run meaning while native browser surfaces
 replace the Chrome Side Panel and injected HUD.
@@ -91,7 +91,7 @@ lifecycle.
 - **Thread** — a durable `conversation` Resource. When open, it occupies an
   ordinary browser tab/View; provider Project and Profile remain separate
   identities.
-- **Project Knowledge** — a Project-scoped library over sources, Memory,
+- **Project Knowledge** — a Project-scoped search and review surface over sources, Memory,
   Decisions, outputs, and proposals. It is derived from Project records, not a
   global AI memory or a second data store.
 - **Knowledge-aware command box** — an explicit Browser command mode that

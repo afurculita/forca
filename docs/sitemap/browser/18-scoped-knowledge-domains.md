@@ -11,7 +11,7 @@ traces-to: product/13; architecture/12; ADR-0019; product/12
 ## Purpose
 
 Make Organization, Team, and Project knowledge available from one native
-Knowledge Library while keeping ownership, entitlement, and context selection
+Knowledge surface while keeping ownership, entitlement, and context selection
 unmistakable. A Project can search permitted **Organization X** and **Team Y**
 knowledge beside its own records, then deliberately pin or select a particular
 version. This is not a global memory surface, a shortcut around a Run Grant,

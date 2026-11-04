@@ -23,7 +23,7 @@ file until the person explicitly attaches it.
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | A download starts or completes; the person opens one Profile's downloads surface; a Run downloads under a lease. |
+| Trigger | A download starts or completes; the person opens one Profile's downloads surface, directly or through **Search Downloads** in Library; a Run downloads under a lease. |
 | Visible content | Each download's file name, origin, size, status, Profile, and local source-space/Project attribution when known. A Run-initiated download names its Run and bounded lease. |
 | Allowed actions | Open; reveal in file manager; retry; cancel; attach to a Project as a Resource explicitly; delete; after successful attachment, optionally **Open in capture space** when a local hint remains available. |
 | Identity and route | Downloads are Profile-scoped storage. Space attribution does not partition them. A download initiated under a lease is attributed to its Run and Profile; it is never silently attached or routed into a Project. |
@@ -37,7 +37,12 @@ file until the person explicitly attaches it.
 - **In progress** — visible, cancellable, and a close safeguard for any Glance
   it belongs to ([33](33-glance-close-safeguards.md)).
 - **Complete, unattached** — the default. A downloaded file is not Project
-  data, and its local source space does not change that.
+  data, and its local source space does not change that. It also stays out of
+  Library ([62](62-profile-library-and-bookmarks.md)): a download joins
+  Library only when the person keeps it or attaches it.
+- **Search from Library** — Library always shows a **Search Downloads** line
+  beside its results. Choosing it opens this surface with the Library query
+  already filled in. This page stays the one place that lists every download.
 - **Profile-scoped list** — downloads never aggregate across Profiles. Multiple
   spaces on one Profile share the same list and download policy; a local space
   label explains origin but does not form a separate list or storage partition.
@@ -145,6 +150,7 @@ See [_challenges.md](_challenges.md).
 - [20 — RoutePlan resolution](20-routeplan-resolution.md)
 - [43 — Per-Profile isolation](43-per-profile-isolation.md)
 - [60 — Project-aware history](60-project-aware-history.md)
+- [62 — Profile Library and bookmarks](62-profile-library-and-bookmarks.md)
 - [53 — Brokered browser actions](53-brokered-browser-actions.md)
 - [Local runtime](../../architecture/03-local-runtime.md)
 - [ADR-0012](../../decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md)

@@ -34,7 +34,7 @@ Three signs of the shift, visible now:
 | Entertainment, feeds | shrinking on desktop | keeps shrinking |
 | **Agent supervision** (review what ran, approve, redirect) | ≈ 0 | new bucket; plausibly 10–20 % of knowledge-work browser time |
 
-## The eight shifts
+## The nine shifts
 
 ### W-01 — Retrieval is delegated
 
@@ -182,6 +182,38 @@ portability stops being a felt need, and local-first tooling stays a niche.
 **For Dunton.** The Open Project Vault and DPPS are the soul's most concrete
 expression: the record belongs to the person, in open formats, across
 providers.
+
+### W-09 — Tools wait; the screen rests
+
+*Added 2026-11-03 (founder: "progressive discovery and enhancement should be a
+golden rule").*
+
+**Claim.** As the browser gains agents, lenses and Projects, its calmest state
+must be its normal state. A tool a person turned on waits out of sight until
+the page, the selection, the Project or the person's own habit calls for it.
+How many tools exist and how heavy the screen is at rest stop being the same
+number.
+
+**Why we believe it.** People leave browsers over clutter and pushed AI. The
+browsers people call calm hide more than they show and are not poorer for it.
+A person's work changes within a day: the tools for research at noon need not
+sit on the screen while they read at night. Control over what appears will
+matter more than the count of tools available.
+
+**Falsified if.** People with every tool on cannot find the tool they need at
+the moment they need it without help, so a tool that is on but hidden gets used
+less than the same tool shown at rest; or people choose permanently visible
+controls because contextual reveal makes their work slower; or experienced
+people find an adaptive browser more distracting than a stable, fuller one.
+
+**For Dunton.** No interface levels and no global presets. A space is a plain
+browser until it remembers; "Set up this space…" says what exists in that space
+and starts from a kit (Browse, Research, Build, Banking) in one click; the frame
+at rest is the same in every space. A tool that is
+on appears in a slot that already exists when a known fact calls for it, or in
+one of two fixed slots when the person's own use earned it. The person can
+always see why and undo it. Identity, consent and safety stay visible.
+See [ADR-0034](../decisions/ADR-0034-browser-shape.md).
 
 ## The bet
 

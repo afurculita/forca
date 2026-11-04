@@ -18,7 +18,7 @@ surfaces rather than an injected HUD or Chrome Side Panel.
 | --- | ---: | ---: |
 | Project metadata and portable storage | Full | Full |
 | Local roots through Runtime | Full | Full |
-| Project Memory, graph, and Knowledge Library | Shared source-backed records, Project Home/side panel/HUD intake and review | Same records, native Project rail/workbench/library and Browser search; no ambient page or provider context |
+| Project Memory, graph, and Knowledge | Shared source-backed records, Project Home/side panel/HUD intake and review | Same records, native Project rail/workbench and Browser search; no ambient page or provider context |
 | Knowledge-aware command intent | Later shared Project input for local find, typed change preparation, and scoped Ask handoff; never an extension-owned omnibox | Native Browser command-box mode with the same Project/scope/receipt rules; model-backed exchange becomes a Thread plus bounded Run |
 | Later Organization/Team Knowledge Domains | Typed Project Knowledge Link, labelled shared reference search, exact-version pin/selection, and reviewed publication initiation; no extension-owned sync or identity inference | Same shared domain/read/review contract in native Library/workbench, with richer central publication/recovery presentation; no ambient model context or Profile shortcut |
 | Later export and destinations | Runtime-owned portable export, destination-plan handoff, receipt/health, and reviewable import/drift recovery; no extension-owned cloud sync | Same Runtime semantics in a richer native scope/mapping/diff/recovery surface; no provider/account or browser-identity shortcut |

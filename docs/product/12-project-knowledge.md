@@ -10,7 +10,7 @@ delivery_status: specified
 
 Every Project needs a place where the person can quickly answer: *What do we
 know? Why do we believe it? What needs review?* **Project Knowledge** is that
-place. It is a Project-scoped library and search surface, not a second
+place. It is a Project-scoped search and review surface, not a second
 database, an ambient model memory, or a global collection across the person's
 accounts and browsing.
 
@@ -107,7 +107,7 @@ normalization, relation and duplicate candidates—without making an unreviewed
 semantic claim accepted. A model or recurring automation cannot make itself a
 knowledge-writing authority.
 
-## The Knowledge Library
+## Searching Knowledge
 
 Project Knowledge is always reachable from Project Home, the side panel, and
 the Browser's native workbench. Its primary views are deliberately simple:
@@ -188,12 +188,12 @@ build a cross-Project profile.
   selected Project Knowledge through a visible scope/mapping/fidelity review.
   A document destination receives a projection and receipt; inbound edits are
   provenance-bearing import proposals, not silently accepted Memory or a
-  replacement Knowledge Library.
+  replacement Knowledge.
 
 ## Delivery order
 
 1. Make existing explicit capture and notes discoverable from a Project
-   Knowledge Library; build local searchable indexes and reliable receipts.
+   Knowledge; build local searchable indexes and reliable receipts.
 2. Add source-backed Memory proposals and a compact Review inbox.
 3. Let reviewed Runs return Knowledge Change Sets and selected Project
    Knowledge enter their Run Grant flow.

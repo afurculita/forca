@@ -133,7 +133,7 @@ After the trusted Chrome loop is useful, move the development Runtime into
 consumer-grade Dunton Desktop onboarding and visible pairing/health state.
 
 - Root attachment, containment, revisions, hashes, local search/previews,
-  Project Knowledge Library/intake, Project-aware downloads, keychain
+  Project Knowledge/intake, Project-aware downloads, keychain
   references, and rebuildable caches.
 - Establish the first limited Open Project Vault slice only after those root
   boundaries are trusted: declared managed Markdown/file Resources, local

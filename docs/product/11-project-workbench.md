@@ -96,9 +96,9 @@ does not decide geometry, ordering, icons, or delivery sequence.
 
 ### Knowledge remains one destination
 
-**Knowledge** is the one Project-scoped library for sources, accepted Memory,
+**Knowledge** is the Project-scoped place for searching and reviewing sources, accepted Memory,
 Decisions, durable guidance, Tasks, cited outputs, and items awaiting review.
-**Remembered** is a view within that library for accepted Memories, Decisions,
+**Remembered** is a view within Knowledge for accepted Memories, Decisions,
 and durable Project guidance. A Memory is a concise, source-backed statement;
 it is not a competing Memory destination or a global store.
 

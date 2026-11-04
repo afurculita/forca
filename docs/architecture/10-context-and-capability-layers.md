@@ -234,7 +234,7 @@ where required.
 
 1. Typed Artifacts for Project Briefs, Reports, and Decks; selected-source
    draft/review/save flows, with no broad connections.
-2. Project Knowledge Library: source-backed Project Memory, explicit low-friction
+2. Project Knowledge: source-backed Project Memory, explicit low-friction
    intake, local indexes, and authority-free Quick actions.
 3. Read-only Connections with explicit Project Bindings and per-Run Grants.
 4. Declarative Skills for common outcomes.

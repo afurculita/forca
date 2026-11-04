@@ -12,13 +12,13 @@ traces-to: product/12; architecture/10; ADR-0018; product/11
 ## Purpose
 
 Make a Project's useful memory and evidence easy to find, keep, and review in
-the native Browser. **Project Knowledge** is a Project-scoped library and
-search surface over existing Resources, accepted/proposed Memory, Decisions,
+the native Browser. **Project Knowledge** is how a person understands one
+Project: a Project-scoped search and review surface over existing Resources, accepted/proposed Memory, Decisions,
 Tasks, Artifacts, cited Run output, and Relationships. It is not a global AI
 memory, a second Project store, a Profile preference, or a claim that every
 open tab is already context.
 
-Later, this same Library can make permitted Organization/Team publication
+Later, this same surface can make permitted Organization/Team publication
 versions discoverable through clearly labelled Knowledge Links. Those
 shared-domain references remain separate from Project-owned Knowledge; page 18
 owns their entitlement, publication, and withdrawal contract.
@@ -54,9 +54,9 @@ list of collected tabs.
   Outputs, and Review items while keeping type, provenance, status, and
   freshness visible. A local search may rank candidates but does not send the
   query or records to a model by opening the surface.
-- **Command handoff** — a local command query can open this Library with its
+- **Command handoff** — a local command query can open Knowledge with its
   Project/scope/query intact. A command change draft shows the same source,
-  target, revision, and review facts as an inline Library edit; an **Ask**
+  target, revision, and review facts as an inline Knowledge edit; an **Ask**
   handoff moves only explicitly selected records to the Run/Thread path.
 - **Keep source / selection / note** — says precisely whether the operation
   captures a Resource, saves a note Resource, or creates a proposed finding.
@@ -80,7 +80,7 @@ list of collected tabs.
   Connection without its normal Grant.
 - **Use in a Run** — selected Knowledge entries become an exact candidate
   context list. The next screen names those Resource/Memory ids, executor,
-  egress, and budget before a Run Grant; nothing in the Library creates model
+  egress, and budget before a Run Grant; nothing in Knowledge creates model
   access or injects context into a provider Thread.
 - **Later shared-domain handoff** — Organization/Team results are available
   only through a policy-checked Knowledge Link and show owner/version/source
@@ -132,13 +132,13 @@ return a bounded Run/result rather than becoming background authority.
   reconciliation review.
 - A knowledge-aware command is a View-local interaction route, not a generic
   knowledge write. It uses the same Runtime receipt or Change Set lifecycle as
-  the Library and becomes a Thread only for an approved model-backed exchange.
+  Knowledge and becomes a Thread only for an approved model-backed exchange.
 
 ## Design direction
 
 Materialize **B18 — Knowledge intake and review** with the specified-future
 **B21 — Open Vault and reconciliation clarity**. Show an ordinary browsing
-state beside an invoked Knowledge Library, then a direct keep confirmation, an
+state beside an invoked Knowledge surface, then a direct keep confirmation, an
 agent-produced proposal batch, and a local-editor reconciliation handoff. Make
 the difference between *source kept*, *proposal waiting for review*, *external
 edit awaiting reconciliation*, and *accepted Project knowledge* legible

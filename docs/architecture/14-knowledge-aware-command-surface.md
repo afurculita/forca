@@ -13,7 +13,7 @@ as asking a short question, while preserving Dunton's separation of
 
 It is a user interface and intent router, not a new authority, a provider
 connection, an ambient agent, a global knowledge store, or a replacement for
-the Project Knowledge Library. The authoritative decision is
+the Project Knowledge. The authoritative decision is
 [ADR-0021](../decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md).
 
 ## One box, explicit modes

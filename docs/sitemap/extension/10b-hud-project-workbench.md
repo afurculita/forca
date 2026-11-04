@@ -125,7 +125,7 @@ browser automation, or a Run preview that could be mistaken for authority.
 
 After the shared Knowledge contract is available, the workbench may expose a
 compact **Knowledge** count and an **Open Knowledge** action. It opens the
-Project-scoped Library, not a provider chat or ambient page reader. Direct
+Project-scoped Knowledge view, not a provider chat or ambient page reader. Direct
 source capture stays explicit; local indexing and duplicate candidates may
 follow the Runtime receipt, while agent-generated findings remain reviewable
 proposals. See [12 — Project Knowledge](12-project-knowledge.md).

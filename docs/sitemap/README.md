@@ -8,7 +8,7 @@ a per-surface tree rather than a `surface:`-tagged flat folder
 | Surface | Folder | Scope |
 | --- | --- | --- |
 | Dunton for Chrome | [extension/](extension/) | MV3 host: HUD overlay, side panel, New Tab Project Home, explicit capture, Project Knowledge, Working Set restore, Desktop pairing, and later shared command-style knowledge intent, Runtime-owned portable export/Destination Binding handoff, plus governed Organization/Team Knowledge Links. |
-| Dunton Browser | [browser/](browser/) | First-party Chromium host: named browsing spaces backed by Profiles, identity-stable Windows, pre-navigation routing, a native Project workbench and Knowledge Library, a knowledge-aware command box, portable export and richer destination-plan/recovery UI, later Organization/Team Knowledge Domain review, first-class LLM conversation tabs, explicit provider Project bindings, Glance, leases, native Lens Views. |
+| Dunton Browser | [browser/](browser/) | First-party Chromium host: named browsing spaces backed by Profiles, identity-stable Windows, pre-navigation routing, a native Project workbench and Knowledge, a knowledge-aware command box, portable export and richer destination-plan/recovery UI, later Organization/Team Knowledge Domain review, first-class LLM conversation tabs, explicit provider Project bindings, Glance, leases, native Lens Views. |
 
 ## Why the surfaces cannot share one contract
 

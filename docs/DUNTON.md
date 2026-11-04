@@ -219,7 +219,7 @@ A Dunton Project can include:
 - connected objects from GitHub, Notion, Linear, email, calendar, Slack, and other services;
 - project instructions and a definition of done;
 - decisions, facts, terminology, tasks, and status;
-- a Project Knowledge library: searchable sources, accepted Memory, Decisions,
+- a Project Knowledge: searchable sources, accepted Memory, Decisions,
   cited outputs, and a review inbox—derived from the existing Project records,
   never a second opaque store;
 - later, explicit read-only Knowledge Links to entitled Team and Organization
@@ -394,6 +394,19 @@ silently replaces Dunton's canonical Project records. See
 13. **Work in the open.** The Project folder should remain useful in ordinary
     local tools. Dunton adds reliable reconciliation and provenance around
     files; it does not make the work depend on a proprietary editor or database.
+14. **Progressive discovery and enhancement.** Dunton at rest looks the same
+    whether one tool or every tool is on: tabs, address bar, the space label,
+    and the safety indicators. A space is a plain browser until it remembers.
+    "Set up this space…" adds tools per space, starting from a kit (Browse,
+    Research, Build, Banking); AI is a separate Profile choice that a space can
+    only make stricter. There is no global Projects switch. A tool that is on
+    appears when the page, the selection, the Project or running work needs it,
+    and only in a slot that already exists. A tool a person uses often may earn
+    one of two fixed slots; the person can see why and undo it, and nothing
+    moves under their hand. Nothing that is on is unreachable, because the
+    palette lists it all. Nothing that is off is hinted at, and AI that is off
+    leaves no interface and runs nothing
+    ([W-09](soul/01-future-of-the-desktop-web.md), [ADR-0034](decisions/ADR-0034-browser-shape.md)).
 
 ## Initial target user
 

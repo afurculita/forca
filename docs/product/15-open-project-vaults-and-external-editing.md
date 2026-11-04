@@ -122,8 +122,11 @@ Connection, Binding, automation   → cannot be activated by editing a file
 Shared Team/Org publication        → creates a governed publication/correction review
 ```
 
-Editing `DUNTON.md` changes human-readable guidance only until the person
-reviews a separately typed Project change. A pasted instruction, an Obsidian
+`DUNTON.md` is rendered from the Project's accepted Instruction Memories
+([ADR-0035](../decisions/ADR-0035-instructions-are-memory-and-project-parts.md)).
+It is not the store. Editing it outside Dunton changes nothing on its own. The
+edit arrives as proposed Instruction changes, each with its source, and each
+does nothing until the person picks Adopt. A pasted instruction, an Obsidian
 plugin setting, a Git hook, or a modified YAML block cannot grant a Run access,
 turn on an automation, send content to a model, change a Profile, or mirror
 work to a connected service.

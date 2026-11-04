@@ -119,11 +119,37 @@ other browser state.
 
 ## Browser Shape
 
-How much Dunton UI a browsing space shows and which AI features exist in it.
-It has two independent parts: the **Interface level** (Minimal or Standard,
-Profile default with a Project override) and the **AI Feature Switches**. It
-is resolved per browsing space. See
+What a browsing space has and whether it uses AI. What a space has is set per
+space in **Set up this space…**, usually from a **Kit**. AI is set by the
+Profile's two masters, **Answers** and **Agent Runs**; a Project or a space can
+only be stricter. Every space rests on the same calm frame; something that is
+on appears when the moment needs it. There is no global Projects switch: a
+space becomes a Project when it remembers. The old Interface level (Minimal or
+Standard) is retired. The 2026-11-03 presets (*Just a browser*, *Browser and
+Projects*) were rejected on 2026-11-04. See
 [ADR-0034](decisions/ADR-0034-browser-shape.md).
+
+## Set up this space
+
+The space-label menu item, **Set up this space…**, also in ⌘K. It opens the
+setup panel for one space. The person picks a **Kit** by a small picture of
+the window it gives. The panel then shows only what is on, each with live
+status, and **+ Add to this space** searches for more. Security folds into one
+row. A sub-space can follow its parent ("Same as <parent>"); changing one item
+stops only that item following. A new space can copy another space's setup
+once. The items are never called "tools" on screen, because "tools" also names
+what a model calls. Founder decision, 2026-11-04.
+
+## Kit
+
+A named starting set for a space, picked in **Set up this space…**. The
+built-in kits are Browse, Research, Build and Banking. "Save as a kit…" saves
+a space's setup as the person's own kit. A kit may carry template content,
+such as note headings and starting tasks, and may name suggested Skills. It
+never carries saved pages or notes, never carries a Connection, and never
+turns Agent Runs on. Banking sets up a space in its own Profile, because
+spaces in one Profile share cookies, passwords and extensions. Founder
+decision, 2026-11-04.
 
 ## AI Feature Switch
 
@@ -250,9 +276,21 @@ View-local until it becomes an existing Project record, Change Set, or receipt.
 
 ## Connection
 
-A Profile-local authorization for an account or app, represented by
-device-local credential references. A Connection being available does not give
-a Project, Craft, Skill, or agent permission to use it.
+A Profile-local authorization for an account or app. It has two kinds
+([ADR-0036](decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md)):
+
+- **Via your sign-in** — no key. A Run reads the site through the browser,
+  using a [Browser Lease](#browser-lease) on one tab for a limited time. It is
+  read-only, granted per Run, and exists only after the person picks the site.
+  The password never reaches a model.
+- **Via a key** — an API token or an MCP server, held by the credential broker
+  as device-local credential references.
+
+Account authorizations belong to the Profile; a Project keeps only the
+[Bindings](#binding) it uses. A Connection being available does not give a
+Project, Craft, Skill, or agent permission to use it. It is one of a Project's
+four parts and the word on screen. "Connectors" is not used
+([ADR-0035](decisions/ADR-0035-instructions-are-memory-and-project-parts.md)).
 
 ## Commission
 
@@ -260,7 +298,11 @@ A person's plain-language request in Forgehouse for a new or changed Craft.
 
 ## Constitution
 
-Human-readable canonical Project guidance, normally `DUNTON.md`: objective, definition of done, constraints, terminology, and policy.
+Human-readable Project guidance, normally `DUNTON.md`: objective, definition of done, constraints, terminology, and policy. Dunton renders it from the Project's accepted Instruction Memories on export. It is not the hand-edited canonical store; an edit made outside Dunton comes back as proposed Memories ([ADR-0035](decisions/ADR-0035-instructions-are-memory-and-project-parts.md)).
+
+## Instructions
+
+The section at the top of a Project's Knowledge, above **Kept**: the Project's standing rules, such as "use UK spelling". Each rule is an accepted **Memory** of the constraint or procedure kind. A rule proposed by a model, an imported `DUNTON.md`, `CLAUDE.md` or `AGENTS.md`, or a kit arrives as a proposal with its source and needs Adopt. Keeping a page never makes its text a rule. It is not a fifth Project part ([ADR-0035](decisions/ADR-0035-instructions-are-memory-and-project-parts.md)).
 
 ## Craft
 
@@ -268,7 +310,10 @@ A versioned, declarative Dunton capability made in Forgehouse. A Craft can be
 added independently to more than one Project. It may receive a separate
 Profile adapter grant when it genuinely needs a browser identity, Connection,
 or Profile-local setting; it is not executable plugin code and receives no
-data or authority merely because it exists.
+data or authority merely because it exists. A Craft holds and shows; Runs do the
+work, so page data reaches a Craft only through a Run. On screen the verb is
+**Make**; the noun "Craft" appears only where a noun is needed (Library "Made"
+filter, review card).
 
 ## Deck
 
@@ -300,8 +345,9 @@ requires the separate Code Root write/reconciliation contract before it ships.
 
 ## Forgehouse
 
-The person-facing Dunton surface for commissioning, reviewing, and distributing
-Crafts. Its everyday action is **Make a helper** or **Add to Projects**. It
+The internal name for commissioning, reviewing, and distributing Crafts. It is
+not an on-screen word for now: people see the verb **Make**, inside the
+Project, and a Craft holds and shows while Runs do the work. It
 uses a browser-extension-like reuse model while preserving separate Profile,
 Project, and Run authority.
 
@@ -602,6 +648,15 @@ Profile-scoped view over a Profile's native bookmarks and their `BookmarkRecord`
 sidecars: Folders (portable), Collections (Dunton), Project captures, and
 search. Profile-local browser data; never Project or model context absent
 explicit capture (ADR-0025).
+On screen it is **Library**: the one place to find what you chose to keep,
+make or add, in one Profile, across all its spaces. It holds bookmarks, kept
+pages, notes, accepted Decisions, attached files, saved Threads and adopted
+Run outputs; Skills and Workshop/Craft items behind a filter; accepted
+Instructions in search. It leaves out browsing history, open tabs, Working
+Sets, raw Run logs, pending proposals, expired Glances, and downloads never
+kept or attached. It finds a thing when you forgot its home. Listing an item
+gives no Project or model access to it (ADR-0025 amendment, founder
+2026-11-04).
 
 ## Bookmark
 
@@ -647,7 +702,7 @@ or UI.
 
 ## Project
 
-Durable work boundary containing purpose, Resources, files, decisions, memory, tasks, artifacts, automations, and Runs.
+Durable work boundary containing purpose, Resources, files, decisions, memory, tasks, artifacts, automations, and Runs. On screen a Project keeps four parts: Knowledge, Skills, Connections and Runs ([ADR-0035](decisions/ADR-0035-instructions-are-memory-and-project-parts.md)). A space becomes a Project when it remembers; Projects are a place, never a mode ([ADR-0034](decisions/ADR-0034-browser-shape.md)).
 
 ## Project graph
 
@@ -655,10 +710,13 @@ Resources and Project entities connected by typed relationships and provenance.
 
 ## Project Knowledge
 
-The Project-scoped, searchable library over Resources, accepted and proposed
+What one Project knows, searchable: Resources, accepted and proposed
 Memory, Decisions, Tasks, Artifacts, cited Run outputs, and their provenance.
 Its indexes are rebuildable derived state; it is not a second canonical store,
 a Profile preference, or a global AI memory pool.
+On screen it is **Knowledge**, one of a Project's four parts, with
+**Instructions** on top. "Memory" names one record, never the whole
+(founder, 2026-11-04).
 
 ## Team
 
@@ -683,7 +741,8 @@ A source-backed, reviewed durable Project statement, such as a fact,
 constraint, terminology, procedure, preference, or status. Agent-generated or
 inferred Memory begins as a proposal; a direct, user-authored instruction may
 accept the exact source-linked statement with a receipt. It is distinct from a
-Profile Preference and temporary Run Context.
+Profile Preference and temporary Run Context. Accepted constraint and procedure
+Memories are the Project's **Instructions**.
 
 ## Native Project-file inspection
 
@@ -760,7 +819,9 @@ Bounded execution branch with objective, selected context, capabilities,
 isolation, runtime, events, output, and reviewable changes. A Coding Run is an
 ordinary Run with a named Code Environment, logical target, and frozen code
 revision; an automated code-changing filesystem action additionally needs its
-Runtime-local attachment and bounded Run Grant.
+Runtime-local attachment and bounded Run Grant. A saved or scheduled Run is
+what people mean by "an agent"; Dunton has no Agents object
+([ADR-0035](decisions/ADR-0035-instructions-are-memory-and-project-parts.md)).
 
 ## Run Context
 
@@ -778,6 +839,14 @@ Reusable declared procedure with applicability, inputs, outputs, steps,
 validation, and requested capabilities. A Skill requests authority when it
 runs; it does not grant authority. Initial Skills are declarative, not
 arbitrary executable plugins.
+
+A Skill is made in two ways
+([ADR-0036](decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md)):
+**Save as a Skill** on a Run's receipt, where the Run's specific values become
+inputs and "Try on this tab" tests it before saving; or **Teach a Skill**,
+where the person shows the job once, on purpose. Ordinary browsing is never
+recorded. A new Skill starts as an untested draft. An imported `SKILL.md`
+grants no authority. A Run pins the Skill version it uses.
 
 ## Smart Routing
 
@@ -843,5 +912,6 @@ turn, confidence 4 or 5, and the right scope. Recorded with
 ## Off means gone
 
 With an AI feature off, no screen shows it or names it, and nothing outside
-Settings and the first-run Shape question offers to turn it on.
+Settings and the separate Answers choice (first run, Create Profile) offers to
+turn it on.
 `scripts/ux/gone.cjs` checks this on every screen.

@@ -105,7 +105,7 @@ an agent—can use it. The person explicitly chooses relevant Project objects,
 then grants a particular Run the narrow action it needs.
 
 Project Memory is visible, source-backed, and reviewable. The **Project
-Knowledge** library makes that Memory, its sources, Decisions, cited outputs,
+Knowledge** surface makes that Memory, its sources, Decisions, cited outputs,
 and pending proposals easy to search and keep while preserving their ordinary
 Project records and provenance. Direct **Keep in Project** actions save the
 exact source, note, or requested statement; agent- or model-produced findings
@@ -201,7 +201,7 @@ Prefer these phrases in everyday UI:
 
 | Say | Avoid making the person learn |
 | --- | --- |
-| Make a helper | Craft authoring or extension build |
+| Make | Craft authoring or extension build |
 | Add to Projects | install and enablement jargon |
 | Share with a Project | bridge or cross-project graph |
 | Try a different direction | fork taxonomy |

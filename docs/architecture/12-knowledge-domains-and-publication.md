@@ -223,7 +223,7 @@ which unfinished Project material is safe or useful to share.
 
 ## UX model
 
-Inside a Project, the Knowledge Library presents ownership as a first-class
+Inside a Project, the Knowledge presents ownership as a first-class
 filter rather than a hidden ranking feature:
 
 ```text

@@ -51,7 +51,7 @@ This is a product inventory, not a commitment to build every feature. Items are 
 - full Project search across web, local files, artifacts, memory, decisions, tasks, and Runs;
 - a knowledge-aware command route: local Project recall, typed change drafts,
   and explicit Thread/Run handoff rather than an ambient global chat;
-- Project Knowledge Library: one Project-scoped search/browse surface over
+- Project Knowledge: one Project-scoped search/browse surface over
   sources, accepted Memory, Decisions, cited outputs, and proposals; local
   indexes/deduplication/freshness candidates are automatic, while semantic
   acceptance remains reviewed;

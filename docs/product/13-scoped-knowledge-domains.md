@@ -6,13 +6,13 @@ delivery_status: gated
 
 # Scoped Knowledge Domains
 
-## One Knowledge Library, clear ownership
+## One Knowledge surface, clear ownership
 
 People should be able to find the knowledge their organization and team have
 already earned while working in a Project—without wondering whether every
 private Project, browser tab, or conversation has become shared context.
 
-Dunton therefore presents one **Knowledge Library** with clearly owned
+Dunton therefore presents one **Knowledge** surface with clearly owned
 domains, rather than one undifferentiated memory system:
 
 ```text
@@ -37,7 +37,7 @@ policy-mandated Links remain visible and still never force egress.
 
 ## The everyday Project experience
 
-The Knowledge Library has a simple scope switch:
+Knowledge has a simple scope switch:
 
 | Scope | What the person sees | What it means |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ using automation.
 ## Delivery boundary
 
 This is a collaboration-phase model, not part of the current extension MVP or
-DPPS v0.1. The initial Project Knowledge Library remains useful on its own.
+DPPS v0.1. The initial Project Knowledge remains useful on its own.
 Before Organization/Team domains ship, Dunton needs a versioned collaboration
 format for domains, memberships, publication versions, Knowledge Links,
 entitlements, revocation, export/redaction, conflict handling, and audit.

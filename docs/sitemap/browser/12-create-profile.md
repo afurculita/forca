@@ -39,6 +39,13 @@ Profile per Project to imitate a workspace feature.
   spaces. It does not use or expose account/session state as routing evidence.
 - **Create** — name required, group optional; the empty-by-default guarantee is
   stated in the UI, not just in this document.
+- **Answers, pre-answered** — one line in the create step: "Answers off ·
+  Change". Change opens the separate Answers choice
+  ([08](08-browser-shape.md), [ADR-0034](../../decisions/ADR-0034-browser-shape.md)
+  item 22). There is no preset. The new Profile's spaces start as plain
+  browsers; "Set up this space…" picks a kit later, per space. The person can
+  create without touching it. The new Profile never copies another Profile's
+  AI values.
 - **Created** — the person lands in the new Profile's General space with the
   Project unchanged. A Project space is created later only by explicit choice.
 - **Cancelled** — no Profile, no binding, no navigation change.
@@ -81,7 +88,8 @@ See [_challenges.md](_challenges.md).
 >
 > **Content.** The three-way choice (continue in current named space / choose
 > existing / create),
-> then the create step with name and optional group. State the
+> then the create step with name, optional group, and one pre-answered Answers
+> line ("Answers off · Change"). State the
 > empty-by-default guarantee in the UI itself: no cookies, passwords,
 > extensions, permissions, or network settings are copied.
 >

@@ -98,7 +98,7 @@ Glance must preserve the platform boundaries:
   quick-lookup links open as a compact, real browser Window when the resolved
   route has one target `contextId`. The Window is bound to that named space and
   contains clear origin/URL, navigation, close, and promotion controls.
-- **Inline Glance second:** a user modifier-clicks a link or chooses **Open in
+- **Inline Glance second:** a user holds a link (or force-clicks it) or chooses **Open in
   Glance**, keeping the source View visibly present and inheriting its exact
   context. A rule for another space opens separately, never inline. In an
   approved Anchor context, Dunton may later offer opt-in automatic opening in
@@ -141,7 +141,7 @@ Glance must preserve the platform boundaries:
 
 | Situation | Default presentation | Safe result |
 | --- | --- | --- |
-| User opens a link in Glance inside a normal Dunton View | Inline Glance after a modifier-click or explicit **Open in Glance** action | Inherit the source View's exact named space; dismiss, promote, or split only in that space. |
+| User opens a link in Glance inside a normal Dunton View | Inline Glance after holding a link (or a force click) or an explicit **Open in Glance** action | Inherit the source View's exact named space; dismiss, promote, or split only in that space. |
 | User follows an external app, OS, or protocol link | Window Glance when RoutePlan resolves one destination context | Keep the source application in context; close, same-space promote, or archive. |
 | Saved explicit route names a target space | Normal View or Window Glance as the saved route says | The labelled choice is silent; a resolver-selected route names space/Profile/rationale and offers undo. |
 | No usable rule or policy conflict | Route prompt or Window Glance in a Profile's General space | Never infer a Project or silently change identity. |

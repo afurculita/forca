@@ -74,7 +74,7 @@ bounded Sweep Run after its prerequisites are complete.
 - **Resource** — an explicitly captured durable record of a page or file;
   never a live browser tab.
 - **Working Set** — Resources chosen to reopen; restoration is always explicit.
-- **Project Knowledge** — the Project-scoped library over sources, Memory,
+- **Project Knowledge** — the Project-scoped search and review surface over sources, Memory,
   Decisions, outputs, and proposals; never a global pool or live page context.
 - **Knowledge command intent** — a later user-invoked Project input that names
   Project and scope and distinguishes local retrieval, typed change drafts,

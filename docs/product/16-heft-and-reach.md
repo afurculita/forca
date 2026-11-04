@@ -78,8 +78,12 @@ focus away from the page.
 
 Every screen is measured in two setups, and both must pass:
 
-- the **default**: Tab strip, Minimal, every AI switch off, new tabs show Home;
-- the **heaviest**: Standard, Answers and Agent Runs on, Vertical tabs.
+- the **default**: Tab strip, a plain space (no kit, nothing remembered), every AI switch off, new tabs show Home;
+- the **heaviest**: Vertical tabs, a space that is a Project with every "Set up this space…" item on, Answers and Agent
+  Runs on, both learned slots full ([ADR-0034](../decisions/ADR-0034-browser-shape.md) items 18 and 20).
+
+The heaviest setup also runs two cases: two context triggers firing on one page, and a third tool that has earned a
+learned slot while both are full.
 
 A required consent fact stays even if it costs points. An example is a Run's access to tabs. Cut duplicates and
 decoration first.
@@ -191,12 +195,18 @@ The briefs are `.work/browser-redesign/one/briefs/final-round.md` § Job C and `
 ### Off means gone
 
 With a feature off, no screen shows or names it. `scripts/ux/gone.cjs` checks every screen in every state and frame
-with all AI off, with only Answers on, with only Agent Runs on, and with each of the seven features off on its own. A link
-to a state that needs a switched-off feature shows a "needs … on" card instead.
+with all AI off, with only Answers on, with only Agent Runs on, with each of the eight AI features off on its own, and
+with each "Set up this space…" item off on its own, in each built-in kit (Browse, Research, Build, Banking). A "needs …
+on" card may appear only when the person followed their own route to the tool (a palette search, a deep link, a Thread
+link); Dunton never shows it unasked (ADR-0034 item 21).
 
-Turning AI on is offered in two places only (ADR-0034 §12): Settings, and the first-run Shape question "Projects and
-AI". The core marks the Shape question's place; no other screen can get one. Those moments are scored on Words and
-Backstop alone, with a target of 55.
+Turning AI on is offered in two places only (ADR-0034 item 22): Profile settings, and the separate Answers choice. That
+choice appears at first run and in Create Profile. "Set up this space…" can only turn AI off in a space (item 15). The
+core marks the choice's place; no other screen can get one. Those moments are scored on Words and Backstop alone, with a
+target of 55.
+
+The 2026-11-04 amendment adds five moments: "set up this space", "save as a kit", "make this a Project", "turn on
+Lens reading here", and "unpin something".
 
 ## What blocks a change
 

@@ -10,7 +10,7 @@ traces-to: product/12; architecture/10; ADR-0018; product/11
 
 ## Purpose
 
-Give Dunton for Chrome the shared Project Knowledge Library from Project Home,
+Give Dunton for Chrome the shared Project Knowledge from Project Home,
 the side panel, and a user-summoned HUD. It makes a bound Project's sources,
 Memory, Decisions, cited outputs, and review-needed proposals discoverable and
 easy to keep. It is not browser chrome, a generic chat panel, a history

@@ -185,7 +185,7 @@ Context before navigation.
 
 | Form | Entry | Context rule |
 | --- | --- | --- |
-| Inline Glance | A person modifier-clicks a link or chooses **Open in Glance** inside a View. | Inherits the source View's exact context. A rule for another space opens separately, never inline. |
+| Inline Glance | A person holds a link (or force-clicks it) or chooses **Open in Glance** inside a View. | Inherits the source View's exact context. A rule for another space opens separately, never inline. |
 | Window Glance | An external app, OS/protocol event, or global quick lookup opens a link. | A compact Window bound to the RoutePlan target context for its lifetime. |
 
 Window Glance uses the same General-space fallback as other unruled external

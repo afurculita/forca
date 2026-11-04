@@ -18,7 +18,7 @@ Glance, and shares its lifecycle: dismiss, promote, or compare in a split.
 
 | Concern | Contract |
 | --- | --- |
-| Trigger | A modifier-click on a link, or an explicit **Open in Glance** action, inside an existing normal View. |
+| Trigger | Holding the pointer down on a link (a force click on a trackpad), or **Open in a Glance** from the link's right-click menu, inside an existing normal View. No modifier key: every one already has a meaning in browsers (founder, 2026-11-04). The first Glance explains how it opened and offers to turn it off. |
 | Visible content | The live Glance page over the source View, with the source visibly present behind it; the target origin; and the inherited named browsing space with its backing Profile label. |
 | Allowed actions | Read; dismiss; promote to a normal View; open in a split beside the source; navigate within the Glance. |
 | Identity and route | Always inherits the source View's exact `contextId`. An Inline Glance has no separate identity-routing decision: an explicit rule for another named space opens a Window Glance or normal destination Window instead, never an Inline Glance. |

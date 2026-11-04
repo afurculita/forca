@@ -19,7 +19,7 @@ those prerequisites.
 
 ## Purpose
 
-Forgehouse lets a person make a useful Dunton capability without opening an
+Forgehouse is the internal name for the path that lets a person make a useful Dunton capability without opening an
 IDE, creating a browser extension, or managing a package install. A Craft is
 Dunton's extension-like, reusable capability: it is made once and added to
 selected Projects. If it genuinely needs a browser identity, connected account,
@@ -30,7 +30,7 @@ general-purpose code generator.
 The experience is deliberately simple:
 
 ```text
-Make a helper → review a Craft → add it to Projects → use it → change or disable it
+Make → review a Craft → add it to Projects → use it → change or disable it
 ```
 
 The browser-extension analogy applies to **reuse**, not authority. A Craft has
@@ -42,9 +42,12 @@ separate.
 
 ### Product vocabulary
 
-- **Forgehouse** is the person-facing place for making and distributing Crafts.
+- **Forgehouse** is the internal name for making and distributing Crafts. It
+  is not an on-screen word for now.
 - A **Commission** is an optional plain-language request for a new or changed
-  Craft; everyday UI can simply say **Make a helper**.
+  Craft; everyday UI says **Make**, for example "Make a tracker", inside the
+  Project. It opens a focused making view on request, never on the resting
+  screen, and is offered after a useful Run.
 - A **Craft** is the versioned, declarative, reusable capability that results.
 - A **Craft revision** is the immutable definition that a person reviews.
 - A **Project use** adds a Craft revision to one Project and gives it only that
@@ -53,6 +56,14 @@ separate.
   identity, Connection, or Profile-local setting. It is not a generic
   distribution namespace.
 
+A Craft holds and shows; Runs do the work. Page data reaches a Craft only
+through a Run, with its Connections and the sensitive-site guards of
+[ADR-0036](../decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md).
+Make starts with Crafts; a design canvas, slides and documents may join it
+later (founder, 2026-11-04). Claude's "Design in codebase" maps to Code
+Environments, Coding Runs and Development Sessions. The noun **Craft** appears
+only where a noun is needed (Library "Made" filter, review card).
+
 The UI should primarily use the Craft's real name (for example, *Source
 Library* or *Decision Ledger*), rather than force people to learn an abstract
 technical noun.
@@ -60,7 +71,7 @@ technical noun.
 ## Architecture
 
 ```text
-Commission or Make a helper
+Commission or Make
         ↓
 Forgehouse Author
   local recipe now · bounded Author Run later

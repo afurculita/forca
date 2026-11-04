@@ -29,7 +29,7 @@ The host-neutral contract for its central Project surface is
 The canonical Project-attention vocabulary, evidence floor, provenance
 precedence, staleness, and Run-retry rule live in
 [Re-entry Brief and Attention Inbox](../../product/04-reentry-brief-and-attention-inbox.md).
-Its Project-scoped library and reviewable intake contract is
+Its Project-scoped search and reviewable intake contract is
 [Project Knowledge](../../product/12-project-knowledge.md).
 Its later Organization/Team collaboration contract is
 [Scoped Knowledge Domains](../../product/13-scoped-knowledge-domains.md).
@@ -197,7 +197,7 @@ Do not port **browser-only** capabilities to Chrome: native pre-navigation
 routing, Profile isolation, Profile import, default-browser handling, and
 native Window Glance remain Browser-only. Conversely, do not drop shared
 Project workflows from the Browser: Project Home/re-entry, explicit capture,
-Working Set restore, the Project Knowledge Library, the Project workbench, the
+Working Set restore, the Project Knowledge, the Project workbench, the
 specified-future Open Project Vault/reconciliation workflow, the feature-gated scoped Run
 workflow, and health/activity are rendered natively through page 17 and its
 supporting contracts. Reuse the shared semantics and host-neutral UI; never

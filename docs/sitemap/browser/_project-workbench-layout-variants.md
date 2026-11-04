@@ -149,7 +149,7 @@ Review                                                Access & privacy
 ```
 
 This is vocabulary to test, not final navigation. **Knowledge** is the one
-library; its **Remembered** view contains accepted Memory, Decisions, and
+place; its **Remembered** view contains accepted Memory, Decisions, and
 durable guidance. Memory is not a competing global destination. **Connections**
 is the person-facing name for services; MCP, plugins, hooks, and adapter
 technology belong in disclosed details, not the primary rail. An Agent entry

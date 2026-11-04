@@ -18,7 +18,7 @@ should still be true when the landscape documents are stale.
 ## Contents
 
 - [`01-future-of-the-desktop-web.md`](01-future-of-the-desktop-web.md) — how
-  desktop web time is changing and the eight shifts (W-01…W-08) Dunton is
+  desktop web time is changing and the nine shifts (W-01…W-09) Dunton is
   built for.
 - [`02-strategic-forks.md`](02-strategic-forks.md) — the forks where Dunton
   could be wrong (F-01, F-02): both branches argued, the position taken, the

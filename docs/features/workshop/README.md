@@ -14,10 +14,23 @@ tags: [charter, workshop, forgehouse, crafts, spike, declarative]
 
 # Workshop tracker technical spike
 
-Forgehouse is the long-horizon person-facing name for future Crafts. The
+Forgehouse is the long-horizon internal name for future Crafts. It is not an on-screen word for now. The
 current source uses `Workshop` in its Runtime request names and DPPS extension
 namespace. This is an internal technical spike—not an early product feature or
 a commitment to expose Forgehouse authoring soon.
+
+## Product direction (founder decision 2026-11-04)
+
+Making happens inside the Project. On screen the verb is **Make**. It opens a
+focused making view on request, never on the resting screen. "Make a tracker"
+is offered after a useful Run. A Craft holds and shows; Runs do the work, so
+page data reaches a Craft only through a Run, with its Connections and the
+sensitive-site guards of
+[ADR-0036](../../decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md).
+Make starts with Crafts. Designs, slides and documents may join Make later,
+like Claude's Design (founder, 2026-11-04); a Run makes them and the result is
+an Artifact you review. Forgehouse stays off screen. Crafts remain late in
+the roadmap.
 
 ## Outcome
 

@@ -36,15 +36,19 @@ results, not a progress bar with a checkmark.
   `General · <Profile>` so ordinary browsing is never mistaken for a Project.
 - **Import offered / declined** — declining is permanent and silent; the offer
   does not reappear on later launches.
-- **Shape offered** — beside the working browser, three starting shapes: *Just
-  a browser*, *Browser and Projects*, *Projects and AI*
-  ([08](08-browser-shape.md), [ADR-0034](../../decisions/ADR-0034-browser-shape.md)).
-  Until answered, first paint is Minimal with every AI feature off. Ignoring
-  the offer is final and silent, like declining import.
+- **Answers offered** — beside the working browser, one choice: *Answers —
+  AI replies when you ask*, off by default
+  ([08](08-browser-shape.md), [ADR-0034](../../decisions/ADR-0034-browser-shape.md)
+  item 22). First run asks no Project question and offers no preset. Until
+  answered, every space is a plain browser and every AI feature is off.
+  Ignoring the offer is final and silent, like declining import. A space is a
+  plain browser until it remembers; "Set up this space…" in the space-label
+  menu and ⌘K later picks a kit (Browse, Research, Build, Banking) for that
+  space.
 - **New View is not asked here** (founder, 2026-10-28). It is asked at the
   moment it matters: a quiet line on Home during the first three new tabs of
   the first session ([03](03-new-tab-project-home.md)). First run asks two
-  questions, Shape and Frame, both pre-answered. The default-browser offer is
+  questions, Answers and Frame, both pre-answered. The default-browser offer is
   not here either; it comes at the first link from another app
   ([01](01-default-browser-handoff.md)).
 - **Frame offered** — beside the working browser, the four frames side by side:
@@ -108,8 +112,9 @@ See [_challenges.md](_challenges.md).
 > **Content.** Real data-type rows with honest sensitivity labels (bookmarks,
 > history, saved passwords, cookies and sessions, extensions). Show the default
 > selection with the sensitive types **off**. Show a results screen containing
-> at least one failure alongside successes. Show the three-choice Shape offer
-> beside first paint, which itself renders Minimal with no AI UI.
+> at least one failure alongside successes. Show the Answers offer (one
+> checkbox, no presets) beside first paint, which itself renders a plain
+> browser with no AI UI.
 >
 > **Audience.** Someone switching browsers who has been burned by an import
 > that silently did too much or too little.

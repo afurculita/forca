@@ -59,7 +59,8 @@ Concretely:
    that explains it.
 5. **Journal-backed Steward proposals** — with the journal on, the Steward may
    propose Projects and filing from browsing, not only from captures. Every
-   proposal cites log entries.
+   proposal cites log entries. It may also offer "Teach a Skill?" for a repeated pattern
+   (ADR-0036 item 13): an offer only; no Skill steps are taken from the journal.
 
 The privacy contract becomes: *everything Dunton does in the background is
 logged, readable, and reversible; nothing leaves the device unless the person
@@ -158,16 +159,16 @@ follows that choice and adds two switches to the list kept by the
   applies in full. When Activity detection is off there is no badge, no
   prompt, and no Log entry from a Detector.
 - **Starting values (founder disposition, Q1).** A new Profile starts with
-  Activity detection **on** when AI is enabled for it — the "Projects and AI"
-  first-run shape, or a new Profile created with its AI switches on.
+  Activity detection **on** when AI is enabled for it — the Profile's
+  Answers choice accepted, or a new Profile created with its AI switches on.
   Otherwise it starts off. Browsing journal starts off everywhere until
   chosen, like the other features that act on their own.
 - **Profiles that already exist** when this ships get both switches off,
   because an update never turns AI on (ADR-0034 item 10). Settings offers
   them once, without blocking.
 - While Activity detection is on, a small indicator sits next to the
-  Window's Profile label. Minimal keeps it, as it keeps the other identity
-  and safety indicators (ADR-0034 item 11).
+  Window's Profile label. Every shape keeps it at rest, as it keeps the other
+  identity and safety indicators (ADR-0034 item 15).
 - Turning a switch off stops observation before the next page and offers to
   delete what that switch kept.
 - A model-backed Detector that uses a cloud provider follows the existing
