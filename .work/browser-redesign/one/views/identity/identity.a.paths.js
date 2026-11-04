@@ -5,7 +5,7 @@ const idPage = ['F6', 'F6', 'F6'];
 
 Dunton.paths('41-profile-groups', 'a', {
   'project.defaultSpace': [{
-    id: 'resume-space', state: 'resume', frame: 'any', primaryMoment: true,
+    id: 'resume-space', state: 'resume', layout: 'any', primaryMoment: true,
     doing: 'It opened the wrong space; this Project should resume in Bank review',
     surface: 'page', entry: 'the "This Project opens in" radios under the resume line',
     path: [{ click: 'role=radio[name="Studio · Bank review"]' }],
@@ -16,7 +16,7 @@ Dunton.paths('41-profile-groups', 'a', {
 
 Dunton.paths('43-isolation', 'a', {
   'site.permissions': [{
-    id: 'sites-list', state: 'permissions', frame: 'any', primaryMoment: true,
+    id: 'sites-list', state: 'permissions', layout: 'any', primaryMoment: true,
     doing: 'Let figma.com use the microphone in Studio',
     surface: 'page', entry: 'the Microphone control on the site’s line in Sites',
     path: [{ click: 'role=button[name="Microphone for figma.com: Ask"]' }, { click: 'role=menuitemradio[name="Allow the microphone"]' }],
@@ -24,7 +24,7 @@ Dunton.paths('43-isolation', 'a', {
     expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo: idUndo,
   }],
   'protect.relockOnSwitch': [{
-    id: 'lock-settings', state: 'protect', frame: 'any', primaryMoment: true,
+    id: 'lock-settings', state: 'protect', layout: 'any', primaryMoment: true,
     doing: 'It keeps asking for Touch ID; ask again when I switch spaces',
     surface: 'page', entry: 'the switch on the Protect page',
     path: [{ click: 'role=switch[name="Ask for Touch ID again when I switch spaces"]' }],
@@ -32,7 +32,7 @@ Dunton.paths('43-isolation', 'a', {
     expect: { value: true, scope: 'profile' }, undo: idUndo,
   }],
   'profile.colour': [{
-    id: 'colour-row', state: 'scoped', frame: 'any', primaryMoment: true,
+    id: 'colour-row', state: 'scoped', layout: 'any', primaryMoment: true,
     doing: 'Why is my browser green? Turn the Profile colour off',
     surface: 'page', entry: 'the Colour row of the Profile’s page',
     path: [{ click: 'role=button[name="Profile colour on the frame: turn off"]' }],
@@ -40,7 +40,7 @@ Dunton.paths('43-isolation', 'a', {
     expect: { value: false, scope: 'profile' }, undo: idUndo,
   }],
   'layout.profile': [{
-    id: 'frame-row', state: 'scoped', frame: 'strip', primaryMoment: true,
+    id: 'frame-row', state: 'scoped', layout: 'strip', primaryMoment: true,
     doing: 'Studio should use vertical tabs',
     surface: 'page', entry: 'the Layout row of the Profile’s page',
     path: [{ click: 'role=button[name="Layout for Studio: change"]' }, { click: 'role=menuitemradio[name="Vertical tabs for Studio"]' }],

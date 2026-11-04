@@ -25,7 +25,7 @@
 
   Dunton.view({
     id: '43-isolation', variant: 'g', name: 'One Profile', familiar: 'chrome', slot: 'page',
-    states: STATES, quietState: 'scoped', taskState: 'permissions', frames: ['strip', 'vtabs', 'onerow', 'sidebar'],
+    states: STATES, quietState: 'scoped', taskState: 'permissions', layouts: ['strip', 'vtabs', 'onerow', 'sidebar'],
     shared: ['astra.identity.js', 'astra.identity.css'], settings: ['site.permissions', 'protect.relockOnSwitch'], keys: ['Escape'],
     mount(ctx) {
       const A = window.AstraIdentity;

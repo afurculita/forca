@@ -2,7 +2,7 @@
 // Turning Runs off is allowed in place (the Run page's More menu); turning on is Settings only (inPlaceForbidden).
 Dunton.paths('17d-run-review', 'a', {
   'ai.acts': [{
-    id: 'before-run', state: 'composer', frame: 'any', primaryMoment: true, config: 'heaviest',
+    id: 'before-run', state: 'composer', layout: 'any', primaryMoment: true, config: 'heaviest',
     doing: 'I don’t want anything to run on its own in here',
     surface: 'page', entry: 'More menu on the Run page',
     path: [{ click: 'role=button[name="More"]' }, { click: 'role=menuitem[name="Turn off Runs for this Project"]' }],

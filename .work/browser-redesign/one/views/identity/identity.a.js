@@ -255,7 +255,7 @@
         <label><input type="checkbox" data-field="clear-cache" ${m.clear.cache ? 'checked' : ''}> Cache 840 MB</label>
         <label><input type="checkbox" data-field="clear-history" ${m.clear.history ? 'checked' : ''}> History</label></div>
         ${sentence(`${others.length ? others.slice(0, 2).join(' and ') : 'Other Profiles'} ${others.length === 1 ? 'is' : 'are'} not affected.`)}
-        <p class="id-actions">${btn('clear-go', 'Clear what is ticked', { primary: true })}${btn('collapse', 'Keep', { quiet: true })}</p>` : '';
+        <p class="id-actions">${btn('collapse', 'Keep', { quiet: true })}${btn('clear-go', 'Clear what is ticked', { primary: true })}</p>` : '';
     const storageX = m.expand === 'storage' ? sentence('Logins and site data: what websites keep to know you (310 MB). Cache: copies of pages for speed (840 MB). The downloads list: names and dates only, 2 MB; the files are in your Downloads folder.') : '';
     const sites = SITES_WITH_PERMISSIONS[p.id] ?? [];
     const exts = p.extensions ?? [];
@@ -604,9 +604,9 @@
   }
 
   // ═══════════════════════════════════════════════ registration ═══════════════════════════════════════════════
-  const FRAMES = ['strip', 'vtabs', 'onerow', 'sidebar'];
+  const LAYOUTS = ['strip', 'vtabs', 'onerow', 'sidebar'];
   Dunton.view({
-    id: V.create, variant: 'a', name: NAME, familiar: 'chrome', slot: 'overlay', frames: FRAMES, keys: ['Escape'],
+    id: V.create, variant: 'a', name: NAME, familiar: 'chrome', slot: 'overlay', layouts: LAYOUTS, keys: ['Escape'],
     states: [
       { id: 'quiet', label: 'Browsing · no sign-in in front' }, { id: 'offered', label: 'Offered at the sign-in moment' }, { id: 'stay', label: 'Continue in current named space' },
       { id: 'existing', label: 'Choose existing' }, { id: 'existing-many', label: 'Choose existing · 15 Profiles, grouped' },
@@ -617,7 +617,7 @@
     mount: mountCreate,
   });
   Dunton.view({
-    id: V.binding, variant: 'a', name: NAME, familiar: 'chrome', frames: FRAMES, keys: ['Escape'],
+    id: V.binding, variant: 'a', name: NAME, familiar: 'chrome', layouts: LAYOUTS, keys: ['Escape'],
     slot: { default: 'page', 'no-space': 'overlay' },
     states: [
       { id: 'one-space', label: 'One space' }, { id: 'no-space', label: 'No Project space (the sheet)' }, { id: 'several', label: 'Several spaces · two share Studio' },
@@ -628,7 +628,7 @@
     mount: ctx => mountPage(ctx, V.binding),
   });
   Dunton.view({
-    id: V.groups, variant: 'a', name: NAME, familiar: 'chrome', frames: FRAMES, keys: ['Escape'],
+    id: V.groups, variant: 'a', name: NAME, familiar: 'chrome', layouts: LAYOUTS, keys: ['Escape'],
     slot: { default: 'page', 'resume-default': 'overlay' },
     settings: ['project.defaultSpace'],
     states: [
@@ -640,7 +640,7 @@
     mount: ctx => mountPage(ctx, V.groups),
   });
   Dunton.view({
-    id: V.isolation, variant: 'a', name: NAME, familiar: 'chrome', frames: FRAMES, keys: ['Escape'], slot: 'page',
+    id: V.isolation, variant: 'a', name: NAME, familiar: 'chrome', layouts: LAYOUTS, keys: ['Escape'], slot: 'page',
     settings: ['site.permissions', 'protect.relockOnSwitch', 'profile.colour', 'layout.profile'],
     states: [
       { id: 'scoped', label: 'Scoped list' }, { id: 'shared-spaces', label: 'Same-Profile spaces' }, { id: 'storage', label: 'Storage usage' }, { id: 'clear', label: 'Clear data' },

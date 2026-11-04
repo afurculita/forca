@@ -15,7 +15,7 @@
     { id: 'retire', label: 'Retire a space' },
     { id: 'rename', label: 'Rename' },
     { id: 'link', label: 'Link a space to a Project' },
-    { id: 'frame-space', label: 'Layout for this space' },
+    { id: 'layout-space', label: 'Layout for this space' },
     { id: 'profile', label: 'Profile card · Studio' },
     { id: 'managed', label: 'Halden window · managed Profile' },
     { id: 'unavailable', label: 'Profile unavailable' },
@@ -148,12 +148,12 @@
       }
 
       // ---------- Profile card (isolate) ----------
-      function frameRow(id, label) {
+      function layoutRow(id, label) {
         const ex = ctx.settings.explain(id);
         // The radiogroup holds its label and where the value comes from, so the choice and its source read together.
-        return `<div class="lv-frame" data-setting-row="${id}">
+        return `<div class="lv-layout" data-setting-row="${id}">
           <div class="lv-fgroup" role="radiogroup" aria-label="${esc(label)}" data-setting="${id}"><span class="lv-flabel">${esc(label)}</span><span class="lv-meta lv-source" data-text="meta">${esc(ex.text)}</span>
-          <div class="lv-seg">${ctx.settings.values(id).map(o => `<button type="button" role="radio" aria-checked="${ex.stored === o.value}" data-frame="${o.value}" data-id="${id}" aria-label="${esc(o.label)}">${icon(FRAME_ICON[o.value], 15)}<span>${esc(o.label)}</span></button>`).join('')}</div></div>
+          <div class="lv-seg">${ctx.settings.values(id).map(o => `<button type="button" role="radio" aria-checked="${ex.stored === o.value}" data-layout-value="${o.value}" data-id="${id}" aria-label="${esc(o.label)}">${icon(FRAME_ICON[o.value], 15)}<span>${esc(o.label)}</span></button>`).join('')}</div></div>
           ${ex.stored !== undefined ? `<button type="button" class="dk-link" data-reset="${id}">Use ${esc(ctx.settings.labelOf(id, ex.inherited))}, ${esc(id === 'layout.space' ? `same as ${short(ctx.profile)}` : 'same as everywhere')}</button>` : ''}
           ${ex.effective !== ex.value ? `<p class="lv-meta" data-text="meta">This Window uses ${esc(ctx.settings.labelOf(id, ex.effective))}: this space chose it.</p>` : ''}
         </div>`;
@@ -166,7 +166,7 @@
           <button type="button" class="lv-crow" data-act="signins"><span>Sign-ins</span><span class="lv-meta" data-text="meta">${p.signIns.length}</span></button>
           <button type="button" class="lv-crow" data-act="extensions" ${p.managed ? 'disabled' : ''}><span>Extensions</span><span class="lv-meta" data-text="meta">${p.managed ? 'Locked' : p.extensions.length}</span></button>
           <p class="lv-say">${n === 1 ? 'Its 1 space uses' : `All ${n} of its spaces use`} these. ${esc(others(pid))} can’t see them.</p>
-          ${isCur ? frameRow('layout.profile', `Layout for ${short(p)}`) : `<p class="lv-say">Open one of its spaces to choose its layout.</p>`}
+          ${isCur ? layoutRow('layout.profile', `Layout for ${short(p)}`) : `<p class="lv-say">Open one of its spaces to choose its layout.</p>`}
           <div class="lv-acts lv-split"><button type="button" class="dk-link" data-act="back">${icon('back', 14)} All spaces</button><span><button type="button" class="dk-btn dk-quiet" data-act="add-profile">Add a Profile</button>${p.managed ? '' : `<button type="button" class="dk-btn dk-quiet" data-act="pf-settings">Settings</button>`}</span></div>
         </section>`;
       }
@@ -197,16 +197,16 @@
         if (isHere) {
           const ex = ctx.settings.explain('layout.space');
           items.push('separator', { heading: `Layout for this space: ${ex.text}` },
-            { label: `Same as ${short(ctx.profile)} (${ctx.settings.labelOf('layout.space', ex.inherited)})`, role: 'menuitemradio', checked: ex.stored === undefined, act: 'frame-reset', setting: 'layout.space' },
-            ...ctx.settings.values('layout.space').map(o => ({ label: o.label, role: 'menuitemradio', checked: ex.stored === o.value, act: 'frame', value: o.value, setting: 'layout.space' })));
+            { label: `Same as ${short(ctx.profile)} (${ctx.settings.labelOf('layout.space', ex.inherited)})`, role: 'menuitemradio', checked: ex.stored === undefined, act: 'layout-reset', setting: 'layout.space' },
+            ...ctx.settings.values('layout.space').map(o => ({ label: o.label, role: 'menuitemradio', checked: ex.stored === o.value, act: 'layout', value: o.value, setting: 'layout.space' })));
         }
         items.push('separator', { label: 'Retire space…', act: 'retire' });
         ctx.openMenu(items, { at, label: `More for ${s.name}`, onPick: it => pickSpace(sid, it) });
       }
       function pickSpace(sid, it) {
         const s = S(sid);
-        if (it.act === 'frame') return ctx.settings.set('layout.space', it.value, { toast: `${it.label} in ${s.name} only` });
-        if (it.act === 'frame-reset') return ctx.settings.reset('layout.space', { toast: `${s.name} uses ${short(ctx.profile)}’s frame` });
+        if (it.act === 'layout') return ctx.settings.set('layout.space', it.value, { toast: `${it.label} in ${s.name} only` });
+        if (it.act === 'layout-reset') return ctx.settings.reset('layout.space', { toast: `${s.name} uses ${short(ctx.profile)}’s layout` });
         if (it.act === 'move') { const tabs = ctx.shell.tabs.list(); m.move = { i: Math.min(1, tabs.length - 1), to: null }; return place(sid); }
         Object.assign(m, { mode: it.act, target: sid, sel: sid, linkSel: it.act === 'link' ? s.project : m.linkSel });
         draw();
@@ -266,8 +266,8 @@
         if (t.dataset.card) { m.card = t.dataset.card; m.open = false; return draw(); }
         if (t.dataset.cpf) { m.create.name = ctx.root.querySelector('#lv-cname').value; m.create.pf = t.dataset.cpf; return draw(); }
         if (t.dataset.proj) { m.linkSel = t.dataset.proj; return draw(); }
-        if (t.dataset.frame) { const lab = ctx.settings.labelOf(t.dataset.id, t.dataset.frame); return ctx.settings.set(t.dataset.id, t.dataset.frame, { toast: t.dataset.id === 'layout.profile' ? `${lab} for ${short(ctx.profile)}` : `${lab} in this space only` }); }
-        if (t.dataset.reset) return ctx.settings.reset(t.dataset.reset, { toast: 'Back to the default frame' });
+        if (t.dataset.layoutValue) { const lab = ctx.settings.labelOf(t.dataset.id, t.dataset.layoutValue); return ctx.settings.set(t.dataset.id, t.dataset.layoutValue, { toast: t.dataset.id === 'layout.profile' ? `${lab} for ${short(ctx.profile)}` : `${lab} in this space only` }); }
+        if (t.dataset.reset) return ctx.settings.reset(t.dataset.reset, { toast: 'Back to the default layout' });
         if (t.dataset.act) return act(t.dataset.act, t);
       }, { signal: ctx.signal });
       ctx.root.addEventListener('input', e => {
@@ -313,7 +313,7 @@
         if (s === 'profile') m.card = ctx.profile.id;
         if (s === 'managed') { if (here() !== 'halden-sso') ctx.shell.spaces.activate('halden-sso'); m.card = 'halden'; }
         draw();
-        if (s === 'frame-space') { const b = ctx.root.querySelector(`[data-more="${CSS.escape(here())}"]`); if (b) spaceMenu(here(), b); }
+        if (s === 'layout-space') { const b = ctx.root.querySelector(`[data-more="${CSS.escape(here())}"]`); if (b) spaceMenu(here(), b); }
       };
       return {
         setState: enter,

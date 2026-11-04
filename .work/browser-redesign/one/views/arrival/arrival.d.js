@@ -65,7 +65,7 @@
   }
 
   // ── Frame pictures (00): drawn schematics, one radio each ──
-  const FRAME_PICS = {
+  const LAYOUT_PICS = {
     strip: '<i class="pf-tabs"></i><i class="pf-bar"></i>', vtabs: '<i class="pf-bar"></i><i class="pf-side"></i>',
     onerow: '<i class="pf-row"></i>', sidebar: '<i class="pf-side pf-full"></i>',
   };
@@ -236,7 +236,7 @@
   // ═════ 00 · First run and import ═════
   const S00 = [
     { id: 'shape', label: 'First paint · Answers offered', tabSet: 'empty' },
-    { id: 'frame', label: 'Layout offered', tabSet: 'empty' },
+    { id: 'layout', label: 'Layout offered', tabSet: 'empty' },
     { id: 'import', label: 'Import offered', tabSet: 'empty' },
     { id: 'declined', label: 'Declined or skipped · plain browsing', tabSet: 'empty' },
     { id: 'what', label: 'Data-type selection', tabSet: 'empty' },
@@ -245,7 +245,7 @@
     { id: 'results', label: 'Per-item results (one failed)', tabSet: 'empty' },
     { id: 'nothing', label: 'Nothing to import', tabSet: 'empty' },
   ];
-  const QUESTIONS = new Set(['shape', 'frame', 'import']);
+  const QUESTIONS = new Set(['shape', 'layout', 'import']);
   Dunton.view({
     id: '00-first-run', variant: 'd', name: 'One card', familiar: 'chrome', slot: 'overlay',
     states: S00, quietState: 'shape', taskState: 'results',
@@ -262,14 +262,14 @@
           const src = ctx.settings.explain('ai.answers', { scope: 'profile' }).source;
           m.place.innerHTML = radios('Should a model answer when you ask?', SHAPES.map(shapeOpt), shapeNow(ctx));
           return card({ key: 'q', title: 'Should a model answer when you ask?', body: '<div data-part="place"></div>',
-            home: `1 of ${total} · ${esc(src)} · ${link('home-shape', 'Settings › Shape')}`, buttons: btn('skip', 'Skip', { aria: 'Skip setup questions' }) + btn('next-frame', 'Next', { primary: true }) });
+            home: `1 of ${total} · ${esc(src)} · ${link('home-shape', 'Settings › Shape')}`, buttons: btn('skip', 'Skip', { aria: 'Skip setup questions' }) + btn('next-layout', 'Next', { primary: true }) });
         }
-        if (s === 'frame') {
+        if (s === 'layout') {
           const cur = ctx.settings.get('layout'), src = ctx.settings.explain('layout', { scope: 'browser' }).source;
-          const opts = ctx.settings.values('layout').map(v => ({ id: v.value, cls: 'ar-pic', html: `<span class="ar-pic-img" data-heft="picture" aria-hidden="true">${FRAME_PICS[v.value] ?? ''}</span><span class="ar-opt-l">${esc(v.label)}</span>` }));
+          const opts = ctx.settings.values('layout').map(v => ({ id: v.value, cls: 'ar-pic', html: `<span class="ar-pic-img" data-heft="picture" aria-hidden="true">${LAYOUT_PICS[v.value] ?? ''}</span><span class="ar-opt-l">${esc(v.label)}</span>` }));
           const last = total === 2;
           return card({ key: 'q', title: 'Where should your tabs go?', body: radios('Where should your tabs go?', opts, cur),
-            home: `2 of ${total} · ${esc(src)} · ${link('home-frame', 'Settings › Appearance')}`, buttons: btn('skip', 'Skip', { aria: 'Skip setup questions' }) + btn(last ? 'skip' : 'next-import', last ? 'Done' : 'Next', { primary: true, k: 'next-import' }) });
+            home: `2 of ${total} · ${esc(src)} · ${link('home-layout', 'Settings › Appearance')}`, buttons: btn('skip', 'Skip', { aria: 'Skip setup questions' }) + btn(last ? 'skip' : 'next-import', last ? 'Done' : 'Next', { primary: true, k: 'next-import' }) });
         }
         if (s === 'import') {
           const src = ctx.data.firstRun.sources[0];
@@ -292,18 +292,18 @@
         const ch = e.target.closest('[data-system-choice]'); if (ch) return imp.sheetChoice(ch.dataset.systemChoice);
         const pick = e.target.closest('[data-pick]');
         if (pick) {
-          if (m.step === 'frame') { const v = pick.dataset.pick; if (v !== ctx.settings.get('layout')) ctx.settings.set('layout', v, { scope: 'browser', toast: `${ctx.settings.labelOf('layout', v)} for every Profile` }); return; }
+          if (m.step === 'layout') { const v = pick.dataset.pick; if (v !== ctx.settings.get('layout')) ctx.settings.set('layout', v, { scope: 'browser', toast: `${ctx.settings.labelOf('layout', v)} for every Profile` }); return; }
           if (m.step === 'shape') return applyShape(ctx, pick.dataset.pick);
           if (m.step === 'from') { m.I.src = +pick.dataset.pick; return m.draw(); }
         }
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
-        if (act === 'next-frame') return route('frame');
+        if (act === 'next-layout') return route('layout');
         if (act === 'next-import') return sources ? route('import') : hide();
         if (act === 'skip' || act === 'decline' || act === 'close') { ctx.announce(act === 'close' ? 'Closed.' : 'Setup closed. Nothing more will be asked.'); return route('declined'); }
         if (act === 'choose') return route('what');
         if (act === 'home-shape') return ctx.openSettings({ setting: 'ai.answers' });
-        if (act === 'home-frame') return ctx.openSettings({ setting: 'layout' });
+        if (act === 'home-layout') return ctx.openSettings({ setting: 'layout' });
         if (act === 'run' && m.step === 'import') { m.I = freshImport('personal'); return imp.run(); }
         imp.click(act, b);
       }, { signal: ctx.signal });
@@ -317,7 +317,7 @@
           m.hidden = s === 'declined'; m.step = s;
           if (!QUESTIONS.has(s) && s !== 'declined' && s !== 'nothing') imp.stage(s, 'personal');
           m.draw();
-          if (s === 'frame') { const c = ctx.root.querySelector('.ar-card'); const r = c?.getBoundingClientRect(), w = ctx.root.getBoundingClientRect(); m.pin = r ? { left: r.left - w.left, top: r.top - w.top } : null; }
+          if (s === 'layout') { const c = ctx.root.querySelector('.ar-card'); const r = c?.getBoundingClientRect(), w = ctx.root.getBoundingClientRect(); m.pin = r ? { left: r.left - w.left, top: r.top - w.top } : null; }
           else m.pin = null;
           if (s === 'shape') { ctx.announce(`Setup questions are beside the page. Press F6 to answer them, or keep browsing.`); }
           if (['what', 'preview', 'results'].includes(s)) ctx.root.querySelector('#ar-t-imp')?.focus();
@@ -395,13 +395,13 @@
         const s = m.step;
         if (s === 'offered') return card({ key: 'db', compact: true, title: 'Dunton isn’t your default browser',
           body: `<p>Links from other apps open in ${esc(cur())}. Make Dunton the default and they open here, in ${gen()}. macOS will ask you to confirm.</p>`,
-          home: home(), buttons: btn('not-now', 'Not now') + btn('make', 'Make it', { primary: true, aria: 'Make it the default browser' }) });
+          home: home(), buttons: btn('not-now', 'Not now') + btn('make', 'Make Dunton the default', { primary: true }) });
         if (s === 'pending') return card({ key: 'db', compact: true, title: 'Waiting for macOS', body: '<p>Choose “Use Dunton” in the macOS window.</p>' });
         if (s === 'set') return card({ key: 'db', compact: true, title: 'Dunton is your default browser', body: `<p>Links from other apps now open here, in ${gen()}.</p>`,
           home: home(), buttons: btn('revert', `Put ${cur()} back`) + btn('done', 'Done', { primary: true }) });
         if (s === 'os-kept') return card({ key: 'db', compact: true, title: `${esc(cur())} is still your default browser`, body: `<p>macOS kept ${esc(cur())}. Nothing changed.</p>`, buttons: btn('done', 'Done', { primary: true }) });
         if (s === 'reverted') return card({ key: 'db', compact: true, title: `${esc(cur())} is your default browser again`,
-          body: '<p>Your rules for where links open are kept. They work again if you make Dunton the default.</p>', home: home(), buttons: btn('done', 'Done') + btn('make', 'Make it', { primary: true, aria: 'Make it the default browser' }) });
+          body: '<p>Your rules for where links open are kept. They work again if you make Dunton the default.</p>', home: home(), buttons: btn('done', 'Done') + btn('make', 'Make Dunton the default', { primary: true }) });
         if (s === 'unavailable') return card({ key: 'db', compact: true, title: 'This Mac doesn’t let apps change the default browser', body: '<p>Your organisation manages this.</p>', buttons: btn('done', 'Done', { primary: true }) });
         return '';
       };

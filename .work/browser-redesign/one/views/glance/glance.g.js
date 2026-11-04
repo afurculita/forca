@@ -1,7 +1,7 @@
 // Astra g · Glance 30–33 and 35. API 1.1, notes-first build. BrowserHost gaps: R-glance-g-1/2.
 (() => {
   const G = AstraGlance, { esc, icon } = DuntonKit;
-  const FRAMES = ['strip', 'vtabs', 'onerow', 'sidebar'];
+  const LAYOUTS = ['strip', 'vtabs', 'onerow', 'sidebar'];
   const B = (act, label, extra = '') => `<button type="button" class="dk-btn ag-button" data-ag="${act}" ${extra}>${label}</button>`;
   const identity = (ctx, spaceId) => { const sp = ctx.data.spaces.find(x => x.id === spaceId) ?? ctx.space; const p = ctx.data.profiles.find(x => x.id === sp.profile) ?? ctx.profile; return `${content(sp.name)} — ${content(p.name)} Profile`; };
   const content = s => `<span data-heft="content">${esc(s)}</span>`;
@@ -471,7 +471,7 @@
     };
   }
   configs.forEach(([id, name, quietState, taskState, states, slot]) => Dunton.view({
-    id, variant: 'g', name, quietState, taskState, slot, frames: FRAMES, familiar: 'arc',
+    id, variant: 'g', name, quietState, taskState, slot, layouts: LAYOUTS, familiar: 'arc',
     states: states.map(([sid, label, tabSet]) => ({ id: sid, label, ...(tabSet ? { tabSet } : {}), ...(sid === 'active-action' ? { needsAI: 'acts' } : {}) })),
     settings: id === '35-glance-overflow' ? ['glance.limit'] : [],
     keys: ['Escape'], windowKeys: ['Meta+W', 'Control+W', 'Meta+L', 'Control+L', 'F6', 'Shift+F6'],

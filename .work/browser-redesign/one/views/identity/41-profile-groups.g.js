@@ -65,7 +65,7 @@
 
   Dunton.view({
     id: '41-profile-groups', variant: 'g', name: 'Named destinations', familiar: 'chrome', slot: 'page',
-    states, quietState: 'single', taskState: 'project-resume', frames: ['strip', 'vtabs', 'onerow', 'sidebar'],
+    states, quietState: 'single', taskState: 'project-resume', layouts: ['strip', 'vtabs', 'onerow', 'sidebar'],
     settings: ['project.defaultSpace'], keys: ['Escape'],
     shared: ['astra.identity.css', 'astra.identity.js'],
     mount(ctx) {

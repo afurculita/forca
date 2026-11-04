@@ -113,7 +113,7 @@
           <p class="cb-meta" data-text="meta"><span data-heft="content">${esc(p.name)}</span> · by <span data-heft="content">${esc(ctx.data.person.name)}</span> · <span data-heft="content">${esc(ctx.data.now)}</span></p>
           <p class="cb-kv"><span>Sources</span><span class="cb-chips">${c.srcs.map((s, i) => `<button type="button" class="cb-chip" data-src="${i}" aria-pressed="${m.scope[i] !== false}" aria-label="${esc(s.label)}">${s.site ? fav(s.site) : ''}<span data-heft="content">${esc(s.label)}</span></button>`).join('')}</span></p>
           ${c.resolves ? `<p class="cb-kv"><span>Resolves</span><s data-heft="content">${esc(c.resolves)}</s></p>` : ''}
-          <p class="cb-acts"><button type="button" class="dk-btn dk-primary" data-act="save" ${m.saving ? 'disabled' : ''}>${m.saving ? 'Saving…' : direct ? `Save to ${esc(p.name)}` : 'Send to Review'} ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="edit">Keep editing ${kbd('Esc')}</button></p>
+          <p class="cb-acts"><button type="button" class="dk-btn dk-quiet" data-act="edit">Keep editing ${kbd('Esc')}</button><button type="button" class="dk-btn dk-primary" data-act="save" ${m.saving ? 'disabled' : ''}>${m.saving ? 'Saving…' : direct ? `Save to ${esc(p.name)}` : 'Send to Review'} ${kbd('↵')}</button></p>
         </div>`;
       }
       function askBody(q) {
@@ -127,7 +127,7 @@
           <p class="cb-kv"><span>Leaves</span><span class="cb-chips">${a.srcs.map((s, i) => `<button type="button" class="cb-chip" data-src="${i}" aria-pressed="${m.scope[i] !== false}" aria-label="${esc(s.label)}">${s.site ? fav(s.site) : ''}<span data-heft="content">${esc(s.label)}</span></button>`).join('')}</span></p>
           <p class="cb-kv"><span>Thread</span><span>${fav(a.thread.provider)} <span data-heft="content">${esc(a.thread.title)}</span> <span data-text="meta">· ${a.thread.messages} messages · ${esc(a.thread.last)}</span></span></p>
           <p class="cb-kv"><span>Grant</span><span>${on} source${on === 1 ? '' : 's'} leave this Mac, once. The answer lands in the Thread tab.</span></p>
-          <p class="cb-acts"><button type="button" class="dk-btn dk-primary" data-act="ask">Continue in Thread ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="ask-new">New Thread ${kbd('⇧↵')}</button>${ctx.ai.on('runs') ? `<button type="button" class="dk-btn dk-quiet" data-act="ask-run" data-ai-feature="runs">Start a Run</button>` : ''}</p>
+          <p class="cb-acts"><button type="button" class="dk-btn dk-quiet" data-act="ask-new">New Thread ${kbd('⇧↵')}</button>${ctx.ai.on('runs') ? `<button type="button" class="dk-btn dk-quiet" data-act="ask-run" data-ai-feature="runs">Start a Run</button>` : ''}<button type="button" class="dk-btn dk-primary" data-act="ask">Continue in Thread ${kbd('↵')}</button></p>
         </div>`;
       }
       function receiptBody() {
@@ -135,7 +135,7 @@
         return `<div class="cb-tape" role="status"><span class="cb-saved">saved</span>
           <p class="cb-rline"><b>${esc(r.kind)}</b> · <span data-heft="content">${esc(r.text)}</span> · <span data-heft="content">${esc(r.project)}</span> · r41 → r42</p>
           ${r.resolved ? `<p class="cb-rline">resolved · <span data-heft="content">${esc(r.resolved)}</span></p>` : ''}
-          <p class="cb-acts"><button type="button" class="dk-btn dk-primary" data-act="knowledge">Open in Knowledge ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="undo-save">Undo</button></p></div>`;
+          <p class="cb-acts"><button type="button" class="dk-btn dk-quiet" data-act="undo-save">Undo</button><button type="button" class="dk-btn dk-primary" data-act="knowledge">Open in Knowledge ${kbd('↵')}</button></p></div>`;
       }
       function draw() {
         if (!m.open) { ctx.root.innerHTML = ''; return; }

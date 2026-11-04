@@ -31,7 +31,7 @@
     id: ID, variant: 'g', name: 'Recently closed · one return edge', familiar: 'chrome',
     states: STATES, quietState: 'empty', taskState: 'populated',
     slot: { default: 'page', 'retention-configured': 'overlay', 'clear-confirm': 'dialog', 'remove-confirm': 'dialog', 'retention-shorter': 'dialog' },
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['glance.keep'], keys: ['Escape'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['glance.keep'], keys: ['Escape'],
     shared: ['astra.glance.js'],
     mount(ctx) {
       const G = window.AstraGlance;
@@ -70,7 +70,7 @@
       function rowActions(row) {
         if (!row) return '';
         const suspended = row.suspended || !ctx.data.spaces.some(s => s.id === row.space);
-        return `<div class="ag-archive-detail" data-f6-region tabindex="-1"><p>${suspended ? 'Profile unavailable. Reopening is paused.' : `Opens a fresh page in ${identity(ctx, row)}.`}</p><div class="ag-archive-actions">${suspended ? '' : '<button type="button" class="dk-btn dk-primary" data-act="restore">Reopen Glance</button><button type="button" class="dk-btn dk-quiet" data-act="promote">Open as tab · fresh page</button>'}<button type="button" class="dk-btn dk-quiet" data-act="remove">Remove entry</button></div></div>`;
+        return `<div class="ag-archive-detail" data-f6-region tabindex="-1"><p>${suspended ? 'Profile unavailable. Reopening is paused.' : `Opens a fresh page in ${identity(ctx, row)}.`}</p><div class="ag-archive-actions">${suspended ? '' : '<button type="button" class="dk-btn dk-quiet" data-act="promote">Open as tab · fresh page</button><button type="button" class="dk-btn dk-primary" data-act="restore">Reopen Glance</button>'}<button type="button" class="dk-btn dk-quiet" data-act="remove">Remove entry</button></div></div>`;
       }
       function archivePage() {
         const entries = rows();
@@ -94,19 +94,19 @@
           title = `Clear ${G.archive(ctx).length} closed Glances?`;
           const profiles = [...new Set(G.archive(ctx).map(r => r.profile))].map(id => ctx.data.profiles.find(p => p.id === id)?.name).filter(Boolean);
           body = `<p>From ${profiles.map(p => `<span data-heft="content">${esc(p)}</span>`).join(', ')} on this device. These links cannot be recovered.</p>`;
-          action = '<button type="button" class="dk-btn" data-act="confirm-clear">Clear archive</button>';
+          action = '<button type="button" class="dk-btn dk-destructive" data-act="confirm-clear">Clear archive</button>';
         } else if (state === 'remove-confirm') {
           const row = G.archive(ctx).find(r => r.id === memory.pendingRemove) ?? G.archive(ctx)[0];
           title = 'Remove this closed Glance?';
           body = row ? `<p data-heft="content">${esc(row.title)}</p><p>This link cannot be recovered from the archive.</p>` : '<p>This entry has already been removed.</p>';
-          action = row ? '<button type="button" class="dk-btn" data-act="confirm-remove">Remove entry</button>' : '';
+          action = row ? '<button type="button" class="dk-btn dk-destructive" data-act="confirm-remove">Remove entry</button>' : '';
         } else {
           const value = memory.pendingValue ?? 'never';
           title = `Remove ${affected(value).length} older links now?`;
           body = `<p>Keep ${esc(ctx.settings.labelOf('glance.keep', value))} in ${identity(ctx, { space: ctx.space.id })}. Removed links cannot be recovered. Undo changes duration only.</p>`;
-          action = '<button type="button" class="dk-btn" data-act="confirm-retention">Change and remove</button>';
+          action = '<button type="button" class="dk-btn dk-destructive" data-act="confirm-retention">Change and remove</button>';
         }
-        ctx.root.innerHTML = `<section class="ag-archive-confirm"><h1 tabindex="-1">${title}</h1>${body}<div class="ag-archive-actions"><button type="button" class="dk-btn dk-primary" data-act="cancel">Cancel</button>${action}</div></section>`;
+        ctx.root.innerHTML = `<section class="ag-archive-confirm"><h1 tabindex="-1">${title}</h1>${body}<div class="ag-archive-actions"><button type="button" class="dk-btn" data-act="cancel">Cancel</button>${action}</div></section>`;
       }
       function freshPage() {
         const row = G.archive(ctx).find(r => r.id === memory.selected && !r.suspended) ?? G.archive(ctx).find(r => !r.suspended) ?? ctx.data.glances.closed.find(r => !r.suspended);

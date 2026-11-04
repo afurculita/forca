@@ -4,7 +4,7 @@
 (() => {
   Dunton.frameLook({
     id: '02-d', variant: 'd', name: 'D · Identity in the address (Opus)',
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'],
     decorate(win) {
       const plate = win.querySelector('.fr-top .dk-plate, .fr-side .dk-plate');
       const address = win.querySelector('.fr-address');

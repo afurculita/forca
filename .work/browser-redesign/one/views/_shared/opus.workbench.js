@@ -95,7 +95,7 @@
 
   // The receipt: printed matter, a lowercase word at hero scale, one stamp. No confetti (small marks count as signals).
   const receipt = ({ word, lines, tail }, acts = '') => `<div class="ow-receipt" role="status"><span class="ow-stamp" aria-hidden="true">d</span><div class="ow-word">${esc(word)}</div>${lines.map(l => `<div class="ow-line">${esc(l)}</div>`).join('')}${tail ? `<div class="ow-tail" data-text="meta">${esc(tail)}</div>` : ''}${acts ? `<p class="ow-acts">${acts}</p>` : ''}</div>`;
-  const doneActs = '<button type="button" class="dk-btn dk-primary" data-act="home">Done</button><button type="button" class="dk-btn dk-quiet" data-act="receipt">Open the receipt</button>';
+  const doneActs = '<button type="button" class="dk-btn dk-quiet" data-act="receipt">Open the receipt</button><button type="button" class="dk-btn dk-primary" data-act="home">Done</button>';
 
   // The page the person came from: the active web tab, else the first one.
   function pageTab(ctx) {
@@ -207,7 +207,7 @@
     let verbs;
     if (it.known) verbs = `<p class="ow-done">${icon('check', 14)}Already known</p>`;
     else if (v) verbs = `<p class="ow-done">${icon(GLYPH[v], 14)}${WORD[v]}<button type="button" class="dk-link" data-act="undo-v" data-i="${i}">Change</button></p>`;
-    else if (M.editing && it.type === 'proposal') verbs = `<label class="ow-edit"><span>Your words</span><textarea data-ow-edit rows="2">${esc(M.editText ?? it.after)}</textarea></label><p class="ow-verbs"><button type="button" class="dk-btn dk-primary" data-act="v" data-v="edit" data-i="${i}">Accept with my words</button><button type="button" class="dk-btn dk-quiet" data-act="edit-cancel">Cancel</button></p>`;
+    else if (M.editing && it.type === 'proposal') verbs = `<label class="ow-edit"><span>Your words</span><textarea data-ow-edit rows="2">${esc(M.editText ?? it.after)}</textarea></label><p class="ow-verbs"><button type="button" class="dk-btn dk-quiet" data-act="edit-cancel">Cancel</button><button type="button" class="dk-btn dk-primary" data-act="v" data-v="edit" data-i="${i}">Accept with my words</button></p>`;
     else if (it.type === 'finding') verbs = `<p class="ow-verbs" data-choice-set><button type="button" class="dk-btn" data-act="v" data-v="keep" data-i="${i}">Keep</button>${kbd('K')}<button type="button" class="dk-btn" data-act="v" data-v="skip" data-i="${i}">Skip</button>${kbd('S')}</p>`;
     else verbs = `<p class="ow-verbs" data-choice-set><button type="button" class="dk-btn" data-act="v" data-v="accept" data-i="${i}">Accept</button>${kbd('A')}<button type="button" class="dk-btn" data-act="edit-start">Edit</button>${kbd('E')}<button type="button" class="dk-btn" data-act="v" data-v="reject" data-i="${i}">Reject</button>${kbd('R')}</p>`;
     return `<article class="ow-card" aria-label="${esc(label)}"><p class="ow-kind" data-text="meta">${esc(label)}</p>${title}${quote}${note ? `<p class="ow-note">${esc(note)}</p>` : ''}${verbs}</article>`;

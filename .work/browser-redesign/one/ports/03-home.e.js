@@ -102,7 +102,7 @@
       side = '';
     } else if (m.sel && !['runtime-down', 'missing', 'archived'].includes(state)) {
       const p = proj(ctx, m.sel), d = dest(ctx, p);
-      const destLine = `<p class="dy-dest">${d.own ? 'Opens its own window' : 'No space of its own. Opens in'}: <b>${esc(whereText(d))}</b>. <button type="button" class="dk-btn dk-primary" data-act="activate" data-p="${esc(p.id)}">Open ${esc(p.name)}</button>${state !== 'general' ? `<button type="button" class="dk-btn dk-quiet" data-act="back">Back ${kbd('esc')}</button>` : ''}</p>`;
+      const destLine = `<p class="dy-dest">${d.own ? 'Opens its own window' : 'No space of its own. Opens in'}: <b>${esc(whereText(d))}</b>. ${state !== 'general' ? `<button type="button" class="dk-btn dk-quiet" data-act="back">Back ${kbd('esc')}</button>` : ''}<button type="button" class="dk-btn dk-primary" data-act="activate" data-p="${esc(p.id)}">Open ${esc(p.name)}</button></p>`;
       main = `${head(ctx, p, { flag: 'Preview of its day · nothing opens until you choose', sub: `<p class="dy-obj" data-heft="content">${esc(p.objective)}</p>${destLine}` })}${line(ctx, p, dayOf(ctx, p), m, { preview: true })}`;
       side = others(ctx, state === 'general' ? null : here.id, m.sel);
     } else if (state === 'general') {
@@ -126,7 +126,7 @@
       main = m.detached
         ? `${head(ctx, null, { title: `${ctx.space?.name ?? 'KYC flow'} · no Project`, sub: '<p class="dy-obj">This space keeps its tabs and its Profile, with no Project.</p>' })}`
         : `${head(ctx, null, { title: 'This space’s Project can’t be found', sub: `<p class="dy-obj">${esc(ctx.space?.name ?? 'KYC flow')} was linked to a Project the Runtime no longer has. Dunton did not pick a replacement. Your tabs here are untouched.</p>` })}
-        <p class="dy-acts"><button type="button" class="dk-btn dk-primary" data-act="all">Choose another Project</button><button type="button" class="dk-btn dk-quiet" data-act="detach">Keep this space without a Project</button></p>
+        <p class="dy-acts"><button type="button" class="dk-btn dk-quiet" data-act="detach">Keep this space without a Project</button><button type="button" class="dk-btn dk-primary" data-act="all">Choose another Project</button></p>
         ${line(ctx, here, { datum: { t: '13:20', label: 'You left here · 2 h ago', sub: 'front', resume: true }, groups: [] }, m)}`;
       side = '';
     } else if (state === 'archived') {
@@ -134,7 +134,7 @@
       main = m.restored
         ? `${head(ctx, p)}${line(ctx, p, { datum: { t: 'now', label: 'Restored · its pages open again', sub: '' }, groups: [] }, m)}`
         : `${head(ctx, p, { flag: 'Archived 30 Sep · read-only' })}<div class="dy-verdicts" role="status"><p><b>Archived on 30 Sep.</b> Its notes and decisions are kept and can be read. Restore it to open its pages again.</p>
-          <p class="dy-acts"><button type="button" class="dk-btn dk-primary" data-act="restore">Restore Project</button><button type="button" class="dk-btn dk-quiet" data-act="all">Choose another Project</button></p></div>
+          <p class="dy-acts"><button type="button" class="dk-btn dk-quiet" data-act="all">Choose another Project</button><button type="button" class="dk-btn dk-primary" data-act="restore">Restore Project</button></p></div>
           <div class="dy-dim">${line(ctx, p, { datum: { t: '30 Sep', label: 'Archived · nothing new since', sub: '' }, groups: [] }, m)}</div>`;
       side = '';
     } else {

@@ -78,7 +78,7 @@
       main = `${head(ctx, null, { kick: `General · ${esc(DuntonKit.short(ctx.profile))} Profile`, title: 'Your first Project', sub: '' })}
         <div class="ph-receipt" role="status"><p class="ph-made">created</p><p data-text="meta">Project · <b data-heft="content">Talk: local-first browsers</b></p><p data-text="meta">Kept on this Mac · space: none yet</p></div>
         <p class="ph-obj"><b>Selected, not opened.</b> It has no space yet, so it opens in General · ${esc(DuntonKit.short(ctx.profile))}.</p>
-        <p class="ph-acts"><button type="button" class="dk-btn dk-primary" data-act="open-general">Open in General</button><button type="button" class="dk-btn dk-quiet" data-act="undo-create">Undo</button></p>`;
+        <p class="ph-acts"><button type="button" class="dk-btn dk-quiet" data-act="undo-create">Undo</button><button type="button" class="dk-btn dk-primary" data-act="open-general">Open in General</button></p>`;
     } else if (state === 'general') {
       main = `${head(ctx, null, { kick: `General · ${esc(DuntonKit.short(ctx.profile))} Profile · no Project`, title: `General · ${DuntonKit.short(ctx.profile)}`, sub: '<p class="ph-obj">Everyday browsing here stays browsing. Your Projects, by what needs you, and where each one opens:</p>' })}
         <ul class="ph-all" data-choice-set aria-label="Projects, by what needs you">${ranked(ctx).map(p => projRow(ctx, p, m, true)).join('')}</ul>`;
@@ -91,14 +91,14 @@
         ? head(ctx, null, { title: `${ctx.space?.name ?? 'KYC flow'} · no Project`, sub: '<p class="ph-obj">This space keeps its tabs and its Profile, with no Project.</p>' })
         : `${head(ctx, null, { kick: `${esc(ctx.space?.name ?? '')} · Home`, title: 'This space’s Project can’t be found', sub: '<p class="ph-obj">Dunton did not pick a replacement.</p>' })}
           <div class="ph-verdicts" role="status"><p><b>What happened.</b> ${esc(ctx.space?.name ?? 'This space')} was linked to a Project the Runtime no longer has. It may have been deleted on another device, or its folder moved.</p><p><b>What is safe.</b> Your tabs here and everything on the ${esc(DuntonKit.short(ctx.profile))} Profile are untouched.</p>
-          <p class="ph-acts"><button type="button" class="dk-btn dk-primary" data-act="all">Choose another Project</button><button type="button" class="dk-btn dk-quiet" data-act="detach">Keep this space without a Project</button></p></div>`;
+          <p class="ph-acts"><button type="button" class="dk-btn dk-quiet" data-act="detach">Keep this space without a Project</button><button type="button" class="dk-btn dk-primary" data-act="all">Choose another Project</button></p></div>`;
       side = m.detached ? '' : pickUp(ctx);
     } else if (state === 'archived') {
       const p = proj(ctx, 'brand');
       main = m.restored
         ? head(ctx, p, { kick: 'General · Studio Profile · Home' })
         : `${head(ctx, p, { kick: 'General · Studio Profile · Home', flag: 'Archived 30 Sep · read-only' })}<div class="ph-verdicts" role="status"><p><b>Archived on 30 Sep.</b> Its notes and decisions are kept and can be read. Nothing new is saved into it.</p>
-          <p class="ph-acts"><button type="button" class="dk-btn dk-primary" data-act="restore">Restore Project</button><button type="button" class="dk-btn dk-quiet" data-act="all">Choose another Project</button></p></div>`;
+          <p class="ph-acts"><button type="button" class="dk-btn dk-quiet" data-act="all">Choose another Project</button><button type="button" class="dk-btn dk-primary" data-act="restore">Restore Project</button></p></div>`;
     } else {
       main = `${head(ctx, here)}${here.id === 'halden' ? lead(ctx, here) : `<section class="ph-lead"><p class="ph-lbl">${esc(word(ctx, here.attention) || 'Nothing waiting')}</p><h2>${c(here.why)}</h2></section>`}`;
       side = `${here.id === 'halden' ? since(ctx) : ''}${pickUp(ctx)}${others(ctx, here.id, m)}`;

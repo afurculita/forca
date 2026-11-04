@@ -48,7 +48,7 @@
     const wr = !r && el && 'width' in el ? { left: el.left ?? el.x, top: el.top ?? el.y, right: (el.left ?? el.x) + el.width, bottom: (el.top ?? el.y) + el.height } : null;
     const a = r ? { left: (r.left - root.left) / scale, top: (r.top - root.top) / scale, right: (r.right - root.left) / scale, bottom: (r.bottom - root.top) / scale } : wr ?? { left: 16, top: 80, right: 16, bottom: 80 };
     const bw = Math.min(width ?? box.offsetWidth ?? 360, w.width - 24);
-    const side = ctx.frame === 'sidebar' && a.right < w.width * 0.35; // the address lives in the sidebar: open to its right
+    const side = ctx.layout === 'sidebar' && a.right < w.width * 0.35; // the address lives in the sidebar: open to its right
     let left = side ? a.right + 8 : align === 'right' ? a.right - bw : a.left;
     let top = side ? a.top : a.bottom + 6;
     left = Math.max(12, Math.min(left, w.width - bw - 12));
@@ -286,9 +286,9 @@
       body: `<p class="bb-pop-lead">${icon('download', 15)} <span class="bb-title" data-heft="content">${esc(d.name)}</span></p><p class="bb-pop-sub">${s.line} · to ${esc(ex.label)}, in ${C(short(ctx.profile))}</p><span class="bb-bar" role="progressbar" aria-label="${esc(d.name)}" aria-valuenow="43" aria-valuemin="0" aria-valuemax="100"><i style="width:43%"></i></span>`,
       buttons: { extra: [{ label: 'Show all downloads', act: 'all-downloads' }], secondary: { label: 'Cancel', act: 'cancel', attr: `data-name="${esc(d.name)}"` } } })}</div>`;
   }
-  // Under the address row for now: a notice under the floor's Library button runs off the bottom of the window until the
-  // frame opens floor notices upward (REQUESTS R-ux2-P6-1); then this becomes { under: 'library' } (R-ux2-P1-3).
-  function placeBubble(ctx) { const el = ctx.root.querySelector('.bb-bubble'); if (el) ctx.shell.place(el, { under: 'address' }); }
+  // From the Downloads button that opened it (ux7, Chrome's bubble from its icon); in the Sidebar, where Downloads lives
+  // in the Library, beside the column at the Library button (the frame's `downloads` anchor falls back to it).
+  function placeBubble(ctx) { const el = ctx.root.querySelector('.bb-bubble'); if (el) ctx.shell.place(el, { from: 'downloads', beside: true, width: 320 }); }
 
   // ══ 05 Extensions ══
   const EX = { added: false, off: new Set() };
@@ -486,10 +486,10 @@
   // The downloads button shows only around a download (Chrome habit): read from the link, the one public route fact.
   const downloadRoute = () => { const h = location.hash; return /^#\/61-downloads\b/.test(h) || (/^#\/04-browsing\b/.test(h) && /[?&]state=download\b/.test(h)); };
   Dunton.frameHook({ view: V.dl, variant: 'd', hook: 'toolbar',
-    render: () => (downloadRoute() ? `<button type="button" class="dk-iconbtn" data-bb-dl aria-label="Downloads">${icon('download')}</button>` : ''),
+    render: () => (downloadRoute() ? `<button type="button" class="dk-iconbtn" data-bb-dl data-anchor="downloads" aria-label="Downloads">${icon('download')}</button>` : ''),
     onClick: (el, info) => info.go(V.dl, { state: 'progress' }) });
   Dunton.frameHook({ view: V.lib, variant: 'd', hook: 'address-end',
-    render: info => { if (!info.tab?.url) return ''; const had = (info.data.bookmarks?.[info.profile] ?? []).some(b => b.url === info.tab.url); return `<button type="button" class="dk-iconbtn" data-bb-star aria-label="Bookmark this page" aria-pressed="${had}">${icon('star', 15)}</button>`; },
+    render: info => { if (!info.tab?.url) return ''; const had = (info.data.bookmarks?.[info.profile] ?? []).some(b => b.url === info.tab.url); return `<button type="button" class="dk-iconbtn" data-bb-star data-anchor="bookmark" aria-label="Bookmark this page" aria-pressed="${had}">${icon('star', 15)}</button>`; },
     onClick: (el, info) => info.go(V.lib, { state: el.getAttribute('aria-pressed') === 'true' ? 'already' : 'save' }) });
   Dunton.frameHook({ view: V.lens, variant: 'd', hook: 'address-end',
     render: info => (READER_SITES.includes(info.tab?.site) ? `<button type="button" class="dk-iconbtn" data-bb-reader aria-label="Reader mode">${icon('reader', 15)}</button>` : ''),
@@ -505,7 +505,7 @@
     onPick: (it, info) => info.settings.set('site.popups', it.value, { site: info.site, toast: `Pop-ups ${it.value === 'allow' ? 'allowed' : 'blocked'} on ${info.site}, in ${short(pOf(info))} only` }) });
 
   // ══ Registrations ══
-  const common = { familiar: 'chrome', frames: ['strip', 'vtabs', 'onerow', 'sidebar'] };
+  const common = { familiar: 'chrome', layouts: ['strip', 'vtabs', 'onerow', 'sidebar'] };
   const HALDEN = 'studio-halden';
 
   // ── 04 Ordinary browsing ──
@@ -757,7 +757,7 @@
     settings: ['bookmarks.search'], summonKeys: { 'Meta+D': 'save', 'Alt+Meta+B': 'placement' }, keys: ['Escape', 'Enter'],
     mount(ctx) {
       const m = {};
-      const placeStar = () => { const el = ctx.root.querySelector('.bb-star'); if (el) ctx.shell.place(el, { under: 'address' }); }; // a notice under the address row (D4)
+      const placeStar = () => { const el = ctx.root.querySelector('.bb-star'); if (el) ctx.shell.place(el, { from: 'bookmark', beside: true, width: 320 }); }; // from the star (ux7); beside the column in the Sidebar
       const draw = () => {
         const s = ctx.state;
         if (s === 'first' || s === 'save' || s === 'already') { ctx.root.innerHTML = starBubble(ctx, m, s); placeStar(); return; }

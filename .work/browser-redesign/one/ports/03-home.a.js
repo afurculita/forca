@@ -67,10 +67,10 @@
     const p = proj(ctx, selected); if (!p) return '';
     const s = spaceOf(ctx, p.defaultSpace); const same = s.id === ctx.space?.id;
     return `<p class="hm-sel" role="status"><b data-heft="content">${esc(p.name)}</b> is selected. Nothing opened yet. It opens ${same ? 'here' : `in a Window for <span data-heft="content">${esc(s.name)}</span> on the ${esc(short(profileOf(ctx, s.profile)))} Profile`}.
-      <button type="button" class="dk-btn dk-primary" data-act="activate" data-id="${esc(p.id)}">Open ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="deselect">Keep looking</button></p>`;
+      <button type="button" class="dk-btn dk-quiet" data-act="deselect">Keep looking</button><button type="button" class="dk-btn dk-primary" data-act="activate" data-id="${esc(p.id)}">Open ${kbd('↵')}</button></p>`;
   }
   const createForm = () => `<form class="hm-create" novalidate><label>Name<input name="name" required maxlength="80"></label><label>Objective · one sentence, what done looks like<textarea name="objective" rows="2" required></textarea></label><p class="hm-err" role="alert" hidden></p>
-    <p class="hm-cact"><button type="submit" class="dk-btn dk-primary">Create Project ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="cancel-create">Not now</button><span data-text="meta" class="hm-cst"></span></p></form>`;
+    <p class="hm-cact"><button type="button" class="dk-btn dk-quiet" data-act="cancel-create">Not now</button><button type="submit" class="dk-btn dk-primary">Create Project ${kbd('↵')}</button><span data-text="meta" class="hm-cst"></span></p></form>`;
 
   function render(ctx, state) {
     let body;
@@ -84,19 +84,19 @@
     } else if (state === 'runtime-down') {
       body = `<section class="hm-note"><h1 tabindex="-1">Projects can’t load right now</h1><p>The Runtime stopped answering at 15:18. Nothing was lost: Project records are on disk and your tabs are untouched. Browsing works as usual.</p>
         <dl class="hm-verdicts"><div><dt data-text="meta">Browser</dt><dd>OK · pages, Profiles, downloads</dd></div><div><dt data-text="meta">Runtime</dt><dd>Unreachable since 15:18</dd></div></dl>
-        <p><button type="button" class="dk-btn dk-primary" data-act="retry">Try again ${kbd('R')}</button><button type="button" class="dk-btn dk-quiet" data-act="log">Open the Runtime log</button></p><p data-text="meta">The Project list is not empty, it is unknown. It fills when the Runtime answers.</p></section>`;
+        <p><button type="button" class="dk-btn dk-quiet" data-act="log">Open the Runtime log</button><button type="button" class="dk-btn dk-primary" data-act="retry">Try again ${kbd('R')}</button></p><p data-text="meta">The Project list is not empty, it is unknown. It fills when the Runtime answers.</p></section>`;
     } else if (state === 'missing') {
       const p = proj(ctx, 'halden');
       body = `${header(ctx, p)}<section class="hm-problem" role="status"><p><b>This Project isn’t where it was.</b> Its folder was moved or removed outside Dunton (~/Projects/halden-onboarding). Nothing is substituted: this space keeps its ${p.counts.views} tabs and its Studio Profile as they are.</p>
-        <p><button type="button" class="dk-btn dk-primary" data-act="find">Locate the folder</button><button type="button" class="dk-btn dk-quiet" data-act="all">Choose another Project</button><button type="button" class="dk-btn dk-quiet" data-act="resume">Keep browsing</button></p></section>${others(ctx, p.id)}`;
+        <p><button type="button" class="dk-btn dk-quiet" data-act="all">Choose another Project</button><button type="button" class="dk-btn dk-quiet" data-act="resume">Keep browsing</button><button type="button" class="dk-btn dk-primary" data-act="find">Locate the folder</button></p></section>${others(ctx, p.id)}`;
     } else if (state === 'archived') {
       const p = proj(ctx, 'brand');
       body = `${header(ctx, p)}<section class="hm-problem" role="status"><p><b>Archived on 30 Sep.</b> Its ${p.counts.sources} sources and decisions are kept read-only. Nothing happens until you choose.</p>
-        <p><button type="button" class="dk-btn dk-primary" data-act="restore">Restore Project</button><button type="button" class="dk-btn dk-quiet" data-act="all">Choose another Project</button></p></section>${others(ctx, p.id)}`;
+        <p><button type="button" class="dk-btn dk-quiet" data-act="all">Choose another Project</button><button type="button" class="dk-btn dk-primary" data-act="restore">Restore Project</button></p></section>${others(ctx, p.id)}`;
     } else if (state === 'created') {
       const p = proj(ctx, 'talk');
       body = `${header(ctx, p)}<div class="hm-tape" role="status"><div class="hm-lc">created</div><div><span data-heft="content">${esc(p.name)}</span> · prj_7k2m9q</div><div>space · none yet · opens in <span data-heft="content">${esc(spaceOf(ctx, ctx.space?.id ?? 'studio-general')?.name ?? 'General')}</span> on the ${esc(short(ctx.profile))} Profile when you open it</div></div>
-        <p><button type="button" class="dk-btn dk-primary" data-act="resume">Start in this space ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="undo-create">Undo</button></p>`;
+        <p><button type="button" class="dk-btn dk-quiet" data-act="undo-create">Undo</button><button type="button" class="dk-btn dk-primary" data-act="resume">Start in this space ${kbd('↵')}</button></p>`;
     } else {
       if (state === 'selected') selected = 'lisbon';
       const p = proj(ctx, ctx.project?.id ?? shownId) ?? proj(ctx, 'halden');

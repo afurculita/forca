@@ -29,7 +29,7 @@
     states:Object.entries(labels).map(([id,label])=>({id,label})), quietState:'rest', taskState:'result',
     // No needsAI guard: the core guard advertises the disabled feature. Gate the exact feature below instead.
     slot:{ default:'page', 'save-confirm':'dialog', 'merge-confirm':'dialog', 'discard-confirm':'dialog' },
-    frames:['strip','vtabs','onerow','sidebar'], settings:['ai.acts'], keys:['Escape'], shared:['astra.project-ops.css'],
+    layouts: ['strip','vtabs','onerow','sidebar'], settings:['ai.acts'], keys:['Escape'], shared:['astra.project-ops.css'],
     mount(ctx) {
       const key = ctx.contextIds;
       let m = sessions.get(key);
@@ -87,7 +87,7 @@
           `<p data-heft="content">${esc(project()?.objective ?? '')}</p>${scope()}<label class="pg-field">What should this Run do?<textarea data-question>${esc(m.question)}</textarea></label>`+
           `<p>${selected().length+(m.publication?1:0)} selected items</p>${sourceList()}${m.publication?p(`${m.publication.title} v${m.publication.v} · ${m.publication.domain}`):''}`+
           actions(btn('sources','Choose sources'),btn('grant','Review permission',true));
-        if (s==='sources') return p('Select captured Project Knowledge for this Run. The current tab is not read.')+sourceList(true)+actions(btn('use-sources',`Use these ${m.tray.length} items`,true),btn('payload','Inspect what will be sent'),btn('shared-reference','Choose a published version'));
+        if (s==='sources') return p('Select captured Project Knowledge for this Run. The current tab is not read.')+sourceList(true)+actions(btn('payload','Inspect what will be sent'), btn('shared-reference','Choose a published version'), btn('use-sources',`Use these ${m.tray.length} items`,true));
         if (s==='shared-reference') {
           const domain=ctx.data.domains[0], rule=domain.rules[0], version=rule.versions.at(-1);
           return p('Only the exact version you select is added. A whole library is never included.')+`<label class="pg-field"><input type="checkbox" data-publication ${m.pickPublication?'checked':''}> ${content(rule.title)} · v${version.v} · ${content(domain.name)}</label><p>Published ${esc(version.at)}. A valid Project Knowledge Link is required before sending.</p>`+actions(btn('add-publication','Add selection'),btn('back','Cancel'));

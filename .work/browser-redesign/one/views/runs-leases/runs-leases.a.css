@@ -1,6 +1,6 @@
-/* Runs & leases · A "One sentence, one hatch" (Fable). One grey hatch (no hue), weight for the loud verbs, no fills inside fills. */
-[data-variant='a'] .rl-hatch { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 1px solid var(--muted-foreground); border-radius: 3px;
-  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted-foreground) 60%, transparent) 0 2px, transparent 2px 5px); }
+/* Runs & leases · A "One sentence, one hatch" (Fable). One hatch in the Run colour (setting run.colour), weight for the loud verbs, no fills inside fills. */
+[data-variant='a'] .rl-hatch { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 1px solid var(--dn-run-ink); border-radius: 3px;
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dn-run-ink) 60%, transparent) 0 2px, transparent 2px 5px); }
 [data-variant='a'] .rl-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; margin: 0; font: 400 14px/1.4 var(--dn-font-ui); color: var(--foreground); }
 [data-variant='a'] .rl-line b { font-weight: 600; }
 [data-variant='a'] .rl-line2 { justify-content: space-between; margin-top: 4px; color: var(--muted-foreground); }
@@ -11,7 +11,7 @@
 
 /* 50 · the Run window: a hatched outline is the only container. The page inside is a core content region. */
 [data-view='50-run-context'][data-variant='a'] .rl-win { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; border: 4px solid transparent;
-  border-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted-foreground) 60%, transparent) 0 3px, transparent 3px 7px) 4; }
+  border-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dn-run-ink) 60%, transparent) 0 3px, transparent 3px 7px) 4; }
 [data-view='50-run-context'][data-variant='a'] .rl-win-head { flex: none; padding: 8px 16px; background: var(--dn-run-ground); } /* the one Run tint, inside the card */
 [data-view='50-run-context'][data-variant='a'] .rl-watch { flex: 1; min-height: 0; overflow: auto; cursor: default; }
 [data-view='50-run-context'][data-variant='a'] .rl-watch > * { pointer-events: none; }

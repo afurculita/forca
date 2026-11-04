@@ -2,8 +2,11 @@
 (() => { // block scope: every .paths.js shares one global scope
 // The frame's Project menu: Open Project Home · (Switch Project…, not in the Sidebar: the title line is that door) ·
 // Turn off AI in this Project · Turn off AI in <space> only. So the arrow count differs by frame.
-const projectMenuMoments = (base, downs) => ['sidebar', 'strip', 'vtabs', 'onerow'].map(frame => ({ ...base, id: frame === 'sidebar' ? base.id : `${base.id}-${frame}`, frame, primaryMoment: frame === 'sidebar',
-  keys: ['F6', { tabTo: 'role=button[name="Project: Onboarding redesign"]' }, 'Enter', ...Array(downs + (frame === 'sidebar' ? 0 : 1)).fill('ArrowDown'), 'Enter'] }));
+// In Tab strip and Vertical tabs the Project button sits before the address (build 7): back past Site settings and the
+// decision count.
+const toProject = { strip: ['Shift+Tab', 'Shift+Tab', 'Shift+Tab'], vtabs: ['Shift+Tab', 'Shift+Tab', 'Shift+Tab'] };
+const projectMenuMoments = (base, downs) => ['sidebar', 'strip', 'vtabs', 'onerow'].map(layout => ({ ...base, id: layout === 'sidebar' ? base.id : `${base.id}-${layout}`, layout, primaryMoment: layout === 'sidebar',
+  keys: ['F6', ...(toProject[layout] ?? [{ tabTo: 'role=button[name="Project: Onboarding redesign"]' }]), 'Enter', ...Array(downs + (layout === 'sidebar' ? 0 : 1)).fill('ArrowDown'), 'Enter'] }));
 Dunton.paths('17-workbench', 'e', {
   'ai.project': projectMenuMoments({ id: 'sensitive', state: 'open', doing: 'Keep AI out of the whole Onboarding redesign Project', config: 'heaviest',
     surface: 'frame', entry: 'the frame Project menu', path: [{ click: 'role=button[name="Project: Onboarding redesign"]' }, { click: 'role=menuitem[name="Turn off AI in this Project"]' }],

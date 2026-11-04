@@ -53,7 +53,7 @@
         if (m.pick) {
           ctx.root.innerHTML = DuntonKit.picker({ id: 'po-nospace', title: `${talk.name} has no space yet. Which Profile should it browse with?`, rows: rows() });
           const el = ctx.root.querySelector('.dk-picker');
-          ctx.shell.place(el, { sheet: true }); // a picker is a sheet (D4), the same box as 40/a's
+          ctx.shell.place(el, { sheet: true, from: 'caption' }); // a picker is a sheet (D4), the same box as 40/a's; in a top bar it hangs from the plate (ux7)
           m.stopPick = DuntonKit.pickerBehave(el, rows(), { onPick: pickRow, onClose: cancelPick });
           return;
         }
@@ -157,7 +157,7 @@
         return pageHTML(`${head('run', 'New Run')}<h2 tabindex="-1">Allow this Run</h2>${facts([
           ['Gets', `${count()} items you picked`], ['Runs on', 'Claude · Studio account'], ['Spends up to', '€0.40 · 10 minutes'], ['Sends out', sends],
           ['Writes', 'nothing on its own; it proposes changes you review'], ['Browser', 'no'], ['Checked', 'no card numbers or passwords in the items'],
-        ])}${verbs(denied ? [['Change what it gets', 'back', 'dk-primary'], ['Cancel', 'cancel']] : [['Cancel', 'cancel'], ['Allow until 14:40', 'allow', 'dk-primary']])}`);
+        ])}${verbs(denied ? [['Cancel', 'cancel'], ['Change what it gets', 'back', 'dk-primary']] : [['Cancel', 'cancel'], ['Allow until 14:40', 'allow', 'dk-primary']])}`);
       }
       function running(kind) {
         const status = {
@@ -166,14 +166,14 @@
           ended: `Stopped by you at 14:21. 2 of 5 sources were read; nothing was written.`,
           failed: `Failed at 14:22: the reply was not in the agreed form. Nothing was kept or written.`,
         }[kind];
-        const vs = { running: [['Stop', 'stop']], attention: [['Allow 1 more item', 'allow-more', 'dk-primary'], ['Stop', 'stop']], ended: [['Try again as a new run', 'retry']], failed: [['Try again as a new run', 'retry']] }[kind];
+        const vs = { running: [['Stop', 'stop']], attention: [['Stop', 'stop'], ['Allow 1 more item', 'allow-more', 'dk-primary']], ended: [['Try again as a new run', 'retry']], failed: [['Try again as a new run', 'retry']] }[kind];
         return pageHTML(`${head('run', c(r415.title), moreBtn)}<p class="po-status">${esc(status)}</p>${verbs(vs)}
           <p class="po-sub">${kind === 'running' || kind === 'attention' ? 'Allowed until 14:40 · Claude · Studio account · can’t use your browser' : 'Was allowed until 14:40 · Claude · Studio account'}</p>`);
       }
       function result(extra = '') {
         const proposal = ctx.data.knowledge.find(k => k.kind === 'proposal');
         const prop = m.accepted ? `<p class="po-row-done">Saved to ${c(p().name)} · receipt dn-rc-8812</p>`
-          : `<p class="po-prop">${c(proposal.title)}</p>${verbs([['Accept', 'accept', 'dk-primary'], ['Edit', 'edit'], ['Not now', 'later'], ['Reject', 'reject']])}`;
+          : `<p class="po-prop">${c(proposal.title)}</p>${verbs([['Edit', 'edit'], ['Not now', 'later'], ['Reject', 'reject'], ['Accept', 'accept', 'dk-primary']])}`;
         return pageHTML(`${head('run', c(r412.title), moreBtn)}<p class="po-status">Result ready · checked against this Project at 14:31 · took ${esc(r412.took)}</p>${extra}${seesNow(2, true)}
           <div class="po-output" data-output></div>
           <p class="po-check">Checked: 4 of 5 lines are backed by your sources. Not from your sources: ${c('Finding: Onfido keeps a 12-month minimum only on its enterprise tier.')}</p>
@@ -184,7 +184,7 @@
           ['Where', `sync-engine (Code Environment) · branch run/r-418`], ['Based on', '3f9c2e1, frozen when the run started'],
           ['Changed', `${r418.files.length} files · +${r418.diff.added} −${r418.diff.removed}: ${r418.files.map(c).join(', ')}`],
           ['Checks', r418.checks.map(k => `${esc(k.name)}: ${esc(k.result)}`).join(' · ')],
-        ])}${verbs([['Look at the changes', 'diff', 'dk-primary'], ['Merge', 'merge'], ['Discard', 'discard'], ['Open in VS Code', 'editor']])}`);
+        ])}${verbs([['Merge', 'merge'], ['Discard', 'discard'], ['Open in VS Code', 'editor'], ['Look at the changes', 'diff', 'dk-primary']])}`);
       }
       function draw() {
         const s = ctx.state;

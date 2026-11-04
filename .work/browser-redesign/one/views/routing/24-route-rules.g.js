@@ -18,7 +18,7 @@
   Dunton.view({
     id: '24-route-rules', variant: 'g', name: 'The saved destination', familiar: 'chrome',
     states, quietState: 'no-rules', taskState: 'list', slot: 'page',
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['routes'], keys: ['Escape'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['routes'], keys: ['Escape'],
     mount(ctx) {
       const m = { state: 'no-rules', ruleId: 'rule-figma', query: '', site: 'figma.com', target: 'studio-halden', blockedSpace: null, result: '', error: '', url: '', returnState: 'list', focusRule: null };
       const rule = () => ctx.data.rules.find(r => r.id === m.ruleId) ?? ctx.data.rules[0];

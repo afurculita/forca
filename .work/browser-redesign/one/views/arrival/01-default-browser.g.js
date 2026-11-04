@@ -26,7 +26,7 @@
   Dunton.view({
     id: ID, variant: 'g', name: 'One addressed change', familiar: 'safari',
     states: STATES, quietState: 'not-yet-offered', taskState: 'offered',
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'],
     slot: { default: 'band', pending: 'dialog', ...Object.fromEntries([...PAGE].map(s => [s, 'page'])) },
     settings: ['browser.default'], keys: ['Escape'],
     mount(ctx) {
@@ -53,7 +53,7 @@
         let heading = '', copy = '', controls = '';
         if (state === 'offered') {
           heading = 'Dunton isn’t your default browser.';
-          controls = actions(button('decline', 'Not now') + button('make', 'Make it', true, 'data-setting="browser.default" aria-label="Make Dunton my default browser"'));
+          controls = actions(button('decline', 'Not now') + button('make', 'Make Dunton the default', true, 'data-setting="browser.default" aria-label="Make Dunton my default browser"'));
         } else if (state === 'pending') {
           heading = 'Default browser';
           copy = 'Choose in the system dialog.';

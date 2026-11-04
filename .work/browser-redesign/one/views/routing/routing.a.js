@@ -388,7 +388,7 @@
         return `<div class="rt-edit"><label>Site <input type="text" value="${esc(d.site)}" data-field="site" aria-label="Site"></label>
           <label>Opens in <select data-field="space" aria-label="Opens in">${ctx.shell.spaces.list().filter(s => s.id !== m.retired).map(s => `<option value="${esc(s.id)}"${s.id === d.space ? ' selected' : ''}>${esc(whereText(ctx, s.id))}</option>`).join('')}</select></label>
           <p class="rt-preview">Links from <b data-heft="content">${esc(d.site)}</b> and everything under it will open in ${where(ctx, d.space)}.</p>
-          <p class="rt-acts"><button type="button" class="dk-btn dk-primary" data-act="save" data-id="${esc(r.id)}">Save</button><button type="button" class="dk-btn dk-quiet" data-act="cancel-edit">Cancel</button></p></div>`;
+          <p class="rt-acts"><button type="button" class="dk-btn dk-quiet" data-act="cancel-edit">Cancel</button><button type="button" class="dk-btn dk-primary" data-act="save" data-id="${esc(r.id)}">Save</button></p></div>`;
       };
       const row = r => `<li class="rt-row${m.open === r.id ? ' is-open' : ''}">
         <button type="button" class="rt-rule" data-id="${esc(r.id)}" aria-expanded="${m.open === r.id}" aria-label="${esc(`${r.site}${r.path ?? ''}: ${stateWord(r)}${m.retired === r.space ? '' : ` · ${lastUsed(r)}`}`)}"><span data-heft="content">${esc(r.site)}${esc(r.path ?? '')}</span><span class="rt-rstate">${esc(stateWord(r))}${m.retired === r.space ? '' : ` <span data-text="meta">· ${esc(lastUsed(r))}</span>`}</span></button>

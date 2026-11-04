@@ -70,7 +70,7 @@
           <button type="button" class="dk-btn" data-act="retry">Try again</button>`;
         if (S.missing) { const p = projectOfId(S.sel); return `<div class="tx"><div class="l1"><span class="nm"><span data-heft="content">${esc(p.name)}</span> is archived</span></div>
           <div class="l2">${esc(p.why)}, so it has no Window here. Nothing opened: you are still in <b data-heft="content">${esc(O.placeName(ctx, here()))}</b>.</div></div>
-          <span class="acts"><button type="button" class="dk-btn dk-primary" data-act="restore">Restore and open</button><button type="button" class="dk-btn" data-act="another">Choose another</button></span>`; }
+          <span class="acts"><button type="button" class="dk-btn" data-act="another">Choose another</button><button type="button" class="dk-btn dk-primary" data-act="restore">Restore and open</button></span>`; }
         if (S.pick) { const p = proj(S.pick); return `<div class="tx"><div class="l1"><span class="nm">Where should <span data-heft="content">${esc(p.name)}</span> live?</span></div>
           <div class="l2">It has no space yet. Choose a Profile: its first space is created on that shelf. Nothing is created until you choose.</div></div>`; }
         const id = S.sel;

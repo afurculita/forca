@@ -57,7 +57,6 @@
 [data-view='11-spaces'][data-variant='c'] .fs-dialog label { display: block; margin: 0 0 6px; font-size: 13px; color: var(--muted-foreground); }
 [data-view='11-spaces'][data-variant='c'] .fs-dialog input { width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font: 400 14px var(--dn-font-ui); }
 [data-view='11-spaces'][data-variant='c'] .fs-dialog p { margin: 12px 0 0; }
-[data-view='11-spaces'][data-variant='c'] .fs-danger { color: var(--destructive); border-color: color-mix(in oklab, var(--destructive) 50%, transparent); }
 [data-view='11-spaces'][data-variant='c'] .fs-choices { display: grid; gap: 4px 0; margin-top: 10px; }
 [data-view='11-spaces'][data-variant='c'] .fs-choices .dk-btn { justify-content: flex-start; height: 34px; margin-top: 8px; }
 [data-view='11-spaces'][data-variant='c'] .fs-choices span { font-size: 12px; color: var(--muted-foreground); padding-left: 10px; }

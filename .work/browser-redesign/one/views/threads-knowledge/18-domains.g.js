@@ -22,7 +22,7 @@
 
   Dunton.view({
     id: '18-domains', variant: 'g', name: 'Shared versions', familiar: 'new', slot: 'page',
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], states, quietState: 'project-only', taskState: 'release-candidate',
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], states, quietState: 'project-only', taskState: 'release-candidate',
     settings: [], keys: ['Escape'],
     mount(ctx) {
       const newModel = () => ({ state: null, ruleId: null, scope: 'all', query: '', draft: '', comment: '', selected: null,
@@ -101,52 +101,52 @@
         if (!ctx.project) {
           body = heading('Choose a Project') + '<p>Shared knowledge is linked to a Project you choose.</p>' + actions(button('home', 'Project Home', true));
         } else if (m.state === 'project-only') {
-          body = heading('Knowledge', content(projectName())) + `<div class="dg-scope">Scope ${button('scope', 'This Project', false, 'aria-haspopup="menu"')}</div><p>No shared sources linked to this Project.</p>` + actions(button('link-domains', 'Link shared knowledge', true), button('library', 'Project Knowledge'));
+          body = heading('Knowledge', content(projectName())) + `<div class="dg-scope">Scope ${button('scope', 'This Project', false, 'aria-haspopup="menu"')}</div><p>No shared sources linked to this Project.</p>` + actions(button('library', 'Project Knowledge'), button('link-domains', 'Link shared knowledge', true));
         } else if (!d) {
           body = heading('Shared knowledge') + '<p>No shared sources are available to your membership.</p>' + actions(button('request-access', 'Request access'), returnButton());
         } else if (m.state === 'available') {
           const scopeLabel = m.scope === 'project' ? 'This Project' : m.scope === d.id ? d.name : m.scope === 'org' ? d.org : 'All available';
           body = heading('Knowledge', content(projectName())) + `<div class="dg-scope">Scope ${button('scope', scopeLabel, false, 'aria-haspopup="menu"')}</div><label class="dg-field">Search kept work<input type="search" data-input="query" value="${esc(m.query)}" placeholder="Find a shared source"></label><div class="dg-search-results">${rows()}</div>` + actions(button('start-candidate', 'Share learning with Team'), button('library', 'Project Knowledge'));
         } else if (m.state === 'link-domains') {
-          body = heading('Link shared knowledge') + `<p>${owner()}</p><p>Membership and access must be confirmed before a shared source can be read.</p>` + actions(button('check-access', 'Check access', true), button('request-access', 'Request access'), returnButton());
+          body = heading('Link shared knowledge') + `<p>${owner()}</p><p>Membership and access must be confirmed before a shared source can be read.</p>` + actions(button('request-access', 'Request access'), returnButton(), button('check-access', 'Check access', true));
         } else if (m.state === 'request-access') {
-          body = heading('Request access', owner()) + `<label class="dg-field">Reason<textarea data-input="request" rows="3">${esc(m.request)}</textarea></label><p>This is a local draft. No request will be sent.</p>` + actions(button('save-request', 'Save draft', true), returnButton());
+          body = heading('Request access', owner()) + `<label class="dg-field">Reason<textarea data-input="request" rows="3">${esc(m.request)}</textarea></label><p>This is a local draft. No request will be sent.</p>` + actions(returnButton(), button('save-request', 'Save draft', true));
         } else if (m.state === 'shared-result') {
           body = ruleHead() + `<p>Published ${content(v?.at)} by ${content(v?.by)} · ${link('receipt', 'Receipt')}</p>` + policy() + `<p>${r?.rights?.pin ? 'You may pin this exact version.' : 'Pinning and copying rights have not been confirmed.'}</p>` + actions(button('source', 'Open source'), button('pin-review', 'Review pin'), r?.rights?.copy ? button('copy', 'Keep a copy in Project') : '', returnButton());
         } else if (m.state === 'correction') {
-          body = ruleHead('Suggest a correction · ') + `<p>Source ${r?.source?.title ? content(r.source.title) : 'not supplied'} · ${link('source', 'Open source')}</p><label class="dg-field">Correction<textarea data-input="draft" rows="4">${esc(m.draft)}</textarea></label><p>Saves a draft in ${content(projectName())}. Shared material stays unchanged.</p>` + actions(button('save-draft', 'Save draft', true), button('cancel-correction', 'Cancel'));
+          body = ruleHead('Suggest a correction · ') + `<p>Source ${r?.source?.title ? content(r.source.title) : 'not supplied'} · ${link('source', 'Open source')}</p><label class="dg-field">Correction<textarea data-input="draft" rows="4">${esc(m.draft)}</textarea></label><p>Saves a draft in ${content(projectName())}. Shared material stays unchanged.</p>` + actions(button('cancel-correction', 'Cancel'), button('save-draft', 'Save draft', true));
         } else if (m.state === 'pinned') {
-          body = ruleHead() + '<p>Pinned here. A pin keeps this reference.</p>' + actions(ctx.ai.on('runs') ? button('select-run', 'Select for a Run', true, 'data-ai-feature="runs"') : '', button('remove-pin', 'Remove pin'), returnButton());
+          body = ruleHead() + '<p>Pinned here. A pin keeps this reference.</p>' + actions(button('remove-pin', 'Remove pin'), returnButton(), ctx.ai.on('runs') ? button('select-run', 'Select for a Run', true, 'data-ai-feature="runs"') : '');
         } else if (m.state === 'pin-review') {
-          body = ruleHead('Pin this version · ') + `<p>Keep a reference in ${content(projectName())}. This does not copy the source.</p>` + policy() + (r?.rights?.pin ? actions(button('confirm-pin', `Pin version ${chosenVersion()}`, true), returnButton()) : '<p>Pinning is unavailable until rights and retention are confirmed.</p>' + actions(button('check-access', 'Check rights'), returnButton()));
+          body = ruleHead('Pin this version · ') + `<p>Keep a reference in ${content(projectName())}. This does not copy the source.</p>` + policy() + (r?.rights?.pin ? actions(returnButton(), button('confirm-pin', `Pin version ${chosenVersion()}`, true)) : '<p>Pinning is unavailable until rights and retention are confirmed.</p>' + actions(button('check-access', 'Check rights'), returnButton()));
         } else if (m.state === 'run-selection' || m.state === 'grant-review') {
           if (!ctx.ai.on('runs')) { body = ruleHead() + actions(returnButton()); }
           else {
             body = `<section data-ai-feature="runs">${heading(m.state === 'grant-review' ? 'Review selected context' : 'Selected for a Run')}
               <p>${content(r?.title)} · ${owner()} · Version ${esc(m.selected?.v ?? chosenVersion())}</p><p>Selection does not give a model access.</p>
               ${m.state === 'grant-review' ? '<p>Sharing rights, executor, egress, budget and expiry must be confirmed before access can be granted.</p>' : ''}
-              ${actions(m.state === 'run-selection' ? button('grant-review', 'Review Run', true) : button('check-access', 'Check sharing rights'), button('clear-selection', 'Clear selection'), returnButton())}</section>`;
+              ${actions(button('clear-selection', 'Clear selection'), returnButton(), m.state === 'run-selection' ? button('grant-review', 'Review Run', true) : button('check-access', 'Check sharing rights'))}</section>`;
           }
         } else if (m.state === 'select-records') {
           const records = stableRecords();
           body = heading('Choose records to share', content(projectName())) + '<p>Only the records you select enter the publication preview.</p>' +
             (records.length ? `<div class="dg-record-picker" data-choice-set>${records.map(record => `<label><input type="checkbox" data-record="${esc(record.id)}" ${m.candidateIds.includes(record.id) ? 'checked' : ''}><span>${content(record.title)}<small data-text="meta">${content(record.id)} · Accepted</small></span></label>`).join('')}</div>` : '<p>No confirmed stable records are available in this Project.</p>') +
-            `<p class="dg-selection-count" role="status">${selectedRecords().length} selected</p>` + actions(button('review-candidate', 'Review selected records', true), button('available', 'Cancel'));
+            `<p class="dg-selection-count" role="status">${selectedRecords().length} selected</p>` + actions(button('available', 'Cancel'), button('review-candidate', 'Review selected records', true));
         } else if (m.state === 'release-candidate' || m.state === 'publication-review') {
           const c = d.candidate;
           body = heading(m.state === 'release-candidate' ? `Share learning with ${d.name}` : 'Publication review', c ? `Candidate ${esc(c.id)} · Revision ${esc(c.revision)}` : 'Local candidate · not submitted') + candidateFacts();
           if (m.state === 'release-candidate') {
-            body += '<p>A Team copy needs curator approval. Project originals stay here.</p>' + actions(button('select-records', 'Change selection'), button('review-redactions', 'Review redactions'), button('publication-review', 'Review publication', true), button('available', 'Cancel'));
+            body += '<p>A Team copy needs curator approval. Project originals stay here.</p>' + actions(button('select-records', 'Change selection'), button('review-redactions', 'Review redactions'), button('available', 'Cancel'), button('publication-review', 'Review publication', true));
           } else {
-            body += canPublish() ? `<p>Publishing makes these ${selectedRecords().length} records available to ${content(d.name)}.</p>` + actions(button('publish', `Publish to ${d.name}`, true), button('return-comment', 'Return with comment'), button('release-candidate', 'Back')) : '<p>Publication is waiting for confirmed classification, expiry, redactions and curator authority.</p>' + actions(button('return-comment', 'Return with comment'), button('release-candidate', 'Edit draft'), button('available', 'Back'));
+            body += canPublish() ? `<p>Publishing makes these ${selectedRecords().length} records available to ${content(d.name)}.</p>` + actions(button('return-comment', 'Return with comment'), button('release-candidate', 'Back'), button('publish', `Publish to ${d.name}`, true)) : '<p>Publication is waiting for confirmed classification, expiry, redactions and curator authority.</p>' + actions(button('return-comment', 'Return with comment'), button('release-candidate', 'Edit draft'), button('available', 'Back'));
           }
         } else if (m.state === 'returned') {
-          body = heading('Returned for changes', 'Local review draft') + `<label class="dg-field">Review comment<textarea rows="3" data-input="comment">${esc(m.comment)}</textarea></label><p>Changes require a new review before publication.</p>` + actions(button('release-candidate', 'Edit draft', true), button('save-comment', 'Save comment'), returnButton());
+          body = heading('Returned for changes', 'Local review draft') + `<label class="dg-field">Review comment<textarea rows="3" data-input="comment">${esc(m.comment)}</textarea></label><p>Changes require a new review before publication.</p>` + actions(button('save-comment', 'Save comment'), returnButton(), button('release-candidate', 'Edit draft', true));
         } else if (m.state === 'published') {
-          body = ruleHead() + `<p>Published ${content(v?.at)} by ${content(v?.by)}.</p><p>Project originals are unchanged.</p>` + facts(fact('Retention', r?.retention ? content(r.retention) : 'Not confirmed')) + actions(button('shared-result', `Open version ${v?.v}`, true), button('receipt', 'Receipt'), returnButton());
+          body = ruleHead() + `<p>Published ${content(v?.at)} by ${content(v?.by)}.</p><p>Project originals are unchanged.</p>` + facts(fact('Retention', r?.retention ? content(r.retention) : 'Not confirmed')) + actions(button('receipt', 'Receipt'), returnButton(), button('shared-result', `Open version ${v?.v}`, true));
         } else if (m.state === 'superseded') {
           const older = r?.versions?.[0];
-          body = heading(r?.title ?? 'Shared source', `${owner()} · Pinned version ${esc(older?.v ?? 'unknown')}`) + `<p>Version ${esc(v?.v)} is available. Your pin still uses version ${esc(older?.v)}.</p>` + actions(button('compare', 'Compare versions', true), button('pin-review', 'Review pin update'), returnButton());
+          body = heading(r?.title ?? 'Shared source', `${owner()} · Pinned version ${esc(older?.v ?? 'unknown')}`) + `<p>Version ${esc(v?.v)} is available. Your pin still uses version ${esc(older?.v)}.</p>` + actions(button('pin-review', 'Review pin update'), returnButton(), button('compare', 'Compare versions', true));
         } else if (m.state === 'compare') {
           body = heading('Compare versions', content(r?.title)) + facts(...(r?.versions ?? []).map(x => fact(`Version ${x.v}`, `${content(x.by)} · ${content(x.at)}`))) + '<p>Source text is unavailable. Compare the source changes before updating your pin.</p>' + actions(button('source', 'Open source'), button('superseded', 'Keep current pin'), returnButton());
         } else if (m.state === 'withdrawn') {
@@ -158,7 +158,7 @@
         } else if (m.state === 'access-lost') {
           body = heading('Shared source unavailable') + '<p>Your access has ended. Last confirmed access was not supplied.</p><p>Restricted content is unavailable.</p>' + actions(button('request-access', 'Review access'), returnButton());
         } else if (m.state === 'service-unavailable') {
-          body = heading('Shared source unavailable') + '<p>Dunton cannot confirm access right now.</p>' + actions(button('check-access', 'Check again', true), returnButton());
+          body = heading('Shared source unavailable') + '<p>Dunton cannot confirm access right now.</p>' + actions(returnButton(), button('check-access', 'Check again', true));
         } else if (m.state === 'receipt') {
           const restricted = ['withdrawn', 'access-lost', 'affected'].includes(m.receiptBack);
           body = heading(restricted ? 'Reference receipt' : 'Publication receipt') + (restricted ? '<p>The receipt and retained reference metadata are unavailable.</p>' : `${facts(fact('Version', esc(v?.v ?? 'unknown')), fact('Published by', content(v?.by)), fact('Published', content(v?.at)), fact('Receipt', r?.receipt ? content(r.receipt) : 'Not supplied'))}`) + actions(button('receipt-back', 'Back'));

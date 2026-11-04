@@ -47,7 +47,7 @@
     const exactReceipt = () => m.source === 0;
     const address = () => `<p class="ag-address"><span data-heft="content">${esc(source()?.browser)} · ${esc(source()?.profile)}</span> → <span data-heft="content">${esc(destination())}</span> Profile</p>`;
     const receiptAddress = () => '<p class="ag-address">Import receipt · Source and destination not reported</p>';
-    const footer = body => `<div class="ag-actions">${body}</div>`;
+    const footer = body => `<div class="ag-actions">${body}</div>`; // the filled button is written last at each call: DOM order is Tab order
     const defaultSelection = () => { m.selected = new Set(['bookmarks']); m.approved.clear(); m.pending = null; };
     const go = (step, focus = true) => {
       m.step = step;
@@ -75,7 +75,7 @@
             ${reviewing ? confirmation(t) : ''}</div>`;
         }).join('')}</div>
         <p class="ag-meta">Available: ${TYPES.filter(t => amount(t) > 0).map(t => t.label).join(', ')}. Selected: ${selected().map(t => t.label).join(', ') || 'none'}.</p>
-        ${footer((selected().length ? button('preview', 'Preview import', true) : '<span>Choose at least one type.</span>') + button('source', 'Back'))}`;
+        ${footer(button('source', 'Back') + (selected().length ? button('preview', 'Preview import', true) : '<span>Choose at least one type.</span>'))}`;
     }
     function resultRows(mode) {
       const shown = mode === 'cancelled' ? TYPES.filter(t => t.id === 'bookmarks') : selected();
@@ -105,7 +105,7 @@
           <label>From<select data-source-browser data-focus="browser" aria-label="Source browser">${browsers.map(b => `<option ${b === s?.browser ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>
           <label>Profile<select data-source-profile data-focus="source-profile" aria-label="Source Profile">${data.sources.map((p, i) => p.browser === s?.browser ? `<option value="${i}" ${i === m.source ? 'selected' : ''}>${esc(p.profile)}</option>` : '').join('')}</select></label>
           <label class="ag-destination">To Profile<select data-destination data-focus="destination" aria-label="Destination Profile">${ctx.data.profiles.map(p => `<option value="${esc(p.id)}" ${p.id === m.destination ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
-          </div><p class="ag-meta">Only browsers Dunton can read are listed.</p>${footer(button('selection', 'Choose data', true) + button('done', doneLabel))}`;
+          </div><p class="ag-meta">Only browsers Dunton can read are listed.</p>${footer(button('done', doneLabel) + button('selection', 'Choose data', true))}`;
       } else if (step === 'selection' || step?.startsWith('confirm-')) {
         body = selection();
       } else if (step === 'preview' || step === 'plan-unavailable' || step === 'source-changed') {
@@ -115,7 +115,7 @@
           <p class="ag-meta">Not selected: ${TYPES.filter(t => !m.selected.has(t.id)).map(t => t.label).join(', ') || 'none'}.</p>
           <p>Destination: <span data-heft="content">${esc(destination())}</span>, shared by all its spaces. Nothing becomes Project content or is sent to a model.</p>
           <p ${step === 'plan-unavailable' ? 'role="status"' : ''}>Duplicate and replacement details are unavailable. Nothing will be written until they can be reviewed.</p>
-          ${footer(button('review-plan', 'Check import preview', true) + button('selection', 'Back'))}`;
+          ${footer(button('selection', 'Back') + button('review-plan', 'Check import preview', true))}`;
       } else if (step === 'running') {
         body = `${receiptAddress()}${heading('Import in progress')}${resultRows('running')}
           ${footer(button('stop', 'Stop import') + '<span class="ag-meta">Completed items will stay.</span>')}`;
@@ -127,7 +127,7 @@
         const r = receipt(TYPES.find(t => t.id === 'passwords'));
         body = `${receiptAddress()}${heading('Passwords could not be read')}<p>${esc(r?.text || 'No password result was reported.')}</p>
           <p>${step === 'retrying' ? 'Retry is unavailable. Completed results are kept.' : 'Retry only the two unreadable passwords. Other results stay.'}</p>
-          ${footer((step === 'retrying' ? '' : button('retry', 'Retry unreadable passwords', true)) + button('results', 'Back to results'))}`;
+          ${footer(button('results', 'Back to results') + (step === 'retrying' ? '' : button('retry', 'Retry unreadable passwords', true)))}`;
       } else if (step === 'cancelled') {
         body = `<p class="ag-address"><span data-heft="content">${esc(data.cancelled.browser)} · ${esc(data.cancelled.at)}</span> · Destination not reported</p>${heading('Import stopped')}${resultRows('cancelled')}<p>Remaining items were not imported.</p>${footer(button('remaining', 'Review remaining items') + button('done', 'Done'))}`;
       } else if (step === 'nothing') {

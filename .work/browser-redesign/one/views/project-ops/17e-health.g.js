@@ -27,7 +27,7 @@
   Dunton.view({
     id: '17e-health', variant: 'g', name: 'The next recovery sentence', familiar: 'new',
     states: statePairs.map(([id, label]) => ({ id, label })), quietState: 'rest', taskState: 'activity',
-    slot: 'page', frames: ['strip','vtabs','onerow','sidebar'], settings: [], shared: ['astra.project-ops.css'], keys: ['Escape'],
+    slot: 'page', layouts: ['strip','vtabs','onerow','sidebar'], settings: [], shared: ['astra.project-ops.css'], keys: ['Escape'],
     mount(ctx) {
       let state = ctx.state, selected = null, query = '', stack = [], lastState = null;
       const announced = new Set();

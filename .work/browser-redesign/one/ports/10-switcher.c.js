@@ -69,7 +69,7 @@
             <p class="gp-acts"><button type="button" class="dk-btn dk-primary" data-act="go">Go back ${kbd('↵')}</button></p>`; }
         if (e.kind === 'archived') return `<div class="gp-hero">${mark('studio', 40)}<div><div class="gp-pn" data-heft="content">${esc(e.p.name)}</div><div class="gp-pa" data-text="meta">archived 30 Sep</div></div></div>
           <p class="gp-p">Its notes and decisions are kept and can be read. Its space was closed with it; your other Projects did not change.</p>
-          <p class="gp-acts"><button type="button" class="dk-btn dk-primary" data-act="home-arch">Open its Home</button><button type="button" class="dk-btn dk-quiet" data-act="forget">Remove from Recent</button></p>`;
+          <p class="gp-acts"><button type="button" class="dk-btn dk-quiet" data-act="forget">Remove from Recent</button><button type="button" class="dk-btn dk-primary" data-act="home-arch">Open its Home</button></p>`;
         if (e.kind === 'ghost') return `<div class="gp-hero"><span class="gp-ghost" aria-hidden="true">?</span><div><div class="gp-pn" data-heft="content">${esc(e.p.name)}</div><div class="gp-pa" data-text="meta">no space yet</div></div></div>
           <p class="gp-p">Choose the Profile it lives on. Its space uses that Profile's sign-ins and extensions as they are.</p>
           <div class="gp-opts" role="radiogroup" aria-label="Profile for the first space" data-choice-set>${data.profiles.map(pf => `<button type="button" class="gp-opt" role="radio" data-prof="${pf.id}" aria-checked="${m.prof === pf.id}">${mark(pf, 22)}<span><b data-heft="content">${esc(short(pf))}</b><span data-text="meta" data-heft="content">${esc(pf.account)}</span></span></button>`).join('')}</div>

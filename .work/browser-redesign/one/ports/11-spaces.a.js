@@ -8,7 +8,7 @@
   const MANAGE = ['manage', 'rename'];
   const STATES = [
     { id: 'spaces', label: 'Shelf · browsing' }, { id: 'manage', label: 'Manage' }, { id: 'create', label: 'New space' },
-    { id: 'move-view', label: 'Move a View across Profiles' }, { id: 'frame', label: 'Layout for this space' }, { id: 'retire', label: 'Retire a space' },
+    { id: 'move-view', label: 'Move a View across Profiles' }, { id: 'layout', label: 'Layout for this space' }, { id: 'retire', label: 'Retire a space' },
     { id: 'managed', label: 'Managed Profile · locked' }, { id: 'unavailable', label: 'Profile unavailable' }, { id: 'one-profile', label: 'One Profile' },
     { id: 'rename', label: 'Rename inline' }, { id: 'add-profile', label: 'Add a Profile' }, { id: 'remove-profile', label: 'Remove a Profile' },
   ];
@@ -94,7 +94,7 @@
           const cur = ctx.shell.spaces.current();
           setTimeout(() => { if (ctx.state !== s) return;
           if (s === 'managed') F.profileMenu(ctx, m, 'halden', ctx.root.querySelector('[data-prof="halden"]'), hooks);
-          if (s === 'frame') F.spaceMenu(ctx, m, cur, moreOf(cur), hooks);
+          if (s === 'layout') F.spaceMenu(ctx, m, cur, moreOf(cur), hooks);
           if (s === 'move-view') { const t = ctx.shell.tabs.list()[1] ?? ctx.shell.tabs.list()[0]; if (t) F.moveMenu(ctx, m, cur, moreOf(cur), hooks, t.id); } }, 30);
         },
         update: draw,

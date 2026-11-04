@@ -16,7 +16,6 @@
 [data-view='52-lease-audit'][data-variant='g'] .ag-audit-times { color: var(--muted-foreground); }
 [data-view='52-lease-audit'][data-variant='g'] .ag-audit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; }
 [data-view='52-lease-audit'][data-variant='g'] button { min-height: 44px; font-size: inherit; white-space: normal; }
-[data-view='52-lease-audit'][data-variant='g'] button[data-audit='stop'] { border: 1px solid var(--border-strong); color: var(--foreground); }
 [data-view='52-lease-audit'][data-variant='g'] .ag-audit-log { margin-top: 24px; }
 [data-view='52-lease-audit'][data-variant='g'] .ag-audit-loghead label { display: flex; align-items: center; gap: 8px; }
 [data-view='52-lease-audit'][data-variant='g'] select { min-height: 44px; max-width: 100%; padding: 6px 10px; color: var(--foreground); background: var(--background); border: 1px solid var(--border-strong); border-radius: var(--dn-r-control); font: inherit; }

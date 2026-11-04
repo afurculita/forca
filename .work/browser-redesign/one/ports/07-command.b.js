@@ -110,7 +110,7 @@
           const cross = r.pr.id !== ctx.profile.id, away = !r.tabId;
           return `<p class="cb-kind" data-text="meta">Open View · <span data-heft="content">${esc(r.sp.name)}</span> · <span data-heft="content">${esc(short(r.pr))}</span></p><h3 class="cb-title">${fav(r.site)} <span data-heft="content">${esc(r.title)}</span></h3><p class="cb-url" data-text="meta" data-heft="content">${esc(r.url)}</p>
             ${kv('Enter', away ? (cross ? `Switches to <span data-heft="content">${esc(r.sp.name)}</span> on the <span data-heft="content">${esc(short(r.pr))}</span> Profile: other sign-ins.` : `Switches this Window to <span data-heft="content">${esc(r.sp.name)}</span>.`) : 'Switches to this View in this Window.')}
-            ${acts(btn('act', r.verb, '↵', true), btn('close-tab', 'Close View'))}`;
+            ${acts(btn('close-tab', 'Close View'), btn('act', r.verb, '↵', true))}`;
         }
         if (r.kind === 'url' || r.kind === 'search') return `<p class="cb-kind" data-text="meta">${r.kind === 'url' ? 'Go' : 'Web search'} · <span data-heft="content">${esc(ctx.space.name)}</span> · <span data-heft="content">${esc(short(ctx.profile))}</span></p><h3 class="cb-title">${esc(r.title)}</h3>${kv('Enter', `Opens as a new View here.`)}${acts(btn('act', r.verb, '↵', true))}`;
         if (r.kind === 'noproject') return status('No Project in this space', 'Find reads one Project. This is a General space, so there is nothing to search. Views and the web still work.', acts(btn('act', 'Choose Project', '↵', true)));
@@ -119,7 +119,7 @@
         const k = r.k;
         if (k.kind === 'proposal') return `<div data-ai-feature="runs"><p class="cb-kind cb-review" data-text="meta">Proposal · needs your review</p><h3 class="cb-title">Mark a finding as out of date</h3>
           <div class="cb-diff"><p class="cb-minus"><span>−</span><span data-heft="content">Onfido requires a 12-month minimum contract</span></p><p class="cb-plus"><span>+</span><span>Onfido now lists monthly plans</span></p></div>
-          ${acts(btn('accept', 'Accept', '⌥A', true), btn('reject', 'Reject', '⌥R'), btn('defer', 'Defer', '⌥D'))}</div>`;
+          ${acts(btn('reject', 'Reject', '⌥R'), btn('defer', 'Defer', '⌥D'), btn('accept', 'Accept', '⌥A', true))}</div>`;
         return `<p class="cb-kind" data-text="meta">${esc(cap(k.kind))} · <span data-heft="content">${esc(k.meta)}</span></p><h3 class="cb-title" data-heft="content">${esc(k.title)}</h3>
           ${k.kind === 'finding' ? `<blockquote class="cb-quote"><span data-heft="content">${esc(k.title)}</span>.<cite data-text="meta">[S${k.title.startsWith('Persona') ? 1 : 2}] <span data-heft="content">${esc(k.meta.split(' · ')[0])}</span></cite></blockquote>` : ''}
           ${kv('Enter', 'Opens it in Knowledge. No write.')}${acts(btn('act', 'Open', '↵', true))}`;
@@ -137,7 +137,7 @@
           <div class="cb-rec"><h3 class="cb-title">${esc(cap(c.text))}</h3><p data-text="meta"><span data-heft="content">${esc(p.name)}</span> · by <span data-heft="content">${esc(ctx.data.person.name)}</span> · <span data-heft="content">${esc(ctx.data.now)}</span></p></div>
           ${kv('Sources', c.srcs.map((s, i) => `<span class="cb-src">${s.site ? fav(s.site) : ''}<span data-heft="content">${esc(s.label)}</span></span>`).join(''))}
           ${resolves ? kv('Resolves', `<s data-heft="content">${esc(resolves)}</s>`) : ''}
-          ${acts(btn('save', m.saving ? 'Saving…' : direct ? `Save to ${p.name}` : 'Send to Review', '↵', true), btn('edit', 'Keep editing', 'Esc'))}`;
+          ${acts(btn('edit', 'Keep editing', 'Esc'), btn('save', m.saving ? 'Saving…' : direct ? `Save to ${p.name}` : 'Send to Review', '↵', true))}`;
         return [left, right];
       }
       function askSides(q) {
@@ -151,7 +151,7 @@
           <div class="cb-rec"><h3 class="cb-title">${esc(cap(a.text))}</h3></div>
           ${kv('Thread', `${fav(a.thread.provider)} <span data-heft="content">${esc(a.thread.title)}</span> <span data-text="meta">· ${a.thread.messages} messages · ${esc(a.thread.last)}</span>`)}
           ${kv('Grant', `<b>${on} source${on === 1 ? '' : 's'}</b> leave this Mac, once.`)}
-          ${acts(btn('ask', 'Continue in Thread', '↵', true), btn('ask-new', 'New Thread', '⇧↵'))}`;
+          ${acts(btn('ask-new', 'New Thread', '⇧↵'), btn('ask', 'Continue in Thread', '↵', true))}`;
         return [left, right];
       }
       function receiptBody() {
@@ -159,7 +159,7 @@
         return `<div class="cb-tape" role="status"><span class="cb-saved">saved</span>
           <p class="cb-rline"><b>${esc(r.kind)}</b> · <span data-heft="content">${esc(r.text)}</span> · <span data-heft="content">${esc(r.project)}</span> · r41 → r42</p>
           ${r.resolved ? `<p class="cb-rline">resolved · <span data-heft="content">${esc(r.resolved)}</span></p>` : ''}
-          ${acts(btn('knowledge', 'Open in Knowledge', '↵', true), btn('undo-save', 'Undo'))}</div>`;
+          ${acts(btn('undo-save', 'Undo'), btn('knowledge', 'Open in Knowledge', '↵', true))}</div>`;
       }
       function draw() {
         if (!m.open) { ctx.root.innerHTML = ''; return; }

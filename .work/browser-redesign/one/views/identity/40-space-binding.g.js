@@ -14,7 +14,7 @@
 
   Dunton.view({
     id: '40-space-binding', variant: 'g', name: 'Name the place', familiar: 'new', slot: 'page',
-    states, quietState: 'one', taskState: 'repair-tabs', frames: ['strip', 'vtabs', 'onerow', 'sidebar'],
+    states, quietState: 'one', taskState: 'repair-tabs', layouts: ['strip', 'vtabs', 'onerow', 'sidebar'],
     shared: ['astra.identity.js', 'astra.identity.css'], keys: ['Escape'],
     mount(ctx) {
       const A = window.AstraIdentity;

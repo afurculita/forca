@@ -159,7 +159,7 @@
     function crossCard() {
       const c = M.cross; if (!c) return '';
       const s = spaceOf(M.space), p = profileOf(s);
-      return `<div class="sp-cross" role="status"><p>A Window holds one space, so <b data-heft="content">${esc(c.v.title)}</b> cannot join this split. This Window is <b data-heft="content">${esc(s.name)}</b> on ${esc(short(p))}; that View lives in <b data-heft="content">${esc(c.s.name)}</b> on ${esc(short(c.p))}.</p><p>Safe option: open it in its own Window and tile the two.</p><div class="sp-cross-acts"><button type="button" class="dk-btn dk-primary" data-act="cross-open">Open its Window</button><button type="button" class="dk-btn dk-quiet" data-act="cross-no">Not now</button></div></div>`;
+      return `<div class="sp-cross" role="status"><p>A Window holds one space, so <b data-heft="content">${esc(c.v.title)}</b> cannot join this split. This Window is <b data-heft="content">${esc(s.name)}</b> on ${esc(short(p))}; that View lives in <b data-heft="content">${esc(c.s.name)}</b> on ${esc(short(c.p))}.</p><p>Safe option: open it in its own Window and tile the two.</p><div class="sp-cross-acts"><button type="button" class="dk-btn dk-quiet" data-act="cross-no">Not now</button><button type="button" class="dk-btn dk-primary" data-act="cross-open">Open its Window</button></div></div>`;
     }
     function noticeCard() {
       if (!M.notice) return '';

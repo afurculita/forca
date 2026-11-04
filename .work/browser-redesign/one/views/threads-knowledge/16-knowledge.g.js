@@ -43,7 +43,7 @@
     id: ID, variant: 'g', name: 'Open the record', familiar: 'new',
     states: STATE_LABELS.map(([id, label]) => ({ id, label })),
     quietState: 'empty', taskState: 'difficult', slot: { default: 'page', ...slots },
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: [], keys: ['Escape'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: [], keys: ['Escape'],
     mount(ctx) {
       let modelKey = ctx.contextIds;
       let m = modelFor(modelKey);
@@ -122,7 +122,7 @@
           ${meta('Confidence and source revision were not supplied. Acceptance needs the current revision.')}
           <p>Replace ${content(before?.title)} with ${content(after?.title)}.</p>
           <p>The earlier statement stays in History.</p>
-          ${actions(`${ctx.data.knowledgeReview?.revision ? button('accept', 'Accept replacement', true) : button('check-revision', 'Check current revision', true)}${button('review-menu', 'Review actions', false, 'aria-haspopup="menu"')}${back()}`)}</div>`;
+          ${actions(`${button('review-menu', 'Review actions', false, 'aria-haspopup="menu"')}${back()}${ctx.data.knowledgeReview?.revision ? button('accept', 'Accept replacement', true) : button('check-revision', 'Check current revision', true)}`)}</div>`;
       }
       function capture() {
         const src = source(), mode = viewState === 'keep-selection' ? 'passage' : viewState === 'keep-link' ? 'link' : m.captureMode;
@@ -146,14 +146,14 @@
         if (AI_STATES.has(viewState) && !ctx.ai.on('runs')) { ctx.root.replaceChildren(); return; }
         let body = '';
         if (viewState === 'no-project' || !project()) body = `${title('Project Knowledge')}<p>Choose a Project to see its kept sources and notes.</p>${button('home', 'Open Project Home', true)}`;
-        else if (viewState === 'empty') body = `${title('Knowledge')}<p>Keep useful sources, notes, decisions and findings here.</p>${actions(`${captureEntry(true)}${button('note', 'Save note')}`)}`;
+        else if (viewState === 'empty') body = `${title('Knowledge')}<p>Keep useful sources, notes, decisions and findings here.</p>${actions(`${button('note', 'Save note')}${captureEntry(true)}`)}`;
         else if (['browse', 'search', 'command', 'indexing', 'search-unavailable'].includes(viewState)) body = list();
         else if (['keep-source', 'keep-selection', 'keep-link'].includes(viewState)) body = capture();
         else if (viewState === 'save-note') body = `${title('Save a note')}<label class="kg-field">Note<textarea data-field="note" rows="6">${esc(m.note)}</textarea></label><p>Saves your note in this Project.</p>${actions(`${button('close', 'Cancel')}${button('save-note', 'Save note', true)}`)}`;
         else if (viewState === 'change-draft') body = `${title('Change a remembered statement')}${sourceLine()}${meta(`Statement ${content(record('ks-2')?.id)} · Source revision unavailable`)}<p>Current: ${content(record('ks-2')?.title)}</p><label class="kg-field">Proposed replacement<textarea data-field="proposal" rows="3">${esc(m.proposal)}</textarea></label><p>Creates a proposal for review.</p>${actions(`${button('back', 'Cancel')}${button('save-proposal', 'Save proposal', true)}`)}`;
         else if (viewState === 'finding') body = `${title('Propose a finding')}<div ${aiAttrs}><div data-result-block></div>${runLine()}${sourceLine()}<p>Adds a finding to Review.</p>${actions(`${button('close', 'Cancel')}${button('save-finding', 'Save proposal', true)}`)}</div>`;
         else if (viewState === 'receipt') body = `${title(`Saved in ${content(projectName())}`)}${m.receipt ? `<p>${esc(m.receipt.effect)}</p>${meta(content(m.receipt.title))}` : `<p>Capture receipt unavailable. No confirmed capture is shown.</p>`}${actions(`${button('browse', 'Open in Knowledge')}${m.receipt ? button('receipt-detail', 'Receipt') + button('undo-write', 'Undo') : ''}${button('close', 'Close')}`)}`;
-        else if (viewState === 'capture-failed') body = `${title('Could not save this passage')}<p>Nothing was added. Your selection is still here.</p>${selectedPassage() ? `<blockquote>${content(selectedPassage())}</blockquote>` : ''}${actions(`${button('retry-capture', 'Retry', true)}${button('close', 'Cancel')}`)}`;
+        else if (viewState === 'capture-failed') body = `${title('Could not save this passage')}<p>Nothing was added. Your selection is still here.</p>${selectedPassage() ? `<blockquote>${content(selectedPassage())}</blockquote>` : ''}${actions(`${button('close', 'Cancel')}${button('retry-capture', 'Retry', true)}`)}`;
         else if (viewState === 'inbox' || viewState === 'difficult') body = review();
         else if (['accepted', 'superseded', 'expired', 'rejected'].includes(viewState)) body = historical(viewState);
         else if (viewState === 'record') {
@@ -164,21 +164,21 @@
             <p>${content(record('ks-6')?.title)}</p>${meta(content(record('ks-6')?.meta))}
             <p>${link('earlier', 'Open earlier record')} · ${link('newer', 'Open new record')}</p>
             ${viewState === 'relationship' ? '<p>Adds a relationship. Both sources stay unchanged.</p>' : '<p>Both records remain until you choose what to do.</p>'}
-            ${actions(`${viewState === 'relationship' ? button('add-relationship', 'Add relationship', true) : button('keep-both', 'Keep both') + button('related', 'Link as related')}${back()}`)}`;
-        } else if (viewState === 'stale') body = `${title('This source may have changed')}<p>${content(record('ks-7')?.title)}</p>${meta(content(record('ks-7')?.meta))}<p>The saved statement has not changed.</p>${actions(`${button('compare-source', 'Compare saved and current', true)}${button('keep-both', 'Keep saved copy')}${back()}`)}`;
-        else if (viewState === 'conflict') body = `${title('Sources disagree about retention')}<blockquote>${content(record('ks-8')?.title)}</blockquote>${meta(content(record('ks-8')?.meta))}<p>${link('saved-record', 'Open saved source')} · ${link('conflicting-source', 'Open conflicting source')}</p><p>Both statements remain until you review a replacement.</p>${actions(`${button('draft', 'Propose a replacement', true)}${button('leave', 'Leave unresolved')}${back()}`)}`;
-        else if (viewState === 'automation' || viewState === 'automation-failed') body = `${title(content(run()?.title))}<div ${aiAttrs}>${viewState === 'automation' ? `<p>${content(run()?.detail)} · Nothing accepted yet.</p>` : '<p>The check stopped before completion. Completed work can still be reviewed.</p>'}${meta(content(receipt()?.at))}${actions(`${button('inbox', viewState === 'automation' ? 'Review changes' : 'Review partial result', true)}${button('run-receipt', 'Receipt')}${viewState === 'automation' ? button('automation-details', 'Check details') : button('candidate', 'Prepare retry')}${back()}`)}</div>`;
+            ${actions(`${back()}${viewState === 'relationship' ? button('add-relationship', 'Add relationship', true) : button('keep-both', 'Keep both') + button('related', 'Link as related')}`)}`;
+        } else if (viewState === 'stale') body = `${title('This source may have changed')}<p>${content(record('ks-7')?.title)}</p>${meta(content(record('ks-7')?.meta))}<p>The saved statement has not changed.</p>${actions(`${button('keep-both', 'Keep saved copy')}${back()}${button('compare-source', 'Compare saved and current', true)}`)}`;
+        else if (viewState === 'conflict') body = `${title('Sources disagree about retention')}<blockquote>${content(record('ks-8')?.title)}</blockquote>${meta(content(record('ks-8')?.meta))}<p>${link('saved-record', 'Open saved source')} · ${link('conflicting-source', 'Open conflicting source')}</p><p>Both statements remain until you review a replacement.</p>${actions(`${button('leave', 'Leave unresolved')}${back()}${button('draft', 'Propose a replacement', true)}`)}`;
+        else if (viewState === 'automation' || viewState === 'automation-failed') body = `${title(content(run()?.title))}<div ${aiAttrs}>${viewState === 'automation' ? `<p>${content(run()?.detail)} · Nothing accepted yet.</p>` : '<p>The check stopped before completion. Completed work can still be reviewed.</p>'}${meta(content(receipt()?.at))}${actions(`${button('run-receipt', 'Receipt')}${viewState === 'automation' ? button('automation-details', 'Check details') : button('candidate', 'Prepare retry')}${back()}${button('inbox', viewState === 'automation' ? 'Review changes' : 'Review partial result', true)}`)}</div>`;
         else if (viewState === 'use-in-run') {
           const chosen = records().filter(x => m.selected.has(x.id));
           body = `${title('Selected for review')}<div ${aiAttrs}><ul class="kg-selection">${chosen.map(x => `<li><label><input type="checkbox" checked data-select="${esc(x.id)}"> ${content(x.title)}</label>${meta(`Record ${content(x.id)} · Exact revision must be confirmed`)}</li>`).join('')}</ul>${!chosen.length ? '<p>No records selected.</p>' : '<p>This selection cannot be passed to Run review yet. It stays here; choose the records again in Run review.</p>'}${actions(`${chosen.length ? button('review-run', 'Open Run review') : ''}${button('back', 'Cancel')}`)}</div>`;
         } else if (viewState === 'shared') {
           const d = ctx.data.domains?.[0], rule = d?.rules?.[0], version = rule?.versions?.at(-1);
-          body = `${title('Shared source')}<p>${content(rule?.title)}</p>${meta(`${content(d?.name)} · ${content(d?.org)} · Version ${version?.v ?? 'unavailable'}`)}<p>Open shared knowledge to choose this exact version and check its rights.</p>${actions(`${button('domain', 'Open shared knowledge', true)}${back()}`)}`;
+          body = `${title('Shared source')}<p>${content(rule?.title)}</p>${meta(`${content(d?.name)} · ${content(d?.org)} · Version ${version?.v ?? 'unavailable'}`)}<p>Open shared knowledge to choose this exact version and check its rights.</p>${actions(`${back()}${button('domain', 'Open shared knowledge', true)}`)}`;
         } else if (viewState === 'export') {
           const chosen = records().filter(x => m.selected.has(x.id));
           body = `${title('Export selection review')}<ul class="kg-selection">${chosen.map(x => `<li>${content(x.title)}${meta('Project-owned record · Selected')}</li>`).join('')}</ul>${!chosen.length ? '<p>No records selected.</p>' : '<p>This selection cannot be passed to destination review yet. It stays here; choose the records again there.</p>'}${actions(`${chosen.length ? button('destination', 'Open destination review') : button('browse', 'Choose records')}${button('back', 'Cancel')}`)}`;
-        } else if (viewState === 'vault') body = `${title('Project folder')}<p>${content(ctx.data.vaultEdit?.file)} changed in another editor.</p>${meta(content(ctx.data.vaultEdit?.at))}<p>The accepted decision has not changed.</p><div class="kg-comparison"><p>Saved: ${content(ctx.data.vaultEdit?.before)}</p><p>Proposed: ${content(ctx.data.vaultEdit?.after)}</p></div>${actions(`${button('folder', 'Open folder')}${button('file-review', 'Review file change', true)}${back()}`)}`;
-        else if (viewState === 'runtime-unavailable') body = `${title('Current records are unavailable')}<p>The saved list is not confirmed current. Editing is unavailable until the connection returns.</p>${actions(`${button('reconnect', 'Reconnect', true)}${back()}`)}`;
+        } else if (viewState === 'vault') body = `${title('Project folder')}<p>${content(ctx.data.vaultEdit?.file)} changed in another editor.</p>${meta(content(ctx.data.vaultEdit?.at))}<p>The accepted decision has not changed.</p><div class="kg-comparison"><p>Saved: ${content(ctx.data.vaultEdit?.before)}</p><p>Proposed: ${content(ctx.data.vaultEdit?.after)}</p></div>${actions(`${button('folder', 'Open folder')}${back()}${button('file-review', 'Review file change', true)}`)}`;
+        else if (viewState === 'runtime-unavailable') body = `${title('Current records are unavailable')}<p>The saved list is not confirmed current. Editing is unavailable until the connection returns.</p>${actions(`${back()}${button('reconnect', 'Reconnect', true)}`)}`;
         else if (viewState === 'already-kept') {
           const kept = ctx.data.bookmarks?.studio?.find(x => x.type === 'kept');
           body = `${title('Kept in this Project')}${kept ? `<p>${content(kept.title)}</p>${meta(content(kept.meta))}` : `<p>${content(record('ks-3')?.title)}</p>${meta(content(record('ks-3')?.meta))}`}<p>${link('saved-record', 'Open saved record')}</p><p>Page-change and citation details are unavailable.</p>${actions(`${button('browse', 'Open in Knowledge')}${button('close', 'Close')}`)}`;

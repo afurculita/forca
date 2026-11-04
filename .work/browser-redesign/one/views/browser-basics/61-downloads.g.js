@@ -25,7 +25,7 @@
     id: '61-downloads', variant: 'g', name: 'Open the file row', familiar: 'chrome', states,
     quietState: 'complete', taskState: 'attach',
     slot: { default: 'page', 'in-progress': 'overlay', 'profile-deletion': 'dialog', 'delete-file': 'dialog' },
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['downloads.folder'], keys: ['Escape'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['downloads.folder'], keys: ['Escape'],
     mount(ctx) {
       let m = sessionFor(ctx.profile.id);
       const space = id => ctx.data.spaces.find(s => s.id === id);

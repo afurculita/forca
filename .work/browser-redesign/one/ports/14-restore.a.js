@@ -71,7 +71,7 @@
             <div class="rs-acts"><button type="button" class="dk-btn" data-act="stop">Stop and keep what opened ${kbd('esc')}</button></div>`;
         } else {
           const verdicts = m.state === 'runtime-down' ? `<p class="rs-verdicts"><span><b>Browser core: ready.</b> These Views are browser records.</span><span><b>Runtime: not answering.</b> Working Sets wait${ctx.ai.on('threads') ? '; the Thread opens as a page' : ''}. Nothing is lost.</span></p>` : '';
-          foot = `${verdicts}<div class="rs-acts"><button type="button" class="dk-btn dk-primary rs-pri" data-act="all" ${n ? '' : 'disabled'}>${cta} ${kbd('↩')}</button><button type="button" class="dk-btn" data-act="this">Only this window ${kbd('⌘↩')}</button><button type="button" class="dk-btn dk-quiet" data-act="later">Later ${kbd('esc')}</button></div>
+          foot = `${verdicts}<div class="rs-acts"><button type="button" class="dk-btn" data-act="this">Only this window ${kbd('⌘↩')}</button><button type="button" class="dk-btn dk-quiet" data-act="later">Later ${kbd('esc')}</button><button type="button" class="dk-btn dk-primary rs-pri" data-act="all" ${n ? '' : 'disabled'}>${cta} ${kbd('↩')}</button></div>
             <p class="rs-fine" data-text="meta">Not kept: the text typed in <span data-heft="content">${esc(lost.title)}</span>. Linear asks you to sign in again.</p>`;
         }
         return `<div class="rs">
@@ -94,7 +94,7 @@
           <div class="rs-groups"><section><h2 class="rs-h2">Captured here <span data-text="meta">${here.length}</span></h2><div class="rs-rows">${here.map(row).join('')}</div></section>
             <section><h2 class="rs-h2">Captured under ${plate('halden-sso', { compact: true })} <span data-text="meta">${cross.length}</span></h2><div class="rs-rows">${cross.map(row).join('')}</div>
               <p class="rs-lock">${m.captureSpace ? `These ${cross.length} open in <b>Compliance on Halden (client)</b>, a new window. Your choice, so nothing is announced.` : `These ${cross.length} open here on <b>Studio</b>, signed out. Dunton never switches Profile for you.`} <button type="button" class="dk-link" data-act="capture-space">${m.captureSpace ? 'Open them here instead' : 'Open them in Compliance instead'}</button></p></section></div>
-          <div class="rs-acts"><button type="button" class="dk-btn dk-primary rs-pri" data-act="project-go">${m.captureSpace ? `Restore ${here.length} here and ${cross.length} in Compliance` : `Restore ${set.length} into KYC flow`} ${kbd('↩')}</button><button type="button" class="dk-btn dk-quiet" data-act="later">Not now ${kbd('esc')}</button><span class="rs-help" data-text="meta">Both checks passed: browser core and Runtime.</span></div></div>`;
+          <div class="rs-acts"><button type="button" class="dk-btn dk-quiet" data-act="later">Not now ${kbd('esc')}</button><button type="button" class="dk-btn dk-primary rs-pri" data-act="project-go">${m.captureSpace ? `Restore ${here.length} here and ${cross.length} in Compliance` : `Restore ${set.length} into KYC flow`} ${kbd('↩')}</button><span class="rs-help" data-text="meta">Both checks passed: browser core and Runtime.</span></div></div>`;
       }
       function sheetEmpty() {
         const pj = ctx.data.projects.find(p => p.id === 'halden');
@@ -102,7 +102,7 @@
           <p class="rs-when" data-text="meta"><span><span data-heft="content">${esc(pj.name)}</span> · Working Set</span>${launchLine()}</p>
           <h1 class="rs-title">nothing captured yet</h1>
           <p class="rs-sum">Views join a Project’s Working Set only when you capture them, one at a time <span class="rs-nowrap">(${kbd('⌘⇧S')})</span>. Nothing here was captured, so there is nothing to bring back.</p>
-          <div class="rs-acts"><button type="button" class="dk-btn dk-primary rs-pri" data-act="home">Open Project Home ${kbd('↩')}</button><button type="button" class="dk-btn" data-act="reopen">Last session · ${esc(ctx.data.lastSession.quit)}</button></div></div>`;
+          <div class="rs-acts"><button type="button" class="dk-btn" data-act="reopen">Last session · ${esc(ctx.data.lastSession.quit)}</button><button type="button" class="dk-btn dk-primary rs-pri" data-act="home">Open Project Home ${kbd('↩')}</button></div></div>`;
       }
       function drawDone() {
         const first = chosen()[0]?.v ?? ctx.data.views['studio-halden'][0];

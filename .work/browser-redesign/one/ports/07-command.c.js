@@ -147,7 +147,7 @@
         return `<div class="cb-tape" role="status"><span class="cb-saved">saved</span>
           <p class="cb-rline"><b>${esc(r.kind)}</b> · <span data-heft="content">${esc(r.text)}</span> · <span data-heft="content">${esc(r.project)}</span> · r41 → r42</p>
           ${r.resolved ? `<p class="cb-rline">resolved · <span data-heft="content">${esc(r.resolved)}</span></p>` : ''}
-          <p class="cb-acts"><button type="button" class="dk-btn dk-primary" data-act="knowledge">Open in Knowledge ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="undo-save">Undo</button></p></div>`;
+          <p class="cb-acts"><button type="button" class="dk-btn dk-quiet" data-act="undo-save">Undo</button><button type="button" class="dk-btn dk-primary" data-act="knowledge">Open in Knowledge ${kbd('↵')}</button></p></div>`;
       }
       function draw() {
         if (!m.open) { ctx.root.innerHTML = ''; return; }

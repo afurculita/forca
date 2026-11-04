@@ -277,7 +277,7 @@
   function retireAsk(ctx, s) {
     const n = tabsIn(ctx, s.id);
     return `<li class="idd-ask" role="group" aria-label="Retire ${esc(s.name)}?"><p>Retire <b data-heft="content">${esc(s.name)}</b>? Its ${plural(n, 'tab')} close. Its Glance archives stay readable. 1 link rule stops: halden-bank.eu → ${esc(s.name)}.</p>
-      <p class="idd-actions"><button type="button" class="dk-btn" data-act="keep">Keep</button><button type="button" class="dk-btn idd-dbtn" data-act="retire" data-space="${esc(s.id)}">Retire</button><button type="button" class="dk-link" data-act="rule">Change that rule</button></p></li>`;
+      <p class="idd-actions"><button type="button" class="dk-btn" data-act="keep">Keep</button><button type="button" class="dk-btn dk-destructive idd-dbtn" data-act="retire" data-space="${esc(s.id)}">Retire</button><button type="button" class="dk-link" data-act="rule">Change that rule</button></p></li>`;
   }
   function repair40(ctx, m, many) {
     const from = ctx.shell.spaces.list().find(s => s.id === (many ? 'studio-halden' : 'studio-halden-review'));

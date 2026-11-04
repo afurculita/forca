@@ -125,7 +125,7 @@
     if (s === 'permission' || s === 'stack') { r.innerHTML = permPrompt(ctx, m, site); place(ctx, r.firstElementChild, 'left'); return; }
     if (s === 'download') { r.innerHTML = downloadBubble(ctx); place(ctx, r.firstElementChild, 'right'); return; }
     if (s === 'error-dns') { r.innerHTML = errorPage('This site can’t be reached', `${content('brr.engineering')} does not exist. Check the address, then try again.`, btn('reload', 'Try again', { primary: true })); return; }
-    if (s === 'error-cert') { r.innerHTML = errorPage('Your connection is not private', `The certificate for ${content('onfido.com')} is not trusted on this Mac.`, `${btn('back', 'Back to safety', { primary: true })}${btn('details', 'Details', { quiet: true })}`); }
+    if (s === 'error-cert') { r.innerHTML = errorPage('Your connection is not private', `The certificate for ${content('onfido.com')} is not trusted on this Mac.`, `${btn('details', 'Details', { quiet: true })}${btn('back', 'Back to safety', { primary: true })}`); }
   }
   // Anchor a popover to the address field (left: the site button; right: its end). Re-placed when the chrome moves.
   function place(ctx, el, side) {
@@ -547,7 +547,7 @@
         if (s === 'create') { ctx.root.innerHTML = createDialog(ctx, m); return; }
         if (s === 'two-line') { ctx.root.innerHTML = `<div class="bb-band bb-band-two" role="status"><span>${content('Wikipedia (English)')} search, built from ${content('!wiki')}.</span><span>Opened here: ${content(ctx.space.name)}, your rule for ${content('en.wikipedia.org')}.</span><button type="button" class="dk-iconbtn bb-x" data-act="close" aria-label="Dismiss">×</button></div>`; return; }
         if (s === 'url') { ctx.root.innerHTML = ''; return; }
-        const box = bangBox(ctx); m.rows = box.rows; ctx.root.innerHTML = box.html; ctx.shell.place(ctx.root.firstElementChild, { sheet: true });
+        const box = bangBox(ctx); m.rows = box.rows; ctx.root.innerHTML = box.html; ctx.shell.place(ctx.root.firstElementChild, { from: 'address', width: 560 }); // in ⌘K's place, attached to the address (ux7)
       };
       ctx.root.addEventListener('mousedown', e => { if (e.target.closest('[role=option]')) e.preventDefault(); }, { signal: ctx.signal }); // focus stays in the address
       // The box is a sheet over the page, far from the field in the DOM: Tab from the field goes to its Change button and

@@ -69,11 +69,11 @@
           const p = project(m.pick);
           return `<h2 class="fd-h2"><span data-heft="content">${esc(p.name)}</span> has no space yet</h2><p class="fd-p">Choose the Profile it lives on. Its space uses that Profile's sign-ins and extensions as they are.</p>
             <div class="fd-opts" role="radiogroup" aria-label="Profile for the first space" data-choice-set>${data.profiles.map(pf => `<button type="button" class="fd-opt" role="radio" data-prof="${pf.id}" aria-checked="${m.prof === pf.id}">${mark(pf, 22)}<span><b data-heft="content">${esc(short(pf))}</b><span data-text="meta" data-heft="content">${esc(pf.account)}</span></span></button>`).join('')}</div>
-            <p class="fd-acts"><button type="button" class="dk-btn dk-primary" data-act="create" ${m.prof ? '' : 'disabled'}>${m.prof ? `Create space on ${esc(short(profile(m.prof)))}` : 'Choose a Profile'}</button><button type="button" class="dk-btn dk-quiet" data-act="back">Back</button></p>`;
+            <p class="fd-acts"><button type="button" class="dk-btn dk-quiet" data-act="back">Back</button><button type="button" class="dk-btn dk-primary" data-act="create" ${m.prof ? '' : 'disabled'}>${m.prof ? `Create space on ${esc(short(profile(m.prof)))}` : 'Choose a Profile'}</button></p>`;
         }
         const p = data.projects.find(x => x.archived);
         return `<h2 class="fd-h2"><span data-heft="content">${esc(p.name)}</span> is archived</h2><p class="fd-p">Archived on 30 Sep. Its notes and decisions are kept and can be read. Its space was closed with it; your other Projects did not change.</p>
-          <p class="fd-acts"><button type="button" class="dk-btn dk-primary" data-act="home-arch">Open its Home</button><button type="button" class="dk-btn dk-quiet" data-act="forget">Remove from the deck</button><button type="button" class="dk-btn dk-quiet" data-act="back">Back</button></p>`;
+          <p class="fd-acts"><button type="button" class="dk-btn dk-quiet" data-act="forget">Remove from the deck</button><button type="button" class="dk-btn dk-quiet" data-act="back">Back</button><button type="button" class="dk-btn dk-primary" data-act="home-arch">Open its Home</button></p>`;
       }
       function draw() {
         if (!m.open) { ctx.root.innerHTML = ''; return; }

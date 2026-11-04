@@ -13,7 +13,7 @@
     ['received-stopped', 'Approved access · stopped'], ['received-expired', 'Approved access · expired'],
   ].map(([id, label]) => ({ id, label }));
   const content = s => `<span data-heft="content">${esc(s ?? '')}</span>`;
-  const button = (act, label, extra = '') => `<button type="button" class="dk-btn dk-quiet" data-audit="${act}" ${extra}>${label}</button>`;
+  const button = (act, label, extra = '') => `<button type="button" class="dk-btn ${act === 'stop' ? 'dk-destructive' : 'dk-quiet'}" data-audit="${act}" ${extra}>${label}</button>`;
   const identity = (ctx, g, historical) => {
     const space = ctx.data.spaces.find(s => s.id === g.space);
     const profile = ctx.data.profiles.find(p => p.id === space?.profile);
@@ -37,7 +37,7 @@
   Dunton.view({
     id: VIEW, variant: 'g', name: 'The access record', familiar: 'new', slot: 'page',
     states, quietState: 'no-leases', taskState: 'active-lease', settings: [],
-    shared: ['astra.runs-leases.js'], frames: ['strip', 'vtabs', 'onerow', 'sidebar'],
+    shared: ['astra.runs-leases.js'], layouts: ['strip', 'vtabs', 'onerow', 'sidebar'],
     keys: ['Escape', 'Alt+Meta+Period', 'Control+Alt+Period'],
     mount(ctx) {
       const m = { input: null, state: 'no-leases', sending: false, multiple: false, past: 0, filter: 'all', activity: false, showHistory: false, stopped: new Set(), stoppedAt: null, checked: false };

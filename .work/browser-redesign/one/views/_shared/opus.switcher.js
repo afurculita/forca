@@ -200,7 +200,7 @@
           ${allWindows ? `<div class="ol-foot"><button type="button" class="dk-btn dk-quiet" data-act="all-windows">${icon('window', 14)}All windows</button></div>` : ''}`;
       }
       host.innerHTML = `<div class="ol-panel${plainRows ? ' ol-plain' : ''}" role="dialog" aria-label="Switch Project">${body}</div>`;
-      ctx.shell.place(host.firstElementChild, { sheet: true }); // a sheet: centred over the page, one width (API.md § 5b)
+      ctx.shell.place(host.firstElementChild, { sheet: true, from: 'title' }); // a sheet: centred over the page, one width (API.md § 5b); in a top bar it hangs from the Project control (ux7)
       const q = host.querySelector('.ol-q');
       if (q && !m.held) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
       else if (m.pick) host.querySelector('.ol-list')?.focus();

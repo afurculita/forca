@@ -23,7 +23,7 @@
   Dunton.view({
     id: ID, variant: 'g', name: 'Open the record', familiar: 'chrome',
     states: STATES, quietState: 'rail', taskState: 'authority',
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'],
     slot: { default: 'side-panel', ...Object.fromEntries([...pageStates].map(s => [s, 'page'])), archive: 'dialog' },
     settings: ['ai.feature.threads', 'ai.answers'], keys: ['Escape'],
     mount(ctx) {

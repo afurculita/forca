@@ -62,7 +62,7 @@
 
   Dunton.view({
     id: '08-shape', variant: 'g', name: 'One choice, one scope', familiar: 'chrome', states: STATES,
-    quietState: 'profile-off', taskState: 'acts-features', slot: 'page', frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: SETTINGS,
+    quietState: 'profile-off', taskState: 'acts-features', slot: 'page', layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: SETTINGS,
     mount(ctx) {
       const m = { state: null, expanded: null, seeded: new Set() };
       const draw = () => {

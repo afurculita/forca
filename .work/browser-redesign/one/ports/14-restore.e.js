@@ -46,7 +46,7 @@
       <h1>Personal Profile is locked</h1>
       <p>House hunt’s ${views(ctx, 'personal-lisbon').length} Views wait behind it, as you left them. They open only on Personal, never on another Profile.</p>
       <ul>${views(ctx, 'personal-lisbon').map(v => `<li>${fav(v.site)}<span data-heft="content">${esc(v.title)}</span></li>`).join('')}</ul>
-      <p class="rw-go"><button type="button" class="dk-btn dk-primary" data-act="open-personal">Open with Touch ID ${kbd('↵')}</button><button type="button" class="dk-btn" data-act="back-halden">Back to KYC flow ${kbd(key(ctx, 'studio-halden'))}</button></p></div>`;
+      <p class="rw-go"><button type="button" class="dk-btn" data-act="back-halden">Back to KYC flow ${kbd(key(ctx, 'studio-halden'))}</button><button type="button" class="dk-btn dk-primary" data-act="open-personal">Open with Touch ID ${kbd('↵')}</button></p></div>`;
   }
   function wsPage(ctx, m) {
     const ws = workingSet(ctx);
@@ -63,7 +63,7 @@
       <h2>Captured under Halden (client)</h2>
       <p class="rw-x">${fav(conf.site)}<span class="rw-t"><b data-heft="content">${esc(conf.title)}</b> opens here in Studio, signed out.</span></p>
       <p class="rw-x">${fav(jira.site)}<span class="rw-t"><b data-heft="content">${esc(jira.title)}</b> cannot open in Studio: Halden Bank IT keeps Jira on the Halden (client) Profile. ${verdicts('blocked by policy', 'allowed')}</span><button type="button" class="dk-btn dk-quiet" data-act="sso">Open in Compliance</button></p>
-      <p class="rw-go"><button type="button" class="dk-btn dk-primary" data-act="open">Open ${can} here ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="place" aria-haspopup="menu" aria-label="Where it opens: ${place}">${place} ${icon('chevron', 14)}</button>${m.running ? `<span role="status">Opening <b class="dn-num">${m.done} of ${can}</b></span>` : ''}</p></div>`;
+      <p class="rw-go"><button type="button" class="dk-btn dk-quiet" data-act="place" aria-haspopup="menu" aria-label="Where it opens: ${place}">${place} ${icon('chevron', 14)}</button><button type="button" class="dk-btn dk-primary" data-act="open">Open ${can} here ${kbd('↵')}</button>${m.running ? `<span role="status">Opening <b class="dn-num">${m.done} of ${can}</b></span>` : ''}</p></div>`;
   }
   function partial(ctx) {
     const ws = workingSet(ctx);

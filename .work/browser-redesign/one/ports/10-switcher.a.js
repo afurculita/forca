@@ -79,7 +79,7 @@
           return `<div class="mr-head"><button type="button" class="dk-btn dk-quiet" data-act="back">‹ Back</button></div>
             <h2 class="mr-h2"><span data-heft="content">${esc(p.name)}</span> is archived</h2>
             <p class="mr-p">Archived on 30 Sep. Its notes and decisions are kept and can be read. Its space was closed with it; your other Projects did not change.</p>
-            <p class="mr-acts"><button type="button" class="dk-btn dk-primary" data-act="home-arch">Open its Home</button><button type="button" class="dk-btn dk-quiet" data-act="forget">Remove from the map</button></p>`;
+            <p class="mr-acts"><button type="button" class="dk-btn dk-quiet" data-act="forget">Remove from the map</button><button type="button" class="dk-btn dk-primary" data-act="home-arch">Open its Home</button></p>`;
         }
         const list = flat(); if (m.sel >= list.length) m.sel = 0;
         let i = 0;

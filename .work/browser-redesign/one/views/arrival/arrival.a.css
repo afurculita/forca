@@ -30,8 +30,8 @@
 
 /* Import: the list whose rows change tense. Rows have no border; glyphs are ink. */
 :is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-import h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
-:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-inline { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 12px; border: 1px solid var(--border); border-radius: var(--dn-r-control, 8px); background: var(--card); color: inherit; font: inherit; cursor: pointer; }
-:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-inline:hover { border-color: var(--foreground); }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-inline { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 12px; border: 1px solid transparent; border-radius: var(--dn-r-control, 8px); background: transparent; color: inherit; font: inherit; cursor: pointer; } /* plain like .dk-btn: no border at rest */
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-inline:hover { background: var(--muted); }
 :is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-list { margin: 0; padding: 0; list-style: none; }
 :is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-row { position: relative; display: grid; grid-template-columns: 28px 180px minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 10px 0; }
 :is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-row-name { font-weight: 600; }
@@ -82,3 +82,19 @@
   [data-view='08-shape'][data-variant='a'] .ar-master, [data-view='08-shape'][data-variant='a'] .ar-feat { grid-template-columns: minmax(0, 1fr) auto; }
   [data-view='08-shape'][data-variant='a'] .ar-master > .ar-val, [data-view='08-shape'][data-variant='a'] .ar-master > .ar-row-what, [data-view='08-shape'][data-variant='a'] .ar-feat .ar-row-what { grid-column: 1; }
 }
+
+/* 00 · the question pages (UX build 7, review ux7 § 3 A): the line under the heading, four window miniatures in one row
+   (two by two in a narrow slot) that fill the 760 px column, the result in words under them. The miniature is the box. */
+[data-view='00-first-run'][data-variant='a'] .ar-q .ar-sub { margin: 8px 0 0; max-width: 64ch; color: var(--muted-foreground); }
+[data-view='00-first-run'][data-variant='a'] .ar-options.ar-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+[data-view='00-first-run'][data-variant='a'] .ar-options.ar-two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 460px; }
+[data-view='00-first-run'][data-variant='a'] .ar-four .ar-pic { display: block; height: auto; aspect-ratio: 168 / 104; padding: 0; overflow: hidden; background: var(--muted); }
+[data-view='00-first-run'][data-variant='a'] .ar-mini { display: block; width: 100%; height: 100%; }
+[data-view='00-first-run'][data-variant='a'] .ar-m-chrome { fill: var(--muted); }
+[data-view='00-first-run'][data-variant='a'] .ar-m-field, [data-view='00-first-run'][data-variant='a'] .ar-m-tab { fill: var(--card); }
+[data-view='00-first-run'][data-variant='a'] .ar-m-tab { opacity: 0.55; }
+[data-view='00-first-run'][data-variant='a'] .ar-m-bar { fill: var(--muted-foreground); opacity: 0.45; }
+[data-view='00-first-run'][data-variant='a'] .ar-m-page { fill: var(--card); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.14)); }
+[data-view='00-first-run'][data-variant='a'] .ar-result { margin: 20px 0 0; font-weight: 600; }
+[data-view='00-first-run'][data-variant='a'] .ar-result + .ar-foot { margin-top: 20px; }
+@container dn-slot (max-width: 900px) { [data-view='00-first-run'][data-variant='a'] .ar-options.ar-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

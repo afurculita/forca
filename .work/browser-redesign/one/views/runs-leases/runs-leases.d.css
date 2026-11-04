@@ -52,7 +52,7 @@
   .rld-log .dk-log-outcome { grid-column: 2 / -1; }
   .rld-scope .dk-seg { font-weight: 400; }
   .rld-pic { padding: 6px; border-radius: var(--dn-r-control);
-    background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--chart-5) 30%, transparent) 0 4px, transparent 4px 9px); }
+    background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dn-run-ink) 30%, transparent) 0 4px, transparent 4px 9px); }
   .rld-pic .dn-content-region { display: block; overflow: hidden; border-radius: var(--dn-r-inner); }
   .rld-pic.is-big .dn-content-region { height: 300px; }
   .rld-warn { display: flex; align-items: baseline; font-weight: 600; }

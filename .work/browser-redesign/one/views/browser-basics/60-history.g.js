@@ -26,7 +26,7 @@
     id: '60-history', variant: 'g', name: 'Open the history row', familiar: 'chrome', states,
     quietState: 'unattributed', taskState: 'capture',
     slot: { default: 'page', delete: 'dialog', 'profile-deletion': 'dialog' },
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['history.keep'], keys: ['Escape'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['history.keep'], keys: ['Escape'],
     mount(ctx) {
       let m = sessionFor(ctx.profile.id);
       const space = id => ctx.data.spaces.find(s => s.id === id);

@@ -12,7 +12,7 @@
     { id: 'overview', label: 'All spaces · three lanes' },
     { id: 'move-view', label: 'Move a View to another Profile' },
     { id: 'menu', label: 'Space ⋯ menu · Layout for this space' },
-    { id: 'frame-profile', label: 'Profile menu · Layout for Studio' },
+    { id: 'layout-profile', label: 'Profile menu · Layout for Studio' },
     { id: 'create', label: 'New space in a lane' },
     { id: 'retire', label: 'Retire a space' },
     { id: 'rename', label: 'Rename in place' },
@@ -172,12 +172,12 @@
           const ex = ctx.settings.explain('layout.profile');
           items.push({ heading: `Layout for ${short(p)}: ${ex.text}` },
             { label: 'Same as everywhere', role: 'menuitemradio', checked: ex.stored === undefined, act: 'pf-reset', setting: 'layout.profile' },
-            ...ctx.settings.values('layout.profile').map(o => ({ label: o.label, role: 'menuitemradio', checked: ex.stored === o.value, act: 'pf-frame', value: o.value, setting: 'layout.profile' })));
+            ...ctx.settings.values('layout.profile').map(o => ({ label: o.label, role: 'menuitemradio', checked: ex.stored === o.value, act: 'pf-layout', value: o.value, setting: 'layout.profile' })));
         } else items.push({ heading: 'Open one of its spaces to choose its layout' });
         items.push('separator', { label: 'Sign-ins…', act: 'signins' }, p.managed ? { label: 'Extensions are set by Halden Bank IT', act: 'locked' } : { label: 'Extensions…', act: 'extensions' }, { label: 'Add a Profile…', act: 'add-profile' });
         ctx.openMenu(items, { at, label: `${p.name} Profile`, onPick: it => {
-          if (it.act === 'pf-frame') return ctx.settings.set('layout.profile', it.value, { toast: `${it.label} for ${short(p)}` });
-          if (it.act === 'pf-reset') return ctx.settings.reset('layout.profile', { toast: `${short(p)} uses the frame set for everywhere` });
+          if (it.act === 'pf-layout') return ctx.settings.set('layout.profile', it.value, { toast: `${it.label} for ${short(p)}` });
+          if (it.act === 'pf-reset') return ctx.settings.reset('layout.profile', { toast: `${short(p)} uses the layout set for everywhere` });
           if (it.act === 'locked') return ctx.toast('Halden Bank IT sets this Profile’s extensions');
           return act(it.act);
         } });
@@ -190,8 +190,8 @@
         if (isHere) {
           const ex = ctx.settings.explain('layout.space');
           items.push('separator', { heading: `Layout for this space: ${ex.text}` },
-            { label: `Same as ${short(ctx.profile)}`, role: 'menuitemradio', checked: ex.stored === undefined, act: 'frame-reset', setting: 'layout.space' },
-            ...ctx.settings.values('layout.space').map(o => ({ label: o.label, role: 'menuitemradio', checked: ex.stored === o.value, act: 'frame', value: o.value, setting: 'layout.space' })));
+            { label: `Same as ${short(ctx.profile)}`, role: 'menuitemradio', checked: ex.stored === undefined, act: 'layout-reset', setting: 'layout.space' },
+            ...ctx.settings.values('layout.space').map(o => ({ label: o.label, role: 'menuitemradio', checked: ex.stored === o.value, act: 'layout', value: o.value, setting: 'layout.space' })));
         }
         items.push('separator', { label: 'Retire space…', act: 'retire' });
         ctx.openMenu(items, { at, label: `More for ${s.name}`, onPick: it => pickSpace(sid, it) });
@@ -199,8 +199,8 @@
       function pickSpace(sid, it) {
         const s = S(sid);
         if (it.act === 'open') return open(sid);
-        if (it.act === 'frame') return ctx.settings.set('layout.space', it.value, { toast: `${it.label} in ${s.name} only` });
-        if (it.act === 'frame-reset') return ctx.settings.reset('layout.space', { toast: `${s.name} uses ${short(ctx.profile)}’s frame` });
+        if (it.act === 'layout') return ctx.settings.set('layout.space', it.value, { toast: `${it.label} in ${s.name} only` });
+        if (it.act === 'layout-reset') return ctx.settings.reset('layout.space', { toast: `${s.name} uses ${short(ctx.profile)}’s layout` });
         if (it.act === 'move') {
           const tabs = tabsOf(sid), at = ctx.root.querySelector(`[data-more="${CSS.escape(sid)}"]`);
           return ctx.openMenu(tabs.map((v, i) => ({ label: v.title, act: 'carry', i })), { at, label: `Move a View from ${s.name}`, onPick: v => { m.move = { from: sid, i: v.i, to: null }; m.sel = sid; draw(); ctx.announce(`Moving ${v.label}. Pick a space.`); } });
@@ -352,7 +352,7 @@
         if (s === 'one-profile') m.one = true;
         draw();
         if (s === 'menu') { const b = R.querySelector(`[data-more="${CSS.escape(here())}"]`); if (b) spaceMenu(here(), b); }
-        if (s === 'frame-profile') { const b = R.querySelector(`[data-pf="${ctx.profile.id}"]`); if (b) profileMenu(ctx.profile.id, b); }
+        if (s === 'layout-profile') { const b = R.querySelector(`[data-pf="${ctx.profile.id}"]`); if (b) profileMenu(ctx.profile.id, b); }
         if (s === 'link') { m.mode = 'link'; m.target = 'halden-sso'; linkMenu('halden-sso'); }
       };
       return {

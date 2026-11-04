@@ -71,7 +71,7 @@
           <div class="td-head"><h1>${restoring ? 'coming back' : 'as you left it'}</h1><span class="td-sum" data-text="meta">${esc(ctx.data.lastSession.quit)} · <b>${restoring ? done : n}</b> of ${all} Views · <b>${wins}</b> windows · each to its own space and Profile</span>${launchLine()}</div>
           ${m.notice ? `<p class="td-notice" role="status">${esc(m.notice)}</p>` : ''}
           <div class="td-doors">${W().map(w => door(w, restoring)).join('')}</div>
-          <div class="td-foot">${restoring ? `<div class="td-acts"><button type="button" class="dk-btn" data-act="stop">Stop and keep what opened ${kbd('esc')}</button><span data-text="meta">Pages load when you look at them.</span></div>` : `<div class="td-acts"><button type="button" class="dk-btn dk-primary td-pri" data-act="all" ${n ? '' : 'disabled'}>${cta} ${kbd('↩')}</button><button type="button" class="dk-btn" data-act="this">Only this window ${kbd('⌘↩')}</button><button type="button" class="dk-btn dk-quiet" data-act="later">Later ${kbd('esc')}</button></div>
+          <div class="td-foot">${restoring ? `<div class="td-acts"><button type="button" class="dk-btn" data-act="stop">Stop and keep what opened ${kbd('esc')}</button><span data-text="meta">Pages load when you look at them.</span></div>` : `<div class="td-acts"><button type="button" class="dk-btn" data-act="this">Only this window ${kbd('⌘↩')}</button><button type="button" class="dk-btn dk-quiet" data-act="later">Later ${kbd('esc')}</button><button type="button" class="dk-btn dk-primary td-pri" data-act="all" ${n ? '' : 'disabled'}>${cta} ${kbd('↩')}</button></div>
             <div class="td-fine" data-text="meta"><span>Not kept: the text typed in <span data-heft="content">${esc(lost.title)}</span>. Linear asks you to sign in again.</span><span>${kbd('←')}${kbd('→')} choose a window · ${kbd('space')} keep or skip it · ${kbd('↓')} pick its Views · Later keeps the session 30 days</span></div>${verdicts}`}</div></div>`;
       }
       function stageProject() {
@@ -86,7 +86,7 @@
             <div class="td-shelf"><section><h2 class="td-h2">Captured here <span data-text="meta">${here.length}</span></h2>${here.map(row).join('')}</section>
               <section><h2 class="td-h2">Captured under ${plate('halden-sso', { compact: true })} <span data-text="meta">${cross.length}</span></h2>${cross.map(row).join('')}
                 <p class="td-lock">${m.captureSpace ? `These ${cross.length} open in <b>Compliance on Halden (client)</b>, a new window. Your choice, so nothing is announced.` : `These ${cross.length} open here on <b>Studio</b>, signed out. Dunton never switches Profile for you.`} <button type="button" class="dk-link" data-act="capture-space">${m.captureSpace ? 'Open them here instead' : 'Open them in Compliance instead'}</button></p></section></div></div>
-          <div class="td-foot"><div class="td-acts"><button type="button" class="dk-btn dk-primary td-pri" data-act="project-go">${m.captureSpace ? `Restore ${here.length} here and ${cross.length} in Compliance` : `Restore ${set.length} into KYC flow`} ${kbd('↩')}</button><button type="button" class="dk-btn dk-quiet" data-act="later">Not now ${kbd('esc')}</button><span data-text="meta">Both checks passed: browser core and Runtime.</span></div></div></div>`;
+          <div class="td-foot"><div class="td-acts"><button type="button" class="dk-btn dk-quiet" data-act="later">Not now ${kbd('esc')}</button><button type="button" class="dk-btn dk-primary td-pri" data-act="project-go">${m.captureSpace ? `Restore ${here.length} here and ${cross.length} in Compliance` : `Restore ${set.length} into KYC flow`} ${kbd('↩')}</button><span data-text="meta">Both checks passed: browser core and Runtime.</span></div></div></div>`;
       }
       function stageEmpty() {
         const pj = ctx.data.projects.find(p => p.id === 'halden'), w0 = W()[0];
@@ -94,7 +94,7 @@
           <div class="td-head"><h1>nothing captured yet</h1><span class="td-sum" data-text="meta"><span data-heft="content">${esc(pj.name)}</span> · Working Set · 0 Resources</span>${launchLine()}</div>
           <div class="td-one"><section class="td-door td-empty" aria-label="Space">${mini(w0, [], false)}<div class="td-dest"><span data-text="meta">space</span>${plate('studio-halden')}</div></section>
             <div class="td-shelf"><p class="td-body">Views join a Project’s Working Set only when you capture them, one at a time <span class="td-nowrap">(${kbd('⌘⇧S')})</span>. Nothing here was captured, so there is nothing to bring back.</p></div></div>
-          <div class="td-foot"><div class="td-acts"><button type="button" class="dk-btn dk-primary td-pri" data-act="home">Open Project Home ${kbd('↩')}</button><button type="button" class="dk-btn" data-act="reopen">Last session · ${esc(ctx.data.lastSession.quit)}</button></div></div></div>`;
+          <div class="td-foot"><div class="td-acts"><button type="button" class="dk-btn" data-act="reopen">Last session · ${esc(ctx.data.lastSession.quit)}</button><button type="button" class="dk-btn dk-primary td-pri" data-act="home">Open Project Home ${kbd('↩')}</button></div></div></div>`;
       }
       function drawDone() {
         const first = chosen()[0]?.v ?? ctx.data.views['studio-halden'][0];

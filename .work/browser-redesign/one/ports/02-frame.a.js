@@ -5,7 +5,7 @@
 (() => {
   const el = (tag, cls, attrs = {}) => { const n = document.createElement(tag); n.className = cls; for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
   Dunton.frameLook({
-    id: 'quiet-spine', variant: 'a', name: 'A · Quiet spine', frames: ['sidebar'],
+    id: 'quiet-spine', variant: 'a', name: 'A · Quiet spine', layouts: ['sidebar'],
     decorate(win, info) {
       if (info.layout !== 'sidebar') return;
       const side = win.querySelector('.fr-side');

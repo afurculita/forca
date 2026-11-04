@@ -24,7 +24,7 @@
   }
   Dunton.frameLook({
     id: '02-e', variant: 'e', name: 'E · Profile frame (Opus)',
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'],
     decorate(win) { health(win); },
   });
 })();

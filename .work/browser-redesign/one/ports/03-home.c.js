@@ -44,7 +44,7 @@
   let shownId = 'halden'; let selected = null; let open = false; let createOpen = false;
 
   const menuBtn = ctx => { const aiShown = ctx.project && (ctx.ai.answers || ctx.ai.acts || ctx.settings.get('ai.project') === 'off'); return `<button type="button" class="dk-iconbtn" data-act="home-menu" aria-label="Home menu" aria-haspopup="menu" data-ai-shown="${aiShown ? 1 : 0}">${icon('more')}</button>`; };
-  const line = (ctx, lead, text, acts, details) => `<section class="hm-desk" data-open="${open}"><div class="hm-line" id="hm-line" tabindex="-1"><span class="hm-lead">${lead}</span><div class="hm-txt">${text}</div><div class="hm-acts">${acts}${details ? `<button type="button" class="dk-btn dk-quiet" data-act="toggle" aria-expanded="${open}">${open ? 'Less' : 'Details'} ${kbd(open ? '↑' : '↓')}</button>` : ''}${menuBtn(ctx)}</div></div>${details && open ? `<div class="hm-details" id="hm-details">${details}</div>` : ''}</section>`;
+  const line = (ctx, lead, text, acts, details) => `<section class="hm-desk" data-open="${open}"><div class="hm-line" id="hm-line" tabindex="-1"><span class="hm-lead">${lead}</span><div class="hm-txt">${text}</div><div class="hm-acts">${details ? `<button type="button" class="dk-btn dk-quiet" data-act="toggle" aria-expanded="${open}">${open ? 'Less' : 'Details'} ${kbd(open ? '↑' : '↓')}</button>` : ''}${acts}${menuBtn(ctx)}</div></div>${details && open ? `<div class="hm-details" id="hm-details">${details}</div>` : ''}</section>`;
 
   function reentry(ctx, p, state) {
     const v = firstView(ctx, p); const s = spaceOf(ctx, p.defaultSpace); const run = ctx.ai.on('runs') ? ctx.data.runs.find(r => r.project === p.id && r.state === 'result') : null;
@@ -73,10 +73,10 @@
     const p = proj(ctx, selected); if (!p) return '';
     const s = spaceOf(ctx, p.defaultSpace); const same = s.id === ctx.space?.id;
     return `<p class="hm-sel" role="status"><b data-heft="content">${esc(p.name)}</b> is selected. Nothing opened yet. It opens ${same ? 'here' : `in a Window for <span data-heft="content">${esc(s.name)}</span> on the ${esc(short(profileOf(ctx, s.profile)))} Profile`}.
-      <button type="button" class="dk-btn dk-primary" data-act="activate" data-id="${esc(p.id)}">Open ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="deselect">Keep looking</button></p>`;
+      <button type="button" class="dk-btn dk-quiet" data-act="deselect">Keep looking</button><button type="button" class="dk-btn dk-primary" data-act="activate" data-id="${esc(p.id)}">Open ${kbd('↵')}</button></p>`;
   }
   const createForm = () => `<form class="hm-create" novalidate><label>Name<input name="name" required maxlength="80"></label><label>Objective · one sentence, what done looks like<textarea name="objective" rows="2" required></textarea></label><p class="hm-err" role="alert" hidden></p>
-    <p class="hm-cact"><button type="submit" class="dk-btn dk-primary">Create Project ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="cancel-create">Not now</button><span data-text="meta" class="hm-cst"></span></p></form>`;
+    <p class="hm-cact"><button type="button" class="dk-btn dk-quiet" data-act="cancel-create">Not now</button><button type="submit" class="dk-btn dk-primary">Create Project ${kbd('↵')}</button><span data-text="meta" class="hm-cst"></span></p></form>`;
 
   function render(ctx, state) {
     let body;
@@ -101,7 +101,7 @@
     } else if (state === 'created') {
       const p = proj(ctx, 'talk');
       body = line(ctx, icon(p.glyph, 16), `<b data-heft="content">${esc(p.name)}</b><span class="hm-sep">—</span>created · prj_7k2m9q<span class="hm-sep">·</span>no space yet`,
-        `<button type="button" class="dk-btn dk-primary" data-act="resume">Start in this space ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="undo-create">Undo</button>`, '');
+        `<button type="button" class="dk-btn dk-quiet" data-act="undo-create">Undo</button><button type="button" class="dk-btn dk-primary" data-act="resume">Start in this space ${kbd('↵')}</button>`, '');
     } else {
       if (state === 'selected') selected = 'lisbon';
       const p = proj(ctx, ctx.project?.id ?? shownId) ?? proj(ctx, 'halden');

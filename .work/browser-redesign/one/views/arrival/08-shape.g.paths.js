@@ -3,7 +3,7 @@
   const undo = [{ click: 'role=button[name="Undo"]' }];
   const pageKeys = ['Control+L', 'F6', 'F6'];
   const moment = (id, state, target, value, scope, extra = {}) => ({
-    id, state, frame: 'any', primaryMoment: true, doing: id, surface: 'page', entry: 'Shape setting in its named Profile or Project',
+    id, state, layout: 'any', primaryMoment: true, doing: id, surface: 'page', entry: 'Shape setting in its named Profile or Project',
     path: [{ click: target }], keys: [...pageKeys, { tabTo: target }, 'Space'], expect: { value, scope }, undo, ...extra,
   });
   const paths = {

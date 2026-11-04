@@ -16,7 +16,7 @@
     id: '13-activation', variant: 'g', name: 'The named next place', familiar: 'new',
     states, quietState: 'rest', taskState: 'first-use',
     slot: { default: 'page', resolved: 'band', why: 'band' },
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: [], shared: ['astra.project-ops.css'], keys: ['Escape'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: [], shared: ['astra.project-ops.css'], keys: ['Escape'],
     mount(ctx) {
       let state = ctx.state, stack = [], firstProject = false, origin = ctx.shell.spaces.current(), originTab = ctx.shell.tabs.activeId();
       let routedTab = null, routed = false, drewState = null, providerMissing = false;

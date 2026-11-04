@@ -39,17 +39,17 @@
   }
 
   // Layout rows for a Profile or a space: the heading shows stored › inherited › effective honestly.
-  function frameItems(ctx, rowId, who) {
+  function layoutItems(ctx, rowId, who) {
     const ex = ctx.settings.explain(rowId);
     const items = [{ heading: `Layout: ${ex.text}` }];
     if (rowId === 'layout.profile') { const sp = ctx.settings.explain('layout.space'); if (sp.stored !== undefined) items.push({ heading: `${ctx.space.name} keeps its own: ${sp.text}` }); }
-    for (const o of ctx.settings.values('layout')) items.push({ label: o.label, role: 'menuitemradio', checked: ex.value === o.value, frame: o.value, setting: rowId, row: rowId, who });
-    if (ex.stored !== undefined) items.push({ label: rowId === 'layout.profile' ? 'Same as everywhere' : `Same as ${short(ctx.profile)}`, role: 'menuitemradio', checked: false, frameReset: true, row: rowId, setting: rowId });
+    for (const o of ctx.settings.values('layout')) items.push({ label: o.label, role: 'menuitemradio', checked: ex.value === o.value, layout: o.value, setting: rowId, row: rowId, who });
+    if (ex.stored !== undefined) items.push({ label: rowId === 'layout.profile' ? 'Same as everywhere' : `Same as ${short(ctx.profile)}`, role: 'menuitemradio', checked: false, layoutReset: true, row: rowId, setting: rowId });
     return items;
   }
-  function pickFrame(ctx, it) {
-    if (it.frameReset) { ctx.settings.reset('layout', { scope: it.row === 'layout.profile' ? 'profile' : 'space' }); ctx.toast(`${it.row === 'layout.profile' ? short(ctx.profile) : ctx.space.name} follows the shared frame again`); return true; }
-    if (it.row) { ctx.settings.set(it.row, it.frame, { toast: `${ctx.settings.labelOf('layout', it.frame)} ${it.row === 'layout.profile' ? 'for ' + short(ctx.profile) : 'in ' + ctx.space.name}` }); return true; }
+  function pickLayout(ctx, it) {
+    if (it.layoutReset) { ctx.settings.reset('layout', { scope: it.row === 'layout.profile' ? 'profile' : 'space' }); ctx.toast(`${it.row === 'layout.profile' ? short(ctx.profile) : ctx.space.name} follows the shared layout again`); return true; }
+    if (it.row) { ctx.settings.set(it.row, it.layout, { toast: `${ctx.settings.labelOf('layout', it.layout)} ${it.row === 'layout.profile' ? 'for ' + short(ctx.profile) : 'in ' + ctx.space.name}` }); return true; }
     return false;
   }
 
@@ -60,10 +60,10 @@
       { label: `Sign-ins · ${h.signIns.length}`, act: 'signins' },
       p.managed ? { heading: 'Extensions locked · Halden Bank IT' } : { label: `Extensions · ${h.extensions.length}`, act: 'ext' },
       { label: `New space in ${short(p)}`, act: 'new' }, 'separator',
-      ...frameItems(ctx, 'layout.profile', pid), 'separator',
+      ...layoutItems(ctx, 'layout.profile', pid), 'separator',
       p.managed ? { heading: 'Managed by Halden Bank IT · cannot be removed here' } : { label: 'Remove Profile…', act: 'remove' }];
     return openMenu(ctx, items, { at, label: p.name, onPick(it) {
-      if (pickFrame(ctx, it)) return;
+      if (pickLayout(ctx, it)) return;
       if (it.act === 'signins') return listMenu(ctx, at, `Sign-ins in ${short(p)} · all its spaces`, h.signIns, p.managed ? "Signing out goes through Halden's SSO" : 'Sign out of all', () => ctx.toast(`Signed out of every ${short(p)} space`));
       if (it.act === 'ext') return listMenu(ctx, at, `Extensions in ${short(p)} · on in all its spaces`, h.extensions, 'Add an extension', () => ctx.toast('Extensions are added in Settings', {}));
       if (it.act === 'new') return hooks.newSpace(pid);
@@ -83,7 +83,7 @@
       { label: 'Rename', act: 'rename', shortcut: 'R' },
       { label: s.project ? 'Change Project…' : 'Link to a Project…', act: 'link' }, // UX build 4: Projects are never hidden, so a space's own Project is always named
       { label: here ? 'Move a tab out…' : 'Move a tab out… (open the space first)', act: 'move' }, 'separator'];
-    if (here) items.push(...frameItems(ctx, 'layout.space', sid), 'separator'); else items.push({ heading: 'Layout: set from inside the space' });
+    if (here) items.push(...layoutItems(ctx, 'layout.space', sid), 'separator'); else items.push({ heading: 'Layout: set from inside the space' });
     // AI for this one space, from here, without switching to it first (R-ux6-S2-5, opus-control 3.7). Only while an AI
     // master is on: with AI off everywhere there is nothing to allow.
     const where = { space: sid, profile: s.profile, project: s.project ?? null };
@@ -93,7 +93,7 @@
     }
     items.push({ label: 'Retire space…', act: 'retire', shortcut: '⌫' });
     return openMenu(ctx, items, { at, label: `${s.name} actions`, onPick(it) {
-      if (pickFrame(ctx, it)) return;
+      if (pickLayout(ctx, it)) return;
       if (it.aiSpace) { ctx.settings.set('ai.space', it.aiSpace === 'off' ? 'off' : undefined, { where, toast: it.aiSpace === 'off' ? `AI is off in ${s.name}` : `AI is allowed in ${s.name} again` }); return hooks.refresh?.(); }
       if (it.act === 'open') return hooks.open(sid);
       if (it.act === 'rename') return hooks.rename(sid);
@@ -150,7 +150,7 @@
       const s = space(ctx, m, arg); const p = profile(ctx, s.profile); const vs = viewsOf(ctx, s.id); const pj = s.project ? project(ctx, s.project) : null;
       html = `<h2>Retire “<span data-heft="content">${esc(s.name)}</span>”?</h2>
         <p>${vs.length ? `Its ${plural(vs.length, 'open tab')} close; their pages stay in ${esc(short(p))}'s history.` : 'It has no open tabs.'} Sign-ins and extensions stay in ${esc(short(p))}: a space never owned them.${pj ? ` <span data-heft="content">${esc(pj.name)}</span> keeps its ${pj.counts.sources} sources; it just has no space until you link one.` : ''}</p>
-        <div class="fs-acts"><button type="button" class="dk-btn dk-quiet" data-act="back">Keep space ${kbd('esc')}</button><button type="button" class="dk-btn fs-danger" data-act="retire">Retire space</button></div>`;
+        <div class="fs-acts"><button type="button" class="dk-btn dk-quiet" data-act="back">Keep space ${kbd('esc')}</button><button type="button" class="dk-btn dk-destructive fs-danger" data-act="retire">Retire space</button></div>`;
     } else if (kind === 'add-profile') {
       html = `<h2>Add</h2>
         <p>What do you need?</p>
@@ -161,7 +161,7 @@
       const p = profile(ctx, arg); const list = spaces(ctx, m, arg);
       html = `<h2>${mark(p, 20)} Remove ${esc(short(p))}?</h2>
         <p>Gone for good: ${plural((p.signIns ?? []).length, 'saved login')}, ${plural((p.extensions ?? []).length, 'extension')}, cookies and history. Its ${plural(list.length, 'space')} close. Projects keep their records. Other Profiles are not touched.</p>
-        <div class="fs-acts"><button type="button" class="dk-btn dk-quiet" data-act="back">Keep Profile ${kbd('esc')}</button><button type="button" class="dk-btn fs-danger" data-act="remove-profile">Remove ${esc(short(p))}</button></div>`;
+        <div class="fs-acts"><button type="button" class="dk-btn dk-quiet" data-act="back">Keep Profile ${kbd('esc')}</button><button type="button" class="dk-btn dk-destructive fs-danger" data-act="remove-profile">Remove ${esc(short(p))}</button></div>`;
     }
     ctx.root.innerHTML = `<div class="fs-dialog" role="group">${html}</div>`;
     const input = ctx.root.querySelector('input'); (input ?? ctx.root.querySelector('.dk-primary, .fs-danger'))?.focus();
@@ -195,5 +195,5 @@
   }
   const unavailableNote = (ctx, m, pid) => `<p class="fs-note" role="status">${esc(short(profile(ctx, pid)))} can't open now: another Dunton holds its storage. Nothing is lost. <button type="button" class="dk-link" data-retry>Try again</button></p>`;
 
-  window.FableSpaces = { model, reset, openMenu, closeMenu, profiles, spaces, space, profile, project, viewsOf, plural, host, reorder, frameItems, pickFrame, profileMenu, spaceMenu, linkMenu, moveMenu, dialog, rowKeys, renameInput, wireRename, unavailableNote };
+  window.FableSpaces = { model, reset, openMenu, closeMenu, profiles, spaces, space, profile, project, viewsOf, plural, host, reorder, layoutItems, pickLayout, profileMenu, spaceMenu, linkMenu, moveMenu, dialog, rowKeys, renameInput, wireRename, unavailableNote };
 })();

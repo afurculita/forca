@@ -21,7 +21,7 @@
   }
   Dunton.frameLook({
     id: '02-f', variant: 'f', name: 'F · Two-line plate (Opus)',
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'],
     decorate(win) {
       health(win);
     },

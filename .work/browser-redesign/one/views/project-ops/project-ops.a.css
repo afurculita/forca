@@ -42,8 +42,8 @@
 
 /* 25 */
 [data-view='25-export-sync'][data-variant='a'] .po-sentence { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 24px 0 8px; font-size: 15px; }
-[data-view='25-export-sync'][data-variant='a'] .po-pick { height: 30px; border: 1px solid var(--border); background: var(--background); font-size: 15px; }
-[data-view='25-export-sync'][data-variant='a'] .po-pick.is-empty { border-style: dashed; color: var(--muted-foreground); }
+[data-view='25-export-sync'][data-variant='a'] .po-pick { height: 30px; background: transparent; text-decoration: underline dotted; text-underline-offset: 4px; font-size: 15px; }
+[data-view='25-export-sync'][data-variant='a'] .po-pick.is-empty { text-decoration-style: dashed; color: var(--muted-foreground); }
 
 /* 26 */
 [data-view='26-vault'][data-variant='a'] .po-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 0; }

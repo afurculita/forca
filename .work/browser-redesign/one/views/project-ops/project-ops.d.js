@@ -49,7 +49,7 @@
     const bw = el.offsetWidth, bh = el.offsetHeight;
     let x, y;
     if (!a) { const p = ctx.shell.page.rect(); x = p.x + p.width - bw - 16; y = p.y + 12; }
-    else if ((ctx.frame === 'vtabs' || ctx.frame === 'sidebar') && a.x < W.width / 3) { x = a.x + a.width + 10; y = a.y; }
+    else if ((ctx.layout === 'vtabs' || ctx.layout === 'sidebar') && a.x < W.width / 3) { x = a.x + a.width + 10; y = a.y; }
     else { y = a.y + a.height + 8; x = anchorName === 'plate' ? a.x : a.x + a.width - bw; }
     el.style.left = `${Math.max(8, Math.min(x, W.width - bw - 8))}px`;
     el.style.top = `${Math.max(8, Math.min(y, W.height - bh - 8))}px`;
@@ -686,7 +686,7 @@
         <p class="opd-acts">${btn('Cancel', 'home')}${btn(`Send ${N.counts.pages} items to Notion`, 'send', { kind: 'primary' })}</p>` });
     if (st === 'active') return sheet(ctx, { title: 'Share & sync', scope: `This sends what the Project knows to ${nName}.`,
       body: `<p>Last sent ${C(N.receipts[0].at)}. ${N.counts.synced} of ${N.counts.pages} pages are up to date; 3 changes here go at 16:00.</p>
-        <p class="opd-acts">${btn('Send now…', 'noop', { kind: 'primary' })}${btn('Pause', 'pause')}</p>
+        <p class="opd-acts">${btn('Pause', 'pause')}${btn('Send now…', 'noop', { kind: 'primary' })}</p>
         <details class="opd-details"><summary>Details</summary>${rowList(N.receipts.map(r => li(`${meta(esc(r.at))} ${C(r.what)}`, r.outcome === 'done' ? 'Done' : 'Failed')))}</details>
         ${foot(link('Make another copy or mirror', 'noop'))}` });
     if (st === 'drift') return sheet(ctx, { title: 'Changes in Notion', scope: `This paused sending to 3 pages in ${nName}. None of these change or delete anything in the Project.`,
@@ -754,7 +754,7 @@
     const V = ctx.data.vault;
     const scope = 'These files are the Project, on this Mac. Nothing here leaves Dunton.';
     if (st === 'unavailable') return sheet(ctx, { title: 'Project files', scope: 'Project files need the Dunton app on this Mac. This window can’t reach the folder, so nothing is shown. The Project is safe.',
-      body: `<p class="opd-acts">${btn('Look at the Project', 'home', { kind: 'primary' })}${btn('Save a copy…', 'export')}</p>` });
+      body: `<p class="opd-acts">${btn('Save a copy…', 'export')}${btn('Look at the Project', 'home', { kind: 'primary' })}</p>` });
     if (st === 'browse' || st === 'watching') return sheet(ctx, { title: 'Project files', menu: filesMenu(), scope, body: `${toolbar(ctx, { watch: st === 'watching' ? 'on' : 'none' })}${listing(ctx)}` });
     if (st === 'new-file') return sheet(ctx, { title: 'Project files', menu: filesMenu(), scope,
       body: `${toolbar(ctx)}<p class="opd-health" role="status">New note found: ${C(V.new[0])}. It isn’t part of the Project yet.</p>${listing(ctx, { newFile: true })}` });
@@ -772,13 +772,13 @@
     if (st === 'unsupported') {
       const f = ctx.data.files.halden.find(x => x.id === 'f-2');
       return sheet(ctx, { title: C(f.name), backTo: 'Project files', scope: `research/ · PDF · ${C(f.size)}. Dunton doesn’t show PDF files here.`,
-        body: `<p class="opd-acts">${btn('Open in Preview', 'noop', { kind: 'primary' })}${btn('Show in Finder', 'reveal')}${btn('Back', 'browse')}</p>` });
+        body: `<p class="opd-acts">${btn('Show in Finder', 'reveal')}${btn('Back', 'browse')}${btn('Open in Preview', 'noop', { kind: 'primary' })}</p>` });
     }
     if (st === 'semantic') {
       const d = V.decisionEdit;
       return sheet(ctx, { title: 'A decision was edited in another app', backTo: 'Project files', scope: 'This keeps the accepted version in use until you decide.',
         body: `<p>${C(d.path)} ${meta('15:12')}</p><div class="opd-cols"><section><h2>Accepted</h2><p class="opd-body">${C(d.before)}</p></section><section><h2>Edited in another app</h2><p class="opd-body">${C(d.after)}</p></section></div>
-          <p class="opd-acts">${btn('Keep the original', 'kept')}${btn('Use the edit', 'noop', { kind: 'primary' })}${btn('Decide later', 'home')}</p>` });
+          <p class="opd-acts">${btn('Keep the original', 'kept')}${btn('Decide later', 'home')}${btn('Use the edit', 'noop', { kind: 'primary' })}</p>` });
     }
     if (st === 'conflict') {
       const c = V.conflict;

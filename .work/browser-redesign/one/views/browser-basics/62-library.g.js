@@ -157,7 +157,7 @@
     id: VIEW, variant: 'g', name: 'Your bookmarks', familiar: 'chrome', states: STATES,
     quietState: 'browse', taskState: 'export',
     slot: { default: 'side-panel', closed: 'overlay', 'first-bookmark': 'overlay', 'save-confirmed': 'overlay', 'already-bookmarked': 'overlay', private: 'overlay', sensitive: 'overlay', 'delete-everywhere': 'dialog' },
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['bookmarks.search'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], settings: ['bookmarks.search'],
     keys: ['Escape', 'Meta+D'], summonKeys: { 'Meta+D': 'first-bookmark' },
     mount(ctx) {
       let m = model(ctx), state = ctx.state, lastState = null, returnFocus = null;

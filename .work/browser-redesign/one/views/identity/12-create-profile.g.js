@@ -19,7 +19,7 @@
   Dunton.view({
     id: '12-create-profile', variant: 'g', name: 'Name the place', familiar: 'new',
     states, quietState: 'quiet', taskState: 'offered', slot: 'overlay',
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], keys: ['Escape'], settings: ['signin.offer'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], keys: ['Escape'], settings: ['signin.offer'],
     shared: ['astra.identity.js', 'astra.identity.css'],
     mount(ctx) {
       const source = ctx.shell.tabs.list().find(tab => tab.id === ctx.shell.tabs.activeId());

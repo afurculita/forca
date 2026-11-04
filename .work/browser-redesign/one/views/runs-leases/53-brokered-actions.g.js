@@ -89,7 +89,7 @@
   Dunton.view({
     id: '53-brokered-actions', variant: 'g', name: 'One action at a time', familiar: 'new',
     states: STATES, quietState: 'quiet', taskState: 'submit', slot: 'page',
-    frames: ['strip', 'vtabs', 'onerow', 'sidebar'], shared: ['astra.runs-leases.js'], settings: [], keys: ['Escape', 'Alt+Meta+Period', 'Control+Alt+Period'],
+    layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], shared: ['astra.runs-leases.js'], settings: [], keys: ['Escape', 'Alt+Meta+Period', 'Control+Alt+Period'],
     mount(ctx) {
       const m = { seed: null, state: null, access: null, checked: false, stoppedAction: false, previewRevision: null, changed: false };
       const grant = () => m.access ?? ctx.data.accessExamples[ctx.runAccess === 'read-only' ? 'readOnly' : 'withSending'];

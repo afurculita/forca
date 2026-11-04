@@ -3,7 +3,7 @@
 (() => {
   const MORE = 'role=button[name="Runs"]';
   const undo = [{ click: 'role=button[name="Undo"]' }];
-  const moment = (o, item, scope) => ({ frame: 'any', config: 'heaviest', surface: 'page', entry: 'Runs menu button beside the Run sheet’s heading',
+  const moment = (o, item, scope) => ({ layout: 'any', config: 'heaviest', surface: 'page', entry: 'Runs menu button beside the Run sheet’s heading',
     path: [{ click: MORE }, { click: `role=menuitem[name="${item}"]` }],
     keys: ['F6', 'F6', 'F6', { tabTo: MORE }, 'Enter', ...(scope === 'profile' ? ['ArrowDown'] : []), 'Enter'],
     expect: { value: false, scope }, undo, ...o });

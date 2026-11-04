@@ -635,7 +635,7 @@
     const place = () => {
       const box = ctx.root.querySelector('.tk-cmd'); if (!box) return;
       const r = ctx.shell.address.rect();
-      if (ctx.frame === 'sidebar' || !r) { box.classList.add('dk-on-page'); box.style.left = box.style.top = ''; return; }
+      if (ctx.layout === 'sidebar' || !r) { box.classList.add('dk-on-page'); box.style.left = box.style.top = ''; return; }
       box.classList.remove('dk-on-page'); box.style.left = `${Math.max(16, r.x)}px`; box.style.top = `${r.y + r.height + 6}px`; box.style.width = `${Math.min(560, Math.max(360, r.width))}px`;
     };
     const t = D().threadsMany.find(x => x.id === 'tm-8');

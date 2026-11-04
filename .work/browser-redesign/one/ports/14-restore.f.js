@@ -78,7 +78,7 @@
         <p class="rf-sub">Into ${plate('studio-halden')}</p>
         ${list(x => x.v.at === 'studio-halden', 'Captured in this space', 'data-choice-set')}
         <p class="rf-grp">Captured under Halden (client)</p>${list(x => x.v.at === 'halden-sso', 'Captured under Halden (client)')}
-        <p class="rf-go"><button type="button" class="dk-btn dk-primary" data-act="ink">Open ${can} ${kbd('↵')}</button><button type="button" class="dk-btn dk-quiet" data-act="place" aria-haspopup="menu" aria-label="Where it opens: ${place}">${place} ${icon('chevron', 14)}</button></p></section>`;
+        <p class="rf-go"><button type="button" class="dk-btn dk-quiet" data-act="place" aria-haspopup="menu" aria-label="Where it opens: ${place}">${place} ${icon('chevron', 14)}</button><button type="button" class="dk-btn dk-primary" data-act="ink">Open ${can} ${kbd('↵')}</button></p></section>`;
       return;
     }
     const total = m.total ?? waiting(m, m.locked);

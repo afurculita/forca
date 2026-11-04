@@ -109,13 +109,13 @@
         <p class="fw-target">${fav(t.site)}<b data-heft="content">${esc(t.title)}</b><span data-text="meta" data-heft="content">${esc(t.url)}</span></p>
         <p class="fw-facts">Reads the title, the address and the visible text. Not other Views, cookies or form values.</p>
         <p data-text="meta">Browser core ✓ may be kept · Runtime ✓ sources allowed here</p>
-        <p class="fw-acts"><button type="button" class="dk-btn dk-primary" data-act="do-keep" ${m.saving ? 'disabled' : ''}>${m.saving ? 'Saving…' : 'Keep as source'}</button><button type="button" class="dk-btn dk-quiet" data-act="home">Not now</button></p></div>`;
+        <p class="fw-acts"><button type="button" class="dk-btn dk-quiet" data-act="home">Not now</button><button type="button" class="dk-btn dk-primary" data-act="do-keep" ${m.saving ? 'disabled' : ''}>${m.saving ? 'Saving…' : 'Keep as source'}</button></p></div>`;
     };
     const pickerPanel = () => {
       const list = tabs(), n = m.sel.size, cap = m.pickMode === 'keep';
       return `<div class="fw-panel"><h2>${cap ? 'Choose the Views to keep' : 'Choose sources for the Thread'}</h2><p data-text="meta">${cap ? 'Choosing is not keeping. Nothing is read until you confirm.' : 'Only what you choose here is sent.'}</p>
         <div class="fw-picks" role="group" aria-label="Views" data-choice-set>${list.map(t => `<button type="button" role="checkbox" aria-checked="${m.sel.has(t.id)}" data-sel="${esc(t.id)}"><span class="fw-box" aria-hidden="true">${m.sel.has(t.id) ? icon('check', 12) : ''}</span>${fav(t.site)}<span data-heft="content">${esc(t.title)}</span></button>`).join('')}</div>
-        <p class="fw-acts"><button type="button" class="dk-btn dk-primary" data-act="${cap ? 'do-keep-many' : 'use-scope'}" ${n ? '' : 'disabled'}>${cap ? `Keep ${n} of ${list.length} Views` : `Use ${n} as sources`}</button><button type="button" class="dk-btn dk-quiet" data-act="home">Cancel</button></p></div>`;
+        <p class="fw-acts"><button type="button" class="dk-btn dk-quiet" data-act="home">Cancel</button><button type="button" class="dk-btn dk-primary" data-act="${cap ? 'do-keep-many' : 'use-scope'}" ${n ? '' : 'disabled'}>${cap ? `Keep ${n} of ${list.length} Views` : `Use ${n} as sources`}</button></p></div>`;
     };
     const decidePanel = () => {
       if (m.receipt) return tape('decided', m.receipt, 'rcpt-9a56 · Decisions: 8', `<button type="button" class="dk-btn dk-quiet" data-act="home">Done</button>`);
@@ -124,7 +124,7 @@
       return `<div class="fw-panel"><h2 data-heft="content">${esc(halden().why)}</h2><p data-text="meta">Open since 21 Oct${threadsOn() ? ' · from Thread “KYC vendor comparison”' : ''}</p>
         <ul class="fw-list fw-evidence" aria-label="Evidence">${ev.map(k => `<li><span data-text="meta">${k.kind}</span><span data-heft="content">${esc(k.title)}</span></li>`).join('')}</ul>
         <div role="radiogroup" aria-label="Vendor" class="fw-opts" data-choice-set>${opts.map(([o, d]) => `<button type="button" role="radio" aria-checked="${m.pick === o}" data-pick="${o}"><span class="fw-rad" aria-hidden="true"></span><b>${o}</b><span data-text="meta">${d}</span></button>`).join('')}</div>
-        <p class="fw-acts"><button type="button" class="dk-btn dk-primary" data-act="record" ${m.pick ? '' : 'disabled'}>Record decision${m.pick ? `: ${m.pick}` : ''}</button><button type="button" class="dk-btn dk-quiet" data-act="home">Keep it open</button></p></div>`;
+        <p class="fw-acts"><button type="button" class="dk-btn dk-quiet" data-act="home">Keep it open</button><button type="button" class="dk-btn dk-primary" data-act="record" ${m.pick ? '' : 'disabled'}>Record decision${m.pick ? `: ${m.pick}` : ''}</button></p></div>`;
     };
     const knowledgePanel = () => {
       const kinds = ['decision', 'finding', 'note', 'question', 'memory'].concat(runsOn() && m.proposal === 'open' ? ['proposal'] : []);
@@ -147,7 +147,7 @@
       if (!failed && m.proposal === 'open') proposal = `<section class="fw-proposal" tabindex="0" aria-label="Proposal"><p><span data-text="meta">Proposal · needs your review</span><br><b data-heft="content">${esc(ctx.data.knowledge[6].title)}</b></p>
           <p data-text="meta">Base: finding of 22 Oct from onfido-pricing-2026.pdf [S3]. New: [S2]. Effect: the finding stays, marked out of date, linked to [S2]. Nothing is deleted.</p>
           ${m.edit ? `<textarea id="fw-edit" aria-label="Edit the proposal" rows="2">Mark “Onfido requires a 12-month minimum contract” as out of date: onfido.com/pricing lists monthly plans (checked 27 Oct).</textarea>` : ''}
-          <p class="fw-acts">${m.edit ? `<button type="button" class="dk-btn dk-primary" data-act="accept-edit">Save edited</button><button type="button" class="dk-btn dk-quiet" data-act="edit-cancel">Keep the original</button>` : `<button type="button" class="dk-btn dk-primary" data-act="accept" ${need()}>Accept ${kbd('A')}</button><button type="button" class="dk-btn" data-act="edit">Edit ${kbd('E')}</button><button type="button" class="dk-btn dk-quiet" data-act="reject">Reject ${kbd('R')}</button>`}</p></section>`;
+          <p class="fw-acts">${m.edit ? `<button type="button" class="dk-btn dk-quiet" data-act="edit-cancel">Keep the original</button><button type="button" class="dk-btn dk-primary" data-act="accept-edit">Save edited</button>` : `<button type="button" class="dk-btn" data-act="edit">Edit ${kbd('E')}</button><button type="button" class="dk-btn dk-quiet" data-act="reject">Reject ${kbd('R')}</button><button type="button" class="dk-btn dk-primary" data-act="accept" ${need()}>Accept ${kbd('A')}</button>`}</p></section>`;
       else if (!failed) proposal = m.receipt ? tape('marked', m.receipt, 'r-412 · rcpt-9a54 · nothing deleted', `<button type="button" class="dk-btn dk-quiet" data-act="home">Done</button>`) : `<p class="fw-need">Proposal rejected · finding kept as it was · 15:21.</p>`;
       return `<div class="fw-panel" data-ai-feature="runs"><h2><span data-heft="content">${esc(ctx.data.runs[0].title)}</span> <span data-text="meta">Run r-412 · ${failed ? 'stopped at source 3 of 4' : 'finished 15:13 · 4 sources · 9 min'}</span></h2>
         ${failed ? `<p class="fw-problem" role="status">onfido-pricing-2026.pdf could not be opened (moved after the grant). Sources 1 and 2 were read. No Knowledge was written. <button type="button" class="dk-link" data-act="retry">Retry from source 3</button></p>` : ''}
@@ -155,7 +155,7 @@
         ${findings}${proposal}<p class="fw-acts"><button type="button" class="dk-link" data-act="run-workspace">Open the Run workspace</button></p></div>`;
     };
     const noProject = () => `<div class="fw-panel fw-none"><h1 id="fw-h" tabindex="-1">No Project in this space</h1><p>Space <b data-heft="content">${esc(ctx.space.name)}</b> on ${DuntonKit.plate(ctx.space.id, { compact: true })} has no Project. Browsing works as usual; Dunton does not guess a Project from your tabs.</p>
-      <p class="fw-acts"><button type="button" class="dk-btn dk-primary" data-act="home-page">Open Project Home</button><button type="button" class="dk-btn dk-quiet" data-act="choose">Choose a Project</button></p></div>`;
+      <p class="fw-acts"><button type="button" class="dk-btn dk-quiet" data-act="choose">Choose a Project</button><button type="button" class="dk-btn dk-primary" data-act="home-page">Open Project Home</button></p></div>`;
 
     const parts = () => ({
       head, since, needs, keep, know, threads, composer, health,

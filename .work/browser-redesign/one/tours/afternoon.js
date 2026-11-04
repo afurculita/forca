@@ -11,7 +11,7 @@ Dunton.tour({
     { press: 'Control+K', narration: 'She jumps to a page with the palette.', seconds: 1 },
     { mustSee: 'role=listbox' },
     { go: '02-frame', state: 'overflow', narration: 'Forty tabs later the strip is full.', seconds: 4 },
-    { click: 'role=button[name="Put tabs on the side"]', narration: 'The strip offers the side once. One click, with Undo.', seconds: 1 },
+    { click: 'role=button[name="Vertical tabs everywhere"]', narration: 'The strip offers the side once. One click, with Undo.', seconds: 1 },
     { mustSee: 'role=tablist[name="Tabs"]' },
     { go: '02-frame', state: 'rest', narration: 'Reading again, tabs on the side.', seconds: 8 },
   ],
