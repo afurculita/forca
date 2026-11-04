@@ -1,7 +1,8 @@
 // Cold find driver (synthesis §2b). The reviewer sees the moment's sentence, never its path, and acts by visible label.
 //   node drive.cjs --moments 06-threads/a
-//   node drive.cjs 06-threads/a open [--frame strip] [--width 1440] [--config heaviest] [--out <dir>] "click:Undo" \
-//                  "rclick:KYC vendor comparison" "hover:Studio" "key:Meta+K" "type:vertical tabs" "focus:Undo"
+//   node drive.cjs 06-threads/a open [--layout strip] [--width 1440] [--config heaviest] [--out <dir>] "click:Undo" \
+//                  [--tabset month3] "rclick:KYC vendor comparison" "hover:Studio" "key:Meta+K" "type:vertical tabs" "focus:Undo"
+// --tabset day1|month3|one|empty sets the starting tabs (month3 = 40 tabs).
 // `focus:Label` tabs until the label has focus and prints the Tab stops. `--diff` prints only what the steps changed.
 // Each run replays its steps from a fresh page, then prints the accessibility snapshot and writes one screenshot.
 // A label that is not on screen stops the run and prints the snapshot: that is a wrong turn, record it.
@@ -49,7 +50,7 @@ function moments(file, view, letter) {
       const list = moments(v.file, v.view, v.letter);
       if (!list.length) process.stdout.write(`${target} owns no settings moments: no Cold find here.\n`);
       for (const x of list) {
-        process.stdout.write(`${x.setting}/${x.id}${x.primaryMoment ? ' (primary)' : ''} · state ${x.state} · ${x.frame ?? 'any'} · ${x.config ?? 'default'} · declared steps ${x.path?.length ?? '?'} · "${x.doing}"\n`);
+        process.stdout.write(`${x.setting}/${x.id}${x.primaryMoment ? ' (primary)' : ''} · state ${x.state} · ${x.layout ?? 'any'} · ${x.config ?? 'default'} · declared steps ${x.path?.length ?? '?'} · "${x.doing}"\n`);
       }
       return;
     }
@@ -57,9 +58,9 @@ function moments(file, view, letter) {
     const state = rest[0];
     if (!v.states.includes(state)) throw new Error(`"${state}" is not a state of ${target}: ${v.states.join(', ')}`);
     const steps = rest.slice(1).filter(a => /^(click|rclick|hover|key|type|focus):/.test(a));
-    const frame = val('--frame', 'strip');
+    const layout = val('--layout', 'strip');
     const config = v.needsAI[state] ? 'heaviest' : val('--config', 'default');
-    await ux.fresh(page, ux.hashFor({ view: v.view, letter: v.letter, state, frame, width, config }));
+    await ux.fresh(page, ux.hashFor({ view: v.view, letter: v.letter, state, layout, width, config, extra: val('--tabset', '') ? { tabSet: val('--tabset', '') } : {} }));
     const before = new Set((await page.locator('body').ariaSnapshot()).split('\n'));
     const focused = () => page.evaluate(() => {
       const el = document.activeElement;

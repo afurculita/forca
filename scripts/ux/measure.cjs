@@ -128,13 +128,13 @@ async function variantsMatrix(browser, list) {
     const lastKey = [];
     const rows = await ux.pool(jobs, pages.length, async (j, wk) => {
       const p = pages[wk].page;
-      const hash = ux.hashFor({ view: j.v.view, letter: j.v.letter, state: j.state, frame: j.frame, theme: j.theme, width: w, density: j.density, config: j.config, extra: j.v.look ? { frameLook: j.v.look } : {} });
+      const hash = ux.hashFor({ view: j.v.view, letter: j.v.letter, state: j.state, layout: j.layout, theme: j.theme, width: w, density: j.density, config: j.config, extra: j.v.look ? { frameLook: j.v.look } : {} });
       const key = `${j.v.view}/${j.v.look ?? j.v.letter}/${j.state}`; // a new view or state starts from a clean window, so order never matters
       if (lastKey[wk] !== key || has('--fresh')) { await ux.fresh(p, hash); lastKey[wk] = key; } else await ux.route(p, hash);
       const m = await p.evaluate(MEASURE, {});
       const top = m.active ?? m.window;
       const r = { at: ledger.stamp(), run, heftVersion: V, view: j.v.view, variant: j.v.look ? `look:${j.v.look}` : j.v.letter, file: j.v.file, state: j.state, role: j.state === j.v.quietState ? 'quiet' : j.state === j.v.taskState ? 'task' : 'other',
-        frame: j.frame, width: w, theme: j.theme, density: j.density, config: j.config, surface: top.kind, fileHash: ux.fileHash(j.v, core), coreHash: core, ownHash: ux.ownHash(j.v),
+        layout: j.layout, width: w, theme: j.theme, density: j.density, config: j.config, surface: top.kind, fileHash: ux.fileHash(j.v, core), coreHash: core, ownHash: ux.ownHash(j.v),
         raw: top.raw, heft: top.heft, band: top.band, surfaces: m.surfaces.map(s => ({ kind: s.kind, heft: s.heft, band: s.band })), window: m.window.heft, windowBand: m.window.band,
         frameHeft: m.frame.heft, frameBand: m.frame.band, atRest: m.atRest, text: top.text, violations: m.violations, top: top.top, why: '', exception: null };
       r.blocks = [...new Set(blocksOf(r))];
@@ -151,18 +151,18 @@ async function restRule(browser, list) {
   const rows = [];
   for (const w of ux.WIDTHS) {
     const s = await ux.open(browser, w);
-    for (const v of list) for (const frame of v.frames) for (const config of Object.keys(ux.CONFIGS)) {
-      await ux.fresh(s.page, ux.hashFor({ view: v.view, letter: v.letter, state: v.quietState, frame, width: w, config, extra: { tabSet: 'one' } }));
+    for (const v of list) for (const layout of v.layouts) for (const config of Object.keys(ux.CONFIGS)) {
+      await ux.fresh(s.page, ux.hashFor({ view: v.view, letter: v.letter, state: v.quietState, layout, width: w, config, extra: { tabSet: 'one' } }));
       const m = await s.page.evaluate(MEASURE, { compareWithReplica: true });
       if (!m.atRest) continue; // the quiet state shows a surface: the rule is about the bare window
-      rows.push({ at: ledger.stamp(), run, heftVersion: V, check: 'rest-rule', view: v.view, variant: v.letter, frame, width: w, config, window: m.window.heft, reference: m.reference, result: m.restRule, fileHash: ux.fileHash(v) });
+      rows.push({ at: ledger.stamp(), run, heftVersion: V, check: 'rest-rule', view: v.view, variant: v.letter, layout, width: w, config, window: m.window.heft, reference: m.reference, result: m.restRule, fileHash: ux.fileHash(v) });
     }
     await s.ctx.close();
   }
   ledger.append('heft', rows);
-  for (const r of rows) if (r.result === 'fail') fail(`${r.view}/${r.variant} ${r.frame} ${r.width} ${r.config}: window at rest ${r.window} > replica ${r.reference} + 5 (one tab)`);
-  const fmt = f => rows.filter(r => r.frame === f && r.view === '02-frame').map(r => `${r.width}/${r.config === 'default' ? 'def' : 'heavy'} ${r.window} vs ${r.reference}`).join(', ');
-  for (const f of ux.FRAMES) if (rows.some(r => r.frame === f)) console.log(`rest ${f.padEnd(7)} ${fmt(f)}`);
+  for (const r of rows) if (r.result === 'fail') fail(`${r.view}/${r.variant} ${r.layout} ${r.width} ${r.config}: window at rest ${r.window} > replica ${r.reference} + 5 (one tab)`);
+  const fmt = f => rows.filter(r => r.layout === f && r.view === '02-frame').map(r => `${r.width}/${r.config === 'default' ? 'def' : 'heavy'} ${r.window} vs ${r.reference}`).join(', ');
+  for (const f of ux.LAYOUTS) if (rows.some(r => r.layout === f)) console.log(`rest ${f.padEnd(7)} ${fmt(f)}`);
   return rows;
 }
 
@@ -203,12 +203,12 @@ function summary(rows) {
   const by = {};
   for (const r of rows) (by[`${r.view}/${r.variant}`] ??= []).push(r);
   for (const [k, list] of Object.entries(by)) {
-    const q = ux.FRAMES.map(f => list.find(r => r.role === 'quiet' && r.frame === f && r.width === 1440 && r.theme === 'cream' && r.density === 'comfortable' && r.config === 'default')).filter(Boolean);
+    const q = ux.LAYOUTS.map(f => list.find(r => r.role === 'quiet' && r.layout === f && r.width === 1440 && r.theme === 'cream' && r.density === 'comfortable' && r.config === 'default')).filter(Boolean);
     const req = list.filter(r => r.role !== 'other');
     const worst = req.reduce((a, r) => (r.window > a.window ? r : a), req[0]);
-    console.log(`${k.padEnd(22)} quiet ${q.map(r => `${r.frame} ${r.heft} ${r.band}`).join(' · ')} | worst window ${worst?.window} (${worst?.state} ${worst?.frame} ${worst?.width} ${worst?.config})`);
+    console.log(`${k.padEnd(22)} quiet ${q.map(r => `${r.layout} ${r.heft} ${r.band}`).join(' · ')} | worst window ${worst?.window} (${worst?.state} ${worst?.layout} ${worst?.width} ${worst?.config})`);
   }
-  const blocks = rows.filter(r => r.blocks.length).map(r => `${r.view}/${r.variant} ${r.state} ${r.frame} ${r.width} ${r.theme} ${r.density} ${r.config}: ${r.blocks.join('; ')}`);
+  const blocks = rows.filter(r => r.blocks.length).map(r => `${r.view}/${r.variant} ${r.state} ${r.layout} ${r.width} ${r.theme} ${r.density} ${r.config}: ${r.blocks.join('; ')}`);
   if (blocks.length) { fail(`${blocks.length} checkpoints block:`); for (const b of blocks.slice(0, 30)) console.log(`  ${b}`); if (blocks.length > 30) console.log(`  … ${blocks.length - 30} more`); }
 }
 
@@ -218,7 +218,7 @@ function summary(rows) {
   const probe = await ux.open(browser, 1440);
   const known = await ux.variants(probe.page);
   const refused = await probe.page.evaluate(() => Dunton.notices.filter(n => /refused/.test(n)));
-  const lookDefs = await probe.page.evaluate(() => [...Dunton.treatments.values()].map(t => ({ id: t.id, frames: t.frames ?? null, file: t.file ?? null })));
+  const lookDefs = await probe.page.evaluate(() => [...Dunton.treatments.values()].map(t => ({ id: t.id, layouts: t.layouts ?? null, file: t.file ?? null })));
   await probe.ctx.close();
   for (const n of refused) fail(n);
   const sel = ux.select(known, argv);
@@ -228,10 +228,10 @@ function summary(rows) {
   const frameCore = known.find(v => v.view === '02-frame' && v.letter === 'core');
   const unknownLooks = lookIds.filter(id => !lookDefs.some(t => t.id === id)); if (unknownLooks.length) fail(`--looks: no frame look ${unknownLooks.join(', ')}`);
   const looks = !has('--looks') || !frameCore ? [] : lookDefs.filter(t => !lookIds.length || lookIds.includes(t.id))
-    .map(t => ({ ...frameCore, look: t.id, file: t.file, shared: [], frames: frameCore.frames.filter(f => !t.frames || t.frames.includes(f)) }));
+    .map(t => ({ ...frameCore, look: t.id, file: t.file, shared: [], layouts: frameCore.layouts.filter(f => !t.layouts || t.layouts.includes(f)) }));
   const looksOnly = has('--looks') && !sel.ids.length;
   const list = looksOnly ? looks : [...sel.list, ...looks];
-  if (has('--dry')) { for (const v of list) console.log(`${v.view}/${v.look ? `look:${v.look}` : v.letter}: ${ux.prescribed(v).length} checkpoints · fileHash ${ux.fileHash(v)} · e.g. ${ux.hashFor({ view: v.view, letter: v.letter, state: v.quietState, frame: v.frames[0], config: 'default', extra: v.look ? { frameLook: v.look } : {} })}`); await browser.close(); return; }
+  if (has('--dry')) { for (const v of list) console.log(`${v.view}/${v.look ? `look:${v.look}` : v.letter}: ${ux.prescribed(v).length} checkpoints · fileHash ${ux.fileHash(v)} · e.g. ${ux.hashFor({ view: v.view, letter: v.letter, state: v.quietState, layout: v.layouts[0], config: 'default', extra: v.look ? { frameLook: v.look } : {} })}`); await browser.close(); return; }
   if (has('--verify')) { await browser.close(); if (verifyFresh(list)) process.exitCode = 1; return; }
   let typical = null;
   if (has('--calib')) await calibrate(browser);

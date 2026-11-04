@@ -7,7 +7,7 @@ const files = require('./files.cjs');
 
 const INDEX = 'file://' + path.join(files.ONE, 'index.html');
 const SIZES = { 1440: { width: 1440, height: 900 }, 960: { width: 960, height: 700 }, 1280: { width: 1280, height: 800 }, 1024: { width: 1024, height: 640 } };
-const FRAMES = ['strip', 'vtabs', 'onerow', 'sidebar'];
+const LAYOUTS = ['strip', 'vtabs', 'onerow', 'sidebar'];
 const THEMES = ['cream', 'ink', 'paper'];
 const DENSITIES = ['comfortable', 'compact'];
 const CONFIGS = { default: {}, heaviest: { config: 'heaviest' } };
@@ -46,19 +46,23 @@ async function route(page, hash) {
 }
 // A full reload, so a measurement never inherits tabs or settings from the view measured before it.
 let nonce = 0;
-async function fresh(page, hash) {
-  await page.goto(`${INDEX}?r=${nonce++}${hash}`, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.DN_READY === true, null, { timeout: 15000 });
+// One retry on a load timeout: this Mac is shared with other agents, and a load under heavy CPU can pass 15 s (a page
+// that is broken times out twice and still fails the run).
+async function fresh(page, hash, retry = true) {
+  try {
+    await page.goto(`${INDEX}?r=${nonce++}${hash}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.DN_READY === true, null, { timeout: 15000 });
+  } catch (e) { if (!retry || e.name !== 'TimeoutError') throw e; return fresh(page, hash, false); }
   await page.waitForTimeout(80);
   await settle(page);
 }
 // The link for one checkpoint. ai: 'off' | 'answers' | 'acts' | 'answers,acts'.
-const hashFor = ({ view, letter, state, frame, theme = 'cream', width = 1440, density, config, extra = {} }) => {
-  const q = new URLSearchParams({ state, frame, theme, width: String(width), screenshot: 'on', ...(density === 'compact' ? { density } : {}), ...(CONFIGS[config] ?? {}), ...extra });
+const hashFor = ({ view, letter, state, layout, theme = 'cream', width = 1440, density, config, extra = {} }) => {
+  const q = new URLSearchParams({ state, layout, theme, width: String(width), screenshot: 'on', ...(density === 'compact' ? { density } : {}), ...(CONFIGS[config] ?? {}), ...extra });
   return `#/${view}/${letter}?${q.toString().replace(/%2C/g, ',')}`;
 };
 async function variants(page) {
-  return page.evaluate(() => [...Dunton.variants.values()].map(v => ({ view: v.id, letter: v.variant, file: v.file, states: v.states.map(s => s.id), needsAI: Object.fromEntries(v.states.filter(s => s.needsAI || Dunton.FEATURE_VIEWS[v.id]).map(s => [s.id, s.needsAI ?? Dunton.aiFeatures[Dunton.FEATURE_VIEWS[v.id]].group])), quietState: v.quietState, taskState: v.taskState, frames: v.frames, settings: v.settings ?? [], notOffered: v.notOffered ?? {}, shared: v.shared ?? null, cluster: v.cluster, name: v.name })));
+  return page.evaluate(() => [...Dunton.variants.values()].map(v => ({ view: v.id, letter: v.variant, file: v.file, states: v.states.map(s => s.id), needsAI: Object.fromEntries(v.states.filter(s => s.needsAI || Dunton.FEATURE_VIEWS[v.id]).map(s => [s.id, s.needsAI ?? Dunton.aiFeatures[Dunton.FEATURE_VIEWS[v.id]].group])), quietState: v.quietState, taskState: v.taskState, layouts: v.layouts, settings: v.settings ?? [], notOffered: v.notOffered ?? {}, shared: v.shared ?? null, cluster: v.cluster, name: v.name })));
 }
 // Which variants a run covers. --views takes view ids or single variants (03-home, 17-workbench/c, 03-home.e);
 // --variants takes single variants (03-home.e,03-home.f). Both may be given; nothing given = every variant.
@@ -74,13 +78,13 @@ function select(known, argv = process.argv.slice(2)) {
 // Every checkpoint a variant must have a current Heft row for (synthesis §2a: state × frame × width × theme × density × config).
 function prescribed(v) {
   const out = [];
-  for (const state of v.states) for (const frame of v.frames) for (const width of WIDTHS) for (const theme of THEMES) for (const density of DENSITIES) for (const config of Object.keys(CONFIGS)) {
+  for (const state of v.states) for (const layout of v.layouts) for (const width of WIDTHS) for (const theme of THEMES) for (const density of DENSITIES) for (const config of Object.keys(CONFIGS)) {
     if (v.needsAI[state] && config === 'default') continue; // a state that needs AI is measured with it on
-    out.push({ state, frame, width, theme, density, config });
+    out.push({ state, layout, width, theme, density, config });
   }
   return out;
 }
-const keyOf = r => `${r.state}|${r.frame}|${r.width}|${r.theme}|${r.density}|${r.config}`;
+const keyOf = r => `${r.state}|${r.layout}|${r.width}|${r.theme}|${r.density}|${r.config}`;
 // What a measurement depends on: the core (frame, router, settings, kit, heft-core, replica references) and the module
 // that registered the variant, with its .css and .paths.js, plus the views/_shared files it loads: the author's files for
 // this view and its cluster (<author>.<view name>.* and <author>.<cluster>.*, e.g. opus.switcher.js for 10-switcher,
@@ -116,4 +120,4 @@ async function pool(items, n, fn) { // run fn over items with n workers
   await Promise.all(Array.from({ length: n }, async (_, w) => { while (i < items.length) { const k = i++; out[k] = await fn(items[k], w); } }));
   return out;
 }
-module.exports = { chromium, open, route, fresh, settle, hashFor, variants, select, prescribed, keyOf, coreHash, fileHash, ownHash, pool, INDEX, SIZES, FRAMES, THEMES, DENSITIES, CONFIGS, WIDTHS, files };
+module.exports = { chromium, open, route, fresh, settle, hashFor, variants, select, prescribed, keyOf, coreHash, fileHash, ownHash, pool, INDEX, SIZES, LAYOUTS, THEMES, DENSITIES, CONFIGS, WIDTHS, files };

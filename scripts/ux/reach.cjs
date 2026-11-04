@@ -2,7 +2,7 @@
 //   - every setting a variant declares (its `settings`) has a moment for that variant (core moments or its .paths.js);
 //   - every variant of a row's owner view (settings.js `owners`) declares the row and has a moment for it;
 //   - every moment names a registered view and variant.
-// Then every moment is replayed in a fresh page, in each of its frames ('any' = all four) at 1440 and 960:
+// Then every moment is replayed in a fresh page, in each of its layouts ('any' = all four) at 1440 and 960:
 //   pointer: every target visible and uncovered before it is clicked; afterwards the complete settings store differs from
 //            before in exactly one place (this setting, this scope, this Profile/space/Project/site) and no other row's
 //            effective value moved; Undo shows within 400 ms, puts the whole store back and returns focus.
@@ -100,9 +100,9 @@ function checkChange(label, before, after, row, m, rowsById) {
   return fails;
 }
 
-async function oneRun(page, row, m, frame, w, rowsById) {
-  const hash = R.hashFor({ view: m.view, letter: m.variant, state: m.state, frame, width: w, config: m.config });
-  const res = { frame, w, fails: [] };
+async function oneRun(page, row, m, layout, w, rowsById) {
+  const hash = R.hashFor({ view: m.view, letter: m.variant, state: m.state, layout, width: w, config: m.config });
+  const res = { layout, w, fails: [] };
   await fresh(page, hash);
   const before = await page.evaluate(snapshot);
   const view0 = await page.evaluate(() => location.hash.split('?')[0]);
@@ -137,7 +137,7 @@ async function oneRun(page, row, m, frame, w, rowsById) {
     if (!u.ok) res.fails.push(`undo: ${u.why}`); else if (!restored) res.fails.push(`undo: not everything was put back (${[...left, ...moved].join(', ')})`); else if (!focus) res.fails.push('undo: focus lost');
   } else res.undo = 0;
   // keys
-  const kl = Array.isArray(m.keys) ? m.keys : m.keys?.[frame] ?? m.keys?.default;
+  const kl = Array.isArray(m.keys) ? m.keys : m.keys?.[layout] ?? m.keys?.default;
   if (kl) {
     await fresh(page, hash);
     const kb = await page.evaluate(snapshot);
@@ -156,7 +156,7 @@ async function oneRun(page, row, m, frame, w, rowsById) {
 async function backstop(page, row) { // Settings search and the palette must each find the row by every need phrase
   const phrases = row.need ?? [];
   if (!phrases.length) return { score: 0, missS: ['(no need phrases)'], missP: [] };
-  const base = R.hashFor({ view: '02-frame', letter: 'core', state: 'rest', frame: 'strip', width: 1440, config: /^ai\./.test(row.id) ? 'heaviest' : undefined });
+  const base = R.hashFor({ view: '02-frame', letter: 'core', state: 'rest', layout: 'strip', width: 1440, config: /^ai\./.test(row.id) ? 'heaviest' : undefined });
   const missS = [], missP = [];
   await fresh(page, base);
   await page.keyboard.press('Control+Comma'); await page.waitForTimeout(150);
@@ -175,7 +175,7 @@ async function backstop(page, row) { // Settings search and the palette must eac
 async function fallback(page, row) {
   if (!row.fallback?.path) return { ok: false, why: 'no Settings path' };
   for (const config of [undefined, 'heaviest']) {
-    await fresh(page, R.hashFor({ view: '02-frame', letter: 'core', state: 'rest', frame: 'strip', width: 1440, config }));
+    await fresh(page, R.hashFor({ view: '02-frame', letter: 'core', state: 'rest', layout: 'strip', width: 1440, config }));
     const before = await page.evaluate(snapshot);
     const r = await replay(page, row.fallback.path);
     if (!r.ok) { if (config) return { ok: false, why: r.why }; continue; }
@@ -218,7 +218,7 @@ async function fallback(page, row) {
   const todo = moments.filter(m => sel.wanted(m.view, m.variant));
   if (!todo.length) gaps.push('nothing to replay');
   // 2. replay
-  const jobs = todo.flatMap(m => (m.frame === 'any' || !m.frame ? R.FRAMES : [m.frame]).flatMap(f => widths.map(w => ({ m, f, w }))));
+  const jobs = todo.flatMap(m => (m.layout === 'any' || !m.layout ? R.LAYOUTS : [m.layout]).flatMap(f => widths.map(w => ({ m, f, w }))));
   const results = await R.pool(jobs, pages.length, async (j, wk) => {
     const { page } = pages[wk];
     await page.setViewportSize(R.SIZES[j.w]);
@@ -239,7 +239,7 @@ async function fallback(page, row) {
     // Only a moment that turns AI on is restricted (Words + Backstop, target 55). Turning it off in place is a normal moment.
     const inPlaceForbidden = !!(m.inPlaceForbidden || (row.inPlaceForbidden && m.expect?.value === true));
     const t = reach.total(parts, { inPlaceForbidden });
-    const fails = [...new Set(rs.flatMap(r => r.fails.map(f => `${f} [${r.frame} ${r.w}]`)))];
+    const fails = [...new Set(rs.flatMap(r => r.fails.map(f => `${f} [${r.layout} ${r.w}]`)))];
     if (!fb[m.setting]?.ok) fails.push(`fallback: ${fb[m.setting]?.why}`);
     if (back[m.setting]?.score < 1) fails.push(`backstop: Settings misses ${JSON.stringify(back[m.setting].missS)} · palette misses ${JSON.stringify(back[m.setting].missP)}`);
     const best = t.pending ? t.value + reach.WEIGHTS.cold : t.value; // even if the Cold find passes

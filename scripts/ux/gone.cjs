@@ -1,5 +1,5 @@
 // Off means gone (ADR-0034, synthesis §2b): a switched-off AI feature is neither shown nor named, and nothing offers to
-// turn it on outside Settings. Every variant × state × the four frames at 1440, Cream, in each of these setups:
+// turn it on outside Settings. Every variant × state × the four layouts at 1440, Cream, in each of these setups:
 //   ai=off · answers only (Acts off) · acts only (Answers off) · both on with one feature switch off (one setup per feature),
 //   each in a space with no Project (studio-general: a plain browser, ux4)
 //   · ai=off in a space in a Project, with that Project's own AI switch off too (ux3 opus-control 8): there the frame's
@@ -35,12 +35,12 @@ const SETUPS = argv.includes('--bites')
   const sel = R.select(await R.variants(pages[0].page), argv);
   const vs = sel.list;
   for (const v of sel.unknown) { console.log(`FAIL --views/--variants: no registered variant for ${v}`); process.exitCode = 1; }
-  const jobs = SETUPS.flatMap(setup => vs.flatMap(v => v.states.flatMap(state => R.FRAMES.map(frame => ({ setup, v, state, frame })))));
+  const jobs = SETUPS.flatMap(setup => vs.flatMap(v => v.states.flatMap(state => R.LAYOUTS.map(layout => ({ setup, v, state, layout })))));
   const fails = [];
   const lastSetup = [];
   await R.pool(jobs, pages.length, async (j, wk) => {
     const { page } = pages[wk];
-    const hash = R.hashFor({ view: j.v.view, letter: j.v.letter, state: j.state, frame: j.frame, extra: { ai: j.setup.ai, ...(j.setup.space ? { space: j.setup.space } : {}) } });
+    const hash = R.hashFor({ view: j.v.view, letter: j.v.letter, state: j.state, layout: j.layout, extra: { ai: j.setup.ai, ...(j.setup.space ? { space: j.setup.space } : {}) } });
     if (lastSetup[wk] !== j.setup.name) { await R.fresh(page, hash); lastSetup[wk] = j.setup.name; } else await R.route(page, hash);
     if (j.setup.projectOff) { await page.evaluate(() => { Dunton.settings.set('ai.project', 'off', { silent: true }); Frame.refreshViews(); Dunton.router.render(); }); await page.waitForFunction(() => window.DN_READY === true); await page.waitForTimeout(60); }
     if (j.setup.feature) { await page.evaluate(f => { Dunton.settings.set(`ai.feature.${f}`, false, { scope: 'profile', silent: true }); Frame.refreshViews(); Dunton.router.render(); }, j.setup.feature); await page.waitForFunction(() => window.DN_READY === true); await page.waitForTimeout(60); }
@@ -86,7 +86,7 @@ const SETUPS = argv.includes('--bites')
       }
       return out;
     }, { menu: !!j.setup.menu && mastersOffBoth(j.setup.ai), off: j.setup.off, words: Object.fromEntries(Object.entries(FEATURES).map(([f, [, w]]) => [f, w])), needsOff: !!needs && !masters[needs], mastersOff: ['answers', 'acts'].filter(g => !masters[g]) });
-    for (const f of found) fails.push(`${j.setup.name} · ${j.v.view}/${j.v.letter} ${j.state} ${j.frame}: ${f}`);
+    for (const f of found) fails.push(`${j.setup.name} · ${j.v.view}/${j.v.letter} ${j.state} ${j.layout}: ${f}`);
   });
   const errors = pages.flatMap(p => p.errors);
   await browser.close();

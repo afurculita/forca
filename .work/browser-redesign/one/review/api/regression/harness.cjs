@@ -36,15 +36,15 @@ const ctxOf = page => page.evaluate(() => ({ space: Dunton.settings.context().sp
     const reg = await s.page.evaluate(() => ({ refused: Dunton.notices.filter(n => new RegExp(`10-switcher/${'i'}`).test(n)), has: !!Dunton.variant('10-switcher', 'i') }));
     check(reg.has && !reg.refused.length, `${width}: registers without notices ${JSON.stringify(reg.refused)}`);
     // 2. Every state in every frame: no errors, Heft violations or off-page centring.
-    for (const frame of ux.FRAMES) for (const state of STATES) {
+    for (const layout of ux.LAYOUTS) for (const state of STATES) {
       s.errors.length = 0;
-      await ux.route(s.page, ux.hashFor({ view: '10-switcher', letter: LETTER, state, frame, width, extra: MIX }));
+      await ux.route(s.page, ux.hashFor({ view: '10-switcher', letter: LETTER, state, layout, width, extra: MIX }));
       const r = await s.page.evaluate(() => {
         const m = DuntonHeft.measureWindow(document, { compareWithReplica: true, probeFocus: true });
         const p = document.querySelector('.sw-panel')?.getBoundingClientRect(), g = document.querySelector('[data-surface="page"]').getBoundingClientRect();
         return { viol: m.violations.map(v => v.rule), asDialog: m.active?.measuredAsDialog ?? null, active: m.active?.kind ?? null, heft: m.active?.heft ?? null, band: m.active?.band ?? null, centre: p ? Math.round(p.left + p.width / 2 - (g.left + g.width / 2)) : null, top: p ? Math.round(p.top - g.top) : null, space: Dunton.settings.context().space };
       });
-      const at = `${width} ${frame} ${state}`;
+      const at = `${width} ${layout} ${state}`;
       check(!s.errors.length, `${at}: no errors ${s.errors.slice(0, 2).join(' | ')}`);
       check(!r.viol.length, `${at}: no Heft violations ${r.viol.join(' | ')}`);
       const opens = !['quiet', 'after-same', 'after-cross'].includes(state);
@@ -59,7 +59,7 @@ const ctxOf = page => page.evaluate(() => ({ space: Dunton.settings.context().sp
   const s = await ux.open(browser, 1440);
   await inject(s.page);
   const p = s.page;
-  await ux.route(p, ux.hashFor({ view: '02-frame', letter: 'core', state: 'rest', frame: 'strip', extra: MIX }));
+  await ux.route(p, ux.hashFor({ view: '02-frame', letter: 'core', state: 'rest', layout: 'strip', extra: MIX }));
   const tabs = p.locator('[data-chrome] .fr-tablist [role=tab]');
   await tabs.nth(2).click(); await p.waitForTimeout(80);
   const halden = await ctxOf(p);
@@ -86,7 +86,7 @@ const ctxOf = page => page.evaluate(() => ({ space: Dunton.settings.context().sp
   const blurred = await ctxOf(p);
   check(!blurred.open && blurred.space === 'studio-halden', `the Window losing focus mid-hold closes it without switching (${blurred.space})`);
   // 5. Summoned from Home's "All Projects": Escape returns focus to the button; typing + Enter crosses Profiles.
-  await ux.route(p, ux.hashFor({ view: '03-home', letter: 'd', state: 'reentry', frame: 'strip', extra: MIX }));
+  await ux.route(p, ux.hashFor({ view: '03-home', letter: 'd', state: 'reentry', layout: 'strip', extra: MIX }));
   await p.getByRole('button', { name: 'All Projects' }).click(); await p.waitForTimeout(80);
   check(await p.evaluate(() => !!document.querySelector('.sw-panel')), 'Home › All Projects summons it (ctx.summon)');
   await p.keyboard.press('Escape'); await p.waitForTimeout(80);
@@ -97,7 +97,7 @@ const ctxOf = page => page.evaluate(() => ({ space: Dunton.settings.context().sp
   const cross = await ctxOf(p);
   const said = await p.evaluate(() => [...document.querySelectorAll('[aria-live]')].map(e => e.textContent).join(' '));
   check(cross.space === 'personal-lisbon' && cross.profile === 'personal', `typing "lis" + Enter switches to Lisbon on Personal (${cross.space}/${cross.profile})`);
-  check(/window came forward/i.test(said), `the frame announces the other Window (${said.trim().slice(0, 60)})`);
+  check(/window came forward/i.test(said), `the layout announces the other Window (${said.trim().slice(0, 60)})`);
   check(await p.evaluate(() => /space=personal-lisbon/.test(location.hash)), 'the link keeps the new space');
   check(!s.errors.length, `behaviour run: no errors ${s.errors.slice(0, 2).join(' | ')}`);
   await browser.close();

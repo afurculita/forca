@@ -2,7 +2,7 @@
 // summary ledger/latest.js (no fetch() on file://). Nobody types a measured number: measure.cjs and reach.cjs write
 // rows; people add felt scores and Cold find results here:
 //   node scripts/ux/ledger.cjs felt 07-command/d main fable 3 "key footer; scope line"
-//   node scripts/ux/ledger.cjs cold frame overflow 02-frame/core astra pass "found it in one right-click"
+//   node scripts/ux/ledger.cjs cold layout overflow 02-frame/core astra pass "found it in one right-click"
 //   node scripts/ux/ledger.cjs latest | status      (status exits 1 while any variant is blocked)
 const fs = require('fs');
 const path = require('path');
@@ -25,7 +25,11 @@ function* lines(n) {
     }
   } finally { fs.closeSync(fd); }
 }
-function* rows(n) { for (const l of lines(n)) yield JSON.parse(l); }
+// The ledgers are history and are never rewritten. Rows from before 2026-11-04 call the layout `frame`, and two views named the layout
+// step "frame"; each row is mapped here at read time, so old rows still count (setting ids: RENAMED in writeLatest).
+const OLD_STATES = { '00-first-run': { frame: 'layout' }, '11-spaces': { frame: 'layout', 'frame-profile': 'layout-profile', 'frame-space': 'layout-space' } };
+const upgrade = r => { if (r.layout === undefined && r.frame !== undefined) r.layout = r.frame; const to = OLD_STATES[r.view ?? r.key?.split('/')[0]]?.[r.state]; if (to) r.state = to; return r; };
+function* rows(n) { for (const l of lines(n)) yield upgrade(JSON.parse(l)); }
 const read = n => [...rows(n)]; // small ledgers only (reach, felt, cold); heft callers walk rows('heft') and keep what they need
 const BATCH = 2000; // rows per write, so one run never builds one giant string either
 function append(n, list) {
@@ -71,7 +75,7 @@ function writeLatest({ typical = null } = {}) {
     seenRuns.add(r.run);
     const key = `${r.view}/${r.variant}`;
     if (byKey[key]?.fileHash !== r.fileHash) byKey[key] = { fileHash: r.fileHash, rows: new Map() };
-    byKey[key].rows.set(`${r.state}|${r.frame}|${r.width}|${r.theme}|${r.density}|${r.config}`, r);
+    byKey[key].rows.set(`${r.state}|${r.layout}|${r.width}|${r.theme}|${r.density}|${r.config}`, r);
   }
   const lastRun = [...seenRuns].pop();
   const latest = {};
@@ -86,7 +90,7 @@ function writeLatest({ typical = null } = {}) {
   for (const [key, entry] of Object.entries(byKey)) {
     const cur = [...entry.rows.values()];
     const run = cur[cur.length - 1].run;
-    const quiet = cur.find(r => r.role === 'quiet' && r.frame === 'strip' && r.width === 1440 && r.theme === 'cream' && r.density === 'comfortable' && r.config === 'default') ?? cur[0];
+    const quiet = cur.find(r => r.role === 'quiet' && r.layout === 'strip' && r.width === 1440 && r.theme === 'cream' && r.density === 'comfortable' && r.config === 'default') ?? cur[0];
     const req = cur.filter(r => r.role === 'quiet' || r.role === 'task');
     const worst = Math.max(...(req.length ? req : cur).map(r => r.window));
     const measuredBand = req.reduce((b, r) => worse(r.band, b), 'green');
