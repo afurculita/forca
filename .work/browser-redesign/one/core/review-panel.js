@@ -1,9 +1,9 @@
 // The review panel: review tooling (not the product's side panel), outside the simulated window, greyscale, ≤ 8 controls visible at once.
 // Closed: one handle "Heft 31 · Reach 82". Open: Preset, This view (variant + state), Frame; everything else in More.
-// Keys while the panel has focus: [ ] variant, , . state, 1–4 frame, T theme, G greyscale, D density, W width. ⌃\ toggles.
+// Keys while the panel has focus: [ ] variant, , . state, 1–4 layout, T theme, G greyscale, D density, W width. ⌃\ toggles.
 (() => {
   const { esc, icon } = DuntonKit;
-  const FRAMES = [['strip', 'Tab strip', 'tabsTop'], ['vtabs', 'Vertical tabs', 'tabsSide'], ['onerow', 'One row', 'oneRow'], ['sidebar', 'Sidebar only', 'sidebar']];
+  const LAYOUTS = [['strip', 'Tab strip', 'tabsTop'], ['vtabs', 'Vertical tabs', 'tabsSide'], ['onerow', 'One row', 'oneRow'], ['sidebar', 'Sidebar only', 'sidebar']];
   const WIDTH_LABEL = { 1440: '1440 × 900', 1280: '1280 × 800', 960: '960 × 700', 1024: '13-inch, large text' };
   let el, open = false;
   const P = () => Dunton.router.params();
@@ -20,7 +20,7 @@
     if (pr.stored) { try { const last = localStorage.getItem('dn.founderLast'); if (last) { location.hash = last; return; } } catch {} return Dunton.toast('No link copied yet'); }
     if (pr.familiar) mix = [...Dunton.facts.keys()].map(v => { const l = Dunton.lettersFor(v).find(x => pr.familiar.includes(Dunton.variant(v, x).familiar)); return l ? `${v}.${l}` : null; }).filter(Boolean).join(',');
     const r = route();
-    const p = { ...P(), variants: mix, ...(pr.axes.frame ? { frame: pr.axes.frame } : {}), ...(pr.axes.newTabs ? { newTabs: pr.axes.newTabs } : {}), ...(pr.axes.runAccess ? { runAccess: pr.axes.runAccess } : {}) };
+    const p = { ...P(), variants: mix, ...(pr.axes.layout ? { layout: pr.axes.layout } : {}), ...(pr.axes.newTabs ? { newTabs: pr.axes.newTabs } : {}), ...(pr.axes.runAccess ? { runAccess: pr.axes.runAccess } : {}) };
     location.hash = Dunton.router.build(r.view, Dunton.router.letterFor(r.view, { view: '', letter: '', p }) ?? '', p);
   }
   function calmestMix() { // lowest worst-state Heft per view among measured variants
@@ -34,7 +34,7 @@
     const def = r.view === 'settings' ? SettingsPage.def : Dunton.variant(r.view, r.letter);
     const letters = r.view === 'settings' ? [] : Dunton.lettersFor(r.view);
     const states = def?.states ?? [];
-    const frame = Dunton.settings.get('layout');
+    const layout = Dunton.settings.get('layout');
     const fact = Dunton.facts.get(r.view);
     const m = Meter.last();
     const handle = m ? `Heft ${m.window.heft} · ${m.reach.label}${m.reach.blocked ? ` · ${m.reach.blocked} paths blocked` : ''}` : 'Measuring…';
@@ -47,9 +47,9 @@
       ${sel('Run access', 'runAccess', [['read-only', 'Read and fill'], ['may-send', 'Also send']], p.runAccess ?? Dunton.RUN_ACCESS_DEFAULT)}
       <div class="tw-pair">${chk('Compact', 'density', p.density === 'compact')}${chk('Greyscale', 'greyscale', p.greyscale === 'on')}</div>
       ${sel('Window', 'width', Object.entries(WIDTH_LABEL), p.width ?? 1440)}
-      ${(() => { const list = [...Dunton.treatments.values()].filter(t => !t.frames || t.frames.includes(p.frame ?? Dunton.settings.get('layout'))); return list.length ? sel('Frame look', 'frameLook', [['', 'Plain'], ...list.map(t => [t.id, t.name])], p.frameLook ?? '') : ''; })()}
+      ${(() => { const list = [...Dunton.treatments.values()].filter(t => !t.layouts || t.layouts.includes(p.layout ?? Dunton.settings.get('layout'))); return list.length ? sel('Frame look', 'frameLook', [['', 'Plain'], ...list.map(t => [t.id, t.name])], p.frameLook ?? '') : ''; })()}
       ${sel('Tabs', 'tabSet', [['day1', 'Day 1 (6 tabs)'], ['month3', 'Month 3 (40 tabs)'], ['one', 'One tab']], p.tabSet ?? 'day1')}
-      ${sel('Frame for', 'scope', [['browser', 'All Profiles'], ['profile', `${DuntonKit.short(DuntonKit.profileOf(Dunton.settings.context().space))} only`], ['space', 'This space only']], p.frameSpace ? 'space' : p.frameProfile ? 'profile' : 'browser')}
+      ${sel('Layout for', 'scope', [['browser', 'All Profiles'], ['profile', `${DuntonKit.short(DuntonKit.profileOf(Dunton.settings.context().space))} only`], ['space', 'This space only']], p.layoutSpace ? 'space' : p.layoutProfile ? 'profile' : 'browser')}
       <p class="tw-note">${esc(Dunton.settings.explain('layout', { scope: 'space' }).text)}</p>
       ${sel('Tour', 'tour', [['', 'Run a tour…'], ...Tours.list().map(t => [t.id, t.title])], '')}
       <label class="tw-row"><span>All views</span><input type="search" data-act="catalog" placeholder="Search the catalog"></label>
@@ -63,7 +63,7 @@
         <div class="tw-view"><span class="tw-title">${esc(fact?.title ?? (r.view === 'settings' ? 'Settings' : r.view))}</span>
           ${letters.length > 1 ? sel('Variant', 'variant', letters.map(l => [l, `${l.toUpperCase()} · ${Dunton.variant(r.view, l).name}`]), r.letter, 'aria-label="Variant"') : ''}
           ${states.length > 1 ? sel('State', 'state', states.map(s => [s.id, s.label]), r.state, 'aria-label="State"') : ''}</div>
-        <div class="tw-frames" role="radiogroup" aria-label="Frame">${FRAMES.map(([v, l, ic]) => `<button type="button" role="radio" aria-checked="${frame === v}" data-act="frame" data-value="${v}" title="${esc(l)}">${icon(ic, 18)}<span>${esc(l)}</span></button>`).join('')}</div>
+        <div class="tw-layouts" role="radiogroup" aria-label="Layout">${LAYOUTS.map(([v, l, ic]) => `<button type="button" role="radio" aria-checked="${layout === v}" data-act="layout" data-value="${v}" title="${esc(l)}">${icon(ic, 18)}<span>${esc(l)}</span></button>`).join('')}</div>
         <p class="tw-note" data-self></p>
         <details class="tw-more"><summary>More</summary>${more}</details>
       </div>`;
@@ -89,14 +89,14 @@
     if (act === 'answers' || act === 'acts') { const a = act === 'answers' ? t.checked : /answers/.test(p.ai ?? ''), c = act === 'acts' ? t.checked : /acts/.test(p.ai ?? ''); return Dunton.router.set({ ai: a && c ? 'answers,acts' : a ? 'answers' : c ? 'acts' : 'off' }); }
     if (act === 'density') return Dunton.router.set({ density: t.checked ? 'compact' : null });
     if (act === 'greyscale') return Dunton.router.set({ greyscale: t.checked ? 'on' : null });
-    if (act === 'scope') { const f = Dunton.settings.get('layout'); return Dunton.router.set({ frameProfile: t.value === 'profile' ? f : null, frameSpace: t.value === 'space' ? f : null }); }
+    if (act === 'scope') { const f = Dunton.settings.get('layout'); return Dunton.router.set({ layoutProfile: t.value === 'profile' ? f : null, layoutSpace: t.value === 'space' ? f : null }); }
     if (act === 'tour' && t.value) return Tours.start(t.value);
   }
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
     const act = b.dataset.act;
     if (act === 'toggle') { open = !open; return draw(); }
-    if (act === 'frame') { const sc = P().frameSpace ? 'frameSpace' : P().frameProfile ? 'frameProfile' : 'frame'; return Dunton.router.set({ [sc]: b.dataset.value }); }
+    if (act === 'layout') { const sc = P().layoutSpace ? 'layoutSpace' : P().layoutProfile ? 'layoutProfile' : 'layout'; return Dunton.router.set({ [sc]: b.dataset.value }); }
     if (act === 'copy') { const link = location.href; try { localStorage.setItem('dn.founderLast', location.hash); } catch {} navigator.clipboard?.writeText(link).catch(() => {}); return Dunton.toast('Link copied'); }
     if (act === 'tour-next') return Tours.next();
     if (act === 'tour-stop') return Tours.stop();
@@ -109,7 +109,7 @@
     const cyc = (list, cur, d) => list[(list.indexOf(cur) + d + list.length) % list.length];
     if (k === '[' || k === ']') { const ls = Dunton.lettersFor(r.view); if (ls.length > 1) { const l = cyc(ls, r.letter, k === ']' ? 1 : -1); setMix(r.view, l); Dunton.router.go(r.view, { variant: l, state: r.state }); } }
     else if ((k === ',' || k === '.') && def) Dunton.router.go(r.view, { variant: r.letter, state: cyc(def.states.map(s => s.id), r.state, k === '.' ? 1 : -1) });
-    else if (/^[1-4]$/.test(k)) Dunton.router.set({ frame: FRAMES[+k - 1][0] });
+    else if (/^[1-4]$/.test(k)) Dunton.router.set({ layout: LAYOUTS[+k - 1][0] });
     else if (k === 't' || k === 'T') Dunton.router.set({ theme: cyc(['cream', 'ink', 'paper'], p.theme ?? 'cream', 1) });
     else if (k === 'g' || k === 'G') Dunton.router.set({ greyscale: p.greyscale === 'on' ? null : 'on' });
     else if (k === 'd' || k === 'D') Dunton.router.set({ density: p.density === 'compact' ? null : 'compact' });

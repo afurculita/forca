@@ -5,7 +5,7 @@
   const LANES = { a: 'fable', b: 'fable', c: 'fable', d: 'opus', e: 'opus', f: 'opus', g: 'astra', h: 'astra', i: 'astra', core: 'integrator' };
   // Where a view can render. Each slot holds one view at a time (core/API.md § 4).
   const SLOTS = ['page', 'overlay', 'side-panel', 'band', 'dialog'];
-  const FRAMES = ['strip', 'onerow', 'vtabs', 'sidebar'];
+  const LAYOUTS = ['strip', 'onerow', 'vtabs', 'sidebar'];
   const AI_GROUPS = ['answers', 'acts'];
   // Where AI may be turned on (ADR-0034 §12, founder 2026-10-28, REQUESTS R-9): Settings, and the first-run Shape question
   // ("Projects and AI") inside a core-issued place (ctx.aiTurnOnPlace) in these views only. Everywhere else it is refused.
@@ -30,7 +30,7 @@
   // Where a setting applies, in the captions' words (§ 4). The browser scope reaches every Profile (founder, 2026-10-31).
   const SCOPE_LABEL = Object.freeze({ browser: 'All Profiles', space: 'Only in this space', project: 'Only in this Project' });
   const ASSIGNED_KEYS = Object.freeze({ 'Alt+Space': ['10-switcher'], 'Control+Meta+R': ['70-lens'], 'Control+Alt+Period': RUN_VIEWS, 'Alt+Meta+Period': RUN_VIEWS });
-  const RESERVED = ['T', 'L', 'K', 'W', 'N', 'Comma'].flatMap(k => [`Meta+${k}`, `Control+${k}`]).concat(['Control+Backslash', 'F6', 'Shift+F6', 'Shift+F10', 'ContextMenu', 'Meta+BracketLeft', 'Meta+BracketRight']); // ⌘[ ⌘]: Back and Forward (a split claims them with page.onNav)
+  const RESERVED = ['T', 'L', 'K', 'W', 'N', 'Comma'].flatMap(k => [`Meta+${k}`, `Control+${k}`]).concat(['Shift+Meta+A', 'Control+Shift+A', 'Control+Backslash', 'F6', 'Shift+F6', 'Shift+F10', 'ContextMenu', 'Meta+BracketLeft', 'Meta+BracketRight']); // ⌘[ ⌘]: Back and Forward (a split claims them with page.onNav)
   const summonChordsOf = v => (Array.isArray(v.summonKeys) ? v.summonKeys : Object.keys(v.summonKeys ?? {}));
   const summonStateOf = (v, chord) => (Array.isArray(v.summonKeys) ? v.summonState : v.summonKeys?.[chord] ?? null);
   const TAB_SETS = ['day1', 'month3', 'one', 'empty']; // starting tabs: the link's tabSet, else the state's own (states[].tabSet)
@@ -91,8 +91,8 @@
       if (!SLOTS.includes(v) && !(v === 'none' && def.variant === 'core')) return fail(`slot.${k} must be one of ${SLOTS.join(', ')}`); // 'none': a core frame state with no surface of its own
     }
     for (const s of states) if (!slot[s.id] && !slot.default) return fail(`state "${s.id}" has no slot (or set slot.default)`);
-    const frames = def.frames ?? FRAMES;
-    if (!Array.isArray(frames) || !frames.length || frames.some(x => !FRAMES.includes(x))) return fail(`frames must be a non-empty list of ${FRAMES.join(', ')}`);
+    const layouts = def.layouts ?? LAYOUTS;
+    if (!Array.isArray(layouts) || !layouts.length || layouts.some(x => !LAYOUTS.includes(x))) return fail(`layouts must be a non-empty list of ${LAYOUTS.join(', ')}`);
     for (const s of def.settings ?? []) if (!settings.row(s)) return fail(`setting "${s}" is not in core/settings.js`);
     for (const k of def.keys ?? []) { if (!KEY_COMBO.test(k)) return fail(`key "${k}" does not follow the key grammar`); if (RESERVED.includes(k)) return fail(`key "${k}" is reserved for the frame`); }
     const summonChords = Array.isArray(def.summonKeys) ? def.summonKeys : Object.keys(def.summonKeys ?? {});
@@ -121,7 +121,7 @@
     for (const s of states) if (s.tabSet && !TAB_SETS.includes(s.tabSet)) return fail(`state "${s.id}": tabSet must be ${TAB_SETS.join(', ')}`);
     const key = `${def.id}/${def.variant}`;
     if (variants.has(key)) return fail('defined twice');
-    variants.set(key, Object.freeze({ ...def, cluster: f.cluster, states, quietState, taskState, slot, frames, file: fileOf(), author: LANES[def.variant], familiar: def.familiar ?? 'new', name: def.name ?? `Variant ${def.variant.toUpperCase()}` }));
+    variants.set(key, Object.freeze({ ...def, cluster: f.cluster, states, quietState, taskState, slot, layouts, file: fileOf(), author: LANES[def.variant], familiar: def.familiar ?? 'new', name: def.name ?? `Variant ${def.variant.toUpperCase()}` }));
     bus.emit('view', key);
     return true;
   }
@@ -315,7 +315,7 @@
   const clock = { iso: DuntonData.clock.iso, label: DuntonData.clock.label, now: () => new Date(DuntonData.clock.iso) };
 
   window.Dunton = {
-    api: 1, apiMinor: 1, RUN_VIEWS, RUN_ONLY_VIEWS, FEATURE_VIEWS, RUN_ACCESS, RUN_ACCESS_DEFAULT, SCOPE_LABEL, summonChordsOf, summonStateOf, TAB_SETS, LANES, SLOTS, FRAMES, AI_GROUPS, AI_TURN_ON_PLACES, WINDOW_KEYS, ASSIGNED_KEYS, KEY_COMBO, RESERVED, comboOf, bus, notice, notices, slug, clock, settings, runs,
+    api: 1, apiMinor: 1, RUN_VIEWS, RUN_ONLY_VIEWS, FEATURE_VIEWS, RUN_ACCESS, RUN_ACCESS_DEFAULT, SCOPE_LABEL, summonChordsOf, summonStateOf, TAB_SETS, LANES, SLOTS, LAYOUTS, AI_GROUPS, AI_TURN_ON_PLACES, WINDOW_KEYS, ASSIGNED_KEYS, KEY_COMBO, RESERVED, comboOf, bus, notice, notices, slug, clock, settings, runs,
     facts, variants, pathRegistry: paths, treatments, tours, presets, commands,
     defineViews, view, slotFor,
     variant: (id, letter) => variants.get(`${id}/${letter}`),
@@ -331,7 +331,7 @@
       }
     },
     // A round-1 identity look for the frame (core/API.md § 9): CSS under .dn-window[data-frame-look="<id>"].
-    frameLook(t) { if (!LANES[t.variant]) return notice(`Frame look ${t.id} refused: bad letter`); if (t.frames?.some(x => !FRAMES.includes(x))) return notice(`Frame look ${t.id} refused: unknown frame`); treatments.set(t.id, { ...t, file: fileOf() }); },
+    frameLook(t) { if (!LANES[t.variant]) return notice(`Frame look ${t.id} refused: bad letter`); if (t.layouts?.some(x => !LAYOUTS.includes(x))) return notice(`Frame look ${t.id} refused: unknown layout`); treatments.set(t.id, { ...t, file: fileOf() }); },
     tour(t) { if (t.steps?.some(s => 'dwell' in s || 'expect' in s || 'say' in s)) return notice(`Tour ${t.id} refused: dwell/expect/say were renamed seconds/mustSee/narration`); tours.set(t.id, t); },
     preset(p) { presets.set(p.id, p); },
     command(c) { commands.set(c.id, c); },

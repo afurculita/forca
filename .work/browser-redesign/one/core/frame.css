@@ -40,8 +40,8 @@ html[data-mode='review'] .dn-window { border-radius: 12px; box-shadow: var(--sha
 .fr-menus { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
 .fr-menus > * { pointer-events: auto; }
 .fr-toast { position: absolute; left: 50%; bottom: 20px; z-index: 50; width: max-content; max-width: calc(100% - 48px); transform: translateX(-50%); } /* one line while it fits (fable-afternoon 9) */
-/* In the Sidebar the toast centres on the page card, not on the window, so it never sits half over the column. */
-.dn-window[data-layout='sidebar']:not([data-side-hidden]) .fr-toast:not([data-at]) { left: calc(var(--fr-side-w, 248px) + (100% - var(--fr-side-w, 248px)) / 2); max-width: calc(100% - var(--fr-side-w, 248px) - 48px); }
+/* With a side column (Sidebar, Vertical tabs) the toast centres on the page card, not on the window, so it never sits half over the column. */
+.dn-window:is([data-layout='sidebar'], [data-layout='vtabs']):not([data-side-hidden]) .fr-toast:not([data-at]) { left: calc(var(--fr-side-w, 248px) + (100% - var(--fr-side-w, 248px)) / 2); max-width: calc(100% - var(--fr-side-w, 248px) - 48px); }
 .fr-toast:empty { display: none; }
 .fr-toast > .dk-toast { max-width: none; } /* the host caps the width; the kit's own 100% − 32 px cap, resolved against a max-content host, wrapped a short receipt onto two lines */
 .fr-notbuilt { margin: 48px auto; max-width: 480px; padding: 20px; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--dn-r-card); color: var(--muted-foreground); font: 400 14px/1.5 var(--dn-font-ui); text-align: center; }
@@ -51,13 +51,35 @@ html[data-mode='review'] .dn-window { border-radius: 12px; box-shadow: var(--sha
 .fr-address { flex: 1 1 auto; min-width: 180px; }
 .fr-project { flex: none; max-width: 260px; padding: 0 8px; }
 .fr-project .fr-project-name { overflow: hidden; text-overflow: ellipsis; }
+/* The identity group of a top bar (ux7): the plate ("Studio · KYC flow"), then the Project control and its waiting count. */
+.fr-ident-group { display: inline-flex; align-items: center; gap: 2px; flex: 0 1 auto; min-width: 0; max-width: 46%; }
+.fr-ident-group .fr-plate-btn { flex: 0 1 auto; }
+.fr-ident-group .fr-plate-btn .dk-plate { min-width: 0; }
+.fr-ident-group .dk-plate-space { color: var(--muted-foreground); }
+.fr-ident-group .fr-project { flex: 0 1 auto; min-width: 0; color: var(--muted-foreground); }
+.fr-project-count { flex: none; padding: 0 6px; color: var(--muted-foreground); font-weight: 400; }
+/* A side column's list fades at the edge where more tabs wait (ux7: overflow is never silent). */
+.fr-side-list[data-more='end'] { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+.fr-side-list[data-more='start'] { mask-image: linear-gradient(to top, #000 calc(100% - 28px), transparent); }
+.fr-side-list[data-more='both'] { mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+/* The All tabs list (API.md § 7a): a search field over one row per tab. */
+.fr-alltabs.dk-menu { max-width: none; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.fr-alltabs-q { flex: none; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--dn-r-control, 6px); background: var(--background); color: var(--foreground); font: inherit; }
+.fr-alltabs-q:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
+.fr-alltabs [role=listbox] { min-height: 0; overflow-y: auto; }
+.fr-at-row { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+.fr-at-row:hover, .fr-at-row[data-cur] { background: var(--dn-selected-ground); color: var(--dn-selected-ink); }
+.fr-at-row[aria-selected='true'] .fr-at-title { font-weight: 600; }
+.fr-at-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fr-at-site { flex: 0 1 auto; max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted-foreground); font-size: 12px; }
+.fr-at-none { margin: 8px; color: var(--muted-foreground); }
 .fr-health { flex: none; color: var(--foreground); }
 .fr-tablist { display: flex; gap: 2px; min-width: 0; overflow: auto; scrollbar-width: none; }
 .fr-tablist .dk-tab { flex: 1 1 200px; max-width: 220px; min-width: 32px; }
 /* A tab a Run can use: one small hatch mark after its name; the title keeps its width (OA5). One row has no selected tab,
    so there the address carries the hatch. */
-.fr-hatch { flex: none; width: 12px; height: 12px; border-radius: 3px; background-image: repeating-linear-gradient(135deg, var(--muted-foreground) 0 1.5px, transparent 1.5px 4px); }
-.dn-window[data-layout='onerow'][data-leased-active] .fr-address { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--chart-5) 26%, transparent) 0 4px, transparent 4px 9px) !important; }
+.fr-hatch { flex: none; width: 12px; height: 12px; border-radius: 3px; background-image: repeating-linear-gradient(135deg, var(--dn-run-ink) 0 1.5px, transparent 1.5px 4px); }
+.dn-window[data-layout='onerow'][data-leased-active] .fr-address { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dn-run-ink) 26%, transparent) 0 4px, transparent 4px 9px) !important; }
 /* Close on hover and on focus for every tab (FF12); the Thread mark and the hatch come after the name (FF9). */
 .fr-tablist .dk-tab:focus-visible .dk-tab-close, .fr-tablist .dk-tab:focus-within .dk-tab-close { display: grid; }
 .fr-tablist .dk-tab .dk-tab-kind, .fr-tablist .dk-tab .fr-hatch { order: 1; }
@@ -80,7 +102,7 @@ html[data-mode='review'] .dn-window { border-radius: 12px; box-shadow: var(--sha
 /* The Project button's progress ring (shell.status projectProgress). */
 .fr-progress { width: 14px; height: 14px; border-radius: 50%; flex: none; background: conic-gradient(var(--foreground) calc(var(--p) * 360deg), var(--border) 0); -webkit-mask: radial-gradient(circle, transparent 4px, #000 4.5px); mask: radial-gradient(circle, transparent 4px, #000 4.5px); }
 /* A Run's own window (shell.status runWindow): a dashed plate that says Run, no Profile mark. */
-.fr-run-plate { border: 1.5px dashed var(--muted-foreground); border-radius: 8px; padding: 2px 10px; }
+.fr-run-plate { border: 1.5px dashed var(--dn-run-ink); border-radius: 8px; padding: 2px 10px; }
 .fr-run-plate b { font-weight: 600; }
 /* The desktop stage (shell.desktop): another app's window in front; the Dunton window behind is inactive. */
 .fr-desktop { position: absolute; inset: 56px 0 0 96px; z-index: 15; overflow: hidden; border-top-left-radius: 10px; box-shadow: var(--shadow-lg, 0 12px 40px rgb(0 0 0 / 0.18)); background: var(--background); }

@@ -9,9 +9,9 @@ html[data-shot] .dn-review { display: none; }
 .dn-review select option { color: #1a1816; background: #f4efe6; }
 .dn-review .tw-view { margin: 10px 0 4px; }
 .dn-review .tw-title { display: block; margin-bottom: 2px; font-weight: 600; color: #f4efe6; font-size: 13px; }
-.dn-review .tw-frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 6px; }
-.dn-review .tw-frames [role='radio'] { display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 6px; background: transparent; color: #c9c1b4; font: 500 12px/1.1 var(--dn-font-ui); }
-.dn-review .tw-frames [role='radio'][aria-checked='true'] { background: #f4efe6; color: #1a1816; }
+.dn-review .tw-layouts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 6px; }
+.dn-review .tw-layouts [role='radio'] { display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 6px; background: transparent; color: #c9c1b4; font: 500 12px/1.1 var(--dn-font-ui); }
+.dn-review .tw-layouts [role='radio'][aria-checked='true'] { background: #f4efe6; color: #1a1816; }
 .dn-review .tw-more summary, .dn-review .mt-details summary { cursor: pointer; margin: 6px 0; color: #c9c1b4; }
 .dn-review .tw-pair { display: flex; gap: 16px; margin: 6px 0; }
 .dn-review .tw-check { display: inline-flex; align-items: center; gap: 6px; }

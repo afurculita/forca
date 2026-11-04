@@ -1,17 +1,17 @@
 // Router: the whole combination lives in the hash, readable and validated. Unknown parts are dropped with a notice.
-//   #/<view>/<letter>?state=find&frame=vtabs&frameProfile=&frameSpace=&newTabs=palette&ai=answers,acts
+//   #/<view>/<letter>?state=find&layout=vtabs&layoutProfile=&layoutSpace=&newTabs=palette&ai=answers,acts
 //     &textSize=larger&profileColour=off&theme=ink&density=compact&greyscale=on&width=960&tabSet=month3&space=studio-general
 //     &variants=arrival.a,routing.d,03-home.c&frameLook=&tour=monday:3&screenshot=on&config=heaviest
 //   #/settings?search=…&setting=…     #/catalog?search=…
 //   #/17d-run-review?state=handoff&input=…   #/06-threads?state=…&input=… : the words the person typed in ⌘K ("Start a Run: “…”",
 //   "Ask about this page") go with the move, so the view they open holds those words, never a fixture's (R-ux2-P5-1). A move
 //   that does not name an input drops it.
-// Review axes map to settings at their scope (frame = the browser default, frameProfile = this Profile, frameSpace = this space).
+// Review axes map to settings at their scope (layout = the browser default, layoutProfile = this Profile, layoutSpace = this space).
 // Render sequence (core/API.md § 3): axes and context → chrome → views (ctx refreshed, update(), setState()).
 (() => {
   const WIDTHS = { 1440: [1440, 900], 1280: [1280, 800], 960: [960, 700], 1024: [1024, 640] };
   const THEMES = { cream: null, ink: 'dark', paper: 'paper' };
-  const AXES = ['state', 'frame', 'frameProfile', 'frameSpace', 'newTabs', 'ai', 'textSize', 'profileColour', 'theme', 'density', 'greyscale', 'width', 'tabSet', 'space', 'scope', 'variants', 'frameLook', 'runAccess', 'tour', 'search', 'setting', 'input', 'screenshot', 'config'];
+  const AXES = ['state', 'layout', 'layoutProfile', 'layoutSpace', 'newTabs', 'ai', 'textSize', 'profileColour', 'theme', 'density', 'greyscale', 'width', 'tabSet', 'space', 'scope', 'variants', 'frameLook', 'runAccess', 'tour', 'search', 'setting', 'input', 'screenshot', 'config'];
   const AI_VALUES = { off: [false, false], answers: [true, false], acts: [false, true], 'answers,acts': [true, true] };
   let cur = null;
   let applying = false;
@@ -23,7 +23,7 @@
     for (const k of Object.keys(p)) if (!AXES.includes(k)) { Dunton.notice(`Dropped unknown link part "${k}"`); delete p[k]; }
     if (p.ai && !AI_VALUES[p.ai]) { Dunton.notice(`Dropped ai=${p.ai} (off, answers, acts or answers,acts)`); delete p.ai; }
     if (p.runAccess && !Dunton.RUN_ACCESS.some(o => o.value === p.runAccess)) { Dunton.notice(`Dropped runAccess=${p.runAccess} (may-send or read-only)`); delete p.runAccess; }
-    if (p.config === 'heaviest') Object.assign(p, { ai: 'answers,acts', frame: p.frame ?? 'vtabs' }); // the default space is in a Project, so its chrome shows
+    if (p.config === 'heaviest') Object.assign(p, { ai: 'answers,acts', layout: p.layout ?? 'vtabs' }); // the default space is in a Project, so its chrome shows
     return { view: view || '02-frame', letter, p };
   }
   const build = (view, letter, p) => {
@@ -61,7 +61,7 @@
     s.setContext({ space: sp, profile: space.profile, project: space.project ?? null });
     const val = (id, v) => (v === undefined || s.values(id).some(o => o.value === v) ? v : (Dunton.notice(`Dropped ${id}=${v}`), undefined));
     const want = (id, scope, v) => { v = val(id, v); if (s.raw(id, scope) !== v) s.set(id, v, { scope, silent: true }); };
-    want('layout', 'browser', p.frame); want('layout', 'profile', p.frameProfile); want('layout', 'space', p.frameSpace);
+    want('layout', 'browser', p.layout); want('layout', 'profile', p.layoutProfile); want('layout', 'space', p.layoutSpace);
     want('newView', 'browser', p.newTabs === 'home' ? 'tab' : p.newTabs === 'palette' ? 'palette' : undefined);
     // A grant holds what the Run may do. A link (the review panel's switch) sets it; a person's own pick survives their moves.
     if (!movedByPerson) Frame.setRunAccess(p.runAccess ?? Dunton.RUN_ACCESS_DEFAULT);
@@ -74,7 +74,7 @@
   // A setting the person changed in the prototype that is also an axis goes back into the link.
   function axesFromSettings(p) {
     const s = Dunton.settings, out = { ...p };
-    out.frame = s.raw('layout', 'browser'); out.frameProfile = s.raw('layout', 'profile'); out.frameSpace = s.raw('layout', 'space');
+    out.layout = s.raw('layout', 'browser'); out.layoutProfile = s.raw('layout', 'profile'); out.layoutSpace = s.raw('layout', 'space');
     const nv = s.raw('newView', 'browser'); out.newTabs = nv === 'tab' ? 'home' : nv;
     // An AI master turned off for All Profiles (founder, 2026-10-31) is off in the link too, so a reload keeps it off here.
     const master = id => (s.raw(id, 'browser') === false ? false : s.raw(id, 'profile'));
@@ -119,7 +119,7 @@
         if (!Dunton.facts.has(r.view)) { Dunton.notice(`Unknown view "${r.view}"`); r.view = '02-frame'; }
         const letter = r.letter && Dunton.variant(r.view, r.letter) ? r.letter : (r.letter && Dunton.notice(`No variant ${r.view}/${r.letter} yet`), letterFor(r.view, { ...r, letter: '' }));
         def = letter && Dunton.variant(r.view, letter);
-        if (!def) def = { id: r.view, variant: 'none', name: 'Not built', slot: { default: 'page' }, frames: Dunton.FRAMES, states: [{ id: 'none', label: 'Not built' }], quietState: 'none', taskState: 'none', mount: ctx => { ctx.root.innerHTML = `<div class="fr-notbuilt"><b>${DuntonKit.esc(Dunton.facts.get(r.view)?.title ?? r.view)}</b> is not built yet. Its cluster builds it in a later wave.</div>`; } };
+        if (!def) def = { id: r.view, variant: 'none', name: 'Not built', slot: { default: 'page' }, layouts: Dunton.LAYOUTS, states: [{ id: 'none', label: 'Not built' }], quietState: 'none', taskState: 'none', mount: ctx => { ctx.root.innerHTML = `<div class="fr-notbuilt"><b>${DuntonKit.esc(Dunton.facts.get(r.view)?.title ?? r.view)}</b> is not built yet. Its cluster builds it in a later wave.</div>`; } };
       }
       state = def.states.some(s => s.id === r.p.state) ? r.p.state : (r.p.state && Dunton.notice(`Unknown state "${r.p.state}" for ${def.id}`), def.quietState);
       const own = def.states.find(s => s.id === state)?.tabSet; // a state may start from its own tabs (one, empty) unless the link names a set

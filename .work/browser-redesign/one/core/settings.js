@@ -11,25 +11,25 @@
 // - moments: the moments of need this core owns (the frame). Variants add theirs in <file>.paths.js.
 // Values are strings or booleans. Labels are the person's words. Banned words: kit/vocabulary.json.
 (() => {
-  const FRAME = [{ value: 'strip', label: 'Tab strip' }, { value: 'vtabs', label: 'Vertical tabs' }, { value: 'onerow', label: 'One row' }, { value: 'sidebar', label: 'Sidebar only' }];
+  const LAYOUTS = [{ value: 'strip', label: 'Tab strip' }, { value: 'vtabs', label: 'Vertical tabs' }, { value: 'onerow', label: 'One row' }, { value: 'sidebar', label: 'Sidebar only' }];
   const ONOFF = [{ value: true, label: 'On' }, { value: false, label: 'Off' }];
   const openSettings = q => [{ key: 'Control+Comma' }, { type: q }];
   const undo = [{ click: 'role=button[name="Undo"]' }];
   // UX build 2 (P1, API.md § 5b): the frame block (layout, Only in this space, Profile colour) lives in Browser menu › Layout….
   // In the Sidebar the Browser menu sits in the head, one Shift+Tab before the address (the site icon follows the field); in the strip layouts it is after it.
-  const FRAME_MENU = [{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Layout…"]' }];
+  const LAYOUT_MENU = [{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Layout…"]' }];
   const SIDEBAR_MENU = ['F6', 'Shift+Tab', 'Enter'];
 
   Dunton.settings.define([
-    { id: 'layout', owners: ['02-frame'], label: 'Layout', values: FRAME, scope: 'browser', scopes: ['browser', 'profile', 'space'], default: 'sidebar', unanswered: true, section: 'Appearance',
+    { id: 'layout', owners: ['02-frame'], label: 'Layout', values: LAYOUTS, scope: 'browser', scopes: ['browser', 'profile', 'space'], default: 'sidebar', unanswered: true, section: 'Appearance',
       need: ['tabs too small', 'tabs on the side', 'vertical tabs', 'more room for the page', 'layout', 'browser frame'], palette: 'Layout: Vertical tabs',
       moments: [
-        { id: 'overflow', view: '02-frame', variant: 'core', state: 'overflow', frame: 'strip', primaryMoment: true, doing: 'My tabs shrank to icons; I cannot read them',
-          surface: 'frame', entry: 'Browser menu › Layout…', path: [...FRAME_MENU, { click: 'role=menuitemradio[name="Vertical tabs"]' }],
-          keys: ['F6', { tabTo: 'role=button[name="Browser menu"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter'], expect: { value: 'vtabs', scope: 'browser' }, undo },
-        { id: 'too-small', view: '02-frame', variant: 'core', state: 'overflow', frame: 'strip', doing: 'Tabs are too small to read',
-          surface: 'frame', entry: 'one-time line at the end of the strip', path: [{ click: 'role=button[name="Put tabs on the side"]' }],
-          keys: ['F6', 'F6', { tabTo: 'role=button[name="Put tabs on the side"]' }, 'Enter'], expect: { value: 'vtabs', scope: 'browser' }, undo },
+        { id: 'overflow', view: '02-frame', variant: 'core', state: 'overflow', layout: 'strip', primaryMoment: true, doing: 'My tabs shrank to icons; I cannot read them',
+          surface: 'frame', entry: 'Browser menu › Layout…', path: [...LAYOUT_MENU, { click: 'role=menuitemradio[name="Vertical tabs"]' }],
+          keys: ['F6', { tabTo: 'role=button[name="Browser menu"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter'], expect: { value: 'vtabs', scope: 'browser' }, undo },
+        { id: 'too-small', view: '02-frame', variant: 'core', state: 'overflow', layout: 'strip', doing: 'Tabs are too small to read',
+          surface: 'frame', entry: 'one-time line at the end of the strip: Tabs too small? Vertical tabs: In KYC flow · Everywhere', path: [{ click: 'role=button[name="Vertical tabs everywhere"]' }],
+          keys: ['F6', 'F6', { tabTo: 'role=button[name="Vertical tabs everywhere"]' }, 'Enter'], expect: { value: 'vtabs', scope: 'browser' }, undo },
       ],
       // Rows whose four labels pass 40 characters draw a menu button (kit settingRow, FS1): the Settings path is button, then item.
       fallback: { path: [...openSettings('vertical tabs'), { click: 'role=button[name="Layout"]' }, { click: 'role=menuitemradio[name="Vertical tabs"]' }] } },
@@ -40,8 +40,8 @@
     { id: 'layout.space', owners: ['11-spaces'], of: 'layout', label: 'Layout for this space', scope: 'space', section: 'Appearance',
       need: ['plain tabs in this space', 'layout for this space', 'only in this space'], palette: 'Layout for this space',
       moments: [
-        { id: 'menu-space', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', doing: 'Plain tabs in KYC flow for screen-sharing',
-          surface: 'frame', entry: 'Browser menu › Layout…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Only in this space"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }],
+        { id: 'menu-space', view: '02-frame', variant: 'core', state: 'rest', layout: 'sidebar', doing: 'Plain tabs in KYC flow for screen-sharing',
+          surface: 'frame', entry: 'Browser menu › Layout…', path: [...LAYOUT_MENU, { click: 'role=menuitemcheckbox[name="Only in this space"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }],
           keys: [...SIDEBAR_MENU, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter'], expect: { value: 'strip', scope: 'space' }, undo },
       ],
       fallback: { path: [...openSettings('layout for this space'), { click: 'role=button[name="Layout"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }] } },
@@ -75,11 +75,11 @@
     { id: 'site.blocking', owners: ['04-browsing'], label: 'Blocking on this site', values: ONOFF, target: 'site', default: true, section: 'Sites',
       need: ['this site does not work', 'site is broken', 'turn off blocking'], palette: 'Turn off blocking on this site',
       moments: [
-        { id: 'site-menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', doing: 'This site does not work',
+        { id: 'site-menu', view: '02-frame', variant: 'core', state: 'rest', layout: 'sidebar', doing: 'This site does not work',
           surface: 'frame', entry: 'site settings button at the end of the address', path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemcheckbox[name="Blocking on this site"]' }],
           keys: ['Control+L', { tabTo: 'role=button[name="Site settings for figma.com"]' }, 'Enter', 'Enter'], expect: { value: false, scope: 'site', site: 'figma.com' }, undo },
         // In the strip layouts the site icon comes before the field, so the keys go back to it.
-        { id: 'site-menu-strip', view: '02-frame', variant: 'core', state: 'rest', frame: 'strip', doing: 'This site does not work',
+        { id: 'site-menu-strip', view: '02-frame', variant: 'core', state: 'rest', layout: 'strip', doing: 'This site does not work',
           surface: 'frame', entry: 'site settings button at the start of the address', path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemcheckbox[name="Blocking on this site"]' }],
           keys: ['Control+L', 'Shift+Tab', 'Enter', 'Enter'], expect: { value: false, scope: 'site', site: 'figma.com' }, undo },
       ],
@@ -87,10 +87,10 @@
     { id: 'site.permissions', owners: ['04-browsing', '43-isolation'], label: 'Microphone for this site', values: [{ value: 'ask', label: 'Ask' }, { value: 'allow', label: 'Allow' }, { value: 'block', label: 'Block' }], target: 'site', default: 'ask', section: 'Sites',
       need: ['let it use the microphone', 'microphone', 'site permissions'], palette: 'Site permissions',
       moments: [
-        { id: 'site-menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', doing: 'Let this site use the microphone',
+        { id: 'site-menu', view: '02-frame', variant: 'core', state: 'rest', layout: 'sidebar', doing: 'Let this site use the microphone',
           surface: 'frame', entry: 'site settings button at the end of the address', path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemradio[name="Allow"]' }],
           keys: ['Control+L', { tabTo: 'role=button[name="Site settings for figma.com"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo },
-        { id: 'site-menu-strip', view: '02-frame', variant: 'core', state: 'rest', frame: 'strip', doing: 'Let this site use the microphone',
+        { id: 'site-menu-strip', view: '02-frame', variant: 'core', state: 'rest', layout: 'strip', doing: 'Let this site use the microphone',
           surface: 'frame', entry: 'site settings button at the start of the address', path: [{ click: 'role=button[name="Site settings for figma.com"]' }, { click: 'role=menuitemradio[name="Allow"]' }],
           keys: ['Control+L', 'Shift+Tab', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo },
       ],
@@ -118,10 +118,10 @@
     { id: 'text.size', owners: ['02-frame'], label: 'Browser text size', values: [{ value: 'standard', label: 'Standard' }, { value: 'larger', label: 'Larger' }, { value: 'largest', label: 'Largest' }], scope: 'browser', default: 'standard', section: 'Appearance',
       need: ['the browser text is too small', 'bigger browser text', 'text size'], palette: 'Bigger browser text',
       moments: [
-        { id: 'menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', primaryMoment: true, doing: 'The browser’s own text is too small',
+        { id: 'menu', view: '02-frame', variant: 'core', state: 'rest', layout: 'sidebar', primaryMoment: true, doing: 'The browser’s own text is too small',
           surface: 'frame', entry: 'browser menu', path: [{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Bigger browser text"]' }],
           keys: [...SIDEBAR_MENU, 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'larger', scope: 'browser' }, undo },
-        { id: 'menu-strip', view: '02-frame', variant: 'core', state: 'rest', frame: 'strip', doing: 'The browser’s own text is too small',
+        { id: 'menu-strip', view: '02-frame', variant: 'core', state: 'rest', layout: 'strip', doing: 'The browser’s own text is too small',
           surface: 'frame', entry: 'browser menu', path: [{ click: 'role=button[name="Browser menu"]' }, { click: 'role=menuitem[name="Bigger browser text"]' }],
           keys: ['F6', { tabTo: 'role=button[name="Browser menu"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'larger', scope: 'browser' }, undo },
       ],
@@ -129,14 +129,23 @@
     { id: 'profile.colour', owners: ['02-frame'], label: 'Profile colour on the frame', values: ONOFF, scope: 'browser', scopes: ['browser', 'profile'], default: true, section: 'Appearance',
       need: ['why is my browser green', 'Profile colour', 'colour on the frame'], palette: 'Profile colour on the frame',
       moments: [
-        { id: 'menu', view: '02-frame', variant: 'core', state: 'rest', frame: 'sidebar', primaryMoment: true, doing: 'Why is my browser tinted?',
-          surface: 'frame', entry: 'Browser menu › Layout…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
+        { id: 'menu', view: '02-frame', variant: 'core', state: 'rest', layout: 'sidebar', primaryMoment: true, doing: 'Why is my browser tinted?',
+          surface: 'frame', entry: 'Browser menu › Layout…', path: [...LAYOUT_MENU, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
           keys: [...SIDEBAR_MENU, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: false, scope: 'browser' }, undo },
-        { id: 'menu-strip', view: '02-frame', variant: 'core', state: 'rest', frame: 'strip', doing: 'Why is my browser tinted?',
-          surface: 'frame', entry: 'Browser menu › Layout…', path: [...FRAME_MENU, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
-          keys: ['F6', { tabTo: 'role=button[name="Browser menu"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: false, scope: 'browser' }, undo },
+        { id: 'menu-strip', view: '02-frame', variant: 'core', state: 'rest', layout: 'strip', doing: 'Why is my browser tinted?',
+          surface: 'frame', entry: 'Browser menu › Layout…', path: [...LAYOUT_MENU, { click: 'role=menuitemcheckbox[name="Profile colour on the frame"]' }],
+          keys: ['F6', { tabTo: 'role=button[name="Browser menu"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: false, scope: 'browser' }, undo },
       ],
       fallback: { path: [...openSettings('Profile colour'), { click: 'role=switch[name="Profile colour on the frame"]' }] } },
+    { id: 'run.colour', owners: ['02-frame'], label: 'Run colour', values: [{ value: 'lavender', label: 'Lavender' }, { value: 'sand', label: 'Sand' }, { value: 'sage', label: 'Sage' }, { value: 'slate', label: 'Slate' }], scope: 'browser', scopes: ['browser', 'profile'], default: 'lavender', section: 'Appearance',
+      need: ['Run colour', 'change the colour of the Run bar', 'the Run bar is hard to see', 'Runs look like my Profile colour'], palette: 'Run colour',
+      // The Run bar's own menu (frame.js runMenu): right-click the bar, Run colour…, a colour. The Run views repeat it in their paths files.
+      moments: [
+        { id: 'run-bar', view: '02-frame', variant: 'core', state: 'lease', layout: 'any', config: 'heaviest', primaryMoment: true, doing: 'The Run bar blends in with my Profile colour',
+          surface: 'band', entry: 'right-click the Run bar › Run colour…', path: [{ click: 'role=button[name="End access"]', button: 'right' }, { click: 'role=menuitem[name="Run colour…"]' }, { click: 'role=menuitemradio[name="Sage"]' }],
+          keys: ['F6', 'F6', { tabTo: 'role=button[name="End access"]' }, 'Shift+F10', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'sage', scope: 'browser' }, undo },
+      ],
+      fallback: { path: [...openSettings('run colour'), { click: 'role=radio[name="Sage"]' }] } },
     { id: 'home.pictures', owners: ['03-home'], label: 'Pictures on Home', values: [{ value: 'local', label: 'Kept on this Mac' }, { value: 'off', label: 'Off' }], scope: 'profile', default: 'local', section: 'Appearance',
       need: ['I don’t want screenshots kept', 'pictures on Home', 'stop keeping pictures'], palette: 'Pictures on Home',
       fallback: { path: [...openSettings('pictures'), { click: 'role=radio[name="Off"]' }] } },

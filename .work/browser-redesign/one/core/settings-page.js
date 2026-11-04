@@ -119,7 +119,7 @@
   const SITE_NOTE = 'The last page you had open. Each row here is set for that site only.';
 
   const def = {
-    id: 'settings', variant: 'core', name: 'Settings', slot: { default: 'page' }, frames: Dunton.FRAMES, states: [{ id: 'main', label: 'Settings' }], quietState: 'main', taskState: 'main',
+    id: 'settings', variant: 'core', name: 'Settings', slot: { default: 'page' }, layouts: Dunton.LAYOUTS, states: [{ id: 'main', label: 'Settings' }], quietState: 'main', taskState: 'main',
     mount(ctx) {
       let raw = Dunton.router.params(), p = raw;
       let q = p.search ?? '';

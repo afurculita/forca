@@ -11,7 +11,7 @@ A third port, `review/api/regression/10-switcher.e.*`, proves the contract: it w
 | Word | Means |
 | --- | --- |
 | frame | the browser window around the page: address field, tabs, menus, toast. Core owns it |
-| frame layout | one of four: `strip` (Tab strip), `vtabs` (Vertical tabs), `onerow` (One row), `sidebar` (Sidebar) |
+| layout | one of four: `strip` (Tab strip), `vtabs` (Vertical tabs), `onerow` (One row), `sidebar` (Sidebar) |
 | view | one of the 47 sitemap screens (`core/views.js`), id like `22-external-link` |
 | variant | one author's version of a view, named by a letter (`a`–`i`), or `core` |
 | state | one moment of a variant (`rest`, `ask`). The review panel steps through them |
@@ -69,7 +69,7 @@ Dunton.view({
   // a tabSet in the link wins)
   quietState: 'rest', taskState: 'ask',          // default: the first and the second state
   slot: { default: 'band', ask: 'dialog' },      // or one string for every state. § 5
-  frames: ['strip', 'vtabs', 'onerow', 'sidebar'], // default: all four. Others show a "not built for this frame" card
+  layouts: ['strip', 'vtabs', 'onerow', 'sidebar'], // default: all four. Others show a "not built for this layout" card
   settings: ['links.external'],                  // rows you offer in place; each needs a moment in your .paths.js
   keys: ['Escape', 'Enter'],                     // chords you handle while you are on screen (§ 6)
   keyUps: ['Alt'],                               // key releases you handle (onKeyUp)
@@ -93,7 +93,7 @@ A definition is refused, with a visible notice, when any of these is true. A ref
 - a state id is listed twice, or `needsAI` is not `answers` or `acts`;
 - `quietState`, `taskState`, `summonState` or a `slot` key is not a state id;
 - a slot is not one of § 5, or a state has no slot and there is no `slot.default`;
-- `frames` is empty or names an unknown layout;
+- `layouts` is empty or names an unknown layout;
 - a `settings` id is not in `core/settings.js`;
 - a key breaks the grammar or is reserved (§ 6), or a summon key already opens another view;
 - the same `id` + `variant` is registered twice;
@@ -106,7 +106,7 @@ States default to the sitemap labels in `core/views.js` (ids are slugs of the la
 shows the frame's "needs … on" card, and a summon shows a toast instead. CI measures such states with `config=heaviest`.
 A Run-only view (`Dunton.RUN_ONLY_VIEWS`: 50, 51, 52, 53, 17d) never mounts with Runs off. Every state shows the unavailable card, and the tab says "Turned off". You need no Runs check of your own in these views.
 
-**A tab's title is its page heading** (founder, 2026-10-30). The frame reads the page's `<h1>` and follows it when it changes, so give a page view one `<h1>`. `heading` in `views.js` is the fallback, and a variant's `tabTitle` is used only by a page with no `<h1>`. Settings keeps its one-word name; Home is "Home" except a Project's page, which takes the Project's name (ux3 cleanup).
+**A tab's title is its page heading** (founder, 2026-10-30). The frame reads the page's `<h1>` and follows it when it changes, so give a page view one `<h1>`. `heading` in `views.js` is the fallback, and a variant's `tabTitle` is used only by a page with no `<h1>`. A heading that is a question or a sentence names its tab with `data-tab-title="Set up"` on the `<h1>` (build 7). Settings keeps its one-word name; Home is "Home" except a Project's page, which takes the Project's name (ux3 cleanup).
 
 ## 3. Lifecycle
 
@@ -147,7 +147,7 @@ Lifetime: one `ctx` per mount. It lives until `unmount()`. Fields marked "kept c
 | `clock` | the fixture clock. Never call `Date.now()` |
 | `signal` | an `AbortSignal` that aborts at unmount |
 | `bounds()` | `{ width, height }` of your slot in CSS px, now. Use it for layout maths, not `innerWidth` |
-| `frame` | the layout: `strip` · `vtabs` · `onerow` · `sidebar` (kept current) |
+| `layout` | the layout: `strip` · `vtabs` · `onerow` · `sidebar` (kept current) |
 | `newTabShows` | what ⌘T opens: `'home'` or `'palette'` (kept current) |
 | `runAccess` | what the grant holds: `'read-only'` shown as "Read and fill" (the default, `Dunton.RUN_ACCESS_DEFAULT`, founder 2026-10-31) or `'may-send'` shown as "Also send". It comes from the grant (§ 12), not from the link; the review panel's switch writes the grant. Pick the fixture with `data.accessExamples[ctx.runAccess === 'read-only' ? 'readOnly' : 'withSending']`; `data.lease.scope` follows it. Kept current |
 | `ai` | `{ answers, acts, on(featureId) }`. `on` is false when the feature or its master is off (kept current) |
@@ -200,7 +200,7 @@ the same box `position: absolute` uses in the `overlay` slot.
 | `anchor(name)` | → `{ x, y, width, height }` or `null` | a chrome control to place things against, in window coordinates. Names in § 5b |
 | `place(el, { under } \| { sheet, width } \| { from, beside, width } \| null)` | → nothing | the placement rule (§ 5b): a notice under its sidebar row, a sheet centred over the page, or a popover from its control. The frame keeps it placed |
 | `desktop({ site, title, url } \| null)` | → nothing | a second window on the desktop (a window Glance); the main window shows inactive |
-| `previewFrame(layout \| null)` | → nothing | shows the frame in another layout while you are mounted (a Shape question) |
+| `previewLayout(layout \| null)` | → nothing | shows the frame in another layout while you are mounted (a Shape question) |
 | `asks.current()`, `asks.claim(id)`, `asks.release(id)` | → id · `true`/`false` · nothing | one ask on screen at a time (a card that asks the person something); `ctx.ask` holds the current one |
 | `spaces.rename(id, name)`, `spaces.move(id, beforeId)` | → `true` if done | the plate, the switcher and every view redraw |
 | `spaces.retire(id)` | → `{ undo() }` or `null` | the last space cannot be retired; the window moves to another space of the same Profile |
@@ -290,8 +290,12 @@ does the floor. A long tab list never pushes them away.
 
 **Anchors** (`ctx.shell.anchor(name)` → a rect in window coordinates, or `null` when it is not on screen):
 `address` · `site` · `title` (old name `project`) · `caption` (old name `plate`) · `health` · `tabs` · `active-tab` ·
-`new-tab` · `menu` (the Browser menu button) · `library` (old name `floor`: the Library button, where Downloads and History live) · `lease`. In a strip
-layout `title` and `caption` are the Project control and the plate. `ctx.shell.tabs.rect(id)` gives one tab's row.
+`new-tab` · `menu` (the Browser menu button) · `library` (old name `floor`: the Library button, where Downloads and History live) · `lease` ·
+`bookmark` · `downloads`. In a top-bar layout `title` and `caption` are the Project control and the plate; `title` falls back
+to the plate in a space with no Project. UX build 7: an anchor may have fallbacks, tried in order. `library` is the
+Browser menu where a layout has no floor (Tab strip, One row). `bookmark` and `downloads` are the controls a view's hook
+names with `data-anchor="bookmark"` / `data-anchor="downloads"` (the star, the toolbar Downloads button); with none on
+screen, `bookmark` is the address and `downloads` the Library button (or the Browser menu). `ctx.shell.tabs.rect(id)` gives one tab's row.
 
 **The placement rule (D4, UX build 6).** Three kinds of transient surface. Nothing else floats.
 
@@ -299,7 +303,7 @@ layout `title` and `caption` are the Project control and the plate. `ctx.shell.t
 | --- | --- | --- |
 | notice | a permission ask, a route bubble, a grant ask, a "why" note, a short receipt about one row | under its sidebar row, at the column's inner width (column − 16 px), 4 px below the row. It may cover the rows under it, never its own row or the page |
 | sheet | the switcher, a picker, a confirm sheet | centred over the page card, 48 px below its top, 640 px wide (520 px when the page is under 1000 px; page − 48 px at most), `--shadow-lg`, one radius |
-| popover | the command box's list, the spaces sheet: a list that belongs to the control that opened it | from its control (UX build 6, fable-afternoon 3 and 4: a list mid-page, away from where you typed or clicked, read as unanchored). Under the control, left-aligned, at least the control's width; `beside: true` in the Sidebar puts it just right of the column at the control's row instead. Kept inside the window. When the control is not on screen (column hidden) it falls back to a sheet |
+| popover | the command box's list, the spaces sheet: a list that belongs to the control that opened it | from its control (UX build 6, fable-afternoon 3 and 4: a list mid-page, away from where you typed or clicked, read as unanchored). Under the control, at least the control's width: left-aligned, or right-aligned to the control when the control is narrower than the box and sits in the window's right half (UX build 7, Chrome's bubbles from their icon). `beside: true` puts it just right of a side column (Sidebar, Vertical tabs) at the control's row when the control is in that column. Kept inside the window. When the control is not on screen (column hidden) it falls back to a sheet |
 
 Side panels are neither: they take width from the page (§ 5). Modal questions use the `dialog` slot, which is already
 centred on the page.
@@ -312,6 +316,7 @@ ctx.shell.place(el, { sheet: true });           // a sheet, centred over the pag
 ctx.shell.place(el, { sheet: true, width: 760 }); // a wider sheet (a Knowledge result); never wider than page − 48 px
 ctx.shell.place(el, { from: 'address', width: 560 }); // a popover under the address field (the command box's list)
 ctx.shell.place(el, { from: 'caption', beside: true, width: 520 }); // beside the Sidebar at the caption's row (spaces)
+ctx.shell.place(el, { sheet: true, from: 'title' }); // a sheet in the Sidebar; a popover under its door when the door is in a top bar (UX build 7)
 ctx.shell.place(el, null);                      // stop placing it (it keeps its last position)
 ```
 
@@ -320,9 +325,14 @@ ctx.shell.place(el, null);                      // stop placing it (it keeps its
   window size changes. It stops at unmount. Do not set those four properties yourself. A popover is tagged `"popover"`.
 - A notice under the floor (`library`) opens upward: its bottom edge 4 px above the Library row, since nothing is
   under the floor.
-- A notice whose row is off screen (scrolled away, column hidden) goes under the address. Hidden column: 16 px in from
-  the page's left edge, 320 px wide. In Tab strip, Vertical tabs and One row a notice hangs under its anchor, 320 px
-  wide, kept inside the window.
+- A notice whose row is off screen (scrolled away, column hidden) goes under the address. Hidden Sidebar: 16 px in from
+  the page's left edge, 320 px wide. A notice under a row in a side column (Sidebar or Vertical tabs, UX build 7) takes
+  the column's inner width. Anywhere else it hangs under its anchor, 320 px wide (right-aligned under a small control in
+  the right half), kept inside the window.
+- Vertical tabs (UX build 7) has the Sidebar's column without the address and identity: New tab fixed on top, the
+  list that scrolls (fading at the end with more tabs), the Library floor, the drag edge (200–360 px, default 232) and
+  ⌃⌘S ("Hide tab list"). Toasts centre on the page card there too. In Tab strip and One row the Browser menu lists the
+  Library's places (History, Downloads, Bookmarks, Closed Glances).
 - `.dk-on-page` (kit) is the CSS-only form of a sheet. `place(el, { sheet: true })` is the same box and also keeps
   the width rule; prefer it in new code.
 - A notice is short: one sentence and at most two buttons, stacked when they do not fit the column.
@@ -388,6 +398,25 @@ follows the place: `ctx.project` (hooks: `info.project`).
 - There is one Project menu, the frame's. Add to it with a `menu: 'project'` hook; never open a second menu named Project.
 - The frame handles ↑ ↓ Home End, Enter and Space, Escape, outside clicks and focus return.
 - Long menus scroll inside the window. `heading` and `note` are metadata text (12 px, `data-text="meta"`).
+
+### 7a. The All tabs list (UX build 7 · B7-1, every layout)
+
+One searchable list of this space's tabs, shared by the Tab strip, One row and Vertical tabs (Chrome's Tab search).
+
+- Open it: any chrome button with `data-act="all-tabs"` (the frame's click handler opens it under that button), ⌘⇧A
+  in every layout (under the overflow button when one shows, else under the address), or `Frame.allTabs(at)` from
+  frame code (`at` = the button element, or `null`).
+- Tab overflow (`fitTabs()`, Tab strip and One row): tabs never go under 72 px; the selected tab keeps at least 160 px,
+  its title and its ×. Tabs that do not fit get `data-fit-hidden`, farthest from the selected tab first. One button
+  `.fr-tabs-more[data-act="all-tabs"]`: Tab strip right after `.fr-tablist`, "All tabs · 40"; One row right before
+  `.fr-tablist`, "20 more tabs" (never "+20", never beside New tab). Each pass replaces it, never adds a second. Its name:
+  "All tabs: 40, 20 not shown". The tab kept is the selected row on screen.
+- The list is a popover (`.fr-alltabs`, `role="dialog"`, "All tabs") in the menus layer: under its button, its right
+  edge on the button's right edge, 360 px wide, kept inside the window. A search field on top ("Search tabs",
+  focused on open) filters by title and site as you type. Under it a `role="listbox"`: one `role="option"` row per tab,
+  `data-tab` = tab id, favicon or page glyph, the title on one line (… when long), the site muted; pinned first; the
+  selected tab `aria-selected="true"`. ↑ ↓ Home End move, Enter or a click selects the tab and closes the list,
+  Escape closes it and focus goes back to the button. No match: "No tab matches “…”".
 
 ### 7b. Frame hooks (API 1.1)
 
@@ -587,9 +616,9 @@ Dunton.paths('22-external-link', 'd', {
 - `surface`: the slot the control is in (§ 5). Old names `where` and `primary` are refused.
 - Steps: `{ click: sel, button }`, `{ hover: sel }`, `{ key: 'Control+Comma' }`, `{ type: 'words' }`.
 - Selectors are `role=<role>[name="<accessible name>"]` or `text=<words>`. Class or id selectors are refused.
-- `frame: 'any'` replays in all four frames; otherwise only the named one. Both widths are replayed.
+- `layout: 'any'` replays in all four layouts; otherwise only the named one. Both widths are replayed.
 - `keys`: strings are key presses. `{ tabTo: sel }` presses Tab until the target has focus (8 stops at most).
-  Use an object per frame (`{ strip: [...], default: [...] }`) only when the frames truly differ.
+  Use an object per layout (`{ strip: [...], default: [...] }`) only when the layouts truly differ.
 - `reach.cjs` fails when:
   - a row you list in `settings` has no moment, a moment names a row you do not list, or a row's owner view has no
     moment at all (once that view is built);
@@ -638,7 +667,7 @@ a shared hook such as `OpusCommand.firstRow` uses to act only while its own lett
   Keys while it has focus: `[` `]` variant, `,` `.` state, `1`–`4` frame, `T` theme, `G` greyscale, `D` density, `W` width.
   Its numbers come from `ledger/latest.js`; the live meter runs the same `heft-core.js`. Product views never draw review controls.
 - **Frame looks.** Round-1 identity looks (02-E plate, 02-D livery) register with
-  `Dunton.frameLook({ id, variant, name, frames, decorate(win, info) })`. CSS goes under `.dn-window[data-frame-look="<id>"]`.
+  `Dunton.frameLook({ id, variant, name, layouts, decorate(win, info) })`. CSS goes under `.dn-window[data-frame-look="<id>"]`.
 - **Tours.** `tours/<slug>.js` registers `Dunton.tour({ id, title, persona, steps })`. A step is one of
   `{ go, state, variant, narration, seconds }`, `{ press }`, `{ click }` or `{ mustSee }` (a check, not a place to stay).
   Typical Heft is the seconds-weighted mean window Heft. Old `say`, `dwell`, `expect` are refused.
