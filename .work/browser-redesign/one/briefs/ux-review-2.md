@@ -16,9 +16,9 @@ person sees and feels, not what the code intends.
 
 ## How to look
 
-- `node .work/browser-redesign/one/review/shot.cjs <view>/<letter> --frame sidebar [--states a,b] [--width 1440|1024] --out <your scratch>`
+- `node .work/browser-redesign/one/review/shot.cjs <view>/<letter> --layout sidebar [--states a,b] [--width 1440|1024] --out <your scratch>`
   (`--list <view>` lists states). Look at 1440 and 1024.
-- `node .work/browser-redesign/one/review/drive.cjs <view>/<letter> <state> --frame sidebar --out <your scratch> "click:Label" "key:Meta+K" …`
+- `node .work/browser-redesign/one/review/drive.cjs <view>/<letter> <state> --layout sidebar --out <your scratch> "click:Label" "key:Meta+K" …`
   to walk a flow (header of `drive.cjs` explains the steps).
 - The picks are in `review/final/picks.txt` (`view.letter`). Review the picks only. Read a view's notes only when you
   need to know why something is the way it is.

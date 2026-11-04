@@ -14,7 +14,7 @@ what a state is for.
 ## Tools
 
 - `node .work/browser-redesign/one/review/shot.cjs --sheet <view>`: every variant of a view on one image, quiet and task.
-- `node …/shot.cjs <view>/<letter> [--states a,b] [--width 960] [--frame vtabs] [--grey] [--out <dir>]`: single shots,
+- `node …/shot.cjs <view>/<letter> [--states a,b] [--width 960] [--layout vtabs] [--grey] [--out <dir>]`: single shots,
   each with an `.aria.txt`. `--grey` adds the squint shot. Default states: the quiet and task states.
 - `node …/shot.cjs --list <view>`: variants and states.
 - `node …/drive.cjs --moments <view>/<letter>`: the settings moments, each with the person's sentence.

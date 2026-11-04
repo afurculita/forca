@@ -44,5 +44,6 @@
 19-provider-binding/a: checks=216 problems=0
 06-threads/d: checks=216 problems=0
 16-knowledge/d: checks=288 problems=0
-verify: 10848 checks, 0 problems
+settings/core: checks=24 problems=0
+verify: 10872 checks, 0 problems
 Every module has a current Heft row for all its checkpoints (46 variants).

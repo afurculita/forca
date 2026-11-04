@@ -24,7 +24,7 @@ up: `.work/browser-redesign/kit/`).
 
 As § 3 says for your package: `.work/browser-redesign/one/verify.cjs --variants … --no-heft --quick`,
 `scripts/ux/reach.cjs --variants …`, `scripts/ux/gone.cjs --variants …`, `scripts/ux/measure.cjs --variants … --states …`
-(no red), and `review/shot.cjs … --frame sidebar` at 1440 and 1024. Look at your shots. Drive the flows § 3 names.
+(no red), and `review/shot.cjs … --layout sidebar` at 1440 and 1024. Look at your shots. Drive the flows § 3 names.
 
 ## Report (at most 12 lines)
 

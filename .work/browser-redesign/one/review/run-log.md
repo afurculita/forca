@@ -394,3 +394,16 @@ Astra reviews the final combination after 2026-11-04 08:37.
 - Ledger status exits 1 on 7 blocked rows. All are runner-ups, none is a pick: 06/g, 19/g, 61/a, 62/a (Reach), 25/d (red), 52/d (red + Reach), 17/d (amber + Reach).
 - Worst pick window: 06/d 37.3 (thread in the Project rail, vtabs 960). Typical 14.2.
 - Every module has a current Heft row for all its checkpoints.
+
+## 2026-11-04 20:50 — full run after build 7 (46 picks, all four layouts)
+
+- reach 62/62 · gone 21696 checks, 0 problems · buttons 0 · measure `--looks --fresh` 0 · verify 10872 checks (picks +
+  settings.core, new anchor check), 0 problems. No blocked picks; status exits 1 on runner-ups and picks still needing
+  felt reviews.
+- Fixed during the gate: 03-home/d Project-menu keys (the button now sits before the address in strip / vtabs: two
+  Shift+Tabs, not `tabTo`); verify's anchor check crashed on settings.core (no view file); One row at 960 overflowed
+  20–42px (current tab min 260 → 200, the list fills the row when tabs are hidden) and then 1px (`fitTabs` no longer
+  allows 1px of overflow: the address sits over the current tab).
+- measure timed out twice on page loads with load average 25–40 (other agents); the page loads in ~290 ms alone.
+  `run.cjs fresh()` now retries a load timeout once.
+- Worst pick window 53/d 35.6 (submit, vtabs 960, heaviest). Typical 14.2. Every module has a current Heft row.
