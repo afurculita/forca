@@ -11,6 +11,22 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 
 ### 2026-11-04
 
+- **The Library has no resting icon in any layout.** The 11-04 Library
+  decision wins over the prototype's Sidebar floor icon (and the Vertical tabs
+  one build 7 added): it opens from the space-label menu or ⌘K, as a panel
+  beside the page. Prototype build 8; ADR-0025 amendment.
+- **All four layouts stay** (Tab strip, Vertical tabs, One row, Sidebar only)
+  and get the same review and fixes the Sidebar got. Onboarding asks the layout
+  that is the default for every space; a space or Profile can override it.
+  Prototype build 7 (`.work/browser-redesign/one/briefs/ux-build-7.md`).
+- **Onboarding keeps the Answers question and asks it last** (layout → bring
+  over → Answers), naming the Profile it applies to and how to change it later.
+  ADR-0034 § 12 stands. Prototype build 7.
+- **The Run colour is a person's setting** (Lavender, Sand, Sage, Slate;
+  Settings › Appearance, or right-click the Run bar). Prototype build 7.
+- **The one prototype gets today's decisions.** Handed to the prototype
+  session (workspace-0d) with a brief:
+  `.work/shape-presets/handoff-to-one-prototype.md`. Founder request.
 - **"Arrange this page" ships with the first Reading view release**, beside
   the article layout, not after the hand-built site layouts. Why: only the
   model arrangement makes Reading view universal; a built-in layout is just a
