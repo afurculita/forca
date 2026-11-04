@@ -2,6 +2,9 @@
 
 - **Status:** Proposed
 - **Date:** 2026-09-11
+- **Amended:** 2026-11-04 — Projects are a place, set up per space with kits;
+  the reveal rule replaces the Interface level. See
+  [Amendment 2026-11-04](#amendment-2026-11-04--places-space-setup-and-kits).
 
 ## Context
 
@@ -30,6 +33,10 @@ security, a Project is the work. "May this use AI?" is a security question.
 "How busy should the screen be?" is a work question.
 
 ## Decision
+
+> Items 1, 4, 11 and 12 are replaced, and item 6 is narrowed, by the
+> [2026-11-04 amendment](#amendment-2026-11-04--places-space-setup-and-kits).
+> They stay below as the original record.
 
 1. **Browser Shape has two independent parts.** The **Interface level**
    (Minimal or Standard) sets how much Dunton UI is on screen. The **AI
@@ -97,6 +104,127 @@ security, a Project is the work. "May this use AI?" is a security question.
     changes the shape later.
 13. **Run permission modes do not change.** Ask and Full access stay a per-Run
     choice. This ADR adds no Profile or Project default mode.
+
+## Amendment 2026-11-04 — places, space setup and kits
+
+Founder direction (2026-11-03/04): Dunton must feel stripped down, and a
+Profile for heavy research must still get everything it needs without filling
+the screen. Progressive discovery and enhancement is a golden rule
+([W-09](../soul/01-future-of-the-desktop-web.md),
+[DUNTON.md principle 14](../DUNTON.md)). Three reviewers answered blind; the
+records are in `.work/shape-presets/` (`synthesis.md`, `place-synthesis.md`,
+`remember-synthesis.md`, `debate-synthesis.md`).
+
+**Rejected: the 2026-11-03 draft.** It added a Profile-wide Projects master and
+two presets, *Just a browser* and *Browser and Projects*. A global Projects
+switch makes Projects a mode, which the 2026-10-31 ruling forbids ("Projects
+are a place, never a mode", `.work/browser-redesign/one/core/API.md` §5c). A
+Profile-wide preset also cannot give a bank space and a research space
+different setups.
+
+Why the Interface level goes: "Standard" meant "more on screen". That made a
+heavier screen sound normal, and it gave the person no way to keep one thing
+and drop another.
+
+The Answers and Agent Runs masters stay exactly as items 2, 3, 5, 6, 7, 9 and
+10 say. Item 2 calls Agent Runs "Acts", the old name.
+
+14. **Projects are a place, never a mode.** This replaces items 1 and 4.
+    There is no Interface level, no global Projects switch and no "Show
+    Projects". A space is a plain browser until it remembers. "Make this a
+    Project…" (on the space label and in ⌘K), or turning on Knowledge in
+    "Set up this space…", makes it a Project. One space has at most one
+    Project; one Project may span many spaces and Profiles
+    ([ADR-0012](ADR-0012-profile-bound-browser-contexts-and-routing.md)).
+    Profiles isolate; spaces organize.
+15. **"Set up this space…".** The space-label menu item (also in ⌘K) opens
+    the setup panel for that space. What a space has is set there, per space.
+    The items are never called "tools" on screen, because "tools" also names
+    what a model calls. AI stays a Profile limit: a space can only be stricter
+    (item 3, **AI in this space**). Skills, Connections and Runs are not setup
+    items; they appear where they are used
+    ([ADR-0035](ADR-0035-instructions-are-memory-and-project-parts.md)).
+16. **Kits.** A kit is a named starting set for a space. The built-in kits are
+    **Browse**, **Research**, **Build** and **Banking**. "Save as a kit…" saves
+    a space's setup as the person's own kit. A kit may carry template content,
+    such as note headings and starting tasks. It never carries saved pages or
+    notes. A kit may name suggested Skills. A kit never carries a Connection
+    and never turns Agent Runs on. **Banking** sets up a space in its own
+    Profile, because spaces in one Profile share cookies, passwords and
+    extensions. A kit sets only what the space keeps and its security
+    (founder, 2026-11-04): Browse keeps nothing; Research keeps Knowledge and
+    Files; Build adds Code Environments and Development Sessions; Banking adds
+    only-these-sites, lock when away and answers off. Reading view, Glance and
+    Splits are helpers set per site or Profile, never by a kit.
+17. **Following and copying.** A sub-space can follow its parent: each item
+    reads "Same as <parent>". Changing one item stops only that item
+    following. A new space can copy another space's setup once; after that the
+    two are independent. Following and copying never carry a Connection from
+    one Profile to another.
+18. **The setup panel.** First the person picks a kit by a small picture of
+    the window it gives, with three lines of "what you will see". Then the
+    panel shows **only what is on**, each with live status ("Knowledge: 14
+    pages, 6 notes"). **+ Add to this space** is a search with suggestions
+    from the work ("You wrote 2 to-dos → Tasks"). Security folds into one row.
+19. **Every space rests on the same frame.** This replaces item 11. At rest
+    there are tabs, the address bar, the space label (Profile, and the Project
+    when the space is one), and the identity and safety indicators item 11
+    lists. No other Dunton item is on the frame at rest, except learned pins
+    (item 20).
+20. **The reveal rule: context plus learned.** Kept from the 2026-11-03 draft
+    (founder decisions 3 and 4 of that day).
+    - *Context.* An item that is on appears when a fact the browser already
+      knows calls for it (DUNTON.md principle 4): the page kind (a Lens
+      pattern, a loopback development origin), a selection, the Project state,
+      or running work. It appears only in a slot that already exists: site
+      button, selection menu, the space label, palette, band, or footer. It
+      never adds a toolbar button. It appears at a stable moment (navigation
+      done, selection made, menu opened, Project entered). It offers an action;
+      it never performs it or takes focus.
+    - *Learned.* Two fixed toolbar slots right of the address bar. Empty slots
+      draw nothing. An item earns a slot when the person used it deliberately
+      (click, palette pick, shortcut) on five separate days in the last
+      fourteen. Counts are local, per Profile, one per item per day, and store
+      no URL, title, query or Project name; private, Guest and locked-Profile
+      use does not count. A new pin or swap applies only when the next window
+      opens; an open window never changes. A pin carries a small "pinned by
+      use" mark, and its menu says why ("used on 6 of the last 14 days") with
+      Unpin, Pin for good, and Forget learned choices. An unpinned item does
+      not come back on its own. Dunton never unpins on its own. A pin is a
+      second route; the item's normal place does not move. Learning has its
+      own Profile switch; turning it off deletes the counts.
+    - *Discovery floor.* The palette lists every item that is on, one sentence
+      each. No "try this", badge, toast, or panel, for any item, on or off.
+21. **One exception to "off means gone".** This narrows item 6. When the
+    person follows their own route to something that is off (a palette search,
+    a deep link, a Thread link), a card may say what turns it on and open that
+    place. Dunton never surfaces this card unasked.
+22. **First run and migration.** This replaces item 12. First run asks no
+    Project question. Until the person chooses, every space is plain and every
+    AI switch is off. The separate **Answers** choice stays: offered beside
+    the working browser and when a Profile is created, never blocking
+    browsing, never repeating. No first-run choice turns Agent Runs on.
+    Existing spaces in a Project stay Projects with what they have on. Other
+    spaces stay plain. Every AI switch value is kept.
+
+**Consequences of the amendment.**
+
+- There is no Profile-wide shape to test. The test grid becomes kits × the
+  Answers choice, plus a remembering and a plain space.
+- Reach gains moments: "set up this space", "save as a kit", "make this a
+  Project", "turn on Lens reading here", "unpin something".
+- Spaces in one Profile still share browser state. A kit cannot wall off a
+  bank; only a separate Profile can.
+- Follow-on docs: the [Browser Shape charter](../features/browser-shape/README.md)
+  and [sitemap 08](../sitemap/browser/08-browser-shape.md) change with this
+  amendment. Sitemap pages 00 (first run) and 12 (Create Profile),
+  `docs/product/16-heft-and-reach.md`, DUNTON.md principle 14 and soul W-09
+  still name the rejected presets and must change.
+
+**Revisit when** things that are on are not found in Cold find tests; people
+look for a Profile-wide "simple" switch and miss "Set up this space…"; more
+than a third of learned pins are unpinned within a week; or people misjudge
+from the setup panel whether a space uses AI.
 
 ## Consequences
 

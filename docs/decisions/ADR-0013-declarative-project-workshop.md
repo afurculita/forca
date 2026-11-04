@@ -65,6 +65,26 @@ automation, connection, credential, browser, or file capability.
 - A normative generic Workshop package format requires a future DPPS version,
   schemas, migrations, and importer rules.
 
+## Amendment 2026-11-04: "Make" inside the Project
+
+Founder decision. Accepted text above is unchanged.
+
+- Making happens inside the Project, as a focused making view opened on
+  request. It never appears on the resting screen. After a useful Run, Dunton
+  may offer "Make a tracker".
+- A Craft holds and shows. Runs do the work. Page data reaches a Craft only
+  through a Run, with that Run's Connections and the sensitive-site guards of
+  [ADR-0036](ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md).
+- Make starts with Crafts. A design canvas, slides and documents are not in
+  the first version, but Make may grow to hold them later, like Claude's
+  Design. When it does, a Run makes each one and the result is an Artifact you
+  review. Claude's "Design in codebase" maps to Code Environments, Coding Runs
+  and Development Sessions.
+- On screen the verb is **Make**. The noun **Craft** appears only where a noun
+  is needed (the Library "Made" filter, the review card).
+- Timing is unchanged: this amendment decides where making lives, not when.
+  Crafts stay late in the roadmap, and the Make view ships with them.
+
 ## Related
 
 - [ADR-0003](ADR-0003-dunton-owns-canonical-project.md)

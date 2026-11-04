@@ -88,6 +88,41 @@ catalog, revision, rollback, capability, and Profile-adapter controls.
   local disable path.
 - Community-created adapters remain deferred even if there is early demand.
 
+## Amendment 2026-11-04: Reading view for any page, set at three levels
+
+Founder decision. Accepted text above is unchanged except where this says so.
+
+- On screen the feature is **Reading view**. "Site Lens" stays the internal
+  term.
+- **Settings at three levels.** The Profile sets the default; a space may
+  override it; a site may override both. The most specific setting wins, and
+  the settings panel always says which level is in force. Choices: offer it,
+  always, never (plus "follow" at the site and space levels). Look settings
+  (text size, theme, width) follow the same three levels. All of them stay
+  host-local, never portable Project state.
+- **Universal.** A first-party layout for each kind of page: article,
+  discussion (the post and the article it links to on top, then the threads),
+  product (price, key facts, what buyers say; sponsored rows hidden and
+  listed), and more as they are proven. The person can switch layout from the
+  Reading view bar.
+- **When no layout fits, a model arranges the page.** Only on request ("Arrange
+  this page"). The model returns a map of the page's parts, not new prose:
+  Dunton shows the page's own words in a first-party layout, every item keeps
+  a source anchor, and anything left out is listed. It runs as a normal Run
+  under a Run Grant: the model on this Mac by default, only that model in
+  Banking, never on sensitive routes. The offer states who does it, what it
+  reads, and what is kept.
+- **An arrangement may be kept for a site** by an explicit choice ("Use it next
+  time"). It is saved on this Mac as data (a non-executable map), so later
+  visits send nothing to a model. This narrows the earlier boundary "no
+  persistent site adaptation": persistence now needs that explicit choice.
+- **"Arrange this page" ships in the first Reading view release** (founder,
+  2026-11-04), with the plain article layout. A built-in layout and a model
+  arrangement are the same thing underneath: a map of the page's parts. Hand-
+  built layouts follow where the model's maps are weak or a site is visited
+  often. This needs the model on this Mac and Run Grants first.
+- Canvas rows 14–15; [LOG](LOG.md).
+
 ## Related
 
 - [ADR-0004](ADR-0004-profile-project-view-run.md)

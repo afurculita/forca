@@ -80,6 +80,26 @@ not be presented as the product vocabulary.
   schemas, migrations, importer rules, and validation support.
 - Cross-Project aggregate behavior remains deliberately deferred.
 
+## Amendment 2026-11-04: Forgehouse stays off screen
+
+Founder decision. Accepted text above is unchanged.
+
+- Forgehouse is not an on-screen word for now. People see the verb **Make**,
+  inside the Project, in a focused making view opened on request. "Make a
+  helper" and "Make a tracker" are offered after a useful Run, never on the
+  resting screen.
+- A Craft holds and shows. Runs do the work. Page data reaches a Craft only
+  through a Run, with its Connections and the sensitive-site guards of
+  [ADR-0036](ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md).
+- The noun **Craft** appears only where a noun is needed (the Library "Made"
+  filter, the review card).
+- No design canvas in the first version of Make; it may come later. See the
+  amendment in
+  [ADR-0013](ADR-0013-declarative-project-workshop.md).
+- Timing is unchanged: "Add to Projects" and the Profile adapter grant
+  remain the long-horizon model. They are late in the roadmap and need no
+  Forgehouse screen today.
+
 ## Related
 
 - [ADR-0003](ADR-0003-dunton-owns-canonical-project.md)

@@ -1,5 +1,7 @@
 # Architecture decision records
 
+Every founder decision and lesson, including ones too small for an ADR, is indexed in [LOG.md](LOG.md).
+
 | ADR | Decision | Status |
 | --- | --- | --- |
 | [0001](ADR-0001-use-chromium.md) | Use Chromium as the browser base | Accepted |
@@ -17,7 +19,7 @@
 | [0013](ADR-0013-declarative-project-workshop.md) | Keep Workshop capabilities declarative and Project-local | Accepted |
 | [0014](ADR-0014-forgehouse-crafts-and-profile-installs.md) | Make Forgehouse Crafts reusable with direct Project use and conditional Profile grants | Accepted |
 | [0015](ADR-0015-explicit-project-composition.md) | Compose Projects through explicit Shares, Outposts, and Change Sets | Accepted, later-stage |
-| [0016](ADR-0016-site-lenses.md) | Make Site Lenses explicit, source-anchored, host-local presentation adapters | Accepted, later-stage |
+| [0016](ADR-0016-site-lenses.md) | Make Site Lenses explicit, source-anchored, host-local presentation adapters | Accepted, later-stage; amended 2026-11-04 (Reading view) |
 | [0017](ADR-0017-provider-conversation-resources-and-tab-views.md) | Make provider conversations first-class Project Resources and tab-capable Views | Accepted, later-stage |
 | [0018](ADR-0018-project-knowledge-and-reviewable-automation.md) | Make Project Knowledge a curated, indexed surface with reviewable automation | Accepted, later-stage |
 | [0019](ADR-0019-scoped-knowledge-domains-and-publication.md) | Use scoped Knowledge Domains and reviewable publication | Accepted, later-stage |
@@ -36,7 +38,9 @@
 | [0031](ADR-0031-dunton-protocol-architecture.md) | Dunton Protocol is the product contract; divided authority and staged port freezes | Accepted in part (Decision A); Decision B deferred |
 | [0032](ADR-0032-build-free-protocol-and-compiled-shared-ui.md) | The protocol stays build-free; the shared UI gains a compiler, not a bundler | Accepted, staged |
 | [0033](ADR-0033-run-permission-modes.md) | Run permission modes: Ask by default, Full access as an explicit per-Run Grant preset above a fixed safety floor | Accepted |
-| [0034](ADR-0034-browser-shape.md) | Browser Shape: Interface level plus per-feature AI switches; Profile sets the AI limit, a Project can only be stricter; the Runtime fails closed | Proposed |
+| [0034](ADR-0034-browser-shape.md) | Browser Shape: AI Feature Switches; Profile sets the AI limit, a Project can only be stricter; the Runtime fails closed. Amended 2026-11-04: places, space setup and kits (the Interface level is gone) | Proposed |
+| [0035](ADR-0035-instructions-are-memory-and-project-parts.md) | Instructions are Memory; a Project's parts are Knowledge, Skills, Connections, Runs | Accepted |
+| [0036](ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md) | Signed-in sites as Connections, sensitive-site guards, and how Skills are made | Accepted |
 
 ## Reading order
 
@@ -51,7 +55,9 @@ that holds them together.
 
 ## Open decisions
 
-None. Every record in this index is accepted.
+- [ADR-0034](ADR-0034-browser-shape.md) — Browser Shape: AI Feature Switches,
+  amended 2026-11-04 (places, space setup and kits). **Proposed.** Every other
+  record in this index is accepted.
 
 ADR-0015 and ADR-0024-note were the last two proposed records; both were
 dispositioned on 2026-08-20 — ADR-0015 because six accepted ADRs and the

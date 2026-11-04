@@ -203,6 +203,54 @@ above, and it adds no DPPS schema, Runtime API, or sitemap-catalog entry; it is
 page-anatomy-adjacent detail the boards settled while page 62 stayed
 pre-charter.
 
+### Amendment 2026-11-04: Library finds everything you kept, in one panel beside the work
+
+Founder decisions after round 6 and its debate
+(`.work/shape-presets/everything-synthesis.md`). They add to the decisions
+above; they do not rewrite them.
+
+- **One place for everything you kept.** The Profile Library grows. On screen
+  it is **Library**. It is the one place to find what you chose to keep, make
+  or add, in one Profile, across all its spaces: bookmarks, kept pages, notes,
+  accepted Decisions, attached files, saved Threads and adopted Run outputs.
+  Skills and Workshop/Craft items sit behind a filter. Accepted Instructions
+  show in search; editing one opens that Project's Knowledge
+  ([ADR-0035](ADR-0035-instructions-are-memory-and-project-parts.md)). Library
+  is a view over records that already exist, not a new object.
+- **What stays out.** Browsing history, open tabs, Working Sets, raw Run logs,
+  pending proposals, expired Glances, and downloads you never kept or
+  attached. History and the Glance archive keep their own pages.
+- **The boundary holds.** Library never shows another Profile's items, counts
+  or thumbnails. It is never model context on its own. Listing a bookmark
+  beside a Project capture gives that Project no access to it; the rule above
+  that no Project switch, agent, re-entry surface or default model context may
+  enumerate the Profile Library still binds. Items from a Banking space never
+  appear in shared previews or suggestions.
+- **One panel beside the work.** Library opens from the space-label menu or
+  ⌘K. It has no icon at rest; a quiet link appears after the first keep. An
+  **Expand** action widens the same panel in place and keeps the query,
+  filters, selection and scroll. There is no Library tab and no separate
+  manage view. Results are grouped by scope first: this space, other spaces,
+  your bookmarks. A full page is a fallback only if testing shows it finds
+  things better.
+- **Downloads.** The Downloads page stays
+  ([sitemap 61](../sitemap/browser/61-project-aware-downloads.md)). A download
+  joins Library only when you keep it or attach it. A **Search Downloads**
+  line is always shown beside Library results and carries the query over.
+- **Four places, one sentence each.** Home resumes work. Knowledge understands
+  one Project. Library finds a thing when you forgot its home. History shows
+  where you went.
+- **Why "beside the work" still holds.** The 2026-08-20 amendment retired the
+  full-page Library because a page puts "a sheet of reading in front of a
+  person". That reason is stronger now. Library exists to find a thing and go
+  back to the page you were on. Expand gives room to compare without leaving
+  that page, so the trip back stays one step.
+- **Proposed test.** 500 mixed items, at 960 and 1440 px wide. Find
+  yesterday's PDF, compare similar files, and return to the page you were
+  working on. The falsifier under Consequences still stands.
+
+This adds no DPPS schema and no Runtime API. Page 62 stays pre-charter.
+
 ## Consequences
 
 - This is an accepted later-stage model. It adds no DPPS schema, Runtime API,

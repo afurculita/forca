@@ -2,6 +2,10 @@
 
 - **Date:** 2026-08-16
 - **Status:** Accepted, later-stage
+- **Superseded in part:** 2026-11-04 by
+  [ADR-0035](ADR-0035-instructions-are-memory-and-project-parts.md) — `DUNTON.md`
+  is no longer hand-edited guidance. See the note under "Preserve one authority
+  per field, not two competing stores".
 
 ## Context
 
@@ -76,6 +80,16 @@ requiring Obsidian or making its configuration canonical.
 silently grant capabilities, widen egress, activate an automation, select a
 Connection, or alter a Binding; those facts remain separately typed and
 reviewed Runtime state.
+
+> **Superseded in part by ADR-0035 (2026-11-04).** `DUNTON.md` is now
+> rendered from the Project's accepted Instruction Memories. It is not the
+> store and not hand-edited guidance. An edit to it made outside Dunton
+> arrives as proposed Instruction changes. Each one does nothing until the
+> person picks Adopt. The rule above still holds: the file can never grant
+> capabilities, widen egress, activate an automation, select a Connection,
+> or alter a Binding
+> ([ADR-0035](ADR-0035-instructions-are-memory-and-project-parts.md) items 8
+> and 10).
 
 ### Reconcile external filesystem changes rather than silently trusting them
 
