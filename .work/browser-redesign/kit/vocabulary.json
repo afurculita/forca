@@ -41,17 +41,10 @@
         "ai.project",
         "ai.space"
       ],
-      "why": "the AI on/off switches: \"AI in Dunton\" (off everywhere, R-ux6-S2-2), the masters (Answers, Acts), the per-Project row \"AI in this Project\" and the per-space row \"AI in this space\""
-    },
-    {
-      "word": "AI",
-      "shapes": [
-        "projects-and-ai"
-      ],
-      "why": "the shape name \"Projects and AI\" (ADR-0034 §12), on an element tagged data-shape=\"projects-and-ai\" inside the core-issued first-run Shape question (ctx.aiTurnOnPlace('shape-question'))"
+      "why": "the AI on/off switches: \"AI in Dunton\" (off everywhere, R-ux6-S2-2), the masters (Answers, Agent Runs), the per-Project row \"AI in this Project\" and the per-space row \"AI in this space\""
     }
   ],
-  "exceptionsNote": "Founder decision 2026-10-28 (core/REQUESTS.md R-1). A banned word is allowed only where an exception names it: in a setting row's own controls, label, palette line and need phrases (by setting id), or inside an element tagged data-shape=\"<id>\". Everywhere else it stays banned; features say what they do (Answers, Acts). Never add a global unban.",
+  "exceptionsNote": "Founder decision 2026-10-28 (core/REQUESTS.md R-1). A banned word is allowed only where an exception names it: in a setting row's own controls, label, palette line and need phrases (by setting id). Everywhere else it stays banned; features say what they do (Answers, Agent Runs). Never add a global unban.",
   "terms": {
     "lease": "Never in the interface. A Run's time-boxed use of your tabs is access: \"Run r-412 has access to 2 of your tabs until 15:35\". Its button is End access. In Settings, history and receipts: Browser access.",
     "Revoke": "End access (it says what stops).",

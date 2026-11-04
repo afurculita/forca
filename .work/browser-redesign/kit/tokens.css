@@ -385,4 +385,14 @@
   --dn-surface-w: 560px; /* palettes, the switcher and sheets centred over the page */
   --dn-run-ground: var(--dn-zone-status-ground); /* the one Run tint: the banner inside the card */
   --dn-run-ink: var(--dn-zone-status-ink);
+  --dn-run-slate-ground: hsl(215 16% 91%); /* Slate, the fourth Run colour: a grey with a trace of blue */
+  --dn-run-slate-ink: hsl(215 24% 33%);
 }
+.dark,
+[data-theme='dark'] { --dn-run-slate-ground: hsl(215 12% 15%); --dn-run-slate-ink: hsl(214 28% 76%); }
+[data-theme='paper'] { --dn-run-slate-ground: hsl(213 14% 86%); --dn-run-slate-ink: hsl(215 26% 30%); }
+/* Run colour (setting run.colour): the window's data-run-tint remaps the one Run tint; Lavender is the default above.
+   Every Run mark (bar, hatch, dashed border) reads --dn-run-ground / --dn-run-ink, so they all follow. */
+[data-run-tint='sand'] { --dn-run-ground: var(--dn-zone-review-ground); --dn-run-ink: var(--dn-zone-review-ink); }
+[data-run-tint='sage'] { --dn-run-ground: var(--dn-zone-tray-ground); --dn-run-ink: var(--dn-zone-tray-ink); }
+[data-run-tint='slate'] { --dn-run-ground: var(--dn-run-slate-ground); --dn-run-ink: var(--dn-run-slate-ink); }
