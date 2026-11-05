@@ -10,6 +10,30 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 ## Decisions
 
 ### 2026-11-05
+- **⌘T keeps the name "New Tab" in every mode (founder, after Fable and
+  Astra both advised it).** The name never changes with the setting; menus,
+  the shortcuts list and help all say "New Tab". The friendliness lives in the
+  setting's wording ("When I open a new tab: …", written as what you see) and
+  in the tab's own title (a draft tab is "New question"). "New View" was
+  rejected: it reads like the View menu. Answers:
+  `.work/ask-composer/ideas/naming-{fable,astra}.md`.
+- **Where you type: the founder's first picks** (page:
+  https://claude.ai/artifact/GXBMRkN6w8wZhrrd8mRGx3). Shape: show "7 + 8
+  together" (the sentence with slots on top; a Skill turns the text into its
+  sentence with blanks). What ⌘T opens is the person's setting: a real New
+  Tab, a palette with no tab yet, or a draft tab; Dunton **asks the first
+  time** a new page is opened, then never again (Settings keeps it). N3 ("one
+  centre for ⌘T/⌘L/⌘K") must be argued for; the main session's proposal is to
+  drop it as a mode and keep its rule in every mode (⌘L opens the same box on
+  this tab; commands show as rows when the words match). **Enter sends**; "⇧Enter
+  for a new line" is taught quietly the first three times text reaches a second
+  line. Whether "New Tab" keeps its name is being brainstormed.
+- **Where you type: no layout shifts (founder).** The Ask composer (long
+  text, `/` Skills, `@` attachments, model and mode) never moves, pushes or
+  resizes anything behind it; it floats above as a layer, in every layout and
+  on New Tab. Variants are compared on
+  `.work/ask-composer/compare/` (brief: `.work/ask-composer/BRIEF.md`); the
+  builder's own variant 6 was dropped.
 - **Moving between spaces (founder, after trying the page).** Page:
   https://claude.ai/artifact/G8jJ5RAxqFDokTTuYuqJTT. All spaces shows **cards
   with pictures** (locked Banking never shows one). Three things are the
