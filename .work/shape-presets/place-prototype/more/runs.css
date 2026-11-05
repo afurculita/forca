@@ -1,0 +1,61 @@
+/* Runs: the Run bar, the start card, the guards, Run colour (more/runs.js).
+ * --run-ink and --run-ground are set on #win from the person's Run colour (Settings › Appearance). */
+#win{--run-ink:#5A36C9;--run-ground:#EDE7FE}
+.runbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:8px 14px;background:var(--run-ground);color:var(--run-ink);border-bottom:2px solid var(--run-ink);font-size:13px;line-height:1.35}
+.runbar b{font-weight:600}
+.runbar .rico{display:inline-grid;place-items:center}
+.runbar .grow{flex:1}
+.runbar .btn{border-color:var(--run-ink);background:var(--pop);color:var(--run-ink)}
+.runbar .btn.primary{background:var(--run-ink);color:var(--run-ground)}
+.runbar .btn.ghost{background:none}
+.runbar .ib{color:var(--run-ink)}
+.runbar.done,.runbar.ended,.runbar.stopped{border-bottom-width:1px}
+.fachip{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--run-ink);font-size:11.5px;font-weight:600}
+.pane .runbar{top:32px}
+/* Full access: a coloured edge round the window while such a Run works (ADR-0034 item 11). */
+#win.fullaccess::after{content:'';position:absolute;inset:0;border:3px solid var(--run-ink);border-radius:12px;pointer-events:none;z-index:40}
+/* The tabs a Run is using: a Run-coloured edge and a mark. */
+.tab.runtab{box-shadow:inset 0 2px 0 var(--run-ink)}
+.vtab.runtab,.otab.runtab{box-shadow:inset 3px 0 0 var(--run-ink)}
+.runmark{display:inline-grid;place-items:center;flex:none;color:var(--run-ink);margin-left:auto}
+.runmark svg{width:11px;height:11px}
+.hc-run{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:9px 10px;border-radius:9px;background:var(--run-ground);color:var(--run-ink);font-size:12.5px;line-height:1.35}
+.hc-run svg{flex:none;margin-top:1px}
+.hc-run b{display:block;font-weight:600}
+.hc-runacts{display:flex;gap:8px;padding:10px 0 7px}
+.btn.run{background:var(--run-ink);color:var(--run-ground);border-color:var(--run-ink)}
+.state.fa{background:var(--run-ground);color:var(--run-ink);border:1px solid var(--run-ink)}
+.state.run{background:var(--run-ground);color:var(--run-ink)}
+.prog i{background:var(--run-ink)}
+.runcard .needs,.card .needs{margin-top:6px;font-size:13px;color:var(--review-ink);background:var(--review-ground);padding:6px 9px;border-radius:8px}
+/* The start card and receipts */
+.rcpt.big{grid-template-columns:72px 1fr;font-size:13.5px;margin:0 0 12px}
+.rcpt b,.rcpt .v{color:var(--fg);font-weight:400}
+.runstart .radios{margin-top:4px}
+.palcard{margin:10px 12px 0;padding:10px 12px;border-radius:10px;background:var(--review-ground);color:var(--review-ink);display:flex;align-items:center;gap:10px;font-size:13px}
+.palcard p{flex:1}
+.palcard.runoff{margin:12px 0 0}
+/* R7: the exact rows */
+.rowsx{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:8px}
+.rowsx th{text-align:left;font-weight:500;color:var(--subtle);font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)}
+.rowsx td{padding:6px;border-bottom:1px solid var(--line)}
+.rowsx .amt{font-family:'IBM Plex Mono',monospace;font-size:12.5px;white-space:nowrap}
+.rowsx .ib{width:26px;height:26px}
+/* The sign-in tab a Run needs */
+.runsi{display:flex;justify-content:center;align-items:flex-start;padding:48px 16px}
+.sicard{width:360px;max-width:100%;padding:22px;border:1px solid var(--line2);border-radius:12px;background:var(--pop);display:flex;flex-direction:column;gap:10px}
+.sicard b{font-size:18px}
+.rcdot{width:14px;height:14px;border-radius:50%;border:2px solid;flex:none}
+@media (max-width: 720px){
+  .runbar{padding:8px 10px}
+  .runbar>span:not(.grow):not(.rico):not(.fachip){flex:1 1 100%;order:2}
+  .runbar .btn{order:3}
+}
+/* Item 13: what it reads opens before Start; what Full access still asks about. */
+.rdlink{text-align:left;color:var(--fg);font-weight:400;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.rdlist{margin:6px 0 0 18px;padding:0;font-size:12.5px;color:var(--muted)}
+.stillasks{margin-top:4px}
+.rowscount{margin:-8px 0 10px}
+.runbar .btn.ghost{border-color:transparent}
+.runstart .radio{white-space:nowrap}
+.runstart .radio small{white-space:normal;flex:1;margin-left:14px}

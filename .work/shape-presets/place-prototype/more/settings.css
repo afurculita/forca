@@ -1,0 +1,58 @@
+/* Settings and learned pins (more/settings.js). Uses the tokens on :root. */
+.setp{display:flex;min-height:100%;background:var(--bg)}
+.setnav{width:196px;flex:none;padding:24px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;background:var(--raised)}
+.setnav button{border:none;background:none;text-align:left;padding:7px 10px;border-radius:8px;font-size:13.5px;color:var(--muted)}
+.setnav button:hover{background:var(--wash)}
+.setnav button.on{background:var(--card);color:var(--fg);font-weight:600;box-shadow:inset 0 0 0 1px var(--line2)}
+.setpf{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--subtle);padding:0 10px 8px}
+.setmain{flex:1;min-width:0;padding:28px 40px 60px;max-width:780px}
+.setmain h1{font-family:'Bricolage Grotesque',sans-serif;font-size:28px;font-weight:650;margin-bottom:2px}
+.setmain .lead{color:var(--muted);margin-bottom:18px}
+.setgrp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px 10px;margin-bottom:14px}
+.setgrp h2{font-size:14px;font-weight:600;padding:10px 0 4px}
+.setgrp h2 small{font-weight:400;color:var(--subtle);font-size:12px}
+.setrow{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.setgrp h2+.setrow,.setsub>.setrow:first-child{border-top:none}
+.setrow .two{display:flex;flex-direction:column;min-width:0;flex:1 1 200px}
+.setrow .two b{font-weight:500;font-size:14px;overflow-wrap:anywhere}
+.setrow .two small{font-size:12.5px;color:var(--subtle)}
+.setrow .offrm{color:var(--muted)}
+.setrow.dis{opacity:.55}
+.setrow.dis .sw{cursor:default}
+.setrow.wrap{flex-wrap:wrap}
+.setrow .sw{margin-left:0}
+.setfold{display:flex;align-items:center;gap:8px;width:100%;border:none;border-top:1px solid var(--line);background:none;padding:10px 0;text-align:left;font-size:13.5px;color:var(--primary);font-weight:500}
+.setfold .meta{margin-left:auto;font-weight:400}
+.setsub{padding-left:14px;border-left:2px solid var(--line2);margin:0 0 6px}
+.setsel{height:30px;border:1px solid var(--line2);border-radius:8px;background:var(--pop);padding:0 8px;font:inherit;font-size:13px;color:var(--fg);max-width:220px;min-width:0}
+.setkey{display:flex;gap:8px;padding:8px 0}
+.setkey input{flex:1;min-width:0;height:30px;border:1px solid var(--line2);border-radius:8px;background:var(--pop);padding:0 10px;font-size:13px;outline:none}
+.setkey input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.setgrp .radios{padding:6px 0}
+.looks{display:flex;gap:6px;flex-wrap:wrap}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0}
+.swatch{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 8px;border:1px solid var(--line2);border-radius:999px;background:var(--pop);font-size:13px}
+.swatch i{width:16px;height:16px;border-radius:50%;border:2px solid}
+.swatch.on{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.runprev{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;border-left:4px solid;font-size:13px}
+.runprev .rpend{margin-left:auto;font-weight:600;text-decoration:underline}
+.laysc{padding:2px 10px 6px}
+/* A pin right of the address bar */
+.pin{position:relative;flex:none}
+.pin.byuse{box-shadow:inset 0 0 0 1px var(--line2)}
+.pin.open{background:var(--wash)}
+.pinmark{position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-radius:50%;border:1.5px dashed var(--subtle);background:var(--bg)}
+.pinwhy{font-size:13px;color:var(--muted);padding:0 10px 6px}
+.col.sb .pin{align-self:flex-start;margin:0 0 6px 4px}
+@media (max-width:720px){
+  .setp{flex-direction:column}
+  .setnav{width:auto;flex-direction:row;flex-wrap:wrap;overflow-x:auto;padding:8px;border-right:none;border-bottom:1px solid var(--line)}
+  .setnav button{white-space:nowrap;flex:none}
+  .setpf{display:none}
+  .setmain{padding:18px 14px 40px}
+  .setrow{flex-wrap:wrap}
+}
+/* Build U, 11-05: the Profile said once in the nav; the Run colour preview uses the Run tokens (item 15). */
+.setpfl{font-size:12px;color:var(--subtle);padding:0 10px 10px;margin-top:-6px}
+.runprev{background:var(--run-ground,var(--status-ground));color:var(--run-ink,var(--status-ink));border-color:var(--run-ink,var(--status-ink))}
+@media (max-width:720px){.setpfl{display:none}}
