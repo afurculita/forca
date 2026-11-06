@@ -10,6 +10,32 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 ## Decisions
 
 ### 2026-11-06
+- **The feel is being redone (founder: "too AI generated… more Liquid Glass…
+  keep it simple… be impressive… give me more variants").** Two studies
+  (`.work/feel/fable/answer.md`, `astra/answer.md`) agree: glass only on
+  floating controls, paper for content, never glass on glass, one focus ring
+  instead of pink halos, one shadow per floating thing, magenta only on Send
+  and the active space, the brand's ink/wash/paper/boats/lamp as the effect
+  language, no effects on typing, reading, errors, consent or Banking.
+  Variants are being built on two pages (Looks, Moments) and judged by other
+  agents before the founder picks.
+
+- **All nine window styles go into the prototype as a choice.** The founder
+  read the Looks page (`.work/feel/look/`) and said "add them all to the one
+  prototype for the user to choose between them". Settings › Appearance gets
+  "Window style" ("Look" is already the Reading view text row). Default is 7
+  Harbour glass, which all three judges picked; look 0 is called "Classic".
+  The name "Window style" still needs the founder's yes.
+- **Chat answers stay sans in every style.** Serif is only for page titles
+  and the one suggested line. Astra's serif answers were declined.
+- **End of the line: drop the buoy; the rope idea needs to read at a
+  glance.** Founder likes that the page moves and the taut rope, but C was
+  "not that easy to understand". The next round has new rope variants, and
+  tide variants A and B with the same 8px page move.
+- **New Tab: the lamp must stay pleasant on the 50th use; the brushstroke
+  must look like real paint.** The next round shows each lamp variant as the
+  1st, 10th and 50th time it plays, and the brush variants try bristle, dry
+  brush, pooling and paper grain.
 
 - **New Tab and Chat documented.** ADR-0037 records the one-line box, the three New Tab modes asked once, the same box for ⌘L and ⌘K, Enter sends, "Chat" everywhere and Chat about this page; sitemap pages 03 and 07 list every state and its words.
 

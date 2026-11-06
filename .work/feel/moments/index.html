@@ -61,6 +61,9 @@ section.grp>p.lead{color:var(--muted);margin:6px 0 20px;max-width:760px}
 .ctrl button.replay{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .ctrl button[aria-pressed=true]{background:var(--well);border-color:var(--fg)}
 .ctrl .hint{font-size:12px;color:var(--muted)}
+.ctrl.rep{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.ctrl .seg button{border:0;border-radius:0;padding:3px 9px;color:var(--muted)}
+.ctrl .seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 .says{margin:8px 0 0;font-size:14px}
 .rmline{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
 .never{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px 28px;padding:0;list-style:none}
@@ -225,6 +228,23 @@ section.grp>p.lead{color:var(--muted);margin:6px 0 20px;max-width:760px}
       <feGaussianBlur in="d" stdDeviation=".35"/>
     </filter>
     <filter id="fsoft" filterUnits="userSpaceOnUse" x="-80" y="-80" width="660" height="470"><feGaussianBlur stdDeviation="4"/></filter>
+    <!-- Round 3 brush: the stroke wobbles like washS, then fine paper tooth lets the paper show through the pigment. -->
+    <filter id="fgrain" filterUnits="userSpaceOnUse" x="-80" y="-80" width="660" height="470" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="6" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".4" result="s"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="3" seed="4" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.62" result="gA"/>
+      <feComposite in="s" in2="gA" operator="in"/>
+    </filter>
+    <!-- Round 3 dry brush: long streaks along the stroke where the hairs run out of paint. -->
+    <filter id="fdry" filterUnits="userSpaceOnUse" x="-80" y="-80" width="660" height="470" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.55" numOctaves="2" seed="12" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.1" result="gA"/>
+      <feComposite in="d" in2="gA" operator="in"/>
+    </filter>
   </defs>
 </svg>
 
@@ -255,7 +275,7 @@ section.grp>p.lead{color:var(--muted);margin:6px 0 20px;max-width:760px}
 
   <section class="grp" id="newtab">
     <h2>Opening New Tab</h2>
-    <p class="lead">The box appears at its place and takes your typing at once; the effect plays around it and never holds a key back. Click New Tab in a window, or press Replay: each replay types a few letters during the effect to prove it.</p>
+    <p class="lead">The box appears at its place and takes your typing at once; the effect plays around it and never holds a key back. Click New Tab in a window, or press Replay: each replay types a few letters during the effect to prove it. Most of the newer variants can be played as the 1st, 10th or 50th time, to show how they behave on repeat.</p>
     <div class="grid" data-group="nt"></div>
   </section>
 
@@ -477,7 +497,7 @@ function chromeNote(ctx, inner, at){
 const EDGE_NOTE = '<b>Last space in Personal</b> · <button class="lnk">All spaces</button>';
 
 /* ---------- End of the line ---------- */
-edgeV({id:'edge-a', name:'Tide against the quay', by:'Fable',
+edgeV({id:'edge-a', key:'A', name:'Tide against the quay', by:'Fable',
   says:'Water piles against an inked quay wall as you pull, two small ripples run back, and a note by the space line says it plainly.',
   rmSays:'No rubber band. A still ink line at the edge for 0.6s, and the note.',
   relDur:800, rmDur:800,
@@ -498,7 +518,36 @@ edgeV({id:'edge-a', name:'Tide against the quay', by:'Fable',
     st.note.style.opacity = seg(t, 380, 500); },
   rm(ctx, t, st){ op(st.rm, t < 600 ? .9 : 0); st.note.style.opacity = 1; }});
 
-edgeV({id:'edge-b', name:'A narrow tide, and one true sentence', by:'Astra',
+/* ---------- round 3: the page itself gives up to 8px, like the macOS rubber band ---------- */
+const give = pp => Math.min(8, pp * .2);                                         /* how far the page moves under a pull */
+const giveBack = (t, s0) => Math.max(-1.5, s0 * (1 - E.needle(seg(t, 0, 360)))); /* release: home in 0.36s, one small overshoot */
+function pageAt(ctx, sh){ ctx.r.page.style.transform = Math.abs(sh) > .01 ? `translateX(${f1(-sh)}px)` : ''; }
+function gapWater(ctx, st, op0){ /* water clipped to the page plus the gap the page leaves at the window's edge */
+  const P = st.P; return S('path', {fill:ctx.p.water, 'fill-opacity':op0 * ctx.k, filter:'url(#fwS)', 'clip-path':ctx.clip('gap', mkB(P.x, P.y, W - P.x, P.h))}, ctx.u); }
+
+edgeV({id:'edge-a2', key:'A2', name:'Tide against the quay, and the page gives', by:'new',
+  says:'As A, and the page itself gives up to 8px, like the macOS rubber band. Water fills the gap it leaves; let go and the page springs home in 0.36s while two ripples run back.',
+  rmSays:'No rubber band. The page stays put; a still ink line at the edge for 0.6s, and the note.',
+  relDur:800, rmDur:800,
+  setup(ctx, st){ const P = ctx.b('page'), p = ctx.p; st.P = P; st.E = P.r - 1;
+    st.wash = gapWater(ctx, st, .42);
+    st.k = S('g', {color:p.ink}, ctx.o);
+    st.w1 = inkPath(st.k, `M${st.E - 2} ${P.cy}V${P.y + 4}`, 1.3); st.w2 = inkPath(st.k, `M${st.E - 2} ${P.cy}V${P.b - 4}`, 1.3);
+    st.rip = [22, 36].map(R => inkPath(st.k, `M${st.E - 5} ${P.cy - R}Q${st.E - 5 - R * .55} ${P.cy} ${st.E - 5} ${P.cy + R}`, 1.1, .75));
+    st.rm = inkPath(st.k, `M${st.E - 2.5} ${P.y + 2}V${P.b - 2}`, 2.4, 0); drawP(st.rm, 1);
+    st.note = chromeNote(ctx, EDGE_NOTE);
+    [st.w1, st.w2, ...st.rip].forEach(e => drawP(e, 0)); },
+  washD(st, w, sh){ const P = st.P; if (w < .3 && sh < .3) return 'M0 0'; const pts = wobV(st.E - sh, P.y - 6, P.b + 6, 1.2 + w * .03, 2, y => w * (.72 + .28 * Math.sin(Math.PI * (y - P.y) / P.h))); return curve(pts) + `L${W + 4} ${P.b + 6}L${W + 4} ${P.y - 6}Z`; },
+  move(ctx, st, sh, w){ pageAt(ctx, sh); A(st.k, {transform:`translate(${f1(-sh)} 0)`}); A(st.wash, {d:this.washD(st, w, Math.max(0, sh))}); },
+  drag(ctx, pp, st){ const w = Math.min(40, pp * .7); this.move(ctx, st, give(pp), w); drawP(st.w1, w / 40); drawP(st.w2, w / 40); },
+  release(ctx, t, st, p0, passed){ const w = Math.min(40, p0 * .7) * (1 - E.out(seg(t, 0, 260)));
+    this.move(ctx, st, giveBack(t, give(p0)), w); [st.w1, st.w2].forEach(e => op(e, .85 * (1 - seg(t, 260, 420))));
+    if (!passed){ drawP(st.w1, w / 40); drawP(st.w2, w / 40); return; }
+    st.rip.forEach((e, i) => { const d0 = i * 50; drawP(e, seg(t, d0, d0 + 160)); const m = seg(t, d0 + 160, d0 + 520); e.setAttribute('transform', `translate(${f1(-12 * E.needle(m))} 0)`); op(e, .75 * (1 - m)); });
+    st.note.style.opacity = seg(t, 380, 500); },
+  rm(ctx, t, st){ op(st.rm, t < 600 ? .9 : 0); st.note.style.opacity = 1; }});
+
+edgeV({id:'edge-b', key:'B', name:'A narrow tide, and one true sentence', by:'Astra',
   says:'A 12px strip of tide presses on the edge and recedes once; the note says the truth: “Last space in Personal · All spaces”.',
   rmSays:'The same note, with a still ink mark at the edge.',
   relDur:500, rmDur:600,
@@ -511,7 +560,21 @@ edgeV({id:'edge-b', name:'A narrow tide, and one true sentence', by:'Astra',
   release(ctx, t, st, p0, passed){ A(st.wash, {d:this.washD(st, Math.min(12, p0 * .25) * (1 - E.out(seg(t, 0, 220))))}); if (passed) st.note.style.opacity = seg(t, 0, 120); },
   rm(ctx, t, st){ op(st.mark, .9); st.note.style.opacity = 1; }});
 
-edgeV({id:'edge-c', name:'Mooring lines', by:'new',
+edgeV({id:'edge-b2', key:'B2', name:'A narrow tide, and the page gives', by:'new',
+  says:'As B, and the page itself gives up to 8px, like the macOS rubber band. The 12px strip of tide rides its edge and fills the gap. The note shows the moment the page reaches its 8px limit; let go and the page springs home in 0.36s.',
+  rmSays:'No rubber band. The page stays put; the same note, with a still ink mark at the edge.',
+  relDur:500, rmDur:600,
+  setup(ctx, st){ const P = ctx.b('page'), p = ctx.p; st.P = P; st.E = P.r;
+    st.wash = gapWater(ctx, st, .5);
+    st.mark = inkPath(S('g', {color:p.ink}, ctx.o), `M${st.E - 5} ${P.cy - 16}V${P.cy + 16}`, 2.2, 0); drawP(st.mark, 1);
+    st.note = chromeNote(ctx, EDGE_NOTE); },
+  washD(st, w, sh){ const P = st.P; if (w < .3 && sh < .3) return 'M0 0'; return curve(wobV(st.E - sh, P.y - 6, P.b + 6, .9, 5, () => w)) + `L${W + 4} ${P.b + 6}L${W + 4} ${P.y - 6}Z`; },
+  drag(ctx, pp, st){ const sh = give(pp); pageAt(ctx, sh); A(st.wash, {d:this.washD(st, Math.min(12, pp * .25), sh)}); if (sh >= 8) st.atLimit = true; st.note.style.opacity = st.atLimit ? 1 : 0; },
+  release(ctx, t, st, p0, passed){ const sh = giveBack(t, give(p0)); pageAt(ctx, sh);
+    A(st.wash, {d:this.washD(st, Math.min(12, p0 * .25) * (1 - E.out(seg(t, 0, 220))), Math.max(0, sh))}); if (st.atLimit) st.note.style.opacity = 1; else if (passed) st.note.style.opacity = seg(t, 0, 120); },
+  rm(ctx, t, st){ op(st.mark, .9); st.note.style.opacity = 1; }});
+
+edgeV({id:'edge-c', key:'C', name:'Mooring lines', by:'new',
   says:'The page is moored to the quay. Pull it and it gives 8px at most while two spring lines go taut in the margin; let go and it settles home.',
   rmSays:'The page stays put; the lines and posts show, slack and still, for 0.6s, with the note.',
   relDur:800, rmDur:800,
@@ -535,41 +598,106 @@ edgeV({id:'edge-c', name:'Mooring lines', by:'new',
     this.at(ctx, st, sh, 1 - seg(t, 260, 460), seg(t, 0, 160)); if (passed) st.note.style.opacity = seg(t, 280, 400); },
   rm(ctx, t, st){ this.at(ctx, st, 0, t < 600 ? 1 : 0, 1); st.note.style.opacity = 1; }});
 
-edgeV({id:'edge-e', name:'The harbour buoy', by:'new',
-  says:'A channel buoy in ink and wash rises in the empty corner of the page, leans as you push, rocks back once and sinks: the channel ends here.',
-  rmSays:'The buoy stands still in the corner for 0.6s, with the note.',
-  relDur:950, rmDur:800,
-  setup(ctx, st){ const P = ctx.b('page'), p = ctx.p; st.P = P; st.x = P.r - 30; st.y = P.b - 22;
-    st.water = S('ellipse', {cx:st.x, cy:st.y + 2, rx:18, ry:5, fill:p.water, 'fill-opacity':.55 * ctx.k, filter:'url(#fwS)'}, ctx.u);
-    st.gu = S('g', {}, ctx.u);
-    S('path', {d:'M-8 0L8 0L6.6 -8L-6.6 -8Z M-5.6 -12.5L5.6 -12.5L4.5 -20L-4.5 -20Z', fill:p.brick, 'fill-opacity':.62 * ctx.k, filter:'url(#fwS)'}, st.gu);
-    st.go = S('g', {color:p.ink}, ctx.o);
-    S('path', {d:'M-8 0L8 0L4.5 -20L-4.5 -20Z M0 -20V-27M-3 -27H3M-10 1.5H10M-6.6 -8H6.6M-5.6 -12.5H5.6', fill:'none', stroke:'currentColor', 'stroke-width':1, 'stroke-linejoin':'round', 'stroke-linecap':'round', filter:'url(#fnib)'}, st.go);
-    st.ring = S('ellipse', {cx:st.x, cy:st.y + 2, fill:'none', stroke:p.ink, 'stroke-width':1, filter:'url(#fnib)', opacity:0}, ctx.o);
-    st.note = chromeNote(ctx, EDGE_NOTE); this.at(st, 0, 0, 0); op(st.water, 0); },
-  at(st, rise, rot, o){ const tr = `translate(${st.x} ${f1(st.y + (1 - rise) * 14)}) rotate(${rot.toFixed(2)})`; A(st.gu, {transform:tr}); A(st.go, {transform:tr}); op(st.gu, o); op(st.go, o); },
-  drag(ctx, pp, st){ const k = seg(pp, 0, 30); this.at(st, k, -Math.min(20, pp * .35), k); op(st.water, k); A(st.water, {rx:16 + pp * .12}); },
-  release(ctx, t, st, p0, passed){ const r0 = -Math.min(20, p0 * .35), sink = seg(t, 600, 900), k = seg(p0, 0, 30);
-    this.at(st, 1 - sink, r0 * (1 - E.needle(seg(t, 0, 600))), k * (1 - sink)); op(st.water, k * (1 - sink));
-    const m = seg(t, 0, 450); A(st.ring, {rx:f1(8 + 20 * E.out(m)), ry:f1(2.5 + 5 * E.out(m))}); op(st.ring, .7 * (1 - m) * (m > 0));
-    if (passed) st.note.style.opacity = seg(t, 560, 680); },
-  rm(ctx, t, st){ this.at(st, 1, 0, t < 600 ? 1 : 0); op(st.water, t < 600 ? 1 : 0); st.note.style.opacity = 1; }});
+/* ---------- round 3: ropes you can read without a caption ----------
+   The page gives up to 8px (the rubber band people know); the rope only explains why it stops.
+   Each rope ties the page to something fixed that is already on screen, goes straight as the page reaches 8px,
+   and on release goes slack again with one small settle (the needle ease overshoots once). */
+function ropeSet(ctx, parent, w){ const g = S('g', {color:ctx.p.ink}, parent);
+  return {g, base:S('path', {fill:'none', stroke:'currentColor', 'stroke-width':w, 'stroke-linecap':'round', 'stroke-linejoin':'round', filter:'url(#fnib)'}, g),
+    lay:S('path', {fill:'none', stroke:'currentColor', 'stroke-width':w * 1.6, 'stroke-dasharray':(w * .55).toFixed(2) + ' ' + (w * 1.2).toFixed(2), opacity:.25}, g)}; }
+function ropeD(R, d, o){ A(R.base, {d}); A(R.lay, {d}); op(R.base, o * .9); op(R.lay, o * .25); }
+function sagD(x0, y0, x1, y1, sag){ /* a rope from (x0,y0) to (x1,y1) hanging `sag` px at its middle */
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, len = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+  return `M${f1(x0)} ${f1(y0)}Q${f1(mx + nx * sag * 2)} ${f1(my + ny * sag * 2)} ${f1(x1)} ${f1(y1)}`; }
+function bollard(ctx, parent, x, y, s){ /* a mooring post seen from the side; (x, y) is its neck, where the rope ties */
+  const g = S('g', {transform:`translate(${f1(x)} ${f1(y)}) scale(${s})`}, parent), d = 'M-3.2 7.5V1.2Q-3.2 -.4 -4.6 -1.4Q-5.4 -3.8 0 -3.8Q5.4 -3.8 4.6 -1.4Q3.2 -.4 3.2 1.2V7.5Z';
+  S('path', {d, fill:ctx.p.board, 'fill-opacity':.9}, g);
+  S('path', {d:d + 'M-3.2 1.4H3.2', fill:'none', stroke:ctx.p.ink, 'stroke-width':1.1 / s * .8, 'stroke-linejoin':'round', filter:'url(#fnib)'}, g); return g; }
+function cleat(ctx, parent){ /* a horn cleat fixed to the page; it moves with the page */
+  const g = S('g', {color:ctx.p.ink}, parent);
+  S('path', {d:'M-5.5 -1.2Q-6 -3.2 -3.6 -2.8H3.6Q6 -3.2 5.5 -1.2M-2 -2.8V1.8M2 -2.8V1.8M-3.6 1.8H3.6', fill:'none', stroke:'currentColor', 'stroke-width':1.15, 'stroke-linecap':'round', 'stroke-linejoin':'round', filter:'url(#fnib)'}, g); return g; }
+const slackFor = sh => Math.pow(1 - cl(sh / 8), 1.4);                   /* 1 = fully slack, 0 = taut at 8px */
+const slackBack = (t, s0) => s0 + (1 - s0) * E.needle(seg(t, 40, 400));  /* release: slack again, one small settle */
+
+edgeV({id:'edge-c2', key:'C2', name:'Tied at the end of the space line', by:'new',
+  says:'A small bollard always stands after the last space dot, so the line of spaces has a visible end. Pull, and the page gives up to 8px while the dots slide 3px and the rope from the last dot to the bollard pulls straight; let go and it goes slack with one small settle.',
+  rmSays:'The page and dots stay put; the rope shows taut and still for 0.6s, with the note. The bollard is always there.',
+  relDur:800, rmDur:800,
+  setup(ctx, st){ const dots = ctx.r.spaceDots; if (ctx.L === 'st') dots.style.marginRight = '15px';
+    st.dots = [...dots.children].map(e => ctx.b(e)); const last = st.dots[st.dots.length - 1];
+    st.bx = last.r + (ctx.L === 'st' ? 10 : 12); st.by = last.cy;
+    st.rope = ropeSet(ctx, ctx.n, 1.05); st.post = bollard(ctx, ctx.n, st.bx, st.by, .6);
+    st.note = chromeNote(ctx, EDGE_NOTE); this.at(ctx, st, 0, 0, 1); },
+  at(ctx, st, sh, o, slack){ pageAt(ctx, sh); const dx = sh * .375; ctx.r.spaceDots.style.transform = Math.abs(dx) > .01 ? `translateX(${f1(-dx)}px)` : '';
+    const pts = st.dots.map(b => [b.cx - dx, b.cy]); pts.push([st.bx - 1.6, st.by]);
+    let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+    for (let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i]; d += `Q${f1((a[0] + b[0]) / 2)} ${f1(a[1] + slack * (i === pts.length - 1 ? 5 : 3.2))} ${f1(b[0])} ${f1(b[1])}`; }
+    ropeD(st.rope, d, o); },
+  drag(ctx, pp, st){ const sh = give(pp); this.at(ctx, st, sh, seg(pp, 0, 6), slackFor(sh)); },
+  release(ctx, t, st, p0, passed){ this.at(ctx, st, giveBack(t, give(p0)), 1 - seg(t, 480, 700), slackBack(t, slackFor(give(p0)))); if (passed) st.note.style.opacity = seg(t, 280, 400); },
+  rm(ctx, t, st){ this.at(ctx, st, 0, t < 600 ? 1 : 0, 0); st.note.style.opacity = 1; }});
+
+edgeV({id:'edge-c3', key:'C3', name:'One line to the window’s edge', by:'new',
+  says:'One rope ties a cleat in the page’s margin to a bollard on the window’s right edge, hanging 14px slack. Pull, and the page gives up to 8px while the sag pulls straight; let go and it sags again, settles once, and fades.',
+  rmSays:'The page stays put; the rope and bollard show, slack and still, for 0.6s, with the note.',
+  relDur:800, rmDur:800,
+  setup(ctx, st){ const P = ctx.b('page'); st.P = P; st.cx = P.r - 30; st.y = P.cy; st.bx = W - 6;
+    st.rope = ropeSet(ctx, ctx.n, 1.7); st.cleat = cleat(ctx, ctx.n); st.post = bollard(ctx, ctx.n, st.bx, st.y, 1.05);
+    st.note = chromeNote(ctx, EDGE_NOTE); this.at(ctx, st, 0, 0, 1); },
+  at(ctx, st, sh, o, slack){ pageAt(ctx, sh); const x0 = st.cx - sh;
+    A(st.cleat, {transform:`translate(${f1(x0)} ${f1(st.y)})`}); op(st.cleat, o); op(st.post, o);
+    ropeD(st.rope, sagD(x0 + 2, st.y - .5, st.bx - 3.4, st.y, 14 * slack), o); },
+  drag(ctx, pp, st){ const sh = give(pp); this.at(ctx, st, sh, seg(pp, 0, 6), slackFor(sh)); },
+  release(ctx, t, st, p0, passed){ this.at(ctx, st, giveBack(t, give(p0)), 1 - seg(t, 480, 700), slackBack(t, slackFor(give(p0)))); if (passed) st.note.style.opacity = seg(t, 280, 400); },
+  rm(ctx, t, st){ this.at(ctx, st, 0, t < 600 ? 1 : 0, 1); st.note.style.opacity = 1; }});
+
+edgeV({id:'edge-c4', key:'C4', name:'A long line along the top edge', by:'new',
+  says:'A rope lies loose along the seam between the chrome and the page, from the page’s top-left corner to a bollard at the far right. Pull, and the page gives up to 8px and the whole rope pulls straight; let go and it goes loose again, settles once, and fades.',
+  rmSays:'The page stays put; the rope shows straight and still along the seam for 0.6s, with the note.',
+  relDur:800, rmDur:800,
+  setup(ctx, st){ const P = ctx.b('page'); st.P = P; st.y = P.y + 2; st.x0 = P.x + 14; st.bx = W - 7;
+    st.rope = ropeSet(ctx, ctx.n, 1.5); st.cleat = cleat(ctx, ctx.n); st.post = bollard(ctx, ctx.n, st.bx, st.y, .85);
+    st.note = chromeNote(ctx, EDGE_NOTE); this.at(ctx, st, 0, 0, 1); },
+  at(ctx, st, sh, o, slack){ pageAt(ctx, sh); const x0 = st.x0 - sh, x1 = st.bx - 3, pts = [];
+    for (let i = 0; i <= 60; i++){ const s = i / 60; pts.push([x0 + (x1 - x0) * s, st.y + slack * 3.2 * Math.sin(s * Math.PI * 9) * Math.sin(s * Math.PI)]); }
+    A(st.cleat, {transform:`translate(${f1(x0)} ${f1(st.y)})`}); op(st.cleat, o); op(st.post, o); ropeD(st.rope, curve(pts), o); },
+  drag(ctx, pp, st){ const sh = give(pp); this.at(ctx, st, sh, seg(pp, 0, 6), slackFor(sh)); },
+  release(ctx, t, st, p0, passed){ this.at(ctx, st, giveBack(t, give(p0)), 1 - seg(t, 480, 700), slackBack(t, slackFor(give(p0)))); if (passed) st.note.style.opacity = seg(t, 280, 400); },
+  rm(ctx, t, st){ this.at(ctx, st, 0, t < 600 ? 1 : 0, 0); st.note.style.opacity = 1; }});
+
+edgeV({id:'edge-c5', key:'C5', name:'The rope shows only where it stops', by:'new',
+  says:'The page gives like the macOS rubber band with nothing drawn. Only as it reaches 8px does a short taut rope appear, from a cleat in the page’s margin to a bollard on the window’s edge: that is why it stops. Let go and the rope goes slack, settles once, and fades.',
+  rmSays:'The page stays put; the rope shows taut and still for 0.6s, with the note.',
+  relDur:700, rmDur:800,
+  setup(ctx, st){ const P = ctx.b('page'); st.P = P; st.cx = P.r - 30; st.y = P.cy; st.bx = W - 6;
+    st.rope = ropeSet(ctx, ctx.n, 1.7); st.cleat = cleat(ctx, ctx.n); st.post = bollard(ctx, ctx.n, st.bx, st.y, 1.05);
+    st.note = chromeNote(ctx, EDGE_NOTE); this.at(ctx, st, 0, 0, 0); },
+  at(ctx, st, sh, o, slack){ pageAt(ctx, sh); const x0 = st.cx - sh;
+    A(st.cleat, {transform:`translate(${f1(x0)} ${f1(st.y)})`}); op(st.cleat, o); op(st.post, o);
+    ropeD(st.rope, sagD(x0 + 2, st.y - .5, st.bx - 3.4, st.y, 6 * slack), o); },
+  drag(ctx, pp, st){ this.at(ctx, st, give(pp), seg(pp, 32, 40), 0); },
+  release(ctx, t, st, p0, passed){ const o = seg(p0, 32, 40); this.at(ctx, st, giveBack(t, give(p0)), o * (1 - seg(t, 360, 560)), E.needle(seg(t, 40, 360))); if (passed) st.note.style.opacity = seg(t, 280, 400); },
+  rm(ctx, t, st){ this.at(ctx, st, 0, t < 600 ? 1 : 0, 0); st.note.style.opacity = 1; }});
 
 /* ---------- Opening New Tab (all ≤ 450ms; the box and your typing never wait) ---------- */
 function ntV(o){ o.group = 'nt'; const f = o.frame, r = o.rm; o.frame = (ctx, t, st) => { ntOpen(ctx, t, st); f.call(o, ctx, t, st); }; o.rm = (ctx, t, st) => { ntOpen(ctx, t, st); r.call(o, ctx, t, st); }; V.push(o); }
 function lampBeam(ctx, parent){ const p = ctx.p, g = S('g', {filter:'url(#fwS)'}, parent);
   return {g, outer:S('path', {fill:p.lamp, 'fill-opacity':ctx.dark ? .3 : .34}, g), core:S('path', {fill:p.core, 'fill-opacity':ctx.dark ? .32 : .2}, g)}; }
 function lampPool(ctx, bx){ return S('ellipse', {cx:bx.cx, cy:bx.b - 5, rx:bx.w * .44, ry:9, fill:ctx.p.lamp, 'fill-opacity':(ctx.dark ? .34 : .55), filter:'url(#fw)', opacity:0}, ctx.u); }
-function ntStroke(ctx, bx){ /* from the real New Tab control, through clear space, then along the box's lower rim */
-  const p = ctx.p; let d;
-  if (ctx.L === 'sb'){ const o = ctx.b('newTab'), sx = o.r - 4, sy = o.cy; d = `M${f1(sx)} ${f1(sy)}C${f1(sx + 22)} ${f1(sy + 2)} ${f1(bx.x - 22)} ${f1(bx.b + 4)} ${f1(bx.x + 10)} ${f1(bx.b + 3)}L${f1(bx.r - 10)} ${f1(bx.b + 3)}`; }
-  else { const o = ctx.b('ntIcon'), sx = o.cx, sy = o.b + 2; d = `M${f1(sx)} ${f1(sy)}C${f1(sx + 16)} ${f1(sy + 34)} ${f1(bx.r + 30)} ${f1(bx.b - 8)} ${f1(bx.r - 10)} ${f1(bx.b + 3)}L${f1(bx.x + 10)} ${f1(bx.b + 3)}`; }
+function ntPathD(ctx, bx, ry){ /* from the real New Tab control, through clear space, then along the box's lower rim (at y = ry) */
+  let d; if (ry == null) ry = bx.b + 3;
+  if (ctx.L === 'sb'){ const o = ctx.b('newTab'), sx = o.r - 4, sy = o.cy; d = `M${f1(sx)} ${f1(sy)}C${f1(sx + 22)} ${f1(sy + 2)} ${f1(bx.x - 22)} ${f1(ry + 1)} ${f1(bx.x + 10)} ${f1(ry)}L${f1(bx.r - 10)} ${f1(ry)}`; }
+  else { const o = ctx.b('ntIcon'), sx = o.cx, sy = o.b + 2; d = `M${f1(sx)} ${f1(sy)}C${f1(sx + 16)} ${f1(sy + 34)} ${f1(bx.r + 30)} ${f1(ry - 11)} ${f1(bx.r - 10)} ${f1(ry)}L${f1(bx.x + 10)} ${f1(ry)}`; }
+  return d;
+}
+function ntStroke(ctx, bx){
+  const p = ctx.p, d = ntPathD(ctx, bx);
   const col = mix(p.wash, p.sp, .18);
   return {s1:S('path', {d, fill:'none', stroke:col, 'stroke-width':5, 'stroke-linecap':'round', 'stroke-opacity':.5 * ctx.k, filter:'url(#fwS)', pathLength:1}, ctx.o),
     s2:S('path', {d, fill:'none', stroke:p.ink, 'stroke-width':1.1, 'stroke-linecap':'round', 'stroke-opacity':.55, filter:'url(#fnib)', pathLength:1, transform:'translate(1 2.5)'}, ctx.o)};
 }
 
-ntV({id:'nt-a', name:'The lamp finds the box', by:'Fable',
+ntV({id:'nt-a', key:'A', name:'The lamp finds the box', by:'Fable',
   says:'Your space’s lamp throws a narrow beam from the space button onto the box and the glass forms in its light, in 0.45s; the words are there from the first frame.',
   rmSays:'The box is there at once; a still lamp pool shows under it, then fades away in 0.2s.',
   dur:450, rmDur:300,
@@ -584,7 +712,64 @@ ntV({id:'nt-a', name:'The lamp finds the box', by:'Fable',
     drawP(st.rule, seg(t, 160, 260)); op(st.pool, seg(t, 80, 200) * (1 - seg(t, 200, 450))); },
   rm(ctx, t, st){ shellRest(ctx); drawP(st.rule, 1); op(st.pool, 1 - seg(t, 0, 200)); }});
 
-ntV({id:'nt-b', name:'A brushstroke from New Tab', by:'Astra',
+/* ---------- round 3: lamp forms that stay kind on the 50th use ---------- */
+function lampSetup(ctx, st){ const bx = ctx.b('box'); st.bx = bx; st.beam = lampBeam(ctx, ctx.u); op(st.beam.g, 0); st.pool = lampPool(ctx, bx);
+  st.rule = inkPath(S('g', {color:ctx.p.ink}, ctx.o), `M${bx.x + 38} ${bx.b - 9}H${bx.r - 14}`, 1.1, .55); drawP(st.rule, 0);
+  /* the glint: lamplight catching the box's top rim (the rim path starts at the top-left and runs right) */
+  st.glint = S('path', {d:rrect(bx.x - 1, bx.y - 1, bx.w + 2, bx.h + 2, 13), fill:'none', stroke:ctx.dark ? ctx.p.lamp : ctx.p.ochre, 'stroke-width':2.2, 'stroke-linecap':'round', 'stroke-opacity':ctx.dark ? .85 : .8, filter:'url(#fnib)', pathLength:1}, ctx.o);
+  spanP(st.glint, 0, 0); }
+function lampAim(ctx, st, ty){ const o = ctx.b('spaceDot'), tx = st.bx.x + 26; return {o, ang:Math.atan2(ty - o.cy, tx - o.cx) * 180 / Math.PI, len:Math.hypot(tx - o.cx, ty - o.cy)}; }
+function lampFull(ctx, t, st, T, k, glass){ /* nt-a's beam, glass and pool on a T ms clock, at strength k */
+  const u = t * 450 / T, a = lampAim(ctx, st, st.bx.cy), ang = a.ang - 8 * (1 - E.out(seg(u, 0, 200))), fade = seg(u, 220, 450), sp = 1 - .4 * fade;
+  A(st.beam.outer, {d:beamPath(a.o.cx, a.o.cy, ang, a.len, 3.2 * sp)}); A(st.beam.core, {d:beamPath(a.o.cx, a.o.cy, ang, a.len * .9, 1.3 * sp)});
+  op(st.beam.g, k * seg(u, 0, 40) * (1 - E.io(fade)));
+  if (glass && u < 240){ const m = seg(u, 0, 240); shellAt(ctx, m, m, .97 + .03 * E.needle(m)); } else shellRest(ctx);
+  if (glass) drawP(st.rule, seg(u, 160, 260));
+  op(st.pool, k * seg(u, 80, 200) * (1 - seg(u, 200, 450))); }
+function glintAt(st, t, T){ const m = seg(t, 0, T), a = .004 + .1 * E.out(m), len = .075 * Math.sin(Math.PI * m); spanP(st.glint, a, a + len); }
+function stillPool(st, t, inT, outA, outB){ op(st.pool, .85 * seg(t, 0, inT) * (1 - seg(t, outA, outB))); }
+function lampRM(ctx, t, st){ shellRest(ctx); op(st.pool, 1 - seg(t, 0, 200)); }
+const LAMP_RM = 'The box is there at once; a still lamp pool shows under it and fades in 0.2s, at every count.';
+
+ntV({id:'nt-a2', key:'A2', name:'The lamp fades with use', by:'new', uses:'time',
+  says:'The box is solid from the first frame, every time; the lamp plays around it. The 1st to 3rd New Tab gets the full beam and pool, 0.45s. From the 4th to the 20th: a paler beam on a shorter clock, 0.25s. After that: only a glint along the box’s top rim, 0.16s.',
+  rep:'It gets quieter as you learn it. The 1st time is the full lamp, the 10th the short beam, the 50th only the glint.',
+  rmSays:LAMP_RM,
+  dur:o => o.n <= 3 ? 450 : o.n <= 20 ? 250 : 160, rmDur:300,
+  setup(ctx, st){ lampSetup(ctx, st); },
+  frame(ctx, t, st){ if (st.n <= 3){ lampFull(ctx, t, st, 450, 1, false); drawP(st.rule, seg(t, 160, 260)); } else if (st.n <= 20) lampFull(ctx, t, st, 250, .6, false); else { shellRest(ctx); glintAt(st, t, 160); } },
+  rm:lampRM});
+
+ntV({id:'nt-a3', key:'A3', name:'Full from a click, quiet from ⌘T', by:'new', src:true,
+  says:'A click on the New Tab button gets the full lamp, 0.45s: you reached for it. ⌘T, the quick habit, gets only a still pool of lamplight under the box, gone in 0.3s.',
+  rep:'Clicks are the rarer path, so the full lamp stays special. ⌘T is quiet at every count.',
+  rmSays:LAMP_RM,
+  dur:o => o.src === 'key' ? 300 : 450, rmDur:300,
+  setup(ctx, st){ lampSetup(ctx, st); },
+  frame(ctx, t, st){ if (st.src === 'key'){ shellRest(ctx); stillPool(st, t, 80, 120, 300); } else lampFull(ctx, t, st, 450, 1, true); },
+  rm:lampRM});
+
+ntV({id:'nt-a4', key:'A4', name:'Once a day in each space', by:'new', uses:'time today in this space',
+  says:'The first New Tab of the day in each space gets the full lamp, 0.45s, like a lamp lit at dusk. Every later one that day gets a quick still pool under the box, gone in 0.22s.',
+  rep:'Full once a day per space, quiet the rest of the day. The 1st is the full lamp; the 10th and the 50th are the pool.',
+  rmSays:LAMP_RM,
+  dur:o => o.n === 1 ? 450 : 220, rmDur:300,
+  setup(ctx, st){ lampSetup(ctx, st); },
+  frame(ctx, t, st){ if (st.n === 1) lampFull(ctx, t, st, 450, 1, true); else { shellRest(ctx); stillPool(st, t, 60, 60, 220); } },
+  rm:lampRM});
+
+ntV({id:'nt-a5', key:'A5', name:'A short lamp that lands as a glint', by:'new',
+  says:'A much shorter lamp: the beam flicks from the space button to the box’s top rim and is gone by 0.12s, and the light runs on along the rim as a glint. All over in 0.24s; the glass is there at once.',
+  rep:'The same 0.24s every time. It is short enough not to wear on you, so it never needs to change.',
+  rmSays:LAMP_RM,
+  dur:240, rmDur:300,
+  setup(ctx, st){ lampSetup(ctx, st); },
+  frame(ctx, t, st){ shellRest(ctx); const a = lampAim(ctx, st, st.bx.y);
+    A(st.beam.outer, {d:beamPath(a.o.cx, a.o.cy, a.ang, a.len, 2.6)}); A(st.beam.core, {d:beamPath(a.o.cx, a.o.cy, a.ang, a.len * .92, 1.1)});
+    op(st.beam.g, .9 * seg(t, 0, 30) * (1 - seg(t, 60, 120))); glintAt(st, t - 70, 170); },
+  rm:lampRM});
+
+ntV({id:'nt-b', key:'B', name:'A brushstroke from New Tab', by:'Astra',
   says:'One broken stroke of ink wash runs from the New Tab control through clear space, along the box’s lower rim, and drains away completely in 0.45s.',
   rmSays:'The box is there at once; a still brush mark shows under it for 0.1s, then fades away.',
   dur:450, rmDur:300,
@@ -597,7 +782,102 @@ ntV({id:'nt-b', name:'A brushstroke from New Tab', by:'Astra',
     drawP(st.ring, E.out(seg(t, 150, 330))); op(st.ring, .6 * (1 - seg(t, 330, 450))); },
   rm(ctx, t, st){ shellRest(ctx); op(st.mark, 1 - seg(t, 100, 200)); }});
 
-ntV({id:'nt-c', name:'The stroke delivers, the lamp settles', by:'both',
+/* ---------- round 3: a real brush on paper ----------
+   After harbour-art.js: washS wobble, a drying rim (rimP), pigment that pools, and paper that shows through.
+   The stroke follows B's path from the New Tab control, but lays down just inside the box's lower rim (RIM_IN),
+   on the box's own glass, so the heavier pigment never lands on the page's text. */
+const RIM_IN = bx => bx.b - 7.5;
+const rimTouchD = bx => `M${f1(bx.x + 12)} ${f1(RIM_IN(bx))}C${f1(bx.x + 50)} ${f1(RIM_IN(bx) + .6)} ${f1(bx.x + 90)} ${f1(RIM_IN(bx) - .6)} ${f1(bx.x + 124)} ${f1(RIM_IN(bx))}`; /* the short touch on the rim (B4 and B5 from the 10th use) */
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const sm = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const nz = x => .5 + .5 * Math.sin(x) * Math.cos(x * 1.73 + 2.1);
+function brushPts(ctx, d, n){ /* the path sampled evenly by length, with a normal at each point */
+  const p = S('path', {d, fill:'none'}, ctx.o), L = p.getTotalLength(), out = [];
+  for (let i = 0; i <= n; i++){ const l = L * i / n, a = p.getPointAtLength(l), b = p.getPointAtLength(Math.min(L, l + 1)), c = p.getPointAtLength(Math.max(0, l - 1));
+    const dx = b.x - c.x, dy = b.y - c.y, m = Math.hypot(dx, dy) || 1; out.push({x:a.x, y:a.y, nx:-dy / m, ny:dx / m, s:i / n}); }
+  p.remove(); return out; }
+function ribbonD(pts, a, b, hw){ /* a filled stroke between a and b (0..1 along the path), half-width hw(s) */
+  const sel = pts.filter(q => q.s >= a - 1e-6 && q.s <= b + 1e-6); if (sel.length < 2) return 'M0 0';
+  const l = sel.map(q => [q.x + q.nx * hw(q.s), q.y + q.ny * hw(q.s)]), r = sel.map(q => [q.x - q.nx * hw(q.s), q.y - q.ny * hw(q.s)]).reverse();
+  return curve(l) + 'L' + curve(r).slice(1) + 'Z'; }
+function brushCol(ctx){ return mix(ctx.p.wash, ctx.p.ink, .15); }                                   /* sepia ink-and-wash, not pink */
+function rimCol(ctx){ return ctx.dark ? mix(brushCol(ctx), '#FFF7EC', .35) : mix(brushCol(ctx), ctx.p.ink, .45); }
+function brushRM(ctx, t, st){ shellRest(ctx); this.draw(ctx, st, 1, 1); op(st.g, 1 - seg(t, 100, 200)); }
+const BRUSH_RM = 'The box is there at once; the finished stroke shows still under it for 0.1s, then fades by 0.2s.';
+const fastThenSlow = bez(.08, .72, .26, 1); /* the brush leaves fast and lays down slowly */
+
+ntV({id:'nt-b2', key:'B2', name:'Bristles and a dry tail', by:'new', uses:'time',
+  says:'Fourteen hairs of different strength run from New Tab to the box rim: fast as they leave, slow as they lay down. Near the end the hairs run dry and break up, and the paper grain shows through. Gone in 0.45s.',
+  rep:'Each use lays a new pattern of hairs and dry gaps (the 1st, 10th and 50th differ) at the same length and the same 0.45s, so it never looks stamped.',
+  rmSays:BRUSH_RM,
+  dur:450, rmDur:300,
+  setup(ctx, st){ const bx = ctx.b('box'), r = rng(st.n * 7919 + 3), col = brushCol(ctx); st.pts = brushPts(ctx, ntPathD(ctx, bx, RIM_IN(bx)), 110);
+    st.g = S('g', {filter:'url(#fgrain)'}, ctx.o); st.belly = S('path', {fill:col, 'fill-opacity':(.2 * ctx.k).toFixed(3)}, st.g);
+    st.hairs = Array.from({length:14}, (_, i) => ({o:(i / 13 - .5) * 2 * (.85 + r() * .3), lag:r() * .07, dry:.45 + r() * .4, ph:r() * 99,
+      el:S('path', {fill:'none', stroke:col, 'stroke-width':(.5 + r() * 1.1).toFixed(2), 'stroke-linecap':'round', 'stroke-linejoin':'round', 'stroke-opacity':((.3 + r() * .5) * ctx.k).toFixed(3)}, st.g)}));
+    st.hw = s => 3.6 * (.3 + .7 * sm(0, .3, s)) * (1 - .3 * sm(.8, 1, s)); this.draw(ctx, st, 0, 0); },
+  draw(ctx, st, head){ A(st.belly, {d:ribbonD(st.pts, 0, head * .96, s => st.hw(s) * .8)});
+    st.hairs.forEach(h => { const b = head - h.lag; let d = '', pen = false;
+      for (const q of st.pts){ if (q.s > b) break; const dry = cl((q.s - h.dry) / (1 - h.dry));
+        if (dry > 0 && nz(q.s * 38 + h.ph) < dry * .95){ pen = false; continue; }
+        const off = h.o * st.hw(q.s) + Math.sin(q.s * 17 + h.ph) * .35; d += (pen ? 'L' : 'M') + f1(q.x + q.nx * off) + ' ' + f1(q.y + q.ny * off); pen = true; }
+      A(h.el, {d:d || 'M0 0'}); }); },
+  frame(ctx, t, st){ shellRest(ctx); this.draw(ctx, st, fastThenSlow(seg(t, 0, 320))); op(st.g, 1 - E.io(seg(t, 300, 450))); },
+  rm:brushRM});
+
+ntV({id:'nt-b3', key:'B3', name:'A wet wash that dries', by:'new', uses:'time',
+  says:'A broad wash runs from New Tab along the box rim. Pigment pools where the brush stops; the middle dries lighter while the edge stays dark, and a wet sheen goes matte. Gone in 0.45s.',
+  rep:'The 1st to 9th time: wet, with the sheen and the pool, 0.45s. From the 10th: it lays down already dry, no sheen or pool, 0.3s.',
+  rmSays:BRUSH_RM,
+  dur:o => o.n < 10 ? 450 : 300, rmDur:300,
+  setup(ctx, st){ const bx = ctx.b('box'); st.pts = brushPts(ctx, ntPathD(ctx, bx, RIM_IN(bx)), 110); st.wet = st.n < 10;
+    st.g = S('g', {filter:'url(#fwS)'}, ctx.o); st.fill = S('path', {fill:brushCol(ctx)}, st.g);
+    st.rim = S('path', {fill:'none', stroke:rimCol(ctx), 'stroke-width':1.2, 'stroke-linejoin':'round'}, st.g);
+    st.pool = S('ellipse', {fill:rimCol(ctx), 'fill-opacity':(.4 * ctx.k).toFixed(3), rx:0, ry:0}, st.g);
+    st.sheen = S('path', {fill:'none', stroke:ctx.dark ? '#F3E9DA' : '#FFFDF6', 'stroke-width':1.3, 'stroke-linecap':'round', filter:'url(#fnib)', opacity:0}, ctx.n);
+    st.hw = s => 4 * (.3 + .7 * sm(0, .25, s)) * (1 + .1 * Math.sin(s * 31 + 1.7)); this.draw(ctx, st, 0, 0); },
+  draw(ctx, st, head, dry){ const d = ribbonD(st.pts, 0, head, st.hw); A(st.fill, {d}); A(st.rim, {d});
+    A(st.fill, {'fill-opacity':((.55 - .27 * dry) * ctx.k).toFixed(3)}); A(st.rim, {'stroke-opacity':((.12 + .58 * dry) * ctx.k).toFixed(3)});
+    const e = st.pts[Math.round(head * (st.pts.length - 1))], k = st.wet ? sm(.82, 1, head) : 0;
+    A(st.pool, {cx:f1(e.x), cy:f1(e.y), rx:f1(st.hw(1) * 1.6 * k), ry:f1(st.hw(1) * 1.15 * k)}); },
+  frame(ctx, t, st){ shellRest(ctx); const wet = st.wet, head = fastThenSlow(seg(t, 0, wet ? 260 : 200));
+    this.draw(ctx, st, head, wet ? seg(t, 200, 360) : 1);
+    if (wet){ const a = Math.max(0, head - .45), pts = st.pts.filter(q => q.s >= a && q.s <= head).map(q => [q.x - q.nx * st.hw(q.s) * .4, q.y - q.ny * st.hw(q.s) * .4]);
+      if (pts.length > 1) A(st.sheen, {d:curve(pts)}); op(st.sheen, (ctx.dark ? .3 : .6) * (1 - seg(t, 120, 300)) * (pts.length > 1)); }
+    op(st.g, 1 - E.io(seg(t, wet ? 340 : 220, wet ? 450 : 300))); },
+  rm:brushRM});
+
+ntV({id:'nt-b4', key:'B4', name:'Speed you can see in the stroke', by:'new', uses:'time',
+  says:'The stroke is a hairline where the brush moves fast, leaving New Tab, and full where it slows along the box rim. Pigment settles into the paper grain, and a small bead sits where the brush lifts. Gone in 0.45s.',
+  rep:'The 1st to 9th time: the full stroke from New Tab, 0.45s. From the 10th: only a short mark along the left of the box’s lower rim, 0.26s, with no trip from the button. The 10th and the 50th are the short mark.',
+  rmSays:BRUSH_RM,
+  dur:o => o.n < 10 ? 450 : 260, rmDur:300,
+  setup(ctx, st){ const bx = ctx.b('box'), r = rng(st.n * 131 + 7), col = brushCol(ctx); st.full = st.n < 10; st.pts = brushPts(ctx, st.full ? ntPathD(ctx, bx, RIM_IN(bx)) : rimTouchD(bx), 110); st.pr = .86 + r() * .28; st.ph = r() * 9;
+    st.g = S('g', {filter:'url(#fgrain)'}, ctx.o); st.body = S('path', {fill:col, 'fill-opacity':(.5 * ctx.k).toFixed(3)}, st.g);
+    st.core = S('path', {fill:col, 'fill-opacity':(.22 * ctx.k).toFixed(3)}, st.g);
+    st.bead = S('ellipse', {fill:rimCol(ctx), 'fill-opacity':(.55 * ctx.k).toFixed(3), rx:0, ry:0}, st.g);
+    st.hw = st.full ? s => 4.2 * st.pr * (.07 + .93 * sm(.02, .42, s)) * (1 - .25 * sm(.9, 1, s)) * (1 + .12 * Math.sin(s * 23 + st.ph)) : s => 3.8 * (.4 + .6 * sm(0, .2, s)) * (1 - .45 * sm(.75, 1, s)); this.draw(ctx, st, 0); },
+  draw(ctx, st, head){ A(st.body, {d:ribbonD(st.pts, 0, head, st.hw)}); A(st.core, {d:ribbonD(st.pts, .1, head, s => st.hw(s) * .45)});
+    const e = st.pts[Math.round(head * (st.pts.length - 1))], k = sm(.95, 1, head); A(st.bead, {cx:f1(e.x), cy:f1(e.y + .6), rx:f1(4.2 * k), ry:f1(3 * k)}); },
+  frame(ctx, t, st){ shellRest(ctx); const T = st.full ? 450 : 260, lay = st.full ? 330 : 170;
+    this.draw(ctx, st, fastThenSlow(seg(t, 0, lay))); op(st.g, 1 - E.io(seg(t, st.full ? 330 : 150, T))); },
+  rm:brushRM});
+
+ntV({id:'nt-b5', key:'B5', name:'A dry touch, for every day', by:'new', uses:'time',
+  says:'The 1st time: a dry-brush stroke from New Tab to the box, 0.45s, so you learn where the box comes from. From the 10th time on: only a short dry touch along the left of the box’s lower rim, 0.26s, with no trip from the button.',
+  rep:'It teaches once, then shrinks. The 1st is the full stroke; the 10th and the 50th are the short touch.',
+  rmSays:BRUSH_RM,
+  dur:o => o.n < 10 ? 450 : 260, rmDur:300,
+  setup(ctx, st){ const bx = ctx.b('box'); st.full = st.n < 10;
+    st.pts = brushPts(ctx, st.full ? ntPathD(ctx, bx, RIM_IN(bx)) : rimTouchD(bx), 90);
+    st.g = S('g', {filter:'url(#fdry)'}, ctx.o); st.body = S('path', {fill:brushCol(ctx), 'fill-opacity':(.72 * ctx.k).toFixed(3)}, st.g);
+    st.hw = s => 3.8 * (.4 + .6 * sm(0, .2, s)) * (1 - .45 * sm(.75, 1, s)); this.draw(ctx, st, 0); },
+  draw(ctx, st, head){ A(st.body, {d:ribbonD(st.pts, 0, head, st.hw)}); },
+  frame(ctx, t, st){ shellRest(ctx); const T = st.full ? 450 : 260, lay = st.full ? 320 : 170;
+    this.draw(ctx, st, fastThenSlow(seg(t, 0, lay))); op(st.g, 1 - E.io(seg(t, lay - 20, T))); },
+  rm:brushRM});
+
+ntV({id:'nt-c', key:'C', name:'The stroke delivers, the lamp settles', by:'both',
   says:'B’s stroke brings the box from New Tab, then A’s lamp pool settles under it for 0.3s and goes: where it came from, then “look here”.',
   rmSays:'The box is there at once; a still lamp pool shows under it, then fades away in 0.2s.',
   dur:450, rmDur:300,
@@ -746,33 +1026,40 @@ const G = {layout:'sb', theme:'light', rm:matchMedia('(prefers-reduced-motion: r
 const CARDS = {};
 class Card {
   constructor(v, host){
-    this.v = v; this.id = v.id; this.slow = false; this.rmLocal = false; this.scale = 1;
+    this.v = v; this.id = v.id; this.slow = false; this.rmLocal = false; this.scale = 1; this.n = 1; this.src = 'click';
     const el = document.createElement('article'); el.className = 'card'; el.id = 'v-' + v.id;
     const hint = v.group === 'edge' ? '<span class="hint">or drag left on the window</span>' : v.group === 'nt' ? '<span class="hint">or click New Tab in the window</span>' : '';
     el.innerHTML = `<header><span class="key">${v.key}</span><h4>${v.name}</h4><span class="by">${v.by === 'new' ? 'New' : v.by === 'both' ? 'From both studies' : 'From ' + v.by + '’s study'}</span></header>
       <div class="stage"><div class="scaler"></div></div>
       <div class="ctrl"><button class="replay">Replay</button><button class="slow" aria-pressed="false">Slow ×4</button><button class="rmb" aria-pressed="false">Reduce Motion form</button>${hint}</div>
-      <p class="says">${v.says}</p><p class="rmline">Reduce Motion: ${v.rmSays}</p>`;
+      ${v.uses ? `<div class="ctrl rep">Play as the <span class="seg" role="group" aria-label="Which use">${[1, 10, 50].map(n => `<button data-n="${n}" aria-pressed="${n === 1}">${n === 1 ? '1st' : n + 'th'}</button>`).join('')}</span> ${v.uses}</div>` : ''}
+      ${v.src ? `<div class="ctrl rep">Opened with <span class="seg" role="group" aria-label="Opened with"><button data-src="click" aria-pressed="true">a click on New Tab</button><button data-src="key" aria-pressed="false">⌘T</button></span></div>` : ''}
+      <p class="says">${v.says}</p>${v.rep ? `<p class="rmline">On repeat: ${v.rep}</p>` : ''}<p class="rmline">Reduce Motion: ${v.rmSays}</p>`;
     host.appendChild(el); this.el = el; this.stage = el.querySelector('.scaler'); this.wrap = el.querySelector('.stage');
     el.querySelector('.replay').onclick = () => this.play(true);
     el.querySelector('.slow').onclick = e => { this.slow = !this.slow; e.currentTarget.setAttribute('aria-pressed', this.slow); this.play(true); };
     el.querySelector('.rmb').onclick = e => { this.rmLocal = !this.rmLocal; this.syncRM(); this.play(true); };
+    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { this.setOpt({n:+b.dataset.n}); this.play(true); });
+    el.querySelectorAll('[data-src]').forEach(b => b.onclick = () => { this.setOpt({src:b.dataset.src}); this.play(true); });
     new ResizeObserver(() => this.fit()).observe(this.wrap); this.fit();
     this.reset();
   }
   get rm(){ return G.rm || this.rmLocal; }
+  setOpt(o){ if (o.n) this.n = o.n; if (o.src) this.src = o.src;
+    this.el.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === this.n));
+    this.el.querySelectorAll('[data-src]').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === this.src)); }
   syncRM(){ this.el.querySelector('.rmb').setAttribute('aria-pressed', this.rm); }
   fit(){ const w = this.wrap.clientWidth; this.scale = Math.min(1, w / W); this.wrap.style.setProperty('--s', this.scale.toFixed(4)); }
   reset(){
     this.stop(); const v = this.v;
     this.stage.innerHTML = winHTML(G.layout, sceneOf(v.scene || 'page'));
-    this.ctx = mkCtx(this); this.st = {}; v.setup(this.ctx, this.st, this.rm); this.bind();
+    this.ctx = mkCtx(this); this.st = {n:this.n, src:this.src}; v.setup(this.ctx, this.st, this.rm); this.bind();
   }
   bind(){
     const ctx = this.ctx, v = this.v, win = ctx.win;
     ctx.r.input.addEventListener('input', () => { this.st.userTyped = true; });
     ctx.r.input.addEventListener('keydown', e => { if (e.key === 'Escape'){ ctx.r.box.classList.remove('open'); ctx.r.input.blur(); } });
-    if (v.group === 'nt'){ const go = e => { e.preventDefault(); this.play(true, true); }; ctx.r.newTab.addEventListener('click', go); ctx.r.newTab.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); }); }
+    if (v.group === 'nt'){ const go = e => { e.preventDefault(); if (v.src) this.setOpt({src:'click'}); this.play(true, true); }; ctx.r.newTab.addEventListener('click', go); ctx.r.newTab.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); }); }
     if (v.edge){
       win.addEventListener('pointerdown', e => { if (e.target.closest('button,input')) return; win.setPointerCapture(e.pointerId); this.liveStart(e.clientX); });
       win.addEventListener('pointermove', e => { if (this.live) this.liveMove(e.clientX); });
@@ -796,7 +1083,7 @@ class Card {
     fn(0); this.raf = requestAnimationFrame(step);
   }
   render(t){ const v = this.v; (this.rm ? v.rm : v.frame).call(v, this.ctx, t, this.st); }
-  get dur(){ return this.rm ? this.v.rmDur : this.v.dur; }
+  get dur(){ const d = this.rm ? this.v.rmDur : this.v.dur; return typeof d === 'function' ? d({n:this.n, src:this.src}) : d; }
   play(user, real){
     this.reset();
     if (real) this.st.userTyped = true; /* a real New Tab click: only your own typing goes in the box */
@@ -811,7 +1098,7 @@ function build(){
   document.querySelectorAll('[data-group]').forEach(g => g.innerHTML = '');
   const mh = document.getElementById('moments'); mh.innerHTML = '';
   for (const k in CARDS) delete CARDS[k];
-  ['edge', 'nt'].forEach(g => V.filter(v => v.group === g).forEach((v, i) => { v.key = 'ABCDE'[i]; }));
+  ['edge', 'nt'].forEach(g => V.filter(v => v.group === g).forEach((v, i) => { v.key = v.key || 'ABCDE'[i]; }));
   V.filter(v => v.group !== 'm').forEach(v => { CARDS[v.id] = new Card(v, document.querySelector(`[data-group=${v.group}]`)); });
   MOMENTS.forEach(m => { const d = document.createElement('div'); d.className = 'moment'; d.id = 'm-' + m.id; d.innerHTML = `<h3>${m.name}</h3><p>${m.tells}</p><div class="grid"></div>`; mh.appendChild(d);
     V.filter(v => v.moment === m.id).forEach((v, i) => { v.key = 'ABC'[i]; CARDS[v.id] = new Card(v, d.querySelector('.grid')); }); });
@@ -836,7 +1123,7 @@ document.fonts.ready.then(build);
 /* for the headless checks: seek any variant to a fraction of its timeline */
 window.__moments = {
   ids:() => Object.keys(CARDS),
-  seek:(id, frac, rm) => { const c = CARDS[id]; c.rmLocal = !!rm; c.syncRM(); c.seek(frac); return c.dur; },
+  seek:(id, frac, rm, opt) => { const c = CARDS[id]; c.rmLocal = !!rm; c.syncRM(); c.setOpt(Object.assign({n:1, src:'click'}, opt || {})); c.seek(frac); return c.dur; },
   set:(o) => { if (o.theme){ G.theme = o.theme; document.documentElement.dataset.theme = o.theme; } if (o.layout) G.layout = o.layout; build(); },
   ready:() => Object.keys(CARDS).length > 0
 };
