@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Ask box: six variants (2026-11-05). One self-contained page: inline CSS and JS, Google Fonts only.
+<!-- Where you type: variants (2026-11-05). One self-contained page: inline CSS and JS, Google Fonts only.
   Brief: ../BRIEF.md. Tokens, fonts and chrome copied from ../../shape-presets/place-prototype/ (index.html,
   more/places.*, more/parts.*, more/pageactions.*). Every variant shares the same parts (field, chips, `/` Skills,
   `@` attach, model, mode, "What it can use", Scheduled Run row, address and search rows); only the place differs.
@@ -9,7 +9,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dunton · Ask box variants</title>
+<title>Dunton · Where you type</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
@@ -234,12 +234,6 @@ kbd,.kk{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:0 5px;bor
 .mi.sched.hi,.mi.sched:hover{box-shadow:inset 0 0 0 1.5px var(--status-ink)}
 .mi.sched>svg,.mi.sched .two span,.mi.sched .two small,.mi.sched .ret{color:var(--status-ink)}
 .mi.sched .two>span{font-weight:600}
-.thisrow{display:flex;align-items:center;gap:2px;flex-wrap:wrap;padding:3px 4px 3px 10px;background:var(--raised);border-radius:9px;margin:2px 2px 4px}
-.thisrow .tl{font-size:12px;font-weight:500;color:var(--subtle);margin-right:8px}
-.thisrow button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:none;background:none;border-radius:8px;font-size:13px}
-.thisrow button svg{color:var(--muted)}
-.thisrow button:hover{background:var(--wash)}
-.hintl{font-size:12px;color:var(--subtle);padding:4px 10px 6px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:7px 6px 3px;border-top:1px solid var(--line)}
 .tb{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font-size:12.5px;color:var(--fg);white-space:nowrap;min-width:0;max-width:100%}
 .tb:hover{background:var(--wash)}
@@ -322,32 +316,27 @@ kbd,.kk{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:0 5px;bor
 
 /* ---- 4 · Big overlay ---- */
 .ovl{position:absolute;inset:0;z-index:50;background:var(--scrim);display:grid;place-items:center;padding:28px}
-.ovbox{width:min(1020px,100%);height:min(680px,100%);background:var(--pop);border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr) 270px;overflow:hidden;box-shadow:0 30px 80px var(--shadow)}
+.ovbox{width:min(820px,100%);height:min(680px,100%);background:var(--pop);border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;box-shadow:0 30px 80px var(--shadow)}
 .ovmain{display:flex;flex-direction:column;min-height:0;min-width:0;padding:6px 16px 14px}
 .ovhead{display:flex;align-items:center;gap:10px;padding:6px 0 8px;border-bottom:1px solid var(--line);flex:none}
 .ovhead b{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;font-weight:650}
 .ovconv{flex:1;min-height:0;overflow:auto;padding:14px 2px}
-.ovempty{color:var(--muted);font-size:13.5px;max-width:520px}
 .ovfoot{flex:none}
-.ovfoot textarea{min-height:120px}
-.ovside{background:var(--raised);border-left:1px solid var(--line);overflow:auto;padding:12px 10px}
-.ovside h4{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle);margin:10px 6px 4px}
-.ovside h4:first-child{margin-top:2px}
-.ovside h5{font-size:12px;font-weight:500;color:var(--subtle);margin:8px 6px 2px}
-.ovside .mi{padding:6px 8px;font-size:13px}
-.ovside .mi .two small{font-size:11.5px}
-.ovside .mi.on{background:var(--pop);box-shadow:inset 0 0 0 1px var(--line2)}
 
 /* ---- 5 · Side panel ---- */
 .askp{position:absolute;right:0;top:0;bottom:0;z-index:35;overflow:auto;width:400px;border-left:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-height:0;box-shadow:-16px 0 40px var(--shadow)}
 .pconv{flex:1;min-height:0;overflow:auto;padding:14px 16px}
-.pempty{color:var(--muted);font-size:13.5px}
 .pfoot{flex:none;padding:8px 12px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
-.pfoot textarea{min-height:96px}
 .pfoot .rows{padding:0}
 
 /* ---- Friendly parts: what Enter does, your draft, starting points, Close in words ---- */
-.enterl{font-size:12.5px;color:var(--muted);padding:6px 8px 0}
+textarea.cmp:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enterl{font-size:12.5px;color:var(--muted);padding:6px 8px 2px;flex:1;min-width:0;line-height:1.7}
+.eline{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.eline .send{margin:0 4px 2px auto}
+.ew{border:none;background:none;padding:0 2px;font:inherit;color:var(--fg);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;border-radius:4px}
+.ew:hover,.ew[aria-expanded="true"]{background:var(--wash);text-decoration-color:var(--primary)}
+.ew.on{color:var(--primary)}
 .enterl b{color:var(--fg);font-weight:600}
 .yourdraft{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--chrome-ink);padding:4px 8px 2px}
 .yourdraft b{font-weight:600}
@@ -369,17 +358,18 @@ kbd,.kk{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:0 5px;bor
 .pal{position:absolute;left:50%;top:11%;transform:translateX(-50%);width:min(720px,calc(100% - 24px));max-height:80%;overflow:auto;background:var(--pop);border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 80px var(--shadow);padding:8px;display:flex;flex-direction:column;gap:2px}
 .palhead{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:4px 6px 8px;font-size:12.5px;color:var(--subtle)}
 .palhead b{color:var(--fg);font-weight:600;font-size:13px}
-.opensin{display:flex;align-items:center;gap:8px;margin-left:auto}
 .pal>.frow,.ntcomp .frow{border:1px solid var(--primary);border-radius:10px;box-shadow:0 0 0 3px var(--wash);background:var(--pop)}
 .ntcomp .frow.idle,.ntcomp .frow:not(#fld){border-color:var(--line2);box-shadow:none}
 .ntpg{min-height:100%;padding:9vh 24px 60px;background:var(--bg);display:flex;justify-content:center}
+.ntpg.rest{align-items:center;padding-top:24px}
+.nteb.gone{display:none}
 .ntbox{width:min(760px,100%)}
 .nteb{font-size:12.5px;color:var(--subtle);display:flex;gap:8px;align-items:center;margin-bottom:4px}
 .nteb .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
 .ntpg h1{font-family:'Bricolage Grotesque',sans-serif;font-size:34px;font-weight:650;margin-bottom:4px}
 .ntlead{color:var(--muted);margin-bottom:18px}
 .ntcomp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 10px 30px #33291F14}
-.ntcomp textarea{font-size:17px;min-height:56px}
+.ntcomp textarea{font-size:17px}
 .ntconv{margin:10px 0 18px}
 .back3{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
 .back3 h2{font-size:15px;font-weight:600}
@@ -390,7 +380,7 @@ kbd,.kk{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:0 5px;bor
 .drbox{width:min(72ch,100%)}
 .drbox .ntcomp{background:none;border:none;box-shadow:none;padding:0}
 .drbox .ntcomp .frow{border:none;box-shadow:none;background:none;border-bottom:1px solid var(--line2);border-radius:0}
-.drbox textarea{font-family:'IBM Plex Serif',serif;font-size:19px;line-height:1.6;min-height:220px}
+.drbox textarea{font-family:'IBM Plex Serif',serif;font-size:19px;line-height:1.6}
 .drbox .sent{padding-left:6px}
 .dtag{flex:none;font-size:10.5px;font-weight:600;padding:0 6px;border-radius:999px;background:var(--chrome-ground);color:var(--chrome-ink);margin-left:auto}
 
@@ -402,7 +392,6 @@ kbd,.kk{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:0 5px;bor
 .sf textarea.blank{flex:1 1 240px;min-width:0;border:none;border-bottom:2px dashed var(--primary);background:var(--wash);border-radius:6px 6px 0 0;padding:4px 8px;font:inherit;resize:none;overflow:hidden;color:var(--fg);outline:none}
 .sf textarea.blank:focus{background:var(--chrome-ground)}
 .sf textarea.blank::placeholder{color:var(--chrome-ink);opacity:.8}
-.usk{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 6px}
 .aas{font-size:12px;font-weight:600;color:var(--subtle);text-transform:uppercase;letter-spacing:.05em}
 .chk{padding-left:20px;margin:4px 0 8px}
 .chk li{margin-bottom:4px}
@@ -415,6 +404,30 @@ kbd,.kk{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:0 5px;bor
 .contq svg{flex:none;color:var(--chrome-ink)}
 .contq .two{display:flex;flex-direction:column}
 .contq small{color:var(--muted);font-size:12px}
+
+/* ---- Ask about this page ---- */
+.pchat{position:absolute;z-index:36;background:var(--card);display:flex;flex-direction:column;min-height:0;overflow:auto}
+.pchat.side{right:0;top:0;bottom:0;width:380px;border-left:1px solid var(--line);box-shadow:-16px 0 40px var(--shadow)}
+.pchat.float{right:16px;top:16px;width:340px;max-height:min(480px,calc(100% - 32px));border:1px solid var(--line2);border-radius:14px;box-shadow:0 24px 60px var(--shadow)}
+.pchat.float .pchead{cursor:grab;touch-action:none}
+.content.room .pagecol{margin-right:380px}
+.pchead{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line);flex:none}
+.pchead .two{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.pchead b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchead>button{flex:none}
+.pchead b{font-weight:600}
+.pchead small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchat .pconv{flex:1;min-height:80px}
+.pcpage .pchead{padding:0 0 10px;border:none}
+.pcpage .pconv{padding:6px 0 14px}
+.pcpage .pfoot{border-top:1px solid var(--line);padding:10px 0 0}
+.pcpage .pfoot .frow{border:1px solid var(--line2);border-radius:10px;background:var(--pop)}
+.pcpage .pfoot .frow#fld{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.hovc{position:fixed;z-index:95;width:280px;padding:10px 12px;background:var(--pop);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 40px var(--shadow);display:flex;flex-direction:column;gap:2px}
+.hovc b{font-weight:600;font-size:13.5px}
+.hovc small{font-size:12px;color:var(--muted);margin-bottom:6px}
+.hovc .tb{align-self:flex-start}
+.hovc kbd{font-size:11px;margin-left:4px}
 
 /* ---- The first-time question (New Tab), the ⇧Enter tip ---- */
 .nltip{font-size:12px;color:var(--muted);padding:2px 10px 4px 34px}
@@ -499,12 +512,14 @@ kbd,.kk{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:0 5px;bor
   .col.sb.wide{width:100%}
   .row:has(.col.sb.wide) .content{display:none}
   .col.sb .earned{grid-template-columns:1fr}
-  .side,.askp{position:absolute;left:0;right:0;top:auto;bottom:0;width:auto;height:64%;z-index:40;border-left:none;border-top:1px solid var(--line2);border-radius:14px 14px 0 0;box-shadow:0 -16px 40px var(--shadow)}
+  .pchat.side,.pchat.float{left:0 !important;right:0;top:auto !important;bottom:0;width:auto !important;max-height:none;border-left:none;border-radius:14px 14px 0 0}
+  .pchead{flex-wrap:wrap}
+  .pchead .two{flex-basis:100%}
+  .pchead .closeb kbd{display:none}
+  .side,.askp,.pchat{position:absolute;left:0;right:0;top:auto;bottom:0;width:auto;height:64%;z-index:40;border-left:none;border-top:1px solid var(--line2);border-radius:14px 14px 0 0;box-shadow:0 -16px 40px var(--shadow)}
   .ovl{padding:0}
   .ovbox{height:100%;border-radius:0;grid-template-columns:minmax(0,1fr)}
-  .ovside{display:none}
   .ovmain{padding:6px 10px 10px}
-  .ovfoot textarea{min-height:96px}
   .drawer .inner{padding:0 10px}
   .tools .scopel{flex-basis:100%;order:9}
   .tb .lab{max-width:150px}
@@ -512,7 +527,6 @@ kbd,.kk{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:0 5px;bor
   .ntpg,.drpg{padding:20px 12px 40px}
   .ntpg h1{font-size:26px}
   .sent{padding-left:8px}
-  .opensin{margin-left:0}
   .col.vt .dtag{display:none}
   .askcard{padding:14px 12px 10px}
   .askcard h2{font-size:17px}
@@ -565,22 +579,20 @@ const IC = {
 
 /* ---------------- Data: the space, its tabs, Skills, things to attach ---------------- */
 const VARIANTS = {
-  1: { name: 'Grows in place', good: 'Good at: you keep typing where you started; the box grows only when the text does.', cost: 'Costs: while open it covers the tabs or the top of the page, and in Sidebar only it spills over the page edge.' },
   2: { name: 'Card over the page', good: 'Good at: one wide, steady box in every layout, with the answer in the same card.', cost: 'Costs: it hides part of the page while you write.' },
   3: { name: 'Drawer at the foot', good: 'Good at: addresses stay quick, and a question gets the full page width with its answer right above it.', cost: 'Costs: the text jumps from the top to the foot once it turns into a question, and the drawer covers the foot of the page.' },
-  4: { name: 'Big overlay', good: 'Good at: the most room for long writing, with Skills and pages in view the whole time.', cost: 'Costs: the page is dimmed and out of reach, and getting there takes ⌘L twice or the “Ask…” row.' },
+  4: { name: 'Big overlay', good: 'Good at: the most room for long writing; Skills and pages come with / and @.', cost: 'Costs: the page is dimmed and out of reach, and getting there takes ⌘L twice or the “Chat…” row.' },
   5: { name: 'Side panel', good: 'Good at: the question and the answer stay open beside your work.', cost: 'Costs: the panel lies over the right side of the page while it is open.' },
   7: { name: 'Sentence with slots', by: 'Fable', good: 'Good at: the three hidden choices (what to do, who answers, about what) read as one plain sentence you change word by word.', cost: 'Costs: the sentence takes a line of its own, and it is one more new thing to read before typing.' },
   9: { name: '7 + 8 together', good: 'Good at: the sentence on top says what Enter will do; pick a Skill in its first slot and your words become that Skill’s sentence with blanks.', cost: 'Costs: two new ideas at once, so a first-timer reads a little more before typing.' },
   8: { name: 'Finish this sentence', by: 'Astra', good: 'Good at: a Skill explains itself as a sentence with blanks, and each blank takes as much as you want to write.', cost: 'Costs: every Skill needs a well-written starting sentence, and odd requests need “Write freely”.' },
 };
 const STARTS = {
-  n1: { name: 'Open a full page with a box to ask, search or go somewhere', good: 'Good at: ⌘T lands on a calm, big box with this Project’s own next steps and what changed while you were away.', cost: 'Costs: every ⌘T makes a tab, even when you change your mind.' },
+  n1: { name: 'Open a full page with a box to chat, search or go somewhere', good: 'Good at: ⌘T lands on a calm, big box with this Project’s own next steps and what changed while you were away.', cost: 'Costs: every ⌘T makes a tab, even when you change your mind.' },
   n2: { name: 'Show the box over the page I’m on, then open a tab when I pick somewhere', good: 'Good at: no empty tabs; the page you were on stays in view, dimmed, while you decide.', cost: 'Costs: it covers the middle of the page, and an answer opens in a new tab you did not see coming.' },
-  n3: { name: 'One centre (for comparison)', good: 'Good at: one box to learn for ⌘T, ⌘L and ⌘K, and you can see and change where Enter goes.', cost: 'Costs: ⌘L no longer types in the address bar, and “Opens in” is one more choice.' },
-  n4: { name: 'Keep a draft I can leave and come back to', by: 'Fable and Astra', good: 'Good at: a long question gets its own quiet page and can wait; select text on any page to add it; a new tab offers to continue it.', cost: 'Costs: questions pile up as tabs until you send or close them.' },
+  n4: { name: 'Keep a draft I can leave and come back to', by: 'Fable and Astra', good: 'Good at: a long question gets its own quiet page and can wait; select text on any page to add it; a new tab offers to continue it.', cost: 'Costs: drafts pile up as tabs until you send or close them.' },
 };
-const CMDS = [['Keep this page', 'Keep it in Lighthouse lenses, with where it came from', 'keep'], ['Split with another tab', 'Show another tab beside this one', 'split'], ['Summarise this page', 'The main points, each with where it is', 'sum'], ['Open Runs', 'Jobs Dunton does for you, now or on a schedule', 'run'], ['Open Skills', 'Steps Dunton learned from you', 'skill'], ['Open Files', 'What this Project keeps on this Mac', 'file']];
+const CMDS = [['Chat about this page', 'Answers from this page · ⌃E', 'ask'], ['Keep this page', 'Keep it in Lighthouse lenses, with where it came from', 'keep'], ['Split with another tab', 'Show another tab beside this one', 'split'], ['Summarise this page', 'The main points, each with where it is', 'sum'], ['Open Runs', 'Jobs Dunton does for you, now or on a schedule', 'run'], ['Open Skills', 'Steps Dunton learned from you', 'skill'], ['Open Files', 'What this Project keeps on this Mac', 'file']];
 const ANSWER_AS = [['plain', 'Plain', 'Just the answer, in a few sentences'], ['comparison', 'A comparison', 'Side by side, one line for each'], ['checklist', 'A checklist', 'Short points you can tick off'], ['explanation', 'An explanation', 'Step by step, with the why']];
 const LAYOUTS = [['sidebar', 'Sidebar only'], ['vtabs', 'Vertical tabs'], ['strip', 'Tab strip'], ['onerow', 'One row']];
 const TABS = [
@@ -674,8 +686,8 @@ function plNext(p) {
 /* ---------------- State ---------------- */
 function fresh(keep = {}) {
   return {
-    v: 9, layout: 'sidebar', dark: false, runsOn: true, start: 'n1', sentence: false, enterKey: 'enter', samebox: false, ...keep,
-    ask: null, cmdFirst: false, selAll: false, nlShow: false,
+    v: 9, layout: 'sidebar', dark: false, runsOn: true, start: 'n1', sentence: false, enterKey: 'enter', pcRoom: false, ...keep,
+    away: false, slashShow: false, ask: null, cmdFirst: false, selAll: false, nlShow: false, pc: null, hover: null,
     tab: 'proj', nav: {}, order: TABS.map(t => t.id), extra: [], chats: {}, drafts: {}, ntSeq: 0,
     text: '', skill: null, atts: [], blanks: [], free: false, scope: null, oneOff: false,
     model: 'quick', mode: 'ask', as: 'plain', speaking: false,
@@ -697,10 +709,11 @@ let S = fresh();
   if (STARTS[h.get('n')]) S.start = h.get('n');
   if (h.get('s') === 'on') S.sentence = true;
   if (h.get('e') === 'cmd') S.enterKey = 'cmd';
-  if (h.get('b') === 'on') S.samebox = true;
+  if (h.get('p') === 'room') S.pcRoom = true;
+  if (h.get('away') === '3') S.away = true;
 })();
-const writeHash = () => history.replaceState(null, '', `#v=${S.v}&l=${S.layout}&t=${S.dark ? 'dark' : 'light'}&n=${S.start}${S.runsOn ? '' : '&r=off'}${S.sentence ? '&s=on' : ''}${S.enterKey === 'cmd' ? '&e=cmd' : ''}${S.samebox ? '&b=on' : ''}`);
-const settings = () => ({ v: S.v, layout: S.layout, dark: S.dark, runsOn: S.runsOn, start: S.start, sentence: S.sentence, enterKey: S.enterKey, samebox: S.samebox });
+const writeHash = () => history.replaceState(null, '', `#v=${S.v}&l=${S.layout}&t=${S.dark ? 'dark' : 'light'}&n=${S.start}${S.runsOn ? '' : '&r=off'}${S.sentence ? '&s=on' : ''}${S.enterKey === 'cmd' ? '&e=cmd' : ''}${S.pcRoom ? '&p=room' : ''}${S.away ? '&away=3' : ''}`);
+const settings = () => ({ v: S.v, layout: S.layout, dark: S.dark, runsOn: S.runsOn, start: S.start, sentence: S.sentence, enterKey: S.enterKey, pcRoom: S.pcRoom, away: S.away });
 
 /* Tabs: the five of the space, plus the ones you open. A New Tab page and a draft tab each hold their own draft. */
 const allTabs = () => S.order.map(id => { const t = TABS.find(x => x.id === id) || S.extra.find(x => x.id === id); return { ...t, ...(S.nav[id] || {}) }; });
@@ -712,7 +725,7 @@ const firstWords = s => { const w = s.trim().split(/\s+/); return w.slice(0, 6).
 function tabTitle(t) {
   if (!ownsDraft(t)) return t.title;
   const q = (S.chats[t.id] || []).find(m => m.text); if (q) return firstWords(q.text);
-  if (t.kind === 'draft') { const d = t.id === S.tab ? S.text : (S.drafts[t.id] || {}).text || ''; return d.trim() ? firstWords(d) : 'New question'; }
+  if (t.kind === 'draft') { const d = t.id === S.tab ? S.text : (S.drafts[t.id] || {}).text || ''; return d.trim() ? firstWords(d) : 'New chat'; }
   return 'New Tab';
 }
 const isDraftTab = t => t.kind === 'draft' && !(S.chats[t.id] || []).length;
@@ -729,9 +742,12 @@ function addTab(p) {
 function removeTab(id) { S.order = S.order.filter(x => x !== id); S.extra = S.extra.filter(x => x.id !== id); delete S.drafts[id]; }
 function goTab(id) {
   if (id === S.tab) return;
+  if (S.where === 'pc') leavePc();
   stash(); S.tab = id; unstash(id);
   S.menu = null; S.ovl = false; S.pal = null; S.tools = false; S.moved = false; S.carry = null;
-  if (ownsDraft(curTab())) { S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; S.reopened = hasDraft(); } else { S.where = null; S.reopened = false; }
+  if (ownsDraft(curTab())) { S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; S.reopened = hasDraft(); }
+  else if (curTab().kind === 'pchat') { S.atts = [pageAtt(findTab(curTab().src))]; S.where = 'pc'; S.focusTo = { id: 'cmpIn' }; S.reopened = false; }
+  else { S.where = null; S.reopened = false; }
   S.hi = defaultHi();
 }
 
@@ -740,22 +756,21 @@ const words = t => t.trim() ? t.trim().split(/\s+/).length : 0;
 const isAddr = t => /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(t.trim());
 const isLong = () => { const t = S.text.trim(); return !!t && !isAddr(t) && (S.text.includes('\n') || words(t) >= 5 || (words(t) >= 2 && t.length > 40)); };
 const isQuestionish = () => isLong() || (words(S.text) >= 3 && /\?$/.test(S.text.trim()));
+const typed = () => !!(S.text.trim() || S.skill || S.atts.some(a => !a.thisPage) || S.blanks.some(b => b && b.trim()));   // at rest = nothing typed
 const hasDraft = () => !!(S.text.trim() || S.skill || S.atts.length || S.blanks.some(b => b && b.trim()));
 const BIGW = { 2: 'card', 8: 'card', 3: 'drawer', 4: 'ovl', 5: 'panel' };
-const inPlace = () => S.v === 1 || S.v === 7 || S.v === 9;
+const inPlace = () => S.v === 7 || S.v === 9;
 const isCard = () => S.v === 2 || S.v === 8;
 const ownBig = () => S.where === BIGW[S.v] || S.moved;
 const toolsShown = () => {
   if (S.where && S.where !== 'addr') return true;
   return inPlace() && S.where === 'addr' && (S.v === 7 || S.v === 9 || S.tools || isLong() || !!S.skill || S.atts.length > 0);
 };
-const sentenceOn = () => S.v === 7 || S.v === 9 || S.sentence || curTab().kind === 'draft';
+const sentenceOn = () => S.where !== 'pc' && (S.v === 7 || S.v === 9 || S.sentence || curTab().kind === 'draft');
 const sfOn = () => !!S.skill && !S.free && ((S.v === 8 && ['card', 'nt', 'pal'].includes(S.where)) || (S.v === 9 && ['addr', 'nt', 'pal'].includes(S.where)));
-const sameOn = () => S.samebox && S.start !== 'n3';
 const sc = () => S.scope || (curTab().host || curTab().about ? 'page' : 'space');
 const target = () => S.where === 'pal' && S.pal && S.pal.opensIn === 'new' ? 'new' : 'this';
 const sendKeyName = () => S.enterKey === 'cmd' ? '⌘Enter' : 'Enter';
-const startersList = () => LINES.map((l, i) => ({ ...l, i })).filter(l => l.kind === 'Ask' || S.runsOn);
 function assemble() {
   const sk = skillOf(S.skill); let bi = 0;
   return sk.sf.map(x => typeof x === 'string' ? x : (S.blanks[bi++] || '').trim() || `[${x.b}]`).join(' ').replace(/\s+([,.])/g, '$1');
@@ -763,13 +778,13 @@ function assemble() {
 
 /* ---------------- The suggestion rows: starting points, commands, address, Scheduled Run, Ask, search ---------------- */
 function rowsList() {
-  if (sfOn()) return [];
+  if (S.where === 'pc' || sfOn()) return [];   // the page chat only asks
   const t = S.text.trim(); const out = [];
-  const cmd = (S.where === 'pal' && S.pal && S.pal.from === 'k') || (S.cmdFirst && sameOn());
+  const cmd = (S.where === 'pal' && S.pal && S.pal.from === 'k') || S.cmdFirst;
   const cmdMatch = c => t.toLowerCase().split(/\s+/).every(w => c[0].toLowerCase().includes(w));
   if (cmd) CMDS.forEach((c, i) => { if (!t || cmdMatch(c)) out.push('cmd' + i); });
-  const more = () => !cmd && sameOn() && words(t) <= 3 && !isAddr(t) ? CMDS.map((c, i) => cmdMatch(c) ? 'cmd' + i : null).filter(Boolean) : [];
-  if (!t) { if (!hasDraft() && !cmd) startersList().forEach(l => out.push('st' + l.i)); return out; }
+  const more = () => !cmd && words(t) <= 3 && !isAddr(t) ? CMDS.map((c, i) => cmdMatch(c) ? 'cmd' + i : null).filter(Boolean) : [];
+  if (!t) return out;
   const tools = toolsShown(); const p = plParse(t);
   if (isAddr(t)) out.push('go');
   if (sentenceOn()) { if (p && !S.runsOn && !S.oneOff) out.push('schedoff'); return out.concat(more()); }
@@ -781,7 +796,7 @@ function rowsList() {
 }
 function defaultHi() {
   const r = rowsList();
-  const t = S.text.trim().toLowerCase(); const all = (S.where === 'pal' && S.pal && S.pal.from === 'k') || (S.cmdFirst && sameOn());
+  const t = S.text.trim().toLowerCase(); const all = (S.where === 'pal' && S.pal && S.pal.from === 'k') || S.cmdFirst;
   const i = r.findIndex(x => x === 'go' || x === 'sched' || (x.startsWith('cmd') && (all || (t && CMDS[+x.slice(3)][0].toLowerCase().startsWith(t))))); if (i >= 0) return i;
   if (toolsShown() || !S.text.trim()) return -1;
   return r.findIndex(x => x !== 'schedoff');
@@ -797,67 +812,64 @@ function rowHTML(id, i) {
   const t = S.text.trim(); const hi = i === S.hi ? ' hi' : '';
   const q = `“${esc(t.replace(/\n+/g, ' '))}”`;
   const b = (cls, icon, main, subs, act = `data-act="row" data-i="${i}"`) => `<button class="mi${cls}${hi}" ${act} role="option" aria-selected="${i === S.hi}" tabindex="-1">${icon}<span class="two"><span>${main}</span>${subs.map(s => `<small>${s}</small>`).join('')}</span><span class="ret">↵</span></button>`;
-  if (id.startsWith('st')) { const l = LINES[+id.slice(2)]; return b(' st', l.kind === 'Ask' ? IC.ask : IC.run, esc(l.t), [`${l.kind === 'Ask' ? 'A question' : 'A Run'} · ${esc(l.from)}`], `data-act="starter" data-n="${id.slice(2)}"`); }
   if (id.startsWith('cmd')) { const c = CMDS[+id.slice(3)]; return b('', IC[c[2]], esc(c[0]), [esc(c[1])]); }
   if (id === 'go') return b('', IC.go, `Go to ${esc(t.replace(/^https?:\/\//, ''))}`, [target() === 'new' ? 'Opens in a new tab' : 'Opens in this tab']);
   if (id === 'sched') { const p = plParse(t); return b(' sched', IC.clock, 'Make this a Scheduled Run', [`Every ${plDayWord(p.day)} at ${plHHMM(p)} · first on ${plNext(p)} · “${esc(p.task)}”`, `In Lighthouse lenses, on this Mac. ${S.mode === 'full' ? 'Full access: it acts without asking.' : 'It asks before it acts.'}`]); }
   if (id === 'schedoff') return b(' dis', IC.clock, 'Make this a Scheduled Run', ['Needs Agent Runs. Turn it on in Settings › Runs.']);
-  if (id === 'ask') return b('', IC.ask, S.v === 5 ? 'Ask Lighthouse lenses, in the panel' : S.v === 3 ? 'Ask Lighthouse lenses, at the foot' : 'Ask Lighthouse lenses', [q + ` · ${esc(MODELS.find(m => m.id === S.model).name)}`]);
-  if (id === 'big') return b('', IC.expand, 'Ask… in the big box', ['Room for long questions, Skills and pages · <kbd>⌘L</kbd>']);
+  if (id === 'ask') return b('', IC.ask, S.v === 5 ? 'Chat about this space, in the panel' : S.v === 3 ? 'Chat about this space, at the foot' : 'Chat about this space', [q + ` · ${esc(MODELS.find(m => m.id === S.model).name)}`]);
+  if (id === 'big') return b('', IC.expand, 'Chat… in the big box', ['Room for long questions, Skills and pages · <kbd>⌘L</kbd>']);
   return b('', IC.search, 'Search the web', [q]);
 }
-function thisRow(t) {
-  return `<div class="thisrow"><span class="tl">This page</span>${[['keep', IC.keep, 'Keep'], ['split', IC.split, 'Split'], ['ask', IC.ask, 'Ask about it'], ['sum', IC.sum, 'Summarise']].map(([a, ic, n]) => `<button data-act="pa" data-a="${a}">${ic}${n}</button>`).join('')}</div>`;
-}
 /* One quiet line, always: what Enter will do, in words. */
-function enterHTML() {
-  if (S.menu && S.menu !== 'scope') return `<p class="enterl"><b>↑ ↓</b> choose · <b>Enter</b> picks · <b>Esc</b> closes the list</p>`;
+function enterHTML(send) {
+  if (S.menu && !['scope', 'more'].includes(S.menu)) return `<div class="eline"><p class="enterl"><b>Enter</b> picks · <b>Esc</b> closes the list</p></div>`;
   const r = rowsList(); const id = S.hi >= 0 && r[S.hi] ? r[S.hi] : primary(); const t = S.text.trim();
   const dest = target() === 'new' ? 'in a new tab' : 'in this tab'; const K = `<b>${sendKeyName()}</b>`;
-  const md = MODELS.find(m => m.id === S.model).name; const sk = S.skill && skillOf(S.skill);
+  const md = MODELS.find(m => m.id === S.model); const sk = S.skill && skillOf(S.skill);
   const as = S.as === 'plain' ? '' : ` · as ${ANSWER_AS.find(a => a[0] === S.as)[1].toLowerCase()}`;
+  const W = (wid, m, label, extra = '') => `<button class="ew" id="${wid}" data-act="menu" data-m="${m}" aria-haspopup="listbox" aria-expanded="${S.menu === m}">${esc(label)}${extra}</button>`;
+  const more = `${S.speaking ? ` · <button class="ew on" id="spkBtn" data-act="speak" aria-pressed="true">Listening · Pause</button>` : ''} · ${W('moreBtn', 'more', 'More…')}`;
+  const model = W('mdlBtn', 'model', md.short, md.costs ? ' <span class="cost">costs</span>' : '');
   let s;
-  if (id.startsWith('st')) s = `<b>Enter</b> puts “${esc(LINES[+id.slice(2)].t)}” in the box`;
-  else if (id.startsWith('cmd')) s = `<b>Enter</b>: ${esc(CMDS[+id.slice(3)][0])}`;
+  if (id.startsWith('cmd')) s = `<b>Enter</b>: ${esc(CMDS[+id.slice(3)][0])}`;
   else if (id === 'go') s = `<b>Enter</b> opens ${esc(t.replace(/^https?:\/\//, ''))} ${dest}`;
-  else if (id === 'sched') { const p = plParse(t); s = `${K} makes a Scheduled Run · every ${plDayWord(p.day)} at ${plHHMM(p)}, first on ${plNext(p)}`; }
+  else if (id === 'sched') { const p = plParse(t); s = `${K} makes a Scheduled Run · every ${plDayWord(p.day)} at ${plHHMM(p)}, first on ${plNext(p)}${more}`; }
   else if (id === 'schedoff') s = `${K} says how to turn on Agent Runs`;
   else if (id === 'web') s = `${K} searches the web ${dest}`;
   else if (id === 'big') s = '<b>Enter</b> opens the big box';
-  else if (!hasDraft()) s = 'Type a question, an address or a search';
-  else s = `${K} asks Lighthouse lenses${sk ? ` with the Skill “${esc(sk.name)}”` : ''} · ${esc(md)}${S.mode === 'full' ? ' · Full access' : ''}${as}${target() === 'new' ? ' · the answer opens in a new tab' : ''}`;
-  return `<p class="enterl" aria-live="polite">${s}</p>`;
+  else if (S.where === 'pc') s = `${K} ${W('skBtn', 'do', sk ? `runs “${sk.name}”` : 'sends')} · answered from ${W('pcAbout', 'pcabout', pcFrom())} · ${model}${as}${more}`;
+  else {
+    const verb = sk ? `runs “${sk.name}”` : S.sent.some(m => m.kind === 'ask') && ['card', 'drawer', 'ovl', 'panel'].includes(S.where) ? 'replies in this chat' : 'starts a chat';
+    const about = { page: 'this page', space: 'this space', web: 'the web' }[sc()];
+    s = sentenceOn() ? `${K} ${esc(verb)}${as}${more}`   // 7 and 9: the sentence above already holds the words
+      : `${K} ${W('skBtn', 'do', verb)} about ${W('scopeBtn', 'scope3', about)} · ${model}${S.mode === 'full' ? ' · Full access' : ''}${as}${target() === 'new' ? ' · the answer opens in a new tab' : ''}${more}`;
+  }
+  return `<div class="eline"><p class="enterl" aria-live="polite">${s}</p>${send ? `<button class="btn primary small send" id="sendBtn" data-act="send">Send <span class="kk">${S.enterKey === 'cmd' ? '⌘↵' : '↵'}</span></button>` : ''}</div>`;
 }
-function rowsBlock(oneLine) {
-  const r = rowsList(); const t = curTab();
-  const top = !S.text.trim() && t.host && (S.where === 'addr' || S.where === 'card') ? thisRow(t) : '';
-  const head = r.length && r[0].startsWith('st') ? '<p class="rh">Start from Lighthouse lenses</p>' : r.length && r[0].startsWith('cmd') ? '<p class="rh">Commands</p>' : '';
-  const rows = r.length ? `${head}<div class="rows" role="listbox" aria-label="Suggestions">${r.map(rowHTML).join('')}</div>` : '';
-  const useSkill = S.v === 8 && !hasDraft() && ['card', 'nt', 'pal'].includes(S.where)
-    ? `<p class="rh">Use a Skill</p><div class="usk">${SKILLS.map(s => `<button class="tb" data-act="side-skill" data-id="${s.id}">${IC.skill}<span class="lab">${esc(s.name)}</span></button>`).join('')}<button class="tb" data-act="free">${IC.pen}<span class="lab">Write freely</span></button></div>` : '';
-  const nl = S.enterKey === 'cmd' ? '↵' : '⇧↵';
-  const hint = !hasDraft() ? `<p class="hintl"><span><kbd>/</kbd> Skill</span><span><kbd>@</kbd> add a page</span><span><kbd>${nl}</kbd> new line</span><span><kbd>Esc</kbd> closes and keeps your draft</span>${oneLine && S.v === 4 ? '<span><kbd>⌘L</kbd> again: the big box</span>' : ''}</p>` : '';
-  return top + useSkill + rows + hint + (toolsShown() || !hasDraft() ? '' : enterHTML());
+/* At rest the box is one line. Rows come with typing, the Enter line with something to send. */
+function rowsPart() {
+  const r = rowsList(); if (!r.length) return '';
+  return `${r[0].startsWith('cmd') && !S.text.trim() ? '<p class="rh">Commands</p>' : ''}<div class="rows" role="listbox" aria-label="Suggestions">${r.map(rowHTML).join('')}</div>`;
 }
+const elinePart = send => typed() || (S.hi >= 0 && rowsList().length) ? enterHTML(send) : '';
+const rowsBlock = oneLine => rowsPart() + elinePart(!oneLine);
 
 /* ---------------- The field, its chips, the sentence line, the row of choices ---------------- */
 const KW = { tab: 'Tab', page: 'Page', file: 'File', quote: 'Quote' };
-const attWord = a => a.chip === 'This tab' ? 'This tab' : `${KW[a.icon] || 'Page'} · ${a.chip}`;
-function chipsHTML(force) {
-  const sk = S.skill && skillOf(S.skill);
-  return (sk && (force || !sentenceOn()) ? `<span class="tchip sk" title="${esc(sk.line)}">${IC.skill}<span>Skill · ${esc(sk.name)}</span><button class="x" title="Remove" data-act="rm-skill" aria-label="Remove the Skill ${esc(sk.name)}">${IC.x}</button></span>` : '')
-    + S.atts.map((a, i) => `<span class="tchip at" title="${esc(a.label)}">${IC[a.icon] || IC.clip}<span>${esc(attWord(a))}</span><button class="x" title="Remove" data-act="rm-att" data-i="${i}" aria-label="Remove ${esc(a.label)}">${IC.x}</button></span>`).join('');
+const attWord = a => a.thisPage ? `${curTab().kind === 'pchat' ? 'Page' : 'This page'} · ${a.chip}` : a.chip === 'This tab' ? 'This tab' : `${KW[a.icon] || 'Page'} · ${a.chip}`;
+function chipsHTML() {
+  return S.atts.map((a, i) => a.thisPage ? '' : `<span class="tchip at" title="${esc(a.label)}">${IC[a.icon] || IC.clip}<span>${esc(attWord(a))}</span><button class="x" title="Remove" data-act="rm-att" data-i="${i}" aria-label="Remove ${esc(a.label)}">${IC.x}</button></span>`).join('');
 }
 function needsHTML() {
   const sk = S.skill && skillOf(S.skill); if (!sk) return '';
   return `<p class="needs"><b>${esc(sk.name)}</b> · ${esc(sk.needs)}${sk.has ? `<span>${esc(sk.has)}</span>` : ''}</p>`;
 }
-const addrPh = () => 'Ask this space, search, or type an address';
-const KIND_W = { inplace: 'addr', card: 'card', drawer: 'drawer', ovl: 'ovl', panel: 'panel', pal: 'pal', nt: 'nt', dr: 'nt' };
+const addrPh = () => 'Chat, search or type an address';
+const KIND_W = { inplace: 'addr', card: 'card', drawer: 'drawer', ovl: 'ovl', panel: 'panel', pal: 'pal', nt: 'nt', dr: 'nt', pc: 'pc' };
 /* 7: the sentence with slots. What to do · who answers · about what. */
 function sentenceHTML() {
   const t = S.text.trim(); const p = !S.oneOff && S.runsOn && plParse(t); const sk = S.skill && skillOf(S.skill); const md = MODELS.find(m => m.id === S.model);
-  const s1 = p ? `Every ${plDayWord(p.day)} at ${plHHMM(p)}` : sk ? sk.name : isAddr(t) ? 'Open' : 'Ask';
+  const s1 = p ? `Every ${plDayWord(p.day)} at ${plHHMM(p)}` : sk ? sk.name : isAddr(t) ? 'Open' : 'Chat';
   const ab = curTab().about;
   const s3 = { page: ab ? `about “${ab}”` : 'about this page', space: 'about Lighthouse lenses', web: 'on the web' }[sc()];
   const ex = m => `aria-haspopup="listbox" aria-expanded="${S.menu === m}"`;
@@ -867,30 +879,20 @@ function sentenceHTML() {
 function sfHTML(kind) {
   const sk = skillOf(S.skill); let bi = 0;
   const parts = sk.sf.map(x => { if (typeof x === 'string') return `<span class="sfw">${esc(x)}</span>`; const i = bi++; return `<textarea class="cmp blank" data-w="${KIND_W[kind]}" id="blank${i}" rows="1" aria-label="${esc(x.b)}" placeholder="${esc(x.b)}">${esc(S.blanks[i] || '')}</textarea>`; }).join('');
-  return `<div class="sfbox" id="fld"><div class="sftop">${chipsHTML(false)}<button class="link" data-act="free">Write freely instead</button></div><div class="sf">${parts}</div></div>`;
+  return `<div class="sfbox" id="fld"><div class="sftop">${chipsHTML()}<button class="link" data-act="free">Write freely instead</button></div><div class="sf">${parts}</div></div>`;
 }
 function fieldHTML(kind, own = true) {
   const w = KIND_W[kind]; const live = S.where === w; const sfx = live ? '' : '-' + kind;
   const note = live && S.reopened && hasDraft() ? `<p class="yourdraft"><b>Your draft</b>, kept from before · <button class="link" data-act="clear-draft">Clear it</button></p>` : '';
   if (live && sfOn()) return note + (sentenceOn() ? sentenceHTML() : '') + sfHTML(kind) + needsHTML();
-  const ph = !own ? 'Ask a follow-up' : S.skill ? 'Add anything it should know, or press ↵' : kind === 'inplace' ? addrPh() : kind === 'dr' ? 'Write your question. Take as long as you like.' : kind === 'pal' ? 'Ask, search, type an address, or a command' : 'Ask Lighthouse lenses. / for Skills, @ to add a page';
-  const tip = live && S.nlShow && S.enterKey === 'enter' && !S.text.includes('\n') ? '<p class="nltip" id="nltip">⇧Enter for a new line</p>' : '';
-  return `${note}${live && sentenceOn() ? sentenceHTML() : ''}<div class="frow k-${kind}${own ? '' : ' idle'}" id="fld${sfx}"><span class="ficon">${kind === 'inplace' ? IC.search : IC.ask}</span><div class="fwrap">${own ? chipsHTML() : ''}<textarea class="cmp" data-w="${w}" id="cmpIn${sfx}" rows="1" aria-label="Ask, search or type an address" placeholder="${esc(ph)}" spellcheck="false" autocomplete="off">${own ? esc(S.text) : ''}</textarea></div></div>${tip}${own ? needsHTML() : ''}`;
+  const ph = !own ? 'Reply' : kind === 'pc' ? 'Chat about this page' : S.skill ? 'Add anything it should know, or press ↵' : addrPh();
+  const tip = !live ? '' : S.nlShow && S.enterKey === 'enter' && !S.text.includes('\n') ? '<p class="nltip" id="nltip">⇧Enter for a new line</p>' : S.slashShow ? '<p class="nltip" id="slashtip">/ for Skills</p>' : '';
+  return `${note}${live && sentenceOn() && typed() ? sentenceHTML() : ''}<div class="frow k-${kind}${own ? '' : ' idle'}" id="fld${sfx}"><span class="ficon">${kind === 'inplace' ? IC.search : IC.ask}</span><div class="fwrap">${own ? chipsHTML() : ''}<textarea class="cmp" data-w="${w}" id="cmpIn${sfx}" rows="1" aria-label="Chat, search or type an address" placeholder="${esc(ph)}" spellcheck="false" autocomplete="off">${own ? esc(S.text) : ''}</textarea></div></div>${tip}${own ? needsHTML() : ''}`;
 }
-const scopeLine = () => `What it can use: ${S.atts.length ? `${S.atts.length} added, ` : ''}${sc() === 'web' ? 'the web' : 'what Lighthouse lenses kept'} · ${S.model === 'service' ? 'may go to the service you added' : 'nothing leaves this Mac'}`;
-function toolsHTML() {
-  const md = MODELS.find(m => m.id === S.model), mo = MODES.find(m => m.id === S.mode), as = ANSWER_AS.find(a => a[0] === S.as);
-  const ex = m => `aria-haspopup="listbox" aria-expanded="${S.menu === m}"`; const slots = sentenceOn();
-  return `${enterHTML()}<div class="tools">
-    ${slots ? '' : `<button class="tb" id="skBtn" data-act="menu" data-m="skills" ${ex('skills')}><span class="kk">/</span><span class="lab">Skill</span></button>`}
-    <button class="tb" id="atBtn" data-act="menu" data-m="attach" ${ex('attach')}><span class="kk">@</span><span class="lab">Add a page</span></button>
-    ${slots ? '' : `<button class="tb" id="mdlBtn" data-act="menu" data-m="model" ${ex('model')}>${IC[md.icon]}<span class="lab">${esc(md.name)}</span>${md.costs ? '<span class="cost">costs</span>' : ''}${IC.chev}</button>`}
-    <button class="tb${S.mode === 'full' ? ' full' : ''}" id="modeBtn" data-act="menu" data-m="mode" ${ex('mode')}>${IC.shield}<span class="lab">${mo.name}</span>${IC.chev}</button>
-    <button class="tb" id="asBtn" data-act="menu" data-m="as" ${ex('as')}>${IC.sum}<span class="lab">Answer as: ${esc(as[1])}</span>${IC.chev}</button>
-    <button class="tb${S.speaking ? ' on' : ''}" id="spkBtn" data-act="speak" aria-pressed="${S.speaking}">${IC.mic}<span class="lab">${S.speaking ? 'Listening · Pause' : 'Speak'}</span></button>
-    <button class="scopel" id="scopeBtn" data-act="menu" data-m="scope" aria-haspopup="dialog" aria-expanded="${S.menu === 'scope'}">${esc(scopeLine())}</button>
-    <button class="btn primary small send" id="sendBtn" data-act="send">Ask <span class="kk">${S.enterKey === 'cmd' ? '⌘↵' : '↵'}</span></button></div>`;
-}
+const pcFrom = () => { const here = S.atts.some(a => a.thisPage), more = S.atts.filter(a => !a.thisPage).length; return here ? `this page${more ? ` and ${plural(more, 'more page')}` : ''}` : more ? plural(more, 'page') : 'this space'; };
+const pcScope = () => { const here = S.atts.some(a => a.thisPage), more = S.atts.filter(a => !a.thisPage).length;
+  return `Answered from ${here ? `this page${more ? ` and ${plural(more, 'more page')}` : ''}` : more ? plural(more, 'page') : 'what Lighthouse lenses kept'} · ${S.model === 'service' ? 'may go to the service you added' : 'nothing leaves this Mac'}`; };
+const scopeLine = () => S.where === 'pc' ? pcScope() : `What it can use: ${S.atts.length ? `${S.atts.length} added, ` : ''}${sc() === 'web' ? 'the web' : 'what Lighthouse lenses kept'} · ${S.model === 'service' ? 'may go to the service you added' : 'nothing leaves this Mac'}`;
 
 /* ---------------- Menus: Skills, pages, model, mode, Answer as, the sentence slots, the scope card ---------------- */
 let MENU = [];
@@ -915,9 +917,33 @@ function menuGroups() {
   }
   if (S.menu === 'do') {
     const p = S.runsOn && plParse(S.text.trim());
-    const items = [{ act: () => { S.skill = null; if (p) S.oneOff = true; closeMenu(); }, html: `${IC.ask}<span class="two"><span>Ask</span><small>${p ? 'Ask once, now, instead of every week' : 'Answers from what it can use'}</small></span>${tick(!S.skill && (!p || S.oneOff))}` }];
+    const items = [{ act: () => { S.skill = null; if (p) S.oneOff = true; closeMenu(); }, html: `${IC.ask}<span class="two"><span>Chat</span><small>${p ? 'Chat once, now, instead of every week' : 'Answers from what it can use'}</small></span>${tick(!S.skill && (!p || S.oneOff))}` }];
     if (p) items.push({ act: () => { S.skill = null; S.oneOff = false; closeMenu(); }, html: `${IC.clock}<span class="two"><span>A Scheduled Run</span><small>Every ${plDayWord(p.day)} at ${plHHMM(p)}, first on ${esc(plNext(p))}</small></span>${tick(!S.skill && !S.oneOff)}` });
     return [{ h: 'What to do', items }, { h: 'Lighthouse lenses · Project Skills', items: SKILLS.filter(s => s.g === 'proj').map(skItem) }, { h: 'In Personal, for every space', items: SKILLS.filter(s => s.g === 'pf').map(skItem) }];
+  }
+  if (S.menu === 'more') {
+    const as = ANSWER_AS.find(a => a[0] === S.as), mo = MODES.find(m => m.id === S.mode);
+    const go = (m, hi) => () => { S.menu = m; S.mq = ''; S.mhi = hi; S.menuAnchor = 'moreBtn'; S.focusTo = { id: 'moreBtn' }; };
+    return [{ h: 'More', items: [
+      { act: go('attach', 0), html: `${IC.clip}<span class="two"><span>Add a page</span><small>Or type @ in the box</small></span>` },
+      { act: go('as', ANSWER_AS.indexOf(as)), html: `${IC.sum}<span class="two"><span>Answer as · ${esc(as[1])}</span><small>Plain, a comparison, a checklist or an explanation</small></span>` },
+      { act: go('mode', MODES.indexOf(mo)), html: `${IC.shield}<span class="two"><span>Mode · ${esc(mo.name)}</span><small>${esc(mo.line)}</small></span>` },
+      { act: () => { S.speaking = !S.speaking; if (S.speaking) S.toast = 'Speak: what you say appears in the box as text you can edit. Dictation stays on this Mac. (This preview does not record.)'; closeMenu(); S.focusTo = { id: 'cmpIn' }; }, html: `${IC.mic}<span class="two"><span>${S.speaking ? 'Stop listening' : 'Speak'}</span><small>Say it instead of typing</small></span>` },
+      { act: go('scope', 0), html: `${IC.knowledge}<span class="two"><span>What it can use</span><small>${esc(scopeLine())}</small></span>` },
+    ] }];
+  }
+  if (S.menu === 'pcabout') {
+    const t = pcSrc(); const here = S.atts.some(a => a.thisPage);
+    return [{ h: 'Answered from', items: [
+      { act: () => { if (here) S.atts = S.atts.filter(a => !a.thisPage); else S.atts = [pageAtt(t), ...S.atts]; closeMenu(); }, html: `${IC.page}<span class="two"><span>This page</span><small>${esc(t.title)}</small></span>${tick(here)}` },
+      { act: () => { S.menu = 'attach'; S.mq = ''; S.mhi = 0; S.menuAnchor = 'pcAbout'; S.focusTo = { id: 'pcAbout' }; }, html: `${IC.plus}<span class="two"><span>Add a page</span><small>Or type @ in the box</small></span>` },
+    ] }];
+  }
+  if (S.menu === 'pcplace') {
+    const cur = curTab().kind === 'pchat' ? 'tab' : S.pc.place; const ph = innerWidth <= 720;
+    const lines = { side: ph ? 'At the bottom of the screen' : 'Beside the page, on the right', float: 'A small window over the page. Drag it by its top.', tab: 'The chat becomes a tab. It still answers from this page.' };
+    return [{ h: 'Show this chat', items: PLACES.filter(p => !(ph && p[0] === 'float')).map(([k, n]) => ({ act: () => pcPlace(k), html: `${IC[k === 'tab' ? 'tab' : k === 'float' ? 'expand' : 'page']}<span class="two"><span>${ph && k === 'side' ? 'At the bottom' : n}</span><small>${lines[k]}</small></span>${tick(cur === k)}` })) },
+      { h: '', items: [], empty: '<kbd>⌃E</kbd> opens and closes it' }];
   }
   if (S.menu === 'scope3') {
     const t = curTab(); const opts = [...(t.host || t.about ? [['page', 'About this page', t.about || t.title]] : []), ['space', 'About Lighthouse lenses', 'What this Project kept: 14 pages, 6 notes, its Files'], ['web', 'On the web', 'Searches the web instead of asking']];
@@ -963,7 +989,10 @@ function menuHTML() {
 function answerFor(m) {
   const c = n => `<button class="cite" tabindex="-1">${n}</button>`;
   let a;
-  if (m.skill === 'week' || /\bweek\b|kept/i.test(m.text)) a = { ps: [`This week Lighthouse lenses kept four pages, two notes and one decision ${c(1)}.`, 'The pages cover the Cordouan lens, the six lens orders and the Eddystone light.', `The decision: the talk ends at Cordouan ${c(2)}.`], src: ['What Lighthouse lenses kept this week · 7 things', 'Decision · The talk ends at Cordouan'] };
+  if (m.page) {
+    const more = m.atts.filter(x => !x.thisPage);
+    a = { ps: [`${esc(m.page.first)} ${c(1)}`, more.length ? `The ${plural(more.length, 'page')} you added says the same, with dates ${c(2)}.` : 'That is all this page says about it. Add a page to compare.'], src: [`${m.page.title} · this page`, ...more.map(x => x.label)] };
+  } else if (m.skill === 'week' || /\bweek\b|kept/i.test(m.text)) a = { ps: [`This week Lighthouse lenses kept four pages, two notes and one decision ${c(1)}.`, 'The pages cover the Cordouan lens, the six lens orders and the Eddystone light.', `The decision: the talk ends at Cordouan ${c(2)}.`], src: ['What Lighthouse lenses kept this week · 7 things', 'Decision · The talk ends at Cordouan'] };
   else if (m.skill === 'compare' || /compare|order/i.test(m.text)) a = { ps: [`A table of 6 rows: the focal length and size of each order ${c(1)}.`, 'Each row names the page it came from.', 'It is kept in Knowledge as “Lens orders 1–6”.'], src: ['6 lens-order pages · kept in Knowledge'] };
   else if (m.skill === 'plain') a = { ps: [`Here it is in short sentences ${c(1)}.`, 'Each line keeps its source.'], src: [m.atts[0] ? m.atts[0].label : 'The text you gave'] };
   else a = { ps: [`Cordouan still shines through the first-order lens it was given in 1854 ${c(1)}.`, `Most other towers swapped theirs for smaller lenses and electric lamps after 1950 ${c(2)}.`], src: ['Cordouan lighthouse — Lumen · kept page', 'Optics of lighthouse lenses (PDF) · kept file'] };
@@ -993,12 +1022,12 @@ const earned = () => `<div class="earned">${[['ask', 'Chats', 4], ['run', 'Runs'
 const vtabsHTML = () => `<button class="newrow" data-act="newtab" data-f="t">${IC.plus}<span>New Tab</span></button><div class="tlist" role="tablist">${tabsNow().map(x => `<button role="tab" aria-selected="${x.id === S.tab}" class="vtab${x.id === S.tab ? ' on' : ''}" data-act="tab" data-t="${x.id}">${favHTML(x)}<span>${esc(x.title)}</span>${dtag(x)}</button>`).join('')}</div>`;
 function addrHTML() {
   const t = curTab();
-  if (inPlace() && S.where === 'addr') return `<div class="addr focus grow" id="addr"><div class="gbox" id="gbox">${fieldHTML('inplace')}${rowsBlock(false)}${toolsShown() ? toolsHTML() : ''}</div></div>`;
+  if (inPlace() && S.where === 'addr') return `<div class="addr focus grow" id="addr"><div class="gbox" id="gbox">${fieldHTML('inplace')}${rowsBlock(false)}</div></div>`;
   if (S.where === 'addr') return `<div class="addr focus" id="addr"><span class="site" style="background:none">${IC.search}</span><input id="addrIn" value="${esc(S.moved ? '' : S.text)}" placeholder="${esc(addrPh())}" autocomplete="off" spellcheck="false" aria-label="Address"><div class="sugg" id="sugg">${S.reopened && hasDraft() ? `<p class="yourdraft"><b>Your draft</b>, kept from before · <button class="link" data-act="clear-draft">Clear it</button></p>` : ''}${rowsBlock(true)}</div></div>`;
   const draft = hasDraft() && !(S.where && S.where !== 'addr') && !ownsDraft(t);
   const sk = S.skill && skillOf(S.skill);
   const shown = draft ? `<span class="draftm">Your draft</span><span class="dtext">${esc((sk ? sk.name + ' · ' : '') + S.text.replace(/\n+/g, ' '))}</span>` : t.host ? `<span>${esc(t.host)}</span>` : ownsDraft(t) ? `<span>${esc(tabTitle(t))}</span>` : `<span class="ph">${esc(addrPh())}</span>`;
-  return `<div class="addr${S.where === 'card' ? ' focus' : ''}" id="addr">${t.host ? `<span class="site">${IC.lock}</span>` : `<span class="site" style="background:none">${IC.search}</span>`}<button class="ahost" data-act="addr-focus" id="addrBtn" aria-label="Address: ${esc(t.host || addrPh())}">${shown}</button>${S.v === 5 ? `<button class="pill askpill${S.panel ? ' on' : ''}" data-act="panel-toggle" id="askPill" aria-pressed="${S.panel}">${IC.ask}Ask</button>` : ''}</div>`;
+  return `<div class="addr${S.where === 'card' ? ' focus' : ''}" id="addr">${t.host ? `<span class="site">${IC.lock}</span>` : `<span class="site" style="background:none">${IC.search}</span>`}<button class="ahost" data-act="addr-focus" id="addrBtn" aria-label="Address: ${esc(t.host || addrPh())}">${shown}</button>${S.v === 5 ? `<button class="pill askpill${S.panel ? ' on' : ''}" data-act="panel-toggle" id="askPill" aria-pressed="${S.panel}">${IC.ask}Chat</button>` : ''}</div>`;
 }
 function chromeHTML() {
   const L = S.layout;
@@ -1021,7 +1050,7 @@ function projectPage() {
   const lines = LINES.filter(l => l.kind === 'Ask' || S.runsOn);
   return `<div class="proj"><p class="eyebrow"><span class="dot"></span>Project · Personal</p><h1>Lighthouse lenses</h1>
     <p class="lead">How Fresnel lenses changed coastal lighthouses, for a museum talk in March.</p>
-    <section class="lines" aria-label="Things you might do next">${lines.map(l => `<button class="lrow" data-act="line" data-t="${esc(l.t)}"><span>${esc(l.t)}</span><span class="k">${l.kind === 'Ask' ? IC.ask : IC.run}${l.kind}</span></button>`).join('')}
+    <section class="lines" aria-label="Things you might do next">${lines.map(l => `<button class="lrow" data-act="line" data-t="${esc(l.t)}"><span>${esc(l.t)}</span><span class="k">${l.kind === 'Ask' ? IC.ask + 'Chat' : IC.run + l.kind}</span></button>`).join('')}
       <div class="lfoot"><span>From what this Project kept this week.</span><button class="link">Not these</button></div></section>
     <div class="pcols"><section class="box"><h2>${IC.knowledge} Knowledge <small>what this Project remembers</small></h2>
       <div class="instr"><h3>Instructions · followed in every answer and Run</h3><ul><li>Always cite the source page.</li><li>UK spelling.</li><li>Written for a general audience.</li></ul></div>
@@ -1048,107 +1077,128 @@ const back3HTML = () => `<section class="back3" aria-label="Back after 3 days"><
 const otherDraft = () => S.extra.find(t => t.kind === 'draft' && t.id !== S.tab && !(S.chats[t.id] || []).length && (S.drafts[t.id] || {}).text);
 function ntPage(t) {
   const msgs = S.chats[t.id] || []; const live = S.where === 'nt'; const dr = t.kind === 'draft';
-  const starters = !hasDraft() ? `<p class="rh">Start from Lighthouse lenses</p><div class="rows">${startersList().map(l => rowHTML('st' + l.i, -9)).join('')}</div>` : '';
-  const comp = `<div class="ntcomp">${fieldHTML(dr ? 'dr' : 'nt')}${live ? rowsBlock(false) + toolsHTML() : starters}</div>`;
+  const comp = `<div class="ntcomp">${fieldHTML(dr ? 'dr' : 'nt')}${live ? rowsBlock(false) : ''}</div>`;
   if (dr) {
     const od = !msgs.length && !hasDraft() && otherDraft();
-    const cont = od ? `<button class="contq" data-act="continue" data-t="${od.id}">${IC.pen}<span class="two"><span>Continue your question</span><small>“${esc(tabTitle(od))}” · ${plural((S.drafts[od.id].atts || []).length, 'source')}</small></span></button>` : '';
-    return `<div class="drpg"><div class="drbox"><p class="nteb"><span class="dot"></span>${msgs.length ? 'Your question, answered' : 'New question · Your draft stays in this tab.'} · Lighthouse lenses</p>${cont}${msgs.length ? `<div class="ntconv">${convHTML(msgs)}</div>` : ''}${comp}</div></div>`;
+    const cont = od ? `<button class="contq" data-act="continue" data-t="${od.id}">${IC.pen}<span class="two"><span>Continue your chat</span><small>“${esc(tabTitle(od))}” · ${plural((S.drafts[od.id].atts || []).length, 'source')}</small></span></button>` : '';
+    return `<div class="drpg"><div class="drbox"><p class="nteb${msgs.length || typed() ? '' : ' gone'}"><span class="dot"></span>${msgs.length ? 'Your chat · Lighthouse lenses' : 'Your draft stays in this tab.'}</p>${cont}${msgs.length ? `<div class="ntconv">${convHTML(msgs)}</div>` : ''}${comp}</div></div>`;
   }
-  return `<div class="ntpg"><div class="ntbox"><p class="nteb"><span class="dot"></span>New Tab · Lighthouse lenses · Personal</p>${msgs.length ? `<div class="ntconv">${convHTML(msgs)}</div>` : '<h1>Start here</h1><p class="ntlead">Ask, search or type an address. Nothing leaves this Mac unless you choose a service.</p>'}${comp}${msgs.length ? '' : back3HTML()}</div></div>`;
+  return `<div class="ntpg${msgs.length ? '' : ' rest'}"><div class="ntbox">${msgs.length ? `<div class="ntconv">${convHTML(msgs)}</div>` : ''}${comp}${!msgs.length && S.away ? back3HTML() : ''}</div></div>`;
 }
-const pageHTML = () => { const t = curTab(); return t.kind === 'project' ? projectPage() : ownsDraft(t) ? ntPage(t) : sitePage(t); };
+const pageHTML = () => { const t = curTab(); return t.kind === 'pchat' ? pcPage(t) : t.kind === 'project' ? projectPage() : ownsDraft(t) ? ntPage(t) : sitePage(t); };
 
 /* ---------------- The places each variant puts the composer (all float: nothing behind moves) ---------------- */
 const closeBtn = act => `<button class="btn small ghost closeb" data-act="${act}">Close <kbd>Esc</kbd></button>`;
-function v1Side() {
-  return `<aside class="side" aria-label="Ask Lighthouse lenses"><header><b>Ask Lighthouse lenses</b><span class="grow"></span>${closeBtn('close-side')}</header>
-    <div class="scroll" id="convScroll">${convHTML()}</div><div class="foot">Ask more in the address bar · <kbd>⌘L</kbd></div></aside>`;
+function answersSide() {
+  return `<aside class="side" aria-label="Chat · Lighthouse lenses"><header><b>Chat · Lighthouse lenses</b><span class="grow"></span>${closeBtn('close-side')}</header>
+    <div class="scroll" id="convScroll">${convHTML()}</div></aside>`;
 }
 function cardHTML() {
-  return `<div class="card" id="card" role="dialog" aria-label="Ask, search or type an address">${S.sent.length ? `<div class="conv-holder" id="convScroll" style="max-height:36vh;overflow:auto;padding:10px 10px 14px">${convHTML()}</div>` : ''}${fieldHTML('card')}${rowsBlock(false)}${toolsHTML()}</div>`;
+  return `<div class="card" id="card" role="dialog" aria-label="Chat, search or type an address">${S.sent.length ? `<div class="conv-holder" id="convScroll" style="max-height:36vh;overflow:auto;padding:10px 10px 14px">${convHTML()}</div>` : ''}${fieldHTML('card')}${rowsBlock(false)}</div>`;
 }
 function drawerHTML() {
   const live = S.where === 'drawer';
-  return `<section class="drawer" id="drawerBox" aria-label="Ask Lighthouse lenses"><div class="inner dhead"><b>Ask Lighthouse lenses</b><span class="meta">over the foot of the page</span><span class="grow"></span>${closeBtn('close-big')}</div>
+  return `<section class="drawer" id="drawerBox" aria-label="Chat · Lighthouse lenses"><div class="inner dhead"><b>Chat · Lighthouse lenses</b><span class="meta">over the foot of the page</span><span class="grow"></span>${closeBtn('close-big')}</div>
     ${S.sent.length ? `<div class="dconv" id="convScroll"><div class="inner">${convHTML()}</div></div>` : ''}
-    <div class="inner dfoot">${live ? rowsBlock(false) : ''}${fieldHTML('drawer', ownBig())}${live ? toolsHTML() : ''}</div></section>`;
-}
-function sideList() {
-  const sk = g => SKILLS.filter(s => s.g === g).map(s => `<button class="mi${S.skill === s.id ? ' on' : ''}" data-act="side-skill" data-id="${s.id}">${IC.skill}<span class="two"><span>${esc(s.name)}</span><small>${esc(s.line)}</small></span></button>`).join('');
-  return `<h4>Skills</h4><h5>Lighthouse lenses</h5>${sk('proj')}<h5>In Personal, for every space</h5>${sk('pf')}<h4>Add a page</h4>${attachList().map(g => `<h5>${esc(g.h)}</h5>${g.items.map(it => `<button class="mi${S.atts.some(a => a.id === it.id) ? ' on' : ''}" data-act="side-att" data-id="${esc(it.id)}">${IC[it.icon]}<span class="two"><span>${esc(it.label)}</span><small>${esc(it.sub)}</small></span>${S.atts.some(a => a.id === it.id) ? '<span class="tick">✓</span>' : ''}</button>`).join('')}`).join('')}`;
+    <div class="inner dfoot">${live ? rowsPart() : ''}${fieldHTML('drawer', ownBig())}${live ? elinePart(true) : ''}</div></section>`;
 }
 function ovlHTML() {
-  return `<div class="ovl" id="ovl"><div class="ovbox" role="dialog" aria-modal="true" aria-label="Ask Lighthouse lenses">
-    <div class="ovmain"><div class="ovhead"><b>Ask Lighthouse lenses</b><span class="meta">Project · Personal</span><span class="grow"></span>${closeBtn('close-big')}</div>
-      <div class="ovconv" id="convScroll">${S.sent.length ? convHTML() : `<p class="ovempty">Write as much as you like. Pick a Skill or add pages from the list on the right, or type <kbd>/</kbd> and <kbd>@</kbd>.</p>`}</div>
-      <div class="ovfoot">${rowsBlock(false)}${fieldHTML('ovl')}${toolsHTML()}</div></div>
-    <aside class="ovside" aria-label="Skills and pages">${sideList()}</aside></div></div>`;
+  return `<div class="ovl" id="ovl"><div class="ovbox" role="dialog" aria-modal="true" aria-label="Chat · Lighthouse lenses">
+    <div class="ovmain"><div class="ovhead"><b>Chat · Lighthouse lenses</b><span class="meta">Project · Personal</span><span class="grow"></span>${closeBtn('close-big')}</div>
+      <div class="ovconv" id="convScroll">${S.sent.length ? convHTML() : ''}</div>
+      <div class="ovfoot">${rowsPart()}${fieldHTML('ovl')}${elinePart(true)}</div></div></div></div>`;
 }
 function panelHTML() {
   const live = S.where === 'panel';
-  return `<aside class="askp" id="askpBox" aria-label="Ask Lighthouse lenses"><header><b>Ask Lighthouse lenses</b><span class="grow"></span>${closeBtn('close-big')}</header>
-    <div class="pconv" id="convScroll">${S.sent.length ? convHTML() : `<p class="pempty">Ask about this page or anything Lighthouse lenses kept. The panel lies over the page; close it to see the whole page again.</p>`}</div>
-    <div class="pfoot">${live ? rowsBlock(false) : ''}${fieldHTML('panel', ownBig())}${live ? toolsHTML() : ''}</div></aside>`;
+  return `<aside class="askp" id="askpBox" aria-label="Chat · Lighthouse lenses"><header><b>Chat · Lighthouse lenses</b><span class="grow"></span>${closeBtn('close-big')}</header>
+    <div class="pconv" id="convScroll">${S.sent.length ? convHTML() : ''}</div>
+    <div class="pfoot">${live ? rowsPart() : ''}${fieldHTML('panel', ownBig())}${live ? elinePart(true) : ''}</div></aside>`;
 }
-/* N2 and N3: the palette in the middle of the page. */
+/* Ask about this page: a chat whose context is one page. Side panel, floating, or its own tab. */
+const PLACES = [['side', 'Side panel'], ['float', 'Floating'], ['tab', 'Open in a new tab']];
+const shortT = s => s.length > 28 ? s.slice(0, 26) + '…' : s;
+const canPc = t => !!t && !ownsDraft(t) && t.kind !== 'pchat';
+const pcSrc = () => curTab().kind === 'pchat' ? findTab(curTab().src) : curTab();
+const pcShown = () => !!S.pc && S.pc.open && S.pc.tab === S.tab;
+const pageAtt = t => ({ id: 'this:' + t.id, label: `This page · ${t.title}`, chip: shortT(t.title), icon: 'page', thisPage: true });
+const pageFirst = t => { const ps = SITE[t.kind] ? SITE[t.kind][2] : [t.kind === 'project' ? 'How Fresnel lenses changed coastal lighthouses, for a museum talk in March.' : 'A made-up site, opened from the address bar.']; const x = ps[0].replace(/<[^>]+>/g, ''); return x.split(/(?<=\.)\s/)[0]; };
+function pcBody(src, kind) {
+  const msgs = S.chats['pc:' + src.id] || []; const live = S.where === 'pc'; const ph = innerWidth <= 720;
+  const place = kind === 'tab' ? 'Open in a new tab' : ph ? 'At the bottom' : PLACES.find(p => p[0] === S.pc.place)[1];
+  const head = `<header class="pchead"><span class="two"><b>Chat</b><small>About ${esc(shortT(src.title))}</small></span><button class="tb" id="pcPlaceBtn" data-act="menu" data-m="pcplace" aria-haspopup="menu" aria-expanded="${S.menu === 'pcplace'}" aria-label="Where this chat shows: ${place}">${esc(place)}${IC.chev}</button>${kind === 'tab' ? '' : closeBtn('pc-close')}</header>`;
+  const conv = `<div class="pconv" id="pcConv">${msgs.length ? convHTML(msgs) : ''}</div>`;
+  return head + conv + `<div class="pfoot">${fieldHTML('pc', live)}${live ? rowsBlock(false) : ''}</div>`;
+}
+function pcPanelHTML() {
+  const p = S.pc; const st = p.place === 'float' && p.x != null ? ` style="left:${p.x}px;top:${p.y}px"` : '';
+  return `<aside class="pchat ${p.place}" id="pcBox" aria-label="Chat about this page"${st}>${pcBody(curTab(), p.place)}</aside>`;
+}
+const pcPage = t => `<div class="drpg"><div class="drbox pcpage" id="pcBox">${pcBody(findTab(t.src), 'tab')}</div></div>`;
+function hoverHTML() {
+  const h = S.hover; if (!h) return ''; const t = findTab(h.id); if (!t) return '';
+  return `<div class="hovc" id="hovc" style="left:${Math.min(h.x, innerWidth - 290)}px;top:${h.y}px"><b>${esc(t.title)}</b><small>${esc(t.host || 'A page in this Project')}</small><button class="tb" data-act="pc-tab" data-t="${t.id}">${IC.ask}<span class="lab">Chat about this page</span><kbd>⌃E</kbd></button></div>`;
+}
+/* N2: the palette in the middle of the page. */
 function palHTML() {
-  const P = S.pal; const n3 = S.start === 'n3';
-  const label = !n3 ? '<b>New Tab</b> · A tab opens when you choose where to go.' : { t: '<b>⌘T</b> · starts in a new tab', l: '<b>⌘L</b> · starts in this tab', k: '<b>⌘K</b> · commands, and anything else' }[P.from];
-  const tog = n3 ? `<span class="opensin"><span>Opens in</span><span class="plseg" role="radiogroup" aria-label="Opens in">${[['new', 'New Tab'], ['this', 'This tab']].map(([k, n]) => `<button role="radio" id="oi-${k}" aria-checked="${P.opensIn === k}" class="${P.opensIn === k ? 'on' : ''}" data-act="opensin" data-o="${k}">${n}</button>`).join('')}</span></span>` : '';
-  return `<div class="palw" id="palw"><div class="pal" id="palBox" role="dialog" aria-modal="true" aria-label="Ask, search or open"><div class="palhead"><span>${label}</span>${tog}${closeBtn('close-pal')}</div>${fieldHTML('pal')}${rowsBlock(false)}${toolsHTML()}</div></div>`;
+  return `<div class="palw" id="palw"><div class="pal" id="palBox" role="dialog" aria-modal="true" aria-label="Chat, search or open">${fieldHTML('pal')}${rowsBlock(false)}</div></div>`;
 }
 /* N4: select text on a page, and it can join your question. */
 function carryHTML() {
   const c = S.carry; if (!c) return ''; const d = lastDraft();
-  return `<div class="carry" id="carry" role="dialog" aria-label="Add to your question" style="left:${Math.max(8, Math.min(c.x, innerWidth - 348))}px;top:${Math.min(c.y, innerHeight - 190)}px"><p class="cq">“${esc(c.text.length > 160 ? c.text.slice(0, 158) + '…' : c.text)}”</p><p class="meta">From ${esc(c.host || 'this page')}</p>
-    <div class="acts"><button class="btn small primary" data-act="carry-add">${d ? `Add to your question “${esc(tabTitle(d))}”` : 'Start a question with this'}</button><button class="btn small ghost" data-act="carry-no">Not now</button></div></div>`;
+  return `<div class="carry" id="carry" role="dialog" aria-label="Add to your chat" style="left:${Math.max(8, Math.min(c.x, innerWidth - 348))}px;top:${Math.min(c.y, innerHeight - 190)}px"><p class="cq">“${esc(c.text.length > 160 ? c.text.slice(0, 158) + '…' : c.text)}”</p><p class="meta">From ${esc(c.host || 'this page')}</p>
+    <div class="acts"><button class="btn small primary" data-act="carry-add">${d ? `Add to your chat “${esc(tabTitle(d))}”` : 'Start a chat with this'}</button><button class="btn small ghost" data-act="carry-no">Not now</button></div></div>`;
 }
-const ASKED_KEY = 'dunton-askbox-start-asked', TIP_KEY = 'dunton-askbox-newline-tip';
+const ASKED_KEY = 'dunton-askbox-start-asked', TIP_KEY = 'dunton-askbox-newline-tip', NOSKILL_KEY = 'dunton-askbox-chats-without-skill', SLASH_KEY = 'dunton-askbox-slash-tip';
+const stored = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* not stored: the tip may show again */ } };
 const asked = () => { try { return !!localStorage.getItem(ASKED_KEY); } catch (e) { return true; } };
 const tipCount = () => { try { return +(localStorage.getItem(TIP_KEY) || 0); } catch (e) { return 3; } };
 const MINI = {
   n1: `<div class="mini" aria-hidden="true"><div class="mtabs"><i>Lighthouse…</i><i class="on">New Tab</i></div><div class="mpage c"><b class="mh"></b><span class="mbox"></span><span class="mline"></span><span class="mline s"></span></div></div>`,
   n2: `<div class="mini" aria-hidden="true"><div class="mtabs"><i class="on">Lighthouse lenses</i><i>Fresnel…</i></div><div class="mpage dim"><span class="mline"></span><span class="mline"></span><span class="mline s"></span><span class="mpal"><span class="mbox"></span><span class="mline s"></span></span></div></div>`,
-  n4: `<div class="mini" aria-hidden="true"><div class="mtabs"><i>Lighthouse…</i><i class="on">New question <em>Draft</em></i></div><div class="mpage col"><span class="mslots"><i></i><i></i><i></i></span><span class="mline"></span><span class="mline"></span><span class="mline s"></span></div></div>`,
+  n4: `<div class="mini" aria-hidden="true"><div class="mtabs"><i>Lighthouse…</i><i class="on">New chat <em>Draft</em></i></div><div class="mpage col"><span class="mslots"><i></i><i></i><i></i></span><span class="mline"></span><span class="mline"></span><span class="mline s"></span></div></div>`,
 };
 const ASK_OPTS = ['n1', 'n2', 'n4'].map(k => [k, STARTS[k].name]);   // the same words as the Settings row
 function askHTML() {
   const c = S.ask.choice;
-  return `<div class="askw" id="askw"><div class="askcard" role="dialog" aria-modal="true" aria-labelledby="askT"><p class="askk">One question, asked once</p><h2 id="askT">When I open a new tab:</h2>
+  return `<div class="askw" id="askw"><div class="askcard" role="dialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT">When I open a new tab:</h2>
     <div class="askopts" role="radiogroup" aria-label="When I open a new tab">${ASK_OPTS.map(([k, n]) => `<button role="radio" id="ask-${k}" aria-checked="${c === k}" class="askopt${c === k ? ' on' : ''}" data-act="ask-pick" data-k="${k}" tabindex="${c === k ? 0 : -1}">${MINI[k]}<span class="two"><b>${esc(n)}</b></span></button>`).join('')}</div>
-    <div class="askfoot"><p class="meta">You can change this in Settings › When I open a new tab.</p><button class="btn small ghost" data-act="ask-close">Not now</button><button class="btn small primary" id="ask-go" data-act="ask-go">Open it</button></div></div></div>`;
+</div></div>`;
 }
 const lastDraft = () => [...S.extra].reverse().find(t => t.kind === 'draft' && !(S.chats[t.id] || []).length);
 
 /* ---------------- Render ---------------- */
 function topHTML() {
   const V = VARIANTS[S.v]; const N = STARTS[S.start];
-  const keys = S.start === 'n3' ? [['t', '⌘T', 'New Tab'], ['l', '⌘L', 'This tab'], ['k', '⌘K', 'Commands']]
-    : [['t', '⌘T', 'New Tab'], ...(sameOn() ? [['l', '⌘L', 'This tab’s address'], ['k', '⌘K', 'Commands']] : S.start === 'n4' ? [['l', '⌘L', 'Question about this page']] : [])];
+  const keys = [['t', '⌘T', 'New Tab'], ['l', '⌘L', 'This tab’s address'], ['k', '⌘K', 'Commands']];
   const seg = (cls, label, items, cur, act, idp) => `<div class="opts ${cls}" role="radiogroup" aria-label="${label}">${items.map(([k, n, b]) => `<button role="radio" id="${idp}${k}" aria-checked="${cur === k}" class="${cur === k ? 'on' : ''}" data-act="${act}" data-k="${k}">${b ? `<b>${b}</b><span>${esc(n)}</span>` : esc(n)}</button>`).join('')}</div>`;
-  return `<div class="cmp-row"><h1>Ask box · variants</h1>
+  return `<div class="cmp-row"><h1>Where you type · variants</h1>
       ${seg('var', 'Variant', Object.entries(VARIANTS).map(([k, x]) => [k, x.name, k]), String(S.v), 'variant', 'opt-v')}
       <span class="grow"></span><button class="btn small ghost" id="resetBtn" data-act="reset">Start over</button></div>
     <div class="cmp-row"><span class="lbl">Settings · When I open a new tab:</span>${seg('start', 'When I open a new tab', Object.entries(STARTS).map(([k, x]) => [k, x.name, k.toUpperCase()]), S.start, 'start', 'st-')}
       ${keys.map(([f, k, n]) => `<button class="sample" id="key-${f}" data-act="newtab" data-f="${f}"><kbd>${k}</kbd> ${n}</button>`).join('')}
       <button class="btn small ghost" id="askAgain" data-act="ask-again">Show the first-time question again</button>
-      <span class="tog">Same box for ⌘L and ⌘K <button class="sw${sameOn() ? ' on' : ''}" id="sameSw" role="switch" aria-checked="${sameOn()}" aria-label="Same box for ⌘L and ⌘K" data-act="samebox"${S.start === 'n3' ? ' disabled' : ''}></button></span></div>
+      <span class="tog">Pretend I was away 3 days <button class="sw${S.away ? ' on' : ''}" id="awaySw" role="switch" aria-checked="${S.away}" aria-label="Pretend I was away 3 days" data-act="away"></button></span></div>
+    <div class="cmp-row"><span class="lbl">Chat about this page</span><button class="sample" id="key-e" data-act="pc-toggle"><kbd>⌃E</kbd> Chat about this page</button>
+      ${seg('pcr', 'Side panel', [['over', 'Side panel lies over the page'], ['room', 'Side panel makes room']], S.pcRoom ? 'room' : 'over', 'pcroom', 'pcr-')}
+      <span class="meta">“Makes room” narrows the page. It is the one place that breaks the no-layout-shift rule on purpose, so the layout-shift check skips it.</span></div>
     <div class="cmp-row"><span class="lbl">Layout</span>${seg('lay', 'Layout', LAYOUTS, S.layout, 'layout', 'lay-')}
       ${seg('th', 'Look', [['light', 'Light'], ['dark', 'Dark']], S.dark ? 'dark' : 'light', 'theme', 'th-')}
       ${seg('ek', 'Which key sends', [['enter', 'Enter sends'], ['cmd', '⌘Enter sends']], S.enterKey, 'enterkey', 'ek-')}
       <span class="tog">Agent Runs <button class="sw${S.runsOn ? ' on' : ''}" id="runsSw" role="switch" aria-checked="${S.runsOn}" aria-label="Agent Runs" data-act="runs"></button></span>
-      <span class="tog">Sentence line on top <button class="sw${sentenceOn() ? ' on' : ''}" id="sentSw" role="switch" aria-checked="${sentenceOn()}" aria-label="Sentence line on top" data-act="sentence"${S.v === 7 || S.v === 9 ? ' disabled title="Always on in this variant"' : ''}></button></span></div>
+      <span class="tog">Sentence line on top <button class="sw${S.v === 7 || S.v === 9 || S.sentence ? ' on' : ''}" id="sentSw" role="switch" aria-checked="${S.v === 7 || S.v === 9 || S.sentence}" aria-label="Sentence line on top" data-act="sentence"${S.v === 7 || S.v === 9 ? ' disabled title="Always on in this variant"' : ''}></button></span></div>
     <p class="desc"><b>${S.v} · ${esc(V.name)}${V.by ? ` (from ${V.by})` : ''}.</b> ${esc(V.good)} ${esc(V.cost)}</p>
     <p class="desc"><b>${S.start.toUpperCase()} · ${esc(N.name)}${N.by ? ` (from ${N.by})` : ''}.</b> ${esc(N.good)} ${esc(N.cost)}</p>
-    <p class="hint"><span>Try:</span>${SAMPLES.map(([n], i) => `<button class="sample" data-act="sample" data-i="${i}">${n}</button>`).join('')}<span class="kbdhint">or type in the address bar. Here, press <kbd>⌃</kbd> where it says <kbd>⌘</kbd> for T, L and K: the browser keeps ⌘T and ⌘L for itself.${S.v === 4 ? ' <kbd>⌘L</kbd> twice: the big box.' : S.v === 3 ? ' <kbd>⌘↵</kbd> moves it to the foot.' : ''}${S.start === 'n4' ? ' Select text on a site to add it to your question.' : ''}</span></p>`;
+    <p class="hint"><span>Try:</span>${SAMPLES.map(([n], i) => `<button class="sample" data-act="sample" data-i="${i}">${n}</button>`).join('')}<span class="kbdhint">or type in the address bar. Here, press <kbd>⌃</kbd> where it says <kbd>⌘</kbd> for T, L and K: the browser keeps ⌘T and ⌘L for itself.${S.v === 4 ? ' <kbd>⌘L</kbd> twice: the big box.' : S.v === 3 ? ' <kbd>⌘↵</kbd> moves it to the foot.' : ''}${S.start === 'n4' ? ' Select text on a site to add it to your chat.' : ''}</span></p>`;
 }
 function winHTML() {
-  const side = inPlace() && S.side && S.sent.length ? v1Side() : S.v === 5 && S.panel ? panelHTML() : '';
-  return `${chromeHTML()}<div class="row">${columnHTML()}<div class="content"><div class="pagecol"><div class="view" id="view">${pageHTML()}</div>${S.v === 3 && S.drawer ? drawerHTML() : ''}</div>${side}</div></div>
+  const side = inPlace() && S.side && S.sent.length ? answersSide() : S.v === 5 && S.panel ? panelHTML() : '';
+  const room = S.pcRoom && pcShown() && S.pc.place === 'side' && innerWidth > 720;   // "makes room": the page narrows (the one exempt layout shift)
+  return `${chromeHTML()}<div class="row">${columnHTML()}<div class="content${room ? ' room' : ''}"><div class="pagecol"><div class="view" id="view">${pageHTML()}</div>${S.v === 3 && S.drawer ? drawerHTML() : ''}</div>${side}${pcShown() ? pcPanelHTML() : ''}</div></div>
     ${S.v === 4 && S.ovl ? ovlHTML() : ''}${S.where === 'pal' && S.pal ? palHTML() : ''}${S.ask ? askHTML() : ''}${S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : ''}`;
 }
-const floatingHTML = () => (isCard() && S.where === 'card' ? cardHTML() : '') + menuHTML() + carryHTML();
+const floatingHTML = () => (isCard() && S.where === 'card' ? cardHTML() : '') + menuHTML() + carryHTML() + hoverHTML();
+const redrawFloating = () => { $('#floating').innerHTML = floatingHTML(); place(); placeToast(); };
 let rendering = false, toastTimer = null;
 function focusOn(id, a, b) {
   let el = document.getElementById(id); if (!el && id === 'cmpIn') el = document.getElementById('blank0'); if (!el) return;
@@ -1158,18 +1208,18 @@ function render() {
   rendering = true;
   const ae = document.activeElement; const fid = ae && ae.id; let sel = null;
   if (ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT') && ae.id) sel = [ae.selectionStart, ae.selectionEnd];
-  const keep = {}; ['view', 'convScroll', 'drawerBox', 'askpBox', 'card', 'palBox', 'gbox'].forEach(id => { const el = document.getElementById(id); if (el) keep[id] = el.scrollTop; });
+  const keep = {}; ['view', 'convScroll', 'drawerBox', 'askpBox', 'card', 'palBox', 'gbox', 'pcConv'].forEach(id => { const el = document.getElementById(id); if (el) keep[id] = el.scrollTop; });
   document.documentElement.dataset.theme = S.dark ? 'dark' : 'light';
   $('#top').innerHTML = topHTML();
   $('#win').innerHTML = winHTML();
   $('#floating').innerHTML = floatingHTML();
   for (const [id, v] of Object.entries(keep)) { const el = document.getElementById(id); if (el) el.scrollTop = v; }
   autosize(); place(); autosize(); newlineTip();
-  if (S.scrollConv) { const c = $('#convScroll') && S.where !== 'nt' ? $('#convScroll') : $('#view'); if (c) c.scrollTop = c.scrollHeight; S.scrollConv = false; }
+  if (S.scrollConv) { const c = S.where === 'pc' && $('#pcConv') ? $('#pcConv') : $('#convScroll') && S.where !== 'nt' ? $('#convScroll') : $('#view'); if (c) c.scrollTop = c.scrollHeight; S.scrollConv = false; }
   if (S.focusTo) { const f = S.focusTo; S.focusTo = null; if (S.selAll) { S.selAll = false; focusOn(f.id, 0, 1e6); } else focusOn(f.id, f.caret); }
   else if (fid) focusOn(fid, sel && sel[0], sel && sel[1]);
   const h = $('#cmenu .mi.hi'); if (h) h.scrollIntoView({ block: 'nearest' });
-  placeToast();   // last: after scrolling and focus have settled
+  place(); placeToast();   // last: after scrolling and focus have settled, so menus and toasts sit where things ended up
   if (S.toast) { clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; render(); }, 3200); }
   rendering = false;
 }
@@ -1185,7 +1235,7 @@ function autosize() {
    Measured after place(), so the field has its final width. */
 function newlineTip() {
   const el = $('#cmpIn');
-  if (!el || !S.text.trim() || S.nlShow || S.enterKey !== 'enter' || S.text.includes('\n') || tipCount() >= 3) return;
+  if (!el || !S.text.trim() || S.nlShow || S.slashShow || S.enterKey !== 'enter' || S.text.includes('\n') || tipCount() >= 3) return;
   const ph = el.placeholder; el.placeholder = '';   // a long placeholder must not count as a second line
   const lines = (el.scrollHeight - 6) / parseFloat(getComputedStyle(el).lineHeight); el.placeholder = ph;
   if (lines <= 1.5) return;
@@ -1194,7 +1244,7 @@ function newlineTip() {
 }
 /* A toast never covers the open composer, its menu or its buttons: try spots around the window
    and around the composer, keep the first one that touches none of them. It floats, so nothing moves. */
-const COMPOSER_PARTS = '#gbox,#card,.drawer,.ovbox,.askp,.pal,.ntcomp,.drbox .frow,.drbox .tools,#cmenu,#fld,.tools,.sugg,.askcard,.send,#cmpIn,#addrIn';
+const COMPOSER_PARTS = '.pchat,.pcpage .pfoot,#gbox,#card,.drawer,.ovbox,.askp,.pal,.ntcomp,.drbox .frow,.drbox .tools,#cmenu,#fld,.tools,.sugg,.askcard,.send,#cmpIn,#addrIn';
 function placeToast() {
   const t = $('.toast'); if (!t) return;
   const win = $('#win').getBoundingClientRect();
@@ -1216,12 +1266,19 @@ function place() {
   const addr = $('#addr'); const a = addr && addr.getBoundingClientRect();
   const g = $('#gbox');
   if (g && inPlace() && a) {   // 1 and 7: grow down over what is below, and wider over the page edge when needed
-    const wide = toolsShown() || S.text.length > 24 || !!S.menu; const room = win.right - a.left - 12;
+    const wide = typed() || !!S.menu; const room = win.right - a.left - 12;
     let w = a.width + 2;
-    if (S.layout === 'sidebar') { if (wide || phone) w = Math.max(w, Math.min(640, room)); }
+    if (S.layout === 'sidebar') { if (wide || phone) w = Math.max(w, Math.min(640, room)); else w = Math.max(w, Math.min(300, room)); }
     else w = Math.max(w, Math.min(560, room));
     if (phone) { g.style.left = (win.left + 8 - a.left) + 'px'; w = win.width - 16; }   // a phone: the layer spans the window
     g.style.width = w + 'px'; g.style.maxHeight = (Math.min(innerHeight, win.bottom) - a.top - 12) + 'px';
+  }
+  const pcb = $('#pcBox.side');
+  if (pcb && innerWidth > 720) {   // "lies over": keep off the page's text column when the margin is wide enough; else cover, quietly
+    const ct = $('.content').getBoundingClientRect();
+    const col = [...document.querySelectorAll('#view .pg > p, #view .pg > h1, #view .pg > .kick, #view .pg > .ad, #view .pg > .res, #view .proj > *, #view .ntbox, #view .drbox')].reduce((m, e) => Math.max(m, e.getBoundingClientRect().right), ct.left);
+    const room = ct.right - col - 16;
+    pcb.style.width = (S.pcRoom ? 380 : room >= 320 ? Math.min(420, room) : 360) + 'px';
   }
   const c = $('#card');
   if (c && a) {               // 2 and 8: a wide card anchored to the address (beside the sidebar in Sidebar only)
@@ -1234,16 +1291,18 @@ function place() {
   const m = $('#cmenu');
   if (m) {                    // menus: below the anchor if there is room, else above
     const an = (S.menuAnchor && document.getElementById(S.menuAnchor)) || $('#fld') || $('#addr');
-    const r = an.getBoundingClientRect(); const W = Math.min(S.menu === 'scope' ? 340 : 380, innerWidth - 16);
+    let r = an.getBoundingClientRect();
+    if (r.bottom > innerHeight || r.top < 0) { an.scrollIntoView({ block: 'nearest' }); r = an.getBoundingClientRect(); }   // the anchor scrolled out of its sheet: bring it back first
+    const W = Math.min(S.menu === 'scope' ? 340 : 380, innerWidth - 16);
     const vh = innerHeight; const below = vh - r.bottom - 10, above = r.top - 10;
     m.style.width = W + 'px'; m.style.left = Math.min(Math.max(8, r.left), innerWidth - W - 8) + 'px';
-    if (below >= 300 || below >= above) { m.style.top = (r.bottom + 4) + 'px'; m.style.maxHeight = Math.max(160, below - 4) + 'px'; }
-    else { m.style.bottom = (vh - r.top + 4) + 'px'; m.style.maxHeight = Math.max(160, above - 4) + 'px'; }
+    if (below >= 300 || below >= above) { m.style.top = (r.bottom + 4) + 'px'; m.style.bottom = 'auto'; m.style.maxHeight = Math.max(160, below - 4) + 'px'; }
+    else { m.style.bottom = (vh - r.top + 4) + 'px'; m.style.top = 'auto'; m.style.maxHeight = Math.max(160, above - 4) + 'px'; }
   }
 }
 
 /* ---------------- Behaviour ---------------- */
-function clearDraft() { S.cmdFirst = false; S.nlShow = false; S.text = ''; S.skill = null; S.atts = []; S.blanks = []; S.free = false; S.scope = null; S.oneOff = false; S.tools = false; S.moved = false; S.tok = null; S.reopened = false; S.hi = 0; }
+function clearDraft() { S.cmdFirst = false; S.nlShow = false; S.slashShow = false; S.text = ''; S.skill = null; S.atts = []; S.blanks = []; S.free = false; S.scope = null; S.oneOff = false; S.tools = false; S.moved = false; S.tok = null; S.reopened = false; S.hi = 0; }
 function closeMenu() { if (!S.menu) return; S.focusTo = { id: !S.menuAnchor || S.menuAnchor === 'fld' ? 'cmpIn' : S.menuAnchor }; S.menu = null; S.tok = null; }
 function moveBig(caret) {
   const w = BIGW[S.v]; if (!w || w === 'card') return;
@@ -1252,6 +1311,7 @@ function moveBig(caret) {
   S.focusTo = { id: 'cmpIn', caret }; S.hi = defaultHi();
 }
 function focusAddr() {
+  if (S.where === 'pc') leavePc();
   S.menu = null; S.cmdFirst = false; S.reopened = hasDraft() && !ownsDraft(curTab());
   if (ownsDraft(curTab()) && !inPlace()) { S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; }
   else if (isCard()) { S.where = 'card'; S.focusTo = { id: 'cmpIn' }; }
@@ -1278,8 +1338,37 @@ function pickSkill(id) { const c = stripTok(); S.skill = S.skill === id ? null :
   if (S.skill && (S.v === 8 || S.v === 9) && S.text.trim()) { S.blanks[0] = S.text.trim(); S.text = ''; }   /* your words become the first blank; nothing is lost */
   S.menu = null; S.tools = true; S.hi = defaultHi(); S.focusTo = { id: 'cmpIn', caret: c }; }
 function toggleAtt(it) { const c = stripTok(); const i = S.atts.findIndex(a => a.id === it.id); if (i >= 0) S.atts.splice(i, 1); else S.atts.push({ id: it.id, label: it.label, chip: it.chip, icon: it.icon }); S.menu = null; S.tools = true; S.hi = defaultHi(); S.focusTo = { id: 'cmpIn', caret: c }; }
+/* Open the page chat on this tab, with this page as its context. */
+function openPageChat() {
+  const t = curTab();
+  if (t.kind === 'pchat') { S.where = 'pc'; S.focusTo = { id: 'cmpIn' }; return; }
+  if (!canPc(t)) { S.toast = 'Open a page first, then chat about it.'; return; }
+  if (!S.pc || S.pc.tab !== t.id) S.pc = { open: true, place: S.pc ? S.pc.place : 'side', tab: t.id, x: null, y: null };
+  S.pc.open = true; S.menu = null; S.pal = null; S.ovl = false; S.drawer = false; S.hover = null;
+  if (S.pc.place === 'side') { S.side = false; S.panel = false; }
+  if (!S.atts.some(a => a.thisPage)) S.atts = [pageAtt(t), ...S.atts];
+  S.where = 'pc'; S.moved = false; S.hi = -1; S.focusTo = { id: 'cmpIn' };
+}
+/* Leaving the page chat with nothing typed: its page chip does not follow you into the address bar. */
+function leavePc() { if (!S.text.trim() && !S.skill) S.atts = S.atts.filter(a => !a.thisPage); }
+function pcPlace(k) {
+  S.menu = null;
+  if (curTab().kind === 'pchat') {   // from the chat's own tab back to its page
+    if (k === 'tab') return;
+    const me = S.tab, src = curTab().src; goTab(src); removeTab(me);
+    S.pc = { open: true, place: k, tab: src, x: null, y: null }; openPageChat(); return;
+  }
+  if (k === 'tab') { const src = curTab(); S.pc.open = false; addTab({ kind: 'pchat', src: src.id, title: 'Chat · ' + shortT(src.title), fav: src.fav || '?', favBg: src.favBg || 'var(--accent)' }); S.atts = [pageAtt(src)]; S.where = 'pc'; S.focusTo = { id: 'cmpIn' }; return; }
+  S.pc.place = k; if (k === 'side') { S.side = false; S.panel = false; }
+  S.where = 'pc'; S.focusTo = { id: 'pcPlaceBtn' };
+}
 function deliver(item) {
   S.speaking = false;
+  if (S.where === 'pc') {   // the page chat: context chips stay for the next question
+    const src = pcSrc(); const keep = [...S.atts];
+    (S.chats['pc:' + src.id] = S.chats['pc:' + src.id] || []).push({ ...item, page: { title: src.title, first: pageFirst(src) } });
+    clearDraft(); S.atts = keep; S.menu = null; S.scrollConv = true; S.hi = -1; S.focusTo = { id: 'cmpIn' }; return;
+  }
   if (S.where === 'nt') { (S.chats[S.tab] = S.chats[S.tab] || []).push(item); clearDraft(); S.menu = null; S.scrollConv = true; S.focusTo = { id: 'cmpIn' }; return; }
   if (S.where === 'pal') {
     const open = S.pal.opensIn; S.pal = null; S.menu = null; clearDraft();
@@ -1287,6 +1376,10 @@ function deliver(item) {
     if (open === 'new') addTab({ kind: 'newtab' }); else S.nav[S.tab] = { kind: 'newtab', host: '' };
     S.chats[S.tab] = [item]; S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; return;
   }
+  if (item.kind === 'ask' && sentenceOn() && sc() === 'page' && canPc(curTab())) {   // the sentence's "about this page" slot sends to the page chat
+    const atts = item.atts.filter(a => !a.thisPage); clearDraft(); S.where = null; openPageChat(); S.atts = [pageAtt(curTab()), ...atts]; return deliver({ ...item, atts: [...S.atts] });
+  }
+  if (pcShown() && S.pc.place === 'side' && (S.v === 3 || S.v === 5 || inPlace())) S.pc.open = false;   // one thing on the right at a time
   if (S.v === 3) { S.drawer = true; S.where = 'drawer'; }
   if (S.v === 4) { S.ovl = true; S.where = 'ovl'; }
   if (S.v === 5) { S.panel = true; S.where = 'panel'; }
@@ -1301,13 +1394,14 @@ function send() {
     if (miss >= 0) { S.toast = `Fill “${bl[miss].b}”, or choose “Write freely instead”.`; S.focusTo = { id: 'blank' + miss }; return; }
     t = assemble();
   }
-  if (!t && !S.skill) { S.toast = 'Write a question, or pick a Skill with /.'; return; }
+  if (!t && !S.skill) { S.toast = 'Write something, or pick a Skill with /.'; return; }
+  if (!S.skill) store(NOSKILL_KEY, String(+(stored(NOSKILL_KEY) || 0) + 1));
   deliver({ kind: 'ask', text: t, skill: S.skill, atts: [...S.atts], model: S.model, mode: S.mode, as: S.as });
 }
 function nav(p) { const nw = target() === 'new'; clearDraft(); if (nw) addTab({ kind: 'site' }); S.nav[S.tab] = p; S.where = null; S.menu = null; S.ovl = false; S.pal = null; S.focusTo = { id: 'addrBtn' }; }
 function doRow(id) {
   const t = S.text.trim();
-  if (id.startsWith('st')) return fillDraft(LINES[+id.slice(2)].t);
+  if (id === 'cmd0') { clearDraft(); S.where = null; S.pal = null; openPageChat(); return; }
   if (id.startsWith('cmd')) { S.toast = `${CMDS[+id.slice(3)][0]}: done.`; S.pal = null; S.where = null; clearDraft(); S.focusTo = { id: 'addrBtn' }; return; }
   if (id === 'go') return nav({ host: t.replace(/^https?:\/\//, '').replace(/\/.*$/, ''), title: t.replace(/^https?:\/\//, ''), kind: 'site' });
   if (id === 'web') return nav({ host: 'search.example', title: `${t} — Search`, kind: 'search', q: t });
@@ -1318,19 +1412,20 @@ function doRow(id) {
 }
 /* ⌘T (and ⌘L, ⌘K where the start mode takes them). Returns false when the key is not taken. */
 function newTab(from) {
-  const n = S.start; S.menu = null; S.ovl = false; S.carry = null;
-  if (from === 't' && n !== 'n3' && !asked() && !S.ask) { S.ask = { choice: n }; S.focusTo = { id: 'ask-' + n }; return true; }
-  if (from === 'l' && sameOn()) { focusAddr(); if (!hasDraft()) { S.text = curTab().host || ''; S.selAll = !!S.text; } S.hi = defaultHi(); return true; }
-  if (from === 'k' && sameOn()) { focusAddr(); S.cmdFirst = true; S.hi = defaultHi(); return true; }
+  const n = S.start; if (S.where === 'pc') { leavePc(); S.where = null; } S.menu = null; S.ovl = false; S.carry = null; S.hover = null;
+  if (from === 't' && !asked() && !S.ask) { S.ask = { choice: n }; S.focusTo = { id: 'ask-' + n }; return true; }
+  if (from === 'l') { focusAddr(); if (!hasDraft()) { S.text = curTab().host || ''; S.selAll = !!S.text; } S.hi = defaultHi(); return true; }
+  if (from === 'k') { focusAddr(); S.cmdFirst = true; S.hi = defaultHi(); return true; }
   if (from === 't' && (n === 'n1' || n === 'n4')) { addTab(n === 'n1' ? { kind: 'newtab' } : { kind: 'draft' }); S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; S.hi = defaultHi(); return true; }
-  if (from === 'l' && n === 'n4') { const cur = curTab(); const ab = tabTitle(cur); addTab({ kind: 'draft', about: ab.length > 28 ? ab.slice(0, 26) + '…' : ab }); S.scope = 'page'; S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; S.hi = defaultHi(); return true; }
-  if ((n === 'n2' && from === 't') || n === 'n3') { S.pal = { from, opensIn: from === 't' ? 'new' : 'this' }; S.where = 'pal'; S.reopened = hasDraft(); S.focusTo = { id: 'cmpIn' }; S.hi = defaultHi(); return true; }
+  if (n === 'n2' && from === 't') { S.pal = { from, opensIn: 'new' }; S.where = 'pal'; S.reopened = hasDraft(); S.focusTo = { id: 'cmpIn' }; S.hi = defaultHi(); return true; }
   return false;
 }
 function escape() {
   if (S.menu) return closeMenu();
   if (S.ask) { S.ask = null; return; }
-  S.cmdFirst = false; S.nlShow = false;
+  if (S.hover) S.hover = null;
+  if (S.where === 'pc') { if (curTab().kind !== 'pchat') { S.pc.open = false; leavePc(); } S.where = null; S.focusTo = { id: 'addrBtn' }; return; }
+  S.cmdFirst = false; S.nlShow = false; S.slashShow = false;
   if (S.carry) { S.carry = null; return; }
   if (S.where === 'pal') { S.pal = null; S.where = null; S.focusTo = { id: 'addrBtn' }; return; }
   if (S.where === 'nt') { S.where = null; S.tok = null; S.focusTo = { id: 'addrBtn' }; return; }
@@ -1338,6 +1433,7 @@ function escape() {
   if (S.where === 'drawer') { S.drawer = false; S.where = null; S.focusTo = { id: 'addrBtn' }; return; }
   if (S.where === 'panel') { S.panel = false; S.where = null; S.focusTo = { id: 'addrBtn' }; return; }
   if (S.where) { S.where = null; S.tok = null; S.focusTo = { id: 'addrBtn' }; return; }
+  if (pcShown()) { S.pc.open = false; return; }
   if (S.side) { S.side = false; return; }
   if (S.panel) { S.panel = false; return; }
   if (S.drawer) { S.drawer = false; }
@@ -1358,7 +1454,6 @@ const ACT = {
   'addr-focus': () => focusAddr(),
   tab: el => goTab(el.dataset.t),
   row: el => doRow(rowsList()[+el.dataset.i]),
-  starter: el => { if (el.closest('.ntcomp') && S.where !== 'nt') S.where = 'nt'; fillDraft(LINES[+el.dataset.n].t); },
   menu: el => { const m = el.dataset.m; if (S.menu === m) return closeMenu(); S.menu = m; S.mq = ''; S.tok = null; S.menuAnchor = el.id; S.mhi = m === 'model' ? MODELS.findIndex(x => x.id === S.model) : m === 'mode' ? MODES.findIndex(x => x.id === S.mode) : m === 'as' ? ANSWER_AS.findIndex(x => x[0] === S.as) : 0; S.focusTo = { id: el.id }; },
   mpick: el => { const it = MENU[+el.dataset.i]; if (it && !it.disabled) it.act(); },
   setmode: el => { S.mode = el.dataset.m; S.focusTo = { id: 'scopeBtn' }; },
@@ -1371,7 +1466,6 @@ const ACT = {
   'close-big': () => { S.menu = null; if (S.v === 3) S.drawer = false; if (S.v === 4) S.ovl = false; if (S.v === 5) S.panel = false; S.where = null; S.focusTo = { id: 'addrBtn' }; },
   'close-side': () => { S.side = false; },
   'close-pal': () => { S.pal = null; S.where = null; S.focusTo = { id: 'addrBtn' }; },
-  opensin: el => { S.pal.opensIn = el.dataset.o; S.hi = defaultHi(); S.focusTo = { id: 'oi-' + el.dataset.o }; },
   continue: el => { const empty = S.tab; goTab(el.dataset.t); removeTab(empty); },
   'carry-add': () => {
     const c = S.carry; S.carry = null; const d = lastDraft();
@@ -1379,23 +1473,22 @@ const ACT = {
     else { addTab({ kind: 'draft' }); S.atts.push(quoteAtt(c)); S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; }
   },
   'carry-no': () => { S.carry = null; },
-  'ask-pick': el => { S.ask.choice = el.dataset.k; S.focusTo = { id: 'ask-' + el.dataset.k }; },
+  'ask-pick': el => { S.ask.choice = el.dataset.k; ACT['ask-go'](); },   // one click chooses and opens
   'ask-go': () => { S.start = S.ask.choice; S.ask = null; try { localStorage.setItem(ASKED_KEY, '1'); } catch (e) { /* private mode: ask again next time */ } writeHash(); newTab('t'); },
   'ask-close': () => { S.ask = null; S.focusTo = { id: 'addrBtn' }; },
-  'ask-again': () => { try { localStorage.removeItem(ASKED_KEY); } catch (e) { /* nothing stored */ } S.ask = { choice: S.start === 'n3' ? 'n1' : S.start }; S.focusTo = { id: 'ask-' + S.ask.choice }; },
-  samebox: () => { if (S.start === 'n3') return; S.samebox = !S.samebox; S.focusTo = { id: 'sameSw' }; writeHash(); },
-  'panel-toggle': () => { S.panel = !S.panel; if (S.panel) { S.where = 'panel'; S.moved = true; S.focusTo = { id: 'cmpIn' }; } else if (S.where === 'panel') S.where = null; },
+  'ask-again': () => { try { localStorage.removeItem(ASKED_KEY); } catch (e) { /* nothing stored */ } S.ask = { choice: S.start }; S.focusTo = { id: 'ask-' + S.ask.choice }; },
+  'pc-toggle': () => { if (pcShown() && S.where === 'pc') escape(); else openPageChat(); },
+  'pc-close': () => { S.menu = null; if (S.where === 'pc') escape(); else S.pc.open = false; },
+  'pc-tab': el => { S.hover = null; goTab(el.dataset.t); openPageChat(); },
+  away: () => { S.away = !S.away; S.focusTo = { id: 'awaySw' }; writeHash(); },
+  pcroom: el => { S.pcRoom = el.dataset.k === 'room'; S.focusTo = { id: 'pcr-' + el.dataset.k }; writeHash(); },
+  'panel-toggle': () => { if (!S.panel && pcShown() && S.pc.place === 'side') S.pc.open = false; S.panel = !S.panel; if (S.panel) { S.where = 'panel'; S.moved = true; S.focusTo = { id: 'cmpIn' }; } else if (S.where === 'panel') S.where = null; },
   'side-skill': el => { S.tok = null; S.oneOff = false; pickSkill(el.dataset.id); },
   'side-att': el => { S.tok = null; const it = attachList().flatMap(g => g.items).find(x => x.id === el.dataset.id); if (it) toggleAtt(it); },
-  pa: el => {
-    const a = el.dataset.a; const t = curTab();
-    if (a === 'ask') { const it = attachList()[0].items[0]; openWith(''); S.atts = [{ id: it.id, label: it.label, chip: it.chip, icon: it.icon }]; S.tools = true; if (S.v >= 3 && S.v <= 5) moveBig(null); return; }
-    S.where = null;
-    S.toast = a === 'keep' ? 'Kept in Lighthouse lenses, with where it came from.' : a === 'split' ? 'Split: pick a tab to show beside this one.' : `A summary of ${t.host} opens beside the page.`;
-  },
   toast: el => { S.toast = el.dataset.m; },
 };
 document.addEventListener('click', e => {
+  if (S.hover && !e.target.closest('#hovc')) S.hover = null;
   const el = e.target.closest('[data-act]');
   if (el) {
     const a = el.dataset.act;
@@ -1408,7 +1501,7 @@ document.addEventListener('click', e => {
   if (e.target.id === 'palw') { S.pal = null; S.where = null; S.menu = null; render(); return; }
   let ch = false;
   if (S.carry && !e.target.closest('#carry') && Date.now() - S.carryAt > 400) { S.carry = null; ch = true; }
-  const inside = e.target.closest('#addr,#card,#cmenu,.drawer,.ovbox,.askp,.side,.cmp,.pal,.ntcomp,#carry');
+  const inside = e.target.closest('#addr,#card,#cmenu,.drawer,.ovbox,.askp,.side,.cmp,.pal,.ntcomp,#carry,.pchat,.pcpage');
   if (S.menu && !e.target.closest('#cmenu')) { S.menu = null; S.tok = null; ch = true; }
   if (!inside && (S.where === 'addr' || S.where === 'card')) { S.where = null; ch = true; }
   if (ch) render();
@@ -1425,6 +1518,8 @@ document.addEventListener('mouseup', e => {
 document.addEventListener('focusin', e => {
   if (rendering) return; const el = e.target; if (!el.classList || !el.classList.contains('cmp')) return;
   const w = el.dataset.w; if (S.where === w) return;
+  if (S.where === 'pc') leavePc();
+  if (w === 'pc') { openPageChat(); render(); return; }
   S.where = w; if (['drawer', 'ovl', 'panel'].includes(w)) S.moved = true; S.hi = defaultHi();
   S.focusTo = { id: el.classList.contains('blank') ? el.id : 'cmpIn' }; render();
 });
@@ -1433,6 +1528,7 @@ document.addEventListener('input', e => {
   if (el.classList && el.classList.contains('blank')) { S.blanks[+el.id.slice(5)] = el.value; S.reopened = false; render(); return; }
   if (el.id !== 'cmpIn' && el.id !== 'addrIn') return;
   S.text = el.value; S.reopened = false; const caret = el.selectionStart;
+  if (!S.slashShow && !S.nlShow && S.text.trim() && !S.skill && !S.text.includes('/') && +(stored(NOSKILL_KEY) || 0) >= 3 && !stored(SLASH_KEY)) { S.slashShow = true; store(SLASH_KEY, '1'); }
   const m = S.text.slice(0, caret).match(/(?:^|\s)([/@])([^\s/@]*)$/);
   if (m) {
     const menu = m[1] === '/' ? 'skills' : 'attach';
@@ -1454,11 +1550,12 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); S.ask = null; render(); return; }
     return;
   }
+  if (e.ctrlKey && !e.metaKey && k === 'e') { e.preventDefault(); ACT['pc-toggle'](); render(); return; }   // ⌃E: Ask about this page (Chrome leaves ⌃E to the page)
   if (mod && (k === 't' || k === 'k')) { if (newTab(k)) { e.preventDefault(); render(); } return; }
   if (mod && k === 'l') {
     e.preventDefault();
-    if ((S.start === 'n3' || S.start === 'n4' || sameOn()) && newTab('l')) { render(); return; }
-    if (S.v === 4 && S.where === 'addr') moveBig(e.target.selectionStart != null ? e.target.selectionStart : null); else focusAddr();
+    if (S.v === 4 && S.where === 'addr') moveBig(e.target.selectionStart != null ? e.target.selectionStart : null);   // 4: ⌘L again opens the big box
+    else newTab('l');
     render(); return;
   }
   if (S.menu) {
@@ -1468,7 +1565,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); closeMenu(); render(); return; }
     if (e.key === 'Tab') { S.menu = null; S.tok = null; render(); return; }
   }
-  if (!inField) { if (e.key === 'Escape' && (S.where || S.side || S.panel || S.drawer || S.ovl || S.carry)) { e.preventDefault(); escape(); render(); } return; }
+  if (!inField) { if (e.key === 'Escape' && (S.where || S.side || S.panel || S.drawer || S.ovl || S.carry || S.hover || pcShown())) { e.preventDefault(); escape(); render(); } return; }
   const r = blank ? [] : rowsList(); const rid = S.hi >= 0 ? r[S.hi] : null;
   if (e.key === 'Enter') {
     if (id === 'addrIn') {   // the one-line address: Enter goes; ⇧↵ or ⌘↵ moves the text into the big box
@@ -1489,8 +1586,31 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.preventDefault(); escape(); render(); return; }
   if (!blank && e.key === 'Backspace' && e.target.selectionStart === 0 && e.target.selectionEnd === 0 && (S.atts.length || S.skill)) { e.preventDefault(); if (S.atts.length) S.atts.pop(); else S.skill = null; S.focusTo = { id, caret: 0 }; render(); }
 });
+/* The tab hover card: "Ask about this page" one click away. */
+let hoverTimer = null;
+document.addEventListener('mouseover', e => {
+  if (!e.target.closest) return;
+  if (e.target.closest('#hovc')) { clearTimeout(hoverTimer); return; }
+  const tb = e.target.closest('[data-act="tab"]'); clearTimeout(hoverTimer);
+  if (!tb) { if (S.hover) hoverTimer = setTimeout(() => { S.hover = null; redrawFloating(); }, 300); return; }
+  const t = findTab(tb.dataset.t); if (!canPc(t) || innerWidth <= 720 || S.menu) return;
+  hoverTimer = setTimeout(() => { const r = tb.getBoundingClientRect(); const down = S.layout === 'strip' || S.layout === 'onerow'; S.hover = { id: t.id, x: down ? r.left : r.right + 6, y: down ? r.bottom + 6 : r.top }; redrawFloating(); }, 400);
+});
+/* Floating: drag the chat by its top. Nothing behind it moves. */
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest && e.target.closest('.pchat.float .pchead'); if (!h || e.target.closest('button')) return;
+  const box = $('#pcBox'); const ct = $('.content').getBoundingClientRect(); const b = box.getBoundingClientRect();
+  drag = { dx: e.clientX - b.left, dy: e.clientY - b.top, ct, w: b.width, h: b.height }; e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return; const { ct, w, h } = drag;
+  const x = Math.min(Math.max(0, e.clientX - drag.dx - ct.left), ct.width - w), y = Math.min(Math.max(0, e.clientY - drag.dy - ct.top), Math.max(0, ct.height - h));
+  const box = $('#pcBox'); box.style.left = x + 'px'; box.style.top = y + 'px'; S.pc.x = Math.round(x); S.pc.y = Math.round(y);
+});
+document.addEventListener('pointerup', () => { if (drag) { drag = null; placeToast(); } });
 addEventListener('resize', () => { place(); placeToast(); });
-addEventListener('scroll', () => placeToast(), true);   // a focused field can scroll its column; the toast follows
+addEventListener('scroll', e => { if (!(e.target.closest && e.target.closest('#cmenu'))) place(); placeToast(); }, true);   // a focused field can scroll its column; the toast follows
 render();
 </script>
 </body>
