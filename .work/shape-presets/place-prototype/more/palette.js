@@ -1,7 +1,8 @@
 'use strict';
 /* ------------------------------------------------------------------ *
- * ⌘K, the palette (X1, R12), and Keep (J4, L8): keep a page, a note,   *
- * a decision. Also the shortcuts ⌘D, ⌘J and ⌘T.                        *
+ * The command rows (X1, R12; ⌘K shows them in the one box, more/      *
+ * newtab.js), and Keep (J4, L8): keep a page, a note, a decision.      *
+ * Also the shortcuts ⌘D, ⌘J, ⌘T and ⌘K.                                *
  * Needs more/spaces.js first (LIVE, addNewTab).                        *
  * ------------------------------------------------------------------ */
 
@@ -40,25 +41,26 @@ hook('sheet', () => {
   const isNote = S.note.kind === 'Note'; const pr = curProject();
   return `<div class="scrim" data-act="sheet-close"><div class="sheet" data-stop="1" style="width:480px" role="dialog" aria-label="${isNote ? 'New note' : 'Note a decision'}">
     <h2>${isNote ? 'New note' : 'Note a decision'}</h2>
-    <p class="lead">${isNote ? `Kept in ${esc(pr.name)}. Answers and Runs here can use it.` : `Kept in ${esc(pr.name)}. Answers and Runs here follow what you decided.`}</p>
+    <p class="lead">${isNote ? `Kept in ${esc(pr.name)}. Chat and Runs here can use it.` : `Kept in ${esc(pr.name)}. Chat and Runs here follow what you decided.`}</p>
     <textarea id="noteText" class="ftext" rows="4" placeholder="${isNote ? 'Write a note' : 'What did you decide?'}">${esc(S.note.text)}</textarea>
     <div class="acts" style="justify-content:flex-end"><button class="btn" data-act="sheet-close">Cancel</button><button class="btn primary" data-act="note-go" ${S.note.text.trim() ? '' : 'disabled'}>${isNote ? 'Keep note' : 'Keep decision'}</button></div></div></div>`;
 });
 /* “Keep this page” in the lock menu is a row of the one page-actions list (more/pageactions.js). */
 
-/* ---------------- The palette ---------------- */
+/* ---------------- The command rows ---------------- */
 /* Every row: id, title, one sentence, the need words it answers to, what it does, and whether it shows with no typing.
  * A row that cannot act here is `off`: it still shows when asked for, with its reason (s) and `way`, the button that is
  * the way there (item 5, K4). */
 const projectProfile = pid => { const sid = Object.keys(S.spaces).find(id => S.spaces[id].project === pid); return sid ? S.spaces[sid].profile : (S.projects[pid].profile || 'personal'); };
 function askRow() {
-  const why = !KITS[S.kit].asks ? (S.kit === 'banking' ? ['Answers are off in this space: it uses the Banking kit.', { act: 'open-setup', label: 'Set up this space…' }] : ['This space keeps nothing, so there is nothing to ask.', { act: 'make-project', label: 'Make this a Project…' }])
-    : S.answers === 'off' ? [`Answers are off for the ${S.profiles[S.profile].name} Profile, so Ask is not in the address bar.`, { act: 'open-settings-answers', label: 'Open Settings' }]
-    : ((curSpace().sec || {}).noAnswers) ? ['This space is set to “No answers here”.', { act: 'open-setup', label: 'Set up this space…' }]
-    : !ansOn('ask') ? ['Ask this space is off in Settings › Answers.', { act: 'open-settings-answers', label: 'Open Settings' }] : null;
-  return { id: 'ask', t: 'Ask this space', s: why ? why[0] : 'Type a question in the address bar', w: 'ask question answer answers why how what', act: 'pal-ask', off: !!why, way: why && why[1] };
+  const why = !KITS[S.kit].asks ? (S.kit === 'banking' ? ['Chat is off in this space: it uses the Banking kit.', { act: 'open-setup', label: 'Set up this space…' }] : ['This space keeps nothing, so there is nothing to chat about.', { act: 'make-project', label: 'Make this a Project…' }])
+    : S.answers === 'off' ? [`Chat is off for the ${S.profiles[S.profile].name} Profile, so Chat is not in the address bar.`, { act: 'open-settings-answers', label: 'Open Settings' }]
+    : ((curSpace().sec || {}).noAnswers) ? ['This space is set to “No chat here”.', { act: 'open-setup', label: 'Set up this space…' }]
+    : !ansOn('ask') ? ['Chat about this space is off in Settings › Chat.', { act: 'open-settings-answers', label: 'Open Settings' }] : null;
+  return { id: 'ask', t: 'Chat about this space', s: why ? why[0] : 'Type in the address bar', w: 'chat ask question answer answers why how what', act: 'pal-ask', off: !!why, way: why && why[1] };
 }
-function paletteRows() {
+/* q: the typed words (the box's text); all: every row, unfiltered. */
+function paletteRows(q = S.pal ? S.pal.q : '', all = false) {
   const pr = curProject(); const sp = curSpace(); const inLenses = sp.project === 'lenses';
   const lensesSpace = spacesOf(S.profile).find(id => S.spaces[id].project === 'lenses');
   const plain = { act: 'make-project', label: 'Make this a Project…' };
@@ -83,7 +85,7 @@ function paletteRows() {
     { id: 'settings', t: 'Settings', s: `What Dunton brings to the ${S.profiles[S.profile].name} Profile`, w: 'settings preferences options answers agent runs layout colour pins kits', k: '⌘,', act: 'open-settings' },
     { id: 'newspace', t: 'New space', s: 'A space keeps its own tabs and its own setup', w: 'new space create', k: '⌃⇧N', act: 'new-space' },
     { id: 'allspaces', t: 'All spaces', s: 'Every space of every Profile, as cards with pictures', w: 'all spaces overview switch go move reorder projects', k: '⌘⇧\\', act: 'all-spaces', rest: true },
-    { id: 'newtab', t: 'New tab', s: 'Open a new tab in this space', w: 'new tab open', k: '⌘T', act: 'new-tab' },
+    { id: 'newtab', t: 'New Tab', s: 'Open a new tab in this space', w: 'new tab open', k: '⌘T', act: 'new-tab' },
     ...spacesOf(S.profile).filter(id => id !== S.space).map(id => ({ id: `go-${id}`, t: `Go to ${spaceName(id)}`, s: `${plural(S.spaces[id].tabs.length, 'tab')} · ${S.profiles[S.profile].name}`, w: `go switch space ${spaceName(id)}`, act: 'go-space', data: { s: id } })),
     // Projects by name (item 1): its page when a space holds it; Library › Projects when none does.
     ...Object.keys(S.projects).filter(pid => projectProfile(pid) === S.profile).map(pid => {
@@ -92,21 +94,18 @@ function paletteRows() {
     }),
     ...Object.keys(S.profiles).filter(pid => pid !== S.profile).map(pid => ({ id: `pf-${pid}`, t: `Switch to ${S.profiles[pid].name}`, s: 'Another Profile: its own spaces, sign-ins and Library', w: `switch profile ${S.profiles[pid].name}`, act: 'go-profile', data: { p: pid } })),
   ].map(r => r.off && !r.way && r.card ? { ...r, s: r.card, way: { act: 'pal-open-runs', label: 'Open Settings' } } : r);
-  const q = (S.pal.q || '').trim().toLowerCase();
+  if (all) return rows;
+  q = (q || '').trim().toLowerCase();
   if (!q) return rows.filter(r => r.rest);
   const words = r => (r.t + ' ' + r.w).toLowerCase().split(/[^a-z0-9⌘]+/);
   return rows.filter(r => q.split(/\s+/).every(tok => words(r).some(w => w.startsWith(tok))));
 }
-ACT['pal-ask'] = () => { S.pal = null; closeFloating(); S.addr = { focus: true, text: '' }; };
 ACT['pal-project'] = el => { const pid = el.dataset.p; const sid = spacesOf(S.profile).find(id => S.spaces[id].project === pid); if (!sid) return; if (sid !== S.space) switchSpace(sid); openProjectPage(); };
 ACT['pal-lib-projects'] = () => { ACT['lib-open'](); S.lib.chip = 'Projects'; };
-LIVE.palq = v => { S.pal.q = v; S.pal.i = 0; };
-ACT['pal-open'] = () => { closeFloating(); S.pal = { q: '', i: 0 }; };
-ACT['pal-close'] = () => { S.pal = null; };
 ACT['pal-run'] = el => {
-  const r = paletteRows().find(x => x.id === el.dataset.id); if (!r) return;
+  const r = paletteRows('', true).find(x => x.id === el.dataset.id); if (!r) return;
   if (r.off) { if (r.way && ACT[r.way.act]) { S.pal = null; ACT[r.way.act]({ dataset: {} }); } return; }
-  S.pal = null; mark('palette'); ACT[r.act]({ dataset: r.data || {} });
+  S.pal = null; mark('nt-cmdk'); ACT[r.act]({ dataset: r.data || {} });
 };
 /* Teach a Skill and Make a tracker live on the Lighthouse lenses Project page. */
 function toLensesPart(panel) {
@@ -116,30 +115,10 @@ function toLensesPart(panel) {
 ACT['pal-teach'] = () => toLensesPart('skills');
 ACT['pal-tracker'] = () => toLensesPart('runs');
 ACT['pal-schedule'] = () => toLensesPart('runs');
-hook('overlay', () => {
-  if (!S.pal) return '';
-  const rows = paletteRows(); const i = Math.min(S.pal.i, Math.max(0, rows.length - 1));
-  const row = (r, n) => r.off
-    ? `<div class="mi off${n === i ? ' hi' : ''}" role="option" aria-selected="${n === i}" aria-disabled="true" id="pal-${esc(r.id)}"><span class="two"><span>${esc(r.t)}</span><small>${esc(r.s)}</small></span>${r.way ? `<button class="btn small" data-act="pal-run" data-id="${esc(r.id)}">${esc(r.way.label)}</button>` : ''}</div>`
-    : `<button class="mi${n === i ? ' hi' : ''}" role="option" aria-selected="${n === i}" data-act="pal-run" data-id="${esc(r.id)}"><span class="two"><span>${esc(r.t)}</span><small>${esc(r.s)}</small></span>${r.k ? `<span class="k">${r.k}</span>` : ''}</button>`;
-  return `<div class="palscrim" data-act="pal-close"></div><div class="pal" role="dialog" aria-label="Find anything">
-    <div class="palin">${IC.search}<input id="palq" value="${esc(S.pal.q)}" placeholder="A page, a space, or something to do…" autocomplete="off" aria-label="Find anything"><span class="k">esc</span></div>
-    <div class="pallist" role="listbox">${rows.length ? rows.map(row).join('')
-      : `<p class="meta" style="padding:10px">Nothing matches “${esc(S.pal.q)}”. Try fewer words.</p>`}</div>
-    <p class="palfoot">${esc(spaceLabel())} · ↑↓ to choose · ↵ to open</p></div>`;
-});
-hook('after', () => { if (S.pal) { const el = $('#palq'); if (el && document.activeElement !== el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } } });
 
 /* ---------------- Shortcuts ---------------- */
 hook('key', e => {
   const cmd = e.metaKey || e.ctrlKey; const k = e.key.toLowerCase();
-  if (S.pal) {
-    const rows = paletteRows();
-    if (e.key === 'Escape' || (cmd && k === 'k')) { e.preventDefault(); S.pal = null; render(); return true; }
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); S.pal.i = Math.max(0, Math.min(rows.length - 1, S.pal.i + (e.key === 'ArrowDown' ? 1 : -1))); render(); return true; }
-    if (e.key === 'Enter') { e.preventDefault(); const r = rows[Math.min(S.pal.i, rows.length - 1)]; if (r) ACT['pal-run']({ dataset: { id: r.id } }); render(); return true; }
-    return false;
-  }
   if (!cmd || e.shiftKey || e.altKey) return false;
   if (k === 'k') { e.preventDefault(); ACT['pal-open'](); render(); return true; }
   if (k === 'd') { e.preventDefault(); ACT['keep-page'](); render(); return true; }
@@ -149,6 +128,5 @@ hook('key', e => {
 });
 
 STEPS.push(
-  { id: 'palette', g: 'New tab and ⌘K', t: 'Find anything (⌘K)', s: 'In General, press ⌘K (Ctrl K). Type “remember”, “simple”, “ask” or “schedule”: a row that cannot act here says why, with the way there.', go: () => { prep('g-fresnel'); S.pal = { q: '', i: 0 }; } },
-  { id: 'keep', g: 'New tab and ⌘K', t: 'Keep a page', s: 'Click the lock, then “Keep this page” (or ⌘D). The first keep shows a Library link.', go: () => { prep('article'); S.seen.readOffer = true; S.menu = 'site'; } },
+  { id: 'keep', g: 'Library', t: 'Keep a page', s: 'Click the lock, then “Keep this page” (or ⌘D). The first keep shows a Library link.', go: () => { prep('article'); S.seen.readOffer = true; S.menu = 'site'; } },
 );

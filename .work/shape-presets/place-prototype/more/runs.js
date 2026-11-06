@@ -123,7 +123,7 @@ function startCard() {
     <div class="radios" role="radiogroup" aria-labelledby="rsaccess">${radio('ask', 'Ask', 'It asks before it opens a new site, sends anything, or keeps anything.')}${radio('full', 'Full access', 'Continues within the access shown here. A coloured edge shows round the window while it works.')}</div>
     ${st.access === 'full' ? `<p class="small stillasks">Even with Full access it still asks before ${still.join(' and ')}.</p>` : ''}
     ${!allowed ? `<div class="palcard runoff"><p>Runs are off. Turn on Agent Runs in Settings.</p><button class="btn small primary" data-act="run-settings">Open Settings</button></div>`
-      : noModel ? `<div class="palcard runoff"><p>This Run can’t read the page: no model on this Mac is set up.</p><button class="btn small" data-act="open-settings-answers">Settings › Answers</button></div>` : ''}
+      : noModel ? `<div class="palcard runoff"><p>This Run can’t read the page: no model on this Mac is set up.</p><button class="btn small" data-act="open-settings-answers">Settings › Chat</button></div>` : ''}
     <div class="acts" style="justify-content:flex-end"><button class="btn" data-act="run-cancel">Cancel</button><button class="btn primary" data-act="run-go" ${allowed && !noModel ? '' : 'disabled'}>Start</button></div>
   </div></div>`;
 }
@@ -388,10 +388,10 @@ function morePaletteRows() {
   return [...places, { id: 'run-bank', t: 'Start a Run here…', s: 'Find what I spent on lens parts this year · only the model on this Mac', w: 'run start find spent lens parts year agent', act: 'run-open-start', data: { r: 'bank' }, rest: true }];
 }
 
-/* ---------------- R13: Settings › Answers › history ---------------- */
-hook('settings', sec => sec !== 'answers' ? '' : grp('Answers history', 'what asked for a model, and when',
-  srow('An outside agent asked for a model while Answers was off', 'Notes Helper, an app on this Mac · today 10:42 · refused, nothing was read', '')
-  + srow('Ask this space', 'Lighthouse lenses · “Which lighthouses still use their first lens?” · 2 days ago', '')));
+/* ---------------- R13: Settings › Chat › history ---------------- */
+hook('settings', sec => sec !== 'answers' ? '' : grp('Chat history', 'what asked for a model, and when',
+  srow('An outside agent asked for a model while Chat was off', 'Notes Helper, an app on this Mac · today 10:42 · refused, nothing was read', '')
+  + srow('Chat about this space', 'Lighthouse lenses · “Which lighthouses still use their first lens?” · 2 days ago', '')));
 
 /* ---------------- Guide ---------------- */
 const G_RUN = 'Runs';
@@ -402,5 +402,5 @@ STEPS.push(
   { id: 'run-off', g: G_RUN, t: 'Runs while Agent Runs is off', s: 'The Scheduled Runs and Make’s “Every Monday morning” say Runs are off, and how to turn them on. Type “schedule” in ⌘K.', go: () => { prep('project'); S.proj.panel = 'runs'; } },
   { id: 'run-bank', g: G_RUN, t: 'A Run on a bank page', s: 'It asks before each page, even with Full access, and shows the exact rows first. Remove the Salary row, then "Use these rows on this Mac".', go: () => { prep('b-accounts'); runsOn(false); openStart('bank'); } },
   { id: 'run-nomodel', g: G_RUN, t: 'Banking with no model on this Mac', s: 'In Banking only the model on this Mac is used. Without one, the Run can’t read the page.', go: () => { prep('b-accounts'); runsOn(false); RN().macModel = false; openStart('bank'); } },
-  { id: 'run-colour', g: G_RUN, t: 'Run colour, and a refused request', s: 'Right-click a Run bar › Run colour…. Settings › Answers lists an outside agent that asked while Answers was off.', go: () => { prep('article'); runsOn(); addTabToSpace('lenses', 'run-cordouan'); S.tab = 'run-cordouan'; RN().runs.cordouan.access = 'full'; } },
+  { id: 'run-colour', g: G_RUN, t: 'Run colour, and a refused request', s: 'Right-click a Run bar › Run colour…. Settings › Chat lists an outside agent that asked while Chat was off.', go: () => { prep('article'); runsOn(); addTabToSpace('lenses', 'run-cordouan'); S.tab = 'run-cordouan'; RN().runs.cordouan.access = 'full'; } },
 );

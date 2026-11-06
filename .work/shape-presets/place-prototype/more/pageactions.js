@@ -4,7 +4,7 @@
  * one list of page actions, written once. It shows as the “This page”  *
  * row in the address suggestions, at the top of the page's right-click *
  * menu, as a “This page” section in the lock menu, and under More… on  *
- * the tab hover card. Ask about this page knows the same list.          *
+ * the tab hover card. Chat about this page knows the same list.         *
  * Also: the tab hover card (all four layouts; a sheet on a phone),     *
  * split view, and the Reading view chip's right-click.                  *
  * Ported from ../page-actions-brainstorm/compare/index.html.            *
@@ -29,7 +29,7 @@ const tabKept = t => { const pid = (S.spaces[spaceOfTab(t.id)] || {}).project; r
 const fullTitle = t => t.full || t.title.replace(/…$/, '');
 
 /* ---------------- The one list ----------------
- * An action that does not apply is left out, never greyed. Ask, Summarise and Arrange need Answers.
+ * An action that does not apply is left out, never greyed. Chat, Summarise and Arrange need Chat on.
  * Banking pages: Keep and Split only. Each row's act: read → pa-read, keep → keep-page (palette.js), … */
 const PAGE_ACTIONS = [
   { id: 'read', act: 'pa-read', key: '⇧⌘R', icon: () => IC.book,
@@ -46,7 +46,7 @@ const PAGE_ACTIONS = [
     short: () => 'Split', label: () => 'Split with…', line: () => 'Show another tab beside this one.',
     applies: () => true },
   { id: 'ask', act: 'pa-ask', key: '', icon: () => IC.ask, answers: true,
-    short: () => 'Ask', label: () => 'Ask about this page', line: () => 'Ask a question. The answer opens beside the page.',
+    short: () => 'Chat', label: () => 'Chat about this page', line: () => 'A chat whose context is this page. It opens beside the page.',
     applies: t => !!t.host },
   { id: 'sum', act: 'pa-sum', key: '', icon: () => IC.sum, answers: true,
     short: () => 'Summarise', label: () => 'Summarise this page', line: () => 'The main points, each with where it is on the page.',
@@ -61,26 +61,6 @@ function rowsHTML(t, lines, from) {
     ? `<span class="two"><span>${esc(a.label(t))}</span><small>${esc(a.line(t))}</small></span>`
     : `<span>${esc(a.label(t))}</span>`}${a.key ? `<span class="k">${a.key}</span>` : ''}</button>`).join('');
 }
-/* The quiet “This page” row in the address suggestions (B). */
-function thisRow(t) {
-  const items = pageList(t); if (!items.length) return '';
-  return `<div class="thisrow" id="thisrow"><span class="tl">This page</span>${items.map(a => `<button class="${a.id === 'keep' && tabKept(t) ? 'kept' : ''}" data-act="${a.act}" data-t="${t.id}" data-from="row">${a.icon(t)}${esc(a.short(t))}</button>`).join('')}</div>`;
-}
-hook('suggTop', (q, t) => {
-  if (!t.host || S.addr.about) return '';
-  const r = thisRow(t); return r ? r + (q ? '<div class="hr"></div>' : '') : '';
-});
-/* Ask about one page: “About: {title}” sits in the address; nothing is sent until Return. */
-hook('addrIn', () => {
-  const a = S.addr.about && tabOf(S.addr.about); if (!a || !answersHere(a)) return '';
-  return `<span class="about">About: <span>${esc(fullTitle(a))}</span><button data-act="about-x" aria-label="Ask this space instead">${IC.close}</button></span>`;
-});
-hook('suggOwn', q => {
-  const a = S.addr.about && tabOf(S.addr.about); if (!a || !answersHere(a)) return '';
-  if (!q) return `<p class="meta" style="padding:8px 10px">Type your question about this page. Nothing is sent until you press Return.</p>`;
-  return `<button class="mi hi" data-act="pa-ask-go">${IC.ask}<span class="two"><span>Ask about this page: “${esc(q)}”</span><small>Answers from this page only. ${projectOfTab(a) ? `Filed in ${esc(projectOfTab(a).name)}.` : 'Nothing is kept.'}</small></span><span class="ret">↵</span></button>
-    <button class="mi" data-act="do-web">${IC.search}<span class="two"><span>Search the web</span><small>“${esc(q)}”</small></span><span class="ret">⌘↵</span></button>`;
-});
 /* The lock menu: a “This page” section at the top (C). */
 hook('siteTop', t => {
   const rows = rowsHTML(t, false, 'site'); return rows ? `<h3>This page</h3>${rows}<div class="hr"></div>` : '';
@@ -104,37 +84,22 @@ ACT['pa-split'] = el => {
 };
 ACT['pa-split-with'] = el => { const base = S.paFor || S.tab; closeFloating(); if (base !== S.tab) enterTab(base); S.split = { base: S.tab, with: el.dataset.t }; mark('pa-split'); };
 ACT['split-close'] = () => { S.split = null; };
-ACT['pa-ask'] = el => {
-  const t = pickTab(el); const from = el && el.dataset && el.dataset.from; closeFloating(); S.card = null; S.sheet = null;
-  if (from === 'row' || from === 'card') { S.addr = { focus: true, text: '', about: t.id }; return; }
-  openPageAsk(t);
-};
-ACT['about-x'] = () => { S.addr.about = null; S.addr.focus = true; };
-ACT['pa-ask-go'] = () => askFromAddress();
 ACT['pa-sum'] = el => { const t = pickTab(el); closeFloating(); S.card = null; S.side = { kind: 'page-sum', tab: t.id }; mark('pa-ask'); };
 ACT['pa-arrange'] = el => { const t = pickTab(el); closeFloating(); S.card = null; goTab(t); S.split = null; if (!S.reader[t.id]) openReader(); else S.arrange.plan = S.arrange.plan === 'done' ? 'done' : 'offer'; };
 
-/* ---------------- Ask about this page (it knows the list) ---------------- */
-function openPageAsk(t, first) {
-  S.side = { kind: 'page-ask', tab: t.id, msgs: [], text: '' }; S.paAskFocus = true; mark('pa-ask');
-  if (first) pageAskSubmit(first.q, first.kind);
-}
-function askFromAddress() {
-  const q = S.addr.text.trim(); const t = tabOf(S.addr.about); if (!q || !t) return;
-  closeFloating(); openPageAsk(t); S.paAskFocus = false; pageAskSubmit(q);
-}
+/* ---------------- Chat about this page: the answers (it knows the list). The panel is more/newtab.js. ---------------- */
 const classify = q => /read|easier|clutter|simpl|\bads\b/i.test(q) ? 'read' : /\bkeep\b|\bsave\b|for (my|the) talk|later/i.test(q) ? 'keep'
   : /summar|main points|short version|tl;?dr/i.test(q) ? 'sum' : /arrange|lay ?out|tidy/i.test(q) ? 'arrange' : 'ans';
-function pageAskSubmit(q, kind) {
-  const sd = S.side; if (!sd || sd.kind !== 'page-ask' || !q.trim()) return;
-  const t = tabOf(sd.tab); const m = { q: q.trim(), kind: kind || classify(q), state: 'open' };
+function pageAskSubmit(t, q, kind, extra) {
+  if (!t || !q.trim()) return;
+  const m = { q: q.trim(), kind: kind || classify(q), state: 'open', ...(extra || {}) };
   if (m.kind === 'read') {
     if (!hasReader(t)) m.kind = 'noread';
     else if (S.reader[t.id]) m.kind = 'already';
-    else { goTab(t); S.split = null; openReader(); S.side = sd; }   // done at once, with Undo
+    else { const sd = S.side; goTab(t); S.split = null; openReader(); S.side = sd; }   // done at once, with Undo
   }
   if (m.kind === 'arrange' && pageOf(t) !== 'plan') m.kind = hasReader(t) ? 'hasread' : 'ans';
-  sd.msgs.push(m); sd.text = '';
+  pcMsgs(t).push(m);
   fileChat(t, m);
 }
 /* In a Project the chat is filed there, with this page as its source; in a plain space nothing is kept (C28). */
@@ -182,7 +147,7 @@ const SUMS = {
   pdf: ['Lighthouse lenses come in six orders, set by focal length', 'The first order is 920 mm; the sixth is 150 mm', 'Table 3.1 gives the size of each'],
 };
 hook('side', () => {
-  const sd = S.side; if (!sd || (sd.kind !== 'page-ask' && sd.kind !== 'page-sum')) return '';
+  const sd = S.side; if (!sd || sd.kind !== 'page-sum') return '';
   const t = tabOf(sd.tab);
   const head = (icon, title) => `<header>${icon}<b>${title}</b><span class="grow"></span><button class="ib" data-act="side-close" aria-label="Close">${IC.close}</button></header>`;
   if (sd.kind === 'page-sum') {
@@ -192,20 +157,12 @@ hook('side', () => {
       <div class="scroll"><div class="ans">${pts.map((p, i) => `<p>· ${esc(p)} <button class="cite">${i + 1}</button></p>`).join('')}</div>
         <p class="small">Each number is a paragraph of this page. Done by the model on this Mac.</p></div></aside>`;
   }
-  return `<aside class="side" id="pageside">${head(IC.ask, 'Ask about this page')}
-    <div class="scopeln">${esc(scopeLine(t))}</div>
-    <div class="scroll">${sd.msgs.map((m, i) => `<div class="q">${esc(m.q)}</div>${ansHTML(t, m, i)}`).join('')}
-      ${sd.msgs.length ? `<p class="small">Answered from this page only. Done by the model on this Mac.</p>` : '<p class="meta">Ask anything about this page. It can also do what the page list does, like open Reading view.</p>'}</div>
-    <div class="foot"><div class="lsearch" style="margin:0"><input id="paAskIn" value="${esc(sd.text || '')}" placeholder="${sd.msgs.length ? 'Ask a follow-up' : 'Ask about this page'}" aria-label="Ask about this page" autocomplete="off"></div></div></aside>`;
+  return '';
 });
-document.addEventListener('input', e => { if (e.target.id === 'paAskIn' && S.side) S.side.text = e.target.value; });   // no redraw while typing
-ACT['ans-undo'] = el => { const sd = S.side; sd.msgs[+el.dataset.i].state = 'undone'; const t = tabOf(sd.tab); if (S.tab === t.id && S.reader[t.id]) closeReader(); };
-ACT['ans-keep'] = el => { const sd = S.side; const m = sd.msgs[+el.dataset.i]; const t = tabOf(sd.tab); ACT['keep-page']({ dataset: { t: t.id } }); S.side = sd; if (tabKept(t)) m.state = 'kept'; };
-ACT['ans-keep-undo'] = el => { const sd = S.side; sd.msgs[+el.dataset.i].state = 'undone'; ACT['keep-undo'](); };
-ACT['ans-sum'] = el => { const sd = S.side; sd.msgs[+el.dataset.i].state = 'done'; S.side = { kind: 'page-sum', tab: sd.tab }; };
-hook('after', () => {
-  if (S.paAskFocus) { S.paAskFocus = false; const i = $('#paAskIn'); if (i) i.focus(); }
-});
+ACT['ans-undo'] = el => { const t = pcSrc(); pcMsgs(t)[+el.dataset.i].state = 'undone'; if (S.tab === t.id && S.reader[t.id]) closeReader(); };
+ACT['ans-keep'] = el => { const t = pcSrc(); const m = pcMsgs(t)[+el.dataset.i]; const sd = S.side; ACT['keep-page']({ dataset: { t: t.id } }); S.side = sd; if (tabKept(t)) m.state = 'kept'; };
+ACT['ans-keep-undo'] = el => { pcMsgs(pcSrc())[+el.dataset.i].state = 'undone'; ACT['keep-undo'](); };
+ACT['ans-sum'] = el => { const t = pcSrc(); pcMsgs(t)[+el.dataset.i].state = 'done'; S.side = { kind: 'page-sum', tab: t.id }; };
 
 /* ---------------- Menus: Split with…, More… (a tab's list), the page's right-click ---------------- */
 hook('menu', () => {
@@ -304,7 +261,7 @@ function cardInner(t) {
   const btns = [];
   if (t.host) btns.push(`<button class="${tabKept(t) ? 'kept' : ''}" data-act="keep-page" data-t="${t.id}">${tabKept(t) ? IC.kept : IC.keep}${tabKept(t) ? 'Kept' : 'Keep'}</button>`);
   btns.push(`<button data-act="pa-split" data-t="${t.id}" data-from="card">${IC.split}Split</button>`);
-  if (t.host && answersHere(t)) btns.push(`<button data-act="pa-ask" data-t="${t.id}" data-from="card">${IC.ask}Ask</button>`);
+  if (t.host && answersHere(t)) btns.push(`<button data-act="pa-ask" data-t="${t.id}" data-from="card">${IC.ask}Chat</button>`);
   btns.push(`<button data-act="card-more" data-t="${t.id}">${IC.more}More…</button>`);
   return `${head}${status}<div class="hc-acts" style="--n:${btns.length}">${btns.join('')}</div>`;
 }
@@ -362,19 +319,9 @@ hook('sheet', () => {
 });
 window.addEventListener('resize', () => { if (S.card) drawCard(); });
 /* Keep the address suggestions inside the window (One row puts the address wherever the current tab sits). */
-function fitSugg() {
-  const sg = $('#sugg'); if (!sg) return; sg.style.left = ''; const w = $('#win').getBoundingClientRect(); const r = sg.getBoundingClientRect();
-  if (r.right > w.right - 8) sg.style.left = `${Math.max(w.left + 8 - (r.left - sg.offsetLeft), sg.offsetLeft - (r.right - w.right + 8))}px`;
-}
-hook('after', fitSugg);
-document.addEventListener('input', e => { if (e.target.id === 'addrIn') fitSugg(); });
 
-/* ---------------- Keys: ⇧⌘R, Return in Ask about this page ---------------- */
+/* ---------------- Keys: ⇧⌘R, the tab's menu key ---------------- */
 hook('key', e => {
-  if (e.key === 'Enter' && e.target.id === 'addrIn' && S.addr.about && answersHere(tabOf(S.addr.about))) {
-    e.preventDefault(); if (e.metaKey || e.ctrlKey) ACT['do-web'](); else askFromAddress(); render(); return true;
-  }
-  if (e.key === 'Enter' && e.target.id === 'paAskIn') { e.preventDefault(); pageAskSubmit(e.target.value); render(); return true; }
   if (e.key === 'Escape' && S.card) { S.card = null; drawCard(); return true; }
   const tabEl = e.target.closest && e.target.closest(TAB_SEL);
   if (tabEl && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) { e.preventDefault(); openTabMore(tabEl.dataset.tab, tabEl); render(); return true; }
@@ -386,10 +333,10 @@ hook('key', e => {
 const G_PA = 'Page actions';
 STEPS.push(
   { id: 'pa-chip', g: G_PA, t: 'The Reading view chip', s: 'Beside the address it says “Reading view” until you use it once. Right-click it for “Not for this site”.', go: () => { prep('article'); S.seen.readOffer = true; S.seen.rvKnown = false; } },
-  { id: 'pa-row', g: G_PA, t: 'What this page can do', s: 'Click into the address bar: the “This page” row. The same list is at the top of the page’s right-click menu and the lock.', go: () => { prep('article'); S.seen.readOffer = true; S.addr = { focus: true, text: '' }; } },
-  { id: 'pa-card', g: G_PA, t: 'Rest on a tab', s: 'Hold the pointer still on a tab for half a second: Keep · Split · Ask · More…. On a phone, long-press the tab.', go: () => { prep('article'); S.seen.readOffer = true; } },
-  { id: 'pa-ask', g: G_PA, t: 'Ask knows the page actions', s: 'A tab’s card › Ask, then type “make this easier to read” and press Return. Try “keep this for my talk”.', go: () => { prep('article'); S.seen.readOffer = true; S.addr = { focus: true, text: '', about: 'article' }; } },
+  { id: 'pa-row', g: G_PA, t: 'What this page can do', s: 'Press ⌘K (⌃K here): the “This page” rows come first. The same list is at the top of the page’s right-click menu and the lock.', go: () => { prep('article'); S.seen.readOffer = true; ACT['pal-open'](); } },
+  { id: 'pa-card', g: G_PA, t: 'Rest on a tab', s: 'Hold the pointer still on a tab for half a second: Keep · Split · Chat · More…. On a phone, long-press the tab.', go: () => { prep('article'); S.seen.readOffer = true; } },
+  { id: 'pa-ask', g: G_PA, t: 'Chat knows the page actions', s: 'A tab’s card › Chat, then type “make this easier to read” and press Return. Try “keep this for my talk”.', go: () => { prep('article'); S.seen.readOffer = true; openPageChat(tabOf('article')); } },
   { id: 'pa-split', g: G_PA, t: 'Two pages side by side', s: 'A tab’s card › Split, or “Split with…” in the list. Close the split with ×.', go: () => { prep('article'); S.seen.readOffer = true; S.split = { base: 'article', with: 'forum' }; } },
-  { id: 'pa-off', g: G_PA, t: 'With Answers off', s: 'Answers is off here: Ask, Summarise and Arrange are gone from every list and card. Reading view, Keep and Split stay.', go: () => { prep('plan'); S.answers = 'off'; S.seen.readOffer = true; S.addr = { focus: true, text: '' }; } },
-  { id: 'pa-bank', g: G_PA, t: 'A Banking page', s: 'Keep and Split only: no Reading view, no Ask. Rest on the tab, or click the lock.', go: () => { prep('b-accounts'); S.menu = 'site'; } },
+  { id: 'pa-off', g: G_PA, t: 'With Chat off', s: 'Chat is off here: Chat about this page, Summarise and Arrange are gone from every list and card, and the box only searches. Reading view, Keep and Split stay.', go: () => { prep('plan'); S.answers = 'off'; S.seen.readOffer = true; S.addr = { focus: true, text: '' }; } },
+  { id: 'pa-bank', g: G_PA, t: 'A Banking page', s: 'Keep and Split only: no Reading view, no Chat. Rest on the tab, or click the lock.', go: () => { prep('b-accounts'); S.menu = 'site'; } },
 );

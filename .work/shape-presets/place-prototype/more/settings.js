@@ -1,7 +1,7 @@
 'use strict';
 /* ------------------------------------------------------------------ *
  * Settings (G1–G7, G9, G10): a tab at dunton://settings for the        *
- * current Profile. Answers, Agent Runs (S.agentRuns), Pages (helpers   *
+ * current Profile. Chat (was Answers), Agent Runs (S.agentRuns), Pages (helpers   *
  * for all sites), Appearance (Run colour, layout per space or Profile),*
  * Kits and pins (your kits, learned pins), General, Sites, Links, ...  *
  * Also the browser's own pages as tabs (openBrowserPage) and the pin.  *
@@ -20,9 +20,9 @@ function openBrowserPage(id) {
 }
 
 /* ---------------- State ---------------- */
-const SET_SECS = [['general', 'General'], ['appearance', 'Appearance'], ['answers', 'Answers'], ['runs', 'Agent Runs'], ['pages', 'Pages'], ['shape', 'Kits and pins'], ['sites', 'Sites'], ['links', 'Links and search'], ['browsing', 'Browsing']];
+const SET_SECS = [['general', 'General'], ['appearance', 'Appearance'], ['answers', 'Chat'], ['runs', 'Agent Runs'], ['pages', 'Pages'], ['shape', 'Kits and pins'], ['sites', 'Sites'], ['links', 'Links and search'], ['browsing', 'Browsing']];
 /* Each page's own subtitle (item 6); the Profile is said once, in the nav. */
-const SET_SUB = { general: 'New tabs, and the parts this Profile can turn off.', appearance: 'Where the tabs sit, and the colour of a Run.', answers: 'Replies when you ask a space or a page.',
+const SET_SUB = { general: 'New tabs, and the parts this Profile can turn off.', appearance: 'Where the tabs sit, and the colour of a Run.', answers: 'Replies when you chat about a space or a page.',
   runs: 'Jobs that work on their own, and what they may do.', pages: 'Reading view and Glance on every site, unless a site has its own choice.', shape: 'Your kits, and the pins right of the address bar.',
   sites: 'Everything about one site: permissions, Reading view, Glance and arrangements.', links: 'Where searches go and where links open.', browsing: 'History, cookies and clearing them.' };
 /* Run colour (G5): Builder 3's Run bar reads runColour(). */
@@ -33,8 +33,8 @@ const RUN_ROWS = [['tab', 'Runs in a browser tab', 'A Run may open tabs and read
   ['outside', 'Outside agents', 'Programs on this Mac that act for you may ask for a Run. You say yes each time.'], ['tidy', 'Tidy Projects on their own', 'Dunton may sort what a Project kept, and tells you what it moved.']];
 const runRows = () => S.runRows || (S.runRows = { tab: false, sched: false, outside: false, tidy: false });
 const runsAllowed = row => !!S.agentRuns && !!runRows()[row];
-/* Answers rows (G2, C6). */
-const ANS_ROWS = [['ask', 'Ask this space', 'Questions in the address bar, answered from what the space kept.'], ['sum', 'Summarise what a space kept', 'A short summary, with a source for each point.'],
+/* Chat rows (G2, C6). */
+const ANS_ROWS = [['ask', 'Chat about this space', 'Chats from the address bar, answered from what the space kept.'], ['sum', 'Summarise what a space kept', 'A short summary, with a source for each point.'],
   ['arrange', 'Arrange a page for Reading view', 'When no layout fits a page, the model arranges it.'], ['services', 'Services you added', 'Hard questions may go to the service you added.']];
 function prefsOf(pid = S.profile) {
   S.prefs = S.prefs || {};
@@ -82,7 +82,6 @@ ACT['set-arr-forget'] = () => { const plan = S.arrange.plan; S.keptArrangement =
 ACT['set-undo'] = () => { if (S.setUndo) S.setUndo(); S.setUndo = null; S.toast = null; };
 ACT['set-lay-own'] = () => { S.layOwn = !S.layOwn; };
 ACT['set-sw'] = el => { const p = prefsOf(); p[el.dataset.k] = !p[el.dataset.k]; };
-ACT['set-newtab'] = el => { homeOf().view = el.dataset.v; };
 ACT['set-perm-remove'] = el => { const p = prefsOf(); p.perms = p.perms.filter(x => x.h !== el.dataset.h); };
 ACT['set-clear'] = () => { prefsOf().clear = 'ask'; };
 ACT['set-clear-no'] = () => { prefsOf().clear = null; };
@@ -146,11 +145,11 @@ const seg = (act, cur, opts, key = 'm') => `<div class="seg">${opts.map(([v, n])
 const sel = (id, cur, opts, label) => `<select id="${id}" class="setsel" aria-label="${esc(label)}">${opts.map(([v, n]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
 
 function secGeneral() {
-  const p = prefsOf(); const nt = homeOf().view || 'page';
+  const p = prefsOf();
   const g9 = [['lib', 'Library', 'Everything you kept, from ⌘K and the space menu.', 'Library in ⌘K and the space menu. What you kept stays in each Project.'],
     ['bangs', 'Bangs', 'Type “!w lens” in the address bar to search Lumen.', 'the ! shortcuts. The address bar searches as usual.'],
     ['attention', 'Attention controls', 'Quiet hours and daily limits for sites that pull you back.', 'the quiet-hours row in the lock menu, and the limits.']];
-  return grp('New tabs', '', `<div class="radios">${[['page', 'A page with search and your sites'], ['blank', 'A blank page']].map(([v, n]) => `<button class="radio${nt === v ? ' on' : ''}" data-act="set-newtab" data-v="${v}"><i></i>${n}</button>`).join('')}</div>`)
+  return (typeof ntStartGroup === 'function' ? ntStartGroup() : '')
     + grp('This Profile', 'each one can be off', g9.map(([k, n, line, off]) => srow(n, `${line}<br><span class="offrm">Off removes ${off}</span>`, sw('set-sw', p[k], n, ` data-k="${k}"`))).join(''));
 }
 function secAppearance() {
@@ -169,9 +168,9 @@ function secAnswers() {
   const p = prefsOf(); const on = S.answers !== 'off';
   const rows = ANS_ROWS.map(([k, n, line]) => { const dis = k === 'services' && p.model !== 'mac-cloud';
     return srow(n, dis ? 'Add a service first, below.' : line, sw('set-ans-row', p.ans[k] && !dis, n, ` data-k="${k}"${dis ? ' aria-disabled="true"' : ''}`), dis ? ' dis' : ''); }).join('');
-  return grp('Answers', 'replies when you ask', `
-      ${srow('Answers', 'Questions about a page or a Project. Nothing runs while it is off.', sw('set-answers', on, 'Answers'))}
-      ${on ? `<button class="setfold" data-act="set-ans-open" aria-expanded="${p.ansOpen}">${p.ansOpen ? '⌄' : '›'} What answers do: ask, summarise, arrange, services</button>${p.ansOpen ? `<div class="setsub">${rows}</div>` : ''}` : ''}`)
+  return grp('Chat', 'replies when you chat', `
+      ${srow('Chat', 'Chats about a page or a Project. Nothing runs while it is off.', sw('set-answers', on, 'Chat'))}
+      ${on ? `<button class="setfold" data-act="set-ans-open" aria-expanded="${p.ansOpen}">${p.ansOpen ? '⌄' : '›'} What Chat does: chat, summarise, arrange, services</button>${p.ansOpen ? `<div class="setsub">${rows}</div>` : ''}` : ''}`)
     + (on ? grp('Models', 'where the thinking happens', `<div class="radios">${[['mac', 'On this Mac', 'Nothing you keep leaves this Mac.'], ['mac-cloud', 'On this Mac, plus a service I add', 'Hard questions go to a service you trust.']].map(([v, n, s]) => `<button class="radio${p.model === v ? ' on' : ''}" data-act="set-model" data-m="${v}"><i></i>${n}<small>${s}</small></button>`).join('')}</div>
       ${p.model === 'mac-cloud' ? (p.keyAdded ? srow('Your service', 'Key added 4 Nov · stays on this Mac', '<button class="btn small" data-act="set-key-remove">Remove</button>')
         : `<div class="setkey"><input id="setKey" value="${esc(p.key)}" placeholder="Paste a key from a service you trust" aria-label="Service key" autocomplete="off"><button class="btn small" data-act="set-key-add" ${p.key.trim() ? '' : 'disabled'}>Add key</button></div>`) : ''}`) : '');
@@ -248,7 +247,7 @@ hook('key', e => {
 const G_SET = 'Settings';
 STEPS.push(
   { id: 'settings', g: G_SET, t: 'Settings', s: 'Browser menu (···) › Settings, or ⌘,. It opens as a tab, for this Profile only.', go: () => { prep('article'); S.seen.readOffer = true; S.menu = 'browser'; } },
-  { id: 'set-answers', g: G_SET, t: 'Answers and Agent Runs', s: 'Settings › Answers: open “What answers do”. Then Agent Runs: off until you turn it on here, with “Review today’s notes overnight”. Each Profile keeps its own.', go: () => { prep('article'); S.seen.readOffer = true; openSettings('answers'); } },
+  { id: 'set-answers', g: G_SET, t: 'Chat and Agent Runs', s: 'Settings › Chat: open “What Chat does”. Then Agent Runs: off until you turn it on here, with “Review today’s notes overnight”. Each Profile keeps its own.', go: () => { prep('article'); S.seen.readOffer = true; openSettings('answers'); } },
   { id: 'set-pages', g: G_SET, t: 'Helpers on every site', s: 'Settings › Pages: Reading view and Glance everywhere. Settings › Sites: the sites with their own choice.', go: () => { prep('article'); S.seen.readOffer = true; S.reading.site['lighthouse-heritage.example'] = 'never'; S.keptArrangement = true; openSettings('pages'); } },
   { id: 'set-shape', g: G_SET, t: 'Your kits', s: 'In Work, Settings › Kits and pins lists Client work. Edit it, or make a New kit.', go: () => { prep('h-kickoff'); openSettings('shape'); } },
   { id: 'pin', g: G_SET, t: 'A pin you earned', s: 'Right of the address bar: Reading view, pinned by use. Right-click it.', go: () => { prep('article'); S.seen.readOffer = true; pinOf().state = 'learned'; } },

@@ -8,11 +8,11 @@
   Hooks ..................... HOOKS, hook(name,fn), drawHooks(), firstHook(); the block comment lists every hook
   Icons ..................... IC
   Guide ..................... STEPS, prep(tab), guideGroups(), renderGuide()
-  Chrome .................... LAYOUTS, addrHTML(), spacePill(), vtabs(), renderChrome(), renderColumn(), renderBrowserMenu(), renderSuggestions()
+  Chrome .................... LAYOUTS, addrHTML() (the focused address is the box, more/newtab.js), spacePill(), vtabs(), renderChrome(), renderColumn(), renderBrowserMenu()
   Pages as the sites serve .. pageArticle(), pageForum(), pageShop(), pagePlan()
   Reading view .............. readerBar(), readArticle(), readThread(), readProduct(), readPlan(), renderReadSettings()
   Make ...................... renderMake() (the tracker sheet)
-  Side panels ............... renderSide() (Ask this space, Summary; others come from side hooks)
+  Side panels ............... renderSide() (Summary; the chats and Library come from side hooks)
   Menus ..................... renderMenus() (Browser menu, Aa, the lock menu, the link right-click), renderSheet()
   Glance .................... GLANCES, renderGlance()
   Reading view offer ........ renderReadOffer()
@@ -20,9 +20,10 @@
   Behaviour ................. scheduleOffer(), enterTab(), openReader(), closeReader(), openGlance(), ACT, TOASTS,
                               document click/input/key/pointer handlers, window.Place (the onboarding's way in)
   more/ files (loaded last, in order): spaces (space menu, Make Project, Profiles, Banking, LIVE), pages (other sites,
-  New tab), palette (Keep, ⌘K), settings, setup, library, parts (Project page), then Builder 3:
-  pageactions (the one list of page actions, the tab hover card, split view, Ask about this page),
-  helpers (Reading view layouts, select → Ask, glance split), runs (Runs, the Run bar, guards), walk (the founder's walk, E1–E2).
+  other sites), palette (Keep, the command rows), settings, setup, library, parts (Project page), then Builder 3:
+  pageactions (the one list of page actions, the tab hover card, split view, the page chat's answers),
+  helpers (Reading view layouts, select → Chat about this, glance split), runs (Runs, the Run bar, guards), walk (the founder's walk, E1–E2),
+  newtab (New Tab and Chat, ADR-0037: the one box in the address bar, ⌘T's three modes, Chat about this page).
 -->
 <html lang="en-GB">
 <head>
@@ -707,6 +708,7 @@ input{font:inherit;color:inherit}
 <link rel="stylesheet" href="more/walk.css">
 <link rel="stylesheet" href="more/places.css">
 <link rel="stylesheet" href="more/switching.css">
+<link rel="stylesheet" href="more/newtab.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -770,9 +772,9 @@ input{font:inherit;color:inherit}
  * ------------------------------------------------------------------ */
 const KITS = {
   browse:  { name: 'Browse',  line: 'A plain browser.', keeps: ['Nothing is kept', 'History and bookmarks as usual'], asks: false },
-  research:{ name: 'Research',line: 'Keeps what you find and answers from it.', keeps: ['Knowledge: pages, notes, decisions and its Instructions', 'Files: a folder on this Mac', 'Ask and Summarise in the address bar'], asks: true },
+  research:{ name: 'Research',line: 'Keeps what you find and answers from it.', keeps: ['Knowledge: pages, notes, decisions and its Instructions', 'Files: a folder on this Mac', 'Chat and Summarise in the address bar'], asks: true },
   build:   { name: 'Build',   line: 'Research, plus code.', keeps: ['Everything in Research', 'Code Environments', 'Development Sessions'], asks: true },
-  banking: { name: 'Banking', line: 'Kept apart and locked.', keeps: ['Its own Profile', 'Only the sites you list', 'Locks when you are away', 'Answers are off'], asks: false },
+  banking: { name: 'Banking', line: 'Kept apart and locked.', keeps: ['Its own Profile', 'Only the sites you list', 'Locks when you are away', 'Chat is off'], asks: false },
   client:  { name: 'Client work', line: 'For one client: notes, files and tasks.', keeps: ['Knowledge, starting with a “Brief” note', 'Files', 'Tasks: 3 to start', 'Locks when you are away'], asks: true, profile: 'work' },
 };
 const LEVELS = ['site', 'space', 'profile'];
@@ -847,7 +849,7 @@ function fresh() {
     reading: { profile: 'offer', space: 'follow', site: {} },  // site: host -> mode
     look: { size: 18, paper: 'paper', width: 'narrow' },
     helpersOff: {},             // host -> { glance: true }
-    seen: { readOffer: false, glance: false, askNew: false },
+    seen: { readOffer: false, glance: false },
     reader: {},                 // tabId -> true when Reading view is open
     readOfferOpen: false,       // the one-time Reading view note
     rset: false, rsetLevel: 'site',
@@ -994,18 +996,20 @@ function menuAt(id, dx = 0, w = 310) {
  * It adds drawing with hook(name, fn). Each render() calls every fn; return '' (or nothing) to pass:
  *   view(tab) → the page area, by pageOf(tab)    side() → a side panel     menu() → a floating menu (menuAt)
  *   sheet() → a sheet for S.sheet (Esc closes)    overlay() → over the window frame (a lock, a palette)
- *   siteMenu(tab) → rows for the lock menu        sugg(q, tab) → rows for the address suggestions
+ *   siteMenu(tab) → rows for the lock menu
  *   project() → sections at the foot of the Project page   toolbar(layout) → buttons right of the address
  *   browserMenu() → rows under Layout in the Browser menu   space(id) → after switchSpace() moved to a space
  *   key(e) → return true when it handled the key (runs before the core keys)   after() → after drawing
- *   siteTop(tab) → rows at the top of the lock menu    addrIn(tab) → inside the focused address, before the field
+ *   siteTop(tab) → rows at the top of the lock menu    suggTop(q, tab) → rows the box shows for a dunton:// address
  *   readerBar(tab) → buttons in the Reading view bar    linkMenu(ctx) → rows in a link's right-click menu
- *   glanceHead(which) → buttons in the Glance header    suggTop(q, tab) → rows at the top of the address suggestions
- *   suggOwn(q, tab) → replaces the address suggestions (Ask about one page)
+ *   glanceHead(which) → buttons in the Glance header
  *   settings(sec) → groups at the foot of a Settings section
- *   column(layout) → rows above the tabs (under New tab) in the Vertical tabs and Sidebar only column
- *   spaceMenu() → rows in the space-label menu, above its Spaces section (Tab strip and One row read places here) */
-const HOOKS = { view: [], side: [], menu: [], sheet: [], overlay: [], siteMenu: [], sugg: [], project: [], toolbar: [], browserMenu: [], space: [], key: [], after: [], siteTop: [], addrIn: [], readerBar: [], linkMenu: [], glanceHead: [], suggTop: [], suggOwn: [], settings: [], column: [], spaceMenu: [] };
+ *   column(layout) → rows above the tabs (under New Tab) in the Vertical tabs and Sidebar only column
+ *   spaceMenu() → rows in the space-label menu, above its Spaces section (Tab strip and One row read places here)
+ *   before() → before anything is drawn (more/newtab.js keeps each tab's draft)
+ *   addrBox(tab, variant) → the focused address: the one box (more/newtab.js); it floats over the one-line address
+ *   tabTag(tab) → a tag after a tab's title (“Draft”)    selbar(tab) → buttons in the selected-text bar */
+const HOOKS = { view: [], side: [], menu: [], sheet: [], overlay: [], siteMenu: [], project: [], toolbar: [], browserMenu: [], space: [], key: [], after: [], siteTop: [], readerBar: [], linkMenu: [], glanceHead: [], settings: [], column: [], spaceMenu: [], suggTop: [], before: [], addrBox: [], tabTag: [], selbar: [] };
 function hook(name, fn) { HOOKS[name].push(fn); }
 const drawHooks = (name, ...args) => HOOKS[name].map(fn => fn(...args) || '').join('');
 const firstHook = (name, ...args) => { for (const fn of HOOKS[name]) { const out = fn(...args); if (out) return out; } return ''; };
@@ -1039,11 +1043,10 @@ const IC = {
 
 /* ---------------- Guide ---------------- */
 const STEPS = [
-  { id: 'onboard', g: 'Start', t: 'Onboarding', s: 'A day in the harbour: your window, bringing things over, then Answers.', go: () => { prep('article'); window.Onboarding.open(); } },
+  { id: 'onboard', g: 'Start', t: 'Onboarding', s: 'A day in the harbour: your window, bringing things over, then Chat.', go: () => { prep('article'); window.Onboarding.open(); } },
   { id: 'offer',   g: 'Reading and helpers', t: 'Read a long article', s: 'Stay on the first tab. Reading view offers itself once, beside the address.', go: () => { prep('article'); S.seen.readOffer = false; scheduleOffer(); } },
   { id: 'rset',    g: 'Reading and helpers', t: 'Choose how Reading view behaves', s: 'In Reading view, press Aa: the look, then this site’s choice. Other sites and spaces live in Settings › Sites.', go: () => { prep('article'); S.seen.readOffer = true; S.reader.article = true; S.rset = true; } },
   { id: 'glance',  g: 'Reading and helpers', t: 'Hold a link', s: 'Press and hold “See the 1822 memoir” for half a second (a force click on a trackpad does the same). Or right-click it.', go: () => { prep('article'); S.seen.readOffer = true; } },
-  { id: 'ask',     g: 'Reading and helpers', t: 'Ask this space', s: 'Click the address bar and type a question.', go: () => { prep('article'); S.seen.readOffer = true; S.addr = { focus: true, text: 'why are stepped lenses lighter' }; } },
   { id: 'site',    g: 'Reading and helpers', t: 'Turn a helper off for one site', s: 'Click the lock at the start of the address.', go: () => { prep('article'); S.seen.readOffer = true; S.menu = 'site'; } },
   { id: 'thread',  g: 'Reading and helpers', t: 'A forum discussion, read your way', s: 'The forum tab, then the book button.', go: () => { prep('forum'); S.seen.readOffer = true; S.reader.forum = true; } },
   { id: 'product', g: 'Reading and helpers', t: 'A product page, read your way', s: 'The shop tab, then the book button.', go: () => { prep('shop'); S.seen.readOffer = true; S.reader.shop = true; } },
@@ -1108,15 +1111,19 @@ function addrHTML(variant) {
   const rest = variant === 'sidebar'
     ? `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.host || '')}</span>`
     : `<span>${esc(t.host || '')}</span><span class="host" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.path || '')}</span>`;
-  const inner = S.addr.focus || !t.host
-    ? `${drawHooks('addrIn', t)}<input id="addrIn" value="${esc(S.addr.text)}" placeholder="${S.addr.about ? 'Ask about this page' : t.ph || addrPlaceholder()}" autocomplete="off">`
-    : `<button class="site" data-act="addr-focus" style="background:none;padding:0;flex:1;min-width:0;justify-content:flex-start;color:var(--fg);font-size:13px">${rest}</button>`;
-  return `<div class="addr${S.addr.focus ? ' focus' : ''}" id="addr">
+  // The focused address is the one box (more/newtab.js). It floats over this one-line address, so nothing moves.
+  const box = S.addr.focus ? firstHook('addrBox', t, variant) : '';
+  if (box) return `<div class="addr focus grow" id="addr">${box}</div>`;
+  const inner = t.host
+    ? `<button class="site" data-act="addr-focus" style="background:none;padding:0;flex:1;min-width:0;justify-content:flex-start;color:var(--fg);font-size:13px">${rest}</button>`
+    : `<button class="site" data-act="addr-focus" style="background:none;padding:0;flex:1;min-width:0;justify-content:flex-start;color:var(--muted);font-size:13px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.ph || addrPlaceholder())}</span></button>`;
+  return `<div class="addr" id="addr">
       ${t.host ? `<button class="site" data-act="site-menu" id="sitebtn" aria-label="Site settings for ${esc(t.host)}">${IC.lock}</button>` : `<span class="site" style="background:none">${IC.search}</span>`}
-      ${inner}${right}${S.addr.focus ? renderSuggestions() : ''}</div>`;
+      ${inner}${right}</div>`;
 }
-/* Two placeholders only (item 7): Ask is named only where it works. */
-const addrPlaceholder = () => asks() ? 'Ask this space, search, or type an address' : 'Search or type an address';
+/* Two placeholders only (item 7): Chat is named only where it works (this space, or this page). */
+const addrPlaceholder = () => asks() || (!!cur().host && typeof answersHere === 'function' && answersHere(cur())) ? 'Chat, search or type an address' : 'Search or type an address';
+const tabTag = x => firstHook('tabTag', x);
 /* The space label, `<space> · <Profile>`. The dot shows only in a Project space (it remembers).
  * While S.renaming, the space half is a text field in place (Rename this space…). */
 const spaceDot = () => curProject() ? '<span class="dot"></span>' : '';
@@ -1129,23 +1136,23 @@ function spacePill() {
   return `<span class="space${spaceOpen() || S.menu === 'profiles' ? ' open' : ''}">${spaceHalf()}<span class="sep">·</span>${pfHalf()}</span>`;
 }
 function vtabs() {
-  return `<button class="newrow" data-act="new-tab">${IC.plus}<span>New tab</span></button>
-    ${drawHooks('column', S.layout)}<div class="tlist" role="tablist">${spaceTabs().map(x => `<button role="tab" aria-selected="${x.id === S.tab}" class="vtab${x.id === S.tab ? ' on' : ''}" data-tab="${x.id}">${favHTML(x)}<span>${esc(x.title)}</span></button>`).join('')}</div>`;
+  return `<button class="newrow" data-act="new-tab">${IC.plus}<span>New Tab</span></button>
+    ${drawHooks('column', S.layout)}<div class="tlist" role="tablist">${spaceTabs().map(x => `<button role="tab" aria-selected="${x.id === S.tab}" class="vtab${x.id === S.tab ? ' on' : ''}" data-tab="${x.id}">${favHTML(x)}<span>${esc(x.title)}</span>${tabTag(x)}</button>`).join('')}</div>`;
 }
 function renderChrome() {
   const L = S.layout;
   if (L === 'strip') return `
     <div class="strip">${lights()}
-      ${spaceTabs().map(x => `<button class="tab${x.id === S.tab ? ' on' : ''}" data-tab="${x.id}">${favHTML(x)}<span>${esc(x.title)}</span></button>`).join('')}
-      <button class="ib" data-act="new-tab" aria-label="New tab" style="align-self:center">${IC.plus}</button>
+      ${spaceTabs().map(x => `<button class="tab${x.id === S.tab ? ' on' : ''}" data-tab="${x.id}">${favHTML(x)}<span>${esc(x.title)}</span>${tabTag(x)}</button>`).join('')}
+      <button class="ib" data-act="new-tab" aria-label="New Tab" style="align-self:center">${IC.plus}</button>
     </div>
     <div class="bar">${navBtns()}${spacePill()}${addrHTML('bar')}${drawHooks('toolbar', L)}${reloadBtn()}${menuBtn()}</div>`;
   if (L === 'vtabs') return `<div class="bar">${lights()}${navBtns()}${reloadBtn()}${spacePill()}${addrHTML('bar')}${drawHooks('toolbar', L)}${menuBtn()}</div>`;
   if (L === 'onerow') return `
     <div class="bar one">${lights()}${navBtns()}
       ${S.renaming ? `<span class="plate open">${spaceDot()}${renameField()}<small>${esc(S.profiles[S.profile].name)}</small></span>` : `<span class="plate${spaceOpen() || S.menu === 'profiles' ? ' open' : ''}">${spaceDot()}${spaceHalf(`<b>${esc(spaceName(S.space))}</b>`)}${pfHalf(`<small>${esc(S.profiles[S.profile].name)}</small>`)}</span>`}
-      <div class="otabs">${spaceTabs().map(x => x.id === S.tab ? addrHTML('one') : `<button class="otab" data-tab="${x.id}" title="${esc(x.title)}">${favHTML(x)}<span>${esc(x.title)}</span></button>`).join('')}</div>
-      ${drawHooks('toolbar', L)}<button class="ib" data-act="new-tab" aria-label="New tab">${IC.plus}</button>${menuBtn()}
+      <div class="otabs">${spaceTabs().map(x => x.id === S.tab ? addrHTML('one') : `<button class="otab" data-tab="${x.id}" title="${esc(x.title)}">${favHTML(x)}<span>${esc(x.title)}</span>${tabTag(x)}</button>`).join('')}</div>
+      ${drawHooks('toolbar', L)}<button class="ib" data-act="new-tab" aria-label="New Tab">${IC.plus}</button>${menuBtn()}
     </div>`;
   return ''; // Sidebar only: everything lives in the column (renderColumn)
 }
@@ -1160,9 +1167,9 @@ function renderColumn() {
 }
 function renderBrowserMenu(pos) {
   return `<div class="menu" style="${pos}" id="browsermenu">
-    <button class="mi" data-act="new-tab">${IC.plus}<span>New tab</span><span class="k">⌘T</span></button>
+    <button class="mi" data-act="new-tab">${IC.plus}<span>New Tab</span><span class="k">⌘T</span></button>
     ${libOn() ? `<button class="mi" data-act="lib-open">${IC.library}<span>Library</span></button>` : ''}
-    <button class="mi" data-act="pal-open">${IC.search}<span>Find anything</span><span class="k">⌘K</span></button>
+    <button class="mi" data-act="pal-open">${IC.search}<span>Commands</span><span class="k">⌘K</span></button>
     <button class="mi" data-act="open-history">${IC.reload}<span>History</span><span class="k">⌘Y</span></button>
     <button class="mi" data-act="open-downloads">${IC.file}<span>Downloads</span><span class="k">⌥⌘L</span></button>
     <button class="mi" data-act="open-bookmarks">${IC.book}<span>Bookmarks</span></button>
@@ -1171,32 +1178,6 @@ function renderBrowserMenu(pos) {
     ${drawHooks('browserMenu')}
     <div class="hr"></div><button class="mi" data-act="open-settings"><span style="width:15px"></span><span>Settings</span><span class="k">⌘,</span></button>
   </div>`;
-}
-
-function renderSuggestions() {
-  const q = S.addr.text.trim();
-  const t = cur();
-  const own = firstHook('suggOwn', q, t); if (own) return `<div class="sugg" id="sugg">${own}</div>`;
-  const top = drawHooks('suggTop', q, t);
-  if (!q && t.host) return top ? `<div class="sugg" id="sugg">${top}</div>` : '';
-  const rows = [];
-  const newLine = asks() && !S.seen.askNew
-    ? `<div class="newline"><span>New: you can ask a question here. The answer uses only what this space kept, with its sources.</span><button data-act="ask-new-ok">Got it</button></div>` : '';
-  // The first row is what Enter does, and it says so by name (item 7).
-  if (q) {
-    const pr = curProject();
-    if (asks()) rows.push(`<button class="mi hi" data-act="do-ask">${IC.ask}<span class="two"><span>Ask this space</span><small>“${esc(q)}” · ${pr && pr.pages + pr.notes ? `from your ${plural(pr.pages, 'page')} and ${plural(pr.notes, 'note')}, with sources` : 'nothing is kept here yet; keep a page with ⌘D'}</small></span><span class="ret">↵</span></button>`);
-    rows.push(`<button class="mi${asks() ? '' : ' hi'}" data-act="do-web">${IC.search}<span class="two"><span>Search the web</span><small>“${esc(q)}”</small></span><span class="ret">${asks() ? '⌘↵' : '↵'}</span></button>`);
-  }
-  // With Answers off, Ask leaves the bar without a line; ⌘K says why (K4).
-  if (answersInSpace() && (ansOn('sum') || asks())) {
-    rows.push(`<div class="hr"></div><h3>For this space</h3>`);
-    if (ansOn('sum')) rows.push(`<button class="mi" data-act="do-sum">${IC.sum}<span class="two"><span>Summarise what this space kept</span><small>${curProject() ? keptLine(curProject()) + ', with a source for each point' : 'With a source for each point'}</small></span></button>`);
-    if (asks()) rows.push(`<button class="mi" data-act="do-ask-old">${IC.ask}<span class="two"><span>Your earlier question: “Which lighthouses still use their first lens?”</span><small>Asked 2 days ago</small></span></button>`);
-  }
-  const extra = drawHooks('sugg', q, t); if (extra) rows.push(extra);
-  const body = `${top}${newLine}${rows.join('')}`.replace(/^<div class="hr"><\/div>/, '');
-  return body ? `<div class="sugg" id="sugg">${body}</div>` : '';
 }
 
 /* ---------------- Pages as the sites serve them ---------------- */
@@ -1331,9 +1312,9 @@ function readPlan(t) {
       ${a === 'offer' ? `
         <h2>None of the reading layouts fit this page</h2>
         <p>Dunton can arrange it for reading. It finds the title, the key facts, the documents and the dates, and shows the page’s own words in a clean layout. Nothing is rewritten, and each item links to where it is on the page.</p>
-        ${S.answers === 'off' ? `<div class="note">Arranging a page needs Answers, and they are off for this Profile. Turn them on in Settings › Answers.</div><div class="acts"><button class="btn" data-act="reader-close">Back to the page</button></div>` : `<div class="who"><span>Done by</span><b>The model on this Mac</b><span>What it reads</span><b>The text you can see on this page</b><span>What is kept</span><b>Nothing, unless you choose to use it again</b></div>
+        ${S.answers === 'off' ? `<div class="note">Arranging a page needs Chat, and it is off for this Profile. Turn it on in Settings › Chat.</div><div class="acts"><button class="btn" data-act="reader-close">Back to the page</button></div>` : `<div class="who"><span>Done by</span><b>The model on this Mac</b><span>What it reads</span><b>The text you can see on this page</b><span>What is kept</span><b>Nothing, unless you choose to use it again</b></div>
         <div class="acts"><button class="btn primary" data-act="arrange-go">Arrange this page</button><button class="btn" data-act="reader-close">Back to the page</button></div>`}
-        <p class="small">Choose a different model in Settings › Answers. In Banking only the model on this Mac is used.</p>`
+        <p class="small">Choose a different model in Settings › Chat. In Banking only the model on this Mac is used.</p>`
       : `
         <h2>Arranging this page…</h2>
         <p>The model on this Mac is reading the text you can see. Nothing leaves this Mac.</p>
@@ -1422,27 +1403,23 @@ function renderMake() {
 function renderSide() {
   const sd = S.side; if (!sd) return '';
   const fromHook = firstHook('side'); if (fromHook) return fromHook;
-  if (sd.kind === 'ask' || sd.kind === 'sum') {
-    const isSum = sd.kind === 'sum';
-    return `<aside class="side"><header>${isSum ? IC.sum : IC.ask}<b>${isSum ? 'Summary of what this space kept' : 'Ask this space'}</b><span class="grow"></span><button class="ib" data-act="side-close" aria-label="Close">${IC.close}</button></header>
+  if (sd.kind === 'sum') {
+    return `<aside class="side"><header>${IC.sum}<b>Summary of what this space kept</b><span class="grow"></span><button class="ib" data-act="side-close" aria-label="Close">${IC.close}</button></header>
       <div class="scroll">
-        ${isSum ? '' : `<div class="q">${esc(sd.q)}</div>`}
-        <div class="ans">${isSum ? `
+        <div class="ans">
           <p>· Fresnel’s rings bend light like a solid lens at a fraction of the weight <button class="cite">1</button></p>
           <p>· Lenses are sorted into six orders, from room-sized to harbour lights <button class="cite">2</button></p>
           <p>· Cordouan got the first big lens and still uses it <button class="cite">3</button></p>
-          <p>· Your decision: the talk ends at Cordouan <button class="cite">4</button></p>`
-          : `<p>A stepped lens keeps only the curved surface of each ring and drops the solid glass behind it <button class="cite">1</button>. The same bending of light needs far less glass, so a first-order lens weighs a fraction of a solid one <button class="cite">2</button>.</p><p>Your note adds that the brass frame often weighs more than the glass <button class="cite">3</button>.</p>`}
+          <p>· Your decision: the talk ends at Cordouan <button class="cite">4</button></p>
         </div>
         <div class="srcs">
           <div class="src"><span class="cite">1</span>How the Fresnel lens let a lighthouse reach the horizon · kept page</div>
           <div class="src"><span class="cite">2</span>Optics of lighthouse lenses (PDF) · kept file</div>
-          <div class="src"><span class="cite">3</span>${isSum ? 'Cordouan lighthouse — Lumen · kept page' : 'Note · Compare the sizes across the lens orders'}</div>
-          ${isSum ? '<div class="src"><span class="cite">4</span>Decision · The talk ends at Cordouan</div>' : ''}
+          <div class="src"><span class="cite">3</span>Cordouan lighthouse — Lumen · kept page</div>
+          <div class="src"><span class="cite">4</span>Decision · The talk ends at Cordouan</div>
         </div>
         <p class="small">Answered only from what this space kept. Done by the model on this Mac.</p>
-      </div>
-      <div class="foot"><div class="lsearch" style="margin:0"><input placeholder="Ask a follow-up" aria-label="Ask a follow-up"></div></div></aside>`;
+      </div></aside>`;
   }
   return '';   // Library: more/library.js (a side hook)
 }
@@ -1546,7 +1523,7 @@ function placeFocus(before, fk) {
     return;
   }
   if (!now && before) { const o = render.opener && $(render.opener); render.opener = null; if (o && (document.activeElement === document.body || !document.activeElement)) { o.focus({ preventScroll: true }); return; } }
-  if (fk && fk !== '#addrIn' && (!document.activeElement || document.activeElement === document.body)) { const el = $(fk); if (el) el.focus({ preventScroll: true }); }   // the address keeps its own rule (S.addr.focus)
+  if (fk && (!document.activeElement || document.activeElement === document.body)) { const el = $(fk); if (el) el.focus({ preventScroll: true }); }   // the address keeps its own rule (S.addr.focus)
 }
 /* A floating menu never runs past the bottom of the window (item 8). */
 function fitMenus() {
@@ -1554,8 +1531,8 @@ function fitMenus() {
   document.querySelectorAll('#floating .menu').forEach(m => { const r = m.getBoundingClientRect(); const room = win.bottom - r.top - 8; if (r.height > room) { m.style.maxHeight = `${Math.max(160, room)}px`; m.style.overflowY = 'auto'; } });
 }
 function render() {
+  HOOKS.before.forEach(fn => fn());
   const fk = focusSel(document.activeElement); const before = render.layer || null;
-  const focusAddr = S.addr.focus;
   const libFocus = document.activeElement && document.activeElement.id === 'libq';
   const scrollEl = $('#view'); const scrollTop = scrollEl ? scrollEl.scrollTop : 0;
   const sameTab = render.lastTab === S.tab;
@@ -1568,7 +1545,6 @@ function render() {
   $('#floating').innerHTML = renderMenus() + renderReadOffer();
   if (sameTab) { const v = $('#view'); if (v) v.scrollTop = scrollTop; }
   render.lastTab = S.tab;
-  if (focusAddr) { const i = $('#addrIn'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   if (libFocus) { const i = $('#libq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   fitMenus(); placeFocus(before, fk); render.layer = openLayer();
   HOOKS.after.forEach(fn => fn());
@@ -1624,12 +1600,7 @@ const ACT = {
   'site-menu': () => { const was = S.menu; closeFloating(); S.menu = was === 'site' ? null : 'site'; },
   'site-reading': () => { const t = cur(); const r = readingFor(t.host); siteChoice(t.host, r.mode === 'never' ? 'offer' : 'never'); mark('site'); if (r.mode !== 'never' && S.reader[t.id]) closeReader(); },
   'site-glance': () => { const t = cur(); const o = S.helpersOff[t.host] || {}; o.glance = !o.glance; S.helpersOff[t.host] = o; mark('site'); },
-  'addr-focus': () => { closeFloating(); S.addr = { focus: true, text: '' }; },
-  'ask-new-ok': () => { S.seen.askNew = true; },
-  'do-ask': () => { S.side = { kind: 'ask', q: S.addr.text.trim() }; S.seen.askNew = true; S.addr = { focus: false, text: '' }; mark('ask'); },
-  'do-ask-old': () => { S.side = { kind: 'ask', q: 'Which lighthouses still use their first lens?' }; S.addr = { focus: false, text: '' }; mark('ask'); },
-  'do-sum': () => { S.side = { kind: 'sum' }; S.seen.askNew = true; S.addr = { focus: false, text: '' }; mark('ask'); },
-  'do-web': () => { const q = S.addr.text.trim(); S.addr = { focus: false, text: '' }; toast(`Web search for “${q}” opens in this tab, as in any browser.`); },
+  'addr-focus': () => { closeFloating(); S.addr = { focus: true, text: '' }; },   // more/newtab.js takes this over: it opens the box
   'side-close': () => { S.side = null; },
   'reader-open': () => openReader(),
   'reader-close': () => closeReader(),
@@ -1702,15 +1673,13 @@ document.addEventListener('click', e => {
     if (fn) fn(a); else if (TOASTS[a.dataset.act]) toast(TOASTS[a.dataset.act]);
     render(); return;
   }
-  if (!e.target.closest('.menu,.rset,.sugg,.addr,.ctx,.call,.side,.sheet')) {
+  if (!e.target.closest('.menu,.rset,.addr,.ctx,.call,.side,.sheet,.cmenu,.pchat,.pal,.askw')) {
     if (S.menu || S.ctx || S.rset || S.addr.focus) { closeFloating(); render(); }
   }
 });
 document.addEventListener('input', e => {
-  if (e.target.id === 'addrIn') { S.addr.text = e.target.value; S.addr.focus = true; const s = $('#sugg'); const wrap = $('#addr'); if (s) s.remove(); wrap.insertAdjacentHTML('beforeend', renderSuggestions()); }
   if (e.target.id === 'libq') { S.lib.q = e.target.value; render(); }
 });
-document.addEventListener('focusin', e => { if (e.target.id === 'addrIn' && !S.addr.focus) { S.addr.focus = true; render(); } });
 document.addEventListener('keydown', e => {
   if (window.Onboarding.isOpen()) return;
   const menuEl = e.target.closest && e.target.closest('#floating .menu,#floating .ctx,#rset');
@@ -1730,11 +1699,6 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (S.glance) S.glance = null; else if (S.sheet) S.sheet = null; else if (S.menu || S.ctx || S.rset || S.addr.focus) closeFloating(); else if (S.reader[S.tab]) closeReader(); else if (S.side) S.side = null;
     render(); return;
-  }
-  if (e.target.id === 'addrIn' && e.key === 'Enter') {
-    e.preventDefault(); if (!S.addr.text.trim()) return;
-    if ((e.metaKey || e.ctrlKey) || !asks()) ACT['do-web'](); else ACT['do-ask']();
-    render();
   }
 });
 
@@ -1809,5 +1773,6 @@ document.addEventListener('DOMContentLoaded', () => {
 <script src="more/walk.js"></script>
 <script src="more/places.js"></script>
 <script src="more/switching.js"></script>
+<script src="more/newtab.js"></script>
 </body>
 </html>

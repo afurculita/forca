@@ -2,7 +2,7 @@
 /* ------------------------------------------------------------------ *
  * Helpers (A1–A8): the layout switcher in the Reading view bar, a kept *
  * arrangement you can forget, Open in split view from a link and from  *
- * a Glance, select text → Ask about this, Reading view side by side    *
+ * a Glance, select text → Chat about this, Reading view side by side   *
  * with the source. Needs more/pageactions.js first.                    *
  * ------------------------------------------------------------------ */
 
@@ -81,7 +81,7 @@ ACT['glance-split'] = () => { const w = S.glance.which; S.glance = null; S.seen.
 hook('readerBar', t => isPhone() || (S.side && !(S.split && S.split.rv)) ? '' : `<button class="btn small ghost" data-act="rv-split">${S.split && S.split.rv && S.split.base === t.id ? 'One page' : 'Side by side'}</button>`);
 ACT['rv-split'] = () => { const t = cur(); S.split = S.split && S.split.rv ? null : { base: t.id, with: t.id, rv: true }; mark('rv-split'); };
 
-/* ---------------- A6: select text → Copy · Ask about this · Search for this ---------------- */
+/* ---------------- A6: select text → Copy · Chat about this · Search for this (· Add to your chat, N4) ---------------- */
 document.addEventListener('mouseup', e => {
   if (window.Onboarding.isOpen() || e.target.closest('.selbar')) return;
   setTimeout(() => {
@@ -95,10 +95,10 @@ document.addEventListener('mouseup', e => {
 });
 function selbarHTML() {
   const sb = S.selbar; if (!sb || sb.tab !== S.tab) return '';
-  const t = cur(); const ask = answersHere(t); const w = ask ? 300 : 196; const win = $('#win').getBoundingClientRect();
+  const t = cur(); const ask = answersHere(t); const w = (ask ? 300 : 196) + (drawHooks('selbar', t) ? 130 : 0); const win = $('#win').getBoundingClientRect();
   const left = Math.max(8, Math.min(sb.x - w / 2, win.width - w - 8)); const top = Math.max(8, sb.y - 46);
   return `<div class="selbar" id="selbar" style="left:${left}px;top:${top}px" role="toolbar" aria-label="Selected text">
-    <button data-act="sel-copy">Copy</button>${ask ? `<button data-act="sel-ask">${IC.ask}Ask about this</button>` : ''}<button data-act="sel-search">${IC.search}Search for this</button></div>`;
+    <button data-act="sel-copy">Copy</button>${ask ? `<button data-act="sel-ask">${IC.ask}Chat about this</button>` : ''}<button data-act="sel-search">${IC.search}Search for this</button>${drawHooks('selbar', t)}</div>`;
 }
 /* Drawn without a full redraw, so the selection stays. */
 function drawSelbar() { let el = $('#sellayer'); if (!el) { $('#win').insertAdjacentHTML('beforeend', '<div id="sellayer"></div>'); el = $('#sellayer'); } el.innerHTML = selbarHTML(); }
@@ -106,12 +106,12 @@ hook('after', drawSelbar);
 document.addEventListener('pointerdown', e => { if (S.selbar && !e.target.closest('.selbar')) { S.selbar = null; drawSelbar(); } });
 ACT['sel-copy'] = () => { S.selbar = null; toast('Copied.'); };
 ACT['sel-search'] = () => { const q = S.selbar.text; S.selbar = null; toast(`Searching the web for “${q.slice(0, 40)}${q.length > 40 ? '…' : ''}” in a new tab.`); };
-ACT['sel-ask'] = () => { const q = S.selbar.text; S.selbar = null; window.getSelection().removeAllRanges(); openPageAsk(cur(), { q: `“${q}”`, kind: 'sel' }); S.paAskFocus = false; };
+ACT['sel-ask'] = () => { const q = S.selbar.text; S.selbar = null; window.getSelection().removeAllRanges(); openPageChat(cur(), { q: `“${q}”`, kind: 'sel' }); };
 
 /* ---------------- Guide ---------------- */
 const G_RH = 'Reading and helpers';
 STEPS.push(
   { id: 'rv-layout', g: G_RH, t: 'Read a page as another layout', s: 'In Reading view, press “Article ▾” and pick Discussion or Product. “Side by side” shows the page next to it.', go: () => { prep('article'); S.seen.readOffer = true; S.reader.article = true; S.menu = 'rv-layout'; } },
-  { id: 'select', g: G_RH, t: 'Select text, then ask about it', s: 'Select a sentence on the page: Copy · Ask about this · Search for this. With Answers off there is no Ask.', go: () => { prep('article'); S.seen.readOffer = true; } },
+  { id: 'select', g: G_RH, t: 'Select text, then chat about it', s: 'Select a sentence on the page: Copy · Chat about this · Search for this. With Chat off there is no Chat.', go: () => { prep('article'); S.seen.readOffer = true; } },
   { id: 'arr-forget', g: G_RH, t: 'A kept arrangement', s: 'The planning page opens arranged, nothing sent. The lock › “Forget this arrangement”.', go: () => { prep('plan'); S.seen.readOffer = true; S.keptArrangement = true; S.reader.plan = true; S.arrange.plan = 'done'; } },
 );

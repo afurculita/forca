@@ -1,8 +1,9 @@
 'use strict';
 /* ------------------------------------------------------------------ *
- * Pages for the other spaces' tabs, the New tab page (H1–H3), the      *
- * first return to a Project (S14), and the Project page of a Project   *
- * other than Lighthouse lenses. Needs more/spaces.js first.            *
+ * Pages for the other spaces' tabs, the quiet lines a New Tab page    *
+ * can carry (H2, H3), the first return to a Project (S14), and the     *
+ * Project page of a Project other than Lighthouse lenses. The New Tab  *
+ * page itself is more/newtab.js (ADR-0037). Needs more/spaces.js first.*
  * ------------------------------------------------------------------ */
 
 /* Tabs the re-entry step reopens (S14). */
@@ -46,27 +47,16 @@ const SITES = {
 };
 hook('view', t => { const fn = SITES[pageOf(t)]; return fn ? fn(t) : ''; });
 
-/* ---------------- The New tab page (H1), its quiet lines (H2, H3), and the first return (S14) ---------------- */
-const homeOf = () => { S.home = S.home || {}; S.home[S.profile] = S.home[S.profile] || { opened: 0, view: null, projectLines: 0, projectNo: false }; return S.home[S.profile]; };
+/* ---------------- The quiet lines a New Tab page carries (H2, H3), and the first return (S14) ---------------- */
+const homeOf = () => { S.home = S.home || {}; S.home[S.profile] = S.home[S.profile] || { opened: 0, projectLines: 0, projectNo: false }; return S.home[S.profile]; };
 const plainTabs = sp => sp.tabs.filter(id => pageOf(tabOf(id)) !== 'newtab').length;
 /* Which quiet line this new tab shows. Decided once, when the tab opens. */
 function lineForNewTab() {
   const h = homeOf(); h.opened++;
-  if (!h.view && h.opened <= 3) return 'view';
   if (!curProject() && plainTabs(curSpace()) >= 4 && !h.projectNo && h.projectLines < 3) { h.projectLines++; return 'project'; }
   return null;
 }
-ACT['new-tab'] = () => { closeFloating(); const line = lineForNewTab(); const id = addNewTab(S.space, { line, blank: homeOf().view === 'blank' }); enterTab(id); mark('newtab'); };
-ACT['nv-answer'] = el => { homeOf().view = el.dataset.v; cur().line = null; };
 ACT['h2-no'] = () => { homeOf().projectNo = true; cur().line = null; };
-ACT['nt-go'] = el => {
-  const sp = curSpace(); const old = S.tab; const pg = el.dataset.p;
-  const names = { inbox: ['Inbox', 'mail.example', 'M', '#2F6B4F'], calendar: ['Calendar', 'calendar.example', 'C', '#3F5FA8'], news: ['News', 'news.example', 'N', '#8A2D2D'], maps: ['Maps', 'maps.example', 'M', '#2E7D5B'] }[pg];
-  const id = nextId('x'); TABS.push({ id, page: pg, title: names[0], host: names[1], path: '/', fav: names[2], favBg: names[3] });
-  sp.tabs[sp.tabs.indexOf(old)] = id; enterTab(id);
-};
-LIVE.ntq = v => { S.addr = { focus: true, text: v }; return false; };   // the big field hands typing to the address bar, as in any browser
-/* The New tab field shows its ring only once you click into it (item 16): it is not focused for you. */
 
 ACT['re-open'] = () => {
   const sp = curSpace(); sp.tabs = ['r-optics', 'r-fresnel', 'r-cordouan']; enterTab('r-optics'); mark('reentry');
@@ -82,20 +72,9 @@ function reentryCard() {
     <p class="flab">Changed since you left</p><p class="rechg"><button class="link" data-act="re-one" data-t="r-cordouan">Cordouan lighthouse — Lumen</button> was edited.</p></div>`;
 }
 function homeLine(t) {
-  if (t.line === 'view') return `<div class="ntline"><span>What should a new tab open?</span><button class="btn small" data-act="nv-answer" data-v="page">This page</button><button class="btn small" data-act="nv-answer" data-v="blank">A blank page</button></div>`;
   if (t.line === 'project') return `<div class="ntline"><span>Working toward something? Make this space a Project and give it a memory you can search.</span><button class="btn small" data-act="make-project">Make this a Project…</button><button class="btn small ghost" data-act="h2-no">Not now</button></div>`;
   return '';
 }
-hook('view', t => {
-  if (pageOf(t) !== 'newtab') return '';
-  if (t.blank && !t.reentry) return `<div class="ntp blank"><p class="meta">A blank page. Settings › General changes what new tabs open.</p></div>`;
-  const ph = addrPlaceholder();
-  return `<div class="ntp"><h1 class="nth">New tab</h1>
-    <div class="ntfield">${IC.search}<input id="ntq" value="" placeholder="${ph}" autocomplete="off" aria-label="${ph}"></div>
-    <div class="ntshort">${[['inbox', 'Inbox', 'M', '#2F6B4F'], ['calendar', 'Calendar', 'C', '#3F5FA8'], ['news', 'News', 'N', '#8A2D2D'], ['maps', 'Maps', 'M', '#2E7D5B']].map(x => `<button data-act="nt-go" data-p="${x[0]}"><span class="ntico" style="background:${x[3]}">${x[2]}</span><span>${x[1]}</span></button>`).join('')}</div>
-    ${t.reentry ? reentryCard() : homeLine(t)}</div>`;
-});
-
 /* ---------------- Project page of any other Project ---------------- */
 hook('view', t => {
   if (pageOf(t) !== 'project-page') return '';
@@ -118,7 +97,6 @@ hook('view', t => {
 
 /* ---------------- Guide steps ---------------- */
 STEPS.push(
-  { id: 'newtab', g: 'New tab and ⌘K', t: 'A new tab', s: 'Press + or ⌘T. The first new tabs ask what they should open.', go: () => { prep('g-fresnel'); } },
-  { id: 'homeline', g: 'New tab and ⌘K', t: 'A quiet line on a new tab', s: 'In General (4 tabs, plain), open a new tab. It suggests a Project, at most 3 times.', go: () => { prep('g-fresnel'); homeOf().view = 'page'; homeOf().opened = 3; ACT['new-tab'](); } },
+  { id: 'homeline', g: 'New Tab and Chat', t: 'A quiet line on a New Tab page', s: 'In General (4 tabs, plain), open a new tab. Under the box it suggests a Project, at most 3 times.', go: () => { prep('g-fresnel'); homeOf().opened = 3; ACT['new-tab'](); } },
   { id: 'reentry', g: 'Spaces and Profiles', t: 'Coming back to a Project', s: 'You closed every tab in Lighthouse lenses 3 days ago. Reopen, or continue without them.', go: () => { prep('article'); S.seen.readOffer = true; const sp = S.spaces.lenses; sp.tabs = []; const id = addNewTab('lenses', { reentry: true }); S.tab = id; } },
 );

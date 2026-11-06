@@ -49,8 +49,8 @@
   ];
   const ANSWERS = [
     { id: 'mac', name: 'On this Mac', note: 'The thinking happens on this Mac. Nothing you keep leaves it.', tag: 'Most private' },
-    { id: 'mac-cloud', name: 'On this Mac, plus a service for hard questions', note: 'Later, in Settings › Answers, you paste a key from a service you trust. Nothing is connected now.' },
-    { id: 'off', name: 'Off', note: 'Everything else works the same. Ask and Summarise stay hidden.' },
+    { id: 'mac-cloud', name: 'On this Mac, plus a service for hard questions', note: 'Later, in Settings › Chat, you paste a key from a service you trust. Nothing is connected now.' },
+    { id: 'off', name: 'Off', note: 'Everything else works the same. Chat and Summarise stay hidden.' },
   ];
   /* Step 2 (founder, 11-05): how windows hold your spaces. Browser-wide; Settings › Moving between spaces changes it. */
   const WINDOWS = [
@@ -384,14 +384,14 @@
   /* Step 3 (K1): before a choice, “Not now” is a quiet button beside Back; a choice brings the filled Continue. */
   const foot3 = () => O.answers || O.returnTo != null
     ? foot(`<button type="button" class="ob-quiet" data-ob="back">Back</button>`, `<button type="button" class="ob-cta" data-ob="next">${nextLabel()}</button>`)
-    : foot(`<button type="button" class="ob-quiet" data-ob="back">Back</button><button type="button" class="ob-quiet" data-ob="next" title="Answers stay off. Turn them on later in Settings › Answers.">Not now</button>`, '');
+    : foot(`<button type="button" class="ob-quiet" data-ob="back">Back</button><button type="button" class="ob-quiet" data-ob="next" title="Chat stays off. Turn it on later in Settings › Chat.">Not now</button>`, '');
   function sheet() {
     const s = O.step;
     if (s === 0) return `<div class="ob-hero" data-k="0">
       <p class="ob-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><g stroke-width="2.4" stroke-linecap="round"><path d="M22 12.5A7.5 7.5 0 0 0 14.15 11.79" stroke="#3ECFB2"/><path d="M14.15 11.79A7.5 7.5 0 0 0 10 18.5" stroke="#FFC945"/><path d="M10 18.5A7.5 7.5 0 0 0 14.15 25.21" stroke="#FF6B4A"/><path d="M14.15 25.21A7.5 7.5 0 0 0 22 24.5" stroke="#8B5CF6"/><path d="M22 4v23" stroke="#33291F"/></g></svg>dunton</p>
       <h1 class="ob-h1" id="ob-title"><span>Tabs drift.</span><span>Work stays.</span></h1>
       <p class="ob-lead">A browser for work that lasts weeks. Tabs come and go. What you keep stays, in a space: one for each thing you work on.</p>
-      <p class="ob-key">In the picture, the paper boats are tabs, the houses are what you keep, and the lighthouse answers questions about it.</p>
+      <p class="ob-key">In the picture, the paper boats are tabs, the houses are what you keep, and the lighthouse is Chat: it answers from what you keep.</p>
       <div class="ob-acts"><button type="button" class="ob-cta" data-ob="next">Begin <span aria-hidden="true">→</span></button>
         <span class="ob-skipwrap"><button type="button" class="ob-quiet" data-ob="skip">Skip the setup</button><small>Uses the Tab strip and brings nothing over. Change either later.</small></span></div>
       ${capIn()}</div>`;
@@ -443,13 +443,13 @@
           : foot(`<button type="button" class="ob-quiet" data-ob="back">Back</button><span class="ob-skipwrap"><button type="button" class="ob-quiet" data-ob="fresh">Bring nothing</button><small>You can bring things over later from Settings.</small></span>`, `<button type="button" class="ob-cta" data-ob="import" ${anyTicked ? '' : 'disabled aria-describedby="ob-why"'}>Bring over</button>${anyTicked ? '' : '<small id="ob-why" class="ob-why">Tick one, or bring nothing.</small>'}`)}</div>`;
     }
     if (s === 4) return `<div class="ob-sheet" data-k="4" role="group" aria-labelledby="ob-title">${ink()}
-      ${progress(4, 'Answers')}
-      <h2 id="ob-title">Answers, for your Personal Profile.</h2>
-      <p class="ob-p">Ask a space a question, and Dunton answers from what that space keeps, nothing else. It can also sum a space up, or tidy a messy page for reading. Choose where that thinking happens.</p>
-      <div class="ob-ans" role="radiogroup" aria-label="Answers">${ANSWERS.map((a, i) => radio('answers', a.id, O.answers === a.id, `<span class="dot" aria-hidden="true"></span><span class="two"><b>${a.name}${a.tag ? ` <em>${a.tag}</em>` : ''}</b><small>${a.note}</small></span>`, 'ob-an', !O.answers && i === 0)).join('')}</div>
+      ${progress(4, 'Chat')}
+      <h2 id="ob-title">Chat, for your Personal Profile.</h2>
+      <p class="ob-p">Chat with a space, and Dunton answers from what that space keeps, nothing else. It can also sum a space up, or tidy a messy page for reading. Choose where that thinking happens.</p>
+      <div class="ob-ans" role="radiogroup" aria-label="Chat">${ANSWERS.map((a, i) => radio('answers', a.id, O.answers === a.id, `<span class="dot" aria-hidden="true"></span><span class="two"><b>${a.name}${a.tag ? ` <em>${a.tag}</em>` : ''}</b><small>${a.note}</small></span>`, 'ob-an', !O.answers && i === 0)).join('')}</div>
       <button type="button" class="ob-quiet ob-ex" data-ob="example" aria-expanded="${O.example}">${O.example ? 'Hide the example' : 'See an example'}</button>
       ${O.example ? `<div class="ob-example"><p class="q">Which lighthouses still use their first lens?</p><p>Cordouan still turns its first-order lens, fitted in 1823. <span class="cite">1</span></p><p class="src"><span class="cite">1</span> Cordouan lighthouse — a page you kept in this space</p></div>` : ''}
-      <p class="ob-fine"><b>Personal</b> is the Profile you are in now: your own sign-ins, history and spaces. A new Profile asks again. Change this any time in Settings › Answers.</p>
+      <p class="ob-fine"><b>Personal</b> is the Profile you are in now: your own sign-ins, history and spaces. A new Profile asks again. Change this any time in Settings › Chat.</p>
       ${capIn()}
       ${foot3()}</div>`;
     // dusk: the summary
@@ -460,7 +460,7 @@
     return `<div class="ob-hero ob-end" data-k="5">
       <h1 class="ob-h1 light" id="ob-title"><span>Let the tabs go.</span><span>Keep the work.</span></h1>
       <div class="ob-sum">
-        ${row('Window', lay.name, 1)}${row('Windows', wn.name, 2)}${row('Brought over', brought, 3)}${row('Answers · Personal', an ? an.name : 'Off', 4)}
+        ${row('Window', lay.name, 1)}${row('Windows', wn.name, 2)}${row('Brought over', brought, 3)}${row('Chat · Personal', an ? an.name : 'Off', 4)}
         <p class="ob-fore">In the browser, Reading view and Glance (hold a link to open it on top) offer themselves once, where they help. You can say no on the spot.</p>
       </div>
       <div class="ob-acts"><button type="button" class="ob-cta light" data-ob="finish">Open Dunton <span aria-hidden="true">→</span></button></div>
@@ -477,8 +477,8 @@
     if (s === 4) {
       if (O.lamp.turning) return 'Fig. 5 — 18:10. The lamp turns once.';
       if (O.answers && O.answers !== 'off') return 'Fig. 5 — 18:10. The light rests on your space. It reads what the space keeps, not the boats going past.';
-      if (O.answers === 'off') return 'Fig. 5 — 18:10. The lamp stays dark. You can light it later in Settings › Answers.';
-      return 'Fig. 5 — 18:10, golden hour. The lighthouse is Answers. Choose below, or turn the lamp by hand.';
+      if (O.answers === 'off') return 'Fig. 5 — 18:10. The lamp stays dark. You can light it later in Settings › Chat.';
+      return 'Fig. 5 — 18:10, golden hour. The lighthouse is Chat. Choose below, or turn the lamp by hand.';
     }
     return 'Fig. 6 — 20:40, dusk. The lights come on. The harbour’s boats go; yours stay moored at your space.';
   }

@@ -9,7 +9,7 @@
 IC.task = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2"></rect><path d="m5.5 8 2 2 3-4"></path></svg>';
 
 /* Kits you own carry their parts (`inc`) and a template (`tpl`). Client work is the Work Profile's own kit. */
-const INC = [['knowledge', 'Knowledge'], ['files', 'Files'], ['tasks', 'Tasks'], ['lock', 'Lock when away'], ['sites', 'Only these sites'], ['noAnswers', 'No answers here']];
+const INC = [['knowledge', 'Knowledge'], ['files', 'Files'], ['tasks', 'Tasks'], ['lock', 'Lock when away'], ['sites', 'Only these sites'], ['noAnswers', 'No chat here']];
 const CLIENT0 = { inc: ['knowledge', 'files', 'tasks', 'lock'], tpl: { brief: true, tasks: ['Kickoff call', 'Collect logins', 'Agree scope'] }, own: true };
 Object.assign(KITS.client, JSON.parse(JSON.stringify(CLIENT0)));
 const kitOf = sid => S.spaces[sid] ? KITS[sid === S.space ? S.kit : S.spaces[sid].kit] : KITS.browse;
@@ -65,7 +65,7 @@ function secRows() {
   return `<div class="secbox">
     ${row('profile', 'Its own Profile', 'Separate logins, cookies, passwords and extensions.', '', sec.fixed)}
     ${row('sites', 'Only these sites', 'Links to other sites open in Personal.', '', sec.fixed)}
-    ${row('noAnswers', 'No answers here', 'Nothing in this space asks a model.', sec.fixed ? 'The Banking kit keeps answers off.' : limit, sec.fixed || locked)}
+    ${row('noAnswers', 'No chat here', 'Nothing in this space asks a model.', sec.fixed ? 'The Banking kit keeps Chat off.' : limit, sec.fixed || locked)}
     ${row('lock', 'Lock when away', 'Touch ID to reopen after 5 idle minutes.', '', sec.fixed)}
     ${sec.fixed ? '<p class="small" style="margin:0 10px 6px">Banking keeps all four on. Only this space’s kit can change them.</p>' : '<p class="small" style="margin:0 10px 6px">Each switch is stricter than the Profile, never looser.</p>'}</div>`;
 }
@@ -150,7 +150,7 @@ hook('menu', () => S.menu === 'setup' ? setupPanel() : S.menu === 'add' ? addMen
 /* ---------------- The kit picker, with a picture of the window (K4, K5, K7) ---------------- */
 const KIT_SEE = {
   browse: ['Tabs, history and bookmarks, as in any browser.', 'Nothing is kept for answers.', 'The address bar searches the web.'],
-  research: ['A dot on the space label. What you keep, note and decide is searchable from the address bar.', 'Ask this space in the address bar answers only from what you kept.', 'Files wait in the space menu, not on the screen.'],
+  research: ['A dot on the space label. What you keep, note and decide is searchable from the address bar.', 'Chat in the address bar answers only from what you kept.', 'Files wait in the space menu, not on the screen.'],
   build: ['Everything Research shows.', 'Code Environments wait in the space menu.', 'Development Sessions keep your servers and logs together.'],
   banking: ['Its own Profile, with its own logins and cookies.', 'Only the sites you list. Links to other sites open in Personal.', 'Locks after 5 idle minutes. Nothing asks a model.'],
 };

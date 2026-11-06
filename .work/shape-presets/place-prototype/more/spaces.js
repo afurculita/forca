@@ -342,10 +342,10 @@ hook('view', t => {
 /* ---------------- Create a Profile at the sign-in moment (P2–P4) ---------------- */
 const ANSWER_CHOICES = [
   { id: 'mac', name: 'On this Mac', note: 'The thinking happens on this Mac. Nothing you keep leaves it.' },
-  { id: 'mac-cloud', name: 'On this Mac, plus a service for hard questions', note: 'Later, in Settings › Answers, you paste a key from a service you trust. Nothing is connected now.' },
-  { id: 'off', name: 'Off', note: 'Everything else works the same. Ask and Summarise stay hidden.' },
+  { id: 'mac-cloud', name: 'On this Mac, plus a service for hard questions', note: 'Later, in Settings › Chat, you paste a key from a service you trust. Nothing is connected now.' },
+  { id: 'off', name: 'Off', note: 'Everything else works the same. Chat and Summarise stay hidden.' },
 ];
-const answersWord = a => a === 'off' ? 'Answers off' : a === 'mac' ? 'Answers on this Mac' : 'Answers on this Mac, plus a service';
+const answersWord = a => a === 'off' ? 'Chat off' : a === 'mac' ? 'Chat on this Mac' : 'Chat on this Mac, plus a service';
 LIVE.cpName = v => { S.signin.name = v; };
 LIVE.cpGroup = v => { S.signin.group = v; };
 const freshSignin = () => ({ step: 'offer', name: 'Northwind Mail', group: '', answers: 'off' });
@@ -380,7 +380,7 @@ function signinCard() {
         return `<button class="mi" data-act="si-pick" data-s="${sid}"><span class="two"><span>${esc(p.name)}${p.group ? ` <span class="meta">· ${esc(p.group)}</span>` : ''}</span><small>${esc(S.spaces[sid].name)} space</small></span></button>`; }).join('')}
       <div class="acts"><button class="btn small" data-act="si-step" data-s="offer">‹ Back</button></div></div>`;
   }
-  if (si.step === 'answers') return `<div class="sicard" role="dialog" aria-label="Answers for ${esc(si.name)}"><b>Answers for ${esc(si.name || 'this Profile')}</b><p>Only for this Profile. Other Profiles keep their own choice.</p>
+  if (si.step === 'answers') return `<div class="sicard" role="dialog" aria-label="Chat for ${esc(si.name)}"><b>Chat for ${esc(si.name || 'this Profile')}</b><p>Only for this Profile. Other Profiles keep their own choice.</p>
     ${ANSWER_CHOICES.map(c => `<button class="opt${si.answers === c.id ? ' on' : ''}" data-act="si-answers" data-a="${c.id}" role="radio" aria-checked="${si.answers === c.id}"><span class="rd"></span><span class="two"><b>${esc(c.name)}</b><small>${esc(c.note)}</small></span></button>`).join('')}
     <div class="acts" style="justify-content:flex-end"><button class="btn primary small" data-act="si-step" data-s="create">Done</button></div></div>`;
   return `<div class="sicard" role="dialog" aria-label="A new Profile for this account"><b>A new Profile for this account</b>

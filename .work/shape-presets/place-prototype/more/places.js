@@ -271,14 +271,14 @@ ACT['pl-mode'] = el => {
   if (run) run.access = m; else PL().mode[k] = m;
   toast(m === 'full' ? 'Full access, for this one only. Written in its receipt.' : 'Back to Ask. It stops before it acts.');
 };
-/* The chat side panels (Ask this space, Summary, Ask about this page) get the card at their foot. A page you
- * asked about in any space becomes a chat of that space's Project, or of the Profile (Places 4). */
+/* The chat side panels (Chat about this space, Summary, the Summary of a page) get the card at their foot. A page you
+ * chatted about in any space becomes a chat of that space's Project, or of the Profile (Places 4). */
 hook('after', () => {
-  const sd = S.side; if (!sd || !['ask', 'sum', 'page-ask', 'page-sum'].includes(sd.kind)) return;
-  const sc = $('aside.side .scroll'); if (sc && !sc.querySelector('.scopec')) sc.insertAdjacentHTML('beforeend', scopeCard({ page: sd.kind.startsWith('page'), compact: true, key: `side:${S.space}` }));
-  if (sd.kind === 'page-ask' && sd.msgs && sd.msgs.length) {
-    const id = `pa-${sd.tab}`; const t = tabOf(sd.tab);
-    if (!PL().chats.some(c => c.id === id)) PL().chats.unshift({ id, q: sd.msgs[0].q, project: curSpace().project, profile: S.profile, space: spaceName(S.space), when: 'Just now', a: ['Answered from this page, as shown beside it when you asked'], src: [`${t.title} · the page you asked about`] });
+  const sd = S.side; if (!sd || !['ask', 'sum', 'pc', 'page-sum'].includes(sd.kind)) return;
+  const sc = $('aside.side .scroll'); if (sc && !sc.querySelector('.scopec')) sc.insertAdjacentHTML('beforeend', scopeCard({ page: sd.kind !== 'ask' && sd.kind !== 'sum', compact: true, key: `side:${S.space}` }));
+  if (sd.kind === 'pc' && typeof pcSrc === 'function') {
+    const t = pcSrc(); const ms = t ? pcMsgs(t) : []; const id = `pa-${t && t.id}`;
+    if (ms.length && !PL().chats.some(c => c.id === id)) PL().chats.unshift({ id, q: ms[0].q, project: curSpace().project, profile: S.profile, space: spaceName(S.space), when: 'Just now', a: ['Answered from this page, as shown beside it when you asked'], src: [`${t.title} · the page you chatted about`] });
   }
 });
 
@@ -312,9 +312,9 @@ function chatsPage() {
       <span class="rt">${esc(c.when)}${c.waiting ? `<span class="state wait">${WAIT_NAME[c.waiting]}</span>` : c.unread ? '<span class="udot" title="Unread"></span>' : ''}</span></button>`;
   };
   return `<div class="pp placepg">${placeHead('chats')}
-    ${asks() ? '' : '<div class="banner calm"><p>Answers are off, so nothing new is asked here. Past chats stay to read, and Runs still bring their results back.</p></div>'}
+    ${asks() ? '' : '<div class="banner calm"><p>Chat is off, so nothing new is asked here. Past chats stay to read, and Runs still bring their results back.</p></div>'}
     <div class="filters" role="group" aria-label="Show only">${fl.map(([k, n]) => `<button class="fchip${v.f === k ? ' on' : ''}" aria-pressed="${v.f === k}" data-act="place-filter" data-p="chats" data-f="${k}">${k === 'wait' && all.some(F.wait) ? '<i class="wd8"></i>' : ''}${n}<em>${all.filter(F[k]).length}</em></button>`).join('')}</div>
-    <div class="list">${list.map(row).join('') || `<p class="plempty">${v.f === 'wait' ? 'Nothing is waiting for you.' : v.f === 'unread' ? 'Nothing unread.' : v.f === 'sched' ? 'No Scheduled Run has brought anything back yet.' : 'No chats here yet. Ask from the address bar.'}</p>`}</div></div>`;
+    <div class="list">${list.map(row).join('') || `<p class="plempty">${v.f === 'wait' ? 'Nothing is waiting for you.' : v.f === 'unread' ? 'Nothing unread.' : v.f === 'sched' ? 'No Scheduled Run has brought anything back yet.' : 'No chats here yet. Start one from the address bar.'}</p>`}</div></div>`;
 }
 
 /* Runs: Upcoming (a week, then one card per sentence), History (each with its receipt), Paused. */
@@ -525,39 +525,14 @@ hook('settings', sec => sec !== 'shape' ? '' : grp('Places you pinned', 'by the 
   PL().pins.length ? PL().pins.map(id => srow(PLACES[id].name, `dunton://${id} · pinned by you`, `<button class="btn small" data-act="place-unpin" data-p="${id}">Unpin</button>`)).join('')
     : '<p class="meta">None. Right-click a place (on the Project page, in ⌘K, or a place tab) and choose “Pin by the address”.</p>'));
 
-/* ---------------- The address bar: dunton:// addresses, and a sentence that can be a Scheduled Run ---------------- */
+/* ---------------- The address bar: dunton:// addresses (the box draws these rows; a Scheduled Run sentence is the box's own row) ---------------- */
 hook('suggTop', q => {
-  if (!q) return ''; const lq = q.toLowerCase();
-  if (lq.startsWith('dunton')) {
-    const rest = lq.replace(/^dunton(:\/?\/?)?/, '').replace(/\/.*$/, '');
-    return PLACE_IDS.filter(id => id.startsWith(rest)).map(id => `<button class="mi pltop" data-act="place-go" data-p="${id}">${IC[PLACES[id].icon]}<span class="two"><span>Go to ${PLACES[id].name}</span><small>dunton://${id}</small></span><span class="ret">↵</span></button>`).join('');
-  }
-  const p = plParse(q); if (!p) return '';
-  mark('pl-sched');
-  if (!curProject()) return `<button class="mi offcard pltop" data-act="make-project">${IC.clock}<span class="two"><span>Scheduled Runs live in a Project.</span><small>They answer from what a Project kept. Make this a Project…</small></span><span class="ret">↵</span></button>`;
-  if (!runsAllowed('sched')) return `<button class="mi offcard pltop" data-act="open-settings-runs">${IC.clock}<span class="two"><span>Scheduled Runs are off.</span><small>Turn them on in Settings › Agent Runs.</small></span><span class="ret">↵</span></button>`;
-  return `<button class="mi schedmi pltop" data-act="sched-make">${IC.clock}<span class="two"><span>Make this a Scheduled Run</span><small>Every ${plDayWord(p.day)} at ${plHHMM(p)} · first on ${plNext(p)} · “${esc(p.task)}”</small><small>In ${esc(curProject().name)}, on this Mac. It asks before it acts.</small></span><span class="ret">↵</span></button>`;
+  if (!q) return ''; const lq = q.toLowerCase(); if (!lq.startsWith('dunton')) return '';
+  const rest = lq.replace(/^dunton(:\/?\/?)?/, '').replace(/\/.*$/, '');
+  return PLACE_IDS.filter(id => id.startsWith(rest)).map(id => `<button class="mi pltop" data-act="place-go" data-p="${id}">${IC[PLACES[id].icon]}<span class="two"><span>Go to ${PLACES[id].name}</span><small>dunton://${id}</small></span><span class="ret">↵</span></button>`).join('');
 });
-/* The row on top is what Enter does (item 7), so the rows under it lose their highlight. */
-hook('after', () => {
-  const top = $('#sugg .pltop'); if (!top) return; top.classList.add('hi');
-  document.querySelectorAll('#sugg .mi.hi').forEach(x => { if (x !== top) x.classList.remove('hi'); });
-  const ask = $('#sugg [data-act="do-ask"] .ret'); if (ask && plParse(S.addr.text)) ask.textContent = '⌥↵';
-});
-hook('key', e => {
-  if (e.key !== 'Enter' || e.target.id !== 'addrIn' || e.altKey || e.metaKey) return false;
-  const text = S.addr.text.trim(); const m = text.toLowerCase().match(/^dunton:\/\/([a-z]+)\/?$/);
-  if (m && PLACES[m[1]]) { e.preventDefault(); S.addr = { focus: false, text: '' }; openPlace(m[1]); render(); return true; }
-  if (m && m[1] === 'library' && ACT['lib-expand']) { e.preventDefault(); S.addr = { focus: false, text: '' }; ACT['lib-expand'](); render(); return true; }
-  if (!plParse(text)) return false;
-  e.preventDefault();
-  if (!curProject()) { S.addr = { focus: false, text: '' }; ACT['make-project']({ dataset: {} }); }
-  else if (!runsAllowed('sched')) { S.addr = { focus: false, text: '' }; ACT['open-settings-runs']({ dataset: {} }); }
-  else ACT['sched-make']();
-  render(); return true;
-});
-ACT['sched-make'] = () => {
-  const q = S.addr.text.trim(); const p = plParse(q); if (!p || !curProject()) return;
+ACT['sched-make'] = el => {
+  const q = ((el && el.dataset && el.dataset.q) || S.addr.text).trim(); const p = plParse(q); if (!p || !curProject()) return;
   const id = nextId('sch'); PL().sched.unshift({ id, s: plTidy(q), short: plCap(p.task).split(' ').slice(0, 3).join(' '), project: curSpace().project, profile: S.profile, reach: [] });
   S.addr = { focus: false, text: '' }; openPlace('runs'); PL().fresh = id; S.schedUndo = id; mark('pl-sched');
   toast(`Scheduled. It runs first on ${plNext(p)}, in Ask mode, on this Mac.`, [{ act: 'sched-undo', label: 'Undo' }]);

@@ -93,7 +93,7 @@ function instrBlock() {
   // Item 12: a plain list with Edit; each proposal one quiet line.
   return `<div class="instr"><div class="ihead"><h3>Instructions · followed in every answer and Run</h3>${p.rules.length ? '<button class="link" data-act="rules-edit">Edit</button>' : ''}</div>
     ${p.rules.length ? `<ul>${p.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`
-      : `<p class="iempty">No Instructions yet. Answers here follow only what you kept.</p><button class="btn small" data-act="rules-edit">${IC.plus} Add instructions</button>`}
+      : `<p class="iempty">No Instructions yet. Chat here follows only what you kept.</p><button class="btn small" data-act="rules-edit">${IC.plus} Add instructions</button>`}
     ${shown.map(x => `<p class="propline" title="${esc(x.src + (x.why ? '. ' + x.why : ''))}">Proposed: “${esc(x.text)}” · <button class="link" data-act="rule-adopt" data-i="${x.id}">Adopt</button> · <button class="link quiet" data-act="rule-dismiss" data-i="${x.id}">Dismiss</button></p>`).join('')}
     ${props.length > 1 || gone.length ? `<p class="propmore">${props.length > 1 ? `<button class="link quiet" data-act="props-all">${P.propsAll ? 'Show one proposal' : plural(props.length - 1, 'more proposal')}</button>` : ''}${props.length > 1 && gone.length ? ' · ' : ''}${gone.length ? `<button class="link quiet" data-act="props-dismissed" aria-expanded="${!!P.showDismissed}">${P.showDismissed ? 'Hide dismissed' : 'Show dismissed'}</button>` : ''}</p>` : ''}
     ${P.showDismissed ? gone.map(x => `<p class="propline gone">Dismissed: “${esc(x.text)}” · <button class="link quiet" data-act="rule-again" data-i="${x.id}">Propose it again</button></p>`).join('') : ''}</div>`;
@@ -130,7 +130,7 @@ function sheetKeptView() {
   return `<div class="scrim" data-act="sheet-close"><div class="sheet" data-stop="1" style="width:480px" role="dialog" aria-label="${esc(k.t)}">
     <p class="meta">${k.kind} · ${esc(k.when)} in Lighthouse lenses</p><h2>${esc(k.t)}</h2>
     <p class="kvbody">${esc(KEPT_TEXT[k.t] || k.t)}</p>
-    <p class="small">${k.kind === 'Decision' ? 'Answers and Runs here follow what you decided.' : 'Answers and Runs here can use this note.'}</p>
+    <p class="small">${k.kind === 'Decision' ? 'Chat and Runs here follow what you decided.' : 'Chat and Runs here can use this note.'}</p>
     <div class="acts" style="justify-content:flex-end"><button class="btn" data-act="sheet-close">Close</button></div></div></div>`;
 }
 LIVE.projq = v => { S.proj.q = v; };
@@ -166,10 +166,10 @@ hook('after', () => { if (S.proj && S.proj.qFocus) { S.proj.qFocus = false; cons
 
 /* ---------------- The page ---------------- */
 hook('view', t => pageOf(t) === 'project' ? renderLenses() : '');
-/* Places 5: up to three lines in the person's own words, from this Project's own things. Each is an Ask or a Run.
+/* Places 5: up to three lines in the person's own words, from this Project's own things. Each is a Chat or a Run.
  * Project page only; never "I", a name or a face. "Not these" hides them. */
 const LINES = [
-  { t: 'Summarise what Lighthouse lenses kept this week', kind: 'Ask', from: 'from your 14 pages and 6 notes', act: 'line-sum' },
+  { t: 'Summarise what Lighthouse lenses kept this week', kind: 'Chat', from: 'from your 14 pages and 6 notes', act: 'line-sum' },
   { t: 'Check the 3½ order against the museum’s photo', kind: 'Run', from: 'from your note “Compare the sizes across the lens orders”', act: 'run-open-start', r: 'photo' },
   { t: 'Compare lens orders 1–6 again', kind: 'Run', from: 'you ran it yesterday', act: 'toast-run' },
 ];
@@ -178,11 +178,11 @@ ACT['lines-hide'] = () => { S.proj.linesHidden = true; mark('pl-lines'); toast('
 ACT['lines-undo'] = () => { S.proj.linesHidden = false; S.toast = null; };
 ACT['lines-show'] = () => { S.proj.linesHidden = false; };
 /* As the Dunton Places page draws them: serif lines, Ask or Run on the right, one quiet line under them.
- * An Ask line shows only where Ask works; a Run line only with Agent Runs on. */
+ * A Chat line shows only where Chat works; a Run line only with Agent Runs on. */
 function linesBlock() {
-  const lines = LINES.filter(x => x.kind === 'Ask' ? asks() : S.agentRuns); if (!lines.length) return '';
+  const lines = LINES.filter(x => x.kind === 'Chat' ? asks() : S.agentRuns); if (!lines.length) return '';
   if (S.proj.linesHidden) return `<div class="lfoot lhidden">These lines are hidden until next week. <button class="link" data-act="lines-show">Show them again</button></div>`;
-  return `<section class="lines" aria-label="Things you might do next">${lines.map(x => `<button class="lrow" data-act="${x.act}"${x.r ? ` data-r="${x.r}"` : ''}><span>${esc(x.t)}</span><span class="k">${x.kind === 'Ask' ? IC.ask : IC.run}${x.kind}</span></button>`).join('')}
+  return `<section class="lines" aria-label="Things you might do next">${lines.map(x => `<button class="lrow" data-act="${x.act}"${x.r ? ` data-r="${x.r}"` : ''}><span>${esc(x.t)}</span><span class="k">${x.kind === 'Chat' ? IC.ask : IC.run}${x.kind}</span></button>`).join('')}
     <div class="lfoot"><span>From what this Project kept this week.</span><button class="link" data-act="lines-hide">Not these</button></div></section>`;
 }
 /* "Spaces: this one · Lens drawings" (hidden with one space); a Project in no space says so, with the way back. */
@@ -412,7 +412,7 @@ function questionsPanel() {
     ${P.qs.map(x => { const open = P.qOpen === x.q; return `<div class="card"><button class="cardh" data-act="q-open" data-q="${esc(x.q)}" aria-expanded="${open}"><b>${esc(x.q)}</b><span class="chev">${open ? '⌄' : '›'}</span></button><p class="meta">${x.when}</p>
       ${open ? `<div class="ans" style="margin-top:8px">${x.a.map((s, i) => `<p>· ${esc(s)} <button class="cite">${i + 1}</button></p>`).join('')}</div>
         <div class="srcs">${x.src.map((s, i) => `<div class="src"><span class="cite">${i + 1}</span>${esc(s)}</div>`).join('')}</div>` : ''}</div>`; }).join('')}
-    <p class="small">Ask a new one from the address bar.</p></div>`;
+    <p class="small">Start a new one from the address bar.</p></div>`;
 }
 
 /* ---------------- Runs: runsPanel() is in more/runs.js. Save as a Skill (J10) stays above. ---------------- */

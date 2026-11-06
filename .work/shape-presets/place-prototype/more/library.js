@@ -247,7 +247,7 @@ function dlTo(f, how) {
   d.state = how; d.space = spaceName(S.space);
   filesOf(curSpace().project).push({ f: d.f, from: d.from, size: d.size, when: 'just now', how });
   S.kept.unshift({ t: d.f, kind: 'File', chip: 'Files', space: d.space, from: how === 'kept' ? d.from : 'A download you attached', when: 'just now', profile: S.profile, project: curSpace().project, dl: true });
-  toast(how === 'kept' ? `Kept ${d.f} in ${pr.name}. Answers there can use it, and Library finds it.` : `Attached ${d.f} to ${pr.name}’s Files. Library finds it; answers don’t read it.`, { act: 'dl-undo', label: 'Undo' });
+  toast(how === 'kept' ? `Kept ${d.f} in ${pr.name}. Chat there can use it, and Library finds it.` : `Attached ${d.f} to ${pr.name}’s Files. Library finds it; Chat doesn’t read it.`, { act: 'dl-undo', label: 'Undo' });
   S.dlUndo = f;
 }
 ACT['dl-keep'] = el => dlTo(el.dataset.f, 'kept');
@@ -267,7 +267,7 @@ hook('view', t => {
     <div class="lsearch bsearch">${IC.search}<input id="dlq" value="${esc(S.dlq || '')}" placeholder="Search Downloads" aria-label="Search Downloads" autocomplete="off"></div>
     <p class="meta">${q ? `${hits.length} of ${mine.length} match “${esc(S.dlq.trim())}”` : plural(mine.length, 'download')}${q ? ' · <button class="link" data-act="dl-clear">Show all</button>' : ''}</p>
     <div class="dllist">${hits.map(dlRow).join('') || '<p class="meta" style="padding:12px 0">No download matches.</p>'}</div>
-    ${pr ? `<p class="small">Keep in this space: in ${esc(pr.name)}’s Files, and answers there can use it. Attach: in its Files, but answers don’t read it.</p>`
+    ${pr ? `<p class="small">Keep in this space: in ${esc(pr.name)}’s Files, and Chat there can use it. Attach: in its Files, but Chat doesn’t read it.</p>`
       : `<div class="note">This space keeps nothing, so Keep and Attach wait for a Project. <button class="link" data-act="make-project">Make this a Project…</button></div>`}</div>`;
 });
 function dlRow(d) {
