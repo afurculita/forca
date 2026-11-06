@@ -41,6 +41,7 @@ Every founder decision and lesson, including ones too small for an ADR, is index
 | [0034](ADR-0034-browser-shape.md) | Browser Shape: AI Feature Switches; Profile sets the AI limit, a Project can only be stricter; the Runtime fails closed. Amended 2026-11-04: places, space setup and kits (the Interface level is gone) | Proposed |
 | [0035](ADR-0035-instructions-are-memory-and-project-parts.md) | Instructions are Memory; a Project's parts are Knowledge, Skills, Connections, Runs | Accepted |
 | [0036](ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md) | Signed-in sites as Connections, sensitive-site guards, and how Skills are made | Accepted |
+| [0037](ADR-0037-new-tab-and-chat.md) | New Tab and Chat: one box, one line at rest | Accepted |
 
 ## Reading order
 

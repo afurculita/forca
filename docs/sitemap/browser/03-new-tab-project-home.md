@@ -35,6 +35,12 @@ Profile is visible, which the extension can only approximate.
 > standing" reads as first-palette-result. See the
 > [design record](../../specs/2026-08-20-sidebar-only-chrome-design.md).
 
+> **Superseded by ADR-0037 (2026-11-06):** the whole "New View is the person's
+> choice" block above (two modes, asked by a quiet line on Home during the
+> first three new tabs). The command is "New Tab" again, with three modes and a
+> question asked once. See
+> [New Tab and Chat](#new-tab-and-chat-what-t-opens-2026-11-06-adr-0037).
+
 ## State brief
 
 | Concern | Contract |
@@ -131,6 +137,65 @@ protected or uncertain changes take their explicit review, conflict, or
 recovery route. Browsing a file does not select it for a Run, model context, or
 egress. Neither entry is a portable export, destination binding, foreign
 import, or sync-peer operation.
+
+<a id="new-tab-and-chat-what-t-opens-2026-11-06-adr-0037"></a>
+
+## 2026-11-06 — New Tab and Chat (ADR-0037)
+
+Source: [ADR-0037](../../decisions/ADR-0037-new-tab-and-chat.md) and the
+approved comparison page `.work/ask-composer/compare/index.html`. The box
+itself, with every state and its words, is on
+[07](07-knowledge-aware-command-box.md#new-tab-and-chat-the-box-2026-11-06-adr-0037).
+Where this section and the older New View block differ, this section wins.
+Words in quotes are the exact on-screen words.
+
+### The name
+
+`⌘T` keeps the name "New Tab" in menus, the shortcuts list and help, in every
+mode. "New View" is not used.
+
+### The setting
+
+Settings has a row "When I open a new tab:" with three choices, written as what
+you see:
+
+| Mode | Words | What `⌘T` does |
+| --- | --- | --- |
+| N1 (default) | "Open a full page with a box to chat, search or go somewhere" | Opens a new tab whose page is one big box (at rest, one line: "Chat, search or type an address"). The Project's own next steps sit below it. After a few days away it can also show "Back after 3 days" with "You were last here on …". |
+| N2 | "Show the box over the page I’m on, then open a tab when I pick somewhere" | No tab opens yet. The box floats over the page you are on, and the page behind is dimmed. Picking an address, a search or a command opens the tab then. An answer opens in a new tab. |
+| N4 | "Keep a draft I can leave and come back to" | Opens a draft tab titled "New chat" and tagged "Draft". The tab says "Your draft stays in this tab." Later, a new tab offers "Continue your chat" with the draft's first words and its number of sources. Select text on a page to add it to the draft. |
+
+### The first-time question
+
+The first `⌘T` asks once. A card titled "When I open a new tab:" shows the three
+choices above, each with a small picture. One click chooses and opens it. The
+answer is kept in Settings, where it can be changed at any time. `Esc` closes
+the card without choosing, so the next `⌘T` asks again (to be confirmed:
+ADR-0037, Still open 3).
+
+### `⌘L` and `⌘K`
+
+In every mode they open the same box as `⌘T` (N3, "one centre for everything",
+is not a mode; this rule is what it left behind). `⌘L` opens it on this tab with
+the page's address selected. `⌘K` opens it with the commands under "Commands".
+
+### Chat about this page
+
+The action lives on 07: panel "Chat", placements "Side panel", "Floating" and
+"Open in a new tab"; on a phone a sheet "At the bottom". It is no longer
+"Ask this space" or "Ask about this page". The place for saved chats is "Chats"
+(`dunton://chats`).
+
+### Phone
+
+The N1 page is one big box that fits the width. N2's box and the first-time
+question are full-width layers. N4's draft is a tab as on desktop. Nothing
+behind a layer moves.
+
+### Project Home
+
+Project Home is unchanged by this: it stays a deliberate destination (masthead,
+`/home`, the pinned rail row) and the empty-space fallback.
 
 ## UX laws
 

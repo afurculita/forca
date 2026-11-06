@@ -9,7 +9,34 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 
 ## Decisions
 
+### 2026-11-06
+
+- **New Tab and Chat documented.** ADR-0037 records the one-line box, the three New Tab modes asked once, the same box for ⌘L and ⌘K, Enter sends, "Chat" everywhere and Chat about this page; sitemap pages 03 and 07 list every state and its words.
+
 ### 2026-11-05
+- **The empty composer is one line (founder: "soooo complex… allow the user to
+  do a lot of things, but not show everything").** At rest: the field and the
+  placeholder "Chat, search or type an address", nothing else. Skills appear
+  on `/`, pages on `@`, suggestions and one "what Enter does" line on typing;
+  model, Skill and scope are clickable words in that line; at most one tip at
+  a time, only at its moment. Applies to every variant, the page chat and New
+  Tab.
+- **"Chat" everywhere, not "Ask" (founder, 11-05, after Fable and Astra).**
+  The action, the panel, the place and the setting all use one word: "Chat
+  about this page", the panel "Chat", the place "Chats" (`dunton://chats`),
+  "New chat", and the setting "Chat" (replaces "Answers"; the onboarding
+  question follows). Fable advised "Ask + Answers", Astra "Ask + Chats";
+  the founder chose one word, like Dia's button. Supersedes "Ask this space"
+  and the setting name "Answers" in earlier entries; prototypes and docs get
+  renamed. Answers: `.work/ask-composer/ideas/ask-or-chat-{fable,astra}.md`.
+- **Asking about the page you are on is its own action (founder, like Dia).**
+  "Ask about this page" opens a chat whose context is the current page, first
+  in a side panel; the panel's menu moves it to Floating or into a new tab.
+  Open: the panel lies over the page (keeps the no-layout-shift rule) or makes
+  room (Dia's way); both are on the page to try. Also: N3 dropped as a mode;
+  "the same box for ⌘L and ⌘K" is a rule in every New Tab mode; variant 1
+  (grows in place) removed. Whether "Ask" should become "Chat" is being
+  brainstormed.
 - **⌘T keeps the name "New Tab" in every mode (founder, after Fable and
   Astra both advised it).** The name never changes with the setting; menus,
   the shortcuts list and help all say "New Tab". The friendliness lives in the
@@ -233,6 +260,11 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 
 ### 2026-11-05
 
+- **"Very user friendly" must never become more things on screen.** The
+  composer brief listed friendly parts (starting points, key hints, Skill
+  chips) and the builder showed them all at rest; the founder refused it.
+  Friendly means fewer things at rest and each part at its moment. Briefs say
+  what is on screen at rest, explicitly, and it is almost nothing.
 - **A builder must start from the screen the founder picked, not from a
   summary of it.** The Places build was briefed from the synthesis text, so
   the prototype redrew the place pages and built pins as a sidebar button,
