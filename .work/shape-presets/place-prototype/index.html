@@ -24,7 +24,8 @@
   pageactions (the one list of page actions, the tab hover card, split view, the page chat's answers),
   helpers (Reading view layouts, select → Chat about this, glance split), runs (Runs, the Run bar, guards), walk (the founder's walk, E1–E2),
   newtab (New Tab and Chat, ADR-0037: the one box in the address bar, ⌘T's three modes, Chat about this page),
-  looks (Window style: nine styles as data-wlook on <html>, chosen in Settings › Appearance; default 7 Harbour glass).
+  looks (Window style: nine styles as data-wlook on <html>, chosen in Settings › Appearance; default 7 Harbour glass),
+  moments (the founder's picked motion: the end-of-line tide and rope, the New Tab lamp that fades with use).
 -->
 <html lang="en-GB">
 <head>
@@ -711,6 +712,7 @@ input{font:inherit;color:inherit}
 <link rel="stylesheet" href="more/switching.css">
 <link rel="stylesheet" href="more/newtab.css">
 <link rel="stylesheet" href="more/looks.css">
+<link rel="stylesheet" href="more/moments.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1010,8 +1012,10 @@ function menuAt(id, dx = 0, w = 310) {
  *   spaceMenu() → rows in the space-label menu, above its Spaces section (Tab strip and One row read places here)
  *   before() → before anything is drawn (more/newtab.js keeps each tab's draft)
  *   addrBox(tab, variant) → the focused address: the one box (more/newtab.js); it floats over the one-line address
- *   tabTag(tab) → a tag after a tab's title (“Draft”)    selbar(tab) → buttons in the selected-text bar */
-const HOOKS = { view: [], side: [], menu: [], sheet: [], overlay: [], siteMenu: [], project: [], toolbar: [], browserMenu: [], space: [], key: [], after: [], siteTop: [], readerBar: [], linkMenu: [], glanceHead: [], settings: [], column: [], spaceMenu: [], suggTop: [], before: [], addrBox: [], tabTag: [], selbar: [] };
+ *   tabTag(tab) → a tag after a tab's title (“Draft”)    selbar(tab) → buttons in the selected-text bar
+ *   edge(phase, dir, arg) → a swipe past the end of the line: 'pull' (arg = finger travel; return true to take it,
+ *     the lane stays still), 'off', 'release' (arg = the end-of-line card opens)   ntOpen(mode) → ⌘T opened New Tab (n1, n2, n4) */
+const HOOKS = { view: [], side: [], menu: [], sheet: [], overlay: [], siteMenu: [], project: [], toolbar: [], browserMenu: [], space: [], key: [], after: [], siteTop: [], readerBar: [], linkMenu: [], glanceHead: [], settings: [], column: [], spaceMenu: [], suggTop: [], before: [], addrBox: [], tabTag: [], selbar: [], edge: [], ntOpen: [] };
 function hook(name, fn) { HOOKS[name].push(fn); }
 const drawHooks = (name, ...args) => HOOKS[name].map(fn => fn(...args) || '').join('');
 const firstHook = (name, ...args) => { for (const fn of HOOKS[name]) { const out = fn(...args); if (out) return out; } return ''; };
@@ -1777,5 +1781,6 @@ document.addEventListener('DOMContentLoaded', () => {
 <script src="more/switching.js"></script>
 <script src="more/newtab.js"></script>
 <script src="more/looks.js"></script>
+<script src="more/moments.js"></script>
 </body>
 </html>

@@ -199,10 +199,11 @@ function mvMove(raw) {
   const cross = !near && dir && G_MV.armed && G_MV.armed.dir === dir ? G_MV.armed.across : null;   // the second, deliberate swipe
   const target = near || cross; let dx;
   if (dir && !target) {   // the end of the line resists
-    const r = Math.abs(raw); dx = Math.sign(raw) * Math.min(64, r * .3);
+    const r = Math.abs(raw); dx = firstHook('edge', 'pull', dir, r) ? 0 : Math.sign(raw) * Math.min(64, r * .3);   // more/moments.js: the page gives instead
     G_MV.edgeHit = r > 36; G_MV.target = null; G_MV.dir = dir; G_MV.p = 0;
     mvPreview(G_MV.sid, false, true);
   } else {
+    drawHooks('edge', 'off');
     G_MV.p = Math.max(-1, Math.min(1, raw / G_MV.gw)); dx = G_MV.p * G_MV.W; G_MV.dir = dir; G_MV.target = target; G_MV.cross = !!cross;
     if (target) { mvPreview(target, Math.abs(G_MV.p) < .5); mvGhost(); } else if (G_MV.lab) mvPreview(G_MV.sid, false);
   }
@@ -228,6 +229,7 @@ function mvClean() {
 }
 function mvSpring() {
   const hit = G_MV.edgeHit, dir = G_MV.dir;
+  drawHooks('edge', 'release', dir, hit);
   const done = () => { mvClean(); if (hit) mvShowEdge(dir); else render(); };
   if (mvReduced()) { done(); return; }
   mvVisual(0, true); setTimeout(done, 250);

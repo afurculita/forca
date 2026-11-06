@@ -560,10 +560,10 @@ function newTab(from) {
   if (from === 't' && !ntAsked() && !N.ask) { N.ask = { choice: N.start }; closeFloating(); N.focusTo = { id: 'ask-' + N.start }; return true; }
   if (from === 'l') { focusAddr(); if (!hasDraft()) { N.text = cur().host || ''; N.selAll = !!N.text; } N.hi = defaultHi(); mark('nt-cmdl'); return true; }
   if (from === 'k') { focusAddr(); N.cmdFirst = true; N.hi = defaultHi(); mark('nt-cmdk'); return true; }
-  if (N.start === 'n2') { closeFloating(); N.where = 'pal'; N.reopened = hasDraft(); N.focusTo = { id: 'cmpIn' }; N.hi = defaultHi(); return true; }
+  if (N.start === 'n2') { closeFloating(); N.where = 'pal'; N.reopened = hasDraft(); N.focusTo = { id: 'cmpIn' }; N.hi = defaultHi(); drawHooks('ntOpen', 'n2'); return true; }
   closeFloating(); const line = typeof lineForNewTab === 'function' ? lineForNewTab() : null; const dr = N.start === 'n4';
   const id = addNewTab(S.space, dr ? { page: 'draft', title: 'New chat', draft: true, line } : { title: 'New Tab', line });
-  enterTab(id); syncTab(); mark('newtab'); return true;
+  enterTab(id); syncTab(); mark('newtab'); drawHooks('ntOpen', N.start); return true;
 }
 function setStart(k) { N.start = k; ntStore(NT_KEYS.start, k); ntStore(NT_KEYS.asked, '1'); }
 function escape() {

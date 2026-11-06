@@ -36,6 +36,15 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
   must look like real paint.** The next round shows each lamp variant as the
   1st, 10th and 50th time it plays, and the brush variants try bristle, dry
   brush, pooling and paper grain.
+- **Moments picked (after Astra's round 3).** End of the line: **B2 on the
+  right, C3 on the left**. Past the last space the narrow tide meets you;
+  before the first space one rope ties the page to the window edge. The page
+  gives at most 8px on both sides. New Tab: **A2, the lamp that fades with
+  use** (full, then a short beam, then a glint; the box is solid at once).
+  Being ported into the prototype.
+- **"Window style" is confirmed as the name; sizes stay fixed in every
+  style.** Looks 1, 6 and 8 lose their floating gaps, the painted strip and
+  the Mac font so that switching style never moves anything.
 
 - **New Tab and Chat documented.** ADR-0037 records the one-line box, the three New Tab modes asked once, the same box for ⌘L and ⌘K, Enter sends, "Chat" everywhere and Chat about this page; sitemap pages 03 and 07 list every state and its words.
 
