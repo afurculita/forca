@@ -23,7 +23,8 @@
   other sites), palette (Keep, the command rows), settings, setup, library, parts (Project page), then Builder 3:
   pageactions (the one list of page actions, the tab hover card, split view, the page chat's answers),
   helpers (Reading view layouts, select → Chat about this, glance split), runs (Runs, the Run bar, guards), walk (the founder's walk, E1–E2),
-  newtab (New Tab and Chat, ADR-0037: the one box in the address bar, ⌘T's three modes, Chat about this page).
+  newtab (New Tab and Chat, ADR-0037: the one box in the address bar, ⌘T's three modes, Chat about this page),
+  looks (Window style: nine styles as data-wlook on <html>, chosen in Settings › Appearance; default 7 Harbour glass).
 -->
 <html lang="en-GB">
 <head>
@@ -709,6 +710,7 @@ input{font:inherit;color:inherit}
 <link rel="stylesheet" href="more/places.css">
 <link rel="stylesheet" href="more/switching.css">
 <link rel="stylesheet" href="more/newtab.css">
+<link rel="stylesheet" href="more/looks.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1774,5 +1776,6 @@ document.addEventListener('DOMContentLoaded', () => {
 <script src="more/places.js"></script>
 <script src="more/switching.js"></script>
 <script src="more/newtab.js"></script>
+<script src="more/looks.js"></script>
 </body>
 </html>

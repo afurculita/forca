@@ -22,7 +22,7 @@ function openBrowserPage(id) {
 /* ---------------- State ---------------- */
 const SET_SECS = [['general', 'General'], ['appearance', 'Appearance'], ['answers', 'Chat'], ['runs', 'Agent Runs'], ['pages', 'Pages'], ['shape', 'Kits and pins'], ['sites', 'Sites'], ['links', 'Links and search'], ['browsing', 'Browsing']];
 /* Each page's own subtitle (item 6); the Profile is said once, in the nav. */
-const SET_SUB = { general: 'New tabs, and the parts this Profile can turn off.', appearance: 'Where the tabs sit, and the colour of a Run.', answers: 'Replies when you chat about a space or a page.',
+const SET_SUB = { general: 'New tabs, and the parts this Profile can turn off.', appearance: 'The window’s style, where the tabs sit, and the colour of a Run.', answers: 'Replies when you chat about a space or a page.',
   runs: 'Jobs that work on their own, and what they may do.', pages: 'Reading view and Glance on every site, unless a site has its own choice.', shape: 'Your kits, and the pins right of the address bar.',
   sites: 'Everything about one site: permissions, Reading view, Glance and arrangements.', links: 'Where searches go and where links open.', browsing: 'History, cookies and clearing them.' };
 /* Run colour (G5): Builder 3's Run bar reads runColour(). */
@@ -155,7 +155,8 @@ function secGeneral() {
 function secAppearance() {
   const c = layCfg(); const pf = S.profiles[S.profile].name; const rc = S.runColour || 'lavender';
   const layOpts = LAYOUTS.map(([id, n]) => [id, n]); const own = c.space[S.space] || S.layOwn;
-  return grp('Layout', 'where the tabs and the address sit', `
+  return (typeof wlookGroup === 'function' ? wlookGroup() : '')
+    + grp('Layout', 'where the tabs and the address sit', `
       ${srow('Layout', c.profile[S.profile] ? `The ${esc(pf)} Profile uses ${layName(c.profile[S.profile])}.` : 'Every space, unless one has its own.', seg('set-layout-def', c.def, layOpts, 'l'), ' wrap')}
       ${own ? srow(`This space · ${esc(spaceName(S.space))}`, c.space[S.space] ? `Uses ${layName(c.space[S.space])}.` : 'Pick one for this space only.', sel('setLayS', c.space[S.space] || '', [['', 'Same as every space'], ...layOpts], 'Layout for this space'))
         : `<p class="small" style="padding:4px 0 6px"><button class="link" data-act="set-lay-own">Different for this space…</button></p>`}`)
