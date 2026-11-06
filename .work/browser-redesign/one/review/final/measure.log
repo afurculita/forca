@@ -2,56 +2,164 @@ rest strip
 rest vtabs   
 rest onerow  
 rest sidebar 
-03-home/d              quiet strip 18.2 green · vtabs 24.2 green · onerow 20.9 green · sidebar 24.6 green | worst window 31.2 (reentry sidebar 1440 heaviest)
-07-command/d           quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 30.4 (find vtabs 960 heaviest)
-10-switcher/e          quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 28.1 (open vtabs 960 heaviest)
-11-spaces/b            quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 23.3 (sheet sidebar 1440 default)
-14-restore/d           quiet strip 23.9 amber · vtabs 20.2 amber · onerow 22.5 amber · sidebar 20.2 amber | worst window 24.1 (ws vtabs 960 default)
-15-splits/d            quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 15.2 (make vtabs 1440 heaviest)
-17-workbench/e         quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 19.7 (open strip 960 heaviest)
-01-default-browser/g   quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 15.6 (not-yet-offered vtabs 1440 default)
-00-first-run/a         quiet strip 6 green · vtabs 6 green · onerow 6 green · sidebar 6 green | worst window 16.7 (layout strip 960 default)
-42-profile-import/a    quiet strip 4.6 green · vtabs 4.6 green · onerow 4.6 green · sidebar 4.6 green | worst window 19.5 (select vtabs 960 default)
-08-shape/d             quiet strip 1.1 green · vtabs 1.1 green · onerow 1.1 green · sidebar 1.1 green | worst window 27.5 (settings-mixed vtabs 960 heaviest)
-70-lens/g              quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 8 (rendered vtabs 1440 default)
-05-extensions/a        quiet strip 3.4 green · vtabs 3.4 green · onerow 3.4 green · sidebar 3.4 green | worst window 17.5 (list strip 960 default)
-60-history/a           quiet strip 22.4 green · vtabs 23 green · onerow 23 green · sidebar 23.8 green | worst window 30.1 (rest sidebar 960 default)
-63-bangs/a             quiet strip 0.1 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 14 (typed vtabs 960 default)
-04-browsing/d          quiet strip 12.5 amber · vtabs 17.9 amber · onerow 12.5 amber · sidebar 11.6 green | worst window 17.9 (navigation vtabs 1440 default)
-61-downloads/d         quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 10.2 (complete strip 960 default)
-62-library/d           quiet strip 23.4 amber · vtabs 24.4 amber · onerow 24.4 amber · sidebar 25.6 amber | worst window 38.3 (placement vtabs 960 default)
-34-glance-archive/a    quiet strip 0.3 green · vtabs 0.3 green · onerow 0.3 green · sidebar 0.3 green | worst window 28 (populated vtabs 960 default)
-30-window-glance/d     quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 8.6 (route-explained-when-needed vtabs 1440 default)
-31-inline-glance/d     quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 16.9 (interactive-glance strip 960 default)
-32-glance-promotion/d  quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 18.8 (state-loss-warning sidebar 960 default)
-33-glance-close/d      quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 16.2 (typed-input-present sidebar 960 default)
-35-glance-overflow/d   quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 7.7 (overflow-safe-eviction sidebar 1440 default)
-12-create-profile/g    quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 24.3 (offered vtabs 960 default)
-40-space-binding/a     quiet strip 0.7 green · vtabs 0.7 green · onerow 0.7 green · sidebar 0.7 green | worst window 25.1 (no-space vtabs 960 default)
-41-profile-groups/d    quiet strip 2 green · vtabs 2.3 green · onerow 2 green · sidebar 2 green | worst window 17.8 (few-profiles strip 960 default)
-43-isolation/d         quiet strip 7.3 green · vtabs 7.3 green · onerow 7.3 green · sidebar 7.3 green | worst window 21.8 (clear-data vtabs 960 default)
-13-activation/a        quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 19.6 (first-use sidebar 960 default)
-17e-health/a           quiet strip 4 green · vtabs 4 green · onerow 4 green · sidebar 4 green | worst window 35.4 (activity vtabs 960 heaviest)
-25-export-sync/a       quiet strip 5.7 green · vtabs 5.7 green · onerow 5.7 green · sidebar 5.7 green | worst window 17.3 (export vtabs 960 heaviest)
-26-vault/a             quiet strip 4 green · vtabs 4 green · onerow 4 green · sidebar 4 green | worst window 24.7 (review vtabs 960 heaviest)
-17d-run-review/d       quiet  | worst window 20.7 (grant vtabs 960 heaviest)
-24-route-rules/g       quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 14.2 (list strip 960 default)
-20-routeplan/d         quiet strip 5.9 green · vtabs 11.1 green · onerow 5.9 green · sidebar 7.5 green | worst window 11.1 (inherited vtabs 1440 default)
-21-route-conflict/d    quiet strip 21.1 green · vtabs 21.3 green · onerow 21.3 green · sidebar 21.3 green | worst window 22.9 (explicit vtabs 960 default)
-22-external-link/d     quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 9 (default strip 960 default)
-23-route-announce/d    quiet strip 0 green · vtabs 0 green · onerow 0 green · sidebar 0 green | worst window 16.5 (paused vtabs 1440 default)
-50-run-context/a       quiet  | worst window 12.6 (restricted strip 960 heaviest)
-52-lease-audit/a       quiet  | worst window 36.1 (active vtabs 960 heaviest)
-51-lease-grant/d       quiet  | worst window 14.9 (requested strip 960 heaviest)
-53-brokered-actions/d  quiet  | worst window 35.6 (submit vtabs 960 heaviest)
-18-domains/a           quiet strip 0.7 green · vtabs 0.7 green · onerow 0.7 green · sidebar 0.7 green | worst window 18.4 (result strip 960 default)
-19-provider-binding/a  quiet  | worst window 23.9 (bound vtabs 960 heaviest)
-06-threads/d           quiet  | worst window 38.6 (thread-in-the-project-rail vtabs 960 heaviest)
-16-knowledge/d         quiet strip 21.8 green · vtabs 22.8 amber · onerow 22.8 amber · sidebar 23.9 amber | worst window 38.2 (browse-and-search vtabs 960 heaviest)
-02-frame/look:quiet-spine quiet sidebar 11.6 green | worst window 11.6 (rest sidebar 1440 default)
-02-frame/look:hairline-rail quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 19.6 (rest vtabs 1440 default)
-02-frame/look:frame-chip quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 19.6 (rest vtabs 1440 default)
-02-frame/look:02-d     quiet strip 10.2 green · vtabs 15.6 amber · onerow 10 green · sidebar 11.6 green | worst window 15.6 (rest vtabs 1440 default)
-02-frame/look:02-e     quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 15.6 (rest vtabs 1440 default)
-02-frame/look:02-f     quiet strip 10.2 green · vtabs 15.6 amber · onerow 10.2 green · sidebar 11.6 green | worst window 15.6 (rest vtabs 1440 default)
-ledger: 66 variants · Typical 14.2 · Worst 41 · 47/47 views checked · 99 moments pending
+page.waitForFunction: Target page, context or browser has been closed
+Browser logs:
+
+[pid=90810][err] [1105/015532.517519:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015532.565221:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015532.637872:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015532.896555:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015532.936541:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015532.997539:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.045773:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.231211:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.321631:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.384209:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.417117:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.530480:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.660372:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.756702:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.801694:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.851456:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015533.962567:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015534.098116:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015534.186790:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015534.257143:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015534.302247:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015534.414961:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015534.529705:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015534.670251:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015534.723110:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015534.767849:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015534.850424:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.005291:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.114034:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.168491:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.183936:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.311772:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.463790:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.569792:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.569935:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.648404:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.769641:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.952789:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015535.975175:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.051679:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.092262:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.318399:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.376193:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.461772:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.482335:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.655591:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.726262:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.830968:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.849626:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015536.973010:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015537.064355:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015537.198449:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015537.220681:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015537.323094:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015537.381300:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015537.567854:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015537.608483:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015537.706525:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015537.732011:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015537.961504:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015538.026480:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015538.167872:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015538.190475:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015538.314958:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015538.384305:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015538.534300:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015538.592169:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015538.753682:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015538.883789:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015538.933643:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015539.033690:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015539.077050:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015539.237352:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015539.296433:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015539.439335:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015539.445804:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015539.587243:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015539.639067:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015539.872925:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015539.896691:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015540.010141:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015540.013554:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015540.306009:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015540.313648:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015540.412126:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015540.414392:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015540.811656:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015540.816701:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015540.861574:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015540.869389:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015541.260282:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015541.265208:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015541.313255:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015541.320349:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015541.693220:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015541.710570:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015541.758282:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015541.764978:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015542.120795:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015542.138850:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015542.199157:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015542.200649:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015542.557125:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015542.607755:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015542.664988:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015542.672944:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015543.019116:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015543.138443:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015543.235432:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015543.269380:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015543.552416:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015543.672487:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015543.735060:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015543.772099:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015543.922532:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015544.072468:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015544.172444:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015544.325607:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015544.620094:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015544.914074:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015545.191503:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015545.438172:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015545.472486:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015545.733951:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015545.751068:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015545.783382:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015545.821297:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015546.206038:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015546.211475:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015546.229511:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015546.259979:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015546.667671:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015546.671953:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015546.691989:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015546.713151:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015547.162604:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015547.171576:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015547.211847:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015547.226157:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015547.673416:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015547.684660:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015547.809838:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015547.831279:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015549.697652:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015549.702573:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015549.723180:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015549.732054:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=90810][err] [1105/015550.550369:ERROR:content/browser/gpu/gpu_process_host.cc:1044] GPU process exited unexpectedly: exit_code=15
+[pid=90810][err] [1105/015550.550400:WARNING:content/browser/gpu/gpu_process_host.cc:1503] The GPU process has crashed 1 time(s)
+[pid=90810] <gracefully close start>
+    at Object.fresh (/Users/afurculita/Developer/dunton/scripts/ux/run.cjs:54:16)
+    at async /Users/afurculita/Developer/dunton/scripts/ux/measure.cjs:133:52
+    at async /Users/afurculita/Developer/dunton/scripts/ux/run.cjs:120:116
+    at async Object.pool (/Users/afurculita/Developer/dunton/scripts/ux/run.cjs:120:3)
+    at async variantsMatrix (/Users/afurculita/Developer/dunton/scripts/ux/measure.cjs:129:18)
+    at async /Users/afurculita/Developer/dunton/scripts/ux/measure.cjs:240:107 {
+  log: []
+}

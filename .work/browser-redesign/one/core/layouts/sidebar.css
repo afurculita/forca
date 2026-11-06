@@ -1,5 +1,5 @@
 /* Sidebar (the default layout, API.md § 5b): one column for navigation, address, identity and tabs (Arc habit).
-   A fixed top (head, address, identity block, New tab), a tab list that scrolls, a fixed floor, a drag edge. */
+   A fixed top (head, address, identity block, New tab), a tab list that scrolls, a drag edge (no floor, ux8). */
 .dn-window[data-layout='sidebar'] { grid-template: 'side body' 1fr / var(--fr-side-w, 248px) minmax(0, 1fr); }
 .dn-window[data-layout='sidebar'] .fr-side { position: relative; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 10px 8px 6px; overflow: hidden; }
 .dn-window[data-layout='sidebar'] .fr-side-top { display: flex; flex-direction: column; gap: 4px; flex: none; }
@@ -48,10 +48,6 @@
 .dn-window[data-layout='sidebar'] .fr-side .fr-tablist { flex-direction: column; overflow: visible; }
 .dn-window[data-layout='sidebar'] .fr-side .dk-tab { flex: none; max-width: none; height: 32px; }
 .dn-window[data-layout='sidebar'] .fr-side .dk-tab[data-pinned]:not(:has(+ [data-pinned])) { margin-bottom: 10px; }
-
-/* The floor: the Library button, always in the same place (FF10). */
-.fr-floor { display: flex; align-items: center; flex: none; padding: 6px 0 0; }
-.fr-library { margin-left: 2px; color: var(--foreground); }
 
 /* The drag edge (D3): 200–360 px. */
 .fr-side-edge { position: absolute; top: 0; right: 0; bottom: 0; z-index: 2; width: 6px; cursor: col-resize; }

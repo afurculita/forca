@@ -83,7 +83,7 @@
     ['h07', 'Tue 27 Oct', '09:30', 'Week of 26 October', 'calendar.google.com/calendar/u/0/r/week', 'calendar', 'studio-general', 'page'],
     ['h08', 'Mon 26 Oct', '21:40', 'T2 apartment in Arroios · €1,450/month', 'idealista.pt/imovel/33829104', 'idealista', 'personal-lisbon', 'page'],
     ['h09', 'Mon 26 Oct', '19:15', 'Lisbon neighbourhoods, an honest guide', 'youtube.com/watch?v=q8Lm…', 'youtube', null, 'page'],
-    ['h10', 'Mon 26 Oct', '17:48', 'Thread-per-core, measured', 'brr.engineering/posts/thread-per-core-measured', 'blog', 'studio-runtime', 'page'],
+    ['h10', 'Mon 26 Oct', '17:48', 'Per-core scheduling, measured', 'brr.engineering/posts/per-core-scheduling-measured', 'blog', 'studio-runtime', 'page'],
     ['h11', 'Mon 26 Oct', '16:20', 'Local-first software: you own your data, in spite of the cloud', 'news.ycombinator.com/item?id=41022817', 'hn', null, 'glance'],
     ['h12', 'Mon 26 Oct', '11:02', 'Inbox (12) · ilinca@tessellate.studio', 'mail.google.com/mail/u/0/#inbox', 'gmail', 'studio-general', 'page'],
     ['h13', 'Sun 25 Oct', '20:05', 'Schools shortlist', 'docs.google.com/spreadsheets/d/1Qx…', 'sheets', 'personal-lisbon', 'page'],
@@ -126,7 +126,7 @@
       { id: 'bs-1', type: 'bookmark', title: 'Pricing · Persona', url: 'withpersona.com/pricing', site: 'persona', folder: 'Research › Competitors' },
       { id: 'bs-2', type: 'bookmark', title: 'Document verification · Onfido', url: 'onfido.com/document-verification', site: 'onfido', folder: 'Research › Competitors' },
       { id: 'bs-3', type: 'bookmark', title: 'Pricing · Onfido (old plans page)', url: 'onfido.com/pricing/plans-2025', site: 'onfido', folder: 'Research › Competitors', dead: true },
-      { id: 'bs-4', type: 'bookmark', title: 'Thread-per-core, measured', url: 'brr.engineering/posts/thread-per-core-measured', site: 'blog', folder: 'Research' },
+      { id: 'bs-4', type: 'bookmark', title: 'Per-core scheduling, measured', url: 'brr.engineering/posts/per-core-scheduling-measured', site: 'blog', folder: 'Research' },
       { id: 'bs-5', type: 'bookmark', title: 'Halden brand voice guide 2026.pdf', url: 'drive.google.com/file/d/1Bv…/view', site: 'drive', folder: 'Halden' },
       { id: 'bs-6', type: 'bookmark', title: 'Halden brand voice guide 2026.pdf', url: 'drive.google.com/file/d/1Bv…/view', site: 'drive', folder: 'Reading', duplicateOf: 'bs-5' },
       { id: 'bs-7', type: 'bookmark', title: 'Old Figma file, Tessellate brand v1', url: 'figma.com/design/Zz1/Brand-v1', site: 'figma', folder: 'Halden', dead: true },
@@ -168,7 +168,7 @@
   ];
   D.duntonComponents = [
     { id: 'dc-shield', name: 'Tracker shield', summary: 'Blocks known trackers on every page. Part of Dunton, not an extension.' },
-    { id: 'dc-reader', name: 'Reader view', summary: 'Shows a page as plain text with no clutter. Part of Dunton.' },
+    { id: 'dc-reader', name: 'Reading view', summary: 'Shows a page as plain text with no clutter. Part of Dunton.' },
     { id: 'dc-pdf', name: 'PDF viewer', summary: 'Opens PDF files inside a tab. Part of Dunton.' },
   ];
 
@@ -196,9 +196,9 @@
     { from: 'an outside agent', what: 'asked to read the page in your active tab', at: '11:47', count: 1 },
   ];
   D.aiFeatureWhere = {
-    threads: 'Threads appear in your tab list next to your pages, and in each Project under Threads.',
+    threads: 'Chats appear in your tab list next to your pages, and in each Project under Chats.',
     lens: 'The page lens opens from the address bar and reads only the page you are on.',
-    sweep: 'The sweep appears in the Home view and offers to tidy tabs you have not used for a week.',
+    sweep: 'Summarise appears in the address box as you type, and sums up what this space kept with a source for each point.',
     provider: 'The provider is chosen once in Settings under Providers, and you can change it for each Project.',
     runs: 'Runs appear in the Home view and in each Project under Runs, with their output to review.',
     scheduled: 'Scheduled runs appear in the Project they belong to, with the next start time.',
@@ -220,7 +220,7 @@
       { id: 'gc-1', title: 'Onboarding v3 · Flows', url: 'figma.com/design/k2Pq/Onboarding-v3', site: 'figma', space: 'studio-halden', closedAt: '14:40', profile: 'studio' },
       { id: 'gc-2', title: 'Pricing · Persona', url: 'withpersona.com/pricing', site: 'persona', space: 'studio-halden', closedAt: '13:44', profile: 'studio', suspended: true },
       { id: 'gc-3', title: 'Task starvation under heavy IO · Issue #6431', url: 'github.com/tokio-rs/tokio/issues/6431', site: 'github', space: 'studio-runtime', closedAt: '12:15', profile: 'studio' },
-      { id: 'gc-4', title: 'Thread-per-core, measured', url: 'brr.engineering/posts/thread-per-core-measured', site: 'blog', space: 'studio-runtime', closedAt: '11:02', profile: 'studio' },
+      { id: 'gc-4', title: 'Per-core scheduling, measured', url: 'brr.engineering/posts/per-core-scheduling-measured', site: 'blog', space: 'studio-runtime', closedAt: '11:02', profile: 'studio' },
       { id: 'gc-5', title: 'Lisbon neighbourhoods, an honest guide', url: 'youtube.com/watch?v=q8Lm…', site: 'youtube', space: 'personal-general', closedAt: '10:30', profile: 'personal', suspended: true },
       { id: 'gc-6', title: 'Schools shortlist', url: 'docs.google.com/spreadsheets/d/1Qx…', site: 'sheets', space: 'personal-lisbon', closedAt: 'Mon 26 Oct · 20:10', profile: 'personal' },
       { id: 'gc-7', title: 'Book a NIF appointment · e-balcão', url: 'portaldasfinancas.gov.pt/at/html/index.html', site: 'gov', space: 'personal-lisbon', closedAt: 'Mon 26 Oct · 18:45', profile: 'personal' },
@@ -229,7 +229,7 @@
     ],
   };
 
-  // ── 6. Threads and Knowledge ──
+  // ── 6. Chats and Knowledge ──
   const tm = [
     ['KYC vendor comparison', 'claude', '2 h ago', 'live'],
     ['Consent screen copy', 'chatgpt', 'yesterday', 'live'],
@@ -278,7 +278,7 @@
     return t;
   });
   D.knowledgeStates = [
-    { id: 'ks-1', kind: 'decision', title: 'Use passkeys for step-up authentication', state: 'accepted', meta: 'Accepted 12 Oct · from Thread "Auth options"' },
+    { id: 'ks-1', kind: 'decision', title: 'Use passkeys for step-up authentication', state: 'accepted', meta: 'Accepted 12 Oct · from chat "Auth options"' },
     { id: 'ks-2', kind: 'finding', title: 'Onfido requires a 12-month minimum contract', state: 'replaced', meta: 'Replaced 27 Oct · the new pricing page lists monthly plans', replacedBy: 'ks-3' },
     { id: 'ks-3', kind: 'finding', title: 'Onfido lists monthly plans; the 12-month minimum applies to enterprise only', state: 'accepted', meta: 'Pricing · Onfido · captured 27 Oct' },
     { id: 'ks-4', kind: 'finding', title: 'Persona quote is valid until 30 September', state: 'expired', meta: 'Expired 30 Sep · from the Persona sales email' },
@@ -400,7 +400,7 @@
   // Each past grant carries its Run's task, so 52/a titles the row by what the Run did; the code shows only in the meta (R-ux2-P5-3).
   D.pastGrants = [
     { id: 'pg-1', run: 'r-409', task: 'Check Persona’s pricing page', profile: 'studio', space: 'studio-halden', scope: 'Read pages', tabs: ['Pricing · Persona'], from: 'Mon 26 Oct · 10:05', until: 'Mon 26 Oct · 10:35', ended: 'expired' },
-    { id: 'pg-2', run: 'r-407', task: 'Compare Tokio’s spawning with thread-per-core', profile: 'studio', space: 'studio-runtime', scope: 'Read pages', tabs: ['Spawning · Tokio tutorial', 'Thread-per-core, measured'], from: 'Sun 25 Oct · 16:00', until: 'Sun 25 Oct · 16:30', ended: 'ended by you' },
+    { id: 'pg-2', run: 'r-407', task: 'Compare Tokio’s spawning with thread-per-core', profile: 'studio', space: 'studio-runtime', scope: 'Read pages', tabs: ['Spawning · Tokio tutorial', 'Per-core scheduling, measured'], from: 'Sun 25 Oct · 16:00', until: 'Sun 25 Oct · 16:30', ended: 'ended by you' },
     { id: 'pg-3', run: 'r-403', task: 'Check the Arroios apartment listing', profile: 'personal', space: 'personal-lisbon', scope: 'Read pages', tabs: ['T2 apartment in Arroios · €1,450/month'], from: 'Sat 24 Oct · 09:10', until: 'Sat 24 Oct · 09:40', ended: 'expired' },
     { id: 'pg-4', run: 'r-401', task: 'Send Onfido’s demo request form', profile: 'studio', space: 'studio-halden', scope: 'Read pages, fill forms and send them', tabs: ['Document verification · Onfido'], from: 'Fri 23 Oct · 14:20', until: 'Fri 23 Oct · 14:50', ended: 'denied' },
     { id: 'pg-5', run: 'r-398', task: 'Fill in the NIF appointment form', profile: 'personal', space: 'personal-lisbon', scope: 'Read pages and fill forms', tabs: ['Book a NIF appointment · e-balcão'], from: 'Thu 22 Oct · 18:00', until: 'Thu 22 Oct · 18:30', ended: 'ended by you' },

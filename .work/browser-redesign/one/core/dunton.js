@@ -167,6 +167,8 @@
         return { value: true, from };
       }
       if (row.target === 'site') { needSite(row, site); const v = site && !skip.includes('site') ? read(id, 'site', where, site) : undefined; return v === undefined ? { value: row.default, from: 'default' } : { value: v, from: 'site' }; }
+      // A siteLevel row (UX build 8, conflict 10): this site, then this space, then the Profile; the most specific wins.
+      if (row.siteLevel && site && !skip.includes('site')) { const v = read(id, 'site', where, site); if (v !== undefined) return { value: v, from: 'site' }; }
       for (const scope of ORDER) {
         if (!row.scopes.includes(scope) || skip.includes(scope)) continue;
         if (scope !== 'browser' && !where[scope]) continue;
@@ -189,7 +191,7 @@
       const asked = r0.of ? r0.scope : scope ?? (row.target === 'site' ? 'site' : row.scope);
       const eff = resolve(row.id, { site });
       const stored = row.resolve === 'stricter' && asked === 'project' ? read(row.id, 'project', at) : read(row.id, asked, at, site);
-      const narrower = ORDER.slice(0, ORDER.indexOf(asked) + 1).concat(asked === 'site' ? ['site'] : []);
+      const narrower = ORDER.slice(0, ORDER.indexOf(asked) + 1).concat(asked === 'site' || row.siteLevel ? ['site'] : []); // a site value is narrower than every scope
       const inh = resolve(row.id, { site, skip: narrower });
       const scoped = !!(scope || r0.of); // without a scope: what the person gets now (effective)
       const own = scoped && stored !== undefined;
@@ -218,7 +220,7 @@
       const row = r0;
       if (row.all) return setAll(row, value, { toast, silent });
       const sc = scope ?? (row.target === 'site' ? 'site' : row.scope);
-      if (!row.scopes.includes(sc)) throw new Error(`${id} cannot be set for scope ${sc}`);
+      if (!row.scopes.includes(sc) && !(sc === 'site' && row.siteLevel)) throw new Error(`${id} cannot be set for scope ${sc}`);
       if (sc === 'site' && !site) throw new Error(`${id} is set per site: pass { site }`);
       if (value !== undefined && !valuesOf(id).some(o => o.value === value)) throw new Error(`${id}: ${value} is not one of its values`);
       const w = { ...at, ...where };

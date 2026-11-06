@@ -369,7 +369,7 @@
   // ── 08 · Shape settings: a sentence, then the switches ──────────────────────────────────────────────────────────
   // Off means gone, even here: an off feature is described by what it would do, never named (gone.cjs word rule).
   const FEATURES = {
-    answers: [['threads', 'Threads', 'Conversations with a provider, kept with the Project.'], ['lens', 'Reading help', 'Summaries and answers about the page you are reading.'], ['sweep', 'Sweep', 'Suggests what to keep from the pages you opened.'], ['provider', 'Provider conversations', 'Open your Claude or ChatGPT conversations here.']],
+    answers: [['threads', 'Chats', 'Conversations with a provider, kept with the Project.'], ['lens', 'Reading help', 'Summaries and answers about the page you are reading.'], ['sweep', 'Summarise', 'Summarises what this space kept, with a source for each point.'], ['provider', 'Provider conversations', 'Open your Claude or ChatGPT conversations here.']],
     acts: [['runs', 'Runs', 'Bounded work you start, with a grant and a receipt.'], ['scheduled', 'Scheduled Runs', 'Work that starts at a time you set.'], ['outside', 'Outside agents', 'Agents outside Dunton that ask to use it.']],
   };
   const MASTER_WHAT = { answers: 'A model replies when you ask.', acts: 'A model starts or continues work on its own.' };
@@ -422,7 +422,7 @@
     states: [
       { id: 'profile-off', label: 'Profile Shape · all off' }, { id: 'profile-answers', label: 'Profile Shape · Answers on, Acts off', needsAI: 'answers' },
       { id: 'profile-mixed', label: 'Profile Shape · Acts mixed, expanded', needsAI: 'acts' },
-      { id: 'project', label: 'Project Shape · Threads off here', needsAI: 'answers' }, { id: 'project-locked', label: 'Project row locked by the Profile', needsAI: 'answers' },
+      { id: 'project', label: 'Project Shape · Chats off here', needsAI: 'answers' }, { id: 'project-locked', label: 'Project row locked by the Profile', needsAI: 'answers' },
       { id: 'receipt', label: 'Refused request receipt' },
     ],
     quietState: 'profile-off', taskState: 'profile-mixed',

@@ -1,4 +1,4 @@
-// Threads & Knowledge · D "Quiet rows, one About" (Opus). Views 06-threads, 16-knowledge, 18-domains, 19-provider-binding.
+// Chats & Knowledge · D "Quiet rows, one About" (Opus). Views 06-threads, 16-knowledge, 18-domains, 19-provider-binding.
 // Design: NOTES-opus.md. One mechanism for all four views: a quiet row (title + at most one plain line, only when something
 // is not normal), one About sheet with the same four labels (From · Belongs to · Now · Used in), and an effect line above
 // every write button that the toast repeats with Undo. No chips, badges, dots or counts in pills anywhere.
@@ -24,10 +24,10 @@
     if (t.unsent && m.restored) return 'Unsent text kept, not sent';
     return '';
   };
-  // Threads that wait on a sign-in fold into one row per provider (OA13): "Sign in to Claude · 2 Threads waiting".
+  // Chats that wait on a sign-in fold into one row per provider (OA13): "Sign in to Claude · 2 Chats waiting".
   const signInRows = items => { const by = new Map(); for (const i of items) { const p = i.t.provider; if (!by.has(p)) by.set(p, []); by.get(p).push(i); }
     return [...by].map(([p, its]) => ({ key: `signin-${p}`, type: 'signin', provider: p, title: `Sign in to ${PROV[p].name}`, mark: fav(p), markLabel: PROV[p].name, noAbout: true,
-      line: `${its.length} Thread${its.length === 1 ? '' : 's'} waiting` })); };
+      line: `${its.length} Chat${its.length === 1 ? '' : 's'} waiting` })); };
   const threads = (ctx, m) => {
     const added = m.added ? D().bindings[0].conversations.filter(c => c.chosen).map(c => ({ key: c.id, type: 'thread', title: c.title, mark: fav('chatgpt'), markLabel: 'ChatGPT',
       line: '', t: { id: c.id, title: c.title, provider: 'chatgpt', last: '28 Oct', state: m.bindState === 'reference' ? 'reference' : 'live', fromBinding: true } })) : [];
@@ -102,24 +102,24 @@
       'sign-in': `${p.host} asked you to sign in. Dunton doesn’t look at your accounts.`, gone: `Gone from ${p.host}. Dunton kept its title, address and dates; the messages were never copied here.`,
       'other-window': 'Open in another window of this space.' }[t.state] ?? '';
     const unsent = t.unsent && m.restored;
-    return { id: t.id, title: t.title, kind: `A Thread in ${C(pn(ctx))}${t.state === 'reference' ? ' that Dunton can only link to' : ''}.`,
+    return { id: t.id, title: t.title, kind: `A Chat in ${C(pn(ctx))}${t.state === 'reference' ? ' that Dunton can only link to' : ''}.`,
       facts: [['From', `${esc(p.host)} · ${t.fromBinding ? `from ${C(binding().name)}` : esc(t.last)}`], ['Belongs to', C(pn(ctx))],
         ['Now', unsent ? 'Reopened. Your unsent text was kept and not sent.' : now], ['Used in', `${C(ctx.space.name)} space · ${esc(short(ctx))} Profile`]],
-      effect: t.state === 'gone' ? 'Archiving hides it from Threads. It stays under Archived.' : '',
+      effect: t.state === 'gone' ? 'Archiving hides it from Chats. It stays under Archived.' : '',
       buttons: unsent ? [{ label: 'Copy text', act: 'copy-text' }, { label: 'Open', act: 'open-thread', p: t.id, primary: false }]
         : t.state === 'reference' ? [{ label: `Open on ${p.host}`, act: 'open-ref', p: t.id }]
         : t.state === 'sign-in' ? [{ label: `Sign in on ${p.host}`, act: 'sign-in', p: t.id }, { label: 'Try again', act: 'retry', primary: false }]
-        : t.state === 'gone' ? [{ label: 'Archive this Thread', act: 'archive', p: t.id }]
+        : t.state === 'gone' ? [{ label: 'Archive this Chat', act: 'archive', p: t.id }]
         : t.state === 'other-window' ? [{ label: 'Show that window', act: 'other-window', p: t.id }] : [{ label: 'Open', act: 'open-thread', p: t.id }],
       more: [{ label: 'Copy link', act: 'copy' }, { label: 'Open in another space…', act: 'other-space' }, ...threadsOff(ctx)] };
   }
-  const threadsHead = ctx => ({ heading: `Threads: ${ctx.settings.explain('ai.feature.threads').text}` });
-  const threadsOff = ctx => [{ ...threadsHead(ctx) }, { label: 'Turn off Threads in this Project', act: 'off-project', setting: 'ai.feature.threads' },
-    { label: `Turn off Threads for all of ${short(ctx)}`, act: 'off-profile', setting: 'ai.feature.threads' }];
+  const threadsHead = ctx => ({ heading: `Chats: ${ctx.settings.explain('ai.feature.threads').text}` });
+  const threadsOff = ctx => [{ ...threadsHead(ctx) }, { label: 'Turn off Chats in this Project', act: 'off-project', setting: 'ai.feature.threads' },
+    { label: `Turn off Chats for all of ${short(ctx)}`, act: 'off-profile', setting: 'ai.feature.threads' }];
   function kAbout(ctx, k, m) {
     const kind = KIND[k.kind]?.[0] ?? 'Item';
     const runs = ctx.ai.on('runs'), thr = ctx.ai.on('threads');
-    const from = String(k.meta ?? '').replace(/ · from Thread .*/, thr ? '$&' : '');
+    const from = String(k.meta ?? '').replace(/ · from Chat .*/, thr ? '$&' : '');
     const base = { id: k.key, title: k.title, kind: `${/^[AEIOU]/.test(kind) ? 'An' : 'A'} ${esc(kind.toLowerCase())} in ${C(pn(ctx))}.`, facts: [['From', C(from)], ['Belongs to', C(pn(ctx))]] };
     if (k.state === 'waiting') return { ...base, kind: 'A suggested change, waiting for you.', facts: [['From', `Run ${C(D().runs[0].title)} · read onfido.com/pricing at 15:08`], ['Now', 'Waiting. Not part of the Project until you accept.'],
       ['How sure', 'The Run rated it 7 of 10. That is the Run’s guess, not a check.']],
@@ -132,7 +132,7 @@
       buttons: [{ label: 'Keep the new version', act: 'keep-new' }, { label: 'Keep as it was', act: 'keep-old', primary: false }] };
     if (k.state === 'conflict') return { ...base, facts: [['This', `${C(k.title)} · decision`], ['Other', 'MOB-91 says seven years'], ['Now', 'Both stand until you choose. Nothing was changed.']],
       buttons: [{ label: 'Open both', act: 'open-both' }], more: [{ label: 'Mark as resolved', act: 'resolved' }] };
-    const now = { accepted: k.meta?.startsWith('Accepted') ? C(k.meta.replace(/ · from Thread .*/, '')) : 'Kept in this Project', replaced: `${C(k.smeta)}`, expired: C(k.smeta), rejected: C(k.smeta) }[k.state];
+    const now = { accepted: k.meta?.startsWith('Accepted') ? C(k.meta.replace(/ · from Chat .*/, '')) : 'Kept in this Project', replaced: `${C(k.smeta)}`, expired: C(k.smeta), rejected: C(k.smeta) }[k.state];
     const repl = k.replacedBy ? knowledge(ctx).find(x => x.key === k.replacedBy) : null;
     return { ...base, facts: [...base.facts, ['Now', now], ['Used in', runs && k.kind === 'decision' ? '2 Run receipts' : '']],
       after: repl ? `<p class="tk-p">Replaced by <button type="button" class="dk-link" data-about="${esc(repl.key)}">${C(repl.title)}</button></p>` : '',
@@ -167,11 +167,11 @@
   function bindingAbout(ctx, m) {
     const b = binding(), s = m.bindState;
     const now = { bound: 'Last brought in 28 Oct 15:20. Updates only when you press Refresh.', reference: 'Link only. Dunton can’t read this ChatGPT Project, so it keeps links to it and to the 3 conversations you pasted.',
-      disconnected: 'ChatGPT said the connection expired at 15:40. Last brought in 28 Oct 15:20. Your 3 Threads and what you added stay here.',
+      disconnected: 'ChatGPT said the connection expired at 15:40. Last brought in 28 Oct 15:20. Your 3 Chats and what you added stay here.',
       gone: 'ChatGPT says this Project no longer exists (28 Oct). Everything you added stays here.' }[s] ?? '';
     return { id: 'binding', title: `ChatGPT Project: ${b.name}`, titleHTML: `ChatGPT Project: ${C(b.name)}`, kind: 'A connection to a ChatGPT Project. Dunton keeps links and what you added.',
-      facts: [['From', 'chatgpt.com/g/g-p-68…/project · connected 28 Oct'], ['Belongs to', C(pn(ctx))], ['Now', now], ['Used in', `3 Threads; instructions and ${b.files.length} files linked`]],
-      effect: s === 'bound' ? `Refresh reads the list in ${C(b.name)} once. Nothing is added until you choose.` : s === 'gone' ? 'Archiving stops Refresh. Your Threads stay.' : s === 'disconnected' ? 'Your Threads stay whatever you choose.' : '',
+      facts: [['From', 'chatgpt.com/g/g-p-68…/project · connected 28 Oct'], ['Belongs to', C(pn(ctx))], ['Now', now], ['Used in', `3 Chats; instructions and ${b.files.length} files linked`]],
+      effect: s === 'bound' ? `Refresh reads the list in ${C(b.name)} once. Nothing is added until you choose.` : s === 'gone' ? 'Archiving stops Refresh. Your Chats stay.' : s === 'disconnected' ? 'Your Chats stay whatever you choose.' : '',
       buttons: s === 'bound' ? [{ label: 'Refresh', act: 'refresh' }] : s === 'disconnected' ? [{ label: 'Reconnect ChatGPT', act: 'reconnect' }, { label: 'Try again', act: 'retry', primary: false }]
         : s === 'gone' ? [{ label: 'Archive the connection', act: 'archive-binding' }] : [{ label: 'Open on chatgpt.com', act: 'open-binding' }],
       more: [{ label: 'Pause', act: 'pause' }, { label: 'Change its address…', act: 'change-address' }, { label: 'Unlink…', act: 'unlink' }] };
@@ -179,15 +179,15 @@
 
   // ── Panel bodies ──
   function header(ctx, tab) {
-    // One header in every view that shows the panel (06, 16, 18, 19): the same tab row; with Threads off it holds Knowledge alone.
-    const ids = ctx.ai.on('threads') ? [['threads', 'Threads'], ['knowledge', 'Knowledge']] : [['knowledge', 'Knowledge']];
+    // One header in every view that shows the panel (06, 16, 18, 19): the same tab row; with Chats off it holds Knowledge alone.
+    const ids = ctx.ai.on('threads') ? [['threads', 'Chats'], ['knowledge', 'Knowledge']] : [['knowledge', 'Knowledge']];
     const tabs = `<div class="tk-tabs" role="tablist" aria-label="Project panel">${ids.map(([id, l]) =>
       `<button type="button" role="tab" aria-selected="${tab === id}" tabindex="${tab === id ? 0 : -1}" data-tab="${id}"${id === 'threads' ? ' data-ai-feature="threads"' : ''}>${l}</button>`).join('')}</div>`;
     // ··· holds this list's own verbs; ✕ closes the panel (FD9; Escape closes it too, through the frame).
-    return `<header class="tk-head">${tabs}<button type="button" class="dk-iconbtn" data-act="menu" aria-label="More for ${tab === 'threads' ? 'Threads' : 'Knowledge'}" aria-haspopup="menu">${icon('more')}</button>${DuntonKit.closeButton('Project panel')}</header>`;
+    return `<header class="tk-head">${tabs}<button type="button" class="dk-iconbtn" data-act="menu" aria-label="More for ${tab === 'threads' ? 'Chats' : 'Knowledge'}" aria-haspopup="menu">${icon('more')}</button>${DuntonKit.closeButton('Project panel')}</header>`;
   }
   // "Ask about this page" from ⌘K lands here, beside the page: the person's question first, then the answer as it comes.
-  // The question rides in the link (router part `input`); with Answers off the Threads tab, and this with it, is gone.
+  // The question rides in the link (router part `input`); with Answers off the Chats tab, and this with it, is gone.
   // Truth (opus-control 3.3): the prototype has no model. It answers only on a page whose words DuntonData holds (keyed
   // by the tab's site), and says so; on any other page it says plainly that the real browser answers here. While it
   // answers there is a Stop; after it answers there is a reply box.
@@ -198,26 +198,26 @@
   function askedState(ctx, a) {
     if (a.phase === 'answering') return `<p class="tk-p" role="status">Claude is answering from this page’s text.</p><p class="tk-keep"><button type="button" class="dk-btn" data-act="ask-stop">Stop</button></p>`;
     if (a.phase === 'stopped') return `<p class="tk-p" role="status">You stopped it. No answer was kept.</p><p class="tk-keep"><button type="button" class="dk-btn" data-act="ask-again">Ask again</button></p>`;
-    if (!a.answer) return `<p class="tk-p" role="status">This prototype can’t answer about this page, so nothing was sent. In the real browser, Claude answers here from the page’s text and keeps it as a Thread in ${C(pn(ctx))}.</p>`;
+    if (!a.answer) return `<p class="tk-p" role="status">This prototype can’t answer about this page, so nothing was sent. In the real browser, Claude answers here from the page’s text and keeps it as a Chat in ${C(pn(ctx))}.</p>`;
     const replies = a.replies.map(r => `<p class="tk-g">You</p><p class="tk-p">${esc(r)}</p><p class="tk-p tk-muted">This prototype answers only the first question. In the real browser, Claude answers here.</p>`).join('');
     return `<p class="tk-g">Claude</p><p class="tk-p">${C(a.answer)}</p>
-      <p class="tk-p tk-muted">A sample answer: this prototype shows what this page says. Kept as a Thread in ${C(pn(ctx))}.</p>${replies}${replyBox()}`;
+      <p class="tk-p tk-muted">A sample answer: this prototype shows what this page says. Kept as a Chat in ${C(pn(ctx))}.</p>${replies}${replyBox()}`;
   }
   const askedBlock = (ctx, a) => `<section class="tk-asked" aria-labelledby="tk-asked-h" data-ai-feature="threads"><p class="tk-g">You asked about ${C(a.page)}</p>
       <h2 class="tk-ah" id="tk-asked-h" tabindex="-1">${C(a.question)}</h2><div class="tk-asked-now">${askedState(ctx, a)}</div></section>`;
   function threadsBody(ctx, m) {
     const all = threads(ctx, m);
-    if (m.asked && m.mode === 'list' && !m.query) return `${askedBlock(ctx, m.asked)}<h3 class="tk-g">Recent</h3>${list(all.filter(i => i.t.state !== 'sign-in').slice(0, 3), m, 'Threads')}${more(`All ${all.length} Threads`, 'all')}`;
+    if (m.asked && m.mode === 'list' && !m.query) return `${askedBlock(ctx, m.asked)}<h3 class="tk-g">Recent</h3>${list(all.filter(i => i.t.state !== 'sign-in').slice(0, 3), m, 'Chats')}${more(`All ${all.length} Chats`, 'all')}`;
     if (m.mode === 'waiting') return `${backBtn()}<h2 class="tk-ah" tabindex="-1">Waiting for you</h2>${list(signInRows(all.filter(i => i.t.state === 'sign-in')), m, 'Waiting for you')}`;
     const q = m.query.trim().toLowerCase();
     const wait = all.filter(i => i.t.state === 'sign-in'), rest = all.filter(i => i.t.state !== 'sign-in');
     const grouped = !q && m.mode !== 'all' && wait.length; // "Waiting for you · N" heads exactly its N rows; the rest are Recent
     const shown = q ? all.filter(i => i.title.toLowerCase().includes(q)) : m.mode === 'all' ? all : all.slice(0, 5);
     const conn = ctx.ai.on('provider') && m.mode !== 'all' && !q ? `<h3 class="tk-g">Connected</h3>${list([bindingItem(m)], m, 'Connected')}` : '';
-    return `${search(`Search ${D().threadsMany.length + (m.added ? 3 : 0)} Threads`, m)}
-      ${m.mode === 'all' ? `${backBtn()}<h2 class="tk-ah" tabindex="-1">All ${all.length} Threads</h2>` : ''}
-      <div class="tk-results">${grouped ? glist([['Waiting for you', signInRows(wait)], ['Recent', rest.slice(0, Math.max(3, 5 - signInRows(wait).length))]], m, 'Threads') : shown.length ? list(shown, m, 'Threads') : `<p class="tk-p">No Thread matches “${esc(m.query)}”.</p>`}</div>
-      ${!q && m.mode !== 'all' ? more(`All ${all.length} Threads`, 'all') : ''}${conn}`;
+    return `${search(`Search ${D().threadsMany.length + (m.added ? 3 : 0)} Chats`, m)}
+      ${m.mode === 'all' ? `${backBtn()}<h2 class="tk-ah" tabindex="-1">All ${all.length} Chats</h2>` : ''}
+      <div class="tk-results">${grouped ? glist([['Waiting for you', signInRows(wait)], ['Recent', rest.slice(0, Math.max(3, 5 - signInRows(wait).length))]], m, 'Chats') : shown.length ? list(shown, m, 'Chats') : `<p class="tk-p">No Chat matches “${esc(m.query)}”.</p>`}</div>
+      ${!q && m.mode !== 'all' ? more(`All ${all.length} Chats`, 'all') : ''}${conn}`;
   }
   const search = (ph, m) => `<div class="tk-search"><input type="search" class="tk-q" placeholder="${esc(ph)}" aria-label="${esc(ph)}" value="${esc(m.query)}" aria-description="Searches on this Mac only"></div>`;
   const backBtn = () => `<button type="button" class="dk-btn dk-quiet tk-back" data-act="back">${icon('back', 14)} Back</button>`;
@@ -285,7 +285,7 @@
     const b = binding();
     const n = b.conversations.filter(c => m.conv.has(c.id)).length;
     if (m.sheet === 'start') return sheet({ id: 'start', title: 'Connect a ChatGPT or Claude Project',
-      body: `<p class="tk-p">Their Project stays on chatgpt.com. Connecting adds the conversations you choose to a Dunton Project as Threads. Nothing is copied until you choose.</p>
+      body: `<p class="tk-p">Their Project stays on chatgpt.com. Connecting adds the conversations you choose to a Dunton Project as Chats. Nothing is copied until you choose.</p>
         <fieldset class="tk-radios"><legend class="tk-g">How?</legend>${[['link', 'Paste its link'], ['account', 'Choose from ChatGPT'], ['file', 'Use an export file']].map(([v, l]) =>
           `<label><input type="radio" name="tk-how" value="${v}"${m.how === v ? ' checked' : ''}> ${l}${v === 'account' ? ' <span class="tk-muted">· uses the ChatGPT sign-in in ' + esc(short(ctx)) + '</span>' : ''}</label>`).join('')}</fieldset>
         ${m.how === 'link' ? '<p class="tk-search"><input type="url" class="tk-q" aria-label="Link to the ChatGPT Project" placeholder="https://chatgpt.com/g/…"></p>' : ''}`,
@@ -310,11 +310,11 @@
         facts: [['Conversations', `${n} chosen · <button type="button" class="dk-link" data-act="to-choose">Change</button><br>${b.conversations.filter(c => m.conv.has(c.id)).map(c => C(c.title)).join(' · ')}`],
           ['Instructions', pick('instructions', m.items.instructions)], [`Files (${b.files.length})`, pick('files', m.items.files)], ['How it updates', 'Only when you press Refresh. One way: ChatGPT to Dunton.']],
         effect: `Dunton reads these ${n} conversations from your ChatGPT connection once, now. Nothing opens, nothing changes on ChatGPT, and the other ${b.conversations.length - n} aren’t read.`,
-        buttons: [{ label: `Connect and add ${n} Threads`, act: 'connect' }, { label: 'Cancel', act: 'cancel-bind', primary: false }] });
+        buttons: [{ label: `Connect and add ${n} Chats`, act: 'connect' }, { label: 'Cancel', act: 'cancel-bind', primary: false }] });
     }
     if (m.sheet === 'existing') return sheet({ id: 'existing', title: `ChatGPT Project: ${b.name}`, titleHTML: `ChatGPT Project: ${C(b.name)}`,
       body: `<p class="tk-p">This ChatGPT Project is already connected to ${C(pn(ctx))}.</p>`, facts: [],
-      effect: 'A separate copy makes a second set of Threads. The first stays as it is.', buttons: [{ label: 'Show it', act: 'show-binding' }, { label: 'Connect a separate copy…', act: 'to-choose', primary: false }] });
+      effect: 'A separate copy makes a second set of Chats. The first stays as it is.', buttons: [{ label: 'Show it', act: 'show-binding' }, { label: 'Connect a separate copy…', act: 'to-choose', primary: false }] });
     if (m.sheet === 'refresh') {
       const rows = [['New: Selfie retry wording', 'r1'], ['New: Vendor call notes', 'r2'], ['Use the new name “EU data residency options”', 'r3']];
       return sheet({ id: 'refresh', title: 'Since 28 Oct 15:20 on ChatGPT',
@@ -371,7 +371,7 @@
     if (m.draft && key === 'k-4') {
       const thr = ctx.ai.on('threads');
       return { id: 'draft', title: it.title, kind: `A question in ${C(pn(ctx))}, with a change from the command box.`,
-        facts: [['From', C(it.k.meta)], ['Change', thr ? `Mark as answered, linked to the Thread ${C('Data residency questions for Halden compliance')}` : 'Mark as answered']],
+        facts: [['From', C(it.k.meta)], ['Change', thr ? `Mark as answered, linked to the Chat ${C('Data residency questions for Halden compliance')}` : 'Mark as answered']],
         effect: 'Marks it answered. The question stays readable in its history.', buttons: [{ label: 'Save change', act: 'save-change' }, { label: 'Cancel', act: 'back', primary: false }] };
     }
     return kAbout(ctx, it.k, m);
@@ -407,7 +407,7 @@
       return tabOf() === 'threads' ? threadsBody(ctx, m) : knowledgeBody(ctx, m);
     }
     function draw(focus) {
-      // Turned off here: the panel keeps showing Knowledge (never a blank panel); Undo in the toast brings Threads back.
+      // Turned off here: the panel keeps showing Knowledge (never a blank panel); Undo in the toast brings Chats back.
       if (gone() && !['list', 'waiting', 'reviewed', 'all'].includes(m.mode)) Object.assign(m, { mode: 'list', about: null });
       const feat = spec.feature && !gone() ? ` data-ai-feature="${spec.feature}"` : '';
       ctx.root.innerHTML = `<div class="tk"${feat}>${header(ctx, tabOf())}<div class="tk-body">${body()}</div>${bar(ctx, m)}</div>`;
@@ -434,7 +434,7 @@
       return id;
     };
     const say = (text, undo) => ctx.toast(text, undo ? { undo: () => { undo(); draw(); } } : {});
-    const setThreads = scope => ctx.settings.set('ai.feature.threads', false, { scope, toast: scope === 'project' ? 'Threads are off in this Project' : `Threads are off in ${short(ctx)}` });
+    const setThreads = scope => ctx.settings.set('ai.feature.threads', false, { scope, toast: scope === 'project' ? 'Chats are off in this Project' : `Chats are off in ${short(ctx)}` });
     // The page answer arrives a moment after the question, in place: only its own block is redrawn, so focus stays put
     // unless it was on the Stop button that goes away (then it moves to the reply box).
     let askTimer = 0;
@@ -458,7 +458,7 @@
       scope: b => ctx.openMenu(() => [{ heading: 'Search in' }, ...[['project', 'This Project', pn(ctx)], ['team', 'Design team', 'shared with you by Tessellate'], ['org', 'Tessellate', 'everyone at the company'], ['all', 'All available', '']]
         .map(([v, l, note]) => ({ label: l, note: v === 'team' && m.accessLost ? `no access since ${dom().accessLostAt}` : note, role: 'menuitemradio', checked: m.scope === v, v }))], { at: b, label: 'Search in', onPick: it => { m.scope = it.v; draw(); } }),
       menu: b => ctx.openMenu(tabOf() === 'threads' ? [...threadsOff(ctx), ...(ctx.ai.on('provider') ? ['separator', { label: 'Connect a ChatGPT or Claude Project…', act: 'start-bind' }] : [])]
-        : [{ label: 'Choose items', act: 'choose' }, { label: 'Open as files on this Mac', act: 'vault' }, { label: 'Show what you reviewed', act: 'reviewed' }], { at: b, label: tabOf() === 'threads' ? 'More for Threads' : 'More for Knowledge', onPick: pickMenu }),
+        : [{ label: 'Choose items', act: 'choose' }, { label: 'Open as files on this Mac', act: 'vault' }, { label: 'Show what you reviewed', act: 'reviewed' }], { at: b, label: tabOf() === 'threads' ? 'More for Chats' : 'More for Knowledge', onPick: pickMenu }),
       'about-more': b => { const a = aboutFor(ctx, m, m.about); ctx.openMenu(a?.more ?? [], { at: b, label: 'More', onPick: pickMenu }); },
       'bar-more': b => ctx.openMenu([...(ctx.ai.on('threads') ? [{ label: 'Ask Claude', act: 'ask' }] : []), { label: 'Export…', act: 'export' }, ...(m.noDomains ? [] : [{ label: 'Share with Design team…', act: 'release' }])], { at: b, label: 'More', onPick: pickMenu }),
       clear: () => { m.chosen.clear(); m.choosing = false; draw(); },
@@ -470,7 +470,7 @@
       'open-thread': b => { const it = findItem(ctx, m, b.dataset.p); if (it?.t) openThread(it.t); },
       'open-ref': b => { const it = findItem(ctx, m, b.dataset.p); if (it?.t) openThread(it.t, { reference: true }); },
       'sign-in': b => { const it = findItem(ctx, m, b.dataset.p); if (it?.t) openThread(it.t, { reference: true }); },
-      retry: () => say('Still not answering. Your Thread is kept here.'),
+      retry: () => say('Still not answering. Your Chat is kept here.'),
       archive: b => { say('Archived. It stays under Archived.', () => {}); },
       'other-window': () => ctx.announce('That window is in front now'),
       'copy-text': () => say('Unsent text copied'), copy: () => say('Link copied'), 'other-space': () => say('Opens a new page in another space. Scroll and unsent text stay in this one.'),
@@ -494,12 +494,12 @@
       'to-dest': () => { m.sheet = 'dest'; draw('h2'); }, 'to-choose': () => { m.mode = 'sheet'; m.sheet = 'choose'; draw('h2'); }, 'to-preview': () => { m.sheet = 'preview'; draw('h2'); },
       'show-all': () => { m.showAll = true; draw(); }, 'cancel-bind': () => { m.mode = 'list'; draw(); },
       connect: () => { const n = m.conv.size; Object.assign(m, { mode: 'list', added: true }); draw(binding().conversations.find(c => m.conv.has(c.id))?.id);
-        say(`Added ${n} Threads. None opened`, () => { m.added = false; }); ctx.announce(`Added ${n} Threads. None opened.`); },
+        say(`Added ${n} Chats. None opened`, () => { m.added = false; }); ctx.announce(`Added ${n} Chats. None opened.`); },
       'scope-item': b => ctx.openMenu(['Link only', 'Copy here as a page', 'Suggest changes to this Project’s guide'].map(l => ({ label: l, role: 'menuitemradio', checked: m.items[b.dataset.p] === l })),
         { at: b, label: b.dataset.p === 'files' ? 'Files' : 'Instructions', onPick: it => { m.items[b.dataset.p] = it.label; draw(); } }),
       'show-binding': () => openAbout('binding'), refresh: () => { m.mode = 'sheet'; m.sheet = 'refresh'; draw('h2'); },
       'add-checked': () => { const n = m.refresh.size; m.mode = 'list'; draw(); say(n ? `Added ${n} change${n > 1 ? 's' : ''}` : 'Nothing added', n ? () => {} : null); },
-      reconnect: () => ctx.openSettings({ search: 'ChatGPT' }), 'archive-binding': () => say('Connection archived. Your Threads stay.', () => {}), 'open-binding': () => say('Opened on chatgpt.com'),
+      reconnect: () => ctx.openSettings({ search: 'ChatGPT' }), 'archive-binding': () => say('Connection archived. Your Chats stay.', () => {}), 'open-binding': () => say('Opened on chatgpt.com'),
     };
     function pickMenu(it) {
       if (it.act === 'off-project') return setThreads('project');
@@ -507,7 +507,7 @@
       if (it.act === 'start-bind') return ctx.go('19-provider-binding', { state: 'no-binding' });
       if (it.act === 'choose') { m.choosing = true; return draw(); }
       if (it.act === 'vault') return say('Opened this Project’s notes as files in a folder. Edits you make there come back here for you to review first.');
-      if (it.act === 'ask') return say('Started a Thread with Claude and sent the chosen items. Nothing else from the Project was sent.', () => {});
+      if (it.act === 'ask') return say('Started a Chat with Claude and sent the chosen items. Nothing else from the Project was sent.', () => {});
       if (it.act === 'release') { m.mode = 'release'; return draw('h2'); }
       if (it.act === 'unlink') return say(`Unlinked. ${pn(ctx)} and everything you added stay.`, () => {});
       if (ACT[it.act]) return ACT[it.act](ctx.root);
@@ -522,7 +522,7 @@
         const key = open.dataset.open;
         if (m.choosing) { if (m.chosen.has(key)) m.chosen.delete(key); else m.chosen.add(key); draw(key); return; }
         if (key.startsWith('signin-')) { const p = PROV[key.slice(7)]; ctx.shell.tabs.open({ title: `Sign in · ${p.name}`, url: `${p.host}/login`, site: key.slice(7) });
-          return say(`Opened ${p.host} to sign in. Your Threads wait here.`); }
+          return say(`Opened ${p.host} to sign in. Your Chats wait here.`); }
         const it = findItem(ctx, m, key);
         if (it?.type === 'thread') return it.t.state === 'reference' ? openThread(it.t, { reference: true }) : it.t.state === 'sign-in' || it.t.state === 'gone' ? openAbout(key) : openThread(it.t);
         return openAbout(key);
@@ -581,7 +581,7 @@
         setupTabs(s);
         draw(m.mode === 'list' && !m.asked ? null : 'h2');
         if (m.asked?.phase === 'answering') answerSoon();
-        if (s === 'bound-imported' && !gone()) ctx.announce('Added 3 Threads. None opened.');
+        if (s === 'bound-imported' && !gone()) ctx.announce('Added 3 Chats. None opened.');
       },
       update() { draw(); },
       onKey(c) {
@@ -592,7 +592,7 @@
     };
   }
 
-  // ── 06 page and overlay states: the same About sheet, centred; or the Thread's own page ──
+  // ── 06 page and overlay states: the same About sheet, centred; or the Chat's own page ──
   function mountThreadPage(ctx) {
     DATA = ctx.data;
     const kyc = () => ctx.shell.tabs.list().find(x => x.title === "KYC vendor comparison")?.id; // the quiet state never opens a second tab (rest rule)
@@ -603,8 +603,8 @@
         titleHTML: esc(signIn ? `${p.name} asks you to sign in` : `This conversation is gone from ${p.host}`),
         body: `<p class="tk-p">${signIn ? `${esc(p.host)} didn’t open “${C(t.title)}” because you are signed out there. Dunton doesn’t look at your accounts.` : `Dunton kept “${C(t.title)}”: its title, address and dates. The messages were never copied here.`}</p>`,
         facts: [['From', `${esc(p.host)} · ${esc(short(ctx))} Profile`], ['Belongs to', C(pn(ctx))], ['Now', signIn ? 'Kept here. Nothing is lost.' : `Gone from ${esc(p.host)} since 27 Oct`]],
-        effect: signIn ? '' : 'Archiving hides it from Threads. It stays under Archived.',
-        buttons: signIn ? [{ label: `Sign in on ${p.host}`, act: 'sign-in' }, { label: 'Try again', act: 'retry', primary: false }] : [{ label: 'Archive this Thread', act: 'archive' }] }, { page: true });
+        effect: signIn ? '' : 'Archiving hides it from Chats. It stays under Archived.',
+        buttons: signIn ? [{ label: `Sign in on ${p.host}`, act: 'sign-in' }, { label: 'Try again', act: 'retry', primary: false }] : [{ label: 'Archive this Chat', act: 'archive' }] }, { page: true });
     };
     const threadTab = s => {
       const t = D().threadsMany.find(x => x.id === ({ 'provider-unavailable-sign-in-needed': 'tm-8', 'externally-missing-or-deleted': 'tm-13' }[s] ?? 'tm-1')), p = PROV[t.provider];
@@ -612,7 +612,7 @@
     };
     function draw() {
       const s = ctx.state;
-      if (s === 'open-active' || !ctx.ai.on('threads')) { // with Threads off the tab is a plain web page, never a blank one
+      if (s === 'open-active' || !ctx.ai.on('threads')) { // with Chats off the tab is a plain web page, never a blank one
         ctx.root.innerHTML = '<div class="tk-pagefill"></div>';
         const at = s === 'open-active' ? kyc() : ctx.shell.tabs.activeId();
         ctx.root.firstChild.append(ctx.contentRegion("web-page", at ? { tabId: at } : { site: "claude", title: "KYC vendor comparison", url: "claude.ai/chat/7f3e…" }));
@@ -622,7 +622,7 @@
     }
     ctx.root.addEventListener('click', e => {
       const a = e.target.closest('[data-act]'); if (!a) return;
-      const msg = { 'sign-in': 'Opened claude.ai to sign in. Come back here when you are done.', retry: 'Still signed out on claude.ai. Your Thread is kept here.', archive: 'Archived. It stays under Archived.' }[a.dataset.act];
+      const msg = { 'sign-in': 'Opened claude.ai to sign in. Come back here when you are done.', retry: 'Still signed out on claude.ai. Your Chat is kept here.', archive: 'Archived. It stays under Archived.' }[a.dataset.act];
       ctx.toast(msg, a.dataset.act === 'archive' ? { undo: () => {} } : {});
     }, { signal: ctx.signal });
     return {
@@ -642,12 +642,12 @@
     const open = () => { const id = ctx.shell.tabs.list().find(x => x.title === t.title)?.id ?? ctx.shell.tabs.open({ title: t.title, url: `claude.ai/chat/${t.id}`, site: 'claude', kind: 'thread' });
       ctx.shell.tabs.select(id); ctx.announce(`${t.title} is open in a tab`); ctx.close(); };
     function draw() {
-      if (!ctx.ai.on('threads')) { queueMicrotask(() => ctx.close()); return; } // the answer was a Thread: with Threads off it closes
+      if (!ctx.ai.on('threads')) { queueMicrotask(() => ctx.close()); return; } // the answer was a Chat: with Chats off it closes
       ctx.root.innerHTML = `<section class="tk-cmd" role="region" aria-label="Answer from Claude" data-ai-feature="threads">
         <h2 class="tk-ah" tabindex="-1">Which vendors keep data in the EU?</h2>
         <p class="tk-p">Claude: Onfido and Persona both list EU data residency on their pricing pages. The details depend on the plan.</p>
-        <p class="tk-effect">Saved as a Thread in ${C(pn(ctx))}: ${C(t.title)}.</p>
-        ${buttons({ primary: { label: 'Open the Thread', act: 'open' }, secondary: { label: 'Close', act: 'close' } })}</section>`;
+        <p class="tk-effect">Saved as a Chat in ${C(pn(ctx))}: ${C(t.title)}.</p>
+        ${buttons({ primary: { label: 'Open the Chat', act: 'open' }, secondary: { label: 'Close', act: 'close' } })}</section>`;
       place();
     }
     ctx.root.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (a?.dataset.act === 'open') open(); if (a?.dataset.act === 'close') ctx.close(); }, { signal: ctx.signal });
@@ -664,14 +664,14 @@
   const ans = { needsAI: 'answers' }, acts = { needsAI: 'acts' };
   Dunton.view({
     id: '06-threads', variant: 'd', name: 'Quiet rows, one About', familiar: 'chrome',
-    states: [S('thread-in-the-project-rail', 'Thread in the Project rail · 40 Threads', ans), S('command-originated-thread', 'Command-originated Thread', ans), S('open-active', 'Open / active', ans),
+    states: [S('thread-in-the-project-rail', 'Chat in the Project rail · 40 Chats', ans), S('command-originated-thread', 'Command-originated Chat', ans), S('open-active', 'Open / active', ans),
       S('already-open', 'Already open', ans), S('streaming-or-attention', 'Streaming or attention', ans), S('reference-only', 'Reference-only', ans),
       S('provider-unavailable-sign-in-needed', 'Provider unavailable / sign-in needed', ans), S('externally-missing-or-deleted', 'Externally missing or deleted', ans), S('restored', 'Restored · unsent text kept', ans)],
     quietState: 'open-active', taskState: 'thread-in-the-project-rail',
     slot: { default: 'side-panel', 'command-originated-thread': 'overlay', 'open-active': 'page', 'provider-unavailable-sign-in-needed': 'page', 'externally-missing-or-deleted': 'page' },
     settings: ['ai.feature.threads'], keys: ['Escape', 'Enter'],
     mount(ctx) {
-      // One view, three surfaces: the panel, the Thread's page and the command answer. Pick the mount from the slot.
+      // One view, three surfaces: the panel, the Chat's page and the command answer. Pick the mount from the slot.
       let inner = null, kind = null;
       const kindOf = s => (s === 'command-originated-thread' ? 'cmd' : ['open-active', 'provider-unavailable-sign-in-needed', 'externally-missing-or-deleted'].includes(s) ? 'page' : 'panel');
       const ensure = s => { const k = kindOf(s); if (k !== kind) { inner?.unmount?.(); ctx.root.innerHTML = ''; kind = k; inner = (k === 'cmd' ? mountCommand : k === 'page' ? mountThreadPage : mountPanel)(ctx); } };
@@ -708,20 +708,20 @@
 
   // ── Frame hooks (API § 7b): entries beside Home in the side list, the Project menu, and Keep on the page menu ──
   Dunton.frameHook({ view: '16-knowledge', variant: 'd', hook: 'menu', menu: 'project', items: info => (info.project ? [{ label: 'Knowledge', act: 'tk-knowledge' }] : []), onPick: (it, info) => info.go('16-knowledge', { state: 'browse-and-search' }) });
-  Dunton.frameHook({ view: '06-threads', variant: 'd', hook: 'menu', menu: 'project', items: info => (info.project && info.ai.on('threads') ? [{ label: 'Threads', act: 'tk-threads' }] : []), onPick: (it, info) => info.go('06-threads', { state: 'thread-in-the-project-rail' }) });
+  Dunton.frameHook({ view: '06-threads', variant: 'd', hook: 'menu', menu: 'project', items: info => (info.project && info.ai.on('threads') ? [{ label: 'Chats', act: 'tk-threads' }] : []), onPick: (it, info) => info.go('06-threads', { state: 'thread-in-the-project-rail' }) });
   Dunton.frameHook({ view: '16-knowledge', variant: 'd', hook: 'menu', menu: 'page',
     items: info => { const p = info.project && info.data.projects.find(x => x.id === info.project); return p ? [{ label: `Keep in ${p.name}`, act: 'tk-keep' }] : []; },
     onPick: (it, info) => info.go('16-knowledge', { state: 'keep-source-selection-note' }) });
-  // Opened by name from ⌘K (OA1): "Knowledge" and "Threads" (gone while Threads is off).
+  // Opened by name from ⌘K (OA1): "Knowledge" and "Chats" (gone while Chats is off).
   Dunton.command({ id: 'opus-tk-knowledge', project: true, label: 'Knowledge', need: ['Project Knowledge', 'what I kept', 'kept pages', 'notes and decisions', 'find a decision'], run: ctx => ctx.go('16-knowledge', { state: 'browse-and-search' }) });
-  Dunton.command({ id: 'opus-tk-threads', project: true, label: 'Threads', aiFeature: 'threads', need: ['my Threads', 'conversations with Claude', 'chats in this Project'], run: ctx => ctx.go('06-threads', { state: 'thread-in-the-project-rail' }) });
+  Dunton.command({ id: 'opus-tk-threads', project: true, label: 'Chats', aiFeature: 'threads', need: ['my Chats', 'conversations with Claude', 'chats in this Project'], run: ctx => ctx.go('06-threads', { state: 'thread-in-the-project-rail' }) });
   Dunton.command({ id: 'opus-tk-keep', project: true, label: 'Keep in Project', need: ['keep this page', 'save to the Project', 'keep in Project'], run: ctx => ctx.go('16-knowledge', { state: 'keep-source-selection-note' }) });
 })();
-// The Thread tab's own right-click menu: turn Threads off for this Project where the person is looking (NOTES § 3, tab-menu-off).
+// The Chat tab's own right-click menu: turn Chats off for this Project where the person is looking (NOTES § 3, tab-menu-off).
 Dunton.frameHook({ view: '06-threads', variant: 'd', hook: 'menu', menu: 'tab',
   items: info => {
     const isThread = info.tab && (info.data.threadsMany ?? []).some(t => t.title === info.tab.title);
     return isThread && info.project && info.ai.on('threads')
-      ? [{ heading: `Threads: ${info.settings.explain('ai.feature.threads').text}` }, { label: 'Turn off Threads in this Project', act: 'tk-threads-off', setting: 'ai.feature.threads' }] : [];
+      ? [{ heading: `Chats: ${info.settings.explain('ai.feature.threads').text}` }, { label: 'Turn off Chats in this Project', act: 'tk-threads-off', setting: 'ai.feature.threads' }] : [];
   },
-  onPick: (it, info) => { if (it.act === 'tk-threads-off') info.settings.set('ai.feature.threads', false, { scope: 'project', toast: 'Threads are off in this Project' }); } });
+  onPick: (it, info) => { if (it.act === 'tk-threads-off') info.settings.set('ai.feature.threads', false, { scope: 'project', toast: 'Chats are off in this Project' }); } });

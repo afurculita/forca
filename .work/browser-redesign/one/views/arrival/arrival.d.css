@@ -104,6 +104,26 @@
 [data-view='08-shape'][data-variant='d'] .ar-prow .ar-f-n { grid-column: 1; }
 [data-view='08-shape'][data-variant='d'] .ar-prow > :is(.dk-seg, .dk-link) { grid-column: 2; grid-row: 1 / 3; }
 [data-view='08-shape'][data-variant='d'] .ar-sub { padding-left: 18px; }
+/* UX build 8 · "Set up this space…": a popover from the caption (the frame places it). Flat rows, no box in the box and
+   no lines: Knowledge is the big row by its type, the rest are quiet rows; Security folds. */
+[data-view='08-shape'][data-variant='d'] .ar-setup { box-sizing: border-box; max-height: calc(var(--page-h, 100%) - 24px); overflow: auto; padding: 16px 12px 12px; background: var(--popover); color: var(--popover-foreground, var(--foreground)); border: 1px solid var(--border); border-radius: var(--dn-r-card); box-shadow: var(--shadow-lg); font: 400 13px/1.4 var(--dn-font-ui); }
+[data-view='08-shape'][data-variant='d'] .ar-setup h2 { margin: 0 8px; font: 600 18px/1.2 var(--dn-font-display); letter-spacing: -0.01em; }
+[data-view='08-shape'][data-variant='d'] .ar-setup h2:focus { outline: none; }
+[data-view='08-shape'][data-variant='d'] .ar-setup .ar-meta { display: block; margin: 2px 8px 10px; color: var(--muted-foreground); }
+[data-view='08-shape'][data-variant='d'] :is(.ar-keep, .ar-add, .ar-secbtn) { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 6px 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 500 13px/1.3 var(--dn-font-ui); text-align: left; text-decoration: none; }
+[data-view='08-shape'][data-variant='d'] :is(.ar-keep, .ar-add, .ar-secbtn):hover, [data-view='08-shape'][data-variant='d'] :is(.ar-keep, .ar-add, .ar-secbtn):focus-visible { outline: none; background: var(--secondary); text-decoration: none; }
+[data-view='08-shape'][data-variant='d'] .ar-keep > span, [data-view='08-shape'][data-variant='d'] .ar-secbtn > span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+[data-view='08-shape'][data-variant='d'] .ar-keep small { font-size: 12.5px; font-weight: 400; color: var(--muted-foreground); }
+[data-view='08-shape'][data-variant='d'] .ar-keep > svg:first-child, [data-view='08-shape'][data-variant='d'] .ar-secbtn > svg:first-child { flex: none; color: var(--primary); }
+[data-view='08-shape'][data-variant='d'] .ar-hero { min-height: 52px; }
+[data-view='08-shape'][data-variant='d'] .ar-hero b { font: 600 15px/1.25 var(--dn-font-ui); }
+[data-view='08-shape'][data-variant='d'] .ar-add { color: var(--muted-foreground); margin-top: 2px; }
+[data-view='08-shape'][data-variant='d'] .ar-secbtn { margin-top: 8px; color: var(--muted-foreground); }
+[data-view='08-shape'][data-variant='d'] .ar-sec-rows { margin: 0; padding: 0 8px 0 34px; list-style: none; }
+[data-view='08-shape'][data-variant='d'] .ar-sec-rows li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: center; padding: 6px 0; }
+[data-view='08-shape'][data-variant='d'] .ar-sec-rows .ar-f-l { font-weight: 500; }
+[data-view='08-shape'][data-variant='d'] .ar-sec-rows .ar-f-n { grid-column: 1; }
+[data-view='08-shape'][data-variant='d'] .ar-sec-rows .dk-link { grid-column: 2; grid-row: 1 / 3; font-size: 13px; }
 [data-view='08-shape'][data-variant='d'] [role='radiogroup']:not(.dk-seg) { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 2px; }
 @container dn-slot (max-width: 640px) {
 }

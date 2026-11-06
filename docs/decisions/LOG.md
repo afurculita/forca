@@ -150,6 +150,21 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 
 ### 2026-11-04
 
+- **"Reading view" is the name on screen**, not "Reader mode" (corrects the
+  10-28 rename; "Reader mode" is now banned). Prototype build 8.
+- **"Chats" replaces Thread** for the saved questions and answers of a space
+  (the list is Chats, one item is a chat; the action stays "Ask this space").
+  Why: the word people already know (ChatGPT, Claude say Chats). Build 8.
+- **Sweep is renamed "Summarise what this space kept"**: same switch; off
+  removes the address-bar row. Build 8.
+- **"Outside agents" keeps its name.** The ban on "Agents" covers Dunton's own
+  objects only (no Agents part in a Project); outside programs that act are
+  what the world calls agents. Build 8.
+- **One Project page, on ⌘J** and from the Project button; Home links to it;
+  the workbench drawer goes. Build 8.
+- **Open:** whether Research or Build in a plain space makes it a Project, or
+  any space can keep Knowledge. Being explored (Opus, Fable, Astra:
+  `.work/browser-redesign/one/briefs/storm-kits/`).
 - **What a page can do is shown by "B+C"** (founder pick from three options
   built as real screens: [Dunton Page Actions](https://claude.ai/artifact/5i2CHzKYawqVeruRQmrcwD)).
   At rest, the Reading view chip keeps its words ("Reading view") until it is

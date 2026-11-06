@@ -4,7 +4,7 @@
 // (W2, the dialog slot: it traps focus) only when nothing can decide; a Glance route line (W3) for links from other apps;
 // a row in the site button's menu (W4, frame hook) any time; and Settings › Where links open (24) lists the same sentences.
 // Build departures from the notes: W2 sits in the dialog slot (the core measures a focus trap as a dialog), its four
-// actions became candidate buttons + Always + Cancel with ⌥ for a Glance, and low confidence asks "how" in a second step.
+// actions became candidate buttons + Always + Cancel, and low confidence asks "how" in a second step.
 (() => {
   const { esc, icon, mark, fav } = DuntonKit;
   const VIEWS = { plan: '20-routeplan', ask: '21-route-conflict', ext: '22-external-link', note: '23-route-announce', rules: '24-route-rules' };
@@ -244,19 +244,19 @@
       if (!cfg) { host.innerHTML = ''; return; }
       if (m.step2) {
         host.innerHTML = `<div class="rd-sheet"><h2 class="rd-h" tabindex="-1">Open it in ${who(m.step2, 18)} as</h2><p class="rd-url">${C(cfg.url)}</p>
-          ${always()}${DuntonKit.buttons({ extra: [{ label: 'Back', act: 'back' }], secondary: { label: 'A tab', act: 'tab' }, primary: { label: 'A Glance', act: 'glance' } })}</div>`;
+          ${always()}${DuntonKit.buttons({ extra: [{ label: 'Back', act: 'back' }], secondary: { label: 'In a tab', act: 'tab' }, primary: { label: 'In a Glance', act: 'glance' } })}</div>`;
         return;
       }
       const from = cfg.app ? `From ${C(cfg.app)}.` : cfg.from ? `From ${who(cfg.from, 14)}.` : '';
       host.innerHTML = `<div class="rd-sheet"><h2 class="rd-h" tabindex="-1">${esc(cfg.title ?? 'Where should this link open?')}</h2>
         <p class="rd-url">${C(cfg.url)}</p><p class="rd-line">${from} ${cfg.line ?? ''}</p>
-        <div class="rd-cands" data-choice-set>${cfg.cands.map(c => `<button type="button" class="rd-cand" data-pick="${c.space}"${c.disabled ? ' aria-disabled="true"' : cfg.low ? '' : ' title="⌥-click opens it as a Glance" aria-keyshortcuts="Alt+Enter"'}><span class="rd-cand-main">${who(c.space, 16)}${c.why ? `<span class="rd-why">${c.why}</span>` : ''}</span><span class="rd-open" aria-hidden="true">${c.disabled ? 'Locked' : '›'}</span></button>`).join('')}</div>
+        <div class="rd-cands" data-choice-set>${cfg.cands.map(c => `<button type="button" class="rd-cand" data-pick="${c.space}"${c.disabled ? ' aria-disabled="true"' : ''}><span class="rd-cand-main">${who(c.space, 16)}${c.why ? `<span class="rd-why">${c.why}</span>` : ''}</span><span class="rd-open" aria-hidden="true">${c.disabled ? 'Locked' : '›'}</span></button>`).join('')}</div>
         ${cfg.low ? '' : always()}${DuntonKit.buttons({ secondary: { label: 'Don’t open', act: 'cancel' } })}</div>`;
     }
     const focusables = () => [...host.querySelectorAll('button:not([aria-disabled="true"]), input, button[aria-disabled="true"]')];
     host.addEventListener('click', e => {
       const c = e.target.closest('[data-pick]');
-      if (c) { if (c.getAttribute('aria-disabled') === 'true') return ctx.announce('Not available until its Profile is back'); return choose(c.dataset.pick, e.altKey ? 'glance' : null); }
+      if (c) { if (c.getAttribute('aria-disabled') === 'true') return ctx.announce('Not available until its Profile is back'); return choose(c.dataset.pick, null); } // ⌥-click no longer opens a Glance (UX build 8): the how step offers it
       const b = e.target.closest('[data-act]'); if (!b) return;
       if (b.dataset.act === 'always') { m.always = b.checked; const f = b.closest('label') ? 'always' : null; draw(); if (f) later(() => host.querySelector('[data-act="always"]')?.focus()); return; }
       if (b.dataset.act === 'cancel') return onCancel();
@@ -282,7 +282,6 @@
     return {
       show(c, opts = {}) { cfg = c; m = { always: !!opts.always, step2: opts.step2 ?? null }; draw(); later(() => host.querySelector(m.step2 ? '[data-act="glance"]' : '.rd-h')?.focus()); },
       clear() { cfg = null; draw(); },
-      altEnter() { const c = document.activeElement?.closest?.('[data-pick]'); if (c && host.contains(c) && c.getAttribute('aria-disabled') !== 'true') { choose(c.dataset.pick, 'glance'); return true; } return false; },
     };
   }
 
@@ -322,12 +321,12 @@
       { id: 'hazard', label: 'Hazard refused (later, gated)' }, { id: 'guest', label: 'Advisory guest preview (later, gated)' },
       { id: 'session', label: 'Session selection (later, gated)' }, { id: 'suggested', label: 'Suggested', needsAI: 'answers' },
       { id: 'conflict', label: 'Conflict' }, { id: 'deferred', label: 'Deferred to Glance/Scratch' },
-      { id: 'run', label: 'Run target', needsAI: 'acts' }, { id: 'thread', label: 'Provider Thread continuation', needsAI: 'answers' },
+      { id: 'run', label: 'Run target', needsAI: 'acts' }, { id: 'thread', label: 'Provider chat continuation', needsAI: 'answers' },
       { id: 'busy', label: 'Difficult · rule-selected in a full window', tabSet: 'month3' },
     ],
     quietState: 'inherited', taskState: 'rule',
     slot: { default: 'overlay', conflict: 'dialog' },
-    keys: ['Escape', 'Alt+Enter'],
+    keys: ['Escape'],
     mount(ctx) {
       hold(ctx);
       let route = null;
@@ -367,12 +366,11 @@
           if (s === 'thread') {
             if (!ctx.ai.on('provider') || !ctx.ai.on('threads')) return;
             ctx.shell.spaces.activate('studio-halden'); const t = selectTab(ctx, x => /claude\.ai/.test(x.url)); if (!t) return;
-            noted = t.id; ctx.shell.tabs.note(t.id, { icon: 'thread', text: 'This Thread can only be read here.', actions: [{ label: 'Open on claude.ai in KYC flow', run: () => ctx.announce('Opened on claude.ai in KYC flow') }] });
+            noted = t.id; ctx.shell.tabs.note(t.id, { icon: 'thread', text: 'This chat can only be read here.', actions: [{ label: 'Open on claude.ai in KYC flow', run: () => ctx.announce('Opened on claude.ai in KYC flow') }] });
           }
         },
         update() { N.place(); G.place(); },
         onKey(c) {
-          if (c === 'Alt+Enter') return cur === 'conflict' ? S.altEnter() : false;
           if (c !== 'Escape') return false;
           if (cur === 'conflict') { ctx.go(VIEWS.plan, { state: 'inherited', variant: 'd' }); return true; }
           if (N.has(document.activeElement)) { N.fold(); ctx.shell.anchor('active-tab')?.focus(); return true; }
@@ -394,7 +392,7 @@
     ],
     quietState: 'explicit', taskState: 'cross-profile',
     slot: { default: 'dialog', once: 'overlay', cancelled: 'overlay' },
-    keys: ['Escape', 'Alt+Enter'],
+    keys: ['Escape'],
     mount(ctx) {
       hold(ctx);
       let cur = null;
@@ -410,7 +408,6 @@
           S.show(ASKS[s]);
         },
         onKey(c) {
-          if (c === 'Alt+Enter') return S.altEnter();
           if (c === 'Escape' && cur !== 'once' && cur !== 'cancelled') { ctx.go(VIEWS.ask, { state: 'cancelled', variant: 'd' }); return true; }
           return false;
         },
@@ -431,7 +428,7 @@
     quietState: 'default', taskState: 'cue',
     slot: { default: 'overlay', conflict: 'dialog' },
     settings: ['links.external', 'links.externalSpace'],
-    keys: ['Escape', 'Alt+Enter'],
+    keys: ['Escape'],
     mount(ctx) {
       hold(ctx);
       let cur = null;
@@ -451,7 +448,6 @@
         },
         update() { G.place(); },
         onKey(c) {
-          if (c === 'Alt+Enter') return cur === 'conflict' ? S.altEnter() : false;
           if (c === 'Escape' && cur === 'conflict') { ctx.go(VIEWS.ext, { state: 'default', variant: 'd' }); return true; }
           return false;
         },

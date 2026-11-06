@@ -618,7 +618,7 @@
   }
   Dunton.view({
     id: '70-lens', variant: V, name: 'Scope line', familiar: 'safari', states: S70, quietState: 'reading', taskState: 'reading', tab: 'current',
-    slot: { default: 'page', unavailable: 'overlay', capture: 'dialog' }, settings: ['reading.appearance'], summonKeys: ['Control+Meta+R'], summonState: 'reading', keys: ['Escape', 'Control+Meta+R'],
+    slot: { default: 'page', unavailable: 'overlay', capture: 'dialog' }, settings: ['reading.appearance'], notOffered: { 'reading.offer': 'not the picked Reading view (70-lens.g offers it)' }, summonKeys: ['Control+Meta+R'], summonState: 'reading', keys: ['Escape', 'Control+Meta+R'],
     mount(ctx) {
       const m = {};
       const draw = () => render70(ctx, m);

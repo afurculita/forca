@@ -398,7 +398,8 @@
       ? `<h2 class="opd-h2">The Run suggests 1 change to what the Project knows</h2>${rowList([li(`${C(prop.title)}<br>${meta(`<span data-heft="content">${esc(prop.meta)}</span>`)}`)])}
          <p class="opd-acts">${btn('Accept', 'accept')}${btn('Edit', 'noop')}${btn('Reject', 'noop')}${btn('Decide later', 'noop')}</p>`
       : `<p class="opd-acts">${meta(`${icon('check', 14)} <span data-heft="content">Every finding has a source</span>`)}</p>
-         <p class="opd-acts" data-confirm>${btn('Save to Project…', 'save', { kind: 'primary' })} <span>1 change to save</span></p>`;
+         <p class="opd-acts" data-confirm>${btn('Save to Project…', 'save', { kind: 'primary' })} <span>1 change to save</span></p>
+         <p class="opd-acts opd-offer">${meta('This comparison could stay up to date.')}${btn('Save as a Skill', 'save-skill')}${btn('Make a tracker', 'make-tracker')}</p>`; // UX build 8: Make starts on the Project page
     const cites = w.read?.length ? `<p class="opd-output">Sources: ${andList(w.read.map(C))}. ${meta('Only what you gave it and the tabs you allowed.')}</p>` : '';
     return { html: sheet(ctx, { title: esc(cap(runTask())), menu: runMenuBtn(), scope: `Finished · ${C(w.detail)} · ${visibility(ctx, w, false, true)}`, body: `${did}${region ? '<div class="opd-out-host"></div>' : `<p class="opd-output">${w.said}</p>`}${cites}${tail}` }), region };
   }
@@ -492,6 +493,8 @@
         if (a === 'run-options') return optionsMenu(b);
         if (a === 'start') return start();
         if (a === 'change') { m.editing = true; draw(); ctx.root.querySelector('.opd-field textarea')?.focus(); return; }
+        if (a === 'make-tracker') return ctx.go('03-home', { state: 'make' });
+        if (a === 'save-skill') return ctx.toast(`Saved as a Skill: “${cap(runTask())}”. It is under Skills on the Project page.`, { undo: () => {} });
         if (a === 'see-result') return ctx.go('17d-run-review', { state: 'result', input: runTask() });
         if (a === 'retry') return ctx.go('17d-run-review', { state: 'grant', input: runTask() });
         if (a === 'stop-run') { quiet(); m.stopped = true; m.asking = null; unlist(); ring(); draw(); focusHeading(ctx); return; }

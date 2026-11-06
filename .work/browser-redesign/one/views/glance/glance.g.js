@@ -473,7 +473,7 @@
   configs.forEach(([id, name, quietState, taskState, states, slot]) => Dunton.view({
     id, variant: 'g', name, quietState, taskState, slot, layouts: LAYOUTS, familiar: 'arc',
     states: states.map(([sid, label, tabSet]) => ({ id: sid, label, ...(tabSet ? { tabSet } : {}), ...(sid === 'active-action' ? { needsAI: 'acts' } : {}) })),
-    settings: id === '35-glance-overflow' ? ['glance.limit'] : [],
+    settings: id === '35-glance-overflow' ? ['glance.limit'] : [], ...(id === '31-inline-glance' ? { notOffered: { 'glance.hold': 'not the picked Glance (31-inline-glance.d offers it)' } } : {}),
     keys: ['Escape'], windowKeys: ['Meta+W', 'Control+W', 'Meta+L', 'Control+L', 'F6', 'Shift+F6'],
     mount,
   }));

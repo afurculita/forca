@@ -57,8 +57,8 @@
       fallback: { path: [...openSettings('AI in Dunton'), { click: 'role=switch[name="AI in Dunton"]' }] } },
     // 06 owns ai.feature.threads, not this master (REQUESTS R-notes-threads-knowledge-*).
     { id: 'ai.answers', owners: ['08-shape', '00-first-run'], label: 'Answers', values: ONOFF, scope: 'profile', scopes: ['browser', 'profile', 'project'], resolve: 'stricter', default: false, section: 'Answers and Runs', onInSettingsOnly: true, inPlaceForbidden: true,
-      note: 'A model replies when you ask: Threads, reading help, Sweep, provider conversations.',
-      need: ['turn off AI', 'turn AI off', 'turn off Threads', 'no chat here', 'turn on answers', 'Answers', 'Projects and AI'], palette: null,
+      note: 'A model replies when you ask: chats, reading help, summaries, provider conversations.',
+      need: ['turn off AI', 'turn AI off', 'turn off Chats', 'no chat here', 'turn on answers', 'Answers', 'Projects and AI'], palette: null,
       fallback: { path: [...openSettings('answers'), { click: 'role=switch[name="Answers"]' }] } },
     { id: 'ai.acts', owners: ['17d-run-review', '08-shape'], label: 'Agent Runs', values: ONOFF, scope: 'profile', scopes: ['browser', 'profile', 'project'], resolve: 'stricter', default: false, section: 'Answers and Runs', onInSettingsOnly: true, inPlaceForbidden: true,
       note: 'A model starts or continues work on its own: Runs, scheduled Runs, outside agents. Turning this off stops all three.',
@@ -154,10 +154,10 @@
   // AI feature switches (ADR-0034 §2): one per feature, inside a group. On only when the group, the feature and the
   // Project all allow it. They are listed in Settings › Shape only (off means gone everywhere else).
   const FEATURES = [
-    ['threads', 'answers', 'Threads', 'Conversations with a provider, kept with the Project'],
+    ['threads', 'answers', 'Chats', 'What you ask this space and its answers, kept with the Project'], // id kept: ledgers and paths name it (founder 2026-11-04: Chats replaces Thread)
     ['lens', 'answers', 'Reading help', 'Summaries and answers about the page you are reading'],
-    ['sweep', 'answers', 'Sweep', 'Suggests what to keep from the pages you opened'],
-    ['provider', 'answers', 'Provider conversations', 'Open your Claude or ChatGPT conversations as Threads'],
+    ['sweep', 'answers', 'Summarise what this space kept', 'A row in the address field that sums up what this space kept'], // id kept (founder 2026-11-04: same switch, new words)
+    ['provider', 'answers', 'Provider conversations', 'Open your Claude or ChatGPT conversations as chats'],
     ['runs', 'acts', 'Runs', 'Bounded work you start, with a grant and a receipt'],
     ['scheduled', 'acts', 'Scheduled Runs', 'Runs that start at a time you set'],
     ['outside', 'acts', 'Outside agents', 'Agents outside Dunton that ask to use it'],
@@ -183,9 +183,15 @@
       need: ['pop-up was blocked', 'allow pop-ups', 'pop-ups on this site'], palette: 'Allow pop-ups on this site', fallback: pick('pop-ups', 'Allow') },
     { id: 'ext.siteAccess', owners: ['05-extensions'], label: 'Extensions on this site', values: [{ value: 'click', label: 'When I click the extension' }, { value: 'always', label: 'Always on this site' }, { value: 'never', label: 'Never on this site' }], target: 'site', default: 'click', section: 'Sites',
       need: ['an extension can read this site', 'extensions on this site', 'stop an extension here'], palette: 'Extensions on this site', fallback: menuPick('extensions on this site', 'Extensions on this site', 'Never on this site') },
-    // The reading view is Reader mode (founder, 2026-10-28; kit/vocabulary.json terms).
-    { id: 'reading.appearance', owners: ['70-lens'], label: 'Reader mode colours', values: [{ value: 'page', label: 'Like the page' }, { value: 'light', label: 'Light' }, { value: 'sepia', label: 'Sepia' }, { value: 'dark', label: 'Dark' }], scope: 'profile', default: 'light', section: 'Browsing',
+    // The reading view is Reading view (founder, 2026-11-04; kit/vocabulary.json terms). Look stays per Profile (conflict 11).
+    { id: 'reading.appearance', owners: ['70-lens'], label: 'Reading view colours', values: [{ value: 'page', label: 'Like the page' }, { value: 'light', label: 'Light' }, { value: 'sepia', label: 'Sepia' }, { value: 'dark', label: 'Dark' }], scope: 'profile', default: 'light', section: 'Browsing',
       need: ['reading text is too bright', 'reading colours', 'dark background for reading'], palette: 'Reading colours', fallback: pick('reading colours', 'Sepia') },
+    // Helpers that offer themselves on the page (UX build 8): siteLevel rows keep a value per site too; site › space ›
+    // Profile, the most specific wins (dunton.js resolve). The Settings page sets the Profile or the space.
+    { id: 'reading.offer', owners: ['70-lens'], label: 'Reading view', values: [{ value: 'offer', label: 'Offer it' }, { value: 'always', label: 'Always' }, { value: 'never', label: 'Never' }], scope: 'profile', scopes: ['profile', 'space'], siteLevel: true, default: 'offer', section: 'Browsing',
+      need: ['stop offering Reading view', 'always open in Reading view', 'never offer Reading view', 'Reading view on this site', 'pages without ads and menus'], palette: 'Reading view: offer it, always or never', fallback: pick('Reading view', 'Never') },
+    { id: 'glance.hold', owners: ['31-inline-glance'], label: 'Hold a link to open it on top', values: ONOFF, scope: 'profile', scopes: ['profile'], siteLevel: true, default: true, section: 'Glance',
+      need: ['links open on top when I hold them', 'don’t open links this way', 'hold a link', 'force click opens a Glance', 'stop opening links on top'], palette: 'Hold a link to open it on top', fallback: flip('hold a link', 'Hold a link to open it on top') },
     { id: 'history.keep', owners: ['60-history'], label: 'Keep history for', values: [{ value: 'forever', label: 'Until I clear it' }, { value: '90d', label: '90 days' }, { value: '30d', label: '30 days' }, { value: '7d', label: '7 days' }], scope: 'profile', default: 'forever', section: 'Browsing',
       need: ['delete old history on its own', 'keep history for', 'how long history is kept'], palette: 'Keep history for', fallback: pick('keep history', '30 days') },
     { id: 'downloads.folder', owners: ['61-downloads'], label: 'Save downloads to', values: [{ value: 'downloads', label: 'Downloads' }, { value: 'project', label: 'The Project’s folder' }, { value: 'ask', label: 'Ask each time' }, { value: 'chosen', label: DuntonData.downloadsFolder ?? 'Desktop' }], scope: 'profile', scopes: ['profile', 'project'], default: 'downloads', section: 'Browsing',

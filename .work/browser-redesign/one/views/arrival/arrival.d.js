@@ -459,14 +459,20 @@
     { id: 'project-locked', label: 'Project row locked by the Profile', needsAI: 'answers' },
     { id: 'refused', label: 'Refused request receipt' },
     { id: 'acts-on', label: 'Agent Runs on while one works (turning it off)', needsAI: 'acts' },
+    { id: 'space-setup', label: 'Set up this space · a space in a Project' },
   ];
+  // UX build 8 (surface 1, canvas HelpLean): "Set up this space…" from the space menus. A popover from the caption that
+  // holds only what the space keeps: Knowledge, Files, "+ Add to this space", Security folded. Built for a space in a
+  // Project only; the plain-space panel and the kit row (Kit ▾, Save as a kit…) wait on the founder (conflict 5).
+  const plural = (n, one, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
   Dunton.view({
     id: '08-shape', variant: 'd', name: 'One card at home', familiar: 'chrome',
-    slot: 'page',
+    slot: { default: 'page', 'space-setup': 'overlay' },
     states: S08, quietState: 'settings-off', taskState: 'settings-mixed',
     settings: ['ai.answers', 'ai.acts'],
+    keys: ['Escape'],
     mount(ctx) {
-      const m = { open: { answers: false, acts: false }, place: ctx.aiTurnOnPlace('shape-question'), stopped: null };
+      const m = { open: { answers: false, acts: false }, place: ctx.aiTurnOnPlace('shape-question'), stopped: null, secOpen: false, kept: [] };
       const P = () => short(ctx.profile);
       const ex = (id, scope) => ctx.settings.explain(id, { scope });
       const sw = (id, label, on) => `<button type="button" role="switch" class="dk-switch" aria-checked="${on}" aria-label="${esc(label)}" data-setting="${id}" data-act="flip" data-id="${id}" data-k="sw:${id}"></button>`;
@@ -514,15 +520,45 @@
         m.place.innerHTML = `<ul class="ar-plist">${top}${rows}</ul>`;
         return `<div class="dn-page ar-shape"><div class="dn-page-body"><header class="dn-page-title">${icon('gear', 20)}<h1 tabindex="-1">Shape for ${C(p?.name ?? '')}</h1></header><p class="dn-page-status">Only in this Project. ${esc(P())} can turn it off for all.</p><div data-part="place"></div></div></div>`;
       }
+      // ── space-setup: what this space keeps (its Project's Knowledge and Files), a popover from the caption ──
+      function setupPanel() {
+        const p = ctx.project, sp = ctx.space, files = (ctx.data.vault?.listing ?? []).filter(f => f.path.split('/')[0].toLowerCase() === p.id).length;
+        const aiOn = ctx.ai.answers || ctx.ai.acts, aiOff = ctx.settings.get('ai.space') === 'off', relock = !!ctx.settings.get('protect.relockOnSwitch');
+        const firm = [aiOn && aiOff ? 'no AI here' : '', relock ? 'Touch ID on switch' : ''].filter(Boolean); // off means gone: no AI words while AI is off
+        const srow = (id, label, value, where) => `<li><span class="ar-f-l">${esc(label)}</span><span class="ar-f-n">${esc(value)}${where ? ` · ${where}` : ''}</span>${link(`sec:${id}`, 'Change in Settings')}</li>`;
+        const sec = !m.secOpen ? '' : `<ul class="ar-sec-rows" id="ar-sec-rows">${aiOn ? srow('ai.space', 'AI in this space', ctx.settings.labelOf('ai.space', ctx.settings.get('ai.space')), '') : ''}${srow('protect.relockOnSwitch', 'Ask for Touch ID again when I switch spaces', ctx.settings.labelOf('protect.relockOnSwitch', relock), `every ${esc(P())} space`)}</ul>`;
+        const pages = p.counts.sources + m.kept.length, rules = aiOn ? ctx.data.instructions?.[p.id]?.rules.length ?? 0 : 0; // Instructions sit inside Knowledge; they steer answers and Runs, so they go with AI
+        return `<section class="ar-setup" role="group" aria-labelledby="ar-setup-h"><h2 id="ar-setup-h" tabindex="-1">${C(sp.name)}</h2><p class="ar-meta" data-text="meta">What this space keeps</p>
+          <button type="button" class="ar-keep ar-hero" data-act="knowledge" data-k="knowledge">${icon('book', 18)}<span><b>Knowledge</b><small data-text="meta">${pages + p.counts.decisions ? `${plural(pages, 'page')} and ${plural(p.counts.decisions, 'decision')} kept` : 'Nothing kept yet'}${rules ? ` · ${plural(rules, 'instruction')}` : ''}</small></span></button>
+          <button type="button" class="ar-keep" data-act="files" data-k="files">${icon('folder', 16)}<span><b>Files</b><small data-text="meta">${files ? `${plural(files, 'file')} in the folder` : 'No files in the folder yet'}</small></span>${icon('right', 14)}</button>
+          <button type="button" class="ar-add" data-act="add" data-k="add" aria-haspopup="menu">${icon('plus', 14)}Add to this space</button>
+          <button type="button" class="ar-secbtn" aria-expanded="${m.secOpen}" aria-controls="ar-sec-rows" data-act="sec" data-k="sec">${icon('shield', 16)}<span>Security · ${firm.length ? esc(firm.join(', ')) : 'standard'}</span>${icon(m.secOpen ? 'chevron' : 'right', 14)}</button>${sec}</section>`;
+      }
+      const setupEl = () => ctx.root.querySelector('.ar-setup');
       const draw = () => {
         const s = ctx.state;
+        if (s === 'space-setup') { if (!ctx.project) { if (ctx.summoned) ctx.close(); return; } painter(ctx, setupPanel()); ctx.shell.place(setupEl(), { from: 'caption', beside: true, width: 380 }); return; }
         painter(ctx, s === 'project' || s === 'project-locked' ? projectPage() : profilePage(), { place: m.place });
       };
+      // "+ Add to this space": this tab to Knowledge (with Undo), or a file in the Project's Files folder.
+      function addMenu(at) {
+        const t = ctx.shell.tabs.list().find(x => x.id === ctx.shell.tabs.activeId()), web = t && !t.view && t.url && !m.kept.includes(t.id);
+        ctx.openMenu([{ heading: 'Add to this space' }, ...(web ? [{ label: `This tab: ${t.title}`, act: 'keep-tab', note: 'Kept in Knowledge' }] : []), { label: 'A file, in the Files folder', act: 'to-files' }], { at, label: 'Add to this space', onPick(it) {
+          if (it.act === 'keep-tab') { m.kept.push(t.id); draw(); ctx.toast(`Kept in Knowledge: ${t.title}`, { undo: () => { m.kept = m.kept.filter(x => x !== t.id); draw(); } }); }
+          if (it.act === 'to-files') ctx.go('26-vault', { state: 'browse' });
+          return false;
+        } });
+      }
       roving(ctx);
       ctx.root.addEventListener('click', e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
         if (act === 'provider') return ctx.openSettings({ search: 'Provider conversations' });
+        if (act === 'knowledge') return ctx.go('03-home', { variant: 'd', state: 'project' }); // the Project page (B8-3), Knowledge first
+        if (act === 'files') return ctx.go('26-vault', { state: 'browse' });
+        if (act === 'add') return addMenu(b);
+        if (act === 'sec') { m.secOpen = !m.secOpen; return draw(); }
+        if (act.startsWith('sec:')) return ctx.openSettings({ setting: act.slice(4) });
         if (act === 'disc') { m.open[b.dataset.g] = !m.open[b.dataset.g]; return draw(); }
         if (act === 'flip') {
           const id = b.dataset.id, on = !ex(id, 'profile').value, label = id.startsWith('ai.feature.') ? Dunton.aiFeatures[id.slice(11)].label : GROUPS[id.slice(3)].label;
@@ -539,6 +575,10 @@
       return {
         setState(s) {
           m.stopped = null;
+          if (s === 'space-setup') { // a link to the panel opens it in a space in a Project (the plain-space panel waits on kits)
+            if (!ctx.project && !ctx.summoned) ctx.shell.spaces.activate('studio-halden');
+            m.secOpen = false; draw(); setupEl()?.querySelector('[data-act="knowledge"]')?.focus(); return;
+          }
           if (s === 'settings-answers' && ctx.settings.get('ai.acts')) ctx.settings.set('ai.acts', false, { scope: 'profile', silent: true });
           if (s === 'settings-mixed' && ex('ai.feature.sweep', 'profile').stored !== false) ctx.settings.set('ai.feature.sweep', false, { scope: 'profile', silent: true });
           if (s === 'project' || s === 'project-locked') {
@@ -551,6 +591,7 @@
           draw();
         },
         update: draw,
+        onKey(c) { if (c !== 'Escape' || ctx.state !== 'space-setup') return false; ctx.close(); return true; },
         unmount() {},
       };
     },

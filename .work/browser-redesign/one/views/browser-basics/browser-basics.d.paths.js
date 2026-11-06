@@ -35,9 +35,9 @@ Dunton.paths('61-downloads', 'd', {
 });
 Dunton.paths('62-library', 'd', {
   'bookmarks.search': [{ id: 'panel', state: 'placement', layout: 'any', primaryMoment: true, doing: 'Stop suggesting bookmarks when I type an address',
-    surface: 'side-panel', entry: 'Your bookmarks menu',
-    path: [{ click: 'role=button[name="Your bookmarks menu"]' }, { click: 'role=menuitemcheckbox[name="Find bookmarks as I type an address"]' }],
-    keys: ['F6', { tabTo: 'role=button[name="Your bookmarks menu"]' }, 'Enter', 'Enter'], expect: { value: false, scope: 'profile' }, undo: BB_UNDO }],
+    surface: 'side-panel', entry: 'the Library menu',
+    path: [{ click: 'role=button[name="Library menu"]' }, { click: 'role=menuitemcheckbox[name="Find bookmarks as I type an address"]' }],
+    keys: ['F6', { tabTo: 'role=button[name="Library menu"]' }, 'Enter', 'Enter'], expect: { value: false, scope: 'profile' }, undo: BB_UNDO }],
 });
 Dunton.paths('63-bangs', 'd', {
   'search.engine': [{ id: 'unknown-bang', state: 'unknown', layout: 'any', primaryMoment: true, doing: 'I want DuckDuckGo for my searches',
@@ -47,7 +47,7 @@ Dunton.paths('63-bangs', 'd', {
 });
 Dunton.paths('70-lens', 'd', {
   'reading.appearance': [{ id: 'too-bright', state: 'rendered', layout: 'any', primaryMoment: true, doing: 'The reading text is too bright',
-    surface: 'page', entry: 'Aa in the Reader mode header',
-    path: [{ click: 'role=button[name="Reader mode colours"]' }, { click: 'role=menuitemradio[name="Sepia"]' }],
-    keys: [{ tabTo: 'role=button[name="Reader mode colours"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'sepia', scope: 'profile' }, undo: BB_UNDO }],
+    surface: 'page', entry: 'Aa in the Reading view header',
+    path: [{ click: 'role=button[name="Reading view colours"]' }, { click: 'role=menuitemradio[name="Sepia"]' }],
+    keys: [{ tabTo: 'role=button[name="Reading view colours"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter'], expect: { value: 'sepia', scope: 'profile' }, undo: BB_UNDO }],
 });

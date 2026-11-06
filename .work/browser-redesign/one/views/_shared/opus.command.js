@@ -11,9 +11,9 @@
   const hl = (text, t) => { let out = esc(text); for (const k of t) out = out.replace(new RegExp(`(${esc(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'), '<b>$1</b>'); return out; };
   const KINDS = [{ id: 'decision', label: 'Decision' }, { id: 'note', label: 'Note' }, { id: 'memory', label: 'Memory' }];
   const PREFIX = { decision: 'decide: ', note: 'note: ', memory: 'remember: ' };
-  const KL = { finding: 'finding', proposal: 'proposal', decision: 'Decision', question: 'open question', note: 'note', memory: 'Memory', source: 'source', run: 'Run result', thread: 'Thread' };
+  const KL = { finding: 'finding', proposal: 'proposal', decision: 'Decision', question: 'open question', note: 'note', memory: 'Memory', source: 'source', run: 'Run result', thread: 'Chat' };
   const ICON = { finding: 'search', proposal: 'tag', decision: 'check', question: 'info', note: 'ledger', memory: 'pin', source: 'book', run: 'run', thread: 'thread', url: 'forward', search: 'search', setting: 'gear', 'setting-apply': 'right', vault: 'archive',
-    command: 'right', hook: 'forward', 'ai-ask': 'thread', 'ai-run': 'run' };
+    command: 'right', hook: 'forward', 'ai-ask': 'thread', 'ai-sum': 'ledger', 'ai-run': 'run' };
   const ENGINE = { google: 'google.com/search?q=', duckduckgo: 'duckduckgo.com/?q=', kagi: 'kagi.com/search?q=', ecosia: 'ecosia.org/search?q=' };
 
   // The first-row hook (UX build 2, FD11): another view puts one row at the top of this box instead of drawing its own
@@ -27,23 +27,29 @@
     for (const fn of firstRows.values()) { const r = fn(ctx, text); if (r) return { kind: 'hook', content: true, action: 'Go', ...r }; }
     return null;
   }
-  // Dunton pages and tools by name ("Threads", "Knowledge", "Access you gave Runs"): Dunton.command, minus the
+  // Dunton pages by name ("Chats", "Knowledge", "Library", "Access you gave Runs"): Dunton.command, minus the
   // Settings Backstop rows (the Settings rows already list those). A command whose AI feature is off is not listed.
   const commandRows = text => (window.Dunton?.searchCommands?.(text) ?? []).filter(cm => !String(cm.id).startsWith('setting:')).slice(0, 2)
     .map(cm => ({ kind: 'command', command: cm, label: cm.label, action: 'Open', feature: cm.aiFeature }));
-  // The AI front door (founder D2): with AI on, two fixed last rows. "Ask about this page" (Reading help, answered in a
-  // Thread) and "Start a Run: “…”" (Runs). The Run row only opens Run review with the task filled in: nothing runs until
-  // the person presses Start run there. With the feature off the row does not exist.
+  // The AI front door (founder D2, reworded 2026-11-04 · UX build 8 surface 3): with AI on, the typed words offer "Ask this
+  // space: “…”" (Chats; answered from what the space kept, with sources, in the Chats panel) first, then the web rows, then a
+  // "For this space" group: "Summarise what this space kept" (the Summarise switch), your earlier question (a chat) and
+  // "Start a Run: “…”" (Runs). The Run row only opens Run review with the task filled in: nothing runs until the person
+  // presses Start run there. With a feature off its row does not exist. A typed address is an address: no rows.
   function aiRows(ctx, text) {
-    const t = String(text).trim(), out = [];
-    if (!t || !ctx.project || hookRow(ctx, t)) return out; // a first-row answer (a bang) is a place to go, not a question
-    const tab = ctx.shell.tabs.list().find(x => x.id === ctx.shell.tabs.activeId());
-    if (ctx.ai.on('lens') && ctx.ai.on('threads') && tab && !tab.view) out.push({ kind: 'ai-ask', label: 'Ask about this page', meta: tab.title, metaContent: true, action: 'Ask', feature: 'lens' });
-    if (ctx.ai.on('runs')) out.push({ kind: 'ai-run', label: `Start a Run: “${t}”`, input: t, meta: 'Opens Run review. Nothing runs until you press Start run.', action: 'Review', feature: 'runs' });
+    const t = String(text).trim(), out = [], p = ctx.project, d = ctx.data;
+    if (!t || !p || isUrl(t) || hookRow(ctx, t)) return out; // a first-row answer (a bang) is a place to go, not a question
+    const c = p.counts ?? {}, notes = d.knowledge.filter(k => k.kind === 'note' || k.kind === 'finding').length;
+    // The Ask, Summarise and Run lines explain the action, so they fold to the focused row (rowHTML); the earlier question keeps its date.
+    if (ctx.ai.on('threads')) out.push({ kind: 'ai-ask', label: `Ask this space: “${t}”`, input: t, meta: `Answers from your ${c.sources ?? 0} pages and ${notes} notes, with sources`, fold: true, action: 'Ask', feature: 'threads' });
+    if (ctx.ai.on('sweep')) out.push({ kind: 'ai-sum', group: 'space', label: 'Summarise what this space kept', meta: `${c.sources ?? 0} pages, ${notes} notes and ${c.decisions ?? 0} decisions, with a source for each point`, fold: true, action: 'Summarise', feature: 'sweep' });
+    const earlier = ctx.ai.on('threads') ? d.threads.find(x => x.project === p.id) : null;
+    if (earlier) out.push({ kind: 'thread', group: 'space', label: `Your earlier question: “${earlier.title}”`, meta: `Asked ${earlier.last}`, action: 'Open', feature: 'threads', route: '06-threads' });
+    if (ctx.ai.on('runs')) out.push({ kind: 'ai-run', group: 'space', label: `Start a Run: “${t}”`, input: t, meta: 'Opens Run review. Nothing runs until you press Start run.', fold: true, action: 'Review', feature: 'runs' });
     return out;
   }
 
-  // A verb at the start picks the lane. "ask" exists only while Threads is on; otherwise the words are a Find.
+  // A verb at the start picks the lane. "ask" exists only while Chats is on; otherwise the words are a Find.
   function parse(raw, ctx) {
     const t = String(raw ?? '').replace(/^\s+/, ''); let m;
     if ((m = t.match(/^(decide|decision):\s*/i))) return { lane: 'change', kind: 'decision', body: t.slice(m[0].length) };
@@ -55,7 +61,7 @@
 
   const stale = ctx => ctx.data.knowledge.find(k => k.title.startsWith('Onfido requires'));
   const proposal = ctx => ctx.data.knowledge.find(k => k.kind === 'proposal');
-  // Project records that match, best first. A proposal sits under the finding it would change. Threads and Run
+  // Project records that match, best first. A proposal sits under the finding it would change. Chats and Run
   // results only while their feature is on.
   function find(ctx, q) {
     const p = ctx.project, t = toks(q), d = ctx.data;
@@ -180,21 +186,19 @@
     const sources = [...[...new Set(pool)].slice(0, 3).map(k => ({ title: k.title, stale: k === stale(ctx) })), ...(pdf ? [{ title: pdf.name }] : [])].map((s, i) => ({ ...s, n: i + 1 }));
     return { question: cap(body) || '…', sources, thread: d.threads.find(x => x.project === pr.id) };
   }
-  // "Ask about this page": the question and this page's text, answered in a Thread of this Project.
-  function askPage(ctx, body) {
-    const tab = ctx.shell.tabs.list().find(x => x.id === ctx.shell.tabs.activeId());
-    return { question: cap(String(body).trim()) || '…', page: true, sources: [{ n: 1, title: tab?.title ?? 'This page' }], thread: ctx.data.threads.find(x => x.project === ctx.project?.id) };
-  }
-  // "Ask about this page" has one place to land: a new Thread, answered in the Threads panel beside the page (06/d).
-  const dests = (ctx, a) => a.page ? [{ title: 'New Thread', meta: `kept in ${ctx.project.name}`, btn: 'Ask', lands: 'the Threads panel, beside this page' }] : [
-    ...(a.thread ? [{ title: 'Continue', name: a.thread.title, meta: `${a.thread.messages} messages · ${a.thread.last}`, btn: 'Send to Thread', lands: `the “${a.thread.title}” tab` }] : []),
-    { title: 'New Thread', meta: `kept in ${ctx.project.name}`, btn: 'Start Thread', lands: 'a new Thread tab' },
-    ...(ctx.ai.on('runs') && !a.page ? [{ title: 'New Run', meta: 'works through the sources, then asks you to review', btn: 'Propose Run', lands: 'Review, as a Run proposal' }] : []),
+  // "Ask this space" lands by default in a new chat, answered in the Chats panel beside the page (06/d); or it continues
+  // the Project's open chat, or becomes a Run proposal.
+  const dests = (ctx, a) => [
+    { title: 'New chat', meta: `kept in ${ctx.project.name}`, btn: 'Ask', lands: 'the Chats panel, beside this page' },
+    ...(a.thread ? [{ title: 'Continue', name: a.thread.title, meta: `${a.thread.messages} messages · ${a.thread.last}`, btn: 'Send to that chat', lands: `the “${a.thread.title}” chat` }] : []),
+    ...(ctx.ai.on('runs') ? [{ title: 'New Run', meta: 'works through the sources, then asks you to review', btn: 'Propose Run', lands: 'Review, as a Run proposal' }] : []),
   ];
 
   // ---- cards (flat: text lines and buttons, never a box inside the drop-down) ----
-  function rowHTML(r, i, sel) {
-    const on = i === sel;
+  // A row with fold: its meta is a hint about what the action does, not data, so it shows on the focused row only (as the
+  // "Ask ↵" key does). Rows with real data (a date, a size, a source) keep their meta line.
+  function rowHTML(row, i, sel) {
+    const on = i === sel, r = row.fold && !on ? { ...row, meta: '' } : row;
     const ic = r.site ? DuntonKit.fav(r.site) : icon(ICON[r.kind] ?? 'right', 15);
     return `<div role="option" id="oc-o${i}" class="oc-row${r.nested ? ' oc-nested' : ''}" aria-selected="${on}" data-i="${i}"${r.setting ? ` data-setting="${esc(r.setting)}"` : ''}${r.feature ? ` data-ai-feature="${esc(r.feature)}"` : ''}>
       <span class="oc-ic">${ic}</span>
@@ -233,11 +237,11 @@
   function askHTML(ctx, a, { dest = 0, off = new Set() } = {}) {
     const ds = dests(ctx, a), d = ds[Math.min(dest, ds.length - 1)];
     const on = a.sources.filter(s => !off.has(s.n)).length;
-    return `<section class="oc-ask" data-ai-feature="${a.page ? 'lens' : 'threads'}" aria-label="${a.page ? 'Ask about this page' : 'Hand off to a Thread'}">
+    return `<section class="oc-ask" data-ai-feature="threads" aria-label="Ask this space">
       <p class="oc-title">${esc(a.question)}</p>
       <p class="oc-line" data-text="meta">Nothing is sent until you press ↵. The answer lands in ${esc(d.lands)}.</p>
       <p class="oc-dests" role="radiogroup" aria-label="Goes to">${ds.map((x, i) => `<button type="button" role="radio" aria-checked="${x === d}" data-dest="${i}">${esc(x.title)}${x.name ? ` <span data-heft="content">${esc(x.name)}</span>` : ''}</button>`).join('')}</p>
-      <p class="oc-line" data-text="meta">${a.page ? (on ? 'Sent to Claude (Anthropic): your question and this page’s text. Nothing else.' : 'Sent to Claude (Anthropic): your question only. Nothing else.') : `Sent to Claude (Anthropic): your question and ${on} of ${a.sources.length} sources. Nothing else.`}</p>
+      <p class="oc-line" data-text="meta">Sent to Claude (Anthropic): your question and ${on} of ${a.sources.length} sources this space kept. Nothing else.</p>
       <ul class="oc-srcs">${a.sources.map(s => `<li><label><input type="checkbox" data-src="${s.n}" ${off.has(s.n) ? '' : 'checked'}><span data-heft="content">${esc(s.title)}</span></label>${s.stale ? '<span class="oc-flag" data-text="meta">may be out of date</span>' : ''}</li>`).join('')}</ul>
       <p class="oc-btns"><button type="button" class="dk-btn dk-primary" data-act="send">${esc(d.btn)} ${kbd('↵')}</button></p>
     </section>`;
@@ -248,7 +252,7 @@
       <p class="oc-btns"><button type="button" class="dk-btn dk-quiet" data-act="retry">Try again</button></p></div>`;
   const noneHTML = (ctx, q) => `<div class="oc-msg" role="status"><p>Nothing in <span data-heft="content">${esc(ctx.project.name)}</span> matches “${esc(q)}”.</p>
       <p class="oc-line" data-text="meta">Looked through ${ctx.project.counts?.sources ?? 0} sources and ${ctx.project.counts?.decisions ?? 0} decisions, on this Mac. Nothing was sent.</p>
-      <p class="oc-btns"><button type="button" class="dk-btn dk-quiet" data-act="web">Search the web</button>${ctx.ai.on('threads') ? `<button type="button" class="dk-btn dk-quiet" data-act="toask" data-ai-feature="threads">Ask in a Thread ${kbd('⌘↵')}</button>` : ''}</p></div>`;
+      <p class="oc-btns"><button type="button" class="dk-btn dk-quiet" data-act="web">Search the web</button>${ctx.ai.on('threads') ? `<button type="button" class="dk-btn dk-quiet" data-act="toask" data-ai-feature="threads">Ask this space ${kbd('⌘↵')}</button>` : ''}</p></div>`;
   const noProjectHTML = ctx => `<div class="oc-msg" role="status"><p><span data-heft="content">${esc(ctx.space?.name ?? '')}</span> has no Project.</p>
       <p class="oc-line" data-text="meta">${lanesWord(ctx)} work inside one Project. This Window stays in ${esc(ctx.space?.name ?? '')} · ${esc(DuntonKit.short(ctx.profile))}.</p>
       <p class="oc-btns"><button type="button" class="dk-btn dk-quiet" data-act="choose">Choose a Project</button></p></div>`;
@@ -260,7 +264,7 @@
     const run = ctx.ai.on('runs') && d.runs.find(r => r.project === p.id);
     if (run) out.push({ kind: 'run', label: run.title, content: true, tag: 'Run result', meta: run.detail, metaContent: true, action: 'Open result', route: '17d-run-review' });
     const th = ctx.ai.on('threads') && d.threads.find(x => x.project === p.id);
-    if (th) out.push({ kind: 'thread', label: th.title, content: true, tag: 'Thread', meta: th.last, metaContent: true, action: 'Open Thread', route: '06-threads' });
+    if (th) out.push({ kind: 'thread', label: th.title, content: true, tag: 'Chat', meta: th.last, metaContent: true, action: 'Open chat', route: '06-threads' });
     out.push({ kind: 'vault', label: 'Open the Project folder', meta: 'on this Mac', action: 'Open', route: '26-vault' });
     return out;
   }
@@ -268,7 +272,7 @@
   // ---- the controller: the address is the input; each variant draws ----
   // v: { draw(model), lanes?: true (E: a lane can be focused by hand), reverse?: () => bool (F: rows rise), key?(event) }
   function controller(ctx, v) {
-    const m = { open: false, route: 'web', q: '', sel: 0, kind: null, dest: 0, off: new Set(), saved: null, down: false, lane: null, statusSet: false, askPage: false };
+    const m = { open: false, route: 'web', q: '', sel: 0, kind: null, dest: 0, off: new Set(), saved: null, down: false, lane: null, statusSet: false };
     // `v.front` (07/d): the AI front door, Dunton pages by name and the first-row hook. A space with no Project has no Project
     // route: ⌘K is the plain address box there.
     const plain = () => !!v.front && !ctx.project;
@@ -279,7 +283,7 @@
         const p = m.route === 'project' ? parse(m.q, ctx) : { lane: 'go', body: m.q };
         const body = p.body.trim();
         const x = { p, body, web: web(ctx, m.q, { front: !!v.front }), project: ctx.project, problem: null };
-        x.lane = m.saved ? 'receipt' : m.askPage ? 'ask' : m.lane ?? (m.route === 'web' ? 'go' : p.lane);
+        x.lane = m.saved ? 'receipt' : m.lane ?? (m.route === 'web' ? 'go' : p.lane);
         if (m.route === 'project' || m.saved) x.problem = !ctx.project ? 'noproject' : m.down ? 'down' : null;
         if (ctx.project && !x.problem && m.route === 'project') {
           x.found = body ? find(ctx, body) : null;
@@ -287,15 +291,16 @@
           x.ask = body && ctx.ai.on('threads') ? ask(ctx, p) : null;
         }
         x.findRows = m.route !== 'project' || x.problem ? [] : x.found ? findRows(x.found, body) : emptyRows(ctx); // the web route never reads the Project
-        if (m.askPage) x.ask = ctx.ai.on('lens') && ctx.ai.on('threads') && ctx.project ? askPage(ctx, m.q) : null;
-        // 07/d: Dunton pages by name after the Project's own rows, and the two AI rows last (founder D2).
+        // 07/d: Dunton pages by name after the Project's own rows, then the AI rows (founder D2). As you type, "Ask this
+        // space" comes first, the web rows next, and the "For this space" rows (row.group) last (UX build 8 surface 3).
         x.extra = v.front && !x.problem ? [...(x.lane === 'find' ? commandRows(body) : []), ...aiRows(ctx, x.lane === 'go' ? m.q : body)] : [];
-        x.rows = x.lane === 'go' ? [...x.web.rows, ...x.extra] : x.lane === 'find' ? [...x.findRows, ...x.extra] : [];
+        const askRow = x.extra.find(r => r.kind === 'ai-ask'), rest = x.extra.filter(r => r !== askRow);
+        x.rows = x.lane === 'go' ? [...(askRow ? [askRow] : []), ...x.web.rows, ...rest] : x.lane === 'find' ? [...x.findRows, ...x.extra] : [];
         return x;
       },
       draw() { v.draw(c.model()); },
-      openWith(q, route, extra = {}) { Object.assign(m, { open: true, q, route, sel: 0, kind: null, dest: 0, off: new Set(), saved: null, lane: null, askPage: false }, extra); c.draw(); },
-      close() { m.open = false; m.saved = null; m.askPage = false; c.draw(); ctx.shell.address.restoreText(); if (ctx.summoned) ctx.close(); },
+      openWith(q, route, extra = {}) { Object.assign(m, { open: true, q, route, sel: 0, kind: null, dest: 0, off: new Set(), saved: null, lane: null }, extra); c.draw(); },
+      close() { m.open = false; m.saved = null; c.draw(); ctx.shell.address.restoreText(); if (ctx.summoned) ctx.close(); },
       toProject(lane = null) { if (!ctx.project || plain()) return; m.route = 'project'; m.lane = lane; m.sel = 0; c.draw(); },
       setDown(on) { m.down = on; if (on || m.statusSet) ctx.shell.status({ runtimeProblem: on ? 'Runtime not answering' : null }); m.statusSet = on; },
       move(d) {
@@ -315,9 +320,9 @@
         const d = dests(ctx, x.ask)[Math.min(m.dest, dests(ctx, x.ask).length - 1)];
         const n = x.ask.sources.filter(s => !m.off.has(s.n)).length;
         c.close();
-        if (x.ask.page) return ctx.go('06-threads', { state: 'thread-in-the-project-rail', input: x.ask.question }); // the panel shows the question and its answer (I2)
+        if (d.title === 'New chat') return ctx.go('06-threads', { state: 'thread-in-the-project-rail', input: x.ask.question }); // the panel shows the question and its answer (I2)
         if (d.title === 'Continue') { const t = ctx.shell.tabs.list().find(tb => tb.title === x.ask.thread.title); if (t) ctx.shell.tabs.activate(t.id); }
-        ctx.toast(`Sending your question${x.ask.page ? (n ? ' and this page' : '') : ` and ${n} sources`} to ${d.lands}`, { undo: () => ctx.announce('Not sent') });
+        ctx.toast(`Sending your question and ${n} sources to ${d.lands}`, { undo: () => ctx.announce('Not sent') });
       },
       activate(i) {
         const x = c.model(), r = x.rows[i]; if (!r) return;
@@ -331,7 +336,8 @@
         else if (r.kind === 'search') c.webSearch();
         else if (r.kind === 'hook') { const q = m.q; c.close(); r.run?.(ctx, q); }
         else if (r.kind === 'command') { c.close(); r.command.run(ctx); }
-        else if (r.kind === 'ai-ask') { m.q = x.lane === 'go' ? m.q : x.body; m.askPage = true; m.dest = 0; m.off = new Set(); c.draw(); }
+        else if (r.kind === 'ai-ask') { m.q = r.input; m.dest = 0; m.off = new Set(); c.act('toask'); } // shows what would be sent; ↵ asks
+        else if (r.kind === 'ai-sum') { c.close(); ctx.go('06-threads', { state: 'thread-in-the-project-rail', input: r.label }); } // the summary lands in the Chats panel
         else if (r.kind === 'ai-run') { c.close(); ctx.go('17d-run-review', { state: 'handoff', input: r.input }); } // the typed words go with it (R-ux2-P5-1)
         else if (r.template) { m.q = r.template; m.lane = null; m.route = 'project'; ctx.shell.address.setText(r.template); ctx.shell.address.input()?.focus(); c.draw(); }
         else { c.close(); ctx.go(r.route ?? '16-knowledge'); }
@@ -372,7 +378,7 @@
     };
 
     ctx.shell.address.on('input', e => {
-      m.q = e.target.value; m.sel = 0; m.open = true; m.kind = null; m.saved = null; m.dest = 0; m.off = new Set(); m.askPage = false;
+      m.q = e.target.value; m.sel = 0; m.open = true; m.kind = null; m.saved = null; m.dest = 0; m.off = new Set();
       const lane = parse(m.q, ctx).lane;
       if ((lane === 'change' || lane === 'ask') && ctx.project) { m.route = 'project'; m.lane = null; } // a typed verb is an explicit choice
       c.draw();
@@ -418,7 +424,7 @@
   const STATES = [
     { id: 'rest', label: 'At rest · the address' }, { id: 'empty', label: 'Opened with ⌘K, nothing typed' }, { id: 'go', label: 'Typing an address · open in another space' },
     { id: 'find', label: 'Find · onfido' }, { id: 'proposal', label: 'Find · the proposal, reviewed in place' }, { id: 'change', label: 'Change · decide: go with Persona' }, { id: 'receipt', label: 'Saved · receipt' },
-    { id: 'ask', label: 'Ask · handed to a Thread', needsAI: 'answers' }, { id: 'none', label: 'Nothing found in the Project' }, { id: 'down', label: 'Runtime unavailable' },
+    { id: 'ask', label: 'Ask this space · what is sent', needsAI: 'answers' }, { id: 'none', label: 'Nothing found in the Project' }, { id: 'down', label: 'Runtime unavailable' },
     { id: 'noproject', label: 'No Project · General space' },
   ];
   const PRESET = { empty: ['', 'project'], go: ['github.com/tess', 'web'], find: ['onfido', 'project'], proposal: ['onfido', 'project', 1], change: ['decide: go with Persona', 'project'],
@@ -438,5 +444,5 @@
     if (ctx.summoned && !fromAddress) ctx.shell.address.focus();
   }
 
-  window.OpusCommand = { firstRow, searchUrl, commandRows, aiRows, askPage, toks, parse, find, findRows, web, change, ask, dests, rowHTML, groupHTML, diffHTML, changeHTML, receiptHTML, askHTML, downHTML, noneHTML, noProjectHTML, engineFoot, emptyRows, lanesWord, controller, setState, STATES, KINDS, PREFIX };
+  window.OpusCommand = { firstRow, searchUrl, commandRows, aiRows, toks, parse, find, findRows, web, change, ask, dests, rowHTML, groupHTML, diffHTML, changeHTML, receiptHTML, askHTML, downHTML, noneHTML, noProjectHTML, engineFoot, emptyRows, lanesWord, controller, setState, STATES, KINDS, PREFIX };
 })();

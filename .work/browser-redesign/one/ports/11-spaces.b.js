@@ -31,10 +31,25 @@
         ${down ? F.unavailableNote(ctx, m, pid) : `<p class="pp-lede">${list.length === 1 ? 'Uses' : 'All use'} ${esc(short(p))}'s logins, extensions, history.${p.managed ? ' Halden Bank IT sets its extensions.' : ''}</p>`}
         <ul class="pp-rows" aria-label="Spaces in ${esc(p.name)}">${rows}</ul>
         <button type="button" class="pp-new" data-new="${esc(pid)}" ${down ? 'disabled' : ''}>${icon('plus', 14)}New space in ${esc(short(p))}</button></section>`;
-    ctx.root.innerHTML = `<div class="pp" role="group" aria-label="Spaces and Profiles" tabindex="-1" ${one ? 'data-one' : ''}${pane ? ` data-pane="${pane}"` : ''}>${passports}${spacesPane}</div>`;
+    ctx.root.innerHTML = `<div class="pp" role="group" aria-label="Spaces and Profiles" tabindex="-1" ${one ? 'data-one' : ''}${pane ? ` data-pane="${pane}"` : ''}>${hereGroup(ctx)}${passports}${spacesPane}</div>`;
     place(ctx, narrow || one);
     const inp = ctx.root.querySelector('input.fs-rename'); if (inp) { inp.focus(); inp.select(); }
   }
+  // UX build 8 (conflict 7): the sheet stays the space label's click, with a "This space" door on top, as the canvas
+  // SpaceMenu: Set up this space… (only in a Project: the plain-space panel waits on kits) and Library (62-library).
+  // Build 8 fix (Heft red): one quiet line, not a headed group of two described doors. In a Project it is the space's
+  // menu ("This space: KYC flow" ▾ → Set up this space… · Library, each with its line of what it holds); in a plain
+  // space Library is the only door, so it is the line itself.
+  function hereGroup(ctx) {
+    const door = ctx.project
+      ? `<button type="button" class="pp-do" data-act="here" aria-haspopup="menu">${icon('gearbox', 16)}<span>This space: <span data-heft="content">${esc(ctx.space.name)}</span></span>${icon('chevron', 14)}</button>`
+      : `<button type="button" class="pp-do" data-act="library">${icon('archive', 16)}<span>Library</span></button>`;
+    return `<div class="pp-here">${door}</div>`;
+  }
+  const hereItems = ctx => [
+    { label: 'Set up this space…', note: 'What it keeps: Knowledge and Files', act: 'setup' },
+    { label: 'Library', note: `Everything you kept in ${short(ctx.profile)}`, act: 'library' },
+  ];
   // A popover from the space caption (ux6 S1.5, fable-afternoon 4: it opened mid-page, far from its row): beside the
   // Sidebar column at the caption's row, under the plate in the other layouts (core/API.md § 5b). The frame keeps it placed.
   // Two panes take 520 px (a row's Project and "this window" fit); one pane (under 1000 px, or one Profile) 320.
@@ -75,6 +90,11 @@
       ctx.root.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b || b.disabled) return;
         if (b.dataset.act === 'close') return ctx.close();
+        // A summoned sheet closes first, so focus is back on the caption: the panel opened next returns there on Escape.
+        // (A routed sheet stays: closing it would route and close the panel too.)
+        const door = act => { if (ctx.summoned) ctx.close(); ctx.summon(...(act === 'setup' ? ['08-shape', 'space-setup'] : ['62-library'])); };
+        if (b.dataset.act === 'library') return door('library');
+        if (b.dataset.act === 'here') return F.openMenu(ctx, hereItems(ctx), { at: b, label: `This space: ${ctx.space.name}`, onPick: it => { setTimeout(() => door(it.act)); } }); // after the menu has closed and given focus back
         if (b.dataset.act === 'add-profile') return goState('add-profile');
         if (b.dataset.act === 'profiles') { m.pane = 'profiles'; draw(); ctx.root.querySelector('.pp-pass[aria-pressed="true"]')?.focus(); return; }
         if (b.dataset.pass && ctx.root.querySelector('.pp[data-pane]')) { m.pid = b.dataset.pass; m.pane = 'spaces'; draw(); (ctx.root.querySelector('.pp-row[aria-current="true"] .pp-sp') ?? ctx.root.querySelector('.pp-sp') ?? ctx.root.querySelector('.pp'))?.focus(); return; } // one pane: a Profile shows its spaces

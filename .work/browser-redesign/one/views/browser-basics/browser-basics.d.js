@@ -3,7 +3,7 @@
 // and who shares it ("Studio's history · All spaces ▾ — Shared by its 4 spaces. Personal and Halden keep their own.").
 // The words in it are the controls (Profile, space filter, folder). Rows carry no Profile or Project badge; where they came
 // from shows as a group heading. Moving anything into a Project is one verb, "Keep in ‹Project›", always in the row menu,
-// always confirmed by the toast. Build departures from the notes: the reading view is Reader mode (founder); history groups
+// always confirmed by the toast. Build departures from the notes: the reading view is Reading view (founder, 2026-11-04; "Reader mode" until then); history groups
 // by space inside each day (notes risk 2: single-row runs made a heading per row); 05's install/reject and 61's deletion are
 // dialogs (modal), 63's first-use line and the two-line explanation are card lines; "!as" names a Sign-in (founder).
 (() => {
@@ -247,15 +247,17 @@
     const runGroup = runFile ? `<section class="bb-day" data-ai-feature="runs"><h2>${esc(dayOf(runFile.when))} <span class="bb-dot">·</span> Run: ${C(run.title)}</h2><ul class="bb-rows"><li class="bb-li"><span class="bb-row bb-row-file">${icon('download', 16)}<span class="bb-title" data-heft="content">${esc(runFile.name)}</span><span class="bb-host" data-text="meta">Downloaded by the Run from ${C(runFile.origin)}. Never kept on its own.</span></span><button type="button" class="dk-btn" data-act="review-run">Review what it did</button></li></ul></section>` : '';
     const bad = (state === 'dangerous' || state === 'busy') && ctx.data.downloads.find(d => d.status === 'dangerous');
     const danger = bad ? `<section class="bb-day"><h2>${esc(dayOf(bad.when))} <span class="bb-dot">·</span> ${C(ctx.space.name)}</h2><ul class="bb-rows"><li class="bb-li"><span class="bb-row bb-row-file">${icon('warning', 16)}<span class="bb-title" data-heft="content">${esc(bad.name)}</span><span class="bb-host" data-text="meta">${esc(bad.reason)}, so Dunton blocked it.</span></span><button type="button" class="dk-btn dk-quiet" data-dl="anyway">Download anyway…</button><button type="button" class="dk-btn dk-primary" data-dl="delete-danger">Delete</button></li></ul></section>` : '';
-    const list = groups.filter(g => !m.filter || m.filter === 'all' || g.space.id === m.filter);
+    const q = (m.q ?? '').trim().toLowerCase(); // the Library's "Search Downloads for “…”" arrives as ctx.input
+    const list = groups.filter(g => !m.filter || m.filter === 'all' || g.space.id === m.filter).map(g => ({ ...g, rows: g.rows.filter(x => !q || x.name.toLowerCase().includes(q)) })).filter(g => g.rows.length);
     const one = m.filter && m.filter !== 'all';
     const p = ctx.profile, n = spacesOf(ctx, p.id).length, others = ctx.data.profiles.filter(x => x.id !== p.id).map(x => C(short(x)));
     return `<div class="dn-page bb-dl"><div class="dn-page-body">
       <header class="dn-page-title">${icon('download', 20)}<h1 tabindex="-1">Downloads</h1><button type="button" class="dk-btn dk-quiet dn-page-scope" data-act="dlfilter" aria-haspopup="menu" aria-label="Show downloads from: ${one ? esc(sp(ctx, m.filter).name) : 'all spaces'}">${one ? `From ${C(sp(ctx, m.filter).name)}` : 'All spaces'}${icon('chevron', 14)}</button><label class="dn-page-search"><input type="search" class="bb-search" aria-label="Search downloads" placeholder="Search downloads"></label></header>
       <p class="dn-page-status" data-f6-region><button type="button" class="bb-word" data-act="profile" aria-haspopup="menu" aria-label="${esc(short(p))}: show another Profile's downloads">${C(short(p))}’s</button> downloads${n > 1 ? ` · shared by its ${n} spaces` : ''}. ${listAnd(others)} keep their own.</p>
       ${folderLine(ctx)}
+      <p class="bb-dl-find"><input type="search" class="bb-search" aria-label="Search downloads" placeholder="Search downloads" value="${esc(m.q ?? '')}"></p>
       ${runGroup}${danger}
-      ${list.length ? list.map(g => `<section class="bb-day"><h2>${esc(g.day)} <span class="bb-dot">·</span> ${C(g.space.name)}</h2><ul class="bb-rows">${g.rows.map(d => dlRow(ctx, d, state)).join('')}</ul></section>`).join('') : `<p class="bb-empty">No downloads in ${C(short(ctx.profile))} yet.</p>`}
+      ${list.length ? list.map(g => `<section class="bb-day"><h2>${esc(g.day)} <span class="bb-dot">·</span> ${C(g.space.name)}</h2><ul class="bb-rows">${g.rows.map(d => dlRow(ctx, d, state)).join('')}</ul></section>`).join('') : `<p class="bb-empty">${q ? `No downloads match “${esc(m.q)}”.` : `No downloads in ${C(short(ctx.profile))} yet.`}</p>`}
     </div></div>`;
   }
   function dlRowMenu(ctx, at, name, draw, { hintGone = false } = {}) {
@@ -292,7 +294,7 @@
 
   // ══ 05 Extensions ══
   const EX = { added: false, off: new Set() };
-  const COMPONENT_NAME = { 'dc-reader': 'Reader mode' }; // the fixture still says "Reader view" (founder: Reader mode; R-browser-basics-g-2)
+  const COMPONENT_NAME = { 'dc-reader': 'Reading view' }; // the fixture still says "Reader view" (founder: Reading view; R-browser-basics-g-2)
   const COMPONENT_SUMMARY = { 'dc-reader': 'Shows a page as plain text with no clutter. Part of Dunton.' };
   const accessText = (ctx, x) => (x.siteAccess === 'some-sites' ? `Only on ${listAnd(x.sites.map(C))}` : x.siteAccess === 'always' ? 'On every site' : 'Only when you click it');
   function extRow(ctx, x, m) {
@@ -354,24 +356,83 @@
     const repair = m.repair === b.id ? `<span class="bb-repair" data-text="meta">Your note couldn’t be saved. The bookmark works. <button type="button" class="dk-link" data-act="repair">Try again</button></span>` : '';
     return `<li class="bb-li"><button type="button" class="bb-row" data-bk="${esc(b.id)}">${fav(b.site)}<span class="bb-title" data-heft="content">${esc(b.title)}</span></button>${why ? meta(esc(why)) : ''}${kept && inProject(ctx) ? meta(`Also kept in ${C(kept.name)}`, 'bb-kept') : ''}${repair}<button type="button" class="dk-iconbtn bb-more" data-bkmore="${esc(b.id)}" aria-label="More for ${esc(b.title)}" aria-haspopup="menu">${icon('more')}</button></li>`;
   }
+  // ── the Library (UX build 8 · B8-4, surface 7): everything this Profile kept, made or added, grouped by where it lives ──
+  // One Profile, every space. A kind carries its filter chip and icon. Chats and Made exist only while their feature is on
+  // (off means gone). Your bookmarks are the group in no space. B8-3 lands `DuntonData.crafts` (Library › Made): read only.
+  const LB_KIND = { page: ['Page', 'pages', 'book'], file: ['File', 'files', 'download'], note: ['Note', 'notes', 'ledger'], decision: ['Decision', 'notes', 'check'], chat: ['Chat', 'chats', 'thread'], made: ['Made', 'made', 'run'], bookmark: ['Bookmark', 'pages', 'star'] };
+  const LB_FILTERS = [['all', 'All kinds'], ['pages', 'Pages'], ['files', 'Files'], ['notes', 'Notes & decisions'], ['chats', 'Chats', 'threads'], ['made', 'Made', 'runs']];
+  const lbFilters = ctx => LB_FILTERS.filter(([, , feature]) => !feature || ctx.ai.on(feature)); // one menu button, not a chip row: the quiet panel keeps one control for this
+  const LB_AT_REST = [3, 2, 2]; // rows per group before "Show all N": this space, other spaces, your bookmarks
+  const PROVIDER = { claude: 'Claude', chatgpt: 'ChatGPT' };
+  function keptThings(ctx) {
+    const d = ctx.data, p = ctx.profile, out = [], spaces = spacesOf(ctx, p.id);
+    const home = pid => spaces.find(s => s.project === pid) ?? null; // this Profile's space in that Project
+    const add = (kind, name, space, from, when, open, extra = {}) => out.push({ id: `lb-${out.length + 1}`, kind, name, space, from, when, open, ...extra });
+    const openTab = v => c => c.shell.tabs.open({ title: v.title, url: v.url, site: v.site });
+    const halden = home('halden');
+    if (halden) {
+      for (const v of d.workingSet?.halden ?? []) add('page', v.title, halden, hostOf(v.url), 'kept 24 Oct', openTab(v));
+      const chatsOn = ctx.ai.on('threads'); // with Chats off a record's "from chat …" tail is gone too (off means gone)
+      for (const k of d.knowledge.filter(k => k.kind !== 'proposal')) add(k.kind === 'decision' ? 'decision' : 'note', k.title, halden, chatsOn ? k.meta : k.meta.replace(/ · from (Thread|[Cc]hat) .*/, ''), '', c => c.go('16-knowledge', { state: 'browse-and-search' }));
+    }
+    for (const x of d.downloads) { const sx = home(x.project); if (sx) add('file', x.name, sx, 'Download you kept', x.when, c => c.go(V.dl, { state: 'attached' })); }
+    if (ctx.ai.on('threads')) for (const t of d.threads) { const sx = home(t.project); if (sx) add('chat', t.title, sx, PROVIDER[t.provider] ?? t.provider, `${t.messages} messages · ${t.last}`, c => c.go('06-threads', { state: 'thread-in-the-project-rail' })); }
+    if (ctx.ai.on('runs')) {
+      for (const r of d.runs.filter(r => r.state === 'result')) { const sx = home(r.project); if (sx) add('made', r.title, sx, 'Run result · you kept it', `took ${r.took}`, c => c.go('17d-run-review', {})); }
+      for (const cr of d.crafts ?? []) { const sx = home(cr.project); if (sx) add('made', cr.name, sx, `${cr.kind ? cr.kind[0].toUpperCase() + cr.kind.slice(1) : 'Craft'} · from ${cr.from}`, cr.made ?? '', c => c.go('03-home', {})); } // kit/data.js crafts (B8-3): { id, project, space, kind, name, from, rows, refresh, made }
+    }
+    for (const b of bookmarksOf(ctx)) {
+      const kept = b.type === 'bookmark' ? keptOf(ctx, b) : null;
+      add('bookmark', b.title, null, `${b.type === 'collection' ? 'Collection' : b.type === 'note' ? 'Your note' : `Folder: ${b.folder}`}${kept && inProject(ctx) ? ` · also kept in ${kept.name}` : ''}`, '', b.url ? openTab(b) : null, { bk: b, kept: kept && inProject(ctx) ? kept.name : '' });
+    }
+    return out;
+  }
   function libraryPanel(ctx, m, state) {
-    const p = ctx.profile, all = bookmarksOf(ctx);
-    const q = (m.q ?? '').toLowerCase();
-    const rows = q ? all.filter(b => whyMatched(b, q)) : all;
-    const folders = [];
-    for (const b of rows) { let f = folders.find(x => x.name === b.folder); if (!f) folders.push(f = { name: b.folder, rows: [] }); f.rows.push(b); }
-    const dead = all.filter(b => b.dead), dup = all.filter(b => b.duplicateOf);
-    const panel = body => K.panel({ id: 'bb-lib', title: 'Your bookmarks', more: 'Your bookmarks menu', body: `<p class="bb-rest">${mark(p, 16)} Saved in ${C(short(p))}. Not part of any Project.</p>${body}` });
-    const search = `<input type="search" class="bb-search" aria-label="Search your bookmarks" placeholder="Search your bookmarks" value="${esc(m.q ?? '')}">`;
-    if (!all.length) return panel(`<p class="bb-empty">You have no bookmarks in ${C(short(p))} yet. Press ${kbd('⌘D')} on any page.</p>`);
-    const tidy = `<section class="bb-tidy" aria-label="Tidy up"><h3>Tidy up</h3><ul class="bb-rows">${dead.map(b => `<li class="bb-li"><span class="bb-row"><span class="bb-title" data-heft="content">${esc(b.title)}</span>${meta('This link doesn’t open any more.')}</span><button type="button" class="dk-btn" data-act="tidy-remove" data-b="${esc(b.id)}">Remove</button></li>`).join('')}${dup.map(b => `<li class="bb-li"><span class="bb-row"><span class="bb-title" data-heft="content">${esc(b.title)}</span>${meta('Saved twice')}</span><button type="button" class="dk-btn" data-act="tidy-remove" data-b="${esc(b.id)}">Keep one</button></li>`).join('')}</ul><p data-text="meta">Ignore any of these and nothing changes.</p></section>`;
-    const trash = m.trash ? `<section class="bb-tidy" aria-label="Trash"><h3>Trash · kept for 30 days</h3><ul class="bb-rows">${(ctx.data.bookmarks?.[p.id] ?? []).filter(b => BK.trashed.has(b.id)).map(b => `<li class="bb-li"><span class="bb-row"><span class="bb-title" data-heft="content">${esc(b.title)}</span></span><button type="button" class="dk-btn" data-act="untrash" data-b="${esc(b.id)}">Put back</button><button type="button" class="dk-btn dk-quiet" data-act="delete-all" data-b="${esc(b.id)}">Delete bookmark and its note</button></li>`).join('')}</ul></section>` : '';
-    // Tidy up and Trash replace the tree while they are open (one list at a time), with one way back.
-    if (m.tidy || m.trash) return panel(`${m.tidy ? tidy : trash}<p class="bb-foot"><button type="button" class="dk-btn dk-quiet" data-act="back-tree">Back to your bookmarks</button></p>`);
-    // "Research › Competitors" is a row nested under "Research", not one long heading.
-    let lastTop = null;
-    const tree = folders.map(f => { const [top, ...rest] = f.name.split(' › '); const head = `${top !== lastTop ? `<h3>${C(top)}</h3>` : ''}${rest.length ? `<h4>${C(rest.join(' › '))}</h4>` : ''}`; lastTop = top; return `<section class="bb-folder-g${rest.length ? ' bb-folder-sub' : ''}">${head}<ul class="bb-rows">${f.rows.map(b => bkRow(ctx, b, m)).join('')}</ul></section>`; }).join('');
-    return panel(`${search}<div class="bb-list" data-list>${tree || `<p class="bb-empty">No bookmark matches “${esc(m.q)}”.</p>`}</div>${trash}`);
+    const p = ctx.profile, things = keptThings(ctx), q = (m.q ?? '').trim().toLowerCase(), here = ctx.space;
+    const filters = lbFilters(ctx);
+    const filter = filters.some(([id]) => id === m.filter) ? m.filter : 'all';
+    const hit = t => !q || [t.name, t.from, LB_KIND[t.kind][0], t.space?.name ?? ''].some(x => String(x).toLowerCase().includes(q));
+    const shown = things.filter(t => hit(t) && (filter === 'all' || LB_KIND[t.kind][1] === filter));
+    const narrowed = !!q || filter !== 'all'; // a search or a kind filter shows every match; at rest each group shows a few
+    const openAll = narrowed || m.all || m.wide;
+    const groups = [
+      { title: here ? `This space · ${C(here.name)}` : '', at: LB_AT_REST[0], rows: shown.filter(t => t.space && t.space.id === here?.id) },
+      { title: `Other spaces in ${C(short(p))}`, at: LB_AT_REST[1], rows: shown.filter(t => t.space && t.space.id !== here?.id) },
+      { title: 'Your bookmarks', at: LB_AT_REST[2], rows: shown.filter(t => !t.space) },
+    ].filter(g => g.rows.length);
+    const sel = shown.find(t => t.id === m.sel) ?? null;
+    const panel = body => K.panel({ id: 'bb-lib', title: 'Library', more: 'Library menu', body });
+    const top = `<p class="bb-rest lb-top">${mark(p, 16)}<span>${C(short(p))} only</span><button type="button" class="dk-btn dk-quiet lb-expand" data-act="expand" aria-pressed="${!!m.wide}">${m.wide ? 'Narrow' : 'Expand'}</button></p>`;
+    const foot = `<p class="lb-foot" data-text="meta">Only this Profile. Nothing here goes to a model unless you add it to a space.</p>`;
+    const mine = bookmarksOf(ctx), dead = mine.filter(b => b.dead), dup = mine.filter(b => b.duplicateOf);
+    const tidy = `<section class="bb-tidy" aria-label="Tidy up"><h3>Tidy up</h3><ul class="bb-rows">${dead.map(b => `<li class="bb-li"><span class="bb-row"><span class="bb-title" data-heft="content">${esc(b.title)}</span>${meta('This link doesn’t open any more.')}</span><button type="button" class="dk-btn" data-act="tidy-remove" data-b="${esc(b.id)}">Remove</button></li>`).join('')}${dup.map(b => `<li class="bb-li"><span class="bb-row"><span class="bb-title" data-heft="content">${esc(b.title)}</span>${meta(`Saved twice · also in ${esc(mine.find(x => x.id === b.duplicateOf)?.folder ?? '')}`)}</span><button type="button" class="dk-btn" data-act="tidy-remove" data-b="${esc(b.id)}">Remove this copy</button></li>`).join('')}</ul></section>`;
+    const trash = m.trash ? `<section class="bb-tidy" aria-label="Trash"><h3>Trash · kept for 30 days</h3><ul class="bb-rows">${(ctx.data.bookmarks?.[p.id] ?? []).filter(b => BK.trashed.has(b.id)).map(b => `<li class="bb-li"><span class="bb-row"><span class="bb-title" data-heft="content">${esc(b.title)}</span></span><button type="button" class="dk-btn" data-act="untrash" data-b="${esc(b.id)}">Put back</button></li>`).join('') || '<li class="bb-li bb-empty">Trash is empty.</li>'}</ul><p class="bb-foot"><button type="button" class="dk-btn dk-quiet" data-act="delete-all">Delete everything in Trash now</button></p></section>` : '';
+    // Tidy up and Trash replace the list while they are open (one list at a time), with one way back.
+    if (m.tidy || m.trash) return panel(`${top}${m.tidy ? tidy : trash}<p class="bb-foot"><button type="button" class="dk-btn dk-quiet" data-act="back-tree">Back to the Library</button></p>`);
+    if (!things.length) return panel(`${top}<p class="bb-empty">Nothing kept in ${C(short(p))} yet. Press ${kbd('⌘D')} on any page, or keep a page in a Project.</p>${foot}`);
+    const search = `<input type="search" class="bb-search" aria-label="Search the Library" placeholder="Search what you kept" value="${esc(m.q ?? '')}">`;
+    const filterLabel = filters.find(([id]) => id === filter)[1];
+    const filterWord = `<p class="lb-filter"><button type="button" class="bb-word" data-act="lb-filter" aria-haspopup="menu" aria-label="Show: ${esc(filterLabel)}">${filterLabel}${icon('chevron', 14)}</button></p>`;
+    const count = narrowed ? `<p class="lb-count" data-text="meta">${shown.length} of ${things.length}${q ? ` match “${esc(m.q)}”` : ''}</p>` : '';
+    // A narrow row is the icon and the name; where it lives shows only when that is not this space. Kind, origin and date
+    // wait in the bar under the list once a row is picked, and in the columns when the panel is wide.
+    const row = t => {
+      const [kind, , ic] = LB_KIND[t.kind], other = t.space && t.space.id !== here?.id, pic = `<span class="lb-ic">${t.bk?.site ? fav(t.bk.site) : icon(ic, 15)}</span>`;
+      const repair = t.bk && m.repair === t.bk.id ? `<span class="bb-repair lb-repair" data-text="meta">Your note couldn’t be saved. The bookmark works. <button type="button" class="dk-link" data-act="repair">Try again</button></span>` : '';
+      const where = [other ? C(t.space.name) : '', t.kept ? `also kept in ${C(t.kept)}` : ''].filter(Boolean).join(' · ');
+      const cells = m.wide ? `<span class="lb-c" data-heft="content">${esc(t.name)}</span><span class="lb-c">${kind}</span><span class="lb-c">${t.space ? C(t.space.name) : '—'}</span><span class="lb-c" data-text="meta">${esc(t.from)}</span><span class="lb-c" data-text="meta">${esc(t.when)}</span>`
+        : `<span class="lb-name" data-heft="content">${esc(t.name)}</span>${where ? `<span class="lb-where">${where}</span>` : ''}`;
+      return `<li class="lb-li"><button type="button" class="lb-row${m.wide ? ' lb-wide' : ''}" data-lb="${t.id}" aria-pressed="${t.id === m.sel}">${pic}${cells}</button>${repair}</li>`;
+    };
+    const cols = m.wide ? `<p class="lb-cols" aria-hidden="true"><span>Name</span><span>Kind</span><span>Space</span><span>From</span><span>Kept</span></p>` : '';
+    let hidden = 0;
+    const group = g => { const rows = openAll ? g.rows : g.rows.slice(0, g.at); hidden += g.rows.length - rows.length; return `<section class="lb-group" aria-label="${esc(g.title.replace(/<[^>]+>/g, ''))}"><h3><span>${g.title}</span><span class="lb-n" data-text="meta">${g.rows.length}</span></h3><ul class="bb-rows lb-rows">${rows.map(row).join('')}</ul></section>`; };
+    const list = groups.length ? groups.map(group).join('') : `<p class="bb-empty">Nothing kept matches “${esc(m.q)}”.</p>`;
+    const all = hidden ? `<p class="lb-more"><button type="button" class="dk-link" data-act="all">Show all ${shown.length}</button></p>` : m.all && !narrowed && !m.wide ? `<p class="lb-more"><button type="button" class="dk-link" data-act="all">Show fewer</button></p>` : '';
+    const dl = q ? `<p class="lb-dl"><button type="button" class="dk-btn dk-quiet" data-act="dl-search">Search Downloads for “${esc(m.q)}”</button></p>` : '';
+    const selFrom = sel ? [LB_KIND[sel.kind][0], sel.space ? C(sel.space.name) : 'your bookmarks', esc(sel.from), esc(sel.when)].filter(Boolean).join(' · ') : '';
+    const selBar = sel ? `<div class="lb-sel" role="group" aria-label="Selected"><b data-heft="content">${esc(sel.name)}</b><span class="lb-sel-from">${selFrom}</span><span class="lb-sel-acts">${sel.open ? `<button type="button" class="dk-btn dk-quiet" data-act="open">${sel.space && sel.space.id !== here?.id ? `Open in ${C(sel.space.name)}` : 'Open here'}</button>` : ''}${sel.bk?.url || sel.kind === 'page' ? '<button type="button" class="dk-btn dk-quiet" data-act="glance">Open in a Glance</button>' : ''}${sel.bk?.type === 'bookmark' ? `<button type="button" class="dk-btn dk-quiet" data-bkmore="${esc(sel.bk.id)}" aria-haspopup="menu">More</button>` : ''}</span><span data-text="meta">Or drag it into the page.</span></div>` : '';
+    return panel(`${top}${search}${filterWord}${count}${cols}<div class="bb-list lb-list" data-list>${list}${all}${dl}</div>${selBar}${foot}`);
   }
   const starFolders = (ctx, first) => (first ? ['Bookmarks bar', 'Other bookmarks', 'Dunton inbox'] : [...new Set(bookmarksOf(ctx).map(b => b.folder))]);
   function starBubble(ctx, m, state) {
@@ -452,23 +513,23 @@
       <p class="bb-acts"><button type="button" class="dk-btn dk-quiet" data-act="dlg-close">Cancel</button><button type="button" class="dk-btn dk-primary" data-act="save-bang"${why ? ' disabled' : ''}>Save</button></p></div>`;
   }
 
-  // ══ 70 Reader mode ══
+  // ══ 70 Reading view ══
   const ARTICLE = { wikipedia: { site: 'wikipedia', title: 'Octopus - Wikipedia', url: 'en.wikipedia.org/wiki/Octopus' }, hn: { site: 'hn', title: 'Local-first software: you own your data, in spite of the cloud', url: 'news.ycombinator.com/item?id=41022817' } };
   const READER_SITES = ['wikipedia', 'hn', 'blog', 'nature'];
   const LN = { kept: false };
   function lensHead(ctx, spec, state) {
     const host = hostOf(spec.url);
     return `<header class="bb-lens-head" data-f6-region><button type="button" class="dk-btn" data-act="return">${icon('back', 15)}Return to original</button>
-      <p class="bb-lens-scope"><b>Reader mode</b> · ${C(host)} · in ${C(ctx.space.name)} · ${C(short(ctx.profile))}</p>
-      <span class="bb-lens-tools"><button type="button" class="dk-iconbtn" data-act="tone" data-setting="reading.appearance" aria-label="Reader mode colours" aria-haspopup="menu"><span aria-hidden="true">Aa</span></button><button type="button" class="dk-btn dk-quiet" data-act="split" aria-pressed="${state === 'split'}">${state === 'split' ? 'Close split' : 'Split'}</button><button type="button" class="dk-iconbtn" data-act="lens-menu" aria-label="Reader mode menu" aria-haspopup="menu">${icon('more')}</button></span></header>
-      <p class="bb-lens-rest" role="status">${state === 'rendering' ? 'Reading this page once, for this tab only · 15:12.' : LN.kept && ctx.project ? `Kept in ${C(ctx.project.name)}: the article and its link. Reader mode still closes when you leave.` : 'Closes when you leave the page. Nothing is kept unless you keep it.'}</p>`;
+      <p class="bb-lens-scope"><b>Reading view</b> · ${C(host)} · in ${C(ctx.space.name)} · ${C(short(ctx.profile))}</p>
+      <span class="bb-lens-tools"><button type="button" class="dk-iconbtn" data-act="tone" data-setting="reading.appearance" aria-label="Reading view colours" aria-haspopup="menu"><span aria-hidden="true">Aa</span></button><button type="button" class="dk-btn dk-quiet" data-act="split" aria-pressed="${state === 'split'}">${state === 'split' ? 'Close split' : 'Split'}</button><button type="button" class="dk-iconbtn" data-act="lens-menu" aria-label="Reading view menu" aria-haspopup="menu">${icon('more')}</button></span></header>
+      <p class="bb-lens-rest" role="status">${state === 'rendering' ? 'Reading this page once, for this tab only · 15:12.' : LN.kept && ctx.project ? `Kept in ${C(ctx.project.name)}: the article and its link. Reading view still closes when you leave.` : 'Closes when you leave the page. Nothing is kept unless you keep it.'}</p>`;
   }
   function lensPage(ctx, state) {
     const spec = state === 'hn' ? ARTICLE.hn : ARTICLE.wikipedia;
     const tone = ctx.settings.get('reading.appearance');
     ctx.root.innerHTML = `<div class="bb-lens bb-tone-${esc(tone)}${state === 'split' ? ' is-split' : ''}${state === 'rendering' ? ' is-rendering' : ''}">${lensHead(ctx, spec, state)}
       <div class="bb-lens-body">${state === 'split' ? `<section class="bb-half" aria-label="Original"><p class="bb-half-label" data-text="meta">Original · ${C(ctx.space.name)} · ${C(short(ctx.profile))}</p><div class="bb-region" data-r="page"></div></section>` : `<nav class="bb-toc" aria-label="Contents"><p class="bb-toc-label" data-text="meta">Rearranged by Dunton</p><ul data-toc></ul></nav>`}
-        <section class="bb-half bb-read" aria-label="Reader mode">${state === 'split' ? `<p class="bb-half-label" data-text="meta">Reader mode · ${C(ctx.space.name)} · ${C(short(ctx.profile))}</p>` : ''}<div class="bb-region" data-r="article"></div></section></div></div>`;
+        <section class="bb-half bb-read" aria-label="Reading view">${state === 'split' ? `<p class="bb-half-label" data-text="meta">Reading view · ${C(ctx.space.name)} · ${C(short(ctx.profile))}</p>` : ''}<div class="bb-region" data-r="article"></div></section></div></div>`;
     const art = ctx.contentRegion('article', spec);
     ctx.root.querySelector('[data-r="article"]').append(art);
     if (state === 'split') ctx.root.querySelector('[data-r="page"]').append(ctx.contentRegion('web-page', spec));
@@ -492,7 +553,7 @@
     render: info => { if (!info.tab?.url) return ''; const had = (info.data.bookmarks?.[info.profile] ?? []).some(b => b.url === info.tab.url); return `<button type="button" class="dk-iconbtn" data-bb-star data-anchor="bookmark" aria-label="Bookmark this page" aria-pressed="${had}">${icon('star', 15)}</button>`; },
     onClick: (el, info) => info.go(V.lib, { state: el.getAttribute('aria-pressed') === 'true' ? 'already' : 'save' }) });
   Dunton.frameHook({ view: V.lens, variant: 'd', hook: 'address-end',
-    render: info => (READER_SITES.includes(info.tab?.site) ? `<button type="button" class="dk-iconbtn" data-bb-reader aria-label="Reader mode">${icon('reader', 15)}</button>` : ''),
+    render: info => (READER_SITES.includes(info.tab?.site) ? `<button type="button" class="dk-iconbtn" data-bb-reader aria-label="Reading view">${icon('reader', 15)}</button>` : ''),
     onClick: (el, info) => info.go(V.lens, { state: 'rendered' }) });
   // The site menu (05 first, then 04): Extensions on this site; Pop-ups on this site.
   Dunton.frameHook({ view: V.ext, variant: 'd', hook: 'menu', menu: 'site',
@@ -683,7 +744,7 @@
     quietState: 'complete', taskState: 'progress', slot: { default: 'page', progress: 'overlay', deletion: 'dialog' },
     settings: ['downloads.folder'], summonKeys: { 'Shift+Meta+J': 'complete' }, keys: ['Escape'],
     mount(ctx) {
-      const m = { filter: 'all' };
+      const m = { filter: 'all', q: '' };
       const draw = () => {
         const s = ctx.state;
         if (s === 'progress') { ctx.root.innerHTML = bubble(ctx); placeBubble(ctx); return; }
@@ -704,6 +765,7 @@
         ctx.root.querySelector('.bb-setline')?.after(sheet);
         later(() => sheet.querySelector(`[data-system-choice]:not([data-system-choice="${ask.yes}"])`)?.focus()); // the safe answer, as Settings does
       };
+      ctx.root.addEventListener('input', e => { if (e.target.matches('.bb-search')) { const keep = document.activeElement === e.target; m.q = e.target.value; draw(); if (keep) { const f = ctx.root.querySelector('.bb-search'); f?.focus(); f?.setSelectionRange(f.value.length, f.value.length); } } }, { signal: ctx.signal });
       ctx.root.addEventListener('click', e => {
         const choice = e.target.closest('[data-system-choice]');
         if (choice) {
@@ -733,7 +795,7 @@
       ctx.settings.on('downloads.folder', draw);
       return {
         setState(s) {
-          m.filter = 'all'; DL.kept.clear(); DL.removed.clear();
+          m.filter = 'all'; m.q = ctx.input ?? ''; DL.kept.clear(); DL.removed.clear();
           if (['attached', 'hint', 'reopening', 'unavailable'].includes(s)) DL.kept.set(s === 'reopening' ? 'onfido-pricing-2026.pdf' : 'Halden KYC requirements v2.pdf', s === 'reopening' ? 'q1-hiring' : 'halden');
           scene(ctx, s === 'list' ? 'personal-general' : HALDEN, s === 'progress' ? 'figma' : null);
           draw();
@@ -746,20 +808,25 @@
     },
   });
 
-  // ── 62 Your bookmarks ──
+  // ── 62 Library (UX build 8: the Library panel; the ⌘D bookmark states stay) ──
   Dunton.view({ ...common, id: V.lib, variant: 'd', name: 'Scope line',
-    states: [{ id: 'placement', label: 'Your bookmarks, beside the page' }, { id: 'first', label: 'First bookmark (Halden, none yet)' }, { id: 'save', label: 'Save confirmed (⌘D)' },
-      { id: 'already', label: 'Already bookmarked' }, { id: 'empty', label: 'Empty (Halden)' }, { id: 'search', label: 'Search · “pricing” with reasons' },
+    states: [{ id: 'placement', label: 'Library, beside the page' }, { id: 'expanded', label: 'Expanded in place · search, filter and selection kept' }, { id: 'first', label: 'First bookmark (Halden, none yet)' }, { id: 'save', label: 'Save confirmed (⌘D)' },
+      { id: 'already', label: 'Already bookmarked' }, { id: 'empty', label: 'Empty (Halden, nothing kept)' }, { id: 'search', label: 'Search · “pricing” · Search Downloads line' },
       { id: 'capture', label: 'Keep in a Project (the crossing)' }, { id: 'badge', label: 'Also kept in a Project' }, { id: 'resurface', label: 'Brought back from your bookmarks (opt-in)' },
       { id: 'hygiene', label: 'Tidy up' }, { id: 'repair', label: 'A note couldn’t be saved' }, { id: 'trash', label: 'Trash and deletion' }, { id: 'export', label: 'Export' }],
-    quietState: 'placement', taskState: 'save',
+    quietState: 'placement', taskState: 'save', summonState: 'placement', // the Library doors (Browser menu, space menus, ⌘K) summon with no state
     slot: { default: 'side-panel', first: 'overlay', save: 'overlay', already: 'overlay', resurface: 'band', export: 'dialog' },
     settings: ['bookmarks.search'], summonKeys: { 'Meta+D': 'save', 'Alt+Meta+B': 'placement' }, keys: ['Escape', 'Enter'],
     mount(ctx) {
       const m = {};
       const placeStar = () => { const el = ctx.root.querySelector('.bb-star'); if (el) ctx.shell.place(el, { from: 'bookmark', beside: true, width: 320 }); }; // from the star (ux7); beside the column in the Sidebar
+      // Expand widens the panel in place (ctx.root is the side-panel slot; the frame reads --dn-panel-w from it, frame.css).
+      // The page never drops under 520 px, so the width is capped by the window. The frame re-places when the page box resizes.
+      const PANEL = ['placement', 'expanded', 'empty', 'search', 'capture', 'badge', 'hygiene', 'repair', 'trash'];
+      const width = () => { if (m.wide && PANEL.includes(ctx.state)) ctx.root.style.setProperty('--dn-panel-w', `${Math.min(860, ctx.windowSize.width - 560)}px`); else ctx.root.style.removeProperty('--dn-panel-w'); };
       const draw = () => {
         const s = ctx.state;
+        width();
         if (s === 'first' || s === 'save' || s === 'already') { ctx.root.innerHTML = starBubble(ctx, m, s); placeStar(); return; }
         if (s === 'resurface') {
           const b = bookmarksOf(ctx).find(x => x.id === 'bs-2');
@@ -776,12 +843,12 @@
         if (keepFocus) { const i = ctx.root.querySelector('.bb-search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
       };
       const keepBk = (b, p) => { BK.kept.set(b.id, p.id); draw(); ctx.toast(keepReceipt(ctx, p, 'Your bookmark stays here.'), { undo: () => { BK.kept.delete(b.id); draw(); } }); };
-      ctx.root.addEventListener('input', e => { if (e.target.matches('.bb-search')) { m.q = e.target.value; draw(); } }, { signal: ctx.signal });
+      ctx.root.addEventListener('input', e => { if (e.target.matches('.bb-search')) { m.q = e.target.value; m.sel = null; draw(); } }, { signal: ctx.signal });
+      const refocus = sel => later(() => ctx.root.querySelector(sel)?.focus());
       ctx.root.addEventListener('click', e => {
-        const b = e.target.closest('[data-act], [data-bk], [data-bkmore], [data-coll]'); if (!b) return;
+        const b = e.target.closest('[data-act], [data-lb], [data-bkmore]'); if (!b) return;
         const all = ctx.data.bookmarks?.[ctx.profile.id] ?? [];
-        if (b.dataset.bk) { const x = all.find(y => y.id === b.dataset.bk); ctx.shell.tabs.open({ title: x.title, url: x.url, site: x.site }); return; }
-        if (b.dataset.coll) { m.q = all.find(y => y.id === b.dataset.coll).items[0]; return draw(); }
+        if (b.dataset.lb) { m.sel = m.sel === b.dataset.lb ? null : b.dataset.lb; draw(); return refocus(`[data-lb="${b.dataset.lb}"]`); } // a tap selects; the bar under the list holds the verbs
         if (b.dataset.bkmore) {
           const x = all.find(y => y.id === b.dataset.bkmore), kept = keptOf(ctx, x), home = pj(ctx, ctx.project?.id ?? 'halden');
           return ctx.openMenu([{ label: 'Open in new tab', act: 'new' }, ...(inProject(ctx) ? (kept ? [{ heading: `Also kept in ${kept.name}` }] : [{ label: `Keep in ${home.name}`, act: 'keep' }, { label: 'Keep in another Project…', act: 'keep-other' }]) : []), 'separator', { label: 'Add note', act: 'note' }, { label: 'Move to folder…', act: 'move' }, { label: 'Delete', act: 'trash' }],
@@ -793,15 +860,24 @@
               ctx.toast(it.act === 'note' ? `Type a note: it stays with the bookmark in ${short(ctx.profile)}` : 'Choose a folder');
             } });
         }
-        const a = b.dataset.act;
+        const a = b.dataset.act, sel = keptThings(ctx).find(t => t.id === m.sel);
         if (a === 'close') return ctx.close();
+        if (a === 'expand') { m.wide = !m.wide; draw(); return refocus('[data-act="expand"]'); }
+        if (a === 'all') { m.all = !m.all; m.sel = null; draw(); return refocus('[data-act="all"]'); }
+        if (a === 'lb-filter') {
+          const cur = lbFilters(ctx).some(([id]) => id === m.filter) ? m.filter : 'all';
+          return ctx.openMenu(lbFilters(ctx).map(([id, label]) => ({ label, role: 'menuitemradio', checked: id === cur, act: id })), { at: b, label: 'Show', onPick(it) { m.filter = it.act; m.sel = null; draw(); refocus('[data-act="lb-filter"]'); } });
+        }
+        if (a === 'open' && sel) { if (sel.space && sel.space.id !== ctx.space?.id) ctx.shell.spaces.activate(sel.space.id); return sel.open?.(ctx); }
+        if (a === 'glance' && sel) return ctx.summon('31-inline-glance');
+        if (a === 'dl-search') return ctx.go(V.dl, { state: 'complete', input: m.q });
         if (a === 'folder') { const first = ctx.state === 'first', cur = m.folder ?? (first ? 'Bookmarks bar' : 'Halden'); return ctx.openMenu(starFolders(ctx, first).map(f => ({ label: f, role: 'menuitemradio', checked: f === cur })), { at: b, label: 'Folder', onPick: it => { m.folder = it.label; draw(); ctx.root.querySelector('[data-act="folder"]')?.focus(); } }); }
         if (a === 'more') {
           const on = !!ctx.settings.get('bookmarks.search');
           const mine = bookmarksOf(ctx), dead = mine.filter(x => x.dead).length, dup = mine.filter(x => x.duplicateOf).length, src = ctx.settings.explain('bookmarks.search').source;
           return ctx.openMenu([...(src ? [{ heading: `Find bookmarks as I type an address · ${src}` }] : []), { label: 'Find bookmarks as I type an address', role: 'menuitemcheckbox', checked: on, setting: 'bookmarks.search', act: 'search' }, 'separator',
-            ...(dead || dup ? [{ label: 'Tidy up…', note: [dead ? `${dead} links don’t open` : '', dup ? `${dup} saved twice` : ''].filter(Boolean).join(' · '), act: 'tidy' }] : []), { label: 'Export bookmarks…', act: 'export' }, { label: 'Open Trash', act: 'trash' }],
-            { at: b, label: 'Your bookmarks menu', onPick(it) {
+            ...(dead || dup ? [{ label: 'Tidy up bookmarks…', note: [dead ? `${dead} links don’t open` : '', dup ? `${dup} saved twice` : ''].filter(Boolean).join(' · '), act: 'tidy' }] : []), { label: 'Export bookmarks…', act: 'export' }, { label: 'Open Trash', act: 'trash' }],
+            { at: b, label: 'Library menu', onPick(it) {
               if (it.act === 'search') return ctx.settings.set('bookmarks.search', !on, { toast: on ? 'Bookmarks won’t show as you type an address' : 'Bookmarks show as you type an address' });
               if (it.act === 'export') return ctx.go(V.lib, { state: 'export' });
               if (it.act === 'tidy') { m.tidy = true; m.trash = false; return draw(); }
@@ -825,10 +901,11 @@
       ctx.settings.on('bookmarks.search', draw);
       return {
         setState(s) {
-          Object.assign(m, { q: s === 'search' ? 'pricing' : '', tidy: s === 'hygiene', trash: s === 'trash', repair: s === 'repair' ? 'bs-4' : null, folder: null });
+          Object.assign(m, { q: s === 'search' ? 'pricing' : '', filter: 'all', sel: null, all: false, wide: s === 'expanded', tidy: s === 'hygiene', trash: s === 'trash', repair: s === 'repair' ? 'bs-4' : null, folder: null });
           BK.kept.clear(); BK.trashed.clear(); if (s === 'trash') BK.trashed.add('bs-7'); BK.indexAsked = false;
           const halden = s === 'first' || s === 'empty';
           scene(ctx, halden ? 'halden-sso' : HALDEN, halden ? 'confluence' : s === 'already' || s === 'resurface' ? 'persona' : 'linear');
+          if (s === 'expanded') m.sel = keptThings(ctx).find(t => t.kind === 'decision')?.id ?? null; // the wide frame shows a picked row
           draw();
           if (s === 'capture') keepBk(bookmarksOf(ctx).find(x => x.id === 'bs-2'), pj(ctx, 'halden'));
           if (s === 'trash') ctx.toast('Moved to Trash for 30 days', { undo: () => { BK.trashed.clear(); draw(); } });
@@ -841,9 +918,12 @@
           }
           return false;
         },
+        unmount() { ctx.root.style.removeProperty('--dn-panel-w'); }, // the slot is shared with every other side panel
       };
     },
   });
+  // ⌘K "Library" (UX build 8: the Library has no resting icon; its doors are the space menus and this command).
+  Dunton.command({ id: 'fable-bb:library', label: 'Library', need: ['everything I kept', 'my bookmarks', 'what I kept in this Profile', 'kept pages and files', 'open the Library'], run: ctx => ctx.go(V.lib, { state: 'placement' }) });
 
   // ── 63 Bangs ──
   const BANG_Q = { typed: '!w octopus', 'first-use': '!jira MOB-88', unknown: '!wz octopus', literal: '!!w octopus', url: 'en.wikipedia.org/wiki/Octopus', shelf: '!', broken: '!old octopus', as: '!as Client A !gh passkey step-up', explain: '' };
@@ -927,18 +1007,18 @@
     },
   });
 
-  // ── 70 Reader mode ──
-  Dunton.view({ ...common, id: V.lens, variant: 'd', name: 'Scope line', tabTitle: 'Reader mode', tab: 'current',
+  // ── 70 Reading view ──
+  Dunton.view({ ...common, id: V.lens, variant: 'd', name: 'Scope line', tabTitle: 'Reading view', tab: 'current',
     states: [{ id: 'unavailable', label: 'Not available · figma.com' }, { id: 'rendering', label: 'Reading the page once' }, { id: 'rendered', label: 'Rendered · Return to original' },
-      { id: 'split', label: 'Split · original beside Reader mode' }, { id: 'anchored', label: 'Anchored · back to the original' }, { id: 'hn', label: 'Rendered · Hacker News thread' },
+      { id: 'split', label: 'Split · original beside Reading view' }, { id: 'anchored', label: 'Anchored · back to the original' }, { id: 'hn', label: 'Rendered · Hacker News thread' },
       { id: 'navigated', label: 'Navigated away · nothing kept' }, { id: 'captured', label: 'Kept in a Project' }],
     quietState: 'rendered', taskState: 'rendered', slot: { default: 'page', unavailable: 'band', navigated: 'overlay' },
-    settings: ['reading.appearance'], summonKeys: { 'Control+Meta+R': 'rendered' }, keys: ['Escape', 'Control+Meta+R'],
+    settings: ['reading.appearance'], notOffered: { 'reading.offer': 'not the picked Reading view (70-lens.g offers it)' }, summonKeys: { 'Control+Meta+R': 'rendered' }, keys: ['Escape', 'Control+Meta+R'],
     mount(ctx) {
       let art = null;
       const draw = () => {
         const s = ctx.state;
-        if (s === 'unavailable') { ctx.root.innerHTML = `<div class="bb-band" data-f6-region><p>Reader mode isn’t available on ${C('figma.com')}: this kind of page has no article to read.</p></div>`; return; }
+        if (s === 'unavailable') { ctx.root.innerHTML = `<div class="bb-band" data-f6-region><p>Reading view isn’t available on ${C('figma.com')}: this kind of page has no article to read.</p></div>`; return; }
         if (s === 'navigated') { ctx.root.innerHTML = ''; return; }
         art = lensPage(ctx, s);
       };
@@ -952,14 +1032,14 @@
         if (a === 'split') return ctx.go(V.lens, { state: ctx.state === 'split' ? 'rendered' : 'split' });
         if (a === 'tone') {
           const v = ctx.settings.get('reading.appearance');
-          return ctx.openMenu([{ heading: `Reader mode colours · ${ctx.settings.explain('reading.appearance').source}` }, ...ctx.settings.values('reading.appearance').map(o => ({ label: o.label, role: 'menuitemradio', checked: v === o.value, value: o.value, setting: 'reading.appearance' }))],
-            { at: b, label: 'Reader mode colours', onPick: it => ctx.settings.set('reading.appearance', it.value, { toast: `Reader mode colours: ${it.label}, in ${short(ctx.profile)}` }) });
+          return ctx.openMenu([{ heading: `Reading view colours · ${ctx.settings.explain('reading.appearance').source}` }, ...ctx.settings.values('reading.appearance').map(o => ({ label: o.label, role: 'menuitemradio', checked: v === o.value, value: o.value, setting: 'reading.appearance' }))],
+            { at: b, label: 'Reading view colours', onPick: it => ctx.settings.set('reading.appearance', it.value, { toast: `Reading view colours: ${it.label}, in ${short(ctx.profile)}` }) });
         }
         if (a === 'lens-menu') {
           const p = ctx.project;
           return ctx.openMenu([{ heading: 'Read once, for this page only · recorded 15:12' }, ...(inProject(ctx) && p ? [{ label: `Keep in ${p.name}`, act: 'keep' }] : []), ...(ctx.ai.on('lens') ? [{ label: 'Ask about this page', act: 'ask' }] : [])],
-            { at: b, label: 'Reader mode menu', onPick(it) {
-              if (it.act === 'keep') { LN.kept = true; draw(); return ctx.toast(keepReceipt(ctx, p, 'Reader mode still closes when you leave.'), { undo: () => { LN.kept = false; draw(); } }); }
+            { at: b, label: 'Reading view menu', onPick(it) {
+              if (it.act === 'keep') { LN.kept = true; draw(); return ctx.toast(keepReceipt(ctx, p, 'Reading view still closes when you leave.'), { undo: () => { LN.kept = false; draw(); } }); }
               ctx.toast('Your question opens beside the article');
             } });
         }
@@ -971,8 +1051,8 @@
           const page = !['unavailable', 'navigated'].includes(s);
           scene(ctx, HALDEN, page ? null : 'figma');
           draw();
-          if (s === 'captured' && ctx.project) ctx.toast(keepReceipt(ctx, ctx.project, 'Reader mode still closes when you leave.'), { undo: () => { LN.kept = false; draw(); } });
-          if (s === 'navigated') { ctx.announce('Reader mode closed. Nothing was kept.'); ctx.toast('Reader mode closed. Nothing was kept.'); }
+          if (s === 'captured' && ctx.project) ctx.toast(keepReceipt(ctx, ctx.project, 'Reading view still closes when you leave.'), { undo: () => { LN.kept = false; draw(); } });
+          if (s === 'navigated') { ctx.announce('Reading view closed. Nothing was kept.'); ctx.toast('Reading view closed. Nothing was kept.'); }
           if (s === 'rendered' || s === 'hn') later(() => ctx.root.querySelector('.bb-lens-head .dk-btn')?.focus());
         },
         update: draw,

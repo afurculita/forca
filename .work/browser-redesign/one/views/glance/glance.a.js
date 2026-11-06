@@ -316,7 +316,7 @@
       { id: 'closed', label: 'Closed, untouched' }, { id: 'closed-busy', label: 'Closed, in progress (→ 33)' }, { id: 'promoted', label: 'Promoted (→ 32)' }, { id: 'overflow', label: 'Overflow (→ 35)' },
       { id: 'other-profile', label: 'Another Profile' }, { id: 'paused', label: 'Profile signed out' }, { id: 'long', label: 'Long names' }],
     quietState: 'opened', taskState: 'route', mount: ctx => mount(ctx, V.win) });
-  Dunton.view({ id: V.inline, variant: 'a', name: 'One strap', familiar: 'new', slot: 'overlay', ...CARD_KEYS,
+  Dunton.view({ id: V.inline, variant: 'a', name: 'One strap', familiar: 'new', slot: 'overlay', ...CARD_KEYS, notOffered: { 'glance.hold': 'not the picked Glance (31-inline-glance.d offers it)' },
     states: [{ id: 'open', label: 'Glance open' }, { id: 'inherited', label: 'Inherited identity' }, { id: 'another-space', label: 'Another space requested' }, { id: 'dismissed', label: 'Dismissed' }, { id: 'promoted', label: 'Promoted beside (→ 32)' }, { id: 'busy', label: 'Interactive Glance (→ 33)' }, { id: 'auto', label: 'Automatic Glance (later, opt-in)' }],
     quietState: 'open', taskState: 'open', mount: ctx => mount(ctx, V.inline) });
   Dunton.view({ id: V.promo, variant: 'a', name: 'One strap', familiar: 'new', slot: 'overlay', ...CARD_KEYS,

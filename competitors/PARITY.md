@@ -1,6 +1,6 @@
 # Competitor parity
 
-Generated 2026-10-28 by `npm run competitors -- parity`. Do not edit by hand: the data is in [features.json](features.json) and [snapshot.json](snapshot.json). The full matrix is [parity.html](parity.html).
+Generated 2026-11-02 by `npm run competitors -- parity`. Do not edit by hand: the data is in [features.json](features.json) and [snapshot.json](snapshot.json). The full matrix is [parity.html](parity.html).
 
 Evidence, strongest first: ● verified by a real-use probe · ◐ in the app's menu bar · ○ vendor claim · ✕ a probe tried it and it failed.
 
@@ -87,12 +87,12 @@ Features Dunton has no plan for, ordered by who has them (tier 1 counts 3, tier 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Aside | 1 | 1 | 20 | 55 | 2 |
 | Dia | 1 | 3 | 15 | 33 | 0 |
-| Arc | 1 | 3 | 14 | 18 | 0 |
+| Arc | 1 | 0 | 14 | 19 | 0 |
 | Comet | 1 | 3 | 18 | 21 | 0 |
 | Google Chrome (with Gemini) | 1 | 1 | 19 | 20 | 2 |
-| Brave | 2 | 3 | 21 | 62 | 0 |
+| Brave | 2 | 2 | 21 | 62 | 1 |
 | Microsoft Edge | 2 | 1 | 16 | 35 | 2 |
-| Opera | 2 | 1 | 13 | 27 | 2 |
+| Opera | 2 | 0 | 13 | 27 | 3 |
 | Vivaldi | 2 | 0 | 15 | 41 | 0 |
 | Zen | 2 | 1 | 13 | 58 | 2 |
 | Safari | 2 | 0 | 0 | 40 | 0 |
@@ -100,7 +100,7 @@ Features Dunton has no plan for, ordered by who has them (tier 1 counts 3, tier 
 | Crest | 2 | 0 | 12 | 34 | 3 |
 | Ardia | 2 | 0 | 20 | 52 | 0 |
 | openwork | 2 | 0 | 0 | 37 | 0 |
-| Opera Neon | 3 | 0 | 0 | 10 | 0 |
+| Opera Neon | 3 | 3 | 0 | 10 | 0 |
 | Fellou | 3 | 0 | 0 | 18 | 0 |
 | Genspark Browser | 3 | 0 | 0 | 9 | 0 |
 | Firefox | 3 | 0 | 0 | 55 | 0 |

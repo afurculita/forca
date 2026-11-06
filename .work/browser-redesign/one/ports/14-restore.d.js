@@ -13,7 +13,7 @@
     { id: 'undone', label: 'After Undo (put back)' }, { id: 'ws', label: 'Working Set · selection and target' },
     { id: 'restoring', label: 'Restoring' }, { id: 'partial', label: 'Partial · each failure named' }, { id: 'none', label: 'No Working Set' },
   ];
-  // Threads are an Answers feature: with it off, the Thread tab and every mention of it are gone.
+  // Chats are an Answers feature: with it off, the Chat tab and every mention of it are gone.
   const spaceName = (ctx, sid) => ctx.data.spaces.find(s => s.id === sid)?.name ?? sid;
   const views = (ctx, sid) => (ctx.data.views[sid] ?? []).filter(v => v.kind !== 'thread' || ctx.ai.on('threads'));
   const lastWins = ctx => ctx.data.lastSession.windows.map(w => ({ sid: w.space, list: views(ctx, w.space) }));
@@ -51,7 +51,7 @@
       <button type="button" class="dk-btn dk-quiet" data-act="sso">Open in ${SSO}</button></li>`; // fix round: the ws page drops the policy lines
     if (r.result === 'policy') return `<li class="rs-blocked">${fav(r.site)}<span class="rs-t"><b data-heft="content">${esc(r.title)}</b><span class="rs-why">Halden Bank IT keeps Jira on the Halden (client) Profile, so it cannot open in Studio.</span></span>
       ${m.mode === 'ws' ? `<button type="button" class="dk-btn dk-quiet" data-act="sso">Open in ${SSO}</button>` : ''}</li>`;
-    const meta = r.at === 'halden-sso' ? '<span class="rs-why" data-text="meta">Opens signed out in Studio</span>' : r.kind === 'thread' ? '<span class="rs-why" data-text="meta" data-ai-feature="threads">New Thread tab · no messages replayed</span>' : '';
+    const meta = r.at === 'halden-sso' ? '<span class="rs-why" data-text="meta">Opens signed out in Studio</span>' : r.kind === 'thread' ? '<span class="rs-why" data-text="meta" data-ai-feature="threads">New Chat tab · no messages replayed</span>' : '';
     if (m.mode !== 'ws') return `<li>${fav(r.site)}<span class="rs-t"><b data-heft="content">${esc(r.title)}</b>${meta}</span><span class="rs-st" data-text="meta">${st}</span></li>`;
     return `<li${r.kind === 'thread' ? ' data-ai-feature="threads"' : ''}><button type="button" role="checkbox" aria-checked="${!m.drop.has(i)}" data-keep="${i}" class="rs-pick"><span class="rs-box">${icon('check', 12)}</span>${fav(r.site)}<span class="rs-t"><b data-heft="content">${esc(r.title)}</b>${meta}</span></button></li>`;
   }
@@ -82,7 +82,7 @@
     const fails = ws.filter(r => !open.has(r.title) && ['404', 'thread', 'policy'].includes(r.result));
     const back = ws.length - fails.length;
     const line = r => r.result === '404' ? 'onfido.com answered 404: the page moved. The saved record is kept.'
-      : r.result === 'thread' ? 'claude.ai did not answer, so the live Thread could not open. The Thread and its 18 messages are safe.'
+      : r.result === 'thread' ? 'claude.ai did not answer, so the live chat could not open. The chat and its 18 messages are safe.'
       : 'Halden Bank IT keeps Jira on the Halden (client) Profile, so it cannot open in Studio.';
     const retry = fails.filter(r => r.result !== 'policy').length;
     return `<div class="dn-page rs-page"><div class="dn-page-body">${title(`<span class="dn-num">${back} of ${ws.length}</span> are back. ${fails.length === 1 ? '1 did not open.' : `${fails.length} did not open, each for its own reason.`}`)}

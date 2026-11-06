@@ -5,6 +5,15 @@
 [data-view='11-spaces'][data-variant='b'] .pp[data-one] { grid-template-columns: minmax(0, 1fr); }
 /* Under 1000 px one pane (founder 2026-10-31 21:45): the spaces or the Profiles, with "‹ Profiles" leading between them. */
 [data-view='11-spaces'][data-variant='b'] .pp[data-pane] { grid-template-columns: minmax(0, 1fr); }
+/* UX build 8: the "This space" door spans the sheet on top, one quiet line (a menu in a Project, Library alone in a plain
+   space); space, not a line, sets it apart. */
+[data-view='11-spaces'][data-variant='b'] .pp:has(> .pp-here) { grid-template-rows: auto minmax(0, 1fr); }
+[data-view='11-spaces'][data-variant='b'] .pp-here { grid-column: 1 / -1; padding: 10px 10px 0; }
+[data-view='11-spaces'][data-variant='b'] .pp-do { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 32px; padding: 0 10px 0 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 500 13px/1.3 var(--dn-font-ui); text-align: left; }
+[data-view='11-spaces'][data-variant='b'] .pp-do > svg { flex: none; color: var(--muted-foreground); }
+[data-view='11-spaces'][data-variant='b'] .pp-do > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-view='11-spaces'][data-variant='b'] .pp-do:hover { background: var(--secondary); }
+[data-view='11-spaces'][data-variant='b'] .pp-do:focus-visible { outline: none; background: var(--dn-selected-ground); }
 [data-view='11-spaces'][data-variant='b'] .pp-back { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; height: 26px; margin: -6px 0 4px; padding: 0 8px 0 4px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); font: 500 13px var(--dn-font-ui); }
 [data-view='11-spaces'][data-variant='b'] .pp-back:hover { color: var(--foreground); background: var(--secondary); }
 [data-view='11-spaces'][data-variant='b'] .pp-left { display: flex; flex-direction: column; min-height: 0; padding: 14px 10px 12px; }

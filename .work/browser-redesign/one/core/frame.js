@@ -69,6 +69,7 @@
     new MutationObserver(tabFromHeading).observe(els.page, { childList: true, subtree: true, characterData: true });
     win.addEventListener('contextmenu', onContext);
     win.addEventListener('click', onLink, true); win.addEventListener('keydown', onLink, true);
+    for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'webkitmouseforcedown']) win.addEventListener(t, onLink, true); // hold and force click (UX build 8)
     // Focusing the address summons the command box when nothing else owns it (never while focus is being restored).
     // It never displaces a view already in the overlay (an Arrival card, a note, a Glance): ⌘K still does, on purpose.
     // Suggestions belong to the address: focus leaving both closes them (a click already does).
@@ -83,6 +84,8 @@
     document.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', () => { for (const i of [...S.instances]) try { i.api?.onCancel?.('blur'); } catch (e) { console.error(e); } });
     window.addEventListener('resize', () => { placeSlots(); placeAll(); });
+    // The page box also changes when a view widens its panel (--dn-panel-w, 62-library Expand): re-place on the next frame.
+    new ResizeObserver(() => requestAnimationFrame(() => { placeSlots(); placeAll(); })).observe(els.page);
     Dunton.bus.on('toast', showToast);
     Dunton.bus.on('announce', t => { const l = win.querySelector('#dn-live'); l.textContent = ''; requestAnimationFrame(() => (l.textContent = t)); });
     Dunton.bus.on('setting', e => { if (applying()) return; if (['layout', 'ai.answers', 'ai.acts', 'ai.project', 'ai.space', 'profile.colour', 'run.colour', 'text.size', 'newView'].includes(e.id) || e.id.startsWith('ai.feature.')) { render(); refreshViews(); } });
@@ -189,20 +192,19 @@
     const count = wt ? `<button type="button" class="fr-title-count" data-act="project-waiting" aria-label="${esc(wt.words)} in ${esc(p.name)}">${esc(wt.words)}</button>` : '';
     return `<div class="fr-ident"><div class="fr-title-row"${count ? ' data-count' : ''}><button type="button" class="fr-title" data-act="title" aria-label="${esc(p.name)}, switch Project">${title}${ring}</button>${count}${menuBtn}</div>${caption}</div>`;
   }
-  // The Sidebar's floor: one Library button, always in the same place (FF10, Arc's Library). It lists the browser's own
-  // places. One control, not four: the Sidebar at rest stays within its replica + 5 (API.md § 11).
-  // ux3 FA8: the Library holds the things you keep; the Browser menu holds window actions, Extensions and Settings. No item is in both.
-  const LIBRARY = [{ label: 'Downloads', view: '61-downloads', shortcut: '⇧⌘J' }, { label: 'History', view: '60-history', shortcut: '⌘Y' }, { label: 'Bookmarks', view: '62-library' },
-    { label: 'Closed Glances', view: '34-glance-archive' }];
-  // UX build 5 · Q3: an icon with its name on hover, as Arc's own footer (the replica) draws it. ··· (FF10) and this button made the column at rest amber (14.2 controls).
-  const floor = () => `<div class="fr-floor"><button type="button" class="dk-iconbtn fr-library" data-act="library" aria-haspopup="menu" aria-label="Library" title="Library">${icon('archive', 16)}</button></div>`;
-  function libraryMenu(at) {
-    openMenu(LIBRARY.map(x => ({ ...x, act: 'place' })), { at, label: 'Library', onPick: it => Dunton.router.go(it.view, {}) });
-  }
+  // UX build 8 (founder 2026-11-04): no Library button in any layout. The browser's own places live in the Browser menu in
+  // all four layouts; the Library opens beside the page from the space menus and ⌘K ("Bookmarks" became "Library").
   const BROWSER_PLACES = [{ label: 'History', act: 'place', view: '60-history', shortcut: '⌘Y', word: /history/i }, { label: 'Downloads', act: 'place', view: '61-downloads', shortcut: '⇧⌘J', word: /downloads/i },
-    { label: 'Bookmarks', act: 'place', view: '62-library', word: /bookmarks/i }, { label: 'Closed Glances', act: 'place', view: '34-glance-archive', word: /closed glances/i },
+    { label: 'Library', act: 'library', view: '62-library', word: /^library|bookmarks/i }, { label: 'Closed Glances', act: 'place', view: '34-glance-archive', word: /closed glances/i },
     { label: 'Extensions', act: 'place', view: '05-extensions', word: /extensions/i }];
-  // A layout with no floor (Tab strip, One row) lists the Library's places in the Browser menu, Closed Glances too (ux7: Reach).
+  // The Library is a panel beside the page (62-library): summoned over what you are on, never a route away from it.
+  const openLibrary = by => summon('62-library', undefined, { invoker: document.activeElement, by });
+  // "Set up this space…" (ux8): what the space keeps, a popover from the caption (08-shape `space-setup`). Only in a space in
+  // a Project for now: the plain-space panel waits on the founder's kits answer (UX build 8, conflict 5).
+  const SETUP = 'Set up this space…';
+  const openSetup = () => summon('08-shape', 'space-setup', { invoker: shownEl('.fr-caption, .fr-plate-btn') ?? document.activeElement, by: 'caption' });
+  const spaceDoors = () => [...(project() ? [{ label: SETUP, act: 'space-setup' }] : []), { label: 'Library', act: 'library' }];
+  const pickSpaceDoor = it => (it.act === 'space-setup' ? (setTimeout(openSetup), true) : it.act === 'library' ? (setTimeout(() => openLibrary('caption')), true) : false);
   const hideItem = () => ({ label: `${S.side.hidden ? 'Show' : 'Hide'} ${sideName()}`, act: 'side-hide', shortcut: '⌃⌘S' });
   const more = () => `<button type="button" class="dk-iconbtn" aria-label="Browser menu" data-act="menu">${icon('more')}</button>`;
   const health = () => (S.status.runtimeProblem ? `<button type="button" class="dk-btn dk-quiet fr-health" data-act="health" aria-label="${esc(S.status.runtimeProblem)}" title="${esc(S.status.runtimeProblem)}">${icon('warning', 15)}<span>${esc(S.status.runtimeProblem)}</span></button>`
@@ -267,14 +269,14 @@
     } else if (L === 'onerow') {
       els.top.innerHTML = `${traffic()}${nav()}${pl}<div class="fr-onerow-tabs">${tabsHTML()}${address()}</div>${newTab()}${health()}${toolbar()}${projectButton()}${more()}`;
     } else if (L === 'vtabs') {
-      // The column is the Sidebar's without the address and identity (ux7): a fixed top (New tab), the list that scrolls, the floor, the edge.
+      // The column is the Sidebar's without the address and identity (ux7): a fixed top (New tab), the list that scrolls, the edge (no floor, ux8).
       els.top.innerHTML = `${traffic()}${nav()}${identGroup(pl)}${address()}${health()}${toolbar()}${more()}`;
-      els.side.innerHTML = `<div class="fr-side-top">${sideEntries()}${newRow()}</div><div class="fr-side-list">${tabsHTML({ vertical: true })}</div>${floor()}${sideEdge()}`;
+      els.side.innerHTML = `<div class="fr-side-top">${sideEntries()}${newRow()}</div><div class="fr-side-list">${tabsHTML({ vertical: true })}</div>${sideEdge()}`;
       els.side.querySelector('.fr-side-list').addEventListener('scroll', onSideScroll, { passive: true });
     } else {
-      // The Sidebar (API.md § 5b): a fixed top (head, address, identity, New tab), the tab list that scrolls, a fixed floor, the edge.
+      // The Sidebar (API.md § 5b): a fixed top (head, address, identity, New tab), the tab list that scrolls, the edge (no floor, ux8).
       els.side.innerHTML = `<div class="fr-side-top"><div class="fr-side-head">${traffic()}${nav()}${more()}</div>${address()}${identity()}${health()}${sideEntries()}${newRow()}</div>`
-        + `<div class="fr-side-list">${tabsHTML({ vertical: true })}</div>${floor()}${sideEdge()}`;
+        + `<div class="fr-side-list">${tabsHTML({ vertical: true })}</div>${sideEdge()}`;
       els.side.querySelector('.fr-side-list').addEventListener('scroll', onSideScroll, { passive: true });
     }
     win.style.setProperty('--fr-side-w', `${sideW()}px`);
@@ -374,7 +376,6 @@
     const r = rel(row.getBoundingClientRect());
     if (hasSide() && row.closest('.fr-side')) { // a row in a side column: under it, at the column's inner width (Sidebar and Vertical tabs alike)
       const sd = rel(els.side.getBoundingClientRect()); set(sd.left + 8, r.top + r.height + 4, sd.width - 16, 'notice');
-      if (row.closest('.fr-floor')) set(sd.left + 8, r.top - 4 - el.offsetHeight, sd.width - 16, 'notice'); // nothing is under the floor: a notice there opens upward (R-ux2-P6-1)
       return undefined;
     }
     return set(Math.max(8, Math.min(hang(r, NOTICE_W), W - NOTICE_W - 8)), r.top + r.height + 4, NOTICE_W, 'notice');
@@ -460,10 +461,10 @@
   }
   function spacesSheet(at) {
     if (summonFor('11-spaces', 'caption')) return;
-    const items = []; // the frame lists the spaces, grouped by Profile
+    const items = S.status.runWindow ? [] : [{ heading: `This space: ${space().name}` }, ...spaceDoors(), 'separator']; // then the spaces, grouped by Profile
     for (const p of DuntonData.profiles) { const list = DuntonData.spaces.filter(x => x.profile === p.id); if (!list.length) continue; items.push({ heading: p.name }); for (const x of list) items.push({ label: x.name, role: 'menuitemradio', checked: x.id === S.space, act: 'space', space: x.id }); }
     items.push('separator', { label: 'Spaces on one Profile share its saved logins', note: 'Each Profile keeps its own', act: 'none' });
-    openMenu(items, { at, label: 'Spaces and Profiles', onPick: it => { if (it.act === 'space' && it.space !== S.space) setSpace(it.space); } });
+    openMenu(items, { at, label: 'Spaces and Profiles', onPick: it => { if (pickSpaceDoor(it)) return; if (it.act === 'space' && it.space !== S.space) setSpace(it.space); } });
   }
   // "Make this a Project…" (ux4, founder 2026-10-31): Projects are a quiet action, never a mode. One step names the tabs
   // the Project will hold; picking it makes this space's fixture Project in place (kit/data.js `madeProjects`), with Undo.
@@ -629,13 +630,14 @@
   function layoutMenu(at, onSpace = false) {
     spaceOnlyArmed = Dunton.settings.explain('layout', { scope: 'space' }).stored !== undefined;
     // On the space: in a Project, this space's AI switch (R-fix3-1); with no Project, the one quiet way to start one (ux4).
-    const spaceHead = !onSpace || S.status.runWindow ? [] : project() ? (spaceAiShown() ? [{ heading: `This space: ${space().name}` }, spaceAiItem(), 'separator'] : [])
-      : [{ heading: `This space: ${space().name}` }, { label: MAKE_PROJECT, act: 'make-project' }, 'separator'];
+    // Then the space's doors (ux8): Set up this space… (in a Project) and Library.
+    const spaceHead = !onSpace || S.status.runWindow ? [] : [{ heading: `This space: ${space().name}` },
+      ...(project() ? (spaceAiShown() ? [spaceAiItem()] : []) : [{ label: MAKE_PROJECT, act: 'make-project' }]), ...spaceDoors(), 'separator'];
     const hide = hasSide() ? ['separator', hideItem()] : [];
     openMenu(() => [...spaceHead, ...layoutItems(), ...hide], {
       at, label: 'Layout',
       onPick(it) {
-        if (pickSpaceAi(it)) return false;
+        if (pickSpaceAi(it) || pickSpaceDoor(it)) return false;
         if (it.act === 'make-project') { setTimeout(() => askMakeProject(at)); return false; }
         if (it.act === 'layout') { const scope = spaceOnlyArmed ? 'space' : 'browser'; Dunton.settings.set('layout', it.value, { scope, toast: `${LAYOUT_NAMES[it.value]}${scope === 'space' ? ' in this space' : ''}` }); }
         else if (it.act === 'space-only') { spaceOnlyArmed = !spaceOnlyArmed; if (!spaceOnlyArmed && Dunton.settings.explain('layout.space').stored !== undefined) Dunton.settings.reset('layout.space', { toast: 'This space uses the default frame again' }); return true; }
@@ -699,7 +701,7 @@
       { heading: `Browser text · ${Dunton.settings.explain('text.size').text}` },
       ...(bigger ? [{ label: 'Bigger browser text', act: 'text', value: bigger, setting: 'text.size' }] : []),
       ...(smaller ? [{ label: 'Smaller browser text', act: 'text', value: smaller, setting: 'text.size' }] : []),
-      'separator', ...BROWSER_PLACES.filter(p => !hooked.some(h => h.label && p.word.test(h.label)) && !(hasSide() && LIBRARY.some(l => l.view === p.view))), { label: 'Settings', act: 'settings', shortcut: '⌘,' },
+      'separator', ...BROWSER_PLACES.filter(p => !hooked.some(h => h.label && p.word.test(h.label))), { label: 'Settings', act: 'settings', shortcut: '⌘,' },
       ...hooked,
       'separator', { label: 'Layout…', act: 'layout-menu' },
       ...(hasSide() ? [hideItem()] : []),
@@ -710,17 +712,21 @@
       else if (it.act === 'text') Dunton.settings.set('text.size', it.value, { toast: `Browser text: ${Dunton.settings.labelOf('text.size', it.value)}` });
       else if (it.act === 'settings') openSettings({});
       else if (it.act === 'place') Dunton.router.go(it.view, {});
+      else if (it.act === 'library') setTimeout(() => openLibrary('menu'));
       else if (it.act === 'layout-menu') setTimeout(() => layoutMenu(at));
       else if (it.act === 'side-hide') toggleSide();
     } });
   }
   // The colour switch says where it applies before you flip it (ux3 FA7): All Profiles, unless a Profile set its own.
   const tintNote = () => { const ex = Dunton.settings.explain('profile.colour'); return ex.source ? ex.text : `${ex.label} · ${Dunton.SCOPE_LABEL.browser}`; };
+  // The one Project page (UX build 8, founder 11-04 answer 6): 03-home's `project` state, on ⌘J and from the Project button.
+  // A 03-home letter without that state opens its own Project Home.
+  function projectPage() { const l = Dunton.router.letterFor('03-home'), d = l && Dunton.variant('03-home', l); Dunton.router.go('03-home', d?.states.some(s => s.id === 'project') ? { state: 'project' } : {}); }
   function projectMenu(at) {
     const p = project();
     const aiOffHere = Dunton.settings.get('ai.project') === 'off'; // the one Project menu: views add to it, never a second one
     const items = [
-      ...(p ? [{ heading: p.name }, { label: 'Open Project Home', act: 'home' }] : [{ label: 'Open Home', act: 'home' }]),
+      ...(p ? [{ heading: p.name }, { label: 'Open the Project page', act: 'home', shortcut: '⌘J' }] : [{ label: 'Open Home', act: 'home' }]),
       ...(layout() === 'sidebar' ? [] : [{ label: 'Switch Project…', act: 'switch', shortcut: '⌥Space' }]), // in the Sidebar the title is that door
       ...(spaceAiShown() ? [{ heading: `AI in this Project · ${Dunton.settings.explain('ai.project').text}` }, aiOffHere ? { label: 'Change in Settings', act: 'ai-settings' } : { label: 'Turn off AI in this Project', act: 'ai-off', setting: 'ai.project' },
         spaceAiItem()] : []),
@@ -728,7 +734,7 @@
     ];
     openMenu(items, { at, label: 'Project', onPick(it) {
       if (it.hookOwner) return pickHook(it);
-      if (it.act === 'home') Dunton.router.go('03-home', {});
+      if (it.act === 'home') p ? projectPage() : Dunton.router.go('03-home', {});
       else if (it.act === 'switch') setTimeout(() => switcher(at));
       else if (it.act === 'ai-off') Dunton.settings.set('ai.project', 'off', { toast: 'AI is off in this Project' });
       else if (it.act === 'ai-settings') openSettings({ setting: 'ai.project' });
@@ -752,12 +758,17 @@
     const site = hostOf(activeTab()?.url);
     if (!site) return Dunton.toast('This page has no site settings');
     const pn = DuntonKit.short(profile());
+    // Helpers that offer themselves on the page (a `menu: 'site'` hook with `helper: true`) gather under one heading at
+    // the end, one switch each (UX build 8); other site hooks keep their own groups.
+    const hooked = () => { const all = hookItems('site', { site }), helpers = all.filter(it => it?.hookOwner?.helper);
+      const rest = all.filter(it => !it?.hookOwner?.helper).filter((it, i, a) => !(it === 'separator' && (a[i + 1] === 'separator' || i === a.length - 1)));
+      return [...rest, ...(helpers.length ? ['separator', { heading: 'Helpers on this site' }, ...helpers] : [])]; }; // last, so the arrow counts above stay
     const items = () => [
       { heading: `${site} · in ${pn}` },
       { label: 'Blocking on this site', role: 'menuitemcheckbox', checked: !!Dunton.settings.get('site.blocking', { site }), act: 'block', setting: 'site.blocking', note: Dunton.settings.explain('site.blocking', { site }).text },
       'separator', { heading: `Microphone · ${Dunton.settings.explain('site.permissions', { site }).source}` },
       ...Dunton.settings.values('site.permissions').map(o => ({ label: o.label, role: 'menuitemradio', checked: Dunton.settings.get('site.permissions', { site }) === o.value, act: 'mic', value: o.value, setting: 'site.permissions' })),
-      ...hookItems('site', { site }),
+      ...hooked(),
     ];
     openMenu(items, { at, label: 'Site settings', onPick(it) {
       if (it.hookOwner) return pickHook(it);
@@ -787,7 +798,6 @@
       case 'all-tabs': return allTabs(b);
       case 'space-switch': case 'caption': return spacesSheet(b);
       case 'title': return switcher(b);
-      case 'library': return libraryMenu(b);
       case 'note-action': { const t = activeTab(); const n = t && S.notes[t.id]; const act = n?.actions?.[+b.dataset.i]; if (!act) return; delete S.notes[t.id]; webPage(); act.run?.(); return; }
       case 'menu': return browserMenu(b);
       case 'project': return S.status.runWindow ? Dunton.router.go('17d-run-review', {}) : projectMenu(b);
@@ -802,12 +812,26 @@
   }
   // A web page's own links (the frame's page, a Glance's page): subscribers get { url, title, element, rect, how }.
   const inWebPage = el => { const site = el.closest('[data-site]'); if (!site) return false; const reg = el.closest('[data-content-region]'); return reg ? contentRegionOf(reg) === 'web-page' : site.parentElement === els.page; };
+  // how: click, enter, new-tab-click, alt-click, alt-enter, hold (the primary button held ~500 ms without moving), force
+  // (a force click). The click that ends a hold someone took is swallowed.
+  const HOLD_MS = 500;
+  let held = null;
+  const linkSend = (a, how) => {
+    const ev = { url: a.getAttribute('href'), title: a.textContent.trim(), element: a, rect: rel(a.getBoundingClientRect()), how, inGlance: !!a.closest('[data-content-region]') };
+    for (const sub of [...S.linkSubs].reverse()) { let took = false; try { took = sub.fn(ev) === true; } catch (err) { console.error(err); } if (took) return { ev, took: true }; }
+    return { ev, took: false };
+  };
   function onLink(e) {
+    if (e.type === 'pointermove') { if (held && !held.fired && Math.hypot(e.clientX - held.x, e.clientY - held.y) > 6) { clearTimeout(held.timer); held = null; } return; }
+    if (e.type === 'pointerup' || e.type === 'pointercancel') { if (held && !held.fired) { clearTimeout(held.timer); held = null; } return; }
     if (e.type === 'keydown' && e.key !== 'Enter') return;
     const a = e.target.closest?.('a[href]'); if (!a || !win.contains(a) || !inWebPage(a)) return;
+    if (e.type === 'pointerdown') { if (e.button !== 0 || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return; clearTimeout(held?.timer); const h = { a, x: e.clientX, y: e.clientY, fired: false, took: false }; h.timer = setTimeout(() => { h.fired = true; h.took = linkSend(a, 'hold').took; }, HOLD_MS); held = h; return; }
+    if (e.type === 'webkitmouseforcedown') { clearTimeout(held?.timer); held = { a, fired: true, took: linkSend(a, 'force').took }; return; }
+    if (e.type === 'click' && held?.fired) { const took = held.took && held.a === a; held = null; if (took) { e.preventDefault(); e.stopPropagation(); return; } }
     const how = e.type === 'keydown' ? (e.altKey ? 'alt-enter' : 'enter') : e.altKey ? 'alt-click' : (e.metaKey || e.ctrlKey) ? 'new-tab-click' : 'click';
-    const ev = { url: a.getAttribute('href'), title: a.textContent.trim(), element: a, rect: rel(a.getBoundingClientRect()), how, inGlance: !!a.closest('[data-content-region]') };
-    for (const sub of [...S.linkSubs].reverse()) { let took = false; try { took = sub.fn(ev) === true; } catch (err) { console.error(err); } if (took) { e.preventDefault(); e.stopPropagation(); return; } }
+    const { ev, took } = linkSend(a, how);
+    if (took) { e.preventDefault(); e.stopPropagation(); return; }
     if (/^#|^$/.test(ev.url)) e.preventDefault(); // stand-in pages never navigate
   }
   function onContext(e) {
@@ -867,6 +891,8 @@
       if (PROJECT_ONLY_VIEWS.includes(id) && !project()) continue; // a space with no Project has no switcher and no drawer (ux4): the chord does nothing
       e.preventDefault(); return summon(id, Dunton.summonStateOf(def, c), { invoker: document.activeElement, by: c });
     }
+    if (c === 'Meta+J' && project()) { e.preventDefault(); return projectPage(); } // no view took ⌘J: the Project page (UX build 8); a plain space has none
+
     if (c === 'Escape') {
       if (S.menuClose) { e.preventDefault(); return closeMenu(); }
       const t = top().find(i => i.summoned) ?? S.instances.find(i => i.slot === els['side-panel'] && i.slot.contains(document.activeElement));
@@ -1228,10 +1254,10 @@
   // API.md § 5b. `project` and `plate` are the old names of `title` and `caption` (strip layouts: the Project control and the plate).
   const ANCHORS = { address: '.fr-address', site: '.dk-siteinfo', title: ['.fr-title, .fr-project', '.fr-caption, .fr-plate-btn, .fr-run-plate'], project: ['.fr-title, .fr-project', '.fr-caption, .fr-plate-btn, .fr-run-plate'], caption: '.fr-caption, .fr-plate-btn, .fr-run-plate', plate: '.fr-caption, .fr-plate-btn, .fr-run-plate',
     health: '.fr-health', tabs: '.fr-tablist', 'active-tab': '.fr-tablist [aria-selected="true"]', 'new-tab': '.fr-newtab, .fr-newrow', menu: '[data-act="menu"]',
-    // A list is tried in order (ux7): `library` is the Library button, or the Browser menu where a layout has no floor;
-    // `bookmark` and `downloads` are the controls a view's hook names with data-anchor, else where those places live.
-    floor: ['.fr-library', '[data-act="menu"]'], library: ['.fr-library', '[data-act="menu"]'], lease: '.fr-lease',
-    bookmark: ['[data-chrome] [data-anchor="bookmark"]', '.fr-address'], downloads: ['[data-chrome] [data-anchor="downloads"]', '.fr-library', '[data-act="menu"]'] };
+    // A list is tried in order (ux7): `bookmark` and `downloads` are the controls a view's hook names with data-anchor, else
+    // where those places live. No layout has a Library button (ux8): `library` (old `floor`) is the Browser menu, which lists it.
+    floor: '[data-act="menu"]', library: '[data-act="menu"]', lease: '.fr-lease',
+    bookmark: ['[data-chrome] [data-anchor="bookmark"]', '.fr-address'], downloads: ['[data-chrome] [data-anchor="downloads"]', '[data-act="menu"]'] };
   const onView = x => x.getClientRects().length > 0 && x.checkVisibility({ visibilityProperty: true });
   const anchorEl = name => [].concat(ANCHORS[name] ?? []).map(sel => [...win.querySelectorAll(sel)].find(onView)).find(Boolean) ?? null;
   // The desktop stage: another app's window in front of the Dunton window (a Window Glance opens over it). The app is

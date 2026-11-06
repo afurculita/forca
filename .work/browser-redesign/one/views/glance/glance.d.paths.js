@@ -25,6 +25,17 @@ Dunton.paths('34-glance-archive', 'd', {
       keys: [{ tabTo: 'role=radio[name="Glance limit: 5"]' }, 'ArrowRight'], expect: { value: '10', scope: 'space' }, undo: GLANCE_D_UNDO },
   ],
 });
+// UX build 8: hold a link opens it on top; the first Glance says so and offers to stop; the site menu switches it per site.
+Dunton.paths('31-inline-glance', 'd', {
+  'glance.hold': [
+    { id: 'first', state: 'first-glance', layout: 'any', primaryMoment: true, doing: 'I held a link and it opened on top; I don’t want that',
+      surface: 'overlay', entry: 'the first Glance’s note: Don’t open links this way', path: [{ click: 'role=button[name="Don’t open links this way"]' }],
+      keys: [{ tabTo: 'role=button[name="Don’t open links this way"]' }, 'Enter'], expect: { value: false, scope: 'profile' }, undo: GLANCE_D_UNDO },
+    { id: 'site-menu', state: 'dismissed', layout: 'sidebar', doing: 'Holding a link on this blog should just open it',
+      surface: 'frame', entry: 'site settings button › Helpers on this site', path: [{ click: 'role=button[name="Site settings for brr.engineering"]' }, { click: 'role=menuitemcheckbox[name="Hold a link to open it on top"]' }],
+      keys: ['Control+L', { tabTo: 'role=button[name="Site settings for brr.engineering"]' }, 'Enter', 'End', 'Enter'], expect: { value: false, scope: 'site', site: 'brr.engineering' }, undo: GLANCE_D_UNDO },
+  ],
+});
 Dunton.paths('30-window-glance', 'd', {
   'links.externalSpace': [
     { id: 'why-here', state: 'route-explained-when-needed', layout: 'any', primaryMoment: true, doing: 'Slack links should open in Studio, not Personal',

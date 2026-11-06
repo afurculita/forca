@@ -198,3 +198,32 @@
 /* UX build 6 (fable-consistency): the download popover's two actions sit on one line, like every other popover. */
 [data-view='61-downloads'][data-variant='d'] .bb-bubble .dk-btn-pair { flex-wrap: nowrap; gap: 4px; }
 [data-view='61-downloads'][data-variant='d'] .bb-bubble .dk-btn-pair .dk-btn { padding: 0 8px; }
+
+/* The Library (UX build 8 · B8-4): one Profile, every space; rows grouped by where they live; Expand widens the panel in place. */
+[data-view='62-library'][data-variant='d'] .lb-top .lb-expand { margin-left: auto; }
+[data-view='62-library'][data-variant='d'] .lb-filter { display: flex; margin: 0 0 4px -2px;  }
+[data-view='62-library'][data-variant='d'] .lb-count { margin: 0 0 4px; font-size: 12px; color: var(--bb-soft); }
+[data-view='62-library'][data-variant='d'] .lb-group h3 { display: flex; justify-content: space-between; gap: 8px; margin: 12px 0 2px; font-size: 13px; font-weight: 500; color: var(--bb-soft); }
+[data-view='62-library'][data-variant='d'] .lb-rows { display: flex; flex-direction: column; }
+[data-view='62-library'][data-variant='d'] .lb-li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 4px; min-height: 0; }
+[data-view='62-library'][data-variant='d'] .lb-row { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 8px; align-items: start; flex: 1 1 auto; min-width: 0; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+[data-view='62-library'][data-variant='d'] .lb-row:hover { background: var(--muted); }
+[data-view='62-library'][data-variant='d'] .lb-row[aria-pressed='true'] { background: var(--muted); box-shadow: inset 0 0 0 1px var(--border); }
+[data-view='62-library'][data-variant='d'] .lb-ic { display: flex; align-items: center; justify-content: center; width: 16px; height: 19px; grid-row: 1 / span 2; color: var(--bb-soft); }
+[data-view='62-library'][data-variant='d'] .lb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-view='62-library'][data-variant='d'] .lb-where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bb-soft); }
+[data-view='62-library'][data-variant='d'] .lb-row.lb-wide { grid-template-columns: 16px minmax(0, 2.2fr) minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; }
+[data-view='62-library'][data-variant='d'] .lb-row.lb-wide .lb-ic { grid-row: auto; height: auto; }
+[data-view='62-library'][data-variant='d'] .lb-cols { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 8px; margin: 8px 0 0; padding: 0 8px 0 32px; font-size: 13px; color: var(--bb-soft); }
+[data-view='62-library'][data-variant='d'] .lb-c { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+[data-view='62-library'][data-variant='d'] .lb-repair { flex-basis: 100%; padding-left: 32px; }
+[data-view='62-library'][data-variant='d'] .lb-more, [data-view='62-library'][data-variant='d'] .lb-dl { margin: 12px 0 0; }
+[data-view='62-library'][data-variant='d'] .lb-sel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 14px 0 0; }
+[data-view='62-library'][data-variant='d'] .lb-sel b, [data-view='62-library'][data-variant='d'] .lb-sel-from { flex-basis: 100%; }
+[data-view='62-library'][data-variant='d'] .lb-sel b { font-weight: 500; }
+[data-view='62-library'][data-variant='d'] .lb-sel-from { color: var(--bb-soft); }
+[data-view='62-library'][data-variant='d'] .lb-sel-acts { display: flex; flex-wrap: wrap; gap: 2px; margin-left: -8px; }
+[data-view='62-library'][data-variant='d'] .lb-sel > [data-text='meta'] { font-size: 12px; color: var(--bb-soft); }
+[data-view='62-library'][data-variant='d'] .lb-foot { margin: 16px 0 0; font-size: 12px; color: var(--bb-soft); }
+[data-view='61-downloads'][data-variant='d'] .bb-dl-find { margin: 0 0 12px; }
+[data-view='61-downloads'][data-variant='d'] .bb-dl-find .bb-search { width: min(100%, 360px); height: 32px; }

@@ -98,7 +98,7 @@ window.DN = {
       { site: 'github', title: 'Task starvation under heavy IO · Issue #6431', url: 'github.com/tokio-rs/tokio/issues/6431' },
       { site: 'tokio', title: 'Spawning · Tokio tutorial', url: 'tokio.rs/tokio/tutorial/spawning' },
       { site: 'github', title: 'smol-rs/smol: A small and fast async runtime', url: 'github.com/smol-rs/smol' },
-      { site: 'blog', title: 'Thread-per-core, measured', url: 'brr.engineering/posts/thread-per-core-measured' },
+      { site: 'blog', title: 'Per-core scheduling, measured', url: 'brr.engineering/posts/thread-per-core-measured' },
     ],
     'personal-general': [
       { site: 'youtube', title: 'Lisbon neighbourhoods, an honest guide', url: 'youtube.com/watch?v=q8Lm…' },
@@ -117,7 +117,7 @@ window.DN = {
 
   // Project Knowledge for Halden (the Project most views show).
   knowledge: [
-    { kind: 'decision', title: 'Use passkeys for step-up authentication', meta: 'Accepted 12 Oct · from Thread "Auth options"' },
+    { kind: 'decision', title: 'Use passkeys for step-up authentication', meta: 'Accepted 12 Oct · from the chat "Auth options"' },
     { kind: 'finding', title: 'Persona charges $1.50 per verification above 500 a month', meta: 'Pricing · Persona · captured 24 Oct' },
     { kind: 'finding', title: 'Onfido requires a 12-month minimum contract', meta: 'onfido-pricing-2026.pdf · captured 22 Oct' },
     { kind: 'note', title: 'Halden compliance wants a liveness check on every new device', meta: 'MOB-88 · Halden (client) Profile · 20 Oct' },
@@ -149,7 +149,7 @@ window.DN = {
   lastSession: {
     quit: 'Mon 26 Oct · 23:48',
     windows: [
-      { space: 'studio-halden', views: 6, note: 'Figma, Persona, Onfido, KYC PDF, HAL-212, Claude Thread' },
+      { space: 'studio-halden', views: 6, note: 'Figma, Persona, Onfido, KYC PDF, HAL-212, Claude chat' },
       { space: 'studio-general', views: 4, note: 'Gmail, Calendar, Slack, PR #418' },
       { space: 'personal-lisbon', views: 3, note: 'Idealista listing, NIF booking, Schools shortlist' },
     ],
@@ -242,5 +242,47 @@ window.DN = {
     claude: 'provider-thread', chatgpt: 'provider-thread', gmail: 'gmail-inbox', github: 'github-issue', youtube: 'youtube-watch',
     idealista: 'idealista-listing', confluence: 'confluence-page', jira: 'linear-issue' };
 })();
+
+// ── UX build 8 · B8-3 (2026-11-04): the Project page's parts (canvas b8 ProjectPage, ProjectParts, Parts*, Make*). ──
+// Words follow LOG 11-04: Skill, Connection, Run, Craft (a made thing: a tracker). One list per part, `project` = Project id.
+// Instructions: the rules every answer and Run in the Project follows; `proposed` is one rule waiting for Adopt or Dismiss.
+window.DN.instructions = {
+  halden: { rules: ['Name the source page for every price and claim.', 'Plain words, no exclamation marks: Halden’s brand voice.', 'Prices in euros, per check.'],
+    proposed: { text: 'Say when a vendor keeps data outside the EU.', from: 'a note from Halden compliance' } },
+};
+// Skills: ways of doing a job that you can reuse. `state`: tried · draft. `offer`: the Browsing journal noticed a repeat (teach one?).
+window.DN.skills = [
+  { id: 'sk-compare', project: 'halden', name: 'Compare vendor pricing', state: 'tried', uses: 4, from: 'Saved from a Run’s receipt, 22 Oct',
+    steps: ['Open each vendor pricing page you kept', 'Read the price per check and the minimum term', 'Make a table, citing each page'], reach: 'Reads kept pages only · needs no Connection' },
+  { id: 'sk-region', project: 'halden', name: 'Check where a vendor keeps data', state: 'draft', from: 'You taught it yesterday · 4 steps',
+    steps: ['Open the vendor’s security page', 'Find the data region for EU customers', 'Check it against Halden’s KYC policy', 'Note the page and the date'], reach: 'Reads kept pages only · needs no Connection' },
+];
+window.DN.skillOffers = [{ project: 'halden', text: 'This week you copied a price and its page from 4 vendor sites the same way.', pages: 4 }];
+// Connections: where a job can reach, if you allow it. `how`: sign-in (lent to one Run at a time) · key.
+window.DN.connections = [
+  { id: 'cn-persona', project: 'halden', name: 'Persona dashboard', how: 'sign-in', state: 'You’re signed in', where: 'dashboard.withpersona.com · read only',
+    rules: ['Lent to one Run at a time, then taken back', 'Shows you the exact rows on this Mac before anything is kept', 'Never fills in or sends a form'] },
+  { id: 'cn-linear', project: 'halden', name: 'Linear', how: 'sign-in', state: 'You’re signed in', where: 'linear.app/halden · read only · used by 1 scheduled Run' },
+  { id: 'cn-drive', project: 'halden', name: 'Google Drive', how: 'key', state: 'Key added 12 Oct', where: 'Reads the Halden folder and adds files · asks each time' },
+];
+// The Runs part: jobs happening now, scheduled ones, and the record after. `recorded[].run` is the DN.runs id; its
+// `tracker` is what "Make a tracker" starts from (columns: `fixed` ones are always kept; rows cite their page).
+window.DN.projectRuns = {
+  halden: {
+    now: [{ title: 'Check where Onfido keeps data', step: 'Step 2 of 3', detail: 'Reading kept page 3 of 4 · no Connection' }],
+    scheduled: [{ title: 'Watch the Persona and Onfido pricing pages', when: 'Mondays 9:00', detail: 'Skill “Compare vendor pricing” · Connection “Persona dashboard” · asks before it keeps' }],
+    recorded: [{ run: 'r-412', title: 'Compare Persona and Onfido pricing', when: 'Done · today 15:13', detail: 'Read 4 kept pages · changed nothing · made a table of 2 vendors',
+      receipt: [['Read', '4 pages you kept in this Project'], ['Used', 'Skill “Compare vendor pricing” · no Connection'], ['Changed', 'Nothing outside this Project'], ['Kept', 'A table of 2 vendors, in Knowledge']],
+      tracker: { name: 'Vendor pricing', skill: 'Compare vendor pricing', checked: '27 Oct',
+        columns: [{ id: 'vendor', label: 'Vendor', fixed: true }, { id: 'price', label: 'Price per check' }, { id: 'term', label: 'Minimum term' }, { id: 'region', label: 'Data kept in' }, { id: 'note', label: 'Your note' }, { id: 'source', label: 'Source', fixed: true }, { id: 'checked', label: 'Checked', fixed: true }],
+        rows: [{ vendor: 'Persona', price: '$1.50 above 500 a month', term: 'Monthly', region: 'Not stated', note: 'Cheapest at our volume', source: 'withpersona.com/pricing' },
+          { vendor: 'Onfido', price: 'Not listed', term: 'Monthly, was 12 months', region: 'Frankfurt, for EU customers', note: '', source: 'onfido.com/pricing' }] } }],
+  },
+};
+// Crafts: things made from a Run (Make). Library › Made lists them for the Profile (B8-4 reads, never writes). The
+// Project page's "Add to this Project" adds one here and Undo takes it out again; nothing else writes this list.
+window.DN.crafts = [
+  { id: 'cr-listings', project: 'lisbon', space: 'personal-lisbon', kind: 'tracker', name: 'Listings under €1,800', from: 'Run “Watch 4 listings”', rows: 4, refresh: 'Every Monday morning', made: 'Fri 23 Oct' },
+];
 // The unified prototype (one/) reads the sample world as DuntonData. DN stays for the round-1 originals.
 window.DuntonData = window.DN;

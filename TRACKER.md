@@ -36,6 +36,11 @@ Last updated: 2026-10-31.
   (compare `.work/hero-worlds-colour/ref/r5-desktop.png`, `r5-phone.png`). Round 4 worlds: harbour, cutaway, glasshouse or atlas. The `*-rhythm.html` pages are
   round 4: big art bands (hero, delight, closing) take turns with calm sections. Earlier rounds kept for comparison.
   → [BRIEF.md](.work/hero-worlds-colour/BRIEF.md), compare `.work/hero-worlds-colour/ref/rhythm-desktop.png`
+- **Browser Shape: switches, two presets, AI choice, reveal rule — docs written 11-03, review the diff.**
+  Interface level (Minimal/Standard) replaced in ADR-0034, charter, sitemap 00/08/12, Heft and Reach, glossary,
+  RFC-0018. Left: the prototype (`.work/browser-redesign/one/core/settings.js`, `frame.js`) still builds
+  Minimal/Standard; port the presets there once the twin session's uncommitted edits land, then re-measure.
+  → [ADR-0034 amendment](docs/decisions/ADR-0034-browser-shape.md), [synthesis](.work/shape-presets/synthesis.md)
 - **Proposed RFCs: yes or no.** RFC-0014 attention admission, 0015 internal app platform, 0016 content blocking,
   0017 Widevine, 0018 observation log. → [docs/rfcs/](docs/rfcs/README.md)
 
@@ -74,7 +79,7 @@ Last updated: 2026-10-31.
 - Competitor tracker: 21 competitors, the feature catalog, weekly real-use probes and release-note checks.
   → [competitors/README.md](competitors/README.md), [PARITY.md](competitors/PARITY.md)
 <!-- competitors:latest -->
-- No weekly run yet.
+- **Competitor check 2026-11-02:** 225 change(s), 216 open gaps. → [report](competitors/reports/2026-11-02.md), [parity](competitors/PARITY.md)
 <!-- /competitors:latest -->
 
 ## Outside this repo

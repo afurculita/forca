@@ -9,8 +9,8 @@
   const steps = path => path.slice(0, -1).reduce((a, s) => a + stepCost(s), 0);
   const stepsScore = n => (n <= 1 ? 1 : n <= 2 ? 0.75 : n <= 3 ? 0.4 : 0);
   // A copy of kit/vocabulary.json "banned" (the page cannot read JSON from file://). reach.cjs fails when they drift.
-  const BANNED = ['RoutePlan', 'resolver', 'Browser Context', 'lease', 'Tier 1', 'Persona', 'Cast', 'Steward', 'AI', 'config', 'preferences', 'workspace', 'seamless', 'magic', 'unlock', 'Revoke', 'Reading view', 'Reading mode'];
-  const CASED = new Set(['Persona', 'Cast', 'Steward', 'AI', 'Revoke']); // whole word, case-sensitive
+  const BANNED = ['RoutePlan', 'resolver', 'Browser Context', 'lease', 'Tier 1', 'Persona', 'Cast', 'Steward', 'AI', 'config', 'preferences', 'workspace', 'seamless', 'magic', 'unlock', 'Revoke', 'Reader mode', 'Reading mode', 'Sweep', 'Previews', 'Connectors', 'Thread', 'Threads'];
+  const CASED = new Set(['Persona', 'Cast', 'Steward', 'AI', 'Revoke', 'Thread', 'Threads']); // whole word, case-sensitive
   function bannedIn(text, list = BANNED) {
     return list.filter(w => { const re = new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, CASED.has(w) ? '' : 'i'); return re.test(text); });
   }

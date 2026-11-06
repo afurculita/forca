@@ -1,5 +1,5 @@
 /* Vertical tabs: one toolbar on top, tabs in a list on the left (Edge habit). The column is the Sidebar's shape without
-   the address and identity (ux7): New tab fixed on top, the list that scrolls, the Library floor, the drag edge, ⌃⌘S. */
+   the address and identity (ux7): New tab fixed on top, the list that scrolls, the drag edge, ⌃⌘S (no Library floor, ux8). */
 .dn-window[data-layout='vtabs'] { grid-template: 'tool tool' auto 'lease lease' auto 'side band' auto 'side body' 1fr / var(--fr-side-w, 232px) minmax(0, 1fr); }
 .dn-window[data-layout='vtabs'] .fr-top { height: 46px; padding: 0 10px 0 14px; background: var(--fr-bar); border-bottom: 1px solid transparent; }
 .dn-window[data-layout='vtabs'] .fr-top .dn-traffic { margin-right: 8px; }

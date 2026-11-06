@@ -1,6 +1,6 @@
 // Opus shared pieces for the 17-workbench ports (D Letter, E One at a time, F Record): Run r-412's output, the review
 // model, routes, menus, verdicts, status, receipts, capture and the scoped composer. Round 1: 17-workbench/_shared-opus.js.
-// Off means gone: every Run, Thread and provider piece checks its own feature (ctx.ai.on) and the place (ctx.project).
+// Off means gone: every Run, chat and provider piece checks its own feature (ctx.ai.on) and the place (ctx.project).
 // Nesting: kbd hints sit beside buttons, never inside (a kbd is a box; a box in a box in a box blocks).
 (() => {
   const { esc, icon, kbd, fav } = DuntonKit;
@@ -89,7 +89,7 @@
   const STATUS = {
     runtime: { title: 'The Runtime is not answering', since: 'since 15:16', lines: ['Browsing, tabs and downloads still work. What you see here was confirmed at 15:14.', 'Keeping pages, reviews and decisions wait until it is back. Nothing is lost.'], acts: [['Try again', 'h-retry'], ['Open Project health', 'h-health']] },
     runfail: { feature: 'runs', title: 'Run r-412 stopped at source 3 of 4', since: '15:09', lines: ['onfido-pricing-2026.pdf was moved after the grant, so the Run could not open it.', 'Sources 1 and 2 were read. Nothing was written to Project Knowledge.'], acts: [['See what it read', 'h-runlog'], ['Set up again', 'h-rerun']] },
-    provider: { feature: 'threads', title: 'Claude is not answering', since: 'since 15:02', lines: ['Your Thread “KYC vendor comparison” is kept in this Project: 18 messages, readable any time.', 'Sending waits until Claude is back. ChatGPT still works.'], acts: [['Read it', 'h-readthread'], ['Check again', 'h-recheck']] },
+    provider: { feature: 'threads', title: 'Claude is not answering', since: 'since 15:02', lines: ['Your chat “KYC vendor comparison” is kept in this Project: 18 messages, readable any time.', 'Sending waits until Claude is back. ChatGPT still works.'], acts: [['Read it', 'h-readthread'], ['Check again', 'h-recheck']] },
   };
   const status = kind => { const s = STATUS[kind]; return `<section class="ow-status" role="status"${s.feature ? ` data-ai-feature="${s.feature}"` : ''}><h3>${icon('warning', 16)}<span>${esc(s.title)}</span><small data-text="meta">${esc(s.since)}</small></h3>${s.lines.map(l => `<p>${esc(l)}</p>`).join('')}<p class="ow-acts">${s.acts.map(([l, a], i) => `<button type="button" class="dk-btn ${i ? 'dk-quiet' : ''}" data-act="${a}">${esc(l)}</button>`).join('')}</p></section>`; };
 
@@ -123,7 +123,7 @@
       'h-runlog': () => ctx.go('17d-run-review', { state: 'progress-and-recovery' }),
       'h-rerun': () => ctx.go('17d-run-review', { state: 'scoped-composer' }),
       'h-readthread': () => openThread(ctx, 'KYC vendor comparison'),
-      'h-recheck': () => ctx.toast('Checked Claude again at 15:21: still not answering. Your Thread is safe.'),
+      'h-recheck': () => ctx.toast('Checked Claude again at 15:21: still not answering. Your chat is safe.'),
       receipt: () => ctx.go('17e-health', { state: 'receipt-and-activity' }),
       'open-src': () => { const s = srcOf(el.dataset.src); openTab(ctx, { title: s.title, url: s.url, site: s.site }); },
       'open-thread': () => openThread(ctx, el.dataset.thread),
@@ -162,12 +162,12 @@
     ctx.openMenu(items, { at, label: 'Evidence', onPick: it => (it.act === 'facts' ? onFacts() : route(ctx, it.act === 'squad' ? 'open-squad' : 'receipt')) });
   }
 
-  // Scoped composer. Typing finds in this Project (no model is asked). Asking hands off, visibly, to a Thread or a Run.
+  // Scoped composer. Typing finds in this Project (no model is asked). Asking hands off, visibly, to a chat or a Run.
   function composer(ctx, state) {
     const threads = on(ctx, 'threads'), runs = on(ctx, 'runs'), down = state === 'runtime-down' ? 'disabled' : '';
     const scope = threads || runs ? `Ask or find in ${proj(ctx).name}` : `Find in ${proj(ctx).name}`;
     return `<div class="ow-comp" data-ow-comp><div class="ow-comp-row"><input type="text" data-ow-in aria-label="${esc(scope)}" placeholder="${esc(scope)}" autocomplete="off">
-      ${threads ? `<button type="button" class="dk-btn" data-act="comp-thread" aria-haspopup="menu" data-ai-feature="threads" ${down}>${icon('thread', 15)}Continue in a Thread</button>` : ''}
+      ${threads ? `<button type="button" class="dk-btn" data-act="comp-thread" aria-haspopup="menu" data-ai-feature="threads" ${down}>${icon('thread', 15)}Continue in a chat</button>` : ''}
       ${runs ? `<button type="button" class="dk-btn dk-quiet" data-act="run-setup" data-ai-feature="runs" ${down}>${icon('run', 15)}Set up a Run</button>` : ''}</div>
       <div class="ow-find" data-ow-find hidden></div></div>`;
   }
@@ -186,8 +186,8 @@
       if (hit) { S.M.kind = hit.dataset.owHit; return S.go(ctx, 'knowledge'); }
       const b = e.target.closest('[data-act="comp-thread"]'); if (!b) return;
       const down = health() === 'provider';
-      ctx.openMenu([{ heading: 'Continue in a Thread · nothing is sent yet' }, ...ctx.data.threads.filter(t => t.project === 'halden').map(t => ({ label: t.title, note: `${ctx.data.sites[t.provider].name} · ${t.messages} messages${down && t.provider === 'claude' ? ' · not answering' : ''}`, thread: t.title, down: down && t.provider === 'claude' }))], {
-        at: b, label: 'Continue in a Thread', onPick: it => {
+      ctx.openMenu([{ heading: 'Continue in a chat · nothing is sent yet' }, ...ctx.data.threads.filter(t => t.project === 'halden').map(t => ({ label: t.title, note: `${ctx.data.sites[t.provider].name} · ${t.messages} messages${down && t.provider === 'claude' ? ' · not answering' : ''}`, thread: t.title, down: down && t.provider === 'claude' }))], {
+        at: b, label: 'Continue in a chat', onPick: it => {
           if (it.down) return ctx.toast('Claude is not answering. Your question is still here.');
           ctx.toast(`Opened “${it.thread}” with your question in its box. Nothing was sent.`);
           openThread(ctx, it.thread);
@@ -315,7 +315,8 @@
   }
 
   // Shared click actions. `states` names this port's home, review and picker states; `extra` handles its own first.
-  function bind(ctx, S, { draw, states, mode, extra }) {
+  // `exits: { home, cancel }` (E, UX build 8): where Done / Back / Escape and a sheet's Cancel go when home is another view.
+  function bind(ctx, S, { draw, states, mode, extra, exits }) {
     const M = S.M, go = st => S.go(ctx, st), redraw = () => { if (!ctx.signal.aborted) draw(); };
     const verb = (i, v) => {
       if (v === 'edit') M.editText = ctx.root.querySelector('[data-ow-edit]')?.value ?? null;
@@ -326,7 +327,7 @@
     const acts = {
       'project-menu': el => projectMenu(ctx, el),
       ev: el => evidence(ctx, el, el.dataset.ev, () => go('decide')),
-      home: () => go(states.home), review: () => go(states.review), decide: () => go('decide'), kinds: () => go('knowledge'),
+      home: () => (exits?.home ? exits.home() : go(states.home)), review: () => go(states.review), decide: () => go('decide'), kinds: () => go('knowledge'),
       v: el => verb(+el.dataset.i, el.dataset.v),
       'undo-v': el => { const i = +el.dataset.i; M.rv[REVIEW[i].id] = null; M.ri = i; draw(); },
       'edit-start': () => { M.editing = true; draw(); ctx.root.querySelector('[data-ow-edit]')?.focus(); },
@@ -342,8 +343,8 @@
       'keep-open': () => go('capture'),
       'choose-views': () => go(states.picker),
       keep: () => keep(ctx, S, mode(), draw, 'saved'),
-      cancel: () => go(states.home),
-      'to-halden': () => { ctx.shell.spaces.activate('studio-halden'); go(states.home); },
+      cancel: () => (exits?.cancel ? exits.cancel() : go(states.home)),
+      'to-halden': () => { ctx.shell.spaces.activate('studio-halden'); acts.home(); },
     };
     ctx.root.addEventListener('click', e => {
       const shot = e.target.closest('button[data-tab]');

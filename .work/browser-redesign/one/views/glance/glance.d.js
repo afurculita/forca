@@ -43,7 +43,11 @@
       return { bubble: true, route: g, text, acts: [['more', 'Change', 'Change where links from other apps open']] };
     },
     rule: (g, site) => ({ bubble: true, text: `Your rule for ${esc(site)} links opened this in its own window, in ${esc(where(g.space))}.`, acts: [['rule', 'Change rule']] }),
+    // The first Glance opened by holding a link explains itself, once (UX build 8, HelpGlance): Got it is the main answer.
+    first: () => ({ bubble: true, label: 'A Glance', text: 'Holding the link opened it on top of your page, so you keep your place. Esc closes it.', acts: [['hold-off', 'Don’t open links this way'], ['first-ok', 'Got it']] }),
   };
+  let firstHold = true; // the first-Glance note shows once per session of the prototype
+  let pendingLink = null; // a link picked with "Open in a Glance" before 31 was on screen
   const SAY = {
     evicted: (g, sp) => ({ text: `Closed ${g.title}: the Glance limit in ${where(sp)} is 5, and nothing was in progress there.`, undo: 'reopen', action: ['Change limit', 'limit'] }),
     typingKept: (g, sp) => ({ text: `Closed ${g.title}: the Glance limit in ${where(sp)} is 5. The one you were typing in stays.`, undo: 'reopen', action: ['Change limit', 'limit'] }),
@@ -101,8 +105,8 @@
     function bubbleEl(n) {
       const el = document.createElement('div');
       el.className = 'g-bubble'; el.setAttribute('data-f6-region', '');
-      const [act, label, name] = n.acts[0];
-      el.innerHTML = DuntonKit.popover({ label: 'Where this Glance opened', body: `<p>${n.text}</p>`, buttons: { secondary: { label, act, attr: name ? `aria-label="${esc(name)}"` : '' } } });
+      const [act, label, name] = n.acts[0], main = n.acts[1];
+      el.innerHTML = DuntonKit.popover({ label: n.label ?? 'Where this Glance opened', body: `<p>${n.text}</p>`, buttons: { secondary: { label, act, attr: name ? `aria-label="${esc(name)}"` : '' }, ...(main ? { primary: { label: main[1], act: main[0] } } : {}) } });
       return el;
     }
 
@@ -218,6 +222,8 @@
       limit: () => limitMenu(),
       another: () => { const g = front(); m.note = null; m.lift = false; m.wins.push({ ...g, id: `${g.id}-copy` }); render(); focusFront(); ctx.announce(`Opened another copy of ${g.title}.`); },
       rule: () => ctx.openSettings({ search: 'where links open' }),
+      'first-ok': () => { m.note = null; render(); focusFront(); },
+      'hold-off': () => { m.note = null; render(); focusFront(); const back = change(ctx, 'glance.hold', false, 'profile'); ctx.toast(`Holding a link won’t open it on top any more, anywhere in ${short(ctx.profile)}.`, { undo: back }); },
       'close-pane': () => { m.split = null; render(); ctx.announce('Pane closed.'); },
     };
 
@@ -307,6 +313,7 @@
       case 'inherited-identity': return { inline: viewG('halden-sso', 'confluence') };
       case 'another-space-requested': { const g = { ...viewG('studio-halden', 'figma'), rule: 'figma.com' }; return { wins: [g], note: NOTE.rule(g, 'figma.com') }; }
       case 'dismissed': return {};
+      case 'first-glance': return { inline: tokio, note: NOTE.first() };
       case 'promoted-split': return { split: tokio };
       case 'interactive-glance': { const g = { ...tokio, busy: 'typing' }; return { inline: g, note: NOTE.typing(g) }; }
       case 'opt-in-automatic-glance': return { inline: { ...viewG('studio-general', 'github'), space: 'studio-halden' }, say: SAY.auto() };
@@ -350,13 +357,17 @@
       slot: 'overlay', settings, keys: KEYS, windowKeys: WINDOW_KEYS,
       mount(ctx) {
         const S = stage(ctx);
-        if (id === ID.inline) ctx.shell.page.onLink(info => {
-          if (info.inGlance || !/^alt-/.test(info.how)) return false;
-          S.set({ inline: { id: 'gl-link', title: info.title ?? info.url, url: info.url, site: 'article', space: ctx.space.id }, opener: info.rect, openerEl: info.element });
-          S.focusFront(); ctx.announce(`Glance over your page: ${info.title ?? info.url}. Escape returns to your page.`); return true;
-        });
+        // Hold a link (or force click) opens it on top (UX build 8, conflict 9); ⌥-click no longer does. Off per site or Profile: glance.hold.
+        const pageSite = () => { const t = ctx.shell.tabs.list().find(x => x.id === ctx.shell.tabs.activeId()); return (t?.url ?? '').replace(/^[a-z]+:\/\//, '').split('/')[0]; };
+        const openLink = info => {
+          const note = firstHold && info.how !== 'menu' ? NOTE.first() : null; if (note) firstHold = false;
+          S.set({ inline: { id: 'gl-link', title: info.title || info.url, url: info.url, site: 'article', space: ctx.space.id }, opener: info.rect ?? null, openerEl: info.element ?? null, note });
+          S.focusFront(); ctx.announce(`Glance over your page: ${info.title || info.url}. Escape returns to your page.${note ? ` ${S.plainNote()}` : ''}`); return true;
+        };
+        if (id === ID.inline) ctx.shell.page.onLink(info => (info.inGlance || !['hold', 'force'].includes(info.how) || !ctx.settings.get('glance.hold', { site: pageSite() }) ? false : openLink(info)));
         return {
           setState(s) {
+            if (id === ID.inline && pendingLink) { const l = pendingLink; pendingLink = null; openLink(l); return; } // "Open in a Glance" from the page menu
             S.set(picture(ctx, s));
             if (S.m.note?.ask) S.focusAsk(); else S.focusFront();
             if (s === 'dismissed') ctx.announce('Back on your page.');
@@ -374,7 +385,7 @@
 
   windowView(ID.win, 'One bar', windowState, { quiet: 'opened', task: 'route-explained-when-needed', settings: ['links.external', 'links.externalSpace'],
     extra: [{ id: 'difficult', label: 'Difficult: Halden, a rule, long address' }] });
-  windowView(ID.inline, 'One bar', inlineState, { quiet: 'glance-open', task: 'interactive-glance' });
+  windowView(ID.inline, 'One bar', inlineState, { quiet: 'glance-open', task: 'interactive-glance', settings: ['glance.hold'], extra: [{ id: 'first-glance', label: 'First Glance explains itself' }] });
   // Quiet is the Glance before a choice: the clean promotion's result is the frame with one more tab (measured with the frame).
   windowView(ID.promo, 'One bar', promoState, { quiet: 'promotion-declined', task: 'state-loss-warning' });
   windowView(ID.close, 'One bar', closeState, { quiet: 'untouched-close', task: 'typed-input-present', familiar: 'new' });
@@ -509,6 +520,16 @@
   Dunton.frameHook({ view: ID.archive, variant: 'd', hook: 'menu', menu: 'browser',
     items: () => [{ label: 'History › Closed Glances', act: 'closed-glances' }],
     onPick: (item, info) => info.go(ID.archive, { state: 'populated' }) });
+  // UX build 8: "Open in a Glance" in the page's right-click menu (the way in with no hold), and the hold switch under
+  // "Helpers on this site" in the site menu (frame.js siteMenu groups `helper` hooks).
+  Dunton.frameHook({ view: ID.inline, variant: 'd', hook: 'menu', menu: 'page',
+    items: info => (info.link ? [{ label: 'Open in a Glance', act: 'glance-link' }] : []),
+    onPick: (_, info) => { pendingLink = { ...info.link, how: 'menu' }; info.go(ID.inline, { state: 'glance-open' }); } });
+  Dunton.frameHook({ view: ID.inline, variant: 'd', hook: 'menu', menu: 'site', helper: true,
+    items: info => { if (!info.site) return []; const on = !!info.settings.get('glance.hold', { site: info.site }), src = info.settings.explain('glance.hold', { scope: 'site', site: info.site }).source;
+      return [{ label: 'Hold a link to open it on top', role: 'menuitemcheckbox', checked: on, setting: 'glance.hold', note: `${on ? 'Esc closes it' : 'Links open as normal tabs'}${src ? ` · ${src}` : ''}` }]; },
+    onPick: (_, info) => { const on = !!info.settings.get('glance.hold', { site: info.site });
+      info.settings.set('glance.hold', !on, { scope: 'site', site: info.site, toast: on ? `Holding a link on ${info.site} opens it as a normal tab` : `Holding a link on ${info.site} opens it on top` }); } });
   Dunton.command({ id: 'glance-d-closed', label: 'Closed Glances', need: ['reopen a Glance', 'closed Glances', 'get back a Glance I closed'],
     run: ctx => ctx.go(ID.archive, { state: 'populated' }) });
 })();

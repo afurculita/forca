@@ -219,6 +219,13 @@ Status, preview, desktop, the ask and every subscription belong to the view that
 counted control (Tab strip "All tabs · N", One row "+N"); frame tabs are a drag source (`text/x-dunton-tab` = tab id).
 | `newTabCount()` | → number | new tabs opened in this session (the New View footer uses it) |
 
+- **Build 8 · `page.onLink` `how`** adds `'hold'` (main button held 500 ms, moved under 6 px) and `'force'` (force
+  click). A taken hold swallows its click. `alt-click` / `alt-enter` are still reported; no pick uses them (a Glance
+  opens by hold, force click or the page right-click "Open in a Glance").
+- **Build 8 · `data` is read only, except `data.crafts`**: 03-home/d adds a Craft on Make's "Added" (Undo removes it);
+  62-library reads it for Library › Made. Shape `{ id, project, space, kind, name, from, rows, refresh, made }`.
+- **Build 8 · `ctx.input`** is read by 61-downloads/d `complete` as a search query ("Search Downloads for “q”").
+
 ## 5. Slots
 
 | Slot | Box | Stacking |
@@ -242,32 +249,48 @@ counted control (Tab strip "All tabs · N", One row "+N"); frame tabs are a drag
 - Every slot is a real box (no `display: contents`) and carries `data-surface`. Heft measures the slot you are in
   with that slot's budget (§ 12). Territory for every slot but `page` is a share of the window.
 
+- **Build 8 · panel width.** A side-panel view may set `--dn-panel-w` on `ctx.root` to widen itself in place (62-library
+  Expand; cap it so the page keeps ≥ 520 px) and must remove it on unmount (the slot is shared). The frame watches the
+  page box (`ResizeObserver`) and re-places slots and placed elements; never dispatch a synthetic `resize`.
+
 ## 5b. The sidebar: regions, anchors and the placement rule (API 1.2, 2026-10-31, UX build 2 · P1)
 
 Founder decisions D1, D3, D4 (`review/ux2/SYNTHESIS.md`). The Sidebar layout is the default. The frame draws every
 region below; a view never draws chrome or reaches into it with `.fr-*` selectors. It asks through `ctx.shell`.
 
-**Regions, top to bottom.** Only the tab list scrolls. The head, address, identity block and New tab stay put, and so
-does the floor. A long tab list never pushes them away.
+**Regions, top to bottom.** Only the tab list scrolls. The head, address, identity block and New tab stay put. A long
+tab list never pushes them away. UX build 8: no layout has a floor or a Library button (founder 2026-11-04).
 
 | Region | What it holds | Click |
 | --- | --- | --- |
 | head | window buttons · Back · Forward (only when there is a page to go forward to, as Edge does) · Reload · `···` Browser menu (full ink) | |
 | address | the domain at rest ("figma.com"); the full URL on focus. The site icon (site settings) and the `address-end` hooks sit at its right end and show with the pointer or focus in the address (Arc); a hook in an on state (`aria-pressed="true"`) stays | focus summons the command box |
 | identity, title line | the Project name, bold 15 px, wrapping to two lines (only a longer name ends in …); named "<name>, switch Project". Then `···` = the Project menu, named "Project: <name>" as in the other layouts; it shows on hover and focus. A space with no Project has no title line, only the caption (§ 5c). `status({ projectWaiting })` adds "1 decision" after the name (its own quiet button, it opens the view named); `status({ pendingProject })` names a Project being opened | the one switcher (`10-switcher`) |
-| identity, caption | the space, bold, after the Profile's mark ("▣ KYC flow"). The Profile's name shows only where the space's name alone is not clear (another Profile has a space of that name: "General · Personal"); it is always in the tooltip and the name, "KYC flow · Studio: spaces and Profiles" (in the strip layouts the plate is "KYC flow · Studio: switch space"). UX build 6: the space is the bold word, never three nouns on one line. Right-click: this space's AI switch and the frame block | spaces and Profiles (`11-spaces`) |
+| identity, caption | the space, bold, after the Profile's mark ("▣ KYC flow"). The Profile's name shows only where the space's name alone is not clear (another Profile has a space of that name: "General · Personal"); it is always in the tooltip and the name, "KYC flow · Studio: spaces and Profiles" (in the strip layouts the plate is "KYC flow · Studio: switch space"). UX build 6: the space is the bold word, never three nouns on one line. Right-click: a "This space" head (in a Project: this space's AI switch; with none: Make this a Project…; then the space's doors, below), then the frame block | spaces and Profiles (`11-spaces`), with the space's doors on top |
 | status | the health word or the runtime problem, when a view sets one | its view |
 | side entries | `side-entry` hooks (Threads, Knowledge) | |
 | New tab | one fixed row | ⌘T |
 | tab list | pinned tabs, then open tabs. × on hover and on focus. A Thread mark after the name. A split is one row | |
-| floor | one Library button, an icon named "Library" (as Arc's footer): Downloads, History, Bookmarks, Closed Glances. One control, so the column at rest stays within Arc + 5 (§ 11) and green (UX build 5) | the Library menu |
+
+**The space's doors (UX build 8, conflict 7).** The space label's click (the `11-spaces` sheet, or the frame's own list when
+that view is not built) and its right-click "This space" head both start with the same rows:
+
+- **Set up this space…**, only in a space in a Project: summons `08-shape` state `space-setup` (variant d), a popover
+  `from: 'caption'` in every layout that holds only what the space keeps (Knowledge, Files, + Add to this space,
+  Security folded). The plain-space panel and the kit row (Kit ▾, Save as a kit…) wait on the founder (kits, conflict 5).
+- **Library**: summons `62-library` in its slot over what you are on (its `summonState`, else `taskState`), never a
+  route away. The Browser menu's "Library" row (it was "Bookmarks") does the same.
+- A view that opens them uses `ctx.summon('08-shape', 'space-setup')` and `ctx.summon('62-library')`; a summoned
+  sheet closes itself first so the panel's Escape returns focus to the caption.
 
 - Hide and resize (D3): drag the right edge, 200–360 px (default 248). ⌃⌘S hides and shows the column. Hidden, the left
   8 px of the window peeks it: the column slides over the page until the pointer leaves it. The page card never moves
   while it peeks.
 - The Run window: the title line reads `Run: <task>` and opens `17d-run-review`; the caption shows the dashed Run plate.
-- `toolbar` hooks are not drawn in the Sidebar: the floor already holds Downloads and the places. A view that needs a
-  chrome control for its place anchors to the Library button (`anchor('library')`) and adds a `menu: 'browser'` item.
+- `toolbar` hooks are not drawn in the Sidebar: the Browser menu holds Downloads and the places. A view that needs a
+  chrome control for its place anchors to the Browser menu (`anchor('library')`) and adds a `menu: 'browser'` item.
+- The Browser menu lists the browser's own places in every layout (UX build 8): History, Downloads, Library, Closed
+  Glances, Extensions. A `menu: 'browser'` hook whose label names one of them replaces that row.
 - Strip, Vertical tabs and One row keep their own chrome. The rules that are not about the column hold there too:
   the tab menu, the domain-only address, internal-page glyphs, the placement rule.
 - The tab menu (right-click a tab) holds tab verbs only: Close · Reload · Duplicate · Pin · Open beside this page ·
@@ -290,12 +313,12 @@ does the floor. A long tab list never pushes them away.
 
 **Anchors** (`ctx.shell.anchor(name)` → a rect in window coordinates, or `null` when it is not on screen):
 `address` · `site` · `title` (old name `project`) · `caption` (old name `plate`) · `health` · `tabs` · `active-tab` ·
-`new-tab` · `menu` (the Browser menu button) · `library` (old name `floor`: the Library button, where Downloads and History live) · `lease` ·
+`new-tab` · `menu` (the Browser menu button) · `library` (old name `floor`: since UX build 8 the Browser menu, which lists Downloads, History and Library) · `lease` ·
 `bookmark` · `downloads`. In a top-bar layout `title` and `caption` are the Project control and the plate; `title` falls back
-to the plate in a space with no Project. UX build 7: an anchor may have fallbacks, tried in order. `library` is the
-Browser menu where a layout has no floor (Tab strip, One row). `bookmark` and `downloads` are the controls a view's hook
-names with `data-anchor="bookmark"` / `data-anchor="downloads"` (the star, the toolbar Downloads button); with none on
-screen, `bookmark` is the address and `downloads` the Library button (or the Browser menu). `ctx.shell.tabs.rect(id)` gives one tab's row.
+to the plate in a space with no Project. UX build 7: an anchor may have fallbacks, tried in order. `bookmark` and
+`downloads` are the controls a view's hook names with `data-anchor="bookmark"` / `data-anchor="downloads"` (the star,
+the toolbar Downloads button); with none on screen, `bookmark` is the address and `downloads` the Browser menu.
+`ctx.shell.tabs.rect(id)` gives one tab's row.
 
 **The placement rule (D4, UX build 6).** Three kinds of transient surface. Nothing else floats.
 
@@ -323,16 +346,13 @@ ctx.shell.place(el, null);                      // stop placing it (it keeps its
 - The frame sets `position: absolute`, `left`, `top` and `width` on `el` and tags it `data-placed="notice"` or
   `"sheet"`. It places it again when the chrome moves, the tab list scrolls, the column is resized or hidden, and the
   window size changes. It stops at unmount. Do not set those four properties yourself. A popover is tagged `"popover"`.
-- A notice under the floor (`library`) opens upward: its bottom edge 4 px above the Library row, since nothing is
-  under the floor.
 - A notice whose row is off screen (scrolled away, column hidden) goes under the address. Hidden Sidebar: 16 px in from
   the page's left edge, 320 px wide. A notice under a row in a side column (Sidebar or Vertical tabs, UX build 7) takes
   the column's inner width. Anywhere else it hangs under its anchor, 320 px wide (right-aligned under a small control in
   the right half), kept inside the window.
 - Vertical tabs (UX build 7) has the Sidebar's column without the address and identity: New tab fixed on top, the
-  list that scrolls (fading at the end with more tabs), the Library floor, the drag edge (200–360 px, default 232) and
-  ⌃⌘S ("Hide tab list"). Toasts centre on the page card there too. In Tab strip and One row the Browser menu lists the
-  Library's places (History, Downloads, Bookmarks, Closed Glances).
+  list that scrolls (fading at the end with more tabs), the drag edge (200–360 px, default 232) and ⌃⌘S ("Hide tab
+  list"). Toasts centre on the page card there too. No floor (UX build 8): the Browser menu lists the places.
 - `.dk-on-page` (kit) is the CSS-only form of a sheet. `place(el, { sheet: true })` is the same box and also keeps
   the width rule; prefer it in new code.
 - A notice is short: one sentence and at most two buttons, stacked when they do not fit the column.
@@ -356,6 +376,10 @@ follows the place: `ctx.project` (hooks: `info.project`).
 - The window carries `data-project="<id>"` while the space is in a Project (absent otherwise), for a frame look's CSS.
 - Off means gone holds for AI as before; `scripts/ux/gone.cjs` runs its plain setups in `studio-general` (no Project)
   and its Project AI setup in the default space (in a Project).
+
+- **Build 8 · one Project page.** It is 03-home/d state `project`; its parts are `part-skills`, `part-connections`,
+  `part-runs`, plus `make` and `made`. The parts and Make need Agent Runs on; Chats need Chats on. 17-workbench/e has no
+  drawer: its review states cover the page and go back to the Project page.
 
 ## 6. Keys
 
@@ -383,6 +407,9 @@ follows the place: `ctx.project` (hooks: `info.project`).
 - `onCancel('blur')` runs when the window loses focus. Use it to drop a hold (a modifier you were waiting on).
 - Keys inside your own field (arrows in your list) are yours: listen on `ctx.root` with `{ signal: ctx.signal }`.
   No document-level key listeners.
+
+- **Build 8 · `Meta+J`** opens the Project page (03-home `project`) when no view's summon key claims it; nothing in a
+  space with no Project.
 
 ## 7. Menus
 
@@ -449,6 +476,9 @@ unique; name a command for what it does ("See what Runs can use"); `aiFeature: '
 `project: true` lists it only in a space in a Project (a Project row: "Keep in Project", "Knowledge"); `project: false` only in a space
 with no Project (the core's "Make this a Project…"). Leave it out for a command that belongs everywhere. Hook HTML is frame chrome: it is measured with the frame, so keep it to one control.
 
+- **Build 8 · helpers.** A `menu: 'site'` hook with `helper: true` puts its items under "Helpers on this site" at the
+  end of the site menu, one switch each (existing arrow counts hold).
+
 ## 8. Settings
 
 `ctx.settings.set` is the only way to change a setting.
@@ -485,6 +515,10 @@ variants must offer it, or `reach.cjs` reports a gap. Ruling on REQUESTS R-30 an
   Shape question "Projects and AI" in views `00-first-run` and `08-shape`, inside the element `ctx.aiTurnOnPlace('shape-question')`
   returns. The list is `Dunton.AI_TURN_ON_PLACES`. Any other view asking for the place gets a refusal notice; a moment
   that turns AI on elsewhere is refused; `gone.cjs` fails on a visible turn-on control anywhere else.
+
+- **Build 8 · `siteLevel: true`.** The row also keeps a value per site. `get` / `explain` / `set` take `{ site }`; the
+  order is site › space › Profile and the most specific wins; `set(id, v, { scope: 'site', site })` is allowed. The
+  Settings page edits only the row's `scopes`; the in-page doors set the site (`reading.offer`, `glance.hold`).
 
 ## 9. Layout rules
 
@@ -720,6 +754,9 @@ Run from the repo root with `NODE_PATH=/Users/afurculita/Developer/workspace/nod
 Requests: append to `core/REQUESTS.md`, newest last, one block each:
 
 ```text
+- **Build 8 · palette** `fable-bb:library` "Library" → `ctx.go('62-library', { state: 'placement' })`. 62-library/d
+  sets `summonState: 'placement'`; the frame's doors summon it with no state.
+
 ## R-<lane>-<n> · <who> · <date> · open
 Need: <what, in one line>  Why: <the view and state that needs it>  Proposed: <API or data shape>
 ```
