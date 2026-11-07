@@ -9,6 +9,20 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 
 ## Decisions
 
+### 2026-11-07
+- **Every effect idea from every agent is built into the prototype**
+  (founder: "Build ALL the ideas from all agents"). The judges' top pick of
+  each designed moment: Keep (paper boat), citation (lamp, then the nib mark
+  stays), Profile crossing (tide on the first crossing each session, then
+  only the colour bleed), Run finished (lantern and "Ready"), Undo close tab
+  (back at once, inked round), last tab (Low tide). Six new ones: no history
+  (tide at the button), dragging a tab (tilt), tab dropped (rope marker),
+  page joins a chat (folded corner), space opened again (a rope round its
+  dot; redesigned after Astra would have dropped the underline version),
+  import finished (waterline). The other variants stay on the Moments page.
+  Two smallest real features came with them: reordering tabs by dragging,
+  and ⌘W / ⌘⇧T with Undo.
+
 ### 2026-11-06
 - **The feel is being redone (founder: "too AI generated… more Liquid Glass…
   keep it simple… be impressive… give me more variants").** Two studies
@@ -45,6 +59,7 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 - **"Window style" is confirmed as the name; sizes stay fixed in every
   style.** Looks 1, 6 and 8 lose their floating gaps, the painted strip and
   the Mac font so that switching style never moves anything.
+
 
 - **New Tab and Chat documented.** ADR-0037 records the one-line box, the three New Tab modes asked once, the same box for ⌘L and ⌘K, Enter sends, "Chat" everywhere and Chat about this page; sitemap pages 03 and 07 list every state and its words.
 
@@ -150,21 +165,6 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 
 ### 2026-11-04
 
-- **"Reading view" is the name on screen**, not "Reader mode" (corrects the
-  10-28 rename; "Reader mode" is now banned). Prototype build 8.
-- **"Chats" replaces Thread** for the saved questions and answers of a space
-  (the list is Chats, one item is a chat; the action stays "Ask this space").
-  Why: the word people already know (ChatGPT, Claude say Chats). Build 8.
-- **Sweep is renamed "Summarise what this space kept"**: same switch; off
-  removes the address-bar row. Build 8.
-- **"Outside agents" keeps its name.** The ban on "Agents" covers Dunton's own
-  objects only (no Agents part in a Project); outside programs that act are
-  what the world calls agents. Build 8.
-- **One Project page, on ⌘J** and from the Project button; Home links to it;
-  the workbench drawer goes. Build 8.
-- **Open:** whether Research or Build in a plain space makes it a Project, or
-  any space can keep Knowledge. Being explored (Opus, Fable, Astra:
-  `.work/browser-redesign/one/briefs/storm-kits/`).
 - **What a page can do is shown by "B+C"** (founder pick from three options
   built as real screens: [Dunton Page Actions](https://claude.ai/artifact/5i2CHzKYawqVeruRQmrcwD)).
   At rest, the Reading view chip keeps its words ("Reading view") until it is

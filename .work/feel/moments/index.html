@@ -179,6 +179,22 @@ section.grp>p.lead{color:var(--muted);margin:6px 0 20px;max-width:760px}
 .empty b{display:block;font:600 12px "Bricolage Grotesque";color:var(--fg);margin-bottom:5px}
 .hl{transition:none}
 @media (max-width:640px){.intro h1{font-size:27px}.sw{margin-left:0}}
+/* ---------- six more moments (2026-11-07): the composer, the import card, a carried tab ---------- */
+.nav [data-r]{display:inline-block}
+.cmp{position:absolute;left:8px;right:8px;bottom:8px;border:1px solid var(--line2);border-radius:9px;background:var(--host);padding:6px;display:flex;flex-wrap:wrap;gap:4px}
+.cmp .chip{display:inline-flex;align-items:center;gap:4px;height:17px;padding:0 6px;border-radius:5px;border:1px solid var(--line2);background:var(--raised);font-size:8.5px;white-space:nowrap}
+.cmp .chip i{width:7px;height:8px;border:1px solid currentColor;border-radius:1px;opacity:.6}
+.cmp .ph{flex-basis:100%;color:var(--subtle);font-size:9px;padding:2px 2px 0}
+.impc{margin:4px 0 0;max-width:300px;font:10px/1.4 "IBM Plex Sans",sans-serif;color:var(--hostfg)}
+.impc .h{font:600 13px "Bricolage Grotesque";display:block;margin-bottom:3px}
+.impc p{font:9.5px/1.45 "IBM Plex Sans",sans-serif;color:var(--muted);margin:0 0 8px}
+.impc .ir{display:grid;grid-template-columns:62px 1fr 92px;align-items:center;gap:8px;height:22px;border-bottom:1px solid var(--line)}
+.impc .ir em{font:500 8.5px "IBM Plex Mono";font-style:normal;color:var(--muted);text-align:right}
+.impc .ibar{display:block;height:3px;border-radius:2px;background:var(--line)}
+.impc .ibar i{display:block;height:100%;border-radius:2px;background:#116656}
+[data-theme=dark] .impc .ibar i{background:#5FB8A6}
+.tab.carry{position:relative;z-index:3;background:var(--card);box-shadow:0 0 0 .5px var(--line2),0 5px 12px #33291F29;will-change:transform}
+[data-theme=dark] .tab.carry{box-shadow:0 0 0 .5px var(--line2),0 5px 12px #0007}
 </style>
 </head>
 <body>
@@ -251,7 +267,7 @@ section.grp>p.lead{color:var(--muted);margin:6px 0 20px;max-width:760px}
 <div class="top"><div class="in">
   <span class="brand">Dunton · Moments</span>
   <nav class="jump" aria-label="Sections">
-    <a href="#edge">End of the line</a><a href="#newtab">Opening New Tab</a><a href="#other">Other moments</a><a href="#never">Where effects never appear</a>
+    <a href="#edge">End of the line</a><a href="#newtab">Opening New Tab</a><a href="#other">Other moments</a><a href="#more">Six more moments</a><a href="#never">Where effects never appear</a>
   </nav>
   <div class="sw">
     <span class="seg" role="group" aria-label="Layout"><button data-layout="sb" aria-pressed="true">Sidebar only</button><button data-layout="st" aria-pressed="false">Tab strip</button></span>
@@ -283,6 +299,12 @@ section.grp>p.lead{color:var(--muted);margin:6px 0 20px;max-width:760px}
     <h2>Other moments</h2>
     <p class="lead">The six strongest places from the two studies. Each gets one small effect that says something true, then leaves.</p>
     <div id="moments"></div>
+  </section>
+
+  <section class="grp" id="more">
+    <h2>Six more moments</h2>
+    <p class="lead">From the last round of ideas. Each one is small, says one true thing, and never holds back a key or a click. Replay, slow it to a quarter speed, or see its Reduce Motion form.</p>
+    <div id="moments2"></div>
   </section>
 
   <section class="grp" id="never">
@@ -398,6 +420,10 @@ const WORK = {space:'Harbour office', profile:'Work', host:'harbouroffice.exampl
 function sceneOf(name){
   const sc = {cur:2, space:'Lighthouse lenses', col:'#E4599B', profile:'Personal', host:'lumenhistory.example', tabs:TABS.slice(), art:ART, chat:false};
   if (name === 'chat') sc.chat = true;
+  if (name === 'compose') sc.chat = sc.cmp = true;
+  if (name === 'import') sc.art = `<div class="site"><b>Dunton</b><span>Bring your things over</span></div><div class="impc"><b class="h">Your things are here.</b><p>14 tabs in your first space, 312 bookmarks in Library.</p>
+    <div data-r="rows"><div class="ir"><span>Tabs</span><i class="ibar"><i style="width:100%"></i></i><em>14</em></div><div class="ir"><span>Bookmarks</span><i class="ibar"><i style="width:100%"></i></i><em>312</em></div>
+    <div class="ir"><span>History</span><i class="ibar"><i style="width:35%"></i></i><em>Not brought over</em></div><div class="ir"><span>Passwords</span><span></span><em>Your Mac said no</em></div></div></div>`;
   if (name === 'profile') sc.pf = true;
   if (name === 'undo') sc.tabs = TABS.concat([{t:'Keepers’ logbooks — Archive', c:'#7D8F55', gone:true}]);
   if (name === 'single') Object.assign(sc, {cur:1, space:'Winter reading', col:'#FFC945', host:'lumenhistory.example', tabs:[{t:'A winter reading list — Lumen', c:'#D99A3A'}],
@@ -407,12 +433,12 @@ function sceneOf(name){
 function tabsHTML(tabs){ return tabs.map((t, i) => `<div class="tab${i === 0 ? ' on' : ''}${t.gone ? ' gone' : ''}"${t.gone ? ' data-r="lastTab"' : ''}><i class="fav" style="--c:${t.c}"></i><span>${t.t}</span></div>`).join(''); }
 function winHTML(L, sc){
   const dots = SPACES.map((s, i) => `<i style="--c:${s.c}" class="${i === sc.cur ? 'on' : ''}"${i === sc.cur && L === 'st' ? ' data-r="spaceDot"' : ''}></i>`).join('');
-  const page = `<div class="pg${sc.chat ? ' withchat' : ''}" data-r="page"><div class="art" data-r="art">${sc.art}</div>${sc.chat ? `<div class="chatp" data-r="chat"><small>Chat about this page</small><div class="q">When was the first lens lit?</div>The first Fresnel lens was lit at Cordouan in 1823 <span class="cite" data-r="cite">1</span>, and it is still in service.</div>` : ''}</div>`;
+  const page = `<div class="pg${sc.chat ? ' withchat' : ''}" data-r="page"><div class="art" data-r="art">${sc.art}</div>${sc.chat ? `<div class="chatp" data-r="chat"><small>Chat about this page</small><div class="q">When was the first lens lit?</div>The first Fresnel lens was lit at Cordouan in 1823 <span class="cite" data-r="cite">1</span>, and it is still in service.${sc.cmp ? `<div class="cmp" data-r="cmp"><span class="chip"><i></i>This page</span><span class="chip" data-r="chipNew"><i></i>Keepers’ logbooks</span><span class="ph">Chat about these pages</span></div>` : ''}</div>` : ''}</div>`;
   const box = `<div class="ntbox" data-r="box"><div class="shell glass" data-r="shell"></div>${IC.search}<input data-r="input" placeholder="Chat, search or type an address" aria-label="Chat, search or type an address" autocomplete="off" spellcheck="false"></div>`;
   const fx = `<svg class="fx u" viewBox="0 0 500 310" aria-hidden="true"></svg><svg class="fx o" viewBox="0 0 500 310" aria-hidden="true"><defs></defs></svg><svg class="fx n" viewBox="0 0 500 310" aria-hidden="true"></svg><div class="layer"></div>`;
   if (L === 'sb') return `<div class="win L-sb${sc.pf ? ' pfbig' : ''}" style="--c:${sc.col}">${page}
     <aside class="sb glass" data-r="chrome">
-      <div class="tl"><i></i><i></i><i></i><span class="nav">‹ ›</span></div>
+      <div class="tl"><i></i><i></i><i></i><span class="nav"><span data-r="back">‹</span> <span data-r="fwd">›</span></span></div>
       <div class="addr" data-r="addr">${IC.lock}<span data-r="host">${sc.host}</span></div>
       <div class="sp" data-r="spaceBtn"><span class="dot" data-r="spaceDot"></span><span class="nm"><b data-r="spaceName">${sc.space}</b><small data-r="profile">${sc.profile}</small></span></div>
       <div class="row" data-r="newTab" role="button" tabindex="0"><span data-r="ntIcon" style="display:flex">${IC.plus}</span>New Tab</div>
@@ -424,7 +450,7 @@ function winHTML(L, sc){
   return `<div class="win L-st${sc.pf ? ' pfbig' : ''}" style="--c:${sc.col}">${page}
     <header class="bar glass" data-r="chrome">
       <div class="strip"><span class="tl"><i></i><i></i><i></i></span><span style="display:flex;gap:2px" data-r="tabList">${tabsHTML(sc.tabs)}</span><span class="plus" data-r="newTab" role="button" tabindex="0"><span data-r="ntIcon" style="display:flex">${IC.plus}</span></span></div>
-      <div class="tool"><span class="nav">‹ ›</span>
+      <div class="tool"><span class="nav"><span data-r="back">‹</span> <span data-r="fwd">›</span></span>
         <span class="chip" data-r="spaceBtn"><span class="sdots" data-r="spaceDots">${dots}</span><b data-r="spaceName">${sc.space}</b><small>· <span data-r="profile">${sc.profile}</span></small></span>
         <span class="addr" data-r="addr">${IC.lock}<span data-r="host">${sc.host}</span></span>
         <span class="ib" data-r="knowledge"><span data-r="kIcon" style="display:flex">${IC.house}</span><span class="n" data-r="kCount">12</span></span>
@@ -1021,6 +1047,116 @@ mV({moment:'last', id:'last-a', name:'One horizon line', by:'Fable', scene:'sing
   frame(ctx, t, st){ closeLast(ctx, t); drawP(st.line, E.io(seg(t, 120, 320))); st.words.style.opacity = seg(t, 100, 200); },
   rm(ctx, t, st){ closeLast(ctx, 999); drawP(st.line, 1); st.words.style.opacity = 1; }});
 
+/* ================= Six more moments (2026-11-07) =================
+   water = a boundary (Back with nothing further, the import's level); paper and rope = joined or tied
+   (the drop marker, a page joining a chat, a space opened again). No lamp and no boat here. */
+const MOMENTS2 = [
+  {id:'nohist', name:'Back or Forward with nowhere further to go', tells:'It tells you there is nothing further back: the same narrow tide as the end of the space line, beside the button.'},
+  {id:'carry', name:'Dragging a tab', tells:'It tells you the tab is being carried. It tilts with your speed, at most 8°, and settles flat in 0.3s when you stop.'},
+  {id:'drop', name:'A tab dropped into place', tells:'It tells you where it landed. The tab is in its new place at once; the drop marker gives like a mooring rope, then pulls straight.'},
+  {id:'join', name:'A page joining a chat', tells:'It tells you the page is now part of what this chat reads. The chip is there at once.'},
+  {id:'restore', name:'A space opened again from All spaces', tells:'It tells you that you are tied up here again: a short rope runs from the space’s name to its dot and turns once round it, then goes slack.'},
+  {id:'import', name:'An import finishing', tells:'It tells you it all came over. The counts, and anything that did not come, stay written out in words.'}];
+function mV2(o){ o.group = 'm'; o.more = true; V.push(o); }
+
+/* a narrow tide against an edge at x = E, between y0 and y1; s = 1 puts the water left of E, -1 right of it */
+function tideD(E, y0, y1, w, s){ if (w < .3) return 'M0 0'; const pts = [];
+  for (let i = 0; i <= 5; i++){ const y = y0 + (y1 - y0) * i / 5; pts.push([E - s * (w * (.7 + .3 * Math.sin(Math.PI * i / 5)) + Math.sin(i * 1.9) * .5), y]); }
+  return curve(pts) + `L${f1(E)} ${f1(y1)}L${f1(E)} ${f1(y0)}Z`; }
+mV2({moment:'nohist', id:'nohist-a', name:'A narrow tide by the button', by:'Fable', scene:'page',
+  says:'You press Back on a tab’s first page. Nothing changes, and water runs in a few pixels against the toolbar’s edge beside the button, with one short ink line, then both go. 0.36s. Forward is the mirror image.',
+  rmSays:'The ink line and a still band of water show for 0.3s, then go.',
+  dur:360, rmDur:360,
+  setup(ctx, st){ const p = ctx.p, B = ctx.b('back'); st.B = B; st.E = B.x - 1.5; st.y0 = B.cy - 10; st.y1 = B.cy + 10;
+    st.wash = S('path', {fill:ctx.dark ? '#6FB0D6' : p.water, 'fill-opacity':ctx.dark ? .95 : .55, filter:'url(#fwS)'}, ctx.u);   /* dark: a brighter pigment at full strength, or the screen blend loses it */
+    st.mark = inkPath(S('g', {color:p.ink}, ctx.o), `M${f1(st.E)} ${f1(B.cy - 7)}V${f1(B.cy + 7)}`, ctx.dark ? 2.2 : 1.8, 0); drawP(st.mark, 1); },
+  frame(ctx, t, st){ const w = 6 * E.out(seg(t, 0, 120)) * (1 - E.io(seg(t, 180, 360)));
+    A(st.wash, {d:tideD(st.E, st.y0, st.y1, w, 1)}); op(st.mark, .85 * seg(t, 0, 40) * (1 - seg(t, 240, 360))); },
+  rm(ctx, t, st){ A(st.wash, {d:tideD(st.E, st.y0, st.y1, t < 300 ? 5 : 0, 1)}); op(st.mark, t < 300 ? .85 : 0); }});
+
+/* ---------- a carried tab and its drop marker ---------- */
+const tabEls = ctx => [...ctx.r.tabList.querySelectorAll('.tab')];
+function slotAt(ctx, els, i){ /* the boundary before els[i] (i = els.length: after the last), as a line [x0, y0, x1, y1] */
+  const bs = els.map(e => ctx.b(e)), n = bs.length, a = bs[0];
+  if (ctx.L === 'sb'){ const y = i <= 0 ? a.y : i >= n ? bs[n - 1].b : (bs[i - 1].b + bs[i].y) / 2; return [a.x + 3, y, a.r - 3, y]; }
+  const x = i <= 0 ? a.x - 1 : i >= n ? bs[n - 1].r + 1 : (bs[i - 1].r + bs[i].x) / 2; return [x, a.y + 2, x, a.b - 2]; }
+function markerD(ctx, ln, sag){ /* horizontal markers hang down; a vertical one in the strip bows the way the tab came (right) */
+  return ctx.L === 'sb' ? sagD(ln[0], ln[1], ln[2], ln[3], sag) : sagD(ln[2], ln[3], ln[0], ln[1], sag); }
+const CARRY = {T0:60, T1:440, SET:300};
+function carryAt(ctx, st, t, still){
+  const C = CARRY, vert = ctx.L === 'sb', D = vert ? 28 : 130, u = seg(t, C.T0, C.T1);
+  const pos = D * (u < .15 ? u * u / .3 : u - .075) / .925, v = D / (C.T1 - C.T0) / .925;   /* px/ms once it is moving */
+  const cap = vert ? Math.min(8, Math.atan(12 / st.w0) * 180 / Math.PI) : 8;              /* a wide row tilts less: its ends move ≤ 6px */
+  const tilt0 = Math.min(cap, v * 40) * E.out(seg(t, C.T0, C.T0 + 120));
+  const tilt = still ? 0 : t <= C.T1 ? tilt0 : Math.min(cap, v * 40) * (1 - E.needle(seg(t, C.T1, C.T1 + C.SET)));
+  const el = st.el; el.classList.toggle('carry', t >= C.T0);
+  el.style.transform = t < C.T0 ? '' : vert ? `translateY(${f1(pos)}px) rotate(${(-tilt).toFixed(2)}deg)` : `translateX(${f1(pos)}px) rotate(${tilt.toFixed(2)}deg)`;
+  /* where it would land: among the other tabs, by the carried tab's centre */
+  const others = st.els.filter(e => e !== el), c = (vert ? st.b0.cy : st.b0.cx) + pos;
+  const i = others.filter(e => { const b = ctx.b(e); return (vert ? b.cy : b.cx) < c; }).length;
+  ropeD(st.rope, markerD(ctx, slotAt(ctx, others, i), 0), t >= C.T0 + 40 ? 1 : 0);   /* the others never move: no layout shift */
+  st.tilt = tilt; }
+mV2({moment:'carry', id:'carry-a', name:'The tab tilts as it is carried', by:'Fable', scene:'page',
+  says:'Pick up a tab and move it: it lifts, and tilts with your speed, up to 8°. Stop, and it settles flat in 0.3s with the needle ease. A plain rope line shows where it will land.',
+  rmSays:'The tab moves with your hand, flat. The rope line shows where it will land.',
+  dur:CARRY.T1 + CARRY.SET + 120, rmDur:CARRY.T1 + CARRY.SET + 120,
+  setup(ctx, st){ st.els = tabEls(ctx); st.el = st.els[1]; st.b0 = ctx.b(st.el); st.w0 = st.b0.w; st.rope = ropeSet(ctx, ctx.n, 1.5); ropeD(st.rope, 'M0 0', 0); },
+  frame(ctx, t, st){ carryAt(ctx, st, t, false); },
+  rm(ctx, t, st){ carryAt(ctx, st, t, true); }});
+
+mV2({moment:'drop', id:'drop-a', name:'The marker gives like a mooring rope', by:'Astra', scene:'page',
+  says:'Let go: the tab is in its new place on the first frame. The rope line where it landed gives under the load and pulls straight in 0.16s, then goes.',
+  rmSays:'The rope line shows straight where the tab landed for 0.2s, then goes.',
+  dur:280, rmDur:280,
+  setup(ctx, st){ const els = tabEls(ctx), el = els[1]; ctx.r.tabList.insertBefore(el, els[3]); /* the result first: moved below the third tab */
+    const now = tabEls(ctx); st.ln = slotAt(ctx, now, now.indexOf(el)); st.rope = ropeSet(ctx, ctx.n, 1.5); },
+  frame(ctx, t, st){ ropeD(st.rope, markerD(ctx, st.ln, 3.2 * (1 - E.needle(seg(t, 0, 160)))), 1 - seg(t, 160, 280)); },
+  rm(ctx, t, st){ ropeD(st.rope, markerD(ctx, st.ln, 0), t < 200 ? 1 : 0); }});
+
+/* ---------- paper: a page joins the chat ---------- */
+mV2({moment:'join', id:'join-a', name:'A folded corner settles into the chip', by:'Astra', scene:'compose',
+  says:'You add a page to the chat. Its chip is there at once; a folded paper corner settles 8px into the chip’s corner in 0.18s, like a page tucked into a folder, then fades.',
+  rmSays:'The folded corner shows still on the chip for 0.3s, then goes.',
+  dur:420, rmDur:420,
+  setup(ctx, st){ const C = ctx.b('chipNew'), s = 9, p = ctx.p; st.C = C;
+    st.cut = S('path', {d:`M${f1(C.r - s)} ${f1(C.y - .5)}H${f1(C.r + .5)}V${f1(C.y + s)}Z`, style:'fill:var(--card)', opacity:0}, ctx.n);
+    st.g = S('g', {}, ctx.n);
+    S('path', {d:`M${f1(C.r - s)} ${f1(C.y)}L${f1(C.r)} ${f1(C.y + s)}H${f1(C.r - s)}Z`, fill:ctx.dark ? '#D9CCB6' : p.paper, stroke:p.ink, 'stroke-width':.8, 'stroke-linejoin':'round', 'stroke-opacity':.8, filter:'url(#fnib)'}, st.g); },
+  frame(ctx, t, st){ const k = 1 - E.needle(seg(t, 0, 180)); A(st.g, {transform:`translate(${f1(5.6 * k)} ${f1(-5.6 * k)})`});   /* 8px on the diagonal */
+    const o = seg(t, 0, 40) * (1 - seg(t, 300, 420)); op(st.g, o); op(st.cut, seg(t, 120, 180) * (1 - seg(t, 300, 420))); },
+  rm(ctx, t, st){ A(st.g, {transform:''}); op(st.g, t < 300 ? 1 : 0); op(st.cut, t < 300 ? 1 : 0); }});
+
+/* ---------- rope: back in a space ---------- */
+/* the rope runs from under the name to the space's dot and takes one turn round it, as a line round a post */
+function hitchPts(D, r, T, sag){ const a = 50 * Math.PI / 180, A = [D.cx + r * Math.cos(a), D.cy + r * Math.sin(a)], pts = [];
+  const mx = (T[0] + A[0]) / 2, my = (T[1] + A[1]) / 2 + sag * 2;
+  for (let i = 0; i <= 5; i++){ const u = i / 5; pts.push([(1 - u) * (1 - u) * T[0] + 2 * (1 - u) * u * mx + u * u * A[0], (1 - u) * (1 - u) * T[1] + 2 * (1 - u) * u * my + u * u * A[1]]); }
+  for (let i = 1; i <= 14; i++){ const b = a + i / 14 * Math.PI * 2.15, rr = r + 1.3 * i / 14; pts.push([D.cx + rr * Math.cos(b), D.cy + rr * Math.sin(b)]); }
+  return curve(pts); }
+mV2({moment:'restore', id:'restore-a', name:'Tied up here again', by:'Astra', scene:'page',
+  says:'You open Lighthouse lenses from All spaces. The space is there at once. A short rope runs from its name to its dot on the space line and takes one turn round it, holds taut, then goes slack and fades. 0.34s.',
+  rmSays:'The rope shows tied round the dot, still, for 0.26s, then goes.',
+  dur:340, rmDur:340,
+  setup(ctx, st){ const N = ctx.b('spaceName'), D = ctx.b('spaceDot'); st.D = D; st.r = D.w / 2 + 2.6; st.T = [N.x + Math.min(26, N.w * .45), N.b + 1.5];
+    st.rope = ropeSet(ctx, ctx.n, 1.3); A(st.rope.base, {pathLength:1}); },
+  at(st, sag, draw, o, lay){ const d = hitchPts(st.D, st.r, st.T, sag); A(st.rope.base, {d}); A(st.rope.lay, {d}); drawP(st.rope.base, draw); op(st.rope.base, .9 * o); op(st.rope.lay, .25 * o * lay); },
+  frame(ctx, t, st){ this.at(st, 3.5 * E.out(seg(t, 220, 320)), E.out(seg(t, 0, 150)), 1 - seg(t, 260, 340), seg(t, 140, 160)); },
+  rm(ctx, t, st){ this.at(st, 0, 1, t < 260 ? 1 : 0, 1); }});
+
+/* ---------- water: the import's level settles ---------- */
+function levelD(x0, x1, y, amp){ const pts = []; for (let x = x0; x <= x1 + .1; x += (x1 - x0) / 14) pts.push([x, y + amp * Math.sin((x - x0) * .09 + 1)]); return curve(pts); }
+mV2({moment:'import', id:'import-a', name:'The waterline settles', by:'Astra', scene:'import',
+  says:'The import finishes and the words say what came over and what did not. Under the rows, a waterline ripples once and settles flat in 0.24s, then goes.',
+  rmSays:'A flat waterline shows under the rows for 0.3s, then goes.',
+  dur:400, rmDur:400,
+  setup(ctx, st){ const R = ctx.b('rows'), p = ctx.p; st.x0 = R.x; st.x1 = R.r; st.y = R.b + 5;
+    st.band = S('path', {fill:ctx.dark ? '#6FB0D6' : p.water, 'fill-opacity':ctx.dark ? .85 : .45, filter:'url(#fwS)'}, ctx.u);
+    st.line = inkPath(S('g', {color:p.ink}, ctx.o), 'M0 0', ctx.dark ? 1.5 : 1.1, 0); st.lo = ctx.dark ? 1 : .8; drawP(st.line, 1); },
+  at(st, amp, o){ const d = levelD(st.x0, st.x1, st.y, amp); A(st.line, {d}); op(st.line, st.lo * o);
+    A(st.band, {d:d + `L${f1(st.x1)} ${f1(st.y + 6)}L${f1(st.x0)} ${f1(st.y + 6)}Z`}); op(st.band, o); },
+  frame(ctx, t, st){ this.at(st, 3 * (1 - E.needle(seg(t, 0, 240))), seg(t, 0, 30) * (1 - seg(t, 240, 400))); },
+  rm(ctx, t, st){ this.at(st, 0, t < 300 ? 1 : 0); }});
+
 /* ================= cards and playback ================= */
 const G = {layout:'sb', theme:'light', rm:matchMedia('(prefers-reduced-motion: reduce)').matches, still:/[?&]still\b/.test(location.search)};
 const CARDS = {};
@@ -1100,8 +1236,9 @@ function build(){
   for (const k in CARDS) delete CARDS[k];
   ['edge', 'nt'].forEach(g => V.filter(v => v.group === g).forEach((v, i) => { v.key = v.key || 'ABCDE'[i]; }));
   V.filter(v => v.group !== 'm').forEach(v => { CARDS[v.id] = new Card(v, document.querySelector(`[data-group=${v.group}]`)); });
-  MOMENTS.forEach(m => { const d = document.createElement('div'); d.className = 'moment'; d.id = 'm-' + m.id; d.innerHTML = `<h3>${m.name}</h3><p>${m.tells}</p><div class="grid"></div>`; mh.appendChild(d);
-    V.filter(v => v.moment === m.id).forEach((v, i) => { v.key = 'ABC'[i]; CARDS[v.id] = new Card(v, d.querySelector('.grid')); }); });
+  const mh2 = document.getElementById('moments2'); mh2.innerHTML = '';
+  [[MOMENTS, mh], [MOMENTS2, mh2]].forEach(([list, host]) => list.forEach(m => { const d = document.createElement('div'); d.className = 'moment'; d.id = 'm-' + m.id; d.innerHTML = `<h3>${m.name}</h3><p>${m.tells}</p><div class="grid"></div>`; host.appendChild(d);
+    V.filter(v => v.moment === m.id).forEach((v, i) => { v.key = 'ABC'[i]; CARDS[v.id] = new Card(v, d.querySelector('.grid')); }); }));
   Object.values(CARDS).forEach(c => c.syncRM());
   observe();
 }

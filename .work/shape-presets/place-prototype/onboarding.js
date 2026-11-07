@@ -346,6 +346,7 @@
     if (O.step === 3) { drawSheet(true); const c = ob.querySelector('[data-ob="next"]'); if (c) c.focus({ preventScroll: true }); }
     stage();
     announce(`Done. ${receipt(r)}`);
+    document.dispatchEvent(new CustomEvent('ob-imported'));   // more/moments-more.js: the waterline settles
   }
   function receipt(r) {
     const bits = [];
