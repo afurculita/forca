@@ -9,6 +9,15 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 
 ## Decisions
 
+### 2026-11-11
+- **The Dunton pages are published once more (the 11-09 links return "not
+  found" under this account).** Place prototype, with window styles and
+  every moment: https://claude.ai/artifact/H5ZinHpCMKVEqadsw2hBCb . Window
+  styles: https://claude.ai/artifact/M3vwBra5LgLskcHc34wWkc . Moments:
+  https://claude.ai/artifact/KhY7mUD4qKuAgEvicTgGPB . Where you type:
+  https://claude.ai/artifact/9LgD5AKzGxwyrXzQ6AXLy8 . Moving between spaces:
+  https://claude.ai/artifact/Kxb8j1NAeb7URivuPQkhdr .
+
 ### 2026-11-09
 - **The Dunton pages are published again (the old links died with the
   artifact service).** Place prototype, with window styles and every
