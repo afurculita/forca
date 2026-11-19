@@ -26,8 +26,137 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
   https://claude.ai/artifact/CCYkCPor3hMmeuwAwQnC74 . Where you type:
   https://claude.ai/artifact/SGSJSkkcN194WX5Gic7Z63 . Moving between spaces:
   https://claude.ai/artifact/9Aznfcva2ne6FJxniAJbZS .
+- **Learning: our Helium 0.21.1.1 release build (official, ThinLTO, PGO)
+  takes about 4 h 45 min on the founder's Mac** at 8 to 12 cores, and at
+  rest uses 864 MB across 9 processes and 0.21% of a core, with zero frames
+  and zero display wakeups. It plays H.264, AAC and HEVC, which prebuilt CEF
+  does not. A `.metadata_never_index` marker does not keep a folder out of
+  Spotlight; only System Settings' Search Privacy list does.
+  [Open-items report](../../.work/ui-spike/REPORT-open-items.md).
 
 ### 2026-11-07
+- **Learning: on a prebuilt engine, a shell UI change rebuilds in 2 to 4 s**
+  (CEF 156's sample app, one AppKit file), against 41 to 60 s for a Chromium
+  Views code file and 130 s for a Views header. A fresh Mac goes from nothing
+  to a running embedded Chromium in about 2 min with prebuilt CEF.
+  [Open-items report](../../.work/ui-spike/REPORT-open-items.md).
+- **Learning: Spotify's prebuilt CEF plays no H.264, AAC or HEVC**; VP9, AV1
+  and Opus work. Helium plays all six. At rest CEF's Alloy style draws zero
+  frames with 449 MB across 6 processes; its Chrome style keeps a hidden page
+  ticking (764 display wakeups a minute). CEF's browser process uses 5 to 7
+  times Helium's CPU at rest, cause not found.
+  [Open-items report](../../.work/ui-spike/REPORT-open-items.md).
+- **Learning: a Linux build server cannot compile Dunton's Mac engine.**
+  Chromium's docs say remote compiling for Mac targets is Google-only; Mac
+  build options are a Mac (owned or rented) or chained GitHub Mac runners.
+- **Learning: a Chromium Views change takes about 40 to 60 s for one code
+  file and about 130 s for a shared header**, measured on a quiet M2 Max
+  (dev component build). A fresh one-line edit: 8 s build-tool start, 36 s
+  to compile the file, 15 s to relink `libchrome_dll.dylib`. A header edit in
+  `toolbar_view.h` recompiled 43 files. No live reload; the browser
+  restarts. Right after a full build the same edits took 94 to 178 s: the
+  disk was busy with Spotlight indexing the fresh output (an empty rebuild
+  took 207 s, later 10 s). [Spike status](../../.work/ui-spike/STATUS.md).
+- **Founder: the spike measures how long a UI change takes to build, in A
+  and in B** (founder chose "add the gate" after "the builds are extremely
+  slow... I can't do any development this way"). Open, proposed by Claude,
+  not decided: a hard limit of 60 s median edit-to-running, and where full
+  Chromium builds run.
+  [Research 07 § 6](../research/07-ui-stack/README.md).
+- **Learning: the build loop decides how fast Dunton can be developed.** The
+  spike's agent-loop gate was set for week 3 and had no absolute limit. Ardia's own numbers: a full Chromium build
+  takes 2 to 2.5 h, and an incremental engine change is about 7 min (compile,
+  then a link-time-optimized relink). Ardia, Dia and Crest build Chromium
+  once as a framework and write the UI in Swift, so a UI change builds in
+  seconds and a new checkout downloads the prebuilt engine. Under candidate A
+  (Chromium Views) every UI change is a Chromium build. Our release build
+  (12 jobs, siso's cap) plus Spotlight indexing its output plus the
+  founder's other work drove the load average to 929 and stopped the
+  founder's work. [Spike status](../../.work/ui-spike/STATUS.md),
+  `inspiration/ardia/docs/engine-build.md`.
+- **Learning: on Mac, a covered Chromium window fakes a perfect idle score.**
+  Chromium marks a page hidden when other apps cover its window, then draws
+  nothing: an animation control showed 3 frames instead of 1,800. Every
+  performance run keeps the window counted as visible
+  (`--disable-backgrounding-occluded-windows`,
+  `--disable-features=MacWebContentsOcclusion`) and starts with a positive
+  control. Chromium's own startup tracing counts frames with no code hooks.
+  [Spike status](../../.work/ui-spike/STATUS.md).
+- **Learning: stock Helium 0.21.1.1 (Chromium 157) draws zero frames at rest**
+  on a blank page with a visible window, and its display link stops too. The
+  zero-frames budget in ADR-0038 is reachable from Chromium's baseline; the
+  spike measures what each UI candidate adds. Dev build only; the release
+  build confirms. [Spike status](../../.work/ui-spike/STATUS.md).
+- **Ad blocking is native, like Brave's** (founder: "we want to use a native
+  ad blocking, like the one for brave"). Brave's adblock-rust engine runs in
+  the browser process, in uBlock Origin syntax, with no extension. Its iOS
+  content-blocking conversion carries the same lists to the WebKit DRM pane
+  and the iOS app. Open: whether Helium's uBlock Origin fork bridges until
+  native lands. [RFC-0016](../rfcs/RFC-0016-profile-owned-content-blocking.md)
+  status note.
+- **Native feel ranks second, right after performance** (founder: "performance
+  is extremely important. and native feel is also important"). It weighs
+  every UI stack choice in research round 07
+  ([brief](../research/07-ui-stack/briefs/shared-context.md)).
+- **Learning: research round 07 (Opus, Fable, Astra) rules out every custom
+  GPU toolkit and web UI for Dunton's surfaces.** No shipped browser uses
+  Rune, GPUI or Slint. The Mac is a close call: Chromium Views with an AppKit
+  bridge scores 4.45, a full AppKit shell 4.31, and a spike decides. Founder
+  decisions D1–D10 wait in the
+  [decision document](../research/07-ui-stack/README.md).
+- **Fast and light is the golden rule, and Dunton Browser's UI is drawn on
+  the GPU** (founder: "the dunton ui should be extremely fast and resource
+  low. this is gold principle. i would like a gpu ui"). It outranks every
+  product principle, never security. No Dunton surface runs as a web page in
+  the Browser. Rune, GPUI and Chromium's own Views and Skia go through one
+  spike against budgets; the founder picks among those that pass.
+  [ADR-0038](ADR-0038-fast-light-gpu-ui-and-native-computer-use.md),
+  [DUNTON.md](../DUNTON.md#product-principles).
+- **Computer use is native and fast** (founder: "computer use should be
+  native and fast"). It runs inside Browser Core with no extension and no
+  relay. Agents read the accessibility tree and take screenshots only when
+  needed. Run Grant and Browser Lease still gate every action. Browse's
+  handoff ideas are borrowed, not its extension.
+  [ADR-0038](ADR-0038-fast-light-gpu-ui-and-native-computer-use.md) § 5.
+- **Learning: OpenCode Browse is Chromium-only and its own docs say its
+  sandbox is not a security boundary.** Its allowlist does not block page
+  subresources, and opencode issue 53294 exposes browser tools to agents told
+  to deny them. Use it as a design source, not a dependency.
+- **Learning: GPUI passes the screen reader gate today and Rune does not.**
+  Upstream GPUI depends on AccessKit; Rune has only a planned hook. Rune is
+  stronger at idle discipline and headless agent testing. ADR-0038's option
+  table now carries the comparison.
+- **Learning: The Browser Company moved Dia's Mac UI to AppKit only, for
+  speed.** Their letter: "any use of SwiftUI (on Mac specifically)
+  consistently regressed performance." For a Chromium browser on the Mac,
+  AppKit and Chromium's own Views toolkit are the strongest GPU-composited
+  options. Among Rust toolkits, only GPUI, Slint and Xilem pass the screen
+  reader check; Iced, Floem and Makepad fail it.
+- **Learning: Ardia and Crest both pair Chromium with WebKit for streaming,
+  and neither uses a custom GPU framework.** Crest (MPL-2.0) runs a patched
+  Chromium in-process with a SwiftUI shell and a C# core; Chromium keeps the
+  process and run loop, and Swift hosts the page view through a C interface.
+  A page that needs protected video Chromium can't play switches to WebKit
+  automatically, with per-site rules. Ardia (GPL-3.0) runs a patched
+  Chromium 156 with a React Native macOS shell and Metal shaders, opens
+  streaming sites in WebKit, and claims under 0.5% idle CPU with a tab open.
+  This weakens research 05's "hand off to Safari" answer: an in-app WebKit
+  view for DRM sites ships in two indie browsers.
+- **Learning: The Browser Company goes cross-platform with one native shell
+  per OS, sharing Swift.** Arc for Windows is Swift on WinUI 3 through their
+  own open-source swift-winrt bindings, sharing about 80% of code with the
+  Mac. They also ported SwiftUI to Windows and hire compiler engineers to
+  keep Swift on Windows working. Dia for Windows shipped in October 2026; its
+  UI stack is not public, but job posts list Swift, C++ and WinUI. They have
+  never shipped Linux. The cost of this path is a toolchain team, not just
+  a second UI.
+- **Learning: a Dunton iOS app is a separate WebKit shell whatever the
+  desktop toolkit.** iOS browsers must use WebKit, except in the EU and Japan
+  under Apple's entitlement, where embedded engines still get no extensions
+  and no JIT. Chromium Views does not run on iOS; GPUI has only a community
+  0.1 crate; React Native is first-class on iOS and runs on Mac and Windows
+  through Microsoft's forks, but not Linux. What every shell can share is the
+  plain-JS protocol, domain and Runtime packages.
 - **Every effect idea from every agent is built into the prototype**
   (founder: "Build ALL the ideas from all agents"). The judges' top pick of
   each designed moment: Keep (paper boat), citation (lamp, then the nib mark
@@ -340,6 +469,49 @@ Canvas: [Dunton — Projects as a place](https://claude.ai/artifact/EzB54n2ZZvGu
 - **The canvas moved to the current account.** The old one is unreachable.
 
 ## Learnings
+
+### 2026-11-12
+
+- **GPUI was ruled out on an overstated claim.** Research 07 and Claude's
+  chat answer said GPUI "cannot" show Chromium's page with menus over it.
+  The evidence says only "not shown yet": `gpui-webview` already draws GPUI
+  popups above a native web view on macOS (WKWebView, `gpui-fast` mode), and
+  popups in their own child windows (Chromium's own way) are a second route.
+  The founder challenged it. Research 07 § Agreed is corrected; the one-day
+  GPUI probe decides. Say "not shown" when nobody has tried, never "cannot".
+- **GPUI probe: GPUI can host Chromium's live page.** CEF 156 (Alloy style)
+  sits inside a GPUI window, with a GPUI popup above it, on both routes.
+  GPUI Fast composition (popup drawn in the same window) is the better
+  route. With a plain child view, a GPUI menu in the window is hidden under
+  the page, so overlapping UI needs its own window. Keyboard focus fails out
+  of the box: GPUI shows focus, but the keys still go to the page. Two
+  fixes make it work: make GPUI's view the first responder on its own
+  mouse-down, and blur GPUI when CEF reports the page took focus. At rest it
+  costs the same as CEF alone (0.88% CPU, 458 MB, 0 frames, against 0.86%
+  and 449 MB). Route 1 showed 22 unexplained display wakeups in 60 s. The UI
+  edit loop takes 1.4 s, against AppKit's 2–4 s. Not tested: VoiceOver, real
+  macOS input, Japanese or Chinese typing, scrolling, several tabs.
+  `.work/ui-spike/REPORT-gpui-probe.md`.
+- **GPUI accessibility and input probe: two hard-gate failures so far.**
+  - GPUI Fast has AccessKit built in. Its controls show to VoiceOver only
+    when the app gives them an id and a role. Moving focus to a GPUI field
+    through accessibility fails.
+  - The hosted Chromium page is missing from the window's accessibility
+    tree, likely because AccessKit replaces the GPUI view's list of children.
+    Fixing it needs a change in GPUI or AccessKit.
+  - Real clicks and keys work with the two focus fixes. Japanese typing
+    works on the page but fails in the GPUI text field: it gets raw letters,
+    with no composing and no conversion. Cause not found.
+  - The live VoiceOver run gave no data. Its first-run tutorial took the
+    screen. Before any scripted VoiceOver run, finish the Quick Start once
+    and keep other apps from coming to the front.
+- **A GPUI probe had already run on 2026-11-07, and Claude forgot it.** It
+  used WKWebView in place of Chromium and found what 11-12 found: hosting
+  works, focus needs the `makeFirstResponder` fix, overlays need a child
+  window without composition. A Qt Quick probe ran the same day with the
+  same result (`.work/ui-spike/probes/`). The record was lost when the
+  session was summarized, so Claude told the founder GPUI was never tried.
+  Before saying "never tested", search `.work/` and LOG.md for the name.
 
 ### 2026-11-05
 
