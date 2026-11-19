@@ -79,7 +79,7 @@ Last updated: 2026-10-31.
 - Competitor tracker: 21 competitors, the feature catalog, weekly real-use probes and release-note checks.
   → [competitors/README.md](competitors/README.md), [PARITY.md](competitors/PARITY.md)
 <!-- competitors:latest -->
-- **Competitor check 2026-11-02:** 225 change(s), 216 open gaps. → [report](competitors/reports/2026-11-02.md), [parity](competitors/PARITY.md)
+- **Competitor check 2026-11-09:** 431 change(s), 216 open gaps. → [report](competitors/reports/2026-11-09.md), [parity](competitors/PARITY.md)
 <!-- /competitors:latest -->
 
 ## Outside this repo

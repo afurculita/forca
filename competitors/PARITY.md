@@ -1,6 +1,6 @@
 # Competitor parity
 
-Generated 2026-11-02 by `npm run competitors -- parity`. Do not edit by hand: the data is in [features.json](features.json) and [snapshot.json](snapshot.json). The full matrix is [parity.html](parity.html).
+Generated 2026-11-09 by `npm run competitors -- parity`. Do not edit by hand: the data is in [features.json](features.json) and [snapshot.json](snapshot.json). The full matrix is [parity.html](parity.html).
 
 Evidence, strongest first: ● verified by a real-use probe · ◐ in the app's menu bar · ○ vendor claim · ✕ a probe tried it and it failed.
 
@@ -75,9 +75,9 @@ Features Dunton has no plan for, ordered by who has them (tier 1 counts 3, tier 
 
 ## Claims a probe contradicts
 
+- `drm-playback` × aside
 - `drm-playback` × crest
 - `priv-ad-blocking` × aside
-- `priv-ad-blocking` × opera
 - `priv-ad-blocking` × crest
 - `priv-tracker-protection` × zen
 
@@ -85,14 +85,14 @@ Features Dunton has no plan for, ordered by who has them (tier 1 counts 3, tier 
 
 | Competitor | Tier | ● verified | ◐ in UI | ○ claimed | ✕ failed |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Aside | 1 | 1 | 20 | 55 | 2 |
-| Dia | 1 | 3 | 15 | 33 | 0 |
-| Arc | 1 | 0 | 14 | 19 | 0 |
+| Aside | 1 | 0 | 20 | 55 | 3 |
+| Dia | 1 | 1 | 15 | 33 | 2 |
+| Arc | 1 | 2 | 14 | 18 | 1 |
 | Comet | 1 | 3 | 18 | 21 | 0 |
 | Google Chrome (with Gemini) | 1 | 1 | 19 | 20 | 2 |
 | Brave | 2 | 2 | 21 | 62 | 1 |
 | Microsoft Edge | 2 | 1 | 16 | 35 | 2 |
-| Opera | 2 | 0 | 13 | 27 | 3 |
+| Opera | 2 | 0 | 13 | 28 | 0 |
 | Vivaldi | 2 | 0 | 15 | 41 | 0 |
 | Zen | 2 | 1 | 13 | 58 | 2 |
 | Safari | 2 | 0 | 0 | 40 | 0 |
