@@ -368,6 +368,12 @@ silently replaces Dunton's canonical Project records. See
 
 ## Product principles
 
+**The golden rule: fast and light.** Dunton must feel instant and use as
+little memory, CPU and battery as possible. This rule outranks every principle
+below when they conflict. It never outranks the security principles. Anything
+that breaks a speed or memory budget is a bug, however good it looks. See
+[ADR-0038](decisions/ADR-0038-fast-light-gpu-ui-and-native-computer-use.md).
+
 1. **Fast switching first.** Entering a Project should feel as immediate as switching Arc Spaces.
 2. **The Working Set stays small.** A Project may contain thousands of resources without keeping thousands of tabs open.
 3. **The agent is quiet by default.** It surfaces only actionable changes or uncertainty.

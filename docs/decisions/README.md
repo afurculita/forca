@@ -42,6 +42,7 @@ Every founder decision and lesson, including ones too small for an ADR, is index
 | [0035](ADR-0035-instructions-are-memory-and-project-parts.md) | Instructions are Memory; a Project's parts are Knowledge, Skills, Connections, Runs | Accepted |
 | [0036](ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md) | Signed-in sites as Connections, sensitive-site guards, and how Skills are made | Accepted |
 | [0037](ADR-0037-new-tab-and-chat.md) | New Tab and Chat: one box, one line at rest | Accepted |
+| [0038](ADR-0038-fast-light-gpu-ui-and-native-computer-use.md) | Fast and light is the golden rule: GPU-drawn Browser UI and native computer use; framework picked by a spike | Proposed |
 
 ## Reading order
 

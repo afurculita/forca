@@ -25,6 +25,25 @@ make them one, not to skip it.
 It does not amend [DUNTON.md](../DUNTON.md), any accepted ADR, the DPPS, the
 delivery queue, or the current Dunton for Chrome permission posture.
 
+**Founder direction, 2026-11-07:** "we want to use a native ad blocking, like
+the one for brave." This settles Decision 3's direction and its engine:
+
+- Content blocking is native, in the browser process, like Brave Shields.
+  Brave's [adblock-rust](https://github.com/brave/adblock-rust) (MPL-2.0) is
+  the engine. It covers network blocking, cosmetic filtering, scriptlets and
+  redirect resources in uBlock Origin syntax.
+- Decision 3's benchmark gate no longer chooses between native and the
+  extension. Benchmarks still run, to tune the matcher and to prove it fits
+  the golden rule in [ADR-0038](../decisions/ADR-0038-fast-light-gpu-ui-and-native-computer-use.md).
+- The same lists reach WebKit surfaces through adblock-rust's iOS
+  content-blocking conversion: the Mac DRM pane and the future iOS app.
+- Still open: whether Helium's inherited uBlock Origin fork (Decision 2)
+  bridges the gap until the native engine lands, or the first public build
+  waits for native blocking. An extension costs a process, which the golden
+  rule counts against it.
+
+The rest of this RFC stays proposed.
+
 ## Executive proposal
 
 Chrome is removing the last Manifest V2 support paths, ending full-capability
