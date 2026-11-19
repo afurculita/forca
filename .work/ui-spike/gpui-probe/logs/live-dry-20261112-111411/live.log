@@ -1,0 +1,61 @@
+[  0.0s] live-input start dry=1 out=/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/logs/live-dry-20261112-111411
+[  0.0s] original input source: com.apple.keylayout.ABC; VoiceOver already on: 0
+[  1.0s] secure input (blocks synthetic keys) held by: "kCGSSessionSecureInputPID"=83388
+[  1.0s] Japanese input method com.apple.inputmethod.Kotoeri.RomajiTyping: enabled=false (mode: enabled=true)
+[  1.0s] DRY plan: enable com.apple.inputmethod.Kotoeri.RomajiTyping now; cleanup then disables it (it is not enabled before the run)
+[  1.0s] DRY plan: select com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese, later select com.apple.keylayout.ABC again
+[  1.0s] DRY would launch /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app 
+[  1.0s] DRY would bring probe to front
+[  1.0s] DRY coords GPUI=479,144 page=467,210
+[  1.0s] DRY would screenshot 01-launched
+[  1.0s] == 02-page-abc: click 467,210 then type 'abc'
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool click 467 210
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool type abc
+[  1.0s] DRY would screenshot 02-page-abc
+[  1.0s] == 03-gpui-xyz: click 479,144 then type 'xyz'
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool click 479 144
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool type xyz
+[  1.0s] DRY would screenshot 03-gpui-xyz
+[  1.0s] == 04-page-123: click 467,210 then type '123'
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool click 467 210
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool type 123
+[  1.0s] DRY would screenshot 04-page-123
+[  1.0s] == Japanese: enable if needed, select Hiragana
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool tis-enable com.apple.inputmethod.Kotoeri.RomajiTyping
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool tis-enable com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese
+[  1.0s] DRY would bring probe to front
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool tis-select com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese
+[  1.0s] input source now: com.apple.keylayout.ABC
+[  1.0s] == 05-ja-gpui: click 479,144, type nihongo, space, return
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool click 479 144
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool type niho
+[  1.0s] DRY would screenshot 05-ja-gpui-a-composing-niho
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool type ngo
+[  1.0s] DRY would screenshot 05-ja-gpui-b-composing-nihongo
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool key space
+[  1.0s] DRY would screenshot 05-ja-gpui-c-converted
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool key return
+[  1.0s] DRY would screenshot 05-ja-gpui-d-committed
+[  1.0s] == 05-ja-page: click 467,210, type nihongo, space, return
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool click 467 210
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool type niho
+[  1.0s] DRY would screenshot 05-ja-page-a-composing-niho
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool type ngo
+[  1.0s] DRY would screenshot 05-ja-page-b-composing-nihongo
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool key space
+[  1.0s] DRY would screenshot 05-ja-page-c-converted
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool key return
+[  1.0s] DRY would screenshot 05-ja-page-d-committed
+[  1.0s] DRY would run: /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/scripts/bin/probetool tis-select com.apple.keylayout.ABC
+[  1.0s] input source back to: com.apple.keylayout.ABC
+[  1.0s] == 06-vo-stock: VoiceOver on, VO+Right x10
+[  1.0s] DRY would start VoiceOver, press ctrl+opt+right x10, screenshot each
+[  1.0s] == relaunch with --force-renderer-accessibility
+[  1.0s] DRY would launch /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app --force-renderer-accessibility
+[  1.0s] == 07-vo-forced: VoiceOver on, VO+Right x10
+[  1.0s] DRY would start VoiceOver, press ctrl+opt+right x10, screenshot each
+[  1.0s] all steps ran
+[  1.0s] cleanup: start
+[  1.0s] cleanup: input source now com.apple.keylayout.ABC (original com.apple.keylayout.ABC)
+[  1.0s] cleanup: VoiceOver state back to start (was_on=0, now=off)
+[  1.0s] cleanup: done; total 1 s; evidence in /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/logs/live-dry-20261112-111411

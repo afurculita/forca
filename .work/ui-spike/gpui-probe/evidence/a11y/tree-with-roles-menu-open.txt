@@ -1,0 +1,24 @@
+# AXWindows: 1; app children: 2; focused window: true
+AXWindow/AXStandardWindow FOCUSED actions=[AXRaise] frame=120,80,1100,812
+  AXGroup/AXUnknown focusable frame=120,112,1100,780
+    AXStaticText/AXUnknown value="Dunton GPUI probe" focusable frame=136,131,141,26
+    AXTextField/AXUnknown title="GPUI text field" ph="GPUI text field" focusable frame=300,134,358,20
+    AXButton/AXUnknown title="Menu" focusable actions=[AXPress] frame=681,128,56,32
+    AXButton/AXUnknown title="Inline menu" focusable actions=[AXPress] frame=749,128,96,32
+    AXStaticText/AXUnknown value="picked: none" focusable frame=857,131,93,26
+    AXMenu/AXUnknown focusable frame=140,242,260,238
+      AXMenuItem/AXUnknown title="GPUI menu: Open tab" focusable frame=146,248,248,56
+        AXStaticText/AXUnknown value="GPUI menu: Open tab" focusable frame=158,260,224,32
+      AXMenuItem/AXUnknown title="GPUI menu: Bookmarks" focusable frame=146,304,248,56
+        AXStaticText/AXUnknown value="GPUI menu: Bookmarks" focusable frame=158,316,224,32
+      AXMenuItem/AXUnknown title="GPUI menu: History" focusable frame=146,361,248,56
+        AXStaticText/AXUnknown value="GPUI menu: History" focusable frame=158,373,224,32
+      AXMenuItem/AXUnknown title="GPUI menu: Settings" focusable frame=146,418,248,56
+        AXStaticText/AXUnknown value="GPUI menu: Settings" focusable frame=158,430,224,32
+  AXButton/AXCloseButton actions=[AXPress] frame=128,88,16,16
+  AXButton/AXFullScreenButton actions=[AXPress,AXZoomWindow,AXShowMenu] frame=174,88,16,16
+    AXGroup frame=175,89,14,14
+      AXGroup frame=175,89,14,14
+  AXButton/AXMinimizeButton actions=[AXPress] frame=151,88,16,16
+  AXStaticText frame=202,88,10,16
+# nodes printed: 22

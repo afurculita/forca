@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>loading</title>
+<style>
+  body { margin:0; font: 14px -apple-system, sans-serif; background:#f4f1ea; color:#222; }
+  #q { position:absolute; left:20px; top:20px; width:300px; height:30px; font-size:15px; }
+  #s { position:absolute; left:20px; top:70px; width:200px; height:28px; }
+  #body { padding:120px 20px 20px; }
+  p { margin:0 0 10px; }
+</style></head>
+<body>
+<input id="q" placeholder="page input">
+<select id="s"><option>alpha</option><option>beta</option><option>gamma</option></select>
+<div id="body"></div>
+<script>
+  const q = document.getElementById('q'), s = document.getElementById('s');
+  const b = document.getElementById('body');
+  for (let i = 1; i <= 200; i++) { const p = document.createElement('p'); p.textContent = 'Line ' + i + ' of a long scrollable page body (WKWebView stand-in for Chromium).'; b.appendChild(p); }
+  function report() {
+    const a = document.activeElement;
+    document.title = 'ready|active=' + (a && a.id ? a.id : (a ? a.tagName : 'none')) + '|val=' + q.value + '|hasFocus=' + document.hasFocus() + '|sel=' + s.value + '|scrollY=' + Math.round(scrollY);
+  }
+  ['focusin','focusout','input','change'].forEach(e => document.addEventListener(e, report, true));
+  window.addEventListener('focus', report); window.addEventListener('blur', report);
+  report();
+</script>
+</body></html>

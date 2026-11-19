@@ -1,0 +1,16 @@
+[probe-gpui] pid=76904 route=composition focus_fix=true url=file:///Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Resources/probe.html
+[probe-cef] patched GPUIApplication: protocols(cr=1 control=1 cef=1) sendEvent added=1
+[probe-cef] root_cache_path=/private/tmp/gpui-probe-cef-Q8G4MH helper=/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Frameworks/cefsimple Helper.app/Contents/MacOS/cefsimple Helper pump_max_ms=33
+[probe-cef] context initialized
+[probe-cef] CefInitialize ok
+[probe-cef] DRIVE start: 1 steps
+[probe-gpui] creating CEF browser in "composition surface" parent=0x1340a103cc0 bounds=Bounds { origin: Point { x: 0px, y: 64px }, size: Size { 1100px × 716px } }
+[probe-cef] browser created id=1
+[probe-cef] FOCUS page got focus
+[probe-cef] browser view CefBrowserHostView 0x1340a115a80 in parent NSView 0x1340a103cc0 frame=1100x716
+[probe-gpui] GPUI blurred: the page took keyboard focus
+[probe-cef] DRIVE done
+[probe-cef] FOCUS makeFirstResponder(GPUIView) ok=1 before=RenderWidgetHostViewCocoa after=GPUIView
+[probe-gpui] GPUI_MENU inline (deferred) open=true
+[78983:64757350:1112/111202.354025:ERROR:base/apple/mach_port_rendezvous_mac.cc:256] bootstrap_look_up dev.dunton.gpui-probe.MachPortRendezvousServer.76904: Unknown service name (1102)
+[78983:64757350:1112/111202.354227:ERROR:base/memory/shared_memory_switch.cc:261] No rendezvous client, terminating process (parent died?)

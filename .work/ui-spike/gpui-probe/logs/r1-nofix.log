@@ -1,0 +1,56 @@
+[probe-gpui] pid=24309 route=composition focus_fix=false url=file:///Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Resources/probe.html
+[probe-cef] patched GPUIApplication: protocols(cr=1 control=1 cef=1) sendEvent added=1
+[probe-cef] root_cache_path=/private/tmp/gpui-probe-cef-XSdw8f helper=/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Frameworks/cefsimple Helper.app/Contents/MacOS/cefsimple Helper pump_max_ms=33
+[probe-cef] context initialized
+[probe-cef] CefInitialize ok
+[probe-cef] DRIVE start: 37 steps
+[probe-gpui] creating CEF browser in "composition surface" parent=0x1240a0cccc0 bounds=Bounds { origin: Point { x: 0px, y: 64px }, size: Size { 1100px × 716px } }
+[probe-cef] browser created id=1
+[probe-cef] FOCUS page got focus
+[probe-cef] browser view CefBrowserHostView 0x1240a0d4d00 in parent NSView 0x1240a0cccc0 frame=1100x716
+[probe-cef] FOCUS page got focus
+[probe-cef] DRIVE activate: app active=0 main key=0
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] FOCUS [start] first responder=RenderWidgetHostViewCocoa app active=0 main key=0
+[probe-cef] SHOT r1-a-loaded window=993
+[probe-cef] FOCUS page got focus
+[probe-cef] PAGE window focus
+[probe-cef] DRIVE click 345,98 -> window 993 (main) hit=RenderWidgetHostViewCocoa
+[probe-cef] PAGE mousedown x=345 y=34 target=box clicks=1
+[probe-cef] PAGE input focus
+[probe-cef] DRIVE type "pg1" into window 993 first responder=RenderWidgetHostViewCocoa
+[probe-cef] PAGE keydown key=p value_before=""
+[probe-cef] PAGE keydown key=g value_before="p"
+[probe-cef] PAGE keydown key=1 value_before="pg"
+[probe-cef] FOCUS [after-page-click] first responder=RenderWidgetHostViewCocoa app active=1 main key=1
+[probe-cef] SHOT r1-b-page-typed window=993
+[probe-cef] DRIVE click 360,32 -> window 993 (main) hit=GPUIView
+[probe-cef] FOCUS [gpui top-bar mousedown] window first responder = RenderWidgetHostViewCocoa
+[probe-gpui] GPUI_INPUT focus
+[probe-cef] DRIVE type "gp2" into window 993 first responder=RenderWidgetHostViewCocoa
+[probe-cef] PAGE keydown key=g value_before="pg1"
+[probe-cef] PAGE keydown key=p value_before="pg1g"
+[probe-cef] PAGE keydown key=2 value_before="pg1gp"
+[probe-cef] FOCUS [after-gpui-click] first responder=RenderWidgetHostViewCocoa app active=1 main key=1
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] SHOT r1-c-gpui-typed window=993
+[probe-cef] DRIVE click 550,386 -> window 993 (main) hit=RenderWidgetHostViewCocoa
+[probe-cef] PAGE mousedown x=550 y=322 target=target clicks=2
+[probe-cef] PAGE input blur
+[probe-cef] DRIVE click 589,32 -> window 993 (main) hit=GPUIView
+[probe-cef] FOCUS [gpui top-bar mousedown] window first responder = RenderWidgetHostViewCocoa
+[probe-gpui] GPUI_MENU inline (deferred) open=true
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] SHOT r1-d-menu-open window=993
+[probe-cef] DRIVE click 150,214 -> window 993 (main) hit=GPUIOverlayView
+[probe-gpui] GPUI_MENU picked "Bookmarks"
+[probe-cef] FOCUS [after-menu-click] first responder=RenderWidgetHostViewCocoa app active=1 main key=1
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] SHOT r1-e-menu-picked window=993
+[probe-cef] DRIVE resize to 800x600
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] SHOT r1-f-small window=993
+[probe-cef] DRIVE resize to 1300x900
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] SHOT r1-g-big window=993
+[probe-cef] DRIVE done

@@ -1,0 +1,26 @@
+AXApplication title="GPUIProbe"
+  AXMenuBar label="0" actions=[AXCancel] frame=-773,-1440,3440,30
+    AXMenuBarItem title="Apple" label="0" actions=[AXCancel,AXPress,AXPick] frame=-763,-1440,34,30
+      AXMenu label="0" actions=[AXCancel] frame=0,1117,0,0
+        AXMenuItem title="About This Mac" label="0" id="_aboutThisMacRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="System Information" label="0" id="_systemInformationRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem label="0" disabled actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="System Settings…, 1 update" label="0" id="_systemSettingsRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="App Store" label="0" id="_appStoreRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem label="0" disabled actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="Force Quit…" label="0" id="_forceQuitPanelRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="Force Quit GPUIProbe" label="0" id="_forceQuitRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem label="0" disabled actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="Sleep" label="0" id="_sleepRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="Restart…" label="0" id="_restartRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="Restart" label="0" id="_restartNowRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="Shut Down…" label="0" id="_shutDownRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="Shut Down" label="0" id="_shutDownNowRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem label="0" disabled actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="Lock Screen" label="0" id="_lockScreenRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="Log Out Furculita Alexandru…" label="0" id="_logOutRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem title="Log Out Furculita Alexandru" label="0" id="_logOutNowRequested:" actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+        AXMenuItem label="0" disabled actions=[AXCancel,AXPress,AXPick] frame=0,1117,0,0
+    AXMenuBarItem title="GPUIProbe" label="0" actions=[AXCancel,AXPress,AXPick] frame=-729,-1440,91,30
+      AXMenu label="0" actions=[AXCancel] frame=0,1117,0,0
+# nodes printed: 25
