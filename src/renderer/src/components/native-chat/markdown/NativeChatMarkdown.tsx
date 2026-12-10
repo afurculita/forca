@@ -24,7 +24,9 @@ import { remarkCodexFileCitations } from '#shared/markdown/remark-codex-file-cit
 import { rehypeChatEmojiShortcodes } from '#shared/markdown/rehype-chat-emoji-shortcodes'
 import { withoutPendingCodexAutomationCard } from '../../../../../shared/agent-session/view/messages/codex-automation-cards'
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../shared/native-chat/visuals/native-chat-visual-directive'
+import { readGitHubCalloutKind } from '../../../../../shared/github/markdown/github-callouts'
 import { NativeChatMarkdownCodeBlockContext } from './native-chat-markdown-code-block-context'
+import { NativeChatBlockquote } from './NativeChatBlockquote'
 import { useNativeChatVisualMarkdownExtension } from '../media/visuals/native-chat-visual-markdown-extension'
 import {
   useNativeChatFileLinkExists,
@@ -276,6 +278,7 @@ function createNativeChatImageExtension(
     slackPeople
   )
   const base = documentVariant ? withInsightCallouts(chat) : chat
+  const BaseBlockquote = base.components.blockquote
   return {
     ...base,
     ...(documentVariant
@@ -287,6 +290,19 @@ function createNativeChatImageExtension(
     components: {
       ...(documentVariant ? NATIVE_CHAT_TEXT_BLOCK_COMPONENTS : {}),
       ...base.components,
+      ...(documentVariant && typeof BaseBlockquote === 'function'
+        ? {
+            blockquote: (props) =>
+              readGitHubCalloutKind(props.node?.properties.dataCallout) ||
+              (props.node && 'dataInsight' in props.node.properties) ? (
+                <BaseBlockquote {...props} />
+              ) : (
+                <NativeChatBlockquote position={props.node?.position}>
+                  <BaseBlockquote {...props} />
+                </NativeChatBlockquote>
+              )
+          }
+        : {}),
       img: ({ src, alt }) =>
         renderImages ? (
           <NativeChatDeferredMarkdownImage src={src} alt={alt} />
