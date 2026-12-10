@@ -292,15 +292,17 @@ function createNativeChatImageExtension(
       ...base.components,
       ...(documentVariant && typeof BaseBlockquote === 'function'
         ? {
-            blockquote: (props) =>
-              readGitHubCalloutKind(props.node?.properties.dataCallout) ||
-              (props.node && 'dataInsight' in props.node.properties) ? (
+            blockquote: (props) => (
+              <NativeChatBlockquote
+                position={props.node?.position}
+                callout={
+                  readGitHubCalloutKind(props.node?.properties.dataCallout) !== null ||
+                  (props.node !== undefined && 'dataInsight' in props.node.properties)
+                }
+              >
                 <BaseBlockquote {...props} />
-              ) : (
-                <NativeChatBlockquote position={props.node?.position}>
-                  <BaseBlockquote {...props} />
-                </NativeChatBlockquote>
-              )
+              </NativeChatBlockquote>
+            )
           }
         : {}),
       img: ({ src, alt }) =>
