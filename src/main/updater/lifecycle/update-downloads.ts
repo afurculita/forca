@@ -1,5 +1,5 @@
-import { app } from 'electron'
 import { prestageBunAotRuntimeForUpdate } from '../../bun-runtime/bun-aot-runtime-lifecycle'
+import { isOfficialUpdaterEnabled } from '../../fleet/fleet-updater'
 import type {
   ChangelogData,
   UpdateCheckOptions,
@@ -251,7 +251,7 @@ export class UpdateDownloads {
   private canDownloadAutomatically(version: string): boolean {
     const { settings, feed, available, quitTimeInstall } = this.updater
     return (
-      app.isPackaged &&
+      isOfficialUpdaterEnabled() &&
       settings.isAutomaticDownloadAndInstallEnabled() &&
       quitTimeInstall.isSupported &&
       available.isAutomaticOffer(version) &&

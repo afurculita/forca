@@ -1,4 +1,5 @@
 import { app, powerMonitor } from 'electron'
+import { isOfficialUpdaterEnabled } from '../../fleet/fleet-updater'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
@@ -38,7 +39,7 @@ export class UpdateCheckMonitors {
 
   private async checkForNudge(): Promise<void> {
     const { settings, status, checks, nudges } = this.updater
-    if (!app.isPackaged) {
+    if (!isOfficialUpdaterEnabled()) {
       return
     }
     if (this.nudgeCheckInFlight) {

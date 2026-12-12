@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { isOfficialUpdaterEnabled } from '../../fleet/fleet-updater'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
@@ -226,7 +227,7 @@ export class UpdaterSetup {
       })
     }
 
-    if (!app.isPackaged) {
+    if (!isOfficialUpdaterEnabled()) {
       return
     }
 
