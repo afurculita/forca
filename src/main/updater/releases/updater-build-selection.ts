@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { isOfficialUpdaterEnabled } from '../../fleet/fleet-updater'
 import {
   getVersionChannel,
   hasDedicatedReleaseRepo,
@@ -99,7 +100,7 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
 
   /** Pin any published channel/tag, including deliberate downgrades that keep the daemon protocol. */
   protected async checkForPinnedBuild(channel: ReleaseChannel, tag: string): Promise<void> {
-    if (!app.isPackaged) {
+    if (!isOfficialUpdaterEnabled()) {
       this.sendStatus({ state: 'not-available', userInitiated: true })
       return
     }
