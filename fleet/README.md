@@ -1,0 +1,59 @@
+# Forca: our fork of Orca
+
+This folder never exists upstream. It holds the tools that keep our fork of Orca
+(`afurculita/forca`, branch `fleet`) in step with official Orca (`stablyai/orca`, branch `main`).
+
+- **Mac app and Coolify server** run the fork.
+- **Mobile app** stays the official one. It talks to the fork through Orca's runtime
+  protocol (a version number, `RUNTIME_PROTOCOL_VERSION`), so small gaps are fine. Sync
+  every day so the gap stays small.
+
+## How the fork is laid out
+
+Local `main` in `~/Developer/forca` is our stack: a short list of our own commits on top of
+upstream `main`. We rebase it, never merge. `fleet/sync.sh` publishes it to the fork as
+branch `fleet`.
+
+Rules that keep syncing cheap:
+
+1. **New features go in new files.** Put them under a `fleet/` folder next to the code
+   they extend, like `src/main/fleet/`. Upstream never touches those files, so they never
+   conflict.
+2. **Touch upstream files only with small hooks**: one import and one call. Conflicts
+   happen only in shared files.
+3. **One feature per commit.** A commit that upstream already merged is dropped by the
+   rebase.
+4. **Send good features upstream as PRs** (`~/Developer/orca-pr`). Each merged PR makes
+   the stack shorter.
+
+## Updates are off in fork builds
+
+The fork installs over the official app with the same app id (`com.stablyai.orca`), so it
+keeps your settings and sessions. Orca's own updater would replace it with an official
+release, so `src/main/fleet/fleet-updater.ts` turns the updater off for any build whose
+version contains `-fleet.`. Only `fleet/build.sh` stamps that version. **Never install a
+build made with plain `pnpm build:mac`**: it has no mark and updates itself back to official.
+
+## Scripts
+
+| Script                                              | What it does                                                                                                                                                                                   |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fleet/sync.sh`                                     | Fetch upstream, rebase our stack, install, typecheck, run tests for our changed files, push to `fork/fleet`. Exit 2 = rebase conflict to resolve.                                              |
+| `fleet/build.sh`                                    | Build the Mac app here and the Linux server on GitHub Actions from the same commit, with the same version `X.Y.Z-fleet.<time>.<commit>`. Output in `~/Developer/orca-fleet-builds/<version>/`. |
+| `fleet/install.sh mac [version]`                    | Install the Mac app into `/Applications` (Orca must be closed). Keeps the old app as a backup.                                                                                                 |
+| `fleet/install.sh server [version]`                 | Install the server on the Coolify box (`/opt/orca-server`), restart it, and roll back if it does not come up.                                                                                  |
+| `fleet/install.sh mac-rollback` / `server-rollback` | Put the previous version back.                                                                                                                                                                 |
+
+The version is the next patch after the newest official release, so a fork build sits
+between that release and the next one. The server build commit (a copy of our stack with
+only `package.json`'s version changed) goes to the fork branch `fleet-build`, and GitHub
+Actions runs upstream's own `orca-server-artifact.yml` on it.
+
+## Daily automation
+
+An Orca automation runs `fleet/sync.sh` every morning. On a conflict, the agent resolves
+it: keep upstream's change and re-apply our hook on top, then
+`git rebase --continue` and run `fleet/sync.sh` again. Then it runs `fleet/build.sh`.
+Installing stays a manual step.
+
+Logs: `~/Library/Logs/orca-fleet/`.
