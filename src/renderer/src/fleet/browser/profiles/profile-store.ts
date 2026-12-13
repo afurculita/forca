@@ -11,9 +11,17 @@ export type ForcaProfileData = {
   workspacePicks: Record<string, string>
   /** Worktree id -> name of its picked profile that was deleted, until the note is dismissed. */
   deletedPickNotes: Record<string, string>
+  /** Profiles Forca made by itself whose "what should it start with" banner was answered. */
+  askedProfiles: Record<string, string>
+  /** What the last new profile started with; the dialog preselects it. */
+  lastStart: ProfileStart
 }
 
+export type ProfileStart = 'empty' | 'copy' | 'import'
+
 type ForcaProfileStore = ForcaProfileData & {
+  markAsked: (profileId: string) => void
+  setLastStart: (start: ProfileStart) => void
   setLook: (profileId: string, look: ProfileLook) => void
   /** Drops a deleted profile's look, and the picks on it, leaving a note on each workspace. */
   forgetProfile: (profileId: string, name: string) => void
@@ -43,7 +51,10 @@ export function parseForcaProfileData(raw: unknown): ForcaProfileData {
   return {
     looks,
     workspacePicks: stringRecord(record.workspacePicks),
-    deletedPickNotes: stringRecord(record.deletedPickNotes)
+    deletedPickNotes: stringRecord(record.deletedPickNotes),
+    askedProfiles: stringRecord(record.askedProfiles),
+    lastStart:
+      record.lastStart === 'empty' || record.lastStart === 'import' ? record.lastStart : 'copy'
   }
 }
 
@@ -83,7 +94,9 @@ function pick(state: ForcaProfileData): ForcaProfileData {
   return {
     looks: state.looks,
     workspacePicks: state.workspacePicks,
-    deletedPickNotes: state.deletedPickNotes
+    deletedPickNotes: state.deletedPickNotes,
+    askedProfiles: state.askedProfiles,
+    lastStart: state.lastStart
   }
 }
 
@@ -132,6 +145,9 @@ export const useForcaProfiles = create<ForcaProfileStore>((set) => {
             }
           : {}
       ),
+    markAsked: (profileId) =>
+      update((state) => ({ askedProfiles: { ...state.askedProfiles, [profileId]: 'asked' } })),
+    setLastStart: (lastStart) => update(() => ({ lastStart })),
     dismissNote: (worktreeId) =>
       update((state) => ({ deletedPickNotes: without(state.deletedPickNotes, worktreeId) }))
   }
