@@ -1,5 +1,17 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/design/design-custom-editor.ts"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/design/view/DesignView.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/design/entry/design-entry-ui.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/design/entry/design-entry-actions.ts"
+  },
+  {
     "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskPlanning.tsx"
   },
   {

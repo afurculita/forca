@@ -14,6 +14,7 @@ import { ShellIcon } from '../../terminal/shells/ShellIcon'
 import { useAppStore } from '@/store/index'
 import { usePluginNewFiles } from '@/store/plugins/file-creation/plugin-new-files'
 import { PluginContributionIcon } from '../../plugins/PluginContributionIcon'
+import { fleetDesignCreateMenuRows } from '@/fleet/design/entry/design-entry-ui'
 import type { WindowsShellMenuEntry } from './tab-bar-windows-shell-options'
 import { isMacOs } from '../model/use-tab-bar-runtime-model'
 import type { TabBarCreateMenuController } from './tab-bar-create-menu-contract'
@@ -149,7 +150,9 @@ export function TabBarStaticCreateMenu({
             run: () => {
               void useAppStore.getState().openNewPluginFileInActiveWorkspace(newFile, groupId)
             }
-          }))
+          })),
+          // Forca fork: design artifacts.
+          ...fleetDesignCreateMenuRows(ICON_CLASS)
         ]
       : []
   const openMarkdownItems: TabBarCreateRowItem[] =
