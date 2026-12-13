@@ -1,0 +1,859 @@
+<!doctype html>
+<!-- Forca update panel. UpdatePanel.swift fills PANEL_DATA and shows this over a native blur.
+     CHANGES.txt format: "# New" / "# Better" / "# Fixed" / "# Forca" headings, then
+     "- Short title: one plain sentence" lines. Lines without a heading go under "New". -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --pink: #ff2e88;
+        --orange: #ffb23f;
+        --yellow: #ffe14d;
+        --green: #30d158;
+        --blue: #0a84ff;
+        --text: rgba(0, 0, 0, 0.88);
+        --muted: rgba(0, 0, 0, 0.55);
+        --faint: rgba(0, 0, 0, 0.08);
+        --chip: rgba(0, 0, 0, 0.05);
+        --ghost: rgba(0, 0, 0, 0.06);
+        --ghost-hover: rgba(0, 0, 0, 0.1);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --text: rgba(255, 255, 255, 0.94);
+          --muted: rgba(255, 255, 255, 0.56);
+          --faint: rgba(255, 255, 255, 0.09);
+          --chip: rgba(255, 255, 255, 0.07);
+          --ghost: rgba(255, 255, 255, 0.09);
+          --ghost-hover: rgba(255, 255, 255, 0.15);
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        background: transparent;
+        color: var(--text);
+        font:
+          13px/1.4 -apple-system,
+          BlinkMacSystemFont,
+          'SF Pro Text',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-user-select: none;
+        cursor: default;
+        overflow: hidden;
+      }
+      .card {
+        position: relative;
+        padding: 18px 18px 16px;
+        animation: enter 520ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+      }
+      /* A soft sunset glow behind the header, the Forca icon's colours. */
+      .card::before {
+        content: '';
+        position: absolute;
+        inset: -60px -40px auto -40px;
+        height: 170px;
+        background:
+          radial-gradient(60% 70% at 18% 40%, rgba(255, 46, 136, 0.28), transparent 70%),
+          radial-gradient(50% 60% at 55% 20%, rgba(255, 178, 63, 0.22), transparent 70%);
+        filter: blur(8px);
+        pointer-events: none;
+        z-index: -1;
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateX(-28px) scale(0.98);
+        }
+      }
+
+      header {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+      }
+      .icon {
+        width: 50px;
+        height: 50px;
+        flex: none;
+        filter: drop-shadow(0 6px 14px rgba(255, 46, 136, 0.35));
+      }
+      .heading {
+        flex: 1;
+        min-width: 0;
+      }
+      .eyebrow {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: linear-gradient(90deg, var(--pink), var(--orange));
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+      h1 {
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        margin-top: 1px;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 11.5px;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .close {
+        align-self: flex-start;
+        width: 22px;
+        height: 22px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--ghost);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        transition: background 120ms;
+      }
+      .close:hover {
+        background: var(--ghost-hover);
+        color: var(--text);
+      }
+
+      .summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 14px 0 4px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px 3px 7px;
+        border-radius: 999px;
+        background: var(--chip);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .pill i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--c);
+      }
+
+      .list {
+        max-height: 300px;
+        overflow-y: auto;
+        margin: 0 -18px;
+        padding: 4px 18px 6px;
+        scrollbar-width: none;
+      }
+      .list::-webkit-scrollbar {
+        display: none;
+      }
+      .list.fades {
+        -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
+      }
+      .list.expanded {
+        max-height: 470px;
+      }
+      .list:not(.expanded) section.more {
+        display: none;
+      }
+      .list.expanded section.more {
+        animation: rise 360ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+      }
+      .pill {
+        cursor: pointer;
+        border: 0;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .pill:hover {
+        color: var(--text);
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        margin-top: 6px;
+        padding: 7px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        transition:
+          background 120ms,
+          color 120ms;
+      }
+      .toggle:hover {
+        background: var(--chip);
+        color: var(--text);
+      }
+      .toggle svg {
+        transition: transform 220ms;
+      }
+      .toggle.open svg {
+        transform: rotate(180deg);
+      }
+      .nothing-new {
+        color: var(--muted);
+        font-size: 12px;
+        padding: 10px 0 2px;
+      }
+      .list.fades.at-end {
+        -webkit-mask-image: none;
+      }
+      section {
+        margin-top: 12px;
+      }
+      h2 {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .item {
+        display: flex;
+        gap: 11px;
+        padding: 7px 8px;
+        margin: 0 -8px;
+        border-radius: 10px;
+        transition: background 120ms;
+        animation: rise 420ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+      }
+      .item:hover {
+        background: var(--chip);
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      .glyph {
+        width: 26px;
+        height: 26px;
+        flex: none;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: var(--c);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.35),
+          0 2px 6px color-mix(in srgb, var(--c) 35%, transparent);
+      }
+      .glyph svg {
+        width: 14px;
+        height: 14px;
+      }
+      .title {
+        font-weight: 600;
+        font-size: 13px;
+        letter-spacing: -0.005em;
+      }
+      .detail {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.38;
+        margin-top: 1px;
+      }
+
+      footer {
+        border-top: 1px solid var(--faint);
+        margin: 10px -18px 0;
+        padding: 13px 18px 0;
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
+      }
+      button {
+        font: inherit;
+        cursor: default;
+        outline: none;
+      }
+      .later,
+      .restart {
+        flex: 1;
+        height: 34px;
+        border-radius: 10px;
+        border: 0;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition:
+          transform 90ms,
+          background 120ms,
+          filter 120ms;
+      }
+      .later {
+        background: var(--ghost);
+        color: var(--text);
+      }
+      .later:hover {
+        background: var(--ghost-hover);
+      }
+      .restart {
+        flex: 1.35;
+        color: #fff;
+        background: linear-gradient(100deg, var(--pink), #ff6b5c 55%, var(--orange));
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.35),
+          0 6px 16px rgba(255, 46, 136, 0.32);
+        text-shadow: 0 1px 1px rgba(120, 0, 40, 0.25);
+      }
+      .restart:hover {
+        filter: brightness(1.06) saturate(1.05);
+      }
+      .later:active,
+      .restart:active {
+        transform: scale(0.97);
+      }
+      kbd {
+        font: 600 10px -apple-system;
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.22);
+      }
+      .later kbd {
+        background: var(--ghost);
+        color: var(--muted);
+      }
+      .hint {
+        margin-top: 9px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .spinner {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        border-top-color: #fff;
+        animation: spin 700ms linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+      /* The orca stage: a little original orca bobbing in sunset water, with a joke. */
+      .stage {
+        position: relative;
+        height: 92px;
+        margin: 14px 0 2px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 46, 136, 0.3),
+          rgba(255, 178, 63, 0.26) 55%,
+          rgba(10, 132, 255, 0.2)
+        );
+        box-shadow: inset 0 0 0 1px var(--faint);
+      }
+      .sun {
+        position: absolute;
+        right: 22px;
+        top: 10px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 40%, var(--yellow), var(--orange));
+        box-shadow: 0 0 24px rgba(255, 178, 63, 0.7);
+        opacity: 0.85;
+      }
+      .waves {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 200%;
+        height: 34px;
+        animation: drift 7s linear infinite;
+      }
+      .waves.back {
+        bottom: 6px;
+        opacity: 0.45;
+        animation-duration: 11s;
+        animation-direction: reverse;
+      }
+      @keyframes drift {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .orca {
+        position: absolute;
+        left: 14px;
+        bottom: 17px;
+        width: 100px;
+        cursor: pointer;
+        transform-origin: 60% 80%;
+        animation: bob 2.6s ease-in-out infinite;
+        filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55))
+          drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+        z-index: 2;
+      }
+      @keyframes bob {
+        50% {
+          transform: translateY(-4px) rotate(-3deg);
+        }
+      }
+      .orca.jump {
+        animation: jump 900ms cubic-bezier(0.3, 0.7, 0.4, 1);
+      }
+      @keyframes jump {
+        40% {
+          transform: translateY(-34px) rotate(-18deg);
+        }
+        70% {
+          transform: translateY(-20px) rotate(12deg);
+        }
+      }
+      .orca.dive {
+        animation: dive 600ms ease-in forwards;
+      }
+      @keyframes dive {
+        30% {
+          transform: translateY(-10px) rotate(-10deg);
+        }
+        to {
+          transform: translateY(60px) rotate(40deg);
+        }
+      }
+      .front-water {
+        z-index: 3;
+      }
+      .drop {
+        position: absolute;
+        left: 70px;
+        bottom: 22px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(120, 200, 255, 0.95);
+        opacity: 0;
+        z-index: 4;
+      }
+      .splash .drop {
+        animation: splash 700ms ease-out;
+      }
+      @keyframes splash {
+        0% {
+          opacity: 1;
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--dx), var(--dy)) scale(0.4);
+        }
+      }
+      .bubble-up {
+        position: absolute;
+        bottom: 10px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        animation: rise-bubble 4s ease-in infinite;
+        opacity: 0;
+        z-index: 1;
+      }
+      @keyframes rise-bubble {
+        10% {
+          opacity: 0.9;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-70px) translateX(6px);
+        }
+      }
+      .quip {
+        position: absolute;
+        left: 128px;
+        right: 14px;
+        top: 14px;
+        padding: 8px 11px;
+        border-radius: 12px;
+        background: #fff;
+        color: #1c1c22;
+        font-size: 12px;
+        font-weight: 550;
+        line-height: 1.32;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+        z-index: 5;
+        animation: pop 380ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+      }
+      .quip::before {
+        content: '';
+        position: absolute;
+        left: -6px;
+        top: 50%;
+        margin-top: -2px;
+        border: 6px solid transparent;
+        border-right-color: #fff;
+        border-left: 0;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: scale(0.85) translateX(-6px);
+        }
+      }
+      h2 .note {
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 500;
+        font-style: italic;
+        opacity: 0.75;
+        margin-left: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <header>
+        <img class="icon" id="icon" alt="" />
+        <div class="heading">
+          <div class="eyebrow">Update ready</div>
+          <h1 id="headline">A new Forca is here</h1>
+          <div class="meta" id="meta"></div>
+        </div>
+        <button class="close" id="close" title="Later (Esc)" aria-label="Later">
+          <svg
+            width="9"
+            height="9"
+            viewBox="0 0 10 10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" />
+          </svg>
+        </button>
+      </header>
+      <div class="stage" id="stage">
+        <div class="sun"></div>
+        <svg class="waves back" viewBox="0 0 800 34" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M0 14 Q50 4 100 14 T200 14 T300 14 T400 14 T500 14 T600 14 T700 14 T800 14 V34 H0Z"
+            fill="#0a84ff"
+          />
+        </svg>
+        <span class="bubble-up" style="left: 60px; animation-delay: 0.4s"></span>
+        <span class="bubble-up" style="left: 96px; animation-delay: 2.1s"></span>
+        <svg class="orca" id="orca" viewBox="0 -6 120 60" aria-label="Forca the orca">
+          <path
+            d="M16 31C10 23 6 20 2 20C6 26 8 30 9 33C6 37 4 41 2 46C7 44 12 40 17 35Z"
+            fill="#14161c"
+          />
+          <path
+            d="M14 33C22 18 48 12 72 14C92 16 108 24 112 34C114 41 107 46 96 48C74 52 40 50 24 44C18 42 14 38 14 33Z"
+            fill="#14161c"
+          />
+          <path d="M56 15C59 5 64 -1 71 -4C69 4 70 10 75 15Z" fill="#14161c" />
+          <path d="M55 17C61 20 71 20 78 16C74 22 60 23 55 17Z" fill="#9aa3b2" opacity="0.55" />
+          <path d="M38 44C56 39 82 39 104 43C95 48 72 51 50 48C45 47 41 46 38 44Z" fill="#fff" />
+          <ellipse cx="88" cy="26" rx="7.5" ry="3.8" transform="rotate(-14 88 26)" fill="#fff" />
+          <circle cx="91" cy="26.6" r="2" fill="#14161c" />
+          <circle cx="91.7" cy="25.9" r="0.7" fill="#fff" />
+          <ellipse cx="99" cy="35" rx="3.2" ry="1.7" fill="#ff2e88" opacity="0.6" />
+          <path
+            d="M101 39Q105 41 109 38"
+            stroke="#fff"
+            stroke-width="1.5"
+            fill="none"
+            stroke-linecap="round"
+          />
+        </svg>
+        <svg
+          class="waves front-water"
+          viewBox="0 0 800 34"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 18 Q40 10 80 18 T160 18 T240 18 T320 18 T400 18 T480 18 T560 18 T640 18 T720 18 T800 18 V34 H0Z"
+            fill="#0a84ff"
+            opacity="0.75"
+          />
+        </svg>
+        <span class="drop" style="--dx: -18px; --dy: -26px"></span>
+        <span class="drop" style="--dx: -6px; --dy: -36px"></span>
+        <span class="drop" style="--dx: 8px; --dy: -30px"></span>
+        <span class="drop" style="--dx: 20px; --dy: -20px"></span>
+        <span class="drop" style="--dx: -26px; --dy: -12px"></span>
+        <div class="quip" id="quip"></div>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="list" id="list"></div>
+      <button class="toggle" id="toggle" hidden>
+        <span id="toggle-label"></span>
+        <svg
+          width="10"
+          height="10"
+          viewBox="0 0 10 10"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2 3.8l3 3 3-3" />
+        </svg>
+      </button>
+      <footer>
+        <div class="buttons">
+          <button class="later" id="later">Later <kbd>esc</kbd></button>
+          <button class="restart" id="restart">Restart now <kbd>↩</kbd></button>
+        </div>
+        <div class="hint" id="hint">Later installs it the next time you quit Forca.</div>
+      </footer>
+    </div>
+    <script>
+      window.onerror = (message, _src, line) =>
+        window.webkit?.messageHandlers?.panel?.postMessage({
+          kind: 'error',
+          value: `${message} (line ${line})`
+        })
+    </script>
+    <script>
+      const DATA = /*PANEL_DATA*/
+      const GLYPHS = {
+        sparkle: '<path d="M8 1.5l1.6 4.2 4.4 1.6-4.4 1.6L8 13.1 6.4 8.9 2 7.3l4.4-1.6z" fill="currentColor"/>',
+        up: '<path d="M8 13V3.5M3.8 7.5L8 3.3l4.2 4.2" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+        check: '<path d="M3.2 8.4l3 3 6.6-6.8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+        fin: '<path d="M3 12.5c1.2-4.8 4.3-8.4 9.5-10-1.3 3.2-1.4 6.6.3 10z" fill="currentColor"/>'
+      }
+      const HEADLINES = [
+        'A new Forca is here',
+        'Fresh fins, just landed',
+        'Your orca leveled up',
+        'Splash! New build',
+        'Same whale, new tricks',
+        'Hot off the reef'
+      ]
+      const QUIPS = [
+        'Technically I am a dolphin. Emotionally, I am an update.',
+        'I swallowed {n} changes. Excuse me. *burp*',
+        'I have been working out. Mostly rebasing.',
+        'Restart me. I promise I remember your tabs.',
+        'Built while you were busy being brilliant.',
+        'Zero bugs were harmed. A few were relocated.',
+        'New features, same big dumb smile.',
+        'I would wait patiently, but I am a whale. I am always waiting.',
+        'Upstream sent presents. I unwrapped them all.',
+        'Click me again. I dare you.'
+      ]
+      const CLICK_QUIPS = ['Wheee!', 'Again! Again!', 'Okay that tickles.', 'I am mostly water, you know.', 'Ten out of ten dive.']
+      const HINTS = [
+        'Later installs it the next time you quit Forca. The orca is patient.',
+        'Later installs it when you quit Forca. No pressure. Okay, a little pressure.',
+        'Later installs it the next time you quit Forca. The orca will hum quietly.'
+      ]
+      const NOTES = { new: 'shiny things', better: 'glow-ups', fixed: 'bugs evicted', forca: 'home-grown' }
+      // Same build, same jokes: a small hash of the version picks them.
+      let seed = [...(DATA.version || 'forca')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+      const pick = (list) => list[(seed = (seed * 1103515245 + 12345) >>> 0) % list.length]
+
+      const SECTIONS = {
+        new: { label: 'New', color: 'var(--pink)', glyph: 'sparkle' },
+        better: { label: 'Better', color: 'var(--blue)', glyph: 'up' },
+        fixed: { label: 'Fixed', color: 'var(--green)', glyph: 'check' },
+        forca: { label: 'Forca', color: 'linear-gradient(135deg, var(--pink), var(--orange))', glyph: 'fin' }
+      }
+      const KEYS = { new: 'new', features: 'new', better: 'better', improved: 'better', changed: 'better', fixed: 'fixed', fixes: 'fixed', forca: 'forca' }
+
+      function parse(text) {
+        const groups = { new: [], better: [], fixed: [], forca: [] }
+        let current = 'new'
+        for (const raw of text.split('\n')) {
+          const line = raw.trim()
+          if (line.startsWith('#')) {
+            current = KEYS[line.replace(/^#+/, '').trim().toLowerCase()] || 'new'
+          } else if (line.startsWith('- ')) {
+            let body = line.slice(2).trim()
+            let key = current
+            if (body.startsWith('(Forca)')) {
+              key = 'forca'
+              body = body.slice(7).trim()
+            }
+            const cut = body.indexOf(': ')
+            const upper = (t) => t.charAt(0).toUpperCase() + t.slice(1)
+            const item = cut > 0 && cut <= 48 ? { title: body.slice(0, cut), detail: upper(body.slice(cut + 2)) } : { title: body, detail: '' }
+            groups[key].push(item)
+          }
+        }
+        return groups
+      }
+
+      function el(tag, cls, text) {
+        const node = document.createElement(tag)
+        if (cls) node.className = cls
+        if (text) node.textContent = text
+        return node
+      }
+
+      const post = (kind, value) => window.webkit?.messageHandlers?.panel?.postMessage({ kind, value })
+
+      // Design checks render without the native blur; stand in for it.
+      if (DATA.snapshot) document.body.style.background = matchMedia('(prefers-color-scheme: dark)').matches ? '#2b2a2f' : '#f2f1f4'
+      document.getElementById('icon').src = DATA.icon || ''
+      const version = (DATA.version || '').split('-')[0]
+      document.getElementById('meta').textContent = [version && 'Version ' + version, DATA.built && 'built ' + DATA.built].filter(Boolean).join(' · ')
+
+      const groups = parse(DATA.changes || '')
+      const list = document.getElementById('list')
+      const summary = document.getElementById('summary')
+      let index = 0
+      for (const [key, items] of Object.entries(groups)) {
+        if (!items.length) continue
+        const meta = SECTIONS[key]
+        const pill = el('button', 'pill', `${items.length} ${key === 'forca' ? meta.label : meta.label.toLowerCase()}`)
+        const dot = el('i')
+        dot.style.setProperty('--c', meta.color)
+        pill.prepend(dot)
+        summary.append(pill)
+
+        const section = el('section')
+        if (key !== 'new') section.classList.add('more')
+        const h2 = el('h2', '', meta.label)
+        h2.append(el('span', 'note', NOTES[key]))
+        section.append(h2)
+        for (const item of items) {
+          const row = el('div', 'item')
+          row.style.animationDelay = (key === 'new' ? 120 : 0) + index++ * 35 + 'ms'
+          const glyph = el('div', 'glyph')
+          glyph.style.setProperty('--c', key === 'forca' ? 'var(--pink)' : meta.color)
+          if (key === 'forca') glyph.style.background = meta.color
+          glyph.innerHTML = `<svg viewBox="0 0 16 16">${GLYPHS[meta.glyph]}</svg>`
+          const text = el('div')
+          text.append(el('div', 'title', item.title))
+          if (item.detail) text.append(el('div', 'detail', item.detail))
+          row.append(glyph, text)
+          section.append(row)
+        }
+        list.append(section)
+      }
+      if (!index) {
+        summary.remove()
+        list.append(el('div', 'detail', 'This build has no change list.'))
+      }
+
+      // Only the New features show at first; the rest is one click away.
+      const extra = Object.entries(groups).filter(([key]) => key !== 'new').reduce((sum, [, items]) => sum + items.length, 0)
+      const toggle = document.getElementById('toggle')
+      const toggleLabel = document.getElementById('toggle-label')
+      if (index && !groups.new.length) {
+        list.prepend(el('div', 'nothing-new', 'Nothing brand-new this time. The orca polished things instead.'))
+      }
+      function setExpanded(open) {
+        list.classList.toggle('expanded', open)
+        toggle.classList.toggle('open', open)
+        toggleLabel.textContent = open ? 'Show only new features' : `Show all ${index} changes`
+        list.scrollTop = 0
+        fades()
+        post('height', document.querySelector('.card').offsetHeight)
+      }
+      if (extra) {
+        toggle.hidden = false
+        toggle.onclick = () => setExpanded(!list.classList.contains('expanded'))
+        summary.querySelectorAll('.pill').forEach((pill) => (pill.onclick = () => setExpanded(true)))
+        toggleLabel.textContent = `Show all ${index} changes`
+      }
+
+      function fades() {
+        const overflow = list.scrollHeight > list.clientHeight + 2
+        list.classList.toggle('fades', overflow)
+        list.classList.toggle('at-end', list.scrollTop + list.clientHeight >= list.scrollHeight - 2)
+      }
+      list.addEventListener('scroll', fades)
+
+      const total = Object.values(groups).reduce((sum, items) => sum + items.length, 0)
+      const orca = document.getElementById('orca')
+      const stage = document.getElementById('stage')
+      const quip = document.getElementById('quip')
+      document.getElementById('headline').textContent = pick(HEADLINES)
+      document.getElementById('hint').textContent = pick(HINTS)
+      function say(text) {
+        quip.textContent = text.replace('{n}', total || 'some')
+        quip.style.animation = 'none'
+        void quip.offsetWidth
+        quip.style.animation = ''
+      }
+      say(pick(QUIPS))
+      function jump() {
+        orca.className = 'orca'
+        stage.classList.remove('splash')
+        void orca.offsetWidth
+        orca.className = 'orca jump'
+        setTimeout(() => stage.classList.add('splash'), 560)
+        setTimeout(() => {
+          stage.classList.remove('splash')
+          if (!answered) orca.className = 'orca'
+        }, 1300)
+      }
+      let clicks = 0
+      orca.addEventListener('click', () => {
+        jump()
+        say(++clicks % 2 ? pick(CLICK_QUIPS) : pick(QUIPS))
+      })
+
+      let answered = false
+      function answer(value) {
+        if (answered) return
+        answered = true
+        if (value === 'Restart') {
+          const button = document.getElementById('restart')
+          button.innerHTML = '<span class="spinner"></span> Diving in…'
+        }
+        if (value === 'Later') {
+          orca.className = 'orca dive'
+          quip.textContent = 'Fine. I will be in the water.'
+        } else {
+          jump()
+        }
+        setTimeout(() => post('answer', value), value === 'Restart' ? 450 : 520)
+      }
+      document.getElementById('restart').onclick = () => answer('Restart')
+      document.getElementById('later').onclick = () => answer('Later')
+      document.getElementById('close').onclick = () => answer('Later')
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') answer('Restart')
+        if (e.key === 'Escape') answer('Later')
+      })
+
+      fades()
+      post('height', document.querySelector('.card').offsetHeight)
+    </script>
+  </body>
+</html>

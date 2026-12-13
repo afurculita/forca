@@ -7,6 +7,7 @@
 #   fleet/install.sh server-rollback     put the previous server back
 #
 # [version] defaults to the newest build (~/Developer/orca-fleet-builds/latest).
+# FLEET_INSTALL_NO_OPEN=1 installs the Mac app without opening it (fleet/mac-updater.sh).
 set -euo pipefail
 
 BUILDS_DIR="${ORCA_FLEET_BUILDS:-$HOME/Developer/orca-fleet-builds}"
@@ -71,8 +72,12 @@ swap_in_mac_app() {
   fi
   # Keep the three newest backups.
   ls -1t "$MAC_BACKUPS"/Orca-*.zip 2>/dev/null | tail -n +4 | while IFS= read -r old; do rm -f "$old"; done
-  say "installed $(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString). Opening Forca…"
-  open "$APP"
+  if [ "${FLEET_INSTALL_NO_OPEN:-0}" = 1 ]; then
+    say "installed $(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString)."
+  else
+    say "installed $(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString). Opening Forca…"
+    open "$APP"
+  fi
 }
 
 case "${1:-}" in
@@ -84,6 +89,9 @@ case "${1:-}" in
 
   mac-rollback)
     require_orca_closed
+    # Why: fleet/mac-updater.sh would otherwise put the newest build straight back in.
+    mkdir -p "$HOME/.config/orca-fleet"
+    sed -n 's/^version //p' "$BUILDS_DIR/latest/BUILD.txt" >"$HOME/.config/orca-fleet/skip-version" 2>/dev/null || true
     current="$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString)"
     previous="$(ls -1t "$MAC_BACKUPS"/Orca-*.zip 2>/dev/null | grep -v "Orca-$current.zip" | head -1 || true)"
     if [ -z "$previous" ]; then
