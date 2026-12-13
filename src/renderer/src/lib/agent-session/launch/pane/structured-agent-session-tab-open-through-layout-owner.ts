@@ -1,5 +1,6 @@
 // Send open with the chat’s slot ID, select only after main draws it, and use afterPendingTab before reading the returned tab from store.
 
+import { focusPaneOfRoutedTab } from '@/fleet/pane-tab-kinds/pane-tab-kinds-hooks'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
@@ -36,7 +37,8 @@ export function openAgentSessionTabThroughLayoutOwner(
   const placement = contentTabOpenPlacement(state, worktreeId, tabId, {
     targetGroupId: open.targetGroupId,
     afterTabId: open.afterTabId,
-    executionHostId: open.executionHostId
+    executionHostId: open.executionHostId,
+    contentType: 'agent-session' // Forca fork: pane tab kinds
   })
   if (!placement) {
     return null
@@ -59,6 +61,8 @@ export function openAgentSessionTabThroughLayoutOwner(
       const current = useAppStore.getState()
       current.activateTab(shownId, { worktreeId })
       current.setActiveTabType('agent-session', worktreeId)
+      // Forca fork: a chat a pane's limit sent away from the focused pane takes focus with it.
+      focusPaneOfRoutedTab(current, worktreeId, shownId)
     },
     drawHere: () => open.drawHere().id
   })
