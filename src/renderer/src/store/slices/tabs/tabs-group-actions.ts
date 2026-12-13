@@ -13,6 +13,7 @@ import {
 import { workspaceRootGroupId } from '../../../../../shared/workspace-layout/persistence/workspace-layout-minted-ids'
 import { insertTabIdIntoOrder } from '../../../../../shared/workspace-layout/tab-groups/tab-order'
 import { resolveUnifiedTabCreatePlacement } from './tabs-create-placement'
+import { routeUnifiedTabPlacement } from '@/fleet/pane-tab-kinds/pane-tab-kinds-hooks'
 import { ownsGlobalSelection } from '../../workspaces/selection/global-selection-owner'
 import { replaceRecordEntries } from '../../record-transitions/keyed-record-transitions'
 import {
@@ -96,13 +97,24 @@ export function createTabsGroupActions(
           return state
         }
         const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
-        const placement = resolveUnifiedTabCreatePlacement({
-          groups,
-          tabs,
-          activeGroupId: state.activeGroupIdByWorktree[worktreeId],
-          targetGroupId: orderSlot?.targetGroupId,
-          lookupWorktrees: () => []
-        })
+        // Forca fork: only chat launches reserve slots, so a pane that refuses chats is skipped.
+        const placement = routeUnifiedTabPlacement(
+          resolveUnifiedTabCreatePlacement({
+            groups,
+            tabs,
+            activeGroupId: state.activeGroupIdByWorktree[worktreeId],
+            targetGroupId: orderSlot?.targetGroupId,
+            lookupWorktrees: () => []
+          }),
+          {
+            groups,
+            tabs,
+            activeGroupId: state.activeGroupIdByWorktree[worktreeId],
+            contentType: 'agent-session',
+            tabId: orderSlot?.tabId ?? '',
+            fixed: !orderSlot
+          }
+        )
         const group =
           groups.find((entry) => entry.id === placement.groupId) ??
           groups[0] ??
