@@ -10,6 +10,7 @@ import {
   FLEET_BROWSER_CHANNELS,
   type FleetPrintedUrlEvent
 } from '../../shared/fleet/browser-agent-links'
+import { FORCA_BROWSER_PROFILE_CHANNELS } from '../../shared/fleet/browser-profiles'
 
 const channels = FLEET_LINK_CHANNELS
 
@@ -25,6 +26,11 @@ export const fleetApi: FleetApi = {
       ipcRenderer.on(FLEET_BROWSER_CHANNELS.printedUrl, handler)
       return () => ipcRenderer.removeListener(FLEET_BROWSER_CHANNELS.printedUrl, handler)
     }
+  },
+  browserProfiles: {
+    listSites: (profileId) =>
+      ipcRenderer.invoke(FORCA_BROWSER_PROFILE_CHANNELS.listSites, profileId),
+    copySignIns: (args) => ipcRenderer.invoke(FORCA_BROWSER_PROFILE_CHANNELS.copySignIns, args)
   },
   icon: {
     getDesign: () => ipcRenderer.invoke(FORCA_ICON_CHANNELS.getDesign),

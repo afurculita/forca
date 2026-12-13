@@ -1,5 +1,6 @@
-import { Globe } from 'lucide-react'
+import { Globe, Plus } from 'lucide-react'
 import {
+  DropdownMenuItem,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger
@@ -10,6 +11,7 @@ import { ProfileDot, useProfileName } from './ProfileDot'
 import { PROJECT_DEFAULT_VALUE, ProfilePickerItems } from './ProfilePicker'
 import {
   inheritedProfileId,
+  LOCAL_PROFILES_HOST,
   projectDefaultProfileId,
   workspacePickFor,
   worktreeUsesDesktopProfiles
@@ -17,6 +19,7 @@ import {
 import { useForcaProfiles } from './profile-store'
 import { worktreeDisplayName } from './workspace-name'
 import { requestWorkspaceProfile } from './workspace-switch'
+import { useNewProfileRequests } from './new-profile-request'
 
 /** The workspace's pick, its project default and what its tabs inherit, kept current. */
 export function useWorkspaceProfiles(worktreeId: string): {
@@ -72,6 +75,16 @@ export function WorkspacePickerItems({
         onPick={(profileId) => requestWorkspaceProfile(worktreeId, profileId)}
       >
         {children}
+        <DropdownMenuItem
+          onSelect={() =>
+            useNewProfileRequests
+              .getState()
+              .open({ kind: 'new', hostId: LOCAL_PROFILES_HOST, worktreeId })
+          }
+        >
+          <Plus className="size-3.5" />
+          New profile for this workspace…
+        </DropdownMenuItem>
       </ProfilePickerItems>
     </>
   )

@@ -156,6 +156,8 @@ our one element or call back in the same place.**
 | `src/renderer/src/components/sidebar/workspace-card/template/card-identity-parts.tsx`             | `CardTitle` returns a fragment: upstream's `<WorktreeTitleInlineRename>` then `<WorkspaceProfileDot worktreeId={card.worktree.id} />`                                  |
 | `src/renderer/src/components/sidebar/workspace-actions/context-menu/WorktreeContextMenuPopup.tsx` | `<WorkspaceProfileMenuItem worktreeId disabled={isDeleting} />` after Pin/Unpin                                                                                        |
 | `src/renderer/src/App.tsx`                                                                        | `{desktop && <ForcaBrowserProfilesHost />}` after `<BrowserExtensionInstallDialog />`                                                                                  |
+| `src/renderer/src/components/settings/browser/BrowserPane.tsx`                                    | the `BrowserNewProfileDialog` import comes from `@/fleet/browser/profiles/NewProfileDialog` (`ForcaNewProfileDialog as BrowserNewProfileDialog`, same props)           |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-chrome-header.tsx`         | `<ManagedProfileBanner worktreeId sessionProfileId />` after `<BrowserPageDownloadList>`                                                                               |
 
 ## Adding a new seam
 

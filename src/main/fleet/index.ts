@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { registerChatNamingIpc } from './chat-naming/chat-naming-ipc'
 import { installFleetPrintedUrlWindows } from './browser/printed-url-windows'
+import { registerBrowserProfileCookieIpc } from './browser/profile-cookie-ipc'
 import { registerForcaIconIpc } from './icon/forca-icon-ipc'
 import { askOnceToBecomeDefaultBrowser } from './link/default-browser'
 import { registerLinkWindowIpc } from './link/link-ipc'
@@ -33,6 +34,7 @@ export function installFleet(): void {
     registerLinkWindowIpc()
     registerForcaIconIpc()
     registerChatNamingIpc()
+    registerBrowserProfileCookieIpc()
     for (const url of pendingLinks.splice(0)) {
       openLinkWindow(url)
     }

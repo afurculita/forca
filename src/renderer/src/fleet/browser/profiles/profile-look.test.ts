@@ -48,4 +48,17 @@ describe('profile store data', () => {
     })
     expect(parsed.looks).toEqual({ a: { color: '#111111', emoji: '🚀' } })
   })
+
+  it('keeps the last start choice and asked marks, defaulting to copy', () => {
+    expect(parseForcaProfileData(null).lastStart).toBe('copy')
+    const parsed = parseForcaProfileData({
+      lastStart: 'import',
+      askedProfiles: { p1: 'asked', p2: 3 },
+      workspacePicks: { w1: 'p1', w2: '' }
+    })
+    expect(parsed.lastStart).toBe('import')
+    expect(parsed.askedProfiles).toEqual({ p1: 'asked' })
+    expect(parsed.workspacePicks).toEqual({ w1: 'p1' })
+    expect(parseForcaProfileData({ lastStart: 'bogus' }).lastStart).toBe('copy')
+  })
 })
