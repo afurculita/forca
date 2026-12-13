@@ -34,3 +34,8 @@ export const AgentRulesChange = lazyZodSchema(() =>
 export const AgentSandboxRead = lazyZodSchema(() => z.object({}).strict())
 
 export const AgentSandboxSet = lazyZodSchema(() => z.object({ enabled: z.boolean() }).strict())
+
+/** "Run outside the sandbox once" for one chat's next agent start. */
+export const AgentSandboxPass = lazyZodSchema(() =>
+  z.object({ sessionId: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/) }).strict()
+)
