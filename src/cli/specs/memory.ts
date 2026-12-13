@@ -66,15 +66,10 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
     path: ['memory', 'inbox'],
     summary: 'List facts waiting for your yes before they join the memory',
     usage: 'orca memory inbox [--json]',
-    allowedFlags: [...GLOBAL_FLAGS]
-  },
-  {
-    path: ['memory', 'keep'],
-    summary: 'Save inbox facts to the memory',
-    usage: 'orca memory keep <n>[,<n>...]|all [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'numbers'],
-    positionalArgs: ['numbers'],
-    examples: ['orca memory keep 1,3', 'orca memory keep all']
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      "Only the person keeps inbox facts, in Settings → Memory → Inbox: Orca can't tell their terminal from an agent's."
+    ]
   },
   {
     path: ['memory', 'drop'],
@@ -91,7 +86,7 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['source'],
     notes: [
       "claude reads Claude Code's auto-memory from ~/.claude (or CLAUDE_CONFIG_DIR) and every Claude account Orca manages.",
-      'Imported facts wait in the inbox; nothing joins the memory until you keep it.'
+      'Imported facts wait in the inbox; nothing joins the memory until you keep it in Settings → Memory.'
     ]
   }
 ]

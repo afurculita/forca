@@ -15,7 +15,10 @@ export const BotMemoryUpdatedNoteSchema = lazyZodSchema(() =>
     added: z.array(z.string()),
     removed: z.array(z.string()),
     topics: z.array(z.string()),
-    otherChanges: z.number().int().nonnegative()
+    otherChanges: z.number().int().nonnegative(),
+    /** Set on a change to the shared agent memory (`botId` empty): its history row, the scope it
+     *  changed, and whether the person has undone it. */
+    shared: z.object({ historyId: z.string(), scope: z.string(), undone: z.boolean() }).optional()
   })
 )
 export type BotMemoryUpdatedNote = z.infer<typeof BotMemoryUpdatedNoteSchema>

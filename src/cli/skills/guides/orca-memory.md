@@ -61,9 +61,9 @@ up, say you found no record, not that nothing was decided.
 
 ```
 orca memory inbox                # facts waiting for the person's yes
-orca memory keep 1,3 | all       # only when the person asks
-orca memory drop 2 | all
+orca memory drop 2 | all         # only when the person asks
 orca memory import claude        # Claude Code's own memory, into the inbox
 ```
 
-Keep or drop inbox facts only when the person asks you to.
+Only the person can keep inbox facts, in Settings → Memory → Inbox. Each change also shows in the
+chat that made it, with Undo, and in Settings → Memory → History.

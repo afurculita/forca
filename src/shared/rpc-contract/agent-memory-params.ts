@@ -8,7 +8,9 @@ const MemoryWhere = lazyZodSchema(() =>
     callerSessionId: OptionalString,
     workspaceId: OptionalString,
     cwd: OptionalString,
-    scope: z.enum(['you', 'project', 'all']).optional()
+    scope: z.enum(['you', 'project', 'all']).optional(),
+    /** One scope by its key (`you`, `project:<slug>`), as Settings names them. */
+    scopeKey: OptionalString
   })
 )
 
@@ -48,4 +50,12 @@ export const MemoryImport = lazyZodSchema(() =>
     /** A Claude config folder to read instead of the default and Orca's own Claude accounts. */
     from: OptionalString
   })
+)
+
+export const MemoryHistory = lazyZodSchema(() =>
+  z.object({ limit: z.number().int().positive().max(1000).optional() })
+)
+
+export const MemoryUndo = lazyZodSchema(() =>
+  z.object({ id: requiredString('Missing the history row id') })
 )
