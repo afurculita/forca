@@ -145,6 +145,7 @@ export function configureLocalPtyProvider(args: {
       agentsOnPath,
       claudeSubagentNavigationEnabled: ptySettings?.claudeSubagentNavigationEnabled,
       claudeSideloadRefused,
+      sharedAgentMemory: ptySettings?.experimentalSharedMemory === true,
       networkProxySettings: ptySettings,
       explicitEnv: ctx?.explicitEnv,
       routeBrowserOpensToClient: runtime?.parts.host.shouldRelayTerminalBrowserOpens(),

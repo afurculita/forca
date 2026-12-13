@@ -1,10 +1,10 @@
 // The host's one shared agent memory, and how a chat or a command finds its scopes: always You,
 // plus the project of the repo it works in.
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
-import type { Bot } from '../../shared/bot-types'
 import type { Repo } from '../../shared/repository/repo-types'
 import { CLAUDE_AUTO_MEMORY_OFF_ENV } from '../../shared/agent-memory/agent-memory-claude-env'
 import { createAgentMemoryFiles } from './agent-memory-files'
+import type { AgentMemoryStore } from './agent-memory-store-registry'
 import { agentMemoryInstructions } from './agent-memory-instructions'
 import {
   type AgentMemoryScope,
@@ -26,11 +26,7 @@ export function agentMemory(): AgentMemoryService {
   return service
 }
 
-export type AgentMemoryStore = {
-  getRepos: () => readonly Repo[]
-  getBots?: () => readonly Bot[]
-  getSettings: () => { experimentalSharedMemory?: boolean }
-}
+export type { AgentMemoryStore }
 
 export function agentMemoryEnabled(store: Pick<AgentMemoryStore, 'getSettings'>): boolean {
   return store.getSettings().experimentalSharedMemory === true

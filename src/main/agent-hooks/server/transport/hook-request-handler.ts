@@ -21,7 +21,14 @@ import {
   readClaudeStatusLineForm
 } from '#shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import { isAgentHookLateStage } from '#shared/telemetry/schemas/telemetry-daemon-runtime-event-schemas'
-import { respondAfterAgentToolPluginHooks } from '../../tool-events/agent-tool-plugin-hooks'
+import {
+  CLAUDE_MEMORY_DECISIONS,
+  claudeMemoryHookAnswer
+} from '../../../agent-memory/agent-memory-hook-answer'
+import {
+  AGENT_TOOL_DECISION_HEADER,
+  respondAfterAgentToolPluginHooks
+} from '../../tool-events/agent-tool-plugin-hooks'
 import type { ClaudePermissionHookHolds } from '../claude/claude-permission-hook-hold'
 import type { PaneClaudeAgentViews } from '../claude/pane-claude-agent-views'
 import { readWindowsHookAgentProcess } from '../exits/windows-hook-agent-process'
@@ -235,6 +242,23 @@ export class HookRequestHandler {
       this.parts.claudePermissionHooks.hold(req, res, toolCallOwner)
     ) {
       return
+    }
+    // Forca fork: shared memory answers Claude's SessionStart and UserPromptSubmit hooks.
+    if (
+      source === 'claude' &&
+      CLAUDE_MEMORY_DECISIONS.has(req.headers[AGENT_TOOL_DECISION_HEADER])
+    ) {
+      const answer = await claudeMemoryHookAnswer(aliasedBody, toolCallOwner).catch(
+        (error: unknown) => {
+          console.warn('[agent-memory] Could not answer a Claude hook:', error)
+          return null
+        }
+      )
+      if (answer) {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(answer)
+        return
+      }
     }
     // Plugins see only calls status accepted, so a fenced or reused pane's old agent is skipped.
     await respondAfterAgentToolPluginHooks(res, source, aliasedBody, req.headers, toolCallOwner)

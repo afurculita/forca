@@ -119,7 +119,9 @@ export function getClaudeManagedHookPlan(
   /** The POSIX script asks for async in its reply; settings.json omits `async`, which Grok reports as an error. */
   promptAsyncByReply = false,
   /** This host uses the variable that any PermissionRequest hook disables. */
-  skipsPermissionGuard = false
+  skipsPermissionGuard = false,
+  /** This host answers the prompt hook (shared agent memory), so Claude must wait for it. */
+  promptHookAnswers = false
 ): ClaudeManagedHookPlan {
   const dropsApprovalHook = skipsPermissionGuard && claudeHasPermissionGuardSkip(claudeVersion)
   const install = CLAUDE_MANAGED_EVENTS.filter(
@@ -138,10 +140,12 @@ export function getClaudeManagedHookPlan(
     retire,
     statusLine: claudeKnowsStatusLine(claudeVersion) ? 'install' : 'retire',
     // Claude holds the model request for a blocking prompt hook; an unknown version keeps any installed async choice.
-    ...(versionKnown || promptAsyncByReply
+    // Forca fork: a host that answers the prompt hook (shared memory) needs Claude to wait for it.
+    ...(versionKnown || promptAsyncByReply || promptHookAnswers
       ? {
           asyncByEvent: {
-            UserPromptSubmit: !promptAsyncByReply && claudeRunsAsyncPromptHook(claudeVersion)
+            UserPromptSubmit:
+              !promptAsyncByReply && !promptHookAnswers && claudeRunsAsyncPromptHook(claudeVersion)
           }
         }
       : {})

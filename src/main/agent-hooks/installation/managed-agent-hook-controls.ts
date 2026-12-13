@@ -2,6 +2,7 @@ import {
   readAgentHookAdmissionPhase,
   type AgentHookWriteTarget
 } from '../../../shared/agent-hook-listener/configuration/agent-hook-consent'
+import { setClaudePromptHookWaits } from '../../claude/hooks/claude-prompt-hook-wait'
 import type {
   AgentHookInstallStatus,
   AgentHookTarget
@@ -43,7 +44,7 @@ import {
 type ManagedHookSettings =
   | (AgentStatusHooksSettings &
       AgentLaunchProfileSettings &
-      Partial<Pick<GlobalSettings, 'agentCmdOverrides'>>)
+      Partial<Pick<GlobalSettings, 'agentCmdOverrides' | 'experimentalSharedMemory'>>)
   | null
 
 type InstallOptions = {
@@ -139,6 +140,10 @@ async function installHooks(
   settings: ManagedHookSettings,
   options: InstallOptions
 ): Promise<AgentHookInstallStatus[]> {
+  // A caller without settings keeps the last choice rather than turning memory answers off.
+  if (settings) {
+    setClaudePromptHookWaits(settings.experimentalSharedMemory === true)
+  }
   await refreshScripts(options, settings)
   const disabled = new Set(normalizeDisabledTuiAgents(settings?.disabledTuiAgents))
   const admitted = readAgentHookAdmissionPhase(settings) !== null
