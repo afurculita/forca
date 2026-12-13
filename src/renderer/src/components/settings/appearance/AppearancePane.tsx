@@ -42,7 +42,8 @@ import { getTerminalAppearanceSearchEntries } from '../terminal/terminal-search'
 import { TerminalAppearanceSection } from '../terminal/appearance/TerminalAppearanceSection'
 import type { UseTerminalConfigImportReturn } from '../terminal/configuration/useTerminalConfigImport'
 import type { UseWarpThemeImportReturn } from '../terminal/themes/useWarpThemeImport'
-import { AppIconSelector } from './AppIconSelector'
+// Forca fork: the icon picker plus the Forca icon designer.
+import { ForcaAppIconSection } from '@/fleet/icon/ForcaAppIconSection'
 import { normalizeAppIconId } from '../../../../../shared/app-lifecycle/identity/app-icon'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
@@ -230,7 +231,7 @@ export function AppearancePane({
             ])}
             className="py-4"
           >
-            <AppIconSelector
+            <ForcaAppIconSection
               value={normalizeAppIconId(settings.appIcon)}
               onChange={(appIcon) => updateSettings({ appIcon })}
             />

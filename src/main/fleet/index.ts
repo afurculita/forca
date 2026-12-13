@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { registerForcaIconIpc } from './icon/forca-icon-ipc'
 import { askOnceToBecomeDefaultBrowser } from './link/default-browser'
 import { registerLinkWindowIpc } from './link/link-ipc'
 import { isWebUrl, openLinkWindow } from './link/link-window'
@@ -24,6 +25,7 @@ export function installFleet(): void {
   })
   void app.whenReady().then(() => {
     registerLinkWindowIpc()
+    registerForcaIconIpc()
     for (const url of pendingLinks.splice(0)) {
       openLinkWindow(url)
     }
