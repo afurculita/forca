@@ -28,6 +28,7 @@ import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data
 import { getWorkspaceCleanupRunner } from '../workspaces/cleanup/workspace-cleanup-runner-registry'
 import { PLUGIN_WORKER_SHUTDOWN_GRACE_MS } from '#shared/plugins/workers/plugin-host-protocol'
 import { shutdownWatchersOnce } from '../startup/quit/filesystem-watcher-quit-shutdown'
+import { shouldStopTerminalDaemonOnQuit } from '../fleet/dev-keep-terminals'
 
 // Allow pack-refs time to terminate and unlink its lock.
 const REF_MAINTENANCE_QUIT_DEADLINE_MS = 2_000
@@ -258,7 +259,10 @@ export function beginDesktopCoreShutdown(
     removalQuiescence,
     providerRelayDetachesSettled(structuredAgentSessionShutdown)
   ]).then(() =>
-    native.isDevParentShutdown() ? daemon.shutdownDaemon() : daemon.disconnectDaemon()
+    // Forca fork: ORCA_DEV_KEEP_TERMINALS=1 keeps the daemon on a dev stop (fleet/live.sh).
+    shouldStopTerminalDaemonOnQuit(native.isDevParentShutdown())
+      ? daemon.shutdownDaemon()
+      : daemon.disconnectDaemon()
   )
   return [
     { name: 'worktree-removals', promise: removalShutdown },
