@@ -1,4 +1,4 @@
-import { Plus, RefreshCw } from 'lucide-react'
+import { Kanban, List, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -18,6 +18,8 @@ import {
 import type { CategoryFilter } from './fleet-task-filters'
 import type { FleetTaskBrowser } from './use-fleet-task-browser'
 
+export type FleetTaskView = 'list' | 'board'
+
 const CATEGORIES: { id: CategoryFilter; label: string }[] = [
   { id: 'open', label: 'Open' },
   { id: 'all', label: 'All' },
@@ -36,11 +38,15 @@ function groupSources(sources: TrackerSource[]): [string, TrackerSource[]][] {
 export function FleetTaskToolbar({
   browser,
   canCreate,
-  onNewTask
+  onNewTask,
+  view,
+  onViewChange
 }: {
   browser: FleetTaskBrowser
   canCreate: boolean
   onNewTask: () => void
+  view: FleetTaskView
+  onViewChange: (view: FleetTaskView) => void
 }): React.JSX.Element {
   const { trackers, sources, selection, filters } = browser
   return (
@@ -100,6 +106,26 @@ export function FleetTaskToolbar({
       <Button variant="ghost" size="sm" aria-label="Refresh" onClick={browser.reload}>
         <RefreshCw className={cn('size-3.5', browser.loading && 'animate-spin')} />
       </Button>
+      <div className="flex rounded-md border border-border p-0.5" role="group" aria-label="View">
+        <Button
+          variant={view === 'list' ? 'secondary' : 'ghost'}
+          size="xs"
+          aria-label="List view"
+          aria-pressed={view === 'list'}
+          onClick={() => onViewChange('list')}
+        >
+          <List />
+        </Button>
+        <Button
+          variant={view === 'board' ? 'secondary' : 'ghost'}
+          size="xs"
+          aria-label="Board view"
+          aria-pressed={view === 'board'}
+          onClick={() => onViewChange('board')}
+        >
+          <Kanban />
+        </Button>
+      </div>
       {canCreate ? (
         <Button size="sm" disabled={!selection.sourceId} onClick={onNewTask}>
           <Plus />

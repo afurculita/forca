@@ -20,6 +20,7 @@ import {
   type WorkspaceBoardTaskStatusSyncMessage,
   type WorkspaceBoardTaskStatusSyncResult
 } from './workspace-board-task-status-sync'
+import { syncFleetTasksForBoardMove } from '@/fleet/trackers/task-source/fleet-board-status-sync'
 
 function formatTaskStatusSyncMessage(message: WorkspaceBoardTaskStatusSyncMessage): string {
   switch (message.kind) {
@@ -165,6 +166,11 @@ export function useWorkspaceBoardTaskStatusSync(args: {
       if (!request) {
         return
       }
+      // Forca fork: Asana, Local and Custom tasks linked to the moved workspaces follow too.
+      syncFleetTasksForBoardMove(
+        request.worktreeKeys.map((key) => args.worktreesByKey.get(key)),
+        request.targetStatus
+      )
       void syncWorkspaceBoardTaskStatuses({
         worktreeKeys: request.worktreeKeys,
         targetStatus: request.targetStatus,
