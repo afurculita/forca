@@ -344,7 +344,11 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 module.exports = {
   appId,
   productName: 'Orca',
-  protocols: [{ name: 'Orca', schemes: ['orca'] }],
+  // Forca fork: http(s) let macOS offer Forca as the default browser (src/main/fleet/link).
+  protocols: [
+    { name: 'Orca', schemes: ['orca'] },
+    { name: 'Web', schemes: ['http', 'https'], role: 'Viewer' }
+  ],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
   // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Orca.exe
