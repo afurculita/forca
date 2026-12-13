@@ -1,0 +1,93 @@
+// Forca fork: `orca fleet-tasks`, the Asana, Local and Custom trackers for agents and scripts.
+import type { CommandSpec } from '../discovery/command-spec'
+import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+
+const TASK_NOTE =
+  '<task> is the forca-task:/// link that `orca fleet-tasks list` and `show` print for each task.'
+const EDIT_FLAGS = ['title', 'body', 'body-file', 'status', 'assignee', 'priority', 'due', 'labels']
+
+export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
+  {
+    path: ['fleet-tasks', 'trackers'],
+    summary: 'List the Asana, Local and Custom task trackers and whether each works',
+    usage: 'orca fleet-tasks trackers [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    examples: ['orca fleet-tasks trackers']
+  },
+  {
+    path: ['fleet-tasks', 'sources'],
+    summary: "List a tracker's sources: Asana projects, Local projects, or a script's lists",
+    usage: 'orca fleet-tasks sources --tracker <asana|local|custom:id> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'tracker'],
+    examples: ['orca fleet-tasks sources --tracker local']
+  },
+  {
+    path: ['fleet-tasks', 'list'],
+    summary: 'List or search tasks in one source',
+    usage:
+      'orca fleet-tasks list --tracker <id> --source <id> [--text <words>] [--all] [--limit <n>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'tracker', 'source', 'text', 'all', 'limit'],
+    examples: [
+      'orca fleet-tasks list --tracker local --source <repoId>',
+      'orca fleet-tasks list --tracker asana --source 1203 --text login --json'
+    ],
+    notes: ['Done tasks are hidden unless you pass --all.']
+  },
+  {
+    path: ['fleet-tasks', 'show'],
+    summary: 'Read one task with its description',
+    usage: 'orca fleet-tasks show <task> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'task'],
+    positionalArgs: ['task'],
+    examples: ['orca fleet-tasks show forca-task:///local/<repoId>/LOCAL-3'],
+    notes: [TASK_NOTE]
+  },
+  {
+    path: ['fleet-tasks', 'create'],
+    summary: 'Create a task',
+    usage:
+      'orca fleet-tasks create --tracker <id> --source <id> --title <text> [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name>] [--priority <name>] [--due <YYYY-MM-DD>] [--labels <a,b>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'tracker', 'source', ...EDIT_FLAGS],
+    examples: ['orca fleet-tasks create --tracker local --source <repoId> --title "Fix login"']
+  },
+  {
+    path: ['fleet-tasks', 'update'],
+    summary: "Change a task's title, description, status, assignee, priority, due date or labels",
+    usage:
+      'orca fleet-tasks update <task> [--title <text>] [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name|none>] [--priority <name|none>] [--due <YYYY-MM-DD|none>] [--labels <a,b>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'task', ...EDIT_FLAGS],
+    positionalArgs: ['task'],
+    examples: ['orca fleet-tasks update forca-task:///local/<repoId>/LOCAL-3 --status Done'],
+    notes: [
+      TASK_NOTE,
+      'Status, assignee and priority match by name or id. --labels "" clears them.'
+    ]
+  },
+  {
+    path: ['fleet-tasks', 'comment', 'list'],
+    summary: "List a task's comments",
+    usage: 'orca fleet-tasks comment list <task> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'task'],
+    positionalArgs: ['task'],
+    notes: [TASK_NOTE]
+  },
+  {
+    path: ['fleet-tasks', 'comment', 'add'],
+    summary: 'Add a comment to a task',
+    usage: 'orca fleet-tasks comment add <task> (--body <text> | --body-file <path|->) [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'body', 'body-file'],
+    positionalArgs: ['task'],
+    examples: [
+      'orca fleet-tasks comment add forca-task:///local/<repoId>/LOCAL-3 --body "Done in #42"'
+    ],
+    notes: [TASK_NOTE]
+  },
+  {
+    path: ['fleet-tasks', 'summarize'],
+    summary: 'Write a short AI summary of a task and its comments',
+    usage: 'orca fleet-tasks summarize <task> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'task'],
+    positionalArgs: ['task'],
+    notes: [TASK_NOTE, 'Uses the agent and model chosen for branch names in Orca Settings.']
+  }
+]

@@ -22,7 +22,7 @@ const PAGE_SIZE = 50
 
 type Selection = { adapter: TrackerAdapterId | null; sourceId: string | null }
 
-function readSelection(): Selection {
+export function readSelection(): Selection {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(SELECTION_KEY) ?? 'null')
     if (parsed && typeof parsed === 'object' && 'adapter' in parsed && 'sourceId' in parsed) {
@@ -144,6 +144,12 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
     return () => clearTimeout(timer)
   }, [load, reloadKey, filters.text])
 
+  /** Shows one tracker's source, as when Cmd-J opens a task from it. */
+  const show = useCallback((adapter: TrackerAdapterId, sourceId: string) => {
+    setSelection({ adapter, sourceId })
+    setFiltersState(DEFAULT_FILTERS)
+  }, [])
+
   return {
     client,
     trackers,
@@ -153,6 +159,7 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
       setSelection({ adapter, sourceId: null })
       setFiltersState(DEFAULT_FILTERS)
     },
+    show,
     selectSource: (sourceId: string) => {
       setSelection((current) => ({ ...current, sourceId }))
       setFiltersState((current) => ({ ...DEFAULT_FILTERS, text: current.text }))

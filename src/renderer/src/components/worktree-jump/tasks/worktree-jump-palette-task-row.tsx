@@ -2,6 +2,8 @@ import { CircleDot } from 'lucide-react'
 import { CommandItem } from '@/components/ui/command'
 import type { TaskPaletteItem } from '../worktree-jump-palette-model'
 import type { WorktreeJumpPaletteController } from '../use-worktree-jump-palette-controller'
+// Forca fork: a fleet task shows its tracker's name (Asana, Local, a script's) instead of "fleet".
+import { cmdJTaskProviderLabel } from '@/fleet/trackers/cmd-j/fleet-cmdj-task-search'
 
 export function WorktreeJumpPaletteTaskRow({
   entry,
@@ -30,8 +32,8 @@ export function WorktreeJumpPaletteTaskRow({
             </span>
           </div>
           <div className="mt-1 truncate text-xs text-muted-foreground">
-            {result.task.provider} · {result.sourceContext.accountLabel ?? result.hostLabel} ·{' '}
-            {result.status}
+            {cmdJTaskProviderLabel(result.task)} ·{' '}
+            {result.sourceContext.accountLabel ?? result.hostLabel} · {result.status}
           </div>
         </div>
       </div>
