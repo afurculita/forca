@@ -1,0 +1,254 @@
+import { execFile } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { promisify } from 'node:util'
+import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
+import { test } from '../desktop/electron-fixtures/orca-app'
+import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
+import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
+import {
+  claudeTranscriptLines,
+  enableNativeChatSetting,
+  seedClaudeProviderSession,
+  toggleTerminalTabToChatView
+} from '../agents/session-fixtures/native-chat-transcript-fixture'
+
+// Forca fork only (fleet/plans/spaces-rooms.md, step 3): two chats in one workspace become rooms.
+// Switching between them swaps both sides; each keeps its own tabs and width; pages never reload.
+
+const run = promisify(execFile)
+
+function servePages(hits: Map<string, number>): Promise<{ server: Server; base: string }> {
+  const server = createServer((request, response) => {
+    const key = request.url ?? '/'
+    hits.set(key, (hits.get(key) ?? 0) + 1)
+    const name = `Page ${key.slice(1).toUpperCase()}`
+    response.setHeader('content-type', 'text/html')
+    response.end(`<title>${name}</title><h1>${name}</h1>`)
+  })
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address()
+      const port = typeof address === 'object' && address ? address.port : 0
+      resolve({ server, base: `http://127.0.0.1:${port}` })
+    })
+  })
+}
+
+type Chat = { tabId: string; terminalId: string; key: string }
+
+/** Turns the active terminal into a native chat with a short saved conversation. */
+async function makeChat(page: Page, worktreeId: string, name: string): Promise<Chat> {
+  const { paneKey } = await waitForActivePaneHookDescriptor(page)
+  const terminalId = paneKey.split(':')[0] ?? ''
+  const tabId = await page.evaluate(
+    ({ worktreeId, terminalId }) =>
+      window.__store
+        ?.getState()
+        .unifiedTabsByWorktree[worktreeId]?.find(
+          (tab) => tab.contentType === 'terminal' && tab.entityId === terminalId
+        )?.id ?? '',
+    { worktreeId, terminalId }
+  )
+  const sessionId = `e2e-room-${name}`
+  const transcriptPath = path.join(mkdtempSync(path.join(tmpdir(), 'forca-room-')), 'chat.jsonl')
+  writeFileSync(
+    transcriptPath,
+    claudeTranscriptLines({
+      sessionId,
+      userText: `Work on room ${name}.`,
+      assistantText: `Room ${name} is ready.`
+    })
+  )
+  await seedClaudeProviderSession(page, { paneKey, worktreeId, sessionId, transcriptPath })
+  await toggleTerminalTabToChatView(page, { tabId: terminalId, worktreeId })
+  return { tabId, terminalId, key: `tab:${tabId}` }
+}
+
+async function openPage(
+  electronApp: ElectronApplication,
+  worktreeId: string,
+  chat: Chat,
+  url: string
+): Promise<void> {
+  const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+  )
+  await run(
+    process.execPath,
+    [
+      path.join(process.cwd(), 'out', 'cli', 'index.js'),
+      'tab',
+      'create',
+      '--url',
+      url,
+      '--worktree',
+      `id:${worktreeId}`,
+      '--json'
+    ],
+    { env: { ...env, ORCA_USER_DATA_PATH: userDataPath, ORCA_TAB_ID: chat.tabId } }
+  )
+}
+
+/** The webview guests of the test pages: their ids and load times. */
+function guests(electronApp: ElectronApplication): Promise<Record<string, string>> {
+  return electronApp.evaluate(async ({ webContents }) => {
+    const result: Record<string, string> = {}
+    for (const contents of webContents.getAllWebContents()) {
+      const url = contents.getURL()
+      if (contents.getType() === 'webview' && url.startsWith('http://127.0.0.1')) {
+        const origin: number = await contents.executeJavaScript('performance.timeOrigin')
+        result[new URL(url).pathname] = `${contents.id}@${origin}`
+      }
+    }
+    return result
+  })
+}
+
+function roomRatio(page: Page, worktreeId: string): Promise<number | null> {
+  return page.evaluate((id) => {
+    const root = window.__store?.getState().layoutByWorktree[id]
+    return root?.type === 'split' ? (root.ratio ?? 0.5) : null
+  }, worktreeId)
+}
+
+function activeRightTitle(page: Page, worktreeId: string, right: string): Promise<string> {
+  return page.evaluate(
+    ({ worktreeId, right }) => {
+      const state = window.__store?.getState()
+      const group = state?.groupsByWorktree[worktreeId]?.find((entry) => entry.id === right)
+      const tab = state?.unifiedTabsByWorktree[worktreeId]?.find(
+        (entry) => entry.id === group?.activeTabId
+      )
+      return (
+        state?.browserTabsByWorktree[worktreeId]?.find((page) => page.id === tab?.entityId)
+          ?.title ?? ''
+      )
+    },
+    { worktreeId, right }
+  )
+}
+
+test('two chat rooms in one workspace swap both sides and keep their tabs and width', async ({
+  electronApp,
+  orcaPage
+}) => {
+  test.setTimeout(180_000)
+  await waitForSessionReady(orcaPage)
+  const hits = new Map<string, number>()
+  const { server, base } = await servePages(hits)
+  try {
+    const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+    await enableNativeChatSetting(orcaPage)
+    const chatA = await makeChat(orcaPage, worktreeId, 'a')
+    await createTerminalTabFromMenu(orcaPage)
+    const chatB = await makeChat(orcaPage, worktreeId, 'b')
+    await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
+    await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
+    await expect.poll(() => hits.get('/b1') ?? 0).toBe(1)
+
+    // Room A: "Open as a room" at the end of chat A.
+    const show = (chat: Chat) =>
+      orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
+    await show(chatA)
+    await orcaPage.locator('[data-chat-room-open]:visible').click()
+    const barA = orcaPage.locator(`[data-chat-room-title-bar="${chatA.key}"]`)
+    await expect(barA).toBeVisible()
+    // The right pane is the new group, the one that does not hold the chats.
+    const right = await orcaPage.evaluate(
+      ({ id, chatTabId }) =>
+        window.__store
+          ?.getState()
+          .groupsByWorktree[id]?.find((group) => !group.tabOrder.includes(chatTabId))?.id ?? '',
+      { id: worktreeId, chatTabId: chatA.tabId }
+    )
+    expect(right).not.toBe('')
+    const strip = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
+    await expect(strip).toContainText('Page A1')
+    await expect(strip).not.toContainText('Page B1')
+    await expect.poll(() => roomRatio(orcaPage, worktreeId)).toBeCloseTo(0.38, 2)
+
+    // An agent page opened while the room is on screen lands on its right and is the room's.
+    await openPage(electronApp, worktreeId, chatA, `${base}/a2`)
+    await expect(strip).toContainText('Page A2')
+
+    // Room A gets a wider chat: the divider moves 2% per arrow key.
+    const divider = orcaPage.locator('.tab-group-split-resize-handle').first()
+    await divider.focus()
+    for (let step = 0; step < 3; step += 1) {
+      await divider.press('ArrowRight')
+    }
+    await expect.poll(() => roomRatio(orcaPage, worktreeId)).toBeCloseTo(0.44, 2)
+    // The sidebar folds several agents behind one summary; unfold it to see the rows.
+    await orcaPage.getByRole('button', { name: /^Expand All/ }).click()
+    await expect(orcaPage.locator(`[data-chat-room-tree="${chatA.key}"]`)).toBeVisible()
+    await orcaPage.screenshot({ path: '/tmp/forca-step3-room.png' })
+
+    // ⌃Tab steps through the room's right side only.
+    const before = await activeRightTitle(orcaPage, worktreeId, right)
+    await orcaPage.keyboard.press('Control+Tab')
+    await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).not.toBe(before)
+    await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toMatch(/^Page A[12]$/)
+
+    // The all-tabs view: every tab as a card, closed with Esc.
+    await orcaPage.locator('[data-chat-room-all-tabs-button]').click()
+    const allTabs = orcaPage.locator('[data-chat-room-all-tabs]')
+    await expect(allTabs).toBeVisible()
+    await expect(allTabs.locator('[data-chat-room-card]')).toHaveCount(2)
+    await orcaPage.screenshot({ path: '/tmp/forca-step3-alltabs.png' })
+    await orcaPage.keyboard.press('Escape')
+    await expect(allTabs).toBeHidden()
+    const pagesBefore = await guests(electronApp)
+    const shownInA = await activeRightTitle(orcaPage, worktreeId, right)
+
+    // Room B: "Open as a room" from chat B. Both sides swap; the width is B's own.
+    await show(chatB)
+    await orcaPage.locator('[data-chat-room-open]:visible').click()
+    const barB = orcaPage.locator(`[data-chat-room-title-bar="${chatB.key}"]`)
+    await expect(barB).toBeVisible()
+    await expect(strip).toContainText('Page B1')
+    await expect(strip).not.toContainText('Page A1')
+    await expect.poll(() => roomRatio(orcaPage, worktreeId)).toBeCloseTo(0.38, 2)
+
+    // The chat stays between 25% and 70%; a double-click puts it back to 38%.
+    await divider.focus()
+    for (let step = 0; step < 12; step += 1) {
+      await divider.press('ArrowLeft')
+    }
+    await expect.poll(() => roomRatio(orcaPage, worktreeId)).toBeCloseTo(0.25, 2)
+    await divider.dblclick()
+    await expect.poll(() => roomRatio(orcaPage, worktreeId)).toBeCloseTo(0.38, 2)
+    await orcaPage.screenshot({ path: '/tmp/forca-step3-room2.png' })
+
+    // Back and forth: each room returns with its own tabs, last tab and width.
+    for (let round = 0; round < 3; round += 1) {
+      await show(chatA)
+      await expect(barA).toBeVisible()
+      await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe(shownInA)
+      await expect.poll(() => roomRatio(orcaPage, worktreeId)).toBeCloseTo(0.44, 2)
+      await show(chatB)
+      await expect(barB).toBeVisible()
+      await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page B1')
+      await expect.poll(() => roomRatio(orcaPage, worktreeId)).toBeCloseTo(0.38, 2)
+    }
+
+    // A tree row selects its tab on the right, bringing its room on screen.
+    await orcaPage
+      .locator(`[data-chat-room-tree="${chatA.key}"] [data-chat-room-tree-row]`)
+      .first()
+      .click()
+    await expect(barA).toBeVisible()
+
+    // No page reloaded: one request each, and the same webview guests as before.
+    expect(hits.get('/a1')).toBe(1)
+    expect(hits.get('/a2')).toBe(1)
+    expect(hits.get('/b1')).toBe(1)
+    expect(await guests(electronApp)).toEqual(pagesBefore)
+  } finally {
+    server.close()
+  }
+})

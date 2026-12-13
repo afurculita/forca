@@ -26,6 +26,7 @@ import { opensClaudeParentConversation } from '@/lib/agent-session/navigation/cl
 import { IdleChildAgentGroupRow } from './worktree-card-idle-child-agents'
 import type { AgentChildren } from '@/store/slices/agent-status/projection/agent-row-display-model'
 import type { DashboardAgentRow as AgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import { ChatRoomTree } from '@/fleet/chat-rooms/ChatRoomTree'
 
 const stopBubble = (event: React.SyntheticEvent) => event.stopPropagation()
 type Props = {
@@ -334,6 +335,8 @@ const AgentBranch = React.memo(function AgentBranch({
           hideLineageConnectors
         />
       )}
+      {/* Forca fork: a chat room's tabs unfold under its row. */}
+      <ChatRoomTree worktreeId={context.worktreeId} paneKey={paneKey} />
       {hasChildren ? (
         compact ? (
           <CompactAgentExpansion expanded={expanded}>

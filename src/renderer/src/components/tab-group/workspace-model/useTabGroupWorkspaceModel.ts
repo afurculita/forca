@@ -13,6 +13,7 @@ import { useTabGroupCloseScopeCommands } from './useTabGroupCloseScopeCommands'
 import { useTabGroupActivationCommands } from './useTabGroupActivationCommands'
 import { useTabGroupCreationCommands } from './useTabGroupCreationCommands'
 import { appStoreActions } from '@/store/actions'
+import { useChatRoomStripTabs } from '@/fleet/chat-rooms/use-chat-room-view'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_BROWSER_TABS: readonly BrowserWorkspace[] = []
@@ -31,18 +32,23 @@ export function useTabGroupWorkspaceModel({
     selectExpandedPaneByTabId,
     selectTerminalLayoutsByTabId
   } = useMemo(() => createTabGroupItemSelectors(worktreeId, groupId), [worktreeId, groupId])
-  const worktreeState = useAppStore(
-    useShallow((state) => ({
-      // Why: reuse stable EMPTY_* fallbacks; fresh `?? []` arrays break Zustand v5 snapshot identity and cause an infinite render loop.
-      groups: state.groupsByWorktree[worktreeId] ?? EMPTY_GROUPS,
-      groupTabs: selectGroupTabs(state),
-      terminalTabs: state.tabsByWorktree[worktreeId] ?? EMPTY_TERMINAL_TABS,
-      browserTabs: state.browserTabsByWorktree[worktreeId] ?? EMPTY_BROWSER_TABS,
-      expandedPaneByTabId: selectExpandedPaneByTabId(state),
-      terminalLayoutsByTabId: selectTerminalLayoutsByTabId(state),
-      generatedTabTitlesEnabled: state.settings?.tabAutoGenerateTitle === true,
-      mobileEmulatorEnabled: state.settings?.mobileEmulatorEnabled !== false
-    }))
+  // Forca fork: a chat room's right strip shows only the room's own tabs.
+  const worktreeState = useChatRoomStripTabs(
+    worktreeId,
+    groupId,
+    useAppStore(
+      useShallow((state) => ({
+        // Why: reuse stable EMPTY_* fallbacks; fresh `?? []` arrays break Zustand v5 snapshot identity and cause an infinite render loop.
+        groups: state.groupsByWorktree[worktreeId] ?? EMPTY_GROUPS,
+        groupTabs: selectGroupTabs(state),
+        terminalTabs: state.tabsByWorktree[worktreeId] ?? EMPTY_TERMINAL_TABS,
+        browserTabs: state.browserTabsByWorktree[worktreeId] ?? EMPTY_BROWSER_TABS,
+        expandedPaneByTabId: selectExpandedPaneByTabId(state),
+        terminalLayoutsByTabId: selectTerminalLayoutsByTabId(state),
+        generatedTabTitlesEnabled: state.settings?.tabAutoGenerateTitle === true,
+        mobileEmulatorEnabled: state.settings?.mobileEmulatorEnabled !== false
+      }))
+    )
   )
   const editorItems = useAppStore(selectEditorItems)
 
