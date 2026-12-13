@@ -1,4 +1,5 @@
 import { BrowserWindow, Menu, app } from 'electron'
+import { fleetAppMenuItems } from '../fleet/link/default-browser'
 import { getEffectiveKeybindingsForAction } from '../../shared/keybindings/effective'
 import type { KeybindingActionId, KeybindingOverrides } from '../../shared/keybindings/types'
 import type { UpdateCheckOptions } from '../../shared/updater/update-status-types'
@@ -125,6 +126,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
       labeledAppMenuRole('about', 'menu.about', 'About Orca'),
       checkForUpdatesItem,
       settingsItem,
+      ...fleetAppMenuItems(),
       { type: 'separator' },
       labeledAppMenuRole('services', 'menu.services', 'Services'),
       { type: 'separator' },
