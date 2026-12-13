@@ -42,6 +42,7 @@ import {
   isWorkerSession
 } from './bot-session-instructions'
 import { createBotSessionMentions } from '../turns/bot-session-mentions'
+import { prepareNodeToolchainFor } from '../../fleet/node-toolchain/node-toolchain-install'
 import type { BotController } from '../core/bot-controller'
 import type { BotWorkRecord } from '../work/bot-work-record'
 import {
@@ -298,6 +299,10 @@ export function botStructuredSessionWiring(
         isHostMcpEnabled: () => botOfRecord(record)?.hostMcpServers === true,
         ...(bot ? { workspaceKey: getBotMcpWorkspaceKey(bot, deps.store()) } : {})
       })
+      // Forca fork: an npx server the agent starts itself finds Forca's Node on a computer with none.
+      await prepareNodeToolchainFor(
+        tools.servers.flatMap((server) => ('command' in server ? [server.command] : []))
+      )
       launchedTools.set(record.sessionId, launched)
       if (launched && bot) {
         launchedBotIds.set(record.sessionId, bot.id)
