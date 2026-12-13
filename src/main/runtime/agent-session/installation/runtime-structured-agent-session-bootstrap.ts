@@ -16,6 +16,7 @@ import {
 import { maybeAutoRenameWorkspaceOnFirstStructuredTurn } from '../../../agent-hooks/first-work/first-work-structured-session-rename'
 import { firstWorkRenameDeps } from '../../../agent-hooks/first-work/first-work-rename-runtime'
 import { createStructuredChatNamingHandler } from '../../../native-chat/structured-chat-naming'
+import { withChatRenameAfterTurns } from '../../../fleet/chat-naming/chat-rename-after-turns'
 import { structuredChatNamingDeps } from '../naming/structured-chat-naming-runtime'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
@@ -149,7 +150,9 @@ export async function ensureRuntimeStructuredAgentSessionHost(
   await installStructuredAgentSessionHost(() => {
     installs = true
     const logger = createStructuredAgentSessionLogger()
-    const nameChat = createStructuredChatNamingHandler(
+    // Forca fork: the wrapper also renames a chat once it reaches a few messages.
+    const nameChat = withChatRenameAfterTurns(
+      createStructuredChatNamingHandler,
       structuredChatNamingDeps(
         () => context.requireStore(),
         {
