@@ -37,6 +37,10 @@ behind="$(git rev-list --count HEAD..origin/main)"
 say "upstream has $behind new commits."
 
 if [ "$behind" != 0 ]; then
+  # What upstream added, for the plain-English summary after each sync (fleet/README.md).
+  changes="$LOG_DIR/upstream-changes-$STAMP.txt"
+  git log --no-merges --format='%h %s' "$(git merge-base HEAD origin/main)..origin/main" >"$changes"
+  say "upstream changes listed in $changes"
   # Why: Orca's commit hooks reformat staged files; a rebase must replay our commits as-is.
   # Why unsigned: a locked 1Password stops the rebase midway; fork commits are not signed.
   if ! git -c core.hooksPath=/dev/null -c commit.gpgsign=false rebase origin/main 2>&1 | tee "$LOG_DIR/rebase-$STAMP.log"; then

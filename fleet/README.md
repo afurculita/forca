@@ -55,6 +55,12 @@ An Orca automation runs `fleet/sync.sh` every morning. On a conflict, the agent 
 it: keep upstream's change and re-apply our hook on top, then
 `git rebase --continue` and run `fleet/sync.sh` again. Then it runs `fleet/build.sh`.
 
+After a sync that brought upstream changes, summarize them for the founder in plain English.
+`fleet/sync.sh` lists the new upstream commits in `upstream-changes-<time>.txt` in its log folder.
+Group them: new features, changes to how existing things work (workflows, shortcuts, settings,
+defaults), then fixes worth knowing. Skip dependency bumps, releases, tests and translations.
+Name anything that touches the fork's own code (`fleet/`, the seams).
+
 After a sync that brought upstream changes, run the fork's own check before building. It runs
 the link window flow hidden and fails when an upstream change broke one of our seams:
 
