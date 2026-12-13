@@ -17,6 +17,8 @@ import {
   resolveRemoteCliBrowserWorkspace
 } from './browser-request-workspace-owner'
 import { createClientHostedTabBesideBrowserPage } from '@/lib/browser/palette/open-client-hosted-link-beside-page'
+// Forca fork: "Links from agents" on the New Tab page.
+import { recordFleetAgentOpenedLink } from '@/fleet/browser/new-tab/agent-links-store'
 
 function pairedServerWorkspaceError(): string {
   return translate(
@@ -190,6 +192,8 @@ export function createRequestedBrowserTab(
     const browserPageId =
       naming.browserPageId ?? pages[0]?.id ?? workspace.activePageId ?? workspace.id
     acquireBrowserAutomationBootstrapLease(worktreeId, browserPageId)
+    // Forca fork: a background open from the CLI or agent bridge is an agent's link.
+    recordFleetAgentOpenedLink(worktreeId, data)
 
     replyOnceInLayout(data.requestId, workspace.id, browserPageId)
   } catch (err) {

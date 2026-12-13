@@ -8,6 +8,8 @@ import type {
 } from '../browser-slice-contract'
 
 import { redactKagiSessionToken } from '../../../../../../shared/browser/navigation/browser-url'
+// Forca fork: per-project visit log (fleet/browser/new-tab).
+import { recordFleetProjectVisit } from '@/fleet/browser/new-tab/visit-log-store'
 import {
   MAX_BROWSER_HISTORY_ENTRIES,
   normalizeBrowserHistoryEntries,
@@ -106,6 +108,8 @@ export function createBrowserHistoryActions(
       const normalized = normalizeBrowserHistoryUrl(safeUrl)
       if (bump) {
         removedUrls.delete(normalized)
+        // Forca fork: per-project visit log for the New Tab page's Suggested tiles.
+        recordFleetProjectVisit(get().activeWorktreeId, normalized)
       }
       set((s) => {
         const existing = s.browserUrlHistory.find((entry) => entry.normalizedUrl === normalized)

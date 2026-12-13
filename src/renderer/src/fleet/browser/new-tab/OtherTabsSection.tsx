@@ -7,6 +7,7 @@ import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-
 import { BrowserNewTabRow } from '@/components/browser-pane/new-tab/browser-new-tab-row'
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
 import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { FleetNewTabSection, FleetRowWithActions, FOCUS_RING } from './new-tab-ui'
 import { goToWorkspaceTab } from './new-tab-open'
@@ -16,26 +17,32 @@ const MAX_CLOSED = 5
 
 type OtherTab = { worktreeId: string; workspaceName: string; tab: BrowserWorkspace }
 
+/** Browser tabs open in this window's other workspaces (not a teammate's), newest first. */
+function otherWorkspaceTabs(
+  tabsByWorktree: Readonly<Record<string, BrowserWorkspace[]>>,
+  worktreeId: string
+): OtherTab[] {
+  const state = useAppStore.getState()
+  return ownWorkspaceEntries(tabsByWorktree)
+    .filter(([id]) => id !== worktreeId)
+    .flatMap(([id, tabs]): OtherTab[] => {
+      const worktree = state.getKnownWorktreeById(id)
+      if (!worktree) {
+        return []
+      }
+      const workspaceName = resolveWorktreeDisplayName(worktree)
+      return tabs
+        .filter((tab) => tab.url && !isBlankBrowserUrl(tab.url))
+        .map((tab) => ({ worktreeId: id, workspaceName, tab }))
+    })
+    .sort((a, b) => b.tab.createdAt - a.tab.createdAt)
+    .slice(0, MAX_OTHER_TABS)
+}
+
 function useOtherWorkspaceTabs(worktreeId: string): OtherTab[] {
   // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- lists every other workspace's tabs.
   const tabsByWorktree = useAppStore((s) => s.browserTabsByWorktree)
-  return useMemo(() => {
-    const state = useAppStore.getState()
-    return Object.entries(tabsByWorktree)
-      .filter(([id]) => id !== worktreeId)
-      .flatMap(([id, tabs]): OtherTab[] => {
-        const worktree = state.getKnownWorktreeById(id)
-        if (!worktree) {
-          return []
-        }
-        const workspaceName = resolveWorktreeDisplayName(worktree)
-        return tabs
-          .filter((tab) => tab.url && !isBlankBrowserUrl(tab.url))
-          .map((tab) => ({ worktreeId: id, workspaceName, tab }))
-      })
-      .sort((a, b) => b.tab.createdAt - a.tab.createdAt)
-      .slice(0, MAX_OTHER_TABS)
-  }, [tabsByWorktree, worktreeId])
+  return useMemo(() => otherWorkspaceTabs(tabsByWorktree, worktreeId), [tabsByWorktree, worktreeId])
 }
 
 export function hostAndPath(url: string): string {

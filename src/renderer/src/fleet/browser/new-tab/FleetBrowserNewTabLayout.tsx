@@ -1,11 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
-import {
-  historyHost,
-  prepareBrowserHistoryEntries,
-  rankBrowserTopSites
-} from '@/lib/browser/history/browser-history-match'
 import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
 import type {
   BrowserNewTabImportTarget,
@@ -16,21 +11,25 @@ import type { WorkspaceLinkedItemRow } from '@/components/sidebar/workspace-card
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
+import { AgentLinkRows } from './AgentLinkRows'
+import { CustomizePanel } from './CustomizePanel'
 import { FirstRunHero } from './FirstRunHero'
 import { FleetWorkspaceSection } from './FleetWorkspaceSection'
 import { OtherTabsSection } from './OtherTabsSection'
 import { PinnedSection } from './PinnedSection'
 import { SuggestedSection } from './SuggestedSection'
+import { isShown, useFleetNewTabConfig, type FleetNewTabSectionId } from './new-tab-config'
 import { fleetProjectScopeKey } from './new-tab-scope'
 import { buildProjectLinks, shortBranchName } from './project-links'
-import { isPinned, visiblePins } from './pins-model'
+import { visiblePins } from './pins-model'
 import { useFleetPins } from './pins-store'
-
-const SUGGESTED_TILES = 8
+import { useWorkspaceAgentLinks } from './agent-links-store'
+import { useNewTabSuggestions } from './use-new-tab-suggestions'
 
 /**
  * Forca's New Tab page for a workspace: upstream's workspace rows and Suggested tiles, plus pins,
- * project links, tabs in other workspaces and recently closed tabs.
+ * project links, links from agents, tabs in other workspaces and recently closed tabs, in the
+ * order and with the parts the Customize panel saved.
  */
 export function FleetBrowserNewTabLayout({
   worktree,
@@ -48,6 +47,7 @@ export function FleetBrowserNewTabLayout({
   importTarget?: BrowserNewTabImportTarget
 }): React.JSX.Element {
   const t = useTranslate()
+  const config = useFleetNewTabConfig((s) => s.config)
   const scope = fleetProjectScopeKey(worktree.id)
   const isFolder = repo ? isFolderRepo(repo) : false
   const branch = isFolder ? null : shortBranchName(worktree.branch)
@@ -59,38 +59,23 @@ export function FleetBrowserNewTabLayout({
         : buildProjectLinks({ remoteUrl, branch, isDefaultBranch: worktree.isMainWorktree }),
     [isFolder, remoteUrl, branch, worktree.isMainWorktree]
   )
-  const history = useAppStore((s) => s.browserUrlHistory)
-  const allPins = useFleetPins((s) => s.pins)
+  const { history, suggested, rankedForProject, faviconFor } = useNewTabSuggestions(
+    scope,
+    config.tiles
+  )
+  const hasPins = useFleetPins((s) => visiblePins(s.pins, scope).length > 0)
+  const hasAgentLinks = useWorkspaceAgentLinks(worktree.id).length > 0
   const sshLabel = useAppStore((s) =>
     repo?.connectionId ? (s.sshTargetLabels.get(repo.connectionId) ?? repo.connectionId) : null
   )
-  const suggested = useMemo(
-    () =>
-      rankBrowserTopSites({
-        prepared: prepareBrowserHistoryEntries(history),
-        limit: SUGGESTED_TILES * 2
-      })
-        .filter((entry) => !isPinned(allPins, scope, entry.url))
-        .slice(0, SUGGESTED_TILES),
-    [history, allPins, scope]
-  )
-  const faviconFor = useMemo(() => {
-    const byHost = new Map<string, string>()
-    for (const entry of history) {
-      const host = historyHost(entry.url)
-      if (entry.faviconUrl && !byHost.has(host)) {
-        byHost.set(host, entry.faviconUrl)
-      }
-    }
-    return (url: string): string | null => byHost.get(historyHost(url)) ?? null
-  }, [history])
 
   const workspaceName = resolveWorktreeDisplayName(worktree)
   const projectName = repo?.displayName ?? workspaceName
   const openable = linkedItems.filter((row) => row.url)
   const firstRun =
     history.length === 0 &&
-    visiblePins(allPins, scope).length === 0 &&
+    !hasPins &&
+    !hasAgentLinks &&
     servers.servers.own.length === 0 &&
     openable.length === 0
   const importRow =
@@ -104,18 +89,12 @@ export function FleetBrowserNewTabLayout({
       </div>
     )
 
-  return (
-    <div className="scrollbar-sleek @container absolute inset-0 z-10 overflow-y-auto bg-background">
-      <div className="mx-auto flex max-w-[680px] flex-col gap-7 px-3 pt-12 pb-12 @xs:px-6">
-        {firstRun ? (
-          <FirstRunHero
-            scope={scope}
-            projectName={projectName}
-            projectLinks={projectLinks}
-            importRow={importRow}
-          />
-        ) : (
+  const section = (id: FleetNewTabSectionId): React.ReactNode => {
+    switch (id) {
+      case 'workspace':
+        return firstRun ? null : (
           <FleetWorkspaceSection
+            key={id}
             worktreeId={worktree.id}
             label={
               isFolder
@@ -134,27 +113,73 @@ export function FleetBrowserNewTabLayout({
             linkedItems={openable}
             projectLinks={projectLinks}
             branch={branch}
+            agentLinks={
+              isShown(config, 'agentLinks') ? (
+                <AgentLinkRows
+                  worktreeId={worktree.id}
+                  isFolder={isFolder}
+                  scope={scope}
+                  projectName={projectName}
+                  history={history}
+                  onOpenUrl={onOpenUrl}
+                />
+              ) : null
+            }
             onOpenUrl={onOpenUrl}
           />
-        )}
-        <PinnedSection
-          worktreeId={worktree.id}
-          scope={scope}
-          projectName={projectName}
-          projectLinks={projectLinks}
-          showProjectLinks
-          branch={branch}
-          faviconFor={faviconFor}
-          onOpenUrl={onOpenUrl}
-        />
-        <OtherTabsSection worktreeId={worktree.id} showClosed onOpenUrl={onOpenUrl} />
-        <SuggestedSection
-          entries={suggested}
-          scope={scope}
-          projectName={projectName}
-          rankedForProject={false}
-          onOpenUrl={onOpenUrl}
-        />
+        )
+      case 'pins':
+        return (
+          <PinnedSection
+            key={id}
+            worktreeId={worktree.id}
+            scope={scope}
+            projectName={projectName}
+            projectLinks={projectLinks}
+            showProjectLinks={isShown(config, 'projectLinks')}
+            branch={branch}
+            faviconFor={faviconFor}
+            onOpenUrl={onOpenUrl}
+          />
+        )
+      case 'tabs':
+        return (
+          <OtherTabsSection
+            key={id}
+            worktreeId={worktree.id}
+            showClosed={isShown(config, 'closed')}
+            onOpenUrl={onOpenUrl}
+          />
+        )
+      case 'suggested':
+        return (
+          <SuggestedSection
+            key={id}
+            entries={suggested}
+            scope={scope}
+            projectName={projectName}
+            rankedForProject={rankedForProject}
+            onOpenUrl={onOpenUrl}
+          />
+        )
+    }
+  }
+
+  return (
+    <div className="scrollbar-sleek @container absolute inset-0 z-10 overflow-y-auto bg-background">
+      <div className="absolute top-2 right-2">
+        <CustomizePanel isFolder={isFolder} hasRemote={projectLinks !== null} />
+      </div>
+      <div className="mx-auto flex max-w-[680px] flex-col gap-7 px-3 pt-12 pb-12 @xs:px-6">
+        {firstRun ? (
+          <FirstRunHero
+            scope={scope}
+            projectName={projectName}
+            projectLinks={projectLinks}
+            importRow={importRow}
+          />
+        ) : null}
+        {config.order.filter((id) => isShown(config, id)).map(section)}
         {firstRun ? null : importRow}
       </div>
     </div>
