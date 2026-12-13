@@ -24,6 +24,8 @@ type ClaudePermissionRuleListProps = {
   disabled?: boolean
   /** Entries in the file that are not text: kept, but not shown. */
   hiddenEntries?: number
+  /** Replaces the list's Claude-worded description (Forca's rules for every agent). */
+  description?: string
 }
 
 export function ClaudePermissionRuleList({
@@ -32,7 +34,8 @@ export function ClaudePermissionRuleList({
   onChange,
   lockedReason,
   disabled = false,
-  hiddenEntries = 0
+  hiddenEntries = 0,
+  description
 }: ClaudePermissionRuleListProps): React.JSX.Element {
   const t = useTranslate()
   const [draft, setDraft] = useState('')
@@ -68,7 +71,7 @@ export function ClaudePermissionRuleList({
       <div className="flex items-baseline gap-2">
         <h4 className="text-xs font-semibold">{title}</h4>
         <p className="text-xs text-muted-foreground">
-          {getClaudePermissionListDescription(list, t)}
+          {description ?? getClaudePermissionListDescription(list, t)}
         </p>
       </div>
       {rules.length === 0 ? (
