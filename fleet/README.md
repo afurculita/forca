@@ -25,6 +25,15 @@ Rules that keep syncing cheap:
    rebase.
 4. **Send good features upstream as PRs** (`~/Developer/orca-pr`). Each merged PR makes
    the stack shorter.
+5. **Write every commit for the next conflict.** Its message says what the feature does and
+   why, then:
+   - `Upstream:` the PR or issue, and when to drop the commit (for example "drop once
+     stablyai/orca#63349 merges").
+   - `Conflicts:` one line per upstream file it changes: what our change is and how to put
+     it back on top of upstream's new code.
+6. **Keep `fleet/SEAMS.md` current.** It lists every upstream file the stack changes, with
+   the fix for a conflict in it. A commit that adds or moves a seam updates its row in the
+   same commit.
 
 ## Updates are off in fork builds
 
@@ -52,7 +61,8 @@ Actions runs upstream's own `orca-server-artifact.yml` on it.
 ## Daily automation
 
 An Orca automation runs `fleet/sync.sh` every morning. On a conflict, the agent resolves
-it: keep upstream's change and re-apply our hook on top, then
+it: look up the file in `fleet/SEAMS.md` (or the `Conflicts:` section of the commit being
+replayed, `git log -1 REBASE_HEAD`), keep upstream's change and re-apply our hook on top, then
 `git rebase --continue` and run `fleet/sync.sh` again. Then it runs `fleet/build.sh`.
 
 After a sync that brought upstream changes, summarize them for the founder in plain English.
