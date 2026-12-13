@@ -34,7 +34,8 @@ export function openBrowserTabThroughLayoutOwner(
     targetGroupId: options?.targetGroupId,
     afterTabId: options?.afterTabId,
     split: options?.split,
-    executionHostId: options?.executionHostId
+    executionHostId: options?.executionHostId,
+    contentType: 'browser' // Forca fork: pane tab kinds
   })
   if (!placement) {
     return false

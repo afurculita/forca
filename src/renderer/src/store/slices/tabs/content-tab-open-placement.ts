@@ -9,6 +9,8 @@ import { newGroupSplitOf } from '@/runtime/workspace-layout/commands/layout-owne
 import { selectFolderWorkspaces } from '../../workspaces/catalog/workspace-record-fields'
 import { resolveUnifiedTabCreatePlacement } from './tabs-create-placement'
 import type { TabSplitTarget } from './tabs-slice-contract'
+import type { TabContentType } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { routeContentTabPlacement } from '@/fleet/pane-tab-kinds/pane-tab-kinds-hooks'
 
 export type ContentTabOpenPlacement = {
   groupId: string
@@ -25,6 +27,8 @@ export function contentTabOpenPlacement(
     afterTabId?: string
     split?: TabSplitTarget
     executionHostId?: ExecutionHostId
+    /** Forca fork: the tab's kind, so a split pane limited to other kinds is skipped. */
+    contentType?: TabContentType
   }
 ): ContentTabOpenPlacement | null {
   if (request.split) {
@@ -34,19 +38,26 @@ export function contentTabOpenPlacement(
     }
   }
   const groups = state.groupsByWorktree[worktreeId] ?? []
-  const placement = resolveUnifiedTabCreatePlacement({
-    groups,
-    tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
-    activeGroupId: state.activeGroupIdByWorktree[worktreeId],
-    targetGroupId: request.targetGroupId,
-    afterTabId: request.afterTabId,
-    executionHostId: request.executionHostId,
-    lookupWorktrees: () =>
-      [
-        ...(state.allWorktrees?.() ?? []),
-        ...(selectFolderWorkspaces(state) ?? []).map(folderWorkspaceToWorktree)
-      ].filter((worktree) => worktree.id === worktreeId)
-  })
+  // Forca fork: a split pane limited to other tab kinds sends this tab to one that takes it.
+  const placement = routeContentTabPlacement(
+    state,
+    worktreeId,
+    tabId,
+    request.contentType,
+    resolveUnifiedTabCreatePlacement({
+      groups,
+      tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
+      activeGroupId: state.activeGroupIdByWorktree[worktreeId],
+      targetGroupId: request.targetGroupId,
+      afterTabId: request.afterTabId,
+      executionHostId: request.executionHostId,
+      lookupWorktrees: () =>
+        [
+          ...(state.allWorktrees?.() ?? []),
+          ...(selectFolderWorkspaces(state) ?? []).map(folderWorkspaceToWorktree)
+        ].filter((worktree) => worktree.id === worktreeId)
+    })
+  )
   const groupId = placement.groupId ?? groups[0]?.id ?? state.ensureWorktreeRootGroup?.(worktreeId)
   if (!groupId) {
     return null
