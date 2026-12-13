@@ -6,6 +6,7 @@ import { physicalWorkspaceOf } from '../../shared/workspace/identity/person-work
 import { botLinkedSkillsFolder } from '../bots/bot-skill-projects'
 import { mergeBotEffectiveSkillRepoIds } from '../bots/bot-project-runtime-env'
 import { botStructuredSessionWiring, type WiredBot } from '../bots/bot-structured-session-wiring'
+import { withSharedAgentMemory } from '../agent-memory/agent-memory-session-wiring'
 import { botChatJournal } from '../bots/bot-chat-reads'
 import { noteBotHomePermissionPicked } from '../bots/bot-home-permission-sync'
 import type { RuntimeStore } from './construction/runtime-store-contract'
@@ -53,23 +54,26 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
     return {
       owedItemAttachmentUploads: (stateDirectory: string, root: string) =>
         this.botItems.owedCommentAttachmentUploads(stateDirectory, root),
-      ...botStructuredSessionWiring({
-        store,
-        botsAtInstall: this.store?.getBots?.() ?? [],
-        bots: this.bots,
-        chats: botChatJournal(),
-        work: this.botWork,
-        lookAround: this.lookAround,
-        requestTurnEnded: (sessionId, turnId, ended) =>
-          this.botSessions.turnEnded(sessionId, turnId, ended),
-        turnReplied: (sessionId, turnId) => this.botSessions.turnReplied(sessionId, turnId),
-        recentChats: (botId, sessionId) => this.botSessions.recentChats(botId, sessionId),
-        unansweredQuestionNote: (...args) => this.botSessions.unansweredQuestionNote(...args),
-        botChats: (bot, sessionId) => this.botSessions.chatsOf(bot, sessionId),
-        pairedBotRosters: this.pairedBotRosters.read,
-        clientName: (installationId) => listeningClients(this, installationId)[0]?.name ?? null,
-        scrubToolSecrets: (bot) => this.scrubBotToolSecrets(bot)
-      }),
+      ...withSharedAgentMemory(
+        botStructuredSessionWiring({
+          store,
+          botsAtInstall: this.store?.getBots?.() ?? [],
+          bots: this.bots,
+          chats: botChatJournal(),
+          work: this.botWork,
+          lookAround: this.lookAround,
+          requestTurnEnded: (sessionId, turnId, ended) =>
+            this.botSessions.turnEnded(sessionId, turnId, ended),
+          turnReplied: (sessionId, turnId) => this.botSessions.turnReplied(sessionId, turnId),
+          recentChats: (botId, sessionId) => this.botSessions.recentChats(botId, sessionId),
+          unansweredQuestionNote: (...args) => this.botSessions.unansweredQuestionNote(...args),
+          botChats: (bot, sessionId) => this.botSessions.chatsOf(bot, sessionId),
+          pairedBotRosters: this.pairedBotRosters.read,
+          clientName: (installationId) => listeningClients(this, installationId)[0]?.name ?? null,
+          scrubToolSecrets: (bot) => this.scrubBotToolSecrets(bot)
+        }),
+        store
+      ),
       assertQueuedMessageAllowed: (sessionId: string, messageId: string) =>
         this.assertStructuredQueuedMessageAllowed(sessionId, messageId),
       onMessageAdmitted: (message: AdmittedMessage) => this.onChatMessageAdmitted(message),

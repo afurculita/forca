@@ -3357,6 +3357,16 @@
           "performance": "performance",
           "startup": "startup"
         }
+      },
+      "sharedMemory": {
+        "details": "New chats with any agent read one memory kept in ~/.orca/memory, and save to it with orca memory. Claude chats stop using their own auto-memory. Run orca memory import claude first to bring it along.",
+        "title": "Shared agent memory",
+        "description": "One memory every agent reads and adds to, instead of each agent keeping its own.",
+        "kw": {
+          "memory": "memory",
+          "agents": "agents",
+          "remember": "remember"
+        }
       }
     },
     "recoverServer": {

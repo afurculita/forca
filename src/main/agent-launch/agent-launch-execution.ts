@@ -4,6 +4,7 @@ import type {
   AgentLaunchTarget,
   AgentLaunchModeReceipt
 } from '../../shared/agent-launch/contracts/agent-launch-intent'
+import type { AgentJournalTypedBy } from '../../shared/agent-session/journal/agent-journal-typed-by'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { readAgentLaunchModeSettings, AgentLaunchModeVocabulary } from './agent-launch-mode'
 
@@ -26,6 +27,8 @@ type AgentLaunchExecutionBase = {
   onSurfacePublished?: (surface: AgentLaunchPublishedSurface) => void
   /** Abort at the next boundary; return an existing agent and skip pending prompt delivery. */
   signal?: AbortSignal
+  /** Who typed a launch prompt, from the RPC caller; absent for host-made launches (automations). */
+  typedBy?: AgentJournalTypedBy
 }
 
 export type AgentLaunchSurfaceExecution = AgentLaunchExecutionBase & {
