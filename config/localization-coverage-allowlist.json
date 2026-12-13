@@ -1,5 +1,8 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/icon/ForcaIconDesigner.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/link/LinkWindowApp.tsx"
   },
   {
