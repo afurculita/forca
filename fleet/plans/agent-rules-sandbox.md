@@ -1,6 +1,6 @@
 # One set of rules and one sandbox for every agent
 
-Written 2026-12-14. Status: phase 1 (rules) is built on branch `feat/agent-rules`, waiting for a test in the app. Phase 2 (sandbox) waits for phase 1.
+Written 2026-12-14. Status: phase 1 (rules) is built on branch `feat/agent-rules`, waiting for a test in the app. Phase 2 steps 1 to 4 (macOS sandbox, off by default) are built on branch `feat/agent-sandbox`, waiting for a test in the app. Steps 5 to 7 are not started.
 
 ## Why
 
@@ -139,6 +139,19 @@ From the process-start map. Nothing in `src/` uses Seatbelt today.
 5. Network proxy with a domain allow list per session.
 6. Linux: bundled bubblewrap plus a seccomp helper, including orcad on SSH, WSL and VMs.
 7. Turn the default on (see the decisions below).
+
+### What was built in phase 2 (steps 1 to 4), and what changed from this plan
+
+- Code: `src/shared/fleet/agent-sandbox/` (profile builder, denial parser, credits in `NOTICE`), `src/main/fleet/agent-sandbox/` (launch wrap, switch, denial watch), `src/renderer/src/fleet/agent-sandbox/` (the chat line), and the switch in Settings > Agents under "Rules for all agents".
+- The switch is "Sandbox agents (macOS, beta)", off by default. It lives in `~/.orca/fleet-agent-sandbox.json`, so the app and the terminal daemon read the same file. When on, it applies in every mode, Full access too (decision 4 is about the default in step 7).
+- Paths go into the profile as `-D` parameters. The worktree, gitdir and commondir are found at launch by a small `/bin/sh` step, not by Forca, so no file read blocks Forca's event loop. The home folder and `/` never become a writable root.
+- Chat agents: the wrap sits in `provider-process-spawn.ts` and wraps only the agent's command, inside Forca's provider owner, so the owner stays outside. It needs no install in the app or daemon, and covers the legacy supervisor. Codex is never wrapped.
+- Terminal agents: only terminals Forca opens to start an agent (not Codex). login(1) stays outermost and the sandbox wraps what it runs, so the shell stays a login shell.
+- A sandboxed ACP shared server runs in its chat's worktree, so the key holds the worktree. Claude's own sandbox is turned off through the SDK `sandbox` option. Claude Code in a terminal keeps the user's own setting.
+- Also never written: `.zshenv`, `.zlogin`, `.bash_login`, Claude's `settings.json` / `settings.local.json`, and the profile's `settings.json` under `CLAUDE_CONFIG_DIR` (hooks there would run outside the sandbox). Forca's own secrets that can't be read: the e2ee keypair, session authority key, sealed MCP key, Codex accounts, and its browser's cookies and partitions.
+- "Run outside the sandbox once" is not per command: Forca can't run one command outside a sandbox that wraps the whole agent. It stops the chat's agent and lets its next start run without the sandbox, once. The start after that is sandboxed again.
+- Not covered: shared MCP servers, terminal denials in the UI, `ps` and other setuid tools (Seatbelt blocks them), commit signing through 1Password (`op-ssh-sign` talks to the 1Password app), git over SSH (`~/.ssh` can't be read).
+- Checked with real `sandbox-exec`: `FORCA_SANDBOX_E2E=1 pnpm test src/shared/fleet/agent-sandbox/seatbelt-sandbox-exec.test.ts`.
 
 ---
 
