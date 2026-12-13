@@ -4,7 +4,7 @@
 # the newest official release. The `-fleet.` mark is what turns the official updater off
 # (src/main/fleet/fleet-updater.ts).
 #
-# Output: ~/Developer/orca-fleet-builds/<version>/{Orca.app,orca-server-linux-x64.tar.gz,BUILD.txt}
+# Output: ~/Developer/orca-fleet-builds/<version>/{Forca.app,orca-server-linux-x64.tar.gz,BUILD.txt}
 # Flags: --mac-only, --server-only.
 set -euo pipefail
 
@@ -114,9 +114,9 @@ if [ "$build_mac" = 1 ]; then
     say "Mac build failed. Log: $LOG_DIR/build-mac-$version.log"
     exit 4
   }
-  app_path="$(find dist -maxdepth 2 -name 'Orca.app' -type d -newer "$out" | head -1)"
+  app_path="$(find dist -maxdepth 2 -name 'Forca.app' -type d -newer "$out" | head -1)"
   if [ -z "$app_path" ]; then
-    say "the Mac build finished but no new dist/*/Orca.app was found"
+    say "the Mac build finished but no new dist/*/Forca.app was found"
     exit 4
   fi
   built_version="$(defaults read "$PWD/$app_path/Contents/Info.plist" CFBundleShortVersionString)"
@@ -128,8 +128,12 @@ if [ "$build_mac" = 1 ]; then
     say "the Mac app's signature does not verify. Not keeping it."
     exit 4
   fi
-  ditto "$app_path" "$out/Orca.app"
-  say "Mac app ready: $out/Orca.app"
+  ditto "$app_path" "$out/Forca.app"
+  # Why: build copies share the app id; macOS must not open links in them.
+  lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+  "$lsregister" -u "$app_path" 2>/dev/null || true
+  "$lsregister" -u "$out/Forca.app" 2>/dev/null || true
+  say "Mac app ready: $out/Forca.app"
 fi
 
 if [ -n "$run_id" ]; then

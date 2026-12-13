@@ -40,6 +40,8 @@ fi
 
 CONTENTS="$APP_PATH/Contents"
 ELECTRON="$CONTENTS/MacOS/Orca"
+# Forca fork: the Mac program is named Forca.
+[ -x "$ELECTRON" ] || ELECTRON="$CONTENTS/MacOS/Forca"
 CLI="$CONTENTS/Resources/app.asar.unpacked/out/cli/index.js"
 
 export ORCA_NODE_OPTIONS="${NODE_OPTIONS-}"
