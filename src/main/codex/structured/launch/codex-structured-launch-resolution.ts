@@ -38,6 +38,8 @@ import { codexArgsMcpServerNames, codexStructuredLaunchArgs } from './codex-stru
 import { codexReadOnlyThreadConfig } from '../prompts/codex-structured-read-only'
 import { codexOrcaHooksOffArgs } from './codex-structured-orca-hooks-off'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
+// Forca fork: Codex checks the agent rules' denies itself (fleet/plans/agent-rules-sandbox.md).
+import { writeCodexAgentRulesFile } from '../../../fleet/agent-rules/codex-agent-rules-file'
 import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
   NATIVE_CHAT_SCRATCH_DIR_ENV,
@@ -199,6 +201,7 @@ export function codexStructuredLaunchPart(
       linkedSkillsSection(linkedSkills.projects, [])
     )
     const codexHome = accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
+    writeCodexAgentRulesFile(codexHome)
     // Codex merges a same-named server from Orca into one of its own, so that one runs alone.
     // Its tools may take the daemon's front unless the run is kept on a shared server, which has
     // none; a launch given one runs on its own relayed app-server even with sharing on (opener).
