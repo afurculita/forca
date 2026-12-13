@@ -14,6 +14,7 @@ import { useRowArchive } from '@/components/sidebar/threads/unified/use-row-arch
 import { useTranslate } from '@/i18n/use-translate'
 import { isAgentRowUnvisited } from '@/components/sidebar/workspace-card/activity/worktree-card-agent-ack-inputs'
 import { CopyTabIdMenuItem } from '@/components/tab-bar/pane-actions/CopyTabIdMenuItem'
+import { RetitleWithAiMenuItem } from '@/fleet/chat-naming/RetitleWithAiMenuItem'
 import { resolveAgentRowMenuTab, type AgentRowMenuTarget } from './agent-row-menu-target'
 
 export function AgentRowAwareMenuContent({
@@ -120,6 +121,10 @@ function AgentRowMenuItems({
           reference={reference}
           label={t('components.sidebar.agentRowMenu.copyId', 'Copy ID')}
         />
+      ) : null}
+      {/* Forca fork: a new AI title for the chat. */}
+      {tab?.localChat ? (
+        <RetitleWithAiMenuItem sessionId={tab.localChat.nativeChat.sessionId} />
       ) : null}
       {onArchive ? (
         <DropdownMenuItem disabled={running} onSelect={select(() => onArchive(agent.paneKey))}>
