@@ -14,6 +14,7 @@ const kind = process.argv[2] ?? 'banner-light'
 const ART_SIZES: Record<string, [number, number]> = {
   'banner-light': [880, 240],
   'banner-dark': [880, 240],
+  social: [1280, 640],
   styles: [880, 400],
   palettes: [880, 140]
 }
@@ -91,22 +92,34 @@ function wm(L,by,S,h){const k=FM.stem*S/28,ox=L-52*k,oy=by+.012*S-182*k,F=labF(h
  return{f:F.f,bar:F.bar,tx,by,S,ls,width:tx-L+FM.orcaW*S+3*ls}}
 `
 
-function banner(dark: boolean): string {
+function banner(dark: boolean, W = 880, H = 240, S = 150, lift = 0): string {
   const ink = dark ? '#FFFFFF' : '#0E0E14'
   // The bar takes the orb color; on a light page Sunset's yellow is too pale, so it takes the tile pink.
   const bar = dark ? FORCA_ICON_PALETTES[0].colors.acc : FORCA_ICON_PALETTES[0].colors.a
-  const sizes = JSON.stringify({ W: 880, H: 240, ink, bar })
+  const sizes = JSON.stringify({ W, H, S, lift, ink, bar })
   // Icon and wordmark are laid out together once the font's sizes are known.
   return `<div id="lockup"></div><script>${WORDMARK_SCRIPT}
-document.fonts.load('800 100px Outfit').then(()=>{metrics();const P=${sizes},S=150,h=.5;
- const tile=FM.asc*S*1.42,gap=tile*.3,G0=wm(0,0,S,h),total=tile+gap+G0.width,L=(P.W-total)/2,by=P.H/2+FM.asc*S/2;
+document.fonts.load('800 100px Outfit').then(()=>{metrics();const P=${sizes},S=P.S,h=.5;
+ const tile=FM.asc*S*1.42,gap=tile*.3,G0=wm(0,0,S,h),total=tile+gap+G0.width,L=(P.W-total)/2,by=P.H/2+FM.asc*S/2-P.lift;
  const G=wm(L+tile+gap,by,S,h),iy=by-FM.asc*S/2-tile/2-FM.asc*S*.02;
  const img=document.getElementById('icon');img.style.left=(L-tile*100/824)+'px';img.style.top=(iy-tile*100/824)+'px';img.style.width=img.style.height=(tile*1024/824)+'px';
  document.getElementById('lockup').innerHTML=\`<svg width="\${P.W}" height="\${P.H}" style="position:absolute;left:0;top:0"><path d="\${G.f}" fill="\${P.ink}"/><text x="\${f2(G.tx)}" y="\${f2(G.by)}" font-family="Outfit" font-weight="800" font-size="\${S}" letter-spacing="\${f2(G.ls)}" fill="\${P.ink}">orca</text><path d="\${G.bar}" fill="\${P.bar}"/></svg>\`;
 });</script>${icon(design('finOrb', 'glass', 'sunset'), 0, 0, 100).replace('<img ', '<img id="icon" ')}`
 }
 
+// GitHub's social preview (1280x640): the dark banner on a Sunset-lit background, with a tagline.
+function social(): string {
+  const glow =
+    'radial-gradient(60% 70% at 22% 30%,rgba(255,46,136,.35),transparent 70%),radial-gradient(55% 65% at 85% 85%,rgba(255,178,63,.28),transparent 70%),#0E0E14'
+  const tagline =
+    'position:absolute;left:0;top:450px;width:1280px;text-align:center;font:500 34px -apple-system,system-ui,sans-serif;color:#C9C9D6'
+  return `<div style="position:absolute;inset:0;background:${glow}"></div>${banner(true, 1280, 640, 190, 60)}<div style="${tagline}">A personal build of Orca, synced every day</div>`
+}
+
 function body(): string {
+  if (kind === 'social') {
+    return social()
+  }
   if (kind === 'styles') {
     return grid()
   }
