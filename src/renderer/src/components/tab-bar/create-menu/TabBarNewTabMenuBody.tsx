@@ -177,7 +177,7 @@ export const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
             onSelectMenuOption={handleSelectCreateMenuOption}
             onDidOpenEntry={() => setNewTabMenuOpen(false)}
           />
-          {showStaticCreateMenuItems ? <DropdownMenuSeparator className="my-0 mb-1.5" /> : null}
+          {showStaticCreateMenuItems ? <div aria-hidden="true" className="h-1.5" /> : null}
         </>
       ) : null}
       {/* While a query is typed, the bot's chats are search results above instead. */}
