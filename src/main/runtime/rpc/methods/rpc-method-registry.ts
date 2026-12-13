@@ -42,6 +42,7 @@ import { PLUGIN_DEV_EMIT_METHODS } from './plugins/plugin-dev-emit'
 import { PLUGIN_DEV_REQUEST_METHODS } from './plugins/plugin-dev-request'
 import { PLUGIN_INSTALL_METHODS } from './plugins/plugin-install-methods'
 import { UPDATER_METHODS } from './updater/updater'
+import { CLAUDE_PERMISSION_RULES_METHODS } from './claude-permission-rules/claude-permission-rules-methods'
 import { PREFLIGHT_METHODS } from './preflight/preflight'
 import { WORKSPACE_PORT_METHODS } from './workspace-ports/workspace-ports'
 import { NETWORK_PORT_FORWARD_METHODS } from './workspace-ports/network-port-forward'
@@ -162,6 +163,7 @@ const SERVICE_RPC_METHODS = [
   ...PLUGIN_INSTALL_METHODS,
   ...UPDATER_METHODS,
   ...PREFLIGHT_METHODS,
+  ...CLAUDE_PERMISSION_RULES_METHODS,
   ...WORKSPACE_PORT_METHODS,
   ...NETWORK_PORT_FORWARD_METHODS,
   ...RECIPE_VM_WAKE_METHODS,

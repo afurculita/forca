@@ -888,6 +888,8 @@
     "browser.profileListSourceSites",
     "browser.profileRefreshCookies",
     "browser.screencast.reclaimForDesktop",
+    "claudePermissionRules.change",
+    "claudePermissionRules.read",
     "computer.capabilities",
     "computer.click",
     "computer.drag",
