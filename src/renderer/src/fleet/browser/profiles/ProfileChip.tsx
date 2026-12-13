@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,8 +9,10 @@ import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { ProfileDot, useProfileName } from './ProfileDot'
-import { PROJECT_DEFAULT_VALUE, ProfilePickerItems } from './ProfilePicker'
-import { inheritedProfileId, LOCAL_PROFILES_HOST, tabProfileId } from './profile-inheritance'
+import { ProfilePickerItems } from './ProfilePicker'
+import { LOCAL_PROFILES_HOST, tabProfileId } from './profile-inheritance'
+import { TabOnlyItems } from './TabOnlyItems'
+import { WorkspacePickerItems, useWorkspaceProfiles } from './WorkspaceProfileMenu'
 import { switchTabProfile } from './profile-actions'
 
 /** Below this address-bar width the chip shows only its dot; the name moves to the tooltip. */
@@ -35,7 +36,7 @@ function useIsNarrow(ref: React.RefObject<HTMLElement | null>): boolean {
 
 /**
  * The profile chip at the left of the address bar: dot, emoji and name of this tab's profile.
- * Opens the profile picker. Only local and SSH pages show it.
+ * Opens the one profile picker. Only local and SSH pages show it.
  */
 export function ProfileChip({
   worktreeId,
@@ -50,7 +51,7 @@ export function ProfileChip({
     const tab = state.browserTabsByWorktree[worktreeId]?.find((entry) => entry.id === browserTabId)
     return tab ? tabProfileId(tab) : null
   })
-  const inherited = useAppStore((state) => inheritedProfileId(state, worktreeId))
+  const { usesDesktopProfiles, pick, inherited } = useWorkspaceProfiles(worktreeId)
   const name = useProfileName(tabProfile ?? 'default')
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -62,15 +63,19 @@ export function ProfileChip({
     return null
   }
   const ownTab = inherited !== null && tabProfile !== inherited
-  const why = ownTab ? 'this tab only' : 'project default'
-  const pick = (profileId: string | null): void => {
-    const target = profileId ?? inherited
-    if (!target || target === tabProfile) {
-      return
-    }
-    switchTabProfile(browserTabId, target)
-    toast('This tab reloaded in another profile.')
-  }
+  const why = ownTab
+    ? 'this tab only'
+    : pick !== undefined
+      ? 'picked for this workspace'
+      : 'project default'
+  const tabOnly = (
+    <TabOnlyItems
+      browserTabId={browserTabId}
+      tabProfile={tabProfile}
+      inherited={inherited}
+      ownTab={ownTab}
+    />
+  )
   return (
     <span
       ref={wrapRef}
@@ -89,7 +94,7 @@ export function ProfileChip({
                 data-forca-profile-chip=""
                 aria-label={`Browser profile: ${name}, ${why}. Change`}
                 className={cn(
-                  'flex max-w-[40%] shrink-0 items-center gap-1.5 rounded-full border border-border/70 py-px pl-px text-xs text-foreground hover:bg-accent',
+                  'flex max-w-52 shrink-0 items-center gap-1.5 rounded-full border border-border/70 py-px pl-px text-xs text-foreground hover:bg-accent',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   narrow ? 'pr-px' : 'pr-2',
                   open && 'bg-accent'
@@ -112,12 +117,18 @@ export function ProfileChip({
           </TooltipContent>
         </Tooltip>
         <DropdownMenuContent align="start" side="bottom" sideOffset={6} className="w-72">
-          <ProfilePickerItems
-            heading="Browser profile for this tab"
-            projectDefaultId={inherited}
-            value={ownTab ? tabProfile : PROJECT_DEFAULT_VALUE}
-            onPick={pick}
-          />
+          {usesDesktopProfiles ? (
+            <WorkspacePickerItems worktreeId={worktreeId}>{tabOnly}</WorkspacePickerItems>
+          ) : (
+            // A page this computer renders for a paired workspace: only this tab can change.
+            <ProfilePickerItems
+              heading="Browser profile for this tab"
+              projectDefaultId={null}
+              hideProjectDefault
+              value={tabProfile}
+              onPick={(profileId) => (profileId ? switchTabProfile(browserTabId, profileId) : null)}
+            />
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </span>

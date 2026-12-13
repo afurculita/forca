@@ -144,11 +144,17 @@ Every hook is marked `Forca fork:`. The UI files are whole-file entries in
 `config/localization-coverage-allowlist.json`. **The general fix: keep upstream's new code and put
 our one element or call back in the same place.**
 
-| Upstream file                                                                       | Our change                                                                                                                                                  |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-toolbar.tsx` | `leadingIcon` is a fragment: `<ProfileChip worktreeId browserTabId={workspaceId} />` then upstream's `<SshEgressIndicator>`                                 |
-| `src/renderer/src/components/tab-bar/browser-tabs/BrowserTab.tsx`                   | `<ProfileTabDot tab={tab} />` right after the tab label span                                                                                                |
-| `src/renderer/src/components/settings/browser/profiles/BrowserProfileRow.tsx`       | `<ProfileRowDot>` before the name block; `<ProfileRowName>` is the name; `<ProfileRowActions>` replaces the trash button; `<ProfileRowPanel>` after the row |
+| Upstream file                                                                                     | Our change                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-toolbar.tsx`               | `leadingIcon` is a fragment: `<ProfileChip worktreeId browserTabId={workspaceId} />` then upstream's `<SshEgressIndicator>`                                            |
+| `src/renderer/src/components/tab-bar/browser-tabs/BrowserTab.tsx`                                 | `<ProfileTabDot tab={tab} />` right after the tab label span                                                                                                           |
+| `src/renderer/src/components/settings/browser/profiles/BrowserProfileRow.tsx`                     | `<ProfileRowDot>` before the name block; `<ProfileRowName>` is the name; `<ProfileRowActions>` replaces the trash button; `<ProfileRowPanel>` after the row            |
+| `src/renderer/src/store/slices/browser/profiles/browser-new-tab-profile.ts`                       | first lines of `planNewBrowserTabProfile`: `forcaWorkspaceProfilePick(state, worktreeId, hostId)`; a pick returns `{ kind: 'profile', profileId, fromRepoPick: true }` |
+| `src/renderer/src/store/slices/worktrees/teardown/removed-worktree-renderer-teardown.ts`          | `forgetForcaWorkspaceProfile(worktreeId)` after `deleteManagedBrowserSessionProfile`                                                                                   |
+| `src/renderer/src/store/folder-workspaces/folder-workspace-removal.ts`                            | `forgetForcaWorkspaceProfile(workspaceKey)` after `deleteManagedBrowserSessionProfile`                                                                                 |
+| `src/renderer/src/components/sidebar/workspace-card/template/card-identity-parts.tsx`             | `CardTitle` returns a fragment: upstream's `<WorktreeTitleInlineRename>` then `<WorkspaceProfileDot worktreeId={card.worktree.id} />`                                  |
+| `src/renderer/src/components/sidebar/workspace-actions/context-menu/WorktreeContextMenuPopup.tsx` | `<WorkspaceProfileMenuItem worktreeId disabled={isDeleting} />` after Pin/Unpin                                                                                        |
+| `src/renderer/src/App.tsx`                                                                        | `{desktop && <ForcaBrowserProfilesHost />}` after `<BrowserExtensionInstallDialog />`                                                                                  |
 
 ## Adding a new seam
 

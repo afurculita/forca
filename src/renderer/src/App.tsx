@@ -6,6 +6,8 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { ConfirmationDialogProvider } from './components/dismiss/confirmation/confirmation-dialog'
 import { BrowserWebAuthnAccountDialog } from './components/browser-pane/page-prompts/browser-webauthn-account-dialog'
 import { BrowserExtensionInstallDialog } from './components/browser-pane/page-prompts/browser-extension-install-dialog'
+// Forca fork: browser profile dialogs (switch confirm, new profile).
+import { ForcaBrowserProfilesHost } from './fleet/browser/profiles/ForcaBrowserProfilesHost'
 import { BrowserPagePrompts } from './components/browser-pane/page-prompts/browser-page-prompts'
 import { LinkRoutingPreferenceDialogProvider } from './components/link-actions/link-routing-preference-dialog'
 import { SkillFreshnessNudge } from './components/skills/freshness/SkillFreshnessNudge'
@@ -172,6 +174,8 @@ function App(): React.JSX.Element {
                 />
                 {desktop && <BrowserWebAuthnAccountDialog />}
                 {desktop && <BrowserExtensionInstallDialog />}
+                {/* Forca fork: browser profile dialogs. */}
+                {desktop && <ForcaBrowserProfilesHost />}
               </LinkRoutingPreferenceDialogProvider>
             </ConfirmationDialogProvider>
             <PlainSshTerminalPanels />

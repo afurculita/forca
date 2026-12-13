@@ -22,6 +22,8 @@ import {
   type ManagedBrowserProfileOwner
 } from '../../../../../../shared/browser/profiles/browser-profile-scope'
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
+// Forca fork: a workspace's own profile pick comes before the project's.
+import { forcaWorkspaceProfilePick } from '@/fleet/browser/profiles/workspace-pick'
 
 /** What a new tab's profile would be, without creating anything: a known profile (null = Default) or a repo's/workspace's own. */
 export type NewBrowserTabProfilePlan =
@@ -33,6 +35,11 @@ export function planNewBrowserTabProfile(
   worktreeId: string,
   hostId: ExecutionHostId
 ): NewBrowserTabProfilePlan {
+  // Forca fork: order is workspace pick, project pick, scope, default.
+  const workspacePick = forcaWorkspaceProfilePick(state, worktreeId, hostId)
+  if (workspacePick !== undefined) {
+    return { kind: 'profile', profileId: workspacePick, fromRepoPick: true }
+  }
   const repoProfileId = getRepoBrowserProfileId(state, worktreeId, hostId)
   if (repoProfileId !== undefined) {
     return { kind: 'profile', profileId: repoProfileId, fromRepoPick: true }

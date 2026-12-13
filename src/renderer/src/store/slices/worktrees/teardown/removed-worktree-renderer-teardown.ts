@@ -20,6 +20,8 @@ import {
 } from './removed-workspace-unsaved-files'
 import { forgetDesktopCreatedServerTabsOf } from '@/store/workspace-layout/frames/desktop-created-server-tabs'
 import type { WorktreeStateBeforeRemoval } from './worktree-state-before-removal'
+// Forca fork: per-workspace browser profile picks.
+import { forgetForcaWorkspaceProfile } from '@/fleet/browser/profiles/workspace-pick'
 
 /** After backend success: unregister browsers before other teardown, then dispose SSH relay only after terminals so mounted panes cannot hit a missing relay. */
 export async function tearDownRemovedWorktreeRendererState(args: {
@@ -64,6 +66,8 @@ export async function tearDownRemovedWorktreeRendererState(args: {
   )
   // Why here too: an SSH or paired workspace's pages use this desktop's profile, which that host's removal never reaches.
   void get().deleteManagedBrowserSessionProfile({ kind: 'worktree', id: worktreeId })
+  // Forca fork: drop the workspace's own browser profile pick.
+  forgetForcaWorkspaceProfile(worktreeId)
   await get().shutdownWorktreeTerminals(worktreeId, {
     shutdownReason: 'remove-worktree',
     // The backend removal above already killed the workspace's PTYs.
