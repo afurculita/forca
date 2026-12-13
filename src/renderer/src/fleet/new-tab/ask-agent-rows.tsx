@@ -1,0 +1,88 @@
+import React from 'react'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import {
+  buildAgentPickerLaunchOptions,
+  configuredAgentPickerLaunchOption,
+  tabAgentLaunchOptionDisabled,
+  type TabAgentLaunchOption
+} from '@/components/tab-bar/create-entry/tab-agent-launch-options'
+import type { ActiveOption } from '@/components/tab-bar/create-entry/tab-create-entry-active-option'
+import {
+  agentPickerDraft,
+  type AgentPickerEntry
+} from '../../../../shared/agent-launch/picker/agent-launch-picker'
+
+// Forca: typed text in the "+" menu can start an agent chat with that text as its first prompt.
+const ASK_ID_PREFIX = 'forca-ask:'
+const MAX_ASK_AGENTS = 3
+
+export function isAskAgentOption(option: TabAgentLaunchOption): boolean {
+  return option.id?.startsWith(ASK_ID_PREFIX) ?? false
+}
+
+function askAgentOptions(
+  entries: readonly AgentPickerEntry[],
+  prompt: string,
+  terminalPending: boolean | undefined
+): TabAgentLaunchOption[] {
+  return buildAgentPickerLaunchOptions(entries)
+    .filter((option) => !option.disabled)
+    .slice(0, MAX_ASK_AGENTS)
+    .flatMap((option) => {
+      const entry = option.pickerEntry
+      if (!entry) {
+        return []
+      }
+      const configured = configuredAgentPickerLaunchOption(
+        option,
+        { ...agentPickerDraft(entry), prompt },
+        terminalPending
+      )
+      // No pickerEntry: the row's › setup panel would launch with its own empty prompt.
+      return [{ ...configured, id: `${ASK_ID_PREFIX}${option.agent}`, pickerEntry: undefined }]
+    })
+}
+
+/** A sentence leads with the agents; a single word keeps files, tabs and URLs first. */
+function asksLead(prompt: string, firstEntryKind: string | undefined): boolean {
+  return /\s/.test(prompt) && (firstEntryKind === undefined || firstEntryKind === 'search')
+}
+
+export function withAskAgentRows(
+  rows: ActiveOption[],
+  entries: readonly AgentPickerEntry[] | undefined,
+  query: string,
+  terminalPending: boolean | undefined,
+  firstEntryKind: string | undefined
+): ActiveOption[] {
+  const prompt = query.trim()
+  if (!prompt || !entries?.length) {
+    return rows
+  }
+  const lead = asksLead(prompt, firstEntryKind)
+  // Typing an agent's name already lists that agent; an extra "Ask" row would only repeat it.
+  if (!lead && rows.some((row) => row.kind === 'agent')) {
+    return rows
+  }
+  const asks = askAgentOptions(entries, prompt, terminalPending)
+    .sort(
+      (left, right) =>
+        Number(tabAgentLaunchOptionDisabled(left)) - Number(tabAgentLaunchOptionDisabled(right))
+    )
+    .map((option) => ({ kind: 'agent' as const, option }))
+  return lead ? [...asks, ...rows] : [...rows, ...asks]
+}
+
+export function askAgentPresentation(option: TabAgentLaunchOption): {
+  detail: string
+  icon: React.ReactNode
+  label: string
+  showDetail: boolean
+} {
+  return {
+    detail: option.setup?.prompt ?? '',
+    icon: <AgentIcon agent={option.agent} size={16} />,
+    label: `Ask ${option.label}`,
+    showDetail: true
+  }
+}

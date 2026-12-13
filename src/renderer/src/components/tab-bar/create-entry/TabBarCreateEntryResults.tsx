@@ -64,7 +64,7 @@ export function TabBarCreateEntryResults({
       </div>
       {hasResultRows ? (
         <div
-          className={cn('space-y-0.5 px-1', hasStatusRows && 'mt-1')}
+          className={cn('space-y-0.5 px-1 pt-1', hasStatusRows && 'mt-1')}
           id={RESULT_LISTBOX_ID}
           role={activeOptions.length > 0 ? 'listbox' : undefined}
         >

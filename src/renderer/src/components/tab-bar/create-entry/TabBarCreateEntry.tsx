@@ -45,6 +45,7 @@ import { EMPTY_AGENT_OPTIONS, EMPTY_MENU_OPTIONS } from './tab-create-entry-empt
 import type { TabEntryActionClassification } from './tab-create-entry-classifier'
 import type { TabBarCreateEntryProps } from './tab-create-entry-props'
 import { useTranslate } from '@/i18n/use-translate'
+import { withAskAgentRows } from '@/fleet/new-tab/ask-agent-rows'
 
 export default function TabBarCreateEntry(props: TabBarCreateEntryProps): React.JSX.Element {
   return <TabBarCreateEntrySession key={String(props.menuOpen)} {...props} />
@@ -155,21 +156,28 @@ function TabBarCreateEntrySession({
   const domainReadiness = recomputeOn([parserStatus], () =>
     !terminalQueryMode && hasQuery ? getHostClassificationReadiness(query.trim()) : 'ready'
   )
-  const activeOptions: ActiveOption[] = [
-    ...tabResults.map((option) => ({
-      kind: 'tab' as const,
-      option
-    })),
-    ...matchingMenuOptions.map((option) => ({
-      kind: 'menu' as const,
-      option
-    })),
-    ...matchingAgentOptions.map((option) => ({
-      kind: 'agent' as const,
-      option
-    })),
-    ...placeHistoryRowsInEntryOptions(options, historyRows)
-  ]
+  // Forca fork: "Ask <agent>" rows start a chat with the typed text.
+  const activeOptions: ActiveOption[] = withAskAgentRows(
+    [
+      ...tabResults.map((option) => ({
+        kind: 'tab' as const,
+        option
+      })),
+      ...matchingMenuOptions.map((option) => ({
+        kind: 'menu' as const,
+        option
+      })),
+      ...matchingAgentOptions.map((option) => ({
+        kind: 'agent' as const,
+        option
+      })),
+      ...placeHistoryRowsInEntryOptions(options, historyRows)
+    ],
+    terminalQueryMode ? undefined : agentPickerEntries,
+    query,
+    terminalPending,
+    options[0]?.classification.kind
+  )
   const { activeSelectedIndex, selectedActiveOption, blockedOnlyByDomainParser } =
     useNetworkSafeTabEntrySelection({
       activeOptions,
@@ -349,7 +357,7 @@ function TabBarCreateEntrySession({
       }}
       onPointerDown={(event) => event.stopPropagation()}
     >
-      <div className="tab-entry-omnibox relative -mx-1 -mt-1 flex items-center px-3 text-xs text-foreground">
+      <div className="tab-entry-omnibox relative -mx-1 -mt-1 flex items-center px-3 text-sm text-foreground">
         <Input
           ref={inputRef}
           value={query}
@@ -382,7 +390,7 @@ function TabBarCreateEntrySession({
           aria-invalid={error ? true : undefined}
           aria-errormessage={error ? 'tab-create-entry-error' : undefined}
           placeholder={getTabEntryOmniboxPlaceholder(t)}
-          className="h-9 rounded-none border-0 bg-transparent px-0 text-xs font-normal text-foreground shadow-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-0 aria-invalid:ring-0 md:text-xs dark:bg-transparent"
+          className="h-11 rounded-none border-0 bg-transparent px-0 text-sm font-normal text-foreground shadow-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-0 aria-invalid:ring-0 md:text-sm dark:bg-transparent"
         />
       </div>
       <TabBarCreateEntryResults
