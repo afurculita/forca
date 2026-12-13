@@ -82,7 +82,14 @@ export async function applySettingsUpdateSideEffects(args: {
     ('disabledTuiAgents' in sanitizedArgs &&
       !haveSameDisabledTuiAgents(before.disabledTuiAgents, result.disabledTuiAgents))
   const hermesOnly = !hookSettingChanged && hermesLaunchNeedsPlugin(before, result)
-  if (hookSettingChanged || hermesOnly) {
+  // Shared agent memory changes whether Claude waits for its prompt hook's answer.
+  const claudeOnly =
+    !hookSettingChanged &&
+    !hermesOnly &&
+    'experimentalSharedMemory' in sanitizedArgs &&
+    before.experimentalSharedMemory !== result.experimentalSharedMemory &&
+    result.agentStatusHooksEnabled !== false
+  if (hookSettingChanged || hermesOnly || claudeOnly) {
     try {
       const [{ applyAgentStatusHooksEnabled }, { recordManagedHookInstallFailure }] =
         await Promise.all([
@@ -90,7 +97,7 @@ export async function applySettingsUpdateSideEffects(args: {
           import('../../agent-hooks/installation/install-telemetry')
         ])
       await applyAgentStatusHooksEnabled(result.agentStatusHooksEnabled, result, {
-        agents: hermesOnly ? ['hermes'] : undefined,
+        agents: hermesOnly ? ['hermes'] : claudeOnly ? ['claude'] : undefined,
         userInitiated: true,
         shouldHydrateShellPath: app.isPackaged,
         onInstallError: recordManagedHookInstallFailure,

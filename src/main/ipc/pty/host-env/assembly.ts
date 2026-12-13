@@ -1,3 +1,4 @@
+import { applySharedAgentMemoryEnv } from './shared-agent-memory-env'
 import {
   applyClaudeAgentViewEnv,
   applyClaudeHookPluginEnv,
@@ -56,6 +57,7 @@ export function buildPtyHostEnv(
   const launchCommandHint = resolveSetupAgentSequenceLaunchCommand(baseEnv, opts.launchCommand)
   applyManagedDataAccountEnvironment(baseEnv, { ...opts, launchCommand: launchCommandHint })
   applyClaudeAgentViewEnv(baseEnv, opts)
+  applySharedAgentMemoryEnv(baseEnv, opts)
   const explicitPiAgentKind = isPiCompatibleAgentType(opts.launchAgent)
     ? opts.launchAgent
     : opts.launchAgent === undefined

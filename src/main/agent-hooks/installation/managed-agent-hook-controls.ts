@@ -1,3 +1,4 @@
+import { setClaudePromptHookWaits } from '../../claude/hooks/claude-prompt-hook-wait'
 import type {
   AgentHookInstallStatus,
   AgentHookTarget
@@ -27,7 +28,13 @@ import {
 
 type ManagedHookSettings =
   | (Partial<
-      Pick<GlobalSettings, 'agentCmdOverrides' | 'agentStatusHooksEnabled' | 'disabledTuiAgents'>
+      Pick<
+        GlobalSettings,
+        | 'agentCmdOverrides'
+        | 'agentStatusHooksEnabled'
+        | 'disabledTuiAgents'
+        | 'experimentalSharedMemory'
+      >
     > &
       AgentLaunchProfileSettings)
   | null
@@ -140,6 +147,10 @@ export async function installManagedAgentHooks(
   settings: ManagedHookSettings = null,
   options: InstallOptions = {}
 ): Promise<AgentHookInstallStatus[]> {
+  // A caller without settings keeps the last choice rather than turning memory answers off.
+  if (settings) {
+    setClaudePromptHookWaits(settings.experimentalSharedMemory === true)
+  }
   await refreshExistingManagedScripts(options)
   const installers = selectedInstallers(options)
   const disabled = new Set(normalizeDisabledTuiAgents(settings?.disabledTuiAgents))

@@ -4,14 +4,15 @@ description: >-
   Read and save the shared memory every agent in Orca uses, through `orca memory`. Use when the
   person says "remember this", "from now on", "always/never do X", states a preference, rule or
   decision, corrects you in a way a later chat should know, or asks what was decided before.
-  Also use at the start of work in an Orca terminal, where the memory is not loaded for you:
-  run `orca memory show` first.
+  Also use at the start of work in an Orca terminal when no "Shared memory" notes were loaded for
+  you: run `orca memory show` first.
 ---
 
 # Orca shared memory
 
 Orca keeps one memory for every agent the person runs in it: Claude, Codex, Gemini and others.
-Native Orca chats get it at launch. In a terminal, run `orca memory show` before you start.
+Native Orca chats get it at launch, and Claude in an Orca terminal gets it from Orca's hooks, with
+changes before each prompt. Any other terminal agent: run `orca memory show` before you start.
 
 Two scopes:
 
@@ -35,7 +36,7 @@ orca memory add "<one short fact>" --kind rule|prefers|decided|lesson|fact [--sc
   message.
 - Rules, preferences and decisions are saved only when the person typed them in the calling
   chat. Otherwise, and always from a terminal, they wait in the inbox. Tell the person so; they
-  review it with `orca memory inbox`.
+  review it in Settings → Memory → Inbox.
 - A repeat or near-repeat of a saved fact is refused. If the fact changed, replace it.
 
 ## Fix
