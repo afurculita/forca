@@ -17,6 +17,7 @@ import { useAllowAutoClose } from './use-allow-auto-close'
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
 import { TabColorPickerRow } from './TabColorPickerRow'
 import { RetitleWithAiMenuItem, chatTabOwner } from '@/fleet/chat-naming/RetitleWithAiMenuItem'
+import { ChatExportMenuItem } from '@/fleet/chat-export/ChatExportMenuItem'
 
 type SortableTabContextMenuProps = {
   tab: Pick<TerminalTab, 'id' | 'worktreeId' | 'color'>
@@ -159,6 +160,12 @@ export function SortableTabContextMenu({
           terminalTabId: nativeChat ? null : tab.id,
           orcaSessionId: nativeChat?.sessionId ?? null
         }}
+      />
+      {/* Forca fork: save the chat as Markdown or JSON. */}
+      <ChatExportMenuItem
+        worktreeId={tab.worktreeId}
+        unifiedTabId={unifiedTabId}
+        nativeChat={nativeChat}
       />
       <ContextMenuSeparator />
       <ContextMenuItem onSelect={() => closable && onClose(tab.id)} disabled={!closable}>

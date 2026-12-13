@@ -1,3 +1,4 @@
+import type { ChatExportApi } from './chat-export/chat-export-types'
 import type { ChatNamingApi } from './chat-naming/chat-naming-style'
 import type { ForcaBrowserProfilesApi } from './browser-profiles'
 import type { ForcaIconApi } from './forca-icon'
@@ -56,6 +57,7 @@ export type FleetApi = {
   link: FleetLinkApi
   icon: ForcaIconApi
   chatNaming: ChatNamingApi
+  chatExport: ChatExportApi
   browser: FleetBrowserApi
   browserProfiles: ForcaBrowserProfilesApi
   chatRooms: FleetChatRoomsApi

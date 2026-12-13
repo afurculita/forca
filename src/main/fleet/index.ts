@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { registerChatExportIpc } from './chat-export/chat-export-ipc'
 import { registerChatNamingIpc } from './chat-naming/chat-naming-ipc'
 import { installFleetPrintedUrlWindows } from './browser/printed-url-windows'
 import { registerBrowserProfileCookieIpc } from './browser/profile-cookie-ipc'
@@ -41,6 +42,7 @@ export function installFleet(): void {
     registerLinkWindowIpc()
     registerForcaIconIpc()
     registerChatNamingIpc()
+    registerChatExportIpc()
     registerBrowserProfileCookieIpc()
     installAgentSandboxDenials()
     for (const url of pendingLinks.splice(0)) {

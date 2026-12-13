@@ -5,6 +5,7 @@ import {
   type FleetLinkWindowState
 } from '../../shared/fleet/link-window-types'
 import { FORCA_ICON_CHANNELS } from '../../shared/fleet/forca-icon'
+import { CHAT_EXPORT_CHANNELS } from '../../shared/fleet/chat-export/chat-export-types'
 import { CHAT_NAMING_CHANNELS } from '../../shared/fleet/chat-naming/chat-naming-style'
 import {
   FLEET_BROWSER_CHANNELS,
@@ -24,6 +25,10 @@ export const fleetApi: FleetApi = {
   chatNaming: {
     get: () => ipcRenderer.invoke(CHAT_NAMING_CHANNELS.get),
     set: (config) => ipcRenderer.invoke(CHAT_NAMING_CHANNELS.set, config)
+  },
+  chatExport: {
+    chooseFile: (args) => ipcRenderer.invoke(CHAT_EXPORT_CHANNELS.chooseFile, args),
+    write: (token, content) => ipcRenderer.invoke(CHAT_EXPORT_CHANNELS.write, token, content)
   },
   browser: {
     onPrintedUrl: (listener) => {
