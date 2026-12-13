@@ -30,19 +30,28 @@ const isPreset = (value: string): value is ChatTitlePreset =>
   (CHAT_TITLE_PRESETS as readonly string[]).includes(value)
 
 /** Forca fork: title style presets and the later rename, with a choice per project. Desktop only. */
-export function ForcaChatNamingStyle(): React.JSX.Element | null {
+export function ForcaChatNamingStyle({
+  onPresetChosen
+}: {
+  /** Runs when the user picks a title style, so naming can be turned on. */
+  onPresetChosen?: () => void
+}): React.JSX.Element | null {
   const api = isWebClientLocation() ? undefined : window.api?.fleet?.chatNaming
   const repos = useAppStore((s) => s.repos)
-  return api ? <ChatNamingStyleSettings api={api} repos={repos} /> : null
+  return api ? (
+    <ChatNamingStyleSettings api={api} repos={repos} onPresetChosen={onPresetChosen} />
+  ) : null
 }
 
 export function ChatNamingStyleSettings({
   api,
   repos,
-  defaultShowProjects = false
+  defaultShowProjects = false,
+  onPresetChosen
 }: {
   api: ChatNamingApi
   defaultShowProjects?: boolean
+  onPresetChosen?: () => void
   repos: readonly Pick<Repo, 'id' | 'path' | 'displayName'>[]
 }): React.JSX.Element | null {
   const [config, setConfig] = useState<ChatNamingConfig | null>(null)
@@ -86,11 +95,16 @@ export function ChatNamingStyleSettings({
     <div className="pb-2">
       <SettingsRow
         label="Title style"
-        description={`${CHAT_TITLE_PRESET_LABELS[config.preset].hint}. Used when the naming agent writes a title.`}
+        description={`${CHAT_TITLE_PRESET_LABELS[config.preset].hint}. Claude Haiku writes titles unless you pick a naming agent below. Picking a style turns chat naming on.`}
         control={
           <PresetSelect
             value={config.preset}
-            onChange={(preset) => preset !== DEFAULT && save({ ...config, preset })}
+            onChange={(preset) => {
+              if (preset !== DEFAULT) {
+                save({ ...config, preset })
+                onPresetChosen?.()
+              }
+            }}
           />
         }
       />
@@ -128,12 +142,15 @@ export function ChatNamingStyleSettings({
                     value={choice.preset ?? DEFAULT}
                     defaultLabel={`Default (${CHAT_TITLE_PRESET_LABELS[config.preset].label})`}
                     ariaLabel={`Title style for ${repo.displayName}`}
-                    onChange={(preset) =>
+                    onChange={(preset) => {
                       setProject(repo.id, {
                         ...choice,
                         preset: preset === DEFAULT ? undefined : preset
                       })
-                    }
+                      if (preset !== DEFAULT) {
+                        onPresetChosen?.()
+                      }
+                    }}
                   />
                   <Select
                     value={

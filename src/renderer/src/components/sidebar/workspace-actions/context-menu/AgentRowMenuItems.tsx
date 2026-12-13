@@ -12,6 +12,7 @@ import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { CopyTabIdMenuItem } from '@/components/tab-bar/pane-actions/CopyTabIdMenuItem'
 import { NativeChatCliForkMenuItems } from '@/components/tab-bar/session-actions/NativeChatCliForkMenuItems'
+import { RetitleWithAiMenuItem } from '@/fleet/chat-naming/RetitleWithAiMenuItem'
 import { resolveAgentRowMenuTab, type AgentRowMenuTarget } from './agent-row-menu-target'
 
 export function AgentRowAwareMenuContent({
@@ -104,6 +105,10 @@ function AgentRowMenuItems({
           reference={tab.reference}
           label={t('components.sidebar.agentRowMenu.copyId', 'Copy ID')}
         />
+      ) : null}
+      {/* Forca fork: a new AI title for the chat. */}
+      {tab?.localChat ? (
+        <RetitleWithAiMenuItem sessionId={tab.localChat.nativeChat.sessionId} />
       ) : null}
       {tab?.localChat ? (
         <NativeChatCliForkMenuItems

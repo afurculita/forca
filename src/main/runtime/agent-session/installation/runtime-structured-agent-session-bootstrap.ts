@@ -17,6 +17,7 @@ import { maybeAutoRenameWorkspaceOnFirstStructuredTurn } from '../../../agent-ho
 import { firstWorkRenameDeps } from '../../../agent-hooks/first-work/first-work-rename-runtime'
 import { createStructuredChatNamingHandler } from '../../../native-chat/structured-chat-naming'
 import { withChatRenameAfterTurns } from '../../../fleet/chat-naming/chat-rename-after-turns'
+import { withHaikuNamingDefault } from '../../../fleet/chat-naming/chat-naming-haiku-default'
 import { structuredChatNamingDeps } from '../naming/structured-chat-naming-runtime'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
@@ -154,7 +155,10 @@ export async function ensureRuntimeStructuredAgentSessionHost(
     const nameChat = withChatRenameAfterTurns(
       createStructuredChatNamingHandler,
       structuredChatNamingDeps(
-        () => context.requireStore(),
+        // Forca fork: Claude Haiku names chats when no naming agent or model is chosen.
+        () => ({
+          getSettings: () => withHaikuNamingDefault(context.requireStore().getSettings())
+        }),
         {
           resolveWorkspace: async (workspaceId) => {
             const target = await context.resolveRuntimeFileTarget(`id:${workspaceId}`)
