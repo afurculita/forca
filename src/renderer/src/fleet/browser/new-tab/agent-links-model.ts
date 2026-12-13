@@ -1,5 +1,6 @@
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
+import { ownWorkspaceEntries } from '../../../lib/workspace/ownership/own-workspace-entries'
 
 /** A URL an agent printed in its terminal or opened in a browser tab. */
 export type FleetAgentLink = {
@@ -42,7 +43,7 @@ export function agentForTerminal(input: {
   ptyIdsByTabId: Readonly<Record<string, readonly string[]>>
   statuses: Iterable<StatusLike>
 }): string | null {
-  const tabId = Object.entries(input.ptyIdsByTabId).find(([, ptyIds]) =>
+  const tabId = ownWorkspaceEntries(input.ptyIdsByTabId).find(([, ptyIds]) =>
     ptyIds.includes(input.ptyId)
   )?.[0]
   if (!tabId) {
