@@ -38,6 +38,7 @@ import {
 import { useEditorPanelSave } from './save/commands/useEditorPanelSave'
 import { isMarkdownReviewNotesEnabled } from '@/lib/editor/markdown/review-notes/markdown-review-notes-setting'
 import { useFileCustomEditors } from '@/store/plugins/file-editors/plugin-custom-editors'
+import { withFleetDesignEditor } from '@/fleet/design/design-custom-editor'
 import { applyCustomEditorToggle } from './view-mode/custom-editor-toggle'
 import { editorPanelFileActions } from './panel/editor-panel-file-actions'
 import { runAfterEditorFramesFlush } from './save/flush/editor-pending-flush'
@@ -101,7 +102,11 @@ function EditorPanelInner({
   )
   const editorDrafts = useAppStore(editorDraftSelector)
   const diffDefaultView = useAppStoreKey('settings', (s) => s?.diffDefaultView)
-  const customEditors = useFileCustomEditors(activeFileId, activeFile?.filePath)
+  // Forca fork: design artifacts open in the Design view.
+  const customEditors = withFleetDesignEditor(
+    useFileCustomEditors(activeFileId, activeFile?.filePath),
+    activeFile?.filePath
+  )
   const markdownReviewNotesEnabled = useAppStoreKey('settings', (settings) =>
     isMarkdownReviewNotesEnabled(settings)
   )
