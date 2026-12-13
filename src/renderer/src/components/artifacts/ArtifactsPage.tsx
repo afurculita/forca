@@ -17,6 +17,8 @@ import { useArtifactPagination } from './useArtifactPagination'
 import { useArtifactDeletion } from './use-artifact-deletion'
 import { ArtifactLiveRegion } from './ArtifactLiveRegion'
 import { appStoreActions } from '@/store/actions'
+// Forca fork: local design artifacts are listed above the shared ones.
+import { DesignLibraryBand } from '@/fleet/design/library/DesignLibraryBand'
 
 /** Why after a frame: the pressed control (pill ×, Clear, Delete, a deleted row) unmounts on commit and
  * drops focus to body. Only then does focus move: to the Filters button, or to the page itself once the
@@ -154,6 +156,8 @@ export default function ArtifactsPage(): React.JSX.Element {
           ) : null
         }
       />
+      {/* Forca fork: local designs, shown signed in or not. */}
+      <DesignLibraryBand />
       {!signedIn ? (
         <>
           {errorNotice}

@@ -301,6 +301,7 @@ entries in `config/localization-coverage-allowlist.json`.
 | `src/renderer/src/components/tab-bar/create-menu/tab-bar-static-create-menu.tsx`   | `...fleetDesignCreateMenuRows(ICON_CLASS)` after the plugin new-file rows                                                  | Re-add the spread at the end of the file-creation rows.                                      |
 | `src/renderer/src/components/tab-bar/TabBar.shared-agent-menu.test.tsx`            | `forca:new-design` after `markdown` in the expected create rows                                                            | Keep upstream's lists and re-insert the id after `markdown`.                                 |
 | `src/renderer/src/components/native-chat/media/visuals/NativeChatInlineVisual.tsx` | `<OpenChatVisualAsDesignButton …/>` before the Share button                                                                | Re-add it in the visual's toolbar.                                                           |
+| `src/renderer/src/components/artifacts/ArtifactsPage.tsx`                          | `<DesignLibraryBand />` right under the page header, signed in or not                                                      | Re-add the import and the element below `RailPageHeader`.                                    |
 
 ## Adding a new seam
 
