@@ -29,5 +29,8 @@ export function shouldHideTaskPageListChrome({
       return hasJiraDetail
     case 'linear':
       return hasLinearIssueDetail || hasLinearProjectContext || hasLinearViewContext
+    // Forca fork: the fleet content keeps Orca's header and source switcher.
+    case 'fleet':
+      return false
   }
 }

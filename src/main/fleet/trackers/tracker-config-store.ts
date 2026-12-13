@@ -1,8 +1,8 @@
-import { mkdirSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
+import { writeFileAtomic } from './atomic-write'
 import {
   EMPTY_FLEET_TRACKERS_CONFIG,
   type CustomTrackerConfig,
@@ -19,10 +19,10 @@ function configPath(): string {
   return join(fleetTrackersDir(), 'config.json')
 }
 
-export function readTrackersConfig(): FleetTrackersConfig {
+export async function readTrackersConfig(): Promise<FleetTrackersConfig> {
   let raw: unknown
   try {
-    raw = JSON.parse(readFileSync(configPath(), 'utf8'))
+    raw = JSON.parse(await readFile(configPath(), 'utf8'))
   } catch {
     return structuredClone(EMPTY_FLEET_TRACKERS_CONFIG)
   }
@@ -81,15 +81,14 @@ function normalizeCustom(entry: unknown): CustomTrackerConfig | null {
   }
 }
 
-function writeConfig(config: FleetTrackersConfig): void {
-  mkdirSync(fleetTrackersDir(), { recursive: true })
-  writeFileAtomically(configPath(), `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 })
+function writeConfig(config: FleetTrackersConfig): Promise<void> {
+  return writeFileAtomic(configPath(), `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 })
 }
 
-export function saveCustomTracker(
+export async function saveCustomTracker(
   input: Omit<CustomTrackerConfig, 'id'> & { id?: string }
-): CustomTrackerConfig {
-  const config = readTrackersConfig()
+): Promise<CustomTrackerConfig> {
+  const config = await readTrackersConfig()
   const custom: CustomTrackerConfig = { ...input, id: input.id ?? randomUUID().slice(0, 8) }
   const index = config.custom.findIndex((entry) => entry.id === custom.id)
   if (index !== -1) {
@@ -97,22 +96,22 @@ export function saveCustomTracker(
   } else {
     config.custom.push(custom)
   }
-  writeConfig(config)
+  await writeConfig(config)
   return custom
 }
 
-export function removeCustomTracker(id: string): void {
-  const config = readTrackersConfig()
+export async function removeCustomTracker(id: string): Promise<void> {
+  const config = await readTrackersConfig()
   config.custom = config.custom.filter((entry) => entry.id !== id)
-  writeConfig(config)
+  await writeConfig(config)
 }
 
-export function setLocalStoreKind(repoId: string, kind: LocalStoreKind): void {
-  const config = readTrackersConfig()
+export async function setLocalStoreKind(repoId: string, kind: LocalStoreKind): Promise<void> {
+  const config = await readTrackersConfig()
   if (kind === 'app') {
     delete config.localStores[repoId]
   } else {
     config.localStores[repoId] = kind
   }
-  writeConfig(config)
+  await writeConfig(config)
 }

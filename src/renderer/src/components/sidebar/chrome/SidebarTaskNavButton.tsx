@@ -26,6 +26,8 @@ import {
 } from '../../../../../shared/work-items/task-providers'
 import { localPreflightContextKey } from '../../../runtime/hosts/preflight/local-preflight-context-key'
 import { appStoreActions } from '@/store/actions'
+// Forca fork: Asana, Local and Custom trackers.
+import { FleetTaskShortcut } from '@/fleet/trackers/task-source/FleetTaskShortcut'
 
 function HideTaskSidebarMenu({ onHide }: { onHide: () => void }): React.JSX.Element {
   const t = useTranslate()
@@ -226,6 +228,7 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
                 <JiraIcon className="size-3.5" />
               </TaskProviderShortcut>
             ) : null}
+            {visibleTaskProviders.includes('fleet') ? <FleetTaskShortcut /> : null}
           </span>
         </div>
       </ContextMenuTrigger>

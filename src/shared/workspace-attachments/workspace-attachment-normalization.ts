@@ -32,7 +32,8 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
     provider !== 'jira' &&
     provider !== 'bitbucket' &&
     provider !== 'azure-devops' &&
-    provider !== 'gitea'
+    provider !== 'gitea' &&
+    provider !== 'fleet'
   ) {
     return null
   }
@@ -40,7 +41,7 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
   if (type !== 'issue' && type !== 'pr' && type !== 'mr') {
     return null
   }
-  if ((provider === 'linear' || provider === 'jira') && type !== 'issue') {
+  if ((provider === 'linear' || provider === 'jira' || provider === 'fleet') && type !== 'issue') {
     return null
   }
   if (type === 'mr' && provider !== 'gitlab') {
@@ -50,14 +51,25 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
     return null
   }
   const identifier =
-    nonEmpty(raw.identifier) ?? nonEmpty(raw.linearIdentifier) ?? nonEmpty(raw.jiraIdentifier)
-  if (raw.number === 0 && (!identifier || (provider !== 'linear' && provider !== 'jira'))) {
+    nonEmpty(raw.identifier) ??
+    nonEmpty(raw.linearIdentifier) ??
+    nonEmpty(raw.jiraIdentifier) ??
+    nonEmpty(raw.fleetKey)
+  if (
+    raw.number === 0 &&
+    (!identifier || (provider !== 'linear' && provider !== 'jira' && provider !== 'fleet'))
+  ) {
     return null
   }
   if (raw.url !== undefined) {
     try {
       const url = new URL(String(raw.url))
-      if (typeof raw.url !== 'string' || (url.protocol !== 'https:' && url.protocol !== 'http:')) {
+      // Forca fork: a Local or Custom task without a web page links as forca-task://.
+      const fleetUri = provider === 'fleet' && url.protocol === 'forca-task:'
+      if (
+        typeof raw.url !== 'string' ||
+        (url.protocol !== 'https:' && url.protocol !== 'http:' && !fleetUri)
+      ) {
         return null
       }
     } catch {
@@ -88,7 +100,8 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
   const linkedItem = normalizeWorkspaceLinkedItem({
     ...item,
     title: item.title ?? identifier ?? String(item.number),
-    jiraIdentifier: item.jiraIdentifier ?? (provider === 'jira' ? identifier : undefined)
+    jiraIdentifier: item.jiraIdentifier ?? (provider === 'jira' ? identifier : undefined),
+    fleetKey: provider === 'fleet' ? identifier : undefined
   })
   if (
     context &&
@@ -105,7 +118,7 @@ function attachmentIdentity(item: WorkspaceAttachment): string {
   return JSON.stringify([
     item.provider,
     item.type,
-    item.provider === 'linear' || item.provider === 'jira'
+    item.provider === 'linear' || item.provider === 'jira' || item.provider === 'fleet'
       ? (item.identifier ?? item.linearIdentifier ?? item.jiraIdentifier ?? item.number)
       : item.number
   ])
@@ -298,6 +311,7 @@ export function toWorkspaceLinkedItem(
     ...item,
     linearIdentifier:
       item.linearIdentifier ?? (item.provider === 'linear' ? item.identifier : undefined),
-    jiraIdentifier: item.jiraIdentifier ?? (item.provider === 'jira' ? item.identifier : undefined)
+    jiraIdentifier: item.jiraIdentifier ?? (item.provider === 'jira' ? item.identifier : undefined),
+    fleetKey: item.provider === 'fleet' ? item.identifier : undefined
   })
 }

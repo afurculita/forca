@@ -19,6 +19,10 @@ import type { GitLabMRInvolvement } from '../../../../shared/gitlab/gitlab-types
 import type { GitHubPRStateChip, GitHubPRWhoChip } from './github/listing/task-page-pr-chips'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
 import type { TaskViewPresetId } from '../../../../shared/ui-chrome/ui-chrome-types'
+import {
+  FLEET_TASK_SOURCE_LABEL,
+  FleetTrackersIcon
+} from '@/fleet/trackers/task-source/fleet-task-source-meta'
 
 export type GitLabTaskFilter = 'opened' | 'merged' | 'closed' | 'all'
 export type GitLabIssueFilter = 'opened' | 'assigned-to-me'
@@ -144,7 +148,9 @@ export const getSourceOptions = createLocalizedCatalog((): SourceOption[] => [
     id: 'jira',
     label: translate('auto.components.TaskPage.9cd11ba218', 'Jira'),
     Icon: ({ className }) => <JiraIcon className={className} />
-  }
+  },
+  // Forca fork: Asana, Local and Custom trackers.
+  { id: 'fleet', label: FLEET_TASK_SOURCE_LABEL, Icon: FleetTrackersIcon }
 ])
 
 export const getJiraPresets = createLocalizedCatalog((): JiraPreset[] => [
