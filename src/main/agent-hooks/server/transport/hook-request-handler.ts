@@ -29,6 +29,8 @@ import {
   AGENT_TOOL_DECISION_HEADER,
   respondAfterAgentToolPluginHooks
 } from '../../tool-events/agent-tool-plugin-hooks'
+// Forca fork: agent rules (fleet/plans/agent-rules-sandbox.md).
+import { respondWithAgentRule } from '../../../fleet/agent-rules/terminal-claude-agent-rules'
 import type { ClaudePermissionHookHolds } from '../claude/claude-permission-hook-hold'
 import type { PaneClaudeAgentViews } from '../claude/pane-claude-agent-views'
 import { readWindowsHookAgentProcess } from '../exits/windows-hook-agent-process'
@@ -241,6 +243,9 @@ export class HookRequestHandler {
       source === 'claude' &&
       this.parts.claudePermissionHooks.hold(req, res, toolCallOwner)
     ) {
+      return
+    }
+    if (respondWithAgentRule(res, source, aliasedBody, req.headers, toolCallOwner)) {
       return
     }
     // Forca fork: shared memory answers Claude's SessionStart and UserPromptSubmit hooks.
