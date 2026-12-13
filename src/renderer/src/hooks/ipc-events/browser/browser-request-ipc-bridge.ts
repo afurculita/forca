@@ -20,6 +20,7 @@ import {
   recordFleetAgentOpenedLink,
   registerFleetAgentLinks
 } from '@/fleet/browser/new-tab/agent-links-store'
+import { registerFleetChatRoomOwners } from '@/fleet/chat-rooms/tab-owner-watch'
 
 function pairedServerWorkspaceError(): string {
   return translate(
@@ -250,4 +251,6 @@ export function registerBrowserRequestIpcBridge(unsubs: (() => void)[]): void {
   unsubs.push(window.api.ui.onRequestTabClose(handleBrowserTabCloseRequest))
   // Forca fork: URLs agents print in their terminals.
   unsubs.push(registerFleetAgentLinks())
+  // Forca fork: which chat owns which tab.
+  unsubs.push(registerFleetChatRoomOwners())
 }

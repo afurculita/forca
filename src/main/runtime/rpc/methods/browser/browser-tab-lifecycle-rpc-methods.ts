@@ -7,6 +7,7 @@ import {
   BrowserOpenUrlParams,
   BrowserTabCreateParams
 } from '../../../../../shared/rpc-contract/browser/browser-tab-create-params'
+import { noteFleetTabOwner } from '../../../../fleet/chat-rooms/tab-owner-notify'
 
 export const BROWSER_TAB_LIFECYCLE_METHODS = [
   defineLayoutWriteMethod({
@@ -14,13 +15,16 @@ export const BROWSER_TAB_LIFECYCLE_METHODS = [
     ...notShared('workspace'),
     params: BrowserTabCreateParams,
     handler: async (params, { runtime, caller, pairedDeviceId, clientKind, signal, callerScope }) =>
-      runtime.browserTabCreate(params, {
-        ...(pairedDeviceId ? { pairedDeviceId } : {}),
-        clientKind,
-        ...(pairedDeviceId && isAgentRpcCaller(caller) ? { agent: true as const } : {}),
-        signal,
-        selectsHostList: selectsInList(callerScope, 'host')
-      })
+      runtime
+        .browserTabCreate(params, {
+          ...(pairedDeviceId ? { pairedDeviceId } : {}),
+          clientKind,
+          ...(pairedDeviceId && isAgentRpcCaller(caller) ? { agent: true as const } : {}),
+          signal,
+          selectsHostList: selectsInList(callerScope, 'host')
+        })
+        // Forca fork: tell the window which chat asked for this tab.
+        .then((created) => noteFleetTabOwner(params, created))
   }),
   defineLayoutWriteMethod({
     name: 'browser.openUrl',

@@ -25,6 +25,7 @@ import {
   orcaChatDeleteRefusalText,
   type OrcaChatDeleteResult
 } from '../../../../../shared/agent-session/chat-deletion/orca-chat-delete'
+import { forgetFleetChatRoomOwner } from '@/fleet/chat-rooms/tab-owner-watch'
 
 export type OrcaChatDeleteTarget = {
   /** The host that owns the chat's store. */
@@ -134,6 +135,8 @@ export function useDeleteOrcaChat(): (target: OrcaChatDeleteTarget) => Promise<b
         )
         // Not found: another delete got there first, so the chat is gone all the same.
         if (result.outcome === 'deleted' || result.reason === 'not-found') {
+          // Forca fork: the deleted chat's tabs stay open and lose their owner.
+          forgetFleetChatRoomOwner(target.sessionId)
           return true
         }
         toast.error(orcaChatDeleteRefusalText(translate, result.reason))
