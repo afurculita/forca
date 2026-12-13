@@ -1,0 +1,64 @@
+/** A workspace the link window can send a page to, in sidebar tree order. */
+export type FleetLinkWorkspace = {
+  id: string
+  parentId: string | null
+  name: string
+  projectName: string
+  /** The project's badge colour, so a workspace reads the same as in the sidebar. */
+  color: string
+  isPinned: boolean
+}
+
+export type FleetLinkPageState = {
+  url: string
+  title: string
+  host: string
+  isLoading: boolean
+  canGoBack: boolean
+  canGoForward: boolean
+}
+
+export type FleetLinkWindowState = {
+  page: FleetLinkPageState
+  /** The workspace "Open in" sends to: the last one used, or none yet. */
+  target: FleetLinkWorkspace | null
+  /** Name of the browser that was the default before Forca; null when unknown. */
+  systemBrowserName: string | null
+  pickerOpen: boolean
+  /** A still of the page, shown behind the picker while the live page is hidden. */
+  pageSnapshot: string | null
+}
+
+export type FleetLinkSendResult = { ok: true } | { ok: false; message: string }
+
+export type FleetLinkApi = {
+  getState: () => Promise<FleetLinkWindowState>
+  onState: (listener: (state: FleetLinkWindowState) => void) => () => void
+  listWorkspaces: () => Promise<FleetLinkWorkspace[]>
+  send: (workspaceId?: string) => Promise<FleetLinkSendResult>
+  openInSystemBrowser: () => Promise<void>
+  copyUrl: () => Promise<void>
+  setPickerOpen: (open: boolean) => Promise<void>
+  goBack: () => Promise<void>
+  goForward: () => Promise<void>
+  reload: () => Promise<void>
+  close: () => Promise<void>
+}
+
+export type FleetApi = {
+  link: FleetLinkApi
+}
+
+export const FLEET_LINK_CHANNELS = {
+  getState: 'fleet:link:getState',
+  state: 'fleet:link:state',
+  listWorkspaces: 'fleet:link:listWorkspaces',
+  send: 'fleet:link:send',
+  openInSystemBrowser: 'fleet:link:openInSystemBrowser',
+  copyUrl: 'fleet:link:copyUrl',
+  setPickerOpen: 'fleet:link:setPickerOpen',
+  goBack: 'fleet:link:goBack',
+  goForward: 'fleet:link:goForward',
+  reload: 'fleet:link:reload',
+  close: 'fleet:link:close'
+} as const
