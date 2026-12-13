@@ -5,16 +5,23 @@ import type {
   TabGroup
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
-/** The tab kinds a split pane can be limited to. */
-export type PaneTabKind = 'terminal' | 'chat' | 'browser' | 'file'
+/** The tab kinds a split pane can be limited to. A new kind of view adds one row here and in paneTabKindOf. */
+export type PaneTabKind = 'terminal' | 'chat' | 'browser' | 'file' | 'simulator'
 
-export const PANE_TAB_KINDS: readonly PaneTabKind[] = ['terminal', 'chat', 'browser', 'file']
+export const PANE_TAB_KINDS: readonly PaneTabKind[] = [
+  'terminal',
+  'chat',
+  'browser',
+  'file',
+  'simulator'
+]
 
 export const PANE_TAB_KIND_LABELS: Record<PaneTabKind, { one: string; many: string }> = {
   terminal: { one: 'Terminal', many: 'Terminals' },
   chat: { one: 'Chat', many: 'Chats' },
   browser: { one: 'Browser', many: 'Browsers' },
-  file: { one: 'File', many: 'Files' }
+  file: { one: 'File', many: 'Files' },
+  simulator: { one: 'Emulator', many: 'Emulators' }
 }
 
 export function paneTabKindOf(
@@ -29,8 +36,9 @@ export function paneTabKindOf(
     case 'room':
       return 'chat'
     case 'browser':
-    case 'simulator':
       return 'browser'
+    case 'simulator':
+      return 'simulator'
     case 'editor':
     case 'diff':
     case 'conflict-review':
@@ -108,10 +116,19 @@ export function paneTakesKind(
   return !allowed || allowed.includes(kind)
 }
 
+/** A pane limited to some kinds, this one among them: new tabs of the kind go there. */
+export function paneClaimsKind(
+  groups: readonly Pick<TabGroup, 'id'>[],
+  groupId: string,
+  kind: PaneTabKind
+): boolean {
+  return groups.length > 1 && (paneAllowedKinds(groupId)?.includes(kind) ?? false)
+}
+
 /**
- * When the pane a new tab would land in does not take its kind, the pane it should go to instead:
- * a pane made for that kind first, then any pane without a limit, the most recently used first.
- * Undefined means keep the original placement (no limit, or no pane takes this kind).
+ * The pane a new tab should go to instead of where it would land: a pane made for its kind first
+ * (even when the landing pane would take it, so "Chats" panes collect every new chat), else any
+ * pane without a limit, the most recently used first. Undefined keeps the original placement.
  */
 export function pickPaneForKind(input: {
   groups: readonly TabGroup[]
@@ -132,7 +149,7 @@ export function pickPaneForKind(input: {
     : isLive(input.activeGroupId)
       ? input.activeGroupId
       : groups[0]?.id
-  if (!landing || paneTakesKind(groups, landing, kind)) {
+  if (!landing || paneClaimsKind(groups, landing, kind)) {
     return undefined
   }
   const lastUsed = (group: TabGroup): number =>
@@ -141,9 +158,15 @@ export function pickPaneForKind(input: {
         tab.groupId === group.id ? Math.max(latest, tab.lastFocusedAt ?? 0) : latest,
       0
     )
-  const rank = (group: TabGroup): number => (paneAllowedKinds(group.id) ? 0 : 1)
-  const candidates = groups
+  const rank = (group: TabGroup): number => (paneClaimsKind(groups, group.id, kind) ? 0 : 1)
+  const best = groups
     .filter((group) => group.id !== landing && paneTakesKind(groups, group.id, kind))
-    .sort((a, b) => rank(a) - rank(b) || lastUsed(b) - lastUsed(a))
-  return candidates[0]?.id
+    .sort((a, b) => rank(a) - rank(b) || lastUsed(b) - lastUsed(a))[0]
+  if (!best) {
+    return undefined
+  }
+  // Only a pane made for the kind pulls a tab away from a pane that would take it.
+  return paneTakesKind(groups, landing, kind) && !paneClaimsKind(groups, best.id, kind)
+    ? undefined
+    : best.id
 }

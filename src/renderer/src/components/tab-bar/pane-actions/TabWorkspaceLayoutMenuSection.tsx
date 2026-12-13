@@ -16,6 +16,7 @@ import { findWorktreeOfGroup, useTabWindowMenuModel } from './tab-window-menu-mo
 import { canMoveTabToAnotherWorkspace } from '@/lib/workspace/tab-moves/tab-move-targets'
 import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
+import { PaneKeepKindMenuItem } from '@/fleet/pane-tab-kinds/PaneKeepKindMenuItem'
 
 const PANE_COLUMN_DIRECTIONS: TabSplitDirection[] = ['right', 'left', 'down', 'up']
 
@@ -125,6 +126,8 @@ export function TabWorkspaceLayoutMenuSection({
           {t('tabMove.menuItem', 'Move to Workspace…')}
         </ContextMenuItem>
       ) : null}
+      {/* Forca fork: make this pane the home of the tab's kind. */}
+      <PaneKeepKindMenuItem unifiedTabId={unifiedTabId} groupId={groupId} />
       {trailingSeparator ? <ContextMenuSeparator /> : null}
     </>
   )

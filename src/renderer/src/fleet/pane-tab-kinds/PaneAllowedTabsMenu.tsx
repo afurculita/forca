@@ -1,4 +1,11 @@
-import { FileText, Globe, LayoutGrid, MessageSquare, SquareTerminal } from 'lucide-react'
+import {
+  FileText,
+  Globe,
+  LayoutGrid,
+  MessageSquare,
+  Smartphone,
+  SquareTerminal
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
   DropdownMenu,
@@ -21,11 +28,12 @@ import {
 } from './pane-tab-kinds'
 import { kindsSentence } from './pane-tab-kinds-hooks'
 
-const KIND_ICONS: Record<PaneTabKind, LucideIcon> = {
+export const KIND_ICONS: Record<PaneTabKind, LucideIcon> = {
   terminal: SquareTerminal,
   chat: MessageSquare,
   browser: Globe,
-  file: FileText
+  file: FileText,
+  simulator: Smartphone
 }
 
 function useAllowedKinds(groupId: string): readonly PaneTabKind[] | null {
@@ -122,7 +130,7 @@ export function PaneAllowedTabsBadge({
   if (!allowed || !isSplit) {
     return null
   }
-  const sentence = `Only ${kindsSentence(allowed)} open here`
+  const sentence = `New ${kindsSentence(allowed)} open here, and nothing else does`
   return (
     <Tooltip>
       <DropdownMenu modal={false}>
