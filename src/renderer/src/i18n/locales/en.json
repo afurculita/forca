@@ -35616,7 +35616,12 @@
       "loadFailed": "Could not read the rules.",
       "saveFailed": "Could not save the rule.",
       "importNone": "Claude's settings have no rules that aren't here yet.",
-      "imported": "Copied {{count}} rules from Claude."
+      "imported": "Copied {{count}} rules from Claude.",
+      "alwaysAllow": "Always allow…",
+      "alwaysAllowNote": "Saves an allow rule for this project, for every agent. Change it in Settings > Agents.",
+      "alwaysAllowLabel": "Rule to save",
+      "alwaysAllowSave": "Save and allow",
+      "cancel": "Cancel"
     }
   }
 }
