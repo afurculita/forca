@@ -3,10 +3,12 @@ import { normalizeAgentRulesConfig } from '../../../shared/fleet/agent-rules/age
 import type { RequestPermissionRequest } from '../../acp/generated/acp-protocol.generated'
 import { acpAgentRuleResponse } from './acp-agent-rules'
 
-vi.mock('./agent-rules-store', () => ({
-  readAgentRulesConfig: () =>
-    normalizeAgentRulesConfig({ all: { allow: ['Bash(pnpm test:*)'], deny: ['Bash(rm:*)'] } })
-}))
+vi.mock('./agent-rules-store', () => {
+  const config = normalizeAgentRulesConfig({
+    all: { allow: ['Bash(pnpm test:*)'], deny: ['Bash(rm:*)'] }
+  })
+  return { loadAgentRulesConfig: async () => config, agentRulesConfigNow: () => config }
+})
 vi.mock('../../bots/bot-chat-status-line', () => ({ writeInChat: () => undefined }))
 
 const ALL_OPTIONS: RequestPermissionRequest['options'] = [
@@ -25,21 +27,23 @@ function shell(command: string, options = ALL_OPTIONS): RequestPermissionRequest
 }
 
 describe('ACP agent rules', () => {
-  it('picks only one-time options, never one the agent would remember', () => {
-    expect(acpAgentRuleResponse('gemini', 's', '/w', shell('pnpm test'))).toEqual({
+  it('picks only one-time options, never one the agent would remember', async () => {
+    expect(await acpAgentRuleResponse('gemini', 's', '/w', shell('pnpm test'))).toEqual({
       outcome: { outcome: 'selected', optionId: 'once' }
     })
-    expect(acpAgentRuleResponse('gemini', 's', '/w', shell('rm -f x'))).toEqual({
+    expect(await acpAgentRuleResponse('gemini', 's', '/w', shell('rm -f x'))).toEqual({
       outcome: { outcome: 'selected', optionId: 'no' }
     })
-    expect(acpAgentRuleResponse('gemini', 's', '/w', shell('ls'))).toBeNull()
+    expect(await acpAgentRuleResponse('gemini', 's', '/w', shell('ls'))).toBeNull()
   })
 
-  it('a deny with no one-time refusal cancels; an allow with no one-time allow asks', () => {
+  it('a deny with no one-time refusal cancels; an allow with no one-time allow asks', async () => {
     const alwaysOnly = ALL_OPTIONS.filter((option) => option.kind.endsWith('always'))
-    expect(acpAgentRuleResponse('gemini', 's', '/w', shell('rm -f x', alwaysOnly))).toEqual({
+    expect(await acpAgentRuleResponse('gemini', 's', '/w', shell('rm -f x', alwaysOnly))).toEqual({
       outcome: { outcome: 'cancelled' }
     })
-    expect(acpAgentRuleResponse('gemini', 's', '/w', shell('pnpm test', alwaysOnly))).toBeNull()
+    expect(
+      await acpAgentRuleResponse('gemini', 's', '/w', shell('pnpm test', alwaysOnly))
+    ).toBeNull()
   })
 })

@@ -7,12 +7,14 @@ import {
 } from '../../agent-hooks/tool-events/agent-tool-plugin-hooks'
 import { terminalClaudeAgentRuleReply } from './terminal-claude-agent-rules'
 
-vi.mock('./agent-rules-store', () => ({
-  readAgentRulesConfig: () =>
-    normalizeAgentRulesConfig({ all: { allow: ['Bash(pnpm test:*)'], deny: ['Bash(rm -rf:*)'] } })
-}))
+vi.mock('./agent-rules-store', () => {
+  const config = normalizeAgentRulesConfig({
+    all: { allow: ['Bash(pnpm test:*)'], deny: ['Bash(rm -rf:*)'] }
+  })
+  return { loadAgentRulesConfig: async () => config, agentRulesConfigNow: () => config }
+})
 
-function post(event: 'PreToolUse' | 'PermissionRequest', command: string) {
+async function post(event: 'PreToolUse' | 'PermissionRequest', command: string) {
   const body = {
     paneKey: 'p',
     payload: JSON.stringify({
@@ -24,7 +26,9 @@ function post(event: 'PreToolUse' | 'PermissionRequest', command: string) {
   }
   const decision =
     event === 'PreToolUse' ? CLAUDE_PRE_TOOL_USE_DECISION : CLAUDE_PERMISSION_REQUEST_DECISION
-  return terminalClaudeAgentRuleReply('claude', body, { [AGENT_TOOL_DECISION_HEADER]: decision })
+  return await terminalClaudeAgentRuleReply('claude', body, {
+    [AGENT_TOOL_DECISION_HEADER]: decision
+  })
 }
 
 // The hook script prints Orca's reply only when it has these shapes (claude-hook-decision-script.ts).
@@ -33,21 +37,21 @@ const PERMISSION_SHAPE =
   /^\{"hookSpecificOutput":\{"hookEventName":"PermissionRequest","decision":\{"behavior":".*\}\}\}$/
 
 describe('terminal Claude Code agent rules', () => {
-  it('PreToolUse denies a blocked call in the shape the hook script prints, and never allows', () => {
-    const denied = post('PreToolUse', 'rm -rf build')
+  it('PreToolUse denies a blocked call in the shape the hook script prints, and never allows', async () => {
+    const denied = await post('PreToolUse', 'rm -rf build')
     expect(denied).toMatch(PRE_TOOL_USE_SHAPE)
     expect(JSON.parse(denied ?? '{}').hookSpecificOutput.permissionDecision).toBe('deny')
-    expect(post('PreToolUse', 'pnpm test')).toBeNull()
+    expect(await post('PreToolUse', 'pnpm test')).toBeNull()
   })
 
-  it('PermissionRequest allows an allowed call, for this one request only', () => {
-    const allowed = post('PermissionRequest', 'pnpm test')
+  it('PermissionRequest allows an allowed call, for this one request only', async () => {
+    const allowed = await post('PermissionRequest', 'pnpm test')
     expect(allowed).toMatch(PERMISSION_SHAPE)
     expect(JSON.parse(allowed ?? '{}').hookSpecificOutput.decision).toEqual({ behavior: 'allow' })
-    expect(post('PermissionRequest', 'ls')).toBeNull()
+    expect(await post('PermissionRequest', 'ls')).toBeNull()
   })
 
-  it('answers only Claude posts that wait for an answer', () => {
+  it('answers only Claude posts that wait for an answer', async () => {
     const body = {
       payload: {
         hook_event_name: 'PreToolUse',
@@ -55,9 +59,9 @@ describe('terminal Claude Code agent rules', () => {
         tool_input: { command: 'rm -rf x' }
       }
     }
-    expect(terminalClaudeAgentRuleReply('claude', body, {})).toBeNull()
+    expect(await terminalClaudeAgentRuleReply('claude', body, {})).toBeNull()
     expect(
-      terminalClaudeAgentRuleReply('codex', body, {
+      await terminalClaudeAgentRuleReply('codex', body, {
         [AGENT_TOOL_DECISION_HEADER]: CLAUDE_PRE_TOOL_USE_DECISION
       })
     ).toBeNull()

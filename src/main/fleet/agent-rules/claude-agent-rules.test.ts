@@ -1,14 +1,14 @@
 import type { HookCallback, HookInput } from '@anthropic-ai/claude-agent-sdk'
 import { describe, expect, it, vi } from 'vitest'
 import { normalizeAgentRulesConfig } from '../../../shared/fleet/agent-rules/agent-rules-config'
-import { claudeAgentRulePermission, withClaudeAgentRulesHook } from './claude-agent-rules'
+import { withClaudeAgentRules, withClaudeAgentRulesHook } from './claude-agent-rules'
 
-vi.mock('./agent-rules-store', () => ({
-  readAgentRulesConfig: () =>
-    normalizeAgentRulesConfig({
-      all: { allow: ['Bash(pnpm test:*)'], ask: ['Bash(git push:*)'], deny: ['Bash(rm -rf:*)'] }
-    })
-}))
+vi.mock('./agent-rules-store', () => {
+  const config = normalizeAgentRulesConfig({
+    all: { allow: ['Bash(pnpm test:*)'], ask: ['Bash(git push:*)'], deny: ['Bash(rm -rf:*)'] }
+  })
+  return { loadAgentRulesConfig: async () => config, agentRulesConfigNow: () => config }
+})
 vi.mock('../../bots/bot-chat-status-line', () => ({ writeInChat: () => undefined }))
 
 const signal = new AbortController().signal
@@ -46,13 +46,16 @@ describe('Claude agent rules', () => {
     expect(await hook?.(preToolUse('pnpm test'), 'toolu_1', { signal })).toEqual({})
   })
 
-  it('canUseTool takes an allow rule, and shows the card for ask', () => {
+  it('canUseTool takes an allow rule, and shows the card for ask or no rule', async () => {
     withClaudeAgentRulesHook(undefined, 's2', '/work/app')
-    expect(claudeAgentRulePermission('s2', 'Bash', { command: 'pnpm test' }, {})).toEqual({
+    const card = { behavior: 'deny' as const, message: 'card' }
+    const ask = async () => card
+    const gate = (command: string) => withClaudeAgentRules('s2', 'Bash', { command }, {}, ask)
+    expect(await gate('pnpm test')).toEqual({
       behavior: 'allow',
       updatedInput: { command: 'pnpm test' }
     })
-    expect(claudeAgentRulePermission('s2', 'Bash', { command: 'git push' }, {})).toBeNull()
-    expect(claudeAgentRulePermission('s2', 'Bash', { command: 'ls' }, {})).toBeNull()
+    expect(await gate('git push')).toBe(card)
+    expect(await gate('ls')).toBe(card)
   })
 })

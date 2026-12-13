@@ -56,7 +56,7 @@ export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServer
     if (accepted && source === 'claude' && this.claudePermissionHooks.hold(req, res, accepted)) {
       return
     }
-    if (respondWithAgentRule(res, source, body, req.headers, accepted)) {
+    if (await respondWithAgentRule(res, source, body, req.headers, accepted)) {
       return
     }
     if (

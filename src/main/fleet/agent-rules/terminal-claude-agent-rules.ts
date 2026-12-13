@@ -12,7 +12,7 @@ import {
   CLAUDE_PRE_TOOL_USE_DECISION
 } from '../../agent-hooks/tool-events/agent-tool-plugin-hooks'
 import { agentRuleAnswer, agentRuleDenyReason } from './agent-rules-answer'
-import { readAgentRulesConfig } from './agent-rules-store'
+import { loadAgentRulesConfig } from './agent-rules-store'
 
 function record(value: unknown): Record<string, unknown> | null {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -30,17 +30,17 @@ function hookPayload(body: unknown): Record<string, unknown> | null {
 }
 
 /** The hook's answer when a rule decides this call; null lets Orca answer as it always has. */
-export function terminalClaudeAgentRuleReply(
+export async function terminalClaudeAgentRuleReply(
   source: AgentHookSource,
   body: unknown,
   headers: IncomingHttpHeaders
-): string | null {
+): Promise<string | null> {
   const decides = headers[AGENT_TOOL_DECISION_HEADER]
   const preToolUse = decides === CLAUDE_PRE_TOOL_USE_DECISION
   if (source !== 'claude' || (!preToolUse && decides !== CLAUDE_PERMISSION_REQUEST_DECISION)) {
     return null
   }
-  if (agentRulesConfigEmpty(readAgentRulesConfig())) {
+  if (agentRulesConfigEmpty(await loadAgentRulesConfig())) {
     return null
   }
   const hook = hookPayload(body)
@@ -50,7 +50,7 @@ export function terminalClaudeAgentRuleReply(
     return null
   }
   const cwd = typeof hook?.cwd === 'string' ? hook.cwd : null
-  const match = agentRuleAnswer(
+  const match = await agentRuleAnswer(
     claudeAgentRuleRequest(toolName, hook?.tool_input, cwd, 'claude-terminal')
   )
   if (!match || match.decision === 'ask') {
@@ -77,15 +77,15 @@ export function terminalClaudeAgentRuleReply(
 }
 
 /** Answers the hook post when a rule decides it (true); false leaves the post to Orca. */
-export function respondWithAgentRule(
+export async function respondWithAgentRule(
   res: ServerResponse,
   source: AgentHookSource,
   body: unknown,
   headers: IncomingHttpHeaders,
   accepted: unknown
-): boolean {
+): Promise<boolean> {
   // Status refused the event (a fenced or reused pane): its old agent gets no answers.
-  const answer = accepted ? terminalClaudeAgentRuleReply(source, body, headers) : null
+  const answer = accepted ? await terminalClaudeAgentRuleReply(source, body, headers) : null
   if (!answer) {
     return false
   }

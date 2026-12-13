@@ -54,7 +54,7 @@ import { codexArgsMcpServerNames, codexStructuredLaunchArgs } from './codex-stru
 import { codexReadOnlyThreadConfig } from '../prompts/codex-read-only-thread-config'
 import { codexOrcaHooksOffArgs } from './codex-structured-orca-hooks-off'
 // Forca fork: Codex checks the agent rules' denies itself (fleet/plans/agent-rules-sandbox.md).
-import { writeCodexAgentRulesFile } from '../../../fleet/agent-rules/codex-agent-rules-file'
+import { prepareCodexAgentRules } from '../../../fleet/agent-rules/codex-agent-rules-file'
 
 import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
@@ -203,7 +203,7 @@ export function codexStructuredLaunchPart(
     )
     const prepared = await resolvePreparedAccount(basis, selection, environment)
     const { accountHome, codexHome, launchAccount, checkNamed } = prepared
-    writeCodexAgentRulesFile(codexHome)
+    await prepareCodexAgentRules(codexHome, launchDirectory)
     const current = () =>
       basis.start?.current() !== false && basis.targetAccount?.current() !== false
     const placed = codexPooledRunOf(record.sessionId)
