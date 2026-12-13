@@ -4,7 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useKnownNoBot } from '@/lib/bot-known-no-bot'
 import { BotSidebarNewMenu } from './BotSidebarNewMenu'
-import { SidebarBotsEmptyState } from './SidebarBotsEmptyState'
+import { FirstBotEmptyCard as SidebarBotsEmptyState } from '@/fleet/first-bot/FirstBotEmptyCard'
 
 const noop = (): void => {}
 

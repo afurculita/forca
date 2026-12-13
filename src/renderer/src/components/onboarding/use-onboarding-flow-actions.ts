@@ -7,6 +7,7 @@ import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { useAppStore } from '@/store/index'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { launchOnboardingCompletionAgent } from './onboarding-completion-agent-launch'
+import { requestFirstBotScreen } from '@/fleet/first-bot/first-bot-screen-store'
 import { ONBOARDING_FINAL_STEP } from '../../../../shared/onboarding/onboarding-defaults'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
@@ -94,9 +95,14 @@ export function useOnboardingFlowActions({
     ): Promise<boolean> => {
       const closed = await closeWith('completed', ONBOARDING_FINAL_STEP, path)
       if (closed && !worktreeId && path === 'add_project_modal') {
-        openModal('add-repo')
+        // Forca fork: a user with no bots meets their first bot; Add Project opens on Skip.
+        if (!requestFirstBotScreen(() => openModal('add-repo'))) {
+          openModal('add-repo')
+        }
       } else if (closed && worktreeId) {
         await launchOnboardingCompletionAgent(worktreeId, agent, workspaceExecutionHostId)
+        // Forca fork: then, with no bots yet, the first-bot screen.
+        requestFirstBotScreen()
       }
       return closed
     },

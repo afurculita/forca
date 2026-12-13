@@ -36,7 +36,7 @@ import * as pending from '../sidebar/worktree-list/navigation/pending-reveal-inp
 import { useBotCollapseAll } from './use-bot-collapse-all'
 import { useBotSidebarSearch } from './use-bot-sidebar-search'
 import { BotsRevealProvider } from './bots-sidebar-reveal-context'
-import { SidebarBotsEmptyState } from './SidebarBotsEmptyState'
+import { FirstBotEmptyCard as SidebarBotsEmptyState } from '@/fleet/first-bot/FirstBotEmptyCard'
 import { BotSidebarVirtualRows } from './BotSidebarVirtualRows'
 import { useBotSidebarReorder } from './use-bot-sidebar-reorder'
 import { useBotSidebarSelection } from './use-bot-sidebar-selection'

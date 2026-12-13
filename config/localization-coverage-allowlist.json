@@ -601,5 +601,11 @@
     "text": "https://",
     "dynamic": false,
     "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/fleet/first-bot/FirstBotScreen.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/first-bot/FirstBotBrainRows.tsx"
   }
 ]
