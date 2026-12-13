@@ -13,6 +13,8 @@ import {
   type CodexPendingPrompt
 } from './codex-prompt-registry'
 import { codexReadOnlyAnswer } from './codex-structured-read-only'
+// Forca fork: agent rules answer before the card (fleet/plans/agent-rules-sandbox.md).
+import { codexAgentRuleReply } from '../../../fleet/agent-rules/codex-agent-rules'
 
 export const CODEX_PERMISSIONS_APPROVAL_METHOD = 'item/permissions/requestApproval'
 export const CODEX_DYNAMIC_TOOL_CALL_METHOD = 'item/tool/call'
@@ -32,7 +34,8 @@ export function disposeCodexServerRequest(
   registry: CodexPromptRegistry,
   connection: ResponseConnection,
   request: CodexAppServerServerRequest,
-  readOnly: ReadOnlySessionMode | null = null
+  readOnly: ReadOnlySessionMode | null = null,
+  rules?: { sessionId: string; cwd: string | null }
 ): CodexServerRequestDisposition {
   // A read-only session's asks never become prompts: nobody is watching to answer them.
   const answer = readOnly ? codexReadOnlyAnswer(request, readOnly) : null
@@ -42,6 +45,11 @@ export function disposeCodexServerRequest(
     } else {
       connection.respond(request.id, answer.result)
     }
+    return { kind: 'responded', method: request.method }
+  }
+  const ruled = rules ? codexAgentRuleReply(request, rules.sessionId, rules.cwd) : null
+  if (ruled) {
+    connection.respond(request.id, ruled)
     return { kind: 'responded', method: request.method }
   }
   const prompt = registry.register(request)
