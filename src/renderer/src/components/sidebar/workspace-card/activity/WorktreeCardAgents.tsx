@@ -34,6 +34,7 @@ import { workspaceHomeSessionId } from '#shared/bots/work/workspace-agent-resolu
 import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import type { AgentChildren } from '@/store/slices/agent-status/projection/agent-row-display-model'
 import type { DashboardAgentRow as AgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
+import { ChatRoomTree } from '@/fleet/chat-rooms/ChatRoomTree'
 
 const stopBubble = (event: React.SyntheticEvent) => event.stopPropagation()
 type Props = {
@@ -412,6 +413,8 @@ const AgentBranch = React.memo(function AgentBranch({
           hideLineageConnectors
         />
       )}
+      {/* Forca fork: a chat room's tabs unfold under its row. */}
+      <ChatRoomTree worktreeId={context.worktreeId} paneKey={paneKey} />
       {hasChildren ? (
         threads ? (
           <div className="ps-5 pe-1">

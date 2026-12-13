@@ -4,6 +4,8 @@ import type {
   TabContentType,
   TabGroup
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import { chatRoomRightPane } from '../chat-rooms/chat-room-model'
+import { useChatRooms } from '../chat-rooms/chat-room-store'
 
 /** The tab kinds a split pane can be limited to. A new kind of view adds one row here and in paneTabKindOf. */
 export type PaneTabKind = 'terminal' | 'chat' | 'browser' | 'file' | 'simulator'
@@ -149,7 +151,18 @@ export function pickPaneForKind(input: {
     : isLive(input.activeGroupId)
       ? input.activeGroupId
       : groups[0]?.id
-  if (!landing || paneClaimsKind(groups, landing, kind)) {
+  if (!landing) {
+    return undefined
+  }
+  // A room's left pane holds only its chat; other tabs go to the room's right pane.
+  const roomRight = chatRoomRightPane(
+    { groups, tabs: input.tabs, landing, isChat: kind === 'chat' },
+    useChatRooms.getState()
+  )
+  if (roomRight) {
+    return roomRight
+  }
+  if (paneClaimsKind(groups, landing, kind)) {
     return undefined
   }
   const lastUsed = (group: TabGroup): number =>

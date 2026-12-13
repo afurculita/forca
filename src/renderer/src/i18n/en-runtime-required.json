@@ -3505,6 +3505,14 @@
       "textMatchCount_other": "{{count}} text matches"
     }
   },
+  "fleet": {
+    "chatRooms": {
+      "tree": {
+        "summary_one": "Room · {{count}} tab",
+        "summary_other": "Room · {{count}} tabs"
+      }
+    }
+  },
   "gitGraph": {
     "invalidBranchName": "This branch name is invalid. Choose a different name.",
     "moreRefs_one": "{{count}} more branch or tag",

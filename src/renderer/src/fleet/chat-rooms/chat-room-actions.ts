@@ -1,0 +1,297 @@
+import { toast } from 'sonner'
+import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
+import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import {
+  applyTabDropAsToday,
+  dropTabThroughLayoutOwner,
+  setGroupRatioThroughLayoutOwner
+} from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
+import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/terminal-active-workspace-creation'
+import { translate } from '@/i18n/i18n'
+import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import {
+  DEFAULT_ROOM_RATIO,
+  chatRoomView,
+  clampRoomRatio,
+  rightNeighbourLeaf,
+  roomSplitPath,
+  roomTabsInStripOrder,
+  stepTabId,
+  type ChatRoomPanes,
+  type ChatRoomView
+} from './chat-room-model'
+import { useChatRooms } from './chat-room-store'
+import { chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
+import { chatKeyForTab } from './tab-owner-resolve'
+import { useChatTabOwners } from './tab-owner-store'
+
+function findTab(state: AppState, worktreeId: string, tabId: string): Tab | undefined {
+  return (state.unifiedTabsByWorktree[worktreeId] ?? []).find((tab) => tab.id === tabId)
+}
+
+/** The room on screen in a workspace right now. */
+export function currentChatRoomView(worktreeId: string): ChatRoomView | null {
+  return chatRoomView(useAppStore.getState(), useChatRooms.getState(), worktreeId)
+}
+
+/** The room on screen in the workspace in view, for shortcuts. */
+function activeChatRoomView(): ChatRoomView | null {
+  const worktreeId = useAppStore.getState().activeWorktreeId
+  return worktreeId ? currentChatRoomView(worktreeId) : null
+}
+
+/** The open tabs a chat owns, in the order its room's strip shows them. */
+export function roomTabIds(worktreeId: string, chat: ChatKey, right: string): string[] {
+  const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
+  const state = useAppStore.getState()
+  const live = new Set((state.unifiedTabsByWorktree[worktreeId] ?? []).map((tab) => tab.id))
+  const ids = chatOpenTabIds(owners, chat).filter((id) => live.has(id))
+  const group = state.groupsByWorktree[worktreeId]?.find((entry) => entry.id === right)
+  return roomTabsInStripOrder(group, ids)
+}
+
+// Main owns the layout and answers a move with a frame; give up waiting after this.
+const MOVE_WAIT_MS = 3_000
+
+/**
+ * Moves tabs to a group the way a drag does: through main, which owns the layout, or locally when
+ * main does not take it. Calls `done` once every tab is there (or the wait runs out).
+ */
+function moveTabsToGroup(
+  worktreeId: string,
+  moves: readonly { tabId: string; groupId: string }[],
+  done: () => void
+): void {
+  for (const move of moves) {
+    const drop = { kind: 'move' as const, tabId: move.tabId, groupId: move.groupId }
+    if (!dropTabThroughLayoutOwner(worktreeId, drop)) {
+      applyTabDropAsToday(worktreeId, drop)
+    }
+  }
+  const landed = (state: AppState): boolean =>
+    moves.every((move) => findTab(state, worktreeId, move.tabId)?.groupId === move.groupId)
+  if (landed(useAppStore.getState())) {
+    done()
+    return
+  }
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const finish = (): void => {
+    stop()
+    if (timer !== null) {
+      clearTimeout(timer)
+    }
+    done()
+  }
+  const stop = useAppStore.subscribe((state) => {
+    if (landed(state)) {
+      finish()
+    }
+  })
+  timer = setTimeout(finish, MOVE_WAIT_MS)
+}
+
+function livePanes(state: AppState, worktreeId: string): ChatRoomPanes | null {
+  const panes = useChatRooms.getState().panes[worktreeId]
+  const groups = state.groupsByWorktree[worktreeId] ?? []
+  const has = (id: string): boolean => groups.some((group) => group.id === id)
+  return panes && panes.left !== panes.right && has(panes.left) && has(panes.right) ? panes : null
+}
+
+/** Applies a room's saved width to its split. */
+function applyRoomRatio(worktreeId: string, chat: ChatKey, panes: ChatRoomPanes): void {
+  const split = roomSplitPath(useAppStore.getState().layoutByWorktree[worktreeId], panes)
+  const ratio = useChatRooms.getState().rooms[chat]?.ratio ?? DEFAULT_ROOM_RATIO
+  if (split && Math.abs(split.ratio - ratio) > 0.001) {
+    setGroupRatioThroughLayoutOwner(worktreeId, split.path, ratio)
+  }
+}
+
+/**
+ * Shows a room's side: its last-used tab on the right, its width, and the chat focused.
+ * Called when a room comes on screen, so both sides swap together.
+ */
+export function showChatRoomSide(worktreeId: string): void {
+  const view = currentChatRoomView(worktreeId)
+  if (!view) {
+    return
+  }
+  const state = useAppStore.getState()
+  const ids = roomTabIds(worktreeId, view.chat, view.right)
+  const last = useChatRooms.getState().rooms[view.chat]?.lastTabId
+  const target = last && ids.includes(last) ? last : (ids.at(-1) ?? null)
+  const right = state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
+  if (target && right?.activeTabId !== target) {
+    useAppStore.getState().activateTab(target, { worktreeId, recordFocus: false })
+  }
+  applyRoomRatio(worktreeId, view.chat, view)
+  if (useAppStore.getState().activeGroupIdByWorktree[worktreeId] !== view.left) {
+    useAppStore.getState().focusGroup(worktreeId, view.left)
+  }
+}
+
+/**
+ * Lays a room out on real tab groups: the chat in the workspace's left room pane, and every open
+ * tab it owns in the right pane. Makes the right pane when there is none yet.
+ */
+export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
+  const state = useAppStore.getState()
+  const chatTab = findTab(state, worktreeId, chatTabId)
+  const chat = chatTab ? chatKeyForTab(chatTab) : null
+  if (!chatTab || !chat) {
+    return
+  }
+  let panes = livePanes(state, worktreeId)
+  if (!panes) {
+    const neighbour = rightNeighbourLeaf(state.layoutByWorktree[worktreeId], chatTab.groupId)
+    const right =
+      neighbour ??
+      state.createEmptySplitGroup(worktreeId, chatTab.groupId, 'right', { activate: false })
+    if (!right) {
+      return
+    }
+    panes = { left: chatTab.groupId, right }
+  }
+  useChatRooms.getState().setPanes(worktreeId, panes)
+  const { left, right } = panes
+  const moves = [
+    ...(chatTab.groupId === left ? [] : [{ tabId: chatTabId, groupId: left }]),
+    ...roomTabIds(worktreeId, chat, right)
+      .filter((id) => findTab(useAppStore.getState(), worktreeId, id)?.groupId !== right)
+      .map((tabId) => ({ tabId, groupId: right }))
+  ]
+  moveTabsToGroup(worktreeId, moves, () => {
+    useAppStore.getState().activateTab(chatTabId, { worktreeId })
+    showChatRoomSide(worktreeId)
+  })
+}
+
+/**
+ * Turns a chat into a room or back. On: its open tabs move to the right pane. Off: the tabs stay
+ * where they are and the chip list shows them again. Step 4's prompt-box switch calls this too.
+ */
+export function setChatRoomMode(chat: ChatKey, on: boolean): void {
+  const rooms = useChatRooms.getState()
+  rooms.setOn(chat, on)
+  if (!on) {
+    rooms.setAllTabsFor(null)
+    return
+  }
+  const state = useAppStore.getState()
+  for (const [worktreeId, tabs] of Object.entries(state.unifiedTabsByWorktree)) {
+    const chatTab = tabs.find((tab) => chatKeyForTab(tab) === chat)
+    if (chatTab) {
+      arrangeChatRoom(worktreeId, chatTab.id)
+      return
+    }
+  }
+}
+
+/** "Open as a room" from inside a chat. */
+export function openChatAsRoom(worktreeId: string, chatTabId: string): void {
+  const tab = findTab(useAppStore.getState(), worktreeId, chatTabId)
+  const chat = tab ? chatKeyForTab(tab) : null
+  if (chat) {
+    setChatRoomMode(chat, true)
+  }
+}
+
+/** Shows a room's tab from the tree: the room comes on screen first when it is not. */
+export function selectChatRoomTab(worktreeId: string, chatTabId: string, tabId: string): void {
+  const state = useAppStore.getState()
+  useChatRooms.getState().setAllTabsFor(null)
+  if (state.activeWorktreeId !== worktreeId) {
+    activateAndRevealWorktree(worktreeId)
+  }
+  const view = currentChatRoomView(worktreeId)
+  if (view?.chatTabId === chatTabId && findTab(state, worktreeId, tabId)?.groupId === view.right) {
+    state.activateTab(tabId, { worktreeId })
+    return
+  }
+  // The room comes on screen (or gathers its tabs) and then shows this tab, its last-used one.
+  const chatTab = findTab(state, worktreeId, chatTabId)
+  const chat = chatTab ? chatKeyForTab(chatTab) : null
+  if (chat) {
+    useChatRooms.getState().setLastTab(chat, tabId)
+    arrangeChatRoom(worktreeId, chatTabId)
+  }
+}
+
+/** ⌃Tab and ⌃⇧Tab in a room step through its right side. False outside a room. */
+export function stepFleetChatRoomTab(direction: 1 | -1): boolean {
+  const view = activeChatRoomView()
+  if (!view) {
+    return false
+  }
+  const state = useAppStore.getState()
+  const right = state.groupsByWorktree[view.worktreeId]?.find((group) => group.id === view.right)
+  const next = stepTabId(
+    roomTabIds(view.worktreeId, view.chat, view.right),
+    right?.activeTabId ?? null,
+    direction
+  )
+  if (next) {
+    state.activateTab(next, { worktreeId: view.worktreeId })
+  }
+  return true
+}
+
+/** The tree shortcut: opens or closes the tree of the room on screen. False outside a room. */
+export function toggleFleetChatRoomTree(): boolean {
+  const view = activeChatRoomView()
+  if (!view) {
+    return false
+  }
+  const rooms = useChatRooms.getState()
+  rooms.setTreeOpen(view.chat, rooms.rooms[view.chat]?.treeOpen === false)
+  return true
+}
+
+/** "+" in a room: a new page or terminal in its right pane. The watcher makes it the room's. */
+export function newChatRoomTab(worktreeId: string, kind: 'browser' | 'terminal'): void {
+  const view = currentChatRoomView(worktreeId)
+  if (!view) {
+    return
+  }
+  useChatRooms.getState().setAllTabsFor(null)
+  if (kind === 'terminal') {
+    void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, view.right)
+    return
+  }
+  void useAppStore
+    .getState()
+    .openNewBrowserTabInActiveWorkspace(view.right)
+    .catch((error: unknown) => {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : translate('fleet.chatRooms.newPageFailed', 'Could not open a new page')
+      )
+    })
+}
+
+/** The divider seam: a room's split keeps the chat at 25–70% and saves each room's width. */
+export function fleetChatRoomSplitRatio(worktreeId: string, nodePath: string, ratio: number) {
+  const view = currentChatRoomView(worktreeId)
+  const split = view
+    ? roomSplitPath(useAppStore.getState().layoutByWorktree[worktreeId], view)
+    : null
+  if (!view || split?.path !== nodePath) {
+    return ratio
+  }
+  const clamped = clampRoomRatio(ratio)
+  useChatRooms.getState().setRatio(view.chat, clamped)
+  return clamped
+}
+
+/** Double-click on the room's divider: back to the default width. */
+export function resetChatRoomSplit(worktreeId: string): void {
+  const view = currentChatRoomView(worktreeId)
+  const split = view
+    ? roomSplitPath(useAppStore.getState().layoutByWorktree[worktreeId], view)
+    : null
+  if (view && split) {
+    useChatRooms.getState().setRatio(view.chat, DEFAULT_ROOM_RATIO)
+    setGroupRatioThroughLayoutOwner(worktreeId, split.path, DEFAULT_ROOM_RATIO)
+  }
+}

@@ -17,7 +17,7 @@ import { cn } from '@/lib/class-names'
 import type { TabContentType } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { ChatChip } from './chat-chips-model'
 
-const KIND_ICONS: Record<TabContentType, LucideIcon> = {
+export const KIND_ICONS: Record<TabContentType, LucideIcon> = {
   terminal: SquareTerminal,
   editor: FileText,
   diff: FileDiff,

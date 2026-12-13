@@ -1,0 +1,174 @@
+import { describe, expect, it } from 'vitest'
+import type {
+  Tab,
+  TabGroup,
+  TabGroupLayoutNode
+} from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import {
+  DEFAULT_ROOM_RATIO,
+  chatRoomRightPane,
+  chatRoomView,
+  clampRoomRatio,
+  matchesTabSearch,
+  newChatRoomEntry,
+  parseChatRoomData,
+  rightNeighbourLeaf,
+  roomSplitPath,
+  roomTabSection,
+  roomTabsInStripOrder,
+  stepTabId,
+  type ChatRoomData
+} from './chat-room-model'
+
+const W = 'wt-1'
+
+function tab(id: string, groupId: string, contentType: Tab['contentType'] = 'terminal'): Tab {
+  return {
+    id,
+    entityId: `e-${id}`,
+    groupId,
+    worktreeId: W,
+    contentType,
+    label: id,
+    customLabel: null,
+    color: null,
+    sortOrder: 0,
+    createdAt: 0
+  }
+}
+
+function group(id: string, activeTabId: string | null, tabOrder: string[]): TabGroup {
+  return { id, worktreeId: W, activeTabId, tabOrder }
+}
+
+const tabs = [tab('chatA', 'L'), tab('chatB', 'L'), tab('page1', 'R', 'browser')]
+const groups = [group('L', 'chatA', ['chatA', 'chatB']), group('R', 'page1', ['page1'])]
+const state = { groupsByWorktree: { [W]: groups }, unifiedTabsByWorktree: { [W]: tabs } }
+const data: ChatRoomData = {
+  rooms: { 'tab:chatA': newChatRoomEntry() },
+  panes: { [W]: { left: 'L', right: 'R' } }
+}
+
+describe('chatRoomView', () => {
+  it('finds the room whose chat the left pane shows', () => {
+    expect(chatRoomView(state, data, W)).toEqual({
+      worktreeId: W,
+      chat: 'tab:chatA',
+      chatTabId: 'chatA',
+      left: 'L',
+      right: 'R'
+    })
+  })
+
+  it('is null when the left pane shows a chat that is not a room', () => {
+    const other = {
+      ...state,
+      groupsByWorktree: { [W]: [group('L', 'chatB', ['chatA', 'chatB']), groups[1]!] }
+    }
+    expect(chatRoomView(other, data, W)).toBeNull()
+  })
+
+  it('is null when the right pane is gone or the room is turned off', () => {
+    const noRight = { ...state, groupsByWorktree: { [W]: [groups[0]!] } }
+    expect(chatRoomView(noRight, data, W)).toBeNull()
+    const off = { ...data, rooms: { 'tab:chatA': { ...newChatRoomEntry(), on: false } } }
+    expect(chatRoomView(state, off, W)).toBeNull()
+  })
+})
+
+describe('chatRoomRightPane', () => {
+  it('sends a non-chat tab bound for the left pane to the right pane', () => {
+    expect(chatRoomRightPane({ groups, tabs, landing: 'L', isChat: false }, data)).toBe('R')
+  })
+
+  it('leaves chats and tabs bound elsewhere alone', () => {
+    expect(chatRoomRightPane({ groups, tabs, landing: 'L', isChat: true }, data)).toBeUndefined()
+    expect(chatRoomRightPane({ groups, tabs, landing: 'R', isChat: false }, data)).toBeUndefined()
+  })
+})
+
+describe('split helpers', () => {
+  const layout: TabGroupLayoutNode = {
+    type: 'split',
+    direction: 'vertical',
+    first: { type: 'leaf', groupId: 'top' },
+    second: {
+      type: 'split',
+      direction: 'horizontal',
+      ratio: 0.4,
+      first: { type: 'leaf', groupId: 'L' },
+      second: { type: 'leaf', groupId: 'R' }
+    }
+  }
+
+  it('names the path of the room split the way the split tree does', () => {
+    expect(roomSplitPath(layout, { left: 'L', right: 'R' })).toEqual({
+      path: 'second',
+      ratio: 0.4
+    })
+    expect(roomSplitPath(layout, { left: 'R', right: 'L' })).toBeNull()
+  })
+
+  it('finds the pane to the right of a group', () => {
+    expect(rightNeighbourLeaf(layout, 'L')).toBe('R')
+    expect(rightNeighbourLeaf(layout, 'top')).toBeNull()
+  })
+
+  it('keeps the chat between 25% and 70%', () => {
+    expect(clampRoomRatio(0.1)).toBe(0.25)
+    expect(clampRoomRatio(0.9)).toBe(0.7)
+    expect(clampRoomRatio(0.5)).toBe(0.5)
+    expect(clampRoomRatio(Number.NaN)).toBe(DEFAULT_ROOM_RATIO)
+  })
+})
+
+describe('tab order and stepping', () => {
+  it('orders owned tabs as the strip shows them, then the rest', () => {
+    expect(roomTabsInStripOrder({ tabOrder: ['b', 'x', 'a'] }, ['a', 'b', 'c'])).toEqual([
+      'b',
+      'a',
+      'c'
+    ])
+  })
+
+  it('steps forward and back, wrapping round', () => {
+    expect(stepTabId(['a', 'b', 'c'], 'c', 1)).toBe('a')
+    expect(stepTabId(['a', 'b', 'c'], 'a', -1)).toBe('c')
+    expect(stepTabId(['a', 'b'], null, 1)).toBe('a')
+    expect(stepTabId([], 'a', 1)).toBeNull()
+  })
+})
+
+describe('sections and search', () => {
+  it('groups tab kinds into pages, terminals, changes and files', () => {
+    expect(roomTabSection('browser')).toBe('pages')
+    expect(roomTabSection('terminal')).toBe('terminals')
+    expect(roomTabSection('diff')).toBe('changes')
+    expect(roomTabSection('editor')).toBe('files')
+    expect(roomTabSection('agent-session')).toBeNull()
+  })
+
+  it('matches titles without case', () => {
+    expect(matchesTabSearch('Checkout Page', 'check')).toBe(true)
+    expect(matchesTabSearch('Checkout Page', '  ')).toBe(true)
+    expect(matchesTabSearch('Checkout Page', 'tax')).toBe(false)
+  })
+})
+
+describe('parseChatRoomData', () => {
+  it('keeps good entries and drops broken ones', () => {
+    const parsed = parseChatRoomData({
+      rooms: {
+        'tab:a': { on: true, ratio: 0.9, lastTabId: 'p', treeOpen: false },
+        'bad-key': { on: true },
+        'session:s': 'nope'
+      },
+      panes: { [W]: { left: 'L', right: 'R' }, broken: { left: 1 } }
+    })
+    expect(parsed).toEqual({
+      rooms: { 'tab:a': { on: true, ratio: 0.7, lastTabId: 'p', treeOpen: false } },
+      panes: { [W]: { left: 'L', right: 'R' } }
+    })
+    expect(parseChatRoomData(undefined)).toEqual({ rooms: {}, panes: {} })
+  })
+})
