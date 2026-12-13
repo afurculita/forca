@@ -21,6 +21,7 @@ import {
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
 import { stripInheritedAgentSessionEnv } from '../../../../shared/agent-launch/startup/parent-agent-session-env'
+import { addNodeToolchainFallback } from '../../../fleet/node-toolchain/node-toolchain-path'
 import {
   nativeChatShellEnvironmentPolicy,
   type NativeChatShellEnvironmentPolicy
@@ -89,6 +90,8 @@ export function structuredAgentBaseEnvironment(input: {
   ) {
     inheritWindowsDiscoveryPath(input.processEnv ?? process.env, base, platform)
   }
+  // Forca fork: with no npx on PATH, Forca's own Node goes last, for the MCP servers agents start.
+  addNodeToolchainFallback(base, platform)
   return base
 }
 

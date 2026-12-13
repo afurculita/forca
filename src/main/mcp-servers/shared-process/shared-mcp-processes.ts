@@ -6,6 +6,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { stripInheritedOrcaIdentityEnv } from '../../ipc/pty/host-env/inherited-orca-identity-env'
 import { removeAppImageRuntimeEnv } from '../../pty/shell-startup/appimage-terminal-env'
 import { resolveCommandOnLocalPath } from '../../ipc/command-path/command-path-resolver'
+import { resolveWithNodeToolchain } from '../../fleet/node-toolchain/node-toolchain-install'
 import {
   hostShellEnvironment,
   structuredAgentBaseEnvironment
@@ -98,7 +99,9 @@ export async function prepareMcpCommandLaunch(
       : server.command
   const command =
     isAbsolute(expanded) || !/[\\/]/.test(expanded) ? expanded : resolvePath(cwd, expanded)
-  const program = await resolveCommandOnLocalPath(command, { env: withServer, cwd })
+  const resolve = () => resolveCommandOnLocalPath(command, { env: withServer, cwd })
+  // Forca fork: a computer with no npx gets Forca's own Node for it.
+  const program = (await resolve()) ?? (await resolveWithNodeToolchain(command, resolve))
   if (!program) {
     throw new Error(`${server.command} wasn’t found on this computer`)
   }
