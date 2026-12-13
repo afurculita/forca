@@ -5,11 +5,15 @@ import {
   type AgentMemoryStore,
   agentMemorySessionEnv,
   agentMemorySessionInstructions,
+  agentMemoryTurnPlan,
   withAgentMemorySection
 } from './agent-memory-runtime'
 
 type SessionHooks = Required<
-  Pick<StructuredAgentSessionRuntimeDeps, 'resolveSessionInstructions' | 'resolveSessionEnv'>
+  Pick<
+    StructuredAgentSessionRuntimeDeps,
+    'resolveSessionInstructions' | 'resolveSessionEnv' | 'turnContext'
+  >
 >
 
 export function withSharedAgentMemory<W extends SessionHooks>(
@@ -26,6 +30,16 @@ export function withSharedAgentMemory<W extends SessionHooks>(
     resolveSessionEnv: async (record) => ({
       ...(await wiring.resolveSessionEnv(record)),
       ...agentMemorySessionEnv(store(), record)
-    })
+    }),
+    // A bot chat's plan is its own; any other chat hears what changed in the shared memory.
+    turnContext: {
+      ...wiring.turnContext,
+      plan: async (sessionId, ...rest) =>
+        (await wiring.turnContext.plan(sessionId, ...rest)) ??
+        agentMemoryTurnPlan(store(), sessionId),
+      launchUpdate: async (sessionId, message, held) =>
+        (await wiring.turnContext.launchUpdate?.(sessionId, message, held)) ??
+        agentMemoryTurnPlan(store(), sessionId)
+    }
   }
 }

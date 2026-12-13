@@ -46,4 +46,8 @@ export const BotMemoryHistoryRowSchema = lazyZodSchema(() =>
 export type BotMemoryHistoryRow = z.infer<typeof BotMemoryHistoryRowSchema>
 
 /** A row as Settings shows it, with the chat it came from named. */
-export type BotMemoryHistoryView = BotMemoryHistoryRow & { chat: string | null }
+export type BotMemoryHistoryView = BotMemoryHistoryRow & {
+  chat: string | null
+  /** Who made it, named outright instead of by `by` (the shared agent memory's agents). */
+  author?: string
+}

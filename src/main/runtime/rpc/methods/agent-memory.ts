@@ -7,23 +7,65 @@ import {
 import {
   MemoryAdd,
   MemoryForget,
+  MemoryHistory,
   MemoryImport,
   MemoryInboxResolve,
   MemoryReplace,
   MemorySearch,
-  MemoryShow
+  MemoryShow,
+  MemoryUndo
 } from '../../../../shared/rpc-contract/agent-memory-params'
+import type { BotMemoryChange } from '../../../../shared/bot-memory-lines'
 import { agentMemoryCaller } from '../../../agent-memory/agent-memory-caller'
+import { noteAgentMemoryChange } from '../../../agent-memory/agent-memory-chat-note'
+import { heardOwnAgentMemoryChange } from '../../../agent-memory/agent-memory-turn-notice'
 import { importClaudeAutoMemory } from '../../../agent-memory/agent-memory-claude-import-run'
+import {
+  agentMemoryOverview,
+  agentMemoryScopeOfKey
+} from '../../../agent-memory/agent-memory-overview'
 import { agentMemory, agentMemoryScopes } from '../../../agent-memory/agent-memory-runtime'
 import type { AgentMemoryScope } from '../../../agent-memory/agent-memory-scopes'
+import { typedByOf } from '../callers/rpc-caller-typed-by'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
 
-type Where = { callerSessionId?: string; workspaceId?: string; cwd?: string; scope?: string }
+/** The person at their own window or phone; an agent's `orca` CLI never is. */
+function isPerson(context: RpcContext): boolean {
+  const by = typedByOf(context)?.by
+  return by === 'host' || by === 'device'
+}
+
+function requirePerson(context: RpcContext, what: string): void {
+  if (!isPerson(context)) {
+    throw new InvalidArgumentError(
+      `Only the person can ${what}, in Settings → Memory. Orca can't tell your terminal from an agent's.`
+    )
+  }
+}
+
+type Where = {
+  callerSessionId?: string
+  workspaceId?: string
+  cwd?: string
+  scope?: string
+  scopeKey?: string
+}
 async function resolve(params: Where, context: RpcContext) {
-  const { caller, where } = await agentMemoryCaller(params.callerSessionId, context.pairedDeviceId)
+  const { caller, where } = await agentMemoryCaller(
+    params.callerSessionId,
+    context.pairedDeviceId,
+    isPerson(context)
+  )
+  const repos = context.runtime.requireStore().getRepos()
+  if (params.scopeKey) {
+    const scope = agentMemoryScopeOfKey(repos, params.scopeKey)
+    if (!scope) {
+      throw new InvalidArgumentError(`There is no memory called "${params.scopeKey}".`)
+    }
+    return { caller, scopes: [scope] }
+  }
   const all = agentMemoryScopes(
-    context.runtime.requireStore().getRepos(),
+    repos,
     where ?? { workspaceId: params.workspaceId, path: params.cwd }
   )
   const scopes =
@@ -67,12 +109,27 @@ const REFUSALS: Record<string, string> = {
   similar: 'A similar fact is already saved. If it changed, use `orca memory replace`'
 }
 
-function refused(result: { status: string; reason?: string; line?: string }) {
+function refused<T extends { status: string; reason?: string; line?: string }>(result: T): T {
   if (result.status === 'refused' && result.reason) {
     const line = result.line ? `: "${result.line}"` : ''
     throw new InvalidArgumentError(`${REFUSALS[result.reason] ?? 'Refused'}${line}`)
   }
   return result
+}
+
+/** The chat that made a change shows it, with Undo. */
+async function noted(
+  sessionId: string | null,
+  scopes: readonly AgentMemoryScope[],
+  made: { scope?: string; historyId?: string | null; change?: BotMemoryChange }
+): Promise<void> {
+  const scope = scopes.find((candidate) => candidate.key === made.scope)
+  if (sessionId && scope && made.change) {
+    heardOwnAgentMemoryChange(sessionId, scope.key, made.change)
+  }
+  if (sessionId && scope && made.historyId && made.change) {
+    await noteAgentMemoryChange({ id: made.historyId, sessionId, change: made.change }, scope.label)
+  }
 }
 
 export const AGENT_MEMORY_METHODS = [
@@ -95,7 +152,11 @@ export const AGENT_MEMORY_METHODS = [
       const { caller, scopes } = await resolve(params, context)
       const kind = kindOf(params.kind)
       const scope = addScope(scopes, composeAgentMemoryFact(params.fact, kind), params.scope)
-      return refused(await agentMemory().add({ scope, text: params.fact, kind, caller }))
+      const result = refused(await agentMemory().add({ scope, text: params.fact, kind, caller }))
+      if (result.status === 'saved') {
+        await noted(caller.sessionId, scopes, result)
+      }
+      return result
     }
   }),
   defineMethod({
@@ -105,7 +166,11 @@ export const AGENT_MEMORY_METHODS = [
     params: MemoryForget,
     handler: async (params, context) => {
       const { caller, scopes } = await resolve(params, context)
-      return agentMemory().forget({ scopes, words: params.words, caller })
+      const result = await agentMemory().forget({ scopes, words: params.words, caller })
+      if (result.status === 'done') {
+        await noted(caller.sessionId, scopes, result)
+      }
+      return result
     }
   }),
   defineMethod({
@@ -124,7 +189,10 @@ export const AGENT_MEMORY_METHODS = [
         caller
       })
       if (result.status === 'done' && result.result) {
-        refused(result.result)
+        const made = refused(result.result)
+        if (made.status === 'saved') {
+          await noted(caller.sessionId, scopes, made)
+        }
       }
       return result
     }
@@ -151,7 +219,10 @@ export const AGENT_MEMORY_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryInboxResolve,
-    handler: async (params) => {
+    handler: async (params, context) => {
+      if (params.action === 'keep') {
+        requirePerson(context, 'keep inbox facts')
+      }
       if (!params.all && (params.numbers ?? []).length === 0) {
         throw new InvalidArgumentError('Name the inbox numbers, or pass --all.')
       }
@@ -173,6 +244,42 @@ export const AGENT_MEMORY_METHODS = [
         worktreeIds: Object.keys(store.getAllWorktreeMeta())
       }
       return importClaudeAutoMemory(agentMemory(), known, params.from)
+    }
+  }),
+  defineMethod({
+    name: 'memory.overview',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: null,
+    handler: async (_params, context) => ({
+      scopes: await agentMemoryOverview(context.runtime.requireStore().getRepos()),
+      inbox: await agentMemory().inbox()
+    })
+  }),
+  defineMethod({
+    name: 'memory.history',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: MemoryHistory,
+    handler: async (params) => ({ rows: await agentMemory().history(params.limit) })
+  }),
+  defineMethod({
+    name: 'memory.undo',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: MemoryUndo,
+    handler: async (params, context) => {
+      requirePerson(context, 'undo a memory change')
+      const result = await agentMemory().undo(params.id)
+      if (result.status === 'nothing') {
+        throw new InvalidArgumentError('Nothing is left to undo: it was undone, or changed since.')
+      }
+      const scope = agentMemoryScopeOfKey(
+        context.runtime.requireStore().getRepos(),
+        result.row.scope
+      )
+      await noteAgentMemoryChange(result.row, scope?.label ?? result.row.scope, true)
+      return { undone: params.id }
     }
   })
 ]

@@ -270,7 +270,6 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'memory replace',
       'memory search',
       'memory inbox',
-      'memory keep',
       'memory drop',
       'memory import'
     ],

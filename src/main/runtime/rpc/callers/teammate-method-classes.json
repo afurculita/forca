@@ -1368,12 +1368,15 @@
     "worktree.resolveCallerParent",
     "memory.add",
     "memory.forget",
+    "memory.history",
     "memory.import",
     "memory.inbox",
     "memory.inboxResolve",
+    "memory.overview",
     "memory.replace",
     "memory.search",
-    "memory.show"
+    "memory.show",
+    "memory.undo"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

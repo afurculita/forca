@@ -3396,6 +3396,44 @@
         "readFailed": "Could not read config: {{message}}",
         "readFileFallback": "Could not read config file"
       }
+    },
+    "memory": {
+      "inbox": {
+        "keepAll": "Keep all",
+        "dropAll": "Drop all",
+        "keep": "Keep",
+        "drop": "Drop",
+        "showMore": "Show {{count}} more",
+        "refused": "{{count}} not kept: already saved, or too close to a saved fact.",
+        "imported": "{{queued}} facts from Claude wait here; {{skipped}} repeated one already saved or waiting.",
+        "empty": "Nothing is waiting for your yes.",
+        "intro": "Rules, preferences and decisions an agent saved without you typing them, and imported facts. Nothing here reaches an agent until you keep it.",
+        "importClaude": "Import Claude's memory"
+      },
+      "history": {
+        "undo": "Undo",
+        "you": "You",
+        "yourMemory": "your memory",
+        "author": "{{who}}, in {{scope}}"
+      },
+      "loading": "Reading the memory…",
+      "tabs": {
+        "memory": "What it knows",
+        "inbox": "Inbox",
+        "history": "History"
+      },
+      "scope": "Memory",
+      "youHint": "Your preferences and rules. Every agent reads them in every project.",
+      "projectHint": "This repo's decisions, lessons and facts. Agents read them when they work in it.",
+      "keywordMemory": "memory",
+      "keywordRemember": "remember",
+      "keywordInbox": "inbox",
+      "keywordUndo": "undo",
+      "searchTitle": "Shared agent memory",
+      "searchDescription": "What every agent knows about you and each project, its inbox and its history.",
+      "title": "Memory",
+      "description": "One memory every agent reads: what it knows, its inbox, and every change with Undo.",
+      "badge": "Experimental"
     }
   },
   "menu": {
@@ -24836,7 +24874,10 @@
         "summaryRemoved_other": "{{count}} removed",
         "summaryNotesChanged_one": "{{count}} note changed",
         "summaryNotesChanged_other": "{{count}} notes changed",
-        "summarySeparator": ", "
+        "summarySeparator": ", ",
+        "sharedScope": "Shared memory · {{scope}}",
+        "undone": "Undone",
+        "undo": "Undo"
       },
       "automationRun": {
         "waitOver": "Wait over",

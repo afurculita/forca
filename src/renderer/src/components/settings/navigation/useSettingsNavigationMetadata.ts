@@ -62,6 +62,7 @@ export function useSettingsNavigationMetadata(
   const bots = useBots(botsEnabled)
   const projectHostSetupProjection = useProjectHostSetupProjection()
   const settings = useAppStore((state) => state.settings)
+  const sharedMemoryEnabled = settings?.experimentalSharedMemory === true
   const optInOnlyExperiments = optInOnlyExperimentRows ?? getOptInOnlyExperimentVisibility(settings)
   const [managedBrowserCreationEnabled, mobileEmulatorCreationEnabled] =
     useAppStoreWithHostStatuses((state, statuses) => {
@@ -136,6 +137,7 @@ export function useSettingsNavigationMetadata(
               isWindowsTerminalHost,
               isWebClient,
               botsEnabled,
+              sharedMemoryEnabled,
               hostQueuesMessages,
               typedChatPermissions,
               managedBrowserCreationEnabled,
@@ -176,6 +178,7 @@ export function useSettingsNavigationMetadata(
       isWindowsTerminalHost,
       isWebClient,
       botsEnabled,
+      sharedMemoryEnabled,
       hostQueuesMessages,
       typedChatPermissions,
       managedBrowserCreationEnabled,

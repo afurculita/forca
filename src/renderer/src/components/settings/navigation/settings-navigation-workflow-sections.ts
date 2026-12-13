@@ -7,6 +7,7 @@ import { getGitProviderApiBudgetSearchEntries } from '@/components/settings/sour
 import { getGitPaneSearchEntries } from '@/components/settings/source-control/git-search'
 import { getMobileEmulatorSearchEntries } from '@/components/settings/mobile/emulator/mobile-emulator-search'
 import { getQuickCommandsPaneSearchEntries } from '@/components/settings/quick-commands/quick-commands-search'
+import { getMemorySettingsSearchEntries } from '@/components/settings/memory/memory-settings-search'
 import { getShareSkillsSettingsSearchEntries } from '@/components/settings/skills/sharing/share-skills-settings-search'
 import { getTasksPaneSearchEntries } from '@/components/settings/tasks/tasks-search'
 import { translate } from '@/i18n/i18n'
@@ -14,6 +15,7 @@ import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
 import {
   BookOpen,
+  Brain,
   CalendarClock,
   Files,
   History,
@@ -29,7 +31,12 @@ import {
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
 export function buildWorkflowSettingsSections(
-  { isWebClient, botsEnabled, floatingWorkspaceInSettings }: SettingsNavigationBuildOptions,
+  {
+    isWebClient,
+    botsEnabled,
+    sharedMemoryEnabled,
+    floatingWorkspaceInSettings
+  }: SettingsNavigationBuildOptions,
   terminalPaneSearchEntries: SettingsNavSection['searchEntries'],
   t: Translate = translate
 ): SettingsNavSection[] {
@@ -58,6 +65,23 @@ export function buildWorkflowSettingsSections(
       group: 'workflows',
       badge: t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')
     },
+    // The shared agent memory lives on this computer, like its agents.
+    ...(sharedMemoryEnabled && !isWebClient
+      ? [
+          {
+            id: 'memory',
+            title: t('settings.memory.title', 'Memory'),
+            description: t(
+              'settings.memory.description',
+              'One memory every agent reads: what it knows, its inbox, and every change with Undo.'
+            ),
+            icon: Brain,
+            searchEntries: getMemorySettingsSearchEntries(),
+            group: 'workflows' as const,
+            badge: t('settings.memory.badge', 'Experimental')
+          }
+        ]
+      : []),
     {
       id: 'share-skills',
       title: t('auto.hooks.useSettingsNavigationMetadata.shareSkillsTitle', 'Share Skills'),

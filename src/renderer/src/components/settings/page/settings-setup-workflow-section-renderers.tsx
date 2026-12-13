@@ -1,6 +1,7 @@
 import { useAppStore } from '@/store'
 import { SharedLinksSettingsPane } from '../bots/SharedLinksSettingsPane'
 import { SessionHistorySettingsPane } from '../session-history/SessionHistorySettingsPane'
+import { MemorySettingsPane } from '../memory/MemorySettingsPane'
 import { ArtifactsSettingsPane } from '../artifacts/ArtifactsSettingsPane'
 import { AutomationsSettingsPane } from '../automations/AutomationsSettingsPane'
 import { getGeneralSubPageTitle } from '../general/general-sub-pages'
@@ -230,6 +231,30 @@ export function renderArtifactsSettingsSection(
           updateSettings={model.updateSettings}
         />
       ) : null}
+    </SettingsSection>
+  )
+}
+
+export function renderMemorySettingsSection(
+  context: SettingsRenderContext,
+  t: Translate = translate
+): React.JSX.Element | null {
+  const { model, navigation, view } = context
+  if (model.settings?.experimentalSharedMemory !== true) {
+    return null
+  }
+  return (
+    <SettingsSection
+      id="memory"
+      title={t('settings.memory.title', 'Memory')}
+      badge={t('settings.memory.badge', 'Experimental')}
+      description={t(
+        'settings.memory.description',
+        'One memory every agent reads: what it knows, its inbox, and every change with Undo.'
+      )}
+      searchEntries={navigation.getSectionSearchEntries('memory')}
+    >
+      {view.isSectionMounted('memory') ? <MemorySettingsPane /> : null}
     </SettingsSection>
   )
 }

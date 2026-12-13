@@ -47,6 +47,7 @@ const SETTINGS_NAV_TARGETS = [
   'mcp-servers',
   'orchestration',
   'artifacts',
+  'memory',
   'session-history',
   'share-skills',
   'shared-links',
