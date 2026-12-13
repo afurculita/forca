@@ -1,5 +1,23 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/trackers/settings/AsanaTrackerRow.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/settings/CustomTrackerForm.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/settings/CustomTrackersRow.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/settings/FleetTrackersSettings.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/settings/LocalTrackerRow.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/settings/TrackerRow.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/icon/ForcaIconDesigner.tsx"
   },
   {

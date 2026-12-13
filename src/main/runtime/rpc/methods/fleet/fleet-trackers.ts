@@ -1,0 +1,188 @@
+// Forca fork: runtime methods for the Asana, Local and Custom trackers (fleet/plans/task-trackers.md).
+import { defineMethod, notShared, type RpcContext } from '../../core'
+import { assertIntegrationCredentialCaller } from '../../callers/integration-credential-caller'
+import {
+  FleetTrackerAddCommentParams,
+  FleetTrackerAdapterParams,
+  FleetTrackerAsanaConnectParams,
+  FleetTrackerCreateParams,
+  FleetTrackerCustomConfigParams,
+  FleetTrackerLocalStoreParams,
+  FleetTrackerRemoveCustomParams,
+  FleetTrackerSearchParams,
+  FleetTrackerSourceParams,
+  FleetTrackerTaskRefParams,
+  FleetTrackerUpdateParams
+} from '../../../../../shared/rpc-contract/fleet/fleet-trackers-params'
+import {
+  allTrackerStatuses,
+  unsupported,
+  trackerAdapter
+} from '../../../../fleet/trackers/tracker-service'
+import {
+  readTrackersConfig,
+  removeCustomTracker,
+  saveCustomTracker,
+  setLocalStoreKind
+} from '../../../../fleet/trackers/tracker-config-store'
+import { asanaRequest, asanaToken } from '../../../../fleet/trackers/asana/asana-client'
+import { canUseRepoStore } from '../../../../fleet/trackers/local/local-adapter'
+import { TrackerUserError } from '../../../../fleet/trackers/tracker-adapter'
+
+const ACCESS_REFUSAL =
+  "An agent's CLI cannot change this host's task trackers over a pairing. Change them in Orca Settings > Integrations."
+
+const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.listRepos()
+
+export const FLEET_TRACKER_METHODS = [
+  defineMethod({
+    name: 'fleetTrackers.status',
+    ...notShared('workspace'),
+    params: null,
+    handler: async (_params, context) => allTrackerStatuses(repos(context))
+  }),
+  defineMethod({
+    name: 'fleetTrackers.config',
+    ...notShared('workspace'),
+    params: null,
+    handler: async (_params, context) => {
+      const config = readTrackersConfig()
+      // Which projects can keep tasks in their own folder on this host.
+      const repoStoreAllowed = Object.fromEntries(
+        context.runtime.listRepos().map((repo) => [repo.id, canUseRepoStore(repo)])
+      )
+      return { ...config, repoStoreAllowed }
+    }
+  }),
+  defineMethod({
+    name: 'fleetTrackers.saveCustom',
+    // A custom tracker runs a command on this host, so only a person may add or change one.
+    ...notShared('accounts-admin'),
+    params: FleetTrackerCustomConfigParams,
+    handler: async (params, context) => {
+      assertIntegrationCredentialCaller(context, ACCESS_REFUSAL)
+      return saveCustomTracker(params.custom)
+    }
+  }),
+  defineMethod({
+    name: 'fleetTrackers.removeCustom',
+    ...notShared('accounts-admin'),
+    params: FleetTrackerRemoveCustomParams,
+    handler: async (params, context) => {
+      assertIntegrationCredentialCaller(context, ACCESS_REFUSAL)
+      removeCustomTracker(params.id)
+      return { ok: true }
+    }
+  }),
+  defineMethod({
+    name: 'fleetTrackers.setLocalStore',
+    ...notShared('settings-write'),
+    params: FleetTrackerLocalStoreParams,
+    handler: async (params, context) => {
+      const repo = context.runtime.listRepos().find((candidate) => candidate.id === params.repoId)
+      if (!repo) {
+        throw new TrackerUserError('That project is not in Orca on this host.')
+      }
+      if (params.kind === 'repo' && !canUseRepoStore(repo)) {
+        throw new TrackerUserError(
+          'Tasks can live in the repo only when its files are on this host.'
+        )
+      }
+      setLocalStoreKind(params.repoId, params.kind)
+      return { ok: true }
+    }
+  }),
+  defineMethod({
+    name: 'fleetTrackers.asanaConnect',
+    ...notShared('accounts-admin'),
+    params: FleetTrackerAsanaConnectParams,
+    handler: async (params, context) => {
+      assertIntegrationCredentialCaller(context, ACCESS_REFUSAL)
+      // Check the token before saving it, so a typo never replaces a working one.
+      const me = await asanaRequest<{ name: string; email?: string }>(
+        '/users/me?opt_fields=name,email',
+        { token: params.token }
+      )
+      await asanaToken.save(params.token)
+      return { accountLabel: me.data.email || me.data.name }
+    }
+  }),
+  defineMethod({
+    name: 'fleetTrackers.asanaDisconnect',
+    ...notShared('accounts-admin'),
+    params: null,
+    handler: async (_params, context) => {
+      assertIntegrationCredentialCaller(context, ACCESS_REFUSAL)
+      await asanaToken.clear()
+      return { ok: true }
+    }
+  }),
+  defineMethod({
+    name: 'fleetTrackers.sources',
+    ...notShared('workspace'),
+    params: FleetTrackerAdapterParams,
+    handler: async (params, context) => trackerAdapter(params.adapter, repos(context)).sources()
+  }),
+  defineMethod({
+    name: 'fleetTrackers.search',
+    ...notShared('workspace'),
+    params: FleetTrackerSearchParams,
+    handler: async (params, context) =>
+      trackerAdapter(params.adapter, repos(context)).search(params.query)
+  }),
+  defineMethod({
+    name: 'fleetTrackers.get',
+    ...notShared('workspace'),
+    params: FleetTrackerTaskRefParams,
+    handler: async ({ ref }, context) =>
+      trackerAdapter(ref.adapter, repos(context)).get(ref.sourceId, ref.id)
+  }),
+  defineMethod({
+    name: 'fleetTrackers.update',
+    ...notShared('workspace'),
+    params: FleetTrackerUpdateParams,
+    handler: async ({ ref, patch }, context) =>
+      (trackerAdapter(ref.adapter, repos(context)).update ?? unsupported('update'))(
+        ref.sourceId,
+        ref.id,
+        patch
+      )
+  }),
+  defineMethod({
+    name: 'fleetTrackers.create',
+    ...notShared('workspace'),
+    params: FleetTrackerCreateParams,
+    handler: async (params, context) =>
+      (trackerAdapter(params.adapter, repos(context)).create ?? unsupported('create'))(params.task)
+  }),
+  defineMethod({
+    name: 'fleetTrackers.comments',
+    ...notShared('workspace'),
+    params: FleetTrackerTaskRefParams,
+    handler: async ({ ref }, context) =>
+      (trackerAdapter(ref.adapter, repos(context)).comments ?? unsupported('comments'))(
+        ref.sourceId,
+        ref.id
+      )
+  }),
+  defineMethod({
+    name: 'fleetTrackers.addComment',
+    ...notShared('workspace'),
+    params: FleetTrackerAddCommentParams,
+    handler: async ({ ref, bodyMarkdown }, context) =>
+      (trackerAdapter(ref.adapter, repos(context)).addComment ?? unsupported('addComment'))(
+        ref.sourceId,
+        ref.id,
+        bodyMarkdown
+      )
+  }),
+  defineMethod({
+    name: 'fleetTrackers.fields',
+    ...notShared('workspace'),
+    params: FleetTrackerSourceParams,
+    handler: async (params, context) =>
+      (trackerAdapter(params.adapter, repos(context)).fields ?? unsupported('fields'))(
+        params.sourceId
+      )
+  })
+]

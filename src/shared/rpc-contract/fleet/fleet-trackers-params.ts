@@ -1,0 +1,93 @@
+// Forca fork: params for the `fleetTrackers.*` runtime methods (fleet/plans/task-trackers.md).
+import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { isTrackerAdapterId, type TrackerAdapterId } from '../../fleet/trackers/tracker-types'
+
+// Factories, not constants: each schema is built lazily, the first time a method parses params.
+const adapterId = () => z.custom<TrackerAdapterId>(isTrackerAdapterId, 'Unknown tracker')
+const id = () => z.string().trim().min(1).max(512)
+const taskRef = () => z.object({ adapter: adapterId(), sourceId: id(), id: id() })
+const taskPatch = () =>
+  z.object({
+    title: z.string().trim().min(1).max(1024).optional(),
+    descriptionMarkdown: z.string().max(200_000).optional(),
+    statusId: id().optional(),
+    assigneeId: id().nullable().optional(),
+    labels: z.array(z.string().trim().min(1).max(128)).max(64).optional(),
+    priority: z.string().trim().max(64).nullable().optional(),
+    due: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
+      .nullable()
+      .optional()
+  })
+
+export const FleetTrackerAdapterParams = lazyZodSchema(() => z.object({ adapter: adapterId() }))
+
+export const FleetTrackerSourceParams = lazyZodSchema(() =>
+  z.object({ adapter: adapterId(), sourceId: id() })
+)
+
+export const FleetTrackerSearchParams = lazyZodSchema(() =>
+  z.object({
+    adapter: adapterId(),
+    query: z.object({
+      sourceId: id(),
+      text: z.string().max(512).optional(),
+      statusIds: z.array(id()).max(64).optional(),
+      categories: z
+        .array(z.enum(['todo', 'doing', 'done']))
+        .max(3)
+        .optional(),
+      assigneeId: id().nullable().optional(),
+      label: z.string().max(128).optional(),
+      cursor: z.string().max(2048).nullable().optional(),
+      limit: z.number().int().min(1).max(200).optional()
+    })
+  })
+)
+
+export const FleetTrackerTaskRefParams = lazyZodSchema(() => z.object({ ref: taskRef() }))
+
+export const FleetTrackerUpdateParams = lazyZodSchema(() =>
+  z.object({ ref: taskRef(), patch: taskPatch() })
+)
+
+export const FleetTrackerCreateParams = lazyZodSchema(() =>
+  z.object({
+    adapter: adapterId(),
+    task: taskPatch().extend({ sourceId: id(), title: z.string().trim().min(1).max(1024) })
+  })
+)
+
+export const FleetTrackerAddCommentParams = lazyZodSchema(() =>
+  z.object({ ref: taskRef(), bodyMarkdown: z.string().trim().min(1).max(100_000) })
+)
+
+export const FleetTrackerAsanaConnectParams = lazyZodSchema(() =>
+  z.object({ token: z.string().trim().min(8).max(512) })
+)
+
+export const FleetTrackerCustomConfigParams = lazyZodSchema(() =>
+  z.object({
+    custom: z.object({
+      id: z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{1,64}$/, 'Use letters, numbers, - and _ only')
+        .optional(),
+      name: z.string().trim().min(1).max(64),
+      command: z.string().trim().min(1).max(4096),
+      args: z.array(z.string().max(4096)).max(64),
+      cwd: z.string().trim().max(4096).nullable(),
+      env: z.record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/), z.string().max(8192))
+    })
+  })
+)
+
+export const FleetTrackerRemoveCustomParams = lazyZodSchema(() =>
+  z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) })
+)
+
+export const FleetTrackerLocalStoreParams = lazyZodSchema(() =>
+  z.object({ repoId: id(), kind: z.enum(['app', 'repo']) })
+)
