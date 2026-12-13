@@ -36198,6 +36198,23 @@
       "allowFailed": "Could not allow this site.",
       "allowSite": "Allow this site",
       "sitePlaceholder": "example.com"
+    },
+    "chatRooms": {
+      "chips": {
+        "showBeside": "Show beside the chat",
+        "reopen": "Closed. Click to open it again",
+        "terminalGone": "Closed. Its terminal process has ended",
+        "cannotReopen": "Closed. This tab cannot open again",
+        "you": "you",
+        "close": "Close {{title}}",
+        "closeHint": "Close",
+        "region": "Tabs from this chat",
+        "fullCounts": "{{open}} open · {{closed}} closed",
+        "showFewer": "Show fewer",
+        "showAll": "Show all tabs",
+        "summary": "{{count}} tabs · {{open}} open",
+        "more": "+{{count}} more"
+      }
     }
   },
   "projectSetup": {
