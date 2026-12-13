@@ -28,6 +28,8 @@ import type {
 } from './acp-shared-server-types'
 
 import { resolveRelativeSharedServerArgs } from './acp-shared-server-temp'
+// Forca fork: a sandboxed shared server runs in its chat's worktree (fleet/plans/agent-rules-sandbox.md).
+import { sandboxedSharedServerCwd } from '../../fleet/agent-sandbox/agent-sandbox-launch'
 
 export { AcpSharedServerIdleTimers, withSharedServerTempDirectory } from './acp-shared-server-temp'
 
@@ -106,7 +108,7 @@ export async function acpSharedServerSpec(input: {
   const { launch } = input
   const [generation, cwd] = await Promise.all([
     binaryGeneration(launch.command, input.prefixArgs ?? [], input.version),
-    sharedServerCwd(launch, input.resolveCwd)
+    sandboxedSharedServerCwd(launch.cwd) ?? sharedServerCwd(launch, input.resolveCwd)
   ])
   const stripped = input.stripArgs?.length ? new Set(input.stripArgs) : null
   const keptArgs = stripped ? launch.args.filter((arg) => !stripped.has(arg)) : [...launch.args]

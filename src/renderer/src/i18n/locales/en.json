@@ -36139,6 +36139,11 @@
       "cancel": "Cancel",
       "addPlaceholder": "Bash(npm test:*)",
       "keywordAgents": "Codex Gemini OpenCode"
+    },
+    "agentSandbox": {
+      "title": "Sandbox agents (macOS, beta)",
+      "description": "Chat and terminal agents can write only to their worktree, its git folder, temp folders and their own settings, and can’t read ~/.ssh, ~/.aws or browser data. Codex keeps its own sandbox. Applies to agents started after you change it.",
+      "saveFailed": "Could not change the sandbox."
     }
   },
   "projectSetup": {

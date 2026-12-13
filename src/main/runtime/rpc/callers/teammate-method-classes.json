@@ -720,6 +720,8 @@
     "agentRules.change",
     "agentRules.importClaude",
     "agentRules.read",
+    "agentRules.sandbox",
+    "agentRules.setSandbox",
     "agentSession.restartContinue",
     "agentSession.restartLaunchSettled",
     "agentSession.restartResumable",
