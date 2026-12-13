@@ -66,6 +66,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['fleetTrackers.'],
     async () => (await import('./fleet/fleet-trackers')).FLEET_TRACKER_METHODS
   ),
+  // Forca fork: one set of rules for every agent.
+  prefixRpcMethodGroup(
+    ['agentRules.'],
+    async () => (await import('./fleet/fleet-agent-rules')).FLEET_AGENT_RULES_METHODS
+  ),
   prefixRpcMethodGroup(
     ['computer.'],
     async () => (await import('./computer/computer')).COMPUTER_METHODS
