@@ -285,6 +285,23 @@ small hook back in the same place.**
 | `src/renderer/src/i18n/locales/en.json`                                                                                                                                                                                                                              | about 80 new `settings.memory.*`, `settings.experimental.sharedMemory.*` and `components.native-chat.memoryUpdated.*` keys                                                                                                                                     | Keep both sides' keys, then run `pnpm run sync:localization-catalog`.                                                                                                                |
 | Generated: `src/shared/rpc-contract/rpc-params-catalog.generated.ts`, `src/cli/skills/bundled-skill-guides.ts`, `src/main/skills/bundled-skill-install/bundled-skill-sources.ts`, `resources/skills/current-manifest.json`, `resources/skills/released-digests.json` | the `memory.*` params, and the `orca-memory` guide and skill                                                                                                                                                                                                   | Never merge by hand. Take upstream's files, then run `pnpm run generate:rpc-params-catalog`, `pnpm run generate:bundled-skill-guides` and `pnpm run generate:skill-bundle-manifest`. |
 
+## Design artifacts: `design/<name>/index.html` opens as a design
+
+A design is a folder in the workspace (`design/<name>/index.html` + `design.json`). Its entry file
+opens in the editor as the Design view, a built-in entry in the custom-editor toggle (Design |
+Source), so no new tab kind, store field or schema exists. Code: `src/renderer/src/fleet/design/` and
+`src/shared/fleet/design/`. Craft rules in `src/renderer/src/fleet/design/craft/` are adapted from OpenDesign
+(Apache-2.0; see its `NOTICE.md`). Every hook is marked `Forca fork:`. The UI files are whole-file
+entries in `config/localization-coverage-allowlist.json`.
+
+| Upstream file                                                                      | Our change                                                                                                                 | If it conflicts                                                                              |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/editor/EditorPanel.tsx`                               | `withFleetDesignEditor(useFileCustomEditors(…), activeFile?.filePath)`                                                     | Wrap upstream's custom-editor list again, wherever it is computed.                           |
+| `src/renderer/src/components/editor/EditorContent.tsx`                             | before the edit branch: `const designSurface = fleetDesignSurface(customEditor, activeFile, content)`; returns it when set | Re-add the four lines above upstream's `activeFile.mode === 'edit'` branch, with the import. |
+| `src/renderer/src/components/tab-bar/create-menu/tab-bar-static-create-menu.tsx`   | `...fleetDesignCreateMenuRows(ICON_CLASS)` after the plugin new-file rows                                                  | Re-add the spread at the end of the file-creation rows.                                      |
+| `src/renderer/src/components/tab-bar/TabBar.shared-agent-menu.test.tsx`            | `forca:new-design` after `markdown` in the expected create rows                                                            | Keep upstream's lists and re-insert the id after `markdown`.                                 |
+| `src/renderer/src/components/native-chat/media/visuals/NativeChatInlineVisual.tsx` | `<OpenChatVisualAsDesignButton …/>` before the Share button                                                                | Re-add it in the visual's toolbar.                                                           |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends

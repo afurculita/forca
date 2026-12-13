@@ -25,6 +25,7 @@ import { useEditorConflictNavigation } from './conflict-review/useEditorConflict
 import { useMarkdownDocuments } from './markdown/documents/useMarkdownDocuments'
 import type { MarkdownRenderState } from './markdown/render-mode/markdown-render-mode'
 import { appStoreActions } from '@/store/actions'
+import { fleetDesignSurface } from '@/fleet/design/view/fleet-design-surface'
 
 // Retry is a user act: it may start a stopped WSL distro.
 
@@ -279,6 +280,12 @@ export function EditorContent({
     )
   }
 
+  // Forca fork: design artifacts open in the Design view.
+  const content = editBuffers[activeFile.id] ?? fileContents[activeFile.id]?.content
+  const designSurface = fleetDesignSurface(customEditor, activeFile, content)
+  if (designSurface) {
+    return designSurface
+  }
   if (activeFile.mode === 'edit') {
     return (
       <EditorEditFileSurface

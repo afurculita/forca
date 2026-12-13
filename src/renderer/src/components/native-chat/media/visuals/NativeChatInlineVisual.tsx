@@ -29,6 +29,7 @@ import {
   readNativeChatVisualFile
 } from './native-chat-visual-read-client'
 import { useNativeChatVisualDocument } from './use-native-chat-visual-document'
+import { OpenChatVisualAsDesignButton } from '@/fleet/design/entry/design-entry-ui'
 import type { ArtifactWriteRequest } from '../../../../../../shared/artifacts/artifacts'
 import type { NativeChatVisualOwner } from './native-chat-visual-owner'
 
@@ -157,6 +158,8 @@ export function NativeChatInlineVisual({
                 {openLabel}
               </TooltipContent>
             </Tooltip>
+            {/* Forca fork: keep the visual as a design artifact. */}
+            <OpenChatVisualAsDesignButton owner={owner} file={file} title={title} />
             <ArtifactPublishButton
               variant="outline"
               size="icon-xs"
