@@ -23,6 +23,8 @@ import {
 import { useBrowserExtensionToolbar } from './extensions/use-browser-extension-toolbar'
 import { useBrowserExtensionsTour } from './extensions/use-browser-extensions-tour'
 import { SshEgressIndicator } from './feedback/browser-egress-indicator'
+// Forca fork: the browser profile chip at the left of the address bar.
+import { ProfileChip } from '@/fleet/browser/profiles/ProfileChip'
 import {
   getShareableBrowserArtifactFile,
   readBrowserHtmlArtifactRequest
@@ -190,7 +192,13 @@ export function BrowserPageToolbar({
           }
           inputRef={addressBarInputRef}
           dismissSuggestionsRef={dismissAddressBarSuggestionsRef}
-          leadingIcon={<SshEgressIndicator worktreeId={worktreeId} />}
+          leadingIcon={
+            <>
+              {/* Forca fork: profile chip. */}
+              <ProfileChip worktreeId={worktreeId} browserTabId={workspaceId} />
+              <SshEgressIndicator worktreeId={worktreeId} />
+            </>
+          }
           trailing={
             <>
               <BrowserPasswordSaveButton browserPageId={browserPageId} isActive={isActive} />
