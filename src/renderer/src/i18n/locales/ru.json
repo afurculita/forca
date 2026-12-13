@@ -24837,6 +24837,7 @@
           "deniedUnnamed": "Отклонено: <tool>{{tool}}</tool>"
         },
         "allowForSession": "Разрешить для этой сессии",
+        "alwaysAllow": "Всегда разрешать",
         "stop": "Остановить",
         "yes": "Да",
         "no": "Нет",
