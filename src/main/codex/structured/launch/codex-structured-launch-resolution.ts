@@ -48,6 +48,8 @@ import { codexArgsMcpServerNames, codexStructuredLaunchArgs } from './codex-stru
 import { codexReadOnlyThreadConfig } from '../prompts/codex-read-only-thread-config'
 import { codexOrcaHooksOffArgs } from './codex-structured-orca-hooks-off'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
+// Forca fork: Codex checks the agent rules' denies itself (fleet/plans/agent-rules-sandbox.md).
+import { writeCodexAgentRulesFile } from '../../../fleet/agent-rules/codex-agent-rules-file'
 import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
   NATIVE_CHAT_SCRATCH_DIR_ENV,
@@ -187,6 +189,7 @@ export function codexStructuredLaunchPart(
       : recordHome
     const codexHome = accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
     const launchAccount = verifyCodexLaunchAccountBinding(preparedAccount, codexHome)
+    writeCodexAgentRulesFile(codexHome)
     const placed = codexPooledRunOf(record.sessionId)
     const kept =
       placed !== null &&
