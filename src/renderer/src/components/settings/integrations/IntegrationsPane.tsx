@@ -19,6 +19,8 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { INTEGRATION_SETTING_TARGET_IDS } from './integrations-search'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
+// Forca fork: Asana, Local and Custom trackers.
+import { FleetTrackersSettings } from '../../../fleet/trackers/settings/FleetTrackersSettings'
 
 function ProviderRow({
   id,
@@ -98,6 +100,8 @@ export function IntegrationsPane({
             <JiraIntegrationCard hostScope={hostScope} />
           </ProviderRow>
         </SettingsGroup>
+
+        <FleetTrackersSettings hostScope={hostScope} />
       </div>
     </IntegrationCardPresentationProvider>
   )
