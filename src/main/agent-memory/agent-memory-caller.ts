@@ -13,15 +13,25 @@ export type AgentMemoryCallerContext = {
 }
 
 const TERMINAL: AgentMemoryCallerContext = {
-  caller: { source: 'a terminal agent', personTyped: false },
+  caller: { source: 'a terminal agent', sessionId: null, personTyped: false },
   where: null
 }
 
-/** The calling chat, when `sessionId` names one this host runs; a paired device's claim counts for nothing. */
+const PERSON: AgentMemoryCallerContext = {
+  caller: { source: null, sessionId: null, personTyped: true },
+  where: null
+}
+
+/** The calling chat, when `sessionId` names one this host runs; a paired device's claim counts for
+ *  nothing. `person`: the call came from the person's own window or phone, not an agent's CLI. */
 export async function agentMemoryCaller(
   sessionId: string | undefined,
-  pairedDeviceId: string | undefined
+  pairedDeviceId: string | undefined,
+  person = false
 ): Promise<AgentMemoryCallerContext> {
+  if (person && !sessionId) {
+    return PERSON
+  }
   const host = getStructuredAgentSessionHost()
   const record =
     sessionId && pairedDeviceId === undefined ? host?.deps.store.getConversation(sessionId) : null
@@ -33,7 +43,7 @@ export async function agentMemoryCaller(
   const source = `${defaultAgentChatLabel(record.provider)}${title}`
   const personTyped = await openedByPerson(host, record.sessionId)
   return {
-    caller: { source, personTyped },
+    caller: { source, sessionId: record.sessionId, personTyped },
     where: { workspaceId: record.location.workspaceId, path: record.launchDirectory ?? null }
   }
 }

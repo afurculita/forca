@@ -3,6 +3,7 @@ import {
   composeAgentMemoryFact,
   matchAgentMemoryFacts,
   refuseAgentMemoryFact,
+  searchAgentMemoryText,
   speaksForPerson
 } from './agent-memory-facts'
 import {
@@ -125,5 +126,20 @@ describe('claudeAutoMemoryFact', () => {
       fact: 'Fact: Uses pnpm workspaces'
     })
     expect(claudeProjectFolderName('/Users/a/Developer/my.repo')).toBe('-Users-a-Developer-my-repo')
+  })
+})
+
+describe('searchAgentMemoryText', () => {
+  it('matches word starts, and short words only when nothing longer was asked', () => {
+    const text = [
+      '# Memory',
+      '<!-- One line per fact. Change it with `orca memory`. -->',
+      '- 2026-12-13 Lesson: memtest note check, undo me',
+      '- 2026-12-13 Fact: the memory file is shared'
+    ].join('\n')
+    expect(searchAgentMemoryText(text, 'undo me').map(({ line }) => line)).toEqual([
+      '- 2026-12-13 Lesson: memtest note check, undo me'
+    ])
+    expect(searchAgentMemoryText(text, 'emory')).toEqual([])
   })
 })

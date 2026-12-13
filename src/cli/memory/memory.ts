@@ -147,16 +147,9 @@ export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
               return `${entry.number}. [${entry.scopeKey}] ${entry.text}${from}`
             }),
             '',
-            'Keep with: orca memory keep <n>[,<n>...]|all   Drop with: orca memory drop <n>|all'
+            'The person keeps them in Orca: Settings → Memory → Inbox. Drop with: orca memory drop <n>|all'
           ].join('\n')
     )
-  },
-  'memory keep': async (ctx) => {
-    const result = await ctx.client.call<Resolved>('memory.inboxResolve', {
-      action: 'keep',
-      ...inboxNumbers(ctx)
-    })
-    printResult(result, ctx.json, resolvedText)
   },
   'memory drop': async (ctx) => {
     const result = await ctx.client.call<Resolved>('memory.inboxResolve', {

@@ -168,11 +168,13 @@ import { AgentLaunchSettingsMutation } from './agent-launch/agent-launch-setting
 import {
   MemoryAdd,
   MemoryForget,
+  MemoryHistory,
   MemoryImport,
   MemoryInboxResolve,
   MemoryReplace,
   MemorySearch,
-  MemoryShow
+  MemoryShow,
+  MemoryUndo
 } from './agent-memory-params'
 import {
   AiVaultDeleteSessionParams,
@@ -2397,13 +2399,16 @@ export const RPC_PARAMS_BY_METHOD = {
   'mcpServers.update': McpServerUpdate,
   'memory.add': MemoryAdd,
   'memory.forget': MemoryForget,
+  'memory.history': MemoryHistory,
   'memory.import': MemoryImport,
   'memory.inbox': null,
   'memory.inboxResolve': MemoryInboxResolve,
+  'memory.overview': null,
   'memory.replace': MemoryReplace,
   'memory.search': MemorySearch,
   'memory.show': MemoryShow,
   'mobileAnnouncements.seen': MobileAnnouncementsSeenParams,
+  'memory.undo': MemoryUndo,
   'mobileRelay.hosts.list': null,
   'mobileRelay.hosts.unwatchRows': null,
   'mobileRelay.hosts.worktrees': MobileRelayHostWorktreesParamsSchema,

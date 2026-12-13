@@ -7,8 +7,8 @@ import { projectScope, youScope } from './agent-memory-scopes'
 import { createAgentMemoryService } from './agent-memory-service'
 
 let root: string
-const typed = { source: 'Codex chat "fix login"', personTyped: true }
-const untyped = { source: 'a terminal agent', personTyped: false }
+const typed = { source: 'Codex chat "fix login"', sessionId: 'chat-1', personTyped: true }
+const untyped = { source: 'a terminal agent', sessionId: null, personTyped: false }
 
 function service() {
   return createAgentMemoryService({
@@ -102,5 +102,34 @@ describe('agent memory service', () => {
     expect(lines).not.toContain('Prefers: npm for installs')
     const history = await readFile(join(root, 'history.jsonl'), 'utf8')
     expect(history.trim().split('\n')).toHaveLength(3)
+  })
+
+  it('undoes a change, putting the old line back with its date and source', async () => {
+    const memory = service()
+    const scope = youScope(root)
+    await memory.add({ scope, text: 'Prefers: npm for installs', kind: null, caller: typed })
+    await memory.replace({
+      scopes: [scope],
+      words: 'npm for installs',
+      text: 'pnpm for installs',
+      kind: 'preference',
+      caller: untyped
+    })
+    // The replace waited in the inbox: changing what the person said needs their yes.
+    expect((await memory.show([scope]))[0].lines.join('\n')).toContain('Prefers: npm for installs')
+    const forgotten = await memory.forget({
+      scopes: [scope],
+      words: 'npm for installs',
+      caller: typed
+    })
+    expect(forgotten).toMatchObject({ status: 'done', historyId: expect.any(String) })
+
+    const [newest] = await memory.history()
+    expect(newest).toMatchObject({ scope: 'you', author: 'Codex chat "fix login"' })
+    expect(await memory.undo(newest.id)).toMatchObject({ status: 'done' })
+    const back = (await memory.show([scope]))[0].lines.join('\n')
+    expect(back).toContain('- 2026-12-13 Prefers: npm for installs · from: Codex chat "fix login"')
+    expect(await memory.undo(newest.id)).toEqual({ status: 'nothing' })
+    expect((await memory.history())[0].by).toEqual({ kind: 'undo', of: newest.id })
   })
 })
