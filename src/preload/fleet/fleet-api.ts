@@ -5,10 +5,15 @@ import {
   type FleetLinkWindowState
 } from '../../shared/fleet/link-window-types'
 import { FORCA_ICON_CHANNELS } from '../../shared/fleet/forca-icon'
+import { CHAT_NAMING_CHANNELS } from '../../shared/fleet/chat-naming/chat-naming-style'
 
 const channels = FLEET_LINK_CHANNELS
 
 export const fleetApi: FleetApi = {
+  chatNaming: {
+    get: () => ipcRenderer.invoke(CHAT_NAMING_CHANNELS.get),
+    set: (config) => ipcRenderer.invoke(CHAT_NAMING_CHANNELS.set, config)
+  },
   icon: {
     getDesign: () => ipcRenderer.invoke(FORCA_ICON_CHANNELS.getDesign),
     apply: (design, png) => ipcRenderer.invoke(FORCA_ICON_CHANNELS.apply, design, png)
