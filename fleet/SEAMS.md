@@ -460,6 +460,17 @@ from the stack. New files they add (`claude-mcp-elicitation.ts`, `claude-saved-p
 | `src/main/runtime/rpc/methods/rpc-method-registry.ts`, `lazy-rpc-method-groups.ts`, `src/main/runtime/rpc/callers/teammate-method-classes.json`                                                                                                                                 | Rules editor: `CLAUDE_PERMISSION_RULES_METHODS` registered, a lazy group for `claudePermissionRules.`, both methods listed as refused for teammates                                                               | Re-add the spread, the group and the two entries                                                                |
 | `src/shared/rpc-contract/rpc-params-catalog.generated.ts`                                                                                                                                                                                                                       | Rules editor: the two methods' params                                                                                                                                                                             | Take upstream's file and regenerate (`pnpm -s verify:rpc-params-catalog` says how)                              |
 
+## Claude account settings: permission rules merge
+
+Each Claude account's `settings.json` takes the user's `~/.claude/settings.json` per top-level key
+before a launch. For `permissions`, the fork merges the rule lists instead of replacing them, so
+rules Claude saved in the account copy survive. The logic is in
+`src/main/claude-accounts/profiles/setup/fleet/`.
+
+| Upstream file                                                        | Our change                                                                                                                                                                                                                                                       | If it conflicts                                                                                                                                                                                                 |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main/claude-accounts/profiles/setup/claude-profile-settings.ts` | `mergeSettingsKeepingProfileRules(mergeSettings, …)` (from `./fleet/claude-profile-permission-rules`) in place of the plain `mergeSettings(…)` call; the sync record is `withSyncedRules(digests, defaults)` instead of `digests` (in the compare and the write) | Wrap upstream's merge call again and pass the record through `withSyncedRules`, with the import. If upstream changes the record format or `mergeSettings`' arguments, fix `claude-profile-permission-rules.ts`. |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends

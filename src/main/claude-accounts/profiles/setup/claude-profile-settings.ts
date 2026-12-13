@@ -8,6 +8,10 @@ import {
   type ClaudeProfileSurfaceOutcome
 } from '../claude-profile-report'
 import { CLAUDE_AUTH_ENV_VARS, isAuthLikeCustomHeaders } from '../../runtime-auth/environment'
+import {
+  mergeSettingsKeepingProfileRules,
+  withSyncedRules
+} from './fleet/claude-profile-permission-rules'
 
 // Auth settings stay per account so one login never answers for another.
 const PRIVATE_SETTINGS_KEYS = new Set([
@@ -188,7 +192,15 @@ export function syncClaudeProfileSettings(
       outcome = 'synced'
       continue
     }
-    const settings = mergeSettings(defaults, digests, current, lastSync, legacyEnvDigest)
+    // Forca fork: merges `permissions` rule lists instead of replacing them.
+    const settings = mergeSettingsKeepingProfileRules(
+      (shared, sharedDigests, profile, last) =>
+        mergeSettings(shared, sharedDigests, profile, last, legacyEnvDigest),
+      defaults,
+      digests,
+      current,
+      lastSync
+    )
     const unchanged =
       current.kind === 'present'
         ? JSON.stringify(settings) === read
@@ -201,10 +213,11 @@ export function syncClaudeProfileSettings(
   if (!outcome) {
     throw new ClaudeProfileSurfaceError('locked', 'Profile Claude settings kept changing')
   }
+  const synced = withSyncedRules(digests, defaults) // Forca fork: also keeps the synced rules.
   if (
-    JSON.stringify(digests) !== JSON.stringify(lastSync.kind === 'present' ? lastSync.value : null)
+    JSON.stringify(synced) !== JSON.stringify(lastSync.kind === 'present' ? lastSync.value : null)
   ) {
-    writeFileAtomically(record, `${JSON.stringify(digests)}\n`, { mode: 0o600 })
+    writeFileAtomically(record, `${JSON.stringify(synced)}\n`, { mode: 0o600 })
   }
   return outcome
 }
