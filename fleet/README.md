@@ -54,6 +54,14 @@ Actions runs upstream's own `orca-server-artifact.yml` on it.
 An Orca automation runs `fleet/sync.sh` every morning. On a conflict, the agent resolves
 it: keep upstream's change and re-apply our hook on top, then
 `git rebase --continue` and run `fleet/sync.sh` again. Then it runs `fleet/build.sh`.
+
+After a sync that brought upstream changes, run the fork's own check before building. It runs
+the link window flow hidden and fails when an upstream change broke one of our seams:
+
+```sh
+ORCA_BACKGROUND_LAUNCH=1 pnpm exec playwright test tests/e2e/fleet --config tests/playwright.config.ts --project electron-headless --workers=1
+```
+
 Installing stays a manual step.
 
 Logs: `~/Library/Logs/orca-fleet/`.
