@@ -1,7 +1,7 @@
 // Runs real sandbox-exec with the profile Forca builds. Opt-in: FORCA_SANDBOX_E2E=1 on macOS.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir, tmpdir } from 'node:os'
+import { homedir, tmpdir, userInfo } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { agentSandboxPolicy } from './agent-sandbox-policy'
@@ -86,5 +86,45 @@ describe.skipIf(!enabled)('agent sandbox under real sandbox-exec', () => {
     expect(run(worktree, 'node -e "console.log(6*7)"')).toEqual({ code: 0, out: '42\n' })
     expect(run(worktree, 'pnpm --version').code).toBe(0)
     expect(run(worktree, 'script -q /dev/null true').code).toBe(0)
+  })
+
+  it('nests inside login(1) for a terminal, and the shell stays a login shell', () => {
+    const policy = agentSandboxPolicy({
+      home: homedir(),
+      tmpDir: tmpdir(),
+      userDataPath: null,
+      env: process.env,
+      sessionId: null
+    })
+    // The same shape as Forca's TCC login wrapper, with the sandbox around the command login runs.
+    const trampoline = 'export SHELL="$1"; shift; exec -l -- "$@"'
+    const inner = seatbeltLaunch(buildSeatbeltProfile(policy), '/bin/bash', [
+      '--noprofile',
+      '--norc',
+      '-p',
+      '-c',
+      trampoline,
+      'orca-tcc-login',
+      '/bin/zsh',
+      '/bin/zsh',
+      '-c',
+      '[[ -o login ]] && echo login; echo "$FORCA_SANDBOXED"; echo x > "$HOME/forca-sandbox-probe"'
+    ])
+    const result = spawnSync(
+      '/usr/bin/script',
+      [
+        '-q',
+        '/dev/null',
+        '/usr/bin/login',
+        '-flpq',
+        userInfo().username,
+        inner.file,
+        ...inner.args
+      ],
+      { cwd: worktree, encoding: 'utf8', timeout: 60_000 }
+    )
+    const out = `${result.stdout}${result.stderr}`
+    expect(out).toMatch(/login\r?\n1\r?\n/)
+    expect(out).toMatch(/operation not permitted/i)
   })
 })

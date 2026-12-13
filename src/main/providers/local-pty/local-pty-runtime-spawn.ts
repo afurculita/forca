@@ -16,6 +16,8 @@ import {
   wrapShellSpawnForMacosTccAttributionAsync
 } from '../shell-launch/macos/tcc-login-shell'
 import { windowsAttemptEnv } from '../shell-launch/windows/shell-fallback-chain'
+// Forca fork: terminal agents run inside the macOS sandbox when it is on (fleet/plans/agent-rules-sandbox.md).
+import { sandboxTerminalLaunch } from '../../fleet/agent-sandbox/agent-sandbox-launch'
 import { formatLocalPtyEnvironmentDiag } from '../working-directory/validation'
 import {
   spawnShellWithFallback,
@@ -87,9 +89,10 @@ async function spawnWithRustHost(
   if (!primaryError) {
     try {
       const wrapped = await wrapShellSpawnForMacosTccAttributionAsync(shellPath, shellArgs, env)
+      const sandboxed = sandboxTerminalLaunch(wrapped, params.launchAgent, env)
       const proc = await launchOne(
-        wrapped.file,
-        wrapped.args,
+        sandboxed.file,
+        sandboxed.args,
         cwd,
         windowsAttemptEnv(env, params.windowsFallbackAttempts?.[0])
       )
@@ -152,7 +155,8 @@ async function spawnWithRustHost(
           fallbackReady?.args ?? ['-l'],
           env
         )
-        const proc = await launchOne(wrapped.file, wrapped.args, cwd)
+        const sandboxed = sandboxTerminalLaunch(wrapped, params.launchAgent, env)
+        const proc = await launchOne(sandboxed.file, sandboxed.args, cwd)
         return {
           process: proc,
           shellPath: fallback,
