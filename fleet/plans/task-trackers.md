@@ -138,6 +138,6 @@ The exact list is written into `fleet/SEAMS.md` in the phase 2 commit.
 | ----- | ------- |
 | 1     | done    |
 | 2     | done    |
-| 3     | planned |
+| 3     | done    |
 | 4     | planned |
 | 5     | planned |

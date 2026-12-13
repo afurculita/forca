@@ -3,14 +3,19 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import {
   isTrackerAdapterId,
   type FleetTaskSummary,
-  type TaskStatusCategory,
   type TrackerAdapterId,
   type TrackerSource,
   type TrackerStatus
 } from '../../../../../shared/fleet/trackers/tracker-types'
 import { errorText, fleetTrackersClient } from '../fleet-trackers-client'
-
-export type CategoryFilter = 'open' | 'all' | 'done'
+import {
+  DEFAULT_FILTERS,
+  queryFor,
+  readSavedFilters,
+  writeSavedFilters,
+  type SavedFilter,
+  type TaskFilters
+} from './fleet-task-filters'
 
 const SELECTION_KEY = 'forca.fleetTasks.selection'
 const PAGE_SIZE = 50
@@ -31,18 +36,14 @@ function readSelection(): Selection {
   return { adapter: null, sourceId: null }
 }
 
-function categoriesFor(filter: CategoryFilter): TaskStatusCategory[] | undefined {
-  return filter === 'open' ? ['todo', 'doing'] : filter === 'done' ? ['done'] : undefined
-}
-
 /** Tracker, source, filters and the task list for the fleet Tasks page. */
 export function useFleetTaskBrowser(target: RuntimeClientTarget) {
   const client = useMemo(() => fleetTrackersClient(target), [target])
   const [trackers, setTrackers] = useState<TrackerStatus[]>([])
   const [sources, setSources] = useState<TrackerSource[]>([])
   const [selection, setSelection] = useState<Selection>(readSelection)
-  const [text, setText] = useState('')
-  const [filter, setFilter] = useState<CategoryFilter>('open')
+  const [filters, setFiltersState] = useState<TaskFilters>(DEFAULT_FILTERS)
+  const [savedFilters, setSavedFilters] = useState<SavedFilter[]>(readSavedFilters)
   const [tasks, setTasks] = useState<FleetTaskSummary[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -113,9 +114,7 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
       setError(null)
       try {
         const page = await client.search(adapter, {
-          sourceId,
-          text: text.trim() || undefined,
-          categories: categoriesFor(filter),
+          ...queryFor(sourceId, filters),
           cursor: after,
           limit: PAGE_SIZE
         })
@@ -136,26 +135,57 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
         setLoading(false)
       }
     },
-    [client, filter, selection, text]
+    [client, filters, selection]
   )
 
   // Typing waits a moment so each key press does not start a search.
   useEffect(() => {
-    const timer = setTimeout(() => void load(false, null), text ? 250 : 0)
+    const timer = setTimeout(() => void load(false, null), filters.text ? 250 : 0)
     return () => clearTimeout(timer)
-  }, [load, reloadKey, text])
+  }, [load, reloadKey, filters.text])
 
   return {
     client,
     trackers,
     sources,
     selection,
-    selectTracker: (adapter: TrackerAdapterId) => setSelection({ adapter, sourceId: null }),
-    selectSource: (sourceId: string) => setSelection((current) => ({ ...current, sourceId })),
-    text,
-    setText,
-    filter,
-    setFilter,
+    selectTracker: (adapter: TrackerAdapterId) => {
+      setSelection({ adapter, sourceId: null })
+      setFiltersState(DEFAULT_FILTERS)
+    },
+    selectSource: (sourceId: string) => {
+      setSelection((current) => ({ ...current, sourceId }))
+      setFiltersState((current) => ({ ...DEFAULT_FILTERS, text: current.text }))
+    },
+    filters,
+    setFilters: (patch: Partial<TaskFilters>) =>
+      setFiltersState((current) => ({ ...current, ...patch })),
+    savedFilters: savedFilters.filter(
+      (saved) => saved.adapter === selection.adapter && saved.sourceId === selection.sourceId
+    ),
+    saveFilter: (name: string) => {
+      if (!selection.adapter || !selection.sourceId) {
+        return
+      }
+      const next = [
+        ...savedFilters,
+        {
+          id: `${Date.now().toString(36)}`,
+          name,
+          adapter: selection.adapter,
+          sourceId: selection.sourceId,
+          filters
+        }
+      ]
+      writeSavedFilters(next)
+      setSavedFilters(next)
+    },
+    deleteFilter: (id: string) => {
+      const next = savedFilters.filter((saved) => saved.id !== id)
+      writeSavedFilters(next)
+      setSavedFilters(next)
+    },
+    applyFilter: (saved: SavedFilter) => setFiltersState(saved.filters),
     tasks,
     loading,
     error,

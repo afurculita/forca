@@ -1,24 +1,20 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ExternalLink, Play } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Pencil, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { CommentMarkdownAsync } from '@/components/comment-markdown/comment-markdown-lazy'
 import type {
   FleetTask,
   FleetTaskRef,
-  TaskComment,
-  TaskStatus,
+  TaskPatch,
   TrackerCapability
 } from '../../../../../shared/fleet/trackers/tracker-types'
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
+import { FleetTaskComments } from './FleetTaskComments'
+import { FleetTaskFieldsRow } from './FleetTaskFieldsRow'
+import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
 
 export function FleetTaskDetail({
   client,
@@ -36,12 +32,13 @@ export function FleetTaskDetail({
   onChanged: () => void
 }): React.JSX.Element {
   const [task, setTask] = useState<FleetTask | null>(null)
-  const [statuses, setStatuses] = useState<TaskStatus[]>([])
-  const [comments, setComments] = useState<TaskComment[]>([])
-  const [draft, setDraft] = useState('')
+  const [editingTitle, setEditingTitle] = useState<string | null>(null)
+  const [editingBody, setEditingBody] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const fields = useFleetTaskFields(client, taskRef.adapter, taskRef.sourceId, capabilities)
   const can = (capability: TrackerCapability) => capabilities.includes(capability)
+  const editable = can('update')
 
   useEffect(() => {
     let live = true
@@ -51,52 +48,48 @@ export function FleetTaskDetail({
       .get(taskRef)
       .then((loaded) => live && setTask(loaded))
       .catch((caught) => live && setError(errorText(caught)))
-    if (capabilities.includes('fields')) {
-      client
-        .fields(taskRef.adapter, taskRef.sourceId)
-        .then((fields) => live && setStatuses(fields.statuses))
-        .catch(() => undefined)
-    }
-    if (capabilities.includes('comments')) {
-      client
-        .comments(taskRef)
-        .then((list) => live && setComments(list))
-        .catch(() => undefined)
-    }
     return () => {
       live = false
     }
-  }, [capabilities, client, taskRef])
+  }, [client, taskRef])
 
-  const run = async (action: () => Promise<void>): Promise<void> => {
+  const save = async (patch: TaskPatch): Promise<boolean> => {
     setBusy(true)
     setError(null)
+    let ok = false
     try {
-      await action()
+      setTask(await client.update(taskRef, patch))
+      if (patch.labels || patch.assigneeId !== undefined) {
+        forgetFleetTaskFields()
+      }
+      onChanged()
+      ok = true
     } catch (caught) {
       setError(errorText(caught))
     }
     // No finally: the React compiler cannot compile try/finally.
     setBusy(false)
+    return ok
   }
 
-  const changeStatus = (statusId: string) =>
-    run(async () => {
-      setTask(await client.update(taskRef, { statusId }))
-      onChanged()
-    })
+  const saveTitle = async (): Promise<void> => {
+    const title = editingTitle?.trim()
+    if (title && title !== task?.title && !(await save({ title }))) {
+      return
+    }
+    setEditingTitle(null)
+  }
 
-  const addComment = () =>
-    run(async () => {
-      const added = await client.addComment(taskRef, draft)
-      setComments((previous) => [...previous, added])
-      setDraft('')
-    })
+  const saveBody = async (): Promise<void> => {
+    if (editingBody !== null && (await save({ descriptionMarkdown: editingBody }))) {
+      setEditingBody(null)
+    }
+  }
 
   return (
     <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col gap-3 overflow-auto">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={onBack}>
+        <Button variant="ghost" size="sm" aria-label="Back to tasks" onClick={onBack}>
           <ArrowLeft />
           Tasks
         </Button>
@@ -125,69 +118,93 @@ export function FleetTaskDetail({
         )
       ) : (
         <>
-          <h2 className="text-lg font-semibold text-foreground">{task.title}</h2>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-            {can('update') && statuses.length > 0 ? (
-              <Select
-                value={task.status?.id ?? ''}
+          {editingTitle !== null ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                void saveTitle()
+              }}
+            >
+              <Input
+                autoFocus
+                variant="heading"
+                value={editingTitle}
+                aria-label="Title"
                 disabled={busy}
-                onValueChange={(value) => void changeStatus(value)}
-              >
-                <SelectTrigger size="sm" className="w-44" aria-label="Status">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  {statuses.map((status) => (
-                    <SelectItem key={status.id} value={status.id}>
-                      {status.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <span>{task.status?.label ?? 'No status'}</span>
-            )}
-            <span>Assignee: {task.assignee?.name ?? 'nobody'}</span>
-            {task.due ? <span>Due {task.due}</span> : null}
-            {task.priority ? <span>Priority: {task.priority}</span> : null}
-            {task.labels.length > 0 ? <span>Labels: {task.labels.join(', ')}</span> : null}
-          </div>
-          <div className="rounded-md border border-border/50 bg-muted/50 p-4 text-sm">
-            {task.descriptionMarkdown.trim() ? (
-              <CommentMarkdownAsync content={task.descriptionMarkdown} />
-            ) : (
-              <p className="text-muted-foreground">No description.</p>
-            )}
-          </div>
-          {can('comments') ? (
-            <section className="space-y-2">
-              <h3 className="text-sm font-medium text-foreground">Comments</h3>
-              {comments.map((comment) => (
-                <div key={comment.id} className="rounded-md border border-border/50 p-3 text-sm">
-                  <p className="mb-1 text-xs text-muted-foreground">
-                    {comment.author} · {comment.createdAt.slice(0, 16).replace('T', ' ')}
-                  </p>
-                  <CommentMarkdownAsync content={comment.bodyMarkdown} />
-                </div>
-              ))}
-              {can('addComment') ? (
-                <div className="space-y-2">
-                  <Textarea
-                    value={draft}
-                    rows={3}
-                    placeholder="Add a comment"
-                    onChange={(event) => setDraft(event.target.value)}
-                  />
+                onChange={(event) => setEditingTitle(event.target.value)}
+                onBlur={() => void saveTitle()}
+                onKeyDown={(event) => event.key === 'Escape' && setEditingTitle(null)}
+              />
+            </form>
+          ) : (
+            <div className="group flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-foreground">{task.title}</h2>
+              {editable ? (
+                <span className="can-hover:opacity-0 can-hover:group-hover:opacity-100">
                   <Button
-                    size="sm"
-                    disabled={busy || !draft.trim()}
-                    onClick={() => void addComment()}
+                    variant="ghost"
+                    size="xs"
+                    aria-label="Edit title"
+                    onClick={() => setEditingTitle(task.title)}
                   >
-                    Comment
+                    <Pencil />
                   </Button>
-                </div>
+                </span>
               ) : null}
-            </section>
+            </div>
+          )}
+
+          <FleetTaskFieldsRow
+            task={task}
+            fields={fields}
+            editable={editable}
+            allowNewPeople={taskRef.adapter === 'local'}
+            busy={busy}
+            onSave={(patch) => void save(patch)}
+          />
+
+          {editingBody !== null ? (
+            <div className="space-y-2">
+              <Textarea
+                autoFocus
+                value={editingBody}
+                rows={12}
+                aria-label="Description"
+                onChange={(event) => setEditingBody(event.target.value)}
+              />
+              <div className="flex gap-2">
+                <Button size="sm" disabled={busy} onClick={() => void saveBody()}>
+                  Save
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setEditingBody(null)}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="group relative rounded-md border border-border/50 bg-muted/50 p-4 text-sm">
+              {editable ? (
+                <span className="absolute right-2 top-2 can-hover:opacity-0 can-hover:group-hover:opacity-100">
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    aria-label="Edit description"
+                    onClick={() => setEditingBody(task.descriptionMarkdown)}
+                  >
+                    <Pencil />
+                    Edit
+                  </Button>
+                </span>
+              ) : null}
+              {task.descriptionMarkdown.trim() ? (
+                <CommentMarkdownAsync content={task.descriptionMarkdown} />
+              ) : (
+                <p className="text-muted-foreground">No description.</p>
+              )}
+            </div>
+          )}
+          {can('comments') ? (
+            <FleetTaskComments client={client} taskRef={taskRef} canAdd={can('addComment')} />
           ) : null}
         </>
       )}
