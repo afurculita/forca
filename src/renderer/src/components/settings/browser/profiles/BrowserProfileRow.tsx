@@ -1,25 +1,29 @@
 import { useState } from 'react'
-import { Import, Loader2, RefreshCw, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
+import { Import, Loader2, RefreshCw } from 'lucide-react'
 import type {
   BrowserCookieImportSummary,
   BrowserSessionProfile
 } from '../../../../../../shared/browser/workspaces/browser-workspace-types'
 import { Button } from '../../../ui/button'
 import type { BrowserSshPageCookieImportRoute } from '@/store/slices/browser/browser-slice-contract'
-import { useAppStore } from '../../../../store/index'
 import '../../../../../../shared/orca-profiles/constants'
 import { BROWSER_FAMILY_LABELS } from '../../../../../../shared/browser/browser-family-labels'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatCookieRefreshSourceLabel } from '@/lib/browser/cookies/browser-cookie-refresh'
-import { translateBrowserSessionProfileLabel } from '@/lib/browser/profiles/browser-session-profile-label'
 import { useBrowserCookieRefresh } from '../../../browser-pane/assemble-chrome/profile-routing/use-browser-cookie-refresh'
 import { BrowserDataImportDialog } from '../../../browser-pane/import/BrowserDataImportDialog'
 import type {
   BrowserImportDestinationRoute,
   DetectedImportBrowser
 } from '../../../browser-pane/import/browser-data-import-model'
+// Forca fork: profile dot, name, Edit and Delete.
+import {
+  ProfileRowActions,
+  ProfileRowDot,
+  ProfileRowName,
+  ProfileRowPanel
+} from '@/fleet/browser/profiles/ProfileRowExtras'
 
 export type BrowserProfileRowProps = {
   profile: BrowserSessionProfile
@@ -115,10 +119,13 @@ export function BrowserProfileRow({
             : 'border-border/70 hover:border-border hover:bg-accent/8'
         }`}
       >
+        {/* Forca fork: profile dot. */}
+        <ProfileRowDot profile={profile} />
         <div className="min-w-0 grow basis-44">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-medium wrap-anywhere">
-              {translateBrowserSessionProfileLabel(profile.label, profile.id, t)}
+              {/* Forca fork: shows the Forca name. */}
+              <ProfileRowName profile={profile} />
             </span>
             {isActive ? (
               <span className="shrink-0 rounded border border-border/50 px-1.5 text-3xs font-medium leading-4 text-foreground/80">
@@ -162,42 +169,16 @@ export function BrowserProfileRow({
             )}
             {t('browser.import.actionShort', 'Import')}
           </Button>
-          {/* An SSH host shows this computer's profiles; removing one there would delete it everywhere. */}
-          {profile.scope === 'default' || sshRoute ? null : (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7 text-muted-foreground hover:text-destructive"
-              aria-label={t(
-                'auto.components.settings.BrowserProfileRow.removeProfile',
-                'Remove profile'
-              )}
-              onClick={async () => {
-                const ok = await useAppStore.getState().deleteBrowserSessionProfile(profile.id)
-                if (ok) {
-                  toast.success(
-                    t(
-                      'auto.components.settings.BrowserProfileRow.8e636cae25',
-                      'Profile "{{value0}}" removed.',
-                      { value0: translateBrowserSessionProfileLabel(profile.label, profile.id, t) }
-                    )
-                  )
-                } else {
-                  toast.error(
-                    t(
-                      'auto.components.settings.BrowserProfileRow.removeFailed',
-                      'Could not remove profile "{{value0}}".',
-                      { value0: translateBrowserSessionProfileLabel(profile.label, profile.id, t) }
-                    )
-                  )
-                }
-              }}
-            >
-              <Trash2 className="size-3" />
-            </Button>
-          )}
+          {/* Forca fork: Edit and Delete replace the trash button. An SSH host shows this computer's profiles; deleting one there would delete it everywhere. */}
+          <ProfileRowActions
+            profile={profile}
+            canDelete={profile.scope !== 'default' && !sshRoute}
+            disabled={isImporting || isRefreshing || clearingCookies}
+          />
         </div>
       </div>
+      {/* Forca fork: the Edit or Delete panel. */}
+      <ProfileRowPanel profile={profile} />
       <BrowserDataImportDialog
         open={importOpen}
         onOpenChange={setImportOpen}
