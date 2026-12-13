@@ -1,4 +1,5 @@
 import React from 'react'
+import { Search } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import {
   buildAgentPickerLaunchOptions,
@@ -85,4 +86,9 @@ export function askAgentPresentation(option: TabAgentLaunchOption): {
     label: `Ask ${option.label}`,
     showDetail: true
   }
+}
+
+/** The search icon at the start of the "+" menu's search box. */
+export function OmniboxSearchIcon(): React.JSX.Element {
+  return <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 }

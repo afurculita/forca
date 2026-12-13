@@ -45,7 +45,7 @@ import { EMPTY_AGENT_OPTIONS, EMPTY_MENU_OPTIONS } from './tab-create-entry-empt
 import type { TabEntryActionClassification } from './tab-create-entry-classifier'
 import type { TabBarCreateEntryProps } from './tab-create-entry-props'
 import { useTranslate } from '@/i18n/use-translate'
-import { withAskAgentRows } from '@/fleet/new-tab/ask-agent-rows'
+import { OmniboxSearchIcon, withAskAgentRows } from '@/fleet/new-tab/ask-agent-rows'
 
 export default function TabBarCreateEntry(props: TabBarCreateEntryProps): React.JSX.Element {
   return <TabBarCreateEntrySession key={String(props.menuOpen)} {...props} />
@@ -357,7 +357,8 @@ function TabBarCreateEntrySession({
       }}
       onPointerDown={(event) => event.stopPropagation()}
     >
-      <div className="tab-entry-omnibox relative -mx-1 -mt-1 flex items-center px-3 text-sm text-foreground">
+      <div className="tab-entry-omnibox relative -mx-1 -mt-1 flex items-center gap-2 border-b border-black/10 px-3 text-sm text-foreground after:start-9! dark:border-white/10">
+        <OmniboxSearchIcon />
         <Input
           ref={inputRef}
           value={query}
