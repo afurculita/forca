@@ -24,6 +24,8 @@ import { LINEAR_AGENT_ACCESS_METHODS } from './integrations/linear/linear-agent-
 import { JIRA_METHODS } from './integrations/jira/jira'
 // Forca fork: Asana, Local and Custom task trackers.
 import { FLEET_TRACKER_METHODS } from './fleet/fleet-trackers'
+// Forca fork: one set of rules for every agent.
+import { FLEET_AGENT_RULES_METHODS } from './fleet/fleet-agent-rules'
 import { COMPUTER_METHODS } from './computer/computer'
 import { AUTOMATION_METHODS } from './automations/automations'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
@@ -170,6 +172,7 @@ const SERVICE_RPC_METHODS = [
   ...UPDATER_METHODS,
   ...PREFLIGHT_METHODS,
   ...CLAUDE_PERMISSION_RULES_METHODS,
+  ...FLEET_AGENT_RULES_METHODS,
   ...WORKSPACE_PORT_METHODS,
   ...NETWORK_PORT_FORWARD_METHODS,
   ...RECIPE_VM_WAKE_METHODS,
