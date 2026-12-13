@@ -32,6 +32,8 @@ import {
 } from '../host-scope/use-host-setting'
 import { CHAT_NAME_AGENT_SECTION_ID, getChatNamingSearchEntry } from './chat-naming-search'
 import { useRemoteHostChatNaming } from './use-remote-host-chat-naming'
+// Forca fork: title style presets, the later rename, and per-project choices.
+import { ForcaChatNamingStyle } from '@/fleet/chat-naming/ForcaChatNamingStyle'
 
 type ChatNamingSettingProps = {
   settings: GlobalSettings
@@ -247,6 +249,7 @@ export function ChatNamingSetting({
           onChange={() => void antigravityNaming.update(!antigravityEnabled)}
         />
       ) : null}
+      {enabled && !isRemoteHost ? <ForcaChatNamingStyle /> : null}
       {enabled || dirty ? (
         <SettingsGroupDisclosure forceOpen={dirty || isSaving}>
           <div className="space-y-3 pt-1 pb-2">

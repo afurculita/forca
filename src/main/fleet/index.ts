@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { registerChatNamingIpc } from './chat-naming/chat-naming-ipc'
 import { registerForcaIconIpc } from './icon/forca-icon-ipc'
 import { askOnceToBecomeDefaultBrowser } from './link/default-browser'
 import { registerLinkWindowIpc } from './link/link-ipc'
@@ -26,6 +27,7 @@ export function installFleet(): void {
   void app.whenReady().then(() => {
     registerLinkWindowIpc()
     registerForcaIconIpc()
+    registerChatNamingIpc()
     for (const url of pendingLinks.splice(0)) {
       openLinkWindow(url)
     }
