@@ -122,3 +122,18 @@ test('an MCP form in a Claude chat shows a question card and answers with form c
     content: { region: 'eu-west' }
   })
 })
+
+test('skipping an MCP form card tells the server "cancel" and Claude carries on', async ({
+  orcaPage
+}) => {
+  const chat = await openClaudeChat(orcaPage)
+  await send(orcaPage, chat, 'elicit-me')
+
+  const T = { timeout: 30_000 }
+  await expect(chat.getByText('Which region should the deploy use?').first()).toBeVisible(T)
+  await chat.getByRole('button', { name: /^Skip/ }).first().click()
+  // The turn is not interrupted: the stub's reply to the answer still arrives.
+  await expect(chat.getByText('Form answered.').first()).toBeVisible(T)
+  await expect(chat.getByText(/Interrupted/)).toHaveCount(0)
+  expect(stubAnswers().at(-1)?.response).toEqual({ action: 'cancel' })
+})
