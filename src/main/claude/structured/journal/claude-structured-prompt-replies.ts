@@ -7,9 +7,11 @@ import type { StructuredAgentSessionAdapterStop } from '../../../native-chat/age
 import { optionAnswerWithDescription } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-option-answer'
 import {
   claudePromptQuestions,
+  isClaudeElicitationReply,
   isClaudePromptRecord,
   readClaudePromptString,
-  type ClaudePendingPrompt
+  type ClaudePendingPrompt,
+  type ClaudePromptReply
 } from '../permissions/claude-prompt-registry'
 
 /** Keep `cancel` for older cards; it now means dismissal. */
@@ -21,8 +23,12 @@ export const claudePromptCancelRoute: NonNullable<
   StructuredAgentSessionAdapterStop['routePromptCancel']
 > = ({ prompt }) => (prompt.kind === 'question' ? { kind: 'stop' } : { kind: 'dismiss' })
 
-/** Dismissed plans and questions ask Claude to wait rather than revise or ask again. */
-export function claudePromptDismissal(prompt: ClaudePendingPrompt): PermissionResult {
+/** Dismissed plans and questions ask Claude to wait rather than revise or ask again; a dismissed
+ *  MCP form tells its server the person cancelled. */
+export function claudePromptDismissal(prompt: ClaudePendingPrompt): ClaudePromptReply {
+  if (prompt.elicitation) {
+    return prompt.elicitation.reply(null)
+  }
   return {
     behavior: 'deny',
     message:
@@ -33,6 +39,14 @@ export function claudePromptDismissal(prompt: ClaudePendingPrompt): PermissionRe
           : 'User denied this action.',
     toolUseID: prompt.toolUseId
   }
+}
+
+function toolDismissal(prompt: ClaudePendingPrompt): PermissionResult {
+  const reply = claudePromptDismissal(prompt)
+  if (isClaudeElicitationReply(reply)) {
+    throw new Error(`Claude prompt ${prompt.promptKey} is an MCP form, not a tool call`)
+  }
+  return reply
 }
 
 function isClaudeApprovalDecision(optionId: string): optionId is ClaudeApprovalDecision {
@@ -118,7 +132,7 @@ function approvalResponse(
     }
   }
   if (decision === 'cancel') {
-    return claudePromptDismissal(prompt)
+    return toolDismissal(prompt)
   }
   const plan = prompt.subject?.kind === 'plan'
   return {
@@ -183,7 +197,10 @@ function questionResponse(
 export function buildClaudePromptReply(
   prompt: ClaudePendingPrompt,
   response: AgentSessionPromptResponse
-): PermissionResult {
+): ClaudePromptReply {
+  if (prompt.elicitation) {
+    return prompt.elicitation.reply(response)
+  }
   if (prompt.kind === 'approval') {
     if (response.kind !== 'option') {
       throw new Error(`Claude prompt ${prompt.promptKey} takes a decision, not answers`)
