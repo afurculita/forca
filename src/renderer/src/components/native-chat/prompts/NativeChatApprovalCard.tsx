@@ -62,6 +62,8 @@ export type NativeChatApprovalCardProps = {
   wrapOptions?: boolean
   /** A reply line in the card's footer beside the choices; its words go with the decline. */
   declineWords?: NativeChatApprovalDeclineWords
+  /** Forca fork: "Always allow" as a Forca rule, under the choices. */
+  ruleAction?: React.ReactNode
 }
 
 /** PTY options are literal replies; structured options are journal ids. The first option is primary unless the options are neutral. */
@@ -81,7 +83,8 @@ export function NativeChatApprovalCard({
   parsedFromTerminal = false,
   titleContent,
   wrapOptions = false,
-  declineWords
+  declineWords,
+  ruleAction
 }: NativeChatApprovalCardProps): React.JSX.Element {
   const t = useTranslate()
   const cardRef = useRef<HTMLDivElement>(null)
@@ -406,6 +409,7 @@ export function NativeChatApprovalCard({
                     : null
                 }
               />
+              {ruleAction}
             </div>
           </div>
         </div>
