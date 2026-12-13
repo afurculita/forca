@@ -76,6 +76,7 @@ import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-tr
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatLiveStepScope } from './conversation/turns/NativeChatLiveClock'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
+import { ChatTabChips } from '@/fleet/chat-rooms/ChatTabChips'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
 
@@ -479,6 +480,7 @@ export function NativeChatMessageList({
                   </NativeChatSwitchingAccountsLine>
                 )}
                 <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
+                {subagentId === null ? <ChatTabChips /> : null /* Forca fork: chat's tabs */}
               </NativeChatTranscriptColumn>
             </div>
           </NativeChatTranscriptViewport>

@@ -28,7 +28,7 @@ describe('tab owner model', () => {
     const owners = workspaceOwners(state, 'wt')
     expect(owners.links).toEqual({})
     expect(chatClosedTabs(owners, 'session:s1')).toEqual([
-      { ...page('b1'), chat: 'session:s1', by: 'agent' }
+      { ...page('b1'), chat: 'session:s1', by: 'agent', openedAt: 1 }
     ])
   })
 

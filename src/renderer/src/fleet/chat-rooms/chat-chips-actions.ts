@@ -1,0 +1,147 @@
+import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
+import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
+import { sideGroupPlacement } from '@/lib/browser/documents/side-group-placement'
+import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
+import { detectLanguage } from '../../../../shared/editor-language/editor-language-detect'
+import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { ChatKey, ClosedOwnedTab } from './tab-owner-model'
+import { canReopen } from './chat-chips-model'
+import { useChatTabOwners } from './tab-owner-store'
+
+// An opened tab can reach the strip a moment later, for example from a remote host.
+const NEW_TAB_WAIT_MS = 10_000
+
+function findTab(state: AppState, worktreeId: string, tabId: string): Tab | undefined {
+  return (state.unifiedTabsByWorktree[worktreeId] ?? []).find((tab) => tab.id === tabId)
+}
+
+/** The pane beside the chat: an existing neighbour pane, or none yet. */
+function sidePane(state: AppState, chatTab: Tab): string | null {
+  return sideGroupPlacement(state, chatTab.worktreeId, chatTab.groupId)?.existingSibling ?? null
+}
+
+/** Moves a tab out of the chat's pane into the pane beside it, making a split when there is none. */
+function moveBesideChat(state: AppState, chatTab: Tab, tabId: string): void {
+  const side = sidePane(state, chatTab)
+  // A neighbour pane limited to other tab kinds refuses the move; a new split takes it instead.
+  if (side && state.moveUnifiedTabToGroup(tabId, side, { activate: true })) {
+    return
+  }
+  state.dropUnifiedTab(tabId, { groupId: chatTab.groupId, splitDirection: 'right' })
+}
+
+/**
+ * Shows an open tab beside the chat. A tab already in another pane is brought to the front
+ * there. A tab in the chat's own pane moves to the pane beside it, so the chat stays in view.
+ */
+export function showTabBesideChat(worktreeId: string, chatTabId: string, tabId: string): void {
+  const state = useAppStore.getState()
+  const tab = findTab(state, worktreeId, tabId)
+  const chatTab = findTab(state, worktreeId, chatTabId)
+  if (!tab) {
+    return
+  }
+  if (!chatTab || tab.groupId !== chatTab.groupId) {
+    state.activateTab(tabId, { worktreeId })
+    state.focusGroup(worktreeId, tab.groupId)
+    return
+  }
+  moveBesideChat(state, chatTab, tabId)
+}
+
+/** Closes an open tab the same way its strip's × does. */
+export function closeChipTab(worktreeId: string, tabId: string): void {
+  dispatchWorkspaceTabCommand({ type: 'close', target: { kind: 'tab', worktreeId, tabId } })
+}
+
+/** Waits for the first new tab of a kind in a workspace, then calls back with it. */
+function onNextNewTab(
+  worktreeId: string,
+  kind: Tab['contentType'],
+  before: ReadonlySet<string>,
+  found: (tab: Tab) => void
+): void {
+  const pick = (state: AppState): Tab | undefined =>
+    (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
+      (tab) => tab.contentType === kind && !before.has(tab.id)
+    )
+  const now = pick(useAppStore.getState())
+  if (now) {
+    found(now)
+    return
+  }
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const stop = useAppStore.subscribe((state) => {
+    const tab = pick(state)
+    if (tab) {
+      stop()
+      if (timer !== null) {
+        clearTimeout(timer)
+      }
+      found(tab)
+    }
+  })
+  timer = setTimeout(stop, NEW_TAB_WAIT_MS)
+}
+
+function relativeToWorkspace(state: AppState, worktreeId: string, filePath: string): string {
+  const root = findWorktreeById(state, worktreeId)?.path.replace(/[\\/]+$/, '')
+  if (root && (filePath.startsWith(`${root}/`) || filePath.startsWith(`${root}\\`))) {
+    return filePath.slice(root.length + 1)
+  }
+  return filePath
+}
+
+/**
+ * Opens a closed tab again beside the chat, from its record: a page from its URL, a file or a
+ * diff from its path. The new tab belongs to the same chat, in its old place in the list.
+ * Returns false when the record has nothing to open (a terminal's process is gone).
+ */
+export function reopenClosedChip(
+  worktreeId: string,
+  chatTabId: string,
+  chat: ChatKey,
+  record: ClosedOwnedTab
+): boolean {
+  const state = useAppStore.getState()
+  const chatTab = findTab(state, worktreeId, chatTabId)
+  if (!chatTab || !canReopen(record)) {
+    return false
+  }
+  const before = new Set((state.unifiedTabsByWorktree[worktreeId] ?? []).map((tab) => tab.id))
+  const owners = useChatTabOwners.getState()
+  onNextNewTab(worktreeId, record.kind, before, (tab) => {
+    owners.link(worktreeId, tab.id, chat, record.by, record.openedAt ?? record.closedAt)
+    owners.dropClosed(worktreeId, record.tabId)
+    const now = useAppStore.getState()
+    if (tab.groupId === chatTab.groupId) {
+      moveBesideChat(now, chatTab, tab.id)
+    }
+  })
+  const side = sidePane(state, chatTab)
+  if (record.kind === 'browser' && record.url) {
+    const placement = side
+      ? { targetGroupId: side }
+      : { split: { sourceGroupId: chatTab.groupId, splitDirection: 'right' as const } }
+    state.createBrowserTab(worktreeId, record.url, {
+      title: record.title,
+      activate: true,
+      ...placement
+    })
+    return true
+  }
+  const filePath = record.path ?? ''
+  const relativePath = relativeToWorkspace(state, worktreeId, filePath)
+  const language = detectLanguage(relativePath)
+  const targetGroupId = side ?? chatTab.groupId
+  if (record.kind === 'diff') {
+    state.openDiff(worktreeId, filePath, relativePath, language, false, { targetGroupId })
+  } else {
+    state.openFile(
+      { filePath, relativePath, worktreeId, language, mode: 'edit' },
+      { targetGroupId }
+    )
+  }
+  return true
+}
