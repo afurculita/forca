@@ -561,6 +561,7 @@ import {
   TerminalArtifactFileChunk,
   TerminalArtifactFileWrite
 } from './filesystem/files-terminal-artifact-params'
+import { AgentRulesChange, AgentRulesTarget } from './fleet/fleet-agent-rules-params'
 import {
   FleetTrackerAdapterParams,
   FleetTrackerAddCommentParams,
@@ -1418,6 +1419,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentHooks.getClaudeSideloadPolicy': null,
   'agentHooks.prepareCodexForWslPane': PrepareCodexForWslPaneParams,
   'agentHooks.status': null,
+  'agentRules.change': AgentRulesChange,
+  'agentRules.importClaude': AgentRulesTarget,
+  'agentRules.read': AgentRulesTarget,
   'agentSession.accountUsage': OptionsParams,
   'agentSession.acknowledgeAttention': AcknowledgeAttentionParams,
   'agentSession.agents': AgentsParams,
