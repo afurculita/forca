@@ -32,6 +32,8 @@ import {
   ownContextSnapshotRealPath,
   type ClaudeAttachmentReadStore
 } from './claude-attachment-read-access'
+// Forca fork: agent rules answer before the card (fleet/plans/agent-rules-sandbox.md).
+import { claudeAgentRulePermission } from '../../../fleet/agent-rules/claude-agent-rules'
 
 export type ClaudeLiveFullAccess = {
   /** The chat's latest pick (from its pick sequencer); Full access watches stdout from here on. */
@@ -171,6 +173,12 @@ function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDeps): {
     // Full access approves Claude's own asks too (ask rules, ask-answering hooks, built-in safety checks).
     if (fullAccess && toolName && !needsUserAnswer(toolName, options)) {
       return Promise.resolve({ behavior: 'allow', updatedInput: input, ...echoed })
+    }
+    const ruled = needsUserAnswer(toolName, options)
+      ? null
+      : claudeAgentRulePermission(deps.sessionId, toolName, input, echoed)
+    if (ruled) {
+      return Promise.resolve(ruled)
     }
     const promptPerson = (): Promise<PermissionResult | null> =>
       awaitClaudePromptAnswer<PermissionResult>(deps, options.signal, (settle) => {
