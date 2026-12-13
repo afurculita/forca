@@ -39,6 +39,8 @@ import {
 import { folderWorkspaceOwnerTarget } from './folder-workspace-routing'
 import { getFolderWorkspaceHostId } from '../../../../shared/folder-workspaces/folder-workspace-host-id'
 import { forgetNativeChatCliForkOriginsForWorktree } from '@/lib/agent-session/resume/cli-fork/native-chat-cli-fork-origins'
+// Forca fork: per-workspace browser profile picks.
+import { forgetForcaWorkspaceProfile } from '@/fleet/browser/profiles/workspace-pick'
 
 export function createFolderWorkspaceDeleteAction(
   set: Parameters<StateCreator<AppState>>[0],
@@ -100,6 +102,8 @@ export function createFolderWorkspaceDeleteAction(
         await Promise.resolve(get().shutdownWorktreeBrowsers(workspaceKey))
         // Why here too: a server-hosted folder's local pages use this desktop's profile, which the server can't reach.
         void get().deleteManagedBrowserSessionProfile({ kind: 'worktree', id: workspaceKey })
+        // Forca fork: drop the workspace's own browser profile pick.
+        forgetForcaWorkspaceProfile(workspaceKey)
         get().purgeWorktreeTerminalState([workspaceKey])
         forgetNativeChatCliForkOriginsForWorktree(workspaceKey)
         chatDrafts.deleteWorkspaceChatDrafts(chatDraftKeys)

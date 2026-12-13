@@ -12,6 +12,8 @@ import {
   isManagedBrowserProfileOf
 } from '../../../../../shared/browser/profiles/browser-profile-scope'
 
+import { resolveWorkspacePick } from './workspace-pick'
+
 export const DEFAULT_PROFILE_ID = 'default'
 export const LOCAL_PROFILES_HOST = LOCAL_EXECUTION_HOST_ID
 
@@ -52,8 +54,29 @@ export function projectDefaultProfileId(state: AppState, worktreeId: string): st
 }
 
 /** The profile this workspace's tabs follow unless a tab has its own. */
-export function inheritedProfileId(state: AppState, worktreeId: string): string | null {
-  return projectDefaultProfileId(state, worktreeId)
+/** The workspace's own pick, if it still names a profile; undefined when it follows its project. */
+export function workspacePickFor(
+  state: AppState,
+  worktreeId: string,
+  picks: Readonly<Record<string, string>>
+): string | undefined {
+  if (!worktreeUsesDesktopProfiles(state, worktreeId)) {
+    return undefined
+  }
+  const pick = resolveWorkspacePick(picks[worktreeId], localBrowserProfiles(state))
+  return pick === undefined ? undefined : (pick ?? DEFAULT_PROFILE_ID)
+}
+
+/**
+ * The profile this workspace's tabs follow unless a tab has its own: the workspace pick, else
+ * the project default. Pass the fork store's picks so callers re-render when they change.
+ */
+export function inheritedProfileId(
+  state: AppState,
+  worktreeId: string,
+  picks: Readonly<Record<string, string>>
+): string | null {
+  return workspacePickFor(state, worktreeId, picks) ?? projectDefaultProfileId(state, worktreeId)
 }
 
 export function tabProfileId(tab: { sessionProfileId?: string | null }): string {
