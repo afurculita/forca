@@ -80,6 +80,22 @@ export function ForcaIconDesigner({
       })),
     [mark, colors]
   )
+  const { material } = design
+  // Each palette preset shows the current mark and style in its colors, with its name.
+  const palettePreviews = useMemo(
+    () =>
+      FORCA_ICON_PALETTES.map((option) => ({
+        id: option.id,
+        label: option.label,
+        colors: option.colors,
+        url: forcaIconDataUrl(
+          { mark, material, palette: option.id, colors: { ...option.colors } },
+          'tile',
+          `p${option.id}`
+        )
+      })),
+    [mark, material]
+  )
 
   const update = (patch: Partial<ForcaIconDesign>): void =>
     setDesign((current) => ({ ...current, ...patch }))
@@ -176,23 +192,21 @@ export function ForcaIconDesigner({
 
       <div className="flex flex-col gap-2">
         <OptionLabel>Colors</OptionLabel>
-        <div className="flex flex-wrap gap-1.5">
-          {FORCA_ICON_PALETTES.map((option) => (
+        <div className="grid grid-cols-5 gap-1.5">
+          {palettePreviews.map((option) => (
             <button
               key={option.id}
               type="button"
-              title={option.label}
-              aria-label={option.label}
               aria-pressed={design.palette === option.id}
               onClick={() => update({ palette: option.id, colors: { ...option.colors } })}
-              style={{
-                background: `linear-gradient(135deg, ${option.colors.a}, ${option.colors.b})`
-              }}
               className={cn(
-                'size-7 cursor-pointer rounded-md outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring',
-                design.palette === option.id && 'ring-2 ring-foreground'
+                'flex cursor-pointer flex-col items-center gap-1 rounded-md p-1.5 text-2xs text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring',
+                design.palette === option.id && 'bg-accent text-foreground ring-1 ring-ring'
               )}
-            />
+            >
+              <img src={option.url} alt="" className="size-12" />
+              {option.label}
+            </button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-3">
