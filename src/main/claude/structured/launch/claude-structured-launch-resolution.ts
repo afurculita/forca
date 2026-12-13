@@ -1,4 +1,6 @@
 import { claudeBotSessionOptions } from './claude-bot-session-options'
+// Forca fork: agent rules deny in every mode (fleet/plans/agent-rules-sandbox.md).
+import { withClaudeAgentRulesHook } from '../../../fleet/agent-rules/claude-agent-rules'
 import { withSessionMcpToolsEnv } from '../../../mcp-servers/session-mcp-tools'
 import {
   followsDesktopClaudeSelection,
@@ -255,6 +257,7 @@ export function claudeStructuredLaunchPart(
       claudeOwnServerNames(launchEnv.CLAUDE_CONFIG_DIR?.trim() || null, cwd)
     )
     void forgetClaudeNeedsAuth(launchHome, delivered.hostNames)
+    const sessionOptions = await claudeBotSessionOptions(basis, linked.projects, delivered, flags)
     return {
       launch: {
         pathToClaudeCodeExecutable: command,
@@ -265,7 +268,8 @@ export function claudeStructuredLaunchPart(
           ...CLAUDE_STRUCTURED_BASE_OPTIONS,
           ...permission,
           ...discovery,
-          ...(await claudeBotSessionOptions(basis, linked.projects, delivered, flags)),
+          ...sessionOptions,
+          ...withClaudeAgentRulesHook(sessionOptions.hooks, record.sessionId, cwd),
           ...(promptSuggestions ? { promptSuggestions } : {}),
           extraArgs: {
             ...discovery.extraArgs,
