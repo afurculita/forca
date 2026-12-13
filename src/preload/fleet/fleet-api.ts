@@ -4,10 +4,15 @@ import {
   type FleetApi,
   type FleetLinkWindowState
 } from '../../shared/fleet/link-window-types'
+import { FORCA_ICON_CHANNELS } from '../../shared/fleet/forca-icon'
 
 const channels = FLEET_LINK_CHANNELS
 
 export const fleetApi: FleetApi = {
+  icon: {
+    getDesign: () => ipcRenderer.invoke(FORCA_ICON_CHANNELS.getDesign),
+    apply: (design, png) => ipcRenderer.invoke(FORCA_ICON_CHANNELS.apply, design, png)
+  },
   link: {
     getState: () => ipcRenderer.invoke(channels.getState),
     onState: (listener) => {
