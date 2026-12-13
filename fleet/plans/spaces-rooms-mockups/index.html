@@ -1,0 +1,785 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Forca: spaces, rooms and chat tabs</title>
+<style>
+body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717);font:14.5px/1.55 var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+.sec{margin:0 0 48px}
+.sec>h2{font-size:19px;margin:0 0 4px}
+.lede,.muted{color:var(--muted-foreground,#666)}
+p{margin:0 0 10px;max-width:80ch}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 12px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--border,#ddd);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:5px 11px;border:0;background:var(--card,#fff);color:var(--foreground,#171717);cursor:pointer}
+.seg button+button{border-left:1px solid var(--border,#ddd)}
+.seg button[aria-pressed=true]{background:var(--primary,#171717);color:var(--primary-foreground,#fff)}
+.star{font-size:11px;font-weight:600;margin-left:4px;opacity:.8}
+.stage{overflow-x:auto;border-radius:12px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.note{border:1px solid var(--border,#ddd);border-radius:var(--radius,10px);padding:12px 14px;background:var(--card,#fff);color:var(--card-foreground,#171717);font-size:13.5px}
+.note b{display:block;margin-bottom:3px}
+.note.pick{border-color:var(--primary,#171717)}
+ul.flat{margin:6px 0 0;padding-left:18px}ul.flat li{margin:0 0 6px}
+
+/* ---------- Forca frame (always dark, like the product) ---------- */
+.of{--bg:#151515;--pane:#1e1e1e;--strip:#171717;--line:#2b2b2b;--hov:rgba(255,255,255,.06);--on:rgba(255,255,255,.11);--fg:#e0e0e0;--dim:#9a9a9a;--faint:#666;--acc:#7aa5ff;--wait:#e3a43b;--fail:#e2594e;--work:#5d9cf2;--done:#55b27a;
+  min-width:920px;height:580px;display:grid;grid-template-columns:256px minmax(0,1fr);background:var(--bg);color:var(--fg);font:12.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;border-radius:12px;overflow:hidden;position:relative;user-select:none;text-align:left}
+.of *{box-sizing:border-box}
+.of [data-a]{cursor:pointer}
+.ic{display:inline-flex;flex:none;color:var(--dim)}
+.of svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+/* sidebar */
+.side{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;background:linear-gradient(180deg,color-mix(in srgb,var(--tint) 24%,#1a1a1a),color-mix(in srgb,var(--tint) 8%,#1a1a1a) 60%,#1a1a1a);border-right:1px solid var(--line);transition:background .4s}
+.side.plain{background:#1a1a1a}
+.topb{padding:11px 12px 4px}.lights{display:flex;gap:7px}.lights i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.cmd{margin:6px 10px 8px;display:flex;background:rgba(255,255,255,.07);border-radius:8px;padding:6px 10px;color:var(--dim)}.cmd b{margin-left:auto;font-weight:400;color:var(--faint);font-size:11px}
+.favs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0 10px 8px}
+.fav{height:30px;border-radius:7px;background:rgba(255,255,255,.07);display:grid;place-items:center;font-size:10.5px;font-weight:600;color:#cfcfcf;position:relative}
+.fav .bd{position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--wait)}
+.track{flex:1;overflow:hidden;position:relative}
+.panel{position:absolute;inset:0;overflow-y:auto;padding:2px 8px 10px;scrollbar-width:none}
+.panel.in-r{animation:inr .3s cubic-bezier(.2,.7,.2,1)}.panel.in-l{animation:inl .3s cubic-bezier(.2,.7,.2,1)}
+@keyframes inr{from{transform:translateX(46px);opacity:0}}@keyframes inl{from{transform:translateX(-46px);opacity:0}}
+.sphead{display:flex;align-items:center;gap:8px;padding:6px 6px 2px}
+.spdot{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#111;flex:none}
+.sphead .n{font-weight:600;font-size:13.5px}.sphead .s{color:var(--dim);font-size:11px;margin-left:auto}
+.sh{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:9px 8px 3px}
+.row{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:6px;color:#d0d0d0;min-height:27px;width:100%;position:relative}
+.row:hover{background:var(--hov)}.row.on{background:var(--on);color:#fff}
+.row .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.age{color:var(--faint);font-size:11px;flex:none}
+.st{width:7px;height:7px;border-radius:50%;flex:none;margin:0 3px;display:inline-block}
+.st.working{background:var(--work);box-shadow:0 0 0 3px rgba(93,156,242,.18)}.st.waiting{background:var(--wait)}.st.done{background:var(--done);opacity:.7}.st.idle{background:#5a5a5a}
+.needs{font-size:10px;color:#1b1406;background:var(--wait);border-radius:4px;padding:0 5px;font-weight:600;flex:none}
+.rm{opacity:.75}.rm svg{width:12px;height:12px}
+.chev{display:inline-flex;color:var(--dim);transition:transform .15s;margin:0 -1px;flex:none}.chev svg{width:12px;height:12px;stroke-width:1.7}
+.chev.open{transform:rotate(90deg)}
+.kids{margin:1px 0 4px 21px;border-left:1px solid rgba(255,255,255,.12);padding-left:5px;animation:fade .2s}
+@keyframes fade{from{opacity:0;transform:translateY(-3px)}}
+.kids .row{min-height:24px;padding:3px 8px;font-size:12px;color:#bdbdbd}
+.kids .kh{font-size:10px;color:var(--faint);padding:4px 8px 1px}
+.newrow{color:var(--dim)}
+.caret{margin-left:auto;padding:1px 4px;border-radius:4px;display:inline-flex;border-left:1px solid rgba(255,255,255,.12)}
+.caret:hover{background:rgba(255,255,255,.1)}
+.dock{display:flex;align-items:center;gap:7px;padding:8px 10px 10px;border-top:1px solid rgba(255,255,255,.07)}
+.sp{position:relative;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#111;opacity:.5;transition:opacity .15s}
+.sp:hover{opacity:.85}.sp.on{opacity:1;box-shadow:0 0 0 2px #1a1a1a,0 0 0 3.5px rgba(255,255,255,.85)}
+.sp .b{position:absolute;top:-4px;right:-4px;min-width:13px;height:13px;border-radius:7px;background:var(--wait);color:#1b1406;font-size:9px;line-height:13px;text-align:center;padding:0 3px;box-shadow:0 0 0 2px #1a1a1a}
+.dock .all{margin-left:auto;color:var(--dim);font-size:11.5px}
+/* list-style sidebar */
+.wsh{display:flex;align-items:center;gap:7px;padding:6px 6px;font-weight:600;color:#ddd}
+.wsh .c{margin-left:auto;color:var(--faint);font-weight:400;font-size:11px}
+/* work area */
+.work{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--pane);position:relative}
+.top{height:36px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line);background:#181818}
+.top .t{font-weight:600}
+.strip{height:36px;flex:none;display:flex;align-items:stretch;background:var(--strip);border-bottom:1px solid var(--line);overflow:hidden;animation:fade .25s}
+.tbtn{display:grid;place-items:center;width:38px;color:var(--dim);flex:none;border-right:1px solid var(--line)}
+.tbtn:hover{background:var(--hov)}.tbtn.on{color:#fff;background:rgba(122,165,255,.14)}
+.tab{display:flex;align-items:center;gap:6px;padding:0 9px 0 12px;border-right:1px solid var(--line);color:var(--dim);white-space:nowrap;max-width:210px;min-width:0;position:relative;flex:0 1 auto}
+.tab .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tab:hover{background:var(--hov)}.tab.on{background:var(--pane);color:#fff}.tab.on .ic{color:#fff}
+.tab.on::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--acc)}
+.tab.tchat{font-weight:600}
+.tab .x{opacity:0;display:inline-flex;border-radius:4px}.tab:hover .x,.tab.on .x{opacity:.7}.x svg{width:11px;height:11px;stroke-width:1.7}
+.tab.add{padding:0 11px;border-right:0}
+.grow{flex:1}
+.lay{display:flex;align-self:center;background:rgba(255,255,255,.06);border-radius:6px;padding:2px;margin:0 8px;flex:none}
+.lay span{padding:3px 8px;border-radius:4px;color:var(--dim);font-size:11.5px}.lay span.on{background:#333;color:#fff}
+.body{flex:1;display:flex;min-height:0}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.pane+.pane{border-left:1px solid var(--line)}
+.ptitle{height:28px;flex:none;display:flex;align-items:center;gap:7px;padding:0 12px;color:var(--dim);font-size:11.5px;border-bottom:1px solid var(--line);background:#1b1b1b;white-space:nowrap}
+.ptitle .x{margin-left:auto;display:inline-flex}
+.chatb{flex:1;overflow-y:auto;padding:16px 20px 6px;scrollbar-width:thin}
+.msg{max-width:500px;margin:0 0 11px;color:#d6d6d6;line-height:1.5}
+.msg.me{margin-left:auto;background:#2a2a2a;border-radius:10px;padding:7px 11px;width:fit-content}
+.tool{font:11px ui-monospace,Menlo,monospace;color:var(--dim);margin:4px 0;display:flex;gap:6px;align-items:center}
+.tool svg{width:12px;height:12px}
+.composer{margin:0 14px 12px;border:1px solid #333;border-radius:10px;background:#202020;padding:9px 11px 7px;position:relative;flex:none}
+.composer .ph{color:var(--faint);min-height:20px}
+.cbar{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--dim);font-size:11.5px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.06);color:#ccc}
+.pill:hover{background:rgba(255,255,255,.11)}.pill svg{width:12px;height:12px}
+.pill.hl{background:rgba(122,165,255,.16);color:#dbe6ff}
+.sendb{margin-left:auto;width:24px;height:24px;border-radius:7px;background:#e6e6e6;color:#111;display:grid;place-items:center}
+.menu{position:absolute;background:#262626;border:1px solid #393939;border-radius:10px;padding:5px;box-shadow:0 14px 34px rgba(0,0,0,.55);z-index:5;width:300px;animation:fade .15s}
+.mi{display:flex;gap:9px;padding:7px 9px;border-radius:7px;align-items:flex-start}
+.mi:hover{background:rgba(255,255,255,.07)}
+.mi b{display:block;font-weight:600;color:#eee}.mi small{color:var(--dim);font-size:11.5px;line-height:1.35;display:block}
+.mi .ck{margin-left:auto;color:var(--acc);font-weight:700}
+.mi .ic{margin-top:2px}
+.mi kbd{margin-left:auto;font:11px ui-monospace,Menlo,monospace;color:var(--faint)}
+.mfoot{border-top:1px solid #333;margin-top:4px;padding:6px 9px 3px;color:var(--faint);font-size:11px}
+.pg{flex:1;background:#111;padding:22px 26px;overflow:hidden}
+.pg .url{font:11.5px ui-monospace,Menlo,monospace;color:var(--dim);margin-bottom:16px}
+.pg h3{font-size:19px;margin:0 0 10px;color:#eee;font-weight:600}
+.bar{height:9px;border-radius:5px;background:#232323;margin:8px 0}.bar.s{width:55%}.bar.m{width:80%}
+.mono{font:11.5px/1.75 ui-monospace,Menlo,monospace;color:#bbb;white-space:pre}
+.add-l{color:#7fc88f}.del-l{color:#e07a72}
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--dim);padding:20px}
+.empty b{display:block;color:#e8e8e8;font-size:15px;margin-bottom:4px;font-weight:600}
+/* chat tab tray */
+.tray{margin:8px 0 12px;border:1px solid #2e2e2e;border-radius:10px;padding:8px 9px;background:#1a1a1a;animation:fade .25s}
+.trh{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);margin-bottom:7px}
+.trh b{color:#ddd;font-weight:600}
+.lnk{color:var(--acc)}.lnk:hover{text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 7px 3px 8px;border-radius:6px;background:rgba(255,255,255,.07);color:#ddd;font-size:11.5px;max-width:230px;border:1px solid transparent}
+.chip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{background:rgba(255,255,255,.12)}
+.chip.closed{background:none;border:1px dashed #3c3c3c;color:var(--faint)}.chip.closed .ic{color:var(--faint)}
+.chip.on{border-color:var(--acc);background:rgba(122,165,255,.13)}
+.chip em{font-style:normal;font-size:9.5px;background:#353535;border-radius:3px;padding:0 4px;color:#bbb}
+.chip .x{display:inline-flex;opacity:.5}.chip .x:hover{opacity:1}
+.chip svg{width:12px;height:12px}
+.trline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sum{display:inline-flex;align-items:center;gap:4px;color:#ccc;padding:3px 7px;border-radius:6px;font-size:11.5px}
+.sum:hover{background:rgba(255,255,255,.07)}.sum svg{width:11px;height:11px}
+.more{color:var(--dim);font-size:11.5px;padding:3px 6px;border-radius:6px}.more:hover{background:rgba(255,255,255,.07)}
+/* nudge + buttons */
+.nudge{margin:0 14px 8px;border:1px solid rgba(122,165,255,.35);background:rgba(122,165,255,.08);border-radius:10px;padding:9px 11px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;animation:fade .25s}
+.nudge .tx{flex:1;min-width:200px;color:#dfe7fb}
+.btnp{background:#e6e6e6;color:#111;border-radius:6px;padding:4px 10px;font-weight:600}
+.btng{color:#ccc;padding:4px 8px;border-radius:6px}.btng:hover{background:rgba(255,255,255,.08)}
+.sysline{font-size:11.5px;color:var(--dim);text-align:center;margin:4px 0 12px}
+/* room tree panel (in-room variant) */
+.rtree{width:206px;flex:none;border-right:1px solid var(--line);background:#191919;padding:8px 6px;overflow-y:auto;animation:slidein .2s}
+@keyframes slidein{from{width:0;opacity:0}}
+.rtree .kh{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:8px 8px 3px}
+.rtree .row{font-size:12px;min-height:25px}
+/* run-mode cards */
+.rcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,520px);margin:0 auto}
+.rcard{border:1px solid #333;border-radius:12px;padding:10px;background:#202020;text-align:left}
+.rcard:hover{border-color:#4a4a4a}
+.rcard.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.rcard b{display:block;color:#eee;font-size:13px;margin-top:8px}.rcard small{color:var(--dim);font-size:11.5px;line-height:1.4;display:block}
+.mini{height:84px;border-radius:7px;background:#151515;position:relative;overflow:hidden;padding:7px}
+.mini .ln{height:5px;border-radius:3px;background:#2c2c2c;margin:5px 0}
+.mini .ln.me{width:45%;margin-left:auto;background:#3a3a3a}
+.mini .chs{display:flex;gap:3px;margin-top:8px}.mini .chs i{height:9px;width:26px;border-radius:3px;background:rgba(122,165,255,.35)}
+.mini .stp{display:flex;gap:2px;margin:-7px -7px 6px;height:12px;background:#1d1d1d;border-bottom:1px solid #2a2a2a}.mini .stp i{width:28px;background:#2a2a2a}.mini .stp i:first-child{background:rgba(122,165,255,.45)}
+.mini .tr{position:absolute;left:0;top:12px;bottom:0;width:30px;border-right:1px solid #2a2a2a;padding:4px}.mini .tr i{display:block;height:4px;border-radius:2px;background:#333;margin:4px 0}
+/* onboarding */
+.of.ob{display:grid;place-items:center;grid-template-columns:1fr;background:radial-gradient(ellipse at top,#252a36,#141414 70%)}
+.modal{width:720px;background:#1c1c1c;border:1px solid #2f2f2f;border-radius:14px;padding:20px 24px 16px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.steps{display:flex;gap:7px;align-items:center;color:var(--faint);font-size:11px;margin-bottom:14px}.steps .on{color:#fff;font-weight:600}.steps i{width:16px;height:1px;background:#3a3a3a}.steps .done{color:var(--dim)}
+.modal h2{font-size:20px;margin:0 0 3px;color:#f2f2f2;font-weight:600}.modal .sub{color:var(--dim);margin:0 0 14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mc{border:1px solid #333;border-radius:12px;padding:9px;background:#202020}
+.mc:hover{border-color:#4a4a4a}
+.mc.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.mc .pv{height:150px;border-radius:8px;overflow:hidden;background:#151515;margin-bottom:9px;position:relative}
+.mc b{display:block;font-size:13px;color:#eee}.mc small{color:var(--dim);font-size:11.5px;line-height:1.4;display:block;margin-top:2px}
+.mtrack{display:flex;width:300%;height:100%;animation:mslide 9s infinite cubic-bezier(.5,0,.2,1)}
+.mp{width:33.334%;height:100%;padding:10px 12px 0;position:relative}
+.mp .hd{display:flex;gap:6px;align-items:center;font-size:11px;font-weight:600;color:#eee;margin-bottom:8px}.mp .hd i{width:12px;height:12px;border-radius:3px}
+.mp .ln{height:7px;border-radius:4px;background:rgba(255,255,255,.12);margin:7px 0}
+@keyframes mslide{0%,27%{transform:translateX(0)}33%,60%{transform:translateX(-33.334%)}66%,93%{transform:translateX(-66.667%)}100%{transform:translateX(0)}}
+.mdock{position:absolute;left:12px;bottom:9px;display:flex;gap:5px}.mdock i{width:12px;height:12px;border-radius:3px;opacity:.75}
+.mlist{padding:10px 12px;font-size:10.5px;color:#bbb}.mlist .h{font-weight:600;color:#eee;display:flex;gap:6px;align-items:center;margin:4px 0 3px}.mlist .h i{width:10px;height:10px;border-radius:3px;background:#555}.mlist .r{padding-left:16px;color:#888;line-height:1.55}
+.wsrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center;animation:fade .25s}
+.wsc{display:inline-flex;gap:6px;align-items:center;padding:3px 9px 3px 3px;border-radius:7px;background:#262626;color:#ddd}
+.wsc:hover{background:#2e2e2e}
+.sq{width:18px;height:18px;border-radius:5px;flex:none;display:grid;place-items:center;font-size:10px;font-weight:700;color:#111}
+.foot{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--faint);font-size:11.5px}
+.foot .btnp{margin-left:auto}
+.live{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:stretch}
+.livebox{height:360px;border-radius:10px;overflow:hidden;border:1px solid #333;display:flex}
+.livebox .side{flex:1;border-right:0}
+.arrows{display:flex;gap:8px;margin:12px 0}
+.arrows span{border:1px solid #3a3a3a;border-radius:7px;padding:4px 10px;color:#ddd}
+.arrows span:hover{background:#2a2a2a}
+.big{font-size:14px;color:#e8e8e8;line-height:1.5}
+.kb{font:11px ui-monospace,Menlo,monospace;background:#2b2b2b;border-radius:4px;padding:1px 5px;color:#ccc}
+/* settings */
+.of.set{grid-template-columns:210px minmax(0,1fr)}
+.snav{background:#1a1a1a;border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:1px}
+.snav .q{margin:0 2px 10px;background:rgba(255,255,255,.06);border-radius:7px;padding:5px 9px;color:var(--faint)}
+.scont{overflow-y:auto;padding:20px 28px 28px;scrollbar-width:thin}
+.scont h2{font-size:19px;margin:0 0 2px;color:#f0f0f0;font-weight:600}.scont .sub{color:var(--dim);margin:0 0 4px}
+.grp{margin:18px 0 0;max-width:640px}.grp>h4{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:0 0 6px;font-weight:600}
+.box{border:1px solid #2e2e2e;border-radius:10px;background:#1b1b1b}
+.srow{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:40px}.box>.srow+.srow,.box>.srow+.swatches+.srow{border-top:1px solid #292929}
+.srow .lab{flex:1;min-width:0}.srow .lab small{display:block;color:var(--dim);font-size:11.5px}
+.sw{width:30px;height:18px;border-radius:9px;background:#3a3a3a;position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#ddd;transition:left .15s}
+.sw.on{background:var(--acc)}.sw.on::after{left:14px}
+.sel{display:inline-flex;gap:6px;align-items:center;border:1px solid #3a3a3a;border-radius:6px;padding:3px 8px;color:#ddd;flex:none}.sel svg{width:11px;height:11px}
+.swatches{display:flex;gap:7px;padding:2px 12px 10px 50px;animation:fade .15s}.swatches span{width:18px;height:18px;border-radius:5px}.swatches span.on{box-shadow:0 0 0 2px #1b1b1b,0 0 0 3.5px #fff}
+.grip{color:var(--faint);letter-spacing:-3px;font-size:11px}
+.kbd{font:11px ui-monospace,Menlo,monospace;color:var(--faint);width:22px}
+.rc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rc .mc .pv{height:84px}
+.morebtn{color:var(--acc);margin-top:12px;display:inline-flex;gap:4px;align-items:center}.morebtn svg{width:11px;height:11px}
+.hint{color:var(--faint);font-size:11.5px;margin-top:6px}
+.dim{opacity:.4;pointer-events:none}
+/* room: chat left, everything else right */
+.stp2{display:flex;gap:2px;height:8px;margin-bottom:6px}.stp2 i{width:22px;background:#2a2a2a;border-radius:2px}.stp2 i:first-child{background:rgba(122,165,255,.45)}
+.rtabs{display:flex;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;align-items:stretch}.rtabs::-webkit-scrollbar{display:none}.rtabs .tab{flex:none;max-width:200px}
+.pane,.cpane{position:relative}
+.cpane{flex:0 0 38%;min-width:260px;display:flex;flex-direction:column;min-height:0}
+.cpane .ptitle{height:36px;font-size:12px}
+.ct{color:#eee;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.tb{display:grid;place-items:center;width:26px;height:24px;border-radius:5px;margin-left:-6px;color:var(--dim);flex:none}
+.tb:hover{background:var(--hov)}.tb.on{color:#fff;background:rgba(122,165,255,.16)}
+.rpane{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;min-height:0}
+.divider{flex:none;width:9px;margin:0 -4px;position:relative;z-index:6;cursor:col-resize;touch-action:none;outline:none}
+.divider::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:1px;background:var(--line);transition:background .12s,width .12s,left .12s}
+.divider::after{content:"";position:absolute;left:2px;top:50%;width:5px;height:28px;margin-top:-14px;border-radius:3px;background:#3a3a3a;opacity:0;transition:opacity .12s}
+.divider:hover::before,.divider.drag::before,.divider:focus-visible::before{background:var(--acc);width:3px;left:3px}
+.divider:hover::after,.divider:focus-visible::after{opacity:0}
+.of.dragging,.of.dragging *{cursor:col-resize!important;user-select:none}
+.of.dragging .rpane,.of.dragging .cpane{pointer-events:none}
+.wtip{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:#2a2a2a;border:1px solid #3a3a3a;color:#ddd;font-size:11px;padding:2px 7px;border-radius:5px;z-index:7;pointer-events:none;font-variant-numeric:tabular-nums}
+.rbody{flex:1;display:flex;min-height:0}
+.rpane.hasrail .rbody,.rpane.hasrail .ptitle{margin-right:44px}
+.rpane .ptitle{height:36px}
+.ovbtn{display:flex;align-items:center;gap:5px;padding:0 12px;color:var(--dim);border-left:1px solid var(--line);flex:none;font-size:11.5px}
+.ovbtn:hover{background:var(--hov);color:#fff}.ovbtn.on{color:#fff;background:rgba(122,165,255,.14)}
+.kseg{display:flex;align-self:center;gap:2px;margin:0 6px;background:rgba(255,255,255,.05);border-radius:7px;padding:2px;flex:none}
+.kseg span{display:flex;gap:5px;align-items:center;padding:3px 8px;border-radius:5px;color:var(--dim);font-size:11.5px}
+.kseg span:hover{color:#fff}.kseg span.on{background:#333;color:#fff}.kseg svg{width:12px;height:12px}
+.phead{height:36px;flex:none;display:flex;align-items:center;gap:3px;padding:0 8px;border-bottom:1px solid var(--line);background:var(--strip)}
+.nav{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--dim);flex:none}.nav:hover{background:var(--hov);color:#fff}
+.tsel{display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;color:#eee;font-weight:600;min-width:0}
+.tsel:hover,.tsel.on{background:rgba(255,255,255,.08)}.tsel .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.count{color:var(--faint);font-size:11px;margin-left:4px;flex:none}
+.over{position:absolute;left:0;right:0;top:36px;bottom:0;background:#141414;z-index:4;padding:12px 14px;overflow-y:auto;animation:fade .15s;scrollbar-width:thin}
+.ohead{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.osearch{flex:1;background:rgba(255,255,255,.07);border-radius:7px;padding:6px 10px;color:var(--faint)}
+.okh{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:12px 2px 6px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.ocard{border:1px solid #2f2f2f;border-radius:9px;overflow:hidden;background:#1b1b1b}
+.ocard:hover{border-color:#4a4a4a}.ocard.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.ocard .cap{display:flex;gap:6px;align-items:center;padding:6px 8px;font-size:11.5px;color:#ddd}
+.ocard .cap .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ocard .x{display:inline-flex;opacity:.5}.ocard .x:hover{opacity:1}
+.th{height:78px;padding:8px 9px;overflow:hidden;background:#111;font:9.5px/1.55 ui-monospace,Menlo,monospace;color:#8c8;white-space:nowrap;text-overflow:ellipsis}
+.th .u{color:#777;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .h{font:600 11px -apple-system,sans-serif;color:#ddd;margin-bottom:4px}
+.th .b{height:5px;border-radius:3px;background:#2a2a2a;margin:5px 0}
+.onew{display:flex;gap:8px;margin-top:12px}.onew span{border:1px dashed #3a3a3a;border-radius:7px;padding:5px 10px;color:var(--dim);display:flex;gap:6px;align-items:center}.onew span:hover{color:#fff;border-color:#555}
+.rail{position:absolute;right:0;top:0;bottom:0;width:44px;background:#181818;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:6px;transition:width .18s,box-shadow .18s;z-index:3;overflow:hidden}
+.rail:hover{width:240px;box-shadow:-14px 0 30px rgba(0,0,0,.45)}
+.rail .ri{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;color:var(--dim);white-space:nowrap;position:relative;flex:none}
+.rail .ri:hover{background:var(--hov);color:#fff}.rail .ri.on{background:rgba(122,165,255,.14);color:#fff}.rail .ri.on .ic{color:#fff}
+.rail .ri.on::before{content:"";position:absolute;left:-6px;top:7px;bottom:7px;width:2px;background:var(--acc);border-radius:2px}
+.rail .ri .t{opacity:0;transition:opacity .12s;overflow:hidden;text-overflow:ellipsis}.rail:hover .ri .t{opacity:1}
+.rail .ri .st{position:absolute;left:21px;top:5px;margin:0;width:6px;height:6px}
+.rail .rsep{height:1px;background:var(--line);margin:4px 2px;flex:none}
+.rail .rh{font-size:10px;color:var(--faint);padding:2px 8px;white-space:nowrap;opacity:0;height:0;transition:opacity .12s}.rail:hover .rh{opacity:1;height:auto}
+</style></head><body>
+
+<h1>Spaces, rooms and chat tabs: five designs</h1>
+<p class="lede">Each dark box is a working mock. Click inside it. The buttons above a box switch between versions; the one marked ★ is my pick. I read your note as "don't overcrowd". So each design shows one choice at a time and hides extras until you need them. Colours you pick in onboarding or settings show up in every box.</p>
+
+<section class="sec">
+  <h2>1. Onboarding: a "Workspaces" step</h2>
+  <p class="muted">A new step after "Look". It asks one thing: one workspace at a time (Arc spaces), or all in one list (today). It does not ask about rooms. You pick that when you start a chat.</p>
+  <div class="ctl"><span class="seg" data-seg="ob"><button data-f="ob" data-a="v" data-v="cards">Two cards<span class="star">★</span></button><button data-f="ob" data-a="v" data-v="live">Try it live</button></span></div>
+  <div class="stage" id="h-ob"></div>
+  <div class="notes">
+    <div class="note pick"><b>Two cards ★</b>One question, two moving previews. Picking "One at a time" shows your workspaces with their colours. Click a square to change a colour. Nothing else to set.</div>
+    <div class="note"><b>Try it live</b>A real sidebar you can swipe. Two fingers sideways over it, or the arrows, or <code>⌘1–⌘6</code>. You learn the gesture by using it. Costs more screen and a little more reading.</div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>2. Settings: Workspaces, and Chats &amp; rooms</h2>
+  <p class="muted">Two short pages. Click them in the left list. Common options are on top. Rare ones hide behind "More options".</p>
+  <div class="stage" id="h-set"></div>
+  <div class="notes">
+    <div class="note"><b>Workspaces</b>Sidebar style, then your workspaces: colour, order, shortcut, and "In dock". Switching options below. Sleep time, the "Needs you" lane and Favorites live under "More options".</div>
+    <div class="note"><b>Chats &amp; rooms</b>How new chats start (Chat or Room). Whether rooms show the tree. How a chat lists its tabs at the end. Whether Forca offers to turn a busy chat into a room.</div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>3. Starting a chat: Chat or Room</h2>
+  <p class="muted"><b>Chat</b>: just the conversation. Tabs it opens are listed at the end of the chat. <b>Room</b>: the chat stays on the left, and its pages, terminals and changes open on the right. Four ways to choose. Try each one, then press send (↑).</p>
+  <div class="ctl"><span class="seg"><button data-f="run" data-a="v" data-v="pill">Switch in the prompt box<span class="star">★</span></button><button data-f="run" data-a="v" data-v="split">Two buttons in the sidebar</button><button data-f="run" data-a="v" data-v="cards">Cards on the new chat</button><button data-f="run" data-a="v" data-v="later">Decide later<span class="star">★</span></button></span><button class="seg" style="padding:5px 11px;cursor:pointer;background:var(--card,#fff);color:var(--foreground,#171717);font:inherit;font-size:13px" data-f="run" data-a="reset">Reset</button></div>
+  <div class="stage" id="h-run"></div>
+  <div class="notes">
+    <div class="note pick"><b>Switch in the prompt box ★</b>Sits next to the model picker, so it reads like any other setting for this message. Starts on your default. Picking Room shows the strip right away, so you see what you get.</div>
+    <div class="note"><b>Two buttons in the sidebar</b>"New chat" and a small arrow for "New room" (<code>⇧⌘N</code>). Fast for keyboard people. Easy to miss with a mouse.</div>
+    <div class="note"><b>Cards on the new chat</b>Very clear the first few times. Then it is one more thing in the way every time you start a chat.</div>
+    <div class="note pick"><b>Decide later ★</b>Start as a chat. When the agent opens a few tabs, Forca asks once: "Keep them together in a room?" Pairs well with the prompt-box switch. Nobody has to decide up front.</div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>4. A room: chat on the left, everything else on the right</h2>
+  <p class="muted">In a room the chat never moves. It always sits on the left. Pages, terminals, changes and files open on the right. The four versions below are four ways to switch between them. The tree in the sidebar lists the same tabs. Open or close it with the button on the chat's title bar, the arrow on the chat row, or <code>⌥⌘T</code>. Press <code>⌃Tab</code> for the next tab and <code>⌃⇧Tab</code> for the one before. Drag the line between the chat and the right side to resize. Double-click it to go back to the default. Each room remembers its width.</p>
+  <div class="ctl"><span class="seg"><button data-f="room" data-a="v" data-v="strip">Strip + all-tabs view<span class="star">★</span></button><button data-f="room" data-a="v" data-v="groups">Groups</button><button data-f="room" data-a="v" data-v="cards">Cards only</button><button data-f="room" data-a="v" data-v="rail">Side rail</button></span><button class="seg" style="padding:5px 11px;cursor:pointer;background:var(--card,#fff);color:var(--foreground,#171717);font:inherit;font-size:13px" data-f="room" data-a="reset">Reset</button></div>
+  <div class="stage" id="h-room"></div>
+  <div class="notes">
+    <div class="note pick"><b>Strip + all-tabs view ★</b>Full names in one row above the right side. A blue dot means it is still running. The grid button at the end (or <code>⌃Tab</code>) shows every tab as a small live card, grouped by kind. Good for 3 tabs and for 15.</div>
+    <div class="note"><b>Groups</b>Pick Pages, Terminals, Changes or Files first. Then the strip shows only that kind. The row stays short even in a busy room. Costs one extra click.</div>
+    <div class="note"><b>Cards only</b>No strip. The title shows the current tab; ‹ › step through. Click the title to see every tab as a card. The calmest look. Slowest to scan.</div>
+    <div class="note"><b>Side rail</b>Icons down the right edge. Hover to see the names. Saves a row of height. You can't read names until you hover.</div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>5. A chat (not a room): its tabs at the end</h2>
+  <p class="muted">Every tab opened from this chat, by the agent or by you, is a chip at the end of the conversation. Open tabs are solid. Closed ones are dashed: click to open them again. Click a chip to show it beside the chat.</p>
+  <div class="ctl"><span class="seg"><button data-f="chip" data-a="v" data-v="line">One line<span class="star">★</span></button><button data-f="chip" data-a="v" data-v="full">Full list</button></span><button class="seg" style="padding:5px 11px;cursor:pointer;background:var(--card,#fff);color:var(--foreground,#171717);font:inherit;font-size:13px" data-f="chip" data-a="reset">Reset</button></div>
+  <div class="stage" id="h-chip"></div>
+  <div class="notes">
+    <div class="note pick"><b>One line ★</b>"7 tabs · 4 open", then the open ones. Click the count to see all. Stays small in a long chat.</div>
+    <div class="note"><b>Full list</b>All chips at once, in the order they were opened. "you" marks the ones you opened. Clearer, but grows with busy chats.</div>
+    <div class="note"><b>Both versions</b>"Open as a room" moves every tab into a room in one click. So a chat can grow into a room when it gets busy.</div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>What I'd build</h2>
+  <ul class="flat">
+    <li><b>Onboarding:</b> Two cards. One question, then the colours.</li>
+    <li><b>Settings:</b> Both pages as shown, with rare options folded away.</li>
+    <li><b>Starting a chat:</b> The prompt-box switch, plus the "Decide later" offer. Default is Chat. The default lives in Settings.</li>
+    <li><b>Rooms:</b> The chat stays on the left. On the right, a strip of tabs, with the card view one click (or <code>⌃Tab</code>) away. The tree in the sidebar is open by default and closes with one click.</li>
+    <li><b>Chats:</b> One line of chips at the end, with "Open as a room".</li>
+  </ul>
+  <p class="muted" style="margin-top:10px">Open questions: should new chats default to Room instead of Chat? And should a room keep its tabs when you switch to another workspace, or put them to sleep?</p>
+</section>
+
+<script>
+const I={
+chat:'<svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>',
+page:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c2.2 2 2.2 9 0 11M8 2.5c-2.2 2-2.2 9 0 11"/></svg>',
+term:'<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.5 6.5l2 1.5-2 1.5M8 10h3"/></svg>',
+diff:'<svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M8 4.5v5M5.5 7h5M5.5 11.5h5"/></svg>',
+file:'<svg viewBox="0 0 16 16"><path d="M4 2h5l3 3v9H4zM9 2v3h3"/></svg>',
+tree:'<svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11M3.5 5.5h1M3.5 7.5h1M3.5 9.5h1"/></svg>',
+plus:'<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>',
+room:'<svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M2.5 6h11M6 6v7"/></svg>',
+chev:'<svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg>',
+x:'<svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>',
+send:'<svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg>',
+down:'<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>',
+left:'<svg viewBox="0 0 16 16"><path d="M10 4L6 8l4 4"/></svg>',
+grid:'<svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>',
+};
+const ic=k=>`<span class="ic">${I[k]}</span>`;
+const PAL=['#6f8fd6','#d58a5c','#5fb38a','#c77dd1','#d6b25a','#8a8f98','#e06c75','#56b6c2'];
+const SPACES=[
+ {n:'Deqo',br:'main',pin:'pnpm dev · :3000',b:1},
+ {n:'avocabo',br:'feat/menu',pin:'vite · :5173',b:2},
+ {n:'everseek',br:'main',pin:'next dev · :3001',b:0},
+ {n:'pidpadpod',br:'main',pin:'expo start',b:0},
+ {n:'storyjamas',br:'redesign',pin:'astro dev',b:0},
+ {n:'scratchpad',br:'main',pin:'jupyter lab',b:0},
+];
+const COL=[0,1,2,3,4,5].map(i=>PAL[i]);
+const DEQO=[
+ {id:'tax',t:'Fix checkout tax rounding',st:'working',room:true,age:'4m'},
+ {id:'dep',t:'Deploy to staging',st:'waiting',room:true,age:'12m'},
+ {id:'tick',t:'/ticket ASANA-412 invoice PDF',st:'working',age:'26m'},
+ {id:'sec',t:'Security check on auth routes',st:'done',age:'1h'},
+ {id:'mail',t:'Refactor email templates',st:'done',age:'3h'},
+];
+const OTHER={1:[['Menu prices from PDF','waiting','2m'],['Fix iOS safe area','waiting','9m'],['Add allergen filter','working','20m']],2:[['Crawler retries','working','6m'],['Rank tuning','done','2h']],3:[['Push notifications','done','1d']],4:[['Hero section copy','working','14m'],['Image CDN','done','5h']],5:[['Try new tokenizer','done','2d']]};
+const chatsFor=i=>i===0?DEQO:(OTHER[i]||[]).map((c,k)=>({id:'o'+i+k,t:c[0],st:c[1],age:c[2]}));
+
+const ROOMTABS=()=>[
+ {id:'p1',k:'page',t:'Checkout · localhost:3000',url:'http://localhost:3000/checkout',h:'Checkout'},
+ {id:'p2',k:'page',t:'Stripe docs · Tax rates',url:'https://docs.stripe.com/tax/rates',h:'Tax rates'},
+ {id:'t1',k:'term',t:'pnpm test tax --watch',run:true},
+ {id:'d1',k:'diff',t:'tax.ts  +18 −6'},
+ {id:'f1',k:'file',t:'tax.test.ts'},
+ {id:'p3',k:'page',t:'Stripe docs · Rounding rules',url:'https://docs.stripe.com/tax/rounding',h:'Rounding rules'},
+];
+const CHIPS=()=>[
+ {id:'a',k:'page',t:'OWASP · Auth cheat sheet',url:'https://cheatsheetseries.owasp.org/…/Authentication',h:'Authentication cheat sheet',open:true},
+ {id:'b',k:'file',t:'auth/middleware.ts',open:true},
+ {id:'c',k:'term',t:'pnpm audit',open:false},
+ {id:'d',k:'page',t:'admin.deqo.com/login',url:'https://admin.deqo.com/login',h:'Sign in to Deqo admin',open:true,you:true},
+ {id:'e',k:'diff',t:'session.ts  +9 −2',open:true},
+ {id:'f',k:'page',t:'GitHub · advisory GHSA-7x3…',url:'https://github.com/advisories/GHSA-7x3…',h:'Moderate: cookie parsing',open:false},
+ {id:'g',k:'term',t:'curl -I /admin',open:false},
+];
+const S={
+ ob:{v:'cards',pick:'spaces',space:0,dir:''},
+ set:{page:'ws',style:'spaces',swipe:true,keys:true,lane:true,sleep:0,favs:0,more:false,color:-1,dock:[true,true,true,true,false,true],newAs:'chat',tree:true,tray:'line',offer:true,space:0},
+ run:{v:'pill',mode:'chat',menu:false,sent:false,newMenu:false,made:null,card:'chat',nudge:'show',space:0},
+ room:{v:'strip',tree:true,sel:'p1',over:false,tabs:ROOMTABS(),space:0,n:0},
+ chip:{v:'line',tabs:CHIPS(),sel:null,exp:false,room:false,space:0},
+};
+const SLEEP=['12 hours','1 day','1 week','Never'],FAVS=['Shared by all workspaces','One set per workspace'];
+
+function sidebar(f,o){
+ const si=o.space||0,col=COL[si],sp=SPACES[si];
+ const chats=o.chats||chatsFor(si);
+ const newRow=`<div class="row newrow" ${o.newA||''}>${ic('plus')}<span class="t">New chat</span>${o.split?`<span class="caret" data-f="${f}" data-a="newmenu" title="More ways to start">${I.down}</span>`:''}</div>`;
+ const menu=o.newMenu?`<div class="menu" style="left:12px;top:252px;width:250px">
+   <div class="mi" data-f="${f}" data-a="make" data-v="chat">${ic('chat')}<div><b>New chat</b><small>Just the conversation.</small></div><kbd>⌘N</kbd></div>
+   <div class="mi" data-f="${f}" data-a="make" data-v="room">${ic('room')}<div><b>New room</b><small>A chat with its own tabs.</small></div><kbd>⇧⌘N</kbd></div></div>`:'';
+ return `<aside class="side" style="--tint:${col}">
+  <div class="topb"><span class="lights"><i></i><i></i><i></i></span></div>
+  <div class="cmd">Search or run <b>⌘K</b></div>
+  <div class="favs"><div class="fav">Dash</div><div class="fav">Coolify</div><div class="fav">Glitch<span class="bd"></span></div><div class="fav">Mail</div></div>
+  <div class="track"><div class="panel ${o.dir||''}">
+   <div class="sphead"><span class="spdot" style="background:${col}">${sp.n[0].toUpperCase()}</span><span class="n">${sp.n}</span><span class="s">${sp.br}</span></div>
+   <div class="sh">Pinned</div>
+   <div class="row">${ic('term')}<span class="t">${sp.pin}</span><span class="st working"></span></div>
+   <div class="sh">Today</div>
+   ${newRow}
+   ${chats.map(c=>chatRow(f,c,o)).join('')}
+  </div></div>
+  <div class="dock">${SPACES.map((s,i)=>`<span class="sp ${i===si?'on':''}" style="background:${COL[i]}" data-f="${f}" data-a="space" data-i="${i}" title="${s.n}  ⌘${i+1}">${s.n[0].toUpperCase()}${s.b?`<span class="b">${s.b}</span>`:''}</span>`).join('')}<span class="all">All</span></div>
+  ${menu}
+ </aside>`;
+}
+function chatRow(f,c,o){
+ const on=o.sel===c.id, ex=o.expand&&o.expand.id===c.id;
+ let h=`<div class="row ${on?'on':''}" data-f="${f}" data-a="chat" data-id="${c.id}">
+   ${ex?`<span class="chev ${o.expand.open?'open':''}" data-f="${f}" data-a="tree" title="Show or hide this room's tabs">${I.chev}</span>`:''}<span class="st ${c.st}"></span>
+   <span class="t">${c.t}</span>${c.room?`<span class="ic rm" title="Room">${I.room}</span>`:''}${c.st==='waiting'?'<span class="needs">you</span>':`<span class="age">${c.age}</span>`}</div>`;
+ if(ex&&o.expand.open) h+=`<div class="kids">${treeRows(f,o.expand.tabs,o.expand.sel,true)}</div>`;
+ return h;
+}
+const KIND={page:'Pages',term:'Terminals',diff:'Changes',file:'Files'};
+function treeRows(f,tabs,sel,compact){
+ let h='';
+ for(const k of ['page','term','diff','file']){
+  const g=tabs.filter(t=>t.k===k); if(!g.length) continue;
+  h+=`<div class="kh">${KIND[k]}${compact?'':` · ${g.length}`}</div>`;
+  h+=g.map(t=>`<div class="row ${sel===t.id?'on':''}" data-f="${f}" data-a="tab" data-id="${t.id}">${ic(k)}<span class="t">${t.t}</span></div>`).join('');
+ }
+ return h;
+}
+function listSidebar(){
+ return `<aside class="side plain"><div class="topb"><span class="lights"><i></i><i></i><i></i></span></div>
+  <div class="cmd">Search or run <b>⌘K</b></div><div class="track"><div class="panel">
+  ${SPACES.map((s,i)=>`<div class="wsh"><span class="sq" style="background:${COL[i]};width:14px;height:14px;font-size:8px">${s.n[0].toUpperCase()}</span>${s.n}<span class="c">${i<2?'':chatsFor(i).length}</span></div>${i<2?chatsFor(i).slice(0,3).map(c=>`<div class="row" style="padding-left:16px"><span class="st ${c.st}"></span><span class="t">${c.t}</span><span class="age">${c.age}</span></div>`).join(''):''}`).join('')}
+  </div></div></aside>`;
+}
+function pageBody(t){
+ if(!t) return `<div class="pg"></div>`;
+ if(t.k==='page') return `<div class="pg"><div class="url">${t.url}</div><h3>${t.h}</h3><div class="bar m"></div><div class="bar"></div><div class="bar s"></div><div class="bar m"></div><div class="bar s"></div></div>`;
+ if(t.k==='term'&&t.blank) return `<div class="pg"><div class="mono">~/deqo $ ▍</div></div>`;
+ if(t.k==='term') return `<div class="pg"><div class="mono">$ ${t.t}\n<span style="color:#888">…</span>\n<span class="add-l">✓ 14 passed</span>  <span class="del-l">✗ 1 failed</span>\n  rounds 19.995 to 20.00</div></div>`;
+ if(t.k==='diff') return `<div class="pg"><div class="url">${t.t}</div><div class="mono"><span class="del-l">- return Math.round(total * rate * 100) / 100</span>\n<span class="add-l">+ return roundHalfEven(total * rate, 2)</span>\n  \n<span class="add-l">+ function roundHalfEven(n: number, d: number) {</span>\n<span class="add-l">+   const f = 10 ** d</span>\n<span class="add-l">+   …</span></div></div>`;
+ return `<div class="pg"><div class="url">${t.t}</div><div class="mono">export function requireSession(req, res, next) {\n  const sid = req.cookies.sid\n  if (!sid) return res.status(401).end()\n  …\n}</div></div>`;
+}
+function thumb(t){
+ if(t.k==='page') return `<div class="th"><div class="u">${t.url}</div><div class="h">${t.h}</div><div class="b" style="width:85%"></div><div class="b" style="width:60%"></div><div class="b" style="width:72%"></div></div>`;
+ if(t.k==='term') return t.blank?`<div class="th">~/deqo $ ▍</div>`:`<div class="th">$ ${t.t}<br>✓ 14 passed<br><span style="color:#e07a72">✗ 1 failed</span></div>`;
+ if(t.k==='diff') return `<div class="th"><span style="color:#e07a72">- Math.round(total*rate…)</span><br><span style="color:#7fc88f">+ roundHalfEven(total*rate, 2)</span><br><span style="color:#7fc88f">+ function roundHalfEven…</span></div>`;
+ return `<div class="th" style="color:#bbb">it('rounds half to even')<br>  expect(tax(19.995))<br>    .toBe(20.00)</div>`;
+}
+function roomRight(f,tabs,selId,v,over){
+ const A=(a,id)=>f?`data-f="${f}" data-a="${a}"${id?` data-id="${id}"`:''}`:'';
+ const sel=tabs.find(t=>t.id===selId)||tabs[0], idx=sel?tabs.indexOf(sel):-1;
+ const dot=t=>t.run?'<span class="st working" title="Still running"></span>':'';
+ const close=t=>f?`<span class="x" ${A('close',t.id)} title="Close tab">${I.x}</span>`:'';
+ const tab=t=>`<div class="tab ${t===sel?'on':''}" ${A('tab',t.id)} title="${t.t}">${ic(t.k)}<span class="t">${t.t}</span>${dot(t)}${close(t)}</div>`;
+ const add=`<div class="tab add" ${A('add')} title="New tab in this room">${I.plus}</div>`;
+ const grid=tabs.length?`<span class="ovbtn ${over?'on':''}" ${A('over')} title="See all tabs  ⌃Tab">${I.grid} ${tabs.length}</span>`:'';
+ let head='';
+ if(v==='groups'){
+  const kinds=['page','term','diff','file'].filter(k=>tabs.some(t=>t.k===k)), kk=sel?sel.k:kinds[0];
+  head=`<div class="strip"><span class="kseg">${kinds.map(k=>`<span class="${k===kk?'on':''}" ${A('kind')} data-v="${k}" title="${KIND[k]}">${I[k]} ${tabs.filter(t=>t.k===k).length}</span>`).join('')}</span><div class="rtabs">${tabs.filter(t=>t.k===kk).map(tab).join('')}${add}</div></div>`;
+ } else if(v==='cards'){
+  head=`<div class="phead"><span class="nav" ${A('step')} data-v="-1" title="Previous tab  ⌃⇧Tab">${I.left}</span><span class="nav" ${A('step')} data-v="1" title="Next tab  ⌃Tab">${I.chev}</span><span class="tsel ${over?'on':''}" ${A('over')} title="See all tabs">${sel?ic(sel.k)+`<span class="t">${sel.t}</span>`+dot(sel):'No tabs'} ${I.down}</span>${sel?`<span class="count">${idx+1} of ${tabs.length}</span>`:''}<span class="grow"></span><span class="nav" ${A('add')} title="New tab">${I.plus}</span></div>`;
+ } else if(v==='rail'){
+  head=`<div class="ptitle">${sel?ic(sel.k)+' '+sel.t+dot(sel):''}</div>`;
+ } else {
+  head=`<div class="strip"><div class="rtabs">${tabs.map(tab).join('')}${add}</div>${grid}</div>`;
+ }
+ const body=sel?pageBody(sel):`<div class="empty"><div><b>Nothing open yet</b>Pages, terminals and changes from this chat open here.</div></div>`;
+ let overlay='';
+ if(over&&(v==='strip'||v==='cards')){
+  const groups=['page','term','diff','file'].map(k=>{const g=tabs.filter(t=>t.k===k); return g.length?`<div class="okh">${KIND[k]} · ${g.length}</div><div class="ogrid">${g.map(t=>`<div class="ocard ${t===sel?'on':''}" ${A('pick',t.id)}>${thumb(t)}<div class="cap">${ic(t.k)}<span class="t">${t.t}</span>${dot(t)}${close(t)}</div></div>`).join('')}</div>`:''}).join('');
+  overlay=`<div class="over"><div class="ohead"><span class="osearch">Find a tab in this room…</span><span class="nav" ${A('over')} title="Close  Esc">${I.x}</span></div>${groups}<div class="onew"><span ${A('add')} data-v="page">${I.page} New page</span><span ${A('add')} data-v="term">${I.term} New terminal</span></div></div>`;
+ }
+ const rail=v==='rail'?`<div class="rail">${['page','term','diff','file'].map(k=>tabs.filter(t=>t.k===k).map(t=>`<div class="ri ${t===sel?'on':''}" ${A('tab',t.id)} title="${t.t}">${ic(t.k)}${dot(t)}<span class="t">${t.t}</span></div>`).join('')).filter(Boolean).join('<div class="rsep"></div>')}<div class="rsep"></div><div class="ri" ${A('add')}>${ic('plus')}<span class="t">New tab</span></div></div>`:'';
+ return `<div class="rpane ${v==='rail'?'hasrail':''}">${head}<div class="rbody">${body}</div>${rail}${overlay}</div>`;
+}
+function roomWork(f,title,st,inner,comp,tabs,tree,v,selId,over){
+ return `<div class="work"><div class="body"><div class="cpane" style="flex-basis:${SPLIT.pct}%"><div class="ptitle"><span class="tb ${tree?'on':''}" ${f?`data-f="${f}" data-a="tree"`:''} title="Show or hide the tab tree  ⌥⌘T">${I.tree}</span><span class="ct">${title}</span><span class="st ${st}"></span></div>${inner}${comp}</div><div class="divider" tabindex="0" role="separator" aria-orientation="vertical" aria-valuenow="${Math.round(SPLIT.pct)}" aria-valuemin="${SPLIT.min}" aria-valuemax="${SPLIT.max}" title="Drag to resize. Double-click to reset."></div>${roomRight(f,tabs,selId,v||'strip',over)}</div></div>`;
+}
+const SPLIT={pct:38,def:38,min:25,max:70};
+const composer=(bar,ph)=>`<div class="composer"><div class="ph">${ph||'Ask Claude to…'}</div><div class="cbar">${bar}</div></div>`;
+const modelPill=`<span class="pill">Opus 5.5 ${I.down}</span>`;
+
+/* ---------- 1. onboarding ---------- */
+function renderOb(){
+ const s=S.ob;
+ const steps=`<div class="steps"><span class="done">Agent</span><i></i><span class="done">Look</span><i></i><span class="on">Workspaces</span><i></i><span>Tools</span><i></i><span>Alerts</span></div>`;
+ const foot=`<div class="foot">You can change this later in Settings → Workspaces.<span class="btng">Back</span><span class="btnp">Continue</span></div>`;
+ let inner;
+ if(s.v==='cards'){
+  const panels=[0,1,2].map(i=>`<div class="mp" style="background:linear-gradient(180deg,color-mix(in srgb,${COL[i]} 30%,#1a1a1a),#1a1a1a)"><div class="hd"><i style="background:${COL[i]}"></i>${SPACES[i].n}</div><div class="ln" style="width:80%"></div><div class="ln" style="width:62%"></div><div class="ln" style="width:72%"></div><div class="ln" style="width:50%"></div></div>`).join('');
+  inner=`${steps}<h2>How should your workspaces look?</h2><p class="sub">A workspace is one project folder. Pick how the sidebar shows them.</p>
+  <div class="cards">
+   <div class="mc ${s.pick==='spaces'?'on':''}" data-f="ob" data-a="pick" data-v="spaces"><div class="pv"><div class="mtrack">${panels}</div><div class="mdock">${COL.map(c=>`<i style="background:${c}"></i>`).join('')}</div></div><b>One at a time</b><small>The sidebar shows one workspace. Swipe with two fingers to move to the next. Each one has its own colour.</small></div>
+   <div class="mc ${s.pick==='list'?'on':''}" data-f="ob" data-a="pick" data-v="list"><div class="pv"><div class="mlist">${SPACES.slice(0,4).map((x,i)=>`<div class="h"><i></i>${x.n}</div>${i<2?'<div class="r">Fix checkout tax rounding</div><div class="r">Deploy to staging</div>':''}`).join('')}</div></div><b>All in one list</b><small>Every workspace and its chats in one long list. This is how Forca works today.</small></div>
+  </div>
+  ${s.pick==='spaces'?`<div class="wsrow"><span style="color:var(--dim);margin-right:2px">Your workspaces:</span>${SPACES.map((x,i)=>`<span class="wsc" data-f="ob" data-a="color" data-i="${i}" title="Click to change the colour"><span class="sq" style="background:${COL[i]}">${x.n[0].toUpperCase()}</span>${x.n}</span>`).join('')}</div><div class="hint">Click a workspace to change its colour.</div>`:''}
+  ${foot}`;
+ } else {
+  inner=`${steps}<h2>Try switching workspaces</h2><p class="sub">This is the real sidebar. Have a go.</p>
+  <div class="live"><div class="livebox" id="ob-live">${s.pick==='list'?listSidebar():sidebar('ob',{space:s.space,dir:s.dir})}</div>
+   <div>${s.pick==='list'?`<p class="big">All workspaces in one list.</p><p class="sub">Every chat from every project, one under another.</p>`:`<p class="big">You're in <b style="color:${COL[s.space]}">${SPACES[s.space].n}</b>.</p><p class="sub">Swipe sideways with two fingers over the sidebar. Or press <span class="kb">⌘1</span>–<span class="kb">⌘6</span>. Or click a square at the bottom.</p>
+    <div class="arrows"><span data-f="ob" data-a="step" data-v="-1">← Previous</span><span data-f="ob" data-a="step" data-v="1">Next →</span></div>
+    <p class="sub">The colour tells you where you are before you read a word. The orange numbers are chats waiting for you.</p>`}
+    <div style="display:flex;gap:8px;margin-top:16px"><span class="${s.pick==='spaces'?'btnp':'btng'}" data-f="ob" data-a="pick" data-v="spaces">Use one at a time</span><span class="${s.pick==='list'?'btnp':'btng'}" data-f="ob" data-a="pick" data-v="list">Show one list instead</span></div>
+   </div></div>${foot}`;
+ }
+ return `<div class="of ob"><div class="modal">${inner}</div></div>`;
+}
+
+/* ---------- 2. settings ---------- */
+const sw=(on,a,extra)=>`<span class="sw ${on?'on':''}" data-f="set" data-a="${a}" ${extra||''}></span>`;
+function renderSet(){
+ const s=S.set;
+ const nav=[['gen','General'],['look','Appearance'],['ws','Workspaces'],['cr','Chats & rooms'],['ag','Agents'],['int','Integrations'],['al','Notifications']];
+ let c='';
+ if(s.page==='ws'){
+  c=`<h2>Workspaces</h2><p class="sub">How your project folders show in the sidebar.</p>
+  <div class="grp"><h4>Sidebar</h4><div class="rc">
+   <div class="mc ${s.style==='spaces'?'on':''}" data-f="set" data-a="style" data-v="spaces"><div class="pv"><div class="mtrack">${[0,1,2].map(i=>`<div class="mp" style="background:linear-gradient(180deg,color-mix(in srgb,${COL[i]} 30%,#1a1a1a),#1a1a1a)"><div class="hd"><i style="background:${COL[i]}"></i>${SPACES[i].n}</div><div class="ln" style="width:70%"></div><div class="ln" style="width:50%"></div></div>`).join('')}</div></div><b>One at a time</b><small>Swipe between workspaces.</small></div>
+   <div class="mc ${s.style==='list'?'on':''}" data-f="set" data-a="style" data-v="list"><div class="pv"><div class="mlist">${SPACES.slice(0,3).map(x=>`<div class="h"><i></i>${x.n}</div>`).join('')}</div></div><b>All in one list</b><small>Every workspace, one under another.</small></div>
+  </div></div>
+  <div class="${s.style==='list'?'dim':''}">
+  <div class="grp"><h4>Your workspaces</h4><div class="box">
+   ${SPACES.map((x,i)=>`<div class="srow"><span class="grip">⋮⋮</span><span class="sq" style="background:${COL[i]};cursor:pointer" data-f="set" data-a="pickcolor" data-i="${i}" title="Change colour">${x.n[0].toUpperCase()}</span><span class="lab">${x.n}</span><span class="kbd">⌘${i+1}</span><span style="color:var(--dim);font-size:11.5px">In dock</span>${sw(s.dock[i],'dock',`data-i="${i}"`)}</div>${s.color===i?`<div class="swatches">${PAL.map(p=>`<span style="background:${p}" class="${COL[i]===p?'on':''}" data-f="set" data-a="setcolor" data-i="${i}" data-v="${p}"></span>`).join('')}</div>`:''}`).join('')}
+  </div><div class="hint">Drag to reorder. The order sets the swipe order and the ⌃ numbers.</div></div>
+  <div class="grp"><h4>Switching</h4><div class="box">
+   <div class="srow"><span class="lab">Swipe with two fingers over the sidebar<small>Over the page, the same swipe still goes back and forward.</small></span>${sw(s.swipe,'swipe')}</div>
+   <div class="srow"><span class="lab">Jump with ⌘1 – ⌘9</span>${sw(s.keys,'keys')}</div>
+  </div></div>
+  <span class="morebtn" data-f="set" data-a="more">${s.more?'Fewer options':'More options'} ${s.more?'<span style="transform:rotate(180deg);display:inline-flex">'+I.down+'</span>':I.down}</span>
+  ${s.more?`<div class="grp"><div class="box">
+   <div class="srow"><span class="lab">Show chats from other workspaces that need you<small>A small "Needs you" list at the top of the sidebar.</small></span>${sw(s.lane,'lane')}</div>
+   <div class="srow"><span class="lab">Put finished chats to sleep after<small>Sleeping chats move to Archived. Search still finds them.</small></span><span class="sel" data-f="set" data-a="sleep">${SLEEP[s.sleep]} ${I.down}</span></div>
+   <div class="srow"><span class="lab">Favorites</span><span class="sel" data-f="set" data-a="favs">${FAVS[s.favs]} ${I.down}</span></div>
+  </div></div>`:''}
+  </div>`;
+ } else if(s.page==='cr'){
+  c=`<h2>Chats &amp; rooms</h2><p class="sub">How a new chat runs, and how its tabs show.</p>
+  <div class="grp"><h4>New chats start as</h4><div class="rc">
+   <div class="rcard ${s.newAs==='chat'?'on':''}" data-f="set" data-a="newAs" data-v="chat"><div class="mini"><div class="ln me"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div><div class="chs"><i></i><i></i><i></i></div></div><b>Chat</b><small>Just the conversation. Its tabs are listed at the end.</small></div>
+   <div class="rcard ${s.newAs==='room'?'on':''}" data-f="set" data-a="newAs" data-v="room"><div class="mini"><div style="display:flex;gap:6px;height:100%"><div style="flex:0 0 40%"><div class="ln me" style="width:70%"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:65%"></div></div><div style="flex:1;border-left:1px solid #2a2a2a;padding-left:6px"><div class="stp2"><i></i><i></i><i></i></div><div class="ln" style="width:80%"></div><div class="ln" style="width:55%"></div></div></div></div><b>Room</b><small>The chat stays on the left. Its tabs open on the right.</small></div>
+  </div><div class="hint">You can still switch in the prompt box before you send.</div></div>
+  <div class="grp"><h4>Rooms</h4><div class="box">
+   <div class="srow"><span class="lab">Show the tab tree when a room opens<small>Close it any time with ⌥⌘T.</small></span>${sw(s.tree,'tree')}</div>
+  </div></div>
+  <div class="grp"><h4>Chats</h4><div class="box">
+   <div class="srow"><span class="lab">List the chat's tabs at the end</span><span class="sel" data-f="set" data-a="tray">${s.tray==='line'?'One line':'Full list'} ${I.down}</span></div>
+   <div class="srow"><span class="lab">Offer to turn a busy chat into a room<small>Asks once, after the agent opens 3 tabs.</small></span>${sw(s.offer,'offer')}</div>
+  </div></div>`;
+ } else {
+  c=`<div class="empty"><div><b>${nav.find(n=>n[0]===s.page)[1]}</b>Not part of this design. Try Workspaces or Chats &amp; rooms.</div></div>`;
+ }
+ return `<div class="of set"><nav class="snav"><div class="q">Search settings</div>${nav.map(n=>`<div class="row ${s.page===n[0]?'on':''}" data-f="set" data-a="page" data-v="${n[0]}"><span class="t">${n[1]}</span></div>`).join('')}</nav><div class="scont">${c}</div></div>`;
+}
+
+/* ---------- 3. start a chat ---------- */
+function renderRun(){
+ const s=S.run;
+ let chats=DEQO, sel=null, work='', expand=null;
+ const newChat=room=>({id:'new',t:'Untitled chat',st:s.sent?'working':'idle',age:'now',room});
+ const sentMsgs=`<div class="msg me">Check why tax rounds wrong at checkout.</div><div class="msg">I'll reproduce it on the checkout page first.<div class="tool">${I.page} Opened page · Checkout · localhost:3000</div></div>`;
+ const page1={id:'p1',k:'page',t:'Checkout · localhost:3000',url:'http://localhost:3000/checkout',h:'Checkout'};
+ const chip1=`<div class="tray"><div class="trline"><span class="sum">1 tab · 1 open</span><span class="chip">${ic('page')}<span class="t">Checkout · localhost:3000</span></span></div></div>`;
+ const sendBtn=`<span class="sendb" data-f="run" data-a="send" title="Send">${I.send}</span>`;
+ const plain=(title,inner,comp)=>`<div class="work"><div class="top"><span class="t">${title}</span></div><div class="body"><div class="pane">${inner}${comp}</div></div></div>`;
+ const cardsHtml=`<div class="empty"><div style="width:100%"><b>How should this chat run?</b><p style="margin:0 0 14px">Pick one. You can change it later.</p><div class="rcards">
+     <div class="rcard ${s.card==='chat'?'on':''}" data-f="run" data-a="card" data-v="chat"><div class="mini"><div class="ln me"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div><div class="chs"><i></i><i></i><i></i></div></div><b>Just chat</b><small>Tabs it opens are listed at the end.</small></div>
+     <div class="rcard ${s.card==='room'?'on':''}" data-f="run" data-a="card" data-v="room"><div class="mini"><div style="display:flex;gap:6px;height:100%"><div style="flex:0 0 40%"><div class="ln me" style="width:70%"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:65%"></div></div><div style="flex:1;border-left:1px solid #2a2a2a;padding-left:6px"><div class="stp2"><i></i><i></i><i></i></div><div class="ln" style="width:80%"></div><div class="ln" style="width:55%"></div></div></div></div><b>Open a room</b><small>The chat stays on the left. Its tabs open on the right.</small></div>
+    </div></div></div>`;
+
+ if(s.v==='pill'||s.v==='cards'){
+  const mode=s.v==='pill'?s.mode:s.card;
+  chats=[newChat(mode==='room'),...DEQO]; sel='new';
+  const menu=s.menu?`<div class="menu" style="left:96px;bottom:44px">
+    <div class="mi" data-f="run" data-a="mode" data-v="chat">${ic('chat')}<div><b>Chat</b><small>Just the conversation. Tabs it opens are listed at the end.</small></div>${s.mode==='chat'?'<span class="ck">✓</span>':''}</div>
+    <div class="mi" data-f="run" data-a="mode" data-v="room">${ic('room')}<div><b>Room</b><small>The chat stays on the left. Its pages, terminals and changes open on the right.</small></div>${s.mode==='room'?'<span class="ck">✓</span>':''}</div>
+    <div class="mfoot">Default: Chat · change it in Settings</div></div>`:'';
+  const pill=s.v==='pill'?`<span class="pill ${s.mode==='room'?'hl':''}" data-f="run" data-a="menu">${s.mode==='room'?I.room:I.chat} ${s.mode==='room'?'Room':'Chat'} ${I.down}</span>`:'';
+  let inner,comp;
+  if(!s.sent){
+   inner=s.v==='cards'?cardsHtml:`<div class="empty"><div><b>New chat in Deqo</b>${mode==='room'?'This chat is a room. It stays here on the left. Pages and terminals it opens show on the right.':'Pages and terminals it opens will be listed at the end of the chat.'}</div></div>`;
+   comp=composer(`<span class="pill">${I.plus}</span>${modelPill}${pill}${sendBtn}`)+menu;
+  } else {
+   inner=`<div class="chatb">${sentMsgs}${mode==='chat'?chip1:''}</div>`;
+   comp=composer(`<span class="pill">${I.plus}</span>${modelPill}${sendBtn}`,'Reply…');
+  }
+  const asRoom=mode==='room'&&!(s.v==='cards'&&!s.sent);
+  work=asRoom?roomWork(null,'Untitled chat',s.sent?'working':'idle',inner,comp,s.sent?[page1]:[],true):plain('New chat',inner,comp);
+  if(asRoom&&s.sent) expand={id:'new',open:true,tabs:[page1],sel:'p1'};
+ } else if(s.v==='split'){
+  if(s.made){chats=[newChat(s.made==='room'),...DEQO]; sel='new';}
+  if(!s.made) work=`<div class="work"><div class="top"><span class="t">Deqo</span></div><div class="body"><div class="empty"><div><b>Start something</b>Click "New chat" in the sidebar, or the small arrow next to it for a room.</div></div></div></div>`;
+  else {
+   const inner=s.sent?`<div class="chatb">${sentMsgs}${s.made==='chat'?chip1:''}</div>`:`<div class="empty"><div><b>${s.made==='room'?'New room':'New chat'} in Deqo</b>${s.made==='room'?'The chat stays here. Its tabs open on the right.':'Tabs it opens will be listed at the end.'}</div></div>`;
+   const comp=composer(`<span class="pill">${I.plus}</span>${modelPill}${sendBtn}`,s.sent?'Reply…':undefined);
+   work=s.made==='room'?roomWork(null,'Untitled chat',s.sent?'working':'idle',inner,comp,s.sent?[page1]:[],true):plain('New chat',inner,comp);
+   if(s.made==='room'&&s.sent) expand={id:'new',open:true,tabs:[page1],sel:'p1'};
+  }
+ } else {
+  sel='tax';
+  const tabs=[page1,{id:'p2',k:'page',t:'Stripe docs · Tax rates',url:'https://docs.stripe.com/tax/rates',h:'Tax rates'},{id:'t1',k:'term',t:'pnpm test tax',run:true}];
+  const msgs=`<div class="msg me">Tax rounds wrong at checkout. Can you fix it?</div><div class="msg">Let me reproduce it and check how Stripe rounds.<div class="tool">${I.page} Opened page · Checkout · localhost:3000</div><div class="tool">${I.page} Opened page · Stripe docs · Tax rates</div><div class="tool">${I.term} Ran pnpm test tax</div></div><div class="msg">Found it: we round each line, Stripe rounds the total. Fixing now.</div>`;
+  const tray=s.nudge==='chat'?`<div class="tray"><div class="trline"><span class="sum">3 tabs · 3 open</span>${tabs.map(t=>`<span class="chip">${ic(t.k)}<span class="t">${t.t}</span></span>`).join('')}<span class="grow"></span><span class="lnk" data-f="run" data-a="nudge" data-v="room">Open as a room</span></div></div>`:'';
+  const sys=s.nudge==='room'?`<div class="sysline">Moved 3 tabs into this room · <span class="lnk" data-f="run" data-a="nudge" data-v="show">Undo</span></div>`:'';
+  const nudge=s.nudge==='show'?`<div class="nudge">${ic('room')}<span class="tx">This chat opened 2 pages and a terminal. Keep them together in a room?</span><span class="btnp" data-f="run" data-a="nudge" data-v="room">Make it a room</span><span class="btng" data-f="run" data-a="nudge" data-v="chat">Keep as chat</span></div>`:'';
+  const inner=`<div class="chatb">${msgs}${sys}${tray}</div>`;
+  const comp=nudge+composer(`<span class="pill">${I.plus}</span>${modelPill}${sendBtn}`,'Reply…');
+  work=s.nudge==='room'?roomWork(null,'Fix checkout tax rounding','working',inner,comp,tabs,true):plain('Fix checkout tax rounding',inner,comp);
+  chats=DEQO.map(c=>c.id==='tax'?{...c,room:s.nudge==='room'}:c);
+  if(s.nudge==='room') expand={id:'tax',open:true,tabs,sel:'p1'};
+ }
+ const side=sidebar('run',{space:s.space,dir:s.dir,chats:s.space===0?chats:undefined,sel,expand:s.space===0?expand:null,split:s.v==='split',newMenu:s.newMenu,newA:s.v==='split'?'data-f="run" data-a="make" data-v="chat"':''});
+ return `<div class="of">${side}${work}</div>`;
+}
+
+/* ---------- 4. room ---------- */
+function renderRoom(){
+ const s=S.room, tabs=s.tabs;
+ const msgs=`<div class="msg me">Tax rounds wrong at checkout. Can you fix it?</div><div class="msg">I'll reproduce it and check how Stripe rounds.<div class="tool">${I.page} Opened Checkout · localhost:3000</div><div class="tool">${I.page} Opened Stripe docs · Tax rates</div></div><div class="msg">We round each line; Stripe rounds the total. I changed <code>tax.ts</code> to match and added a test.<div class="tool">${I.diff} Edited tax.ts +18 −6</div><div class="tool">${I.file} Wrote tax.test.ts</div><div class="tool">${I.term} Running pnpm test tax --watch</div></div><div class="msg">One test still fails on 19.995. Checking Stripe's rounding rules.<div class="tool">${I.page} Opened Stripe docs · Rounding rules</div></div>`;
+ const comp=composer(`<span class="pill">${I.plus}</span>${modelPill}<span class="sendb">${I.send}</span>`,'Reply…');
+ const side=sidebar('room',{space:s.space,dir:s.dir,sel:s.space===0?'tax':null,expand:s.space===0?{id:'tax',open:s.tree,tabs,sel:s.sel}:null});
+ return `<div class="of">${side}${roomWork('room','Fix checkout tax rounding','working',`<div class="chatb">${msgs}</div>`,comp,tabs,s.tree,s.v,s.sel,s.over)}</div>`;
+}
+
+/* ---------- 5. chat with tab chips ---------- */
+function renderChip(){
+ const s=S.chip, tabs=s.tabs;
+ const open=tabs.filter(t=>t.open), sel=tabs.find(t=>t.id===s.sel);
+ const chip=t=>`<span class="chip ${t.open?'':'closed'} ${s.sel===t.id?'on':''}" data-f="chip" data-a="chip" data-id="${t.id}" title="${t.open?'Show beside the chat':'Closed. Click to open again'}">${ic(t.k)}<span class="t">${t.t}</span>${t.you?'<em>you</em>':''}${t.open?`<span class="x" data-f="chip" data-a="cclose" data-id="${t.id}" title="Close">${I.x}</span>`:''}</span>`;
+ let tray;
+ if(s.room) tray='';
+ else if(s.v==='full') tray=`<div class="tray"><div class="trh"><b>Tabs from this chat</b><span>${open.length} open · ${tabs.length-open.length} closed</span><span class="grow"></span><span class="lnk" data-f="chip" data-a="room">Open as a room</span></div><div class="chips">${tabs.map(chip).join('')}</div></div>`;
+ else tray=`<div class="tray"><div class="trline"><span class="sum" data-f="chip" data-a="exp" title="${s.exp?'Show fewer':'Show all tabs'}">${tabs.length} tabs · ${open.length} open <span style="display:inline-flex;${s.exp?'transform:rotate(180deg)':''}">${I.down}</span></span>${(s.exp?tabs:open.slice(0,3)).map(chip).join('')}${!s.exp&&tabs.length>3?`<span class="more" data-f="chip" data-a="exp">+${tabs.length-Math.min(3,open.length)} more</span>`:''}<span class="grow"></span><span class="lnk" data-f="chip" data-a="room">Open as a room</span></div></div>`;
+ const msgs=`<div class="msg me">Check the auth routes for common security problems.</div>
+ <div class="msg">I'll start with the OWASP checklist and our middleware.<div class="tool">${I.page} Opened OWASP · Auth cheat sheet</div><div class="tool">${I.file} Read auth/middleware.ts</div><div class="tool">${I.term} Ran pnpm audit · 0 high, 2 moderate</div></div>
+ <div class="msg me">This is the login page I'm worried about.</div>
+ <div class="msg">The session cookie has no SameSite flag. I fixed it.<div class="tool">${I.diff} Edited session.ts +9 −2</div><div class="tool">${I.term} Ran curl -I /admin · 302</div></div>
+ <div class="msg">Done. Two moderate advisories are left. Details are in the GitHub advisory.<div class="tool">${I.page} Opened GitHub · advisory GHSA-7x3…</div></div>`;
+ const top=`<div class="top"><span class="t">Security check on auth routes</span><span class="st done"></span><span style="color:var(--dim)">Done</span></div>`;
+ const sys=s.room?`<div class="sysline">This chat is now a room. Its ${open.length} open tabs moved to the right side.</div>`:'';
+ const chatPane=`<div class="pane"><div class="chatb">${msgs}${sys}${tray}</div>${composer(`<span class="pill">${I.plus}</span>${modelPill}<span class="sendb">${I.send}</span>`,'Reply…')}</div>`;
+ const side=`<div class="pane" style="flex:1.1"><div class="ptitle">${ic(sel?sel.k:'page')} ${sel?sel.t:''}<span class="x" data-f="chip" data-a="unsel" title="Close this pane">${I.x}</span></div>${pageBody(sel)}</div>`;
+ const chats=DEQO.map(c=>c.id==='sec'&&s.room?{...c,room:true}:c);
+ if(s.room) return `<div class="of">${sidebar('chip',{space:s.space,dir:s.dir,sel:s.space===0?'sec':null,chats:s.space===0?chats:undefined,expand:s.space===0?{id:'sec',open:true,tabs:open,sel:open[0]&&open[0].id}:null})}${roomWork(null,'Security check on auth routes','done',`<div class="chatb">${msgs}${sys}</div>`,composer(`<span class="pill">${I.plus}</span>${modelPill}<span class="sendb">${I.send}</span>`,'Reply…'),open,true)}</div>`;
+ return `<div class="of">${sidebar('chip',{space:s.space,dir:s.dir,sel:s.space===0?'sec':null,chats:s.space===0?chats:undefined})}<div class="work">${top}<div class="body">${chatPane}${sel&&!s.room?side:''}</div></div></div>`;
+}
+
+/* ---------- events ---------- */
+function stepRoom(n){const s=S.room; if(!s.tabs.length) return; const i=Math.max(0,s.tabs.findIndex(t=>t.id===s.sel)); s.sel=s.tabs[(i+n+s.tabs.length)%s.tabs.length].id;}
+function spaceSwitch(st,i){ if(i===st.space) return; st.dir=i>st.space?'in-r':'in-l'; st.space=i; }
+const H={
+ ob(a,d){const s=S.ob; s.dir='';
+  if(a==='v') s.v=d.v;
+  if(a==='pick') s.pick=d.v;
+  if(a==='color'){const i=+d.i; COL[i]=PAL[(PAL.indexOf(COL[i])+1)%PAL.length];}
+  if(a==='space') spaceSwitch(s,+d.i);
+  if(a==='step') spaceSwitch(s,(s.space+ +d.v+SPACES.length)%SPACES.length);
+ },
+ set(a,d){const s=S.set;
+  if(a==='page') s.page=d.v; if(a==='style') s.style=d.v;
+  if(['swipe','keys','lane','tree','offer'].includes(a)) s[a]=!s[a];
+  if(a==='dock') s.dock[+d.i]=!s.dock[+d.i];
+  if(a==='more') s.more=!s.more;
+  if(a==='sleep') s.sleep=(s.sleep+1)%SLEEP.length;
+  if(a==='favs') s.favs=(s.favs+1)%FAVS.length;
+  if(a==='pickcolor') s.color=s.color===+d.i?-1:+d.i;
+  if(a==='setcolor'){COL[+d.i]=d.v; s.color=-1;}
+  if(a==='newAs'){s.newAs=d.v; S.run.mode=d.v;}
+  if(a==='tray'){s.tray=s.tray==='line'?'full':'line'; S.chip.v=s.tray;}
+ },
+ run(a,d){const s=S.run;
+  if(a==='v'){s.v=d.v; s.sent=false; s.menu=false; s.newMenu=false; s.made=null; s.nudge='show';}
+  if(a==='reset'){s.sent=false; s.menu=false; s.newMenu=false; s.made=null; s.nudge='show'; s.mode=S.set.newAs; s.card='chat';}
+  if(a==='menu') s.menu=!s.menu;
+  if(a==='mode'){s.mode=d.v; s.menu=false;}
+  if(a==='send'){ if(s.v==='split'&&!s.made) return; s.sent=true; s.menu=false;}
+  if(a==='newmenu'){s.newMenu=!s.newMenu; return 'stop';}
+  if(a==='make'){s.made=d.v; s.newMenu=false; s.sent=false;}
+  if(a==='card') s.card=d.v;
+  if(a==='nudge') s.nudge=d.v;
+  if(a==='space') spaceSwitch(s,+d.i);
+ },
+ room(a,d){const s=S.room;
+  if(a==='v'){s.v=d.v; s.over=false;}
+  if(a==='reset'){s.tabs=ROOMTABS(); s.sel='p1'; s.over=false; s.tree=true;}
+  if(a==='tree') s.tree=!s.tree;
+  if(a==='tab'||a==='pick'){s.sel=d.id; s.over=false;}
+  if(a==='kind'){const t=s.tabs.find(x=>x.k===d.v); if(t) s.sel=t.id;}
+  if(a==='over') s.over=!s.over;
+  if(a==='step') stepRoom(+d.v);
+  if(a==='close'){const i=s.tabs.findIndex(t=>t.id===d.id); if(i<0) return; s.tabs.splice(i,1); if(s.sel===d.id){const n=s.tabs[Math.min(i,s.tabs.length-1)]; s.sel=n?n.id:null;} if(!s.tabs.length) s.over=false;}
+  if(a==='add'){s.n++; const id='n'+s.n; const t=d.v==='term'?{id,k:'term',t:'zsh',blank:true}:{id,k:'page',t:'New page',url:'about:blank',h:'New page'}; s.tabs.push(t); s.sel=id; s.over=false;}
+  if(a==='space') spaceSwitch(s,+d.i);
+ },
+ chip(a,d){const s=S.chip;
+  if(a==='v') s.v=d.v;
+  if(a==='reset'){s.tabs=CHIPS(); s.sel=null; s.exp=false; s.room=false;}
+  if(a==='chip'){const t=s.tabs.find(x=>x.id===d.id); t.open=true; s.sel=s.sel===d.id?null:d.id;}
+  if(a==='cclose'){const t=s.tabs.find(x=>x.id===d.id); t.open=false; if(s.sel===d.id) s.sel=null; return 'stop';}
+  if(a==='unsel') s.sel=null;
+  if(a==='exp') s.exp=!s.exp;
+  if(a==='room'){s.room=true; s.sel=null;}
+  if(a==='space') spaceSwitch(s,+d.i);
+ },
+};
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]'); if(!el) return;
+ const f=el.dataset.f; if(!H[f]) return;
+ e.stopPropagation();
+ H[f](el.dataset.a,el.dataset);
+ render();
+});
+/* draggable divider: one shared width for every room mock, like a per-room memory would feel */
+function setSplit(pct,body){
+ SPLIT.pct=Math.min(SPLIT.max,Math.max(SPLIT.min,pct));
+ document.querySelectorAll('.cpane').forEach(c=>c.style.flexBasis=SPLIT.pct+'%');
+ document.querySelectorAll('.divider').forEach(d=>d.setAttribute('aria-valuenow',Math.round(SPLIT.pct)));
+ if(body){let t=body.querySelector('.wtip'); if(!t){t=document.createElement('div');t.className='wtip';body.appendChild(t);} t.textContent='Chat '+Math.round(SPLIT.pct)+'%';}
+}
+document.addEventListener('pointerdown',e=>{
+ const d=e.target.closest('.divider'); if(!d) return;
+ e.preventDefault(); const body=d.parentElement, frame=d.closest('.of');
+ d.classList.add('drag'); frame.classList.add('dragging');
+ const move=ev=>{const r=body.getBoundingClientRect(); setSplit((ev.clientX-r.left)/r.width*100,body);};
+ const up=()=>{d.classList.remove('drag'); frame.classList.remove('dragging'); body.querySelector('.wtip')?.remove(); window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up);};
+ window.addEventListener('pointermove',move); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
+});
+document.addEventListener('dblclick',e=>{if(e.target.closest('.divider')) setSplit(SPLIT.def);});
+document.addEventListener('keydown',e=>{
+ const d=e.target.closest&&e.target.closest('.divider'); if(!d) return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault(); setSplit(SPLIT.pct+(e.key==='ArrowRight'?2:-2));}
+ if(e.key==='Home'){e.preventDefault(); setSplit(SPLIT.def);}
+});
+let wheelLock=0;
+document.addEventListener('wheel',e=>{
+ const box=e.target.closest('.side'); if(!box) return;
+ const host=box.closest('[id^="h-"]'); if(!host) return;
+ if(Math.abs(e.deltaX)<Math.abs(e.deltaY)||Math.abs(e.deltaX)<25) return;
+ e.preventDefault(); if(Date.now()<wheelLock) return; wheelLock=Date.now()+450;
+ const f=host.id.slice(2), st=S[f]; if(!st||st.space===undefined) return;
+ spaceSwitch(st,(st.space+(e.deltaX>0?1:-1)+SPACES.length)%SPACES.length); render();
+},{passive:false});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey&&/^[1-6]$/.test(e.key)){S.ob.dir='';spaceSwitch(S.ob,+e.key-1);render();}
+ if(e.altKey&&e.metaKey&&(e.key==='t'||e.key==='†')){S.room.tree=!S.room.tree;render();}
+ if(e.ctrlKey&&e.key==='Tab'){e.preventDefault(); stepRoom(e.shiftKey?-1:1); render();}
+ if(e.key==='Escape'&&S.room.over){S.room.over=false; render();}
+});
+function render(){
+ document.getElementById('h-ob').innerHTML=renderOb();
+ document.getElementById('h-set').innerHTML=renderSet();
+ document.getElementById('h-run').innerHTML=renderRun();
+ document.getElementById('h-room').innerHTML=renderRoom();
+ document.getElementById('h-chip').innerHTML=renderChip();
+ const map={ob:S.ob.v,run:S.run.v,room:S.room.v,chip:S.chip.v};
+ document.querySelectorAll('.seg button[data-a="v"]').forEach(b=>b.setAttribute('aria-pressed',String(map[b.dataset.f]===b.dataset.v)));
+ for(const k of ['ob','run','room','chip','set']) if(S[k].dir) S[k].dir='';
+ document.querySelectorAll('.rtabs').forEach(r=>{const on=r.querySelector('.tab.on'); if(!on) return; const l=on.offsetLeft, w=on.offsetWidth; if(l<r.scrollLeft) r.scrollLeft=l-20; else if(l+w>r.scrollLeft+r.clientWidth) r.scrollLeft=l+w-r.clientWidth+40;});
+}
+render();
+</script>
+</body></html>
