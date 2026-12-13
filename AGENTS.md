@@ -58,3 +58,8 @@ Every change must consider these areas:
 ## Git / GitHub
 
 If changing code around `git`, `gh`, source-control, or review behavior read [`docs/agents-md-refs/git-workflow.md`](./docs/agents-md-refs/git-workflow.md).
+
+# Forca fork: changing how Forca behaves
+
+- To change how Forca behaves (a panel, command, theme, shortcut, status bar item, setting, MCP server, or a hook on agent launches, prompts, tool calls or terminal input), build an Orca plugin first: use the `orca-plugin-authoring` skill, then `orca plugin create` and `orca plugin dev watch`, which reloads it live. A plugin is contained, asks for its permissions, and never conflicts with upstream syncs.
+- Edit Forca's source only when a plugin cannot do it. Then follow [`fleet/README.md`](./fleet/README.md): new files under `src/*/fleet/`, one-line hooks in upstream files, a row in `fleet/SEAMS.md`. Work in a worktree; `fleet/live.sh` runs `main`, so the change goes live when it is merged.
