@@ -91,7 +91,8 @@ export function BrowserNewTabWorkspaceCard({
   )
 }
 
-function LinkedItemRow({
+// Forca fork: exported for fleet/browser/new-tab.
+export function LinkedItemRow({
   row,
   onOpenUrl
 }: {
