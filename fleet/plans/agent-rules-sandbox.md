@@ -1,0 +1,145 @@
+# One set of rules and one sandbox for every agent
+
+Written 2026-12-14. Status: phase 1 (rules) is being built. Phase 2 (sandbox) waits for phase 1.
+
+## Why
+
+Forca runs about 47 agents. Today its permission modes (Ask, Accept edits, Auto, Full access) only pick each agent's own mode, and each agent enforces that mode itself. Only Codex sessions get a real OS sandbox. "Always allow" and the rules editor (commits `5bd2cad6e`, `401996f98`) work for Claude only.
+
+Goal: rules you write once ("always allow `pnpm test`", "never `rm -rf`") apply to every agent. Then every agent runs in an OS sandbox, so "Auto" is safe for all of them, not just Codex.
+
+Research behind this plan: `fleet/research/codex-vs-forca.md` sections 2 and 4. Three code maps were made on 2026-12-14 (approval flow, process starts, Codex and sandbox-runtime designs). Their key findings are below.
+
+---
+
+## Phase 1: one set of rules for every agent
+
+### Rule format
+
+Same words as Claude's rules, because users already know them and Forca can already parse them (`src/shared/claude/permission-rules/claude-permission-rules.ts`):
+
+| Rule                          | Means                                      |
+| ----------------------------- | ------------------------------------------ |
+| `Bash(pnpm test:*)`           | shell commands that start with `pnpm test` |
+| `Bash(rm -rf:*)`              | shell commands that start with `rm -rf`    |
+| `Edit(src/**)`                | file edits under `src/`                    |
+| `Read(**/.env)`               | reading any `.env` file                    |
+| `WebFetch(domain:github.com)` | fetching from github.com                   |
+| `mcp__linear__*`              | any tool of the `linear` MCP server        |
+
+Each rule sits in one of three lists: **allow**, **ask** or **deny**.
+
+How they combine:
+
+- Deny beats ask, and ask beats allow. A deny in any place wins.
+- **Deny works in every mode, Full access too**, wherever the agent lets Forca see the call first (see the table below).
+- Allow only matters when the agent would ask. It saves a click. It never widens Full access.
+- A compound shell command (`a && b`, pipes, `;`) is allowed only when every part is allowed. A deny on any part denies it all. Reuse the shell splitting in `src/main/bots/bot-look-around-shell-syntax.ts`.
+
+### Where rules live
+
+- **All projects:** Forca's own settings (user data). Edited in Settings → Agents → "Rules for all agents".
+- **One project:** Forca's project config (`src/shared/project/project-config-types.ts`, resolved by `resolveProjectConfig`). Kept by Forca, not in the repo, so nothing leaks to the team by accident.
+- **Import:** one button copies the rules in Claude's settings files into Forca's lists. Claude's files stay as they are, and Claude keeps reading them.
+- The existing Claude rules editor stays. The new section sits above it.
+
+### One shared checker
+
+New folder `src/shared/agent-permission-rules/`:
+
+- `normalize`: turns each agent's request into `{ agent, kind: shell | edit | read | fetch | mcp | other, toolName, command, paths, cwd }`.
+- `match`: returns `allow`, `ask` or `deny`, plus the rule that matched.
+- Pure functions with unit tests. No I/O.
+
+### Where the checker is called
+
+From the approval-flow map. One seam per agent family, because none of them shares a request shape early enough:
+
+| Family                                | Seam                                                                                                                                                                                                                                        | Allow | Deny before run                                                                                                                                                                                                                        |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude chats                          | `canUseTool` in `buildClaudePermissionCallbacks` (`src/main/claude/structured/permissions/claude-structured-inbound-control.ts`) for allow; an always-on SDK `PreToolUse` hook (pattern: `claude-structured-read-only-options.ts`) for deny | yes   | yes, in every mode                                                                                                                                                                                                                     |
+| Codex chats                           | `disposeCodexServerRequest` (`src/main/codex/structured/prompts/codex-server-request-disposition.ts`), next to `codexReadOnlyAnswer`                                                                                                        | yes   | when Codex asks (Ask, Auto). For Full access, also write deny rules as Codex `prefix_rule(..., decision="forbidden")` into the managed `CODEX_HOME` rules file. **Check first** that Codex enforces `forbidden` with approval `never`. |
+| ACP agents (Gemini, OpenCode, Goose…) | `acpStructuredPermissionHandler` (`src/main/acp/requests/acp-structured-permission-handler.ts`), before the full-access branch; pick the option by its `kind`                                                                               | yes   | yes, also in Forca's Full access (Forca answers for the agent there)                                                                                                                                                                   |
+| Claude Code in a terminal             | `answerAgentToolPluginHooks` (`src/main/agent-hooks/.../agent-tool-plugin-hooks.ts`)                                                                                                                                                        | yes   | yes                                                                                                                                                                                                                                    |
+| Other terminal agents                 | none: their hooks only report                                                                                                                                                                                                               | no    | no. The pane shows "Rules are not enforced for this agent".                                                                                                                                                                            |
+
+Bots and orchestration workers use these same chat seams, so they get the rules too.
+
+### What the user sees
+
+- **"Always allow" on every agent's approval card**, not only Claude's. It saves a Forca rule for this project. The suggested rule is built from the request (for example `Bash(pnpm test:*)` from `pnpm test --watch`). The user can edit it before saving.
+- A line in the chat when a rule answers: "Allowed by rule `Bash(pnpm test:*)`" or "Blocked by rule `Bash(rm -rf:*)`". Click it to open the rule.
+- Workers answering for other agents still pick only allow-once or deny. They can never save a rule.
+
+### Phase 1 steps
+
+1. Shared checker with tests (`src/shared/agent-permission-rules/`).
+2. Rule storage for all projects and per project, plus RPC methods to read and change them (pattern: `claude-permission-rules-methods.ts`).
+3. Wire the Claude, Codex, ACP and terminal seams. Each one is a small commit with tests.
+4. "Always allow" for every agent, plus the "answered by rule" line.
+5. Settings section "Rules for all agents", with Import from Claude.
+6. Codex Full access: write deny rules into `CODEX_HOME` (after the check above).
+
+---
+
+## Phase 2: an OS sandbox for every agent
+
+### Build our own, borrow the tested parts
+
+- Write Forca's own profile builder in TypeScript, one profile per session. This follows the "native, not embedded" rule.
+- Port tested parts from two Apache-2.0 projects, with credit in a NOTICE file:
+  - **Codex** (`codex-rs/sandboxing/src/seatbelt.rs`, `seatbelt_base_policy.sbpl`): the `deny default` base, the short list of allowed Mach services, and the hardening (block `TIOCSTI`, block the two `fcntl` calls, block XPC).
+  - **Anthropic sandbox-runtime** (`github.com/anthropics/sandbox-runtime`): the list of files that are always protected (`.bashrc`, `.zshrc`, `.gitconfig`, `.git/hooks`, `.git/config`, `.mcp.json`…), the domain-filtering proxy, and the `log stream` trick that finds which command caused a denial.
+- Do not depend on sandbox-runtime as a library. It is a 0.0.x beta, one instance per process, has Claude-specific defaults, and on Linux it needs `bwrap`, `socat` and `rg` installed by hand. Forca must never ask for manual installs.
+
+### What a sandboxed agent may do
+
+- **Read:** the whole disk, except denied paths (default: `~/.ssh`, `~/.aws`, `~/.gnupg`, browser profiles, Forca's own credential stores).
+- **Write:** the worktree; its outside git folder (`gitdir` and `commondir`, so `git commit` works, unlike Codex); temp folders; the agent's config home (`CLAUDE_CONFIG_DIR` under `claude-profiles/<id>/home`, `CODEX_HOME` under `codex-accounts/<id>/home`, ACP private temp dirs); `chat-scratch` and `agent-session-attachments`; package caches (`~/.npm`, `~/.pnpm-store`, `~/.cache`, `~/Library/Caches`).
+- **Never write**, even inside the worktree: the protected file list above.
+- **Network:** only through Forca's proxy, which runs in the main process and checks each session's allowed domains. The default list has package registries, GitHub, and the agent's own API hosts. Tools that ignore the proxy are blocked, not leaked.
+
+### Where the sandbox wraps processes
+
+From the process-start map. Nothing in `src/` uses Seatbelt today.
+
+| Process                                                      | Wrap point                                                                                                                                                                                                             |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chat agents (Claude, ACP, Pi…), in the app and in the daemon | `src/main/provider-process/provider-process-spawn.ts` `scopedOwnerSpec` / `installProviderOwnerScope`. Combine it with the existing cgroup wrap. Pass `spec.cwd` to the hook. Also cover the legacy supervised branch. |
+| Terminal agents                                              | `src/main/daemon/pty-subprocess/native-pty-spawn.ts` `spawnOnce`, next to `wrapPtySpawnInTerminalScope`. Only when an agent is launched. On macOS, put `sandbox-exec` inside the `/usr/bin/login` wrapper.             |
+| Terminal fallback when the daemon is off                     | `src/main/providers/local-pty/local-pty-runtime-spawn.ts`                                                                                                                                                              |
+| Shared servers (Codex pool, ACP shared servers)              | When a session is sandboxed, put its worktree in the shared-server key, so each worktree gets its own server.                                                                                                          |
+| Shared MCP servers                                           | Not sandboxed in the first version. Marked in the UI.                                                                                                                                                                  |
+| Codex                                                        | Not wrapped by Forca. Codex runs its own sandbox, and Seatbelt can't be nested. Forca passes its writable folders and network rules to Codex instead.                                                                  |
+| Claude Code                                                  | Forca's sandbox replaces Claude's own sandbox setting, which Forca turns off for sandboxed sessions (Seatbelt can't be nested).                                                                                        |
+| SSH, WSL, VMs                                                | orcad on the remote Linux host spawns through the same seams, so it gets bubblewrap there. The install must not sit behind the `!state.isServeMode` check in `main-process-pty-startup.ts`.                            |
+
+### When the sandbox blocks something
+
+- **macOS:** each profile tags its denials. One `log stream` per app reads them. The chat shows "Sandbox blocked writing to `~/.zshrc`".
+- **Run outside the sandbox once:** an approval card, like Codex's escalation request. Deny rules from phase 1 still apply.
+- **Linux:** go by the exit code and error text, as Codex does.
+
+### Phase 2 steps
+
+1. macOS profile builder, pure, with tests (snapshot the profile text for fixed inputs).
+2. Wrap chat agents on macOS (not Codex), behind a setting that is off by default. Test with Claude, Gemini and OpenCode in a real worktree: install, test and commit must all work.
+3. Wrap terminal agents on macOS.
+4. Show denials in the chat, plus "Run outside the sandbox once".
+5. Network proxy with a domain allow list per session.
+6. Linux: bundled bubblewrap plus a seccomp helper, including orcad on SSH, WSL and VMs.
+7. Turn the default on (see the decisions below).
+
+---
+
+## Decisions
+
+Made by default. Change any of them before the step that uses it.
+
+1. **Rule words:** Claude's syntax for every agent.
+2. **Project rules live in Forca, not in the repo.** A shared repo file can come later.
+3. **Deny rules apply in Full access too.** Allow rules never widen a mode.
+4. **Sandbox default:** off while it is being built. After step 7 it turns on for Ask, Accept edits and Auto. It stays off in Full access, because Full access means no limits.
+5. **Git commits work inside the sandbox.** The outside git folder is writable, but `.git/hooks` and `.git/config` are not.
+6. **Sandboxed sessions don't share a Codex or ACP server across worktrees.** This costs some memory.
+7. **No Windows sandbox for now.**
