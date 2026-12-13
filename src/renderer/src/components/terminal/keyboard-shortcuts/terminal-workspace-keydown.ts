@@ -26,6 +26,7 @@ import {
 } from './agent-tab-shortcut-launch'
 import { handleTerminalWorkspaceEditorShortcut } from './terminal-workspace-editor-shortcuts'
 import type { TerminalActivationController } from '../tab-lifecycle/use-terminal-activation-actions'
+import { toggleFleetChatRoomTree } from '@/fleet/chat-rooms/chat-room-actions'
 
 export function handleTerminalWorkspaceKeyDown(
   event: KeyboardEvent,
@@ -223,6 +224,11 @@ export function handleTerminalWorkspaceKeyDown(
     event.stopPropagation()
     event.stopImmediatePropagation()
     return !event.repeat && !(modalCoversWorkspace ??= isModalBackdropShown())
+  }
+  // Forca fork: open or close the tab tree of the chat room on screen.
+  if (matchShortcut('chatRoom.toggleTree') && toggleFleetChatRoomTree()) {
+    event.preventDefault()
+    return
   }
   if (matchShortcut('tab.previousRecent')) {
     if (claimTabSwitch()) {

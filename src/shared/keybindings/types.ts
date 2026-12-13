@@ -81,6 +81,7 @@ export type KeybindingActionId =
   | 'tab.nextAllTypes'
   | 'tab.previousAllTypes'
   | 'tab.previousRecent'
+  | 'chatRoom.toggleTree' // Forca fork: chat rooms
   | 'tab.nextTerminal'
   | 'tab.previousTerminal'
   | 'tab.selectByIndex'

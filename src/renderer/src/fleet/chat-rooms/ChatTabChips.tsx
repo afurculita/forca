@@ -11,6 +11,8 @@ import { ChatTabChip } from './ChatTabChip'
 import { workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
+import { useIsChatRoom } from './chat-room-store'
+import { openAsRoomTrailing } from './ChatRoomEntryPoints'
 
 type ChatTabRef = { tabId: string; worktreeId: string }
 
@@ -43,7 +45,11 @@ function terminalChatTab(element: HTMLElement): ChatTabRef | null {
  * Forca fork: the tabs this chat opened, at the end of its transcript. Draws nothing when the
  * chat owns no tabs. See fleet/plans/spaces-rooms.md, "Chats (not rooms): chips at the end".
  */
-export function ChatTabChips({ trailing }: { trailing?: ChatTabChipsTrailing }) {
+export function ChatTabChips({
+  trailing = openAsRoomTrailing
+}: {
+  trailing?: ChatTabChipsTrailing
+}) {
   const viewTab = useContext(NativeChatViewTabContext)
   const [coverTab, setCoverTab] = useState<ChatTabRef | null>(null)
   const probe = useCallback((element: HTMLSpanElement | null) => {
@@ -89,7 +95,9 @@ function ChatTabChipList({
   const style = useChatChipsStyle((s) => s.style)
   const [expanded, setExpanded] = useState(false)
   const t = useTranslate()
-  if (!chat || chips.length === 0) {
+  // A room lists its tabs on its right side and in the tree, not here.
+  const isRoom = useIsChatRoom(chat)
+  if (!chat || chips.length === 0 || isRoom) {
     return null
   }
   const onOpen = (chip: ChatChip): void => {

@@ -27,6 +27,7 @@ import {
 } from './recent-tab-switching'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
+import { stepFleetChatRoomTab } from '@/fleet/chat-rooms/chat-room-actions'
 
 const LazyRecentTabSwitcherOverlay = lazyWithRetry(
   () =>
@@ -128,6 +129,10 @@ export default function RecentTabSwitcher(): React.JSX.Element | null {
       }
       // Why: the chord stays claimed, but must not switch tabs hidden behind a modal.
       if (!current && isModalBackdropShown()) {
+        return
+      }
+      // Forca fork: inside a chat room, ⌃Tab and ⌃⇧Tab step through the room's right side.
+      if (!current && !pendingRef.current && stepFleetChatRoomTab(direction)) {
         return
       }
       const store = useAppStore.getState()

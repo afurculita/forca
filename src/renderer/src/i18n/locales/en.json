@@ -29658,7 +29658,8 @@
       "pageSearch": "Search this page",
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
-      "editorGoToSymbolInWorkspace": "Go to symbol in workspace"
+      "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
+      "chatRoomToggleTree": "Show or hide the room tab tree"
     },
     "group": {
       "global": "Global",
@@ -35699,6 +35700,39 @@
         "showAll": "Show all tabs",
         "summary": "{{count}} tabs · {{open}} open",
         "more": "+{{count}} more"
+      },
+      "allTabs": {
+        "title": "All tabs in this room",
+        "search": "Find a tab in this room…",
+        "close": "Close (Esc)",
+        "noMatch": "No tab matches.",
+        "open": "See all tabs in this room"
+      },
+      "running": "Still running",
+      "closeTab": "Close {{title}}",
+      "empty": {
+        "title": "Nothing open yet",
+        "body": "Pages, terminals and changes from this chat open here."
+      },
+      "openAsRoom": "Open as a room",
+      "room": {
+        "turnBack": "Turn back into a chat",
+        "hideTree": "Hide the tab tree",
+        "showTree": "Show the tab tree",
+        "menu": "Room actions"
+      },
+      "newPage": "New page",
+      "newTerminal": "New terminal",
+      "tree": {
+        "summary_one": "Room · {{count}} tab",
+        "summary_other": "Room · {{count}} tabs"
+      },
+      "newPageFailed": "Could not open a new page",
+      "section": {
+        "pages": "Pages",
+        "terminals": "Terminals",
+        "changes": "Changes",
+        "files": "Files"
       }
     }
   }

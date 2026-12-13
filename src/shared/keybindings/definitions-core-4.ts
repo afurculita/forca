@@ -261,5 +261,15 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'editor', 'symbol', 'workspace', 'outline', 'jump', 'search'],
     // Why: editor-pane-only shortcut so Mod+T stays `tab.newTerminal` across the app.
     defaultBindings: platformBindings(['Mod+Shift+S'])
+  },
+  {
+    // Forca fork: chat rooms (fleet/plans/spaces-rooms.md). ⌥⌘T is taken by tab.newAgent.
+    id: 'chatRoom.toggleTree',
+    title: 'Show or hide the room tab tree',
+    group: 'Tab Navigation',
+    scope: 'tabs',
+    searchKeywords: ['shortcut', 'room', 'tree', 'tabs', 'chat'],
+    defaultBindings: platformBindings(['Mod+Alt+Shift+T']),
+    allowInTerminal: true
   }
 ]
