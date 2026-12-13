@@ -65,6 +65,8 @@ export type ReflectScheduleDeps = {
   generate: ReflectGenerate
   enabled: () => boolean
   known: () => { repos: readonly Repo[]; worktreeIds: readonly string[] }
+  /** With sync, only the machine named in `reflect-host` reviews, so two never tidy at once. */
+  reflectsHere: () => Promise<boolean>
   /** The morning line, as a desktop notification where there is a desktop. */
   notify: (line: string) => void
 }
@@ -105,7 +107,7 @@ export function createReflectSchedule(deps: ReflectScheduleDeps) {
   /** Runs when this slot hasn't run and the computer is fully awake. True when nothing is left
    *  to do before the next slot; false when it should look again soon. */
   const check = async (): Promise<boolean> => {
-    if (running || !deps.enabled()) {
+    if (running || !deps.enabled() || !(await deps.reflectsHere())) {
       return !running
     }
     const slot = tidyUpSlot(Date.now())

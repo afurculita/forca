@@ -59,3 +59,14 @@ export const MemoryHistory = lazyZodSchema(() =>
 export const MemoryUndo = lazyZodSchema(() =>
   z.object({ id: requiredString('Missing the history row id') })
 )
+
+export const MemorySync = lazyZodSchema(() =>
+  z.object({
+    /** A private git remote to sync with; only the person may set it. */
+    remote: OptionalString,
+    /** Stop syncing (the folder and its history stay). */
+    off: OptionalBoolean,
+    /** Name this machine as the one that runs the nightly review. */
+    reflectHere: OptionalBoolean
+  })
+)

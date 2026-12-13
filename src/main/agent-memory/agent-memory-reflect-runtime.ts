@@ -5,6 +5,7 @@ import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-deskto
 import { reflectGenerator } from './agent-memory-reflect-generate'
 import { createReflectSchedule, type ReflectSchedule } from './agent-memory-reflect-schedule'
 import { agentMemory, agentMemoryEnabled } from './agent-memory-runtime'
+import { agentMemoryReflectsHere, startAgentMemorySync } from './agent-memory-sync-runtime'
 
 let schedule: ReflectSchedule | null = null
 
@@ -23,6 +24,7 @@ export function startAgentMemoryReflect(
       getResolvers: () => runtime.getCommitMessageAgentEnvironmentResolvers()
     }),
     enabled: () => agentMemoryEnabled(store),
+    reflectsHere: agentMemoryReflectsHere,
     known: () => ({
       repos: store.getRepos(),
       worktreeIds: Object.keys(store.getAllWorktreeMeta())
@@ -32,5 +34,7 @@ export function startAgentMemoryReflect(
     }
   })
   schedule.start()
+  // The git sync of the same folder starts with it; it waits until the person sets a remote.
+  startAgentMemorySync(() => agentMemoryEnabled(store))
   return schedule
 }

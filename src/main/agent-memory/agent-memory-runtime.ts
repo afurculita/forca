@@ -43,29 +43,41 @@ export function agentMemoryScopes(
 }
 
 // Bots keep their own memory in their home; theirs is the one they are told about.
-function isBotChat(store: AgentMemoryStore, record: AgentSessionRecord): boolean {
+function isBotChat(store: AgentMemoryStore, record: Pick<AgentSessionRecord, 'location'>): boolean {
   return (store.getBots?.() ?? []).some(
     (bot) => bot.folderWorkspaceId === record.location.workspaceId
   )
 }
 
-/** The memory section a non-bot chat's instructions end with, while the setting is on. */
+/** A bot reads its owner's You notes only: its home is no project, and it keeps its own memory. */
+function chatScopes(
+  store: AgentMemoryStore,
+  record: Pick<AgentSessionRecord, 'location'>,
+  launchDirectory: string | null
+): AgentMemoryScope[] {
+  return isBotChat(store, record)
+    ? [youScope(agentMemoryRoot())]
+    : agentMemoryScopes(store.getRepos(), {
+        workspaceId: record.location.workspaceId,
+        path: launchDirectory
+      })
+}
+
+/** The memory section a chat's instructions end with, while the setting is on. A bot's is read-only. */
 export async function agentMemorySessionInstructions(
   store: AgentMemoryStore,
   record: AgentSessionRecord,
   launchDirectory: string
 ): Promise<string | null> {
-  if (!agentMemoryEnabled(store) || isBotChat(store, record)) {
+  if (!agentMemoryEnabled(store)) {
     return null
   }
-  const scopes = agentMemoryScopes(store.getRepos(), {
-    workspaceId: record.location.workspaceId,
-    path: launchDirectory
-  })
+  const bot = isBotChat(store, record)
+  const scopes = chatScopes(store, record, launchDirectory)
   try {
     const shown = await agentMemory().show(scopes)
     rememberAgentMemoryGiven(record.sessionId, shown)
-    return agentMemoryInstructions(shown)
+    return agentMemoryInstructions(shown, bot ? 'bot' : 'chat')
   } catch (error) {
     console.warn('[agent-memory] Could not read the shared memory for a chat:', error)
     return null
@@ -87,7 +99,7 @@ export function withAgentMemorySection(base: string | null, memory: string | nul
   return [base, memory].filter((part): part is string => Boolean(part)).join('\n\n') || null
 }
 
-/** What a running non-bot chat has yet to hear about the shared memory, for its next turn. */
+/** What a running chat has yet to hear about the shared memory, for its next turn. */
 export async function agentMemoryTurnPlan(
   store: AgentMemoryStore,
   sessionId: string
@@ -96,10 +108,7 @@ export async function agentMemoryTurnPlan(
   if (!record || !agentMemoryEnabled(store)) {
     return null
   }
-  const scopes = agentMemoryScopes(store.getRepos(), {
-    workspaceId: record.location.workspaceId,
-    path: record.launchDirectory ?? null
-  })
+  const scopes = chatScopes(store, record, record.launchDirectory ?? null)
   try {
     return agentMemoryTurnNotice(sessionId, await agentMemory().show(scopes))
   } catch (error) {
