@@ -15,6 +15,7 @@ import {
   structuredAgentSessionHostExecutionArgs,
   useStructuredAgentSessionHostExecution
 } from '@/components/native-chat/session/status/structured-agent-session-status-hooks'
+import { useEditResendSender } from '@/fleet/edit-resend/use-edit-resend-sender'
 
 export function useNativeChatStructuredSessionController(
   props: Omit<NativeChatStructuredViewProps, 'mode'>,
@@ -35,15 +36,18 @@ export function useNativeChatStructuredSessionController(
   // Paste target while a question card replaces the composer.
   const questionAnswerInputRef = useRef<HTMLTextAreaElement>(null)
   const { rewindHost, focusComposer } = useNativeChatRewindHost(activeProps, composerRef)
+  const composerScopeKey = structuredAgentSessionDraftScopeKey(props.sessionId)
   const controller = useStructuredAgentSession({
     ...activeProps,
     // Why: Stop and a queued card's Edit give text back to the conversation's draft, as the composer keeps it.
-    composerScopeKey: structuredAgentSessionDraftScopeKey(props.sessionId),
+    composerScopeKey,
     queueFollowUps,
     ...structuredAgentSessionHostExecutionArgs(hostExecution),
     rewind: rewindHost,
     transportEnabled: provisionalLaunch.transportEnabled,
     ...(provisionalLaunch.launch ? { launch: provisionalLaunch.launch } : {})
   })
+  // Forca fork: sends an edited message once its rewind lands (`fleet/edit-resend`).
+  useEditResendSender(composerScopeKey, controller)
   return { hostExecution, paneKey, composerRef, questionAnswerInputRef, focusComposer, controller }
 }

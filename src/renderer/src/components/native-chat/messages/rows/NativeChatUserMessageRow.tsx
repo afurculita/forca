@@ -11,6 +11,7 @@ import { isNativeChatTemporaryUserMessage } from '../../../../../../shared/nativ
 import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatDeliveryNotice } from './NativeChatMessageRow'
 import { NativeChatRewindAction } from '../actions/NativeChatRewindAction'
+import * as forcaEdit from '@/fleet/edit-resend/ForcaEditResend'
 import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-host'
 import { NativeChatUserMessageBody } from './NativeChatUserMessageBody'
 import { NativeChatCopyButton } from '../actions/NativeChatCopyButton'
@@ -67,6 +68,10 @@ function UserMessageMeta({
         <NativeChatReplyAction source={{ messageId, author: 'user', text: markdown }} />
       ) : null}
       <NativeChatMessageTimestamp timestamp={timestamp} focusable />
+      {/* Forca fork: Edit before Rewind. Upstream passes rewind only when not sending. */}
+      {rewind && forcaEdit.editResendOffered(rewind.surface, markdown, false) ? (
+        <forcaEdit.ForcaEditResendAction messageId={rewind.itemId} rewind={rewind.surface} />
+      ) : null}
       {rewind ? <NativeChatRewindAction itemId={rewind.itemId} rewind={rewind.surface} /> : null}
     </div>
   )
@@ -158,6 +163,7 @@ export function NativeChatUserMessageRow({
   // A bot request's answer shows on its card, not as a mailbox pointer.
   const folded = useFoldedIntoBotRequest(from)
   const unfoldedForFind = useContext(NativeChatBotFindUnfoldedContext)
+  const forcaEditing = forcaEdit.useEditingMessage(message.id) // Forca fork: edit and resend
   // A Slack message draws its markup; copy keeps `markdown`, its readable form.
   const drawn = message.drawnMarkdown
   if (folded && !unfoldedForFind) {
@@ -217,7 +223,7 @@ export function NativeChatUserMessageRow({
           onRefolded={onRefolded}
         />
       ) : (
-        <NativeChatUserBubble className="select-text">
+        <NativeChatUserBubble className={cn('select-text', forcaEditing && 'hidden')}>
           {temporary ? (
             <PendingUserBubbleContent
               messageId={message.id}
@@ -255,6 +261,14 @@ export function NativeChatUserMessageRow({
             />
           )}
         </NativeChatUserBubble>
+      )}
+      {from ? null : (
+        <forcaEdit.ForcaEditResendEditorFor
+          messageId={message.id}
+          markdown={markdown}
+          rewind={rewind}
+          sending={sending}
+        />
       )}
       {message.sentAs === 'goal' ? (
         <div className="flex items-center gap-1 text-xs text-chat-foreground-faint">

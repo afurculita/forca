@@ -26,6 +26,7 @@ import type {
 import type { AgentJournalMessageItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { returnMessageToComposer } from '../../session/structured/delivery/structured-agent-session-message-hand-back'
 import type { NativeChatRewindSurface } from './use-native-chat-rewind-host'
+import { startEditResend, takeEditResendReturn } from '@/fleet/edit-resend/edit-resend-store'
 
 export type RewindInput = Omit<
   AgentSessionRewindInput,
@@ -67,6 +68,10 @@ export function useNativeChatRewind(input: RewindInput) {
         ...(scope
           ? {
               returnToComposer: (itemId: string, message: AgentJournalMessageItem) => {
+                // Forca fork: an edit carries its own text instead (`fleet/edit-resend`).
+                if (takeEditResendReturn(scope, itemId, message)) {
+                  return
+                }
                 returnMessageToComposer(
                   scope,
                   `rewound-${itemId}`,
@@ -110,9 +115,23 @@ export function useNativeChatRewind(input: RewindInput) {
     [dialogController, sharedRequest]
   )
   const shared = rewind.surface
+  const editScope = input.composerScopeKey
   const surface = useMemo<NativeChatRewindSurface | undefined>(
-    () => shared && { ...shared, request },
-    [shared, request]
+    () =>
+      shared && {
+        ...shared,
+        request,
+        // Forca fork: edit and send again rewinds without the dialog (`fleet/edit-resend`).
+        ...(editScope
+          ? {
+              resendEdited: (itemId: string, text: string) =>
+                startEditResend(editScope, itemId, text, () =>
+                  sharedRequest(itemId, async () => true)
+                )
+            }
+          : {})
+      },
+    [shared, request, editScope, sharedRequest]
   )
   return { ...rewind, request, surface, dialogController }
 }

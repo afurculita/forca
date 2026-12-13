@@ -9,6 +9,8 @@ export type NativeChatRewindSurface = {
   disabledReason: string | null
   eligibleItemIds?: ReadonlySet<string>
   request: (itemId: string, confirm: ConfirmationDialogContextValue) => Promise<void>
+  /** Forca fork: rewind without asking and send `text` in the message's place (`src/renderer/src/fleet/edit-resend/`). */
+  resendEdited?: (itemId: string, text: string) => Promise<boolean>
 }
 
 export type NativeChatRewindHost = {

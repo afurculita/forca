@@ -39,6 +39,12 @@
     "filePath": "src/renderer/src/fleet/chat-naming/RetitleWithAiMenuItem.tsx"
   },
   {
+    "filePath": "src/renderer/src/fleet/edit-resend/ForcaEditResend.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/edit-resend/use-edit-resend-sender.ts"
+  },
+  {
     "filePath": "src/renderer/src/fleet/pane-tab-kinds/pane-tab-kinds-hooks.ts"
   },
   {
