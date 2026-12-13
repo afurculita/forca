@@ -24,6 +24,8 @@ export type FleetTrackersHostConfig = FleetTrackersConfig & {
 
 // Custom scripts may take up to 30 seconds; leave room for the round trip.
 const SLOW = { timeoutMs: 45_000 }
+// An AI summary starts an agent CLI; Orca gives its Jira title helper 75 seconds.
+const AI = { timeoutMs: 90_000 }
 
 export function fleetTrackersClient(target: RuntimeClientTarget) {
   const call = <T>(method: string, params?: unknown) =>
@@ -49,7 +51,14 @@ export function fleetTrackersClient(target: RuntimeClientTarget) {
     addComment: (ref: FleetTaskRef, bodyMarkdown: string) =>
       call<TaskComment>('addComment', { ref, bodyMarkdown }),
     fields: (adapter: TrackerAdapterId, sourceId: string) =>
-      call<TrackerFields>('fields', { adapter, sourceId })
+      call<TrackerFields>('fields', { adapter, sourceId }),
+    summarize: (ref: FleetTaskRef) =>
+      callRuntimeRpc<{ summary: string; agentLabel?: string }>(
+        target,
+        'fleetTrackers.summarize',
+        { ref },
+        AI
+      )
   }
 }
 

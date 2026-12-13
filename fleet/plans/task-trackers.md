@@ -134,10 +134,26 @@ The exact list is written into `fleet/SEAMS.md` in the phase 2 commit.
 
 ## Status
 
-| Phase | Status  |
-| ----- | ------- |
-| 1     | done    |
-| 2     | done    |
-| 3     | done    |
-| 4     | done    |
-| 5     | planned |
+| Phase | Status                         |
+| ----- | ------------------------------ |
+| 1     | done                           |
+| 2     | done                           |
+| 3     | done                           |
+| 4     | done                           |
+| 5     | partly done: see Phase 5 notes |
+
+### Phase 5 notes
+
+- **AI summary**: a Summarize button on the task detail, and `orca fleet-tasks summarize`. It runs
+  the agent and model the user picked for branch names, the same choice Orca's Jira title helper
+  uses. It reuses Orca's generic one-answer text task (`bot-suggestions`) in its own lane, so it
+  needs no upstream edit.
+- **Cmd-J**: searches the first 6 sources of every connected tracker (the one last open on the Tasks
+  page first), 6 results each. Enter opens the task on the Tasks page; Cmd-Enter starts a workspace.
+- **CLI**: `orca fleet-tasks trackers|sources|list|show|create|update|comment list|comment add|summarize`.
+  A task is named by its `forca-task:///` link, which `list` and `show` print.
+- **Automations (not built)**: Orca starts an automation only from a trigger saved on it, and every
+  trigger source (Slack, GitHub, Linear, Gmail…) is listed in about 20 upstream files: the source
+  list, its zod schema, run-history labels, the bot pages and the CLI's `--on` words. Adding a
+  `tasks` source means a seam in each. Linear's events come from Orca Cloud; ours would be polled on
+  the host like Gmail's (`src/main/google/google-trigger-runtime.ts`).

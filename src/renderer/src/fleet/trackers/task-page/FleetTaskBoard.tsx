@@ -27,6 +27,13 @@ function boardColumns(fields: TrackerFields, tasks: FleetTaskSummary[]): TaskSta
   return tasks.some((task) => !task.status) ? [...columns, OTHER] : columns
 }
 
+/** A copy of the map without one key; the React compiler cannot compile `{ [key]: _, ...rest }`. */
+function withoutKey(map: Record<string, string>, key: string): Record<string, string> {
+  const copy = { ...map }
+  delete copy[key]
+  return copy
+}
+
 export function FleetTaskBoard({
   browser,
   fields,
@@ -59,7 +66,7 @@ export function FleetTaskBoard({
     setMoved((previous) => ({ ...previous, [key]: statusId }))
     void onMove(task, statusId).then(
       () => undefined,
-      () => setMoved(({ [key]: _undo, ...rest }) => rest)
+      () => setMoved((previous) => withoutKey(previous, key))
     )
   }
 

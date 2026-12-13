@@ -30,6 +30,7 @@ import { makeCmdJTaskSearchResult, type CmdJTaskSearchResult } from './task-sear
 import { searchJira } from './task-search-jira'
 import { taskSourceHostLabel } from './task-source-host-label'
 import { knownUnreachableRuntimeHostError } from '@/runtime/hosts/connections/runtime-host-connection-state'
+import { fleetCmdJTaskSearchRequests } from '@/fleet/trackers/cmd-j/fleet-cmdj-task-search'
 
 const RESULT_LIMIT = 12
 export type CmdJTaskSearchRequest = {
@@ -237,6 +238,8 @@ export function createCmdJTaskSearchRequests(args: {
         }
       })
     }
+    // Forca fork: Asana, Local and Custom tasks too.
+    requests.push(...fleetCmdJTaskSearchRequests(args, providers, parsed, initialRepo?.id ?? null))
   }
   return requests
 }

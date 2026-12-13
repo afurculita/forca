@@ -1,5 +1,5 @@
 // Forca fork: the Tasks page body for the 'fleet' source (Asana, Local, Custom trackers).
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
@@ -16,6 +16,7 @@ import { FleetTaskToolbar, type FleetTaskView } from './FleetTaskToolbar'
 import { FleetTaskBoard } from './FleetTaskBoard'
 import { useFleetTaskBrowser } from './use-fleet-task-browser'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
+import { onFleetTaskOpenRequest, takeFleetTaskOpenRequest } from './fleet-task-open-request'
 
 const VIEW_KEY = 'forca.fleetTasks.view'
 
@@ -33,7 +34,20 @@ export function FleetTaskContent({
   const [view, setView] = useState<FleetTaskView>(() =>
     localStorage.getItem(VIEW_KEY) === 'board' ? 'board' : 'list'
   )
-  const { selection } = browser
+  const { selection, show } = browser
+
+  // Cmd-J opens a task here, before or after this page is on screen.
+  useEffect(() => {
+    const openRequested = (): void => {
+      const ref = takeFleetTaskOpenRequest()
+      if (ref) {
+        show(ref.adapter, ref.sourceId)
+        setOpenRef(ref)
+      }
+    }
+    openRequested()
+    return onFleetTaskOpenRequest(openRequested)
+  }, [show])
   const capabilitiesOf = (adapter: string | null | undefined) =>
     browser.trackers.find((tracker) => tracker.id === adapter)?.capabilities ?? []
   const listCapabilities = capabilitiesOf(selection.adapter)
