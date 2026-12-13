@@ -1,5 +1,11 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskBoard.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-source/fleet-board-status-sync.ts"
+  },
+  {
     "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskComments.tsx"
   },
   {

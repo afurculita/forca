@@ -1,5 +1,6 @@
 // Forca fork: the Tasks page body for the 'fleet' source (Asana, Local, Custom trackers).
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   FleetTask,
@@ -11,9 +12,12 @@ import { FleetTaskCreateDialog } from './FleetTaskCreateDialog'
 import { FleetTaskDetail } from './FleetTaskDetail'
 import { FleetTaskFilterBar } from './FleetTaskFilterBar'
 import { FleetTaskList } from './FleetTaskList'
-import { FleetTaskToolbar } from './FleetTaskToolbar'
+import { FleetTaskToolbar, type FleetTaskView } from './FleetTaskToolbar'
+import { FleetTaskBoard } from './FleetTaskBoard'
 import { useFleetTaskBrowser } from './use-fleet-task-browser'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
+
+const VIEW_KEY = 'forca.fleetTasks.view'
 
 export function FleetTaskContent({
   target,
@@ -26,6 +30,9 @@ export function FleetTaskContent({
   const [openRef, setOpenRef] = useState<FleetTaskRef | null>(null)
   const [creating, setCreating] = useState(false)
   const [startError, setStartError] = useState<string | null>(null)
+  const [view, setView] = useState<FleetTaskView>(() =>
+    localStorage.getItem(VIEW_KEY) === 'board' ? 'board' : 'list'
+  )
   const { selection } = browser
   const capabilitiesOf = (adapter: string | null | undefined) =>
     browser.trackers.find((tracker) => tracker.id === adapter)?.capabilities ?? []
@@ -49,6 +56,26 @@ export function FleetTaskContent({
     }
   }
 
+  const changeView = (next: FleetTaskView): void => {
+    setView(next)
+    localStorage.setItem(VIEW_KEY, next)
+    // A board needs every column, done included.
+    if (next === 'board') {
+      browser.setFilters({ category: 'all' })
+    }
+  }
+
+  const moveTask = async (task: FleetTaskSummary, statusId: string): Promise<void> => {
+    setStartError(null)
+    try {
+      await browser.client.update(task.ref, { statusId })
+      browser.reload()
+    } catch (caught) {
+      setStartError(errorText(caught))
+      throw caught
+    }
+  }
+
   return (
     <div className="rail-page-row-gutter flex min-h-0 min-w-0 flex-1 flex-col gap-2 py-3">
       {startError ? <p className="text-xs text-destructive">{startError}</p> : null}
@@ -67,13 +94,39 @@ export function FleetTaskContent({
             browser={browser}
             canCreate={listCapabilities.includes('create')}
             onNewTask={() => setCreating(true)}
+            view={view}
+            onViewChange={changeView}
           />
           <FleetTaskFilterBar browser={browser} fields={fields} />
-          <FleetTaskList
-            browser={browser}
-            onOpen={(task) => setOpenRef(task.ref)}
-            onStart={(task) => void start(task)}
-          />
+          {view === 'board' ? (
+            <FleetTaskBoard
+              browser={browser}
+              fields={fields}
+              canMove={listCapabilities.includes('update')}
+              onOpen={(task) => setOpenRef(task.ref)}
+              onStart={(task) => void start(task)}
+              onMove={moveTask}
+            />
+          ) : null}
+          {view === 'board' && browser.hasMore ? (
+            <div className="flex justify-center">
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={browser.loading}
+                onClick={browser.loadMore}
+              >
+                Load more tasks
+              </Button>
+            </div>
+          ) : null}
+          {view === 'board' ? null : (
+            <FleetTaskList
+              browser={browser}
+              onOpen={(task) => setOpenRef(task.ref)}
+              onStart={(task) => void start(task)}
+            />
+          )}
         </div>
       )}
       {selection.adapter && selection.sourceId ? (
