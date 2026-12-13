@@ -228,6 +228,7 @@ function normalizeTaskProvider(value: unknown): TaskProvider | null {
     case 'gitlab':
     case 'linear':
     case 'jira':
+    case 'fleet':
       return value
     default:
       return null

@@ -98,7 +98,9 @@ export function useTaskSourceProviderReadiness(
         connected: jiraConnected,
         checking: jiraChecking,
         visible: visible.has('jira')
-      }
+      },
+      // Forca fork: Local tasks need no account, so the fleet source is always ready.
+      fleet: { connected: true, checking: false, visible: visible.has('fleet') }
     }
   }, [
     githubConnected,

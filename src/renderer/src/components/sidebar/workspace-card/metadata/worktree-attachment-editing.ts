@@ -62,7 +62,9 @@ export function workspaceAttachmentProviderLabel(item: WorkspaceAttachment): str
     jira: 'Jira',
     bitbucket: 'Bitbucket',
     'azure-devops': 'Azure DevOps',
-    gitea: 'Gitea'
+    gitea: 'Gitea',
+    // Forca fork: Asana, Local and Custom trackers.
+    fleet: 'Task'
   }
   return labels[item.provider]
 }

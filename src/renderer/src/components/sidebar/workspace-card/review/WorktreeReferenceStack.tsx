@@ -15,6 +15,9 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import '../activity/worktree-card-empty-inputs'
 import { checksLabel } from './workspace-review-check-label'
+// Forca fork: Asana, Local and Custom trackers.
+import { fleetReferenceLabel } from '@/fleet/trackers/task-source/fleet-reference-label'
+import { FleetTrackersIcon } from '@/fleet/trackers/task-source/fleet-task-source-meta'
 const EMPTY_DETAILS: WorkspaceReferenceDetailsMap = {}
 
 function singleReferenceLabel(item: WorkspaceAttachment, t: Translate = translate): string {
@@ -27,6 +30,10 @@ function singleReferenceLabel(item: WorkspaceAttachment, t: Translate = translat
     return t('auto.components.sidebar.WorktreeCardMeta.linkedJira', 'Linked Jira {{value0}}', {
       value0: item.identifier ?? item.jiraIdentifier
     })
+  }
+  // Forca fork: Asana, Local and Custom tasks show their own key.
+  if (item.provider === 'fleet') {
+    return fleetReferenceLabel(item)
   }
   return item.type === 'issue'
     ? t('auto.components.sidebar.WorktreeCardMeta.3f2649eeb8', 'Linked issue #{{value0}}', {
@@ -54,6 +61,9 @@ function ReferenceGlyph({
   }
   if (item.provider === 'jira') {
     return <JiraIcon className="text-muted-foreground" />
+  }
+  if (item.provider === 'fleet') {
+    return <FleetTrackersIcon className="text-muted-foreground" />
   }
   return <CircleDot className="text-muted-foreground" />
 }

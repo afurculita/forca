@@ -8,6 +8,8 @@ import { TaskPageGitHubList } from './github/listing/List'
 import { TaskPageGitLabTodoList } from './gitlab/TodoList'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
 import { TaskPageJiraContent } from './jira/Content'
+// Forca fork: Asana, Local and Custom trackers.
+import { TaskPageFleetContent } from '@/fleet/trackers/task-page/TaskPageFleetContent'
 export function TaskPageContent({
   model
 }: {
@@ -75,6 +77,8 @@ export function TaskPageContent({
     <TaskPageGitLabTodoList model={model} />
   ) : taskSource === 'gitlab' ? (
     <TaskPageGitLabItemList model={model} />
+  ) : taskSource === 'fleet' ? (
+    <TaskPageFleetContent model={model} />
   ) : (
     <TaskPageJiraContent model={model} />
   )

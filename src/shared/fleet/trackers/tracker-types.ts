@@ -151,3 +151,8 @@ export function isTrackerAdapterId(value: unknown): value is TrackerAdapterId {
     (typeof value === 'string' && /^custom:[A-Za-z0-9_-]{1,64}$/.test(value))
   )
 }
+
+/** Link for a task with no web page (Local, most Custom scripts); unique per task. */
+export function fleetTaskUri(ref: FleetTaskRef): string {
+  return `forca-task:///${[ref.adapter, ref.sourceId, ref.id].map(encodeURIComponent).join('/')}`
+}
