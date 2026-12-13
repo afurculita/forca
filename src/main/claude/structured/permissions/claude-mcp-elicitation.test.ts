@@ -5,6 +5,7 @@ import { ClaudePromptRegistry, type ClaudePendingPrompt } from './claude-prompt-
 import { claudeLaunchPermissions } from './claude-structured-inbound-control'
 import {
   buildClaudePromptReply,
+  claudePromptCancelRoute,
   claudePromptDismissal
 } from '../journal/claude-structured-prompt-replies'
 import { CLAUDE_AGENT_ENDED_ABORT } from '../../claude-agent-ended-abort'
@@ -209,6 +210,28 @@ describe('Claude MCP requests for input', () => {
       sessionId: 's1',
       promptKey: 'r1',
       agentEnded: true
+    })
+  })
+})
+
+describe('dismissing a Claude card', () => {
+  const route = (prompts: ClaudePromptRegistry) =>
+    claudePromptCancelRoute(new Map([['s1', { prompts }]]))
+
+  it('cancels an MCP form without stopping the turn, but stops for a question', () => {
+    const { prompts, onElicitation } = launch()
+    void onElicitation(FORM, { signal: new AbortController().signal, requestId: 'r1' })
+    const form = shown(prompts, 'r1').elicitation
+    if (!form) {
+      throw new Error('expected an MCP form card')
+    }
+    const body = form.body
+    expect(route(prompts)({ sessionId: 's1', itemId: 'r1', prompt: body })).toEqual({
+      kind: 'dismiss'
+    })
+    // A question card Claude asked itself (AskUserQuestion) still needs Stop.
+    expect(route(prompts)({ sessionId: 's1', itemId: 'other', prompt: body })).toEqual({
+      kind: 'stop'
     })
   })
 })
