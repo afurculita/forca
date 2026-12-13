@@ -30,6 +30,7 @@ import type { ActiveOption } from './tab-create-entry-active-option'
 import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-favicon'
 import { AgentLaunchSetupButton } from '../../agent/AgentLaunchSetupButton'
 import type { AgentPickerDraft } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
+import { askAgentPresentation, isAskAgentOption } from '@/fleet/new-tab/ask-agent-rows'
 
 export const RESULT_LISTBOX_ID = 'tab-create-entry-results'
 
@@ -160,7 +161,12 @@ export function EntryActionRow({
       ) : (
         presentation.icon
       )}
-      <span className={cn('min-w-0 truncate font-medium', presentation.showDetail && 'shrink-0')}>
+      <span
+        className={cn(
+          'min-w-0 truncate font-medium text-foreground',
+          presentation.showDetail && 'shrink-0'
+        )}
+      >
         {presentation.label}
       </span>
       {presentation.showDetail ? (
@@ -337,6 +343,10 @@ function getActionPresentation(
       label: t('auto.components.tab.bar.TabBarCreateEntry.openPage', 'Open page'),
       showDetail: true
     }
+  }
+  // Forca fork: "Ask <agent>" rows from the typed text.
+  if (option.kind === 'agent' && isAskAgentOption(option.option)) {
+    return askAgentPresentation(option.option)
   }
   if (option.kind === 'agent' && option.option.botChat) {
     const { bot, agent } = option.option.botChat
