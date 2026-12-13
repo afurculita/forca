@@ -9,6 +9,8 @@ import type { CodexSession, CodexStructuredSessionEvent } from './codex-structur
 import { CODEX_TOKEN_USAGE_METHOD } from '../background-work/codex-subagent-activity'
 import { recordCodexBackgroundUsage } from '../../../usage/background-run-usage'
 import { readCodexThreadId } from '../../app-server/codex-structured-thread-facts'
+// Forca fork: agent rules (fleet/plans/agent-rules-sandbox.md).
+import { observeCodexAgentRuleItem } from '../../../fleet/agent-rules/codex-agent-rules'
 
 type EmitCodexEvent = (
   session: CodexSession,
@@ -34,6 +36,7 @@ export function translateCodexNotification(input: {
       ...session.appliedTurnOptions
     })
   }
+  observeCodexAgentRuleItem(sessionId, method, params)
   return deliverCodexNotification(
     sessionId,
     session,
@@ -89,7 +92,8 @@ export function deliverCodexServerRequest(
     session.prompts,
     session.connection,
     request,
-    session.readOnly ?? null
+    session.readOnly ?? null,
+    { sessionId, cwd: session.permissions?.cwd ?? null }
   )
   const threadId = readCodexThreadId(request.params) ?? session.threadId
   if (disposition.kind === 'responded') {
