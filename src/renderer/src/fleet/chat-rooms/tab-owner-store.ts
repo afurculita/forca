@@ -21,7 +21,8 @@ const STORAGE_KEY = 'forca.chatRooms.tabOwners.v1'
 
 type TabOwnerState = {
   byWorkspace: TabOwnersByWorkspace
-  link: (worktreeId: string, tabId: string, chat: ChatKey, by: TabOpenedBy) => void
+  /** `at` keeps an older open time, for a closed tab that opens again in its old place. */
+  link: (worktreeId: string, tabId: string, chat: ChatKey, by: TabOpenedBy, at?: number) => void
   close: (worktreeId: string, closed: Omit<ClosedOwnedTab, 'chat' | 'by'>) => void
   /** Removes a closed record, for example once its tab is open again. */
   dropClosed: (worktreeId: string, tabId: string) => void
@@ -50,8 +51,8 @@ export const useChatTabOwners = create<TabOwnerState>((set, get) => {
   }
   return {
     byWorkspace: parseTabOwners(readLocalJson(STORAGE_KEY)),
-    link: (worktreeId, tabId, chat, by) =>
-      update((state) => linkTabOwner(state, worktreeId, tabId, { chat, by, at: Date.now() })),
+    link: (worktreeId, tabId, chat, by, at = Date.now()) =>
+      update((state) => linkTabOwner(state, worktreeId, tabId, { chat, by, at })),
     close: (worktreeId, closed) => update((state) => closeOwnedTab(state, worktreeId, closed)),
     dropClosed: (worktreeId, tabId) => update((state) => dropClosedTab(state, worktreeId, tabId)),
     forgetChat: (chat) => update((state) => forgetChat(state, chat))

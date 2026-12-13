@@ -23,6 +23,8 @@ export type ClosedOwnedTab = {
   title: string
   url?: string
   path?: string
+  /** When the chat first got the tab, so chips keep the order the tabs were opened in. */
+  openedAt?: number
   closedAt: number
 }
 
@@ -74,7 +76,7 @@ export function closeOwnedTab(
   }
   const links = { ...current.links }
   delete links[closed.tabId]
-  const record: ClosedOwnedTab = { ...closed, chat: link.chat, by: link.by }
+  const record: ClosedOwnedTab = { ...closed, chat: link.chat, by: link.by, openedAt: link.at }
   const others = current.closed.filter((entry) => entry.tabId !== closed.tabId)
   return {
     ...state,
@@ -179,6 +181,7 @@ function parseClosed(value: unknown): ClosedOwnedTab | null {
     title: record.title,
     ...(typeof record.url === 'string' ? { url: record.url } : {}),
     ...(typeof record.path === 'string' ? { path: record.path } : {}),
+    ...(typeof record.openedAt === 'number' ? { openedAt: record.openedAt } : {}),
     closedAt: record.closedAt
   }
 }
