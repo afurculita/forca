@@ -2,6 +2,7 @@ import { useAppStore } from '../../../store/index'
 import { createLazyEventBridge, type IpcEventPayload } from '../lazy-event-bridge'
 // Forca fork: "Links from agents" on the New Tab page.
 import { registerFleetAgentLinks } from '@/fleet/browser/new-tab/agent-links-store'
+import { registerFleetChatRoomOwners } from '@/fleet/chat-rooms/tab-owner-watch'
 
 type UiApi = Window['api']['ui']
 
@@ -57,6 +58,8 @@ export function registerBrowserRequestIpcBridge(unsubs: (() => void)[]): void {
   )
   // Forca fork: URLs agents print in their terminals.
   unsubs.push(registerFleetAgentLinks())
+  // Forca fork: which chat owns which tab.
+  unsubs.push(registerFleetChatRoomOwners())
   const subscribeActivate = browser?.onRequestTabActivate
   if (subscribeActivate) {
     unsubs.push(
