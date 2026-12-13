@@ -62,6 +62,8 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentWorkspaceTrustSetting } from './behavior/AgentWorkspaceTrustSetting'
 import { ClaudePermissionRulesSection } from './permissions/claude-rules/ClaudePermissionRulesSection'
+// Forca fork: one set of rules for every agent.
+import { AgentRulesSection } from '../../../fleet/agent-rules/AgentRulesSection'
 
 type AgentSettingProps = {
   settings: GlobalSettings
@@ -98,6 +100,7 @@ export function AgentsPane({
         hostScope={hostScope}
         renderPermissions={renderAgentPermissions}
       />
+      <AgentRulesSection hostScope={hostScope} />
       <ClaudePermissionRulesSection hostScope={hostScope} />
       <SettingsGroup>
         <SearchableSetting

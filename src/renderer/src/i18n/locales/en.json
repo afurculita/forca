@@ -35589,6 +35589,34 @@
       "noRemote": "no git remote here",
       "tileCount": "Suggested tiles",
       "savedForAll": "Saved for all projects."
+    },
+    "agentRules": {
+      "allowDescription": "Agents use these without asking.",
+      "askDescription": "Agents ask you first, even if an allow rule matches. Full access skips this.",
+      "denyDescription": "Agents never use these, even in Full access.",
+      "import": "Import from Claude",
+      "importHint": "Copies the rules in Claude's settings files here. Claude's files stay as they are.",
+      "scopeLabel": "Where the rules apply",
+      "allProjects": "All projects",
+      "projectNote": "For this project and all its worktrees. Forca keeps them; they are not in the repo.",
+      "allNote": "For every project on this host.",
+      "coverageNote": "Deny rules hold in Full access too. Other terminal agents only report what they do, so they don’t follow these rules. Codex in Full access follows only shell deny rules for all projects.",
+      "hostUnavailable": "This host is not available.",
+      "loading": "Loading…",
+      "unsupportedRepo": "This project's agents run on another machine, which keeps its own rules.",
+      "title": "Rules for all agents",
+      "description": "Allow, ask or block tool calls for every agent: Claude, Codex, Gemini and the other chat agents, and Claude Code in a terminal.",
+      "keywordPermissions": "permissions",
+      "keywordAllow": "allow",
+      "keywordDeny": "deny",
+      "keywordBlock": "block",
+      "invalidRule": "This is not a rule. Use Tool or Tool(pattern).",
+      "duplicate": "This rule is already in the list.",
+      "notFound": "This rule is no longer in the list.",
+      "loadFailed": "Could not read the rules.",
+      "saveFailed": "Could not save the rule.",
+      "importNone": "Claude's settings have no rules that aren't here yet.",
+      "imported": "Copied {{count}} rules from Claude."
     }
   }
 }
