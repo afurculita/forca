@@ -1,5 +1,23 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskComments.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskCreateDialog.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskFieldEditors.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskFieldsRow.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskFilterBar.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskToolbar.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/chat-naming/ForcaChatNamingStyle.tsx"
   },
   {
