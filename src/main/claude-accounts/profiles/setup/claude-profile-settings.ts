@@ -27,6 +27,10 @@ import {
   privateClaudeEnv,
   selectSharedSettings
 } from './claude-profile-private-settings'
+import {
+  mergeSettingsKeepingProfileRules,
+  withSyncedRules
+} from './fleet/claude-profile-permission-rules'
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -238,7 +242,8 @@ export async function syncClaudeProfileSettings(
   }
   const copied = tracked ? last.copied : last
   const digests = digestSettings(defaults)
-  const next: Record<string, unknown> = mode === 'resume' ? { ...previous } : { ...digests }
+  const next: Record<string, unknown> =
+    mode === 'resume' ? { ...previous } : withSyncedRules(digests, defaults) // Forca fork: also keeps the synced rules.
   let outcome: ClaudeProfileSurfaceOutcome | undefined
   let planned: { read: string; settings: Record<string, unknown> } | undefined
   // Write only once a fresh read matches the merge's input, so a save made meanwhile is merged too.
@@ -268,7 +273,15 @@ export async function syncClaudeProfileSettings(
     const settings =
       mode === 'resume'
         ? { ...account }
-        : mergeSettings(defaults, digests, current, lastSync, legacy)
+        : // Forca fork: merges `permissions` rule lists instead of replacing them.
+          mergeSettingsKeepingProfileRules(
+            (shared, sharedDigests, profile, last) =>
+              mergeSettings(shared, sharedDigests, profile, last, legacy),
+            defaults,
+            digests,
+            current,
+            lastSync
+          )
     if (skipManagedHooks && settings.hooks !== account.hooks) {
       syncUserHooks(settings, account)
     }
