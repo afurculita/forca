@@ -46,9 +46,19 @@ export function routeUnifiedTabPlacement<P extends { groupId: string | undefined
           activeGroupId: input.activeGroupId,
           kind: paneTabKindOf(input.contentType)
         })
-  return routed
-    ? { ...placement, groupId: routed, anchorTabId: undefined, routed: true }
-    : { ...placement, routed: false }
+  if (routed) {
+    return { ...placement, groupId: routed, anchorTabId: undefined, routed: true }
+  }
+  // A chat slot routed earlier lands away from the focused pane that refuses it; focus follows it.
+  const active = input.activeGroupId
+  const leftRefusingPane = Boolean(
+    !input.fixed &&
+    active &&
+    placement.groupId &&
+    placement.groupId !== active &&
+    !paneTakesKind(input.groups, active, paneTabKindOf(input.contentType))
+  )
+  return { ...placement, routed: leftRefusingPane }
 }
 
 /** Terminal createTab: the live group to ask for, routed off a pane that does not take terminals. */
