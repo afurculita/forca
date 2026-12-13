@@ -16,6 +16,9 @@ import { NativeChatAutoReviewDenialRow } from './NativeChatAutoReviewDenialRow'
 import { NativeChatPullRequestEventLine } from './NativeChatPullRequestEventLine'
 import { NativeChatEventRow } from '../events/NativeChatEventRow'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../shared/native-chat/transcript/notices/native-chat-pull-request-event'
+// Forca fork: sandbox denials offer "Run outside the sandbox once" (fleet/plans/agent-rules-sandbox.md).
+import { AGENT_SANDBOX_DENIAL_PRESENTATION } from '../../../../../../shared/fleet/agent-sandbox/seatbelt-denials'
+import { AgentSandboxDenialRow } from '@/fleet/agent-sandbox/AgentSandboxDenialRow'
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -104,6 +107,10 @@ export function NativeChatNoticeRow({
         {block.text}
       </NativeChatEventRow>
     )
+  }
+
+  if (block.presentation === AGENT_SANDBOX_DENIAL_PRESENTATION) {
+    return <AgentSandboxDenialRow text={block.text} messageId={messageId} timestamp={timestamp} />
   }
 
   if (block.presentation === PULL_REQUEST_EVENT_PRESENTATION) {
