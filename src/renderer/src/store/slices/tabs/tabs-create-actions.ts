@@ -15,6 +15,7 @@ import {
   insertTabIdIntoOrder
 } from '../../../../../shared/workspace-layout/tab-groups/tab-order'
 import { resolveUnifiedTabCreatePlacement } from './tabs-create-placement'
+import { routeUnifiedTabPlacement } from '@/fleet/pane-tab-kinds/pane-tab-kinds-hooks'
 import { emptySplitGroup, insertSplitGroup, splitGroupEntries } from './tabs-group-actions'
 import { folderWorkspaceToWorktree } from '../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { createdTabPreviewFlag } from './tab-preview-flag'
@@ -50,25 +51,39 @@ export function createTabsCreateActions(
         const worktreeActiveGroupId =
           split?.activeGroupId ?? current.activeGroupIdByWorktree[worktreeId]
         const existingTabs = current.unifiedTabsByWorktree[worktreeId] ?? []
-        const placement = resolveUnifiedTabCreatePlacement({
-          groups: worktreeGroups ?? [],
-          tabs: existingTabs,
-          activeGroupId: worktreeActiveGroupId,
-          targetGroupId: splitGroupId ?? init?.targetGroupId,
-          afterTabId: init?.afterTabId,
-          executionHostId: init?.executionHostId,
-          lookupWorktrees: () =>
-            [
-              ...(current.allWorktrees?.() ?? []),
-              ...(selectFolderWorkspaces(current) ?? []).map(folderWorkspaceToWorktree)
-            ].filter((worktree) => worktree.id === worktreeId)
-        })
+        // Forca fork: a split pane limited to other tab kinds sends this tab to one that takes it.
+        const placement = routeUnifiedTabPlacement(
+          resolveUnifiedTabCreatePlacement({
+            groups: worktreeGroups ?? [],
+            tabs: existingTabs,
+            activeGroupId: worktreeActiveGroupId,
+            targetGroupId: splitGroupId ?? init?.targetGroupId,
+            afterTabId: init?.afterTabId,
+            executionHostId: init?.executionHostId,
+            lookupWorktrees: () =>
+              [
+                ...(current.allWorktrees?.() ?? []),
+                ...(selectFolderWorkspaces(current) ?? []).map(folderWorkspaceToWorktree)
+              ].filter((worktree) => worktree.id === worktreeId)
+          }),
+          {
+            groups: worktreeGroups ?? [],
+            tabs: existingTabs,
+            activeGroupId: worktreeActiveGroupId,
+            contentType,
+            tabId: id,
+            fixed: Boolean(split)
+          }
+        )
         const { group, created: groupCreated } = ensureWorktreeGroup(
           worktreeGroups,
           worktreeId,
           placement.groupId
         )
-        const nextActiveGroupId = groupCreated ? group.id : split?.activeGroupId
+        const nextActiveGroupId = groupCreated
+          ? group.id
+          : (split?.activeGroupId ??
+            (placement.routed && (init?.activate ?? true) ? group.id : undefined))
 
         let nextTabs = existingTabs
         let nextOrder = dedupeTabOrder(group.tabOrder)

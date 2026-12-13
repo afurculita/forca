@@ -11,6 +11,7 @@ import {
   replaceLeaf
 } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 import { buildActiveSurfacePatch } from './tabs-surface'
+import { paneRefusesTabMove } from '@/fleet/pane-tab-kinds/pane-tab-kinds-hooks'
 import { findGroupAndWorktree, findGroupForTab, findTabAndWorktree } from './tab-group-state'
 import {
   pickNextActiveTab,
@@ -46,6 +47,13 @@ export function createTabsDropActions(
 
         const isSplitDrop = Boolean(target.splitDirection)
         if (!isSplitDrop && tab.groupId === target.groupId) {
+          return state
+        }
+        // Forca fork: a split pane refuses tab kinds it is not set to take.
+        if (
+          !isSplitDrop &&
+          paneRefusesTabMove(state.groupsByWorktree[worktreeId] ?? [], tab, target.groupId)
+        ) {
           return state
         }
         const layout = state.layoutByWorktree[worktreeId]

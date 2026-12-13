@@ -15,6 +15,7 @@ import { focusStripActionsReturnTarget } from './strip-actions-return-focus'
 import { isGroupFocusedInStore } from './is-group-focused-in-store'
 import { TabWindowMenuItems } from '../../tab-bar/pane-actions/TabWindowMenuItems'
 import { useTabWindowMenuModel } from '../../tab-bar/pane-actions/tab-window-menu-model'
+import { PaneAllowedTabsSubmenu } from '@/fleet/pane-tab-kinds/PaneAllowedTabsMenu'
 
 type TabGroupPaneActionsMenuProps = {
   isFocused: boolean
@@ -57,6 +58,9 @@ function PaneActionsMenuBody({
       {onCloseGroup ? (
         <>
           {hasQuickCommands || hasWindowItems ? <DropdownMenuSeparator /> : null}
+          {/* Forca fork: choose which tab kinds this split pane takes. */}
+          <PaneAllowedTabsSubmenu worktreeId={worktreeId} groupId={groupId} />
+          <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={() => onCloseGroup()}>
             <X className="size-4" />
             {t('auto.components.tab.group.TabGroupPanel.closePaneColumn', 'Close split pane')}

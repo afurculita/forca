@@ -1,6 +1,7 @@
 import type { TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contract'
 import { collapseWorktreeGroupLayout } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 import { buildActiveSurfacePatch } from './tabs-surface'
+import { paneRefusesTabMove } from '@/fleet/pane-tab-kinds/pane-tab-kinds-hooks'
 import { findGroupAndWorktree, findGroupForTab, findTabAndWorktree } from './tab-group-state'
 import {
   pickNextActiveTab,
@@ -33,6 +34,10 @@ export function createTabsMoveActions(
         const sourceGroup = findGroupForTab(state.groupsByWorktree, worktreeId, tab.groupId)
         const targetGroup = foundTarget.group
         if (!sourceGroup) {
+          return state
+        }
+        // Forca fork: a split pane refuses tab kinds it is not set to take.
+        if (paneRefusesTabMove(state.groupsByWorktree[worktreeId] ?? [], tab, targetGroupId)) {
           return state
         }
         moved = true
