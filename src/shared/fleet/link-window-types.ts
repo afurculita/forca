@@ -1,4 +1,5 @@
 import type { ChatNamingApi } from './chat-naming/chat-naming-style'
+import type { ForcaBrowserProfilesApi } from './browser-profiles'
 import type { ForcaIconApi } from './forca-icon'
 import type { FleetBrowserApi } from './browser-agent-links'
 
@@ -54,6 +55,7 @@ export type FleetApi = {
   icon: ForcaIconApi
   chatNaming: ChatNamingApi
   browser: FleetBrowserApi
+  browserProfiles: ForcaBrowserProfilesApi
 }
 
 export const FLEET_LINK_CHANNELS = {

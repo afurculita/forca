@@ -114,6 +114,18 @@
     "filePath": "src/renderer/src/fleet/browser/profiles/workspace-switch.ts"
   },
   {
+    "filePath": "src/renderer/src/fleet/browser/profiles/ManagedProfileBanner.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/NewProfileDialog.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/NewProfileStartOptions.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/new-profile-create.ts"
+  },
+  {
     "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
     "kind": "object-property:keywords",
     "text": "Idioma",

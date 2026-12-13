@@ -5,6 +5,8 @@ import type { GrabModeHook } from '../annotate/grab/useGrabMode'
 import { BrowserPageToolbar } from './browser-page-toolbar'
 import { BrowserPageDownloadList } from '../navigate/browser-page-download-list'
 import { BrowserPageChromeBanners } from './feedback/browser-page-chrome-banners'
+// Forca fork: asks what a profile Forca made by itself starts with.
+import { ManagedProfileBanner } from '@/fleet/browser/profiles/ManagedProfileBanner'
 import type { useBrowserPageReloadActions } from '../navigate/use-browser-page-reload-actions'
 import type { BrowserResourceNotice } from '../navigate/use-browser-page-resource-notices'
 import type { useBrowserPageNavigationDownloads } from '../navigate/use-browser-page-navigation-downloads'
@@ -119,6 +121,8 @@ export function BrowserPageChromeHeader({
         onShowDownloadedFile={nav.handleShowDownloadedFile}
         onDismissDownload={nav.dismissBrowserDownload}
       />
+      {/* Forca fork: "what should this new profile start with" banner. */}
+      <ManagedProfileBanner worktreeId={worktreeId} sessionProfileId={sessionProfileId} />
       <BrowserPageChromeBanners
         browserPageId={browserTab.id}
         pageUrl={liveBrowserUrl}
