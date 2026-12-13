@@ -89,3 +89,8 @@ In a shared clone, fetch just the ref you need with `git fetch --no-tags origin 
 To find lines matching any of several literal names in one commit, search once with `git grep -nF -e parsePaneKey -e getWorkspaceSession HEAD -- src/main/`. For a longer list, `git grep -nF -f - HEAD -- src/main/` reads one name per line from stdin.
 
 To list files whose contents match a pattern across local commits, try `git rev-list --max-count=6 HEAD | pnpm -s history:grep 'runtime-electron-ratchet' config/scripts`. It reads one full commit ID per line and prints one JSON result per commit, reusing matches in unchanged files.
+
+# Forca fork: changing how Forca behaves
+
+- To change how Forca behaves (a panel, command, theme, shortcut, status bar item, setting, MCP server, or a hook on agent launches, prompts, tool calls or terminal input), build an Orca plugin first: use the `orca-plugin-authoring` skill, then `orca plugin create` and `orca plugin dev watch`, which reloads it live. A plugin is contained, asks for its permissions, and never conflicts with upstream syncs.
+- Edit Forca's source only when a plugin cannot do it. Then follow [`fleet/README.md`](./fleet/README.md): new files under `src/*/fleet/`, one-line hooks in upstream files, a row in `fleet/SEAMS.md`. Work in a worktree; `fleet/live.sh` runs `main`, so the change goes live when it is merged.
