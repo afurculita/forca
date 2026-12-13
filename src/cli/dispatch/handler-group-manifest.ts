@@ -271,7 +271,8 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'memory search',
       'memory inbox',
       'memory drop',
-      'memory import'
+      'memory import',
+      'memory reflect'
     ],
     load: async () => (await import('../memory/memory.js')).MEMORY_HANDLERS
   },

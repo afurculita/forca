@@ -132,6 +132,10 @@ export function createSharedOrcaRuntime(
   }
   // Terminal agents' hooks read the shared memory before any chat has started.
   registerAgentMemoryStore(options.store)
+  // The shared memory's nightly reflect; loaded after startup, as its first check is minutes away.
+  void import('../agent-memory/agent-memory-reflect-runtime').then((reflect) =>
+    reflect.startAgentMemoryReflect(runtime, options.store)
+  )
   return { runtime, observedPaneIdentities }
 }
 

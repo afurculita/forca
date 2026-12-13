@@ -155,12 +155,12 @@ export function MemoryInboxList({
         : null
     })
 
-  const importClaude = (): void =>
+  const importAll = (): void =>
     run(async () => {
-      const result = await memorySettingsRpc.importClaude()
+      const result = await memorySettingsRpc.importAll()
       return t(
-        'settings.memory.inbox.imported',
-        '{{queued}} facts from Claude wait here; {{skipped}} repeated one already saved or waiting.',
+        'settings.memory.inbox.importedAll',
+        '{{queued}} facts from other agents wait here; {{skipped}} repeated one already saved or waiting, or were too long.',
         { queued: result.queued, skipped: result.skipped }
       )
     })
@@ -176,8 +176,8 @@ export function MemoryInboxList({
                 'Rules, preferences and decisions an agent saved without you typing them, and imported facts. Nothing here reaches an agent until you keep it.'
               )}
         </p>
-        <Button size="xs" variant="outline" disabled={busy} onClick={importClaude}>
-          {t('settings.memory.inbox.importClaude', "Import Claude's memory")}
+        <Button size="xs" variant="outline" disabled={busy} onClick={importAll}>
+          {t('settings.memory.inbox.importAll', "Import other agents' memory")}
         </Button>
       </div>
       {groupsOf(entries, labels).map((group) => (

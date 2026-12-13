@@ -1394,6 +1394,7 @@
     "memory.inbox",
     "memory.inboxResolve",
     "memory.overview",
+    "memory.reflect",
     "memory.replace",
     "memory.search",
     "memory.show",

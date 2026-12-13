@@ -46,12 +46,16 @@ const OPERATIONS_WITHOUT_STDOUT_DETAIL: ReadonlySet<TextGenerationOperation> = n
   'branch-name',
   'conversation-name',
   'dictation-cleanup',
-  'prompt-suggestion'
+  'prompt-suggestion',
+  'memory-reflect'
 ])
 
 /** The agent's answer without CLI framing; dictated text keeps the lines and markers Git text drops. */
 export function cleanAgentAnswer(raw: string, operation: TextGenerationOperation): string {
-  return cleanGeneratedText(raw, operation === 'dictation-cleanup' ? 'prose' : 'git')
+  return cleanGeneratedText(
+    raw,
+    operation === 'dictation-cleanup' || operation === 'memory-reflect' ? 'prose' : 'git'
+  )
 }
 
 type AgentCliFailureOptions = {
@@ -113,6 +117,7 @@ const UNCODED_EMPTY_RESULT_NAMES = {
   'branch-name': 'branch name',
   'conversation-name': 'chat name',
   'dictation-cleanup': 'cleanup',
+  'memory-reflect': 'memory review',
   'bot-suggestions': 'answer',
   'prompt-suggestion': 'prompt suggestion'
 } as const
@@ -126,6 +131,7 @@ export function emptyResultFailure(
     operation === 'branch-name' ||
     operation === 'conversation-name' ||
     operation === 'dictation-cleanup' ||
+    operation === 'memory-reflect' ||
     operation === 'bot-suggestions' ||
     operation === 'prompt-suggestion'
   ) {
