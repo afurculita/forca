@@ -13,6 +13,7 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { canMoveTabToNewPaneColumn, moveTabToNewPaneColumn } from './tab-move-to-pane-column'
 import { TabWindowMenuItems } from './TabWindowMenuItems'
 import { useTabWindowMenuModel } from './tab-window-menu-model'
+import { PaneKeepKindMenuItem } from '@/fleet/pane-tab-kinds/PaneKeepKindMenuItem'
 
 const PANE_COLUMN_DIRECTIONS: TabSplitDirection[] = ['right', 'left', 'down', 'up']
 
@@ -105,6 +106,8 @@ export function TabWorkspaceLayoutMenuSection({
         </ContextMenuSub>
       ) : null}
       {windowModel ? <TabWindowMenuItems model={windowModel} menuKind="context" /> : null}
+      {/* Forca fork: make this pane the home of the tab's kind. */}
+      <PaneKeepKindMenuItem unifiedTabId={unifiedTabId} groupId={groupId} />
       {trailingSeparator ? <ContextMenuSeparator /> : null}
     </>
   )

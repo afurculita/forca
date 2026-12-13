@@ -7,6 +7,7 @@ import type {
 import {
   PANE_TAB_KIND_LABELS,
   paneAllowedKinds,
+  paneClaimsKind,
   paneTabKindOf,
   paneTakesKind,
   pickPaneForKind,
@@ -49,16 +50,76 @@ export function routeUnifiedTabPlacement<P extends { groupId: string | undefined
   if (routed) {
     return { ...placement, groupId: routed, anchorTabId: undefined, routed: true }
   }
-  // A chat slot routed earlier lands away from the focused pane that refuses it; focus follows it.
-  const active = input.activeGroupId
-  const leftRefusingPane = Boolean(
+  // A chat slot routed earlier lands away from the focused pane; focus follows it.
+  const leftRefusingPane =
     !input.fixed &&
-    active &&
-    placement.groupId &&
-    placement.groupId !== active &&
-    !paneTakesKind(input.groups, active, paneTabKindOf(input.contentType))
-  )
+    landedAwayByPaneRule(
+      input.groups,
+      input.activeGroupId,
+      placement.groupId,
+      paneTabKindOf(input.contentType)
+    )
   return { ...placement, routed: leftRefusingPane }
+}
+
+/** True when a tab of this kind landed in another pane than the focused one because of a pane's limit. */
+function landedAwayByPaneRule(
+  groups: readonly TabGroup[],
+  activeGroupId: string | undefined,
+  landedGroupId: string | undefined,
+  kind: PaneTabKind
+): boolean {
+  return Boolean(
+    activeGroupId &&
+    landedGroupId &&
+    landedGroupId !== activeGroupId &&
+    (!paneTakesKind(groups, activeGroupId, kind) || paneClaimsKind(groups, landedGroupId, kind))
+  )
+}
+
+/** contentTabOpenPlacement (browser pages, chats opened through main): move off a pane that does not take the kind. */
+export function routeContentTabPlacement<
+  P extends { groupId: string | undefined; anchorTabId: string | undefined }
+>(
+  state: Partial<GroupState>,
+  worktreeId: string,
+  tabId: string,
+  contentType: TabContentType | undefined,
+  placement: P
+): P {
+  if (!contentType) {
+    return placement
+  }
+  const { routed: _routed, ...routed } = routeUnifiedTabPlacement(placement, {
+    groups: state.groupsByWorktree?.[worktreeId] ?? [],
+    tabs: state.unifiedTabsByWorktree?.[worktreeId] ?? [],
+    activeGroupId: state.activeGroupIdByWorktree?.[worktreeId],
+    contentType,
+    tabId,
+    fixed: false
+  })
+  return { ...placement, ...routed }
+}
+
+/** After an opened tab is shown: focus its pane when a pane's limit sent it away from the focused one. */
+export function focusPaneOfRoutedTab(
+  state: GroupState & { focusGroup: (worktreeId: string, groupId: string) => void },
+  worktreeId: string,
+  tabId: string
+): void {
+  const tab = state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
+  const groups = state.groupsByWorktree[worktreeId] ?? []
+  if (
+    tab &&
+    landedAwayByPaneRule(
+      groups,
+      state.activeGroupIdByWorktree[worktreeId],
+      tab.groupId,
+      paneTabKindOf(tab.contentType, tab.viewMode)
+    )
+  ) {
+    state.focusGroup(worktreeId, tab.groupId)
+  }
 }
 
 /** Terminal createTab: the live group to ask for, routed off a pane that does not take terminals. */
