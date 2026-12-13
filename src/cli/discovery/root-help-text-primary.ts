@@ -22,6 +22,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '',
   'Agent Sessions:',
   '  search                    Search the full text of agent sessions on one Orca host',
+  '  memory show|add|search    Shared memory every agent reads (forget, replace, inbox, import)',
   '',
   'Accounts:',
   '  account add               Add a managed agent account on this Orca host',
