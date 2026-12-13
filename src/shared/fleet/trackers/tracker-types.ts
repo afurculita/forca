@@ -1,0 +1,153 @@
+/** Forca fork: shapes shared by the Asana, Local and Custom task trackers (fleet/plans/task-trackers.md). */
+
+export type TrackerAdapterId = 'asana' | 'local' | `custom:${string}`
+
+export type TrackerCapability =
+  | 'search'
+  | 'get'
+  | 'update'
+  | 'create'
+  | 'comments'
+  | 'addComment'
+  | 'fields'
+
+export type TrackerDescription = {
+  id: TrackerAdapterId
+  label: string
+  capabilities: TrackerCapability[]
+}
+
+export type TrackerStatus = {
+  id: TrackerAdapterId
+  label: string
+  connected: boolean
+  accountLabel: string | null
+  error: string | null
+  capabilities: TrackerCapability[]
+}
+
+/** A place tasks live: an Asana project, a Local store for one project, or a Custom script's list. */
+export type TrackerSource = {
+  id: string
+  label: string
+  /** Asana workspace name, Local store kind, and so on. */
+  group: string | null
+}
+
+export type TaskStatusCategory = 'todo' | 'doing' | 'done'
+
+export type TaskStatus = {
+  id: string
+  label: string
+  category: TaskStatusCategory
+}
+
+export type TaskPerson = {
+  id: string
+  name: string
+}
+
+export type FleetTaskRef = {
+  adapter: TrackerAdapterId
+  sourceId: string
+  id: string
+}
+
+export type FleetTask = {
+  ref: FleetTaskRef
+  /** Short label shown in lists and on workspace cards. */
+  key: string
+  title: string
+  descriptionMarkdown: string
+  status: TaskStatus | null
+  assignee: TaskPerson | null
+  labels: string[]
+  priority: string | null
+  /** ISO date (YYYY-MM-DD). */
+  due: string | null
+  url: string | null
+  createdAt: string | null
+  updatedAt: string | null
+}
+
+export type FleetTaskSummary = Omit<FleetTask, 'descriptionMarkdown'>
+
+export type TaskQuery = {
+  sourceId: string
+  text?: string
+  statusIds?: string[]
+  /** Status categories to keep; default hides nothing. */
+  categories?: TaskStatusCategory[]
+  assigneeId?: string | null
+  label?: string
+  cursor?: string | null
+  limit?: number
+}
+
+export type TaskPage = {
+  tasks: FleetTaskSummary[]
+  nextCursor: string | null
+}
+
+export type TaskPatch = {
+  title?: string
+  descriptionMarkdown?: string
+  statusId?: string
+  assigneeId?: string | null
+  labels?: string[]
+  priority?: string | null
+  due?: string | null
+}
+
+export type NewTask = TaskPatch & { sourceId: string; title: string }
+
+export type TaskComment = {
+  id: string
+  author: string
+  bodyMarkdown: string
+  createdAt: string
+}
+
+export type TrackerFields = {
+  statuses: TaskStatus[]
+  people: TaskPerson[]
+  labels: string[]
+  priorities: string[]
+}
+
+export type LocalStoreKind = 'app' | 'repo'
+
+export type CustomTrackerConfig = {
+  /** Stable id; the adapter id is `custom:<id>`. */
+  id: string
+  name: string
+  command: string
+  args: string[]
+  cwd: string | null
+  env: Record<string, string>
+}
+
+export type FleetTrackersConfig = {
+  version: 1
+  custom: CustomTrackerConfig[]
+  /** Repo id → where its Local tasks live. Missing means the app data folder. */
+  localStores: Record<string, LocalStoreKind>
+}
+
+export const EMPTY_FLEET_TRACKERS_CONFIG: FleetTrackersConfig = {
+  version: 1,
+  custom: [],
+  localStores: {}
+}
+
+export function customAdapterId(configId: string): TrackerAdapterId {
+  return `custom:${configId}`
+}
+
+export function isTrackerAdapterId(value: unknown): value is TrackerAdapterId {
+  return (
+    value === 'asana' ||
+    value === 'local' ||
+    (typeof value === 'string' && /^custom:[A-Za-z0-9_-]{1,64}$/.test(value))
+  )
+}

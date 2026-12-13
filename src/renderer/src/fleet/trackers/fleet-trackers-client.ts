@@ -1,0 +1,60 @@
+// Forca fork: calls the `fleetTrackers.*` runtime methods on a chosen host (local or remote).
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type {
+  CustomTrackerConfig,
+  FleetTask,
+  FleetTrackersConfig,
+  LocalStoreKind,
+  NewTask,
+  TaskComment,
+  TaskPage,
+  TaskPatch,
+  TaskQuery,
+  TrackerAdapterId,
+  TrackerFields,
+  TrackerSource,
+  TrackerStatus,
+  FleetTaskRef
+} from '../../../../shared/fleet/trackers/tracker-types'
+
+export type FleetTrackersHostConfig = FleetTrackersConfig & {
+  repoStoreAllowed: Record<string, boolean>
+}
+
+// Custom scripts may take up to 30 seconds; leave room for the round trip.
+const SLOW = { timeoutMs: 45_000 }
+
+export function fleetTrackersClient(target: RuntimeClientTarget) {
+  const call = <T>(method: string, params?: unknown) =>
+    callRuntimeRpc<T>(target, `fleetTrackers.${method}`, params, SLOW)
+  return {
+    status: () => call<TrackerStatus[]>('status'),
+    config: () => call<FleetTrackersHostConfig>('config'),
+    saveCustom: (custom: Omit<CustomTrackerConfig, 'id'> & { id?: string }) =>
+      call<CustomTrackerConfig>('saveCustom', { custom }),
+    removeCustom: (id: string) => call<{ ok: true }>('removeCustom', { id }),
+    setLocalStore: (repoId: string, kind: LocalStoreKind) =>
+      call<{ ok: true }>('setLocalStore', { repoId, kind }),
+    asanaConnect: (token: string) => call<{ accountLabel: string }>('asanaConnect', { token }),
+    asanaDisconnect: () => call<{ ok: true }>('asanaDisconnect'),
+    sources: (adapter: TrackerAdapterId) => call<TrackerSource[]>('sources', { adapter }),
+    search: (adapter: TrackerAdapterId, query: TaskQuery) =>
+      call<TaskPage>('search', { adapter, query }),
+    get: (ref: FleetTaskRef) => call<FleetTask>('get', { ref }),
+    update: (ref: FleetTaskRef, patch: TaskPatch) => call<FleetTask>('update', { ref, patch }),
+    create: (adapter: TrackerAdapterId, task: NewTask) =>
+      call<FleetTask>('create', { adapter, task }),
+    comments: (ref: FleetTaskRef) => call<TaskComment[]>('comments', { ref }),
+    addComment: (ref: FleetTaskRef, bodyMarkdown: string) =>
+      call<TaskComment>('addComment', { ref, bodyMarkdown }),
+    fields: (adapter: TrackerAdapterId, sourceId: string) =>
+      call<TrackerFields>('fields', { adapter, sourceId })
+  }
+}
+
+export type FleetTrackersClient = ReturnType<typeof fleetTrackersClient>
+
+export function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
