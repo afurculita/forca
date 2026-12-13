@@ -1,5 +1,6 @@
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import { getDefaultBrowserProfileForHost } from '@/store/slices/browser/hosts/browser-host-state'
 import {
   inheritedProfileId,
@@ -9,9 +10,11 @@ import {
 } from './profile-inheritance'
 import { profileDeleteImpact } from './profile-delete-impact'
 import { switchTabProfile } from './profile-actions'
+import { useForcaProfiles } from './profile-store'
+import { worktreeDisplayName } from './workspace-name'
 
 function desktopTabs(state: AppState): { id: string; worktreeId: string; profileId: string }[] {
-  return Object.entries(state.browserTabsByWorktree).flatMap(([worktreeId, tabs]) =>
+  return ownWorkspaceEntries(state.browserTabsByWorktree).flatMap(([worktreeId, tabs]) =>
     worktreeUsesDesktopProfiles(state, worktreeId)
       ? tabs
           .filter((tab) => !tab.clientHost)
@@ -28,7 +31,12 @@ export function collectDeleteImpact(state: AppState, profileId: string): string[
       name: repo.displayName,
       profileId: repo.browserProfileId
     })),
-    workspaces: [],
+    workspaces: Object.entries(useForcaProfiles.getState().workspacePicks).map(
+      ([worktreeId, picked]) => ({
+        name: worktreeDisplayName(state, worktreeId),
+        profileId: picked
+      })
+    ),
     openTabProfileIds: desktopTabs(state).map((tab) => tab.profileId),
     defaultForNewTabs: getDefaultBrowserProfileForHost(state, LOCAL_PROFILES_HOST)
   })
@@ -37,9 +45,15 @@ export function collectDeleteImpact(state: AppState, profileId: string): string[
 /** After a delete: tabs that used the profile reload in what their workspace now inherits. */
 export function moveTabsOffDeletedProfile(profileId: string): void {
   const state = useAppStore.getState()
+  const picks = useForcaProfiles.getState().workspacePicks
   for (const tab of desktopTabs(state)) {
     if (tab.profileId === profileId) {
-      switchTabProfile(tab.id, inheritedProfileId(state, tab.worktreeId) ?? 'default')
+      switchTabProfile(tab.id, inheritedProfileId(state, tab.worktreeId, picks) ?? 'default')
     }
   }
+}
+
+/** collectDeleteImpact on the current state, for components (they may not read the store directly). */
+export function collectDeleteImpactNow(profileId: string): string[] {
+  return collectDeleteImpact(useAppStore.getState(), profileId)
 }

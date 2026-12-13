@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { create } from 'zustand'
 import { Button } from '@/components/ui/button'
-import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { translateBrowserSessionProfileLabel } from '@/lib/browser/profiles/browser-session-profile-label'
 import type { BrowserSessionProfile } from '../../../../../shared/browser/workspaces/browser-workspace-types'
@@ -10,7 +10,7 @@ import { ProfileDot, useProfileLook } from './ProfileDot'
 import { ProfileLookEditor, type ProfileLookDraft } from './ProfileLookEditor'
 import { profileDisplayName } from './profile-look'
 import { useForcaProfiles } from './profile-store'
-import { collectDeleteImpact, moveTabsOffDeletedProfile } from './profile-delete-actions'
+import { collectDeleteImpactNow, moveTabsOffDeletedProfile } from './profile-delete-actions'
 
 type RowPanel = { profileId: string; mode: 'edit' | 'delete' } | null
 
@@ -124,10 +124,10 @@ function DeletePanel({ profile }: { profile: BrowserSessionProfile }): React.JSX
   const close = useRowPanel((state) => state.toggle)
   const forgetProfile = useForcaProfiles((state) => state.forgetProfile)
   const [busy, setBusy] = useState(false)
-  const lines = collectDeleteImpact(useAppStore.getState(), profile.id)
+  const lines = collectDeleteImpactNow(profile.id)
   const remove = async (): Promise<void> => {
     setBusy(true)
-    const ok = await useAppStore.getState().deleteBrowserSessionProfile(profile.id)
+    const ok = await appStoreActions.deleteBrowserSessionProfile(profile.id)
     setBusy(false)
     if (!ok) {
       toast.error(
@@ -139,7 +139,7 @@ function DeletePanel({ profile }: { profile: BrowserSessionProfile }): React.JSX
       )
       return
     }
-    forgetProfile(profile.id)
+    forgetProfile(profile.id, name)
     moveTabsOffDeletedProfile(profile.id)
     close({ profileId: profile.id, mode: 'delete' })
     toast.success(

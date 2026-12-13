@@ -61,6 +61,8 @@ import { cn } from '@/lib/class-names'
 import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-animation-pause'
 import { handleShimmerAnimationStart } from '@/components/ui/shared-animation-clock'
 import { cardElement } from './card-template-compiler'
+// Forca fork: per-workspace browser profile dot.
+import { WorkspaceProfileDot } from '@/fleet/browser/profiles/WorkspaceProfileMenu'
 
 type Card = WorktreeCardController
 const part = cardElement<Card>
@@ -82,25 +84,29 @@ function CardTitle({
   const unread = card.showUnreadEmphasis || rolledUpUnread
   const quietLine = worktreeLineMark(useWorktreeCardTitleStatus()) === null && card.compactLine
   return (
-    <WorktreeTitleInlineRename
-      displayName={card.visibleCardTitle}
-      renameFrom={card.lineTask ? card.worktree.displayName : undefined}
-      disabled={card.isDeleting || affiliateListMode}
-      showUnreadEmphasis={unread}
-      dimReadTitle={!isWindowMarker && props.dimWhenRead === true && !card.isActiveSurface}
-      className={cn(
-        card.compactLine ? 'text-xs leading-5' : 'text-[13px] leading-5',
-        quietLine && !unread && !card.isActiveSurface && 'text-muted-foreground'
-      )}
-      editingClassName="flex-1"
-      titleWrapper={props.tooltip === false ? withoutTitleTooltip : undefined}
-      onEditingChange={affiliateListMode ? undefined : card.setTitleRenaming}
-      onRename={card.handleRenameTitle}
-      beginEditing={!affiliateListMode && card.shouldBeginRename}
-      onBeginEditingConsumed={
-        affiliateListMode ? undefined : () => card.setRenamingWorktreeId(null)
-      }
-    />
+    <>
+      <WorktreeTitleInlineRename
+        displayName={card.visibleCardTitle}
+        renameFrom={card.lineTask ? card.worktree.displayName : undefined}
+        disabled={card.isDeleting || affiliateListMode}
+        showUnreadEmphasis={unread}
+        dimReadTitle={!isWindowMarker && props.dimWhenRead === true && !card.isActiveSurface}
+        className={cn(
+          card.compactLine ? 'text-xs leading-5' : 'text-[13px] leading-5',
+          quietLine && !unread && !card.isActiveSurface && 'text-muted-foreground'
+        )}
+        editingClassName="flex-1"
+        titleWrapper={props.tooltip === false ? withoutTitleTooltip : undefined}
+        onEditingChange={affiliateListMode ? undefined : card.setTitleRenaming}
+        onRename={card.handleRenameTitle}
+        beginEditing={!affiliateListMode && card.shouldBeginRename}
+        onBeginEditingConsumed={
+          affiliateListMode ? undefined : () => card.setRenamingWorktreeId(null)
+        }
+      />
+      {/* Forca fork: a dot when the workspace picked its own browser profile. */}
+      <WorkspaceProfileDot worktreeId={card.worktree.id} />
+    </>
   )
 }
 
