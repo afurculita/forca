@@ -49,6 +49,7 @@ import {
   getDeleteOrcaChatsSearchEntry
 } from './behavior/delete-agent-history-search'
 import { getDefaultAgentSearchEntry } from './launch/default-agent-search'
+import { getClaudePermissionRulesSearchEntry } from './permissions/claude-rules/claude-permission-rules-search'
 import { translate } from '@/i18n/i18n'
 import {
   searchKeywords,
@@ -266,6 +267,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.agents.search.checks', 'checks')
     ]
   },
+  getClaudePermissionRulesSearchEntry(),
   ...getAgentCacheTimerSearchEntries(),
   {
     ...getAgentCacheTimerDurationSearchEntry(),

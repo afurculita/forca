@@ -63,6 +63,7 @@ import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentWorkspaceTrustSetting } from './behavior/AgentWorkspaceTrustSetting'
+import { ClaudePermissionRulesSection } from './permissions/claude-rules/ClaudePermissionRulesSection'
 
 type AgentSettingProps = {
   settings: GlobalSettings
@@ -99,6 +100,7 @@ export function AgentsPane({
         hostScope={hostScope}
         renderPermissions={renderAgentPermissions}
       />
+      <ClaudePermissionRulesSection hostScope={hostScope} />
       <SettingsGroup>
         <SearchableSetting
           className="@container"
