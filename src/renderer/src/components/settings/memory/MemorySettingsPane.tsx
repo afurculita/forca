@@ -17,6 +17,7 @@ import { type BotMemoryEdits, BotMemoryList } from '../bots/BotMemoryList'
 import { MemoryInboxList } from './MemoryInboxList'
 import { MemoryReflectLine } from './MemoryReflectLine'
 import { MemorySyncLine } from './MemorySyncLine'
+import { MemoryMcpHint } from './MemoryMcpHint'
 import { memoryErrorMessage, memorySettingsRpc } from './memory-settings-rpc'
 
 function Count({ value }: { value: number }): React.JSX.Element | null {
@@ -103,6 +104,7 @@ export function MemorySettingsPane(): React.JSX.Element {
     <div className="flex flex-col gap-3">
       <MemoryReflectLine last={overview.reflect} onChanged={refresh} />
       <MemorySyncLine status={overview.sync} onChanged={refresh} />
+      <MemoryMcpHint />
       <Tabs defaultValue="memory">
         <TabsList size="sm" className="w-full">
           <TabsTrigger value="memory">

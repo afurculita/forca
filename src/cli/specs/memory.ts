@@ -57,10 +57,15 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['memory', 'search'],
     summary: 'Search the shared memory, its topic notes and archive',
-    usage: 'orca memory search "<words>" [--scope you|project|all] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'query', 'scope'],
+    usage: 'orca memory search "<words>" [--scope you|project|all] [--sessions] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'query', 'scope', 'sessions'],
     positionalArgs: ['query'],
-    notes: [QUOTE_NOTE, SCOPE_NOTE, 'For past conversations of every agent, use orca search.']
+    notes: [
+      QUOTE_NOTE,
+      SCOPE_NOTE,
+      'Words match their other forms ("deploying" finds "deploy"). Facts that stopped being true show as past facts, with the day they ended and what replaced them.',
+      '--sessions also searches past conversations with every agent (as orca search does).'
+    ]
   },
   {
     path: ['memory', 'inbox'],
@@ -91,6 +96,17 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
       "remember reads each repo's .remember/core-memories.md; bots reads the rules, preferences, decisions and lessons in Orca bots' memory.",
       'all reads every one of them.',
       'Imported facts wait in the inbox; nothing joins the memory until you keep it in Settings → Memory.'
+    ]
+  },
+  {
+    path: ['memory', 'mcp'],
+    summary: 'Serve the shared memory as an MCP server over stdio, for apps outside Orca',
+    usage: 'orca memory mcp',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      "Add it to an app's MCP config as the command `orca` with the arguments `memory mcp`, for example in Claude Desktop.",
+      'Tools: memory_show, memory_search, memory_add, memory_replace, memory_forget. They pass the same checks as the orca memory commands; rules, preferences and decisions wait in the inbox.',
+      'Orca must be running on this computer.'
     ]
   },
   {
