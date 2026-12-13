@@ -4,12 +4,15 @@ import { registerForcaIconIpc } from './icon/forca-icon-ipc'
 import { askOnceToBecomeDefaultBrowser } from './link/default-browser'
 import { registerLinkWindowIpc } from './link/link-ipc'
 import { isWebUrl, openLinkWindow } from './link/link-window'
+import { configureNodeToolchain } from './node-toolchain/node-toolchain-install'
 
 /**
  * Forca fork entry point, called once from `src/main/index.ts` before `app.whenReady`.
  * Fork features hook in here so upstream files carry a single line.
  */
 export function installFleet(): void {
+  // MCP servers started with npx work on a computer with no Node of its own.
+  configureNodeToolchain(app.getPath('userData'))
   // Links that arrive while the app starts wait for it to be ready.
   const pendingLinks: string[] = []
   // Upstream's own listener ignores http(s), so this one claims them.
