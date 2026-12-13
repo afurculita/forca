@@ -594,5 +594,11 @@
     "dynamic": false,
     "count": 1,
     "reason": "Shape of a Telegram bot token, not prose."
+  },
+  {
+    "filePath": "src/renderer/src/fleet/first-bot/FirstBotScreen.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/first-bot/FirstBotBrainRows.tsx"
   }
 ]
