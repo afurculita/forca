@@ -27,7 +27,13 @@ describe.skipIf(!enabled)('agent sandbox under real sandbox-exec', () => {
       sessionId: 'e2e-probe'
     })
     const launch = seatbeltLaunch(buildSeatbeltProfile(policy), '/bin/sh', ['-c', script])
-    const result = spawnSync(launch.file, launch.args, { cwd, encoding: 'utf8', timeout: 60_000 })
+    const result = spawnSync(launch.file, launch.args, {
+      cwd,
+      encoding: 'utf8',
+      timeout: 60_000,
+      // script(1) needs a terminal or /dev/null on stdin; a pipe is a socket on macOS.
+      stdio: ['ignore', 'pipe', 'pipe']
+    })
     return { code: result.status, out: `${result.stdout}${result.stderr}` }
   }
   const git = (cwd: string, ...args: string[]): string =>
@@ -121,7 +127,7 @@ describe.skipIf(!enabled)('agent sandbox under real sandbox-exec', () => {
         inner.file,
         ...inner.args
       ],
-      { cwd: worktree, encoding: 'utf8', timeout: 60_000 }
+      { cwd: worktree, encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'] }
     )
     const out = `${result.stdout}${result.stderr}`
     expect(out).toMatch(/login\r?\n1\r?\n/)
