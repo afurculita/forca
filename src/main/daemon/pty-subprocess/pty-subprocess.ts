@@ -99,6 +99,8 @@ export async function createPtySubprocess(opts: PtySubprocessOptions): Promise<S
         primaryArgsRespawnSafe:
           !launch.startupCommandDeliveredInShellArgs && !opts.terminalShellArgs?.length,
         onMacosTccSpawnStrategy: opts.onMacosTccSpawnStrategy,
+        // Forca fork: only agent terminals are sandboxed (fleet/plans/agent-rules-sandbox.md).
+        launchAgent: opts.launchAgent,
         ...(opts.cancelSignal ? { signal: opts.cancelSignal } : {})
       })
     } catch (error) {
