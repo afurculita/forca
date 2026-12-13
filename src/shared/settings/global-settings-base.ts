@@ -172,6 +172,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     unifiedSidebarView?: Partial<UnifiedSidebarView>
     /** The one-time card that offers the Unified sidebar. */
     unifiedSidebarIntro?: UnifiedSidebarIntro
+    /** Experimental: one memory shared by every agent (~/.orca/memory), given to each chat; Claude's own auto-memory goes off beside it. */
+    experimentalSharedMemory?: boolean
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
   WslRuntimeRetiredNoticeSetting &

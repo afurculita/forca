@@ -5,6 +5,7 @@ import type {
   AgentLaunchModeReceipt
 } from '#shared/agent-launch/contracts/agent-launch-intent'
 import type { RuntimeKey } from '../runtime/construction/runtime-key'
+import type { AgentJournalTypedBy } from '../../shared/agent-session/journal/agent-journal-typed-by'
 import type { readAgentLaunchModeSettings, AgentLaunchModeVocabulary } from './agent-launch-mode'
 import type { CreateSupportRuntime } from './agent-launch-support-place'
 
@@ -29,6 +30,8 @@ type AgentLaunchExecutionBase = {
   onSurfacePublished?: (surface: AgentLaunchPublishedSurface) => void
   /** Abort at the next boundary; return an existing agent and skip pending prompt delivery. */
   signal?: AbortSignal
+  /** Who typed a launch prompt, from the RPC caller; absent for host-made launches (automations). */
+  typedBy?: AgentJournalTypedBy
 }
 
 export type AgentLaunchSurfaceExecution = AgentLaunchExecutionBase & {

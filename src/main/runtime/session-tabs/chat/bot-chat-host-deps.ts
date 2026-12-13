@@ -13,6 +13,7 @@ import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/
 import { listeningClients } from '../../orchestration/federation/client-asks/client-ask-listeners'
 import { botsHearBotsInTeams, listsTeams } from '#shared/connector-cloud-features'
 import type { StructuredChatHostDeps } from './structured-chat-host-contract'
+import { withSharedAgentMemory } from '../../../agent-memory/agent-memory-session-wiring'
 
 type BotWiring = typeof botStructuredSessionWiring
 
@@ -28,20 +29,29 @@ export function botChatHostDeps(
   return {
     owedItemAttachmentUploads: (stateDirectory: string, root: string) =>
       bots.botItems.owedCommentAttachmentUploads(stateDirectory, root),
-    ...wired,
-    suggestFromLook: (sessionId: string, input: SuggestInput) =>
-      suggestFromLook(bots.lookAround, sessionId, input),
-    resolveSessionEnv: async (record: AgentSessionRecord, launch?: SessionEnvLaunch) => {
-      if (wired.isBotHome(record.location.workspaceId) || wired.readOnlySession(record.sessionId)) {
-        return wired.resolveSessionEnv(record, launch)
-      }
-      const { resolveChatProjectEnv } =
-        await import('../../agent-session/environment/chat-project-env')
-      return resolveChatProjectEnv(record, store(), bots.botGroupHomeIds, {
-        read: () => orchestration.getExistingOrchestrationDbForReceipts(),
-        path: () => orchestration.orchestrationDbPath()
-      })
-    },
+    // Forca fork: shared agent memory on top of upstream's session hooks.
+    ...withSharedAgentMemory(
+      {
+        ...wired,
+        suggestFromLook: (sessionId: string, input: SuggestInput) =>
+          suggestFromLook(bots.lookAround, sessionId, input),
+        resolveSessionEnv: async (record: AgentSessionRecord, launch?: SessionEnvLaunch) => {
+          if (
+            wired.isBotHome(record.location.workspaceId) ||
+            wired.readOnlySession(record.sessionId)
+          ) {
+            return wired.resolveSessionEnv(record, launch)
+          }
+          const { resolveChatProjectEnv } =
+            await import('../../agent-session/environment/chat-project-env')
+          return resolveChatProjectEnv(record, store(), bots.botGroupHomeIds, {
+            read: () => orchestration.getExistingOrchestrationDbForReceipts(),
+            path: () => orchestration.orchestrationDbPath()
+          })
+        }
+      },
+      store
+    ),
     assertQueuedMessageAllowed: (sessionId: string, messageId: string) =>
       mail.assertStructuredQueuedMessageAllowed(sessionId, messageId),
     restartContinued: () => chats().structuredAgentSessionLaunchContinuation.done,

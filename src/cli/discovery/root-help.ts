@@ -85,6 +85,12 @@ export const ROOT_HELP_GROUP_ROWS: LabeledRow[] = [
     section: 'Agents',
     summary: 'Inspect and toggle Orca agent lifecycle hooks'
   },
+  // Forca fork: shared memory CLI.
+  {
+    label: 'memory show|add|search',
+    section: 'Agent Sessions',
+    summary: 'Shared memory every agent reads (forget, replace, inbox, import)'
+  },
   { label: 'terminal focus', section: 'Terminals', order: 1, summary: 'Alias for terminal switch' },
   { label: 'linear', section: 'Linear', summary: 'Read and write Linear issues for agents' },
   { label: 'jira', section: 'Jira', summary: 'Read and write Jira issues for agents' },

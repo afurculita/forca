@@ -14,6 +14,7 @@ import {
   trackWorktreeCreateRefusal
 } from '../../../../agent-launch/agent-launch-not-started'
 import type { RpcContext } from '../../core'
+import { typedByOf } from '../../callers/rpc-caller-typed-by'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import { pluginAgentLaunchPolicy, type HostLaunchContext } from './agent-launch-host-context'
 import {
@@ -76,6 +77,7 @@ async function runAgentLaunch(
     intent,
     decidedMode,
     ...(context.agentLaunchPolicy?.signal && { signal: context.agentLaunchPolicy.signal }),
+    typedBy: typedByOf(context),
     surfaces: agentLaunchSurfaceFactory(
       context,
       replaySafe?.attachOperationId,

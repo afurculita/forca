@@ -1,4 +1,5 @@
 import type { RuntimeTerminalCreate } from '#shared/terminal/runtime/runtime-terminal-create-contract'
+import type { AgentJournalTypedBy } from '#shared/agent-session/journal/agent-journal-typed-by'
 import { randomUUID } from 'node:crypto'
 import { createStructuredAgentSessionOperationId } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { structuredAgentSessionSendBody } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
@@ -29,7 +30,8 @@ export function launchDraftText(intent: Pick<AgentLaunchIntent, 'prompt'>): stri
 
 export function launchPromptCreateInputs(
   intent: Pick<AgentLaunchIntent, 'prompt'>,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  typedBy?: AgentJournalTypedBy
 ): {
   firstMessage?: StructuredAgentSessionFirstMessage
   withoutPrompt?: true
@@ -40,7 +42,7 @@ export function launchPromptCreateInputs(
     ? {
         firstMessage: {
           clientMessageId: createStructuredAgentSessionOperationId(randomUUID),
-          body: structuredAgentSessionSendBody(text, [])
+          body: { ...structuredAgentSessionSendBody(text, []), ...(typedBy ? { typedBy } : {}) }
         },
         ...(signal ? { signal } : {})
       }
