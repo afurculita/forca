@@ -23,7 +23,6 @@ export const getAgentRulesSearchEntry = createLocalizedCatalog((): SettingsSearc
     translate('fleet.agentRules.keywordAllow', 'allow'),
     translate('fleet.agentRules.keywordDeny', 'deny'),
     translate('fleet.agentRules.keywordBlock', 'block'),
-    'Codex',
-    'Gemini'
+    translate('fleet.agentRules.keywordAgents', 'Codex Gemini OpenCode')
   ]
 }))

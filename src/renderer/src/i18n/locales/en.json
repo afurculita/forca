@@ -36136,7 +36136,9 @@
       "alwaysAllowNote": "Saves an allow rule for this project, for every agent. Change it in Settings > Agents.",
       "alwaysAllowLabel": "Rule to save",
       "alwaysAllowSave": "Save and allow",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "addPlaceholder": "Bash(npm test:*)",
+      "keywordAgents": "Codex Gemini OpenCode"
     }
   },
   "projectSetup": {

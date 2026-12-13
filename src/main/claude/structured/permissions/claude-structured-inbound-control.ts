@@ -24,7 +24,7 @@ import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import { claudeReadOnlyAskRefusal } from '../../claude-structured-read-only-options'
 import { CLAUDE_AGENT_ENDED_ABORT } from '../../claude-agent-ended-abort'
 // Forca fork: agent rules answer before the card (fleet/plans/agent-rules-sandbox.md).
-import { claudeAgentRulePermission } from '../../../fleet/agent-rules/claude-agent-rules'
+import { withClaudeAgentRules } from '../../../fleet/agent-rules/claude-agent-rules'
 
 export type ClaudeLiveFullAccess = {
   /** The chat's latest pick (from its pick sequencer); Full access watches stdout from here on. */
@@ -126,30 +126,28 @@ export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDep
     if (fullAccess && toolName && !needsUserAnswer(toolName, options)) {
       return Promise.resolve({ behavior: 'allow', updatedInput: input, ...echoed })
     }
-    const ruled = needsUserAnswer(toolName, options)
-      ? null
-      : claudeAgentRulePermission(deps.sessionId, toolName, input, echoed)
-    if (ruled) {
-      return Promise.resolve(ruled)
-    }
-    return awaitClaudePromptAnswer<PermissionResult>(deps, options.signal, (settle) => {
-      const subject = claudePermissionSubject(toolName, input)
-      return deps.prompts.register({
-        ...claudePermissionPresentation(options),
-        ...(subject ? { subject } : {}),
-        requestId: options.requestId,
-        toolName,
-        toolUseId: options.toolUseID,
-        input,
-        suggestions: options.suggestions ?? [],
-        // A tool call's card never takes a form's answer.
-        settle: (reply) =>
-          settle(
-            reply && isClaudeElicitationReply(reply) ? denySafeResult(options.toolUseID) : reply
-          ),
-        ...(options.agentID ? { agentId: options.agentID } : {})
-      })
-    }).then((reply) => (reply === undefined ? denySafeResult(options.toolUseID) : reply))
+    const ask = () =>
+      awaitClaudePromptAnswer<PermissionResult>(deps, options.signal, (settle) => {
+        const subject = claudePermissionSubject(toolName, input)
+        return deps.prompts.register({
+          ...claudePermissionPresentation(options),
+          ...(subject ? { subject } : {}),
+          requestId: options.requestId,
+          toolName,
+          toolUseId: options.toolUseID,
+          input,
+          suggestions: options.suggestions ?? [],
+          // A tool call's card never takes a form's answer.
+          settle: (reply) =>
+            settle(
+              reply && isClaudeElicitationReply(reply) ? denySafeResult(options.toolUseID) : reply
+            ),
+          ...(options.agentID ? { agentId: options.agentID } : {})
+        })
+      }).then((reply) => (reply === undefined ? denySafeResult(options.toolUseID) : reply))
+    return needsUserAnswer(toolName, options)
+      ? ask()
+      : withClaudeAgentRules(deps.sessionId, toolName, input, echoed, ask)
   }
 
   // No card can show the request, or no person can answer it: Claude hears the person declined.

@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { normalizeAgentRulesConfig } from '../../../shared/fleet/agent-rules/agent-rules-config'
 import { codexAgentRuleReply, observeCodexAgentRuleItem } from './codex-agent-rules'
 
-vi.mock('./agent-rules-store', () => ({
-  readAgentRulesConfig: () =>
-    normalizeAgentRulesConfig({
-      all: { allow: ['Bash(pnpm test:*)', 'Edit(src/**)'], deny: ['Bash(rm -rf:*)', 'Edit(.env)'] }
-    })
-}))
+vi.mock('./agent-rules-store', () => {
+  const config = normalizeAgentRulesConfig({
+    all: { allow: ['Bash(pnpm test:*)', 'Edit(src/**)'], deny: ['Bash(rm -rf:*)', 'Edit(.env)'] }
+  })
+  return { loadAgentRulesConfig: async () => config, agentRulesConfigNow: () => config }
+})
 vi.mock('../../bots/bot-chat-status-line', () => ({ writeInChat: () => undefined }))
 
 const command = (text: string, extra: Record<string, unknown> = {}) => ({

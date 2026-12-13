@@ -11,7 +11,7 @@ import {
 import { isAcpEditInsideScratchFolder } from './acp-scratch-edit-approval'
 import type { AcpStructuredPrompts } from './acp-structured-prompts'
 // Forca fork: agent rules answer before Full access and the card (fleet/plans/agent-rules-sandbox.md).
-import { acpAgentRuleResponse } from '../../fleet/agent-rules/acp-agent-rules'
+import { withAcpAgentRules } from '../../fleet/agent-rules/acp-agent-rules'
 
 /** A chat's permission answers: none while nobody can answer, Orca's own in full access (and narrow
  *  agent-mode exceptions: scratch edits in accept-edits, Antigravity worker orchestration commands in auto), else the person's. */
@@ -20,18 +20,11 @@ export function acpStructuredPermissionHandler(
   _spec: AcpLaunchSpec,
   prompts: AcpStructuredPrompts
 ): AcpPermissionHandler {
-  return async (request, context) => {
+  const answer: AcpPermissionHandler = async (request, context) => {
     const child = session()
     if (!childState.isAcpReadySession(child) || !child.turns?.acceptsRequests) {
       // Nobody can answer during Stop, a steer or teardown.
       return { outcome: { outcome: 'cancelled' } }
-    }
-    // A question in a permission's shape (the dialect claims it) is the person's to answer.
-    const ruled = child.spec.dialect.request?.('session/request_permission', request)
-      ? null
-      : acpAgentRuleResponse(child.spec.agent, child.sessionId, child.cwd, request)
-    if (ruled) {
-      return ruled
     }
     const running = acpRunningPermission(child)
     const modeValue = child.options.configOptions.find(
@@ -168,4 +161,5 @@ export function acpStructuredPermissionHandler(
       .handle('session/request_permission', request, context)
       .then((reply) => RequestPermissionResponseSchema.parse(reply))
   }
+  return withAcpAgentRules(session, answer)
 }
