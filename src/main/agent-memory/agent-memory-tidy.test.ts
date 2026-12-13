@@ -59,3 +59,30 @@ it('retires a stale lesson into archive.md, with a history row, and leaves owner
   const [row] = await memory.history()
   expect(JSON.stringify(row)).toContain('.cache')
 })
+
+it('keeps replaced and forgotten facts in archive.md with the day they ended', async () => {
+  const memory = createAgentMemoryService({
+    files: createAgentMemoryFiles(),
+    root: () => root,
+    now: () => new Date(2026, 11, 14)
+  })
+  const scope = youScope(root)
+  const person = { ...agent, personTyped: true }
+  await memory.add({ scope, text: 'Fact: the repo uses npm', kind: null, caller: person })
+  await memory.add({ scope, text: 'Fact: builds run on CircleCI', kind: null, caller: person })
+  await memory.replace({
+    scopes: [scope],
+    words: 'uses npm',
+    text: 'Fact: the repo uses pnpm',
+    kind: null,
+    caller: person
+  })
+  await memory.forget({ scopes: [scope], words: 'CircleCI', caller: person })
+  const archived = await readFile(join(scope.folder, 'archive.md'), 'utf8')
+  expect(archived).toContain(
+    'uses npm · from: nightly review · until 2026-12-14 (replaced by: Fact: the repo uses pnpm)'
+  )
+  expect(archived).toContain('CircleCI · from: nightly review · until 2026-12-14 (forgotten)')
+  const hits = await memory.search([scope], 'npm')
+  expect(hits.some((hit) => hit.file === 'archive.md')).toBe(true)
+})

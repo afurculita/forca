@@ -23,6 +23,20 @@ export type AgentMemoryAuthor = { source: string | null; sessionId: string | nul
 
 export const agentMemoryFile = (scope: AgentMemoryScope): string => join(scope.folder, 'MEMORY.md')
 
+/** Lines that stop being true go to the scope's archive.md with when and why they ended, so a
+ *  search can still answer "what did we use before?". */
+export async function archiveEndedLines(
+  files: AgentMemoryFiles,
+  scope: AgentMemoryScope,
+  removed: BotMemoryChange['removed'],
+  ended: string
+): Promise<void> {
+  const text = removed.map((entry) => `${entry.line.trim()} · ${ended}\n`).join('')
+  if (text) {
+    await files.append(join(scope.folder, 'archive.md'), text)
+  }
+}
+
 export function createAgentMemoryHistory(deps: {
   files: AgentMemoryFiles
   root: () => string

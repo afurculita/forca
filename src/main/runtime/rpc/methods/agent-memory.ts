@@ -41,13 +41,20 @@ type Where = {
   cwd?: string
   scope?: string
   scopeKey?: string
+  via?: 'mcp'
 }
 async function resolve(params: Where, context: RpcContext) {
-  const { caller, where, bot } = await agentMemoryCaller(
+  const found = await agentMemoryCaller(
     params.callerSessionId,
     context.pairedDeviceId,
     isPerson(context)
   )
+  const { where, bot } = found
+  // Another app through `orca memory mcp` has no chat; say so instead of "a terminal agent".
+  const caller =
+    params.via === 'mcp' && found.caller.sessionId === null && !found.caller.personTyped
+      ? { ...found.caller, source: 'an app through orca memory mcp' }
+      : found.caller
   const repos = context.runtime.requireStore().getRepos()
   if (params.scopeKey) {
     const scope = agentMemoryScopeOfKey(repos, params.scopeKey)

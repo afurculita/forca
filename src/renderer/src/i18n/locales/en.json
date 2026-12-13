@@ -3530,6 +3530,12 @@
         "reviewHereButton": "Review here",
         "now": "Sync now",
         "disconnect": "Stop syncing"
+      },
+      "mcp": {
+        "copied": "Copied. Paste it into the app's mcpServers.",
+        "copyFailed": "Could not copy.",
+        "hint": "Other apps, like Claude Desktop, can use this memory too: add `orca memory mcp` as an MCP server. Their saves pass the same checks.",
+        "copy": "Copy setup"
       }
     },
     "pages": {
