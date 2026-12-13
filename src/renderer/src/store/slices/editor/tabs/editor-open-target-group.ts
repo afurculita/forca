@@ -7,6 +7,7 @@ import { collectTabGroupLayoutGroupIds } from '../../../../../../shared/workspac
 import { resolveLinkOpenSidePlacement } from '@/lib/links/placement/adjacent-link-open-group'
 import { toVisibleTabType } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '../../../types'
+import { routeEditorTargetGroup } from '@/fleet/pane-tab-kinds/pane-tab-kinds-hooks'
 import type {
   Tab,
   TabGroup,
@@ -61,6 +62,19 @@ export function getMostRecentEditorTabForGroup(
 }
 
 export function resolveEditorOpenTargetGroupId(
+  state: Pick<AppState, 'activeGroupIdByWorktree' | 'groupsByWorktree' | 'unifiedTabsByWorktree'>,
+  worktreeId: string,
+  explicitTargetGroupId?: string
+): string | undefined {
+  // Forca fork: a split pane limited to other tab kinds sends files to one that takes them.
+  return routeEditorTargetGroup(
+    state,
+    worktreeId,
+    resolveEditorOpenTargetGroupIdUnrouted(state, worktreeId, explicitTargetGroupId)
+  )
+}
+
+function resolveEditorOpenTargetGroupIdUnrouted(
   state: Pick<AppState, 'activeGroupIdByWorktree' | 'groupsByWorktree' | 'unifiedTabsByWorktree'>,
   worktreeId: string,
   explicitTargetGroupId?: string

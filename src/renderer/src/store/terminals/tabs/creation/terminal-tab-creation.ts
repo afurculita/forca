@@ -25,6 +25,7 @@ import {
   replaceTabBuckets
 } from '../../../record-transitions/keyed-record-transitions'
 import { applyRecordOperations } from './terminal-companion-record-operations'
+import { routeTerminalTargetGroup } from '@/fleet/pane-tab-kinds/pane-tab-kinds-hooks'
 import {
   buildTerminalTabDraft,
   buildUnifiedTerminalTab,
@@ -100,10 +101,16 @@ export function createTerminalTabCreationActions(
             // pane connects, so the explanation can beat the stack trace to the screen.
             void warnIfZCodeCannotOpenSession()
           }
-          const validTargetGroupId =
-            requestedGroupId && worktreeGroups?.some((group) => group.id === requestedGroupId)
-              ? requestedGroupId
-              : undefined
+          // Forca fork: a split pane limited to other tab kinds sends this terminal to one that takes it.
+          const validTargetGroupId = routeTerminalTargetGroup({
+            groups: worktreeGroups,
+            tabs: s.unifiedTabsByWorktree[worktreeId],
+            requestedGroupId,
+            activeGroupId: worktreeActiveGroupId,
+            viewMode: options?.viewMode,
+            tabId: id,
+            fixed: Boolean(splitGroupId)
+          })
           // Per-worktree group result; the records are built once in the patch below.
           const { group, created: createdGroup } = ensureWorktreeGroup(
             worktreeGroups,

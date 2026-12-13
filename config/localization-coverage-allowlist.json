@@ -1,5 +1,11 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/pane-tab-kinds/pane-tab-kinds-hooks.ts"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/pane-tab-kinds/PaneAllowedTabsMenu.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/new-tab/ask-agent-rows.tsx"
   },
   {
