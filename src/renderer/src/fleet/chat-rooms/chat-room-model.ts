@@ -1,0 +1,250 @@
+import type {
+  Tab,
+  TabContentType,
+  TabGroup,
+  TabGroupLayoutNode
+} from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import { isChatKey, type ChatKey } from './tab-owner-model'
+import { chatKeyForTab } from './tab-owner-resolve'
+
+/** How much of the width the chat takes in a room, as a share of the split. */
+export const DEFAULT_ROOM_RATIO = 0.38
+export const MIN_ROOM_RATIO = 0.25
+export const MAX_ROOM_RATIO = 0.7
+
+/** What a chat keeps about its room. Kept after "Turn back into a chat", so its width comes back. */
+export type ChatRoomEntry = {
+  on: boolean
+  ratio: number
+  /** The right-side tab the room showed last. */
+  lastTabId: string | null
+  /** Whether the room's tabs unfold under its row in the sidebar. */
+  treeOpen: boolean
+}
+
+/** The two panes rooms use in a workspace: the chat on the left, its tabs on the right. */
+export type ChatRoomPanes = { left: string; right: string }
+
+export type ChatRoomData = {
+  rooms: Partial<Record<ChatKey, ChatRoomEntry>>
+  panes: Record<string, ChatRoomPanes>
+}
+
+/** A room on screen in a workspace: the chat shown in the left pane, in room mode. */
+export type ChatRoomView = {
+  worktreeId: string
+  chat: ChatKey
+  chatTabId: string
+  left: string
+  right: string
+}
+
+/** How the tree and the all-tabs view group a room's tabs. */
+export type RoomTabSection = 'pages' | 'terminals' | 'changes' | 'files'
+
+export const ROOM_TAB_SECTIONS: readonly RoomTabSection[] = [
+  'pages',
+  'terminals',
+  'changes',
+  'files'
+]
+
+export function newChatRoomEntry(): ChatRoomEntry {
+  return { on: true, ratio: DEFAULT_ROOM_RATIO, lastTabId: null, treeOpen: true }
+}
+
+export function clampRoomRatio(ratio: number): number {
+  if (!Number.isFinite(ratio)) {
+    return DEFAULT_ROOM_RATIO
+  }
+  return Math.min(MAX_ROOM_RATIO, Math.max(MIN_ROOM_RATIO, ratio))
+}
+
+export function isChatRoomOn(data: Pick<ChatRoomData, 'rooms'>, chat: ChatKey | null): boolean {
+  return chat !== null && data.rooms[chat]?.on === true
+}
+
+export function roomTabSection(kind: TabContentType): RoomTabSection | null {
+  switch (kind) {
+    case 'browser':
+    case 'simulator':
+      return 'pages'
+    case 'terminal':
+      return 'terminals'
+    case 'editor':
+      return 'files'
+    case 'diff':
+    case 'conflict-review':
+    case 'check-details':
+    case 'git-graph':
+    case 'pull-request':
+      return 'changes'
+    case 'agent-session':
+    case 'room':
+      return null
+  }
+}
+
+type GroupsAndTabs = {
+  groupsByWorktree: Readonly<Record<string, readonly TabGroup[]>>
+  unifiedTabsByWorktree: Readonly<Record<string, readonly Tab[]>>
+}
+
+/** The room on screen in a workspace, or null when its left pane shows no room chat. */
+export function chatRoomView(
+  state: GroupsAndTabs,
+  data: ChatRoomData,
+  worktreeId: string
+): ChatRoomView | null {
+  const panes = data.panes[worktreeId]
+  if (!panes) {
+    return null
+  }
+  const groups = state.groupsByWorktree[worktreeId] ?? []
+  const left = groups.find((group) => group.id === panes.left)
+  if (!left?.activeTabId || !groups.some((group) => group.id === panes.right)) {
+    return null
+  }
+  const chatTab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
+    (tab) => tab.id === left.activeTabId
+  )
+  const chat = chatTab ? chatKeyForTab(chatTab) : null
+  if (!chatTab || !chat || !isChatRoomOn(data, chat)) {
+    return null
+  }
+  return { worktreeId, chat, chatTabId: chatTab.id, left: panes.left, right: panes.right }
+}
+
+/** Routing: a non-chat tab bound for a room's left pane goes to its right pane instead. */
+export function chatRoomRightPane(
+  input: { groups: readonly TabGroup[]; tabs: readonly Tab[]; landing: string; isChat: boolean },
+  data: ChatRoomData
+): string | undefined {
+  const worktreeId = input.groups[0]?.worktreeId
+  if (input.isChat || !worktreeId || data.panes[worktreeId]?.left !== input.landing) {
+    return undefined
+  }
+  const view = chatRoomView(
+    {
+      groupsByWorktree: { [worktreeId]: input.groups },
+      unifiedTabsByWorktree: { [worktreeId]: input.tabs }
+    },
+    data,
+    worktreeId
+  )
+  return view?.right
+}
+
+/** The room's open tabs in the order the right strip shows them. */
+export function roomTabsInStripOrder(
+  rightGroup: Pick<TabGroup, 'tabOrder'> | undefined,
+  ownedIds: readonly string[]
+): string[] {
+  const owned = new Set(ownedIds)
+  const inStrip = (rightGroup?.tabOrder ?? []).filter((id) => owned.has(id))
+  const elsewhere = ownedIds.filter((id) => !inStrip.includes(id))
+  return [...inStrip, ...elsewhere]
+}
+
+/** The next tab for ⌃Tab (1) or ⌃⇧Tab (-1), wrapping round. */
+export function stepTabId(
+  ids: readonly string[],
+  current: string | null,
+  direction: 1 | -1
+): string | null {
+  if (ids.length === 0) {
+    return null
+  }
+  const index = current ? ids.indexOf(current) : -1
+  if (index < 0) {
+    return direction === 1 ? (ids[0] ?? null) : (ids.at(-1) ?? null)
+  }
+  return ids[(index + direction + ids.length) % ids.length] ?? null
+}
+
+/** The path (as TabGroupSplitNodeTree names it) of the split with `left` beside `right`. */
+export function roomSplitPath(
+  layout: TabGroupLayoutNode | undefined,
+  panes: ChatRoomPanes,
+  path = ''
+): { path: string; ratio: number } | null {
+  if (!layout || layout.type === 'leaf') {
+    return null
+  }
+  if (isRoomSplit(layout, panes)) {
+    return { path, ratio: layout.ratio ?? 0.5 }
+  }
+  const join = (side: string): string => (path.length > 0 ? `${path}.${side}` : side)
+  return (
+    roomSplitPath(layout.first, panes, join('first')) ??
+    roomSplitPath(layout.second, panes, join('second'))
+  )
+}
+
+export function isRoomSplit(node: TabGroupLayoutNode, panes: ChatRoomPanes): boolean {
+  return (
+    node.type === 'split' &&
+    node.direction === 'horizontal' &&
+    node.first.type === 'leaf' &&
+    node.first.groupId === panes.left &&
+    node.second.type === 'leaf' &&
+    node.second.groupId === panes.right
+  )
+}
+
+/** The leaf to the right of a group, when the group is the first half of a side-by-side split. */
+export function rightNeighbourLeaf(
+  layout: TabGroupLayoutNode | undefined,
+  groupId: string
+): string | null {
+  if (!layout || layout.type === 'leaf') {
+    return null
+  }
+  if (
+    layout.direction === 'horizontal' &&
+    layout.first.type === 'leaf' &&
+    layout.first.groupId === groupId &&
+    layout.second.type === 'leaf'
+  ) {
+    return layout.second.groupId
+  }
+  return rightNeighbourLeaf(layout.first, groupId) ?? rightNeighbourLeaf(layout.second, groupId)
+}
+
+/** Whether a tab title matches the all-tabs search, ignoring case. */
+export function matchesTabSearch(title: string, query: string): boolean {
+  const needle = query.trim().toLowerCase()
+  return needle.length === 0 || title.toLowerCase().includes(needle)
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value))
+    : null
+}
+
+/** Reads saved rooms, dropping anything broken instead of failing. */
+export function parseChatRoomData(raw: unknown): ChatRoomData {
+  const record = asRecord(raw)
+  const rooms: ChatRoomData['rooms'] = {}
+  for (const [chat, value] of Object.entries(asRecord(record?.rooms) ?? {})) {
+    const entry = asRecord(value)
+    if (!isChatKey(chat) || !entry) {
+      continue
+    }
+    rooms[chat] = {
+      on: entry.on === true,
+      ratio: clampRoomRatio(typeof entry.ratio === 'number' ? entry.ratio : DEFAULT_ROOM_RATIO),
+      lastTabId: typeof entry.lastTabId === 'string' ? entry.lastTabId : null,
+      treeOpen: entry.treeOpen !== false
+    }
+  }
+  const panes: ChatRoomData['panes'] = {}
+  for (const [worktreeId, value] of Object.entries(asRecord(record?.panes) ?? {})) {
+    const entry = asRecord(value)
+    if (entry && typeof entry.left === 'string' && typeof entry.right === 'string') {
+      panes[worktreeId] = { left: entry.left, right: entry.right }
+    }
+  }
+  return { rooms, panes }
+}

@@ -12,6 +12,7 @@ import { isPersonWorkspaceKey } from '../../../../shared/workspace/identity/pers
 import { ResizeHandle } from '../pane-resize/PaneSplitResizeHandle'
 import { MIN_SPLIT_RATIO } from '../pane-resize/pane-split-drag-ratio'
 import { appStoreActions } from '@/store/actions'
+import { fleetChatRoomSplitRatio } from '@/fleet/chat-rooms/chat-room-actions'
 
 // A tab floor, both scroll buttons, + and pane actions.
 const STRIP_FLOOR_WIDTH = 160
@@ -113,7 +114,12 @@ function SplitNode({
         layoutKey={node.second}
         onResizeStart={() => recordFeatureInteraction('terminal-panes')}
         onRatioChange={(nextRatio) =>
-          setGroupRatioThroughLayoutOwner(worktreeId, nodePath, nextRatio)
+          // Forca fork: a chat room's split keeps the chat at 25–70% and saves its width.
+          setGroupRatioThroughLayoutOwner(
+            worktreeId,
+            nodePath,
+            fleetChatRoomSplitRatio(worktreeId, nodePath, nextRatio)
+          )
         }
       />
       <div

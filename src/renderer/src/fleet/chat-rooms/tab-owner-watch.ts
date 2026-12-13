@@ -13,6 +13,8 @@ import {
   isInPopup
 } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
+import { chatRoomOwnerForNewTab, registerFleetChatRooms } from './chat-room-watch'
+import { useChatRooms } from './chat-room-store'
 
 // A link's "Open in..." menu can take a few seconds to answer; later tabs are not the chat's.
 const CLICK_CLAIM_MS = 15_000
@@ -67,12 +69,19 @@ function onTabsChanged(state: AppState, previous: AppState): void {
     if (tabs === before || before === undefined) {
       continue
     }
-    if (!lastChatClick && !owners.byWorkspace[worktreeId]) {
+    if (
+      !lastChatClick &&
+      !owners.byWorkspace[worktreeId] &&
+      !useChatRooms.getState().panes[worktreeId]
+    ) {
       continue
     }
     const { added, removed } = diffWorkspaceTabs(before, tabs)
     for (const tab of added) {
-      const chat = canHaveChatOwner(tab) ? claimChatClick(tabs) : null
+      // A click in a chat names the owner first; else a room on screen owns what lands on its right.
+      const chat = canHaveChatOwner(tab)
+        ? (claimChatClick(tabs) ?? chatRoomOwnerForNewTab(state, worktreeId, tab))
+        : null
       if (chat && chatKeyForTab(tab) !== chat) {
         owners.link(worktreeId, tab.id, chat, 'user')
       }
@@ -120,6 +129,7 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
 export function registerFleetChatRoomOwners(): () => void {
   const unsubs = [
     useAppStore.subscribe(onTabsChanged),
+    registerFleetChatRooms(),
     window.api.fleet?.chatRooms.onTabOwner(onTabOwner) ?? (() => {})
   ]
   document.addEventListener('pointerdown', onPointerDown, true)
