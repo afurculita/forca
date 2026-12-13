@@ -16,6 +16,8 @@ import { takePtySpawnRetirement } from '../../pty/rust-pty-host/rust-pty-spawn-r
 import { assignHostProcessToKillOnCloseJob } from '../../windows/windows-pty-job'
 import { wrapPtySpawnInTerminalScope } from '../process-scopes/terminal-scopes-runtime'
 import { spawnConptyWithInputReader, type ConptyStartupEvents } from './conpty-startup-input-reader'
+// Forca fork: terminal agents run inside the macOS sandbox when it is on (fleet/plans/agent-rules-sandbox.md).
+import { sandboxTerminalLaunch } from '../../fleet/agent-sandbox/agent-sandbox-launch'
 
 export type DisposableNativePty = pty.IPty & {
   destroy?: () => void
@@ -60,6 +62,8 @@ export async function spawnNativeDaemonPty(args: {
   signal?: AbortSignal
   assertCreateAllowed?: () => void
   onMacosTccSpawnStrategy?: (strategy: 'wrapped' | 'direct') => void
+  /** The agent this terminal starts, if any; only those are sandboxed. */
+  launchAgent?: string
 }): Promise<SpawnedDaemonPty> {
   let reportsChildExitStatus = true
   let unpublishedOwner: DaemonPtyPhysicalOwner | undefined
@@ -78,7 +82,8 @@ export async function spawnNativeDaemonPty(args: {
     }
     // Connect/launch the terminal host before wrapping so Linux terminal scopes bind to its slice.
     const preparedRustHost = await prepareUnifiedPtyHost(args.signal)
-    const wrapped = wrapPtySpawnInTerminalScope(tcc.file, tcc.args, args.env)
+    const sandboxed = sandboxTerminalLaunch(tcc, args.launchAgent, args.env)
+    const wrapped = wrapPtySpawnInTerminalScope(sandboxed.file, sandboxed.args, args.env)
     args.signal?.throwIfAborted()
     args.assertCreateAllowed?.()
     const attempt = Promise.withResolvers<PtyCreationDisposition>()
