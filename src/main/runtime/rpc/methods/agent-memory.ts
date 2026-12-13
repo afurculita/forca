@@ -26,26 +26,14 @@ import {
 } from '../../../agent-memory/agent-memory-overview'
 import { agentMemory, agentMemoryScopes } from '../../../agent-memory/agent-memory-runtime'
 import type { AgentMemoryScope } from '../../../agent-memory/agent-memory-scopes'
-import { typedByOf } from '../callers/rpc-caller-typed-by'
+import { isPerson, requirePerson } from './agent-memory-person'
+import { AGENT_MEMORY_SYNC_METHODS } from './agent-memory-sync-methods'
+import { agentMemorySyncStatus } from '../../../agent-memory/agent-memory-sync-runtime'
 import {
   AGENT_MEMORY_REFLECT_METHODS,
   lastAgentMemoryReflect
 } from './agent-memory-reflect-methods'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
-
-/** The person at their own window or phone; an agent's `orca` CLI never is. */
-function isPerson(context: RpcContext): boolean {
-  const by = typedByOf(context)?.by
-  return by === 'host' || by === 'device'
-}
-
-function requirePerson(context: RpcContext, what: string): void {
-  if (!isPerson(context)) {
-    throw new InvalidArgumentError(
-      `Only the person can ${what}, in Settings → Memory. Orca can't tell your terminal from an agent's.`
-    )
-  }
-}
 
 type Where = {
   callerSessionId?: string
@@ -55,7 +43,7 @@ type Where = {
   scopeKey?: string
 }
 async function resolve(params: Where, context: RpcContext) {
-  const { caller, where } = await agentMemoryCaller(
+  const { caller, where, bot } = await agentMemoryCaller(
     params.callerSessionId,
     context.pairedDeviceId,
     isPerson(context)
@@ -66,7 +54,7 @@ async function resolve(params: Where, context: RpcContext) {
     if (!scope) {
       throw new InvalidArgumentError(`There is no memory called "${params.scopeKey}".`)
     }
-    return { caller, scopes: [scope] }
+    return { caller, bot, scopes: [scope] }
   }
   const all = agentMemoryScopes(
     repos,
@@ -81,7 +69,18 @@ async function resolve(params: Where, context: RpcContext) {
       'This folder is not in a repo Orca knows, so it has no project memory. Use --scope you.'
     )
   }
-  return { caller, scopes }
+  return { caller, bot, scopes }
+}
+
+/** Resolves a change; a bot's chat is refused, as the shared memory is read-only for bots. */
+async function resolveWriter(params: Where, context: RpcContext) {
+  const resolved = await resolve(params, context)
+  if (resolved.bot) {
+    throw new InvalidArgumentError(
+      "A bot keeps its own memory: save this in your MEMORY.md. Your owner's shared memory is read-only for bots."
+    )
+  }
+  return resolved
 }
 
 function kindOf(value: string | undefined) {
@@ -153,7 +152,7 @@ export const AGENT_MEMORY_METHODS = [
     share: 'not-shared',
     params: MemoryAdd,
     handler: async (params, context) => {
-      const { caller, scopes } = await resolve(params, context)
+      const { caller, scopes } = await resolveWriter(params, context)
       const kind = kindOf(params.kind)
       const scope = addScope(scopes, composeAgentMemoryFact(params.fact, kind), params.scope)
       const result = refused(await agentMemory().add({ scope, text: params.fact, kind, caller }))
@@ -169,7 +168,7 @@ export const AGENT_MEMORY_METHODS = [
     share: 'not-shared',
     params: MemoryForget,
     handler: async (params, context) => {
-      const { caller, scopes } = await resolve(params, context)
+      const { caller, scopes } = await resolveWriter(params, context)
       const result = await agentMemory().forget({ scopes, words: params.words, caller })
       if (result.status === 'done') {
         await noted(caller.sessionId, scopes, result)
@@ -183,7 +182,7 @@ export const AGENT_MEMORY_METHODS = [
     share: 'not-shared',
     params: MemoryReplace,
     handler: async (params, context) => {
-      const { caller, scopes } = await resolve(params, context)
+      const { caller, scopes } = await resolveWriter(params, context)
       const kind = kindOf(params.kind)
       const result = await agentMemory().replace({
         scopes,
@@ -259,7 +258,8 @@ export const AGENT_MEMORY_METHODS = [
     handler: async (_params, context) => ({
       scopes: await agentMemoryOverview(context.runtime.requireStore().getRepos()),
       inbox: await agentMemory().inbox(),
-      reflect: await lastAgentMemoryReflect()
+      reflect: await lastAgentMemoryReflect(),
+      sync: await agentMemorySyncStatus()
     })
   }),
   defineMethod({
@@ -288,5 +288,6 @@ export const AGENT_MEMORY_METHODS = [
       return { undone: params.id }
     }
   }),
-  ...AGENT_MEMORY_REFLECT_METHODS
+  ...AGENT_MEMORY_REFLECT_METHODS,
+  ...AGENT_MEMORY_SYNC_METHODS
 ]

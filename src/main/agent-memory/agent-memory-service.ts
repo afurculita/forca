@@ -30,6 +30,7 @@ import {
   parseAgentMemoryInbox,
   removeAgentMemoryInboxEntries
 } from '../../shared/agent-memory/agent-memory-inbox'
+import { inboxRemovalLog } from '../../shared/agent-memory/agent-memory-sync-merge'
 import type { AgentMemoryFiles } from './agent-memory-files'
 import {
   type AgentMemoryAuthor,
@@ -296,10 +297,18 @@ export function createAgentMemoryService(deps: {
         outcome[saved.status === 'saved' ? 'kept' : 'refused'].push(entry.text)
       }
       const done = new Set(entries.map((entry) => entry.number))
-      await files.update(inboxPath(), AGENT_MEMORY_INBOX_SEED, (text) => ({
-        text: removeAgentMemoryInboxEntries(text, done),
-        result: undefined
-      }))
+      const gone = await files.update(inboxPath(), AGENT_MEMORY_INBOX_SEED, (text) => {
+        const next = removeAgentMemoryInboxEntries(text, done)
+        const left = new Set(next.split('\n'))
+        return { text: next, result: text.split('\n').filter((line) => !left.has(line)) }
+      })
+      // A synced copy on another machine must not bring these back.
+      if (gone.length > 0) {
+        await files.append(
+          join(deps.root(), 'removed.log'),
+          inboxRemovalLog(gone, now().toISOString())
+        )
+      }
       return outcome
     },
 

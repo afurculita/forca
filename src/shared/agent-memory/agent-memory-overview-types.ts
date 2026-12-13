@@ -10,6 +10,18 @@ export type AgentMemoryOverview = {
   inbox: AgentMemoryInboxEntry[]
   /** The last nightly reflect: when, its one line ("Orca learned 4 things…"), and what failed. */
   reflect: { at: string; summary: string; failed: string[] } | null
+  sync: AgentMemorySyncStatus
+}
+
+/** The git sync between the person's machines; `remote` never shows a token. */
+export type AgentMemorySyncStatus = {
+  remote: string | null
+  lastSyncAt: string | null
+  lastError: string | null
+  /** The machine that runs the nightly review; null means this one, as no other is named. */
+  reflectHost: string | null
+  reflectsHere: boolean
+  thisMachine: string
 }
 
 /** `memory.history` rows: the bot history's shape, plus the scope each changed. */

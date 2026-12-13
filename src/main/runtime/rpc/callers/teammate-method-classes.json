@@ -1390,6 +1390,7 @@
     "memory.replace",
     "memory.search",
     "memory.show",
+    "memory.sync",
     "memory.undo"
   ],
   "hostWindow": {

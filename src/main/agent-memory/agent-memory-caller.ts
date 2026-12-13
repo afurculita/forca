@@ -5,11 +5,14 @@ import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/
 import { inlineUntrusted } from '../../shared/quoted-text-fence'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { AgentMemoryCaller } from './agent-memory-service'
+import { registeredAgentMemoryStore } from './agent-memory-store-registry'
 
 export type AgentMemoryCallerContext = {
   caller: AgentMemoryCaller
   /** Where the calling chat works, which picks its project. */
   where: { workspaceId: string | null; path: string | null } | null
+  /** A bot's chat: it reads its owner's memory but keeps its own. */
+  bot?: boolean
 }
 
 const TERMINAL: AgentMemoryCallerContext = {
@@ -42,9 +45,13 @@ export async function agentMemoryCaller(
   // The label already ends in "Chat" ("Codex Chat").
   const source = `${defaultAgentChatLabel(record.provider)}${title}`
   const personTyped = await openedByPerson(host, record.sessionId)
+  const bot = (registeredAgentMemoryStore()?.getBots?.() ?? []).some(
+    (candidate) => candidate.folderWorkspaceId === record.location.workspaceId
+  )
   return {
     caller: { source, sessionId: record.sessionId, personTyped },
-    where: { workspaceId: record.location.workspaceId, path: record.launchDirectory ?? null }
+    where: { workspaceId: record.location.workspaceId, path: record.launchDirectory ?? null },
+    bot
   }
 }
 
