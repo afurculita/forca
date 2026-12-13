@@ -19,6 +19,7 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import { isRepoHidden, userManagedRepos } from '../../../../shared/project/catalog/hidden-projects'
 import { AgentRulesBody } from './AgentRulesBody'
+import { AgentSandboxSetting } from './AgentSandboxSetting'
 import {
   AGENT_RULES_SECTION_ID,
   getAgentRulesDescription,
@@ -143,6 +144,7 @@ export function AgentRulesSection({
           </p>
         )}
       </SearchableSetting>
+      {hostScope.available ? <AgentSandboxSetting environmentId={hostEnvironmentId} /> : null}
     </SettingsGroup>
   )
 }
