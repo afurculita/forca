@@ -1,6 +1,7 @@
 import { claudeBotSessionOptions } from './claude-bot-session-options'
 // Forca fork: agent rules deny in every mode (fleet/plans/agent-rules-sandbox.md).
 import { withClaudeAgentRulesHook } from '../../../fleet/agent-rules/claude-agent-rules'
+import { claudeForcaSandboxOptions } from '../../../fleet/agent-sandbox/agent-sandbox-launch'
 import { withSessionMcpToolsEnv } from '../../../mcp-servers/session-mcp-tools'
 import {
   followsDesktopClaudeSelection,
@@ -270,6 +271,7 @@ export function claudeStructuredLaunchPart(
           ...discovery,
           ...sessionOptions,
           ...withClaudeAgentRulesHook(sessionOptions.hooks, record.sessionId, cwd),
+          ...claudeForcaSandboxOptions(),
           ...(promptSuggestions ? { promptSuggestions } : {}),
           extraArgs: {
             ...discovery.extraArgs,

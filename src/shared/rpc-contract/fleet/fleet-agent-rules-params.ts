@@ -29,3 +29,8 @@ export const AgentRulesChange = lazyZodSchema(() =>
     .strict()
     .refine(needsRepo, { message: 'A project scope needs a repo' })
 )
+
+/** Forca fork: the agent sandbox switch on this host (phase 2). */
+export const AgentSandboxRead = lazyZodSchema(() => z.object({}).strict())
+
+export const AgentSandboxSet = lazyZodSchema(() => z.object({ enabled: z.boolean() }).strict())

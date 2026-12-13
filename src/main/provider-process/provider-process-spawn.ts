@@ -17,6 +17,8 @@ import { launchProviderOwnerOnWorker } from './worker-provider-owner-launch'
 import { PROVIDER_BOOTSTRAP_DEADLINE_MS } from './provider-bootstrap-status'
 import { OWNERSHIP_PROOF_WINDOW_MS } from './provider-ownership-launch-proof'
 import { spawnWorkerReadyNow } from '../worker-thread-child-process/worker-thread-child-process'
+// Forca fork: chat agents run inside the macOS sandbox when it is on (fleet/plans/agent-rules-sandbox.md).
+import { sandboxProviderSpawnSpec } from '../fleet/agent-sandbox/agent-sandbox-launch'
 
 const WORKER_START_BUDGET_MS = PROVIDER_BOOTSTRAP_DEADLINE_MS - OWNERSHIP_PROOF_WINDOW_MS - 1_000
 
@@ -38,7 +40,8 @@ export function installProviderOwnerScope(wrap: ProviderOwnerScope | null): void
 }
 
 /** Only the owner launch changes; the child keeps the original spec for errors and teardown. */
-function scopedOwnerSpec(spec: ProviderSpawnSpec): ProviderSpawnSpec {
+function scopedOwnerSpec(unsandboxed: ProviderSpawnSpec): ProviderSpawnSpec {
+  const spec = sandboxProviderSpawnSpec(unsandboxed)
   if (!ownerScope) {
     return spec
   }
@@ -98,7 +101,7 @@ export function spawnProviderProcess(
   }
   const raw = spawnImpl(
     spec.supervised
-      ? createLegacyProviderSpawnSpec(spec)
+      ? createLegacyProviderSpawnSpec(sandboxProviderSpawnSpec(spec))
       : {
           program: spec.program,
           args: spec.args,
