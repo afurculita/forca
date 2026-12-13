@@ -44,7 +44,7 @@ export function EntryStatusRow({
   message: string
 }): React.JSX.Element {
   return (
-    <div className="flex min-h-8 items-center gap-2 rounded-[7px] px-2 text-xs leading-5 text-muted-foreground">
+    <div className="flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] leading-5 text-foreground/70">
       {loading ? <Loader2 className="size-3.5 shrink-0 animate-spin" aria-hidden="true" /> : null}
       <span className="truncate">{message}</span>
     </div>
@@ -133,7 +133,7 @@ export function EntryActionRow({
       disabled={launchDisabled}
       className={cn(
         // Why min-w-0: a long agent setup must truncate so the row's › stays inside the menu.
-        'flex h-8 w-full min-w-0 items-center gap-2 rounded-[7px] px-2 text-left text-xs leading-5 font-normal outline-none disabled:cursor-not-allowed',
+        'flex h-9 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] leading-5 font-normal outline-none disabled:cursor-not-allowed',
         // The launch-row trigger already dims a disabled setup row.
         !(setupEntry && rowDisabled) && 'disabled:opacity-50',
         setupEntry
@@ -142,13 +142,13 @@ export function EntryActionRow({
               'rounded-r-none',
               selected
                 ? 'text-accent-foreground'
-                : 'text-muted-foreground group-hover/setup-row:text-accent-foreground'
+                : 'text-foreground/70 group-hover/setup-row:text-accent-foreground'
             )
           : selected
-            ? 'bg-black/8 text-accent-foreground dark:bg-white/14'
+            ? 'bg-black/10 text-accent-foreground dark:bg-white/16'
             : // Why: CSS :hover still matches a disabled button, so a pending row would
               // light up under the pointer despite being unactivatable.
-              'text-muted-foreground hover:bg-black/8 hover:text-accent-foreground disabled:hover:bg-transparent disabled:hover:text-muted-foreground dark:hover:bg-white/14 dark:disabled:hover:bg-transparent'
+              'text-foreground/70 hover:bg-black/6 hover:text-accent-foreground disabled:hover:bg-transparent disabled:hover:text-foreground/70 dark:hover:bg-white/10 dark:disabled:hover:bg-transparent'
       )}
       onClick={onClick}
       onPointerMove={setupEntry ? undefined : onHover}
@@ -168,15 +168,22 @@ export function EntryActionRow({
       </span>
       {presentation.showDetail ? (
         <>
-          <span className="shrink-0 text-muted-foreground/70" aria-hidden="true">
+          <span className="shrink-0 text-foreground/40" aria-hidden="true">
             ·
           </span>
           {presentation.prioritizeFilename ? (
             <FilenameFirstPath path={presentation.detail} />
           ) : (
-            <span className="min-w-0 flex-1 truncate">{presentation.detail}</span>
+            <span className="min-w-0 flex-1 truncate text-foreground/65">
+              {presentation.detail}
+            </span>
           )}
         </>
+      ) : null}
+      {selected && !setupEntry ? (
+        <kbd className="ml-auto shrink-0 rounded border border-black/10 px-1 font-sans text-[11px] leading-4 text-foreground/60 dark:border-white/15">
+          ↵
+        </kbd>
       ) : null}
     </button>
   )
@@ -205,7 +212,10 @@ export function EntryActionRow({
             <div
               role="none"
               data-agent-launch-row
-              className={cn('group/setup-row flex', selected && 'bg-black/8 dark:bg-white/14')}
+              className={cn(
+                'group/setup-row flex rounded-lg',
+                selected && 'bg-black/10 dark:bg-white/16'
+              )}
               // Why: hovering must not move focus off the search input, as Radix menu items do.
               onPointerMove={(event) => event.preventDefault()}
               onPointerLeave={(event) => {

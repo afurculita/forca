@@ -188,7 +188,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
             onSelectMenuOption={handleSelectCreateMenuOption}
             onDidOpenEntry={() => setNewTabMenuOpen(false)}
           />
-          {showStaticCreateMenuItems ? <DropdownMenuSeparator className="my-0 mb-1.5" /> : null}
+          {showStaticCreateMenuItems ? <div aria-hidden="true" className="h-1.5" /> : null}
         </>
       ) : null}
       {/* While a query is typed, the bot's chats are search results above instead. */}
@@ -285,7 +285,7 @@ export function TabBarNewTabMenuContent({
     <NewTabMenuContent
       align="start"
       sideOffset={6}
-      className="w-96 max-w-[calc(100vw-1rem)] rounded-[11px] border-border/80 p-1 shadow-[0_16px_36px_rgba(0,0,0,0.24)]"
+      className="w-[26rem] max-w-[calc(100vw-1rem)] rounded-xl border-black/15 p-1 shadow-[0_24px_56px_rgba(0,0,0,0.28),0_4px_12px_rgba(0,0,0,0.12)] dark:border-white/15"
       onCloseAutoFocus={(event) => {
         // Why: Radix restores focus to the "+" trigger on close, stealing it from the freshly-mounted terminal; Escape mounts nothing.
         if (!dismissedByEscapeRef.current) {
