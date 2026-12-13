@@ -5,6 +5,10 @@ import type { CommandHandler } from '../dispatch/dispatch'
 import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { formatTabAnnotations, formatTabList, formatTabShow } from './browser-format'
 import { printBrowserResult } from './browser-result-output'
+import { folderIdOfSelector } from '../../shared/workspace/identity/workspace-scope'
+import { refuseFolderWorkspaceActivation } from '../workspaces/folder-workspace-mutations'
+import { formatWorktreeActivate } from '../workspaces/worktree-activate'
+import type { WorktreeActivateResult } from '#shared/rpc-contract/workspaces/worktree-rpc-results'
 import {
   getOptionalNonNegativeIntegerFlag,
   getOptionalStringFlag,
@@ -15,6 +19,7 @@ import {
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
 import { escapeTerminalControlCharacters } from '#shared/terminal/output/terminal-control-character-escape'
 import { isBrowserTabSplitDirection } from '#shared/browser/workspaces/browser-tab-split-direction'
+import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import {
   getBrowserWorktreeSelector,
   unlistedCallerWslFolder
@@ -134,6 +139,18 @@ export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
         `Orca can't tell which workspace the tab belongs in: ${cwd} is in none, and this is not an Orca terminal. Pass --worktree <selector>.`
       )
     }
+    const switchWorktree = flags.has('switch-worktree')
+    if (switchWorktree && flags.has('headless')) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        '--switch-worktree shows the tab in the Orca window; --headless opens it where no window shows it. Pass one of them.'
+      )
+    }
+    // Why before the create: a refused switch must not leave a tab behind in a worktree the user cannot see.
+    const folderId = worktree === undefined ? undefined : folderIdOfSelector(worktree)
+    if (switchWorktree && folderId !== undefined) {
+      refuseFolderWorkspaceActivation(folderId)
+    }
     // Why the caller's tab: the split should sit beside the terminal that ran the command, not
     // wherever the user last clicked. Spread conditionally so a plain create keeps its old payload.
     const callerTabId = process.env.ORCA_TAB_ID
@@ -147,11 +164,49 @@ export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
         ...(flags.has('headless') ? { placement: { kind: 'server' } } : {}),
         ...(onThisDevice ? { placement: { kind: 'thisDevice', wslFolder } } : {}),
         // A CLI has no screen, so a paired caller's default 'caller' audience would show it nowhere.
-        ...(flags.has('focus') ? { activate: true, navigation: 'all' } : {})
+        ...(flags.has('focus') || switchWorktree ? { activate: true, navigation: 'all' } : {})
       },
       { timeoutMs: 60_000 }
     )
-    printBrowserResult(result, json, (v) => `Created tab ${v.browserPageId}`)
+    // Without a named worktree the tab joins the one on screen, so there is nothing to switch to.
+    if (!switchWorktree || worktree === undefined) {
+      printBrowserResult(result, json, (v) => `Created tab ${v.browserPageId}`)
+      return
+    }
+    // `activate` selects the tab inside its worktree; this moves the window there, as `orca worktree activate` does.
+    const activation = await client
+      .call<WorktreeActivateResult>('worktree.activate', { worktree, navigation: 'host' })
+      .catch((error: unknown): never => {
+        // Why: the tab already exists, so running the whole command again would open a second one.
+        const { browserPageId } = result.result
+        // Why the remote flag: without it the copied command would ask the local Orca instead.
+        const environment = client.environmentSelector
+        const remote = !client.isRemote
+          ? ''
+          : environment
+            ? ` --environment ${quoteCliCommandArgument(environment)}`
+            : ' --pairing-code <the same code>'
+        throw new RuntimeClientError(
+          error instanceof RuntimeClientError ? error.code : 'runtime_error',
+          `Created tab ${browserPageId}, but could not switch the window to it: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            browserPageId,
+            nextSteps: [
+              `To switch without opening another tab, run: orca worktree activate${remote} --worktree ${quoteCliCommandArgument(worktree)}`
+            ]
+          }
+        )
+      })
+    printBrowserResult(
+      { ...result, result: { ...result.result, hostWindow: activation.result.hostWindow } },
+      json,
+      (v) =>
+        `Created tab ${v.browserPageId}. ${formatWorktreeActivate(
+          { worktreeId: activation.result.worktreeId, hostWindow: v.hostWindow },
+          client.isRemote,
+          client.environmentSelector
+        )}`
+    )
   },
   'tab close': async ({ flags, client, cwd, json }) => {
     const index = getPresentNonNegativeIntegerFlag(flags, 'index')

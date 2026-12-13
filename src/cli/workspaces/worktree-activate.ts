@@ -13,7 +13,7 @@ import {
 } from '../terminals/paired-terminal-desktop-reveal'
 import { refuseRelayedWslWindowCommand } from '../hosts/relayed-wsl-refusal'
 
-function formatWorktreeActivate(
+export function formatWorktreeActivate(
   { worktreeId, hostWindow }: WorktreeActivateResult,
   remote: boolean,
   environment: string | null
