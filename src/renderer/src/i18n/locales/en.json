@@ -3405,10 +3405,10 @@
         "drop": "Drop",
         "showMore": "Show {{count}} more",
         "refused": "{{count}} not kept: already saved, or too close to a saved fact.",
-        "imported": "{{queued}} facts from Claude wait here; {{skipped}} repeated one already saved or waiting.",
         "empty": "Nothing is waiting for your yes.",
         "intro": "Rules, preferences and decisions an agent saved without you typing them, and imported facts. Nothing here reaches an agent until you keep it.",
-        "importClaude": "Import Claude's memory"
+        "importAll": "Import other agents' memory",
+        "importedAll": "{{queued}} facts from other agents wait here; {{skipped}} repeated one already saved or waiting, or were too long."
       },
       "history": {
         "undo": "Undo",
@@ -3433,7 +3433,15 @@
       "searchDescription": "What every agent knows about you and each project, its inbox and its history.",
       "title": "Memory",
       "description": "One memory every agent reads: what it knows, its inbox, and every change with Undo.",
-      "badge": "Experimental"
+      "badge": "Experimental",
+      "reflect": {
+        "done": "Read {{chats}} conversations. {{summary}}",
+        "last": "Last review, {{when}}: {{summary}}",
+        "none": "Every night after 3 AM, Orca reviews the day's conversations with every agent and updates this memory.",
+        "failed": "Not reviewed: {{line}}",
+        "busy": "Reviewing…",
+        "now": "Review now"
+      }
     }
   },
   "menu": {
