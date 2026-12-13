@@ -16,7 +16,7 @@ export const MALFORMED_CURSOR_MESSAGE =
   'The host did not recognise that --cursor value. Cursors belong to one query on one host; re-run the search without --cursor.'
 
 // Reuse contract compatibility and exposure policy: paired runtimes are relay callers.
-function createCliSessionSearch(client: RuntimeClient) {
+export function createCliSessionSearch(client: RuntimeClient) {
   let lastEnvelope: RuntimeRpcSuccess<unknown> | undefined
   const search = createSessionSearchClient(
     async (method, params) => {

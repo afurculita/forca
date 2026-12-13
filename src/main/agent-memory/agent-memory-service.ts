@@ -35,6 +35,7 @@ import type { AgentMemoryFiles } from './agent-memory-files'
 import {
   type AgentMemoryAuthor,
   agentMemoryFile as memoryPath,
+  archiveEndedLines,
   createAgentMemoryHistory
 } from './agent-memory-history'
 import { type AgentMemoryScope, scopeOfKey } from './agent-memory-scopes'
@@ -88,6 +89,9 @@ export function createAgentMemoryService(deps: {
   const inboxPath = (): string => join(deps.root(), 'inbox.md')
   const history = createAgentMemoryHistory({ files, root: deps.root, now })
 
+  const archive = (scope: AgentMemoryScope, removed: BotMemoryChange['removed'], why: string) =>
+    archiveEndedLines(files, scope, removed, `until ${botMemoryDate(now())} (${why})`)
+
   const toInbox = async (
     scope: AgentMemoryScope,
     fact: string,
@@ -136,6 +140,9 @@ export function createAgentMemoryService(deps: {
       return made
     }
     const historyId = await history.record(scope, author, made.change)
+    if (replacing) {
+      await archive(scope, made.change.removed, `replaced by: ${fact}`)
+    }
     return { status: 'saved', scope: scope.key, line: fact, historyId, change: made.change }
   }
 
@@ -193,6 +200,7 @@ export function createAgentMemoryService(deps: {
         return { text: after, result: botMemoryChange(before, after) }
       })
       const historyId = await history.record(scope, input.caller, change)
+      await archive(scope, change.removed, 'forgotten')
       return { status: 'done', scope: scope.key, line: fact.text, historyId, change }
     },
 
@@ -260,10 +268,7 @@ export function createAgentMemoryService(deps: {
         const after = applyBotMemoryChange(before, change)
         return { text: after, result: botMemoryChange(before, after) }
       })
-      const gone = made.removed.map((entry) => `${entry.line.trim()}\n`).join('')
-      if (gone) {
-        await files.append(join(scope.folder, 'archive.md'), gone)
-      }
+      await archive(scope, made.removed, 'tidied: merged or retired')
       return { historyId: await history.record(scope, author, made), change: made }
     },
 
