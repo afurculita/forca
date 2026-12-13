@@ -27,6 +27,7 @@ import type { ActiveOption } from './tab-create-entry-active-option'
 import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-favicon'
 import { AgentLaunchSetupButton } from '../../agent/AgentLaunchSetupButton'
 import type { AgentPickerDraft } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
+import { askAgentPresentation, isAskAgentOption } from '@/fleet/new-tab/ask-agent-rows'
 
 export const RESULT_LISTBOX_ID = 'tab-create-entry-results'
 
@@ -43,7 +44,7 @@ export function EntryStatusRow({
   message: string
 }): React.JSX.Element {
   return (
-    <div className="flex min-h-6 items-center gap-1.5 rounded-[7px] px-1 text-[11px] leading-5 text-muted-foreground">
+    <div className="flex min-h-8 items-center gap-2 rounded-[7px] px-2 text-xs leading-5 text-muted-foreground">
       {loading ? <Loader2 className="size-3.5 shrink-0 animate-spin" aria-hidden="true" /> : null}
       <span className="truncate">{message}</span>
     </div>
@@ -132,7 +133,7 @@ export function EntryActionRow({
       disabled={launchDisabled}
       className={cn(
         // Why min-w-0: a long agent setup must truncate so the row's › stays inside the menu.
-        'flex h-6 w-full min-w-0 items-center gap-1.5 rounded-[7px] px-1 text-left text-[11px] leading-5 font-normal outline-none disabled:cursor-not-allowed',
+        'flex h-8 w-full min-w-0 items-center gap-2 rounded-[7px] px-2 text-left text-xs leading-5 font-normal outline-none disabled:cursor-not-allowed',
         // The launch-row trigger already dims a disabled setup row.
         !(setupEntry && rowDisabled) && 'disabled:opacity-50',
         setupEntry
@@ -157,7 +158,12 @@ export function EntryActionRow({
       ) : (
         presentation.icon
       )}
-      <span className={cn('min-w-0 truncate font-medium', presentation.showDetail && 'shrink-0')}>
+      <span
+        className={cn(
+          'min-w-0 truncate font-medium text-foreground',
+          presentation.showDetail && 'shrink-0'
+        )}
+      >
         {presentation.label}
       </span>
       {presentation.showDetail ? (
@@ -324,6 +330,10 @@ function getActionPresentation(
       label: t('auto.components.tab.bar.TabBarCreateEntry.openPage', 'Open page'),
       showDetail: true
     }
+  }
+  // Forca fork: "Ask <agent>" rows from the typed text.
+  if (option.kind === 'agent' && isAskAgentOption(option.option)) {
+    return askAgentPresentation(option.option)
   }
   if (option.kind === 'agent' && option.option.botChat) {
     const { bot, agent } = option.option.botChat
