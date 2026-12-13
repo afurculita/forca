@@ -1,0 +1,137 @@
+import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
+import type { FleetTabOwnerEvent } from '../../../../shared/fleet/chat-rooms/tab-owner-ids'
+import { chatHasTabs, type ChatKey } from './tab-owner-model'
+import {
+  canHaveChatOwner,
+  chatKeyForTab,
+  chatKeyFromOwnerIds,
+  chatTabIdAtClick,
+  closedTabSnapshot,
+  diffWorkspaceTabs,
+  findBrowserPageTab,
+  isInPopup
+} from './tab-owner-resolve'
+import { useChatTabOwners } from './tab-owner-store'
+
+// A link's "Open in..." menu can take a few seconds to answer; later tabs are not the chat's.
+const CLICK_CLAIM_MS = 15_000
+// main answers the CLI once the tab exists, but a page drawn later can still be on its way.
+const PAGE_WAIT_MS = 10_000
+
+let lastChatClick: { tabId: string; at: number } | null = null
+
+function onPointerDown(event: Event): void {
+  if (!(event.target instanceof Element)) {
+    return
+  }
+  const tabId = chatTabIdAtClick(event.target)
+  if (tabId) {
+    lastChatClick = { tabId, at: Date.now() }
+  } else if (!isInPopup(event.target)) {
+    lastChatClick = null
+  }
+}
+
+function onKeyDown(event: KeyboardEvent): void {
+  if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof Element) {
+    const tabId = chatTabIdAtClick(event.target)
+    if (tabId) {
+      lastChatClick = { tabId, at: Date.now() }
+    }
+  }
+}
+
+/** The chat the person just clicked a link or button in, if this new tab came from it. */
+function claimChatClick(worktreeTabs: AppState['unifiedTabsByWorktree'][string]): ChatKey | null {
+  const click = lastChatClick
+  if (!click || Date.now() - click.at > CLICK_CLAIM_MS) {
+    return null
+  }
+  const chatTab = worktreeTabs.find((tab) => tab.id === click.tabId)
+  const chat = chatTab ? chatKeyForTab(chatTab) : null
+  if (chat) {
+    lastChatClick = null
+  }
+  return chat
+}
+
+function onTabsChanged(state: AppState, previous: AppState): void {
+  if (state.unifiedTabsByWorktree === previous.unifiedTabsByWorktree) {
+    return
+  }
+  const owners = useChatTabOwners.getState()
+  for (const [worktreeId, tabs] of Object.entries(state.unifiedTabsByWorktree)) {
+    const before = previous.unifiedTabsByWorktree[worktreeId]
+    // A workspace seen for the first time is loading, not opening tabs.
+    if (tabs === before || before === undefined) {
+      continue
+    }
+    if (!lastChatClick && !owners.byWorkspace[worktreeId]) {
+      continue
+    }
+    const { added, removed } = diffWorkspaceTabs(before, tabs)
+    for (const tab of added) {
+      const chat = canHaveChatOwner(tab) ? claimChatClick(tabs) : null
+      if (chat && chatKeyForTab(tab) !== chat) {
+        owners.link(worktreeId, tab.id, chat, 'user')
+      }
+    }
+    for (const tab of removed) {
+      owners.close(worktreeId, closedTabSnapshot(previous, tab, Date.now()))
+      // A chat run in a terminal ends with its tab, so its links go too.
+      const chat = tab.contentType === 'terminal' ? chatKeyForTab(tab) : null
+      if (chat && chatHasTabs(useChatTabOwners.getState().byWorkspace, worktreeId, chat)) {
+        owners.forgetChat(chat)
+      }
+    }
+  }
+}
+
+/** Records the owner of a tab an agent opened with `orca tab create`. */
+function onTabOwner(event: FleetTabOwnerEvent): void {
+  const chat = chatKeyFromOwnerIds(event)
+  if (!chat) {
+    return
+  }
+  const tryLink = (state: AppState): boolean => {
+    const found = findBrowserPageTab(state, event.browserPageId)
+    if (found) {
+      useChatTabOwners.getState().link(found.worktreeId, found.tab.id, chat, 'agent')
+    }
+    return found !== null
+  }
+  if (tryLink(useAppStore.getState())) {
+    return
+  }
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const stop = useAppStore.subscribe((state) => {
+    if (tryLink(state)) {
+      stop()
+      if (timer !== null) {
+        clearTimeout(timer)
+      }
+    }
+  })
+  timer = setTimeout(stop, PAGE_WAIT_MS)
+}
+
+/** Forca fork: starts tracking which chat owns which tab. Called once when the window starts. */
+export function registerFleetChatRoomOwners(): () => void {
+  const unsubs = [
+    useAppStore.subscribe(onTabsChanged),
+    window.api.fleet?.chatRooms.onTabOwner(onTabOwner) ?? (() => {})
+  ]
+  document.addEventListener('pointerdown', onPointerDown, true)
+  document.addEventListener('keydown', onKeyDown, true)
+  return () => {
+    unsubs.forEach((unsub) => unsub())
+    document.removeEventListener('pointerdown', onPointerDown, true)
+    document.removeEventListener('keydown', onKeyDown, true)
+  }
+}
+
+/** Hook for upstream's chat delete: the chat's tabs stay open and lose their owner. */
+export function forgetFleetChatRoomOwner(sessionId: string): void {
+  useChatTabOwners.getState().forgetChat(`session:${sessionId}`)
+}

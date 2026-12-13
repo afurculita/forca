@@ -25,6 +25,7 @@ import {
   unlistedCallerWslFolder
 } from '../workspace-selection/workspace-selector'
 import { getBrowserCommandTarget, getScopedBrowserWorktreeSelector } from './browser-command-target'
+import { fleetTabOwnerParams } from '../../shared/fleet/chat-rooms/tab-owner-ids'
 
 export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
   'open-url': async ({ flags, client, cwd, json }) => {
@@ -164,7 +165,9 @@ export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
         ...(flags.has('headless') ? { placement: { kind: 'server' } } : {}),
         ...(onThisDevice ? { placement: { kind: 'thisDevice', wslFolder } } : {}),
         // A CLI has no screen, so a paired caller's default 'caller' audience would show it nowhere.
-        ...(flags.has('focus') || switchWorktree ? { activate: true, navigation: 'all' } : {})
+        ...(flags.has('focus') || switchWorktree ? { activate: true, navigation: 'all' } : {}),
+        // Forca fork: the chat running this command owns the new tab.
+        ...fleetTabOwnerParams(process.env)
       },
       { timeoutMs: 60_000 }
     )

@@ -322,6 +322,28 @@ It hooks into the shared memory's own files (not upstream), plus these upstream 
 | `src/main/runtime/rpc/callers/teammate-method-classes.json`                                                                                                                           | `memory.layers` at the end of `refused`                                                                                                                                 | Keep both sides' lines. `teammate-rules.test.ts` fails if it is missing.                                      |
 | Locale files: `src/renderer/src/i18n/locales/en.json`, `src/renderer/src/i18n/en-runtime-required.json`, `mobile/src/i18n/locales/*.json`, `mobile/src/i18n/en-runtime-required.json` | `settings.memory.layers.*`, `bots.apps.category.memory`, `bots.apps.line.mem0` and `.supermemory`; the phone's `mcpServers.category.memory` in every phone language     | Keep both sides' keys, then run `pnpm run sync:localization-catalog` and `pnpm run sync:mobile-localization`. |
 
+## Chat rooms: which chat owns a tab
+
+Step 1 of `fleet/plans/spaces-rooms.md`. The code is in `src/renderer/src/fleet/chat-rooms/`,
+`src/main/fleet/chat-rooms/` and `src/shared/fleet/chat-rooms/`. The owner links and closed-tab records
+live in the renderer's `localStorage` (`forca.chatRooms.tabOwners.v1`), so no upstream type or schema
+changes beyond the two optional params below. New and closed tabs are found by watching the tab store,
+and clicks inside a chat by a document listener, so the tab code itself has no hook. Every hook is marked
+`Forca fork:`. **The general fix: keep upstream's new code and put our one call back in the same place.**
+
+| Upstream file                                                               | Our change                                                                                                                                             | If it conflicts                                                                                                                      |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/cli/browser/browser-tab.ts`                                            | `...fleetTabOwnerParams(process.env)` last in `tab create`'s `browser.tabCreate` params, plus its import                                               | Re-add the spread at the end of the params object.                                                                                   |
+| `src/shared/rpc-contract/browser/browser-tab-create-params.ts`              | `...fleetTabOwnerParamShape()` last in `BrowserTabCreateParams`, plus its import                                                                       | Re-add the spread at the end of the `z.object`. Without it zod drops the owner ids.                                                  |
+| `src/main/runtime/rpc/methods/browser/browser-tab-lifecycle-rpc-methods.ts` | `browser.tabCreate`'s handler ends with `.then((created) => noteFleetTabOwner(params, created))`, plus its import                                      | Chain the `.then` onto whatever call upstream's handler returns. It must see the parsed `params` and the `{ browserPageId }` result. |
+| `src/renderer/src/hooks/ipc-events/browser/browser-request-ipc-bridge.ts`   | `unsubs.push(registerFleetChatRoomOwners())` after `registerFleetAgentLinks()`, plus its import (the file's other rows are under Browser New Tab page) | Re-add the call once, anywhere in `registerBrowserRequestIpcBridge`.                                                                 |
+| `src/renderer/src/lib/agent-session/chat-deletion/orca-chat-delete.ts`      | `forgetFleetChatRoomOwner(target.sessionId)` just before `return true` once the delete succeeded, plus its import                                      | Re-add the call where upstream reports a deleted chat. The chat's tabs stay open and lose their owner.                               |
+
+Upstream markup we read but do not change: `data-structured-agent-session-overlay-tab-id` (a native chat's
+pane), `.native-chat-pane-shell` inside `[data-terminal-tab-id]` (a chat over a terminal pane), and
+`[data-radix-popper-content-wrapper]` (a link's "Open in..." menu), all in `tab-owner-resolve.ts`. If
+upstream renames them, links clicked in a chat stop getting an owner; update the selectors there.
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends

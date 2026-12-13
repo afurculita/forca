@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { registerChatNamingIpc } from './chat-naming/chat-naming-ipc'
 import { installFleetPrintedUrlWindows } from './browser/printed-url-windows'
 import { registerBrowserProfileCookieIpc } from './browser/profile-cookie-ipc'
+import { installFleetTabOwnerWindows } from './chat-rooms/tab-owner-windows'
 import { registerForcaIconIpc } from './icon/forca-icon-ipc'
 import { setFleetKeybindingsReloader } from './keybindings/fleet-keybindings-port'
 import { reloadFleetKeybindings } from './keybindings/fleet-keybindings-reload'
@@ -36,6 +37,7 @@ export function installFleet(): void {
   })
   void app.whenReady().then(() => {
     installFleetPrintedUrlWindows()
+    installFleetTabOwnerWindows()
     registerLinkWindowIpc()
     registerForcaIconIpc()
     registerChatNamingIpc()

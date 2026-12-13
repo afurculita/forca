@@ -1,0 +1,45 @@
+/**
+ * Forca fork: the chat that asked for a tab. The `orca` CLI reads it from the agent's
+ * environment and sends it with `browser.tabCreate`; main passes it to the window.
+ */
+export type FleetTabOwnerIds = {
+  /** A native chat (`ORCA_AGENT_SESSION_ID`). */
+  ownerAgentSessionId?: string
+  /** A terminal tab, where a chat runs in a terminal (`ORCA_TAB_ID`). */
+  ownerTabId?: string
+}
+
+/** Main to renderer: the tab a chat's CLI call just opened, by its browser page id. */
+export type FleetTabOwnerEvent = FleetTabOwnerIds & {
+  browserPageId: string
+  at: number
+}
+
+export type FleetChatRoomsApi = {
+  onTabOwner: (listener: (event: FleetTabOwnerEvent) => void) => () => void
+}
+
+export const FLEET_CHAT_ROOM_CHANNELS = {
+  tabOwner: 'fleet:chatRooms:tabOwner'
+} as const
+
+/** The owner ids the CLI sends, read from the caller's environment. Empty outside an agent. */
+export function fleetTabOwnerParams(env: Record<string, string | undefined>): FleetTabOwnerIds {
+  const sessionId = env.ORCA_AGENT_SESSION_ID?.trim()
+  const tabId = env.ORCA_TAB_ID?.trim()
+  return {
+    ...(sessionId ? { ownerAgentSessionId: sessionId } : {}),
+    ...(tabId ? { ownerTabId: tabId } : {})
+  }
+}
+
+/** The owner ids carried by a parsed request, or null when it names no chat. */
+export function pickFleetTabOwnerIds(params: FleetTabOwnerIds): FleetTabOwnerIds | null {
+  if (!params.ownerAgentSessionId && !params.ownerTabId) {
+    return null
+  }
+  return {
+    ...(params.ownerAgentSessionId ? { ownerAgentSessionId: params.ownerAgentSessionId } : {}),
+    ...(params.ownerTabId ? { ownerTabId: params.ownerTabId } : {})
+  }
+}

@@ -8,6 +8,7 @@ import {
   BrowserOpenUrlParams,
   BrowserTabCreateParams
 } from '#shared/rpc-contract/browser/browser-tab-create-params'
+import { noteFleetTabOwner } from '../../../../fleet/chat-rooms/tab-owner-notify'
 
 function directPhoneHomePage(context: RpcContext): string | undefined {
   const { caller, callerScope, pairedDeviceId } = context
@@ -47,6 +48,8 @@ export const BROWSER_TAB_LIFECYCLE_METHODS = [
         signal,
         selectsHostList: selectsInList(callerScope, 'host')
       })
+      // Forca fork: tell the window which chat asked for this tab.
+      noteFleetTabOwner(params, tab)
       return homePage ? { ...tab, homePageUsed: true } : tab
     }
   }),
