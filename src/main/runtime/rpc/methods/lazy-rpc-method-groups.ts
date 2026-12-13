@@ -37,6 +37,12 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   group(['aiVault.'], async () => (await import('./history/ai-vault')).AI_VAULT_METHODS),
   group(['preflight.'], async () => (await import('./preflight/preflight')).PREFLIGHT_METHODS),
   group(
+    ['claudePermissionRules.'],
+    async () =>
+      (await import('./claude-permission-rules/claude-permission-rules-methods'))
+        .CLAUDE_PERMISSION_RULES_METHODS
+  ),
+  group(
     ['workspacePorts.'],
     async () => (await import('./workspace-ports/workspace-ports')).WORKSPACE_PORT_METHODS
   ),
