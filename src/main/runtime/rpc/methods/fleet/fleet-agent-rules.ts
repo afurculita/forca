@@ -22,6 +22,7 @@ import {
 } from '../../../../fleet/agent-rules/agent-rules-store'
 import { isPersonRpcCaller } from '../../callers/rpc-caller-identity'
 import { defineMethod, InvalidArgumentError, notShared, type RpcContext } from '../../core'
+import { FLEET_AGENT_SANDBOX_METHODS } from './fleet-agent-sandbox'
 
 type Target = { scope: AgentRuleScope; repo?: string }
 type Project = { repo: string; path: string }
@@ -117,5 +118,6 @@ export const FLEET_AGENT_RULES_METHODS = [
       }
       return { ok: true, imported, rules: await listsFor(project) }
     }
-  })
+  }),
+  ...FLEET_AGENT_SANDBOX_METHODS
 ]
