@@ -25,6 +25,8 @@ import {
 import { physicalWorkspaceOf } from '../../shared/workspace/identity/person-workspace-key'
 import { getPtyExecutionHost } from '../../shared/terminal/pty/lifecycle/terminal-execution-host'
 import type { WorkspacePortAdvertisedUrlChangedEvent } from '../../shared/workspace/ports/workspace-ports'
+// Forca fork: printed URLs for the New Tab page.
+import { recordFleetPrintedUrl } from '../fleet/browser/printed-urls'
 
 export type HostKind = 'custom' | 'loopback' | 'private-ip' | 'public-ip'
 
@@ -172,6 +174,8 @@ export class AdvertisedUrlWatcher {
     }
     const timestamp = now ?? this.now()
     for (const url of extractUrlCandidates(finalized)) {
+      // Forca fork: feeds "Links from agents" on the New Tab page (fleet/browser).
+      recordFleetPrintedUrl(worktreeId, ptyId, url, timestamp)
       const listeners = this.scanSnapshots.get(worktreeId)?.listeners
       const port = url.port ? Number(url.port) : url.protocol === 'https:' ? 443 : 80
       const events = considerAdvertisedUrl({

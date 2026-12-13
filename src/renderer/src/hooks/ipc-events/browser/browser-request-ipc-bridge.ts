@@ -1,5 +1,7 @@
 import { useAppStore } from '../../../store/index'
 import { createLazyEventBridge, type IpcEventPayload } from '../lazy-event-bridge'
+// Forca fork: "Links from agents" on the New Tab page.
+import { registerFleetAgentLinks } from '@/fleet/browser/new-tab/agent-links-store'
 
 type UiApi = Window['api']['ui']
 
@@ -53,6 +55,8 @@ export function registerBrowserRequestIpcBridge(unsubs: (() => void)[]): void {
       )
     )
   )
+  // Forca fork: URLs agents print in their terminals.
+  unsubs.push(registerFleetAgentLinks())
   const subscribeActivate = browser?.onRequestTabActivate
   if (subscribeActivate) {
     unsubs.push(
