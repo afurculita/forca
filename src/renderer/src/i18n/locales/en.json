@@ -3441,6 +3441,20 @@
         "failed": "Not reviewed: {{line}}",
         "busy": "Reviewing…",
         "now": "Review now"
+      },
+      "sync": {
+        "off": "Sync with your other machines:",
+        "placeholder": "git@github.com:you/private-memory.git",
+        "remote": "Private git repo",
+        "connect": "Connect",
+        "synced": "Synced with {{remote}}, {{when}}.",
+        "never": "Syncs with {{remote}}.",
+        "failed": "Last sync failed: {{error}}",
+        "reviewHere": "The nightly review runs on this machine.",
+        "reviewThere": "The nightly review runs on {{host}}.",
+        "reviewHereButton": "Review here",
+        "now": "Sync now",
+        "disconnect": "Stop syncing"
       }
     }
   },

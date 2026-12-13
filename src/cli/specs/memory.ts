@@ -94,6 +94,16 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['memory', 'sync'],
+    summary: 'Sync the memory with your other machines through a private git repo',
+    usage: 'orca memory sync [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      'Syncs now. Orca also syncs a few seconds after each change, and while nothing changes every 5 minutes to an hour.',
+      'Only the person sets the repo or picks the machine that runs the nightly review, in Settings → Memory.'
+    ]
+  },
+  {
     path: ['memory', 'reflect'],
     summary: 'Review the conversations since the last review and update the memory now',
     usage: 'orca memory reflect [--json]',
