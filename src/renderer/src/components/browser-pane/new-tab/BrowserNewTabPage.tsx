@@ -20,15 +20,17 @@ import { useBrowserNewTabServers, type BrowserNewTabServers } from './use-browse
 import { BrowserNewTabWorkspaceCard } from './browser-new-tab-workspace-card'
 import { BrowserImportHintButton } from '../assemble-chrome/profile-routing/BrowserImportHintButton'
 import type { BrowserClientHostedCookieImportPage } from '../assemble-chrome/profile-routing/use-browser-page-cookie-import'
-import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
 import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { appStoreActions } from '@/store/actions'
+// Forca fork: our New Tab layout (pins, project links, tabs elsewhere) for workspace pages.
+import { FleetBrowserNewTabLayout } from '@/fleet/browser/new-tab/FleetBrowserNewTabLayout'
 
 const SUGGESTED_TILE_LIMIT = 8
 const NO_LINKED_ITEMS: WorkspaceLinkedItemRow[] = []
 
-type BrowserNewTabServerContext = {
+// Forca fork: exported for fleet/browser/new-tab.
+export type BrowserNewTabServerContext = {
   servers: BrowserNewTabServers
   runtimeTarget: RuntimeClientTarget | null
   /** False when this tab's page runs on another machine than the workspace's ports. */
@@ -81,7 +83,8 @@ export function BrowserNewTabPage({
   )
 }
 
-type BrowserNewTabImportTarget = {
+// Forca fork: exported for fleet/browser/new-tab.
+export type BrowserNewTabImportTarget = {
   profileId: string | null
   worktreeId: string
   clientHostedPage: BrowserClientHostedCookieImportPage | null
@@ -101,9 +104,11 @@ function BrowserNewTabWorktreePage({
   importTarget?: BrowserNewTabImportTarget
 }): React.JSX.Element {
   const linkedItems = useBrowserNewTabLinkedItems(worktree, repo)
+  // Forca fork: FleetBrowserNewTabLayout in place of BrowserNewTabPageLayout (same props + worktree, repo).
   return (
-    <BrowserNewTabPageLayout
-      workspaceName={resolveWorktreeDisplayName(worktree)}
+    <FleetBrowserNewTabLayout
+      worktree={worktree}
+      repo={repo}
       linkedItems={linkedItems}
       servers={servers}
       onOpenUrl={onOpenUrl}

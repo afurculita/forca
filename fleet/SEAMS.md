@@ -119,6 +119,18 @@ are whole-file entries in `config/localization-coverage-allowlist.json`.
 | `src/renderer/src/components/tab-group/panel/TabGroupPaneActionsMenu.tsx` | `<PaneAllowedTabsSubmenu>` above "Close split pane"                                                            |
 | `src/renderer/src/components/tab-group/panel/TabGroupStripActions.tsx`    | `<PaneAllowedTabsBadge>` first in the strip actions                                                            |
 
+## Browser New Tab page
+
+`fleet/plans/browser.md`, Part 2. The page's code is in `src/renderer/src/fleet/browser/new-tab/`;
+pins and settings live in the renderer's `localStorage`. Every hook is marked `Forca fork:`.
+**The general fix: keep upstream's new code, then re-add the export or the swap below.**
+
+| Upstream file                                                                         | Our change                                                                                                                                                                                                                                                | If it conflicts                                                                                                                        |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/browser-pane/new-tab/BrowserNewTabPage.tsx`              | `BrowserNewTabWorktreePage` renders `<FleetBrowserNewTabLayout worktree repo …>` in place of `BrowserNewTabPageLayout`; `BrowserNewTabServerContext` and `BrowserNewTabImportTarget` are exported; the unused `resolveWorktreeDisplayName` import is gone | Swap the JSX again and pass upstream's props through. If upstream adds a prop to the layout, add it to `FleetBrowserNewTabLayout` too. |
+| `src/renderer/src/components/browser-pane/new-tab/browser-new-tab-workspace-card.tsx` | `export` on `LinkedItemRow`                                                                                                                                                                                                                               | Re-add `export`.                                                                                                                       |
+| `src/renderer/src/i18n/locales/en.json`                                               | the `fleet.browserNewTab.*` keys, made by `pnpm run sync:localization-catalog`                                                                                                                                                                            | Take upstream's file, then run `pnpm run sync:localization-catalog`. Never merge by hand.                                              |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends
