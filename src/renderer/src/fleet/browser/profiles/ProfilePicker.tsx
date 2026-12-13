@@ -73,6 +73,7 @@ export function ProfilePickerItems({
   projectDefaultId,
   value,
   onPick,
+  hideProjectDefault = false,
   children
 }: {
   heading: string
@@ -82,6 +83,8 @@ export function ProfilePickerItems({
   value: string
   /** Null picks the project default. */
   onPick: (profileId: string | null) => void
+  /** For pages whose workspace has no project default on this computer. */
+  hideProjectDefault?: boolean
   children?: React.ReactNode
 }): React.JSX.Element {
   const profiles = usePickerProfiles()
@@ -113,7 +116,7 @@ export function ProfilePickerItems({
         onValueChange={(next) => onPick(next === PROJECT_DEFAULT_VALUE ? null : next)}
       >
         <div className="scrollbar-sleek max-h-60 overflow-y-auto">
-          {query ? null : (
+          {query || hideProjectDefault ? null : (
             <>
               <ProjectDefaultRow profileId={projectDefaultId} />
               <DropdownMenuSeparator />

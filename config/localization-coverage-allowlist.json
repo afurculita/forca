@@ -102,6 +102,18 @@
     "filePath": "src/renderer/src/fleet/browser/profiles/profile-look.ts"
   },
   {
+    "filePath": "src/renderer/src/fleet/browser/profiles/TabOnlyItems.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/WorkspaceProfileMenu.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/WorkspaceSwitchDialog.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/workspace-switch.ts"
+  },
+  {
     "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
     "kind": "object-property:keywords",
     "text": "Idioma",

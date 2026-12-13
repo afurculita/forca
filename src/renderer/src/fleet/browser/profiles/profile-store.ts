@@ -7,11 +7,21 @@ const STORAGE_KEY = 'forca.browserProfiles.v1'
 export type ForcaProfileData = {
   /** Profile id -> its color, emoji and Forca name. */
   looks: Record<string, ProfileLook>
+  /** Worktree id -> the profile picked for that workspace ('default' for Default). */
+  workspacePicks: Record<string, string>
+  /** Worktree id -> name of its picked profile that was deleted, until the note is dismissed. */
+  deletedPickNotes: Record<string, string>
 }
 
 type ForcaProfileStore = ForcaProfileData & {
   setLook: (profileId: string, look: ProfileLook) => void
-  forgetProfile: (profileId: string) => void
+  /** Drops a deleted profile's look, and the picks on it, leaving a note on each workspace. */
+  forgetProfile: (profileId: string, name: string) => void
+  /** Null goes back to the project default. */
+  setWorkspacePick: (worktreeId: string, profileId: string | null) => void
+  /** A removed workspace leaves nothing behind. */
+  forgetWorkspace: (worktreeId: string) => void
+  dismissNote: (worktreeId: string) => void
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -30,7 +40,25 @@ export function parseForcaProfileData(raw: unknown): ForcaProfileData {
       looks[profileId] = look
     }
   }
-  return { looks }
+  return {
+    looks,
+    workspacePicks: stringRecord(record.workspacePicks),
+    deletedPickNotes: stringRecord(record.deletedPickNotes)
+  }
+}
+
+function stringRecord(value: unknown): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(asRecord(value)).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0
+    )
+  )
+}
+
+function without(record: Record<string, string>, key: string): Record<string, string> {
+  const next = { ...record }
+  delete next[key]
+  return next
 }
 
 function load(): ForcaProfileData {
@@ -52,7 +80,11 @@ function save(data: ForcaProfileData): void {
 }
 
 function pick(state: ForcaProfileData): ForcaProfileData {
-  return { looks: state.looks }
+  return {
+    looks: state.looks,
+    workspacePicks: state.workspacePicks,
+    deletedPickNotes: state.deletedPickNotes
+  }
 }
 
 export const useForcaProfiles = create<ForcaProfileStore>((set) => {
@@ -69,11 +101,38 @@ export const useForcaProfiles = create<ForcaProfileStore>((set) => {
         const normalized = normalizeProfileLook(look)
         return normalized ? { looks: { ...state.looks, [profileId]: normalized } } : {}
       }),
-    forgetProfile: (profileId) =>
+    forgetProfile: (profileId, name) =>
       update((state) => {
         const looks = { ...state.looks }
         delete looks[profileId]
-        return { looks }
-      })
+        const workspacePicks: Record<string, string> = {}
+        const deletedPickNotes = { ...state.deletedPickNotes }
+        for (const [worktreeId, picked] of Object.entries(state.workspacePicks)) {
+          if (picked === profileId) {
+            deletedPickNotes[worktreeId] = name
+          } else {
+            workspacePicks[worktreeId] = picked
+          }
+        }
+        return { looks, workspacePicks, deletedPickNotes }
+      }),
+    setWorkspacePick: (worktreeId, profileId) =>
+      update((state) => ({
+        workspacePicks: profileId
+          ? { ...state.workspacePicks, [worktreeId]: profileId }
+          : without(state.workspacePicks, worktreeId),
+        deletedPickNotes: without(state.deletedPickNotes, worktreeId)
+      })),
+    forgetWorkspace: (worktreeId) =>
+      update((state) =>
+        worktreeId in state.workspacePicks || worktreeId in state.deletedPickNotes
+          ? {
+              workspacePicks: without(state.workspacePicks, worktreeId),
+              deletedPickNotes: without(state.deletedPickNotes, worktreeId)
+            }
+          : {}
+      ),
+    dismissNote: (worktreeId) =>
+      update((state) => ({ deletedPickNotes: without(state.deletedPickNotes, worktreeId) }))
   }
 })

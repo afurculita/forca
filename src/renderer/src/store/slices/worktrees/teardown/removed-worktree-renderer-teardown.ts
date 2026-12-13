@@ -24,6 +24,8 @@ import {
 import { forgetDesktopCreatedServerTabsOf } from '@/store/workspace-layout/frames/desktop-created-server-tabs'
 import type { WorktreeStateBeforeRemoval } from './worktree-state-before-removal'
 import type { AppStoreGet, AppStoreSet } from '../../../types'
+// Forca fork: per-workspace browser profile picks.
+import { forgetForcaWorkspaceProfile } from '@/fleet/browser/profiles/workspace-pick'
 
 /** After backend success: unregister browsers before other teardown, then dispose SSH relay only after terminals so mounted panes cannot hit a missing relay. */
 export async function tearDownRemovedWorktreeRendererState(args: {
@@ -101,6 +103,8 @@ export async function tearDownRemovedWorktreeRendererState(args: {
   }
   // Retire the desktop profile before a stalled PTY can hand its owner ID to a new checkout.
   void get().deleteManagedBrowserSessionProfile({ kind: 'worktree', id: worktreeId })
+  // Forca fork: drop the workspace's own browser profile pick.
+  forgetForcaWorkspaceProfile(worktreeId)
   await get().shutdownWorktreeTerminals(worktreeId, {
     shutdownReason: 'remove-worktree',
     // The backend removal above already killed the workspace's PTYs.

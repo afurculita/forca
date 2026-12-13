@@ -52,6 +52,8 @@ import { getFolderWorkspaceHostId } from '#shared/folder-workspaces/folder-works
 import { wslMovedFolderChatSession } from '../repos/wsl-moved-folder-chats'
 import { errorMessage } from '#shared/errors/error-message'
 import { forgetNativeChatCliForkOriginsForWorktree } from '@/lib/agent-session/resume/cli-fork/native-chat-cli-fork-origins'
+// Forca fork: per-workspace browser profile picks.
+import { forgetForcaWorkspaceProfile } from '@/fleet/browser/profiles/workspace-pick'
 
 export function createFolderWorkspaceDeleteAction(
   set: AppStoreSet,
@@ -130,6 +132,8 @@ export function createFolderWorkspaceDeleteAction(
             options.confirmedDiscards
           )
         }
+        // Forca fork: drop the workspace's own browser profile pick.
+        forgetForcaWorkspaceProfile(workspaceKey)
         get().purgeWorktreeTerminalState([workspaceKey])
         if (keptChats) {
           const keys = [workspaceKey]

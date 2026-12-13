@@ -39,6 +39,8 @@ import {
   useWorktreeContextMenuDeleteShortcut
 } from './use-worktree-context-menu-delete-shortcut'
 import { AgentRowAwareMenuContent } from './AgentRowMenuItems'
+// Forca fork: per-workspace browser profile.
+import { WorkspaceProfileMenuItem } from '@/fleet/browser/profiles/WorkspaceProfileMenu'
 import type { AgentRowMenuTarget } from './agent-row-menu-target'
 
 export function WorktreeContextMenuPopup({
@@ -223,6 +225,8 @@ export function WorktreeContextMenuPopup({
                         : t('auto.components.sidebar.WorktreeContextMenu.3baa7d6507', 'Pin')}
                     </DropdownMenuItem>
                   )}
+                  {/* Forca fork: this workspace's browser profile. */}
+                  <WorkspaceProfileMenuItem worktreeId={worktree.id} disabled={isDeleting} />
                 </>
               )}
               {isThreadHome ? null : (
