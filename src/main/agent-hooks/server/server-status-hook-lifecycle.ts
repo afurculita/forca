@@ -18,6 +18,8 @@ import {
   AGENT_TOOL_DECISION_HEADER,
   respondAfterAgentToolPluginHooks
 } from '../tool-events/agent-tool-plugin-hooks'
+// Forca fork: agent rules (fleet/plans/agent-rules-sandbox.md).
+import { respondWithAgentRule } from '../../fleet/agent-rules/terminal-claude-agent-rules'
 import { clearAgentToolCallInputs } from '../tool-events/agent-tool-input-cache'
 import { ClaudePermissionHookHolds } from './claude-permission-hook-hold'
 
@@ -52,6 +54,9 @@ export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServer
     accepted: AgentHookEventPayload | null
   ): Promise<void> {
     if (accepted && source === 'claude' && this.claudePermissionHooks.hold(req, res, accepted)) {
+      return
+    }
+    if (respondWithAgentRule(res, source, body, req.headers, accepted)) {
       return
     }
     if (
