@@ -44,7 +44,7 @@ if [ "$behind" != 0 ]; then
   # Why: Orca's commit hooks reformat staged files; a rebase must replay our commits as-is.
   # Why unsigned: a locked 1Password stops the rebase midway; fork commits are not signed.
   if ! git -c core.hooksPath=/dev/null -c commit.gpgsign=false rebase origin/main 2>&1 | tee "$LOG_DIR/rebase-$STAMP.log"; then
-    say "CONFLICT. Keep upstream's change, re-apply our small hook on top, then 'git rebase --continue' and run this again."
+    say "CONFLICT. Keep upstream's change, re-apply our small hook on top (fleet/SEAMS.md and 'git log -1 REBASE_HEAD' say how), then 'git rebase --continue' and run this again."
     git status --short
     exit 2
   fi
