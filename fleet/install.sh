@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install a fleet build made by fleet/build.sh.
 #
-#   fleet/install.sh mac [version]       Orca.app into /Applications (quit Orca first)
+#   fleet/install.sh mac [version]       Forca.app into /Applications (quit Forca first)
 #   fleet/install.sh server [version]    server into /opt/orca-server on the Coolify box
 #   fleet/install.sh mac-rollback        put the previous Mac app back
 #   fleet/install.sh server-rollback     put the previous server back
@@ -10,9 +10,13 @@
 set -euo pipefail
 
 BUILDS_DIR="${ORCA_FLEET_BUILDS:-$HOME/Developer/orca-fleet-builds}"
-MAC_BACKUPS="$HOME/Applications/Orca-backups"
+MAC_BACKUPS="$BUILDS_DIR/mac-backups"
 SERVER_HOST="${ORCA_FLEET_SERVER_HOST:-root@188.40.67.182}"
-APP=/Applications/Orca.app
+APP=/Applications/Forca.app
+# Installs before the rename used this path; the next install removes it.
+OLD_APP=/Applications/Orca.app
+CLI_LINK=/opt/homebrew/bin/orca
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 say() { printf 'fleet install: %s\n' "$*"; }
 
@@ -26,30 +30,48 @@ build_dir() {
 }
 
 require_orca_closed() {
-  # Why: match only the main app; Orca's detached helpers (serve-sim) run the same binary.
-  if pgrep -xqf "$APP/Contents/MacOS/Orca"; then
-    say "Orca is running. Quit it (Cmd-Q), then run this again from Terminal.app."
-    exit 3
+  # Why: match only the main app; its detached helpers (serve-sim) run the same binary.
+  local program
+  for program in "$APP/Contents/MacOS/Forca" "$APP/Contents/MacOS/Orca" "$OLD_APP/Contents/MacOS/Orca"; do
+    if pgrep -xqf "$program"; then
+      say "Forca is running. Quit it (Cmd-Q), then run this again from Terminal.app."
+      exit 3
+    fi
+  done
+}
+
+# Why zip: a backup app on disk has the same bundle id, so macOS could send links to it.
+back_up_and_remove() {
+  local app="$1" current
+  current="$(defaults read "$app/Contents/Info.plist" CFBundleShortVersionString)"
+  if [ ! -f "$MAC_BACKUPS/Orca-$current.zip" ]; then
+    ditto -c -k --keepParent "$app" "$MAC_BACKUPS/Orca-$current.zip"
+    say "kept the current app ($current) in $MAC_BACKUPS"
   fi
+  "$LSREGISTER" -u "$app" 2>/dev/null || true
+  rm -rf "$app"
+}
+
+# Builds before the rename are named Orca.app.
+app_in() {
+  if [ -d "$1/Forca.app" ]; then echo "$1/Forca.app"; else echo "$1/Orca.app"; fi
 }
 
 swap_in_mac_app() {
   local source_app="$1"
   mkdir -p "$MAC_BACKUPS"
-  if [ -d "$APP" ]; then
-    local current
-    current="$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString)"
-    if [ ! -d "$MAC_BACKUPS/Orca-$current.app" ]; then
-      ditto "$APP" "$MAC_BACKUPS/Orca-$current.app"
-      say "kept the current app ($current) in $MAC_BACKUPS"
-    fi
-    rm -rf "$APP"
-  fi
+  if [ -d "$APP" ]; then back_up_and_remove "$APP"; fi
+  if [ -d "$OLD_APP" ]; then back_up_and_remove "$OLD_APP"; fi
   ditto "$source_app" "$APP"
   xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
+  "$LSREGISTER" -f "$APP" 2>/dev/null || true
+  # The orca command links into the app; point it at the new path.
+  if [ -L "$CLI_LINK" ] && [ "$(readlink "$CLI_LINK")" != "$APP/Contents/Resources/bin/orca" ]; then
+    ln -sfn "$APP/Contents/Resources/bin/orca" "$CLI_LINK"
+  fi
   # Keep the three newest backups.
-  ls -1dt "$MAC_BACKUPS"/Orca-*.app 2>/dev/null | tail -n +4 | while IFS= read -r old; do rm -rf "$old"; done
-  say "installed $(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString). Opening Orca…"
+  ls -1t "$MAC_BACKUPS"/Orca-*.zip 2>/dev/null | tail -n +4 | while IFS= read -r old; do rm -f "$old"; done
+  say "installed $(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString). Opening Forca…"
   open "$APP"
 }
 
@@ -57,18 +79,21 @@ case "${1:-}" in
   mac)
     require_orca_closed
     dir="$(build_dir "${2:-}")"
-    swap_in_mac_app "$dir/Orca.app"
+    swap_in_mac_app "$(app_in "$dir")"
     ;;
 
   mac-rollback)
     require_orca_closed
     current="$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString)"
-    previous="$(ls -1dt "$MAC_BACKUPS"/Orca-*.app 2>/dev/null | grep -v "Orca-$current.app" | head -1 || true)"
+    previous="$(ls -1t "$MAC_BACKUPS"/Orca-*.zip 2>/dev/null | grep -v "Orca-$current.zip" | head -1 || true)"
     if [ -z "$previous" ]; then
       say "no backup to roll back to. Get the official app from https://github.com/stablyai/orca/releases"
       exit 3
     fi
-    swap_in_mac_app "$previous"
+    unpacked="$(mktemp -d)"
+    ditto -x -k "$previous" "$unpacked"
+    swap_in_mac_app "$(find "$unpacked" -maxdepth 1 -name '*.app' | head -1)"
+    rm -rf "$unpacked"
     ;;
 
   server)

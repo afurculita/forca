@@ -56,7 +56,8 @@ export function getDevInstanceIdentity(
 ): DevInstanceIdentity {
   if (!isDev) {
     return {
-      name: BASE_APP_NAME,
+      // Forca fork: the name people see; appName stays Orca for the Keychain key.
+      name: 'Forca',
       appName: BASE_APP_NAME,
       isDev: false,
       devLabel: null,
