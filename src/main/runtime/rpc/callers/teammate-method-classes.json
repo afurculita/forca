@@ -1005,6 +1005,7 @@
     "fleetTrackers.setLocalStore",
     "fleetTrackers.sources",
     "fleetTrackers.status",
+    "fleetTrackers.summarize",
     "fleetTrackers.update",
     "jira.addIssueComment",
     "jira.attachmentImage",

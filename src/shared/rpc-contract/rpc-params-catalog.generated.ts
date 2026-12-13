@@ -1964,6 +1964,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTrackers.setLocalStore': FleetTrackerLocalStoreParams,
   'fleetTrackers.sources': FleetTrackerAdapterParams,
   'fleetTrackers.status': null,
+  'fleetTrackers.summarize': FleetTrackerTaskRefParams,
   'fleetTrackers.update': FleetTrackerUpdateParams,
   'folderWorkspace.create': FolderWorkspaceCreate,
   'folderWorkspace.delete': FolderWorkspaceDelete,

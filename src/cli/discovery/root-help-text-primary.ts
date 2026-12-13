@@ -237,6 +237,10 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   'Jira:',
   '  jira                      Read and write Jira issues for agents',
   '',
+  // Forca fork: Asana, Local and Custom trackers.
+  'Fleet tasks:',
+  '  fleet-tasks               Read and write Asana, Local and Custom tasks for agents',
+  '',
   'Mobile Emulator (iOS Simulator / Android):',
   "  emulator list             List the worktree's attached emulator sessions (iOS and Android)",
   '  emulator attach <device>  Attach/start helper and make active for the worktree',

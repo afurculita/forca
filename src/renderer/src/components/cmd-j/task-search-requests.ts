@@ -33,6 +33,7 @@ import { searchJiraIssuesByKeyOrText } from '../../../../shared/jira/jira-issue-
 import { bindTaskPageJiraItemSourceContext } from '../task-page/jira/task-page-jira-item-source-context'
 import { makeCmdJTaskSearchResult, type CmdJTaskSearchResult } from './task-search-results'
 import { knownUnreachableRuntimeHostError } from '@/runtime/hosts/connections/runtime-host-connection-state'
+import { fleetCmdJTaskSearchRequests } from '@/fleet/trackers/cmd-j/fleet-cmdj-task-search'
 
 const RESULT_LIMIT = 12
 export type CmdJTaskSearchRequest = {
@@ -222,6 +223,8 @@ export function createCmdJTaskSearchRequests(args: {
         }
       })
     }
+    // Forca fork: Asana, Local and Custom tasks too.
+    requests.push(...fleetCmdJTaskSearchRequests(args, providers, parsed, initialRepo?.id ?? null))
   }
   return requests
 }

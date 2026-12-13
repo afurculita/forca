@@ -20,6 +20,8 @@ import {
 } from '../../../../shared/work-items/task-source-context'
 import type { CmdJTaskSearchResult } from './task-search-results'
 import { getJiraIssueWorkspaceSeed } from '../task-page/task-page-source-context'
+// Forca fork: Asana, Local and Custom tasks open on the fleet Tasks page.
+import { openFleetCmdJTask } from '@/fleet/trackers/cmd-j/fleet-cmdj-task-search'
 
 function sourceMatches(source: TaskSourceContext, target: TaskSourceContext): boolean {
   if (source.provider !== target.provider || source.hostId !== target.hostId) {
@@ -75,6 +77,10 @@ export function findCmdJTaskWorkspace(
 
 export function openCmdJTask(result: CmdJTaskSearchResult, createWorkspace = false): void {
   const task = result.task
+  if (task.provider === 'fleet') {
+    openFleetCmdJTask(result, task, createWorkspace)
+    return
+  }
   if (createWorkspace) {
     const linkedWorkItem: LinkedWorkItemSummary =
       task.provider === 'linear'

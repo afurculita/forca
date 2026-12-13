@@ -1,0 +1,74 @@
+// Forca fork: plain-text output for `orca fleet-tasks ...`.
+import {
+  fleetTaskUri,
+  type FleetTask,
+  type FleetTaskSummary,
+  type TaskComment,
+  type TaskPage,
+  type TrackerSource,
+  type TrackerStatus
+} from '../../shared/fleet/trackers/tracker-types'
+
+export function formatFleetTrackers(trackers: TrackerStatus[]): string {
+  if (!trackers.length) {
+    return 'No task trackers. Set them up in Orca Settings > Integrations.'
+  }
+  return trackers
+    .map((tracker) => {
+      const state = tracker.connected
+        ? `connected${tracker.accountLabel ? ` as ${tracker.accountLabel}` : ''}`
+        : (tracker.error ?? 'not connected')
+      return `${tracker.id}\t${tracker.label}\t${state}`
+    })
+    .join('\n')
+}
+
+export function formatFleetSources(sources: TrackerSource[]): string {
+  if (!sources.length) {
+    return 'No sources.'
+  }
+  return sources
+    .map((source) => [source.id, source.label, source.group].filter(Boolean).join('\t'))
+    .join('\n')
+}
+
+function taskLine(task: FleetTaskSummary): string {
+  const status = task.status?.label ?? 'no status'
+  const who = task.assignee ? `\t@${task.assignee.name}` : ''
+  return `${task.key}\t${status}\t${task.title}${who}\n  ${fleetTaskUri(task.ref)}`
+}
+
+export function formatFleetTaskPage(page: TaskPage): string {
+  if (!page.tasks.length) {
+    return 'No tasks.'
+  }
+  const more = page.nextCursor ? ['', 'More tasks exist; raise --limit to see them.'] : []
+  return [...page.tasks.map(taskLine), ...more].join('\n')
+}
+
+export function formatFleetTask(task: FleetTask): string {
+  const lines = [
+    `${task.key} ${task.title}`,
+    `Task: ${fleetTaskUri(task.ref)}`,
+    ...(task.url ? [`URL: ${task.url}`] : []),
+    `Status: ${task.status?.label ?? 'none'}`,
+    `Assignee: ${task.assignee?.name ?? 'unassigned'}`,
+    ...(task.priority ? [`Priority: ${task.priority}`] : []),
+    ...(task.due ? [`Due: ${task.due}`] : []),
+    ...(task.labels.length ? [`Labels: ${task.labels.join(', ')}`] : []),
+    ...(task.updatedAt ? [`Updated: ${task.updatedAt}`] : [])
+  ]
+  if (task.descriptionMarkdown.trim()) {
+    lines.push('', task.descriptionMarkdown.trim())
+  }
+  return lines.join('\n')
+}
+
+export function formatFleetComments(comments: TaskComment[]): string {
+  if (!comments.length) {
+    return 'No comments.'
+  }
+  return comments
+    .map((comment) => `${comment.author} (${comment.createdAt}):\n${comment.bodyMarkdown.trim()}`)
+    .join('\n\n')
+}

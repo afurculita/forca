@@ -8,12 +8,18 @@ import {
 } from '../../../../shared/work-items/task-source-context'
 import { parseCmdJTaskSourceUrl } from '@/lib/workspace/search/worktrees/worktree-palette-task-url-match'
 import { isWorktreePaletteQueryTooLarge } from '../../../../shared/palette-match/worktree-palette-query-bounds'
+// Forca fork: Asana, Local and Custom tasks in Cmd-J.
+import {
+  fleetCmdJTaskSearchResult,
+  type FleetCmdJTask
+} from '@/fleet/trackers/cmd-j/fleet-cmdj-task-search'
 
 export type CmdJTask =
   | { provider: 'linear'; issue: LinearIssue }
   | { provider: 'jira'; issue: JiraIssue }
   | { provider: 'github'; issue: GitHubWorkItem }
   | { provider: 'gitlab'; issue: GitLabWorkItem }
+  | FleetCmdJTask
 
 export type CmdJTaskSearchResult = {
   id: string
@@ -42,6 +48,9 @@ export function makeCmdJTaskSearchResult(
   initialRepoId: string | null,
   hostLabel: string
 ): CmdJTaskSearchResult {
+  if (task.provider === 'fleet') {
+    return fleetCmdJTaskSearchResult(task, sourceContext, initialRepoId, hostLabel)
+  }
   const identifier =
     task.provider === 'linear'
       ? task.issue.identifier

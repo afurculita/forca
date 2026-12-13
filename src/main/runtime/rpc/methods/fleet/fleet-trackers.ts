@@ -28,6 +28,7 @@ import {
 import { asanaRequest, asanaToken } from '../../../../fleet/trackers/asana/asana-client'
 import { canUseRepoStore } from '../../../../fleet/trackers/local/local-adapter'
 import { TrackerUserError } from '../../../../fleet/trackers/tracker-adapter'
+import { summarizeFleetTask } from '../../../../fleet/trackers/summary/fleet-task-summary'
 
 const ACCESS_REFUSAL =
   "An agent's CLI cannot change this host's task trackers over a pairing. Change them in Orca Settings > Integrations."
@@ -167,6 +168,23 @@ export const FLEET_TRACKER_METHODS = [
         ref.sourceId,
         ref.id
       )
+  }),
+  defineMethod({
+    name: 'fleetTrackers.summarize',
+    ...notShared('workspace'),
+    params: FleetTrackerTaskRefParams,
+    handler: async ({ ref }, context) => {
+      const adapter = await trackerAdapter(ref.adapter, repos(context))
+      const [task, comments] = await Promise.all([
+        adapter.get(ref.sourceId, ref.id),
+        adapter.comments ? adapter.comments(ref.sourceId, ref.id) : Promise.resolve([])
+      ])
+      const host = {
+        getSettings: () => context.runtime.requireStore().getSettings(),
+        getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+      }
+      return summarizeFleetTask(host, task, comments, context.signal)
+    }
   }),
   defineMethod({
     name: 'fleetTrackers.addComment',
