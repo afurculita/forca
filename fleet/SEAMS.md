@@ -93,6 +93,25 @@ a save, so run it after a sync.
 | `src/renderer/src/hooks/composer-state/derived-model.ts`                                             | `'fleet'` in `linkedWorkItemProvider`                                                                                            |
 | `src/renderer/src/store/slices/ui/ui-slice-contract-core.ts`                                         | `'fleet'` in the composer draft provider union                                                                                   |
 
+## Split panes that take only some tab kinds
+
+Each split pane's ⋯ menu has "Tabs in this pane": Any tab, or only Terminals, Chats, Browsers or
+Files. The code is in `src/renderer/src/fleet/pane-tab-kinds/`; the choice is saved in the renderer's
+`localStorage` by group id, so no upstream type or schema changes. Every hook is marked `Forca fork:`. Its two UI files
+are whole-file entries in `config/localization-coverage-allowlist.json`.
+**The general fix: keep upstream's new code and wrap the placement it computes in our call again.**
+
+| Upstream file                                                             | Our change                                                                                                     |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/store/slices/tabs/tabs-create-actions.ts`               | `routeUnifiedTabPlacement(resolveUnifiedTabCreatePlacement(…), …)`; a routed tab makes its group active        |
+| `src/renderer/src/store/slices/tabs/tabs-group-actions.ts`                | `ensureWorktreeRootGroup` wraps its placement in `routeUnifiedTabPlacement` (chat launch slots)                |
+| `src/renderer/src/store/terminals/tabs/creation/terminal-tab-creation.ts` | `validTargetGroupId = routeTerminalTargetGroup({…})` (the call also checks the group is live)                  |
+| `src/renderer/src/store/slices/editor/tabs/editor-open-target-group.ts`   | exported `resolveEditorOpenTargetGroupId` wraps the old body, renamed `…Unrouted`, in `routeEditorTargetGroup` |
+| `src/renderer/src/store/slices/tabs/tabs-drop-actions.ts`                 | non-split drop returns early when `paneRefusesTabMove(…)`                                                      |
+| `src/renderer/src/store/slices/tabs/tabs-move-actions.ts`                 | returns early when `paneRefusesTabMove(…)`                                                                     |
+| `src/renderer/src/components/tab-group/panel/TabGroupPaneActionsMenu.tsx` | `<PaneAllowedTabsSubmenu>` above "Close split pane"                                                            |
+| `src/renderer/src/components/tab-group/panel/TabGroupStripActions.tsx`    | `<PaneAllowedTabsBadge>` first in the strip actions                                                            |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends
