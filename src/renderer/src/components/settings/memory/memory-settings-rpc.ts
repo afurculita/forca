@@ -3,7 +3,8 @@
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type {
   AgentMemoryHistoryRowView,
-  AgentMemoryOverview
+  AgentMemoryOverview,
+  AgentMemorySyncStatus
 } from '../../../../../shared/agent-memory/agent-memory-overview-types'
 
 const LOCAL = { kind: 'local' } as const
@@ -32,6 +33,10 @@ export const memorySettingsRpc = {
       // A review runs the person's agent once per repo with chats; each run may take minutes.
       { responseTimeoutMs: 3_600_000 }
     ),
+  sync: (params: { remote?: string; off?: boolean; reflectHere?: boolean } = {}) =>
+    callRuntimeRpc<AgentMemorySyncStatus>(LOCAL, 'memory.sync', params, {
+      responseTimeoutMs: 180_000
+    }),
   importAll: () =>
     callRuntimeRpc<{ folders: number; queued: number; skipped: number; unmatched: number }>(
       LOCAL,

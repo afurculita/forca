@@ -14,6 +14,8 @@ type MatchResult =
 type Resolved = { kept: string[]; dropped: string[]; refused: string[] }
 const IMPORT_SOURCES = new Set(['claude', 'codex', 'gemini', 'remember', 'bots', 'all'])
 
+type Synced = { remote: string | null; lastError: string | null }
+
 type Reflected = { chats: number; summary: string; failed: string[] }
 
 type Imported = { folders: number; queued: number; skipped: number; unmatched: number }
@@ -161,6 +163,17 @@ export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
       ...inboxNumbers(ctx)
     })
     printResult(result, ctx.json, resolvedText)
+  },
+  'memory sync': async (ctx) => {
+    const result = await ctx.client.call<Synced>('memory.sync', {}, { timeoutMs: 180_000 })
+    printResult(result, ctx.json, (value) => {
+      if (!value.remote) {
+        return 'Not synced: no repo is set. The person sets one in Settings → Memory.'
+      }
+      return value.lastError
+        ? `Sync with ${value.remote} failed: ${value.lastError}`
+        : `Synced with ${value.remote}.`
+    })
   },
   'memory reflect': async (ctx) => {
     // A run reads a day of chats per repo; each repo's agent run may take minutes.

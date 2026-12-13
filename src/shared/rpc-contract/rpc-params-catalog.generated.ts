@@ -174,6 +174,7 @@ import {
   MemoryReplace,
   MemorySearch,
   MemoryShow,
+  MemorySync,
   MemoryUndo
 } from './agent-memory-params'
 import {
@@ -2409,6 +2410,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'memory.search': MemorySearch,
   'memory.show': MemoryShow,
   'mobileAnnouncements.seen': MobileAnnouncementsSeenParams,
+  'memory.sync': MemorySync,
   'memory.undo': MemoryUndo,
   'mobileRelay.hosts.list': null,
   'mobileRelay.hosts.unwatchRows': null,

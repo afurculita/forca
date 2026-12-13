@@ -71,5 +71,9 @@ Every night after 3 AM Orca reviews the day's conversations with every agent and
 memory the same way: lessons and facts are saved, rules wait in the inbox. Lines it saves say
 `from: nightly review`. You still save what you learn as you go; the review only fills gaps.
 
+With sync set up (Settings → Memory), the same memory is on the person's other machines too:
+`orca memory sync` syncs now. Bots read the You notes but keep their own memory; the shared one
+is read-only for them.
+
 Only the person can keep inbox facts, in Settings → Memory → Inbox. Each change also shows in the
 chat that made it, with Undo, and in Settings → Memory → History.

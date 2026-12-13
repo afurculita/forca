@@ -132,16 +132,16 @@
     {
       "name": "orca-memory",
       "sourcePath": "skills/orca-memory",
-      "packageDigest": "88850826d2ef1d6bfe7cc563dbcfb0a605cb5956ca44d1b556c3ff583c56b408",
+      "packageDigest": "9c6dc6e53793952c71a9c24c3e1d340ed1987e08475ae8bacc741fe6f957c73d",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 3285,
+          "size": 3500,
           "executable": false,
           "classification": "text",
-          "exactSha256": "e7d3991a74fd6f7a9c514f4ece2901ebc29ccac429084f6eaaa427c9b3ab3bde",
-          "textNormalizedSha256": "e7d3991a74fd6f7a9c514f4ece2901ebc29ccac429084f6eaaa427c9b3ab3bde",
-          "identitySha256": "e7d3991a74fd6f7a9c514f4ece2901ebc29ccac429084f6eaaa427c9b3ab3bde"
+          "exactSha256": "406c30621aeddad7ca2a27c50b2bdec532ed0c05217ec0e650cf965e88332029",
+          "textNormalizedSha256": "406c30621aeddad7ca2a27c50b2bdec532ed0c05217ec0e650cf965e88332029",
+          "identitySha256": "406c30621aeddad7ca2a27c50b2bdec532ed0c05217ec0e650cf965e88332029"
         }
       ]
     },

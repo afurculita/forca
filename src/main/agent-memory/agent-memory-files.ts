@@ -18,6 +18,20 @@ export type AgentMemoryFiles = {
   markdownIn: (folder: string) => Promise<string[]>
 }
 
+// Told after every write, so the git sync can commit a few seconds later.
+const writeListeners = new Set<(path: string) => void>()
+
+export function onAgentMemoryWrite(listener: (path: string) => void): () => void {
+  writeListeners.add(listener)
+  return () => writeListeners.delete(listener)
+}
+
+const wrote = (path: string): void => {
+  for (const listener of writeListeners) {
+    listener(path)
+  }
+}
+
 export function createAgentMemoryFiles(): AgentMemoryFiles {
   const queues = new Map<string, Promise<unknown>>()
   const queued = <T>(path: string, work: () => Promise<T>): Promise<T> => {
@@ -49,6 +63,7 @@ export function createAgentMemoryFiles(): AgentMemoryFiles {
         const { text, result } = change(before ?? seed)
         if (text !== before) {
           await writeWhole(path, text)
+          wrote(path)
         }
         return result
       }),
@@ -56,6 +71,7 @@ export function createAgentMemoryFiles(): AgentMemoryFiles {
       queued(path, async () => {
         await mkdir(dirname(path), { recursive: true })
         await appendFile(path, text, 'utf8')
+        wrote(path)
       }),
     markdownIn: async (folder) => {
       try {
