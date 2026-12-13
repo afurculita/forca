@@ -33,7 +33,7 @@ import {
   type ClaudeAttachmentReadStore
 } from './claude-attachment-read-access'
 // Forca fork: agent rules answer before the card (fleet/plans/agent-rules-sandbox.md).
-import { claudeAgentRulePermission } from '../../../fleet/agent-rules/claude-agent-rules'
+import { withClaudeAgentRules } from '../../../fleet/agent-rules/claude-agent-rules'
 
 export type ClaudeLiveFullAccess = {
   /** The chat's latest pick (from its pick sequencer); Full access watches stdout from here on. */
@@ -174,12 +174,6 @@ function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDeps): {
     if (fullAccess && toolName && !needsUserAnswer(toolName, options)) {
       return Promise.resolve({ behavior: 'allow', updatedInput: input, ...echoed })
     }
-    const ruled = needsUserAnswer(toolName, options)
-      ? null
-      : claudeAgentRulePermission(deps.sessionId, toolName, input, echoed)
-    if (ruled) {
-      return Promise.resolve(ruled)
-    }
     const promptPerson = (): Promise<PermissionResult | null> =>
       awaitClaudePromptAnswer<PermissionResult>(deps, options.signal, (settle) => {
         const subject = claudePermissionSubject(toolName, input)
@@ -199,32 +193,37 @@ function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDeps): {
           ...(options.agentID ? { agentId: options.agentID } : {})
         })
       }).then((reply) => (reply === undefined ? denySafeResult(options.toolUseID) : reply))
-    if (!needsUserAnswer(toolName, options) && asksOnlyForFolder(options)) {
-      const store = (deps.attachmentStore ?? defaultClaudeAttachmentReadStore)()
-      const snapshotPath = candidateOwnContextSnapshotPath(toolName, input, deps.sessionId, store)
-      const attachmentPath = candidateSessionAttachmentReadPath(toolName, input, store)
-      if ((snapshotPath || attachmentPath) && store) {
-        return raceWithAbort(
-          attachmentPath
-            ? claimedAttachmentRealPath(attachmentPath, deps.sessionId, store)
-            : ownContextSnapshotRealPath(snapshotPath!, String(input.file_path)),
-          options.signal
-        ).then((outcome) => {
-          if (outcome.aborted || options.signal.aborted) {
-            return null
-          }
-          if (outcome.value) {
-            return {
-              behavior: 'allow',
-              updatedInput: { ...input, file_path: outcome.value },
-              ...echoed
+    const ask = (): Promise<PermissionResult | null> => {
+      if (!needsUserAnswer(toolName, options) && asksOnlyForFolder(options)) {
+        const store = (deps.attachmentStore ?? defaultClaudeAttachmentReadStore)()
+        const snapshotPath = candidateOwnContextSnapshotPath(toolName, input, deps.sessionId, store)
+        const attachmentPath = candidateSessionAttachmentReadPath(toolName, input, store)
+        if ((snapshotPath || attachmentPath) && store) {
+          return raceWithAbort(
+            attachmentPath
+              ? claimedAttachmentRealPath(attachmentPath, deps.sessionId, store)
+              : ownContextSnapshotRealPath(snapshotPath!, String(input.file_path)),
+            options.signal
+          ).then((outcome) => {
+            if (outcome.aborted || options.signal.aborted) {
+              return null
             }
-          }
-          return promptPerson()
-        })
+            if (outcome.value) {
+              return {
+                behavior: 'allow',
+                updatedInput: { ...input, file_path: outcome.value },
+                ...echoed
+              }
+            }
+            return promptPerson()
+          })
+        }
       }
+      return promptPerson()
     }
-    return promptPerson()
+    return needsUserAnswer(toolName, options)
+      ? ask()
+      : withClaudeAgentRules(deps.sessionId, toolName, input, echoed, ask)
   }
 
   // No card can show the request, or no person can answer it: Claude hears the person declined.

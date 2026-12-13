@@ -5,17 +5,19 @@ import type {
   RequestPermissionRequest,
   RequestPermissionResponse
 } from '../../acp/generated/acp-protocol.generated'
+import type { AcpPermissionHandler } from '../../acp/protocol/acp-permission-requests'
+import * as childState from '../../acp/session/children/acp-structured-child'
 import { acpAgentRuleRequest } from '../../../shared/fleet/agent-rules/agent-rules-normalize'
 import { agentRuleAnswer, noteAgentRuleInChat } from './agent-rules-answer'
 
 /** The reply when a rule decides this request; null leaves it to Full access or the person. */
-export function acpAgentRuleResponse(
+export async function acpAgentRuleResponse(
   agent: string,
   sessionId: string,
   cwd: string | null,
   request: RequestPermissionRequest
-): RequestPermissionResponse | null {
-  const match = agentRuleAnswer(acpAgentRuleRequest(agent, request.toolCall, cwd))
+): Promise<RequestPermissionResponse | null> {
+  const match = await agentRuleAnswer(acpAgentRuleRequest(agent, request.toolCall, cwd))
   if (!match || match.decision === 'ask') {
     return null
   }
@@ -27,4 +29,25 @@ export function acpAgentRuleResponse(
   }
   noteAgentRuleInChat(sessionId, match)
   return { outcome: { outcome: 'selected', optionId: option.optionId } }
+}
+
+/** A chat's permission handler with the rules first. Nobody-can-answer moments (Stop, a steer,
+ *  teardown) and questions in a permission's shape (the dialect claims them) go straight to it. */
+export function withAcpAgentRules(
+  session: () => childState.AcpStructuredChild | null,
+  answer: AcpPermissionHandler
+): AcpPermissionHandler {
+  return (request, context) => {
+    const child = session()
+    if (
+      !childState.isAcpReadySession(child) ||
+      !child.turns?.acceptsRequests ||
+      child.spec.dialect.request?.('session/request_permission', request)
+    ) {
+      return answer(request, context)
+    }
+    return acpAgentRuleResponse(child.spec.agent, child.sessionId, child.cwd, request).then(
+      (ruled) => ruled ?? answer(request, context)
+    )
+  }
 }

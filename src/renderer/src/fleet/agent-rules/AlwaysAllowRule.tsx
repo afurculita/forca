@@ -128,7 +128,7 @@ export function AlwaysAllowRule({
           value={rule}
           autoFocus
           disabled={saving || disabled}
-          placeholder="Bash(npm test:*)"
+          placeholder={t('fleet.agentRules.addPlaceholder', 'Bash(npm test:*)')}
           aria-label={t('fleet.agentRules.alwaysAllowLabel', 'Rule to save')}
           onChange={(event) => {
             setRule(event.target.value)

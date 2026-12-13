@@ -13,13 +13,12 @@ import {
   type AgentRuleLists,
   type AgentRuleScope
 } from '../../../../../shared/fleet/agent-rules/agent-rules-types'
-import {
-  claudePermissionRulesPath,
-  readClaudePermissionRulesFile
-} from '../../../../claude/permission-rules/claude-permission-rules-store'
+import { readFile } from 'node:fs/promises'
+import { claudePermissionRulesPath } from '../../../../claude/permission-rules/claude-permission-rules-store'
+import { readClaudePermissionRulesText } from '../../../../claude/permission-rules/claude-permission-rules-document'
 import {
   changeAgentRules,
-  readAgentRulesConfig
+  loadAgentRulesConfig
 } from '../../../../fleet/agent-rules/agent-rules-store'
 import { isPersonRpcCaller } from '../../callers/rpc-caller-identity'
 import { defineMethod, InvalidArgumentError, notShared, type RpcContext } from '../../core'
@@ -43,8 +42,8 @@ async function resolveProject(
   return getRepoDialableSshTargetId(repo) ? 'remote' : { repo: repo.id, path: repo.path }
 }
 
-function listsFor(project: Project | null): AgentRuleLists {
-  const config = readAgentRulesConfig()
+async function listsFor(project: Project | null): Promise<AgentRuleLists> {
+  const config = await loadAgentRulesConfig()
   const lists = project ? config.projects[project.repo] : config.all
   return lists ? { allow: lists.allow, ask: lists.ask, deny: lists.deny } : emptyAgentRuleLists()
 }
@@ -62,7 +61,7 @@ export const FLEET_AGENT_RULES_METHODS = [
     params: AgentRulesTarget,
     handler: async (params, context): Promise<{ rules: AgentRuleLists | null }> => {
       const project = await resolveProject(params, context)
-      return { rules: project === 'remote' ? null : listsFor(project) }
+      return { rules: project === 'remote' ? null : await listsFor(project) }
     }
   }),
   defineMethod({
@@ -83,7 +82,7 @@ export const FLEET_AGENT_RULES_METHODS = [
       })
       return result.ok
         ? { ok: true, rules: result.rules }
-        : { ok: false, reason: result.reason, rules: listsFor(project) }
+        : { ok: false, reason: result.reason, rules: await listsFor(project) }
     }
   }),
   defineMethod({
@@ -105,13 +104,18 @@ export const FLEET_AGENT_RULES_METHODS = [
             claudePermissionRulesPath(scope, { repoPath: project.path })
           )
         : [claudePermissionRulesPath('user')]
-      const claude = files.map((path) => readClaudePermissionRulesFile(path).rules)
+      const claude = await Promise.all(
+        files.map(async (path) => {
+          const text = await readFile(path, 'utf8').catch(() => null)
+          return readClaudePermissionRulesText(path, text).rules
+        })
+      )
       let imported = 0
-      for (const { list, rule } of agentRulesToImport(listsFor(project), claude)) {
+      for (const { list, rule } of agentRulesToImport(await listsFor(project), claude)) {
         const result = await changeAgentRules({ project, list, action: 'add', rule })
         imported += result.ok ? 1 : 0
       }
-      return { ok: true, imported, rules: listsFor(project) }
+      return { ok: true, imported, rules: await listsFor(project) }
     }
   })
 ]

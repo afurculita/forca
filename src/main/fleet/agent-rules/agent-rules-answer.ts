@@ -5,12 +5,22 @@ import type {
   AgentRuleMatch,
   AgentRuleRequest
 } from '../../../shared/fleet/agent-rules/agent-rules-types'
-import { matchAgentRulesHere } from './agent-rules-for-cwd'
+import { matchAgentRulesHere, matchAgentRulesNow } from './agent-rules-for-cwd'
 
 /** The rule that answers this call; a checker failure answers nothing, so the agent asks as usual. */
-export function agentRuleAnswer(request: AgentRuleRequest): AgentRuleMatch | null {
+export async function agentRuleAnswer(request: AgentRuleRequest): Promise<AgentRuleMatch | null> {
   try {
-    return matchAgentRulesHere(request)
+    return await matchAgentRulesHere(request)
+  } catch (error) {
+    console.warn('[agent-rules] could not check a tool call', error)
+    return null
+  }
+}
+
+/** The same answer from memory, for a seam that must reply at once. */
+export function agentRuleAnswerNow(request: AgentRuleRequest): AgentRuleMatch | null {
+  try {
+    return matchAgentRulesNow(request)
   } catch (error) {
     console.warn('[agent-rules] could not check a tool call', error)
     return null

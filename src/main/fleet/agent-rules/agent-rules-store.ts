@@ -1,6 +1,7 @@
 // The agent rules this host keeps, in ~/.orca (not Electron's userData) so a headless host reads
-// them too. Every check reads them, so a read is served from memory until the file changes.
-import { readFileSync, statSync } from 'node:fs'
+// them too. Every check reads them, so they are served from memory; the file is looked at again
+// at most every few seconds, so a hand edit applies soon after.
+import { readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { writeFileAtomic } from '../trackers/atomic-write'
@@ -14,35 +15,69 @@ import type { AgentRulesConfig } from '../../../shared/fleet/agent-rules/agent-r
 
 export const agentRulesConfigPath = (): string => join(homedir(), '.orca', 'fleet-agent-rules.json')
 
-let cached: { stamp: string; config: AgentRulesConfig } | null = null
+// Why 2 s: a check per tool call stays a memory read, and a hand edit still lands quickly.
+const RECHECK_MS = 2_000
+
+type Cached = { path: string; stamp: string; checkedAt: number; config: AgentRulesConfig }
+
+let cached: Cached | null = null
+let loading: Promise<AgentRulesConfig> | null = null
 let queue: Promise<unknown> = Promise.resolve()
 const listeners = new Set<(config: AgentRulesConfig) => void>()
 
-function stampOf(path: string): string {
+async function stampOf(path: string): Promise<string> {
   try {
-    const stat = statSync(path)
-    return `${stat.mtimeMs}:${stat.size}`
+    const info = await stat(path)
+    return `${info.mtimeMs}:${info.size}`
   } catch {
     return 'absent'
   }
 }
 
-/** The rules as the file holds them now; a missing or broken file has none. */
-export function readAgentRulesConfig(path: string = agentRulesConfigPath()): AgentRulesConfig {
-  const stamp = stampOf(path)
-  if (cached?.stamp === stamp) {
-    return cached.config
+async function readConfig(path: string, stamp: string): Promise<AgentRulesConfig> {
+  if (stamp === 'absent') {
+    return normalizeAgentRulesConfig(null)
   }
-  let config = normalizeAgentRulesConfig(null)
-  if (stamp !== 'absent') {
-    try {
-      config = normalizeAgentRulesConfig(JSON.parse(readFileSync(path, 'utf8')))
-    } catch (error) {
-      console.warn('[agent-rules] could not read the rules file', error)
-    }
+  try {
+    return normalizeAgentRulesConfig(JSON.parse(await readFile(path, 'utf8')))
+  } catch (error) {
+    console.warn('[agent-rules] could not read the rules file', error)
+    return normalizeAgentRulesConfig(null)
   }
-  cached = { stamp, config }
+}
+
+async function refresh(path: string): Promise<AgentRulesConfig> {
+  const stamp = await stampOf(path)
+  const config =
+    cached?.path === path && cached.stamp === stamp ? cached.config : await readConfig(path, stamp)
+  cached = { path, stamp, checkedAt: Date.now(), config }
   return config
+}
+
+/** The rules as the file holds them; a missing or broken file has none. `fresh` skips the cache. */
+export function loadAgentRulesConfig(
+  path: string = agentRulesConfigPath(),
+  fresh = false
+): Promise<AgentRulesConfig> {
+  if (!fresh && cached?.path === path && Date.now() - cached.checkedAt < RECHECK_MS) {
+    return Promise.resolve(cached.config)
+  }
+  if (!fresh && loading) {
+    return loading
+  }
+  const run = refresh(path).finally(() => {
+    if (loading === run) {
+      loading = null
+    }
+  })
+  loading = run
+  return run
+}
+
+/** The rules from memory, for a caller that can't wait; starts a read when they are stale. */
+export function agentRulesConfigNow(): AgentRulesConfig {
+  void loadAgentRulesConfig().catch(() => undefined)
+  return cached?.config ?? normalizeAgentRulesConfig(null)
 }
 
 /** One rule added or removed; changes run one at a time, so none is lost to another. */
@@ -51,10 +86,10 @@ export function changeAgentRules(
   path: string = agentRulesConfigPath()
 ): Promise<AgentRulesConfigChange> {
   const run = queue.then(async () => {
-    const result = changeAgentRulesConfig(readAgentRulesConfig(path), change)
+    const result = changeAgentRulesConfig(await loadAgentRulesConfig(path, true), change)
     if (result.ok) {
       await writeFileAtomic(path, `${JSON.stringify(result.config, null, 2)}\n`)
-      cached = { stamp: stampOf(path), config: result.config }
+      cached = { path, stamp: await stampOf(path), checkedAt: Date.now(), config: result.config }
       for (const listener of listeners) {
         listener(result.config)
       }

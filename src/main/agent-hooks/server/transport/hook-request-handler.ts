@@ -245,7 +245,7 @@ export class HookRequestHandler {
     ) {
       return
     }
-    if (respondWithAgentRule(res, source, aliasedBody, req.headers, toolCallOwner)) {
+    if (await respondWithAgentRule(res, source, aliasedBody, req.headers, toolCallOwner)) {
       return
     }
     // Forca fork: shared memory answers Claude's SessionStart and UserPromptSubmit hooks.

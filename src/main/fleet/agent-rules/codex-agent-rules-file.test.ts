@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CODEX_AGENT_RULES_FILE } from '../../../shared/fleet/agent-rules/codex-forbidden-rules'
 import { changeAgentRules } from './agent-rules-store'
-import { writeCodexAgentRulesFile } from './codex-agent-rules-file'
+import { prepareCodexAgentRules } from './codex-agent-rules-file'
 
 const store = vi.hoisted(() => ({ path: '' }))
 vi.mock('node:os', async (importOriginal) => ({
@@ -28,19 +28,19 @@ describe('Codex agent rules file', () => {
     const home = join(root, 'codex-home')
     mkdirSync(home)
     const file = join(home, 'rules', CODEX_AGENT_RULES_FILE)
-    writeCodexAgentRulesFile(home)
+    await prepareCodexAgentRules(home, null)
     expect(existsSync(file)).toBe(false)
     const deny = (action: 'add' | 'remove') =>
       changeAgentRules({ project: null, list: 'deny', action, rule: 'Bash(rm -rf:*)' })
     await deny('add')
-    expect(readFileSync(file, 'utf8')).toContain('pattern = ["rm", "-rf"]')
+    await vi.waitFor(() => expect(readFileSync(file, 'utf8')).toContain('pattern = ["rm", "-rf"]'))
     await deny('remove')
-    expect(existsSync(file)).toBe(false)
+    await vi.waitFor(() => expect(existsSync(file)).toBe(false))
   })
 
-  it('never creates a home this host cannot see', () => {
+  it('never creates a home this host cannot see', async () => {
     const missing = join(root, 'wsl', '.codex')
-    writeCodexAgentRulesFile(missing)
+    await prepareCodexAgentRules(missing, null)
     expect(existsSync(missing)).toBe(false)
   })
 })

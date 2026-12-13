@@ -7,7 +7,12 @@ import type {
   PermissionResult
 } from '@anthropic-ai/claude-agent-sdk'
 import { claudeAgentRuleRequest } from '../../../shared/fleet/agent-rules/agent-rules-normalize'
-import { agentRuleAnswer, agentRuleDenyReason, noteAgentRuleInChat } from './agent-rules-answer'
+import {
+  agentRuleAnswer,
+  agentRuleAnswerNow,
+  agentRuleDenyReason,
+  noteAgentRuleInChat
+} from './agent-rules-answer'
 
 type ClaudeHooks = ClaudeAgentSdkOptions['hooks']
 
@@ -32,7 +37,9 @@ function denyHook(sessionId: string, launchCwd: string | null): HookCallback {
     if (cwd) {
       rememberFolder(sessionId, cwd)
     }
-    const match = agentRuleAnswer(claudeAgentRuleRequest(input.tool_name, input.tool_input, cwd))
+    const match = await agentRuleAnswer(
+      claudeAgentRuleRequest(input.tool_name, input.tool_input, cwd)
+    )
     if (match?.decision !== 'deny') {
       return {}
     }
@@ -68,20 +75,27 @@ export function withClaudeAgentRulesHook(
   }
 }
 
-/** canUseTool's answer when a rule decides the call Claude asks about; null shows the card. */
-export function claudeAgentRulePermission(
+/**
+ * canUseTool's answer: a rule's when one decides the call Claude asks about, else the card's. Read
+ * from memory, so a card with no rule shows at once: the PreToolUse hook just loaded the rules and
+ * this folder's project for this same call.
+ */
+export function withClaudeAgentRules<Card>(
   sessionId: string,
   toolName: string,
   input: Record<string, unknown>,
-  echoed: { toolUseID?: string }
-): PermissionResult | null {
+  echoed: { toolUseID?: string },
+  ask: () => Promise<Card>
+): Promise<PermissionResult | Card> {
   const cwd = folders.get(sessionId) ?? null
-  const match = agentRuleAnswer(claudeAgentRuleRequest(toolName, input, cwd))
+  const match = agentRuleAnswerNow(claudeAgentRuleRequest(toolName, input, cwd))
   if (!match || match.decision === 'ask') {
-    return null
+    return ask()
   }
   noteAgentRuleInChat(sessionId, match)
-  return match.decision === 'allow'
-    ? { behavior: 'allow', updatedInput: input, ...echoed }
-    : { behavior: 'deny', message: agentRuleDenyReason(match), ...echoed }
+  return Promise.resolve(
+    match.decision === 'allow'
+      ? { behavior: 'allow', updatedInput: input, ...echoed }
+      : { behavior: 'deny', message: agentRuleDenyReason(match), ...echoed }
+  )
 }

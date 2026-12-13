@@ -30,9 +30,10 @@ function repoWithWorktree(): { main: string; worktree: string } {
 }
 
 describe('agent rules for a folder', () => {
-  it('a worktree, and a folder inside it, meet the rules of its main checkout', () => {
+  it('a worktree, and a folder inside it, meet the rules of its main checkout', async () => {
     const { main, worktree } = repoWithWorktree()
-    expect(mainCheckoutFolder(join(worktree, 'src'))).toBe(main)
+    const found = await mainCheckoutFolder(join(worktree, 'src'))
+    expect(found).toBe(main)
     const config = normalizeAgentRulesConfig({
       all: { deny: ['Bash(rm:*)'] },
       projects: {
@@ -40,21 +41,21 @@ describe('agent rules for a folder', () => {
         r2: { path: join(root, 'other'), deny: ['Read'] }
       }
     })
-    expect(agentRuleSetForCwd(join(worktree, 'src'), config)).toEqual({
+    expect(agentRuleSetForCwd(join(worktree, 'src'), config, found)).toEqual({
       all: { allow: [], ask: [], deny: ['Bash(rm:*)'] },
       project: { allow: ['Edit'], ask: [], deny: [] }
     })
   })
 
-  it('a folder outside git, or no folder, meets only every project rules', () => {
+  it('a folder outside git, or no folder, meets only every project rules', async () => {
     const folder = join(root, 'notes')
     mkdirSync(folder)
     const config = normalizeAgentRulesConfig({
       projects: { r1: { path: join(root, 'repo'), deny: ['Read'] } }
     })
-    expect(mainCheckoutFolder(folder)).toBeNull()
-    expect(agentRuleSetForCwd(folder, config).project).toBeNull()
-    expect(agentRuleSetForCwd(null, config).project).toBeNull()
+    expect(await mainCheckoutFolder(folder)).toBeNull()
+    expect(agentRuleSetForCwd(folder, config, null).project).toBeNull()
+    expect(agentRuleSetForCwd(null, config, null).project).toBeNull()
   })
 
   it('refuses an agent CLI that tries to change or import rules', async () => {

@@ -84,7 +84,7 @@ export function AgentRulesSection({
         <Select value={project ? choice : ALL_CHOICE} onValueChange={setChoice}>
           <SelectTrigger
             size="sm"
-            className="h-7 w-[220px] text-xs"
+            className="w-[220px]"
             aria-label={t('fleet.agentRules.scopeLabel', 'Where the rules apply')}
           >
             <SelectValue />
