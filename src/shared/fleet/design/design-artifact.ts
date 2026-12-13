@@ -44,6 +44,11 @@ export type DesignManifest = {
 
 const RESERVED_SLUGS = new Set(['system', '.forca'])
 
+/** True for a folder under `design/` that can hold a design (not the design system, not Forca's work folder). */
+export function isDesignFolderName(name: string): boolean {
+  return name !== '' && !name.startsWith('.') && !RESERVED_SLUGS.has(name)
+}
+
 function toForwardSlashes(path: string): string {
   return path.replace(/\\/g, '/')
 }
