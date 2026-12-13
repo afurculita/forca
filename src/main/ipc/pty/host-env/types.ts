@@ -28,6 +28,8 @@ export type BuildPtyHostEnvOptions = {
   /** Loaded WSL hook relay manager when assembling a WSL PTY environment. */
   wslHookRelay?: WslHookRelayManager | null
   agentStatusHooksEnabled: boolean
+  /** Shared agent memory reaches Claude through its hooks here, so Claude's own memory stays off. */
+  sharedAgentMemory?: boolean
   /** CLIs found on this host's PATH; a plain shell installs only these agents' plugins. */
   agentsOnPath?: ReadonlySet<TuiAgent>
   claudeSubagentNavigationEnabled?: boolean

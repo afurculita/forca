@@ -1,3 +1,7 @@
+import {
+  CLAUDE_MEMORY_DECISIONS,
+  claudeMemoryHookAnswer
+} from '../../agent-memory/agent-memory-hook-answer'
 import { ClaudeSessionContinuationTracker } from '../../../shared/agent-hook-listener/claude-session-continuation'
 import {
   drainAgentHookSpoolAsync,
@@ -10,7 +14,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { AgentHookSource } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
 import type { EnrichedAgentHookEventPayload } from './server-types'
-import { respondAfterAgentToolPluginHooks } from '../tool-events/agent-tool-plugin-hooks'
+import {
+  AGENT_TOOL_DECISION_HEADER,
+  respondAfterAgentToolPluginHooks
+} from '../tool-events/agent-tool-plugin-hooks'
 import { clearAgentToolCallInputs } from '../tool-events/agent-tool-input-cache'
 import { ClaudePermissionHookHolds } from './claude-permission-hook-hold'
 
@@ -46,6 +53,20 @@ export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServer
   ): Promise<void> {
     if (accepted && source === 'claude' && this.claudePermissionHooks.hold(req, res, accepted)) {
       return
+    }
+    if (
+      source === 'claude' &&
+      CLAUDE_MEMORY_DECISIONS.has(req.headers[AGENT_TOOL_DECISION_HEADER])
+    ) {
+      const answer = await claudeMemoryHookAnswer(body, accepted).catch((error: unknown) => {
+        console.warn('[agent-memory] Could not answer a Claude hook:', error)
+        return null
+      })
+      if (answer) {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(answer)
+        return
+      }
     }
     await respondAfterAgentToolPluginHooks(res, source, body, req.headers, accepted)
   }

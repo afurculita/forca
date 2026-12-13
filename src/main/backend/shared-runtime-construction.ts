@@ -1,3 +1,4 @@
+import { registerAgentMemoryStore } from '../agent-memory/agent-memory-store-registry'
 import { join } from 'node:path'
 import type { StatsCollector } from '../stats/collector'
 import type { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
@@ -129,6 +130,8 @@ export function createSharedOrcaRuntime(
   if (options.ptyHost?.areFreshLocalPtysPersistent) {
     setFreshLocalPtysPersistentCheck(runtime, options.ptyHost.areFreshLocalPtysPersistent)
   }
+  // Terminal agents' hooks read the shared memory before any chat has started.
+  registerAgentMemoryStore(options.store)
   return { runtime, observedPaneIdentities }
 }
 

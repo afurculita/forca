@@ -1,3 +1,4 @@
+import { claudePromptHookWaits } from './hooks/claude-prompt-hook-wait'
 import { rmSync } from 'node:fs'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
@@ -111,9 +112,10 @@ export class ClaudeHookService {
   }
 
   // Claude version-gates hook events; compatible CLIs use their own fixed plans.
-  private managedHookPlan(options: ClaudeHookInstallOptions): ClaudeManagedHookPlan {
+  // Only this computer's hooks answer with the shared memory; remote hosts keep the async hook.
+  private managedHookPlan(options: ClaudeHookInstallOptions, local = true): ClaudeManagedHookPlan {
     return this.options.agent === 'claude'
-      ? getClaudeManagedHookPlan(options.claudeVersion)
+      ? getClaudeManagedHookPlan(options.claudeVersion, local && claudePromptHookWaits())
       : (this.options.hookPlan ?? OPENCLAUDE_MANAGED_HOOK_PLAN)
   }
 
@@ -260,7 +262,7 @@ export class ClaudeHookService {
         config,
         (eventName) => getPosixManagedEventHook(eventName, remoteScriptPath),
         remoteScriptFileName,
-        this.managedHookPlan(options),
+        this.managedHookPlan(options, false),
         true
       )
 

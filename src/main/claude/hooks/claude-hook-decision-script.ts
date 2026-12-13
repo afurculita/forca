@@ -1,13 +1,21 @@
 import { CLAUDE_PRE_TOOL_USE_DECISION } from '../../agent-hooks/tool-events/agent-tool-plugin-hooks'
 import { CLAUDE_PERMISSION_REQUEST_DECISION } from '../../agent-hooks/server/claude-permission-hook-hold'
+import {
+  CLAUDE_MEMORY_PROMPT_DECISION as MEMORY_PROMPT,
+  CLAUDE_MEMORY_START_DECISION as MEMORY_START
+} from '../../agent-memory/agent-memory-hook-decisions'
+
+/** How long SessionStart and a waiting UserPromptSubmit wait for the shared memory. */
+const MEMORY_ANSWER_WAIT_SECONDS = 2
 
 /** How long the POSIX script's PreToolUse curl waits for Orca's answer. */
 export const CLAUDE_PRE_TOOL_USE_ANSWER_WAIT_SECONDS = 8
 
 /**
  * Lets Claude Code's PreToolUse hook print Orca's answer (plugins' `agent.tool.before`), and its
- * PermissionRequest hook print a coordinator's or person's answer, instead of a fixed `{}`. Every
- * other event still prints `{}` before it posts. The answer is printed only when it is a decision
+ * PermissionRequest hook print a coordinator's or person's answer, and SessionStart and a waiting
+ * UserPromptSubmit print the shared agent memory, instead of a fixed `{}`. Every other event still
+ * prints `{}` before it posts. The answer is printed only when it is a decision
  * for that same event; a timeout, an error or no answer prints `{}`, so Claude asks as usual.
  */
 export function buildPosixClaudeDecisionPreludeLines(): string[] {
@@ -35,6 +43,9 @@ export function buildPosixClaudeDecisionModeLines(): string[] {
     `orca_hook_tool_glob='*"tool_name":*' orca_hook_reuses=1; case "\${OSTYPE-}" in darwin*) ;; '') [ ! -r /proc/self/stat ] || orca_hook_tool_glob='*' orca_hook_reuses= ;; *) orca_hook_tool_glob='*' orca_hook_reuses= ;; esac`,
     'LC_ALL=C',
     'case "$payload" in',
+    // The shared memory rides back on these, ahead of the tool events' own search.
+    `  *'"hook_event_name":"SessionStart"'*|*'"hook_event_name": "SessionStart"'*) orca_hook_decides=${MEMORY_START}; max_time=${MEMORY_ANSWER_WAIT_SECONDS} ;;`,
+    `  *'"hook_event_name":"UserPromptSubmit"'*|*'"hook_event_name": "UserPromptSubmit"'*) if [ -n "\${ORCA_HOOK_ASYNC:-}" ]; then printf '{}\\n'; orca_hook_printed=1; else orca_hook_decides=${MEMORY_PROMPT}; max_time=${MEMORY_ANSWER_WAIT_SECONDS}; fi ;;`,
     '  $orca_hook_tool_glob) orca_hook_tool_event=$orca_hook_reuses',
     '    case "$payload" in',
     `      *'"hook_event_name":"PreToolUse"'*|*'"hook_event_name": "PreToolUse"'*) orca_hook_decides=${CLAUDE_PRE_TOOL_USE_DECISION}; max_time=${CLAUDE_PRE_TOOL_USE_ANSWER_WAIT_SECONDS} ;;`,
@@ -70,6 +81,8 @@ export function wrapPosixClaudeDecisionPost(postLines: readonly string[]): strin
     'case "$orca_hook_decides:$orca_hook_reply" in',
     `  ${CLAUDE_PRE_TOOL_USE_DECISION}:'{"hookSpecificOutput":{"hookEventName":"PreToolUse"'*'}}') orca_hook_answer=$orca_hook_reply ;;`,
     `  ${CLAUDE_PERMISSION_REQUEST_DECISION}:'{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"'*'}}}') orca_hook_answer=$orca_hook_reply ;;`,
+    `  ${MEMORY_START}:'{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":'*'}}') orca_hook_answer=$orca_hook_reply ;;`,
+    `  ${MEMORY_PROMPT}:'{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":'*'}}') orca_hook_answer=$orca_hook_reply ;;`,
     'esac'
   ]
 }
