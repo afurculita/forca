@@ -4,6 +4,7 @@ import type { AgentSessionStatusSummary } from '../../../shared/agent-session/ag
 import type { AgentSessionConversationOutline } from '../../../shared/agent-session/view/messages/agent-session-conversation-outline'
 import type { StructuredAgentSessionStatusObserverOptions } from '../../native-chat/agent-session-wire/observations/structured-agent-session-status-observation'
 import type { StructuredChatNamingDeps } from '../../native-chat/conversation-naming/structured-chat-naming-types'
+import type { StructuredAgentSessionConversationNaming } from '../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import { keepsAutomaticGeneration } from '../../native-chat/conversation-naming/structured-chat-automatic-generation'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { ChatNamingConfig } from '../../../shared/fleet/chat-naming/chat-naming-style'
@@ -13,6 +14,9 @@ import { chatNamingFor, styledNamingDeps } from './chat-naming-styled-deps'
 /** The user message that starts the rename: the 3rd one. */
 export const RENAME_AT_USER_MESSAGE = 3
 const REPLY_CHARS = 300
+/** Room for the conversation in a re-title; upstream cuts the naming input at 4000 characters,
+ *  and the title style needs space after it. */
+const RETITLE_CHARS = 3000
 
 type RenameDeps = StructuredChatNamingDeps & {
   readOutline?: (sessionId: string) => Promise<AgentSessionConversationOutline | null>
@@ -22,13 +26,23 @@ type StatusObserver = (
   summary: AgentSessionStatusSummary,
   options: StructuredAgentSessionStatusObserverOptions
 ) => void
+type NamingHandler = StatusObserver &
+  Pick<StructuredAgentSessionConversationNaming, 'regenerate' | 'setUserName'>
+type OutlineEntry = AgentSessionConversationOutline['entries'][number]
+
+const readHostOutline = async (sessionId: string) =>
+  (await getStructuredAgentSessionHost()?.conversationOutline(sessionId)) ?? null
 
 const contextKey = (record: AgentSessionRecord) =>
   `${record.sessionId}\0${record.providerContextBoundary?.operationId ?? ''}`
 
 /** The text handed to the naming agent in place of the first message. */
 export function conversationSoFar(outline: AgentSessionConversationOutline): string {
-  const turns = outline.entries.map((entry) => {
+  return describeTurns(outline.entries)
+}
+
+function describeTurns(entries: readonly OutlineEntry[]): string {
+  const turns = entries.map((entry) => {
     const reply = entry.reply?.trim()
     return [
       `User: ${entry.preview.trim()}`,
@@ -43,27 +57,86 @@ export function conversationSoFar(outline: AgentSessionConversationOutline): str
   ].join('\n\n')
 }
 
-/** Wraps upstream's naming handler: every name gets the project's title style, and its status
- *  observer also runs the later rename. */
-export function withChatRenameAfterTurns<Handler extends StatusObserver>(
+/** A re-title's input: the first message, then the latest turns that fit. Empty below two turns. */
+export function conversationForRetitle(
+  outline: AgentSessionConversationOutline,
+  limit = RETITLE_CHARS
+): string {
+  const [first, ...rest] = outline.entries
+  if (!first || rest.length === 0) {
+    return ''
+  }
+  const latest: OutlineEntry[] = []
+  for (let index = rest.length - 1; index >= 0; index -= 1) {
+    const next = [rest[index], ...latest]
+    if (describeTurns([first, ...next]).length > limit) {
+      break
+    }
+    latest.splice(0, latest.length, ...next)
+  }
+  return describeTurns([first, ...latest])
+}
+
+/** A name the user asks for again (the Re-title with AI menu item) reads the whole conversation. */
+export function withConversationRetitle(
+  deps: StructuredChatNamingDeps,
+  readOutline: (
+    sessionId: string
+  ) => Promise<AgentSessionConversationOutline | null> = readHostOutline
+): StructuredChatNamingDeps {
+  return {
+    ...deps,
+    readJournalFirstPrompt: async (sessionId) => {
+      const outline = await readOutline(sessionId).catch(() => null)
+      const conversation = outline ? conversationForRetitle(outline) : ''
+      return conversation || deps.readJournalFirstPrompt(sessionId)
+    }
+  }
+}
+
+/** Wraps upstream's naming handler: every name gets the project's title style, its status
+ *  observer also runs the later rename, and a re-title also replaces a name the user typed. */
+export function withChatRenameAfterTurns<Handler extends NamingHandler>(
   createHandler: (deps: StructuredChatNamingDeps) => Handler,
   deps: StructuredChatNamingDeps
 ): Handler {
-  const styled = styledNamingDeps(deps)
+  const styled = styledNamingDeps(withConversationRetitle(deps))
   const handler = createHandler(styled)
   const renameAfterTurns = createChatRenameAfterTurns(styled)
   const observe: StatusObserver = (summary, options) => {
     renameAfterTurns(summary, options)
     handler(summary, options)
   }
-  return Object.assign(observe, handler)
+  return Object.assign(observe, handler, { regenerate: retitleEvenUserNamed(handler, deps) })
+}
+
+/** Upstream skips a chat the user named; asking for a new title hands the name back to Orca first. */
+function retitleEvenUserNamed(
+  handler: NamingHandler,
+  deps: StructuredChatNamingDeps
+): NamingHandler['regenerate'] {
+  return (sessionId) => {
+    const record = deps.getStore()?.getRecord(sessionId)
+    if (!record || record.conversationNameSource !== 'user' || !record.conversationName) {
+      return handler.regenerate(sessionId)
+    }
+    // Releasing starts naming itself while automatic naming is on.
+    void handler
+      .setUserName(sessionId, record.conversationName, 'release')
+      .then((result) => {
+        if (result?.applied && deps.getSettings().nativeChatAutoName === false) {
+          handler.regenerate(sessionId)
+        }
+      })
+      .catch((error: unknown) =>
+        deps.logger.warn('Chat re-title failed', { scope: 'conversation-name', sessionId, error })
+      )
+    return true
+  }
 }
 
 export function createChatRenameAfterTurns(deps: RenameDeps): StatusObserver {
-  const readOutline =
-    deps.readOutline ??
-    (async (sessionId: string) =>
-      (await getStructuredAgentSessionHost()?.conversationOutline(sessionId)) ?? null)
+  const readOutline = deps.readOutline ?? readHostOutline
   // Chats checked for good in this context, chats mid-check, and chats already seen working this turn.
   const settled = new Set<string>()
   const checking = new Set<string>()
