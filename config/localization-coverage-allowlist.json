@@ -54,6 +54,12 @@
     "filePath": "src/renderer/src/fleet/pane-tab-kinds/PaneKeepKindMenuItem.tsx"
   },
   {
+    "filePath": "src/renderer/src/fleet/chat-export/ChatExportMenuItem.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/chat-export/run-chat-export.ts"
+  },
+  {
     "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskBoard.tsx"
   },
   {
