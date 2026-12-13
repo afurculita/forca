@@ -106,7 +106,8 @@ export function searchAgentMemoryText(
   // "me" or "a" would match nearly every line; they count only when nothing longer was asked.
   const long = words.filter((word) => word.length >= 3)
   const wanted = (long.length > 0 ? long : words).map(
-    (word) => new RegExp(`(?:^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u')
+    (word) =>
+      new RegExp(`(?:^|[^\\p{L}\\p{N}])${stem(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u')
   )
   if (wanted.length === 0) {
     return []
@@ -121,6 +122,13 @@ export function searchAgentMemoryText(
     }
   }
   return hits.sort((a, b) => b.score - a.score)
+}
+
+/** A word without its common English ending, so "deploying" finds "deploy", "deployed" and
+ *  "deploys" (lines match at word starts). Short words stay whole. */
+export function stem(word: string): string {
+  const cut = word.replace(/(?:ations?|ings?|ed|es|ly|s)$/, '')
+  return word.length > 5 && cut.length >= 4 ? cut : word
 }
 
 function queryWords(query: string): string[] {

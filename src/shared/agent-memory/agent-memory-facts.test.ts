@@ -143,3 +143,15 @@ describe('searchAgentMemoryText', () => {
     expect(searchAgentMemoryText(text, 'emory')).toEqual([])
   })
 })
+
+describe('searchAgentMemoryText word forms', () => {
+  it('finds a word in its other forms', () => {
+    const text =
+      '- 2026-12-13 Lesson: deploy to staging first\n- 2026-12-13 Fact: tests run nightly'
+    expect(searchAgentMemoryText(text, 'deploying').map((hit) => hit.line)).toEqual([
+      '- 2026-12-13 Lesson: deploy to staging first'
+    ])
+    expect(searchAgentMemoryText(text, 'deployed')).toHaveLength(1)
+    expect(searchAgentMemoryText(text, 'tests')).toHaveLength(1)
+  })
+})

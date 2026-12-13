@@ -4,6 +4,8 @@ import { callerChat } from '../automations/automation-caller-chat'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
+import { pastChatsText } from './memory-past-chats'
+import { readOrcaCliVersion } from '../cli-version'
 
 type Shown = { scope: string; label: string; path: string; lines: string[]; omitted: number }
 type AddResult = { status: 'saved' | 'inbox'; scope: string; line: string }
@@ -136,11 +138,22 @@ export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
       'memory.search',
       { ...where(ctx), query }
     )
-    printResult(result, ctx.json, ({ hits }) =>
-      hits.length === 0
-        ? 'No saved fact or note matches. For past conversations, try orca search.'
-        : hits.map((hit) => `[${hit.scope}] ${hit.file}: ${hit.line}`).join('\n')
-    )
+    const sessions = ctx.flags.has('sessions') ? await pastChatsText(ctx.client, query) : null
+    printResult({ ...result, result: { ...result.result, sessions } }, ctx.json, ({ hits }) => {
+      const facts =
+        hits.length === 0
+          ? 'No saved fact or note matches.'
+          : hits
+              .map((hit) =>
+                hit.file === 'archive.md'
+                  ? `[${hit.scope}] past fact: ${hit.line}`
+                  : `[${hit.scope}] ${hit.file}: ${hit.line}`
+              )
+              .join('\n')
+      return sessions === null
+        ? `${facts}${hits.length === 0 ? ' For past conversations, add --sessions.' : ''}`
+        : `${facts}\n\nPast conversations:\n${sessions}`
+    })
   },
   'memory inbox': async (ctx) => {
     const result = await ctx.client.call<{ entries: AgentMemoryInboxEntry[] }>('memory.inbox')
@@ -163,6 +176,11 @@ export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
       ...inboxNumbers(ctx)
     })
     printResult(result, ctx.json, resolvedText)
+  },
+  'memory mcp': async (ctx) => {
+    // Loaded only here: the MCP transport is not needed by any other memory command.
+    const { serveMemoryMcp } = await import('./memory-mcp.js')
+    await serveMemoryMcp(ctx, readOrcaCliVersion() ?? '0.0.0')
   },
   'memory sync': async (ctx) => {
     const result = await ctx.client.call<Synced>('memory.sync', {}, { timeoutMs: 180_000 })

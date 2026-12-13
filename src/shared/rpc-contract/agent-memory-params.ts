@@ -10,7 +10,9 @@ const MemoryWhere = lazyZodSchema(() =>
     cwd: OptionalString,
     scope: z.enum(['you', 'project', 'all']).optional(),
     /** One scope by its key (`you`, `project:<slug>`), as Settings names them. */
-    scopeKey: OptionalString
+    scopeKey: OptionalString,
+    /** Came through `orca memory mcp` (another app): names the source only, never trust. */
+    via: z.enum(['mcp']).optional()
   })
 )
 
