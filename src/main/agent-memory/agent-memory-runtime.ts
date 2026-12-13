@@ -15,6 +15,9 @@ import {
   youScope
 } from './agent-memory-scopes'
 import { type AgentMemoryService, createAgentMemoryService } from './agent-memory-service'
+import { agentMemoryTurnNotice, rememberAgentMemoryGiven } from './agent-memory-turn-notice'
+import type { StructuredAgentSessionTurnContextPlan } from '../native-chat/agent-session-wire/structured-agent-session-turn-context'
+import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 let service: AgentMemoryService | null = null
 
@@ -64,7 +67,9 @@ export async function agentMemorySessionInstructions(
     path: launchDirectory
   })
   try {
-    return agentMemoryInstructions(await agentMemory().show(scopes))
+    const shown = await agentMemory().show(scopes)
+    rememberAgentMemoryGiven(record.sessionId, shown)
+    return agentMemoryInstructions(shown)
   } catch (error) {
     console.warn('[agent-memory] Could not read the shared memory for a chat:', error)
     return null
@@ -84,4 +89,25 @@ export function agentMemorySessionEnv(
 /** Joins a chat's other instructions with the memory section. */
 export function withAgentMemorySection(base: string | null, memory: string | null): string | null {
   return [base, memory].filter((part): part is string => Boolean(part)).join('\n\n') || null
+}
+
+/** What a running non-bot chat has yet to hear about the shared memory, for its next turn. */
+export async function agentMemoryTurnPlan(
+  store: AgentMemoryStore,
+  sessionId: string
+): Promise<StructuredAgentSessionTurnContextPlan | null> {
+  const record = getStructuredAgentSessionHost()?.deps.store.getConversation(sessionId)
+  if (!record || !agentMemoryEnabled(store)) {
+    return null
+  }
+  const scopes = agentMemoryScopes(store.getRepos(), {
+    workspaceId: record.location.workspaceId,
+    path: record.launchDirectory ?? null
+  })
+  try {
+    return agentMemoryTurnNotice(sessionId, await agentMemory().show(scopes))
+  } catch (error) {
+    console.warn('[agent-memory] Could not read the shared memory for a turn:', error)
+    return null
+  }
 }

@@ -1,0 +1,37 @@
+// Settings → Memory's calls to this computer's shared agent memory. They come from the person's
+// own window, so Orca lets them keep inbox facts and undo changes.
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type {
+  AgentMemoryHistoryRowView,
+  AgentMemoryOverview
+} from '../../../../../shared/agent-memory/agent-memory-overview-types'
+
+const LOCAL = { kind: 'local' } as const
+
+export const memorySettingsRpc = {
+  overview: () => callRuntimeRpc<AgentMemoryOverview>(LOCAL, 'memory.overview'),
+  history: async () =>
+    (await callRuntimeRpc<{ rows: AgentMemoryHistoryRowView[] }>(LOCAL, 'memory.history', {})).rows,
+  undo: (id: string) => callRuntimeRpc(LOCAL, 'memory.undo', { id }),
+  add: (scopeKey: string, fact: string) => callRuntimeRpc(LOCAL, 'memory.add', { scopeKey, fact }),
+  replace: (scopeKey: string, words: string, next: string) =>
+    callRuntimeRpc(LOCAL, 'memory.replace', { scopeKey, words, with: next }),
+  forget: (scopeKey: string, words: string) =>
+    callRuntimeRpc(LOCAL, 'memory.forget', { scopeKey, words }),
+  resolveInbox: (action: 'keep' | 'drop', numbers: readonly number[]) =>
+    callRuntimeRpc<{ kept: string[]; dropped: string[]; refused: string[] }>(
+      LOCAL,
+      'memory.inboxResolve',
+      { action, numbers }
+    ),
+  importClaude: () =>
+    callRuntimeRpc<{ folders: number; queued: number; skipped: number; unmatched: number }>(
+      LOCAL,
+      'memory.import',
+      { source: 'claude' }
+    )
+}
+
+export function memoryErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}

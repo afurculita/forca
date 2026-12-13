@@ -21,7 +21,8 @@ export const AGENT_MEMORY_LOADED_LINE_CAP = 120
 export const AGENT_MEMORY_SEED = [
   '# Memory',
   '',
-  'One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`.',
+  // A comment, so no reader takes it for a fact.
+  '<!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->',
   ''
 ].join('\n')
 
@@ -101,7 +102,12 @@ export function searchAgentMemoryText(
   text: string,
   query: string
 ): { line: string; score: number }[] {
-  const wanted = queryWords(query)
+  const words = queryWords(query)
+  // "me" or "a" would match nearly every line; they count only when nothing longer was asked.
+  const long = words.filter((word) => word.length >= 3)
+  const wanted = (long.length > 0 ? long : words).map(
+    (word) => new RegExp(`(?:^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u')
+  )
   if (wanted.length === 0) {
     return []
   }
@@ -109,8 +115,8 @@ export function searchAgentMemoryText(
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim()
     const lower = line.toLowerCase()
-    const score = wanted.filter((word) => lower.includes(word)).length
-    if (line !== '' && score > 0) {
+    const score = wanted.filter((word) => word.test(lower)).length
+    if (line !== '' && !/^(?:#|<!--)/.test(line) && score > 0) {
       hits.push({ line, score })
     }
   }

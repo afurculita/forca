@@ -75,7 +75,7 @@ export function botMemoryHistorySummary(
 
 /** Who made it, and whether it can be undone. */
 export function botMemoryHistoryAuthor(t: BotChatTranslate, row: BotMemoryHistoryView): string {
-  const author = authorOf(t, row)
+  const author = row.author ?? authorOf(t, row)
   return row.undoable
     ? author
     : t('settings.bots.memoryHistory.secret', '{{author}} · Can’t be undone: it held a secret', {

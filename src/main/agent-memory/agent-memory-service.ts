@@ -5,13 +5,14 @@ import { join } from 'node:path'
 import type { BotMemoryKind } from '../../shared/bot-memory-line-kinds'
 import {
   addBotMemoryFact,
+  type BotMemoryChange,
   type BotMemoryFact,
+  botMemoryChange,
   botMemoryDate,
   forgetBotMemoryFact,
   loadedBotMemoryLines,
   tagBotMemoryChanges
 } from '../../shared/bot-memory-lines'
-import { redactSecretLike } from '../../shared/crash-reporting/crash-report-redaction'
 import {
   AGENT_MEMORY_LOADED_LINE_CAP,
   AGENT_MEMORY_SEED,
@@ -29,24 +30,41 @@ import {
   removeAgentMemoryInboxEntries
 } from '../../shared/agent-memory/agent-memory-inbox'
 import type { AgentMemoryFiles } from './agent-memory-files'
+import {
+  type AgentMemoryAuthor,
+  agentMemoryFile as memoryPath,
+  createAgentMemoryHistory
+} from './agent-memory-history'
 import { type AgentMemoryScope, scopeOfKey } from './agent-memory-scopes'
 
-export type AgentMemoryCaller = {
-  /** Who saved it, as Orca knows it ("Codex chat \"fix login\""); null for the person. */
-  source: string | null
+export type AgentMemoryCaller = AgentMemoryAuthor & {
   /** The turn this came from was opened by the person's own typed words. */
   personTyped: boolean
 }
 
 export type AgentMemoryAddResult =
-  | { status: 'saved'; scope: string; line: string }
+  | {
+      status: 'saved'
+      scope: string
+      line: string
+      /** The history row, and the lines it added and removed: what the chat's note shows. */
+      historyId: string | null
+      change: BotMemoryChange
+    }
   | { status: 'inbox'; scope: string; line: string }
   | ({ status: 'refused' } & AgentMemoryFactRefusal)
 
 export type AgentMemoryMatchResult =
   | { status: 'none' }
   | { status: 'ambiguous'; lines: string[] }
-  | { status: 'done'; scope: string; line: string; result?: AgentMemoryAddResult }
+  | {
+      status: 'done'
+      scope: string
+      line: string
+      result?: AgentMemoryAddResult
+      historyId?: string | null
+      change?: BotMemoryChange
+    }
 
 export type AgentMemoryShown = {
   scope: string
@@ -58,8 +76,6 @@ export type AgentMemoryShown = {
 
 export type AgentMemorySearchHit = { scope: string; file: string; line: string }
 
-const memoryPath = (scope: AgentMemoryScope): string => join(scope.folder, 'MEMORY.md')
-
 export function createAgentMemoryService(deps: {
   files: AgentMemoryFiles
   root: () => string
@@ -68,21 +84,7 @@ export function createAgentMemoryService(deps: {
   const { files } = deps
   const now = deps.now ?? (() => new Date())
   const inboxPath = (): string => join(deps.root(), 'inbox.md')
-
-  const record = async (
-    scope: AgentMemoryScope,
-    by: string | null,
-    change: { added: string[]; removed: string[] }
-  ): Promise<void> => {
-    const row = {
-      at: now().toISOString(),
-      scope: scope.key,
-      by: by ?? 'you',
-      added: change.added.map(redactSecretLike),
-      removed: change.removed.map(redactSecretLike)
-    }
-    await files.append(join(deps.root(), 'history.jsonl'), `${JSON.stringify(row)}\n`)
-  }
+  const history = createAgentMemoryHistory({ files, root: deps.root, now })
 
   const toInbox = async (
     scope: AgentMemoryScope,
@@ -112,27 +114,27 @@ export function createAgentMemoryService(deps: {
   const save = async (
     scope: AgentMemoryScope,
     fact: string,
-    source: string | null,
+    author: AgentMemoryAuthor,
     replacing?: BotMemoryFact,
     date = botMemoryDate(now())
   ): Promise<AgentMemoryAddResult> => {
-    const result = await files.update<AgentMemoryAddResult>(
-      memoryPath(scope),
-      AGENT_MEMORY_SEED,
-      (before) => {
-        const base = replacing ? forgetBotMemoryFact(before, replacing) : before
-        const refusal = refuseAgentMemoryFact(base, fact)
-        if (refusal) {
-          return { text: before, result: { status: 'refused', ...refusal } }
-        }
-        const after = tagBotMemoryChanges(base, addBotMemoryFact(base, fact, date), source)
-        return { text: after, result: { status: 'saved', scope: scope.key, line: fact } }
+    type Made =
+      | ({ status: 'refused' } & AgentMemoryFactRefusal)
+      | { status: 'saved'; change: BotMemoryChange }
+    const made = await files.update<Made>(memoryPath(scope), AGENT_MEMORY_SEED, (before) => {
+      const base = replacing ? forgetBotMemoryFact(before, replacing) : before
+      const refusal = refuseAgentMemoryFact(base, fact)
+      if (refusal) {
+        return { text: before, result: { status: 'refused', ...refusal } }
       }
-    )
-    if (result.status === 'saved') {
-      await record(scope, source, { added: [fact], removed: replacing ? [replacing.text] : [] })
+      const after = tagBotMemoryChanges(base, addBotMemoryFact(base, fact, date), author.source)
+      return { text: after, result: { status: 'saved', change: botMemoryChange(before, after) } }
+    })
+    if (made.status === 'refused') {
+      return made
     }
-    return result
+    const historyId = await history.record(scope, author, made.change)
+    return { status: 'saved', scope: scope.key, line: fact, historyId, change: made.change }
   }
 
   const findOne = async (
@@ -147,6 +149,11 @@ export function createAgentMemoryService(deps: {
     for (const scope of scopes) {
       const text = (await files.read(memoryPath(scope))) ?? ''
       found.push(...matchAgentMemoryFacts(text, words).map((fact) => ({ scope, fact })))
+    }
+    // A fact named in full is the one meant, even when a longer fact holds its words too.
+    const exact = found.filter(({ fact }) => fact.text.toLowerCase() === words.trim().toLowerCase())
+    if (exact.length === 1) {
+      return { status: 'one', ...exact[0] }
     }
     if (found.length === 0) {
       return { status: 'none' }
@@ -166,7 +173,7 @@ export function createAgentMemoryService(deps: {
       const fact = composeAgentMemoryFact(input.text, input.kind)
       return speaksForPerson(fact) && !input.caller.personTyped
         ? toInbox(input.scope, fact, input.caller)
-        : save(input.scope, fact, input.caller.source)
+        : save(input.scope, fact, input.caller)
     },
 
     forget: async (input: {
@@ -179,12 +186,12 @@ export function createAgentMemoryService(deps: {
         return found
       }
       const { scope, fact } = found
-      await files.update(memoryPath(scope), AGENT_MEMORY_SEED, (text) => ({
-        text: forgetBotMemoryFact(text, fact),
-        result: undefined
-      }))
-      await record(scope, input.caller.source, { added: [], removed: [fact.text] })
-      return { status: 'done', scope: scope.key, line: fact.text }
+      const change = await files.update(memoryPath(scope), AGENT_MEMORY_SEED, (before) => {
+        const after = forgetBotMemoryFact(before, fact)
+        return { text: after, result: botMemoryChange(before, after) }
+      })
+      const historyId = await history.record(scope, input.caller, change)
+      return { status: 'done', scope: scope.key, line: fact.text, historyId, change }
     },
 
     replace: async (input: {
@@ -205,7 +212,7 @@ export function createAgentMemoryService(deps: {
       const result =
         ownerLine && !input.caller.personTyped
           ? await toInbox(scope, next, input.caller)
-          : await save(scope, next, input.caller.source, fact)
+          : await save(scope, next, input.caller, fact)
       return { status: 'done', scope: scope.key, line: fact.text, result }
     },
 
@@ -245,6 +252,10 @@ export function createAgentMemoryService(deps: {
         .map(({ scope, file, line }) => ({ scope, file, line }))
     },
 
+    /** Changes newest first, as Settings shows them. */
+    history: history.list,
+    undo: history.undo,
+
     inbox: async () => parseAgentMemoryInbox((await files.read(inboxPath())) ?? ''),
 
     /** Keeps (saves) or drops inbox entries; `numbers` null means all of them. */
@@ -266,13 +277,8 @@ export function createAgentMemoryService(deps: {
           outcome.dropped.push(entry.text)
           continue
         }
-        const saved = await save(
-          scope,
-          entry.text,
-          entry.source,
-          undefined,
-          entry.date ?? undefined
-        )
+        const author = { source: entry.source, sessionId: null }
+        const saved = await save(scope, entry.text, author, undefined, entry.date ?? undefined)
         outcome[saved.status === 'saved' ? 'kept' : 'refused'].push(entry.text)
       }
       const done = new Set(entries.map((entry) => entry.number))
@@ -290,7 +296,7 @@ export function createAgentMemoryService(deps: {
     ): Promise<{ queued: number; skipped: number }> => {
       let queued = 0
       for (const { scope, fact } of facts) {
-        const result = await toInbox(scope, fact, { source, personTyped: false })
+        const result = await toInbox(scope, fact, { source, sessionId: null, personTyped: false })
         queued += result.status === 'inbox' ? 1 : 0
       }
       return { queued, skipped: facts.length - queued }

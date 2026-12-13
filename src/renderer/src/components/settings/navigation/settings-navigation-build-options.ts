@@ -11,6 +11,8 @@ export type SettingsNavigationBuildOptions = {
   isWebClient: boolean
   /** Settings › Bots › Enable bots. */
   botsEnabled: boolean
+  /** Settings › Experimental › Shared agent memory: shows Settings › Memory. */
+  sharedMemoryEnabled?: boolean
   hostQueuesMessages: boolean
   typedChatPermissions?: boolean
   managedBrowserCreationEnabled: boolean
