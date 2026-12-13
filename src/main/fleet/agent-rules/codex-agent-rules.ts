@@ -1,5 +1,6 @@
 // Codex chats meet the agent rules where Codex asks (Ask and Auto): a command or file-change
-// approval a rule decides is answered at once, without a card. In Full access Codex never asks;
+// approval a rule decides is answered at once, without a card. The answer must come at once, so it
+// is read from memory, which the Codex launch warms (codex-agent-rules-file.ts). In Full access Codex never asks;
 // its deny rules go into Codex's own rules file instead (codex-agent-rules-file.ts).
 import {
   codexCommandAgentRuleRequest,
@@ -7,7 +8,7 @@ import {
 } from '../../../shared/fleet/agent-rules/agent-rules-normalize'
 import type { AgentRuleMatch } from '../../../shared/fleet/agent-rules/agent-rules-types'
 import { unwrapShell } from '../../bots/bot-look-around-shell-syntax'
-import { agentRuleAnswer, noteAgentRuleInChat } from './agent-rules-answer'
+import { agentRuleAnswerNow, noteAgentRuleInChat } from './agent-rules-answer'
 
 const COMMAND_APPROVAL = 'item/commandExecution/requestApproval'
 const FILE_CHANGE_APPROVAL = 'item/fileChange/requestApproval'
@@ -58,12 +59,12 @@ function ruleFor(
       return null
     }
     const command = unwrapShell(fields.command)
-    return agentRuleAnswer(codexCommandAgentRuleRequest({ ...fields, command }, cwd))
+    return agentRuleAnswerNow(codexCommandAgentRuleRequest({ ...fields, command }, cwd))
   }
   if (method === FILE_CHANGE_APPROVAL) {
     const itemId = typeof fields?.itemId === 'string' ? fields.itemId : ''
     const paths = announced.get(`${sessionId}:${itemId}`) ?? []
-    return agentRuleAnswer(codexFileChangeAgentRuleRequest(params, cwd, paths))
+    return agentRuleAnswerNow(codexFileChangeAgentRuleRequest(params, cwd, paths))
   }
   return null
 }
