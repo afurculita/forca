@@ -217,6 +217,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
       agentsOnPath,
       claudeSubagentNavigationEnabled: ptySettings?.claudeSubagentNavigationEnabled,
       claudeSideloadRefused,
+      sharedAgentMemory: ptySettings?.experimentalSharedMemory === true,
       networkProxySettings: ptySettings,
       explicitEnv: baseEnv,
       routeBrowserOpensToClient: deps.runtime?.shouldRelayTerminalBrowserOpens?.(),

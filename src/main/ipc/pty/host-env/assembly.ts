@@ -1,3 +1,4 @@
+import { applySharedAgentMemoryEnv } from './shared-agent-memory-env'
 import * as claude from './claude-agent-view'
 import { resolveSetupAgentSequenceLaunchCommand } from '../../../../shared/agent-launch/startup/setup-agent-sequencing'
 import {
@@ -58,6 +59,7 @@ export function buildPtyHostEnv(
   const claudeAllowed = allowLocalHook?.('claude') !== false || opts.awaitingHookDecision
   const viewOptions = claudeAllowed ? opts : { ...opts, agentStatusHooksEnabled: false }
   claude.applyClaudeAgentViewEnv(baseEnv, viewOptions)
+  applySharedAgentMemoryEnv(baseEnv, viewOptions)
   const explicitPiAgentKind = isPiCompatibleAgentType(opts.launchAgent)
     ? opts.launchAgent
     : opts.launchAgent === undefined

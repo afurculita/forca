@@ -114,7 +114,9 @@ export type ClaudeManagedHookPlan = {
 }
 
 export function getClaudeManagedHookPlan(
-  claudeVersion: string | null | undefined
+  claudeVersion: string | null | undefined,
+  /** This host answers the prompt hook (shared agent memory), so Claude must wait for it. */
+  promptHookAnswers = false
 ): ClaudeManagedHookPlan {
   const install = CLAUDE_MANAGED_EVENTS.filter(
     (event) =>
@@ -131,7 +133,9 @@ export function getClaudeManagedHookPlan(
     retire,
     statusLine: claudeKnowsStatusLine(claudeVersion) ? 'install' : 'retire',
     // Claude holds the model request for a blocking prompt hook; the listener orders a prompt event that lands late.
-    asyncByEvent: { UserPromptSubmit: claudeRunsAsyncPromptHook(claudeVersion) }
+    asyncByEvent: {
+      UserPromptSubmit: claudeRunsAsyncPromptHook(claudeVersion) && !promptHookAnswers
+    }
   }
 }
 

@@ -102,13 +102,20 @@ export async function applySettingsUpdateSideEffects(args: {
   }
   const hookSettingChanged = needsFullHookReconcile(before, result, sanitizedArgs)
   const hermesOnly = !hookSettingChanged && hermesLaunchNeedsPlugin(before, result)
+  // Shared agent memory changes whether Claude waits for its prompt hook's answer.
+  const claudeOnly =
+    !hookSettingChanged &&
+    !hermesOnly &&
+    'experimentalSharedMemory' in sanitizedArgs &&
+    before.experimentalSharedMemory !== result.experimentalSharedMemory &&
+    result.agentStatusHooksEnabled !== false
   const agentViewRelevant =
     hookSettingChanged ||
     'claudeSubagentNavigationEnabled' in sanitizedArgs ||
     before.agentDefaultEnv?.claude?.CLAUDE_CONFIG_DIR !==
       result.agentDefaultEnv?.claude?.CLAUDE_CONFIG_DIR
   const birthProof = args.heldProof ?? pendingAgentHookBirthProof()
-  if (birthProof && (agentViewRelevant || hermesOnly)) {
+  if (birthProof && (agentViewRelevant || hermesOnly || claudeOnly)) {
     await birthProof
   }
   const admitted = result.agentHookAdmission?.version === 3
@@ -137,7 +144,11 @@ export async function applySettingsUpdateSideEffects(args: {
         (hermesRepairCurrent(before, result, latestSettings) &&
           (!quittingAfterProof || latestSettings.agentStatusHooksEnabled === false) &&
           claimHeldHermesRepair(birthProof, store, latestSettings))))
-  if (!args.managedHooksDispatched && (hookSettingChanged || hermesOnly) && hookDirectionCurrent) {
+  if (
+    !args.managedHooksDispatched &&
+    (hookSettingChanged || hermesOnly || claudeOnly) &&
+    hookDirectionCurrent
+  ) {
     try {
       const [{ applyAgentStatusHooksEnabled }, { recordManagedHookInstallFailure }] =
         await Promise.all([
@@ -148,7 +159,7 @@ export async function applySettingsUpdateSideEffects(args: {
         latestSettings.agentStatusHooksEnabled,
         latestSettings,
         {
-          agents: hermesOnly ? ['hermes'] : undefined,
+          agents: hermesOnly ? ['hermes'] : claudeOnly ? ['claude'] : undefined,
           cleanupOnly: quittingAfterProof,
           userInitiated: true,
           shouldHydrateShellPath: app.isPackaged,
