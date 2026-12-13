@@ -350,7 +350,10 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
-  productName: 'Orca',
+  // Forca fork: the Mac app, its program and its helpers are named Forca, so macOS shows Forca
+  // everywhere. The Keychain key ("orca Safe Storage") and data folder come from package.json's name.
+  // Linux (the server build) keeps Orca.
+  productName: process.platform === 'darwin' ? 'Forca' : 'Orca',
   // Forca fork: http(s) let macOS offer Forca as the default browser (src/main/fleet/link).
   protocols: [
     { name: 'Orca', schemes: ['orca'] },
