@@ -1,0 +1,26 @@
+Forca agent sandbox: credits for ported code
+
+Parts of the macOS Seatbelt profile in this folder are ported from two Apache-2.0 projects.
+Both are licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+OpenAI Codex
+Copyright 2025 OpenAI
+https://github.com/openai/codex (commit 31cc1e2)
+- codex-rs/sandboxing/src/seatbelt_base_policy.sbpl: the deny-default base, process, sysctl,
+  IOKit, Mach and PTY rules (seatbelt-base-policy.ts).
+- codex-rs/sandboxing/src/seatbelt_network_policy.sbpl and seatbelt_preferences_policy.sbpl:
+  the Mach services for DNS, TLS trust and preferences.
+- codex-rs/sandboxing/src/seatbelt.rs: paths passed as `-D` parameters instead of pasted into
+  the profile, the XPC deny, the F_MAKECOMPRESSED / F_TRANSFEREXTENTS fcntl deny, the TIOCSTI
+  deny, and the unlink deny on protected folders so a rename can't move them away.
+- codex-rs/protocol/src/permissions.rs: reading a worktree's `.git` file to find its gitdir.
+
+Anthropic sandbox-runtime
+Copyright Anthropic, PBC
+https://github.com/anthropics/sandbox-runtime (commit 0bbebed)
+- src/sandbox/sandbox-utils.ts: the always-protected files and folders.
+- src/sandbox/macos-sandbox-utils.ts: the Mach service list, the device file rules, and the
+  message tag on denials that `log stream` filters on.
+
+Changes: rewritten in TypeScript for one profile per agent session; reads the whole disk except
+denied paths, and writes only to the worktree, its git folders and the agent's own folders.
