@@ -35446,7 +35446,19 @@
       "pinSuggestion": "Pin {{name}} to this project",
       "pinToProject": "Pin to this project",
       "copied": "Copied {{value}}",
-      "projectLinks": "Project links"
+      "projectLinks": "Project links",
+      "alreadyPinned": "Already pinned",
+      "agentLinksFolder": "Links from agents in this folder",
+      "agentLinks": "Links from agents in this workspace",
+      "anAgent": "Agent",
+      "agentLinksShort": "Links from agents",
+      "customize": "Customize New Tab",
+      "reset": "Reset",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "noRemote": "no git remote here",
+      "tileCount": "Suggested tiles",
+      "savedForAll": "Saved for all projects."
     }
   }
 }

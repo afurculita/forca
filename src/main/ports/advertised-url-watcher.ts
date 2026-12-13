@@ -21,6 +21,8 @@ import {
 } from './advertised-url-reconciliation'
 import { ownRetainedString } from '../../shared/text/own-retained-string'
 import { physicalWorkspaceOf } from '../../shared/workspace/identity/person-workspace-key'
+// Forca fork: printed URLs for the New Tab page.
+import { recordFleetPrintedUrl } from '../fleet/browser/printed-urls'
 
 export const MAX_ADVERTISED_URL_SCAN_SNAPSHOTS = 512
 export type HostKind = 'custom' | 'loopback' | 'private-ip' | 'public-ip'
@@ -172,6 +174,8 @@ export class AdvertisedUrlWatcher {
     }
     const timestamp = now ?? this.now()
     for (const url of extractUrlCandidates(finalized)) {
+      // Forca fork: feeds "Links from agents" on the New Tab page (fleet/browser).
+      recordFleetPrintedUrl(worktreeId, ptyId, url, timestamp)
       const events = considerAdvertisedUrl({
         url,
         ptyId,

@@ -1,5 +1,6 @@
 import type { ChatNamingApi } from './chat-naming/chat-naming-style'
 import type { ForcaIconApi } from './forca-icon'
+import type { FleetBrowserApi } from './browser-agent-links'
 
 /** A workspace the link window can send a page to, in sidebar tree order. */
 export type FleetLinkWorkspace = {
@@ -52,6 +53,7 @@ export type FleetApi = {
   link: FleetLinkApi
   icon: ForcaIconApi
   chatNaming: ChatNamingApi
+  browser: FleetBrowserApi
 }
 
 export const FLEET_LINK_CHANNELS = {

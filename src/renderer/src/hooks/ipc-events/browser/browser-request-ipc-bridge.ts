@@ -15,6 +15,11 @@ import {
 } from './browser-request-workspace-owner'
 import { createClientHostedTabBesideBrowserPage } from '@/lib/browser/palette/open-client-hosted-link-beside-page'
 import { handleBrowserTabCloseRequest } from './browser-tab-close-request'
+// Forca fork: "Links from agents" on the New Tab page.
+import {
+  recordFleetAgentOpenedLink,
+  registerFleetAgentLinks
+} from '@/fleet/browser/new-tab/agent-links-store'
 
 function pairedServerWorkspaceError(): string {
   return translate(
@@ -186,6 +191,8 @@ export function registerBrowserRequestIpcBridge(unsubs: (() => void)[]): void {
         const browserPageId =
           naming.browserPageId ?? pages[0]?.id ?? workspace.activePageId ?? workspace.id
         acquireBrowserAutomationBootstrapLease(worktreeId, browserPageId)
+        // Forca fork: a background open from the CLI or agent bridge is an agent's link.
+        recordFleetAgentOpenedLink(worktreeId, data)
 
         replyOnceInLayout(data.requestId, workspace.id, browserPageId)
       } catch (err) {
@@ -241,4 +248,6 @@ export function registerBrowserRequestIpcBridge(unsubs: (() => void)[]): void {
   )
 
   unsubs.push(window.api.ui.onRequestTabClose(handleBrowserTabCloseRequest))
+  // Forca fork: URLs agents print in their terminals.
+  unsubs.push(registerFleetAgentLinks())
 }
