@@ -153,6 +153,15 @@ import {
 import { AgentLaunch, AgentLaunchReplay } from './agent-launch/agent-launch-params'
 import { AgentLaunchSettingsMutation } from './agent-launch/agent-launch-settings-params'
 import {
+  MemoryAdd,
+  MemoryForget,
+  MemoryImport,
+  MemoryInboxResolve,
+  MemoryReplace,
+  MemorySearch,
+  MemoryShow
+} from './agent-memory-params'
+import {
   AiVaultDeleteSessionParams,
   AiVaultListSessionsParams,
   AiVaultPrepareSessionHandoffParams,
@@ -2265,6 +2274,14 @@ export const RPC_PARAMS_BY_METHOD = {
   'mcpServers.signIn.wait': McpServerSignInWait,
   'mcpServers.signOut': McpServerTarget,
   'mcpServers.update': McpServerUpdate,
+  'memory.add': MemoryAdd,
+  'memory.forget': MemoryForget,
+  'memory.import': MemoryImport,
+  'memory.inbox': null,
+  'memory.inboxResolve': MemoryInboxResolve,
+  'memory.replace': MemoryReplace,
+  'memory.search': MemorySearch,
+  'memory.show': MemoryShow,
   'mobileRelay.hosts.list': null,
   'mobileRelay.hosts.unwatchRows': null,
   'mobileRelay.hosts.worktrees': MobileRelayHostWorktreesParamsSchema,

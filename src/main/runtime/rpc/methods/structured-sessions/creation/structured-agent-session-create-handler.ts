@@ -16,6 +16,7 @@ import { agentSessionFingerprintConflict } from '../../../../../../shared/agent-
 import { AGENT_SESSION_CREATE_MESSAGE_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
 import type { RpcContext } from '../../../core'
 import { isPersonRpcCaller } from '../../../callers/rpc-caller-identity'
+import { typedByOf } from '../../../callers/rpc-caller-typed-by'
 import {
   ensureStructuredHostInstalled as ensureHostInstalled,
   requireStructuredHost as requireHost,
@@ -137,7 +138,7 @@ async function resolveAndCommitStructuredAgentSessionCreate(
         ...(params.tabId ? { tabId: params.tabId } : {}),
         ...(params.optionsMode ? { optionsMode: params.optionsMode } : {}),
         ...(params.options ? { options: params.options } : {}),
-        ...(params.firstMessage ? { firstMessage: params.firstMessage } : {}),
+        ...(params.firstMessage ? { firstMessage: withTypist(params.firstMessage, ctx) } : {}),
         atRest: Boolean(
           params.forkFrom ||
           params.firstMessage ||
@@ -270,4 +271,10 @@ export async function handleStructuredAgentSessionCreateSupport(
       )
     : undefined
   return seedOptions ? { ...support, seedOptions } : support
+}
+
+/** Where an opening message was typed, as a later send records it; a client cannot claim it. */
+function withTypist<T extends { body: object }>(firstMessage: T, ctx: RpcContext): T {
+  const typedBy = typedByOf(ctx)
+  return typedBy ? { ...firstMessage, body: { ...firstMessage.body, typedBy } } : firstMessage
 }

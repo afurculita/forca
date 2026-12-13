@@ -136,6 +136,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     experimentalBunAotRuntime?: boolean
     /** Experimental: bots post Slack question cards for qualifying Needs you items. Host-owned; default off. */
     experimentalSlackQuestionCards?: boolean
+    /** Experimental: one memory shared by every agent (~/.orca/memory), given to each chat; Claude's own auto-memory goes off beside it. */
+    experimentalSharedMemory?: boolean
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
   WslRuntimeRetiredNoticeSetting & {

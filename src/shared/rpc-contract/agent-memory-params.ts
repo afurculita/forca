@@ -1,0 +1,51 @@
+import * as z from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import { OptionalBoolean, OptionalString, requiredString } from './rpc-param-primitives'
+
+/** Where the caller works: its chat (honored only from this machine), terminal workspace or folder. */
+const MemoryWhere = lazyZodSchema(() =>
+  z.object({
+    callerSessionId: OptionalString,
+    workspaceId: OptionalString,
+    cwd: OptionalString,
+    scope: z.enum(['you', 'project', 'all']).optional()
+  })
+)
+
+export const MemoryShow = MemoryWhere
+
+export const MemoryAdd = lazyZodSchema(() =>
+  MemoryWhere.extend({ fact: requiredString('Missing fact'), kind: OptionalString })
+)
+
+export const MemoryForget = lazyZodSchema(() =>
+  MemoryWhere.extend({ words: requiredString('Missing the words of the line to forget') })
+)
+
+export const MemoryReplace = lazyZodSchema(() =>
+  MemoryWhere.extend({
+    words: requiredString('Missing the words of the line to replace'),
+    with: requiredString('Missing --with'),
+    kind: OptionalString
+  })
+)
+
+export const MemorySearch = lazyZodSchema(() =>
+  MemoryWhere.extend({ query: requiredString('Missing search words') })
+)
+
+export const MemoryInboxResolve = lazyZodSchema(() =>
+  z.object({
+    action: z.enum(['keep', 'drop']),
+    numbers: z.array(z.number().int().positive()).max(500).optional(),
+    all: OptionalBoolean
+  })
+)
+
+export const MemoryImport = lazyZodSchema(() =>
+  z.object({
+    source: z.enum(['claude']),
+    /** A Claude config folder to read instead of the default and Orca's own Claude accounts. */
+    from: OptionalString
+  })
+)

@@ -170,6 +170,22 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
       appRail: getAppRailSearchEntry(),
       activityCenter: getActivityCenterSearchEntry(),
       ephemeralVms: getEphemeralVmsSearchEntry(),
+      sharedMemory: {
+        title: translate('settings.experimental.sharedMemory.title', 'Shared agent memory'),
+        description: translate(
+          'settings.experimental.sharedMemory.description',
+          'One memory every agent reads and adds to, instead of each agent keeping its own.'
+        ),
+        keywords: [
+          ...translateSearchKeyword(
+            'auto.components.settings.experimental.search.0d24759f14',
+            'experimental'
+          ),
+          ...translateSearchKeyword('settings.experimental.sharedMemory.kw.memory', 'memory'),
+          ...translateSearchKeyword('settings.experimental.sharedMemory.kw.agents', 'agents'),
+          ...translateSearchKeyword('settings.experimental.sharedMemory.kw.remember', 'remember')
+        ]
+      },
       bunAotRuntime: {
         title: translate('settings.experimental.bunAotRuntime.title', 'Bun AOT runtime'),
         description: translate(

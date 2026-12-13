@@ -1378,7 +1378,15 @@
     "workspaceSpace.getAnalysisPage",
     "worktree.persistSortOrder",
     "worktree.releaseBotHome",
-    "worktree.resolveCallerParent"
+    "worktree.resolveCallerParent",
+    "memory.add",
+    "memory.forget",
+    "memory.import",
+    "memory.inbox",
+    "memory.inboxResolve",
+    "memory.replace",
+    "memory.search",
+    "memory.show"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
