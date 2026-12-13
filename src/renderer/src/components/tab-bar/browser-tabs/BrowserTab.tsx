@@ -42,6 +42,8 @@ import { formatBrowserTabUrlLabel, getBrowserTabLabel } from './browser-tab-labe
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
 import { appStoreActions } from '@/store/actions'
 import { TabCloseGlyph } from '../strip/TabCloseGlyph'
+// Forca fork: profile dot on tabs that differ from their workspace.
+import { ProfileTabDot } from '@/fleet/browser/profiles/ProfileTabDot'
 
 export default function BrowserTab({
   tab,
@@ -193,6 +195,8 @@ export default function BrowserTab({
           </button>
         )}
       </span>
+      {/* Forca fork: profile dot when this tab differs from its workspace. */}
+      <ProfileTabDot tab={tab} />
       {hasPendingPrompt && (
         <span
           data-browser-tab-prompt-badge=""

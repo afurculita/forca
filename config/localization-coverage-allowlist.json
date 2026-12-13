@@ -84,6 +84,24 @@
     "filePath": "src/renderer/src/fleet/link/WorkspacePicker.tsx"
   },
   {
+    "filePath": "src/renderer/src/fleet/browser/profiles/ProfileChip.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/ProfileLookEditor.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/ProfilePicker.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/ProfileRowExtras.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/ProfileTabDot.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/profiles/profile-look.ts"
+  },
+  {
     "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
     "kind": "object-property:keywords",
     "text": "Idioma",
