@@ -18,6 +18,8 @@ import type { useStructuredPromptResponseHold } from './use-structured-prompt-re
 import type { NativeChatQuestionAttachTo } from './use-native-chat-question-attachments'
 import { useNativeChatApprovalDeclineWords } from './use-native-chat-approval-decline-words'
 import type { NativeChatApprovalDeclineReply } from './use-native-chat-approval-decline-words'
+// Forca fork: "Always allow" saves a Forca rule (fleet/plans/agent-rules-sandbox.md).
+import { AlwaysAllowRule } from '../../../fleet/agent-rules/AlwaysAllowRule'
 
 type PromptResponse = ReturnType<typeof useStructuredPromptResponseHold>
 type PromptItem = Parameters<PromptResponse['holds']>[0]
@@ -57,16 +59,29 @@ export function NativeChatStructuredPromptCard({
   )
   if (prompt?.body.kind === 'approval') {
     const busy = awaitingAuthority || promptResponse.holds(prompt)
+    const approval = chatApprovalFromJournal(prompt.body, sayNativeChatApprovalTranslated)
+    const choose = (optionId: string): void => {
+      if (!awaitingAuthority) {
+        void promptResponse.respond(prompt, { kind: 'option', optionId })
+      }
+    }
     return (
       <>
         <NativeChatDockDetachedCardSlot card={joined} />
         {/* The dock fit measures the card through the boxless wrappers above it. */}
         <div data-native-chat-dock-contents className="contents">
           <NativeChatApprovalCard
-            approval={chatApprovalFromJournal(prompt.body, sayNativeChatApprovalTranslated)}
+            approval={approval}
             memoryKey={promptKey}
-            onChoose={(optionId) =>
-              awaitingAuthority || void promptResponse.respond(prompt, { kind: 'option', optionId })
+            onChoose={choose}
+            ruleAction={
+              <AlwaysAllowRule
+                approval={approval}
+                worktreeId={attachTo?.worktreeId}
+                environmentId={attachTo?.runtimeEnvironmentId}
+                disabled={busy}
+                onChoose={choose}
+              />
             }
             isSubmitting={busy}
             onCancel={awaitingAuthority ? () => {} : onCancel}
