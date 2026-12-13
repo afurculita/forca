@@ -1,6 +1,6 @@
 # One set of rules and one sandbox for every agent
 
-Written 2026-12-14. Status: phase 1 (rules) is being built. Phase 2 (sandbox) waits for phase 1.
+Written 2026-12-14. Status: phase 1 (rules) is built on branch `feat/agent-rules`, waiting for a test in the app. Phase 2 (sandbox) waits for phase 1.
 
 ## Why
 
@@ -79,6 +79,16 @@ Bots and orchestration workers use these same chat seams, so they get the rules 
 4. "Always allow" for every agent, plus the "answered by rule" line.
 5. Settings section "Rules for all agents", with Import from Claude.
 6. Codex Full access: write deny rules into `CODEX_HOME` (after the check above).
+
+### What was built, and what changed from this plan
+
+- Code lives in fleet folders: `src/shared/fleet/agent-rules/`, `src/main/fleet/agent-rules/`, `src/renderer/src/fleet/agent-rules/`, and RPC methods in `src/main/runtime/rpc/methods/fleet/fleet-agent-rules.ts`.
+- Rules are kept in `~/.orca/fleet-agent-rules.json` on the host that runs the agents, not in the project config. Project rules are keyed by repo id with the project's main folder; a worktree finds them through git's `.git` file and `commondir`.
+- Only a person may change rules: `agentRules.change` and `.importClaude` refuse the orca CLI an agent runs.
+- Ask rules don't apply in Full access (Full access approves every ask). Deny rules do, except as listed below.
+- Codex: a `forbidden` rule is checked before every command in every mode (checked in `codex-rs/core/src/exec_policy.rs` and with `codex execpolicy check`). Only plain-word `Bash(...)` deny rules for all projects go into `rules/forca-agent-rules.rules`, because one Codex home serves many projects and Codex drops a file it can't parse. Codex reads it when a session starts.
+- Not enforced: other terminal agents; Claude Code in a Windows terminal (its hook script doesn't wait for an answer); Codex file edits in Auto and Full access (apply_patch never reads rules); Codex project deny rules in Auto and Full access; Codex MCP tool approvals. The pane line "Rules are not enforced for this agent" became a note in the settings section.
+- The "Allowed by rule" / "Blocked by rule" chat lines are plain text; opening the rule from them is not built.
 
 ---
 
