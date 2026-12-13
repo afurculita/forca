@@ -7,6 +7,7 @@ import { askOnceToBecomeDefaultBrowser } from './link/default-browser'
 import { registerLinkWindowIpc } from './link/link-ipc'
 import { isWebUrl, openLinkWindow } from './link/link-window'
 import { configureNodeToolchain } from './node-toolchain/node-toolchain-install'
+import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denials'
 
 /**
  * Forca fork entry point, called once from `src/main/index.ts` before `app.whenReady`.
@@ -35,6 +36,7 @@ export function installFleet(): void {
     registerForcaIconIpc()
     registerChatNamingIpc()
     registerBrowserProfileCookieIpc()
+    installAgentSandboxDenials()
     for (const url of pendingLinks.splice(0)) {
       openLinkWindow(url)
     }

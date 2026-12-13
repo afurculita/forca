@@ -603,6 +603,7 @@ import {
 import {
   AgentRulesChange,
   AgentRulesTarget,
+  AgentSandboxPass,
   AgentSandboxRead,
   AgentSandboxSet
 } from './fleet/fleet-agent-rules-params'
@@ -1489,6 +1490,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentRules.importClaude': AgentRulesTarget,
   'agentRules.read': AgentRulesTarget,
   'agentRules.sandbox': AgentSandboxRead,
+  'agentRules.sandboxPass': AgentSandboxPass,
   'agentRules.setSandbox': AgentSandboxSet,
   'agentSession.accountUsage': OptionsParams,
   'agentSession.acknowledgeAttention': AcknowledgeAttentionParams,
