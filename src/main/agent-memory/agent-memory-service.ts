@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import type { BotMemoryKind } from '../../shared/bot-memory-line-kinds'
 import {
   addBotMemoryFact,
+  applyBotMemoryChange,
   type BotMemoryChange,
   type BotMemoryFact,
   botMemoryChange,
@@ -250,6 +251,19 @@ export function createAgentMemoryService(deps: {
         .sort((a, b) => b.score - a.score)
         .slice(0, limit)
         .map(({ scope, file, line }) => ({ scope, file, line }))
+    },
+
+    /** Applies a tidy-up's merges and retires; the lines that leave go to the scope's archive.md. */
+    tidy: async (scope: AgentMemoryScope, change: BotMemoryChange, author: AgentMemoryAuthor) => {
+      const made = await files.update(memoryPath(scope), AGENT_MEMORY_SEED, (before) => {
+        const after = applyBotMemoryChange(before, change)
+        return { text: after, result: botMemoryChange(before, after) }
+      })
+      const gone = made.removed.map((entry) => `${entry.line.trim()}\n`).join('')
+      if (gone) {
+        await files.append(join(scope.folder, 'archive.md'), gone)
+      }
+      return { historyId: await history.record(scope, author, made), change: made }
     },
 
     /** Changes newest first, as Settings shows them. */

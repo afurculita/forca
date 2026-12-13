@@ -46,7 +46,7 @@ export const MemoryInboxResolve = lazyZodSchema(() =>
 
 export const MemoryImport = lazyZodSchema(() =>
   z.object({
-    source: z.enum(['claude']),
+    source: z.enum(['claude', 'codex', 'gemini', 'remember', 'bots', 'all']),
     /** A Claude config folder to read instead of the default and Orca's own Claude accounts. */
     from: OptionalString
   })

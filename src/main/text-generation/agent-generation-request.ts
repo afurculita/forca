@@ -57,11 +57,16 @@ export async function runGenerationRequest(input: {
   operation: TextGenerationOperation
   spawnAgent: SpawnSourceControlAgent
   shouldExecute?: () => boolean
+  /** The whole run's budget; text tasks default to one minute. */
+  timeoutMs?: number
 }): Promise<InternalTextGenerationResult> {
   const params = {
     ...input.params,
     backslash: commandBackslashMode(input.target),
-    toolFree: input.operation === 'dictation-cleanup' || input.operation === 'prompt-suggestion',
+    toolFree:
+      input.operation === 'dictation-cleanup' ||
+      input.operation === 'prompt-suggestion' ||
+      input.operation === 'memory-reflect',
     ...(input.systemPrompt ? { systemPrompt: input.systemPrompt } : {})
   }
   const prompt =
@@ -77,7 +82,8 @@ export async function runGenerationRequest(input: {
   const local = input.target.kind === 'local' ? input.target : null
   const openCodeArgs = planned.plan.openCodeTask?.runArgs
   const lookupTarget = openCodeArgs && selectsExternalOpenCodeServer(openCodeArgs) ? null : local
-  const timeoutMs = sourceControlGenerationTimeoutMs(input.operation, params.agentId)
+  const timeoutMs =
+    input.timeoutMs ?? sourceControlGenerationTimeoutMs(input.operation, params.agentId)
   const lookupStartedAt = Date.now()
   const resolvedBinary = lookupTarget
     ? await runCancelableLocalGeneration(

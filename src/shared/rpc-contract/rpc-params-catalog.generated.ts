@@ -2404,6 +2404,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'memory.inbox': null,
   'memory.inboxResolve': MemoryInboxResolve,
   'memory.overview': null,
+  'memory.reflect': null,
   'memory.replace': MemoryReplace,
   'memory.search': MemorySearch,
   'memory.show': MemoryShow,

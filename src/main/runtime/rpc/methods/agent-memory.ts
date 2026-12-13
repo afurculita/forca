@@ -19,7 +19,7 @@ import type { BotMemoryChange } from '../../../../shared/bot-memory-lines'
 import { agentMemoryCaller } from '../../../agent-memory/agent-memory-caller'
 import { noteAgentMemoryChange } from '../../../agent-memory/agent-memory-chat-note'
 import { heardOwnAgentMemoryChange } from '../../../agent-memory/agent-memory-turn-notice'
-import { importClaudeAutoMemory } from '../../../agent-memory/agent-memory-claude-import-run'
+import { importAgentMemory } from '../../../agent-memory/agent-memory-other-import-run'
 import {
   agentMemoryOverview,
   agentMemoryScopeOfKey
@@ -27,6 +27,10 @@ import {
 import { agentMemory, agentMemoryScopes } from '../../../agent-memory/agent-memory-runtime'
 import type { AgentMemoryScope } from '../../../agent-memory/agent-memory-scopes'
 import { typedByOf } from '../callers/rpc-caller-typed-by'
+import {
+  AGENT_MEMORY_REFLECT_METHODS,
+  lastAgentMemoryReflect
+} from './agent-memory-reflect-methods'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
 
 /** The person at their own window or phone; an agent's `orca` CLI never is. */
@@ -241,9 +245,10 @@ export const AGENT_MEMORY_METHODS = [
       const store = context.runtime.requireStore()
       const known = {
         repos: store.getRepos(),
-        worktreeIds: Object.keys(store.getAllWorktreeMeta())
+        worktreeIds: Object.keys(store.getAllWorktreeMeta()),
+        bots: store.getBots?.() ?? []
       }
-      return importClaudeAutoMemory(agentMemory(), known, params.from)
+      return importAgentMemory(agentMemory(), known, params.source, params.from)
     }
   }),
   defineMethod({
@@ -253,7 +258,8 @@ export const AGENT_MEMORY_METHODS = [
     params: null,
     handler: async (_params, context) => ({
       scopes: await agentMemoryOverview(context.runtime.requireStore().getRepos()),
-      inbox: await agentMemory().inbox()
+      inbox: await agentMemory().inbox(),
+      reflect: await lastAgentMemoryReflect()
     })
   }),
   defineMethod({
@@ -281,5 +287,6 @@ export const AGENT_MEMORY_METHODS = [
       await noteAgentMemoryChange(result.row, scope?.label ?? result.row.scope, true)
       return { undone: params.id }
     }
-  })
+  }),
+  ...AGENT_MEMORY_REFLECT_METHODS
 ]

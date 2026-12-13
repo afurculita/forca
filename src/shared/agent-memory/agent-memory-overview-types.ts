@@ -8,6 +8,8 @@ export type AgentMemoryScopeView = { key: string; label: string; text: string }
 export type AgentMemoryOverview = {
   scopes: AgentMemoryScopeView[]
   inbox: AgentMemoryInboxEntry[]
+  /** The last nightly reflect: when, its one line ("Orca learned 4 things…"), and what failed. */
+  reflect: { at: string; summary: string; failed: string[] } | null
 }
 
 /** `memory.history` rows: the bot history's shape, plus the scope each changed. */

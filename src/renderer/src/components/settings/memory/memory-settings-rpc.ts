@@ -24,11 +24,19 @@ export const memorySettingsRpc = {
       'memory.inboxResolve',
       { action, numbers }
     ),
-  importClaude: () =>
+  reflect: () =>
+    callRuntimeRpc<{ chats: number; summary: string; failed: string[] }>(
+      LOCAL,
+      'memory.reflect',
+      {},
+      // A review runs the person's agent once per repo with chats; each run may take minutes.
+      { responseTimeoutMs: 3_600_000 }
+    ),
+  importAll: () =>
     callRuntimeRpc<{ folders: number; queued: number; skipped: number; unmatched: number }>(
       LOCAL,
       'memory.import',
-      { source: 'claude' }
+      { source: 'all' }
     )
 }
 
