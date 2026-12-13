@@ -1,0 +1,32 @@
+import { app } from 'electron'
+import { askOnceToBecomeDefaultBrowser } from './link/default-browser'
+import { registerLinkWindowIpc } from './link/link-ipc'
+import { isWebUrl, openLinkWindow } from './link/link-window'
+
+/**
+ * Forca fork entry point, called once from `src/main/index.ts` before `app.whenReady`.
+ * Fork features hook in here so upstream files carry a single line.
+ */
+export function installFleet(): void {
+  // Links that arrive while the app starts wait for it to be ready.
+  const pendingLinks: string[] = []
+  // Upstream's own listener ignores http(s), so this one claims them.
+  app.on('open-url', (event, url) => {
+    if (!isWebUrl(url)) {
+      return
+    }
+    event.preventDefault()
+    if (app.isReady()) {
+      openLinkWindow(url)
+    } else {
+      pendingLinks.push(url)
+    }
+  })
+  void app.whenReady().then(() => {
+    registerLinkWindowIpc()
+    for (const url of pendingLinks.splice(0)) {
+      openLinkWindow(url)
+    }
+    void askOnceToBecomeDefaultBrowser()
+  })
+}

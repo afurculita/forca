@@ -1,5 +1,11 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/link/LinkWindowApp.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/link/WorkspacePicker.tsx"
+  },
+  {
     "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
     "kind": "object-property:keywords",
     "text": "Idioma",
