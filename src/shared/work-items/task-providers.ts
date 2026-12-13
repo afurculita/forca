@@ -1,6 +1,13 @@
-export type TaskProvider = 'github' | 'gitlab' | 'linear' | 'jira'
+// Forca fork: 'fleet' holds the Asana, Local and Custom trackers (src/shared/fleet/trackers).
+export type TaskProvider = 'github' | 'gitlab' | 'linear' | 'jira' | 'fleet'
 
-export const TASK_PROVIDERS: readonly TaskProvider[] = ['github', 'gitlab', 'linear', 'jira']
+export const TASK_PROVIDERS: readonly TaskProvider[] = [
+  'github',
+  'gitlab',
+  'linear',
+  'jira',
+  'fleet'
+]
 
 const TASK_PROVIDER_SET = new Set<TaskProvider>(TASK_PROVIDERS)
 
@@ -97,7 +104,8 @@ function isTaskProviderAvailable(
     return availability.gitlabInstalled
   }
   // Disconnected Jira must remain visible as its own first-time setup entry point.
-  if (provider === 'jira') {
+  // Forca fork: Local tasks always work, so the fleet slot is always available.
+  if (provider === 'jira' || provider === 'fleet') {
     return true
   }
   return availability.linearConnected

@@ -32,6 +32,8 @@ export function toFolderWorkspaceLinkedTask(
     url: item.url,
     ...(item.linearIdentifier ? { linearIdentifier: item.linearIdentifier } : {}),
     ...(item.jiraIdentifier ? { jiraIdentifier: item.jiraIdentifier } : {}),
+    // Forca fork: a fleet task's key (LOCAL-12); without it the link is dropped on save.
+    ...(item.fleetKey ? { fleetKey: item.fleetKey } : {}),
     ...(item.repoId ? { repoId: item.repoId } : {})
   }
 }

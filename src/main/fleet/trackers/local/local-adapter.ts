@@ -11,6 +11,7 @@ import type {
 } from '../../../../shared/fleet/trackers/tracker-types'
 import { TrackerUserError, type TrackerAdapter } from '../tracker-adapter'
 import { readTrackersConfig } from '../tracker-config-store'
+import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 import {
   DEFAULT_LOCAL_PRIORITIES,
   DEFAULT_LOCAL_STATUSES,
@@ -31,11 +32,11 @@ const CAPABILITIES: TrackerCapability[] = [
 
 /** Only a repo whose files live on this host can keep tasks in its own folder. */
 export function canUseRepoStore(repo: Repo): boolean {
-  return !repo.connectionId
+  return !getRepoRoutingConnectionId(repo)
 }
 
-export function localStoreKindFor(repo: Repo): LocalStoreKind {
-  const kind = readTrackersConfig().localStores[repo.id] ?? 'app'
+export async function localStoreKindFor(repo: Repo): Promise<LocalStoreKind> {
+  const kind = (await readTrackersConfig()).localStores[repo.id] ?? 'app'
   return kind === 'repo' && canUseRepoStore(repo) ? 'repo' : 'app'
 }
 
@@ -108,9 +109,11 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
     }
     return repo
   }
-  const storeFor = (repoId: string): LocalTaskStore => {
+  const storeFor = async (repoId: string): Promise<LocalTaskStore> => {
     const repo = repoFor(repoId)
-    return localStoreKindFor(repo) === 'repo' ? repoTaskStore(repo.path) : appDataTaskStore(repo.id)
+    return (await localStoreKindFor(repo)) === 'repo'
+      ? repoTaskStore(repo.path)
+      : appDataTaskStore(repo.id)
   }
   const findTask = (tasks: LocalTask[], id: string): LocalTask => {
     const task = tasks.find((candidate) => String(candidate.id) === id)
@@ -131,27 +134,31 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
       capabilities: CAPABILITIES
     }),
     sources: async () =>
-      listRepos().map((repo) => ({
-        id: repo.id,
-        label: repo.displayName,
-        group: localStoreKindFor(repo) === 'repo' ? 'In the repo (.orca/tasks)' : 'App data'
-      })),
+      Promise.all(
+        listRepos().map(async (repo) => ({
+          id: repo.id,
+          label: repo.displayName,
+          group:
+            (await localStoreKindFor(repo)) === 'repo' ? 'In the repo (.orca/tasks)' : 'App data'
+        }))
+      ),
     search: async (query: TaskQuery) => {
-      const tasks = await storeFor(query.sourceId).list()
+      const tasks = await (await storeFor(query.sourceId)).list()
       const summaries = tasks
         .filter((task) => matchesQuery(toSummary(query.sourceId, task), query, task.description))
         .map((task) => toSummary(query.sourceId, task))
         .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
       return pageOf(summaries, query)
     },
-    get: async (sourceId, id) => toTask(sourceId, findTask(await storeFor(sourceId).list(), id)),
-    update: (sourceId, id, patch) =>
-      storeFor(sourceId).write((tasks) => {
+    get: async (sourceId, id) =>
+      toTask(sourceId, findTask(await (await storeFor(sourceId)).list(), id)),
+    update: async (sourceId, id, patch) =>
+      (await storeFor(sourceId)).write((tasks) => {
         const save = applyPatch(findTask(tasks, id), patch, new Date().toISOString())
         return { save, result: toTask(sourceId, save) }
       }),
-    create: (input) =>
-      storeFor(input.sourceId).write((tasks) => {
+    create: async (input) =>
+      (await storeFor(input.sourceId)).write((tasks) => {
         const now = new Date().toISOString()
         const id = tasks.reduce((max, task) => Math.max(max, task.id), 0) + 1
         const blank: LocalTask = {
@@ -171,9 +178,9 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
         return { save, result: toTask(input.sourceId, save) }
       }),
     comments: async (sourceId, id) =>
-      findTask(await storeFor(sourceId).list(), id).comments.map(toComment),
-    addComment: (sourceId, id, bodyMarkdown) =>
-      storeFor(sourceId).write((tasks) => {
+      findTask(await (await storeFor(sourceId)).list(), id).comments.map(toComment),
+    addComment: async (sourceId, id, bodyMarkdown) =>
+      (await storeFor(sourceId)).write((tasks) => {
         const task = findTask(tasks, id)
         const now = new Date().toISOString()
         const comment = {
@@ -188,7 +195,7 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
         }
       }),
     fields: async (sourceId) => {
-      const tasks = await storeFor(sourceId).list()
+      const tasks = await (await storeFor(sourceId)).list()
       const people = new Set<string>([author()])
       const labels = new Set<string>()
       for (const task of tasks) {

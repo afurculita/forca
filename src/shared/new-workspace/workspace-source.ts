@@ -209,5 +209,6 @@ export function shouldPreserveWorkspaceSourceOnRepoChange(
     return false
   }
   const provider = getWorkspaceSourceProvider(item)
-  return provider === 'linear' || provider === 'jira'
+  // Forca fork: fleet tasks are not tied to one repo either.
+  return provider === 'linear' || provider === 'jira' || provider === 'fleet'
 }

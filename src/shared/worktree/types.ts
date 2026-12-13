@@ -22,7 +22,16 @@ export type WorkspaceAttachmentOrigin = {
 }
 
 export type WorkspaceAttachment = {
-  provider: 'github' | 'gitlab' | 'linear' | 'jira' | 'bitbucket' | 'azure-devops' | 'gitea'
+  // Forca fork: 'fleet' = Asana, Local and Custom trackers.
+  provider:
+    | 'github'
+    | 'gitlab'
+    | 'linear'
+    | 'jira'
+    | 'bitbucket'
+    | 'azure-devops'
+    | 'gitea'
+    | 'fleet'
   type: 'issue' | 'pr' | 'mr'
   number: number
   identifier?: string
@@ -38,13 +47,16 @@ export type WorkspaceAttachment = {
 }
 
 export type WorkspaceLinkedItem = {
-  provider: 'github' | 'gitlab' | 'linear' | 'jira'
+  // Forca fork: 'fleet' = Asana, Local and Custom trackers.
+  provider: 'github' | 'gitlab' | 'linear' | 'jira' | 'fleet'
   type: 'issue' | 'pr' | 'mr'
   number: number
   title: string
   url: string
   linearIdentifier?: string
   jiraIdentifier?: string
+  /** Forca fork: a fleet task's key, e.g. LOCAL-12. */
+  fleetKey?: string
   repoId?: string
 }
 

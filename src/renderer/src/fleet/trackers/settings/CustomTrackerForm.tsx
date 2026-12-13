@@ -54,9 +54,9 @@ export function CustomTrackerForm({
       })
     } catch (caught) {
       setError(errorText(caught))
-    } finally {
-      setBusy(false)
     }
+    // No finally: the React compiler cannot compile try/finally.
+    setBusy(false)
   }
 
   const label = 'text-xs font-medium text-muted-foreground'
