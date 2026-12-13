@@ -30,6 +30,9 @@
     "filePath": "src/renderer/src/fleet/chat-naming/ForcaChatNamingStyle.tsx"
   },
   {
+    "filePath": "src/renderer/src/fleet/chat-naming/RetitleWithAiMenuItem.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/pane-tab-kinds/pane-tab-kinds-hooks.ts"
   },
   {

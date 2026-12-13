@@ -249,7 +249,14 @@ export function ChatNamingSetting({
           onChange={() => void antigravityNaming.update(!antigravityEnabled)}
         />
       ) : null}
-      {enabled && !isRemoteHost ? <ForcaChatNamingStyle /> : null}
+      {/* Forca fork: picking a title style turns automatic naming on. */}
+      <ForcaChatNamingStyle
+        onPresetChosen={() => {
+          if (!enabled && autoName.setting.state === 'ready' && !followsThisComputer) {
+            void autoName.update(true)
+          }
+        }}
+      />
       {enabled || dirty ? (
         <SettingsGroupDisclosure forceOpen={dirty || isSaving}>
           <div className="space-y-3 pt-1 pb-2">
