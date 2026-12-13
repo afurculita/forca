@@ -31,7 +31,7 @@ const isPreset = (value: string): value is ChatTitlePreset =>
 
 /** Forca fork: title style presets and the later rename, with a choice per project. Desktop only. */
 export function ForcaChatNamingStyle(): React.JSX.Element | null {
-  const api = isWebClientLocation() ? undefined : window.api.fleet?.chatNaming
+  const api = isWebClientLocation() ? undefined : window.api?.fleet?.chatNaming
   const repos = useAppStore((s) => s.repos)
   return api ? <ChatNamingStyleSettings api={api} repos={repos} /> : null
 }
