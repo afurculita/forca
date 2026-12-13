@@ -58,6 +58,7 @@ import { NativeChatPullRequestChangeContext } from './tools/pull-requests/Native
 import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-transcript-tail-row'
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
+import { ChatTabChips } from '@/fleet/chat-rooms/ChatTabChips'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
 
@@ -395,6 +396,7 @@ export function NativeChatMessageList({
                     <NativeChatSwitchingAccountsLine agent={session.agent} />
                   ) : null}
                   <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
+                  {subagentId === null ? <ChatTabChips /> : null /* Forca fork: chat's tabs */}
                 </NativeChatBotFindUnfoldedContext>
               </NativeChatTranscriptColumn>
             </div>

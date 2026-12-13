@@ -337,6 +337,14 @@ and clicks inside a chat by a document listener, so the tab code itself has no h
 | `src/main/runtime/rpc/methods/browser/browser-tab-lifecycle-rpc-methods.ts` | `browser.tabCreate`'s handler ends with `.then((created) => noteFleetTabOwner(params, created))`, plus its import                                      | Chain the `.then` onto whatever call upstream's handler returns. It must see the parsed `params` and the `{ browserPageId }` result. |
 | `src/renderer/src/hooks/ipc-events/browser/browser-request-ipc-bridge.ts`   | `unsubs.push(registerFleetChatRoomOwners())` after `registerFleetAgentLinks()`, plus its import (the file's other rows are under Browser New Tab page) | Re-add the call once, anywhere in `registerBrowserRequestIpcBridge`.                                                                 |
 | `src/renderer/src/lib/agent-session/chat-deletion/orca-chat-delete.ts`      | `forgetFleetChatRoomOwner(target.sessionId)` just before `return true` once the delete succeeded, plus its import                                      | Re-add the call where upstream reports a deleted chat. The chat's tabs stay open and lose their owner.                               |
+| `src/renderer/src/components/native-chat/NativeChatMessageList.tsx`         | Step 2: `{subagentId === null ? <ChatTabChips /> : null}` right after `<NativeChatWaitingTranscriptItems … />`, plus its import                        | Re-add it as the transcript column's last child, after the waiting rows.                                                             |
+
+Step 2 adds the chip list at the end of a chat (`ChatTabChips.tsx`, `chat-chips-*.ts`). It calls upstream store
+actions as they are (`activateTab`, `moveUnifiedTabToGroup`, `dropUnifiedTab`, `createBrowserTab`, `openFile`,
+`openDiff`), `dispatchWorkspaceTabCommand` for the ×, and `sideGroupPlacement` for the pane beside the chat. If one is
+renamed, `pnpm tc:web` fails in `chat-chips-actions.ts`. `ChatTabChips` finds its chat's tab through
+`NativeChatViewTabContext`, or the `[data-terminal-tab-id]` pane around a chat drawn over a terminal. Its look
+(one line or full list) is kept in `forca.chatRooms.chipsStyle.v1`.
 
 Upstream markup we read but do not change: `data-structured-agent-session-overlay-tab-id` (a native chat's
 pane), `.native-chat-pane-shell` inside `[data-terminal-tab-id]` (a chat over a terminal pane), and
