@@ -4,6 +4,7 @@ import { RUNTIME_NAVIGATION_TARGETS } from '../../remote-runtime/session-graph/r
 import { BrowserPageCreationPlacement } from '../../browser/client-hosting/browser-client-host-placement'
 import { OptionalString } from '../rpc-param-primitives'
 import { BROWSER_TAB_SPLIT_DIRECTIONS } from '../../browser/workspaces/browser-tab-split-direction'
+import { fleetTabOwnerParamShape } from '../../fleet/chat-rooms/tab-owner-param-shape'
 
 export const BrowserTabCreateParams = lazyZodSchema(() =>
   z.object({
@@ -24,7 +25,9 @@ export const BrowserTabCreateParams = lazyZodSchema(() =>
     splitFromTabId: OptionalString,
     // Layout owner: the server tab the page joins, else the one a new tab follows. Older hosts drop both.
     browserTabId: OptionalString,
-    afterTabId: OptionalString
+    afterTabId: OptionalString,
+    // Forca fork: the chat that asked for the tab.
+    ...fleetTabOwnerParamShape()
   })
 )
 

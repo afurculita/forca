@@ -11,6 +11,10 @@ import {
   type FleetPrintedUrlEvent
 } from '../../shared/fleet/browser-agent-links'
 import { FORCA_BROWSER_PROFILE_CHANNELS } from '../../shared/fleet/browser-profiles'
+import {
+  FLEET_CHAT_ROOM_CHANNELS,
+  type FleetTabOwnerEvent
+} from '../../shared/fleet/chat-rooms/tab-owner-ids'
 
 const channels = FLEET_LINK_CHANNELS
 
@@ -25,6 +29,13 @@ export const fleetApi: FleetApi = {
         listener(event)
       ipcRenderer.on(FLEET_BROWSER_CHANNELS.printedUrl, handler)
       return () => ipcRenderer.removeListener(FLEET_BROWSER_CHANNELS.printedUrl, handler)
+    }
+  },
+  chatRooms: {
+    onTabOwner: (listener) => {
+      const handler = (_event: IpcRendererEvent, event: FleetTabOwnerEvent): void => listener(event)
+      ipcRenderer.on(FLEET_CHAT_ROOM_CHANNELS.tabOwner, handler)
+      return () => ipcRenderer.removeListener(FLEET_CHAT_ROOM_CHANNELS.tabOwner, handler)
     }
   },
   browserProfiles: {
