@@ -1,0 +1,315 @@
+# Plan: spaces, rooms, and the tabs a chat opens
+
+Status: approved 2026-12-13, nothing built yet.
+
+Decisions (user, 2026-12-13):
+
+- Go with the picks marked ★ in the mockups.
+- In a room, the chat always stays on the left. Everything else opens on the right, with an
+  easy way to switch.
+- The line between the chat and the right side can be dragged.
+- A space is one project (2026-12-13).
+- New chats start as Chat until rooms are built and checked (end of step 4). Then the default
+  becomes Room (2026-12-13).
+- When you leave a space, its rooms' tabs go to sleep after a while (2026-12-13). See
+  "Sleeping tabs" below.
+- Keep the name "Room", even though bot groups also have a room (2026-12-13). In code ours is
+  a chat room (`ChatRoom…`), so the two never mix.
+
+## Design
+
+The approved mockup is `fleet/plans/spaces-rooms-mockups/index.html`. Open it in a browser. Every
+box in it is clickable. When this text and the mockup disagree, the mockup wins on looks and this
+text wins on behaviour. It grew out of the tab study in
+`~/Developer/workspace/.work/design-consultation/20261210-orca-tabs/orca-tabs.html` ("Rooms with
+the tree, in Arc spaces").
+
+## Words
+
+- **Space**: one project shown alone in the sidebar, with its own colour, like a space in Arc.
+  A project's workspaces (worktrees) and their chats sit inside its space.
+- **Chat**: an agent chat run as today. The tabs it opens are listed as chips at the end of the
+  conversation.
+- **Room**: a chat that owns its tabs. The chat sits on the left, and its pages, terminals,
+  changes and files open on the right.
+- **Owner**: the chat a tab belongs to. Rooms and the chip list both need it.
+
+## What already exists (upstream Orca and the fork)
+
+- **Sidebar**: `components/sidebar/worktree-list/listing/WorktreeList.tsx` lists every project
+  (`rows/SectionHeader.tsx`) and its workspace cards (`workspace-card/surface/WorktreeCard.tsx`).
+  Chat rows come from `workspace-card/activity/useWorktreeAgentRows.ts`. Pinned workspaces come
+  from `WorktreeMeta.isPinned`.
+- **Colours**: a project already has one (`Repo.badgeColor` and `repoIcon`). A workspace has none.
+- **Tabs**: `src/shared/workspace-layout/tab-groups/tab-types.ts` defines tab kinds, tab groups and
+  the split tree. They are stored per workspace (`store/slices/tabs/tabs-slice-contract.ts`).
+  `setTabGroupSplitRatio` already resizes a split.
+- **Fork pane rules**: `src/renderer/src/fleet/pane-tab-kinds/` already limits a split pane to some
+  tab kinds and routes new tabs to the right pane. Rooms build on it.
+- **No owner link**: nothing records which chat opened a tab. The nearest thing is
+  `fleet/browser/new-tab/agent-links-store.ts`. It records which links agents opened in each
+  workspace, but not which chat opened them.
+- **Agent-opened pages**: `orca browser tab create` (`src/cli/browser/browser-tab.ts`) calls the
+  `browser.tabCreate` RPC. Native chats carry `ORCA_AGENT_SESSION_ID` in their environment. Chats
+  run in a terminal carry `ORCA_TAB_ID`. Either one can name the owner.
+- **New chat**: the `tab.newAgent` shortcut, `launchAgentInNewTabWithOutcome`, and the tab-bar
+  "+" menu.
+- **Composer bar**: `native-chat/composer/controls/NativeChatComposerActions.tsx`. The model
+  picker sits there.
+- **Transcript end**: `native-chat/NativeChatMessageList.tsx`. The chip list goes after the
+  live/waiting rows (around line 363–388).
+- **Onboarding**: the steps live in `components/onboarding/use-onboarding-flow-types.ts`.
+  `ONBOARDING_FLOW_VERSION` is 4, and `remapOpenOnboardingLastCompletedStep` maps saved progress
+  from older versions. `AgentSurfaceStep.tsx` is the card pattern to copy.
+- **Settings**: pages are registered in `components/settings/navigation/settings-navigation-*`.
+  Search entries live in each pane's `*-search.ts` file. There is no Workspaces page yet.
+- **Swipe**: a two-finger swipe already moves back and forward through workspace history
+  (`src/main/window/main-window/main-window-swipe-navigation.ts`, with wheel samples from
+  `src/preload/history-swipe/history-swipe-wheel.ts`).
+- **Shortcuts already taken**: `⌃1–9` picks a tab by number. `⌘1–9` picks a workspace by number.
+  `⌃Tab` goes to the last-used tab.
+- **The word "room" is taken**: it is already a tab kind for a bot group's shared chat
+  (`'room'` in `tab-types.ts`). In code, our room is a **chat room** (`ChatRoom…`), so the two
+  never mix.
+
+## Behaviour
+
+### 1. Owner link (the base for everything else)
+
+1. A tab opened **by an agent** belongs to that agent's chat.
+   - The CLI sends `ownerAgentSessionId` (from `ORCA_AGENT_SESSION_ID`) or `ownerTabId` (from
+     `ORCA_TAB_ID`) with `browser.tabCreate`.
+   - Terminals and files work the same way when an agent opens them.
+2. A tab **you open** belongs to a chat in these cases:
+   - You open it from inside the chat: a link, a tool row ("Edited tax.ts"), or a chip.
+   - You open it while that room is on screen.
+   - Anything else has no owner and behaves as today.
+3. The link is saved in a fork store, keyed by tab id. When a tab closes, the store keeps a
+   closed record: its kind, title, and URL or path. That record lets a closed tab open again from
+   its chip.
+4. When a chat is deleted, its links go too. The tabs stay open and lose their owner.
+
+### 2. Rooms
+
+1. **Layout.** A room shows two panes:
+   - **Left:** the chat, with a slim title bar: tree button, chat name, status dot. The left pane
+     has no tab strip, because the chat never changes there.
+   - **Right:** this chat's other tabs.
+   - Picking another chat in the sidebar swaps both sides together.
+2. **Right side, strip.** The strip shows only this room's tabs, with full names.
+   - A blue dot means the tab is still running, for example a test watcher.
+   - Hovering a tab shows its close button.
+   - "+" adds a page or a terminal to this room.
+   - When the tabs don't fit, the strip scrolls and keeps the current tab in view.
+3. **All-tabs view.** A grid button at the end of the strip shows the tab count.
+   - It opens a view over the right side: every tab as a small live card, grouped into Pages,
+     Terminals, Changes and Files, with a search box.
+   - **Esc** closes it.
+4. **Tree.** The same tabs, grouped, unfold under the chat's row in the sidebar.
+   - It is open by default.
+   - Three things open or close it: the tree button on the chat's title bar, the arrow on the
+     chat row, and a shortcut (see "Shortcuts").
+   - Clicking a tab in the tree or in the strip selects it in both places.
+5. **Divider.** You can drag the line between the two sides.
+   - The chat can take 25% to 70% of the width. The default is 38%.
+   - Double-click the line to reset it. With the line focused, ← and → move it 2% at a time.
+   - Each room saves its own width.
+   - Use `setTabGroupSplitRatio`; don't build a second splitter.
+6. **Next and previous.** In a room, `⌃Tab` and `⌃⇧Tab` step through the right side's tabs.
+   Outside rooms they do what they do today.
+7. **Leaving a room.** "Turn back into a chat" sits in the chat's ⋯ menu. The tabs stay open, and
+   the chips list them again.
+
+How to build it: use the real tab groups. Don't draw a separate view, because browser pages must
+keep their webviews.
+
+- The left group holds the chat. The right group is limited to non-chat tabs, through the
+  pane-tab-kinds routing.
+- The right group's strip shows only the tabs owned by the chat in view.
+- When you switch rooms, the right group switches its current tab to the one that room used last.
+
+### 3. Chats (not rooms): chips at the end
+
+1. A list at the end of the transcript shows every tab this chat opened. That includes tabs you
+   opened from it; those are marked "you".
+2. It is **one line** by default: "7 tabs · 4 open", then the first open chips, then "+N more".
+   Clicking the count shows all of them.
+3. Open tabs show as solid chips. Closed tabs show as dashed chips, and clicking one opens it
+   again. Clicking an open chip shows that tab beside the chat, and its × closes the tab.
+4. "Open as a room" moves every open tab into a room in one step.
+5. Settings can switch the list to "Full list".
+
+### 4. Starting a chat: Chat or Room
+
+1. **A switch in the prompt box**, next to the model picker: "Chat ▾" or "Room ▾".
+   - It starts on your default, which you set in Settings. The default is Chat until step 4 is
+     done and checked, then Room. People who picked a default themselves keep their pick.
+   - It can only be changed before the first message.
+   - Picking Room shows the room layout at once, with "Nothing open yet" on the right.
+2. **Offer it later.** A chat that reaches 3 open tabs shows one quiet line above the prompt:
+   "This chat opened 2 pages and a terminal. Keep them together in a room?"
+   - The choices are "Make it a room" and "Keep as chat".
+   - It asks once per chat. A setting turns it off.
+   - "Make it a room" shows "Moved 3 tabs into this room · Undo" in the chat.
+
+### 5. Spaces (sidebar)
+
+1. **One space at a time.** The sidebar shows one project's workspaces and chats. It has two
+   groups: Pinned (dev servers and long-lived agents) and Today (chats).
+2. **Colour.** Each space tints the top of the sidebar with its colour. The colour is the
+   project's `Repo.badgeColor`. Changing it in Settings or onboarding changes that badge too, so
+   there is one colour per project and not two.
+3. **Dock** at the bottom of the sidebar:
+   - It holds a square for each space you put in the dock, then the spaces with a running agent.
+     Those leave the dock when they go quiet.
+   - An orange number counts the chats waiting for you.
+   - "All" opens a grid of every space.
+   - Hovering a square shows a peek of that space's chats without switching.
+4. **Switching.** Three ways:
+   - Swipe with two fingers over the sidebar. Over the rest of the window, the swipe still goes
+     back and forward as today.
+   - Press `⌘1–⌘9`. In spaces mode these follow the dock order.
+   - Click a dock square.
+5. **Needs you.** Chats waiting for you in other spaces show in a small list under Favorites. It
+   is on by default and can be turned off.
+6. **Favorites.** The tiles at the top are the browser pins marked "everywhere" from the browser
+   plan (`fleet/plans/browser.md`). They are not a second list of pins.
+7. **Sleeping tabs.** When you leave a space, its rooms keep their tabs for 30 minutes. Then the
+   tabs go to sleep:
+   - A sleeping browser page drops its webview. It keeps its URL, title and scroll position, and
+     loads again when you open it.
+   - Terminals never stop. A sleeping terminal is only hidden.
+   - A tab with a blue "still running" dot, or a room whose agent is working or waiting for you,
+     does not sleep.
+   - Coming back shows the room at once. Pages load when you look at them.
+   - Settings: "Put tabs to sleep after leaving a space": 10 minutes, 30 minutes (default),
+     1 hour, Never. If upstream already has a tab-sleep feature, use it.
+8. **Finished chats.** A finished chat leaves Today after 1 day; this can be changed in Settings. Search
+   still finds it.
+9. **"All in one list"** keeps today's sidebar, unchanged.
+
+### 6. Onboarding
+
+- Add a new step, "Workspaces", after "Look", with two cards: "One at a time" (default) and "All
+  in one list". Each card has a moving preview.
+- When "One at a time" is picked, the step shows the projects as coloured chips. Clicking a chip
+  changes its colour.
+- The footer says the choice can be changed later in Settings.
+- Bump `ONBOARDING_FLOW_VERSION` to 5 and add a remap branch, so people partway through onboarding
+  land on the right step.
+- The step does not ask about rooms.
+
+### 7. Settings
+
+- A new **Workspaces** page:
+  - Sidebar style, as two small cards.
+  - The space list: colour, drag order, shortcut, and "In dock".
+  - "Swipe over the sidebar" and "⌘1–⌘9", each with an on/off switch.
+  - "More options" holds Needs you, when finished chats leave Today, when tabs go to sleep,
+    and Favorites (shared, or one set per space).
+- A **Chats & rooms** group, added to the existing Chat settings page (no new page):
+  - "New chats start as": Chat or Room.
+  - "Show the tab tree when a room opens".
+  - "List the chat's tabs at the end": One line or Full list.
+  - "Offer to turn a busy chat into a room".
+- Every row has a search entry.
+
+## Shortcuts
+
+Each one must be checked against `src/shared/keybindings/definitions-core-1..4.ts` before use.
+
+| Action                        | Key                          | Note                                                          |
+| ----------------------------- | ---------------------------- | ------------------------------------------------------------- |
+| Next / previous space         | swipe on sidebar             | new; the rest of the window keeps back/fwd                    |
+| Space by number               | `⌘1–⌘9`                      | existing `workspace.selectByIndex`, dock order in spaces mode |
+| Next / previous tab in a room | `⌃Tab` / `⌃⇧Tab`             | existing keys, kept inside the room                           |
+| All-tabs view                 | free key, first choice `⌥⌘A` | new                                                           |
+| Open or close the room's tree | free key, first choice `⌥⌘T` | new                                                           |
+| New room                      | `⇧` + the new-chat key       | new                                                           |
+
+The mockup uses these keys too.
+
+## How this fits the fork rules
+
+- **Plugin first.** A plugin can't do this. Plugins can't add to the left sidebar (`sidebarCards`
+  is not live), can't add tab kinds, can't draw inside the chat, and can't see the swipe. Only the
+  settings rows could be a plugin, and splitting them out would cost more than it saves.
+- **New code** goes in `src/renderer/src/fleet/spaces/`, `src/renderer/src/fleet/chat-rooms/`
+  (owner store, room layout, tray, nudge) and `src/main/fleet/chat-rooms/` (owner ids on the RPC).
+- **Storage** is fork stores in localStorage, as the browser profiles do
+  (`fleet/browser/profiles/profile-store.ts`).
+- **Text**: every new string goes through `t()`. Whole new UI files go in
+  `config/localization-coverage-allowlist.json` only when they can't.
+
+Upstream seams, each about one line, all listed in `fleet/SEAMS.md` in the same commit:
+
+- `src/cli/browser/browser-tab.ts` and `browser-tab-create-request.ts`: send the owner ids.
+- `hooks/ipc-events/browser/browser-request-ipc-bridge.ts`: record the owner when the tab is made.
+- `tabs-create-actions.ts`, beside the pane-tab-kinds hook: record the owner for tabs opened from
+  a chat or in a room, and route them to the room's right side.
+- `TabGroupPanel.tsx` or `WindowedTabStrip.tsx`: filter the right group's strip to the room's
+  tabs, and hide the left strip in a room.
+- `NativeChatMessageList.tsx`: one slot after the waiting rows, for the chip list and the
+  "Moved 3 tabs" line.
+- `NativeChatComposerActions.tsx`: one item for the Chat or Room switch. One slot above the
+  composer for the offer.
+- `WorktreeList.tsx`: in spaces mode, render our `SpaceSidebar` in place of the long list.
+- `workspace-card/activity/` chat row: the tree arrow and the tree rows under a room's row.
+- `history-swipe-wheel.ts` and `main-window-swipe-navigation.ts`: mark samples taken over the
+  sidebar and send them to the space switcher.
+- `definitions-core-*.ts`: the new shortcuts. In spaces mode, `workspace.selectByIndex` follows
+  the dock order.
+- `use-onboarding-flow-types.ts`, `OnboardingFlow.tsx`, `onboarding-flow-state.ts` and
+  `onboarding-defaults.ts`: the new step, the version bump and the remap.
+- `settings-navigation-*-sections.ts` and the Chat settings renderer: the new page and group.
+
+## Build order (each step works on its own)
+
+Each step ends with unit tests, an e2e check where the repo has a pattern for it, and a
+screenshot check in the running app.
+
+1. **Owner link.** The fork store, owner ids on `browser.tabCreate`, and owners for tabs opened
+   from a chat.
+   - Proof: an agent runs `orca browser tab create`, and the tab's owner is that chat. Close the
+     tab and the closed record is still there.
+2. **Chips at the end of a chat.** One line and full list, reopening a closed tab, and the side
+   pane.
+   - Proof: an agent opens a page and a terminal. Both chips show. Close one, click its chip, and
+     it opens again.
+3. **Rooms.** The two-pane layout on real tab groups, the right strip filtered to the room, the
+   all-tabs view, the tree under the chat row, the divider with its per-room width, and `⌃Tab`
+   kept inside the room.
+   - Start with a 1-hour spike: switch between two rooms and check that browser webviews survive
+     without reloading. If they reload, stop and report before going on.
+   - Proof: two rooms in one workspace. Switching between them swaps both sides, and each keeps
+     its own tabs and width.
+4. **Starting a chat.** The Chat or Room switch in the prompt box, the default setting, the offer
+   at 3 tabs, "Open as a room", and "Turn back into a chat". When this step is checked, change the
+   default for new chats to Room.
+5. **Spaces sidebar.** One space at a time, colours from `Repo.badgeColor`, the dock with live
+   spaces and badges, peek, `⌘1–⌘9` in dock order, Needs you, finished chats, and sleeping tabs. Then the swipe over the
+   sidebar, done last because it touches main and preload.
+   - Proof: swiping over the sidebar changes the space. Swiping over a page still goes back.
+     With the sleep time set to 1 minute, a room's page in a space you left drops its webview,
+     and a running terminal keeps running.
+6. **Settings and onboarding.** The Workspaces page, the Chats & rooms group, search entries, and
+   the onboarding step with the version 5 remap.
+   - Proof: a saved onboarding at version 4, step 2 resumes on the right step.
+
+Steps 1–4 can ship before spaces. Step 5 doesn't need rooms.
+
+## Risks
+
+- **Webviews when switching rooms.** If the right group must swap many browser tabs, pages may
+  reload or flash. The step 3 spike checks this first.
+- **One swipe, two meanings.** Over the sidebar it switches spaces; elsewhere it goes back and
+  forward. If that confuses people in use, turn the sidebar swipe off by default. `⌘1–9` and the
+  dock still work.
+- **Many spaces.** Someone with 20+ projects gets a long dock. The dock shows only spaces you put
+  there, plus the live ones; "All" covers the rest.
+- **Upstream churn.** The tab strip and sidebar change often upstream. Keep every seam to a single
+  call into fork code.
+
+## Open questions
+
+None. All four were answered on 2026-12-13 (see Decisions).
