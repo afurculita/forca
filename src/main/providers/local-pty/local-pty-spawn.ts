@@ -155,7 +155,9 @@ export async function spawnLocalPty(
         onBeforeFallbackSpawn: fallbackHistory
           ? (env, fallbackShell) => updateHistoryEnvForFallback(env, fallbackShell, fallbackHistory)
           : undefined,
-        windowsFallbackAttempts: plan.windowsFallbackAttempts
+        windowsFallbackAttempts: plan.windowsFallbackAttempts,
+        // Forca fork: only agent terminals are sandboxed (fleet/plans/agent-rules-sandbox.md).
+        launchAgent: args.launchAgent
       })
       const spawnResult = pendingSpawn instanceof Promise ? await pendingSpawn : pendingSpawn
       try {

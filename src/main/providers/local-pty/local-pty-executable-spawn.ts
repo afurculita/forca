@@ -122,6 +122,8 @@ export type ShellSpawnParams = {
   onBeforeFallbackSpawn?: (env: Record<string, string>, fallbackShell: string) => void
   /** Ordered Windows fallbacks; the first entry must match the primary shell/argv. */
   windowsFallbackAttempts?: WindowsShellSpawnAttempt[]
+  /** Forca fork: the agent this terminal starts, if any; only those are sandboxed. */
+  launchAgent?: string
 }
 
 export type ShellSpawnResult = {
