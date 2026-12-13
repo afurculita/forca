@@ -541,6 +541,19 @@ import {
   TerminalArtifactFileChunk,
   TerminalArtifactFileWrite
 } from './filesystem/files-terminal-artifact-params'
+import {
+  FleetTrackerAdapterParams,
+  FleetTrackerAddCommentParams,
+  FleetTrackerAsanaConnectParams,
+  FleetTrackerCreateParams,
+  FleetTrackerCustomConfigParams,
+  FleetTrackerLocalStoreParams,
+  FleetTrackerRemoveCustomParams,
+  FleetTrackerSearchParams,
+  FleetTrackerSourceParams,
+  FleetTrackerTaskRefParams,
+  FleetTrackerUpdateParams
+} from './fleet/fleet-trackers-params'
 import { BindableAccounts, ValidateAccountBinding } from './github/github-account-binding-params'
 import { UploadGitHubAttachment } from './github/github-attachment-params'
 import { CreateIssue, Issue, IssueComment, UpdateIssue } from './github/github-issue-params'
@@ -1919,6 +1932,21 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.writeBase64Chunk': FileWriteBase64Chunk,
   'files.writeIfUnchanged': FileWriteIfUnchanged,
   'files.writeTerminalArtifact': TerminalArtifactFileWrite,
+  'fleetTrackers.addComment': FleetTrackerAddCommentParams,
+  'fleetTrackers.asanaConnect': FleetTrackerAsanaConnectParams,
+  'fleetTrackers.asanaDisconnect': null,
+  'fleetTrackers.comments': FleetTrackerTaskRefParams,
+  'fleetTrackers.config': null,
+  'fleetTrackers.create': FleetTrackerCreateParams,
+  'fleetTrackers.fields': FleetTrackerSourceParams,
+  'fleetTrackers.get': FleetTrackerTaskRefParams,
+  'fleetTrackers.removeCustom': FleetTrackerRemoveCustomParams,
+  'fleetTrackers.saveCustom': FleetTrackerCustomConfigParams,
+  'fleetTrackers.search': FleetTrackerSearchParams,
+  'fleetTrackers.setLocalStore': FleetTrackerLocalStoreParams,
+  'fleetTrackers.sources': FleetTrackerAdapterParams,
+  'fleetTrackers.status': null,
+  'fleetTrackers.update': FleetTrackerUpdateParams,
   'folderWorkspace.create': FolderWorkspaceCreate,
   'folderWorkspace.delete': FolderWorkspaceDelete,
   'folderWorkspace.getPathStatus': FolderWorkspacePathStatus,
