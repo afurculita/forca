@@ -39,6 +39,8 @@ export const CLI_COMMAND_NAMES = [
   'file',
   'fill',
   'find',
+  // Forca fork: `orca fleet-tasks`.
+  'fleet-tasks',
   'focus',
   'forward',
   'full-screenshot',

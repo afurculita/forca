@@ -94,6 +94,12 @@ export const ROOT_HELP_GROUP_ROWS: LabeledRow[] = [
   { label: 'terminal focus', section: 'Terminals', order: 1, summary: 'Alias for terminal switch' },
   { label: 'linear', section: 'Linear', summary: 'Read and write Linear issues for agents' },
   { label: 'jira', section: 'Jira', summary: 'Read and write Jira issues for agents' },
+  // Forca fork: Asana, Local and Custom trackers.
+  {
+    label: 'fleet-tasks',
+    section: 'Fleet tasks',
+    summary: 'Read and write Asana, Local and Custom tasks for agents'
+  },
   {
     label: 'browser',
     section: 'Browser Automation',

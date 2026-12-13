@@ -1,0 +1,220 @@
+// Forca fork: handlers for `orca fleet-tasks ...`, calling the `fleetTrackers.*` runtime methods.
+import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
+import {
+  getOptionalPositiveIntegerFlag,
+  getOptionalStringFlag,
+  getOptionalStringFlagAllowingEmpty,
+  getRequiredStringFlag
+} from '../arguments/flags'
+import { readCommandBody } from '../arguments/command-body-input'
+import { printResult } from '../output/command-result-output'
+import { RuntimeClientError } from '../runtime/connection/types'
+import {
+  isTrackerAdapterId,
+  type FleetTask,
+  type FleetTaskRef,
+  type TaskComment,
+  type TaskPage,
+  type TaskPatch,
+  type TrackerAdapterId,
+  type TrackerFields,
+  type TrackerSource,
+  type TrackerStatus
+} from '../../shared/fleet/trackers/tracker-types'
+import { refFromFleetTaskUri } from '../../shared/fleet/trackers/fleet-task-status-match'
+import {
+  formatFleetComments,
+  formatFleetSources,
+  formatFleetTask,
+  formatFleetTaskPage,
+  formatFleetTrackers
+} from './fleet-tasks-format'
+
+function trackerFlag(context: HandlerContext): TrackerAdapterId {
+  const value = getRequiredStringFlag(context.flags, 'tracker').trim()
+  if (!isTrackerAdapterId(value)) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      '--tracker must be asana, local or custom:<id>. See `orca fleet-tasks trackers`.'
+    )
+  }
+  return value
+}
+
+function taskRef(context: HandlerContext): FleetTaskRef {
+  const ref = refFromFleetTaskUri(getRequiredStringFlag(context.flags, 'task').trim())
+  if (!ref) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      '<task> must be a forca-task:/// link, as printed by `orca fleet-tasks list`.'
+    )
+  }
+  return ref
+}
+
+async function readBody(context: HandlerContext, required: boolean): Promise<string | undefined> {
+  const body = await readCommandBody(context.flags, context.cwd, {
+    required,
+    maximumCharacters: 100_000,
+    tooLargeCode: 'fleet_task_body_too_large',
+    label: 'Task body'
+  })
+  if (required && !body?.trim()) {
+    throw new RuntimeClientError('invalid_argument', 'The body cannot be blank.')
+  }
+  return body
+}
+
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+const isNone = (value: string) => same(value, 'none') || !value.trim()
+
+/** Turns names into the tracker's ids; fields are loaded only when a flag needs them. */
+async function patchFromFlags(
+  context: HandlerContext,
+  adapter: TrackerAdapterId,
+  sourceId: string
+): Promise<TaskPatch> {
+  const flag = (name: string) => getOptionalStringFlagAllowingEmpty(context.flags, name)
+  const patch: TaskPatch = {}
+  const title = getOptionalStringFlag(context.flags, 'title')
+  if (title !== undefined) {
+    patch.title = title
+  }
+  const body = await readBody(context, false)
+  if (body !== undefined) {
+    patch.descriptionMarkdown = body
+  }
+  const status = flag('status')
+  const assignee = flag('assignee')
+  const priority = flag('priority')
+  let fields: TrackerFields | null = null
+  if (status !== undefined || assignee !== undefined || priority !== undefined) {
+    const response = await context.client.call<TrackerFields>('fleetTrackers.fields', {
+      adapter,
+      sourceId
+    })
+    fields = response.result
+  }
+  if (status !== undefined && fields) {
+    const match = fields.statuses.find((s) => s.id === status || same(s.label, status))
+    if (!match) {
+      const names = fields.statuses.map((s) => s.label).join(', ')
+      throw new RuntimeClientError('invalid_argument', `Unknown status "${status}". Use: ${names}.`)
+    }
+    patch.statusId = match.id
+  }
+  if (assignee !== undefined && fields) {
+    const match = fields.people.find((p) => p.id === assignee || same(p.name, assignee))
+    if (isNone(assignee)) {
+      patch.assigneeId = null
+    } else if (match) {
+      patch.assigneeId = match.id
+    } else if (adapter === 'local') {
+      // Local tasks take any name as the assignee.
+      patch.assigneeId = assignee.trim()
+    } else {
+      throw new RuntimeClientError('invalid_argument', `Nobody named "${assignee}" was found.`)
+    }
+  }
+  if (priority !== undefined && fields) {
+    const match = fields.priorities.find((p) => same(p, priority))
+    if (isNone(priority)) {
+      patch.priority = null
+    } else if (match) {
+      patch.priority = match
+    } else {
+      const names = fields.priorities.join(', ') || 'none (this tracker has no priority)'
+      throw new RuntimeClientError('invalid_argument', `Unknown priority. Use: ${names}.`)
+    }
+  }
+  const due = flag('due')
+  if (due !== undefined) {
+    if (!isNone(due) && !/^\d{4}-\d{2}-\d{2}$/.test(due.trim())) {
+      throw new RuntimeClientError('invalid_argument', '--due must be YYYY-MM-DD or none.')
+    }
+    patch.due = isNone(due) ? null : due.trim()
+  }
+  const labels = flag('labels')
+  if (labels !== undefined) {
+    patch.labels = labels
+      .split(',')
+      .map((label) => label.trim())
+      .filter(Boolean)
+  }
+  return patch
+}
+
+export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
+  'fleet-tasks trackers': async (context) => {
+    const response = await context.client.call<TrackerStatus[]>('fleetTrackers.status')
+    printResult(response, context.json, formatFleetTrackers)
+  },
+  'fleet-tasks sources': async (context) => {
+    const response = await context.client.call<TrackerSource[]>('fleetTrackers.sources', {
+      adapter: trackerFlag(context)
+    })
+    printResult(response, context.json, formatFleetSources)
+  },
+  'fleet-tasks list': async (context) => {
+    const text = getOptionalStringFlag(context.flags, 'text')?.trim()
+    const response = await context.client.call<TaskPage>('fleetTrackers.search', {
+      adapter: trackerFlag(context),
+      query: {
+        sourceId: getRequiredStringFlag(context.flags, 'source'),
+        ...(text ? { text } : {}),
+        ...(context.flags.has('all') ? {} : { categories: ['todo', 'doing'] }),
+        limit: getOptionalPositiveIntegerFlag(context.flags, 'limit') ?? 50
+      }
+    })
+    printResult(response, context.json, formatFleetTaskPage)
+  },
+  'fleet-tasks show': async (context) => {
+    const response = await context.client.call<FleetTask>('fleetTrackers.get', {
+      ref: taskRef(context)
+    })
+    printResult(response, context.json, formatFleetTask)
+  },
+  'fleet-tasks create': async (context) => {
+    const adapter = trackerFlag(context)
+    const sourceId = getRequiredStringFlag(context.flags, 'source')
+    const title = getRequiredStringFlag(context.flags, 'title')
+    const patch = await patchFromFlags(context, adapter, sourceId)
+    const response = await context.client.call<FleetTask>('fleetTrackers.create', {
+      adapter,
+      task: { ...patch, sourceId, title }
+    })
+    printResult(response, context.json, formatFleetTask)
+  },
+  'fleet-tasks update': async (context) => {
+    const ref = taskRef(context)
+    const patch = await patchFromFlags(context, ref.adapter, ref.sourceId)
+    if (!Object.keys(patch).length) {
+      throw new RuntimeClientError('invalid_argument', 'Nothing to change. Pass at least one flag.')
+    }
+    const response = await context.client.call<FleetTask>('fleetTrackers.update', { ref, patch })
+    printResult(response, context.json, formatFleetTask)
+  },
+  'fleet-tasks comment list': async (context) => {
+    const response = await context.client.call<TaskComment[]>('fleetTrackers.comments', {
+      ref: taskRef(context)
+    })
+    printResult(response, context.json, formatFleetComments)
+  },
+  'fleet-tasks comment add': async (context) => {
+    const ref = taskRef(context)
+    const bodyMarkdown = await readBody(context, true)
+    const response = await context.client.call<TaskComment>('fleetTrackers.addComment', {
+      ref,
+      bodyMarkdown
+    })
+    printResult(response, context.json, (comment) => `Added comment ${comment.id}`)
+  },
+  'fleet-tasks summarize': async (context) => {
+    const response = await context.client.call<{ summary: string; agentLabel?: string }>(
+      'fleetTrackers.summarize',
+      { ref: taskRef(context) },
+      { timeoutMs: 120_000 }
+    )
+    printResult(response, context.json, (result) => result.summary)
+  }
+}

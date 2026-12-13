@@ -15,6 +15,7 @@ import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 import { FleetTaskComments } from './FleetTaskComments'
 import { FleetTaskFieldsRow } from './FleetTaskFieldsRow'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
+import { FleetTaskSummaryButton, useFleetTaskSummary } from './FleetTaskSummary'
 
 export function FleetTaskDetail({
   client,
@@ -39,6 +40,7 @@ export function FleetTaskDetail({
   const fields = useFleetTaskFields(client, taskRef.adapter, taskRef.sourceId, capabilities)
   const can = (capability: TrackerCapability) => capabilities.includes(capability)
   const editable = can('update')
+  const summary = useFleetTaskSummary(client, task)
 
   useEffect(() => {
     let live = true
@@ -105,6 +107,11 @@ export function FleetTaskDetail({
             Open
           </Button>
         ) : null}
+        <FleetTaskSummaryButton
+          task={task}
+          busy={summary.busy}
+          onClick={() => void summary.run()}
+        />
         <Button size="sm" disabled={!task} onClick={() => task && onStart(task)}>
           <Play />
           Start workspace
@@ -162,6 +169,8 @@ export function FleetTaskDetail({
             busy={busy}
             onSave={(patch) => void save(patch)}
           />
+
+          {summary.panel}
 
           {editingBody !== null ? (
             <div className="space-y-2">

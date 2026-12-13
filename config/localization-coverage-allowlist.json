@@ -1,5 +1,11 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskSummary.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/cmd-j/fleet-cmdj-task-search.ts"
+  },
+  {
     "filePath": "src/renderer/src/fleet/pane-tab-kinds/PaneKeepKindMenuItem.tsx"
   },
   {

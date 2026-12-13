@@ -103,6 +103,14 @@ a save, so run it after a sync.
 | `src/renderer/src/hooks/composer-state/derived-model.ts`                                                 | `'fleet'` in `linkedWorkItemProvider`                                                                                            |
 | `src/renderer/src/store/slices/ui/ui-slice-contract-core.ts`                                             | `'fleet'` in the composer draft provider union                                                                                   |
 | `src/renderer/src/components/sidebar/workspace-board/projection/use-workspace-board-task-status-sync.ts` | `syncFleetTasksForBoardMove(…)` right after `if (!request) return`, so a board move also moves linked fleet tasks                |
+| `src/renderer/src/components/cmd-j/task-search-results.ts`                                               | `FleetCmdJTask` in `CmdJTask`; `makeCmdJTaskSearchResult` returns `fleetCmdJTaskSearchResult(…)` first for fleet                 |
+| `src/renderer/src/components/cmd-j/task-search-requests.ts`                                              | `requests.push(...fleetCmdJTaskSearchRequests(…))` ends the per-host loop; the file is at its 300-line limit                     |
+| `src/renderer/src/components/cmd-j/task-search-activation.ts`                                            | `openCmdJTask` calls `openFleetCmdJTask(…)` and returns first for a fleet task                                                   |
+| `src/renderer/src/components/worktree-jump/tasks/worktree-jump-palette-task-row.tsx`                     | `cmdJTaskProviderLabel(result.task)` in place of `result.task.provider`                                                          |
+| `src/cli/specs/index.ts`                                                                                 | `...FLEET_TASKS_COMMAND_SPECS` after Linear's                                                                                    |
+| `src/cli/dispatch/handler-group-manifest.ts`                                                             | `FLEET_TASKS_HANDLER_GROUP` after Linear's                                                                                       |
+| `src/cli/discovery/root-help-text-primary.ts`                                                            | a "Fleet tasks:" section after Jira's                                                                                            |
+| `src/main/startup/cli-launch/cli-command-names.ts`                                                       | `'fleet-tasks'` after `'find'`                                                                                                   |
 
 ## Split panes that take only some tab kinds
 

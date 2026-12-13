@@ -26,6 +26,8 @@ export const ROOT_HELP_SECTIONS = [
   'Computer Use',
   'Linear',
   'Jira',
+  // Forca fork: Asana, Local and Custom trackers.
+  'Fleet tasks',
   'Mobile Emulator (iOS Simulator / Android)',
   'Browser Automation'
 ] as const
