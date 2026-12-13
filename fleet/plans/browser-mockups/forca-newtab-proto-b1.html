@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Forca New Tab - prototype b1</title>
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-family:var(--font-sans,system-ui,sans-serif);font-size:12px;color:var(--muted-foreground,#777)}
+.ctl button{font:inherit;color:inherit;background:none;border:1px solid var(--border,#8886);border-radius:999px;padding:4px 10px;cursor:pointer;opacity:.75}
+.ctl button[aria-pressed=true]{opacity:1;border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;font-weight:600}
+.ctl button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.note{font-family:var(--font-sans,system-ui,sans-serif);font-size:12.5px;color:var(--muted-foreground,#777);margin:10px 0 0;line-height:1.5}
+
+.fx{--bg:#0a0a0a;--fg:#f0f0f0;--mut:#acacac;--dim:#8f8f8f;--line:rgb(255 255 255/.1);--muted:#262626;--hov:#333;--pop:#171717;--ring:#9a9a9a;--ok:#4ade80;--bad:#f87171;
+  font-family:var(--font-sans,system-ui,sans-serif);font-size:13px;line-height:1.4;color:var(--fg);background:var(--bg);
+  border-radius:var(--radius,10px);border:1px solid #262626;padding:16px;position:relative}
+.fx *{box-sizing:border-box}
+:where(.fx) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+.fx button:disabled{opacity:.35;cursor:default}
+.fx :focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.fx .mono{font-family:var(--font-mono,ui-monospace,Menlo,monospace);font-size:.95em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ic{flex:none;display:block}
+.pane{container-type:inline-size;margin:0 auto 0 0;transition:max-width .2s}
+.pane.narrow{max-width:400px;border-right:1px dashed #333;padding-right:12px}
+
+/* address bar */
+.bar{display:flex;align-items:center;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.ib{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--mut);flex:none}
+.ib:hover:not(:disabled){background:#ffffff1a;color:var(--fg)}
+.ib.sm{width:22px;height:22px}
+.url{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#1a1a1a;border:1px solid var(--line);border-radius:9px;padding:3px 10px 3px 4px}
+.url:focus-within{border-color:#5a5a5a}
+.url input{flex:1;min-width:0;background:none;border:0;color:var(--fg);font:inherit;padding:4px 0;outline:none}
+.url input::placeholder{color:var(--dim)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 3px;border-radius:999px;font-size:12px;border:1px solid transparent;max-width:150px}
+.chip:hover,.chip[aria-expanded=true]{background:#ffffff14;border-color:var(--line)}
+.chip .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-size:10.5px;line-height:1;flex:none;vertical-align:-4px}
+.dot.s{width:15px;height:15px;font-size:9px;vertical-align:-3px}
+
+/* page */
+.page{max-width:680px;margin:0 auto;padding:10px 0 8px;display:flex;flex-direction:column;gap:26px}
+.tbtn{font-size:12px;color:var(--mut);padding:4px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tbtn:hover{color:var(--fg);background:#ffffff14}
+.sec{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lbl{display:flex;align-items:center;gap:6px;min-width:0;margin:0;padding:0 8px;font-size:11px;font-weight:400;color:var(--mut)}
+.lbl .l1{font-weight:600;letter-spacing:.05em;text-transform:uppercase;flex:none}
+.lbl .l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbl .lg{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--dim);flex:none}
+.sub{display:flex;align-items:center;gap:6px;padding:8px 12px 2px;font-size:11.5px;color:var(--dim)}
+.hint{margin:0;padding:6px 12px;font-size:12.5px;color:var(--mut)}
+
+.row{display:flex;align-items:center;border-radius:12px;min-width:0}
+.row:hover,.row:focus-within{background:var(--hov)}
+.rmain{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:9px 12px;text-align:left;border-radius:12px}
+.ibox{width:36px;height:36px;border-radius:8px;background:var(--muted);display:grid;place-items:center;flex:none;color:var(--mut)}
+.row:hover .ibox,.row:focus-within .ibox{background:var(--bg)}
+.rt{min-width:0;flex:1}
+.t1,.t2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t1{font-size:14px}.t2{font-size:12px;color:var(--mut)}
+.live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:middle}
+.bad{color:var(--bad)}
+.racts{display:flex;align-items:center;gap:2px;padding-right:8px;opacity:0}
+.row:hover .racts,.row:focus-within .racts{opacity:1}
+@media (hover:none){.racts,.pmore,.tacts{opacity:1!important}}
+.state{height:20px;padding:0 8px;margin-right:12px;border-radius:999px;border:1px solid #16a34a80;color:var(--ok);font-size:11px;font-weight:500;display:inline-flex;align-items:center;flex:none}
+.go{display:inline-flex;align-items:center;gap:2px;color:var(--dim);font-size:12px;padding-right:10px;flex:none;pointer-events:none}
+.more{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:4px 8px;border-radius:6px;font-size:12px;color:var(--mut)}
+.more:hover{color:var(--fg)}
+.more[aria-expanded=true] .ic{transform:rotate(90deg)}
+
+.fav{position:relative;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;flex:none}
+.fav.big{width:32px;height:32px;border-radius:8px;font-size:15px}
+.gb{position:absolute;right:-5px;bottom:-5px;width:13px;height:13px;border-radius:50%;background:var(--bg);color:var(--fg);display:grid;place-items:center}
+
+/* pinned: compact shortcuts, so they do not look like the Suggested tiles */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
+.pin{position:relative;min-width:0;border-radius:10px}
+.pin:hover,.pin:focus-within{background:var(--hov)}
+.pmain{width:100%;display:flex;align-items:center;gap:10px;padding:8px 32px 8px 10px;border-radius:10px;text-align:left;min-width:0}
+.pmain .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmore{position:absolute;right:5px;top:50%;transform:translateY(-50%);opacity:0}
+.pin:hover .pmore,.pin:focus-within .pmore,.pmore[aria-expanded=true]{opacity:1}
+.pin.add .pmain{color:var(--mut);outline:1px dashed #ffffff2e;outline-offset:-1px}
+.pin.add .fav{background:none;color:var(--mut)}
+.form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:#111}
+.form input[type=text]{flex:1 1 130px;min-width:0;background:#1a1a1a;border:1px solid var(--line);color:var(--fg);border-radius:7px;padding:6px 9px;font:inherit}
+.form label{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:12px}
+.fx input[type=checkbox]{accent-color:#e5e5e5;margin:0}
+.btn{background:#e5e5e5!important;color:#171717!important;border-radius:7px;padding:6px 12px!important;font-size:12px;font-weight:500}
+.btn.ghost{background:none!important;color:var(--mut)!important;border:1px solid var(--line)!important}
+.plinks{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px 6px 0;font-size:12px;color:var(--mut)}
+.plinks .repo{display:inline-flex;align-items:center;gap:6px;color:var(--dim);margin:0 6px 0 4px}
+.tl{padding:3px 7px;border-radius:6px;color:var(--mut)}
+.tl:hover{color:var(--fg);background:#ffffff14}
+
+.closed{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 0;font-size:12px;color:var(--mut)}
+.closed .cl{display:inline-flex;align-items:center;gap:6px;color:var(--dim);margin-right:2px}
+.cc{display:inline-flex;align-items:center;gap:6px;max-width:210px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;color:var(--mut)}
+.cc:hover{color:var(--fg);background:#ffffff14}
+.cc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc i{font-style:normal;color:var(--dim);flex:none}
+kbd{font:inherit;font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{position:relative;min-width:0}
+.tmain{width:100%;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;border-radius:16px;padding:0 8px!important}
+.tmain:hover,.tile:focus-within .tmain{background:var(--hov)}
+.tn{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tacts{position:absolute;top:6px;right:6px;display:flex;gap:4px;opacity:0}
+.tile:hover .tacts,.tile:focus-within .tacts{opacity:1}
+.tb{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)!important;background:var(--pop)!important;color:var(--mut)!important;display:grid;place-items:center}
+.tb:hover{color:var(--fg)!important}
+
+.hero{text-align:center;padding:18px 16px 8px}
+.hero .h1{margin:0 0 6px;font-size:16px;font-weight:600}
+.hero .h2{margin:0 auto;max-width:400px;color:var(--mut);line-height:1.55}
+
+/* popups */
+.pop{position:absolute;display:none;z-index:20;min-width:250px;max-width:300px;background:var(--pop);border:1px solid #ffffff1f;border-radius:10px;padding:5px;box-shadow:0 12px 32px #000b}
+.pop.on{display:block}
+.mi{display:flex;width:100%;align-items:center;gap:8px;padding:6px 8px!important;border-radius:6px;text-align:left}
+.mi:hover,.mi:focus-visible{background:var(--hov)}
+.mi .k{margin-left:auto;color:var(--mut);font-size:12px;display:inline-flex;align-items:center;gap:5px}
+.mi .ck{width:14px;flex:none;display:grid;place-items:center}
+.mi.danger{color:var(--bad)}
+.sep{height:1px;background:var(--line);margin:4px 2px}
+.mh{font-size:11px;color:var(--mut);padding:6px 8px 4px}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 6px 8px}
+.cr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 8px;min-height:30px}
+.cr label{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.cr.in{padding-left:30px;color:var(--mut)}
+.cr small{color:var(--dim);font-size:11px}
+.mv{display:flex;gap:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{padding:3px 10px;font-size:12px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:#e5e5e5;color:#171717}
+.pn{margin:4px 8px 6px;font-size:11.5px;color:var(--dim)}
+.toastwrap{position:sticky;bottom:12px;height:0;display:flex;justify-content:center;align-items:flex-end;z-index:30;pointer-events:none}
+.toast{display:none;pointer-events:auto;align-items:center;gap:12px;background:#1f1f1f;border:1px solid #ffffff26;border-radius:9px;padding:8px 8px 8px 12px;font-size:12.5px;box-shadow:0 8px 24px #000a;max-width:92%}
+.toast.on{display:flex}
+
+@container (max-width:470px){
+  .sgrid{grid-template-columns:repeat(2,1fr)}
+  .chip{padding-right:3px}.chip .cn{display:none}
+  .go,.lbl .lg{display:none}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .rmain{gap:10px;padding:8px}
+}
+@media (prefers-reduced-motion:reduce){.pane{transition:none}}
+</style></head><body>
+<div class="ctl" role="group" aria-label="Preview a state">
+  <span>Preview:</span>
+  <button data-s="normal" aria-pressed="true">Busy day</button>
+  <button data-s="first" aria-pressed="false">First run</button>
+  <button data-s="noserver" aria-pressed="false">No dev server, no PR</button>
+  <button data-s="folder" aria-pressed="false">Folder, no git remote</button>
+  <button data-s="ssh" aria-pressed="false">SSH host</button>
+  <span aria-hidden="true">|</span>
+  <button id="narrow" aria-pressed="false">Narrow pane</button>
+</div>
+
+<div class="fx" id="app">
+  <div class="pane" id="pane">
+    <div class="bar">
+      <button class="ib" disabled aria-label="Back"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button class="ib" disabled aria-label="Forward"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <div class="url">
+        <span id="chipSlot"></span>
+        <input id="addr" type="text" placeholder="Search or enter URL" aria-label="Address. Press Down to move into the page" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="ib" id="gear" data-a="cust" aria-haspopup="dialog" aria-expanded="false" aria-label="Customize New Tab" title="Customize New Tab"></button>
+    </div>
+    <div class="page" id="sections"></div>
+  </div>
+  <div class="pop" id="pop"></div>
+  <div class="toastwrap"><div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT"></span><button class="tbtn" id="toastU">Undo</button></div></div>
+</div>
+<p class="note">Clickable. Try: the profile chip in the address bar. The sliders button at the right (Customize). Hover or Tab to a pin, then the three dots (or right-click) to show it in every project. Pin a Suggested tile. Hover a dev server for "open in split" and "copy". Press Down in the address bar to move into the page. "Links from agents" is a new idea that is not in the plan yet.</p>
+
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),pop=$('#pop');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I={ext:'<path d="M7 17 17 7M8 7h9v9"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ sliders:'<path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
+ pin:'<path d="M12 16v5M8.5 3h7l-1 6 3 4h-11l3-4z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+ split:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>',dots:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+ pr:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V10a3 3 0 0 0-3-3h-3M14 4.5 11.5 7 14 9.5"/>',
+ issue:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/>',check:'<path d="m5 12 5 5 9-10"/>',
+ bot:'<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13v2M15 13v2"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',dl:'<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>',
+ git:'<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 7.5v9M18 11.5c0 3-3 3.5-6 3.5H6"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
+const ic=(n,s=16)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+$('#gear').innerHTML=ic('sliders');
+const PAL=['#7c5cff','#0ea5e9','#16a34a','#ea580c','#db2777','#64748b','#ca8a04','#0891b2'];
+const hue=s=>PAL[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
+const fav=(n,big,extra='')=>`<span class="fav${big?' big':''}" style="background:${hue(n)}" aria-hidden="true">${esc(n[0].toUpperCase())}${extra}</span>`;
+const PROFILES=[{n:'Forca dev',c:'#7c5cff',e:'🛠'},{n:'Client A',c:'#16a34a',e:'💼'},{n:'Default',c:'#64748b',e:'🌐'},{n:'QA test user',c:'#ea580c',e:'🧪'}];
+const dot=(p,s)=>`<span class="dot${s?' s':''}" style="background:${p.c}" aria-hidden="true">${p.e}</span>`;
+
+let S='normal',D,wsProfile=null,othersOpen=false,form=null;
+const CFG0=()=>({order:['ws','pins','tabs','sugg'],show:{ws:1,pins:1,links:1,tabs:1,closed:1,sugg:1},tiles:8});
+let cfg=CFG0();
+
+function dataFor(s){
+ const d={ws:'feat/browser',proj:'Forca',folder:false,host:null,remote:'afurculita/forca',
+  servers:[{t:'Forca renderer',port:5173,p:'vite'},{t:'Fleet link worker',port:8787,p:'wrangler dev'}],
+  pr:{t:'feat(fleet): browser profiles per workspace',ref:'#412',fail:2},
+  issue:{t:'New Tab page redesign',ref:'FOR-88',st:'In progress'},
+  agent:[{t:'Preview deploy',u:'forca-git-feat-browser.vercel.app',by:'Claude',ago:'3 min ago'},{t:'Electron cookies API',u:'electronjs.org/docs/latest/api/cookies',by:'Codex',ago:'12 min ago'}],
+  others:[{t:'Billing API',port:4000,w:'billing'},{t:'Storybook',port:6006,w:'design-pass'},{t:'Docs site',port:3001,w:'docs'},{t:'Admin',port:3002,w:'billing'},{t:'Mail preview',port:8025,w:'ops'}],
+  otherTabs:[{t:'Stripe API docs',u:'docs.stripe.com/api',w:'billing',prof:1},{t:'Figma: Onboarding v3',u:'figma.com/design/onboarding-v3',w:'design-pass',prof:null},{t:'Coolify deployments',u:'coolify.example.dev/deployments',w:'ops',prof:null}],
+  closed:[{t:'React docs: useEffect',ago:'4m'},{t:'Vite config reference',ago:'12m'},{t:'Actions run #2291',ago:'1h'}],
+  pins:[{n:'Coolify',u:'coolify.example.dev',all:0},{n:'Linear board',u:'linear.app/forca',all:0},{n:'Staging',u:'staging.example.dev',all:0},{n:'Vercel',u:'vercel.com/forca',all:0},{n:'Gmail',u:'mail.google.com',all:1},{n:'Claude docs',u:'docs.claude.com',all:1}],
+  sugg:['stablyai/orca','Electron docs','GitHub notifications','MDN Web Docs','npm','Tailwind CSS','Stably','Vite','React','TypeScript','Zustand','Lucide icons'].map(n=>({n}))};
+ if(s==='first')Object.assign(d,{servers:[],pr:null,issue:null,agent:[],others:[],otherTabs:[],closed:[],pins:[],sugg:[]});
+ if(s==='noserver')Object.assign(d,{servers:[],pr:null});
+ if(s==='ssh')d.host='devbox';
+ if(s==='folder')Object.assign(d,{ws:'notes',proj:'Notes',folder:true,remote:null,pr:null,issue:null,
+  servers:[{t:'Docs preview',port:3000,p:'mkdocs serve'}],agent:d.agent.slice(1),others:d.others.slice(0,2),otherTabs:d.otherTabs.slice(0,1),closed:d.closed.slice(0,2),
+  pins:[{n:'Obsidian publish',u:'publish.obsidian.md',all:0},{n:'Gmail',u:'mail.google.com',all:1},{n:'Claude docs',u:'docs.claude.com',all:1}],sugg:d.sugg.slice(3,9)});
+ return d;
+}
+
+/* ---------- pieces ---------- */
+const lbl=(l,d,extra='')=>`<h2 class="lbl"><span class="l1">${l}</span>${d?`<span aria-hidden="true">·</span><span class="l2">${d}</span>`:''}${extra}</h2>`;
+const row=o=>`<div class="row"><button class="rmain" ${o.attrs||''}><span class="ibox">${o.icon}</span><span class="rt"><span class="t1">${o.title}</span><span class="t2">${o.detail}</span></span></button>${o.acts?`<span class="racts">${o.acts}</span>`:''}${o.trail||''}</div>`;
+const act=(a,icon,label,extra='')=>`<button class="ib" data-a="${a}" ${extra} aria-label="${label}" title="${label}">${ic(icon,15)}</button>`;
+const addr=port=>`${D.host||'localhost'}:${port}`;
+function serverRow(s,owner){const a=addr(s.port);
+ return row({icon:fav(s.t),title:esc(s.t),attrs:`data-a="open" data-n="${a}"`,
+  detail:`<span class="live"></span><span class="mono">${a}</span> · ${esc(owner||s.p)}${D.host?' · over SSH':''}`,
+  acts:act('split','split','Open in a split',`data-n="${a}"`)+act('copy','copy','Copy address',`data-n="http://${a}"`)});}
+
+function secWs(){
+ if(S==='first')return '';
+ let h='';
+ if(D.servers.length)h+=D.servers.map(s=>serverRow(s)).join('');
+ else h+=`<p class="hint">No dev server is running here. Start one in a terminal and it shows up in this list.</p>`;
+ if(D.pr)h+=row({icon:`<span style="color:var(--ok)">${ic('pr',20)}</span>`,title:esc(D.pr.t),attrs:`data-a="open" data-n="PR ${D.pr.ref}"`,
+   detail:`<span class="mono">${D.pr.ref}</span> · <span class="bad">${D.pr.fail} checks failing</span>`,
+   acts:`<button class="tbtn" data-a="open" data-n="the failing check run">Failing check ${ic('ext',13)}</button>`,trail:`<span class="state">Open</span>`});
+ else if(D.remote)h+=row({icon:ic('pr',20),title:'No pull request yet',attrs:`data-a="open" data-n="the GitHub compare page"`,
+   detail:`Create one for <span class="mono">${esc(D.ws)}</span> on GitHub`,trail:`<span class="go">${ic('ext',14)}</span>`});
+ if(D.issue)h+=row({icon:ic('issue',20),title:esc(D.issue.t),attrs:`data-a="open" data-n="${D.issue.ref}"`,detail:`<span class="mono">${D.issue.ref}</span> · ${D.issue.st}`});
+ if(D.agent.length)h+=`<div class="sub">${ic('bot',13)} Links from agents in this ${D.folder?'folder':'workspace'}</div>`+D.agent.map((a,i)=>row({icon:fav(a.t),title:esc(a.t),
+   attrs:`data-a="open" data-n="${esc(a.u)}"`,detail:`<span class="mono">${esc(a.u)}</span> · ${a.by} · ${a.ago}`,
+   acts:act('apin','pin','Pin to this project',`data-i="${i}"`)+act('split','split','Open in a split',`data-n="${esc(a.u)}"`)})).join('');
+ if(D.others.length)h+=`<button class="more" data-a="others" data-k="others" aria-expanded="${othersOpen}">${D.others.length} running in other workspaces ${ic('chev',14)}</button>`+
+   (othersOpen?D.others.map(s=>serverRow(s,s.w)).join(''):'');
+ return `<section class="sec">${lbl(D.folder?'This folder':'This workspace',esc(D.ws)+(D.host?` · on ${D.host} (SSH)`:''))}<div>${h}</div></section>`;
+}
+
+function secPins(){
+ const any=D.pins.some(p=>p.all);
+ const tiles=D.pins.map((p,i)=>`<div class="pin" data-ctx="${i}"><button class="pmain" data-a="open" data-n="${esc(p.n)}" data-k="p${i}" title="${esc(p.u)}">${fav(p.n,0,p.all?`<span class="gb">${ic('globe',11)}</span>`:'')}<span class="pn">${esc(p.n)}${p.all?'<span class="sr"> (shown in every project)</span>':''}</span></button>
+  <button class="ib sm pmore" data-a="pinmenu" data-i="${i}" data-k="pm${i}" aria-haspopup="menu" aria-expanded="false" aria-label="Options for ${esc(p.n)}">${ic('dots',15)}</button></div>`).join('');
+ const add=`<div class="pin add"><button class="pmain" data-a="addpin" data-k="addpin" aria-expanded="${!!form}"><span class="fav">${ic('plus',15)}</span><span class="pn">Add a pin</span></button></div>`;
+ const f=form?`<div class="form"><input type="text" id="fn" aria-label="Name" placeholder="Name" value="${esc(form.n)}"><input type="text" id="fu" aria-label="Address" placeholder="https://..." value="${esc(form.u)}">
+   <label><input type="checkbox" id="fa" ${form.all?'checked':''}> Show in every project</label><button class="btn" data-a="savepin">${form.i==null?'Pin':'Save'}</button><button class="btn ghost" data-a="cancelpin">Cancel</button></div>`:'';
+ const L=D.remote&&cfg.show.links?`<div class="plinks"><span class="repo">${ic('git',13)}<span class="mono">${D.remote}</span></span>${['Repository','Pull requests','Issues','Actions','Releases',`Branch ${D.ws}`].map(t=>`<button class="tl" data-a="open" data-n="${esc(t)} on GitHub">${esc(t)}</button>`).join('')}</div>`:'';
+ return `<section class="sec">${lbl('Pinned',esc(D.proj),any?`<span class="lg">${ic('globe',11)} in every project</span>`:'')}<div class="pgrid">${tiles}${add}</div>${f}${L}</section>`;
+}
+
+function secTabs(){
+ const showClosed=cfg.show.closed&&D.closed.length;
+ if(!D.otherTabs.length&&!showClosed)return '';
+ const cur=PROFILES[wsProfile??0];
+ const rows=D.otherTabs.map(t=>{const p=t.prof==null?null:PROFILES[t.prof];
+  return row({icon:fav(t.t),title:esc(t.t),attrs:`data-a="goto" data-n="${esc(t.w)}"`,
+   detail:`<span class="mono">${esc(t.u)}</span> · in ${esc(t.w)}${p&&p!==cur?` · ${dot(p,1)} ${p.n}`:''}`,
+   acts:`<button class="tbtn" data-a="open" data-n="${esc(t.u)}">Open here</button>`,trail:`<span class="go">Go to tab ${ic('chev',14)}</span>`});}).join('');
+ const c=showClosed?`<div class="closed"><span class="cl">${ic('clock',13)} Recently closed</span>${D.closed.map((t,i)=>`<button class="cc" data-a="reopen" data-i="${i}" title="Reopen"><span>${esc(t.t)}</span><i>${t.ago}</i></button>`).join('')}<kbd title="Reopen the last closed tab">⌘⇧T</kbd></div>`:'';
+ return `<section class="sec">${lbl(D.otherTabs.length?'Open in other workspaces':'Tabs')}<div>${rows}</div>${c}</section>`;
+}
+
+function secSugg(){
+ const list=D.sugg.slice(0,cfg.tiles);if(!list.length)return '';
+ return `<section class="sec">${lbl('Suggested',`most used in ${esc(D.proj)} first`)}<div class="sgrid">${list.map((s,i)=>`<div class="tile"><button class="tmain" data-a="open" data-n="${esc(s.n)}" data-k="s${i}">${fav(s.n,1)}<span class="tn">${esc(s.n)}</span></button>
+  <span class="tacts"><button class="tb" data-a="spin" data-i="${i}" aria-label="Pin ${esc(s.n)} to this project" title="Pin to this project">${ic('pin',12)}</button><button class="tb" data-a="srm" data-i="${i}" aria-label="Remove ${esc(s.n)} from history" title="Remove from history">${ic('x',12)}</button></span></div>`).join('')}</div></section>`;
+}
+
+function secStart(){
+ if(S!=='first')return '';
+ return `<section class="sec"><div class="hero"><p class="h1">Nothing here yet</p><p class="h2">Type an address above, or start with one of these. Dev servers, your pull request and the sites you use show up here as you work.</p></div><div>`+
+ row({icon:ic('dl',20),title:'Bring your sign-ins and history',attrs:`data-a="fake" data-m="Opens Import browser data"`,detail:`Import from Chrome, Arc or Firefox into the ${PROFILES[wsProfile??0].n} profile`,trail:`<span class="go">${ic('chev',14)}</span>`})+
+ (D.pins.length||!D.remote?'':row({icon:ic('pin',20),title:'Pin this project’s GitHub pages',attrs:`data-a="pin3"`,detail:`Repository, Pull requests and Actions for ${D.remote}`,trail:`<span class="go">Pin 3</span>`}))+`</div></section>`;
+}
+
+const SEC={ws:secWs,pins:secPins,tabs:secTabs,sugg:secSugg};
+function render(){
+ const ae=document.activeElement,k=ae&&ae.dataset?ae.dataset.k:null;
+ const p=PROFILES[wsProfile??0];
+ const chip=$('#chipSlot');
+ chip.innerHTML=`<button class="chip" id="chip" data-a="prof" data-k="chip" aria-haspopup="menu" aria-expanded="${popA&&popA.id==='chip'?'true':'false'}" aria-label="Browser profile: ${p.n}${wsProfile==null?', project default':', picked for this workspace'}. Change" title="Profile: ${p.n} (${wsProfile==null?'project default':'picked for this workspace'})">${dot(p)}<span class="cn">${p.n}</span></button>`;
+ if(popA&&popA.id==='chip')popA=$('#chip');
+ $('#sections').innerHTML=secStart()+cfg.order.filter(x=>cfg.show[x]).map(x=>SEC[x]()).join('');
+ if(popFn)pop.innerHTML=popFn();
+ if(k){let e=app.querySelector(`[data-k="${k}"]`);if(e&&e.disabled)e=e.parentElement.querySelector('button:not(:disabled)');if(e)e.focus();}
+}
+
+/* ---------- popups ---------- */
+let popA=null,popFn=null;
+function openPop(a,fn){if(popA===a){closePop(true);return}closePop();popA=a;popFn=fn;pop.innerHTML=fn();pop.classList.add('on');a.setAttribute('aria-expanded','true');
+ const r=a.getBoundingClientRect(),b=app.getBoundingClientRect();pop.style.top=(r.bottom-b.top+6)+'px';pop.style.left=Math.max(8,Math.min(r.left-b.left,b.width-pop.offsetWidth-10))+'px';
+ const f=pop.querySelector('[aria-checked=true],button,input');if(f)f.focus();}
+function closePop(refocus){if(!popA)return;const a=popA;popA=null;popFn=null;pop.classList.remove('on');if(document.contains(a)){a.setAttribute('aria-expanded','false');if(refocus)a.focus();}}
+const ck=on=>`<span class="ck">${on?ic('check',13):''}</span>`;
+function profMenu(){const c=wsProfile;
+ return `<div class="mh">Browser profile for ${esc(D.ws)}</div><div role="menu" aria-label="Browser profile">
+ <button class="mi" role="menuitemradio" aria-checked="${c===null}" data-a="setprof" data-v="">${ck(c===null)}<span>Project default</span><span class="k">${dot(PROFILES[0],1)} ${PROFILES[0].n}</span></button><div class="sep"></div>`+
+ PROFILES.map((p,i)=>`<button class="mi" role="menuitemradio" aria-checked="${c===i}" data-a="setprof" data-v="${i}">${ck(c===i)}${dot(p)}<span>${p.n}</span></button>`).join('')+
+ `<div class="sep"></div><button class="mi" role="menuitem" data-a="fake" data-m="Opens the New profile dialog (see the profiles prototype)"><span class="ck">${ic('plus',14)}</span>New profile…</button>
+ <button class="mi" role="menuitem" data-a="fake" data-m="Opens Settings, Browser, Profiles"><span class="ck">${ic('sliders',14)}</span>Manage profiles…</button></div>`;}
+function pinMenu(i){const p=D.pins[i];
+ return `<div role="menu" aria-label="Options for ${esc(p.n)}"><button class="mi" role="menuitem" data-a="split" data-n="${esc(p.n)}"><span class="ck">${ic('split',14)}</span>Open in a split</button>
+ <button class="mi" role="menuitem" data-a="editpin" data-i="${i}"><span class="ck">${ic('edit',14)}</span>Edit name or address…</button>
+ <button class="mi" role="menuitemcheckbox" aria-checked="${!!p.all}" data-a="pinall" data-i="${i}">${ck(p.all)}Show in every project</button>
+ <div class="sep"></div><button class="mi danger" role="menuitem" data-a="unpin" data-i="${i}"><span class="ck">${ic('x',14)}</span>Unpin</button></div>`;}
+function custPanel(){
+ const nm={ws:D.folder?'This folder':'This workspace',pins:'Pinned',tabs:'Open in other workspaces',sugg:'Suggested'};
+ const sub={pins:['links','Project links',D.remote?'':'no git remote here'],tabs:['closed','Recently closed','']};
+ return `<div class="ph"><b>Customize New Tab</b><button class="tbtn" data-a="reset" data-k="rst">Reset</button></div>`+
+ cfg.order.map((k,i)=>`<div class="cr"><label><input type="checkbox" data-c="${k}" data-k="c${k}" ${cfg.show[k]?'checked':''}> ${nm[k]}</label><span class="mv">
+  <button class="ib sm" data-a="mv" data-i="${i}" data-d="-1" data-k="u${k}" aria-label="Move ${nm[k]} up" ${i?'':'disabled'}>${ic('up',14)}</button>
+  <button class="ib sm" data-a="mv" data-i="${i}" data-d="1" data-k="d${k}" aria-label="Move ${nm[k]} down" ${i<cfg.order.length-1?'':'disabled'}>${ic('down',14)}</button></span></div>`+
+  (sub[k]?`<div class="cr in"><label><input type="checkbox" data-c="${sub[k][0]}" data-k="c${sub[k][0]}" ${cfg.show[sub[k][0]]&&!sub[k][2]?'checked':''} ${sub[k][2]||!cfg.show[k]?'disabled':''}> ${sub[k][1]} ${sub[k][2]?`<small>· ${sub[k][2]}</small>`:''}</label></div>`:'')).join('')+
+ `<div class="sep"></div><div class="cr"><span>Suggested tiles</span><span class="seg">${[4,8,12].map(n=>`<button data-a="tiles" data-v="${n}" data-k="t${n}" aria-pressed="${cfg.tiles===n}">${n}</button>`).join('')}</span></div><p class="pn">Saved for all projects.</p>`;}
+
+/* ---------- toast with undo ---------- */
+let undoFn=null,tT;
+function toast(msg,undo){$('#toastT').textContent=msg;undoFn=undo||null;$('#toastU').style.display=undo?'':'none';$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:2600);}
+$('#toastU').onclick=()=>{if(undoFn)undoFn();$('#toast').classList.remove('on');};
+const snap=()=>{const s=JSON.stringify([D.pins,D.sugg,D.closed]),w=wsProfile;return()=>{[D.pins,D.sugg,D.closed]=JSON.parse(s);wsProfile=w;render();};};
+
+/* ---------- actions ---------- */
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const a=b.dataset.a,i=+b.dataset.i,n=b.dataset.n;let u;
+ switch(a){
+  case 'open':toast(`Opens ${n} in this tab`);break;
+  case 'split':closePop();toast(`Opens ${n} in a split next to this tab`);break;
+  case 'copy':toast(`Copied ${n}`);break;
+  case 'goto':toast(`Jumps to that tab in workspace “${n}”`);break;
+  case 'fake':closePop();toast(b.dataset.m);break;
+  case 'others':othersOpen=!othersOpen;render();break;
+  case 'prof':openPop(b,profMenu);break;
+  case 'cust':openPop(b,custPanel);break;
+  case 'setprof':u=snap();wsProfile=b.dataset.v===''?null:+b.dataset.v;closePop(true);render();toast(`New tabs in ${D.ws} now use ${PROFILES[wsProfile??0].n}`,u);break;
+  case 'pinmenu':openPop(b,()=>pinMenu(i));break;
+  case 'pinall':u=snap();D.pins[i].all=D.pins[i].all?0:1;closePop();render();toast(D.pins[i].all?`“${D.pins[i].n}” now shows in every project`:`“${D.pins[i].n}” now shows only in ${D.proj}`,u);break;
+  case 'unpin':u=snap();n2=D.pins.splice(i,1)[0];closePop();render();toast(`Unpinned “${n2.n}”`,u);break;
+  case 'editpin':closePop();form={i,n:D.pins[i].n,u:D.pins[i].u,all:D.pins[i].all};render();$('#fn').focus();break;
+  case 'addpin':form=form?null:{i:null,n:'',u:'',all:0};render();if(form)$('#fn').focus();break;
+  case 'cancelpin':form=null;render();break;
+  case 'savepin':savePin();break;
+  case 'spin':u=snap();n2=D.sugg.splice(i,1)[0];D.pins.push({n:n2.n,u:n2.n,all:0});render();toast(`Pinned “${n2.n}” to ${D.proj}`,u);break;
+  case 'srm':u=snap();n2=D.sugg.splice(i,1)[0];render();toast(`Removed “${n2.n}” from history`,u);break;
+  case 'apin':if(D.pins.some(p=>p.n===D.agent[i].t)){toast('Already pinned');break}u=snap();D.pins.push({n:D.agent[i].t,u:D.agent[i].u,all:0});render();toast(`Pinned “${D.agent[i].t}” to ${D.proj}`,u);break;
+  case 'reopen':u=snap();n2=D.closed.splice(i,1)[0];render();toast(`Reopened “${n2.t}”`,u);break;
+  case 'pin3':D.pins.push({n:'Repository',u:'github.com/'+D.remote,all:0},{n:'Pull requests',u:'github.com/'+D.remote+'/pulls',all:0},{n:'Actions',u:'github.com/'+D.remote+'/actions',all:0});render();toast('Pinned 3 pages to '+D.proj);break;
+  case 'mv':{const j=i+ +b.dataset.d;[cfg.order[i],cfg.order[j]]=[cfg.order[j],cfg.order[i]];render();break}
+  case 'tiles':cfg.tiles=+b.dataset.v;render();break;
+  case 'reset':cfg=CFG0();render();break;
+ }
+});
+let n2;
+function savePin(){const u=$('#fu').value.trim(),all=$('#fa').checked?1:0;let n=$('#fn').value.trim();
+ if(!u&&!n){$('#fu').focus();return}
+ if(!n)n=u.replace(/^https?:\/\//,'').split('/')[0];
+ if(form.i==null)D.pins.push({n,u:u||n,all});else D.pins[form.i]={n,u:u||n,all};
+ form=null;render();toast(all?`Pinned “${n}” in every project`:`Pinned “${n}” to ${D.proj}`);}
+app.addEventListener('change',e=>{const c=e.target.dataset.c;if(c){cfg.show[c]=e.target.checked?1:0;render();}});
+app.addEventListener('contextmenu',e=>{const p=e.target.closest('.pin[data-ctx]');if(p){e.preventDefault();const b=p.querySelector('.pmore');if(popA!==b)openPop(b,()=>pinMenu(+p.dataset.ctx));}});
+document.addEventListener('click',e=>{if(!popA)return;const path=e.composedPath();if(!path.includes(pop)&&!path.includes(popA))closePop();});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(popA){closePop(true);e.preventDefault()}else if(form){form=null;render();const a=app.querySelector('[data-k="addpin"]');if(a)a.focus();}return}
+ if(e.key==='Enter'&&e.target.closest&&e.target.closest('.form')&&e.target.type==='text'){savePin();return}
+ if((e.key==='ArrowDown'||e.key==='ArrowUp')&&popA&&pop.contains(document.activeElement)){
+  const f=[...pop.querySelectorAll('button:not(:disabled),input:not(:disabled)')],j=f.indexOf(document.activeElement);
+  f[(j+(e.key==='ArrowDown'?1:-1)+f.length)%f.length].focus();e.preventDefault();return}
+ if(e.key==='ArrowDown'&&e.target.id==='addr'){const f=$('#sections').querySelector('button');if(f){f.focus();e.preventDefault()}}
+});
+
+/* ---------- preview controls (outside the mock) ---------- */
+function load(s){S=s;D=dataFor(s);othersOpen=false;form=null;wsProfile=null;closePop();
+ document.querySelectorAll('.ctl [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));render();}
+document.querySelectorAll('.ctl [data-s]').forEach(b=>b.onclick=()=>load(b.dataset.s));
+$('#narrow').onclick=e=>{const on=$('#pane').classList.toggle('narrow');e.currentTarget.setAttribute('aria-pressed',on);closePop();};
+load('normal');
+</script>
+</body></html>
