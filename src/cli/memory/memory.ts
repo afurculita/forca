@@ -12,6 +12,10 @@ type MatchResult =
   | { status: 'ambiguous'; lines: string[] }
   | { status: 'done'; scope: string; line: string; result?: AddResult }
 type Resolved = { kept: string[]; dropped: string[]; refused: string[] }
+const IMPORT_SOURCES = new Set(['claude', 'codex', 'gemini', 'remember', 'bots', 'all'])
+
+type Reflected = { chats: number; summary: string; failed: string[] }
+
 type Imported = { folders: number; queued: number; skipped: number; unmatched: number }
 
 /** Where this command runs: its chat, its terminal's workspace, its folder. */
@@ -158,10 +162,25 @@ export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
     })
     printResult(result, ctx.json, resolvedText)
   },
+  'memory reflect': async (ctx) => {
+    // A run reads a day of chats per repo; each repo's agent run may take minutes.
+    const result = await ctx.client.call<Reflected>('memory.reflect', {}, { timeoutMs: 3_600_000 })
+    printResult(result, ctx.json, (value) => {
+      const failed = value.failed.map((line) => `\nNot reviewed: ${line}`).join('')
+      return `Read ${value.chats} conversations. ${value.summary}${failed}`
+    })
+  },
   'memory import': async (ctx) => {
-    const source = required(ctx, 'source', 'what to import (claude)')
-    if (source !== 'claude') {
-      throw new RuntimeClientError('invalid_argument', 'Only claude can be imported for now.')
+    const source = required(
+      ctx,
+      'source',
+      'what to import (claude, codex, gemini, remember, bots or all)'
+    )
+    if (!IMPORT_SOURCES.has(source)) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Import one of: claude, codex, gemini, remember, bots, all.'
+      )
     }
     const from = getOptionalStringFlag(ctx.flags, 'from')
     const result = await ctx.client.call<Imported>('memory.import', {
@@ -171,9 +190,9 @@ export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
     printResult(result, ctx.json, (value) => {
       const unmatched =
         value.unmatched > 0
-          ? `\n${value.unmatched} folders belong to no repo Orca knows; only their personal facts came in.`
+          ? `\n${value.unmatched} folders belong to no repo Orca knows; their project facts were left out.`
           : ''
-      return `Read ${value.folders} Claude memory folders. ${value.queued} facts wait in the inbox; ${value.skipped} repeated a fact already saved or waiting.${unmatched}\nReview with: orca memory inbox`
+      return `Read ${value.folders} memory files or folders. ${value.queued} facts wait in the inbox; ${value.skipped} repeated a fact already saved or waiting, or were too long.${unmatched}\nReview with: orca memory inbox`
     })
   }
 }

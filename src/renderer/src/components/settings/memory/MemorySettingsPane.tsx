@@ -15,6 +15,7 @@ import type { AgentMemoryOverview } from '../../../../../shared/agent-memory/age
 import { BotMemoryHistory } from '../bots/BotMemoryHistory'
 import { type BotMemoryEdits, BotMemoryList } from '../bots/BotMemoryList'
 import { MemoryInboxList } from './MemoryInboxList'
+import { MemoryReflectLine } from './MemoryReflectLine'
 import { memoryErrorMessage, memorySettingsRpc } from './memory-settings-rpc'
 
 function Count({ value }: { value: number }): React.JSX.Element | null {
@@ -98,55 +99,58 @@ export function MemorySettingsPane(): React.JSX.Element {
   }
   const version = overview.scopes.map((entry) => entry.text).join('\n')
   return (
-    <Tabs defaultValue="memory">
-      <TabsList size="sm" className="w-full">
-        <TabsTrigger value="memory">
-          {t('settings.memory.tabs.memory', 'What it knows')}
-        </TabsTrigger>
-        <TabsTrigger value="inbox">
-          {t('settings.memory.tabs.inbox', 'Inbox')}
-          <Count value={overview.inbox.length} />
-        </TabsTrigger>
-        <TabsTrigger value="history">{t('settings.memory.tabs.history', 'History')}</TabsTrigger>
-      </TabsList>
-      <TabsContent value="memory" className="mt-1">
-        <div className="flex flex-col gap-3.5">
-          <Select value={scopeKey} onValueChange={setScopeKey}>
-            <SelectTrigger
-              size="sm"
-              className="w-fit min-w-[200px] max-w-full"
-              aria-label={t('settings.memory.scope', 'Memory')}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent position="popper" align="start">
-              {overview.scopes.map((entry) => (
-                <SelectItem key={entry.key} value={entry.key}>
-                  {`${entry.label} (${parseBotMemoryFacts(entry.text).length})`}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">
-            {scopeKey === 'you'
-              ? t(
-                  'settings.memory.youHint',
-                  'Your preferences and rules. Every agent reads them in every project.'
-                )
-              : t(
-                  'settings.memory.projectHint',
-                  "This repo's decisions, lessons and facts. Agents read them when they work in it."
-                )}
-          </p>
-          <BotMemoryList file={{ disk: scope?.text ?? '', refresh }} edits={edits} />
-        </div>
-      </TabsContent>
-      <TabsContent value="inbox" className="mt-1">
-        <MemoryInboxList entries={overview.inbox} labels={labels} onChanged={refresh} />
-      </TabsContent>
-      <TabsContent value="history" className="mt-1">
-        <BotMemoryHistory load={loadHistory} undo={undo} version={version} onChanged={refresh} />
-      </TabsContent>
-    </Tabs>
+    <div className="flex flex-col gap-3">
+      <MemoryReflectLine last={overview.reflect} onChanged={refresh} />
+      <Tabs defaultValue="memory">
+        <TabsList size="sm" className="w-full">
+          <TabsTrigger value="memory">
+            {t('settings.memory.tabs.memory', 'What it knows')}
+          </TabsTrigger>
+          <TabsTrigger value="inbox">
+            {t('settings.memory.tabs.inbox', 'Inbox')}
+            <Count value={overview.inbox.length} />
+          </TabsTrigger>
+          <TabsTrigger value="history">{t('settings.memory.tabs.history', 'History')}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="memory" className="mt-1">
+          <div className="flex flex-col gap-3.5">
+            <Select value={scopeKey} onValueChange={setScopeKey}>
+              <SelectTrigger
+                size="sm"
+                className="w-fit min-w-[200px] max-w-full"
+                aria-label={t('settings.memory.scope', 'Memory')}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent position="popper" align="start">
+                {overview.scopes.map((entry) => (
+                  <SelectItem key={entry.key} value={entry.key}>
+                    {`${entry.label} (${parseBotMemoryFacts(entry.text).length})`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              {scopeKey === 'you'
+                ? t(
+                    'settings.memory.youHint',
+                    'Your preferences and rules. Every agent reads them in every project.'
+                  )
+                : t(
+                    'settings.memory.projectHint',
+                    "This repo's decisions, lessons and facts. Agents read them when they work in it."
+                  )}
+            </p>
+            <BotMemoryList file={{ disk: scope?.text ?? '', refresh }} edits={edits} />
+          </div>
+        </TabsContent>
+        <TabsContent value="inbox" className="mt-1">
+          <MemoryInboxList entries={overview.inbox} labels={labels} onChanged={refresh} />
+        </TabsContent>
+        <TabsContent value="history" className="mt-1">
+          <BotMemoryHistory load={loadHistory} undo={undo} version={version} onChanged={refresh} />
+        </TabsContent>
+      </Tabs>
+    </div>
   )
 }

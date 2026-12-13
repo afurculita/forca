@@ -81,12 +81,26 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['memory', 'import'],
     summary: "Bring another tool's memory into the inbox",
-    usage: 'orca memory import claude [--from <claude-config-folder>] [--json]',
+    usage:
+      'orca memory import claude|codex|gemini|remember|bots|all [--from <claude-config-folder>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'source', 'from'],
     positionalArgs: ['source'],
     notes: [
       "claude reads Claude Code's auto-memory from ~/.claude (or CLAUDE_CONFIG_DIR) and every Claude account Orca manages.",
+      'codex reads ~/.codex/memories/MEMORY.md (or CODEX_HOME); gemini reads the Added Memories in ~/.gemini/GEMINI.md and ~/.qwen/QWEN.md.',
+      "remember reads each repo's .remember/core-memories.md; bots reads the rules, preferences, decisions and lessons in Orca bots' memory.",
+      'all reads every one of them.',
       'Imported facts wait in the inbox; nothing joins the memory until you keep it in Settings → Memory.'
+    ]
+  },
+  {
+    path: ['memory', 'reflect'],
+    summary: 'Review the conversations since the last review and update the memory now',
+    usage: 'orca memory reflect [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      'Orca runs this every night after 3 AM. It reads Claude, Codex and Gemini conversations on this computer, terminals and chats alike, with your default text agent and no tools.',
+      'Lessons and facts are saved with Undo; rules, preferences and decisions wait in the inbox; repeated lines merge and stale ones retire, into archive.md.'
     ]
   }
 ]
