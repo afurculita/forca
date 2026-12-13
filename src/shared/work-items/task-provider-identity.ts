@@ -29,11 +29,20 @@ export type JiraTaskProviderIdentity = {
   projectKey?: string | null
 }
 
+/** Forca fork: which tracker (asana, local, custom:<id>) and which of its sources. */
+export type FleetTaskProviderIdentity = {
+  provider: 'fleet'
+  adapter?: string | null
+  sourceId?: string | null
+  sourceLabel?: string | null
+}
+
 export type TaskProviderIdentity =
   | GitHubTaskProviderIdentity
   | GitLabTaskProviderIdentity
   | LinearTaskProviderIdentity
   | JiraTaskProviderIdentity
+  | FleetTaskProviderIdentity
 
 export function normalizeTaskProviderIdentity(
   provider: TaskProvider,
@@ -79,6 +88,13 @@ export function normalizeTaskProviderIdentity(
         siteUrl: normalizeNonEmptyString(raw.siteUrl),
         projectKey: normalizeNonEmptyString(raw.projectKey)
       }
+    case 'fleet':
+      return {
+        provider,
+        adapter: normalizeNonEmptyString(raw.adapter),
+        sourceId: normalizeNonEmptyString(raw.sourceId),
+        sourceLabel: normalizeNonEmptyString(raw.sourceLabel)
+      }
   }
 }
 
@@ -112,6 +128,10 @@ export function isStoredTaskProviderIdentity(provider: TaskProvider, identity: u
       )
     case 'jira':
       return ['siteId', 'siteUrl', 'projectKey'].every((key) => isNullableOptionalString(raw[key]))
+    case 'fleet':
+      return ['adapter', 'sourceId', 'sourceLabel'].every((key) =>
+        isNullableOptionalString(raw[key])
+      )
   }
 }
 
@@ -119,7 +139,8 @@ const TASK_PROVIDER_IDENTITY_FIELDS: Record<TaskProvider, readonly string[]> = {
   github: ['owner', 'repo', 'host'],
   gitlab: ['projectId', 'namespace', 'project', 'webUrl'],
   linear: ['workspaceId', 'workspaceName', 'teamId', 'teamKey'],
-  jira: ['siteId', 'siteUrl', 'projectKey']
+  jira: ['siteId', 'siteUrl', 'projectKey'],
+  fleet: ['adapter', 'sourceId']
 }
 
 export function areTaskProviderIdentitiesEqual(
@@ -157,6 +178,8 @@ export function taskProviderIdentityCachePart(
       return [identity.workspaceId, identity.teamId ?? identity.teamKey].filter(Boolean).join('/')
     case 'jira':
       return [identity.siteId ?? identity.siteUrl, identity.projectKey].filter(Boolean).join('/')
+    case 'fleet':
+      return [identity.adapter, identity.sourceId].filter(Boolean).join('/')
   }
 }
 

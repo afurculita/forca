@@ -1,6 +1,6 @@
-import { mkdir, readdir, readFile, rm } from 'node:fs/promises'
+import { readdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
+import { writeFileAtomic } from '../atomic-write'
 import { fleetTrackersDir } from '../tracker-config-store'
 import { normalizeLocalTask, type LocalTask } from './local-task-model'
 import { jsonRecord } from '../../../../shared/fleet/trackers/json-record'
@@ -66,9 +66,8 @@ export function appDataTaskStore(repoId: string): LocalTaskStore {
           } else {
             tasks.push(save)
           }
-          await mkdir(dir, { recursive: true })
           const body: AppStoreFile = { version: 1, tasks }
-          writeFileAtomically(file, `${JSON.stringify(body, null, 2)}\n`)
+          await writeFileAtomic(file, `${JSON.stringify(body, null, 2)}\n`)
         }
         return result
       })
@@ -108,9 +107,8 @@ export function repoTaskStore(repoPath: string): LocalTaskStore {
         const entries = await readAll()
         const { save, result } = change(entries.map((entry) => entry.task))
         if (save) {
-          await mkdir(dir, { recursive: true })
           const fileName = localTaskFileName(save)
-          writeFileAtomically(join(dir, fileName), serializeLocalTaskMarkdown(save))
+          await writeFileAtomic(join(dir, fileName), serializeLocalTaskMarkdown(save))
           // A new title renames the file; drop the old name.
           for (const entry of entries) {
             if (entry.task.id === save.id && entry.fileName !== fileName) {

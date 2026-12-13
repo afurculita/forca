@@ -31,6 +31,11 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { appStoreActions } from '@/store/actions'
+// Forca fork: Asana, Local and Custom trackers.
+import {
+  FLEET_TASK_PROVIDER_META,
+  FleetTaskSourceSetup
+} from '@/fleet/trackers/task-source/fleet-task-source-meta'
 
 type TasksPaneProps = {
   settings: GlobalSettings
@@ -92,7 +97,8 @@ const PROVIDER_META: Record<
       )
     },
     Icon: ({ className }) => <JiraIcon className={className} />
-  }
+  },
+  fleet: FLEET_TASK_PROVIDER_META
 }
 
 export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.JSX.Element {
@@ -210,6 +216,8 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
                   onToggleVisible={() => toggleProvider('linear')}
                   onOpenIntegrations={() => openIntegrations(LINEAR_INTEGRATION_SECTION_ID)}
                 />
+              ) : provider === 'fleet' ? (
+                <FleetTaskSourceSetup onOpenIntegrations={() => openIntegrations()} />
               ) : provider === 'jira' ? (
                 <JiraSetupSteps
                   connected={readiness.connected}

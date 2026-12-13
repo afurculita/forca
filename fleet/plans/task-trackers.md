@@ -134,10 +134,10 @@ The exact list is written into `fleet/SEAMS.md` in the phase 2 commit.
 
 ## Status
 
-| Phase | Status             |
-| ----- | ------------------ |
-| 1     | done (uncommitted) |
-| 2     | planned            |
-| 3     | planned            |
-| 4     | planned            |
-| 5     | planned            |
+| Phase | Status  |
+| ----- | ------- |
+| 1     | done    |
+| 2     | done    |
+| 3     | planned |
+| 4     | planned |
+| 5     | planned |

@@ -8,6 +8,8 @@ import { TaskPageGitHubList } from './github/listing/List'
 import { TaskPageGitLabTodoList } from './gitlab/TodoList'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
 import { TaskPageJiraContent } from './jira/Content'
+// Forca fork: Asana, Local and Custom trackers.
+import { TaskPageFleetContent } from '@/fleet/trackers/task-page/TaskPageFleetContent'
 export function TaskPageContent({ groups }: { groups: TaskPageGroups }): React.JSX.Element | null {
   const t = useTranslate()
   const { repoSelection } = groups.repoScope
@@ -73,6 +75,9 @@ export function TaskPageContent({ groups }: { groups: TaskPageGroups }): React.J
     <TaskPageGitLabTodoList groups={groups} />
   ) : taskSource === 'gitlab' ? (
     <TaskPageGitLabItemList groups={groups} />
+
+  ) : taskSource === 'fleet' ? (
+    <TaskPageFleetContent groups={groups} />
   ) : (
     <TaskPageJiraContent groups={groups} />
   )

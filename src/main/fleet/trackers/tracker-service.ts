@@ -15,7 +15,10 @@ let asana: TrackerAdapter | null = null
 const customAdapters = new Map<string, { signature: string; adapter: TrackerAdapter }>()
 
 /** Resolves a tracker for one request; Custom adapters rebuild when their config changes. */
-export function trackerAdapter(id: TrackerAdapterId, listRepos: () => Repo[]): TrackerAdapter {
+export async function trackerAdapter(
+  id: TrackerAdapterId,
+  listRepos: () => Repo[]
+): Promise<TrackerAdapter> {
   if (id === 'asana') {
     asana ??= createAsanaAdapter()
     return asana
@@ -23,7 +26,9 @@ export function trackerAdapter(id: TrackerAdapterId, listRepos: () => Repo[]): T
   if (id === 'local') {
     return createLocalAdapter(listRepos)
   }
-  const config = readTrackersConfig().custom.find((entry) => customAdapterId(entry.id) === id)
+  const config = (await readTrackersConfig()).custom.find(
+    (entry) => customAdapterId(entry.id) === id
+  )
   if (!config) {
     throw new TrackerUserError('That custom tracker was removed.')
   }
@@ -37,16 +42,17 @@ export function trackerAdapter(id: TrackerAdapterId, listRepos: () => Repo[]): T
   return adapter
 }
 
-export function allTrackerIds(): TrackerAdapterId[] {
+export async function allTrackerIds(): Promise<TrackerAdapterId[]> {
   return [
     'asana',
     'local',
-    ...readTrackersConfig().custom.map((entry) => customAdapterId(entry.id))
+    ...(await readTrackersConfig()).custom.map((entry) => customAdapterId(entry.id))
   ]
 }
 
 export async function allTrackerStatuses(listRepos: () => Repo[]): Promise<TrackerStatus[]> {
-  return Promise.all(allTrackerIds().map((id) => trackerAdapter(id, listRepos).status()))
+  const ids = await allTrackerIds()
+  return Promise.all(ids.map(async (id) => (await trackerAdapter(id, listRepos)).status()))
 }
 
 /** Thrown when a tracker lacks an optional part, for example a script without comments. */

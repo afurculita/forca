@@ -11,6 +11,7 @@ import {
 import { AsanaTrackerRow } from './AsanaTrackerRow'
 import { LocalTrackerRow } from './LocalTrackerRow'
 import { CustomTrackersRow } from './CustomTrackersRow'
+import { ShowInTasksRow } from './ShowInTasksRow'
 
 export type FleetTrackersState = {
   statuses: TrackerStatus[]
@@ -56,7 +57,7 @@ export function FleetTrackersSettings({
   return (
     <SettingsGroup
       title="More task trackers"
-      description="Forca adds Asana, Local tasks and your own scripts. They show up in Tasks from the next update."
+      description="Forca adds Asana, Local tasks and your own scripts. Find them in Tasks under More trackers."
     >
       {state.error ? (
         <div data-settings-row="" className="py-4 text-xs text-destructive">
@@ -64,6 +65,7 @@ export function FleetTrackersSettings({
           not have them.
         </div>
       ) : null}
+      <ShowInTasksRow />
       <AsanaTrackerRow
         client={client}
         status={asana}

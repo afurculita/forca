@@ -3,6 +3,24 @@
     "filePath": "src/renderer/src/fleet/new-tab/ask-agent-rows.tsx"
   },
   {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskContent.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskDetail.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskList.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/TaskPageFleetContent.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-source/FleetTaskShortcut.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-source/fleet-task-source-meta.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/trackers/settings/AsanaTrackerRow.tsx"
   },
   {
@@ -16,6 +34,9 @@
   },
   {
     "filePath": "src/renderer/src/fleet/trackers/settings/LocalTrackerRow.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/settings/ShowInTasksRow.tsx"
   },
   {
     "filePath": "src/renderer/src/fleet/trackers/settings/TrackerRow.tsx"

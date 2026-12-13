@@ -46,7 +46,7 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: null,
     handler: async (_params, context) => {
-      const config = readTrackersConfig()
+      const config = await readTrackersConfig()
       // Which projects can keep tasks in their own folder on this host.
       const repoStoreAllowed = Object.fromEntries(
         context.runtime.listRepos().map((repo) => [repo.id, canUseRepoStore(repo)])
@@ -70,7 +70,7 @@ export const FLEET_TRACKER_METHODS = [
     params: FleetTrackerRemoveCustomParams,
     handler: async (params, context) => {
       assertIntegrationCredentialCaller(context, ACCESS_REFUSAL)
-      removeCustomTracker(params.id)
+      await removeCustomTracker(params.id)
       return { ok: true }
     }
   }),
@@ -88,7 +88,7 @@ export const FLEET_TRACKER_METHODS = [
           'Tasks can live in the repo only when its files are on this host.'
         )
       }
-      setLocalStoreKind(params.repoId, params.kind)
+      await setLocalStoreKind(params.repoId, params.kind)
       return { ok: true }
     }
   }),
@@ -121,28 +121,29 @@ export const FLEET_TRACKER_METHODS = [
     name: 'fleetTrackers.sources',
     ...notShared('workspace'),
     params: FleetTrackerAdapterParams,
-    handler: async (params, context) => trackerAdapter(params.adapter, repos(context)).sources()
+    handler: async (params, context) =>
+      (await trackerAdapter(params.adapter, repos(context))).sources()
   }),
   defineMethod({
     name: 'fleetTrackers.search',
     ...notShared('workspace'),
     params: FleetTrackerSearchParams,
     handler: async (params, context) =>
-      trackerAdapter(params.adapter, repos(context)).search(params.query)
+      (await trackerAdapter(params.adapter, repos(context))).search(params.query)
   }),
   defineMethod({
     name: 'fleetTrackers.get',
     ...notShared('workspace'),
     params: FleetTrackerTaskRefParams,
     handler: async ({ ref }, context) =>
-      trackerAdapter(ref.adapter, repos(context)).get(ref.sourceId, ref.id)
+      (await trackerAdapter(ref.adapter, repos(context))).get(ref.sourceId, ref.id)
   }),
   defineMethod({
     name: 'fleetTrackers.update',
     ...notShared('workspace'),
     params: FleetTrackerUpdateParams,
     handler: async ({ ref, patch }, context) =>
-      (trackerAdapter(ref.adapter, repos(context)).update ?? unsupported('update'))(
+      ((await trackerAdapter(ref.adapter, repos(context))).update ?? unsupported('update'))(
         ref.sourceId,
         ref.id,
         patch
@@ -153,14 +154,16 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: FleetTrackerCreateParams,
     handler: async (params, context) =>
-      (trackerAdapter(params.adapter, repos(context)).create ?? unsupported('create'))(params.task)
+      ((await trackerAdapter(params.adapter, repos(context))).create ?? unsupported('create'))(
+        params.task
+      )
   }),
   defineMethod({
     name: 'fleetTrackers.comments',
     ...notShared('workspace'),
     params: FleetTrackerTaskRefParams,
     handler: async ({ ref }, context) =>
-      (trackerAdapter(ref.adapter, repos(context)).comments ?? unsupported('comments'))(
+      ((await trackerAdapter(ref.adapter, repos(context))).comments ?? unsupported('comments'))(
         ref.sourceId,
         ref.id
       )
@@ -170,7 +173,7 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: FleetTrackerAddCommentParams,
     handler: async ({ ref, bodyMarkdown }, context) =>
-      (trackerAdapter(ref.adapter, repos(context)).addComment ?? unsupported('addComment'))(
+      ((await trackerAdapter(ref.adapter, repos(context))).addComment ?? unsupported('addComment'))(
         ref.sourceId,
         ref.id,
         bodyMarkdown
@@ -181,7 +184,7 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: FleetTrackerSourceParams,
     handler: async (params, context) =>
-      (trackerAdapter(params.adapter, repos(context)).fields ?? unsupported('fields'))(
+      ((await trackerAdapter(params.adapter, repos(context))).fields ?? unsupported('fields'))(
         params.sourceId
       )
   })

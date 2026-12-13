@@ -55,7 +55,8 @@ export function useTaskPageSourceDisplay(
         hostLabelById
       })
     }
-    if (taskSource === 'linear' || taskSource === 'jira') {
+    // Forca fork: 'fleet' trackers are host-backed like Linear and Jira.
+    if (taskSource === 'linear' || taskSource === 'jira' || taskSource === 'fleet') {
       return getTaskSourceContextSummary({
         provider: taskSource,
         providerLabel,
