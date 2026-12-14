@@ -9,6 +9,7 @@ import {
   MIN_SPLIT_RATIO,
   readSplitRatio
 } from './pane-split-drag-ratio'
+import type { ChatRoomDividerProps } from '@/fleet/chat-rooms/use-chat-room-divider'
 import {
   getThinSeamGrabSegments,
   rowReachesSeam,
@@ -154,7 +155,8 @@ export function ResizeHandle({
   layoutKey,
   onResizeStart,
   onResizeEnd,
-  onRatioChange
+  onRatioChange,
+  fleetChatRoom
 }: {
   direction: 'horizontal' | 'vertical'
   /** The first pane's share of the split, as rendered; read out to assistive tech. */
@@ -170,6 +172,8 @@ export function ResizeHandle({
   onResizeStart: () => void
   onResizeEnd?: () => void
   onRatioChange: (ratio: number) => void
+  /** Forca fork: a chat room's divider adds a tooltip and its 25–70% range. */
+  fleetChatRoom?: ChatRoomDividerProps
 }): React.JSX.Element {
   const t = useTranslate()
   const isHorizontal = direction === 'horizontal'
@@ -428,6 +432,7 @@ export function ResizeHandle({
       )}
       aria-valuenow={valueNow}
       aria-valuetext={`${valueNow}%`}
+      {...fleetChatRoom}
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
     >

@@ -201,6 +201,10 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
 
     // Room A gets a wider chat: the divider moves 2% per arrow key.
     const divider = roomDivider(orcaPage, left)
+    // The room's divider says how to use it and reads out the room's own 25–70% range.
+    await expect(divider).toHaveAttribute('title', 'Drag to resize. Double-click to reset.')
+    await expect(divider).toHaveAttribute('aria-valuemin', '25')
+    await expect(divider).toHaveAttribute('aria-valuemax', '70')
     await divider.focus()
     for (let step = 0; step < 3; step += 1) {
       await divider.press('ArrowRight')
@@ -216,7 +220,11 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     await expect(header).toHaveCount(1)
     await expect(header.locator(`[data-chat-room-menu="${chatA.key}"]`)).toBeVisible()
     await expect(orcaPage.locator(`[data-tab-group-strip-id="${left}"]`)).toHaveCount(0)
+    // The tree button's tooltip names its shortcut, as the person has it bound.
+    await barA.hover()
+    await expect(orcaPage.getByRole('tooltip').first()).toHaveText(/^Hide the tab tree\s*\S*T$/)
     await orcaPage.screenshot({ path: '/tmp/forca-fix3-room-header.png' })
+    await orcaPage.mouse.move(600, 600)
 
     // ⌃Tab steps through the room's right side only.
     const before = await activeRightTitle(orcaPage, worktreeId, right)

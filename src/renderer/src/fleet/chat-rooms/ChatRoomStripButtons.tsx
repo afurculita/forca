@@ -1,6 +1,7 @@
 import { LayoutGrid } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useChatRooms } from './chat-room-store'
 import { useChatOpenTabIds } from './tab-owner-store'
 import { useChatRoomView } from './use-chat-room-view'
@@ -27,21 +28,27 @@ export function ChatRoomStripButtons({
   }
   const label = t('fleet.chatRooms.allTabs.open', 'See all tabs in this room')
   return (
-    <button
-      type="button"
-      data-chat-room-all-tabs-button=""
-      aria-label={label}
-      title={label}
-      aria-pressed={open}
-      onClick={() => useChatRooms.getState().setAllTabsFor(open ? null : worktreeId)}
-      className={cn(
-        'flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground',
-        open && 'bg-accent text-foreground',
-        ROOM_FOCUS_RING
-      )}
-    >
-      <LayoutGrid aria-hidden className="size-3.5" />
-      {count}
-    </button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          data-chat-room-all-tabs-button=""
+          aria-label={label}
+          aria-pressed={open}
+          onClick={() => useChatRooms.getState().setAllTabsFor(open ? null : worktreeId)}
+          className={cn(
+            'flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground',
+            open && 'bg-accent text-foreground',
+            ROOM_FOCUS_RING
+          )}
+        >
+          <LayoutGrid aria-hidden className="size-3.5" />
+          {count}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={4}>
+        {open ? t('fleet.chatRooms.allTabs.close', 'Close (Esc)') : label}
+      </TooltipContent>
+    </Tooltip>
   )
 }
