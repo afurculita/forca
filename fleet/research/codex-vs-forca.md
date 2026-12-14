@@ -2,6 +2,8 @@
 
 Written 2026-12-13.
 
+Tracked in Tasks (project `forca`): every gap below is a task in the goal **Codex ideas** (LOCAL-133 to LOCAL-162, labels `codex` and `tier-1` to `tier-3`). Gaps an OpenBot or OpenWork task already covered got the `codex` label instead (LOCAL-32, 34, 50, 53, 57, 85, 91, 95, 97). Rules and the sandbox are the goal **Agent rules and sandbox** (plan `fleet/plans/agent-rules-sandbox.md`).
+
 Compared:
 
 - OpenAI Codex as of 2026-12-13: the desktop app, the IDE extension, the CLI, Codex cloud and its integrations. The open-source CLI is at commit `31cc1e2`. Source: https://github.com/openai/codex (Apache-2.0). The app and cloud are closed source, so their features come from the docs and the changelog.
