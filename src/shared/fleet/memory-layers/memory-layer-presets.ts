@@ -128,12 +128,15 @@ const GBRAIN: MemoryLayerPreset = {
     tool: 'put_page',
     args: {
       slug: gbrainSlug(ownId, tag),
-      content: `---\ntitle: ${JSON.stringify(text.slice(0, 80))}\ntype: note\ntags: [orca-memory]\n---\n\n${text}\n`
+      content: `---\ntitle: ${JSON.stringify(text.slice(0, 80))}\ntype: note\ntags: [orca-memory]\n---\n\n${text}\n`,
+      // Newer GBrain asks where text came from; older versions ignore it.
+      content_origin: 'inferred'
     }
   }),
   keepsOwnId: true,
   remove: (ids, _text, tag) =>
-    ids.map((id) => ({ tool: 'delete_page', args: { slug: gbrainSlug(id, tag) } })),
+    // Newer GBrain wants the page's revision unless forced; these pages are Orca's own.
+    ids.map((id) => ({ tool: 'delete_page', args: { slug: gbrainSlug(id, tag), force: true } })),
   // Its list gives titles, not facts, and the brain holds far more than memory.
   list: null
 }
