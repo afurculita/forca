@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:action",
+  "title": "DPPS Run action record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "action_id",
+    "project_id",
+    "run_id",
+    "type",
+    "capability",
+    "status",
+    "occurred_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "action_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "run_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)+$"
+    },
+    "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)+$"
+    },
+    "target": {
+      "type": "string",
+      "maxLength": 8192
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "approved",
+        "executing",
+        "executed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "input_summary": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "result_summary": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "occurred_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "completed_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "effect": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "decided_at": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+        },
+        "decided_by": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/actor"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "once",
+            "run",
+            "project",
+            "rule"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/entity_ref"
+      },
+      "uniqueItems": true
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

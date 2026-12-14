@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton Identity Experiments</title>
+<style>
+/* Deliberately neutral: this page compares five identities and should not lean toward any of them. */
+:root { --bg: #f6f5f2; --card: #fff; --fg: #1d1c1a; --muted: #5d5a54; --line: #dcd9d2; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171716; --card: #21201e; --fg: #ecebe7; --muted: #a7a49d; --line: #3a3935; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 ui-sans-serif, system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 48px 16px 80px; }
+h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+.lede { color: var(--muted); max-width: 46em; margin: 0 0 28px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
+.body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.card h2 { margin: 0; font-size: 1.2rem; }
+.card h2 a { color: inherit; }
+.meta { font: 12px/1.4 ui-monospace, monospace; color: var(--muted); }
+.card p { margin: 0; }
+.pro, .con { font-size: .92rem; }
+.pro b, .con b { font-weight: 600; }
+.con { color: var(--muted); }
+.open { margin-top: auto; padding-top: 8px; }
+.open a { display: inline-block; padding: 8px 14px; border: 1px solid var(--fg); border-radius: 6px; color: var(--fg); text-decoration: none; font-weight: 600; }
+.open a:hover, .open a:focus-visible { background: var(--fg); color: var(--bg); }
+section { margin-top: 44px; }
+h3 { font-size: 1.1rem; margin: 0 0 10px; }
+ol, ul { margin: 0; padding-left: 1.3em; }
+li { margin: 4px 0; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dunton identity experiments</h1>
+  <p class="lede">Five identities for the <b>marketing site</b>, built on the same House Project story. The Dunton Browser itself keeps its own design: each site embeds the same <a href="real-browser.html">real browser mock</a>, so you judge how each identity frames the actual product. Each site uses colour differently (state, where, or who), which is the colour experiment. Ideas, conflicts and the rejected list are in <a href="../19-signature-identity-experiments.md">19-signature-identity-experiments.md</a>.</p>
+
+  <div class="grid">
+    <article class="card">
+      <img src="thumbs/field-sheet.jpg" alt="Field Sheet hero: name a Project and its contour map draws itself">
+      <div class="body">
+        <h2><a href="field-sheet.html">Field Sheet</a></h2>
+        <p class="meta">site colour means: state · Bricolage Grotesque + IBM Plex</p>
+        <p>A survey sheet you annotate over weeks. Pencil = suggested, ink = yours, magenta = new, stamp = written. Hero: name a Project and its terrain draws itself.</p>
+        <p class="pro"><b>Strongest:</b> the marks read without colour, so the colour switch is honest.</p>
+        <p class="con"><b>Weakest:</b> the survey look may read as left over from the capture-wedge era; maps stand for navigation.</p>
+        <p class="open"><a href="field-sheet.html">Open prototype</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="thumbs/front-desk.jpg" alt="Front Desk hero: a wall of numbered key slots">
+      <div class="body">
+        <h2><a href="front-desk.html">Front Desk</a></h2>
+        <p class="meta">site colour means: where · Young Serif + Figtree + Courier Prime</p>
+        <p>Each Project has a slot with its key and "while you were out" notes. Steward checks keys out on a card that lists what it may open and until when. The ledger is the receipts.</p>
+        <p class="pro"><b>Strongest:</b> checkout card, ledger and carbon copy map one-to-one onto propose, review and receipt.</p>
+        <p class="con"><b>Weakest:</b> the wood-and-brass hero leans "hotel", which suggests short stays.</p>
+        <p class="open"><a href="front-desk.html">Open prototype</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="thumbs/many-hands.jpg" alt="Many Hands hero: a notes file with margin notes in different inks">
+      <div class="body">
+        <h2><a href="many-hands.html">Many Hands</a></h2>
+        <p class="meta">site colour means: who · Newsreader + IBM Plex Mono</p>
+        <p>The quiet one. The site reads as one Project's notes file; colour means who wrote it, always with a name. Hero: write a line and Steward answers in its own ink.</p>
+        <p class="pro"><b>Strongest:</b> one rule ("the name is first, colour second") runs everything; the vault and "remembers you" are honest.</p>
+        <p class="con"><b>Weakest:</b> close to a tasteful docs site; the first screen is calm rather than joyful.</p>
+        <p class="open"><a href="many-hands.html">Open prototype</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="thumbs/overprint-press.jpg" alt="Overprint Press hero: the House Project printed as colour plates with ink switches">
+      <div class="body">
+        <h2><a href="overprint-press.html">Overprint Press</a></h2>
+        <p class="meta">site colour means: where (plate = zone) · Fraunces + Atkinson Hyperlegible</p>
+        <p>Your work is the base plate; each Dunton zone prints on top as its own plate. Hero: switch plates off to see exactly what was added. Hidden: line all plates up for a proof print.</p>
+        <p class="pro"><b>Strongest:</b> a plate means the same thing everywhere; "Steward's layer" off is an honest view.</p>
+        <p class="con"><b>Weakest:</b> the hero art reads as a small diagram; the print texture is very subtle.</p>
+        <p class="open"><a href="overprint-press.html">Open prototype</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="thumbs/paper-theatre.jpg" alt="Paper Theatre hero: a die-cut paper stage">
+      <div class="body">
+        <h2><a href="paper-theatre.html">Paper Theatre</a></h2>
+        <p class="meta">site colour means: state · Fraunces + Figtree + IBM Plex Mono</p>
+        <p>Each Project is a stage that stays set; tabs are actors who leave their props behind. Review is "Standby cue 13 → Go / Hold"; return is a "Previously…" card.</p>
+        <p class="pro"><b>Strongest:</b> "Standby → Go / Hold" says "Steward suggests, you decide" better than accept/reject.</p>
+        <p class="con"><b>Weakest:</b> the hero can feel toy-like; theatre words need learning.</p>
+        <p class="open"><a href="paper-theatre.html">Open prototype</a></p>
+      </div>
+    </article>
+  </div>
+
+  <section>
+    <h3>How to choose</h3>
+    <ol>
+      <li>Does it <b>show</b> the product, or only illustrate it?</li>
+      <li>Does it frame the real browser well, showing it in its own design without clashing?</li>
+      <li>Is it unmistakably Dunton in one screenshot, and nothing like Ardia?</li>
+      <li>Which colour meaning (state, where or who) tells the site's story fastest?</li>
+      <li>Does it pass the BRAND.md check: colour and curiosity added, surprising but not chaotic, calm and in control, understandable without colour or motion?</li>
+    </ol>
+  </section>
+
+  <section>
+    <h3>Shared limits of all five</h3>
+    <ul>
+      <li>Only the House Project opens in the browser mock; Interviews and Product work are labels.</li>
+      <li>Download buttons are placeholders. Version numbers and checksums are made up.</li>
+      <li>Fonts load from Google Fonts; offline, the pages fall back to system fonts.</li>
+      <li>Contrast was picked by hand to meet WCAG AA, not checked with a tool.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

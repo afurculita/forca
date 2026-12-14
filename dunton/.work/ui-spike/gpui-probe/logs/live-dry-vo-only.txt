@@ -1,0 +1,21 @@
+[  0.0s] live-input start dry=1 out=/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/logs/live-dry-20261112-164949
+[  6.0s] original input source: com.apple.keylayout.ABC; VoiceOver already on: 0
+[ 14.0s] secure input (blocks synthetic keys) held by: "kCGSSessionSecureInputPID"=24812
+[ 15.0s] Japanese input method com.apple.inputmethod.Kotoeri.RomajiTyping: enabled=false (mode: enabled=true)
+[ 15.0s] DRY plan: enable com.apple.inputmethod.Kotoeri.RomajiTyping now; cleanup then disables it (it is not enabled before the run)
+[ 15.0s] DRY plan: select com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese, later select com.apple.keylayout.ABC again
+[ 15.0s] DRY would launch /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app 
+[ 15.0s] DRY would bring probe to front
+[ 15.0s] DRY coords GPUI=479,144 page=467,210
+[ 15.0s] DRY would screenshot 01-launched
+[ 15.0s] == 06-vo-stock: VoiceOver on, VO+Right x10
+[ 15.0s] DRY would start VoiceOver, press ctrl+opt+right x10, screenshot each
+[ 15.0s] == relaunch with --force-renderer-accessibility
+[ 15.0s] DRY would launch /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app --force-renderer-accessibility
+[ 16.0s] == 07-vo-forced: VoiceOver on, VO+Right x10
+[ 16.0s] DRY would start VoiceOver, press ctrl+opt+right x10, screenshot each
+[ 16.0s] all steps ran
+[ 16.0s] cleanup: start
+[ 19.0s] cleanup: input source now com.apple.keylayout.ABC (original com.apple.keylayout.ABC)
+[ 19.0s] cleanup: VoiceOver state back to start (was_on=0, now=off)
+[ 19.0s] cleanup: done; total 19 s; evidence in /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/logs/live-dry-20261112-164949

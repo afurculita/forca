@@ -1,0 +1,4 @@
+--- a/src/projects/switcher.ts
++++ b/src/projects/switcher.ts
+@@
++export const switchProject = () => "example";

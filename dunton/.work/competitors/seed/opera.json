@@ -1,0 +1,566 @@
+{
+ "competitor": "opera",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "135.0 installed",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://www.opera.com/features",
+   "title": "Opera features",
+   "kind": "docs"
+  },
+  {
+   "id": "s2",
+   "url": "https://www.operaneon.com/",
+   "title": "Opera Neon",
+   "kind": "docs"
+  },
+  {
+   "id": "s3",
+   "url": "https://operaneon.com/news/opera-ships-the-opera-neon-ai-agentic-browser",
+   "title": "Opera Neon ships (2025-09-30)",
+   "kind": "blog"
+  },
+  {
+   "id": "s4",
+   "url": "https://blogs.opera.com/news/?p=4994",
+   "title": "opera-browser-cli and Neon MCP connector",
+   "kind": "blog"
+  },
+  {
+   "id": "s5",
+   "url": "https://operaneon.com/news/your-ai-agents-can-use-opera-neon-free-of-charge",
+   "title": "Neon free for AI agents (2026-08-12)",
+   "kind": "blog"
+  },
+  {
+   "id": "s6",
+   "url": "https://9to5mac.com/2026/01/15/opera-one-r3-rolls-out-color-coded-tab-islands-dedicated-soundscapes/",
+   "title": "Opera One R3 (9to5mac)",
+   "kind": "press"
+  },
+  {
+   "id": "s7",
+   "url": "https://9to5mac.com/2026/03/31/opera-neon-doubles-down-on-agentic-browsing-with-mcp-support/",
+   "title": "Neon MCP Connector (9to5mac)",
+   "kind": "press"
+  },
+  {
+   "id": "s8",
+   "url": "https://www.tomsguide.com/ai/move-over-openai-operas-ai-browser-operator-takes-agentic-ai-to-the-next-level",
+   "title": "Browser Operator (Tom's Guide)",
+   "kind": "press"
+  }
+ ],
+ "features": [
+  {
+   "name": "Opera AI (Ask AI)",
+   "category": "ai-chat",
+   "summary": "Free built-in assistant, rebuilt on Neon Chat Agent in R3; Ask AI button top right, chat panel on right.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "R3",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "Click Ask AI toolbar button; send prompt (network)."
+  },
+  {
+   "name": "Opera AI Tab Island awareness and YouTube Q&A",
+   "category": "ai-chat",
+   "summary": "Assistant answers within one Tab Island and about playing video.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "R3",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open island, ask question."
+  },
+  {
+   "name": "AI Image Generator",
+   "category": "ai-chat",
+   "summary": "Create images from text prompts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Ask Opera AI to draw an image."
+  },
+  {
+   "name": "Browser AI with ChatGPT and Gemini access",
+   "category": "integrations",
+   "summary": "Sidebar access to ChatGPT and Gemini alongside Opera AI.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Sidebar setup shows ChatGPT/Gemini."
+  },
+  {
+   "name": "Tab Commands (AI tab organization)",
+   "category": "ai-chat",
+   "summary": "Natural-language commands to close, group or organize tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "Ask AI 'close all tabs about X'."
+  },
+  {
+   "name": "Browser Operator",
+   "category": "ai-agent",
+   "summary": "Agent in Aria overlay that acts in the browser; 2025 Feature Preview, current status unconfirmed.",
+   "status": "announced",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2025-03",
+   "sources": [
+    "s8"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Tab Islands",
+   "category": "tabs-and-windows",
+   "summary": "Auto groups of related tabs; custom names and colors in R3.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "R3",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open tabs of one topic; island forms."
+  },
+  {
+   "name": "Split Screen (up to 4 tabs)",
+   "category": "tabs-and-windows",
+   "summary": "Show up to four tabs in horizontal/vertical/grid layouts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "R3",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "Right-click tab > Split screen."
+  },
+  {
+   "name": "Vertical tabs",
+   "category": "tabs-and-windows",
+   "summary": "Side tab list with full titles.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "opera://settings enable Vertical tabs."
+  },
+  {
+   "name": "Search in Tabs",
+   "category": "tabs-and-windows",
+   "summary": "Quickly find open tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Space."
+  },
+  {
+   "name": "Tab Emojis",
+   "category": "tabs-and-windows",
+   "summary": "Emoji labels on tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Tab right-click."
+  },
+  {
+   "name": "Workspaces",
+   "category": "spaces-and-profiles",
+   "summary": "Separate sets of tab groups.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Workspace icons in sidebar."
+  },
+  {
+   "name": "Ad Blocker",
+   "category": "privacy-and-blocking",
+   "summary": "Built-in ad blocker.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "opera://settings/adBlocker"
+  },
+  {
+   "name": "Free VPN",
+   "category": "privacy-and-blocking",
+   "summary": "No-account browser VPN.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "opera://settings/vpn toggle; IP changes."
+  },
+  {
+   "name": "VPN Pro",
+   "category": "privacy-and-blocking",
+   "summary": "Paid VPN tier.",
+   "status": "plan-gated",
+   "plan": "VPN Pro",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Snapshot",
+   "category": "reading-and-capture",
+   "summary": "Capture, edit and share page screenshots.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Shift+5 / camera icon."
+  },
+  {
+   "name": "Pinboards",
+   "category": "sharing-and-collaboration",
+   "summary": "Collect web content and share visually.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Pinboards in sidebar."
+  },
+  {
+   "name": "Flow",
+   "category": "sync-and-portability",
+   "summary": "Send files, links and notes between devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Flow in sidebar."
+  },
+  {
+   "name": "Opera Sync",
+   "category": "sync-and-portability",
+   "summary": "Sync browser data across devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "opera://settings sync."
+  },
+  {
+   "name": "Opera Bookmarks",
+   "category": "notes-and-library",
+   "summary": "Bookmark manager.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "opera://bookmarks"
+  },
+  {
+   "name": "Easy Files",
+   "category": "notes-and-library",
+   "summary": "Quick file upload from the file panel.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Click upload on a site."
+  },
+  {
+   "name": "Video Popout",
+   "category": "media-and-drm",
+   "summary": "Floating video over other pages.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Hover video > popout."
+  },
+  {
+   "name": "Lucid Mode",
+   "category": "media-and-drm",
+   "summary": "One-click video/image enhancement.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Lucid Mode in player toolbar."
+  },
+  {
+   "name": "Volume Booster",
+   "category": "media-and-drm",
+   "summary": "Raise tab volume up to 5x.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Right-click tab / toolbar."
+  },
+  {
+   "name": "Music Player (Spotify, Deezer, more)",
+   "category": "media-and-drm",
+   "summary": "Music and podcasts in the sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Player in sidebar."
+  },
+  {
+   "name": "Dynamic themes (Radiance, Orbit, Sonic) and sound",
+   "category": "ui-and-accessibility",
+   "summary": "Themes with sound.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "R3",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "opera://settings/theme"
+  },
+  {
+   "name": "Opera Themes",
+   "category": "ui-and-accessibility",
+   "summary": "Browser look, sound and feel.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > Themes."
+  },
+  {
+   "name": "Battery Saver",
+   "category": "platform-and-distribution",
+   "summary": "Extends laptop battery life.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Battery icon."
+  },
+  {
+   "name": "Unit Converter",
+   "category": "navigation-and-search",
+   "summary": "Converts currencies, time zones and units.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Select text > convert."
+  },
+  {
+   "name": "Translate in Opera",
+   "category": "ui-and-accessibility",
+   "summary": "Page and text translation.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Translate icon."
+  },
+  {
+   "name": "Personal News",
+   "category": "reading-and-capture",
+   "summary": "News feed on start page.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Start page."
+  },
+  {
+   "name": "Integrated messengers",
+   "category": "integrations",
+   "summary": "WhatsApp, Telegram, Messenger, Slack, Discord in sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Sidebar messengers."
+  },
+  {
+   "name": "Integrated social (X, Instagram, Bluesky)",
+   "category": "integrations",
+   "summary": "Social apps in sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Sidebar."
+  },
+  {
+   "name": "Google services integration",
+   "category": "integrations",
+   "summary": "Quick access to Google tools.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Sidebar."
+  },
+  {
+   "name": "Opera Cashback",
+   "category": "integrations",
+   "summary": "Cash back while shopping.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Early Bird beta channel inside browser",
+   "category": "platform-and-distribution",
+   "summary": "Test upcoming features without separate build.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "R3",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "opera://settings Early Bird."
+  }
+ ]
+}

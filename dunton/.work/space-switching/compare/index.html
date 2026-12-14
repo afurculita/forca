@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Moving between spaces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* Dunton Cream tokens, as on the canvas (kit.css). */
+:root{
+  --bg:#FFF7EC;--card:#FFFDF6;--raised:#FDF3E0;--pop:#FFFFFF;--well:#F7EAD3;
+  --fg:#33291F;--muted:#6B5B49;--subtle:#75644F;
+  --line:#33291F1A;--line2:#33291F33;
+  --primary:#B23374;--on-primary:#FFF9EF;--accent:#E4599B;--wash:#E4599B24;
+  --chrome-ground:#FCE4EF;--chrome-ink:#A62E6B;
+  --tray-ground:#DDF6EE;--tray-ink:#116656;
+  --review-ground:#FFF1C6;--review-ink:#7A5A0A;
+  --status-ground:#EDE7FE;--status-ink:#5A36C9;
+  --link:#1F5FBF;
+  --read-paper:#FBF6EC;--read-ink:#2E261E;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1E1914;--card:#251F19;--raised:#2B241D;--pop:#2F2820;--well:#16120E;
+  --fg:#F3E9DA;--muted:#C9B9A3;--subtle:#B3A28B;
+  --line:#F3E9DA1A;--line2:#F3E9DA33;
+  --primary:#E46AA6;--on-primary:#1E1914;--accent:#E4599B;--wash:#E4599B2E;
+  --chrome-ground:#3A2230;--chrome-ink:#F3A9CB;
+  --tray-ground:#173A33;--tray-ink:#8FE0CB;
+  --review-ground:#3D3216;--review-ink:#F2D58A;
+  --status-ground:#2B2448;--status-ink:#C5B5FF;
+  --link:#8DB6F5;--read-paper:#241E18;--read-ink:#EFE4D3;
+}}
+:root[data-theme="dark"]{
+  --bg:#1E1914;--card:#251F19;--raised:#2B241D;--pop:#2F2820;--well:#16120E;
+  --fg:#F3E9DA;--muted:#C9B9A3;--subtle:#B3A28B;
+  --line:#F3E9DA1A;--line2:#F3E9DA33;
+  --primary:#E46AA6;--on-primary:#1E1914;--accent:#E4599B;--wash:#E4599B2E;
+  --chrome-ground:#3A2230;--chrome-ink:#F3A9CB;
+  --tray-ground:#173A33;--tray-ink:#8FE0CB;
+  --review-ground:#3D3216;--review-ink:#F2D58A;
+  --status-ground:#2B2448;--status-ink:#C5B5FF;
+  --link:#8DB6F5;--read-paper:#241E18;--read-ink:#EFE4D3;
+}
+*{box-sizing:border-box}
+:where(body) p,:where(body) h1,:where(body) h2,:where(body) h3,:where(body) ul{margin:0}
+html,body{height:100%}
+body{margin:0;background:var(--well);color:var(--fg);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+.app{display:flex;gap:16px;height:100vh;padding:16px}
+
+/* Window */
+.win{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line2);border-radius:12px;overflow:hidden;position:relative}
+.strip{display:flex;align-items:flex-end;gap:4px;padding:10px 12px 0;background:var(--raised);border-bottom:1px solid var(--line);min-height:44px}
+.lights{display:flex;gap:7px;align-self:center;margin-right:10px}
+.lights i{width:12px;height:12px;border-radius:50%;background:var(--line2);display:block}
+.tab{display:flex;align-items:center;gap:8px;max-width:210px;min-width:0;padding:7px 12px;border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;background:none;color:var(--muted);font-size:13px;white-space:nowrap}
+.tab span{overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:var(--bg);color:var(--fg);border-color:var(--line)}
+.fav{width:14px;height:14px;border-radius:3px;flex:none;background:var(--line2);display:grid;place-items:center;font-size:9px;font-weight:700;color:var(--bg)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg);position:relative}
+.ib{width:32px;height:32px;display:grid;place-items:center;border:none;background:none;border-radius:8px;color:var(--muted)}
+.ib:hover{background:var(--wash)}
+.space{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font-size:13px;white-space:nowrap}
+.space .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.space b{font-weight:600}
+.space .sep{color:var(--subtle)}
+.space.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.addr{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:34px;padding:0 4px;border-radius:9px;background:var(--raised);border:1px solid var(--line);font-size:13px;position:relative}
+.addr.focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash);background:var(--pop)}
+.site{display:flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:none;border-radius:7px;background:var(--card);color:var(--muted);font-size:12px}
+.site:hover{background:var(--wash)}
+.addr input{flex:1;min-width:0;border:none;background:none;outline:none;height:100%;font-size:13px}
+.addr input::placeholder{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--primary);background:var(--chrome-ground);color:var(--chrome-ink);font-size:12.5px;font-weight:500;white-space:nowrap}
+.pill.icon{padding:0 7px;border-color:transparent;background:none;color:var(--muted)}
+.pill.icon:hover{background:var(--wash)}
+.pill.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.content{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
+.view{flex:1;min-width:0;overflow:auto;position:relative}
+
+/* Buttons */
+.btn{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--card);font-size:13.5px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--wash)}
+.btn.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.small{height:28px;padding:0 10px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none;color:var(--primary)}
+.link{border:none;background:none;padding:0;color:var(--primary);font-weight:500;font-size:inherit}
+.meta{font-size:12px;color:var(--subtle)}
+.onpage{border:none;background:none;padding:0 4px;border-radius:4px;color:var(--subtle);font-size:11.5px;text-decoration:underline;text-decoration-color:var(--line2);white-space:nowrap}
+.onpage:hover{color:var(--primary)}
+
+/* Original pages (what the site serves) */
+.pg{background:#FFFFFF;color:#2B2B2B;min-height:100%;padding:28px 220px 60px 64px;font-family:Georgia,'IBM Plex Serif',serif}
+:root[data-theme="dark"] .pg{background:#FFFFFF}
+.pg .nav{display:flex;gap:18px;font-family:Arial,sans-serif;font-size:12px;color:#555;border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:22px}
+.pg .ad{height:80px;border-radius:6px;background:#F1F1F1;display:grid;place-items:center;color:#888;font-family:Arial,sans-serif;font-size:12px;margin:18px 0;max-width:720px}
+.pg h1{font-weight:400;font-size:32px;line-height:1.2;margin-bottom:14px;max-width:660px}
+.pg p{font-size:16px;line-height:1.7;margin:0 0 14px;max-width:680px}
+.pg .kick{font-family:Arial,sans-serif;font-size:12px;color:#777;margin-bottom:6px}
+.pg a.lk{color:#1F5FBF;text-decoration:underline;cursor:pointer;border-radius:3px;-webkit-user-select:none;user-select:none}
+.pg a.lk.holding{background:#1F5FBF1F;outline:2px solid #1F5FBF66}
+.pg .aside{position:absolute;right:28px;top:90px;width:170px;font-family:Arial,sans-serif;font-size:12px;color:#666;display:flex;flex-direction:column;gap:10px}
+.pg .aside i{display:block;height:110px;border-radius:6px;background:#F1F1F1}
+/* forum */
+.fm{background:#F6F6EF;min-height:100%;font-family:Verdana,Arial,sans-serif;font-size:13px;color:#222}
+.fm .top{background:#B23374;color:#fff;padding:5px 10px;font-weight:bold;font-size:13px}
+.fm .body{padding:10px 14px}
+.fm .t{font-size:14px}
+.fm .t a{color:#000;text-decoration:none}
+.fm .sub{color:#828282;font-size:11px;margin:2px 0 14px}
+.fm .c{margin:0 0 12px;max-width:760px}
+.fm .c .h{color:#828282;font-size:11px}
+.fm .c .x{font-size:13px;margin-top:2px}
+/* shop */
+.sh{background:#fff;min-height:100%;font-family:Arial,sans-serif;color:#111;font-size:13px}
+.sh .hd{display:flex;gap:10px;align-items:center;background:#3B4A3F;color:#fff;padding:8px 14px}
+.sh .hd input{flex:1;height:30px;border-radius:4px;border:none;padding:0 8px;color:#111}
+.sh .promo{background:#FFE58F;padding:6px 14px;font-size:12px}
+.sh .main{display:grid;grid-template-columns:300px 1fr 220px;gap:20px;padding:16px 14px}
+.sh .img{height:300px;background:#F3F3F3;border-radius:6px;display:grid;place-items:center;color:#999}
+.sh .spons{border:1px solid #ddd;border-radius:6px;padding:8px;font-size:11px;color:#555;margin-bottom:10px}
+.sh .spons b{display:block;color:#9A5B2E;font-size:10px;margin-bottom:4px}
+/* planning */
+.pl{background:#EEF1F4;min-height:100%;font-family:Arial,sans-serif;font-size:12.5px;color:#1B1B1B}
+.pl .hd{background:#0B3D63;color:#fff;padding:10px 16px;display:flex;gap:20px}
+.pl .tabs{display:flex;gap:2px;padding:10px 16px 0}
+.pl .tabs span{background:#D7DEE5;padding:6px 10px;border-radius:4px 4px 0 0}
+.pl .tabs span.on{background:#fff;font-weight:bold}
+.pl .grid{display:grid;grid-template-columns:200px 1fr 220px;gap:12px;padding:0 16px 16px}
+.pl .box{background:#fff;border:1px solid #C9D2DB;padding:10px}
+.pl table{border-collapse:collapse;width:100%}
+.pl td{border:1px solid #DCE2E8;padding:5px 6px;vertical-align:top}
+.pl td:first-child{background:#F5F7F9;width:38%;font-weight:bold}
+.pl .map{height:180px;background:repeating-linear-gradient(45deg,#DDE5EC 0 10px,#E9EEF2 10px 20px)}
+
+/* Menus and panels */
+.menu{position:absolute;z-index:9;width:310px;background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 14px 40px #33291F2E}
+.menu h3{font-size:11.5px;font-weight:500;color:var(--subtle);padding:8px 10px 4px;letter-spacing:.04em;text-transform:uppercase}
+.mi{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:none;background:none;border-radius:8px;text-align:left;font-size:14px;color:var(--fg)}
+.mi:hover,.mi.hi{background:var(--wash)}
+.mi .k{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle)}
+.mi .two{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mi .two small{font-size:12px;color:var(--subtle)}
+.mi[disabled]{opacity:.55;cursor:default}
+.hr{height:1px;background:var(--line);margin:6px 4px}
+.sw{width:40px;height:24px;border-radius:999px;background:var(--line2);border:none;position:relative;flex:none;margin-left:auto}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--primary)}
+.sw.on::after{left:19px}
+.srow{display:flex;align-items:center;gap:12px;padding:9px 10px}
+.srow .two{display:flex;flex-direction:column;min-width:0}
+.srow .two small{font-size:12px;color:var(--subtle)}
+
+/* Toast */
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--fg);color:var(--bg);font-size:13px;z-index:30;max-width:80%}
+.toast button{border:none;background:none;color:#FFC0DC;font-weight:600}
+/* The comparison bar (from page-actions-brainstorm/compare) */
+.cmp{flex:none;display:flex;flex-direction:column;gap:6px;padding:14px 16px 0}
+.cmp-row{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.cmp h1{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:650;letter-spacing:-.01em}
+.cmp .grow{flex:1}
+.opts{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--raised);border:1px solid var(--line)}
+.opts button{border:none;background:none;border-radius:7px;padding:6px 12px;font-size:13px;color:var(--muted);white-space:nowrap}
+.opts button b{font-weight:600;margin-right:3px}
+.opts button.on{background:var(--pop);color:var(--fg);font-weight:500;box-shadow:0 1px 3px #33291F22}
+.opts button.on b{color:var(--primary)}
+.tog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.tog .sw{margin-left:0;width:34px;height:20px}
+.tog .sw::after{width:14px;height:14px}
+.tog .sw.on::after{left:17px}
+.desc{font-size:13.5px;color:var(--fg)}
+.desc b{font-weight:600}
+.hint{font-size:12.5px;color:var(--subtle)}
+.hint .phone{display:none}
+/* Tab strip: hover and the Run mark */
+.tab:not(.on):hover{color:var(--fg);background:#33291F0A}
+.tab .runmark{display:inline-grid;place-items:center;flex:none;color:var(--status-ink)}
+.tab .runmark svg{width:11px;height:11px}
+/* Pages this comparison adds: an encyclopedia, a bank, the Project page */
+.wk{background:#fff;min-height:100%;color:#202122;font-family:Arial,sans-serif;font-size:14px}
+.wk .hd{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid #EAECF0}
+.wk .hd b{font-family:Georgia,serif;font-size:17px;font-weight:400}
+.wk .hd input{flex:0 1 320px;height:30px;border:1px solid #A2A9B1;border-radius:2px;padding:0 8px;color:#202122;background:#fff}
+.wk .bd{display:grid;grid-template-columns:1fr 250px;gap:24px;padding:18px 28px 40px;max-width:1040px}
+.wk h1{grid-column:1/-1;font-family:Georgia,'IBM Plex Serif',serif;font-weight:400;font-size:28px;border-bottom:1px solid #A2A9B1;padding-bottom:4px}
+.wk .from{font-size:12.5px;color:#54595D;margin:-14px 0 0;grid-column:1/-1}
+.wk p{line-height:1.6;margin:0 0 12px}
+.wk a{color:#3366CC}
+.wk .box{border:1px solid #A2A9B1;background:#F8F9FA;padding:8px;font-size:12.5px;align-self:start}
+.wk .box i{display:block;height:140px;background:#EAECF0;margin-bottom:8px}
+.wk .box td{padding:3px 4px;vertical-align:top}
+.bk{background:#F4F6F9;min-height:100%;font-family:Arial,sans-serif;color:#13213A;font-size:14px}
+.bk .hd{display:flex;gap:22px;align-items:center;background:#123C69;color:#fff;padding:12px 22px;font-size:13px}
+.bk .hd b{font-size:15px;margin-right:12px}
+.bk .bd{max-width:760px;padding:24px 22px}
+.bk h2{font-size:20px;font-weight:600;margin:0 0 14px}
+.bk .acc{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #D9DFE7;border-radius:8px;padding:14px 16px;margin-bottom:10px}
+.bk .acc small{display:block;color:#5B6B82;font-size:12px;margin-top:2px}
+.bk .acc b{font-size:18px}
+.runbar{display:flex;align-items:center;gap:10px;padding:7px 16px;background:var(--status-ground);color:var(--status-ink);font-size:12.5px;border-bottom:1px solid var(--line)}
+.runbar .grow{flex:1}
+.runbar .link{color:var(--status-ink);font-weight:600}
+/* Layouts (from place-prototype/index.html) */
+.row{flex:1;min-height:0;display:flex}
+.row>.content{flex:1;min-width:0}
+.col{flex:none;display:flex;flex-direction:column;gap:2px;background:var(--raised);border-right:1px solid var(--line);padding:8px 8px 10px;min-height:0;overflow:hidden}
+.col.vt{width:232px}
+.col.sb{width:256px;overflow:visible;position:relative;z-index:5}
+.col .head{display:flex;align-items:center;gap:2px;padding:2px 0 8px}
+.col .head .lights{margin-right:auto}
+.col .addr{flex:none;min-width:0;margin-bottom:6px;background:var(--card)}
+.col .addr .sugg{right:auto;width:560px}
+.newrow,.vtab{display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 10px;border:none;background:none;border-radius:8px;font-size:13px;color:var(--muted);text-align:left;min-width:0}
+.newrow:hover,.vtab:hover{background:var(--wash)}
+.vtab span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtab.on{background:var(--pop);color:var(--fg);box-shadow:0 1px 3px #33291F1F}
+.tlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.ident{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:8px 10px;margin-bottom:6px;border:1px solid transparent;border-radius:10px;background:none;text-align:left}
+.ident:hover{background:var(--wash)}
+.ident.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash);background:var(--pop)}
+.ident b{font-size:15px;font-weight:600;line-height:1.2}
+.ident small{font-size:12px;color:var(--subtle);display:flex;gap:6px;align-items:center}
+.ident small .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.bar.one{gap:6px;padding:7px 10px;background:var(--raised)}
+.bar.one .lights{margin-right:6px}
+.plate{display:inline-grid;grid-template-columns:auto auto;column-gap:7px;align-items:center;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--card);text-align:left;line-height:1.15}
+.plate .dot{grid-row:1/span 2;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.plate small{font-size:11px;color:var(--subtle)}
+.plate b{font-size:13px;font-weight:600}
+.plate.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.otabs{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
+.otabs .addr{flex:1 1 560px;min-width:300px;max-width:680px}
+.otabs .addr .sugg{right:auto;width:max(100%,560px)}
+.addr .site span{white-space:nowrap}
+.content:has(.side) .pcols{grid-template-columns:1fr}
+.otab{display:flex;align-items:center;gap:7px;flex:0 1 130px;min-width:44px;height:32px;padding:0 10px;border:none;border-radius:8px;background:none;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden}
+
+/* ================================================================== *
+ * Above: copied from page-actions-brainstorm/compare and the place     *
+ * prototype. Below: this page (moving between spaces).                 *
+ * ================================================================== */
+:root{--desk:#EBDCC3;--neutral:#9A8B78}
+:root[data-theme="dark"]{--desk:#120E0A;--neutral:#8C7D6A}
+html,body{overscroll-behavior-x:none}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.cmp-row{gap:8px 18px}
+.grp{display:flex;align-items:center;gap:8px}
+.glab{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle)}
+.opts button{padding:5px 10px;font-size:12.5px}
+.cmp .desc{max-width:1180px}
+.cmp .desc .k,.k2{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:0 4px;border-radius:4px;background:var(--raised);border:1px solid var(--line)}
+
+/* The desktop behind the browser windows */
+.desk{flex:1;min-height:0;position:relative;margin:10px 16px 16px;border-radius:14px;background:var(--desk);overflow:hidden;border:1px solid var(--line)}
+.desklab{position:absolute;right:14px;bottom:10px;font-size:11.5px;color:var(--subtle);letter-spacing:.04em}
+.win{position:absolute;left:calc(12px + var(--k,0) * 24px);top:calc(12px + var(--k,0) * 20px);width:calc(100% - 24px - 4 * 24px);height:calc(100% - 24px - 4 * 20px);flex:none;box-shadow:0 6px 18px #33291F22;transition:box-shadow .2s}
+.win.front{box-shadow:0 22px 56px #33291F40,0 2px 6px #33291F1A}
+.win:not(.front){cursor:default}
+.win:not(.front) .content{filter:saturate(.8)}
+.win.ghost{pointer-events:none;z-index:200 !important}
+.win.opening{animation:winIn .28s cubic-bezier(.2,.7,.2,1)}
+@keyframes winIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.win.wash::after{content:'';position:absolute;inset:0;background:var(--chrome-ground);pointer-events:none;z-index:70;animation:wash .8s forwards}
+@keyframes wash{from{opacity:.7}to{opacity:0}}
+.wcap{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:80;padding:6px 14px;border-radius:999px;background:var(--fg);color:var(--bg);font-size:12.5px;font-weight:500;white-space:nowrap;pointer-events:none;animation:cap 2.2s forwards}
+@keyframes cap{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.emptydesk{position:absolute;inset:0;display:grid;place-items:center}
+.emptydesk div{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 28px;border-radius:14px;background:var(--card);border:1px solid var(--line2);text-align:center}
+.emptydesk p{color:var(--muted);font-size:13px;max-width:280px}
+
+/* Lights: the first one closes the window */
+.lights .lt{width:12px;height:12px;border-radius:50%;background:var(--line2);display:grid;place-items:center;border:none;padding:0;color:transparent}
+.lights .lt svg{width:8px;height:8px}
+.lights:hover .lt{background:#D9675B;color:#5A140E}
+.lights:hover i:nth-child(2){background:#E1B547}.lights:hover i:nth-child(3){background:#68B05A}
+
+/* The tabs that slide: three lanes (previous, this space, next) */
+.tview{flex:1;min-height:0;min-width:0;overflow:hidden;position:relative;display:flex}
+.track{display:flex;flex:none;width:300%;transform:translateX(calc(-100% / 3 + var(--dx,0px)))}
+.track.anim{transition:transform .24s cubic-bezier(.2,.7,.2,1)}
+.lane{flex:0 0 calc(100% / 3);min-width:0;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.swiping .lane{box-shadow:inset 3px 0 0 var(--sc)}
+.swiping .content .view{opacity:.9}
+.strip .tview{align-self:stretch}
+.strip .lane{flex-direction:row;align-items:flex-end;gap:4px;padding-left:2px}
+.swiping .strip .lane,.swiping .bar.one .lane,.swiping .ph .lane{box-shadow:inset 0 -2px 0 var(--sc)}
+.bar.one .tview{align-self:stretch}
+.bar.one .lane{flex-direction:row;align-items:center;gap:4px}
+.bar.one .lane .addr{flex:1 1 560px;min-width:260px;max-width:680px}
+.col .tview{flex-direction:column}
+.col .lane{overflow:auto}
+.col{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.strip,.bar.one,.lbl,.swiping{-webkit-user-select:none;user-select:none}
+.phone-only{display:none}
+.cmpopts{display:contents}
+[data-zone="label"]{touch-action:none}
+.vtab .tt,.tab .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtab .runmark{display:inline-grid;place-items:center;flex:none;color:var(--status-ink)}
+.vtab .runmark svg{width:11px;height:11px}
+.subrow{display:flex;align-items:center;gap:8px;width:100%;height:30px;padding:0 10px;margin:2px 0 4px;border:1px dashed var(--line2);border-radius:8px;background:none;font-size:12.5px;color:var(--muted);text-align:left}
+.subrow:hover{background:var(--wash)}
+.subrow b{font-weight:600;color:var(--fg)}
+.subrow .cnt{margin-left:auto;color:var(--subtle);font-size:12px}
+.subchip{height:28px;padding:0 10px;border:1px dashed var(--line2);border-radius:999px;background:none;font-size:12.5px;color:var(--muted);white-space:nowrap;flex:none}
+.subchip:hover{background:var(--wash)}
+.lockedrow{display:flex;align-items:center;gap:8px;padding:8px 10px;color:var(--muted);font-size:13px}
+.addr .atext{display:flex;gap:0;min-width:0;flex:1;overflow:hidden;white-space:nowrap;font-size:13px;padding-left:2px}
+.addr .atext .host{overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.addr .atext.ph{color:var(--muted)}
+
+/* The space label while swiping: the place you land */
+.lbl{transition:background .12s,border-color .12s}
+.lbl .pos{color:var(--muted);font-weight:400;white-space:nowrap}
+.lbl.preview{background:color-mix(in srgb,var(--sc) 16%,var(--card));border-color:color-mix(in srgb,var(--sc) 55%,var(--line2))}
+.lbl.preview.short b,.lbl.preview.short .pos{opacity:.62}
+.ident.lbl.preview{background:color-mix(in srgb,var(--sc) 16%,var(--pop))}
+.space.lbl{min-width:0;flex:0 1 auto}
+.space.lbl b{overflow:hidden;text-overflow:ellipsis}
+
+/* End of the line */
+.edge{position:absolute;z-index:45;width:260px;background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:12px 14px 12px;box-shadow:0 14px 40px #33291F2E;display:flex;flex-direction:column;gap:6px;animation:edgeIn .18s ease-out}
+@keyframes edgeIn{from{opacity:0;transform:translateY(-4px)}}
+.edge b{font-size:14px;font-weight:600}
+.edge p{font-size:12.5px;color:var(--muted)}
+.edge .btn{align-self:flex-start;margin-top:4px}
+
+/* Crossfade of the page on release */
+.fadeout{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;animation:fo .24s forwards}
+.fadeout .view{height:100%;overflow:hidden}
+@keyframes fo{to{opacity:0}}
+
+/* All spaces */
+.allsp{position:absolute;inset:0;z-index:50;display:flex;padding:16px;background:#1E191470;animation:fade .16s ease-out}
+:root[data-theme="dark"] .allsp{background:#000000A0}
+@keyframes fade{from{opacity:0}}
+.allsp>.sheet{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px #00000038;overflow:hidden}
+.ashead{display:flex;align-items:center;gap:12px;padding:14px 18px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ashead h2{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:650;letter-spacing:-.01em;margin-right:6px}
+.ashead .grow{flex:1}
+.find{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--pop);flex:0 1 300px;min-width:160px;color:var(--muted)}
+.find:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.find input{flex:1;min-width:0;border:none;outline:none;background:none;color:var(--fg)}
+.ashead .opts{flex-direction:row}
+.asbody{flex:1;min-height:0;overflow:auto;padding:4px 18px 22px}
+.prow{padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:none}
+.prow>h3{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--subtle)}
+.prow>h3 span{text-transform:none;letter-spacing:0;font-weight:400}
+.prow>h3 b{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:650;letter-spacing:-.01em;text-transform:none;color:var(--fg)}
+.cards{display:flex;flex-wrap:wrap;gap:14px 12px;align-items:flex-start}
+.pgroup{display:flex;flex-direction:column;gap:5px}
+.pgroup .in{display:flex;gap:12px;align-items:flex-start}
+.pgroup .brk{height:9px;margin:0 8px;border:1.5px solid var(--sc);border-top:none;border-radius:0 0 7px 7px;opacity:.85}
+.pgroup .brl{font-size:12px;color:var(--muted);text-align:center;display:flex;gap:6px;align-items:center;justify-content:center}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--sc,var(--accent));flex:none;display:inline-block}
+.card{position:relative;width:194px;display:flex;flex-direction:column;gap:5px;padding:8px 8px 10px;border:1px solid var(--line2);border-radius:12px;background:var(--card);text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none}
+.card:hover{background:var(--pop)}
+.card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.card.here{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.card.sub{width:152px;margin-top:22px}
+.card.nowin .thumb{opacity:.7}
+.card.dragging{opacity:.4}
+.card.dropL::before,.card.dropR::after{content:'';position:absolute;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--primary)}
+.card.dropL::before{left:-8px}.card.dropR::after{right:-8px}
+.thumb{position:relative;aspect-ratio:16/10;border-radius:7px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.thumbin{position:absolute;left:0;top:0;width:1200px;height:750px;transform-origin:0 0;transform:scale(var(--ts,.16));pointer-events:none;overflow:hidden}
+.thumb .cedge{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc)}
+.cn{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:650;line-height:1.2;letter-spacing:-.005em;margin-top:3px}
+.cn .par{color:var(--subtle);font-weight:500}
+.card.sub .cn{font-size:13.5px}
+.cm{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:12px;color:var(--subtle)}
+.cm .pm{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.cs{font-size:12px;color:var(--muted);line-height:1.35}
+.cs.run{color:var(--status-ink);display:flex;gap:5px;align-items:center;font-weight:500}
+.cs.run svg{width:11px;height:11px}
+.wst{align-self:flex-start;font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--raised);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.wst.here{background:var(--chrome-ground);border-color:transparent;color:var(--chrome-ink)}
+.card.locked .lockpic{aspect-ratio:16/10;border-radius:7px;display:grid;place-items:center;background:var(--raised);border:1px solid var(--line);color:var(--muted)}
+.card.locked .lockpic svg{width:26px;height:26px}
+.card.new{width:118px;border-style:dashed;background:none;align-items:center;justify-content:center;color:var(--muted);gap:8px;align-self:stretch;min-height:120px;font-size:13.5px;font-weight:500}
+.card.new:hover{background:var(--wash);color:var(--fg)}
+.asempty{padding:30px 0;color:var(--muted)}
+.asnote{font-size:12.5px;color:var(--subtle);margin:10px 0 0}
+/* Rows style */
+.rows{display:flex;flex-direction:column;gap:1px}
+.srow2{position:relative;display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:14px;align-items:center;width:100%;min-height:46px;padding:7px 12px;border:1px solid transparent;border-radius:9px;background:none;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none}
+.srow2:hover{background:var(--wash)}
+.srow2.here{background:var(--pop);border-color:var(--primary)}
+.srow2.sub{padding-left:36px}
+.srow2.sub::before{content:'';position:absolute;left:19px;top:0;height:50%;width:10px;border-left:1.5px solid var(--line2);border-bottom:1.5px solid var(--line2);border-bottom-left-radius:5px}
+.srow2 .sdot{width:9px;height:9px;border-radius:50%;background:var(--sc)}
+.srow2 .two{display:flex;flex-direction:column;min-width:0}
+.srow2 .rn{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow2 small{font-size:12px;color:var(--subtle)}
+.srow2 .rs{font-size:12.5px;color:var(--muted);text-align:right}
+.srow2 .rs.run{color:var(--status-ink);font-weight:500}
+.srow2 .rt{font-size:12.5px;color:var(--subtle);white-space:nowrap;text-align:right;min-width:150px}
+.srow2.new{grid-template-columns:10px 1fr;color:var(--muted);font-weight:500}
+.srow2.dragging{opacity:.4}
+.srow2.dropT{box-shadow:inset 0 3px 0 var(--primary)}.srow2.dropB{box-shadow:inset 0 -3px 0 var(--primary)}
+.rbrk{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);padding:6px 12px 2px 34px}
+.rgroup{border-left:2px solid var(--sc);margin:4px 0 4px 15px;padding-left:0;border-radius:0}
+.rgroup .srow2{padding-left:20px}
+.rgroup .srow2.sub{padding-left:40px}
+.rgroup .srow2.sub::before{left:23px}
+
+/* ⌘K, unlock, menus */
+.cmdk{position:absolute;z-index:55;left:50%;top:70px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:var(--pop);border:1px solid var(--line2);border-radius:14px;box-shadow:0 22px 56px #33291F40;padding:6px}
+.cmdk .find{flex:none;width:100%;border:none;box-shadow:none;height:42px;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;margin-bottom:4px}
+.cmdk .find:focus-within{box-shadow:none;border-color:var(--line)}
+.lockwrap{position:absolute;inset:0;z-index:58;display:grid;place-items:center;background:#1E191470}
+.lockcard{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:26px 30px;background:var(--pop);border:1px solid var(--line2);border-radius:14px;max-width:340px;box-shadow:0 22px 56px #33291F40}
+.lockcard b{font-size:17px}
+.lockcard p{color:var(--muted);font-size:13.5px}
+.lockcard .row2{display:flex;gap:8px;margin-top:10px}
+.lockico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--chrome-ground);color:var(--chrome-ink);margin-bottom:4px}
+.lockico svg{width:20px;height:20px}
+.lockscr{height:100%;display:grid;place-items:center;background:var(--raised)}
+.menu .sprow .nm{display:flex;gap:7px;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu .sprow .nm.sub{padding-left:14px;color:var(--muted)}
+.menu .sprow .tick{width:15px;flex:none;text-align:center;color:var(--primary);font-size:13px}
+.menu .sprow .cnt{margin-left:auto;font-size:12px;color:var(--subtle);white-space:nowrap}
+.menu .sprow.cur .nm{font-weight:600}
+.wmenu{position:fixed;width:340px}
+.wrow{display:flex;align-items:center;gap:2px}
+.wrow .mi{flex:1;min-width:0}
+.wrow .mi span:not(.tick){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrow .ib{width:28px;height:28px;flex:none}
+.toast{position:absolute}
+
+/* Pages this file adds */
+.dr{min-height:100%;background:#F4F4F2;font-family:Arial,sans-serif;font-size:13px;color:#222;display:flex;flex-direction:column}
+.dr .hd{display:flex;gap:16px;align-items:center;padding:8px 14px;background:#fff;border-bottom:1px solid #DDD}
+.dr .hd b{font-size:14px}.dr .hd .sp{margin-left:auto;color:#666}
+.dr .tools{display:flex;gap:6px;padding:6px 14px;background:#fff;border-bottom:1px solid #E4E4E4}
+.dr .tools span{padding:3px 9px;border:1px solid #DDD;border-radius:5px;font-size:12px;color:#444}
+.dr .tools span.on{background:#222;color:#fff;border-color:#222}
+.dr .cv{flex:1;display:flex;gap:16px;padding:18px}
+.dr .board{flex:1;background:#fff;border:1px solid #DDD;border-radius:4px;position:relative;min-height:420px}
+.dr .board svg{position:absolute;inset:0;width:100%;height:100%}
+.dr .lyr{width:180px;background:#fff;border:1px solid #DDD;border-radius:4px;padding:10px;font-size:12px;color:#555;display:flex;flex-direction:column;gap:6px;align-self:flex-start}
+.dr .lyr b{color:#222}
+.iv{min-height:100%;background:#2A2A2A;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px;font-family:Arial,sans-serif;color:#DDD;font-size:12px}
+.iv .img{width:min(720px,100%);aspect-ratio:3/2;background:#fff;position:relative}
+.iv .img svg{position:absolute;inset:0;width:100%;height:100%}
+.dc{min-height:100%;background:#EDEFF2;font-family:Arial,sans-serif;color:#1F1F1F}
+.dc .hd{display:flex;gap:14px;align-items:center;padding:8px 16px;background:#fff;border-bottom:1px solid #DADCE0;font-size:13px}
+.dc .hd b{font-size:15px;font-weight:600}.dc .hd .sp{margin-left:auto;color:#5F6368}
+.dc .tb{display:flex;gap:12px;padding:6px 16px;background:#fff;border-bottom:1px solid #DADCE0;font-size:12px;color:#444}
+.dc .wrap{display:flex;justify-content:center;gap:18px;padding:22px 16px 40px}
+.dc .sheet{width:640px;max-width:100%;background:#fff;box-shadow:0 1px 3px #0002;padding:46px 56px;font-family:Georgia,'IBM Plex Serif',serif;font-size:14.5px;line-height:1.65}
+.dc .sheet h1{font-weight:400;font-size:24px;margin-bottom:4px}
+.dc .sheet .sub{font-family:Arial,sans-serif;font-size:12px;color:#777;margin-bottom:18px}
+.dc .sheet p{margin:0 0 12px}
+.dc .sheet sup{color:#1A73E8;font-family:Arial,sans-serif;font-size:10px}
+.dc .cmt{width:200px;align-self:flex-start;margin-top:90px;background:#fff;border:1px solid #DADCE0;border-left:3px solid #F4B400;border-radius:4px;padding:10px;font-size:12px;color:#333}
+.dc .cmt b{display:block;margin-bottom:3px}
+.lc{min-height:100%;background:#fff;font-family:Arial,sans-serif;font-size:13px;color:#222}
+.lc .hd{background:#7A1F2B;color:#fff;padding:12px 20px;display:flex;gap:18px;align-items:center}
+.lc .hd b{font-family:Georgia,serif;font-size:17px;font-weight:400}
+.lc .sbar{display:flex;gap:8px;padding:14px 20px;border-bottom:1px solid #E5E5E5;background:#F7F4F1}
+.lc .sbar input{flex:0 1 420px;height:32px;border:1px solid #BBB;border-radius:3px;padding:0 8px;color:#222;background:#fff}
+.lc .sbar span{padding:7px 12px;background:#7A1F2B;color:#fff;border-radius:3px;font-size:12px}
+.lc .res{padding:10px 20px;max-width:820px}
+.lc .it{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #EEE}
+.lc .it i{width:44px;height:60px;background:#E8E1D8;flex:none;border:1px solid #D6CCBF}
+.lc .it a{color:#1F4FA0;font-size:14.5px}
+.lc .it small{display:block;color:#666;margin-top:3px}
+.lc .it .av{color:#2E7D32}
+.ml{min-height:100%;background:#F6F8FC;font-family:Arial,sans-serif;font-size:13px;color:#202124;display:grid;grid-template-columns:190px 1fr}
+.ml .fl{padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.ml .fl b{font-size:16px;padding:0 10px 12px;color:#3D5A80}
+.ml .fl span{padding:6px 10px;border-radius:0 14px 14px 0}
+.ml .fl span.on{background:#D3E3FD;font-weight:bold}
+.ml .ls{background:#fff;border-radius:14px 0 0 0;margin-top:10px}
+.ml .srch{margin:10px 14px;height:36px;border-radius:18px;background:#EAF1FB;display:flex;align-items:center;padding:0 14px;color:#666}
+.ml .m{display:grid;grid-template-columns:170px 1fr 70px;gap:12px;padding:9px 16px;border-bottom:1px solid #F0F0F0}
+.ml .m.u{font-weight:bold}
+.ml .m span:nth-child(2){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ml .m small{font-weight:normal;color:#5F6368}
+.ml .m span:last-child{text-align:right;color:#5F6368;font-size:12px}
+.bd2{min-height:100%;background:#2F6D8C;font-family:Arial,sans-serif;font-size:13px;color:#172B4D}
+.bd2 .hd{display:flex;gap:14px;align-items:center;padding:9px 14px;background:#0000002E;color:#fff}
+.bd2 .hd b{font-size:15px}
+.bd2 .cols{display:flex;gap:10px;padding:14px;align-items:flex-start}
+.bd2 .cl{width:230px;flex:none;background:#EBECF0;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:7px}
+.bd2 .cl b{padding:2px 4px 4px;font-size:13px}
+.bd2 .cd{background:#fff;border-radius:5px;padding:8px;box-shadow:0 1px 0 #091E4240}
+.bd2 .cd small{display:block;color:#5E6C84;margin-top:4px;font-size:11px}
+.bd2 .tag{display:inline-block;width:36px;height:7px;border-radius:4px;margin-bottom:5px}
+.nt{min-height:100%;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding-top:90px;gap:16px}
+.nt .s{width:min(520px,90%);height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--pop);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--muted)}
+.nt h2{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:650}
+
+/* Phone */
+.bar.ph{gap:8px;padding:8px 8px 6px;border-bottom:none}
+.bar.ph .plabel{flex:1;min-width:0;display:flex;height:36px}
+.bar.ph .lane{flex-direction:row;align-items:center;padding:0 2px}
+.bar.ph .space{flex:1;max-width:none;height:36px;justify-content:flex-start}
+.bar.ph .space .sep,.bar.ph .space .sep+span{display:inline}
+.bar.ph .tabsn{width:36px;height:36px;border:1.5px solid var(--line2);border-radius:9px;font-size:13px;font-weight:600;color:var(--fg)}
+.bar.ph2{gap:6px;padding:0 8px 8px}
+@media (max-width: 1100px){
+  .cmp .grow{display:block}
+}
+@media (max-width: 720px){
+  body{height:100vh}
+  .cmp{padding:10px 10px 0;gap:6px}
+  .cmp-row{gap:6px 10px}
+  .cmp h1{font-size:16px;width:100%}
+  .phone-only{display:inline-flex;align-items:center}
+  #winmenubtn{display:none}
+  .cmpopts{display:none}
+  .cmpopts.open{display:flex;flex-direction:column;gap:6px;width:100%;order:9}
+  .optrow{display:none}
+  .optrow.open{display:flex}
+  .pg{padding:20px}.pg .aside{display:none}.pg h1{font-size:26px}
+  .sh .main,.pl .grid,.wk .bd{grid-template-columns:1fr}
+  .ashead .meta{display:none}
+  .srow2 .rs{grid-column:2/-1;text-align:left}
+  .grp{width:100%;gap:6px}
+  .grp .glab{width:62px;flex:none;font-size:10px}
+  .grp .opts{flex:1;min-width:0;width:auto}
+  .grp .opts button{padding:5px 2px;font-size:11.5px;white-space:normal;line-height:1.2}
+  .cmp .grow{display:none}
+  .cmp .desc{font-size:12.5px}
+  .desk{margin:8px;border-radius:12px}
+  .desklab{display:none}
+  .win{left:0;top:0;width:100%;height:100%;border-radius:12px}
+  .win:not(.front):not(.ghost){display:none}
+  .allsp{padding:0}
+  .allsp>.sheet{border-radius:12px}
+  .ashead{padding:12px}
+  .ashead h2{font-size:19px}
+  .find{flex:1 1 100%}
+  .asbody{padding:4px 12px 18px}
+  .cards{gap:10px}
+  .card,.card.new{width:calc(50% - 5px)}
+  .card.sub{width:calc(50% - 5px);margin-top:0}
+  .pgroup{width:100%}
+  .pgroup .in{gap:10px}
+  .pgroup .in .card{width:calc(50% - 5px)}
+  .srow2{grid-template-columns:10px minmax(0,1fr) auto;gap:10px}
+  .srow2 .rt{grid-column:2/-1;text-align:left;min-width:0}
+  .ml{grid-template-columns:1fr}.ml .fl{display:none}
+  .ml .m{grid-template-columns:1fr 50px}.ml .m span:first-child{grid-column:1/-1}
+  .dc .cmt,.dr .lyr{display:none}.dc .sheet{padding:24px}
+  .bd2 .cols{overflow:hidden}
+  .edge{left:12px !important;right:12px;width:auto}
+  .wmenu{left:8px !important;right:8px;width:auto}
+}
+@media (prefers-reduced-motion: reduce){
+  .win.opening,.allsp,.edge,.fadeout,.wcap{animation:none}
+  .track.anim{transition:none}
+  .win.wash::after{display:none}
+}
+
+/* Crossing a Profile: the incoming Profile's tint over the whole frame */
+.pmk{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--pt);color:#fff;font-size:9.5px;font-weight:700;flex:none;margin-right:5px;vertical-align:-3px}
+.win.crossing::before{content:'';position:absolute;inset:0;background:var(--pt);opacity:calc(var(--pp,0) * .22);pointer-events:none;z-index:60}
+.pcross{position:absolute;inset:0;z-index:75;display:grid;place-items:center;pointer-events:none;background:color-mix(in srgb,var(--pt) 26%,transparent);border:6px solid var(--pt);border-radius:12px;animation:pcross 1.3s forwards}
+.pcross div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 30px;border-radius:14px;background:var(--pop);border:1px solid var(--line2);box-shadow:0 18px 50px #33291F38}
+.pcross .pmark{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--pt);color:#fff;font-weight:700;font-size:17px}
+.pcross b{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:650}
+.pcross small{font-size:12.5px;color:var(--muted)}
+@keyframes pcross{0%{opacity:0}10%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.pcross{animation:none}.win.crossing::before{display:none}}
+</style>
+</head>
+<body>
+<header class="cmp" id="top"></header>
+<main class="desk" id="desk" aria-label="Desktop"></main>
+<div id="floating"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* ---------------- Copied from page-actions-brainstorm/compare: the pages as the sites serve them ---------------- */
+function pageArticle() {
+  return `<div class="pg">
+    <div class="nav"><b>Lighthouse Heritage</b><span>Stories</span><span>Visit</span><span>Shop</span><span>Donate</span><span>Sign in</span></div>
+    <div class="kick">Lighthouse Heritage · Long read</div>
+    <h1>How the Fresnel lens let a lighthouse reach the horizon</h1>
+    <div class="ad">Advertisement</div>
+    <p>In 1822 Augustin Fresnel showed that a lens cut into rings could bend light as well as a solid glass one, at a fraction of the weight. <a class="lk" data-glance="memoir">See the 1822 memoir.</a></p>
+    <p>Within a generation the rings had spread along every coast. A light that once reached a few miles now reached the horizon, and keepers began to talk about their lens by its <a class="lk" data-glance="orders">order</a>, from the room-sized first order down to the harbour lights.</p>
+    <div class="ad">Advertisement · Subscribe for £1 a week</div>
+    <p>The first big lens went to Cordouan, at the mouth of the Gironde. It is still there, and it still turns. Visitors who climb the 301 steps can stand beside it.</p>
+    <p>What made the design work was not only the glass. The brass frame held each ring at the angle Fresnel had worked out, and the clockwork turned the whole lens so that each light had its own signature.</p>
+    <p>By the 1850s, the lens-makers of Paris were shipping lenses to every continent. Many of them are still in service, a century and a half later.</p>
+    <div class="aside"><b>Most read</b><i></i><span>The keepers of Bell Rock</span><i></i><span>Newsletter: sign up</span></div>
+  </div>`;
+}
+function pageForum() {
+  const cs = [
+    ['harbourlight', '5 hours ago', 'I restored a third-order lens. The brass frame weighs more than the glass, which surprised everyone.'],
+    ['kestrel', '4 hours ago', 'Did you have to re-seat the prisms? We lost two to frost cracks.'],
+    ['harbourlight', '4 hours ago', 'Yes, all of the upper ones. Old putty fails first.'],
+    ['mara_r', '5 hours ago', 'The bit about Cordouan is right, but the first trial lens was earlier, in 1822.'],
+    ['n_ferris', '3 hours ago', 'Anyone know a museum near London with a working first-order lens?'],
+  ];
+  return `<div class="fm"><div class="top">Forum &nbsp; latest · top · ask</div><div class="body">
+    <div class="t">▲ <a>How the Fresnel lens let a lighthouse reach the horizon</a> <span class="sub">(lighthouse-heritage.example)</span></div>
+    <div class="sub">mara_r · 6 hours ago · 186 comments</div>
+    ${cs.map((c, i) => `<div class="c" style="margin-left:${[0, 24, 48, 0, 0][i]}px"><div class="h">▲ ${c[0]} ${c[1]} | next [–]</div><div class="x">${esc(c[2])}</div></div>`).join('')}
+    <div class="sub">… 181 more comments</div>
+  </div></div>`;
+}
+function pageShop() {
+  return `<div class="sh"><div class="hd"><b>Shop</b><input value="fresnel lamp"><span>Account</span><span>Basket</span></div>
+    <div class="promo">Free delivery on your first order · Join the member club today · Ends in 02:14:09</div>
+    <div class="main"><div class="img">Photo 1 of 6</div>
+      <div><div class="spons"><b>Sponsored</b>Brass nautical lamp, 3 colours — £39.99</div>
+        <h2 style="font-size:22px;font-weight:400;margin:0 0 6px">Fresnel lens desk lamp, brass</h2>
+        <div style="color:#3B6E8F">★★★★☆ 212 ratings</div><div style="font-size:26px;margin:8px 0">£84.00</div>
+        <div>In stock · arrives Friday 7 Nov · sold by Harbour Lighting</div>
+        <div class="spons" style="margin-top:12px"><b>Customers also bought</b>Edison bulb 4-pack · Lamp shade · Brass polish</div>
+        <ul style="padding-left:18px;line-height:1.7"><li>Lens: 120 mm glass Fresnel</li><li>Bulb: E27, LED up to 8 W</li><li>Height 38 cm · Weight 2.1 kg</li><li>Finish: brushed brass</li></ul>
+      </div>
+      <div><div class="spons"><b>Sponsored</b>Vintage ship lantern — £27.50</div><div class="spons"><b>Sponsored</b>Smart bulb, warm white — £12.99</div><div class="spons"><b>Newsletter</b>10% off when you sign up</div></div>
+    </div></div>`;
+}
+function pagePlan() {
+  return `<div class="pl"><div class="hd"><b>Planning portal</b><span>Search</span><span>Map</span><span>Weekly lists</span><span>Help</span></div>
+    <div class="tabs"><span class="on">Details</span><span>Documents</span><span>Comments</span><span>Constraints</span><span>Map</span><span>Related</span></div>
+    <div class="grid"><div class="box">MENU<br>Applications<br>Appeals<br>Enforcement<br>Planning policy<br>Building control</div>
+      <div class="box"><table>
+        <tr><td>Reference</td><td>24/0815</td></tr><tr><td>Alternative reference</td><td>PP-0098821</td></tr>
+        <tr><td>Application received</td><td>Thu 02 Oct 2026</td></tr><tr><td>Application validated</td><td>Thu 09 Oct 2026</td></tr>
+        <tr><td>Address</td><td>Keeper’s Cottage, Point Rd</td></tr><tr><td>Proposal</td><td>Single-storey rear extension</td></tr>
+        <tr><td>Status</td><td>Awaiting decision</td></tr><tr><td>Appeal status</td><td>Unknown</td></tr>
+        <tr><td>Determination deadline</td><td>Fri 19 Dec 2026</td></tr><tr><td>Comments close</td><td>Fri 21 Nov 2026</td></tr>
+      </table><p style="margin:10px 0 0">Documents (3): see the Documents tab. Heritage officer consulted 23 Oct 2026.</p></div>
+      <div class="box"><div class="map"></div><p>Related applications (2)</p><p>Nearby: 4 within 100 m</p></div>
+    </div></div>`;
+}
+/* Icons: the prototype's set, plus the few this page needs, drawn the same way. */
+const IC = {
+  back: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"></path></svg>',
+  fwd: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"></path></svg>',
+  reload: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"></path></svg>',
+  lock: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>',
+  book: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 3.5c2-1 4-1 6 .5 2-1.5 4-1.5 6-.5v9c-2-1-4-1-6 .5-2-1.5-4-1.5-6-.5z"></path><path d="M8 4v9"></path></svg>',
+  search: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg>',
+  ask: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"></path></svg>',
+  sum: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h10M3 8h7M3 12h5"></path></svg>',
+  knowledge: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2.5h7l3 3v8H3z"></path><path d="M10 2.5v3h3M5.5 8.5h5M5.5 11h3.5"></path></svg>',
+  file: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 4.5h4l1.5 1.5H14v7H2z"></path></svg>',
+  plus: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3v10M3 8h10"></path></svg>',
+  kit: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"></rect><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"></rect><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"></rect><rect x="9" y="9" width="4.5" height="4.5" rx="1"></rect></svg>',
+  run: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 3.5v9l7-4.5z"></path></svg>',
+  library: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2.5v11M6 2.5v11M9 3l3.5 10"></path></svg>',
+  close: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"></path></svg>',
+  // Added for page actions, in the same 16-unit, 1.5-stroke style.
+  keep: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4.5 2.5h7v11L8 11l-3.5 2.5z"></path></svg>',
+  kept: '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4.5 2.5h7v11L8 11l-3.5 2.5z"></path></svg>',
+  split: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"></rect><path d="M8 3v10"></path></svg>',
+  more: '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.25"></circle><circle cx="8" cy="8" r="1.25"></circle><circle cx="12.5" cy="8" r="1.25"></circle></svg>',
+  chevd: '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"></path></svg>',
+  stop: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="8" height="8" rx="1.5"></rect></svg>',
+};
+function pageWiki() {
+  return `<div class="wk"><div class="hd"><b>Lumen</b><input value="Cordouan" aria-label="Search Lumen"><span style="margin-left:auto;font-size:13px;color:#3366CC">Log in</span></div>
+    <div class="bd"><h1>Cordouan Lighthouse</h1><p class="from">From Lumen, the open encyclopedia</p>
+      <div><p>The <b>Cordouan Lighthouse</b> stands on a rocky plateau at the mouth of the Gironde estuary, seven kilometres out to sea. It is the oldest lighthouse in France still in use.</p>
+      <p>In 1823 it received the first <a>Fresnel lens</a> to be installed in a lighthouse. The lens was built in Paris under the direction of Augustin Fresnel and turned by clockwork.</p>
+      <p>The tower was listed as a historic monument in 1862, alongside Notre-Dame de Paris, and became a World Heritage Site in 2021.</p></div>
+      <div class="box"><i></i><table><tr><td><b>Location</b></td><td>Gironde estuary, France</td></tr><tr><td><b>First lit</b></td><td>1611</td></tr><tr><td><b>Height</b></td><td>67.5 m</td></tr><tr><td><b>Lens</b></td><td>First order, 1823</td></tr></table></div>
+    </div></div>`;
+}
+function pageBank() {
+  return `<div class="bk"><div class="hd"><b>Northwind Bank</b><span>Accounts</span><span>Payments</span><span>Cards</span><span style="margin-left:auto">Sign out</span></div>
+    <div class="bd"><h2>Your accounts</h2>
+      <div class="acc"><span>Current account<small>···· 4821</small></span><b>£2,410.36</b></div>
+      <div class="acc"><span>Savings<small>···· 1170</small></span><b>£8,950.00</b></div>
+      <div class="acc"><span>Credit card<small>···· 0093 · statement due 21 Nov</small></span><b>−£312.40</b></div></div></div>`;
+}
+
+/* ---------------- Pages this file adds ---------------- */
+function lensSVG(variant) {
+  const rows = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+  const lamp = variant === 'fig' ? [150, 200] : [140, 210];
+  const cy = lamp[1], x = variant === 'fig' ? 330 : 320;
+  const prisms = rows.filter(i => i !== 0).map(i => {
+    const y = cy + i * 38, s = Math.sign(i);
+    return `<path d="M${x} ${y - 16} L${x + 26} ${y + s * 8} L${x} ${y + 16} Z" fill="none" stroke="#333" stroke-width="1.6"/>`;
+  }).join('');
+  const rays = rows.map(i => { const y = cy + i * 38; return `<path d="M${lamp[0]} ${cy} L${x + 6} ${y} L${variant === 'fig' ? 560 : 600} ${y}" fill="none" stroke="#B23374" stroke-width="1" stroke-dasharray="${i === 0 ? '0' : '4 3'}"/>`; }).join('');
+  const grid = '<defs><pattern id="g' + variant + '" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#E6E6E6" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#g' + variant + ')"/>';
+  return `<svg viewBox="0 0 680 420" preserveAspectRatio="xMidYMid meet">${variant === 'fig' ? '' : grid}${rays}
+    <circle cx="${lamp[0]}" cy="${cy}" r="12" fill="#FFE58F" stroke="#333" stroke-width="1.6"/>
+    <path d="M${x} ${cy - 18} Q${x + 34} ${cy} ${x} ${cy + 18} Z" fill="none" stroke="#333" stroke-width="1.8"/>${prisms}
+    <text x="${x - 40}" y="${cy + 196}" font-family="Arial" font-size="13" fill="#555">first order · 920 mm</text>
+    <text x="${lamp[0] - 30}" y="${cy + 34}" font-family="Arial" font-size="12" fill="#555">lamp</text></svg>`;
+}
+function pageDraw() {
+  return `<div class="dr"><div class="hd"><b>Sketchpad</b><span>File</span><span>Edit</span><span>View</span><span class="sp">Lens drawings · edited 2 hours ago</span></div>
+    <div class="tools"><span class="on">Pen</span><span>Line</span><span>Arc</span><span>Text</span><span>Ruler</span><span>Eraser</span></div>
+    <div class="cv"><div class="board">${lensSVG('board')}</div>
+      <div class="lyr"><b>Layers</b><span>Rays</span><span>Prisms, upper</span><span>Prisms, lower</span><span>Bull’s-eye</span><span>Notes</span></div></div></div>`;
+}
+function pageImage() {
+  return `<div class="iv"><span>First-order ring profile.png · 2400 × 1600</span><div class="img">${lensSVG('fig')}</div><span>1 of 6 · Fit · 100%</span></div>`;
+}
+function pageDoc() {
+  return `<div class="dc"><div class="hd"><b>Chapter 3 draft</b><span>File</span><span>Edit</span><span>Insert</span><span>Format</span><span class="sp">Saved · 11:42</span></div>
+    <div class="tb"><span>Normal text ▾</span><span>Georgia ▾</span><span>14 ▾</span><span><b>B</b></span><span><i>I</i></span><span>Link</span><span>Comment</span></div>
+    <div class="wrap"><div class="sheet"><h1>3. Light at the edge of the sea</h1><div class="sub">Draft 4 · 6,180 words</div>
+      <p>When the Commission des Phares met in 1819, the French coast was lit by reflectors that lost most of their light to the sky.<sup>12</sup> Fresnel’s proposal was to bend that light back toward the horizon with rings of glass.</p>
+      <p>The first trial lens was shown in 1822, and the first lighthouse lens was installed at Cordouan the following year.<sup>13</sup> Keepers’ logs from the winter of 1823 record the change in plain words: the light was seen from twice as far.<sup>14</sup></p>
+      <p>This chapter follows the lens from the workshop in Paris to the tower, and asks who actually made it.<sup>15</sup></p></div>
+      <div class="cmt"><b>You</b>Check: was the trial lens 1822 or 1823? Two sources disagree.</div></div></div>`;
+}
+function pageCatalog() {
+  const items = [
+    ['Mémoire sur un nouveau système d’éclairage des phares', 'Fresnel, Augustin · 1822 · Facsimile', 'Available · Floor 3 · 535.3 FRE'],
+    ['The Lighthouse Stevensons', 'Bathurst, Bella · 1999', 'Available · Floor 2 · 627.9 BAT'],
+    ['A Short Bright Flash: Augustin Fresnel and the Birth of the Modern Lighthouse', 'Levitt, Theresa · 2013', 'On loan · due 18 Nov'],
+    ['Lighthouses of France', 'Guichard, Jean · 2002', 'Available · Floor 2 · 627.9 GUI'],
+    ['Optics of the lighthouse lens, 1820–1900', 'Journal of Maritime History, vol. 31', 'Online'],
+  ];
+  return `<div class="lc"><div class="hd"><b>University Library</b><span>Search</span><span>My account</span><span>Opening hours</span></div>
+    <div class="sbar"><input value="fresnel 1822" aria-label="Search the catalogue"><span>Search</span></div>
+    <div class="res"><p style="color:#666;margin:6px 0 4px">48 results · sorted by relevance</p>
+      ${items.map(i => `<div class="it"><i></i><div><a>${esc(i[0])}</a><small>${esc(i[1])}</small><small class="${i[2].startsWith('Available') ? 'av' : ''}">${esc(i[2])}</small></div></div>`).join('')}</div></div>`;
+}
+function pageMail() {
+  const ms = [
+    ['Harbor Co. · Dana', 'Signage proofs, round 2', 'The ferry terminal sizes look right. One question on the blue…', '10:12', true],
+    ['Studio · Priya', 'Monday stand-up notes', 'Three things moved to next week: the timetable poster…', '09:40', true],
+    ['Harbor Co. · Accounts', 'Invoice HB-0142 paid', 'Thank you. Payment of £4,800.00 has been sent…', '08:55', true],
+    ['Calendar', 'Review: Harbor Co. brand refresh', 'Thursday 6 Nov, 14:00–15:00 · Room 2', 'Yesterday', false],
+    ['Print Works Ltd', 'Quote for 400 A2 posters', 'Please find our quote attached. Paper: 170 gsm silk…', 'Yesterday', false],
+    ['Studio · Tom', 'Fonts for the wayfinding set', 'I’ve put the licences in the shared folder…', 'Mon', false],
+  ];
+  return `<div class="ml"><div class="fl"><b>Mail</b><span class="on">Inbox · 12</span><span>Starred</span><span>Sent</span><span>Drafts · 2</span><span>Harbor Co.</span><span>Invoices</span></div>
+    <div class="ls"><div class="srch">Search mail</div>${ms.map(m => `<div class="m${m[4] ? ' u' : ''}"><span>${esc(m[0])}</span><span>${esc(m[1])} <small>— ${esc(m[2])}</small></span><span>${m[3]}</span></div>`).join('')}</div></div>`;
+}
+function pageBoard() {
+  const cols = [
+    ['To do', [['#61BD4F', 'Ferry timetable poster', 'Due 14 Nov'], ['#F2D600', 'Website: route map', '2 comments']]],
+    ['Doing', [['#FF9F1A', 'Signage, round 2', 'Dana · today'], ['#61BD4F', 'Logo lock-ups', '3 files']]],
+    ['Review', [['#EB5A46', 'Colour palette', 'Thursday review']]],
+    ['Done', [['#0079BF', 'Brand brief', 'Approved 21 Oct'], ['#0079BF', 'Moodboard', 'Approved 28 Oct']]],
+  ];
+  return `<div class="bd2"><div class="hd"><b>Boards</b><span>Harbor Co. brand refresh</span><span style="margin-left:auto">Share</span></div>
+    <div class="cols">${cols.map(c => `<div class="cl"><b>${c[0]}</b>${c[1].map(d => `<div class="cd"><i class="tag" style="background:${d[0]}"></i><div>${esc(d[1])}</div><small>${esc(d[2])}</small></div>`).join('')}</div>`).join('')}</div></div>`;
+}
+function pageGeneric(t) {
+  const g = t.g;
+  return `<div class="pg"><div class="nav"><b>${esc(g.site)}</b>${(g.nav || ['Home', 'About', 'Help']).map(n => `<span>${esc(n)}</span>`).join('')}</div>
+    <div class="kick">${esc(g.kick)}</div><h1>${esc(g.h)}</h1>${g.p.map(p => `<p>${esc(p)}</p>`).join('')}
+    <div class="aside"><b>${esc(g.aside || 'See also')}</b><i></i><span>${esc(g.aside2 || 'More from this site')}</span></div></div>`;
+}
+function pageNewtab() {
+  return `<div class="nt"><h2>New tab</h2><div class="s">${IC.search}<span>Search or type an address</span></div></div>`;
+}
+
+/* ------------------------------------------------------------------ *
+ * Moving between spaces. One state object S; every action changes it, *
+ * then render() redraws. The swipe moves the DOM directly while your  *
+ * fingers are down, and calls render() once when it lands.           *
+ * ------------------------------------------------------------------ */
+Object.assign(IC, {
+  grid: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="5" height="4" rx="1"></rect><rect x="9" y="3" width="5" height="4" rx="1"></rect><rect x="2" y="9" width="5" height="4" rx="1"></rect><rect x="9" y="9" width="5" height="4" rx="1"></rect></svg>',
+  left: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"></path></svg>',
+  right: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"></path></svg>',
+  lockBig: '<svg width="26" height="26" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>',
+  winic: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"></rect><path d="M2 6h12"></path></svg>',
+  sub: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v6h8M9.5 6.5 12 9l-2.5 2.5"></path></svg>',
+  up: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13V7H4M6.5 4.5 4 7l2.5 2.5"></path></svg>',
+});
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isPhone = () => matchMedia('(max-width: 720px)').matches;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const favHTML = x => `<span class="fav" style="background:${x.favBg}">${x.fav}</span>`;
+
+/* Profiles keep sign-ins apart. Their tint shows only when a window changes Profile. */
+const PROFILES = {
+  personal: { name: 'Personal', tint: '#E4599B', mark: 'A', who: 'alex@mail.example' },
+  work: { name: 'Work', tint: '#2F7FA8', mark: 'H', who: 'alex@harbourstudio.example' },
+  banking: { name: 'Banking', tint: '#123C69', mark: 'B', who: 'Northwind Bank' },
+};
+const PROFILE_ORDER = ['personal', 'work', 'banking'];
+const PROJECTS = { lh: { name: 'Lighthouse lenses', color: '#E4599B' }, th: { name: 'Thesis', color: '#2E8C78' } };
+const RUN_TASK = 'Check every citation in chapter 3';
+
+const gen = (site, kick, h, p, nav) => ({ page: 'generic', g: { site, kick, h, p, nav } });
+const TAB = {
+  g1: { title: 'Fresnel lens desk lamp — Shop', host: 'shop.example', path: '/fresnel-desk-lamp', fav: 'S', favBg: '#3B4A3F', page: 'shop' },
+  g2: { title: 'Application 24/0815 — Planning', host: 'planning.example', path: '/app/24-0815', fav: 'P', favBg: '#0B3D63', page: 'plan' },
+  g3: { title: 'Ferry timetable — Solent Ferries', host: 'solentferries.example', path: '/timetable', fav: 'F', favBg: '#0F6E7A', ...gen('Solent Ferries', 'Timetable · Winter 2026', 'Portsmouth to Ryde: every 30 minutes', ['First sailing 06:15, last sailing 23:30. Crossing time 22 minutes.', 'From 10 November the 07:45 sailing leaves from berth 2 while the main ramp is repaired.'], ['Timetable', 'Tickets', 'Travel updates']) },
+  g4: { title: 'Sourdough, day 5 — Bread Notes', host: 'breadnotes.example', path: '/starter-day-5', fav: 'B', favBg: '#9A6B2F', ...gen('Bread Notes', 'Starter diary', 'Day 5: the starter finally doubles', ['Feed it at the same time every day. Rye flour helps in a cold kitchen.', 'If it smells of nail varnish, it is hungry: feed it twice today.']) },
+  l1: { title: 'Fresnel lens — how lighthouses reach…', host: 'lighthouse-heritage.example', path: '/fresnel-lens', fav: 'L', favBg: '#8A6A3B', page: 'article' },
+  l2: { title: 'How the Fresnel lens… | Forum', host: 'forum.example', path: '/item?id=4108', fav: 'F', favBg: '#B23374', page: 'forum' },
+  l3: { title: 'Cordouan lighthouse — Lumen', host: 'lumen-encyclopedia.example', path: '/wiki/Cordouan_Lighthouse', fav: 'W', favBg: '#54595D', page: 'wiki' },
+  l4: { title: 'Optics of lighthouse lenses (PDF)', host: 'optics-archive.example', path: '/lenses.pdf', fav: 'O', favBg: '#6B5B49', ...gen('Optics Archive', 'PDF · 38 pages', 'Optics of lighthouse lenses', ['A ring of glass bends light by refraction near the centre and by reflection near the edge, which is why the outer prisms are shaped differently.', 'Table 2 lists the focal length of each order, from 920 mm for the first order to 150 mm for the sixth.']) },
+  l5: { title: 'Lens orders compared — Lighthouse Directory', host: 'lighthousedirectory.example', path: '/orders', fav: 'D', favBg: '#3D5A80', ...gen('Lighthouse Directory', 'Reference', 'The six orders of Fresnel lens, compared', ['First order lenses stand taller than a person. Sixth order lenses fit on a harbour wall.', 'Most coastal lights used second or third order lenses.']) },
+  d1: { title: 'Lens drawings — Sketchpad', host: 'sketchpad.example', path: '/b/lens-drawings', fav: 'K', favBg: '#222222', page: 'draw' },
+  d2: { title: 'First-order ring profile.png', host: 'files.example', path: '/ring-profile.png', fav: 'I', favBg: '#555555', page: 'image' },
+  t1: { title: 'Chapter 3 draft — Docs', host: 'docs.example', path: '/d/chapter-3', fav: 'D', favBg: '#1A73E8', page: 'doc', run: RUN_TASK },
+  t2: { title: 'Citation style — University', host: 'university.example', path: '/library/citations', fav: 'U', favBg: '#7A1F2B', ...gen('University', 'Library · Guides', 'How to cite: the author-date style', ['Put the author and year in the text, and the full reference at the end of the chapter.', 'For a facsimile, cite the original year and the edition you read.'], ['Study', 'Library', 'Guides']) },
+  s1: { title: 'Search: fresnel 1822 — University Library', host: 'library.university.example', path: '/search?q=fresnel+1822', fav: 'U', favBg: '#7A1F2B', page: 'catalog' },
+  w1: { title: 'Inbox (12) — Mail', host: 'mail.harbourstudio.example', path: '/inbox', fav: 'M', favBg: '#3D5A80', page: 'mail' },
+  w2: { title: 'Team calendar — Week 45', host: 'calendar.example', path: '/week/45', fav: 'C', favBg: '#1E8E3E', ...gen('Calendar', 'Week 45 · 3–9 November', 'Harbour Studio team calendar', ['Thursday 14:00: Harbor Co. brand review, room 2.', 'Friday: studio closed from 15:00.'], ['Day', 'Week', 'Month']) },
+  w3: { title: 'Expenses — October', host: 'expenses.example', path: '/2026/10', fav: 'E', favBg: '#5F6368', ...gen('Expenses', 'October 2026', 'Your October expenses: 6 items, £212.40', ['Train to Southampton, £38.20. Print proofs, £96.00.', 'Submit by 7 November to be paid this month.']) },
+  h1: { title: 'Harbor Co. brand refresh — Boards', host: 'boards.example', path: '/b/harbor-co', fav: 'B', favBg: '#2F6D8C', page: 'board' },
+  h2: { title: 'Harbor Co. — Our ferries', host: 'harborco.example', path: '/ferries', fav: 'H', favBg: '#0B4F6C', ...gen('Harbor Co.', 'Our ferries', 'Four ferries, one harbour, since 1962', ['Harbor Co. runs the crossing to the island every 40 minutes, all year.', 'Our newest ferry, the Kestrel, carries 60 cars and 400 people.']) },
+  b1: { title: 'Accounts — Northwind Bank', host: 'online.northwindbank.example', path: '/accounts', fav: 'N', favBg: '#123C69', page: 'bank' },
+  b2: { title: 'Payments — Northwind Bank', host: 'online.northwindbank.example', path: '/payments', fav: 'N', favBg: '#123C69', ...gen('Northwind Bank', 'Payments', 'Pay someone new', ['Choose an account, then enter the payee’s name, sort code and account number.']) },
+};
+Object.keys(TAB).forEach(id => { TAB[id].id = id; });
+const PAGES = { article: pageArticle, forum: pageForum, shop: pageShop, plan: pagePlan, wiki: pageWiki, bank: pageBank, draw: pageDraw, image: pageImage, doc: pageDoc, catalog: pageCatalog, mail: pageMail, board: pageBoard, generic: pageGeneric, newtab: pageNewtab };
+const pageHTML = t => (PAGES[t.page] || pageGeneric)(t);
+
+function freshSpaces() {
+  return {
+    'p-gen': { name: 'General', profile: 'personal', tabs: ['g1', 'g2', 'g3', 'g4'], tab: 'g1' },
+    'p-lh': { name: 'Lighthouse lenses', profile: 'personal', project: 'lh', tabs: ['l1', 'l2', 'l3', 'l4', 'l5'], tab: 'l1', since: 'Since Tuesday: 2 pages kept' },
+    'p-ld': { name: 'Lens drawings', profile: 'personal', project: 'lh', tabs: ['d1', 'd2'], tab: 'd1', since: 'Since yesterday: 1 drawing changed' },
+    'p-th': { name: 'Thesis', profile: 'personal', project: 'th', tabs: ['t1', 't2'], tab: 't1', run: true },
+    'p-src': { name: 'Sources', profile: 'personal', project: 'th', parent: 'p-th', tabs: ['s1'], tab: 's1' },
+    'w-gen': { name: 'General', profile: 'work', tabs: ['w1', 'w2', 'w3'], tab: 'w1', since: 'Since this morning: 3 new messages' },
+    'w-hb': { name: 'Harbor Co.', profile: 'work', tabs: ['h1', 'h2'], tab: 'h1' },
+    'b-bank': { name: 'Bank', profile: 'banking', tabs: ['b1', 'b2'], tab: 'b1' },
+  };
+}
+const CHOICES = {
+  ov: [['cards', 'Cards with pictures'], ['rows', 'Text rows']],
+  sub: [['stop', 'A stop on the line'], ['parent', 'Only from their parent']],
+  winMode: [['profile', 'One window per Profile'], ['space', 'One window per space'], ['all', 'One window for everything']],
+  edgeMode: [['free', 'Cross freely'], ['cross', 'Cross on a second swipe'], ['stop', 'Stop']],
+  layout: [['vtabs', 'Vertical tabs'], ['sidebar', 'Sidebar only'], ['strip', 'Tab strip'], ['onerow', 'One row']],
+};
+let S = null;
+function fresh() {
+  const keep = S ? { ov: S.ov, sub: S.sub, winMode: S.winMode, edgeMode: S.edgeMode, layout: S.layout, dark: S.dark } : { ov: 'cards', sub: 'stop', winMode: 'all', edgeMode: 'free', layout: 'vtabs', dark: false };
+  const s = { ...keep, spaces: freshSpaces(), order: { personal: ['p-gen', 'p-lh', 'p-ld', 'p-th', 'p-src'], work: ['w-gen', 'w-hb'], banking: ['b-bank'] },
+    last: { personal: 'p-lh', work: 'w-hb', banking: 'b-bank' }, wins: [], z: [], front: null, nextWin: 1, nextSpace: 1,
+    overview: null, menu: null, cmdk: null, sheet: null, edge: null, toast: null, bankOpen: false };
+  return s;
+}
+S = fresh();
+
+/* ---------------- Spaces and the line ---------------- */
+const SP = id => S.spaces[id];
+const spaceName = id => { const sp = SP(id); return sp.parent ? `${SP(sp.parent).name} › ${sp.name}` : sp.name; };
+const pname = pid => PROFILES[pid].name;
+const colorOf = id => { const sp = SP(id); return sp.project ? PROJECTS[sp.project].color : 'var(--neutral)'; };
+const locked = id => SP(id).profile === 'banking' && !S.bankOpen;
+/* The line: the Profile's spaces in the order you set. Banking is never on a line. */
+const ownLine = pid => S.order[pid].filter(id => S.sub === 'stop' || !SP(id).parent);
+/* With "Cross freely" (Arc, Dia) Personal's line runs on into Work's. */
+function lineOf(pid) {
+  if (pid === 'banking') return [];
+  return S.edgeMode === 'free' ? ownLine('personal').concat(ownLine('work')) : ownLine(pid);
+}
+function posOf(id) {
+  const sp = SP(id); const line = lineOf(sp.profile);
+  let i = line.indexOf(id); if (i < 0 && sp.parent) i = line.indexOf(sp.parent);
+  return { i, n: line.length, line };
+}
+function neighbour(id, dir) {
+  const { i, line } = posOf(id); if (i < 0) return null;
+  return line[i + dir] || null;
+}
+/* Only with "Cross on a second swipe": the space across the Profile edge (Personal ↔ Work, never Banking). */
+function across(id, dir) {
+  if (S.edgeMode !== 'cross') return null;
+  const pid = SP(id).profile; if (pid === 'banking') return null;
+  const lined = PROFILE_ORDER.filter(p => p !== 'banking');
+  const other = lined[lined.indexOf(pid) + dir]; if (!other) return null;
+  const line = ownLine(other); return dir > 0 ? line[0] : line[line.length - 1];
+}
+const posText = id => { const p = posOf(id); return p.i < 0 ? '' : ` — ${p.i + 1} of ${p.n}`; };
+const childrenOf = id => S.order[SP(id).profile].filter(x => SP(x).parent === id);
+/* Reorder units: a parent carries its sub-spaces. */
+function unitsOf(pid) {
+  const u = []; S.order[pid].forEach(id => { if (SP(id).parent) u[u.length - 1].push(id); else u.push([id]); }); return u;
+}
+
+/* ---------------- Windows ---------------- */
+const W = id => S.wins.find(w => w.id === id);
+const frontWin = () => W(S.front);
+const winTitle = w => `${spaceName(w.space)} · ${pname(w.profile)}`;
+function freeSlot() { const used = S.wins.map(w => w.slot % 5); for (let k = 0; k < 5; k++) if (!used.includes(k)) return k; return S.wins.length % 5; }
+function addWin(space, slot) { const w = { id: 'w' + S.nextWin++, space, profile: SP(space).profile, slot: slot == null ? freeSlot() : slot }; S.wins.push(w); S.z.push(w.id); return w; }
+function bringFront(id) {
+  const was = frontWin();
+  S.z = S.z.filter(x => x !== id).concat(id); S.front = id;
+  if (was && was.id !== id && was.profile === 'banking' && W(id).profile !== 'banking') S.bankOpen = false; // leaving Banking locks it
+}
+/* Which window may show this space, under the Windows setting. */
+function windowFor(id) {
+  const sp = SP(id);
+  if (S.winMode === 'space' || sp.profile === 'banking') return S.wins.find(w => w.space === id);
+  if (S.winMode === 'profile') return S.wins.find(w => w.profile === sp.profile);
+  return S.wins.find(w => w.profile !== 'banking');
+}
+function seedWins() {
+  const cur = frontWin() ? frontWin().space : 'p-lh';
+  S.wins = []; S.z = [];
+  const add = id => addWin(id);
+  if (S.winMode === 'profile') {
+    const other = SP(cur).profile === 'work' ? S.last.personal : S.last.work;
+    add(other); const f = add(cur); S.front = f.id;
+    if (SP(cur).profile === 'banking') { /* keep Personal and Work behind */ }
+  } else if (S.winMode === 'space') {
+    ['p-th', 'w-hb', 'p-lh'].filter(id => id !== cur).slice(0, 2).forEach(add); S.front = add(cur).id;
+  } else {
+    S.front = add(SP(cur).profile === 'banking' ? S.last.personal : cur).id;
+  }
+  S.z = S.wins.map(w => w.id).filter(x => x !== S.front).concat(S.front);
+}
+function winState(id) {
+  const f = frontWin(); const sp = SP(id);
+  if (f && f.space === id) return 'This window';
+  if (S.wins.some(w => w.space === id)) return 'In another window';
+  if (S.winMode === 'space') return 'No window';
+  if (S.winMode === 'profile' && !S.wins.some(w => w.profile === sp.profile)) return 'No window';
+  if (S.winMode === 'all' && (sp.profile === 'banking' || !S.wins.some(w => w.profile !== 'banking'))) return 'No window';
+  return '';
+}
+
+/* ---------------- Going to a space ---------------- */
+let FX = {};   // after-render effects: {fade:{wid,html}, open:wid, cap:{wid,text}, wash:wid, cross:{wid,pid}}
+function goTo(id, o = {}) {
+  if (!SP(id)) return;
+  if (locked(id)) { S.overview = null; S.menu = null; S.cmdk = null; S.sheet = { kind: 'unlock', id }; render(); return; }
+  const f = frontWin();
+  S.overview = null; S.menu = null; S.cmdk = null; S.sheet = null; S.edge = null;
+  let w = windowFor(id); let opened = false;
+  if (!w) { w = addWin(id, o.slot); opened = true; if (o.slot != null && f && f.slot === o.slot) f.slot = freeSlot(); }
+  else if (o.slot != null && f && w.id !== f.id) { const s2 = w.slot; w.slot = f.slot; f.slot = s2; }
+  const sameWin = f && w.id === f.id; const oldProfile = w.profile;
+  if (sameWin && w.space !== id && !reduced()) { const v = document.querySelector(`.win[data-wid="${w.id}"] .content .view`); if (v) FX.fade = { wid: w.id, html: v.outerHTML }; }
+  w.space = id; w.profile = SP(id).profile; S.last[w.profile] = id;
+  bringFront(w.id);
+  if (opened && !o.slid) { FX.open = w.id; FX.cap = { wid: w.id, text: winTitle(w) }; }
+  else if (!sameWin && !o.slid) FX.cap = { wid: w.id, text: winTitle(w) };
+  if (oldProfile !== w.profile && sameWin) { FX.cross = { wid: w.id, pid: w.profile }; }
+  render();
+}
+function step(dir, how) {
+  const f = frontWin(); if (!f) return;
+  const t = neighbour(f.space, dir);
+  if (!t) { edgeHit(dir); return; }
+  if (reduced() || how === 'menu') { goTo(t); return; }
+  startGesture(document.querySelector(`.win[data-wid="${f.id}"]`), 'key');
+  if (!G.on) { goTo(t); return; }
+  G.p = -dir; G.target = t; G.dir = dir; G.raw = -dir * G.gw;
+  labelPreview(t, false);
+  commitSwipe();
+}
+/* The end of the line: a card, never a wrap. With "Cross", the card offers the next Profile. */
+function edgeHit(dir) {
+  const f = frontWin(); const sp = SP(f.space);
+  const x = across(f.space, dir);
+  S.edge = { dir, pid: sp.profile, across: x, t: Date.now() };
+  render();
+}
+function newSpace(pid) {
+  if (pid === 'banking' && !S.bankOpen) { S.sheet = { kind: 'unlock', id: null, then: 'new-bank' }; render(); return; }
+  const n = S.nextSpace++; const id = 'n' + n; const tid = 'nt' + n;
+  TAB[tid] = { id: tid, title: 'New tab', host: null, path: null, fav: '+', favBg: '#9A8B78', page: 'newtab' };
+  S.spaces[id] = { name: n === 1 ? 'New space' : `New space ${n}`, profile: pid, tabs: [tid], tab: tid };
+  S.order[pid].push(id); goTo(id);
+}
+function closeWin(id) {
+  const w = W(id); if (!w) return;
+  S.wins = S.wins.filter(x => x.id !== id); S.z = S.z.filter(x => x !== id);
+  if (w.profile === 'banking') S.bankOpen = false;
+  if (S.front === id) S.front = S.z[S.z.length - 1] || null;
+  S.overview = null; S.menu = null;
+  toast(`Closed the window. ${spaceName(w.space)} stays saved.`);
+}
+let toastT = null;
+function toast(text) { S.toast = text; clearTimeout(toastT); toastT = setTimeout(() => { S.toast = null; render(); }, 4200); }
+
+/* ---------------- The comparison's own bar ---------------- */
+function seg(label, key) {
+  return `<div class="grp"><span class="glab">${label}</span><div class="opts" role="radiogroup" aria-label="${label}">${CHOICES[key].map(([v, n]) => `<button role="radio" aria-checked="${S[key] === v}" class="${S[key] === v ? 'on' : ''}" data-act="choose" data-k="${key}" data-v="${v}">${n}</button>`).join('')}</div></div>`;
+}
+const K = s => `<span class="k2">${s}</span>`;
+function describe() {
+  if (isPhone()) return '<b>Try it:</b> swipe the space name sideways to move one space. Tap it for All spaces.';
+  const where = ['vtabs', 'sidebar'].includes(S.layout) ? 'over the tab column' : S.layout === 'strip' ? 'over the space label or the empty part of the tab strip' : 'over the space label or the empty part of the top row';
+  const win = { profile: 'Windows: each Profile has its own.', space: 'Windows: each space has its own; the swipe slides from window to window.', all: 'Windows: one for every Profile (Banking keeps its own).' }[S.winMode];
+  const edge = { free: 'Past Personal’s last space the swipe goes on into Work.', cross: 'At Personal’s last space, swipe again to cross into Work.', stop: 'The swipe stops at the end of each Profile.' }[S.edgeMode];
+  return `<b>Try it:</b> swipe two fingers sideways ${where}, or drag it. ${K('⌃⌘[')} ${K('⌃⌘]')} step; ${K('⌘⇧\\')} or a pinch opens All spaces. ${win} ${edge} Banking is never on the line.`;
+}
+function renderTop() {
+  $('#top').innerHTML = `<div class="cmp-row"><h1>Moving between spaces</h1><span class="cmpopts${S.showOpts ? ' open' : ''}">${seg('Overview', 'ov')}${seg('Sub-spaces', 'sub')}</span><span class="grow"></span>
+      <button class="btn small phone-only" data-act="opts-toggle" aria-expanded="${!!S.showOpts}">Choices ${IC.chevd}</button>
+      <button class="btn small" id="winmenubtn" data-act="win-menu" aria-haspopup="menu">${IC.winic} Window ${IC.chevd}</button>
+      <span class="tog">Dark <button class="sw${S.dark ? ' on' : ''}" data-act="dark" role="switch" aria-checked="${S.dark}" aria-label="Dark"></button></span>
+      <button class="btn small ghost" data-act="reset">Start over</button></div>
+    <div class="cmp-row optrow${S.showOpts ? ' open' : ''}">${seg('Windows', 'winMode')}${seg('At a Profile’s edge', 'edgeMode')}${seg('Layout', 'layout')}</div>
+    <p class="desc">${describe()}</p>`;
+}
+
+/* ---------------- Chrome ---------------- */
+const lights = w => `<div class="lights"><button class="lt" data-act="close-win" data-w="${w.id}" aria-label="Close window" title="Close window. This space stays saved.">${IC.close}</button><i></i><i></i></div>`;
+const navBtns = () => `<button class="ib" aria-label="Back">${IC.back}</button><button class="ib" aria-label="Forward">${IC.fwd}</button>`;
+const reloadBtn = () => `<button class="ib" aria-label="Reload">${IC.reload}</button>`;
+const menuBtn = () => `<button class="ib" aria-label="Browser menu" style="font-weight:700;letter-spacing:1px">···</button>`;
+function addrStatic(t) {
+  if (t.space && locked(t.space)) return '';
+  return t.host
+    ? `<div class="addr"><span class="site">${IC.lock}</span><span class="atext"><span>${esc(t.host)}</span><span class="host">${esc(t.path || '')}</span></span></div>`
+    : `<div class="addr"><span class="site" style="background:none">${IC.search}</span><span class="atext ph">Search or type an address</span></div>`;
+}
+function labelHTML(id, kind, pos = '') {
+  const sp = SP(id); const dot = sp.project ? `<span class="dot" style="background:${colorOf(id)}"></span>` : '';
+  const p = pos ? `<span class="pos">${esc(pos)}</span>` : '';
+  const pm = S.edgeMode !== 'stop' ? `<span class="pmk" style="--pt:${PROFILES[sp.profile].tint}" title="${pname(sp.profile)} sign-ins">${PROFILES[sp.profile].mark}</span>` : '';
+  if (kind === 'ident') return `<b>${esc(spaceName(id))}</b><small>${dot}${pm}${pname(sp.profile)}${p}</small>`;
+  if (kind === 'plate') return `${dot}<small>${pm}${pname(sp.profile)}${p}</small><b>${esc(spaceName(id))}</b>`;
+  return `${dot}<b>${esc(spaceName(id))}</b><span class="sep">·</span>${pm}<span>${pname(sp.profile)}</span>${p}`;
+}
+function label(w, kind) {
+  const open = S.menu === 'space' && w.id === S.front;
+  const cls = { pill: 'space', ident: 'ident', plate: 'plate' }[kind];
+  return `<button class="${cls} lbl${open ? ' open' : ''}" data-act="space-menu" data-zone="label" data-kind="${kind}" id="lbl-${w.id}" style="--sc:${colorOf(w.space)}">${labelHTML(w.space, kind)}</button>`;
+}
+function tabBtn(t, kind, on) {
+  const run = t.run && kind !== 'one' ? `<span class="runmark" title="A Run is working here">${IC.run}</span>` : '';
+  if (kind === 'vt') return `<button class="vtab${on ? ' on' : ''}" data-tab="${t.id}">${favHTML(t)}<span class="tt">${esc(t.title)}</span>${run}</button>`;
+  if (kind === 'strip') return `<button class="tab${on ? ' on' : ''}" data-tab="${t.id}">${favHTML(t)}<span class="tt">${esc(t.title)}</span>${run}</button>`;
+  return on ? addrStatic(t) : `<button class="otab" data-tab="${t.id}" title="${esc(t.title)}">${favHTML(t)}<span>${esc(t.title)}</span></button>`;
+}
+function laneInner(id, kind) {
+  const sp = SP(id);
+  if (kind === 'ph') return `<button class="space lbl" data-act="ph-label" data-zone="label" data-kind="pill" style="--sc:${colorOf(id)}">${labelHTML(id, 'pill')}</button>`;
+  if (locked(id)) return `<div class="lockedrow">${IC.lock} Locked</div>`;
+  let h = '';
+  if (kind === 'vt' && S.sub === 'parent') {
+    childrenOf(id).forEach(c => { h += `<button class="subrow" data-act="go" data-s="${c}">${IC.sub}<span>Sub-space <b>${esc(SP(c).name)}</b></span><span class="cnt">${plural(SP(c).tabs.length, 'tab')}</span></button>`; });
+    if (sp.parent) h += `<button class="subrow" data-act="go" data-s="${sp.parent}">${IC.up}<span>Back to <b>${esc(SP(sp.parent).name)}</b></span></button>`;
+  }
+  return h + sp.tabs.map(tid => tabBtn(TAB[tid], kind, tid === sp.tab)).join('');
+}
+function lanes(w, kind) {
+  const id = w.space; const slide = S.winMode !== 'space' && !w.ghost;
+  const p = slide ? neighbour(id, -1) || across(id, -1) : null, n = slide ? neighbour(id, 1) || across(id, 1) : null;
+  return `<div class="tview" data-kind="${kind}"${kind === 'ph' ? ' data-zone="label"' : ''}><div class="track">${[p, id, n].map((x, i) => `<div class="lane${i === 1 ? ' cur' : ''}"${i !== 1 ? ' inert aria-hidden="true"' : ''} style="--sc:${x ? colorOf(x) : 'transparent'}">${x ? laneInner(x, kind) : ''}</div>`).join('')}</div></div>`;
+}
+function subChip(w) {
+  if (S.sub !== 'parent') return '';
+  const sp = SP(w.space);
+  const kids = childrenOf(w.space).map(c => `<button class="subchip" data-act="go" data-s="${c}">› ${esc(SP(c).name)}</button>`).join('');
+  return kids + (sp.parent ? `<button class="subchip" data-act="go" data-s="${sp.parent}">‹ ${esc(SP(sp.parent).name)}</button>` : '');
+}
+function pageFor(w) {
+  const sp = SP(w.space);
+  if (locked(w.space)) return `<div class="lockscr"><div class="lockcard"><span class="lockico">${IC.lock}</span><b>Banking is locked</b><p>It locked when you left it.</p><button class="btn primary" data-act="unlock-ask" data-s="${w.space}">Unlock Banking</button></div></div>`;
+  const t = TAB[sp.tab];
+  const bar = t.run ? `<div class="runbar">${IC.run}<span><b>A Run is working here</b> · ${esc(t.run)}</span><span class="grow"></span><button class="link">View Run</button></div>` : '';
+  return bar + pageHTML(t);
+}
+function chrome(w) {
+  const L = isPhone() ? 'phone' : S.layout; const sp = SP(w.space); const t = { ...TAB[sp.tab], space: w.space };
+  const content = `<div class="content"><div class="view">${pageFor(w)}</div></div>`;
+  if (L === 'phone') return `<div class="bar ph"><div class="plabel">${lanes(w, 'ph')}</div><button class="ib tabsn" aria-label="${plural(sp.tabs.length, 'tab')}">${sp.tabs.length}</button></div>
+    <div class="bar ph2"><button class="ib" aria-label="Back">${IC.back}</button>${addrStatic(t)}${menuBtn()}</div>${content}`;
+  if (L === 'strip') return `<div class="strip">${lights(w)}${lanes(w, 'strip')}<button class="ib" aria-label="New tab" style="align-self:center">${IC.plus}</button></div>
+    <div class="bar">${navBtns()}${label(w, 'pill')}${subChip(w)}${addrStatic(t)}${reloadBtn()}${menuBtn()}</div>${content}`;
+  if (L === 'vtabs') return `<div class="bar">${lights(w)}${navBtns()}${reloadBtn()}${label(w, 'pill')}${addrStatic(t)}${menuBtn()}</div>
+    <div class="row"><nav class="col vt" aria-label="Tabs"><button class="newrow">${IC.plus}<span>New tab</span></button>${lanes(w, 'vt')}</nav>${content}</div>`;
+  if (L === 'sidebar') return `<div class="row"><nav class="col sb" aria-label="Sidebar"><div class="head">${lights(w)}${navBtns()}${reloadBtn()}${menuBtn()}</div>
+    ${addrStatic(t)}${label(w, 'ident')}<button class="newrow">${IC.plus}<span>New tab</span></button>${lanes(w, 'vt')}</nav>${content}</div>`;
+  return `<div class="bar one">${lights(w)}${navBtns()}${label(w, 'plate')}${subChip(w)}${lanes(w, 'one')}<button class="ib" aria-label="New tab">${IC.plus}</button>${menuBtn()}</div>${content}`;
+}
+function renderWin(w) {
+  const front = w.id === S.front && !w.ghost;
+  const z = w.ghost ? 200 : S.z.indexOf(w.id) + 1;
+  return `<div class="win${front ? ' front' : ''}${w.ghost ? ' ghost' : ''}" data-wid="${w.id}" data-layout="${S.layout}" style="--k:${w.slot % 5};z-index:${z}" title="${front || w.ghost ? '' : esc(winTitle(w))}">
+    ${chrome(w)}${front ? overlays(w) : ''}</div>`;
+}
+
+/* ---------------- Inside the front window: menus, All spaces, ⌘K, unlock, the edge card ---------------- */
+function overlays(w) {
+  let h = '';
+  if (S.menu === 'space') h += spaceMenu(w);
+  if (S.edge) h += edgeCard();
+  if (S.overview) h += renderOverview();
+  if (S.cmdk) h += renderCmdk();
+  if (S.sheet && S.sheet.kind === 'unlock') h += `<div class="lockwrap" data-act="sheet-x"><div class="lockcard" data-stop="1"><span class="lockico">${IC.lock}</span><b>Unlock Banking</b><p>Banking asks for Touch ID or your Mac password every time you come back to it.</p><div class="row2"><button class="btn" data-act="sheet-x">Cancel</button><button class="btn primary" data-act="unlock">Use Touch ID</button></div></div></div>`;
+  return h;
+}
+function spaceMenu(w) {
+  const pid = w.profile; const prev = neighbour(w.space, -1), next = neighbour(w.space, 1);
+  const rows = S.order[pid].map(id => { const on = id === w.space; const sp = SP(id);
+    return `<button class="mi sprow${on ? ' cur' : ''}" data-act="go" data-s="${id}"><span class="tick">${on ? '✓' : ''}</span><span class="nm${sp.parent ? ' sub' : ''}">${sp.project ? `<i class="pdot" style="--sc:${colorOf(id)}"></i>` : ''}${esc(sp.parent ? '› ' + sp.name : sp.name)}</span><span class="cnt">${locked(id) ? 'Locked' : plural(sp.tabs.length, 'tab')}</span></button>`; }).join('');
+  const prof = PROFILE_ORDER.map(p => `<button class="mi sprow${p === pid ? ' cur' : ''}" data-act="go-profile" data-p="${p}"><span class="tick">${p === pid ? '✓' : ''}</span><span class="nm">${pname(p)}</span><span class="cnt">${p === 'banking' && !S.bankOpen ? 'Locked' : plural(S.order[p].length, 'space')}</span></button>`).join('');
+  return `<div class="menu spmenu" data-anchor="#lbl-${w.id}" style="width:320px;visibility:hidden">
+    <h3>${esc(winTitle(w))}</h3>
+    <button class="mi" data-act="overview">${IC.grid}<span>All spaces</span><span class="k">⌘⇧\\</span></button>
+    <button class="mi" data-act="step" data-d="-1" ${prev ? '' : 'disabled'}>${IC.left}<span>Previous space</span><span class="k">⌃⌘[</span></button>
+    <button class="mi" data-act="step" data-d="1" ${next ? '' : 'disabled'}>${IC.right}<span>Next space</span><span class="k">⌃⌘]</span></button>
+    <div class="hr"></div><h3>Spaces in ${pname(pid)}</h3>${rows}
+    <button class="mi" data-act="new-space" data-p="${pid}">${IC.plus}<span>New space</span><span class="k">⌃⇧N</span></button>
+    <div class="hr"></div><h3>Profiles</h3>${prof}</div>`;
+}
+function edgeCard() {
+  const e = S.edge; const first = e.dir < 0;
+  if (e.pid === 'banking') return `<div class="edge" data-stop="1"><b>Banking is not on a line</b><p>You open it on purpose, from All spaces or the space menu.</p><button class="btn small" data-act="overview">All spaces</button></div>`;
+  if (e.across) {
+    const x = SP(e.across); const tp = x.profile;
+    return `<div class="edge" data-stop="1" data-act="cross" data-s="${e.across}" style="border-left:4px solid ${PROFILES[tp].tint};cursor:pointer"><b>${first ? '‹ ' : ''}Continue to ${pname(tp)}${first ? '' : ' ›'}</b><p>${esc(spaceName(e.across))} · ${pname(tp)}. Swipe again to cross. ${pname(tp)} has its own sign-ins.</p><span class="row2" style="display:flex;gap:8px"><button class="btn small primary" data-act="cross" data-s="${e.across}">Go to ${pname(tp)}</button><button class="btn small" data-act="overview">All spaces</button></span></div>`;
+  }
+  const others = PROFILE_ORDER.filter(p => p !== e.pid).map(pname).join(' and ');
+  const line = S.edgeMode === 'free' ? 'The line ends here. Banking is in All spaces, never on the line.' : `Swiping stays inside ${pname(e.pid)}. ${others} are in All spaces.`;
+  return `<div class="edge" data-stop="1"><b>${first ? 'First' : 'Last'} space in ${pname(e.pid)}</b><p>${line}</p><button class="btn small" data-act="overview">All spaces</button></div>`;
+}
+/* All spaces */
+function matches(id) {
+  const q = (S.overview.q || '').trim().toLowerCase(); if (!q) return true;
+  const sp = SP(id);
+  return [spaceName(id), pname(sp.profile), sp.project ? PROJECTS[sp.project].name : ''].some(s => s.toLowerCase().includes(q));
+}
+function statusOf(id) {
+  const sp = SP(id); if (locked(id)) return '';
+  if (sp.run) return `<span class="cs run">${IC.run} Run working</span>`;
+  return sp.since ? `<span class="cs">${esc(sp.since)}</span>` : '';
+}
+function cardHTML(id, withProfile) {
+  const sp = SP(id); const ws = winState(id); const here = ws === 'This window';
+  const drag = S.overview.view === 'spaces' && !sp.parent && !locked(id) ? ' draggable="true"' : '';
+  if (locked(id)) return `<div class="card locked" role="button" tabindex="0" data-act="go" data-s="${id}" data-card="${id}"><div class="lockpic">${IC.lockBig}</div><span class="cn">${esc(sp.name)}</span><span class="cm">Locked</span></div>`;
+  return `<div class="card${sp.parent ? ' sub' : ''}${here ? ' here' : ''}${ws === 'No window' ? ' nowin' : ''}" role="button" tabindex="0" data-act="go" data-s="${id}" data-card="${id}"${drag} style="--sc:${colorOf(id)}">
+    <div class="thumb"><div class="thumbin">${pageHTML(TAB[sp.tab])}</div><i class="cedge"></i></div>
+    <span class="cn">${sp.parent ? `<span class="par">${esc(SP(sp.parent).name)} ›</span> ` : ''}${esc(sp.name)}</span>
+    <span class="cm">${sp.project ? `<span class="pm"><i class="pdot"></i>Project</span>` : ''}<span>${plural(sp.tabs.length, 'tab')}</span>${withProfile ? `<span>${pname(sp.profile)}</span>` : ''}</span>
+    ${statusOf(id)}${ws ? `<span class="wst${here ? ' here' : ''}">${ws}</span>` : ''}</div>`;
+}
+function rowHTML(id, withProfile) {
+  const sp = SP(id); const ws = winState(id); const here = ws === 'This window';
+  const drag = S.overview.view === 'spaces' && !sp.parent && !locked(id) ? ' draggable="true"' : '';
+  if (locked(id)) return `<div class="srow2" role="button" tabindex="0" data-act="go" data-s="${id}" data-card="${id}" style="--sc:var(--neutral)"><i class="sdot"></i><span class="two"><span class="rn">${IC.lock} ${esc(sp.name)}</span><small>Banking</small></span><span class="rs"></span><span class="rt">Locked</span></div>`;
+  const run = sp.run ? '<span class="rs run">1 Run working</span>' : `<span class="rs">${esc(sp.since || '')}</span>`;
+  return `<div class="srow2${sp.parent ? ' sub' : ''}${here ? ' here' : ''}" role="button" tabindex="0" data-act="go" data-s="${id}" data-card="${id}"${drag} style="--sc:${colorOf(id)}">
+    <i class="sdot"></i><span class="two"><span class="rn">${esc(spaceName(id))}</span><small>${sp.project ? `Project: ${esc(PROJECTS[sp.project].name)}` : 'Plain space'}${withProfile ? ` · ${pname(sp.profile)}` : ''}</small></span>${run}
+    <span class="rt">${plural(sp.tabs.length, 'tab')}${ws ? ` · ${ws}` : ''}</span></div>`;
+}
+/* Consecutive spaces of one Project share a bracket. */
+function groupRuns(ids) {
+  const runs = []; ids.forEach(id => { const pj = SP(id).project; const last = runs[runs.length - 1];
+    if (pj && last && last.pj === pj) last.ids.push(id); else runs.push({ pj, ids: [id] }); });
+  return runs;
+}
+function itemsHTML(ids, withProfile, pid) {
+  const cards = S.ov === 'cards';
+  const one = cards ? cardHTML : rowHTML;
+  const body = groupRuns(ids).map(r => {
+    if (!r.pj || r.ids.length < 2 || S.overview.view === 'projects') return r.ids.map(id => one(id, withProfile)).join('');
+    const label = `<i class="pdot" style="--sc:${PROJECTS[r.pj].color}"></i>${esc(PROJECTS[r.pj].name)} · ${r.ids.length} spaces`;
+    return cards
+      ? `<div class="pgroup" style="--sc:${PROJECTS[r.pj].color}"><div class="in">${r.ids.map(id => one(id, withProfile)).join('')}</div><div class="brk"></div><div class="brl">${label}</div></div>`
+      : `<div class="rgroup" style="--sc:${PROJECTS[r.pj].color}"><div class="rbrk">${label}</div>${r.ids.map(id => one(id, withProfile)).join('')}</div>`;
+  }).join('');
+  const add = pid ? (cards ? `<div class="card new" role="button" tabindex="0" data-act="new-space" data-p="${pid}">${IC.plus}<span>New space</span></div>` : `<div class="srow2 new" role="button" tabindex="0" data-act="new-space" data-p="${pid}">${IC.plus}<span>New space</span></div>`) : '';
+  return `<div class="${cards ? 'cards' : 'rows'}">${body}${add}</div>`;
+}
+function overviewBody() {
+  const o = S.overview; let h = '';
+  if (o.view === 'spaces') {
+    PROFILE_ORDER.forEach(pid => {
+      const ids = S.order[pid].filter(matches); if (!ids.length && o.q) return;
+      const n = S.order[pid].length;
+      let hint = pid === 'banking' ? 'never on the line' : 'in swipe order';
+      if (S.edgeMode === 'free' && pid === 'personal') hint += ' · the line goes on into Work';
+      if (S.edgeMode === 'free' && pid === 'work') hint += ', after Personal';
+      if (pid !== 'banking' && S.sub === 'parent') hint += ' · sub-spaces open from their parent';
+      h += `<section class="prow" data-p="${pid}"><h3><b>${pname(pid)}</b><span>${plural(n, 'space')} · ${hint}</span></h3>${itemsHTML(ids, false, o.q ? null : pid)}</section>`;
+    });
+  } else {
+    Object.entries(PROJECTS).forEach(([pj, p]) => {
+      const ids = PROFILE_ORDER.flatMap(pid => S.order[pid]).filter(id => SP(id).project === pj).filter(matches);
+      const all = PROFILE_ORDER.flatMap(pid => S.order[pid]).filter(id => SP(id).project === pj);
+      if (!ids.length) return;
+      h += `<section class="prow"><h3><b><i class="pdot" style="--sc:${p.color};margin-right:7px;vertical-align:2px"></i>${esc(p.name)}</b><span>Project · ${pname(SP(all[0]).profile)} · ${plural(all.length, 'space')}</span></h3>${itemsHTML(ids, false, null)}</section>`;
+    });
+    const plain = PROFILE_ORDER.flatMap(pid => S.order[pid]).filter(id => !SP(id).project).filter(matches);
+    if (plain.length) h += `<section class="prow"><h3><b>Plain spaces</b><span>not in a Project</span></h3>${itemsHTML(plain, true, null)}</section>`;
+    h += '<p class="asnote">Reorder spaces in the Spaces view; the swipe follows that order.</p>';
+  }
+  return h || `<p class="asempty">No space called “${esc(o.q)}”.</p>`;
+}
+function renderOverview() {
+  const o = S.overview;
+  return `<div class="allsp" data-act="ov-close"><div class="sheet" data-stop="1" role="dialog" aria-label="All spaces">
+    <div class="ashead"><h2>All spaces</h2><label class="find">${IC.search}<input id="findIn" placeholder="Find a space" value="${esc(o.q)}" autocomplete="off"></label>
+      <div class="opts" role="radiogroup" aria-label="Show">${[['spaces', 'Spaces'], ['projects', 'Projects']].map(([v, n]) => `<button role="radio" aria-checked="${o.view === v}" class="${o.view === v ? 'on' : ''}" data-act="ov-view" data-v="${v}">${n}</button>`).join('')}</div>
+      <span class="grow"></span><span class="meta">Esc returns</span><button class="ib" data-act="ov-close" aria-label="Close All spaces">${IC.close}</button></div>
+    <div class="asbody" id="asbody">${overviewBody()}</div></div></div>`;
+}
+function renderCmdk() {
+  const q = S.cmdk.q.trim().toLowerCase();
+  const all = PROFILE_ORDER.flatMap(pid => S.order[pid]);
+  const rows = [['overview', null, 'All spaces', '⌘⇧\\'], ...all.map(id => ['go', id, `${spaceName(id)} · ${pname(SP(id).profile)}`, locked(id) ? 'Locked' : ''])]
+    .filter(r => !q || r[2].toLowerCase().includes(q));
+  S.cmdk.first = rows[0] || null;
+  return `<div class="cmdk" data-stop="1"><label class="find">${IC.search}<input id="cmdkIn" placeholder="Go to a space" value="${esc(S.cmdk.q)}" autocomplete="off"></label>
+    ${rows.slice(0, 9).map((r, i) => `<button class="mi${i === 0 ? ' hi' : ''}" data-act="${r[0]}" ${r[1] ? `data-s="${r[1]}"` : ''}>${r[0] === 'overview' ? IC.grid : IC.right}<span>${esc(r[2])}</span><span class="k">${r[3]}</span></button>`).join('') || '<p class="meta" style="padding:8px 10px">No match</p>'}</div>`;
+}
+function renderWinMenu() {
+  if (S.menu !== 'win') return '';
+  const r = $('#winmenubtn').getBoundingClientRect();
+  const groups = PROFILE_ORDER.map(pid => { const ws = S.wins.filter(w => w.profile === pid); if (!ws.length) return '';
+    return `<h3>${pname(pid)}</h3>` + ws.map(w => `<div class="wrow"><button class="mi" data-act="focus-win" data-w="${w.id}"><span class="tick" style="width:15px;color:var(--primary)">${w.id === S.front ? '✓' : ''}</span><span>${esc(winTitle(w))}</span></button><button class="ib" data-act="close-win" data-w="${w.id}" aria-label="Close ${esc(winTitle(w))}" title="Close window. This space stays saved.">${IC.close}</button></div>`).join(''); }).join('');
+  return `<div class="menu wmenu" style="top:${r.bottom + 6}px;left:${Math.max(8, r.right - 340)}px">${groups || '<p class="meta" style="padding:8px 10px">No windows open.</p>'}
+    <div class="hr"></div><p class="meta" style="padding:4px 10px 6px">Closing a window keeps its space and its tabs.</p></div>`;
+}
+
+/* ---------------- Render ---------------- */
+function render() {
+  document.documentElement.dataset.theme = S.dark ? 'dark' : 'light';
+  renderTop();
+  const order = [...S.wins].sort((a, b) => a.slot - b.slot);
+  $('#desk').innerHTML = `<span class="desklab">Desktop</span>${order.map(renderWin).join('')}${S.wins.length ? '' : `<div class="emptydesk"><div><b>No window open</b><p>Closing a window keeps its space. Open one from All spaces.</p><button class="btn primary" data-act="new-window">New window</button></div></div>`}${S.toast ? `<div class="toast">${esc(S.toast)}</div>` : ''}`;
+  $('#floating').innerHTML = renderWinMenu();
+  afterRender();
+}
+function afterRender() {
+  const fw = document.querySelector('.win.front');
+  if (fw) {
+    const wr = fw.getBoundingClientRect();
+    fw.querySelectorAll('.menu[data-anchor]').forEach(m => {
+      const a = fw.querySelector(m.dataset.anchor); if (!a) return; const r = a.getBoundingClientRect();
+      const left = Math.max(8, Math.min(r.left - wr.left, wr.width - m.offsetWidth - 8));
+      m.style.left = left + 'px'; m.style.top = (r.bottom - wr.top + 8) + 'px'; m.style.maxHeight = (wr.height - (r.bottom - wr.top) - 20) + 'px'; m.style.overflow = 'auto'; m.style.visibility = '';
+    });
+    const ed = fw.querySelector('.edge');
+    if (ed) {
+      const col = fw.querySelector('.col'); const lb = fw.querySelector('.lbl');
+      if (col) { const r = col.getBoundingClientRect(); ed.style.left = (r.right - wr.left + 12) + 'px'; ed.style.top = '64px'; }
+      else if (lb) { const r = lb.getBoundingClientRect(); ed.style.left = Math.min(r.left - wr.left, wr.width - 280) + 'px'; ed.style.top = (r.bottom - wr.top + 10) + 'px'; }
+    }
+    fw.querySelectorAll('.thumb').forEach(t => { const inn = t.firstElementChild; inn.style.setProperty('--ts', t.clientWidth / 1200); });
+    if (S.overview && FX.focusFind !== false) { const f = fw.querySelector('#findIn'); if (f && document.activeElement !== f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
+    if (S.cmdk) { const f = fw.querySelector('#cmdkIn'); if (f && document.activeElement !== f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
+  }
+  const at = id => document.querySelector(`.win[data-wid="${id}"]`);
+  if (FX.fade && at(FX.fade.wid)) { const c = at(FX.fade.wid).querySelector('.content'); const d = document.createElement('div'); d.className = 'fadeout'; d.innerHTML = FX.fade.html; c.appendChild(d); setTimeout(() => d.remove(), 300); }
+  if (FX.open && at(FX.open) && !reduced()) at(FX.open).classList.add('opening');
+  if (FX.cap && at(FX.cap.wid)) { const c = document.createElement('div'); c.className = 'wcap'; c.textContent = FX.cap.text; at(FX.cap.wid).appendChild(c); setTimeout(() => c.remove(), 2300); }
+  if (FX.cross && at(FX.cross.wid)) crossShow(at(FX.cross.wid), FX.cross.pid);
+  FX = {};
+}
+/* A window changing Profile: a full-frame wash in the Profile's tint, its name and sign-in, for about a second. */
+function crossShow(winEl, pid) {
+  const p = PROFILES[pid];
+  const d = document.createElement('div'); d.className = 'pcross'; d.style.setProperty('--pt', p.tint);
+  d.innerHTML = `<div><span class="pmark">${p.mark}</span><b>${p.name}</b><small>Signed in as ${esc(p.who)}</small></div>`;
+  winEl.appendChild(d); setTimeout(() => d.remove(), reduced() ? 900 : 1300);
+}
+
+/* ---------------- The swipe ---------------- */
+const G = { on: false };
+let suppressClick = false;
+function zoneWin(el) {
+  if (!el || !el.closest) return null;
+  const win = el.closest('.win.front'); if (!win) return null;
+  if (el.closest('.allsp,.menu,.cmdk,.lockwrap,.edge')) return null;
+  if (isPhone()) return el.closest('[data-zone="label"]') ? win : null;
+  const L = S.layout;
+  if (L === 'vtabs' || L === 'sidebar') return el.closest('.col') && !el.closest('.addr,.head') ? win : null;
+  if (el.closest('[data-zone="label"]')) return win;
+  if (L === 'strip') return el.closest('.strip') && !el.closest('.tab,.ib,.lights') ? win : null;
+  return el.closest('.bar.one') && !el.closest('.otab,.addr,.ib,.lights,.subchip') ? win : null;
+}
+function startGesture(winEl, src) {
+  const w = frontWin(); if (!w || !winEl) return;
+  if (S.menu || S.edge) { S.menu = null; const keepEdge = S.edge && S.edge.across && Date.now() - S.edge.t < 6000 ? S.edge : null; S.edge = null; render(); winEl = document.querySelector('.win.front'); G.armed = keepEdge; } else G.armed = null;
+  Object.assign(G, { on: true, src, raw: 0, p: 0, dir: 0, target: null, wid: w.id, sid: w.space, winEl, edgeHit: false, ghost: null, ghostFor: null });
+  G.mode = S.winMode === 'space' && !isPhone() ? 'window' : 'tabs';
+  G.track = winEl.querySelector('.tview .track');
+  G.W = G.mode === 'window' ? winEl.offsetWidth : (G.track ? G.track.parentElement.clientWidth : 300);
+  G.gw = Math.min(G.W, 240);   // past half of this commits
+  G.lbl = winEl.querySelector('.lbl[data-zone="label"]:not([data-act="ph-label"])') || null;
+  G.lblHTML = G.lbl ? G.lbl.innerHTML : '';
+  winEl.classList.add('swiping');
+}
+function labelPreview(id, short, edge) {
+  if (!G.lbl) return;
+  const kind = G.lbl.dataset.kind; let pos = posText(id);
+  if (G.mode === 'window' && !edge && id !== G.sid) pos += S.wins.some(w => w.space === id) ? ' · Switch to window' : ' · Open window';
+  G.lbl.innerHTML = labelHTML(id, kind, pos);
+  G.lbl.style.setProperty('--sc', colorOf(id));
+  G.lbl.classList.add('preview'); G.lbl.classList.toggle('short', !!short);
+}
+function setVisual(dx, anim) {
+  if (G.mode === 'tabs') {
+    if (G.track) { G.track.classList.toggle('anim', !!anim); G.track.style.setProperty('--dx', dx + 'px'); }
+    const ph = G.winEl.querySelector('.ph .track'); if (ph && ph !== G.track) { ph.classList.toggle('anim', !!anim); ph.style.setProperty('--dx', dx * ph.parentElement.clientWidth / G.W + 'px'); }
+  } else {
+    const tr = anim ? 'transform .26s cubic-bezier(.2,.7,.2,1)' : 'none';
+    G.winEl.style.transition = tr; G.winEl.style.transform = `translateX(${dx}px)`;
+    if (G.ghost) { G.ghost.style.transition = tr; G.ghost.style.transform = `translateX(${G.dir * (G.W + 28) + dx}px)`; }
+  }
+}
+function ensureGhost() {
+  if (G.mode !== 'window' || !G.target || G.ghostFor === G.target) return;
+  if (G.ghost) G.ghost.remove();
+  const ex = S.wins.find(w => w.space === G.target);
+  const tmp = document.createElement('div');
+  tmp.innerHTML = renderWin({ id: 'ghost', ghost: true, space: G.target, profile: SP(G.target).profile, slot: frontWin().slot });
+  G.ghost = tmp.firstElementChild; $('#desk').appendChild(G.ghost); G.ghostFor = G.target;
+  G.ghost.querySelectorAll('.thumb').forEach(() => {});
+  void ex;
+}
+function moveGesture(raw) {
+  if (!G.on) return;
+  G.raw = raw;
+  const dir = raw < 0 ? 1 : raw > 0 ? -1 : 0;
+  const near = dir ? neighbour(G.sid, dir) : null;
+  const cross = !near && dir && G.armed && G.armed.dir === dir ? G.armed.across : null;   // the second, deliberate swipe
+  const target = near || cross;
+  let dx;
+  if (dir && !target) {
+    const r = Math.abs(raw); dx = Math.sign(raw) * Math.min(64, r * 0.3);
+    G.edgeHit = r > 36; G.target = null; G.dir = dir; G.p = 0;
+    labelPreview(G.sid, false, true);
+  } else {
+    G.p = Math.max(-1, Math.min(1, raw / G.gw)); dx = G.p * G.W; G.dir = dir; G.target = target; G.cross = !!cross;
+    if (target) { labelPreview(target, Math.abs(G.p) < 0.5); ensureGhost(); } else if (G.lbl) { G.lbl.innerHTML = G.lblHTML; G.lbl.classList.remove('preview'); }
+    const crossing = target && SP(target).profile !== SP(G.sid).profile;
+    G.winEl.classList.toggle('crossing', !!crossing);
+    if (crossing) { G.winEl.style.setProperty('--pt', PROFILES[SP(target).profile].tint); G.winEl.style.setProperty('--pp', Math.min(1, Math.abs(G.p) * 1.4).toFixed(2)); }
+  }
+  if (!reduced()) setVisual(dx, false);
+}
+function endGesture() {
+  if (!G.on) return;
+  clearTimeout(G.timer);
+  G.on = false; G.busy = true; G.released = performance.now(); G.cool = G.released + 250;
+  if (G.target && Math.abs(G.p) >= 0.5) commitSwipe();
+  else springBack();
+}
+function cleanupGesture() {
+  G.on = false; G.busy = false;
+  if (G.winEl) { G.winEl.classList.remove('swiping', 'crossing'); G.winEl.style.transform = ''; G.winEl.style.transition = ''; }
+  if (G.ghost) G.ghost.remove(); G.ghost = null;
+}
+function springBack() {
+  const hit = G.edgeHit, dir = G.dir;
+  if (reduced()) { cleanupGesture(); if (hit) edgeHit(dir); else render(); return; }
+  setVisual(0, true);
+  setTimeout(() => { cleanupGesture(); if (hit) edgeHit(dir); else render(); }, 250);
+}
+function commitSwipe() {
+  const target = G.target, dir = G.dir, cross = G.cross; const slot = frontWin().slot;
+  const done = () => { cleanupGesture(); if (cross) { S.edge = null; } goTo(target, G.mode === 'window' ? { slot, slid: true } : {}); };
+  if (reduced()) { done(); return; }
+  setVisual(-dir * (G.mode === 'window' ? G.W + 28 : G.W), true);
+  if (G.mode === 'window' && G.ghost) { G.ghost.style.transform = 'translateX(0px)'; }
+  setTimeout(done, 260);
+}
+/* Wheel: two fingers sideways. One gesture, momentum included, moves one space at most. */
+document.addEventListener('wheel', e => {
+  if (e.ctrlKey) { pinch(e); return; }
+  const win = zoneWin(e.target);
+  if (!G.on && !win && !G.busy) return;
+  const k = e.deltaMode === 1 ? 16 : 1; const dx = e.deltaX * k, dy = e.deltaY * k;
+  if (!G.on && Math.abs(dx) <= Math.abs(dy)) return;   // vertical: the tab column scrolls
+  e.preventDefault();
+  const now = performance.now();
+  if (G.busy) return;                                   // landing: the rest of this gesture is ignored
+  if (!G.on && G.cool && now < G.cool) { G.cool = Math.min(now + 200, G.released + 800); return; }  // momentum after release
+  if (!G.on) startGesture(win, 'wheel');
+  if (!G.on) return;
+  moveGesture(G.raw - dx);
+  clearTimeout(G.timer); G.timer = setTimeout(endGesture, 140);
+}, { passive: false });
+/* Pinch in over the frame opens All spaces; pinch out closes it. */
+const PZ = { sum: 0, t: 0 };
+function pinch(e) {
+  const win = e.target.closest && e.target.closest('.win.front'); if (!win) return;
+  e.preventDefault();
+  const now = performance.now(); if (now - PZ.t > 300) PZ.sum = 0; PZ.t = now; PZ.sum += e.deltaY;
+  if (!S.overview && PZ.sum > 40 && !e.target.closest('.content')) { PZ.sum = 0; openOverview(); }
+  else if (S.overview && PZ.sum < -40) { PZ.sum = 0; S.overview = null; render(); }
+}
+/* Mouse or touch drag on the same area. */
+let PD = null;
+document.addEventListener('pointerdown', e => {
+  const back = e.target.closest && e.target.closest('.win:not(.front):not(.ghost)');
+  if (back) { e.preventDefault(); suppressClick = true; S.menu = null; S.edge = null; const was = frontWin(); bringFront(back.dataset.wid); FX.cap = { wid: back.dataset.wid, text: winTitle(frontWin()) }; void was; render(); setTimeout(() => { suppressClick = false; }, 350); return; }
+  if (e.button !== 0) return;
+  const win = zoneWin(e.target); if (!win) return;
+  PD = { x: e.clientX, y: e.clientY, win, active: false, id: e.pointerId };
+});
+document.addEventListener('pointermove', e => {
+  if (!PD || e.pointerId !== PD.id) return;
+  const dx = e.clientX - PD.x, dy = e.clientY - PD.y;
+  if (!PD.active) {
+    if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { PD.active = true; startGesture(PD.win, 'drag'); PD.x = e.clientX; }
+    else if (Math.abs(dy) > 8) { PD = null; }
+    return;
+  }
+  moveGesture(e.clientX - PD.x);
+});
+const pointerEnd = e => { if (!PD || e.pointerId !== PD.id) return; if (PD.active) { suppressClick = true; endGesture(); setTimeout(() => { suppressClick = false; }, 50); } PD = null; };
+document.addEventListener('pointerup', pointerEnd);
+document.addEventListener('pointercancel', pointerEnd);
+
+/* ---------------- Actions ---------------- */
+function openOverview() { S.menu = null; S.cmdk = null; S.edge = null; S.overview = { view: 'spaces', q: '' }; render(); }
+const ACT = {
+  choose: el => {
+    const k = el.dataset.k, v = el.dataset.v; if (S[k] === v) return;
+    S[k] = v; S.menu = null; S.edge = null;
+    if (k === 'edgeMode' && v !== 'stop' && S.winMode !== 'all') { S.winMode = 'all'; seedWins(); toast('Crossing Profiles goes with One window for everything, so Windows is set to that. Pick another Windows choice to compare.'); }
+    if (k === 'winMode') seedWins();
+  },
+  dark: () => { S.dark = !S.dark; },
+  'opts-toggle': () => { S.showOpts = !S.showOpts; },
+  reset: () => { S = fresh(); seedWins(); },
+  'win-menu': () => { S.menu = S.menu === 'win' ? null : 'win'; },
+  'focus-win': el => { S.menu = null; bringFront(el.dataset.w); FX.cap = { wid: el.dataset.w, text: winTitle(frontWin()) }; },
+  'close-win': el => { closeWin(el.dataset.w); },
+  'new-window': () => { const w = addWin(S.last.personal); bringFront(w.id); FX.open = w.id; S.overview = { view: 'spaces', q: '' }; },
+  'space-menu': () => { S.edge = null; S.menu = S.menu === 'space' ? null : 'space'; },
+  'ph-label': () => { openOverview(); return false; },
+  overview: () => { openOverview(); return false; },
+  'ov-close': (el, e) => { if (e.target.closest('[data-stop]') && el.classList.contains('allsp')) return false; S.overview = null; },
+  'ov-view': el => { S.overview.view = el.dataset.v; },
+  go: el => { goTo(el.dataset.s); return false; },
+  cross: el => { const id = el.dataset.s; S.edge = null; goTo(id); return false; },
+  'go-profile': el => { const p = el.dataset.p; goTo(S.last[p] && SP(S.last[p]) ? S.last[p] : S.order[p][0]); return false; },
+  step: el => { S.menu = null; render(); step(+el.dataset.d, 'menu'); return false; },
+  'new-space': el => { newSpace(el.dataset.p); return false; },
+  'unlock-ask': el => { S.sheet = { kind: 'unlock', id: el.dataset.s }; },
+  unlock: () => { const sh = S.sheet; S.sheet = null; S.bankOpen = true; if (sh.then === 'new-bank') { newSpace('banking'); return false; } goTo(sh.id || 'b-bank'); return false; },
+  'sheet-x': (el, e) => { if (e.target.closest('[data-stop]') && el.classList.contains('lockwrap')) return false; S.sheet = null; },
+};
+document.addEventListener('click', e => {
+  if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
+  const a = e.target.closest('[data-act]');
+  if (a) { const fn = ACT[a.dataset.act]; if (fn) { if (fn(a, e) === false) return; render(); } return; }
+  const tb = e.target.closest('[data-tab]');
+  if (tb) { const w = W(tb.closest('.win').dataset.wid); const sp = SP(w.space); if (sp.tab !== tb.dataset.tab) { sp.tab = tb.dataset.tab; } S.menu = null; S.edge = null; render(); return; }
+  if (e.target.closest('.menu,.cmp,.edge,.cmdk')) return;
+  if (S.menu || S.edge || S.cmdk) { S.menu = null; S.edge = null; S.cmdk = null; render(); }
+});
+/* Drag to reorder inside a row: the swipe follows. */
+let DR = null;
+document.addEventListener('dragstart', e => {
+  const c = e.target.closest && e.target.closest('[data-card][draggable="true"]'); if (!c) return;
+  DR = { id: c.dataset.card, pid: SP(c.dataset.card).profile }; e.dataTransfer.setData('text/plain', DR.id); e.dataTransfer.effectAllowed = 'move';
+  setTimeout(() => c.classList.add('dragging'), 0);
+});
+const clearDrop = () => document.querySelectorAll('.dropL,.dropR,.dropT,.dropB').forEach(x => x.classList.remove('dropL', 'dropR', 'dropT', 'dropB'));
+document.addEventListener('dragover', e => {
+  if (!DR) return;
+  const c = e.target.closest && e.target.closest('[data-card]'); const row = e.target.closest && e.target.closest('.prow[data-p]');
+  if (!row) return;
+  if (row.dataset.p !== DR.pid) { e.dataTransfer.dropEffect = 'none'; DR.refused = true; clearDrop(); return; }
+  e.preventDefault(); DR.refused = false;
+  if (!c || c.dataset.card === DR.id) { clearDrop(); DR.to = null; return; }
+  const r = c.getBoundingClientRect(); const rows = S.ov === 'rows';
+  const after = rows ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
+  clearDrop(); c.classList.add(rows ? (after ? 'dropB' : 'dropT') : (after ? 'dropR' : 'dropL'));
+  DR.to = { id: c.dataset.card, after };
+});
+document.addEventListener('drop', e => {
+  if (!DR) return; e.preventDefault();
+  const d = DR; DR = null; clearDrop();
+  if (!d.to) return;
+  const units = unitsOf(d.pid); const from = units.findIndex(u => u[0] === d.id); const moving = units.splice(from, 1)[0];
+  const tgt = SP(d.to.id).parent || d.to.id; let at = units.findIndex(u => u[0] === tgt);
+  if (at < 0) return; if (d.to.after) at += 1;
+  units.splice(at, 0, moving); S.order[d.pid] = units.flat();
+  render();
+});
+document.addEventListener('dragend', () => { if (DR && DR.refused) toast('Spaces can’t change Profile. Sign-ins don’t travel.'); if (DR) { DR = null; clearDrop(); render(); } else clearDrop(); });
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'findIn') { S.overview.q = e.target.value; $('#asbody').innerHTML = overviewBody(); document.querySelectorAll('.win.front .thumb').forEach(t => t.firstElementChild.style.setProperty('--ts', t.clientWidth / 1200)); }
+  if (e.target.id === 'cmdkIn') { S.cmdk.q = e.target.value; render(); }
+});
+document.addEventListener('keydown', e => {
+  const code = e.code;
+  if (e.key === 'Enter' && e.target.id === 'findIn') { e.preventDefault(); const first = document.querySelector('#asbody [data-card]'); if (first) goTo(first.dataset.card); return; }
+  if (e.key === 'Enter' && e.target.id === 'cmdkIn') { e.preventDefault(); const f = S.cmdk.first; if (!f) return; if (f[0] === 'overview') openOverview(); else goTo(f[1]); return; }
+  if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-card]') && !e.target.matches('input')) { e.preventDefault(); goTo(e.target.closest('[data-card]').dataset.card); return; }
+  if (e.ctrlKey && e.metaKey && (code === 'BracketLeft' || code === 'BracketRight')) { e.preventDefault(); if (S.overview || S.sheet) return; if (!G.on) step(code === 'BracketRight' ? 1 : -1); return; }
+  if (e.metaKey && e.shiftKey && code === 'Backslash') { e.preventDefault(); if (S.overview) { S.overview = null; render(); } else openOverview(); return; }
+  if (e.metaKey && !e.shiftKey && code === 'KeyK') { e.preventDefault(); S.menu = null; S.overview = null; S.cmdk = S.cmdk ? null : { q: '' }; render(); return; }
+  if (e.key === 'Escape') {
+    if (S.sheet) S.sheet = null; else if (S.cmdk) S.cmdk = null; else if (S.overview) S.overview = null; else if (S.menu || S.edge) { S.menu = null; S.edge = null; } else return;
+    render();
+  }
+});
+let rzT = null; let wasPhone = isPhone();
+window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (isPhone() !== wasPhone) { wasPhone = isPhone(); } render(); }, 120); });
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => render());
+
+seedWins();
+render();
+</script>
+</body>
+</html>

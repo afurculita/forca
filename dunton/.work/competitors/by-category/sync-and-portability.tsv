@@ -1,0 +1,36 @@
+competitor	name	status	summary
+ardia	E2E encrypted sync via iCloud Drive	ga	24-word phrase, sealed files in your own iCloud folder, no server.
+ardia	Import from other browsers	ga	Chrome, Safari, Firefox, Arc (spaces, pinned tabs, themes), Dia and more.
+ardia	Synced devices' tabs	ga	Tabs from other devices in overflow menu.
+aside	Import browser data	ga	Import bookmarks, passwords, history from other browsers.
+brave	Brave Sync	ga	Encrypted sync of bookmarks, passwords, tabs and more with sync chain code.
+brave	Password manager, autofill, import	ga	Passwords, autofill and import from other browsers.
+browseros	Sync to cloud (settings, agent history, scheduled tasks)	ga	Signed-in users sync settings, agent history and scheduled-task setup.
+browseros	Import logins and browser data	ga	Import login sessions from another browser (made more reliable in v0.40.1).
+comet	Import browser data	ga	Bookmarks, history, passwords, settings.
+crest	iCloud sync	ga	Sync Spaces, tabs, folders, Split Views, appearance, history, Archive via CloudKit.
+crest	Import from many browsers	ga	Import from Brave, Edge, Vivaldi, Opera, Dia, Comet, Aside, Chromium, Chrome channels, Safari, Zen/Firefox including extensions.
+dia	Import from Arc	ga	Import Arc data incl. spaces and Live Folders.
+dia	Sync across devices	ga	Syncs tabs, extensions, settings across devices.
+edge	Drop	ga	Send files, links and notes between devices.
+edge	Passkeys	ga	Passwordless sign-in.
+edge	Password generator and health	ga	Strong password suggestions and weak/reused report.
+edge	Enhanced Autofill (passports, licenses)	ga	Autofills extra document types on desktop.
+edge	Key icon credential panel with notes	ga	Address bar key icon shows credential details, copy actions and notes.
+edge	Sync across devices	ga	Sync favorites, passwords, history, extensions.
+firefox	Firefox Sync	ga	Sync tabs, passwords, bookmarks via Firefox account.
+firefox	Local profile backups	ga	Back up profiles locally; macOS support added.
+helium	Import from other browsers	ga	First-launch onboarding imports data from the current browser.
+helium	Private sync vault (groundwork)	beta	Private sync profile repository; local/custom/disabled sync backends; encrypted vault protocol.
+openwork	Session history and import of Claude chats / Claude Code sessions	ga	Import Claude conversations and Claude Code sessions into a workspace.
+openwork	Migrate from Claude Cowork	ga	Bring Cowork skills, Claude-compatible plugins and MCP servers over with one prompt.
+openwork	Remote sessions and Cloud workspaces / OpenWork Web	plan-gated	Run sessions in cloud sandboxes or remote workers and open them in a web app or from desktop.
+opera	Flow	ga	Send files, links and notes between devices.
+opera	Opera Sync	ga	Sync browser data across devices.
+safari	iCloud Tabs / Handoff	ga	Tabs sync and Handoff between Apple devices.
+vivaldi	Password Manager	ga	Stores logins; declined sites list.
+vivaldi	Sync	ga	Encrypted sync of browser data.
+zen	Sync via Mozilla account	ga	Sync Spaces, folders and tabs through a Mozilla account.
+zen	Sync normal tabs	ga	Optionally sync regular (non-pinned) tabs across devices.
+zen	Sync only pinned tabs in workspaces	ga	Option to sync only pinned tabs.
+zen	Local profile backups	ga	Back up profiles on macOS; restorable across platforms.

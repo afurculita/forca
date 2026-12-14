@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting in Its Space · 14 E</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* E · Waiting in its space. Frame: one compact glass toolbar (Safari compact tabs: the active tab is the address).
+   Mechanism: launch reopens only the window you were last in. Every other space keeps its Views waiting and brings
+   them back, as you left them, the first time you enter it. The Profile gate happens at that space's door. */
+.win { position: fixed; inset: 0; background: var(--card); overflow: hidden; }
+.tb { position: absolute; top: 0; left: 0; right: 0; z-index: 10; height: 50px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 14px; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.3); backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.3); border-bottom: 1px solid var(--dn-glass-edge); box-shadow: 0 1px 0 var(--dn-glass-edge); min-width: 0; }
+.tb .dn-traffic { margin-right: 10px; }
+.spc { display: inline-flex; align-items: center; gap: 8px; height: 34px; max-width: 330px; padding: 0 9px 0 7px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); font-size: 13px; flex: none; min-width: 0; box-shadow: var(--shadow-sm); }
+.spc[aria-expanded='true'] { background: color-mix(in srgb, var(--dn-accent) 14%, var(--card)); border-color: var(--dn-zone-chrome-hair); }
+.spc .o-ic { color: var(--muted-foreground); }
+.spc .wt { white-space: nowrap; font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); padding-left: 6px; border-left: 1px solid var(--border); }
+.nb { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); flex: none; }
+.nb:hover { background: color-mix(in srgb, var(--foreground) 7%, transparent); color: var(--foreground); }
+.ctabs { display: flex; gap: 4px; flex: 1; min-width: 0; margin-left: 4px; }
+.ct { display: flex; align-items: center; gap: 7px; flex: 1 1 130px; min-width: 34px; max-width: 190px; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: color-mix(in srgb, var(--foreground) 5%, transparent); font-size: 12.5px; text-align: left; overflow: hidden; }
+.ct:hover { background: color-mix(in srgb, var(--foreground) 9%, transparent); }
+.ct .tt { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ct.pin { flex: none; width: 36px; padding: 0; justify-content: center; }
+.ct.pin .tt { display: none; }
+.ct.parked .tt { color: var(--muted-foreground); }
+.ct .fl { display: inline-flex; color: var(--dn-zone-status-ink); }
+.ct .th { display: inline-flex; color: var(--muted-foreground); }
+.ct.on { flex: 4 1 380px; max-width: 560px; background: var(--card); border-color: var(--border); box-shadow: var(--shadow-sm); }
+.ct.on .tt { display: none; }
+.ct .ad { display: none; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct.on .ad { display: block; }
+.ct .ad .p { color: var(--muted-foreground); }
+.ct.wait { border: 1px dashed var(--border-strong); background: transparent; color: var(--muted-foreground); cursor: default; }
+.ct.wait .dn-fav { opacity: 0.55; }
+.ct.ink { animation: ink 440ms var(--ease-needle); }
+@keyframes ink { from { transform: translateY(4px) scale(0.95); opacity: 0.3; } }
+
+.content { position: absolute; inset: 0; z-index: 1; }
+.content > .site, .content > .pg { height: 100%; padding-top: var(--top, 50px); }
+.notes { position: absolute; top: 50px; left: 0; right: 0; z-index: 5; }
+.notes:empty { display: none; }
+
+/* Popovers: switcher on glass (chrome); receipts opaque, they carry reading. Both anchor to the space button. */
+.pop { position: absolute; top: 56px; left: 74px; z-index: 20; width: 404px; max-height: calc(100% - 72px); overflow: auto; padding: 16px 18px 14px; border: 1px solid var(--border); border-radius: var(--dn-r-shell); background: var(--popover); box-shadow: var(--shadow-lg); animation: popIn 440ms var(--ease-needle); }
+.pop.glass { background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.3); backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.3); border-color: var(--dn-glass-edge); }
+.pop.wide { width: 460px; }
+@keyframes popIn { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+.pop h2 { margin: 0; font: 300 26px/1.05 var(--dn-font-display); letter-spacing: -0.01em; }
+.pop .sub { margin: 6px 0 0; font-size: 11.5px; color: var(--muted-foreground); }
+.pop .sec { margin: 14px 0 4px; font-size: 12px; color: var(--muted-foreground); }
+.pop .truth { margin: 12px 0 0; font-size: 12.5px; color: var(--muted-foreground); }
+.pop .acts { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.pop .acts .hint { margin-left: auto; font-size: 11.5px; color: var(--muted-foreground); display: inline-flex; gap: 5px; align-items: center; }
+.pop .o-verdicts { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.sr { display: grid; grid-template-columns: 1fr auto 64px; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 5px 6px; border: 1px solid transparent; border-radius: var(--dn-r-inner); background: transparent; text-align: left; font-size: 13px; }
+.sr > span:first-child { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sr:hover { background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.sr.cur { background: color-mix(in srgb, var(--dn-accent) 12%, transparent); border-color: var(--dn-zone-chrome-hair); }
+.sr.kf { outline: 2px solid var(--ring); outline-offset: -2px; }
+.sr .n { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+.sr .n b { color: var(--foreground); font-weight: 500; }
+.sr .o-keys { justify-self: end; }
+.pgrp { margin: 12px 0 2px; font-size: 11.5px; color: var(--muted-foreground); display: flex; gap: 6px; }
+.pgrp .o-mono { font-size: 11px; }
+.need { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 6px; border: 0; border-radius: var(--dn-r-inner); background: transparent; text-align: left; font-size: 13px; }
+.need:hover { background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.need .o-ic { color: var(--dn-zone-status-ink); }
+.need b { font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.need span { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+.fl { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 12px 2px; border-bottom: 1px solid var(--border); }
+.fl:first-of-type { border-top: 1px solid var(--border); margin-top: 12px; }
+.fl > .o-ic { width: 18px; height: 18px; margin-top: 1px; color: var(--destructive); }
+.fl b { font-weight: 600; font-size: 13px; }
+.fl p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted-foreground); }
+.fl .row { display: flex; gap: 6px; margin-top: 8px; }
+.fl .o-verdicts { margin-top: 8px; padding: 0; border: 0; }
+
+/* Dunton pages. */
+.pg { overflow: auto; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 34px 40px 40px; }
+.plate { display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; border-radius: var(--dn-r-card); background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.plate .o-mono { font-size: 12px; }
+.h { margin: 22px 0 6px; font: 400 34px/1.1 var(--dn-font-display); letter-spacing: -0.015em; }
+.lede { margin: 0; color: var(--muted-foreground); font-size: 14px; max-width: 640px; }
+.shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
+.tile { position: relative; display: grid; align-content: start; gap: 8px; min-height: 112px; padding: 12px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-sm); text-align: left; font-size: 12.5px; transition: opacity 200ms, transform 120ms; }
+.tile:hover { box-shadow: var(--shadow-md); }
+.tile:active { transform: translateY(1px); }
+.tile .dn-fav { width: 24px; height: 24px; border-radius: 6px; font-size: 12px; }
+.tile .tt { font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile .hs { font: 400 11px/1.3 var(--dn-font-mono); color: var(--muted-foreground); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tile .tg { position: absolute; top: 12px; right: 10px; color: var(--muted-foreground); }
+.tile.kf { outline: 2px solid var(--ring); outline-offset: 2px; }
+.tile[aria-checked='false'] { border-style: dashed; background: transparent; box-shadow: none; opacity: 0.55; }
+.tile[aria-checked='false'] .tt { text-decoration: line-through; }
+.tile.done { border-color: var(--success); }
+.exc { margin-top: 26px; }
+.exc h2 { margin: 0 0 6px; font: 600 13px/1.4 var(--dn-font-ui); display: flex; gap: 8px; align-items: baseline; }
+.exc h2 .o-mono { color: var(--muted-foreground); font-weight: 400; }
+.xr { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 2px; border-top: 1px solid var(--border); }
+.xr:last-child { border-bottom: 1px solid var(--border); }
+.xr b { font-weight: 500; }
+.xr p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted-foreground); }
+.xr .o-verdicts { margin-top: 6px; }
+.go { display: flex; align-items: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.go .o-btn.primary { height: 38px; padding: 0 16px; font-size: 14px; }
+.go .hint { font-size: 12px; color: var(--muted-foreground); display: inline-flex; gap: 5px; align-items: center; }
+.truth { margin: 18px 0 0; font-size: 12.5px; color: var(--muted-foreground); display: flex; gap: 8px; align-items: center; }
+.door { height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; padding: 0 40px; }
+.door .hm { position: relative; }
+.door .hm .lk { position: absolute; right: -10px; bottom: -8px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-md); }
+.door .h { margin-top: 26px; }
+.door ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 6px; justify-items: start; }
+.door li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-foreground); }
+.door .go { justify-content: center; }
+.blank { height: 100%; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--muted-foreground); }
+
+@media (max-width: 1180px) {
+  .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tile { min-height: 92px; }
+  .wrap { padding: 26px 28px 36px; }
+  .spc .wt { display: none; }
+}
+@media (max-width: 1000px) { .spc { max-width: 210px; } .pop { left: 60px; } }
+</style>
+</head>
+<body>
+<div class="win" id="win">
+  <main class="content" id="content"></main>
+  <div class="notes" id="notes"></div>
+  <header class="tb" id="tb"></header>
+</div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const { D, ic, esc, mark, spaceTag, kbd, fav, host, page, lastWindows, workingSet, WHY, verdicts, artDrawer, say, inField, space, spaceProf, prof } = O;
+  const $ = id => document.getElementById(id);
+  const flagOf = v => (v.site === 'persona' ? 'form' : v.site === 'linear' ? 'signin' : null);
+  const key = sid => `⌃${D.spaces.findIndex(s => s.id === sid) + 1}`;
+  const tabsOf = sid => D.views[sid].map((v, i) => ({ v, loaded: i === 0, flag: flagOf(v) }));
+  const lastIds = lastWindows.map(w => w.space);
+
+  let sc;
+  const base = () => ({ win: 'studio-halden', wins: { 'studio-halden': { active: 0, tabs: tabsOf('studio-halden') } }, waiting: ['studio-general', 'personal-lisbon'], pop: 'launch' });
+  const scenes = {
+    launch: base,
+    switcher: () => ({ ...base(), pop: 'switcher', kf: 'studio-halden' }),
+    linear: () => { const s = base(); s.pop = null; s.wins['studio-halden'].active = 4; s.wins['studio-halden'].tabs[4].loaded = true; s.note = 'signin'; return s; },
+    locked: () => ({ ...base(), win: 'personal-lisbon', locked: true, pop: null }),
+    runtime: () => ({ ...base(), rtDown: true }),
+    undone: () => ({ ...base(), wins: { 'studio-halden': { active: 0, tabs: [] } }, pop: 'undone' }),
+    ws: () => ({ win: 'studio-halden', wins: { 'studio-halden': { active: 0, tabs: [] } }, waiting: [], pop: null, ws: workingSet.map(r => ({ r, keep: !r.blocked })), kf: 0, place: 0 }),
+    partial: () => { const s = base(); s.waiting = []; s.wins['studio-halden'].tabs = workingSet.filter(r => r.result === 'ok' || r.result === 'signedOut').map((v, i) => ({ v, loaded: i === 0, flag: v.result === 'signedOut' ? 'signin' : null })); s.pop = 'partial'; return s; },
+    none: () => ({ win: 'studio-general', wins: { 'studio-general': { active: 0, tabs: tabsOf('studio-general') } }, waiting: ['personal-lisbon'], pop: 'none' }),
+  };
+  const W = () => sc.wins[sc.win];
+  const activeTab = () => W()?.tabs[W().active];
+
+  /* ---------- toolbar ---------- */
+  function tabHTML(t, i) {
+    const on = i === W().active;
+    const flag = t.flag === 'form' ? 'formOff' : t.flag === 'signin' ? 'key' : null;
+    const word = t.flag === 'form' ? WHY.form.short : t.flag === 'signin' ? 'sign in again' : '';
+    const cls = ['ct', on && 'on', t.v.pinned && !on && 'pin', !t.loaded && 'parked', t.ink && 'ink'].filter(Boolean).join(' ');
+    const label = [t.v.title, word, t.loaded ? '' : 'loads when opened'].filter(Boolean).join(', ');
+    const thread = t.v.kind === 'thread' ? `<span class="th">${ic(sc.rtDown ? 'threadOff' : 'thread', 'sm')}</span>` : '';
+    return `<button class="${cls}" data-tab="${i}" role="tab" aria-selected="${on}" aria-label="${esc(label)}" title="${esc(label)}">${on ? ic('lock', 'sm') : fav(t.v.site)}<span class="tt">${esc(t.v.title)}</span><span class="ad">${esc(host(t.v.url))}<span class="p">${esc(t.v.url.slice(host(t.v.url).length))}</span></span>${thread}${flag ? `<span class="fl">${ic(flag, 'sm')}</span>` : ''}</button>`;
+  }
+  function paintBar() {
+    const sid = sc.win;
+    const waitN = sc.waiting.length;
+    let tabs;
+    if (sc.locked && sid === 'personal-lisbon') tabs = D.views[sid].map(v => `<span class="ct wait" title="${esc(v.title)}: waits for the Personal Profile">${fav(v.site)}<span class="tt">${esc(v.title)}</span><span class="fl">${ic('lock', 'sm')}</span></span>`).join('');
+    else if (!W().tabs.length) tabs = `<span class="ct on" style="cursor:text">${ic('search', 'sm')}<span class="ad o-muted" style="display:block">Search or type an address</span></span>`;
+    else tabs = W().tabs.map(tabHTML).join('');
+    $('tb').innerHTML = `<div class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button class="spc" id="spc" aria-haspopup="true" aria-expanded="${sc.pop === 'switcher'}" aria-label="Space ${esc(space(sid).name)} on the ${esc(spaceProf(sid).name)} Profile. ${waitN} other spaces have Views waiting.">${spaceTag(sid)}${sc.locked && sid === 'personal-lisbon' ? ic('lock', 'sm') : ''}${waitN ? `<span class="wt">${waitN} waiting</span>` : ''}${ic('down', 'sm')}</button>
+      <button class="nb" aria-label="Back">${ic('back')}</button><button class="nb" aria-label="Forward">${ic('fwd')}</button>
+      <div class="ctabs" role="tablist" aria-label="Views">${tabs}</div>
+      <button class="nb" aria-label="New View">${ic('plus')}</button><button class="nb" aria-label="Reload">${ic('reload')}</button>`;
+  }
+
+  /* ---------- popovers ---------- */
+  function waitRow(sid) {
+    const lk = sc.locked && sid === 'personal-lisbon';
+    return `<button class="sr" data-enter="${sid}"><span>${spaceTag(sid)}</span><span class="n"><span class="o-mono">${D.views[sid].length}</span> ${lk ? `${ic('lock', 'sm')}` : ''}waiting</span>${kbd(key(sid))}</button>`;
+  }
+  function popHTML() {
+    const p = sc.pop;
+    if (p === 'switcher') {
+      const groups = D.profiles.map(pr => {
+        const rows = D.spaces.filter(s => s.profile === pr.id).map(s => {
+          const open = sc.wins[s.id]?.tabs.length;
+          const wait = sc.waiting.includes(s.id);
+          const n = open ? `<b class="o-mono">${open}</b> open` : wait ? `<span class="o-mono">${D.views[s.id].length}</span> waiting` : '';
+          return `<button class="sr ${s.id === sc.win ? 'cur' : ''} ${s.id === sc.kf ? 'kf' : ''}" data-enter="${s.id}" role="option" aria-selected="${s.id === sc.win}"><span>${mark(pr.id)}<span class="o-st"><b>${esc(s.name)}</b></span></span><span class="n">${n}</span>${kbd(key(s.id))}</button>`;
+        }).join('');
+        return `<div class="pgrp"><span>${esc(pr.name)}</span><span class="o-mono">· ${esc(pr.managed ? 'managed by Halden Bank IT' : pr.account)}</span></div>${rows}`;
+      }).join('');
+      return `<div role="listbox" aria-label="Spaces">${groups}</div><p class="truth">Waiting Views come back, as you left them, the first time you enter their space. Each space stays on its own Profile.</p>`;
+    }
+    if (p === 'undone') return `<h2>put back</h2><p class="sub o-mono">6 Views closed · Halden onboarding · Studio</p>
+      <p class="truth">Nothing is lost. General and Lisbon move still wait in their spaces. These 6 stay in History for 30 days.</p>
+      <div class="acts"><button class="o-btn primary" data-act="redo">Bring these 6 back ${kbd('⇧⌘T')}</button><span class="hint">${kbd('esc')} close</span></div>`;
+    if (p === 'entered') return `<h2>${esc(space(sc.win).name.toLowerCase())} is back</h2><p class="sub o-mono">${D.views[sc.win].length} Views · ${esc(spaceProf(sc.win).name)} · as you left them Mon 23:48</p>
+      <div class="acts"><button class="o-btn sm" data-act="undo">${ic('undo', 'sm')}Put back ${kbd('⌘Z')}</button><span class="hint">${kbd('esc')} fold</span></div>`;
+    if (p === 'partial') {
+      const f = k => workingSet.find(r => r.result === k);
+      const fail = (k, extra = '') => `<div class="fl">${ic(WHY[k].icon)}<div><b>${esc(f(k).title)}</b><p>${WHY[k].line}</p>${extra}<div class="row">${WHY[k].acts.map((a, j) => `<button class="o-btn sm ${j ? 'quiet' : ''}">${a}</button>`).join('')}</div></div></div>`;
+      return `<h2><span class="o-mono" style="font-weight:300">5 of 8</span> back</h2><p class="sub o-mono">Halden onboarding redesign · into Halden onboarding · Studio</p>
+        <p class="sec" style="margin-top:12px">3 did not open, each for its own reason</p>
+        ${fail('404')}${fail('thread')}${fail('policy', verdicts({ ok: false, text: 'blocked by Halden Bank IT policy' }, { ok: true, text: 'allowed' }))}
+        <p class="truth">Opened, signed out: HAL-212 (Linear asks you to sign in) and the compliance notes (Studio has no Halden sign-in).</p>
+        <div class="acts"><button class="o-btn primary" data-act="retry">Retry 2 ${kbd('↩')}</button><button class="o-btn" data-act="fold">Done</button><span class="hint">${kbd('esc')} fold</span></div>`;
+    }
+    if (p === 'none') return `<div style="display:flex;gap:14px;align-items:flex-start">${artDrawer.replace('class="o-art"', 'class="o-art" style="width:72px;height:58px;flex:none"')}<div><h2>no Working Set yet</h2><p class="sub o-mono">Talk: local-first browsers · General · Studio</p></div></div>
+      <p class="truth">A Working Set holds only the Resources you capture, one gesture at a time. Restoring never guesses from your history, so there is nothing to bring back.</p>
+      <div class="acts"><button class="o-btn primary">Open Project Home ${kbd('↩')}</button><span class="hint">${kbd('esc')} close</span></div>`;
+    // launch (and runtime)
+    const rt = sc.rtDown;
+    return `<h2>back where you were</h2><p class="sub o-mono">Halden onboarding · Studio · 6 Views · Mon 23:48</p>
+      <p class="sec">2 more spaces wait. Each comes back when you enter it.</p>${sc.waiting.map(waitRow).join('')}
+      <p class="sec">On this window’s tabs</p>
+      <button class="need" data-goto="1">${ic('formOff')}<b>Pricing · Persona</b><span>form text not kept</span></button>
+      <button class="need" data-goto="4">${ic('key')}<b>HAL-212 Step-up auth with passkeys</b><span>sign in again</span></button>
+      ${rt ? `${verdicts({ ok: true, text: 'your windows and spaces, from this Mac’s own record' }, { ok: false, text: 'not reachable right now' })}<p class="truth" style="color:var(--foreground)">Spaces do not need it. Until it is back, the Thread tab opens as a plain claude.ai page and Working Set restore waits.</p>`
+        : `<p class="truth">Pages load when you open them. Nothing was signed in for you. No form text or Thread messages were replayed.</p>`}
+      <div class="acts">${rt ? `<button class="o-btn sm" data-act="retry-rt">${ic('reload', 'sm')}Retry Runtime</button>` : ''}<button class="o-btn sm" data-act="all">Bring all back now ${kbd('⌥⌘↩')}</button><button class="o-btn sm quiet" data-act="undo">${ic('undo', 'sm')}Put back ${kbd('⌘Z')}</button></div>`;
+  }
+
+  /* ---------- notes + content ---------- */
+  function paintNotes() {
+    const t = activeTab();
+    let h = '';
+    if (sc.note === 'form' && t?.v.site === 'persona') h = `<div class="o-note" role="status">${ic('formOff')}<p><b>Form text not kept.</b> ${WHY.form.line}</p><button class="o-btn sm" data-act="note-ok">OK</button></div>`;
+    if (sc.note === 'signin' && t?.v.site === 'linear') h = `<div class="o-note" role="status">${ic('key')}<p><b>Sign in again.</b> Linear signed you out while Dunton was closed. You are in Halden onboarding on the Studio Profile, ilinca@tessellate.studio. Sign in only if that is the account you want. Dunton never signs in for you.</p><button class="o-btn sm" data-act="note-ok">OK</button></div>`;
+    $('notes').innerHTML = h;
+    requestAnimationFrame(() => $('content').style.setProperty('--top', `${50 + $('notes').offsetHeight}px`));
+  }
+  function tileHTML(x, i) {
+    const r = x.r;
+    return `<button class="tile ${i === sc.kf ? 'kf' : ''} ${x.done ? 'done' : ''}" role="checkbox" aria-checked="${x.keep}" data-tile="${i}" aria-label="${esc(r.title)}${x.keep ? '' : ', dropped'}">${fav(r.site)}<span class="tt">${esc(r.title)}</span><span class="hs">${r.kind === 'thread' ? 'new Thread tab' : esc(host(r.url))}</span>${r.kind === 'thread' ? `<span class="tg">${ic('thread', 'sm')}</span>` : x.done ? `<span class="tg" style="color:var(--success)">${ic('check', 'sm')}</span>` : ''}</button>`;
+  }
+  function paintContent() {
+    const c = $('content');
+    if (sc.locked && sc.win === 'personal-lisbon') {
+      c.innerHTML = `<div class="pg o-paper"><div class="door"><div class="hm">${mark('personal', 'hero')}<span class="lk">${ic('lock', 'lg')}</span></div>
+        <h1 class="h">Personal Profile is locked</h1>
+        <p class="lede">Lisbon move’s 3 Views wait behind it, as you left them. They open only on Personal, never on another Profile.</p>
+        <ul>${D.views['personal-lisbon'].map(v => `<li>${fav(v.site)}${esc(v.title)}</li>`).join('')}</ul>
+        <div class="go"><button class="o-btn primary" data-act="unlock">${ic('unlock', 'sm')}Unlock with Touch ID ${kbd('↩')}</button><button class="o-btn" data-enter="studio-halden">Back to Halden onboarding ${kbd(key('studio-halden'))}</button></div></div></div>`;
+      return;
+    }
+    if (sc.ws) {
+      const here = sc.ws.map((x, i) => [x, i]).filter(([x]) => x.r.captured === 'studio-halden');
+      const n = sc.ws.filter(x => x.keep).length;
+      const conf = workingSet.find(r => r.site === 'confluence');
+      const jira = workingSet.find(r => r.blocked);
+      c.innerHTML = `<div class="pg o-paper"><div class="wrap">
+        <span class="plate">${mark('studio', 'lg')}<span><b>Halden onboarding</b> · Studio Profile<br><span class="o-mono o-muted">ilinca@tessellate.studio · nothing open in this space</span></span></span>
+        <h1 class="h">Pick up Halden onboarding redesign</h1>
+        <p class="lede">This space is empty. Its Project’s Working Set has ${workingSet.length} saved Resources; ${n} can open here as new Views, and each loads when you open it.</p>
+        <div class="shelf" role="group" aria-label="Captured in this space">${here.map(([x, i]) => tileHTML(x, i)).join('')}</div>
+        <section class="exc"><h2>Captured under Halden (client) <span class="o-mono">2</span></h2>
+          <div class="xr">${fav(conf.site)}<div><b>${esc(conf.title)}</b><p>Opens here in Studio, signed out: Studio has no Halden sign-in.</p></div><button class="o-link" data-act="capture-space">Open in Halden SSO instead</button></div>
+          <div class="xr">${fav(jira.site)}<div><b>${esc(jira.title)}</b><p>${WHY.policy.line}</p>${verdicts({ ok: false, text: 'blocked by Halden Bank IT policy' }, { ok: true, text: 'allowed' })}</div><button class="o-link" data-act="capture-space">Open in Halden SSO</button></div>
+        </section>
+        <div class="go">${sc.running ? `<span class="o-btn primary" aria-live="polite">Opening <span class="o-mono">${sc.done} of ${n}</span></span><span class="o-rail" style="--p:${Math.round((sc.done / n) * 100)}%;max-width:200px"><i></i></span><button class="o-btn quiet" data-act="stop">Stop ${kbd('esc')}</button>`
+          : `<button class="o-btn primary" data-act="open">Open ${n} here ${kbd('↩')}</button><span class="o-seg" role="group" aria-label="Placement">${['This window', 'New window', 'Split'].map((p, i) => `<button type="button" data-place="${i}" aria-pressed="${sc.place === i}" title="⌥${i + 1}">${ic(['window', 'window', 'split'][i], 'sm')}${p}</button>`).join('')}</span><span class="hint">${kbd('←')}${kbd('→')} ${kbd('space')} drop one</span>`}</div>
+        <p class="truth">${ic('shieldOk', 'sm')}Restoring writes nothing to the Project. It signs nothing in and replays no form text or Thread messages.</p>
+      </div></div>`;
+      return;
+    }
+    const t = activeTab();
+    if (!t) { c.innerHTML = `<div class="pg o-paper"><div class="blank"><span style="display:inline-flex;gap:10px;align-items:center;color:var(--foreground);font-size:15px">${spaceTag(sc.win, 'lg')}</span><span>Empty View. Type an address, or ${kbd('⌘K')} for commands.</span></div></div>`; return; }
+    c.innerHTML = page(t.v);
+  }
+  function paint() {
+    paintBar(); paintNotes(); paintContent();
+    document.querySelector('.pop')?.remove();
+    if (sc.pop) {
+      const el = document.createElement('section');
+      el.className = `pop ${sc.pop === 'switcher' ? 'glass' : ''} ${sc.pop === 'partial' ? 'wide' : ''}`;
+      el.setAttribute('aria-label', sc.pop === 'switcher' ? 'Spaces' : 'Restore receipt');
+      el.innerHTML = popHTML();
+      $('win').append(el);
+    }
+  }
+
+  /* ---------- actions ---------- */
+  function enter(sid) {
+    if (sid === sc.win && !sc.locked) { sc.pop = null; paint(); return; }
+    sc.win = sid;
+    if (sc.locked && sid === 'personal-lisbon') { sc.pop = null; paint(); say('Personal Profile is locked. Lisbon move’s 3 Views wait.'); return; }
+    if (!sc.wins[sid]) {
+      const wasWaiting = sc.waiting.includes(sid);
+      sc.wins[sid] = { active: 0, tabs: wasWaiting ? tabsOf(sid).map(t => ({ ...t, ink: true })) : [] };
+      sc.waiting = sc.waiting.filter(x => x !== sid);
+      sc.pop = wasWaiting ? 'entered' : null;
+      if (wasWaiting) say(`${space(sid).name} is back. ${D.views[sid].length} Views as you left them.`);
+    } else sc.pop = null;
+    paint();
+  }
+  function openTab(i) {
+    const w = W(); const t = w.tabs[i]; if (!t) return;
+    w.active = i; t.loaded = true; t.ink = false;
+    sc.note = t.flag;
+    paint();
+  }
+  function undo() {
+    if (sc.pop === 'entered') { const sid = sc.win; delete sc.wins[sid]; sc.waiting.push(sid); sc.win = 'studio-halden'; sc.pop = null; paint(); say(`${space(sid).name} put back. Its Views wait again.`); return; }
+    sc = scenes.undone(); paint(); say('Put back. 6 Views closed. Other spaces still wait.');
+  }
+  function runRestore() {
+    sc.running = true; sc.done = 0;
+    const kept = sc.ws.filter(x => x.keep);
+    say(`Opening ${kept.length} Views into Halden onboarding.`);
+    const step = () => {
+      if (!sc.running) return;
+      if (sc.done >= kept.length) { sc = scenes.partial(); paint(); say('5 of 8 back. 3 did not: page moved, live Thread did not open, blocked by Halden Bank IT.'); document.querySelector('.pop .o-btn.primary')?.focus(); return; }
+      kept[sc.done].done = true; sc.done++; paint(); setTimeout(step, 180);
+    };
+    paint(); setTimeout(step, 120);
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) { if (sc.pop && !e.target.closest('.pop')) { sc.pop = null; paint(); } return; }
+    if (b.id === 'spc') { sc.pop = sc.pop === 'switcher' ? null : 'switcher'; sc.kf = sc.win; paint(); return; }
+    if (b.dataset.enter) { enter(b.dataset.enter); return; }
+    if (b.dataset.tab) { openTab(+b.dataset.tab); return; }
+    if (b.dataset.goto) { sc.pop = null; openTab(+b.dataset.goto); return; }
+    if (b.dataset.tile) { const x = sc.ws[+b.dataset.tile]; x.keep = !x.keep; sc.kf = +b.dataset.tile; paint(); return; }
+    if (b.dataset.place) { sc.place = +b.dataset.place; paint(); return; }
+    const a = b.dataset.act;
+    if (a === 'undo') undo();
+    else if (a === 'redo') { sc = scenes.launch(); paint(); }
+    else if (a === 'note-ok') { sc.note = null; paint(); }
+    else if (a === 'unlock') { sc.locked = false; delete sc.wins['personal-lisbon']; enter('personal-lisbon'); }
+    else if (a === 'all') { sc.waiting.forEach(sid => { sc.wins[sid] = { active: 0, tabs: tabsOf(sid) }; }); sc.waiting = []; sc.pop = null; paint(); say('All spaces back.'); }
+    else if (a === 'open') runRestore();
+    else if (a === 'stop') { sc.running = false; paint(); }
+    else if (a === 'fold') { sc.pop = null; paint(); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (inField(e)) return;
+    if (e.ctrlKey && /^[1-6]$/.test(e.key)) { e.preventDefault(); enter(D.spaces[+e.key - 1].id); return; }
+    if (e.metaKey && e.shiftKey && e.key.toLowerCase() === 't') { e.preventDefault(); sc = scenes.launch(); paint(); return; }
+    if (e.metaKey && e.altKey && e.key === 'Enter') { e.preventDefault(); document.querySelector('[data-act="all"]')?.click(); return; }
+    if (e.metaKey && e.key.toLowerCase() === 'z' && ['launch', 'entered'].includes(sc.pop)) { e.preventDefault(); undo(); return; }
+    if (e.key === 'Escape') { if (sc.running) { sc.running = false; paint(); } else if (sc.pop) { sc.pop = null; paint(); $('spc')?.focus(); } return; }
+    if (sc.pop === 'switcher') {
+      const ids = D.spaces.map(s => s.id); const at = ids.indexOf(sc.kf);
+      if (e.key === 'ArrowDown') { e.preventDefault(); sc.kf = ids[Math.min(ids.length - 1, at + 1)]; paint(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); sc.kf = ids[Math.max(0, at - 1)]; paint(); }
+      else if (e.key === 'Enter') { e.preventDefault(); enter(sc.kf); }
+      return;
+    }
+    if (sc.ws && !sc.running) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); sc.kf = Math.min(5, sc.kf + 1); paint(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); sc.kf = Math.max(0, sc.kf - 1); paint(); }
+      else if (e.key === ' ') { e.preventDefault(); sc.ws[sc.kf].keep = !sc.ws[sc.kf].keep; paint(); }
+      else if (e.key === 'Enter') { e.preventDefault(); runRestore(); }
+      else if (e.altKey && /^Digit[123]$/.test(e.code)) { sc.place = +e.code.slice(-1) - 1; paint(); }
+      return;
+    }
+    if (sc.locked && sc.win === 'personal-lisbon' && e.key === 'Enter') { e.preventDefault(); document.querySelector('[data-act="unlock"]').click(); }
+  });
+
+  Proto.states([
+    { id: 'launch', label: 'Launch: only this window back' },
+    { id: 'switcher', label: 'Spaces with Views waiting' },
+    { id: 'linear', label: 'Linear View: sign in again' },
+    { id: 'locked', label: 'Entering a locked Profile’s space' },
+    { id: 'runtime', label: 'Runtime unavailable' },
+    { id: 'undone', label: 'After undo (put back)' },
+    { id: 'ws', label: 'Working Set in an empty space' },
+    { id: 'partial', label: 'Partial: 3 reasons + 1 blocked' },
+    { id: 'none', label: 'No Working Set' },
+  ], id => { sc = scenes[id](); paint(); if (id === 'launch') say('Halden onboarding is back with 6 Views. 2 more spaces wait.'); });
+})();
+</script>
+</body>
+</html>

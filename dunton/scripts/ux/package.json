@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "commonjs",
+  "description": "Heft and Reach measurement scripts (classic scripts shared with the prototype page; see docs/product/16-heft-and-reach.md)."
+}

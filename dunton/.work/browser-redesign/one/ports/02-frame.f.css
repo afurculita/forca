@@ -1,0 +1,17 @@
+/* 02 · F Two-line plate. Two facts, two lines: "Studio Profile" over the space, never merged into one label. */
+.dn-window[data-frame-look='02-f'] .dk-plate { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0; grid-template-rows: auto auto; align-content: center; align-items: center;
+  column-gap: 8px; row-gap: 3px; height: 36px; padding: 0 10px 0 7px; border-radius: var(--dn-r-control);
+  background: color-mix(in srgb, var(--dn-profile) 17%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dn-profile) 34%, var(--border)); }
+.dn-window[data-frame-look='02-f'][data-tint='off'] .dk-plate { background: var(--muted); box-shadow: inset 0 0 0 1px var(--border); }
+.dn-window[data-frame-look='02-f'] .dk-plate .dk-mark { grid-row: 1 / 3; width: 22px; height: 22px; }
+.dn-window[data-frame-look='02-f'] .dk-plate b { grid-column: 2; font: 600 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.dn-window[data-frame-look='02-f'] .dk-plate b::after { content: ' Profile'; font-weight: 500; }
+.dn-window[data-frame-look='02-f'] .dk-plate .dk-plate-sep { display: none; }
+.dn-window[data-frame-look='02-f'] .dk-plate .dk-plate-space, .dn-window[data-frame-look='02-f'] .fr-top .dk-plate .dk-plate-space { display: block; grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 14px/1 var(--dn-font-display); letter-spacing: -0.005em; }
+.dn-window[data-frame-look='02-f'] .op-health { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--muted-foreground); }
+.dn-window[data-frame-look='02-f'] .op-health > span { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 5px; }
+.dn-window[data-frame-look='02-f'] .op-health > span > svg:last-child { color: var(--success); }
+/* Sidebar: the plate gets its own line so the space name is never cut by the Project button. */
+.dn-window[data-frame-look='02-f'][data-layout='sidebar'] .fr-side-plate { flex-wrap: wrap; row-gap: 4px; }
+.dn-window[data-frame-look='02-f'][data-layout='sidebar'] .fr-side-plate .dk-plate { flex: 1 0 100%; }
+.dn-window[data-frame-look='02-f'][data-layout='sidebar'] .fr-side-plate .fr-project { flex: 1 1 0; min-width: 0; }

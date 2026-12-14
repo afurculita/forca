@@ -1,0 +1,33 @@
+/* 02 Browser chrome · B Hairline + rail (Fable). All four frames. Tokens only; scoped to the look. */
+/* The hairline: the toolbar row thins to 32 px of glass. */
+.dn-window[data-frame-look='hairline-rail'] .fr-top { height: 32px; padding: 0 8px 0 12px; gap: 4px; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border-bottom: 1px solid var(--dn-glass-edge); }
+.dn-window[data-frame-look='hairline-rail'][data-layout='onerow'] .fr-top { height: 38px; }
+.dn-window[data-frame-look='hairline-rail'] .fr-top .dk-iconbtn { width: 26px; height: 26px; }
+.dn-window[data-frame-look='hairline-rail'] .fr-top .dk-btn { height: 26px; }
+/* Profile ▸ space: the plate reads as a breadcrumb; the space name in the display face. */
+.dn-window[data-frame-look='hairline-rail'] .dk-plate { gap: 5px; }
+.dn-window[data-frame-look='hairline-rail'] .dk-plate .dk-plate-sep { font-size: 0; }
+.dn-window[data-frame-look='hairline-rail'] .dk-plate .dk-plate-sep::after { content: '▸'; font-size: 11px; }
+.dn-window[data-frame-look='hairline-rail'] .dk-plate .dk-plate-space { font: 600 13px/1 var(--dn-font-display); letter-spacing: -0.005em; }
+.dn-window[data-frame-look='hairline-rail'][data-layout='onerow'] .fr-top .dk-plate .dk-plate-sep, .dn-window[data-frame-look='hairline-rail'][data-layout='onerow'] .fr-top .dk-plate .dk-plate-space { display: revert; }
+/* The address is the third fact: a mono line, no field until it is focused. */
+.dn-window[data-frame-look='hairline-rail'] .fr-top .fr-address { height: 26px; background: transparent; }
+.dn-window[data-frame-look='hairline-rail'] .fr-top .fr-address:hover { background: var(--muted); }
+.dn-window[data-frame-look='hairline-rail'] .fr-top .fr-address:focus-within { background: var(--card); border-color: var(--ring); }
+.dn-window[data-frame-look='hairline-rail'] .fr-address input { font: 400 13px/1 var(--dn-font-mono); }
+/* Tab column (Vertical tabs): quiet rows, the selected tab in the accent wash. */
+.dn-window[data-frame-look='hairline-rail'] .fr-side .dk-tab { border: 1px solid transparent; }
+.dn-window[data-frame-look='hairline-rail'] .fr-side .dk-tab[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); box-shadow: none; }
+/* Sidebar frame: the column is the glass panel; its head row is the hairline. */
+.dn-window[data-frame-look='hairline-rail'][data-layout='sidebar'] .fr-side { gap: 2px; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border-right: 1px solid var(--dn-glass-edge); }
+.dn-window[data-frame-look='hairline-rail'][data-layout='sidebar'] .fr-side .fr-address { height: 28px; background: transparent; }
+.dn-window[data-frame-look='hairline-rail'][data-layout='sidebar'] .fr-side .fr-address:hover { background: var(--muted); }
+.dn-window[data-frame-look='hairline-rail'][data-layout='sidebar'] .fr-side .fr-address:focus-within { background: var(--card); border-color: var(--ring); }
+.dn-window[data-frame-look='hairline-rail'][data-layout='sidebar'] .fr-side .dk-plate { flex-wrap: wrap; white-space: normal; }
+/* Narrow window: the tab column becomes a 48 px favicon rail; it widens over the page while the pointer is on it or a tab has focus. */
+.dn-window[data-frame-look='hairline-rail'][data-layout='vtabs'][data-narrow] { grid-template-columns: 48px minmax(0, 1fr); }
+.dn-window[data-frame-look='hairline-rail'][data-layout='vtabs'][data-narrow] .fr-side { position: relative; z-index: 15; width: 48px; padding: 8px 6px; overflow: hidden; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); transition: width var(--dn-duration-morph) var(--ease-needle), box-shadow var(--duration-default); }
+.dn-window[data-frame-look='hairline-rail'][data-layout='vtabs'][data-narrow] .fr-side:hover, .dn-window[data-frame-look='hairline-rail'][data-layout='vtabs'][data-narrow] .fr-side:focus-within { width: 232px; overflow: auto; box-shadow: var(--shadow-md); }
+.dn-window[data-frame-look='hairline-rail'][data-layout='vtabs'][data-narrow] .fr-side:not(:hover):not(:focus-within) .dk-tab { padding: 0; justify-content: center; }
+.dn-window[data-frame-look='hairline-rail'][data-layout='vtabs'][data-narrow] .fr-side:not(:hover):not(:focus-within) .dk-tab-title, .dn-window[data-frame-look='hairline-rail'][data-layout='vtabs'][data-narrow] .fr-side:not(:hover):not(:focus-within) .dk-tab-close, .dn-window[data-frame-look='hairline-rail'][data-layout='vtabs'][data-narrow] .fr-side:not(:hover):not(:focus-within) .dk-tab-kind, .dn-window[data-frame-look='hairline-rail'][data-layout='vtabs'][data-narrow] .fr-side:not(:hover):not(:focus-within) .fr-newrow span { display: none; }
+.dn-window[data-frame-look='hairline-rail'][data-layout='vtabs'][data-narrow] .fr-side:not(:hover):not(:focus-within) .fr-newrow { justify-content: center; padding: 0; }

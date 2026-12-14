@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Project switcher · A · Map rail</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<style>
+  /* ---------- frame: sidebar-only shell, provenance spine ---------- */
+  .win { display: grid; grid-template-columns: 276px minmax(0, 1fr); height: 100%; }
+  .side { display: flex; flex-direction: column; min-width: 0; background: var(--sidebar-background); border-right: 1px solid var(--border); position: relative; }
+  .side-top { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; flex: none; }
+  .nav { display: inline-flex; gap: 2px; margin-left: auto; }
+  .nav button { width: 28px; height: 28px; border: 0; background: none; border-radius: var(--dn-r-inner); color: var(--muted-foreground); font: 500 14px/1 var(--dn-font-ui); }
+  .nav button:hover { background: var(--muted); color: var(--foreground); }
+
+  .spine { padding: 2px 16px 10px; flex: none; }
+  .prof { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); min-width: 0; }
+  .prof b { color: var(--foreground); font-weight: 600; }
+  .prof .acct { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mark { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; flex: none; font: 700 11px/1 var(--dn-font-ui); color: var(--foreground); border: 1.5px solid var(--pt); background: color-mix(in oklab, var(--pt) 22%, transparent); }
+  .mark.lg { width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+  .spine h1 { margin: 6px 0 1px; font: 500 21px/1.15 var(--dn-font-display); letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .origin { font: 12px/1.4 var(--dn-font-mono); color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .policy { margin-top: 4px; font-size: 11px; color: var(--muted-foreground); }
+  .spine-edge { height: 1px; margin: 14px 0 6px; }
+
+  .views { flex: 1; min-height: 0; overflow: auto; padding: 2px 8px 8px; }
+  .grp { font: 500 11px/1 var(--dn-font-ui); color: var(--muted-foreground); padding: 10px 10px 6px; }
+  .view { display: flex; align-items: center; gap: 9px; width: 100%; height: var(--dn-control-h); padding: 0 9px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: none; color: var(--foreground); text-align: left; }
+  .view .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .view:hover { background: var(--muted); }
+  .view[aria-current] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+  .view .tag { flex: none; font: 500 10px/1 var(--dn-font-mono); color: var(--muted-foreground); border: 1px solid var(--border-strong); border-radius: 4px; padding: 2px 4px; }
+  .empty-space { padding: 18px 12px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+  .empty-space b { color: var(--foreground); display: block; font: 500 14px/1.3 var(--dn-font-display); margin-bottom: 4px; }
+
+  .foot { flex: none; padding: 8px; border-top: 1px solid var(--border); }
+  .note { display: flex; gap: 8px; align-items: flex-start; margin: 0 2px 8px; padding: 8px 10px; border-radius: var(--dn-r-control); background: var(--card); border: 1px solid var(--border); font-size: 12px; line-height: 1.45; color: var(--muted-foreground); }
+  .note b { color: var(--foreground); font-weight: 500; }
+  .note button { margin-left: auto; border: 0; background: none; color: var(--muted-foreground); padding: 0 2px; line-height: 1; }
+  .proj { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px; align-items: center; width: 100%; padding: 8px 10px; border-radius: var(--dn-r-card); border: 1px solid var(--border); background: var(--card); text-align: left; box-shadow: var(--shadow-sm); }
+  .proj:hover { border-color: var(--border-strong); }
+  .proj .txt { display: flex; flex-direction: column; min-width: 0; }
+  .proj .t { font: 500 13px/1.25 var(--dn-font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proj .m { font-size: 11px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  kbd { font: 500 10.5px/1 var(--dn-font-mono); color: var(--muted-foreground); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 2px 4px; white-space: nowrap; }
+
+  .gl { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; flex: none; font: 600 12px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+  .gl[data-a='working'] { color: var(--foreground); }
+  .gl[data-a='result'] { color: var(--success); }
+  .gl[data-a='decision'] { color: var(--dn-accent-text); background: var(--dn-accent-dim); font-weight: 700; }
+  .gl[data-a='none'] { color: var(--muted-foreground); opacity: 0.6; }
+
+  .content { position: relative; min-width: 0; display: flex; flex-direction: column; background: var(--background); }
+  .page { flex: 1; min-height: 0; border-left: 1px solid var(--border); }
+  .page-empty { height: 100%; display: grid; place-content: center; text-align: center; color: var(--muted-foreground); font-size: 13px; }
+  .page-empty h2 { font: 300 44px/1 var(--dn-font-display); color: var(--foreground); margin: 0 0 10px; letter-spacing: -0.02em; }
+
+  /* ---------- the map: Projects take over the sidebar ---------- */
+  .map { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--sidebar-background); }
+  .side[data-open] .map { display: flex; animation: rise var(--duration-default) var(--ease-needle); }
+  .side[data-open] .views, .side[data-open] .foot .proj { visibility: hidden; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .map-head { padding: 0 16px 8px; flex: none; }
+  .map-head .here { font-size: 11px; color: var(--muted-foreground); display: flex; gap: 6px; align-items: center; height: 46px; }
+  .map-head .here b { color: var(--foreground); font-weight: 500; }
+  .filter { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); }
+  .filter input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 13px; }
+  .filter input::placeholder { color: var(--muted-foreground); }
+  .filter kbd { margin-left: auto; }
+  .map-list { flex: 1; min-height: 0; overflow: auto; padding: 4px 8px; }
+  .lane { padding: 12px 10px 4px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
+  .lane b { color: var(--foreground); font-weight: 600; }
+  .lane .acct { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+  .lane .cnt { font: 11px var(--dn-font-mono); }
+  .row { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px 9px; align-items: center; width: 100%; padding: 7px 9px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: none; color: var(--foreground); text-align: left; }
+  .row:hover { background: var(--muted); }
+  .row[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+  .row .t { font: 500 13px/1.25 var(--dn-font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .m { grid-column: 2 / 4; font-size: 11.5px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: -1px; }
+  .row .k { font: 11px var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; }
+  .row[data-here] .k { color: var(--dn-accent-text); font-weight: 600; }
+  .row .dest { grid-column: 1 / 4; display: none; align-items: center; gap: 7px; margin-top: 2px; padding: 7px 8px; border-radius: var(--dn-r-inner); background: var(--card); border: 1px solid var(--border); font-size: 12px; line-height: 1.4; color: var(--foreground); white-space: normal; }
+  .row[aria-selected='true'] .dest { display: flex; }
+  .row .dest .mark { flex: none; }
+  .row .dest small { color: var(--muted-foreground); display: block; }
+  .row[data-dim] { opacity: 0.38; }
+  .row[data-off] .t { color: var(--muted-foreground); }
+  .verbs { padding: 10px 0 4px; border-top: 1px solid var(--border); margin-top: 8px; }
+  .verb { display: flex; align-items: center; gap: 9px; width: 100%; height: 32px; padding: 0 9px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: none; color: var(--foreground); text-align: left; font-size: 12.5px; }
+  .verb:hover { background: var(--muted); }
+  .verb[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+  .verb .l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .verb small { color: var(--muted-foreground); }
+  .verb .glyph { width: 18px; text-align: center; color: var(--muted-foreground); font-family: var(--dn-font-mono); }
+  .map-foot { flex: none; padding: 8px 16px 10px; border-top: 1px solid var(--border); font: 11px/1.5 var(--dn-font-mono); color: var(--muted-foreground); display: flex; flex-direction: column; gap: 2px; }
+  .map-foot .ok::before { content: '✓ '; color: var(--success); }
+  .map-foot .bad::before { content: '✕ '; color: var(--destructive); }
+  .map-foot .keys { font-family: var(--dn-font-ui); display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+  .banner { margin: 0 8px 4px; padding: 9px 11px; border-radius: var(--dn-r-control); background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); font-size: 12px; line-height: 1.45; }
+  .banner b { font-weight: 600; }
+
+  /* panels inside the map (first space, archived) */
+  .panel { flex: 1; min-height: 0; overflow: auto; padding: 6px 16px 12px; }
+  .panel h2 { font: 500 19px/1.2 var(--dn-font-display); margin: 6px 0 8px; letter-spacing: -0.01em; }
+  .panel p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--muted-foreground); }
+  .panel p b { color: var(--foreground); font-weight: 500; }
+  .opt { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 10px; align-items: center; width: 100%; padding: 8px 9px; margin-bottom: 4px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); text-align: left; }
+  .opt .mark { grid-row: 1 / 3; }
+  .opt .t { font-weight: 500; font-size: 13px; }
+  .opt small { color: var(--muted-foreground); font-size: 11.5px; line-height: 1.4; }
+  .opt[aria-checked='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .btn { height: 32px; padding: 0 12px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font-size: 12.5px; font-weight: 500; }
+  .btn:active { transform: translateY(1px); }
+  .btn.pri { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .btn kbd { margin-left: 6px; }
+  .btn.pri kbd { color: var(--primary-foreground); border-color: color-mix(in oklab, var(--primary-foreground) 50%, transparent); }
+
+  @media (max-width: 1000px) { .win { grid-template-columns: 252px minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .side[data-open] .map { animation: none; } }
+</style>
+</head>
+<body>
+<div class="win">
+  <aside class="side" id="side" aria-label="Sidebar">
+    <div class="side-top"><span class="dn-traffic"><i></i><i></i><i></i></span><span class="nav"><button title="Back">‹</button><button title="Forward">›</button><button title="Reload">↻</button></span></div>
+    <div class="spine" id="spine"></div>
+    <div class="views" id="views"></div>
+    <div class="foot" id="foot"></div>
+    <section class="map" id="map" role="dialog" aria-label="Switch Project"></section>
+  </aside>
+  <main class="content"><div class="page" id="page"></div></main>
+</div>
+
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script>
+(() => {
+  const DN = window.DN;
+  const PROF = Object.fromEntries(DN.profiles.map(p => [p.id, p]));
+  const GL = { quiet: '○', monitoring: '◔', working: '●', decision: '!', result: '✓', none: '–' };
+  const AL = { quiet: 'Quiet', monitoring: 'Monitoring', working: 'Working', decision: 'Decision required', result: 'Result ready' };
+  const PAGE = { 'studio-halden': 'figma-flows', 'studio-runtime': 'github-issue', 'personal-lisbon': 'idealista-listing', 'studio-general': 'gmail-inbox', 'personal-general': 'gmail-inbox', 'halden-sso': 'persona-pricing' };
+  // Kit gap: data.js has no archived Project. Browser-local recents still remember one the Runtime no longer lists.
+  const ARCHIVED = { id: 'website', name: 'Studio website refresh', archived: '3 Oct', profile: 'studio' };
+  const spaces = DN.spaces.map(s => ({ ...s }));
+  const views = Object.fromEntries(Object.entries(DN.views).map(([k, v]) => [k, v.slice()]));
+  const proj = id => DN.projects.find(p => p.id === id);
+  const spaceOf = pid => spaces.find(s => s.project === pid);
+  const run = pid => DN.runs.find(r => r.project === pid && r.state === 'working');
+  const mark = (p, lg) => `<span class="mark${lg ? ' lg' : ''}" style="--pt:var(--${p.tint})" aria-hidden="true">${p.mark}</span>`;
+  const gl = a => `<span class="gl" data-a="${a}" aria-hidden="true">${GL[a]}</span>`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // Browser-local memory: current space, previous space, Project order (stable, grouped by Profile).
+  const S = { space: 'studio-halden', prev: 'studio-runtime', open: false, q: '', sel: 0, panel: null, note: null, runtimeDown: false, recents: ['halden', 'runtime', 'lisbon', 'talk', 'pricing', 'taxes', 'website'] };
+  const ORDER = { studio: ['halden', 'runtime', 'talk', 'pricing'], personal: ['lisbon', 'taxes'], halden: [] };
+
+  const $ = id => document.getElementById(id);
+  const side = $('side');
+
+  // ---------- frame ----------
+  function drawFrame() {
+    const sp = spaces.find(s => s.id === S.space); const pf = PROF[sp.profile]; const vs = views[sp.id] || []; const act = vs[0];
+    $('spine').innerHTML = `
+      <div class="prof">${mark(pf)}<b>${pf.name}</b><span class="acct">· ${pf.account}</span></div>
+      <h1 title="${esc(sp.name)}">${esc(sp.name)}</h1>
+      <div class="origin">${act ? esc(act.url.split('/')[0]) : 'no View open'}</div>
+      ${pf.managed ? `<div class="policy">${pf.policy}</div>` : ''}
+      <div class="spine-edge" aria-hidden="true"></div>`;
+    const pinned = vs.filter(v => v.pinned), rest = vs.filter(v => !v.pinned);
+    const row = v => `<button class="view" ${v === act ? 'aria-current="page"' : ''} title="${esc(v.title)}">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.kind === 'thread' ? '<i class="tag">Thread</i>' : ''}</button>`;
+    $('views').innerHTML = vs.length
+      ? (pinned.length ? `<div class="grp">Pinned</div>${pinned.map(row).join('')}` : '') + `<div class="grp">${rest.length} open</div>${rest.map(row).join('')}`
+      : `<div class="empty-space"><b>New space</b>No Views yet. <kbd>⌘T</kbd> opens one; it lands in this space.</div>`;
+    const p = sp.project ? proj(sp.project) : null;
+    $('foot').innerHTML = `${S.note ? `<div class="note" role="status">${S.note}<button title="Dismiss" data-dismiss>×</button></div>` : ''}
+      <button class="proj" data-open-map aria-haspopup="dialog" aria-expanded="${S.open}" title="Switch Project">
+        ${p ? gl(p.attention) : gl('none')}
+        <span class="txt"><span class="t">${p ? esc(p.name) : 'General space · no Project'}</span><span class="m">${p ? `${AL[p.attention]} · ${esc(p.why)}` : 'Projects live in their own spaces'}</span></span>
+        <kbd>⌃Tab</kbd></button>`;
+    $('page').innerHTML = vs.length ? Sites.render(PAGE[sp.id] || 'gmail-inbox') : `<div class="page-empty"><h2>${esc(sp.name)}</h2>on ${pf.name} · ${pf.account}<br>Nothing open yet. <kbd>⌘T</kbd> to open a View.</div>`;
+  }
+
+  // ---------- map ----------
+  function items() {
+    const out = [];
+    for (const pf of DN.profiles) {
+      out.push({ kind: 'lane', pf, n: ORDER[pf.id].length });
+      for (const id of ORDER[pf.id]) {
+        const p = proj(id); const sp = spaceOf(id);
+        out.push({ kind: 'project', p, sp, pf: sp ? PROF[sp.profile] : null, id });
+      }
+      if (pf.id === 'halden') out.push({ kind: 'lanenote', text: 'No Projects on this Profile. Space “Halden SSO” is a General space.' });
+    }
+    out.push({ kind: 'archived', id: 'website' });
+    return out;
+  }
+  function verbs() {
+    const prev = spaces.find(s => s.id === S.prev); const pp = prev && prev.project ? proj(prev.project) : null; const pf = prev ? PROF[prev.profile] : null;
+    const need = DN.projects.filter(p => p.attention === 'decision' || p.attention === 'result').length;
+    return [
+      { id: 'prev', glyph: '↩', label: `Return to previous Project`, meta: prev ? `${pp ? pp.name : prev.name} · ${pf.name} ${pf.mark}` : 'none yet', key: '⌃Tab tap' },
+      { id: 'attention', glyph: '!', label: 'Show Projects needing attention', meta: `${need} now` },
+      { id: 'home', glyph: '⌂', label: 'Open Project Home', meta: 'this Project' },
+      { id: 'scratch', glyph: '∅', label: 'Open Scratch', meta: 'no Project, Studio S' },
+    ];
+  }
+  const match = (p, q) => !q || p.name.toLowerCase().includes(q) || (spaceOf(p.id)?.name || '').toLowerCase().includes(q) || p.why.toLowerCase().includes(q);
+  function selectable() {
+    const q = S.q.trim().toLowerCase();
+    const list = [];
+    for (const it of items()) {
+      if (it.kind === 'project' && match(it.p, q) && (S.q !== '!' || it.p.attention === 'decision' || it.p.attention === 'result')) list.push(it);
+      if (it.kind === 'archived' && S.recents.includes('website') && (!q || ARCHIVED.name.toLowerCase().includes(q))) list.push(it);
+    }
+    for (const v of verbs()) if (!q || v.label.toLowerCase().includes(q) || v.meta.toLowerCase().includes(q)) list.push({ kind: 'verb', v, id: 'v-' + v.id });
+    return list;
+  }
+  function destText(it) {
+    const here = spaces.find(s => s.id === S.space); const hp = PROF[here.profile];
+    if (it.kind === 'project') {
+      if (!it.sp) return `${mark(PROF.studio)}<span>No space yet. <b>Choose a Profile first</b>, then Dunton creates its first space.<small>Enter to choose · nothing is picked for you</small></span>`;
+      if (it.sp.id === S.space) return `${mark(hp)}<span>You are here. ${views[it.sp.id].length} Views open.<small>Esc closes the map</small></span>`;
+      const r = run(it.id);
+      if (it.pf.id === hp.id) return `${mark(it.pf)}<span>Opens the <b>${esc(it.sp.name)}</b> Window on ${esc(it.pf.name)} ${it.pf.mark}, same Profile.<small>Instant and silent · ${views[it.sp.id].length} Views come back${r ? ` · Run continues: ${esc(r.detail)}` : ''}</small></span>`;
+      return `${mark(it.pf)}<span>Opens <b>${esc(it.sp.name)}</b> on <b>${esc(it.pf.name)} ${it.pf.mark}</b> · ${esc(it.pf.account)}.<small>You are on ${esc(hp.name)} ${hp.mark} now. Sign-ins and extensions change with the Profile. ${views[it.sp.id].length} Views come back.</small></span>`;
+    }
+    if (it.kind === 'archived') return `<span>The Runtime no longer lists this Project (archived ${ARCHIVED.archived}).<small>Enter for what is still safe</small></span>`;
+    return '';
+  }
+  function drawMap() {
+    const map = $('map');
+    if (!S.open) { map.innerHTML = ''; return; }
+    const here = spaces.find(s => s.id === S.space); const hp = PROF[here.profile];
+    if (S.panel) { map.innerHTML = panelHTML(S.panel); return; }
+    const list = selectable(); S.sel = Math.max(0, Math.min(S.sel, list.length - 1));
+    const selId = list[S.sel]?.id;
+    let html = `<div class="map-head"><div class="here">${mark(hp)}<span>You are on <b>${esc(hp.name)} ${hp.mark}</b> · <b>${esc(here.name)}</b></span></div>
+      <label class="filter">${S.q ? '' : '<span aria-hidden="true" style="color:var(--muted-foreground)">⌕</span>'}<input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Type to filter Projects" value="${esc(S.q)}" aria-label="Filter Projects"><kbd>Esc</kbd></label></div>`;
+    if (S.runtimeDown) html += `<div class="banner"><b>Runtime unreachable since 15:18.</b> Switching spaces still works. Attention states are as of 15:18. First spaces and restores wait for the Runtime.</div>`;
+    html += `<div class="map-list" role="listbox" aria-label="Projects">`;
+    for (const it of items()) {
+      if (it.kind === 'lane') { html += `<div class="lane">${mark(it.pf)}<b>${esc(it.pf.name)}</b><span class="acct">${esc(it.pf.account)}</span><span class="cnt dn-num">${it.n}</span></div>`; continue; }
+      if (it.kind === 'lanenote') { if (!S.q) html += `<div class="row" data-off style="pointer-events:none"><span></span><span class="m" style="grid-column:2/4">${it.text}</span></div>`; continue; }
+      if (it.kind === 'archived') {
+        if (!S.recents.includes('website')) continue;
+        const inList = list.some(x => x.id === 'website');
+        html += `<button class="row" role="option" data-id="website" ${inList ? '' : 'data-dim'} data-off aria-selected="${selId === 'website'}">${gl('none')}<span class="t">${ARCHIVED.name}</span><span class="k">archived</span><span class="m">Studio S · archived ${ARCHIVED.archived} · still in your recents</span><span class="dest">${destText(it)}</span></button>`;
+        continue;
+      }
+      const inList = list.some(x => x.id === it.id);
+      const hereRow = it.sp && it.sp.id === S.space; const prevRow = it.sp && it.sp.id === S.prev;
+      const attn = S.runtimeDown ? `${AL[it.p.attention]} as of 15:18` : `${AL[it.p.attention]} · ${esc(it.p.why)}`;
+      html += `<button class="row" role="option" data-id="${it.id}" ${inList ? '' : 'data-dim'} ${hereRow ? 'data-here' : ''} aria-selected="${selId === it.id}" aria-label="${esc(it.p.name)}, ${AL[it.p.attention]}${it.sp ? `, opens ${esc(it.sp.name)} on ${esc(it.pf.name)}` : ', no space yet'}">
+        ${gl(it.p.attention)}<span class="t">${esc(it.p.name)}</span>
+        <span class="k">${hereRow ? 'here' : prevRow ? '⌃Tab' : it.sp ? `${views[it.sp.id].length} Views` : 'no space'}</span>
+        <span class="m">${attn}</span>
+        <span class="dest">${destText(it)}</span></button>`;
+    }
+    html += `<div class="verbs">${verbs().filter(v => list.some(x => x.id === 'v-' + v.id)).map(v => `<button class="verb" role="option" data-id="v-${v.id}" aria-selected="${selId === 'v-' + v.id}"><span class="glyph" aria-hidden="true">${v.glyph}</span><span class="l">${v.label} <small>· ${esc(v.meta)}</small></span>${v.key ? `<kbd>${v.key}</kbd>` : ''}</button>`).join('')}</div></div>`;
+    html += `<div class="map-foot"><span class="ok">Browser core · spaces ok</span><span class="${S.runtimeDown ? 'bad' : 'ok'}">Runtime · ${S.runtimeDown ? 'unreachable since 15:18' : 'Projects ok · 15:20'}</span>
+      <span class="keys"><span><kbd>↑↓</kbd> move</span><span><kbd>Enter</kbd> switch</span><span><kbd>⌃Tab</kbd> hold to flip, tap for previous</span><span><kbd>!</kbd> attention only</span></span></div>`;
+    map.innerHTML = html;
+    const q = $('q'); if (q && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+    map.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }
+  function panelHTML(panel) {
+    if (panel.kind === 'first') {
+      const p = proj(panel.id); const last = spaces.find(s => s.id === p.defaultSpace);
+      const opts = DN.profiles.map((pf, i) => `<button class="opt" role="radio" data-opt="${pf.id}" aria-checked="${panel.pick === pf.id}">${mark(pf, true)}<span class="t">${esc(pf.name)}</span><small>${esc(pf.account)}${pf.managed ? ' · managed, extensions locked' : ''}${last && last.profile === pf.id ? ` · its ${p.counts.views} Views were last open in ${esc(last.name)} here` : ''}</small></button>`).join('');
+      const pick = panel.pick ? PROF[panel.pick] : null;
+      return `<div class="map-head"><div class="here"><button class="btn" data-back style="height:28px;padding:0 8px">‹ Back</button></div></div><div class="panel">
+        <h2>${esc(p.name)} has no space yet</h2>
+        <p>Choose the Profile its first space will use. The space shares that Profile's sign-ins, cookies and extensions. <b>Nothing is picked for you.</b></p>
+        <div role="radiogroup" aria-label="Profile for the first space">${opts}</div>
+        <div class="acts"><button class="btn pri" data-create ${pick && !S.runtimeDown ? '' : 'disabled'}>${pick ? `Create space on ${esc(pick.name)}` : 'Choose a Profile'}<kbd>Enter</kbd></button></div>
+        ${S.runtimeDown ? `<p style="margin-top:10px">Creating a Project space needs the Runtime. It is unreachable since 15:18. You can still switch to any existing space.</p>` : ''}
+      </div>`;
+    }
+    if (panel.kind === 'archived') {
+      return `<div class="map-head"><div class="here"><button class="btn" data-back style="height:28px;padding:0 8px">‹ Back</button></div></div><div class="panel">
+        <h2>${ARCHIVED.name} is archived</h2>
+        <p><b>What changed:</b> you archived this Project on ${ARCHIVED.archived}. The Runtime no longer lists it, and its space was closed with it.</p>
+        <p><b>Still safe:</b> its sources, decisions and Threads are kept in the archive. Nothing in your other Projects changed.</p>
+        <div class="acts"><button class="btn pri" ${S.runtimeDown ? 'disabled' : ''} data-restore>Restore the Project</button><button class="btn" data-forget>Remove from recents</button></div>
+        ${S.runtimeDown ? `<p style="margin-top:10px">Restoring needs the Runtime (unreachable since 15:18).</p>` : ''}
+      </div>`;
+    }
+    return '';
+  }
+
+  // ---------- actions ----------
+  function open(selOnPrev) {
+    S.open = true; S.q = ''; S.panel = null;
+    const list = selectable();
+    const prevP = spaces.find(s => s.id === S.prev)?.project;
+    S.sel = Math.max(0, list.findIndex(x => x.kind === 'project' && (selOnPrev ? x.id === prevP : x.sp?.id === S.space)));
+    side.dataset.open = ''; draw();
+  }
+  function close() { S.open = false; S.panel = null; S.q = ''; delete side.dataset.open; draw(); $('foot').querySelector('[data-open-map]')?.focus(); }
+  function switchTo(spaceId) {
+    if (spaceId === S.space) { close(); return; }
+    const from = spaces.find(s => s.id === S.space); const r = from.project ? run(from.project) : null; const anyRun = DN.runs.find(x => x.state === 'working');
+    const fromP = from.project ? proj(from.project) : null;
+    S.prev = S.space; S.space = spaceId;
+    const runNote = anyRun && spaceOf(anyRun.project)?.id !== spaceId ? ` The Run in ${esc(spaceOf(anyRun.project).name)} continues (${esc(anyRun.detail)}).` : '';
+    S.note = `<span><b>${esc(from.name)}</b> keeps its ${views[from.id].length} Views.${runNote} <kbd>⌃Tab</kbd> goes back.</span>`;
+    close();
+  }
+  function commit() {
+    const it = selectable()[S.sel]; if (!it) return;
+    if (it.kind === 'project') { if (it.sp) switchTo(it.sp.id); else { S.panel = { kind: 'first', id: it.id, pick: null }; draw(); } return; }
+    if (it.kind === 'archived') { S.panel = { kind: 'archived' }; draw(); return; }
+    const v = it.v.id;
+    if (v === 'prev') switchTo(S.prev);
+    else if (v === 'attention') { S.q = '!'; S.sel = 0; draw(); }
+    else { S.note = `<span>${v === 'home' ? 'Project Home opens as a View in this space (view 03).' : 'Scratch opens as a General space on Studio S.'}</span>`; close(); }
+  }
+  function createFirst() {
+    const { id, pick } = S.panel; if (!pick || S.runtimeDown) return;
+    const p = proj(id); const sid = `${pick}-${id}`;
+    spaces.push({ id: sid, name: p.name, profile: pick, project: id }); views[sid] = [];
+    S.prev = S.space; S.space = sid; S.note = `<span>New space <b>${esc(p.name)}</b> on ${esc(PROF[pick].name)} ${PROF[pick].mark}. Your other spaces are untouched.</span>`;
+    close();
+  }
+  function draw() { drawFrame(); drawMap(); }
+
+  // ---------- events ----------
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-open-map')) { open(false); return; }
+    if (t.hasAttribute('data-dismiss')) { S.note = null; draw(); return; }
+    if (t.hasAttribute('data-back')) { S.panel = null; draw(); return; }
+    if (t.hasAttribute('data-opt')) { S.panel.pick = t.dataset.opt; draw(); return; }
+    if (t.hasAttribute('data-create')) { createFirst(); return; }
+    if (t.hasAttribute('data-forget')) { S.recents = S.recents.filter(x => x !== 'website'); S.panel = null; S.sel = 0; draw(); return; }
+    if (t.hasAttribute('data-restore')) { S.note = '<span>Restore asked of the Runtime. The Project comes back to the map when it answers.</span>'; close(); return; }
+    if (t.dataset.id) { const list = selectable(); const i = list.findIndex(x => x.id === t.dataset.id); if (i >= 0) { S.sel = i; commit(); } return; }
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; S.sel = 0; drawMap(); } });
+  let flipping = false;
+  document.addEventListener('keydown', e => {
+    const mod = e.ctrlKey || e.altKey;
+    if (e.key === 'Tab' && mod) { // ⌃Tab: tap = previous, hold = flip through the map
+      e.preventDefault();
+      if (!S.open) { open(true); flipping = true; return; }
+      const n = selectable().length; S.sel = (S.sel + (e.shiftKey ? n - 1 : 1)) % n; drawMap(); return;
+    }
+    if (!S.open) return;
+    if (e.key === 'Escape') { e.preventDefault(); if (S.panel) { S.panel = null; draw(); } else close(); return; }
+    if (S.panel) {
+      if (S.panel.kind === 'first' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); const ids = DN.profiles.map(p => p.id); const i = ids.indexOf(S.panel.pick); S.panel.pick = ids[((i < 0 ? (e.key === 'ArrowDown' ? -1 : 0) : i) + (e.key === 'ArrowDown' ? 1 : ids.length - 1)) % ids.length]; draw(); }
+      if (e.key === 'Enter' && S.panel.kind === 'first') { e.preventDefault(); createFirst(); }
+      return;
+    }
+    const n = selectable().length;
+    if (e.key === 'ArrowDown') { e.preventDefault(); S.sel = (S.sel + 1) % n; drawMap(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); S.sel = (S.sel + n - 1) % n; drawMap(); }
+    else if (e.key === 'Enter') { e.preventDefault(); commit(); }
+  });
+  document.addEventListener('keyup', e => { if (flipping && (e.key === 'Control' || e.key === 'Alt')) { flipping = false; if (S.open && !S.panel) commit(); } });
+
+  // ---------- review states ----------
+  function setSel(pred) { S.sel = Math.max(0, selectable().findIndex(pred)); }
+  Proto.states([
+    { id: 'rest', label: 'Rest · Halden' },
+    { id: 'open', label: 'Open · previous preselected (same Profile)' },
+    { id: 'filter', label: 'Typing “lis”' },
+    { id: 'cross', label: 'Selection crosses to Personal' },
+    { id: 'switched-same', label: 'After Halden → Async runtime' },
+    { id: 'switched-cross', label: 'After Halden → Lisbon' },
+    { id: 'first-space', label: 'First space · choose Profile' },
+    { id: 'archived', label: 'Archived Project' },
+    { id: 'runtime-down', label: 'Runtime unavailable' },
+  ], id => {
+    Object.assign(S, { space: 'studio-halden', prev: 'studio-runtime', open: false, q: '', sel: 0, panel: null, note: null, runtimeDown: false, recents: ['halden', 'runtime', 'lisbon', 'talk', 'pricing', 'taxes', 'website'] });
+    spaces.length = 0; spaces.push(...DN.spaces.map(s => ({ ...s })));
+    delete side.dataset.open;
+    if (id === 'open') open(true);
+    if (id === 'filter') { open(true); S.q = 'lis'; S.sel = 0; }
+    if (id === 'cross') { open(true); setSel(x => x.id === 'lisbon'); }
+    if (id === 'switched-same') { switchTo('studio-runtime'); }
+    if (id === 'switched-cross') { switchTo('personal-lisbon'); }
+    if (id === 'first-space') { open(true); S.panel = { kind: 'first', id: 'talk', pick: null }; }
+    if (id === 'archived') { open(true); S.panel = { kind: 'archived' }; }
+    if (id === 'runtime-down') { S.runtimeDown = true; open(true); }
+    draw();
+  });
+})();
+</script>
+</body>
+</html>

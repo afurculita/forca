@@ -1,0 +1,7 @@
+/* 15 Splits · A Edge drop: pane bars are drag handles; named drop zones on the edges. */
+[data-view='15-splits'][data-variant='a'] .sp-bar { cursor: grab; }
+[data-view='15-splits'][data-variant='a'] .sp-bar:active { cursor: grabbing; }
+[data-view='15-splits'][data-variant='a'] .sp-drop { position: absolute; inset: 0; pointer-events: none; }
+[data-view='15-splits'][data-variant='a'] .sp-zone { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; border: 2px dashed var(--dn-accent-hair); border-radius: var(--dn-r-card); background: var(--dn-accent-dim); color: var(--dn-accent-text); font: 500 15px var(--dn-font-display); }
+[data-view='15-splits'][data-variant='a'] .sp-zone span { padding: 6px 12px; border-radius: var(--dn-r-control); background: var(--card); box-shadow: var(--shadow-md); }
+@container dn-slot (max-width: 640px) { [data-view='15-splits'][data-variant='a'] .sp-bar .dk-kbd { display: none; } }

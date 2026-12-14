@@ -1,0 +1,127 @@
+/* Identity · A "Profile lines" (Fable). Views 12, 40, 41, 43, letter a. One column, plain rows, no boxes inside the page;
+   the sheet is the only box. No hue of our own except the Delete button; the Profile mark carries identity. */
+[data-variant='a']:is([data-view='12-create-profile'], [data-view='40-space-binding'], [data-view='41-profile-groups'], [data-view='43-isolation']) {
+  font: 400 15px/1.45 var(--dn-font-ui); color: var(--foreground);
+
+  /* ── the page ── */
+  .id-page { min-height: 100%; padding: 28px 24px 48px; }
+  .id-col { max-width: 640px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font: 600 24px/1.2 var(--dn-font-display); letter-spacing: -0.01em; }
+  .id-tpl .dn-page-title h1 { margin: 0; } /* 40/a on the page template: the title row owns the spacing */
+  h1:focus, h2:focus { outline: none; }
+  h2 { margin: 0; font: 600 17px/1.3 var(--dn-font-ui); }
+  .id-back { margin: 0 0 10px; }
+  .id-back .dk-link { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: var(--muted-foreground); font-size: 13px; }
+  .id-back .dk-link:hover { color: var(--foreground); text-decoration: underline; }
+  .id-sentence { margin: 6px 0 0; color: var(--muted-foreground); }
+  .id-sub { margin: 4px 0 0; color: var(--muted-foreground); font-size: 14px; }
+  .id-notice { margin: 0 0 14px; padding: 0; color: var(--foreground); }
+  .id-account, .id-managed, .id-state, .id-here { color: var(--muted-foreground); font-weight: 400; }
+  .id-state { margin-left: 8px; }
+  .id-group { margin: 22px 0 4px; color: var(--muted-foreground); font: 500 13px/1.3 var(--dn-font-ui); text-transform: none; }
+  .id-list { margin: 0; padding: 0; list-style: none; }
+  .id-all, .id-foot, .id-delete-line { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  .id-foot-gap { flex: 1; }
+  .id-find { margin: 14px 0 6px; }
+  .id-find input, .id-field input, .id-field select { height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font: 400 14px/1 var(--dn-font-ui); width: 100%; box-sizing: border-box; }
+  .id-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* a Profile line */
+  .id-line { padding: 14px 0 4px; }
+  .id-list > .id-line + .id-line { border-top: 1px solid var(--border); }
+  .id-line-head { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+  .id-line-name { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+  .id-line-name b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .id-line-sub { margin: 2px 0 0 30px; color: var(--muted-foreground); font-size: 14px; display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+  .id-line-open { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .id-line-open:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 2px; }
+  .id-line-unavailable .id-line-sub, .id-line-locked .id-line-sub { display: block; }
+  .id-line-unavailable .dk-mark, .id-line-locked .dk-mark { opacity: 0.55; }
+
+  /* a space under its Profile */
+  .id-space { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; margin: 8px 0 0 30px; }
+  .id-space-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .id-space-meta { grid-column: 1; color: var(--muted-foreground); }
+  .id-space > .dk-btn, .id-space > .dk-iconbtn { grid-column: 2; grid-row: 1 / span 2; }
+  .id-space > .dk-btn + .dk-iconbtn { grid-column: 3; }
+  .id-space-retired .id-space-name { color: var(--muted-foreground); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .id-space .id-sentence { grid-column: 1 / -1; margin: 4px 0 6px; }
+  .id-space .id-sentence .dk-btn { margin: 6px 6px 0 0; }
+  .id-resume { margin: 10px 0 0; font-size: 16px; }
+
+  /* the rows of one Profile's page */
+  .id-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 4px; }
+  .id-head h1 { margin: 0; }
+  .id-head-account { color: var(--muted-foreground); }
+  .id-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 2px 16px; align-items: start; padding: 14px 0 12px; border-top: 1px solid var(--border); }
+  .id-row:first-of-type, .id-sentence + .id-row { border-top: 0; }
+  .id-row-plain { grid-template-columns: minmax(0, 1fr) auto; border-top: 0; }
+  .id-k { color: var(--muted-foreground); padding-top: 4px; }
+  .id-v { min-width: 0; padding-top: 4px; overflow-wrap: anywhere; }
+  .id-a { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .id-expand { grid-column: 1 / -1; margin: 6px 0 0; }
+  .id-checks { display: grid; gap: 6px; margin: 8px 0 0; }
+  .id-checks label, .id-check { display: flex; align-items: flex-start; gap: 10px; }
+  .id-check { margin: 8px 0 0; }
+  .id-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .id-protect-seg { margin: 4px 0 8px; }
+  .id-hidden-ask { display: flex; align-items: flex-end; gap: 8px; margin: 10px 0 0; max-width: 420px; }
+  .id-field { display: grid; gap: 4px; flex: 1; }
+  .id-field > span { color: var(--muted-foreground); font-size: 13px; }
+
+  /* lists on sub-pages */
+  .id-site, .id-ext, .id-hist, .id-signin { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .id-list > :is(.id-site, .id-ext, .id-hist, .id-signin):first-child { border-top: 0; }
+  .id-site-host { font-weight: 500; }
+  .id-ext, .id-hist { grid-template-columns: minmax(0, 1fr) auto; }
+  .id-hist span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .id-signin { grid-template-columns: minmax(0, 1fr) auto; }
+  .id-signin-note { grid-column: 1 / -1; }
+  .id-signin .id-a { grid-column: 2; grid-row: 1; }
+
+  /* the preflight */
+  .id-preflight { margin: 18px 0 0; padding: 0; }
+  .id-consequences { margin: 8px 0 0; padding: 0 0 0 20px; }
+  .id-consequences li { margin: 4px 0; }
+  .dk-btn.id-danger { color: var(--destructive); } /* text like every secondary; the colour says what it does */
+  .dk-btn.id-danger:hover { background: var(--destructive); color: var(--primary-foreground); }
+
+  /* ── the sheet (overlay) ── */
+  .id-sheet { position: absolute; z-index: 25; box-sizing: border-box; padding: 16px 18px 14px; overflow: auto; font-size: 14px; }
+  .id-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .id-sheet h2 { font: 600 16px/1.3 var(--dn-font-ui); }
+  .id-sheet .id-sentence, .id-sheet .id-sub { font-size: 13.5px; }
+  .id-options { display: grid; gap: 2px; margin: 12px 0 0; }
+  .id-option { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: inherit; text-align: left; cursor: pointer; }
+  .id-option:hover { background: var(--muted); }
+  .id-option:focus-visible { outline: 2px solid var(--ring, var(--primary)); outline-offset: -2px; }
+  .id-option > .dk-mark { grid-row: 1 / span 2; }
+  .id-option-label { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .id-option-label b { font-weight: 600; }
+  .id-option-note { grid-column: 2; color: var(--muted-foreground); font-size: 13px; }
+  .id-option > .dk-kbd { grid-column: 3; grid-row: 1; }
+  .id-option:not(:has(.dk-mark)) .id-option-label, .id-option:not(:has(.dk-mark)) .id-option-note { grid-column: 1 / 3; }
+  .id-options-inline { margin: 8px 0; }
+  .id-sheet .id-find { margin: 10px 0 0; }
+  .id-sheet .id-field { margin: 12px 0 0; }
+  .id-sheet .id-actions { margin: 12px 0 0; }
+  /* UX build 2 (P4, OP7): the sheet is the one card; the kit picker inside it draws no second card. */
+  .id-pick-sheet { padding: 16px; max-height: calc(100% - 120px); }
+  .id-pick-sheet .dk-picker { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .id-pick-sheet .dk-picker .dk-head { padding: 0 10px 8px; }
+  .id-pick-sheet .dk-picker-row:focus-visible { outline: none; }
+  .id-pick-sheet .id-sub { margin: 8px 10px 0; font-size: 13px; }
+  .id-sheet-foot { margin: 12px 0 0; color: var(--muted-foreground); display: flex; gap: 6px; align-items: center; }
+  .id-receipt { padding: 12px 16px; }
+  .id-receipt p { margin: 0; }
+  .id-sheet .id-group { margin: 12px 10px 0; }
+
+  @container dn-slot (max-width: 640px) {
+    .id-page { padding: 20px 16px 40px; }
+    .id-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .id-k { grid-column: 1 / -1; padding-top: 0; font-size: 13px; }
+    .id-row-plain { grid-template-columns: minmax(0, 1fr); }
+    .id-site { grid-template-columns: minmax(0, 1fr) auto; }
+    .id-site-cam { grid-column: 1 / -1; }
+  }
+}

@@ -1,0 +1,236 @@
+[  0.0s] live-input start dry=0 out=/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/evidence/live-20261112-113133
+[  1.0s] original input source: com.apple.keylayout.ABC; VoiceOver already on: 0
+[  5.0s] secure input (blocks synthetic keys) held by: nobody
+[  5.0s] Japanese input method com.apple.inputmethod.Kotoeri.RomajiTyping: enabled=false (mode: enabled=true)
+[  9.0s] probe pid=41326 (route=composition focus_fix=true)
+AXFrontmost -> 0; now frontmost=1
+[ 10.0s] probe is frontmost
+[ 11.0s] coords GPUI field=479,144 page input=467,210 (root 120,112,1100,780)
+[ 40.0s] shot 01-launched
+[ 40.0s] == 02-page-abc: click 467,210 then type 'abc'
+    probe: [probe-cef] PAGE mousedown x=347 y=34 target=box clicks=1
+    probe: [probe-cef] PAGE input focus
+    probe: [probe-cef] PAGE keydown key=a value_before=""
+    probe: [probe-cef] PAGE keydown key=b value_before="a"
+    probe: [probe-cef] PAGE keydown key=c value_before="ab"
+[ 42.0s] AX GPUI field:     AXTextField/AXUnknown title="GPUI text field" ph="GPUI text field" focusable frame=300,134,358,20
+[ 53.0s] shot 02-page-abc
+[ 53.0s] == 03-gpui-xyz: click 479,144 then type 'xyz'
+    probe: [probe-cef] FOCUS makeFirstResponder(GPUIView) ok=1 before=RenderWidgetHostViewCocoa after=GPUIView
+    probe: [probe-cef] PAGE input blur
+    probe: [probe-cef] PAGE window blur
+    probe: [probe-gpui] GPUI_INPUT focus
+    probe: [probe-gpui] GPUI_INPUT value="x"
+    probe: [probe-gpui] GPUI_INPUT value="xy"
+    probe: [probe-gpui] GPUI_INPUT value="xyz"
+[ 55.0s] AX GPUI field:     AXTextField/AXUnknown title="GPUI text field" value="xyz" ph="GPUI text field" FOCUSED focusable frame=300,134,358,20
+[ 61.0s] shot 03-gpui-xyz
+[ 61.0s] == 04-page-123: click 467,210 then type '123'
+    probe: [probe-cef] FOCUS page got focus
+    probe: [probe-cef] PAGE window focus
+    probe: [probe-cef] PAGE input focus
+    probe: [probe-cef] PAGE mousedown x=347 y=34 target=box clicks=2
+    probe: [probe-gpui] GPUI_INPUT blur
+    probe: [probe-cef] PAGE keydown key=1 value_before="abc"
+    probe: [probe-cef] PAGE keydown key=2 value_before="abc1"
+    probe: [probe-cef] PAGE keydown key=3 value_before="abc12"
+[ 64.0s] AX GPUI field:     AXTextField/AXUnknown title="GPUI text field" value="xyz" ph="GPUI text field" focusable frame=300,134,358,20
+[ 66.0s] shot 04-page-123
+[ 66.0s] == Japanese: enable if needed, select Hiragana
+ok enable com.apple.inputmethod.Kotoeri.RomajiTyping
+ok enable com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese
+AXFrontmost -> 0; now frontmost=1
+[ 67.0s] probe is frontmost
+ok select com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese
+[ 68.0s] input source now: com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese
+[ 68.0s] == 05-ja-gpui: click 479,144, type nihongo, space, return
+[ 89.0s] shot 05-ja-gpui-a-composing-niho
+[115.0s] shot 05-ja-gpui-b-composing-nihongo
+[115.0s] AX GPUI field:     AXTextField/AXUnknown title="GPUI text field" value="xyznihongo" ph="GPUI text field" FOCUSED focusable frame=300,134,358,20
+[125.0s] shot 05-ja-gpui-c-converted
+[126.0s] AX GPUI field:     AXTextField/AXUnknown title="GPUI text field" value="xyznihongo " ph="GPUI text field" FOCUSED focusable frame=300,134,358,20
+[129.0s] shot 05-ja-gpui-d-committed
+    probe: [probe-cef] FOCUS makeFirstResponder(GPUIView) ok=1 before=RenderWidgetHostViewCocoa after=GPUIView
+    probe: [probe-cef] PAGE input blur
+    probe: [probe-cef] PAGE window blur
+    probe: [probe-gpui] GPUI_INPUT focus
+    probe: [probe-gpui] GPUI_INPUT value="xyzn"
+    probe: [probe-gpui] GPUI_INPUT value="xyzni"
+    probe: [probe-gpui] GPUI_INPUT value="xyznih"
+    probe: [probe-gpui] GPUI_INPUT value="xyzniho"
+    probe: [probe-gpui] GPUI_INPUT value="xyznihon"
+    probe: [probe-gpui] GPUI_INPUT value="xyznihong"
+    probe: [probe-gpui] GPUI_INPUT value="xyznihongo"
+    probe: [probe-gpui] GPUI_INPUT value="xyznihongo "
+[129.0s] AX GPUI field:     AXTextField/AXUnknown title="GPUI text field" value="xyznihongo " ph="GPUI text field" FOCUSED focusable frame=300,134,358,20
+[129.0s] == 05-ja-page: click 467,210, type nihongo, space, return
+[135.0s] shot 05-ja-page-a-composing-niho
+[138.0s] shot 05-ja-page-b-composing-nihongo
+[138.0s] AX GPUI field:     AXTextField/AXUnknown title="GPUI text field" value="xyznihongo " ph="GPUI text field" focusable frame=300,134,358,20
+[141.0s] shot 05-ja-page-c-converted
+[141.0s] AX GPUI field:     AXTextField/AXUnknown title="GPUI text field" value="xyznihongo " ph="GPUI text field" focusable frame=300,134,358,20
+[143.0s] shot 05-ja-page-d-committed
+    probe: [probe-cef] FOCUS page got focus
+    probe: [probe-cef] PAGE window focus
+    probe: [probe-cef] PAGE input focus
+    probe: [probe-cef] PAGE mousedown x=347 y=34 target=box clicks=3
+    probe: [probe-gpui] GPUI_INPUT blur
+    probe: [probe-cef] PAGE keydown key=n value_before="abc123"
+    probe: [probe-cef] PAGE keydown key=i value_before="abc123n"
+    probe: [probe-cef] PAGE keydown key=h value_before="abc123に"
+    probe: [probe-cef] PAGE keydown key=o value_before="abc123にh"
+    probe: [probe-cef] PAGE keydown key=n value_before="abc123にほ"
+    probe: [probe-cef] PAGE keydown key=g value_before="abc123にほn"
+    probe: [probe-cef] PAGE keydown key=o value_before="abc123にほんg"
+    probe: [probe-cef] PAGE keydown key=  value_before="abc123日本語"
+    probe: [probe-cef] PAGE keydown key=Enter value_before="abc123日本語"
+[143.0s] AX GPUI field:     AXTextField/AXUnknown title="GPUI text field" value="xyznihongo " ph="GPUI text field" focusable frame=300,134,358,20
+ok select com.apple.keylayout.ABC
+[144.0s] input source back to: com.apple.keylayout.ABC
+[144.0s] == 06-vo-stock: VoiceOver on, VO+Right x10
+AXFrontmost -> 0; now frontmost=1
+[144.0s] probe is frontmost
+[154.0s] VoiceOver pid=8829
+no match: role=AXButton text=Use VoiceOver
+no match: role=AXButton text=Continue
+no match: role=AXButton text=OK
+AXFrontmost -> 0; now frontmost=1
+[158.0s] probe is frontmost
+[164.0s] shot 06-vo-stock-00-start
+[165.0s]   VO caption: <none read>
+[168.0s]   VO last phrase (AppleScript): 
+[171.0s]   step 01
+[171.0s]   VO caption: <none read>
+[174.0s]   VO last phrase (AppleScript): 
+[188.0s] shot 06-vo-stock-01
+[190.0s]   step 02
+[190.0s]   VO caption: <none read>
+[193.0s]   VO last phrase (AppleScript): 
+[202.0s] shot 06-vo-stock-02
+[204.0s]   step 03
+[204.0s]   VO caption: <none read>
+[207.0s]   VO last phrase (AppleScript): 
+[208.0s] shot 06-vo-stock-03
+[210.0s]   step 04
+[211.0s]   VO caption: <none read>
+[214.0s]   VO last phrase (AppleScript): 
+[216.0s] shot 06-vo-stock-04
+[218.0s]   step 05
+[218.0s]   VO caption: <none read>
+[221.0s]   VO last phrase (AppleScript): 
+[223.0s] shot 06-vo-stock-05
+[225.0s]   step 06
+[225.0s]   VO caption: <none read>
+[228.0s]   VO last phrase (AppleScript): 
+[258.0s] shot 06-vo-stock-06
+[260.0s]   step 07
+[260.0s]   VO caption: <none read>
+[260.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[278.0s] shot 06-vo-stock-07
+[280.0s]   step 08
+[280.0s]   VO caption: <none read>
+[280.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[312.0s] shot 06-vo-stock-08
+[314.0s]   step 09
+[314.0s]   VO caption: <none read>
+[315.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[316.0s] shot 06-vo-stock-09
+[319.0s]   step 10
+[319.0s]   VO caption: <none read>
+[319.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[321.0s] shot 06-vo-stock-10
+[323.0s]   interact (VO+Shift+Down)
+[323.0s]   VO caption: <none read>
+[323.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[324.0s] shot 06-vo-stock-11-interact
+[326.0s]   step 12
+[327.0s]   VO caption: <none read>
+[327.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[328.0s] shot 06-vo-stock-12
+[330.0s]   step 13
+[330.0s]   VO caption: <none read>
+[333.0s]   VO last phrase (AppleScript): 
+[337.0s] shot 06-vo-stock-13
+[339.0s]   step 14
+[339.0s]   VO caption: <none read>
+[339.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[345.0s] shot 06-vo-stock-14
+[346.0s]   app AX focus now: no focused element
+[346.0s] == relaunch with --force-renderer-accessibility
+[350.0s] probe pid=76082 (route=composition focus_fix=true)
+[350.0s] == 07-vo-forced: VoiceOver on, VO+Right x10
+AXFrontmost -> 0; now frontmost=1
+[350.0s] probe is frontmost
+AXFrontmost -> 0; now frontmost=1
+[350.0s] probe is frontmost
+[357.0s] shot 07-vo-forced-00-start
+[357.0s]   VO caption: <none read>
+[357.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[359.0s]   step 01
+[359.0s]   VO caption: <none read>
+[360.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[362.0s] shot 07-vo-forced-01
+[363.0s]   step 02
+[364.0s]   VO caption: <none read>
+[364.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[365.0s] shot 07-vo-forced-02
+[367.0s]   step 03
+[367.0s]   VO caption: <none read>
+[367.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[374.0s] shot 07-vo-forced-03
+[376.0s]   step 04
+[376.0s]   VO caption: <none read>
+[378.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[383.0s] shot 07-vo-forced-04
+[385.0s]   step 05
+[385.0s]   VO caption: <none read>
+[386.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[392.0s] shot 07-vo-forced-05
+[394.0s]   step 06
+[394.0s]   VO caption: <none read>
+[396.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[401.0s] shot 07-vo-forced-06
+[403.0s]   step 07
+[403.0s]   VO caption: <none read>
+[404.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[408.0s] shot 07-vo-forced-07
+[410.0s]   step 08
+[410.0s]   VO caption: <none read>
+[412.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[415.0s] shot 07-vo-forced-08
+[418.0s]   step 09
+[418.0s]   VO caption: <none read>
+[419.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[421.0s] shot 07-vo-forced-09
+[423.0s]   step 10
+[424.0s]   VO caption: <none read>
+[425.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[428.0s] shot 07-vo-forced-10
+[431.0s]   interact (VO+Shift+Down)
+[431.0s]   VO caption: <none read>
+[432.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[460.0s] shot 07-vo-forced-11-interact
+[462.0s]   step 12
+[462.0s]   VO caption: <none read>
+[463.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[464.0s] shot 07-vo-forced-12
+[467.0s]   step 13
+[467.0s]   VO caption: <none read>
+[467.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[468.0s] shot 07-vo-forced-13
+[470.0s]   step 14
+[470.0s]   VO caption: <none read>
+[470.0s]   VO last phrase (AppleScript): 36:43: execution error: VoiceOver got an error: Can’t get content of last phrase. (-1728)
+[471.0s] shot 07-vo-forced-14
+[471.0s]   app AX focus now: AXWebArea title="probe page" FOCUSED focusable actions=[AXShowMenu,AXScrollToVisible] frame=120,176,1100,716
+[471.0s] all steps ran
+[471.0s] cleanup: start
+[473.0s] cleanup: disable com.apple.50onPaletteIM (was not enabled before)
+ok disable com.apple.50onPaletteIM
+[473.0s] cleanup: disable com.apple.inputmethod.Kotoeri.RomajiTyping (was not enabled before)
+ok disable com.apple.inputmethod.Kotoeri.RomajiTyping
+[473.0s] cleanup: input sources RESTORED (enabled set identical)
+[473.0s] cleanup: HIToolbox prefs changed, see hitoolbox.diff
+[473.0s] cleanup: input source now com.apple.keylayout.ABC (original com.apple.keylayout.ABC)
+[473.0s] cleanup: VoiceOver state back to start (was_on=0, now=off)
+[474.0s] cleanup: done; total 473 s; evidence in /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/evidence/live-20261112-113133

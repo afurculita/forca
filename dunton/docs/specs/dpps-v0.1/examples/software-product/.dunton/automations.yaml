@@ -1,0 +1,26 @@
+schema_version: "0.1"
+project_id: "0198a2f0-1b2c-7d3e-8f40-112233445566"
+automations:
+  - automation_id: "0198a2f0-1b2c-7d3e-8f40-11223344557b"
+    name: Weekly browser competitor monitor
+    description: Check selected browser sources and prepare a change brief.
+    enabled: false
+    trigger:
+      type: schedule
+      cron: "0 9 * * 1"
+    conditions:
+      - "Project lifecycle is active"
+    actions:
+      - kind: run
+        runtime_binding_id: "0198a2f0-1b2c-7d3e-8f40-112233445578"
+        configuration:
+          skill: monitor-browser-releases
+          output: artifacts/weekly-browser-brief.md
+    capabilities:
+      - action: network.send
+        resource_pattern: "https://resources.arc.net/**"
+        effect: ask
+        egress_policy: allow_excerpt
+    created_at: "2026-08-12T16:40:00Z"
+    updated_at: "2026-08-12T16:40:00Z"
+extensions: {}

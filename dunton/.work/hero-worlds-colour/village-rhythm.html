@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton — Village, rhythm</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.">
+<!--
+  Dunton homepage, colour round 5 (rhythm): VILLAGE.
+  Dunton the village on rolling hills, in multi-colour linocut: bold carved outlines, gouge marks, flat inks in the five
+  brights, paper grain showing through, each colour block a little off register. Drawn in code (SVG) and seeded, so it is
+  the same on every load. Each Project is a cottage with its name on the gate (House, Interviews, Product work); lanes join
+  them. Tabs are the market: the stalls, the bunting and the washing line on the green.
+  The page alternates. Hero (art): the full-screen village, gently alive (clouds drift, chimney smoke curls, bunting
+  stirs). The one control is Market day, 07:00 to 21:00: the stalls go up and the green fills, then they pack away at
+  dusk; the cottages stay and their windows light. Real thing and features (calm): cream ground, the product leads, two
+  small spot drawings. Delight (art): a full-bleed band, the signpost at the crossroads at golden hour, title on the open
+  sky, one slow loop (the clouds drift). Questions (plane): one deep green plane. Closing (art): the end state at night,
+  the stalls gone, the windows lit, one slow loop (the stars breathe). Each band meets its neighbour with the carved,
+  inked edge of the block. All loops pause off screen and stop under reduced motion.
+
+  Drop-in slots: each picture first tries art/<name>.jpg and shows it instead of the code art.
+  (The probes' ERR_FILE_NOT_FOUND messages are expected.)
+    village-fullhero-a           hero, 10:30, market day (full screen) ............. 2400 x 1500
+    village-fullhero-b           hero, 21:00, night (cross-fades with the clock) ... 2400 x 1500
+    village-fullhero-a-portrait  hero day, phone framing ........................... 1200 x 2600
+    village-fullhero-b-portrait  hero night, phone framing ......................... 1200 x 2600
+    village-delight              17:50, the signpost band (full bleed) ............. 2880 x 1900  (the lit lane stays code-drawn)
+    village-close                21:00, the night band (full bleed) ................ 2880 x 1560
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --magenta:#E4599B; --teal:#3ECFB2; --sun:#FFC945; --coral:#FF6B4A; --violet:#8B5CF6;
+  --cream:#FFF7EC; --ink:#33291F; --ink-2:#4a3e31; --navy:#1E3557; --plane:#1C4A3B; --sheet:#FFFCF6; --rule:rgba(51,41,31,.16);
+  --head:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --body:'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --gutter:clamp(16px,3vw,40px);
+  --measure:1180px;
+}
+*{box-sizing:border-box}
+html{background:var(--cream)}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:12px;line-height:1.5;letter-spacing:.02em}
+
+/* ---------- round 2: the ground is plain cream; pictures stop in the carved edge of their block ---------- */
+.pic{position:relative;margin:0}
+.pic > .art{position:relative;overflow:hidden;isolation:isolate;pointer-events:none}
+.vig{-webkit-mask:var(--vm) 0 0/100% 100% no-repeat;mask:var(--vm) 0 0/100% 100% no-repeat}
+.art svg.layer{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art svg.rim{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;overflow:visible}
+.drop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;display:none;z-index:1}
+.drop.on{display:block}
+.has-art .bgart{display:none}
+.paper{position:absolute;inset:0;z-index:3;background-image:var(--paper);background-size:360px 360px;mix-blend-mode:multiply;opacity:.3;pointer-events:none}
+.has-art > .paper{display:none}
+.spot{display:block;overflow:visible}
+
+.cta{display:inline-flex;align-items:center;gap:10px;padding:14px 22px 14px 18px;border-radius:999px;background:var(--ink);color:var(--cream);
+  font:600 16px/1 var(--body);text-decoration:none;transition:transform .2s ease, background .2s ease}
+.cta svg{width:18px;height:18px}
+.cta:hover{transform:translateY(-1px);background:#463a2d}
+.cta:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.wait{display:inline-block;margin-top:14px;font:500 14px/1.3 var(--body);text-decoration:none;border-bottom:1px solid rgba(51,41,31,.5);padding-bottom:2px}
+.wait:focus-visible,.top a:focus-visible,footer a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.fig{margin:0;color:var(--ink-2);max-width:62ch}
+
+/* product paper: a cream sheet, a soft shadow, a quick ink rule with overshooting corners */
+.sheet{position:relative;background:var(--sheet);border-radius:2px;padding:10px;box-shadow:0 26px 44px -34px rgba(30,53,87,.6),0 1px 2px rgba(51,41,31,.1)}
+.sheet-ink{position:absolute;left:-12px;top:-12px;width:calc(100% + 24px);height:calc(100% + 24px);pointer-events:none;overflow:visible}
+
+/* ---------- header ---------- */
+.top{position:absolute;z-index:40;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:20px var(--gutter)}
+.mark{display:inline-flex;align-items:center;gap:7px;font:300 28px/1 var(--head);letter-spacing:-.015em;text-decoration:none;color:var(--ink);font-variation-settings:'opsz' 36}
+.mark svg{width:30px;height:30px;flex:none;margin-top:-2px}
+.top a.dl{font:500 14px/1 var(--body);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px}
+
+/* ---------- 1. hero: the full-screen village, edge to edge; the headline on the quiet sky ---------- */
+.hero{position:relative;z-index:20;height:100svh;min-height:640px;max-height:1100px;--edge:56px}
+.hero > .art{position:absolute;left:0;right:0;top:0;bottom:calc(-1 * var(--edge));overflow:hidden;isolation:isolate;z-index:0;pointer-events:none}
+.hero > .art.masked{
+  -webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--edge) + 1px) no-repeat, var(--em) 0 100%/100% var(--edge) no-repeat;
+  mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--edge) + 1px) no-repeat, var(--em) 0 100%/100% var(--edge) no-repeat}
+.hero > .art svg.layer{overflow:visible}
+.hero > .art svg.rim{inset:auto;left:0;bottom:0;width:100%;height:var(--edge)}
+.hero > .art .paper{opacity:.34}
+.base{position:absolute;inset:0}
+#land,#drift{will-change:transform}
+#dusk{mix-blend-mode:multiply}
+.copy{position:relative;z-index:4;padding:clamp(108px,17vh,176px) var(--gutter) 0 clamp(20px,6.4vw,108px);max-width:860px}
+h1{margin:0;font:700 clamp(48px,6.6vw,112px)/.95 var(--head);letter-spacing:-.035em;font-variation-settings:'opsz' 96}
+h1 span{display:block;white-space:nowrap}
+.lede{margin:clamp(16px,2.6vh,26px) 0 0;max-width:29ch;font:400 clamp(17px,1.4vw,21px)/1.45 var(--body);color:var(--ink)}
+.copy .cta{margin-top:clamp(20px,3.2vh,32px)}
+.copy .wait{display:table;margin:14px 0 0}
+
+.hero .control{position:absolute;z-index:5;left:var(--gutter);bottom:clamp(64px,9vh,96px);display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0;padding:0;max-width:calc(100% - 32px)}
+.label{display:flex;align-items:center;gap:12px;background:var(--cream);border:1px solid rgba(51,41,31,.22);border-radius:3px;padding:8px 14px}
+.label label{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.label output{font:500 13px/1 var(--mono);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.caption{margin:0;max-width:46ch;color:var(--ink-2)}
+.hero .caption{max-width:40ch;color:var(--ink);background:rgba(255,247,236,.94);padding:6px 10px;border-radius:3px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(150px,14vw,200px);height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;background:var(--cream);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--cream);border:2px solid var(--ink)}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+
+/* arrival: one, then rest */
+.arrive .base{animation:rise 1.8s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive #market{animation:sail 1.6s .7s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .copy > *{animation:up .9s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .copy .lede{animation-delay:.12s}.arrive .copy .cta,.arrive .copy .wait{animation-delay:.22s}
+.arrive .control{animation:up .9s 1.3s cubic-bezier(.2,.7,.2,1) backwards}
+/* ambient loops (at most three; each pauses off screen via .paused, none run under reduced motion):
+   1. the clouds drift, 2. the chimney smoke curls, 3. the bunting stirs */
+#drift{animation:drift 90s ease-in-out infinite alternate}
+.smoke{animation:curl 7s ease-in-out infinite alternate}
+.flag{transform-box:fill-box;transform-origin:50% 0;animation:stir 3.4s ease-in-out infinite alternate}
+.paused #drift,.paused .smoke,.paused .flag{animation-play-state:paused}
+/* night falls on the hero: the words turn to cream on the dark sky */
+.hero h1,.hero .lede,.hero .wait,.top .mark,.top a.dl{transition:color .5s ease}
+.hero.night h1,.hero.night .lede,.hero.night .copy .wait{color:var(--cream)}
+.hero.night .copy .wait{border-bottom-color:rgba(255,247,236,.6)}
+.hero.night .copy .cta{background:var(--cream);color:var(--ink)}
+.night-hero .top .mark,.night-hero .top a.dl{color:var(--cream)}
+.night-hero .top .mark svg path:last-child{stroke:var(--cream)}
+@keyframes rise{from{opacity:0;transform:scale(1.015)}}
+@keyframes sail{from{opacity:0;transform:translateY(1.2%)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes curl{from{transform:translate(-2px,2px);opacity:.8}to{transform:translate(3px,-5px);opacity:1}}
+@keyframes stir{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes twinkle{from{opacity:.55}to{opacity:1}}
+@keyframes drift{from{transform:translateX(-2.5%)}to{transform:translateX(2.5%)}}
+
+/* ---------- 2. the real thing: the product on paper; the world is only its sill ---------- */
+.s2{padding:clamp(88px,11vh,130px) var(--gutter) clamp(72px,9vh,110px)}
+.s2 .inner{max-width:var(--measure);margin:0 auto}
+h2{margin:0;font:650 clamp(36px,4.4vw,66px)/1.02 var(--head);letter-spacing:-.03em;max-width:16ch}
+.s2 h2 span,p.close span{display:block}
+.invite{display:inline-flex;align-items:center;gap:8px;margin:18px 0 0;padding:6px 10px;border-radius:3px;background:rgba(51,41,31,.06);transition:background .5s ease}
+.invite.lit{background:var(--sun)}
+.win{position:relative;margin-top:56px}
+.win .sheet{margin:0}
+.s2 .sheet iframe{display:block;width:100%;height:720px;border:0;border-radius:2px;background:var(--cream)}
+#s2fore{z-index:2;pointer-events:none}
+.s2 .fig{margin-top:112px}
+.nudge{animation:nudge 1.1s cubic-bezier(.3,.7,.3,1) 1}
+@keyframes nudge{28%{transform:translateY(-9px) rotate(-.5deg)}58%{transform:translateY(2px) rotate(.15deg)}100%{transform:none}}
+
+/* ---------- 3. four feature rows: text and crop on plain ground, a datum rule between ---------- */
+.row{padding:0 var(--gutter)}
+.row .wrap{max-width:var(--measure);margin:0 auto;padding:clamp(64px,9vh,104px) 0;border-top:1px solid var(--rule);
+  display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:center}
+.row.flip .wrap{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.row.flip .text{order:2}
+.text{max-width:440px}
+.kicker{margin:0 0 14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+h3{margin:0;font:650 clamp(32px,3.3vw,50px)/1.04 var(--head);letter-spacing:-.025em}
+.row .text p.body{margin:16px 0 0;max-width:30ch;font:400 clamp(17px,1.3vw,19px)/1.5 var(--body);color:var(--ink-2)}
+.text .spot{margin-top:44px}
+.text .spot.lead{margin:0 0 28px -6px}
+/* row 4: the kiosk stands beside its title, not below it */
+.row.even .wrap{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+.text.side{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:end;max-width:540px}
+.text.side > *{grid-column:1}
+.text.side .spot{grid-column:2;grid-row:1 / span 3;margin:0}
+.row figure{margin:0}
+.scene{position:relative;padding:12px}
+.scene .sheet{width:var(--sw,62%);margin:0 auto;padding:7px}
+.crop{position:relative;overflow:hidden;width:100%;border-radius:2px}
+.crop iframe{position:absolute;left:0;top:0;width:1180px;height:830px;border:0;transform-origin:0 0;pointer-events:none}
+.row figcaption{width:var(--sw,62%);margin:20px auto 0}
+
+/* ---------- art bands (4 delight, 6 closing): full-bleed pictures that end in the carved edge of the block ---------- */
+.band{position:relative;z-index:3;--edge:56px;--et:56px;--eb:56px;min-height:clamp(700px,92svh,880px)}
+.band > .art{position:absolute;left:0;right:0;top:calc(-1 * var(--et));bottom:calc(-1 * var(--eb));overflow:hidden;isolation:isolate;z-index:0;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) 0 calc(var(--edge) - 1px)/100% calc(100% - 2 * var(--edge) + 2px) no-repeat, var(--emt) 0 0/100% var(--edge) no-repeat, var(--emb) 0 100%/100% var(--edge) no-repeat;
+  mask:linear-gradient(#000 0 0) 0 calc(var(--edge) - 1px)/100% calc(100% - 2 * var(--edge) + 2px) no-repeat, var(--emt) 0 0/100% var(--edge) no-repeat, var(--emb) 0 100%/100% var(--edge) no-repeat}
+.band > .art svg.layer{overflow:visible}
+.band > .art .paper{opacity:.3}
+.band .find{position:relative;z-index:4;max-width:860px;padding:clamp(104px,14vh,150px) var(--gutter) 72px clamp(20px,6.4vw,108px)}
+.band-cap{display:inline-block;margin-top:26px;max-width:48ch;color:var(--ink);background:rgba(255,247,236,.94);padding:6px 10px;border-radius:3px}
+.cove .find-title{margin:0;font:700 clamp(40px,5.2vw,80px)/1 var(--head);letter-spacing:-.035em;max-width:15ch;font-variation-settings:'opsz' 96}
+.cove .say{margin:clamp(14px,2.2vh,22px) 0 0;max-width:29ch;font:400 clamp(17px,1.4vw,21px)/1.45 var(--body);color:var(--ink)}
+.cove button{display:block;margin-top:clamp(18px,3vh,28px);font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--cream);color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:12px 18px;cursor:pointer}
+.cove button:hover,.cove button[aria-pressed="true"]{background:var(--sun)}
+#coveLit .lit-lane{opacity:0;transition:opacity 1s ease .6s}
+#coveLit.on .lit-lane{opacity:1}
+.cove button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* ambient loop of the delight: the clouds drift. Paused off screen; the reduced-motion rule below stills it. */
+#coveDrift{animation:drift 80s ease-in-out infinite alternate}
+.paused #coveDrift,.paused #closeStars{animation-play-state:paused}
+
+/* ---------- 5. questions: the green cleared, one deep solid plane with cream text ---------- */
+.faqb{position:relative;color:var(--cream)}
+.faqb .plane{position:absolute;inset:0;z-index:0;background:var(--plane)}
+.faq{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,6vw,96px);max-width:var(--measure);margin:0 auto;
+  padding:clamp(112px,14vh,160px) var(--gutter)}
+.stick{position:sticky;top:32px;align-self:start}
+.faqb h2{color:var(--cream)}
+.stick .fig{margin-top:16px;color:rgba(255,247,236,.72);max-width:30ch}
+.qa{padding:28px 0 32px}
+.qa:first-child{padding-top:6px}
+.qa + .qa{border-top:1px solid rgba(255,247,236,.2)}
+.qa h3{font:600 clamp(21px,1.7vw,25px)/1.25 var(--head);letter-spacing:-.01em;margin:0 0 10px;color:var(--cream)}
+.qa p{margin:0;max-width:46ch;font-size:18px;line-height:1.55;color:rgba(255,247,236,.86)}
+
+/* ---------- 6. closing: the end state of the village at night, a full-bleed band; cream words on the night sky ---------- */
+.close-s{--eb:0px;min-height:clamp(600px,82svh,780px)}
+p.close{margin:0;max-width:16ch;font:700 clamp(40px,5vw,78px)/1.02 var(--head);letter-spacing:-.03em}
+.close-s .cta{margin-top:30px}
+.close-s{color:var(--cream)}
+.close-s .cta{background:var(--cream);color:var(--ink)}
+.close-s .cta:focus-visible{outline-color:var(--cream)}
+.close-s .wait{display:table;margin:14px 0 0;color:var(--cream);border-bottom-color:rgba(255,247,236,.6)}
+.close-s .wait:focus-visible{outline-color:var(--cream)}
+/* ambient loop of the closing: the stars breathe. */
+#closeStars{animation:twinkle 5s ease-in-out infinite alternate}
+
+/* ---------- 7. footer: small and quiet ---------- */
+.foot{padding:0 var(--gutter) 40px}
+.foot .card{max-width:var(--measure);margin:0 auto;padding:40px 0 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:2fr repeat(3,1fr);gap:28px;font-size:14px}
+.foot .mark{font-size:24px}
+.foot .mark svg{width:26px;height:26px}
+.foot h4{margin:0 0 10px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.foot ul{list-style:none;margin:0;padding:0}
+.foot li{margin:0 0 7px}
+.foot .card a{text-decoration:none;color:var(--ink-2)}
+.foot .card a.mark{color:var(--ink)}
+.foot .card a:hover{color:var(--ink);text-decoration:underline}
+.foot .legal{grid-column:1/-1;margin:16px 0 0;padding-top:16px;border-top:1px solid var(--rule);color:#6b5d4d;font-size:13px}
+
+.settled *, .settled *::before{animation:none !important}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
+
+@media (max-width:760px){
+  .copy{text-align:center;padding:92px 16px 0;margin:0 auto}
+  h1{font-size:clamp(38px,10.6vw,64px)}
+  h1 span{white-space:normal}
+  .lede{margin-left:auto;margin-right:auto}
+  .copy .wait{margin:12px auto 0}
+  .hero .control{bottom:28px;justify-content:center}
+  .caption{font-size:11px;text-align:center}
+  .row .wrap,.row.flip .wrap{grid-template-columns:minmax(0,1fr);gap:28px}
+  .row.flip .text{order:0}
+  .text,.find{max-width:none}
+  .text.side{display:block}
+  .text.side .spot{margin:28px auto 0}
+  .text .spot{margin:32px auto 0}
+  .scene{padding:8px 4px}
+  .scene .sheet{width:var(--swm,90%)}
+  .row figcaption{width:auto}
+  .band .find{text-align:center;padding:96px 16px 56px;margin:0 auto}
+  .band-cap{font-size:11px;margin-top:20px}
+  .cove .find-title,.cove .say,p.close{margin-left:auto;margin-right:auto}
+  .cove button{margin-left:auto;margin-right:auto}
+  .close-s .wait{margin-left:auto;margin-right:auto}
+  .text .spot.lead{margin:0 0 24px}
+  .faq{grid-template-columns:minmax(0,1fr);gap:18px}
+  .stick{top:0;z-index:5;background:var(--plane);padding:12px 0}
+  .foot .card{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .foot .brand{grid-column:1/-1}
+}
+</style>
+<script>
+/* Listen before the iframe can load: the real browser posts its height as soon as it renders. */
+addEventListener('message', function(e){
+  var f = document.getElementById('real');
+  if (!f || e.source !== f.contentWindow || !e.data || e.data.type !== 'dunton-real-browser:height') return;
+  var h = Number(e.data.height);
+  if (h > 0 && h < 4000) { f.style.height = Math.ceil(h) + 'px'; if (window.__placeSheet) window.__placeSheet(); }
+});
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- the ink of a hand-pulled linocut: carved edges that wander a little, and paper grain showing through the flat colour -->
+    <filter id="inkF" filterUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="2800" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="src"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.42 0.75" numOctaves="3" seed="12" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -9.6" result="holes"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="2" seed="31" result="m"/>
+      <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 4 0 0 -2.2" result="thin"/>
+      <feComposite in="holes" in2="thin" operator="arithmetic" k1="1" k2="0" k3=".1" k4="0" result="paper"/>
+      <feFlood flood-color="#FFF7EC" result="cr"/>
+      <feComposite in="cr" in2="paper" operator="in" result="sp"/>
+      <feComposite in="sp" in2="src" operator="atop"/>
+    </filter>
+    <filter id="inkS" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="src"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.42 0.75" numOctaves="3" seed="12" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -10.4" result="holes"/>
+      <feFlood flood-color="#FFF7EC" result="cr"/>
+      <feComposite in="cr" in2="holes" operator="in" result="sp"/>
+      <feComposite in="sp" in2="src" operator="atop"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="mark" href="#" aria-label="dunton, home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><g stroke-width="2.4" stroke-linecap="round"><path d="M22 12.5A7.5 7.5 0 0 0 14.15 11.79" stroke="#3ECFB2"/><path d="M14.15 11.79A7.5 7.5 0 0 0 10 18.5" stroke="#FFC945"/><path d="M10 18.5A7.5 7.5 0 0 0 14.15 25.21" stroke="#FF6B4A"/><path d="M14.15 25.21A7.5 7.5 0 0 0 22 24.5" stroke="#8B5CF6"/><path d="M22 4v23" stroke="#33291F"/></g></svg><span>dunton</span></a>
+  <a class="dl" href="#add">Add to Chrome</a>
+</header>
+
+<main>
+<!-- 1. Hero: 10:30, market day. Full screen: the headline on the quiet sky, the village on its hills below, ending in a carved block edge into the cream page. -->
+<section class="hero arrive" id="hero" aria-labelledby="hero-title">
+  <div class="art" aria-hidden="true">
+    <div class="base">
+      <svg id="sky" class="layer" viewBox="0 0 1600 1000"></svg>
+      <svg id="drift" class="layer" viewBox="0 0 1600 1000"></svg>
+      <svg id="land" class="layer" viewBox="0 0 1600 1000"></svg>
+    </div>
+    <svg id="market" class="layer" viewBox="0 0 1600 1000"></svg>
+    <svg id="dusk" class="layer" viewBox="0 0 1600 1000"></svg>
+    <svg id="lights" class="layer" viewBox="0 0 1600 1000"></svg>
+    <div class="paper"></div>
+    <img class="drop" id="artB" alt="">
+    <img class="drop" id="artA" alt="">
+  </div>
+
+  <div class="copy">
+    <h1 id="hero-title"><span>Stalls pack up.</span> <span>The village stays.</span></h1>
+    <p class="lede">A browser where tabs come and go, and your Projects stay for weeks.</p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+
+  <div class="control">
+    <div class="label">
+      <label for="dial">Market day</label>
+      <input id="dial" type="range" min="420" max="1260" step="5" value="630" aria-describedby="dialCap" aria-valuetext="10:30">
+      <output for="dial" id="dialOut">10:30</output>
+    </div>
+    <p class="caption mono" id="dialCap">Fig. 1 — 10:30, market day on the green. Move the clock to dusk: the stalls pack up, the cottages stay and light their windows.</p>
+  </div>
+</section>
+
+<!-- 2. The real thing: 11:40. The product on a paper sheet; the world touches only the garden wall under it. -->
+<section class="s2" id="real-thing" aria-labelledby="s2-title">
+  <div class="inner">
+    <h2 id="s2-title"><span>Not a picture.</span> <span>The real window.</span></h2>
+    <p class="invite mono" id="invite"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Click anything. Accept a suggestion, or come back after 23 days.</p>
+    <div class="win">
+      <figure class="sheet">
+        <svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.3" stroke-linecap="round" opacity=".75"/></g></svg>
+        <iframe id="real" title="The Dunton browser, showing the House Project" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe>
+      </figure>
+      <svg id="s2fore" aria-hidden="true"></svg>
+    </div>
+    <p class="fig mono">Fig. 2 — 11:40, late morning. The real Dunton window, on the garden wall of House.</p>
+  </div>
+</section>
+
+<!-- 3. Four feature rows: noon to late afternoon. Text and crop on plain ground; two rows carry a spot drawing. -->
+<section id="features" aria-label="What Dunton does">
+  <article class="row" id="f1">
+    <div class="wrap">
+      <div class="text">
+        <svg class="spot lead" id="spot1" aria-hidden="true"></svg>
+        <p class="kicker mono">No. 01 · 12:10</p>
+        <h3>Projects, not tabs.</h3>
+        <p class="body">Tabs come and go. A Project keeps its pages, notes and open questions for weeks.</p>
+      </div>
+      <figure>
+        <div class="scene" style="--sw:50%;--swm:76%">
+          <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g></svg>
+            <div class="crop" data-r="17,138,248,454"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Projects and Kept" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+        </div>
+        <figcaption class="fig mono">Fig. 3 — 12:10, noon. The Projects list and what is Kept, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="row flip" id="f2">
+    <div class="wrap">
+      <div class="text">
+        <p class="kicker mono">No. 02 · 13:30</p>
+        <h3>Come back to it.</h3>
+        <p class="body">Away three weeks? Dunton shows what changed and what is next.</p>
+      </div>
+      <figure>
+        <div class="scene" style="--sw:84%;--swm:100%">
+          <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g></svg>
+            <div class="crop" data-r="803,84,350,206"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: the return summary" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+        </div>
+        <figcaption class="fig mono">Fig. 4 — 13:30, early afternoon. The return summary, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="row" id="f3">
+    <div class="wrap">
+      <div class="text">
+        <p class="kicker mono">No. 03 · 15:00</p>
+        <h3>Steward suggests. You decide.</h3>
+        <p class="body">Steward tidies and proposes. Nothing is written until you accept.</p>
+      </div>
+      <figure>
+        <div class="scene" style="--sw:84%;--swm:100%">
+          <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g></svg>
+            <div class="crop" data-r="803,288,350,222"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Steward's suggestions" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+        </div>
+        <figcaption class="fig mono">Fig. 5 — 15:00, afternoon. Suggestions waiting for a yes, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="row flip even" id="f4">
+    <div class="wrap">
+      <div class="text side">
+        <p class="kicker mono">No. 04 · 17:30</p>
+        <h3>Receipts. Your files.</h3>
+        <p class="body">Every save leaves a receipt. A Project is a folder of plain files on your disk.</p>
+        <svg class="spot" id="spot4" aria-hidden="true"></svg>
+      </div>
+      <figure>
+        <div class="scene" style="--sw:84%;--swm:100%">
+          <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g></svg>
+            <div class="crop" data-r="803,612,350,108"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: a receipt" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+        </div>
+        <figcaption class="fig mono">Fig. 6 — 17:30, late afternoon at the post box. A receipt, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+</section>
+
+<!-- 4. The delight: 17:50, golden hour. A full-bleed art band: the signpost at the crossroads, large; the title on the open sky. -->
+<section class="band cove paused" id="cove" aria-labelledby="cove-title">
+  <div class="art" aria-hidden="true">
+    <svg class="layer bgart" id="coveSky" viewBox="0 0 1600 1000"></svg>
+    <svg class="layer bgart" id="coveDrift" viewBox="0 0 1600 1000"></svg>
+    <svg class="layer bgart" id="coveArt" viewBox="0 0 1600 1000"></svg>
+    <svg class="layer" id="coveLit" viewBox="0 0 1600 1000" style="z-index:2"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="village-delight" alt="">
+  </div>
+  <div class="find">
+    <h2 class="find-title" id="cove-title">Every lane leads to a Project.</h2>
+    <p class="say">Turn the signpost. Its arms swing round, and the lane to House lights up.</p>
+    <button type="button" id="delight" aria-pressed="false" aria-describedby="cove-cap">Turn the signpost</button>
+    <p class="fig mono band-cap" id="cove-cap" aria-live="polite">Fig. 7 — 17:50, golden hour at the crossroads. The signpost points three ways.</p>
+  </div>
+</section>
+
+<!-- 5. Questions: 19:30, the green is cleared. One deep solid plane, cream text. -->
+<section class="faqb" id="faq" aria-labelledby="faq-title">
+  <div class="plane" aria-hidden="true"></div>
+  <div class="faq">
+    <div class="stick">
+      <h2 id="faq-title">Questions.</h2>
+      <p class="fig mono">Fig. 8 — 19:30, the green is cleared. The lanes go quiet.</p>
+    </div>
+    <div class="answers">
+      <div class="qa"><h3>Chrome or Mac?</h3><p>Dunton for Chrome comes first, as an extension. Dunton Browser for Mac comes later, on the same Projects.</p></div>
+      <div class="qa"><h3>Where do my Projects live?</h3><p>A Project is a folder of plain files you own. It works offline. The cloud is optional, and Dunton asks each time.</p></div>
+      <div class="qa"><h3>What does Dunton read?</h3><p>Only what you capture, when you capture it. Dunton never reads your history, cookies, passwords or form values.</p></div>
+      <div class="qa"><h3>Will Steward change things on its own?</h3><p>No. Steward never writes without your yes, and every write gets a receipt.</p></div>
+      <div class="qa"><h3>Do I give up tabs?</h3><p>No. Tabs still work as tabs. A Project just keeps what matters.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Closing: 21:00, night. A full-bleed art band: the end state, the stalls gone, the cottage windows lit. -->
+<section class="band close-s paused" id="add" aria-labelledby="close-title">
+  <div class="art" aria-hidden="true">
+    <svg class="layer bgart" id="closeSky" viewBox="0 0 1600 1000"></svg>
+    <svg class="layer bgart" id="closeStars" viewBox="0 0 1600 1000"></svg>
+    <svg class="layer bgart" id="closeArt" viewBox="0 0 1600 1000"></svg>
+    <svg class="layer bgart" id="closeLit" viewBox="0 0 1600 1000"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="village-close" alt="">
+  </div>
+  <div class="find">
+    <p class="close" id="close-title"><span>Let the tabs go.</span> <span>Keep the work.</span></p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+    <p class="fig mono band-cap">Fig. 9 — 21:00, night. The stalls are packed away. The cottages stay, and their windows are lit.</p>
+  </div>
+</section>
+</main>
+
+<!-- 7. Footer: small and quiet -->
+<footer class="foot">
+  <div class="card">
+    <div class="brand"><a class="mark" href="#" aria-label="dunton, home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><g stroke-width="2.4" stroke-linecap="round"><path d="M22 12.5A7.5 7.5 0 0 0 14.15 11.79" stroke="#3ECFB2"/><path d="M14.15 11.79A7.5 7.5 0 0 0 10 18.5" stroke="#FFC945"/><path d="M10 18.5A7.5 7.5 0 0 0 14.15 25.21" stroke="#FF6B4A"/><path d="M14.15 25.21A7.5 7.5 0 0 0 22 24.5" stroke="#8B5CF6"/><path d="M22 4v23" stroke="#33291F"/></g></svg><span>dunton</span></a><p class="mono" style="margin:10px 0 0;color:#6b5d4d">A browser for projects that last weeks.</p></div>
+    <div><h4>Product</h4><ul><li><a href="#add">Add to Chrome</a></li><li><a href="#add">Mac waitlist</a></li><li><a href="#real-thing">The real window</a></li></ul></div>
+    <div><h4>Projects</h4><ul><li><a href="#f1">How Projects work</a></li><li><a href="#f4">Receipts and files</a></li><li><a href="#faq">Questions</a></li></ul></div>
+    <div><h4>Dunton</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Contact</a></li></ul></div>
+    <p class="legal">© 2026 Dunton. Chrome is a trademark of Google LLC. Illustrations: multi-colour linocut.</p>
+  </div>
+</footer>
+<script>
+(function(){
+'use strict';
+/* ================= toolkit: multi-colour linocut ================= */
+var NS = 'http://www.w3.org/2000/svg';
+var C = {magenta:'#E4599B', teal:'#3ECFB2', sun:'#FFC945', coral:'#FF6B4A', violet:'#8B5CF6', cream:'#FFF7EC', ink:'#33291F',
+  paper:'#FBEFD9', brick:'#B84A32', ochre:'#D99A3A', viridian:'#1F8A7A', green:'#3E9E5A', grass:'#8CC85A', leaf:'#226A48',
+  ultra:'#3B4BB5', lilac:'#A98BF5', night:'#2A2C6E', pane:'#2D3570', lamp:'#FFD45E', wood:'#8A5A36', stone:'#E8D3AE', olive:'#9DBB4E', wheat:'#F5B83D'};
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(tag, attrs, parent){
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function fx(v){ return (Math.round(v * 10) / 10).toString(); }
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function smooth(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+function hex(c){ return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function mix(a, b, t){ var x = hex(a), y = hex(b); return '#' + x.map(function(v, i){ var m = Math.round(v + (y[i] - v) * t); return (m < 16 ? '0' : '') + m.toString(16); }).join(''); }
+function ident(c){ return c; }
+function toneT(to, t){ return function(c){ return mix(c, to, t); }; }
+function R(x, y, w, h){ return 'M' + fx(x) + ' ' + fx(y) + 'h' + fx(w) + 'v' + fx(h) + 'h' + fx(-w) + 'Z'; }
+function tr(x, y, s){ return 'translate(' + fx(x) + ' ' + fx(y) + ') scale(' + (+s).toFixed(4) + ')'; }
+function circ(x, y, r){ return 'M' + fx(x - r) + ' ' + fx(y) + 'a' + fx(r) + ' ' + fx(r) + ' 0 1 0 ' + fx(2 * r) + ' 0a' + fx(r) + ' ' + fx(r) + ' 0 1 0 ' + fx(-2 * r) + ' 0Z'; }
+function polyD(P){ return 'M' + P.map(function(p){ return fx(p[0]) + ' ' + fx(p[1]); }).join('L'); }
+function blob(r, cx, cy, rx, ry, n){
+  var pts = [], ph = r() * 6.28, i;
+  for (i = 0; i < n; i++){ var a = ph + i / n * 6.283, k = .84 + r() * .3; pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
+  var d = 'M' + fx(pts[0][0]) + ' ' + fx(pts[0][1]);
+  for (i = 0; i < n; i++){
+    var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    d += 'C' + fx(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + fx(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + fx(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + fx(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + fx(p2[0]) + ' ' + fx(p2[1]);
+  }
+  return d + 'Z';
+}
+/* a dense open Catmull-Rom through the points, as a polyline */
+function catmull(pts, n){
+  var out = [pts[0]];
+  for (var i = 0; i < pts.length - 1; i++){
+    var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    for (var j = 1; j <= n; j++){
+      var t = j / n, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map(function(k){ return .5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3); }));
+    }
+  }
+  return out;
+}
+
+/* The V-tool cut: a lens, fat in the middle, pointed at both ends, bowed by b. */
+function gouge(x, y, len, ang, w, b){
+  var c = Math.cos(ang), s = Math.sin(ang), h = len / 2, nx = -s, ny = c, bb = b || 0;
+  var ax = x - c * h, ay = y - s * h, ex = x + c * h, ey = y + s * h, mx = x + nx * bb, my = y + ny * bb;
+  return 'M' + fx(ax) + ' ' + fx(ay) + 'Q' + fx(mx + nx * w) + ' ' + fx(my + ny * w) + ' ' + fx(ex) + ' ' + fx(ey) +
+    'Q' + fx(mx - nx * w) + ' ' + fx(my - ny * w) + ' ' + fx(ax) + ' ' + fx(ay) + 'Z';
+}
+/* Each colour is its own block, so each one lands a little off its outline: the misregistration of a hand-pulled print. */
+var REG = {};
+function reg(col){
+  if (!REG[col]) { var h = 0; for (var i = 0; i < col.length; i++) h = (h * 31 + col.charCodeAt(i)) | 0; var r = rng(h); REG[col] = [(r() - .5) * 3.4, (r() - .5) * 2.6]; }
+  return REG[col];
+}
+function fill(g, d, col, op){
+  var o = reg(col), a = {d:d, fill:col, transform:'translate(' + o[0].toFixed(1) + ' ' + o[1].toFixed(1) + ')'};
+  if (op != null) a['fill-opacity'] = op;
+  return el('path', a, g);
+}
+/* the key block: one dominant line colour, cut bold */
+function key(g, d, w, col){ return el('path', {d:d, fill:'none', stroke:col || C.ink, 'stroke-width':w || 3, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, g); }
+function inked(parent, small){ return el('g', {filter:'url(#' + (small ? 'inkS' : 'inkF') + ')'}, parent); }
+
+/* ================= the village: hills, lanes, cottages, the green ================= */
+function hill(pts){
+  var P = catmull(pts, 12);
+  function at(x){
+    if (x <= P[0][0]) return P[0][1];
+    for (var i = 1; i < P.length; i++) if (P[i][0] >= x){ var a = P[i - 1], b = P[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / Math.max(.01, b[0] - a[0]); }
+    return P[P.length - 1][1];
+  }
+  return {P:P, at:at, top:polyD(P), area:function(bot){ return polyD(P) + 'L' + fx(P[P.length - 1][0]) + ' ' + bot + 'L' + fx(P[0][0]) + ' ' + bot + 'Z'; }};
+}
+/* contour cuts: rows of gouges that follow the hill's own slope, under its crest */
+function contours(r, H, x0, x1, rows, gap, len, w, dens, skip){
+  var d = '';
+  for (var k = 1; k <= rows; k++){
+    var x = x0 + r() * 60;
+    while (x < x1){
+      var l = len * (.6 + r() * .8), xm = x + l / 2, y = H.at(xm) + k * gap + (r() - .5) * gap * .3, sl = Math.atan2(H.at(xm + 6) - H.at(xm - 6), 12);
+      if (r() < dens && !(skip && skip(xm, y))) d += gouge(xm, y, l, sl, w * (.6 + r() * .7), (r() - .5) * 3);
+      x += l + 14 + r() * len * .7;
+    }
+  }
+  return d;
+}
+/* a lane: a ribbon of bare paper, narrow in the distance, wide up close */
+function ribbon(pts, w0, w1){
+  var P = catmull(pts, 10), A = [], B = [];
+  P.forEach(function(p, i){
+    var q = P[Math.min(i + 1, P.length - 1)], o = P[Math.max(i - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * i / (P.length - 1)) / 2;
+    A.push([p[0] - dy / l * w, p[1] + dx / l * w]); B.push([p[0] + dy / l * w, p[1] - dx / l * w]);
+  });
+  return {d:polyD(A) + 'L' + polyD(B.reverse()).slice(1) + 'Z', A:A, B:B, P:P};
+}
+
+/* A cottage is a Project: paper walls, a carved tile roof, a chimney, a door, windows, and a board by the gate with its name.
+   x = centre, b = ground line, s = scale (1 = the House in the hero). Returns its windows (for the lights) and its outline. */
+function cottage(g, x, b, s, o, T){
+  T = T || ident;
+  var w = 200 * s, h = 100 * s, rh = 88 * s, ov = 16 * s, x0 = x - w / 2, x1 = x + w / 2, top = b - h, rt = top - rh, lw = Math.max(1.8, 3 * s);
+  var chx = x0 + w * .68, chW = 24 * s, chTop = rt - 6 * s;
+  fill(g, R(chx, chTop, chW, rh * .6), T(C.brick));
+  fill(g, R(x0, top, w, h + 2), T(o.wall || C.paper));
+  var ra = x0 + w * .15, rb = x1 - w * .15;
+  var roof = 'M' + fx(x0 - ov) + ' ' + fx(top + 5 * s) + 'L' + fx(ra) + ' ' + fx(rt) + 'L' + fx(rb) + ' ' + fx(rt) + 'L' + fx(x1 + ov) + ' ' + fx(top + 5 * s) + 'Z';
+  fill(g, roof, T(o.roof));
+  var cuts = '', rows = 4, i;
+  for (i = 0; i < rows; i++){
+    var f = (i + .62) / (rows + .2), yy = rt + rh * f, xa = ra + (x0 - ov - ra) * f + 12 * s, xb = rb + (x1 + ov - rb) * f - 12 * s, st = 25 * s;
+    for (var xx = xa + (i % 2) * st / 2; xx < xb - st * .4; xx += st) cuts += gouge(xx + st * .42, yy, st * .72, 0, 4.6 * s, 1.6 * s);
+  }
+  fill(g, cuts, T(mix(o.roof, C.cream, .5)));
+  /* wall cuts: a few short strokes of plaster texture, low on the wall */
+  var wc = '', wr = rng(Math.round(x * 7 + b));
+  for (i = 0; i < 7; i++) wc += gouge(x0 + 14 * s + wr() * (w - 28 * s), top + h * (.72 + wr() * .2), 16 * s, 0, 2.2 * s, 0);
+  fill(g, wc, T(mix(o.wall || C.paper, C.ochre, .28)));
+  var door = 'M' + fx(x - 17 * s) + ' ' + fx(b) + 'V' + fx(b - 48 * s) + 'A' + fx(17 * s) + ' ' + fx(17 * s) + ' 0 0 1 ' + fx(x + 17 * s) + ' ' + fx(b - 48 * s) + 'V' + fx(b) + 'Z';
+  fill(g, door, T(o.door));
+  var win = [[x0 + w * .1, top + 24 * s, 38 * s, 32 * s], [x1 - w * .1 - 38 * s, top + 24 * s, 38 * s, 32 * s]], wd = '', bars = '';
+  win.forEach(function(q){ wd += R(q[0], q[1], q[2], q[3]); bars += 'M' + fx(q[0] + q[2] / 2) + ' ' + fx(q[1]) + 'v' + fx(q[3]) + 'M' + fx(q[0]) + ' ' + fx(q[1] + q[3] / 2) + 'h' + fx(q[2]); });
+  fill(g, wd, T(C.pane));
+  var sill = ''; win.forEach(function(q){ sill += R(q[0] - 4 * s, q[1] + q[3], q[2] + 8 * s, 6 * s); });
+  fill(g, sill, T(o.roof));
+  key(g, R(chx, chTop, chW, rt + 4 * s - chTop) + R(x0, top + 4 * s, w, h - 4 * s) + roof + door + wd + sill, lw);
+  key(g, bars + 'M' + fx(ra) + ' ' + fx(rt) + 'H' + fx(rb), lw * .7);
+  /* the gate: a short picket fence in front, and the name board on its own post */
+  var fy = b + 16 * s, pk = '', fd = '';
+  for (var px = x0 - 26 * s; px < x1 + 26 * s; px += 15 * s){ if (Math.abs(px - x) < 26 * s) continue; pk += 'M' + fx(px) + ' ' + fx(fy) + 'v' + fx(-24 * s) + 'l' + fx(4 * s) + ' ' + fx(-6 * s) + 'l' + fx(4 * s) + ' ' + fx(6 * s) + 'v' + fx(24 * s) + 'Z'; }
+  fill(g, pk, T(C.cream));
+  fd = 'M' + fx(x0 - 30 * s) + ' ' + fx(fy - 15 * s) + 'H' + fx(x - 26 * s) + 'M' + fx(x + 26 * s) + ' ' + fx(fy - 15 * s) + 'H' + fx(x1 + 30 * s);
+  key(g, pk + fd, lw * .66);
+  var fs = Math.round(21 * Math.max(s, .62)), bw = o.name.length * fs * .6 + 18, bx = x0 - 26 * s + (o.signR ? w + 52 * s - bw : 0), by = fy - 52 * s - fs * .6;
+  fill(g, R(bx + bw / 2 - 2.5, by, 5, fy - by + 4), T(C.wood));
+  var board = R(bx, by, bw, fs + 12);
+  fill(g, board, T(o.board || C.sun));
+  key(g, board + R(bx + bw / 2 - 2.5, by + fs + 12, 5, fy - by - fs - 8), lw * .7);
+  var t = el('text', {x:fx(bx + bw / 2), y:fx(by + fs + 3), 'text-anchor':'middle', 'font-family':"'Bricolage Grotesque', sans-serif", 'font-weight':700, 'font-size':fs, fill:C.ink, 'letter-spacing':'.01em'}, g);
+  t.textContent = o.name;
+  return {win:win, door:[x, b, s], chim:[chx + chW / 2, chTop], top:rt, sil:roof + R(chx - 3, chTop - 3, chW + 6, rh) + R(x0 - 30 * s, top, w + 60 * s, fy - top + 4) + R(bx - 4, by - 4, bw + 8, fy - by + 8)};
+}
+
+/* a tree: a round crown on a short trunk, cut with leaf gouges fanning out from its heart */
+function tree(g, x, b, h, seed, T){
+  T = T || ident;
+  var r = rng(seed), cy = b - h * .64, rx = h * .33, ry = h * .36, crown = blob(r, x, cy, rx, ry, 9), cuts = '', i;
+  fill(g, R(x - h * .035, b - h * .42, h * .07, h * .42), T(C.wood));
+  fill(g, crown, T(C.leaf));
+  for (i = 0; i < 16; i++){
+    var a = -2.6 + r() * 5.2, k = .25 + r() * .55, gx = x + Math.cos(a - 1.57) * rx * k * 1.05, gy = cy + Math.sin(a - 1.57) * ry * k;
+    cuts += gouge(gx, gy, h * (.09 + r() * .05), a - 1.57 + (r() - .5) * .3, h * .026, 0);
+  }
+  fill(g, cuts, T(mix(C.leaf, C.grass, .72)));
+  key(g, crown + 'M' + fx(x) + ' ' + fx(b) + 'V' + fx(cy + ry * .5) + 'M' + fx(x) + ' ' + fx(cy + ry * .9) + 'l' + fx(-h * .07) + ' ' + fx(-h * .08) + 'M' + fx(x) + ' ' + fx(cy + ry * .75) + 'l' + fx(h * .06) + ' ' + fx(-h * .07), Math.max(2, h * .018));
+  return {sil:crown};
+}
+
+/* the whole village for one picture. S = the layout: hills, fields, lanes, cottages, trees; T = the hour's tone */
+function village(g, S, T){
+  T = T || ident;
+  var r = rng(S.seed || 5), H = {}, out = {cottages:[], sil:[]}, bot = S.bottom || 1700;
+  var x0 = S.x0, x1 = S.x1;
+  [['far', C.lilac], ['mid', C.wheat], ['near', C.green], ['green', C.grass]].forEach(function(L){
+    var name = L[0], pts = S[name]; if (!pts) return;
+    var Hh = H[name] = hill(pts), col = S.col && S.col[name] || L[1];
+    fill(g, Hh.area(bot), T(col));
+    if (name === 'far') out.sil.push(Hh.area(bot));
+    if (name === 'mid' && S.fields) S.fields.forEach(function(f){ /* patchwork fields with furrows following the slope */
+      var top = function(x){ return Hh.at(x) + f[2]; }, P = [], xx;
+      for (xx = f[0]; xx <= f[1]; xx += 12) P.push([xx, top(xx)]);
+      var lower = []; for (xx = f[1]; xx >= f[0]; xx -= 12) lower.push([xx, top(xx) + f[3]]);
+      var d = polyD(P) + 'L' + polyD(lower).slice(1) + 'Z';
+      fill(g, d, T(f[4])); var fu = '';
+      for (var k = 1; k < 5; k++){ var yy = f[3] * k / 5; fu += 'M' + fx(f[0] + 10) + ' ' + fx(top(f[0] + 10) + yy); for (xx = f[0] + 22; xx <= f[1] - 10; xx += 12) fu += 'L' + fx(xx) + ' ' + fx(top(xx) + yy); }
+      key(g, fu, 1.6, T(mix(f[4], C.ink, .45)));
+      key(g, d, 2.2);
+    });
+    var cutCol = T(mix(col, C.cream, name === 'far' ? .42 : .5));
+    fill(g, contours(r, Hh, x0, x1, S.rows && S.rows[name] || 3, S.gap && S.gap[name] || 18, 46, 4.6, .7, S.skip), cutCol);
+    key(g, Hh.top, name === 'far' ? 2.6 : 3.2);
+  });
+  (S.lanes || []).forEach(function(l){
+    var rb = ribbon(l[0], l[1], l[2]);
+    fill(g, rb.d, T(S.laneCol || C.cream));
+    key(g, polyD(rb.A) + polyD(rb.B), 2.2);
+    var dots = ''; for (var i = 4; i < rb.P.length - 2; i += 3){ var p = rb.P[i], wv = l[1] + (l[2] - l[1]) * i / rb.P.length; dots += gouge(p[0] + (r() - .5) * wv * .4, p[1], wv * .22, 0, wv * .05, 0); }
+    fill(g, dots, T(mix(C.stone, C.ochre, .3)));
+  });
+  (S.trees || []).forEach(function(t){ if (t[3]) return; out.sil.push(tree(g, t[0], H[t[4] || 'near'].at(t[0]) + (t[2] || 0), t[1], 70 + t[0], T).sil); });
+  (S.cottages || []).forEach(function(c){
+    var b = H[c.on].at(c.x) + (c.dy || 0), k = cottage(g, c.x, b, c.s, c, T);
+    k.name = c.name; out.cottages.push(k); out.sil.push(k.sil);
+  });
+  (S.trees || []).forEach(function(t){ if (!t[3]) return; out.sil.push(tree(g, t[0], H[t[4] || 'near'].at(t[0]) + (t[2] || 0), t[1], 70 + t[0], T).sil); });
+  out.H = H;
+  return out;
+}
+
+/* ================= the market: stalls, bunting, washing — the tabs ================= */
+/* a stall, drawn round its foot so it can rise out of the ground and fold back into it */
+function stall(parent, x, b, w, col, seed, T){
+  T = T || ident;
+  var r = rng(seed), outer = el('g', {}, parent), g = inked(outer, true), h = w * .86, ah = w * .24, st = w / 6, i;
+  var poles = R(-w / 2 + 4, -h, 7, h) + R(w / 2 - 11, -h, 7, h);
+  fill(g, poles, T(C.wood));
+  var cloth = R(-w / 2 - 4, -w * .34, w + 8, w * .34);
+  fill(g, cloth, T(C.cream));
+  var stripes = ''; for (i = 0; i < 6; i += 2) stripes += R(-w / 2 - 4 + i * (w + 8) / 6, -w * .34, (w + 8) / 6, w * .34);
+  fill(g, stripes, T(mix(col, C.cream, .45)));
+  var fruit = '', fruit2 = '', box = R(-w * .4, -w * .48, w * .8, w * .14);
+  fill(g, box, T(C.ochre));
+  for (i = 0; i < 6; i++){ var fxp = -w * .34 + i * w * .136, d = blob(r, fxp, -w * .5, w * .07, w * .06, 6); if (i % 2) fruit += d; else fruit2 += d; }
+  fill(g, fruit, T(C.coral)); fill(g, fruit2, T(C.sun));
+  var aw = 'M' + fx(-w / 2 - 10) + ' ' + fx(-h + ah) + 'L' + fx(-w / 2 + 6) + ' ' + fx(-h - 8) + 'H' + fx(w / 2 - 6) + 'L' + fx(w / 2 + 10) + ' ' + fx(-h + ah) + 'Z';
+  fill(g, aw, T(C.cream));
+  var s1 = '', val = '', val2 = '';
+  for (i = 0; i < 6; i++){
+    var a0 = -w / 2 - 10 + i * (w + 20) / 6, a1 = a0 + (w + 20) / 6, t0 = -w / 2 + 6 + i * (w - 12) / 6, t1 = t0 + (w - 12) / 6;
+    var sd = 'M' + fx(t0) + ' ' + fx(-h - 8) + 'H' + fx(t1) + 'L' + fx(a1) + ' ' + fx(-h + ah) + 'H' + fx(a0) + 'Z';
+    var vd = 'M' + fx(a0) + ' ' + fx(-h + ah) + 'A' + fx((a1 - a0) / 2) + ' ' + fx((a1 - a0) / 2 * .8) + ' 0 0 0 ' + fx(a1) + ' ' + fx(-h + ah) + 'Z';
+    if (i % 2 === 0) { s1 += sd; val += vd; } else val2 += vd;
+  }
+  fill(g, s1 + val, T(col)); fill(g, val2, T(C.cream));
+  key(g, poles + cloth + aw + val + val2 + box + fruit + fruit2, 2.4);
+  key(g, s1, 1.6);
+  return outer;
+}
+function swag(A, B, dip, t){ var x = A[0] + (B[0] - A[0]) * t, y = A[1] + (B[1] - A[1]) * t + dip * 4 * t * (1 - t); return [x, y]; }
+/* bunting on a string between two points: the flags are tabs, put up in the morning and taken down at dusk */
+function bunting(parent, A, B, dip, n, T){
+  T = T || ident;
+  var g = inked(parent, true), cols = [C.magenta, C.sun, C.teal, C.coral, C.violet], flags = [], i;
+  var str = el('path', {d:'M' + fx(A[0]) + ' ' + fx(A[1]) + 'Q' + fx((A[0] + B[0]) / 2) + ' ' + fx((A[1] + B[1]) / 2 + dip * 2) + ' ' + fx(B[0]) + ' ' + fx(B[1]), fill:'none', stroke:C.ink, 'stroke-width':2}, g);
+  for (i = 0; i < n; i++){
+    var t = (i + .5) / n, p = swag(A, B, dip, t), q = swag(A, B, dip, t + .5 / n * .9), o = swag(A, B, dip, t - .5 / n * .9);
+    var fg = el('g', {class:'flag', style:'animation-delay:' + (-i * .37).toFixed(2) + 's'}, g);
+    var d = 'M' + fx(o[0]) + ' ' + fx(o[1]) + 'L' + fx(q[0]) + ' ' + fx(q[1]) + 'L' + fx(p[0]) + ' ' + fx(p[1] + 30) + 'Z';
+    fill(fg, d, T(cols[i % 5])); key(fg, d, 1.8);
+    flags.push(fg);
+  }
+  return {g:g, str:str, flags:flags};
+}
+/* a washing line: shirts and sheets pegged out in the morning, taken in by tea time */
+function washing(parent, A, B, T){
+  T = T || ident;
+  var g = inked(parent, true), items = [], dip = 10, i;
+  el('path', {d:'M' + fx(A[0]) + ' ' + fx(A[1]) + 'Q' + fx((A[0] + B[0]) / 2) + ' ' + fx((A[1] + B[1]) / 2 + dip * 2) + ' ' + fx(B[0]) + ' ' + fx(B[1]), fill:'none', stroke:C.ink, 'stroke-width':1.8}, g);
+  [[.22, 'shirt', C.teal], [.5, 'sheet', C.cream], [.78, 'sock', C.magenta]].forEach(function(it){
+    var p = swag(A, B, dip, it[0]), ig = el('g', {}, g), d;
+    if (it[1] === 'shirt') d = 'M' + fx(p[0] - 14) + ' ' + fx(p[1]) + 'h28l9 9-6 6-4-3v26h-26v-26l-4 3-6-6Z';
+    else if (it[1] === 'sheet') d = R(p[0] - 17, p[1], 34, 40);
+    else d = 'M' + fx(p[0] - 5) + ' ' + fx(p[1]) + 'h11v22l7 6-4 5-14-9Z';
+    fill(ig, d, T(it[2])); key(ig, d, 1.6);
+    items.push(ig);
+  });
+  return items;
+}
+/* chimney smoke: three carved curls, rising */
+function smoke(parent, x, y, s){
+  var g = el('g', {class:'smoke'}, parent);
+  var rb = ribbon([[x, y], [x + 7 * s, y - 26 * s], [x - 5 * s, y - 54 * s], [x + 9 * s, y - 84 * s], [x + 30 * s, y - 108 * s], [x + 58 * s, y - 118 * s]], 9 * s, 26 * s);
+  el('path', {d:rb.d, fill:'#EFE6F4', stroke:C.ink, 'stroke-width':2, 'stroke-linejoin':'round'}, g);
+  el('path', {d:gouge(x + 2 * s, y - 54 * s, 30 * s, -1.4, 2.4 * s, 3 * s) + gouge(x + 30 * s, y - 104 * s, 30 * s, -.4, 2.6 * s, -2 * s), fill:'#BFB3D6'}, g);
+  return g;
+}
+
+/* ================= sky pieces: a carved sun, linocut clouds, the moon and stars ================= */
+function sunDisc(parent, rad){
+  var g = el('g', {}, parent), rays = '', i;
+  for (i = 0; i < 16; i++){ var a = i / 16 * 6.283, l = rad * (i % 2 ? .42 : .7), rr = rad * 1.22 + l / 2; rays += gouge(Math.cos(a) * rr, Math.sin(a) * rr, l, a, rad * .17, 0); }
+  var rp = el('path', {d:rays, fill:C.sun}, g);
+  var disc = el('path', {d:circ(0, 0, rad), fill:C.sun, stroke:C.ink, 'stroke-width':2.6}, g);
+  el('path', {d:gouge(-rad * .3, -rad * .42, rad * .7, -.5, rad * .09, 2) + gouge(rad * .18, -rad * .58, rad * .38, -.3, rad * .07, 1) + gouge(-rad * .5, rad * .02, rad * .42, -1.1, rad * .07, 2), fill:'#FFE7A0'}, g);
+  return {g:g, rays:rp, disc:disc};
+}
+function cloud(parent, r, cx, cy, rx, col){
+  var d = blob(r, cx, cy, rx * .5, rx * .24, 9) + blob(r, cx - rx * .42, cy + rx * .07, rx * .36, rx * .17, 8) + blob(r, cx + rx * .45, cy + rx * .06, rx * .38, rx * .16, 8);
+  var g = el('g', {}, parent);
+  el('path', {d:d, fill:col || C.cream}, g);
+  el('path', {d:gouge(cx - rx * .1, cy + rx * .05, rx * .8, 0, rx * .03, -4) + gouge(cx + rx * .25, cy + rx * .14, rx * .5, 0, rx * .025, -3), fill:'#C8D8E8', 'fill-opacity':.7}, g);
+  return g;
+}
+function star(x, y, s){ return 'M' + fx(x) + ' ' + fx(y - s) + 'Q' + fx(x + s * .16) + ' ' + fx(y - s * .16) + ' ' + fx(x + s) + ' ' + fx(y) + 'Q' + fx(x + s * .16) + ' ' + fx(y + s * .16) + ' ' + fx(x) + ' ' + fx(y + s) + 'Q' + fx(x - s * .16) + ' ' + fx(y + s * .16) + ' ' + fx(x - s) + ' ' + fx(y) + 'Q' + fx(x - s * .16) + ' ' + fx(y - s * .16) + ' ' + fx(x) + ' ' + fx(y - s) + 'Z'; }
+function moon(parent, x, y, rad){
+  var g = el('g', {}, parent);
+  el('path', {d:circ(x, y, rad), fill:'#FFF3D6', stroke:C.ink, 'stroke-width':2.4}, g);
+  el('path', {d:gouge(x - rad * .2, y - rad * .3, rad * .6, -.4, rad * .14, 3) + gouge(x + rad * .3, y + rad * .2, rad * .4, .6, rad * .1, 2) + gouge(x - rad * .35, y + rad * .38, rad * .3, 0, rad * .08, 1), fill:'#E9D7AE'}, g);
+  return g;
+}
+function lit(parent, cs, col){ /* the lit windows and fanlights of every cottage, opaque, over any dark glaze */
+  var d = '', bars = '';
+  cs.forEach(function(c){
+    c.win.forEach(function(q){ d += R(q[0], q[1], q[2], q[3]); bars += 'M' + fx(q[0] + q[2] / 2) + ' ' + fx(q[1]) + 'v' + fx(q[3]) + 'M' + fx(q[0]) + ' ' + fx(q[1] + q[3] / 2) + 'h' + fx(q[2]); });
+    var x = c.door[0], b = c.door[1], s = c.door[2];
+    d += 'M' + fx(x - 13 * s) + ' ' + fx(b - 48 * s) + 'A' + fx(13 * s) + ' ' + fx(13 * s) + ' 0 0 1 ' + fx(x + 13 * s) + ' ' + fx(b - 48 * s) + 'Z';
+  });
+  el('path', {d:d, fill:col || C.lamp}, parent);
+  key(parent, bars, 2, '#3A2A1C');
+}
+
+/* ---------- the carved edge of the block: straight runs, small facets, the odd chip ---------- */
+function carve(r, x0, x1, y, amp){
+  var pts = [[x0, y]], x = x0;
+  while (x < x1){
+    x += 22 + r() * 54; var yy = y + (r() - .5) * amp; pts.push([x, yy]);
+    if (r() < .18){ var cw = 7 + r() * 12; pts.push([x + cw * .45, yy + 3 + r() * 5]); pts.push([x + cw, yy + (r() - .5) * 2]); x += cw; }
+  }
+  return pts;
+}
+function dashes(r, n){ var a = []; for (var i = 0; i < n; i++) a.push(Math.round(40 + r() * 220), Math.round(3 + r() * 9)); return a.join(' '); }
+
+/* ================= the page ================= */
+function $(id){ return document.getElementById(id); }
+var EDGE = 56;
+function clear(s){ while (s.firstChild) s.removeChild(s.firstChild); }
+
+/* ---------- paper: a smooth laid printing paper, made once ---------- */
+var tile = "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><filter id='p' x='0' y='0' width='100%' height='100%'>" +
+  "<feTurbulence type='fractalNoise' baseFrequency='.06 .012' numOctaves='4' seed='4' stitchTiles='stitch' result='n'/>" +
+  "<feDiffuseLighting in='n' lighting-color='#fff' surfaceScale='1.6' result='l'><feDistantLight azimuth='225' elevation='64'/></feDiffuseLighting>" +
+  "<feComponentTransfer><feFuncR type='linear' slope='.34' intercept='.68'/><feFuncG type='linear' slope='.34' intercept='.67'/><feFuncB type='linear' slope='.34' intercept='.65'/></feComponentTransfer>" +
+  "</filter><rect width='100%' height='100%' filter='url(#p)'/></svg>";
+document.documentElement.style.setProperty('--paper', 'url("data:image/svg+xml,' + encodeURIComponent(tile) + '")');
+
+/* Fit a picture to its box. R = [x, y, w, h] is the part of the drawing that must show; the box's extra width or
+   height is added on the side ax / ay names (0 = right or below, 1 = left or above). Every layer shares the viewBox. */
+function fitVB(box, R, ax, ay){
+  var W = Math.max(1, box.clientWidth), H = Math.max(1, box.clientHeight), a = W / H, x = R[0], y = R[1], w = R[2], h = R[3];
+  if (a > w / h){ var w2 = h * a; x -= (w2 - w) * ax; w = w2; } else { var h2 = w / a; y -= (h2 - h) * ay; h = h2; }
+  var vb = [x, y, w, h].map(fx).join(' ');
+  box.querySelectorAll('svg.layer').forEach(function(s){ s.setAttribute('viewBox', vb); });
+  return [x, y, w, h];
+}
+
+/* ================= the layouts: one for wide screens (1600 x 1000), one re-composed for phones (800 x 1600) ================= */
+var NAMES = {house:{name:'House', roof:C.coral, door:C.teal}, interviews:{name:'Interviews', roof:C.magenta, door:C.sun}, product:{name:'Product work', roof:C.teal, door:C.coral, board:C.cream}};
+function cot(k, on, x, s, extra){ return Object.assign({on:on, x:x, s:s}, NAMES[k], extra || {}); }
+var HERO = {
+  wide:{x0:-320, x1:1920, seed:5,
+    far:[[-320,612],[-60,606],[200,618],[460,606],[720,580],[960,532],[1180,486],[1400,468],[1620,482],[1920,500]],
+    mid:[[-320,712],[0,700],[300,708],[560,690],[820,662],[1060,610],[1300,588],[1560,604],[1920,630]],
+    near:[[-320,840],[0,820],[300,806],[600,786],[880,742],[1120,676],[1300,646],[1460,652],[1640,690],[1920,720]],
+    green:[[-320,884],[200,868],[700,852],[1100,838],[1500,846],[1920,862]],
+    lanes:[[[[1320,664],[1290,720],[1236,790],[1214,860],[1222,950]], 26, 74], [[[800,680],[846,740],[960,796],[1080,846],[1150,950]], 18, 60], [[[1040,530],[1012,580],[1060,640],[1120,700],[1180,800],[1200,860]], 10, 34]],
+    trees:[[1098, 150, 6], [1540, 176, 6], [600, 112, 6, false, 'mid'], [890, 74, 4, false, 'far']],
+    cottages:[cot('product', 'far', 1040, .55), cot('interviews', 'mid', 800, .74), cot('house', 'near', 1322, 1, {signR:true})],
+    stalls:[[960, 904, 150, C.coral], [1130, 908, 150, C.teal], [1300, 902, 150, C.magenta], [1470, 906, 150, C.violet]],
+    bunt:[[875, 700], [1565, 694], 46, 18], poles:[[875, 700, 906], [1565, 694, 908]],
+    wash:[[1132, 606], [1222, 592]],
+    sun:[[1500, 472], [1330, 196], [1150, 500], 62], clouds:[[1240, 300, 170], [1490, 140, 136]],
+    cuts:[1120, 1640, 70, 440], moon:[1410, 214, 52], stars:[1120, 1600, 50, 430, 14], R:[0, 0, 1600, 1000]},
+  tall:{x0:-300, x1:1100, seed:9,
+    far:[[-300,694],[0,682],[220,692],[420,672],[620,646],[820,654],[1100,672]],
+    mid:[[-300,786],[0,776],[200,778],[420,756],[640,742],[900,754],[1100,764]],
+    near:[[-300,904],[0,888],[220,876],[420,856],[580,832],[720,840],[900,862],[1100,882]],
+    green:[[-300,994],[200,982],[500,974],[800,980],[1100,994]],
+    lanes:[[[[590,850],[560,904],[520,964],[500,1050]], 22, 60], [[[150,792],[190,846],[256,924],[296,1010]], 14, 46], [[[330,700],[352,744],[400,804],[440,872],[470,960]], 9, 28]],
+    trees:[[40, 124, 6], [748, 134, 6]],
+    cottages:[cot('product', 'far', 330, .44), cot('interviews', 'mid', 160, .6), cot('house', 'near', 590, .88)],
+    stalls:[[160, 1122, 168, C.coral], [400, 1118, 168, C.teal], [640, 1122, 168, C.magenta]],
+    bunt:[[60, 906], [742, 900], 40, 14], poles:[[60, 906, 1124], [742, 900, 1124]],
+    sun:[[730, 712], [664, 650], [520, 706], 44], clouds:[[612, 604, 96]],
+    cuts:[0, 820, 560, 660], moon:[690, 616, 34], stars:[20, 800, 560, 660, 6], R:[0, 0, 800, 1600]}
+};
+var COVE = {
+  wide:{x0:-320, x1:1920, seed:23, bottom:1300,
+    far:[[-320,650],[100,636],[420,652],[760,628],[1000,600],[1200,590],[1450,610],[1700,636],[1920,646]],
+    mid:[[-320,770],[120,736],[460,758],[800,726],[1080,694],[1320,688],[1600,716],[1920,730]],
+    near:[[-320,880],[200,846],[560,820],[900,844],[1240,826],[1560,840],[1920,858]],
+    green:[[-320,950],[300,926],[760,940],[1200,920],[1920,936]],
+    lanes:[[[[-120,1080],[300,1000],[700,958],[980,940],[1080,934]], 150, 46], [[[1060,936],[900,896],[700,866],[400,850],[100,842],[-260,846]], 44, 14],
+      [[[1084,930],[1160,846],[1250,784],[1316,730],[1330,708]], 40, 8], [[[1094,932],[1250,866],[1400,786],[1480,706],[1510,650]], 46, 8]],
+    trees:[[1572, 160, 6], [860, 118, 6, false, 'mid']],
+    cottages:[cot('product', 'mid', 1330, .36), cot('house', 'far', 1510, .4)],
+    sun:[1290, 604, 100], clouds:[[1260, 250, 190], [1530, 420, 120]],
+    post:[1080, 962, 318], arms:[['House', 1, 372, 250, C.sun, 0], ['Interviews', -1, 452, 262, C.teal, 2], ['Product work', 1, 532, 278, C.coral, 5]], fs:30, R:[0, 0, 1600, 1000]},
+  tall:{x0:-300, x1:1100, seed:29, bottom:1900,
+    far:[[-300,1004],[100,990],[400,998],[650,974],[900,982],[1100,992]],
+    mid:[[-300,1104],[100,1094],[400,1084],[700,1074],[1100,1088]],
+    near:[[-300,1224],[200,1204],[500,1198],[800,1208],[1100,1218]],
+    green:[[-300,1334],[300,1318],[600,1324],[1100,1334]],
+    lanes:[[[[-60,1640],[140,1540],[290,1494],[336,1482]], 150, 44], [[[322,1488],[150,1452],[-120,1430]], 44, 18],
+      [[[320,1478],[252,1370],[204,1250],[178,1130],[172,1102]], 40, 8], [[[346,1478],[480,1390],[600,1270],[670,1160],[690,1010]], 46, 8]],
+    trees:[[760, 150, 6]],
+    cottages:[cot('product', 'mid', 172, .3), cot('house', 'far', 690, .34)],
+    sun:[600, 996, 74], clouds:[[200, 760, 140]],
+    post:[330, 1500, 864], arms:[['House', 1, 900, 250, C.sun, 0], ['Product work', -1, 974, 264, C.coral, -3], ['Interviews', -1, 1050, 236, C.teal, 4]], fs:26, R:[0, 0, 800, 1600]}
+};
+var CLOSE = {
+  wide:{x0:-420, x1:2020, seed:61, bottom:1300, laneCol:'#E9E2EE',
+    far:[[-420,702],[0,694],[400,702],[800,674],[1100,632],[1350,614],[1600,630],[2020,652]],
+    mid:[[-420,792],[0,782],[400,776],[800,754],[1100,718],[1350,702],[1600,714],[2020,732]],
+    near:[[-420,902],[0,886],[400,868],[800,848],[1080,802],[1300,772],[1480,780],[1700,802],[2020,822]],
+    green:[[-420,952],[400,940],[900,932],[1400,938],[2020,952]],
+    lanes:[[[[1340,790],[1300,850],[1234,920],[1204,1010]], 26, 72], [[[980,748],[1030,812],[1120,882],[1180,1010]], 18, 56], [[[1180,642],[1150,702],[1200,760],[1236,806]], 10, 24]],
+    trees:[[1588, 160, 6], [800, 108, 6, false, 'mid']],
+    cottages:[cot('product', 'far', 1180, .5), cot('interviews', 'mid', 980, .66), cot('house', 'near', 1340, .95)],
+    moon:[1430, 196, 60], stars:[940, 1680, 50, 470, 22], R:[0, 0, 1600, 1000]},
+  tall:{x0:-300, x1:1100, seed:67, bottom:1900, laneCol:'#E9E2EE',
+    far:[[-300,1082],[100,1070],[400,1078],[650,1052],[900,1062],[1100,1072]],
+    mid:[[-300,1172],[100,1162],[400,1152],[700,1142],[1100,1152]],
+    near:[[-300,1292],[200,1272],[450,1252],[650,1238],[900,1252],[1100,1262]],
+    green:[[-300,1382],[400,1372],[1100,1382]],
+    lanes:[[[[600,1258],[560,1322],[520,1402],[500,1510]], 22, 56], [[[400,1168],[420,1232],[462,1322],[480,1400]], 14, 34]],
+    trees:[[764, 124, 6], [56, 112, 6, false, 'mid']],
+    cottages:[cot('product', 'far', 210, .4), cot('interviews', 'mid', 404, .5), cot('house', 'near', 604, .78)],
+    moon:[110, 1012, 40], stars:[20, 800, 985, 1060, 7], R:[0, 0, 800, 1600]}
+};
+
+/* ---------- shared pieces of a picture ---------- */
+function skyRect(s, col){ return el('rect', {x:-1200, y:-1200, width:4400, height:4400, fill:col}, s); }
+function skyCuts(s, r, X0, X1, Y0, Y1){ /* long gouges across the sky block, only where no words sit */
+  var d = '';
+  for (var y = Y0; y < Y1; y += 30 + r() * 12){ var x = X0 + r() * 60; while (x < X1){ var l = 60 + r() * 170; if (r() < .62) d += gouge(x + l / 2, y + (r() - .5) * 6, l, (r() - .5) * .03, 3 + r() * 2.4, (r() - .5) * 4); x += l + 26 + r() * 90; } }
+  return el('path', {d:d, fill:C.cream}, s);
+}
+function starField(s, r, X0, X1, Y0, Y1, n){ var d = ''; for (var i = 0; i < n; i++) d += star(X0 + r() * (X1 - X0), Y0 + r() * (Y1 - Y0), 5 + r() * 9); return el('path', {d:d, fill:'#FFF3D6'}, s); }
+function landOf(svg){ return inked(svg); }
+
+/* ================= 1. hero, 10:30: the village on market day, gently alive ================= */
+var hero = $('hero'), heroArt = hero.querySelector(':scope > .art');
+var skyS = $('sky'), driftS = $('drift'), landS = $('land'), marketS = $('market'), duskS = $('dusk'), lightsS = $('lights');
+var HV = null; /* the hero's live parts: sky, sun, clouds, stalls, flags, washing, the dusk glaze, the lights */
+function drawHero(tall){
+  var L = tall ? HERO.tall : HERO.wide, r = rng(L.seed + 100);
+  [skyS, driftS, landS, marketS, duskS, lightsS].forEach(clear);
+  var v = {L:L};
+  v.sky = skyRect(skyS, '#D6ECE6');
+  v.cuts = skyCuts(skyS, r, L.cuts[0], L.cuts[1], L.cuts[2], L.cuts[3]);
+  var sg = el('g', {}, skyS); v.sun = sunDisc(sg, L.sun[3]); v.sunG = sg;
+  v.clouds = el('g', {}, driftS); L.clouds.forEach(function(c){ cloud(v.clouds, r, c[0], c[1], c[2]); });
+  var g = landOf(landS);
+  /* bunting poles stand on the green all year */
+  var V = village(g, L);
+  var pd = ''; L.poles.forEach(function(p){ pd += R(p[0] - 4, p[1] - 4, 8, p[2] - p[1] + 4); });
+  fill(g, pd, C.wood); key(g, pd, 2.2);
+  v.V = V;
+  v.stalls = L.stalls.map(function(s, i){ return {el:stall(marketS, 0, 0, s[2], s[3], 40 + i), x:s[0], b:s[1], up:445 + i * 22, dn:1065 + i * 24}; });
+  v.bunt = bunting(marketS, L.bunt[0], L.bunt[1], L.bunt[2], L.bunt[3]);
+  v.wash = L.wash ? washing(marketS, L.wash[0], L.wash[1]) : [];
+  var house = V.cottages[V.cottages.length - 1];
+  v.smoke = smoke(marketS, house.chim[0], house.chim[1], tall ? .8 : 1);
+  /* the dusk glaze: one multiply plane, clipped to the land, over everything but the sky */
+  var cp = el('clipPath', {id:'landClip'}, el('defs', {}, duskS));
+  V.sil.forEach(function(d){ el('path', {d:d}, cp); });
+  v.glaze = el('rect', {x:-1200, y:-1200, width:4400, height:4400, fill:'#3A3C96', opacity:0, 'clip-path':'url(#landClip)'}, duskS);
+  v.night = el('g', {opacity:0}, lightsS);
+  v.stars = starField(v.night, r, L.stars[0], L.stars[1], L.stars[2], L.stars[3], L.stars[4]);
+  moon(v.night, L.moon[0], L.moon[1], L.moon[2]);
+  v.lit = el('g', {opacity:0}, lightsS); lit(v.lit, V.cottages);
+  HV = v;
+}
+
+/* the colour of the sky block through market day; it turns to night in one step, so the headline never sits on a mid tone */
+var SKY = [[420,'#FBD5AC'],[540,'#D9EDE6'],[780,'#C6E5EF'],[960,'#CFE7E2'],[1050,'#F9E1A6'],[1140,'#FCCBA2'],[1200,'#F7B89A'],[1205,'#2E3072'],[1260,'#242566']];
+function skyAt(m){ for (var i = 1; i < SKY.length; i++) if (m <= SKY[i][0]) { var a = SKY[i - 1], b = SKY[i]; return mix(a[1], b[1], (m - a[0]) / (b[0] - a[0])); } return SKY[SKY.length - 1][1]; }
+function bez(a, c, b, t){ var u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; }
+function hhmm(m){ m = Math.round(m); var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
+
+/* The hero ends in the carved edge of the block: its bottom EDGE px are cut by a faceted line, inked hard along its rim. */
+function heroEdge(){
+  var a = heroArt, W = Math.max(1, Math.round(a.clientWidth)), r = rng(300), pts = carve(r, -20, W + 20, 26, 7), cd = polyD(pts);
+  var m = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + W + " " + EDGE + "' preserveAspectRatio='none'><path d='" + cd + "L" + (W + 40) + " -4L-40 -4Z' fill='#000'/></svg>";
+  a.style.setProperty('--em', 'url("data:image/svg+xml,' + encodeURIComponent(m) + '")');
+  a.classList.add('masked');
+  var rim = a.querySelector(':scope > svg.rim');
+  if (!rim) { rim = el('svg', {class:'rim', 'aria-hidden':'true'}); a.insertBefore(rim, a.querySelector(':scope > .paper')); }
+  rim.setAttribute('viewBox', '0 0 ' + W + ' ' + EDGE); rim.setAttribute('preserveAspectRatio', 'none');
+  clear(rim);
+  inkRim(rim, cd, r);
+}
+/* the inked rim of a carved edge: a hard line where the roller loaded the block's edge, broken where the paper shows */
+function inkRim(g, d, r, col){
+  el('path', {d:d, fill:'none', stroke:col || C.ink, 'stroke-width':4.2, 'stroke-linejoin':'miter', 'stroke-dasharray':dashes(r, 40), opacity:.9}, g);
+  el('path', {d:d, fill:'none', stroke:col || C.ink, 'stroke-width':1.6, 'stroke-linejoin':'miter', opacity:.75}, g);
+}
+
+/* Each picture fills its box; on a tall phone screen it is drawn again from the phone layout, not shrunk. */
+var heroTall = null, coveTall = null, closeTall = null;
+function frame(){
+  var t = hero.clientWidth / hero.clientHeight < .8;
+  if (t !== heroTall){ heroTall = t; drawHero(t); }
+  fitVB(heroArt, HV.L.R, .5, 1);
+  heroEdge();
+  var cn = coveBox.clientWidth / Math.max(1, coveBox.clientHeight) < .9;
+  if (cn !== coveTall){ coveTall = cn; drawCove(cn); }
+  fitVB(coveBox, COVE[cn ? 'tall' : 'wide'].R, .5, cn ? 1 : .55);
+  bandEdge(coveBox, 202, 26, 30);
+  var dn = duskBox.clientWidth / Math.max(1, duskBox.clientHeight) < .9;
+  if (dn !== closeTall){ closeTall = dn; drawClose(dn); }
+  fitVB(duskBox, CLOSE[dn ? 'tall' : 'wide'].R, .5, dn ? 1 : .55);
+  bandEdge(duskBox, 203, 22, 30);
+  apply();
+}
+
+/* ---------- the one number: the hour of market day ---------- */
+var dial = $('dial'), out = $('dialOut');
+var target = +dial.value, cur = target, raf = 0, live = true;
+function apply(){
+  if (!HV) return;
+  var m = cur, v = HV, L = v.L, night = smooth(1200, 1205, m), warm = smooth(1040, 1200, m) * (1 - night);
+  v.sky.setAttribute('fill', skyAt(m));
+  v.cuts.setAttribute('opacity', (.55 - .4 * night).toFixed(3));
+  var t = Math.min(1, Math.max(0, (m - 420) / 780)), c = [2 * L.sun[1][0] - (L.sun[0][0] + L.sun[2][0]) / 2, 2 * L.sun[1][1] - (L.sun[0][1] + L.sun[2][1]) / 2], p = bez(L.sun[0], c, L.sun[2], t);
+  v.sunG.setAttribute('transform', 'translate(' + fx(p[0]) + ' ' + fx(p[1]) + ')');
+  v.sunG.setAttribute('opacity', (1 - night).toFixed(3));
+  var sc = mix(C.sun, C.coral, warm * .55); v.sun.rays.setAttribute('fill', sc); v.sun.disc.setAttribute('fill', sc);
+  v.clouds.setAttribute('opacity', (1 - .85 * night).toFixed(3));
+  v.smoke.setAttribute('opacity', (1 - .62 * night).toFixed(3));
+  v.stalls.forEach(function(s){
+    var q = smooth(s.up, s.up + 40, m) * (1 - smooth(s.dn, s.dn + 40, m));
+    s.el.setAttribute('transform', 'translate(' + fx(s.x) + ' ' + fx(s.b) + ') scale(' + (.25 + .75 * q).toFixed(3) + ' ' + Math.max(.001, q).toFixed(3) + ')');
+    s.el.setAttribute('opacity', q > .02 ? '1' : '0');
+  });
+  var any = 0;
+  v.bunt.flags.forEach(function(f, i){ var q = smooth(450 + i * 5, 470 + i * 5, m) * (1 - smooth(1100 + i * 4, 1120 + i * 4, m)); any = Math.max(any, q); f.setAttribute('opacity', q.toFixed(3)); });
+  v.bunt.str.setAttribute('opacity', smooth(0, .05, any).toFixed(3));
+  v.wash.forEach(function(w, i){ w.setAttribute('opacity', (smooth(480 + i * 14, 500 + i * 14, m) * (1 - smooth(950 + i * 16, 975 + i * 16, m))).toFixed(3)); });
+  v.glaze.setAttribute('fill', night > 0 ? '#3A3C96' : '#FFB27E');
+  v.glaze.setAttribute('opacity', (.32 * warm + (.66 + .08 * smooth(1205, 1260, m)) * night).toFixed(3));
+  v.lit.setAttribute('opacity', smooth(1110, 1195, m).toFixed(3));
+  v.night.setAttribute('opacity', night.toFixed(3));
+  var dark = night > .5;
+  hero.classList.toggle('night', dark); document.documentElement.classList.toggle('night-hero', dark);
+  out.textContent = hhmm(m); dial.setAttribute('aria-valuetext', hhmm(target));
+  art(smooth(1100, 1205, m));
+}
+function tick(){
+  raf = 0;
+  cur += (target - cur) * .14;
+  if (Math.abs(target - cur) < .4) cur = target;
+  apply();
+  if (cur !== target && live) raf = requestAnimationFrame(tick);
+}
+function setTarget(v, instant){
+  target = Math.min(1260, Math.max(420, +v));
+  if (instant || reduce) { cur = target; apply(); return; }
+  if (!raf && live) raf = requestAnimationFrame(tick);
+}
+dial.addEventListener('input', function(){ setTarget(dial.value); });
+/* the hero's three slow loops (clouds drift, chimney smoke curls, bunting stirs) are CSS; they pause off screen */
+new IntersectionObserver(function(es){
+  live = es[0].isIntersecting;
+  hero.classList.toggle('paused', !live);
+  if (!live) { if (raf) cancelAnimationFrame(raf); raf = 0; cur = target; apply(); }
+}).observe(hero);
+hero.addEventListener('animationend', function(e){ if (e.target.id === 'market') hero.classList.remove('arrive'); });
+
+/* ---------- drop-in stills: art/village-fullhero-*.jpg (hero), art/village-delight.jpg, art/village-close.jpg replace the code art for their picture ---------- */
+var ART = {};
+function probe(name){
+  return new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i.src); }; i.onerror = function(){ res(null); }; i.src = 'art/' + name + '.jpg'; });
+}
+function art(w){
+  var a = $('artA'), b = $('artB');
+  if (ART.a && ART.b) { b.style.opacity = 1; a.style.opacity = (1 - w).toFixed(3); }
+  else if (ART.a) a.style.opacity = (1 - w).toFixed(3);
+  else if (ART.b) b.style.opacity = w.toFixed(3);
+}
+function useArt(img, src){ img.src = src; img.classList.add('on'); img.style.opacity = 1; }
+var portrait = matchMedia('(max-aspect-ratio: 4/5)').matches;
+Promise.all(['a','b','a-portrait','b-portrait'].map(function(n){ return probe('village-fullhero-' + n); })).then(function(r){
+  ART.a = (portrait && r[2]) || r[0]; ART.b = (portrait && r[3]) || r[1];
+  if (ART.a) useArt($('artA'), ART.a);
+  if (ART.b) useArt($('artB'), ART.b);
+  if (ART.a && ART.b) hero.querySelector('.art').classList.add('has-art');
+  apply();
+});
+document.querySelectorAll('img[data-slot]').forEach(function(img){
+  probe(img.getAttribute('data-slot')).then(function(src){ if (!src) return; useArt(img, src); img.closest('.art').classList.add('has-art'); });
+});
+
+/* ================= 2. the real window, 11:40: the world touches only the garden wall under it ================= */
+function drawS2(){
+  var win = document.querySelector('#real-thing .win'), fo = $('s2fore'), W = Math.round(win.clientWidth), H = Math.round(win.clientHeight);
+  pxSvg(fo, W, H + 120);
+  var r = rng(41), sh = rel(win.querySelector('.sheet'), win), narrow = W < 600;
+  var sy = sh.b + 14, sx0 = sh.x - (narrow ? 4 : 22), sx1 = sh.r + (narrow ? 4 : 22), g = inked(fo), wh = narrow ? 30 : 38;
+  /* a dry-stone garden wall: two courses of flat stones, each one cut round */
+  var s1 = '', s2 = '', ol = '', row, x;
+  for (row = 0; row < 2; row++){
+    x = sx0 + (row ? -(14 + r() * 20) : 0);
+    while (x < sx1){ var w = 46 + r() * 54, x2 = Math.min(sx1, x + w), xa = Math.max(sx0, x), y = sy + row * wh / 2, d = 'M' + fx(xa + 3) + ' ' + fx(y + 1) + 'H' + fx(x2 - 3) + 'Q' + fx(x2) + ' ' + fx(y + wh / 4) + ' ' + fx(x2 - 3) + ' ' + fx(y + wh / 2 - 1) + 'H' + fx(xa + 3) + 'Q' + fx(xa) + ' ' + fx(y + wh / 4) + ' ' + fx(xa + 3) + ' ' + fx(y + 1) + 'Z';
+      if (x2 - xa > 8) { if (r() < .5) s1 += d; else s2 += d; ol += d; } x = x2 + 2; }
+  }
+  fill(g, R(sx0, sy, sx1 - sx0, wh), mix(C.stone, C.ink, .35));
+  fill(g, s1, C.stone); fill(g, s2, mix(C.stone, C.sun, .35));
+  key(g, ol, 1.8);
+  /* one clump of flowers at the wall's foot, off centre */
+  var fx0 = sh.x + Math.round(sh.w * (narrow ? .08 : .06)), lf = '', fl = '', fl2 = '', i;
+  for (i = 0; i < 7; i++) lf += gouge(fx0 + i * 9, sy + wh - 14 - r() * 8, 34 + r() * 14, -1.2 - r() * .7, 4.5, 0);
+  for (i = 0; i < 6; i++){ var px = fx0 - 6 + r() * 70, py = sy + wh - 44 - r() * 22; if (i % 2) fl += blob(r, px, py, 8, 7, 6); else fl2 += blob(r, px, py, 8, 7, 6); }
+  fill(g, lf, C.green); fill(g, fl, C.magenta); fill(g, fl2, C.sun);
+  key(g, lf + fl + fl2, 1.4);
+}
+
+/* ================= 3. spot drawings: two in all (rows 1 and 4), each beside its text ================= */
+function spotSvg(svg, W, H, k){ /* drawn in W x H units, shown at k times that, shrinking with its column, in the normal flow */
+  clear(svg);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', Math.round(W * k)); svg.setAttribute('height', Math.round(H * k));
+  svg.style.maxWidth = '100%'; svg.style.height = 'auto';
+}
+(function(){ /* No. 01: a cottage with its name on the gate, and a market stall beside it, already half packed */
+  var svg = $('spot1'), r = rng(81), g;
+  spotSvg(svg, 360, 230, .82);
+  g = inked(svg);
+  var gr = blob(r, 180, 206, 176, 22, 10);
+  fill(g, gr, C.grass); key(g, gr, 2.4);
+  fill(g, gouge(90, 210, 70, 0, 4, 0) + gouge(250, 214, 90, 0, 4, 0), mix(C.grass, C.cream, .5));
+  cottage(g, 132, 190, .78, Object.assign({}, NAMES.house, {signR:false}));
+  var st = stall(svg, 0, 0, 104, C.violet, 9);
+  st.setAttribute('transform', 'translate(296 206) scale(.82 .6)');
+})();
+(function(){ /* No. 04: the post box at the gate, a paper receipt in its slot */
+  var svg = $('spot4'), r = rng(84), g;
+  spotSvg(svg, 240, 304, .66);
+  g = inked(svg);
+  var gr = blob(r, 120, 286, 104, 14, 9); fill(g, gr, C.grass); key(g, gr, 2.2);
+  var post = R(110, 168, 20, 120); fill(g, post, C.wood);
+  var box = 'M60 176V92A60 52 0 0 1 180 92V176Z'; fill(g, box, C.coral);
+  fill(g, gouge(92, 132, 50, -1.57, 5, 0) + gouge(150, 140, 40, -1.57, 4, 0), mix(C.coral, C.cream, .45));
+  var slot = R(84, 104, 72, 10); fill(g, slot, C.ink);
+  var slip = 'M92 109L96 52L146 56L142 109Z'; fill(g, slip, C.cream);
+  key(g, post + box + slot + 'M60 150H180', 2.6);
+  key(g, slip + 'M102 66l34 2M101 76l30 2M100 86l36 2M100 96l18 1', 1.6);
+  var lf = ''; for (var i = 0; i < 6; i++) lf += gouge(70 + i * 22 + r() * 6, 272, 30 + r() * 12, -1.3 - r() * .5, 4.4, 0);
+  fill(g, lf, C.green); key(g, lf, 1.2);
+})();
+
+/* ================= 4. the delight, 17:50: a full-bleed band, the signpost at the crossroads ================= */
+var cove = $('cove'), coveBox = $('coveArt').parentElement, CV = null;
+function arm(g, x, y, len, h, dir, col, name, fs){ /* a pointed finger board, lettered, pinned to the post at x */
+  var e = x + dir * len, b = x + dir * (len - h * .5), d = 'M' + fx(x - dir * 10) + ' ' + fx(y) + 'H' + fx(b) + 'L' + fx(e) + ' ' + fx(y + h / 2) + 'L' + fx(b) + ' ' + fx(y + h) + 'H' + fx(x - dir * 10) + 'Z';
+  fill(g, d, col);
+  fill(g, gouge(x + dir * len * .45, y + h - 8, len * .6, 0, 3, 0), mix(col, C.cream, .5));
+  key(g, d, 3);
+  var t = el('text', {x:fx(x + dir * (len - h * .5) / 2 + dir * 4), y:fx(y + h / 2 + fs * .36), 'text-anchor':'middle', 'font-family':"'Bricolage Grotesque', sans-serif", 'font-weight':700, 'font-size':fs, fill:C.ink}, g);
+  t.textContent = name;
+}
+function drawCove(tall){
+  var L = COVE[tall ? 'tall' : 'wide'], r = rng(L.seed + 100), T = toneT('#F0A040', .1);
+  ['coveSky', 'coveDrift', 'coveArt', 'coveLit'].forEach(function(id){ clear($(id)); });
+  var s = $('coveSky');
+  skyRect(s, '#FCE2A6');
+  skyCuts(s, r, tall ? -40 : 980, tall ? 840 : 1700, tall ? 800 : 140, tall ? 960 : 560).setAttribute('opacity', '.6');
+  var sg = el('g', {transform:'translate(' + L.sun[0] + ' ' + L.sun[1] + ')'}, s), sd = sunDisc(sg, L.sun[2]);
+  sd.rays.setAttribute('fill', '#FFB347'); sd.disc.setAttribute('fill', '#FFB347');
+  var dr = $('coveDrift'); L.clouds.forEach(function(c){ cloud(dr, r, c[0], c[1], c[2], '#FFF3D6'); });
+  var g = landOf($('coveArt')), V = village(g, L, T);
+  /* the signpost: one tall carved post, three finger boards */
+  var P = L.post, pw = tall ? 24 : 28, post = R(P[0] - pw / 2, P[2], pw, P[1] - P[2]);
+  fill(g, post, T(C.wood));
+  fill(g, gouge(P[0] - 3, (P[1] + P[2]) / 2, (P[1] - P[2]) * .7, 1.57, 3, 0), T(mix(C.wood, C.cream, .45)));
+  var cap = 'M' + fx(P[0] - pw * .8) + ' ' + fx(P[2] + 4) + 'L' + fx(P[0]) + ' ' + fx(P[2] - pw) + 'L' + fx(P[0] + pw * .8) + ' ' + fx(P[2] + 4) + 'Z';
+  fill(g, cap, T(C.violet));
+  key(g, post + cap, 3);
+  var arms = L.arms.map(function(a){
+    var ag = el('g', {}, g), h = tall ? 52 : 58;
+    arm(ag, P[0], a[2], a[3], h, a[1], T(a[4]), a[0], L.fs);
+    return {g:ag, y:a[2] + h / 2, base:a[5], swing:(a[1] > 0 ? 1 : -1) * (9 + a[3] * .01)};
+  });
+  /* the lit lane to House, over everything, opaque */
+  var lane = L.lanes[3], rb = ribbon(lane[0], lane[1], lane[2]), lg = $('coveLit');
+  var lw = el('g', {class:'lit-lane'}, lg);
+  el('path', {d:rb.d, fill:C.lamp}, lw);
+  el('path', {d:polyD(rb.A) + polyD(rb.B), fill:'none', stroke:C.ink, 'stroke-width':2.2}, lw);
+  lit(lw, [V.cottages[1]]);
+  CV = {P:P, arms:arms};
+  armsAt(signOn ? 1 : 0);
+  lg.classList.toggle('on', signOn);
+}
+function armsAt(k){ CV.arms.forEach(function(a, i){ a.g.setAttribute('transform', 'rotate(' + (a.base + (i === 0 ? -4 : 2) * k).toFixed(2) + ' ' + fx(CV.P[0]) + ' ' + fx(a.y) + ')'); }); }
+
+/* ================= 6. closing, 21:00: the end state, the stalls packed away, the windows lit ================= */
+var duskBox = $('closeArt').parentElement;
+function drawClose(tall){
+  var L = CLOSE[tall ? 'tall' : 'wide'], r = rng(L.seed + 100), T = toneT('#22245E', .42);
+  ['closeSky', 'closeStars', 'closeArt', 'closeLit'].forEach(function(id){ clear($(id)); });
+  var s = $('closeSky');
+  skyRect(s, '#262866');
+  skyCuts(s, r, tall ? -40 : 940, tall ? 840 : 1760, tall ? 980 : 80, tall ? 1060 : 540).setAttribute('opacity', '.12');
+  moon(s, L.moon[0], L.moon[1], L.moon[2]);
+  starField($('closeStars'), r, L.stars[0], L.stars[1], L.stars[2], L.stars[3], L.stars[4]);
+  var V = village(landOf($('closeArt')), L, T);
+  lit($('closeLit'), V.cottages);
+}
+
+/* ================= street-scale painting, in pixels, around the live layout ================= */
+function pxSvg(svg, W, H){
+  clear(svg);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;overflow:visible';
+}
+function rel(e, a){ var A = a.getBoundingClientRect(), B = e.getBoundingClientRect(); return {x:B.left - A.left, y:B.top - A.top, w:B.width, h:B.height, r:B.right - A.left, b:B.bottom - A.top}; }
+
+/* ---------- carved edges: each picture stops in the cut edge of its block, inked along the rim ---------- */
+function maskWith(node, W, H, d){
+  var m = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + W + " " + H + "' preserveAspectRatio='none'><path d='" + d + "' fill='#000'/></svg>";
+  node.style.setProperty('--vm', 'url("data:image/svg+xml,' + encodeURIComponent(m) + '")'); node.classList.add('vig');
+}
+function planeEdge(p, seed){ /* the Questions plane: one solid block of ink, its top and bottom cut by hand */
+  var W = Math.round(p.clientWidth), H = Math.round(p.clientHeight); if (W < 8 || H < 8) return;
+  var r = rng(seed), t = carve(r, -30, W + 30, 14, 7), b = carve(r, -30, W + 30, H - 14, 7).reverse();
+  maskWith(p, W, H, polyD(t) + 'L' + polyD(b).slice(1) + 'Z');
+}
+/* An art band's top and bottom: the first and last EDGE px of its picture are cut by a faceted line, inked along the rim. */
+function bandEdge(a, seed, topY, botY){
+  var W = Math.max(1, Math.round(a.clientWidth)), H = Math.max(1, Math.round(a.clientHeight)), r = rng(seed);
+  var topP = carve(r, -20, W + 20, topY, 7), botP = carve(r, -20, W + 20, botY, 7), topD = polyD(topP), botD = polyD(botP);
+  function mask(d){ return 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + W + " " + EDGE + "' preserveAspectRatio='none'><path d='" + d + "' fill='#000'/></svg>") + '")'; }
+  a.style.setProperty('--emt', mask(topD + 'L' + (W + 40) + ' ' + (EDGE + 4) + 'L-40 ' + (EDGE + 4) + 'Z'));
+  a.style.setProperty('--emb', mask(botD + 'L' + (W + 40) + ' -4L-40 -4Z'));
+  var rim = a.querySelector(':scope > svg.rim');
+  if (!rim) { rim = el('svg', {class:'rim', 'aria-hidden':'true'}); a.insertBefore(rim, a.querySelector(':scope > .paper')); }
+  rim.setAttribute('viewBox', '0 0 ' + W + ' ' + H); rim.setAttribute('preserveAspectRatio', 'none');
+  clear(rim);
+  inkRim(el('g', {}, rim), topD, r);
+  inkRim(el('g', {transform:'translate(0 ' + (H - EDGE) + ')'}, rim), botD, r);
+}
+
+/* ---------- sheets: a quick ink frame, corners overshooting; crops of the real browser ---------- */
+function inkFrame(sheet){
+  var svg = sheet.querySelector(':scope > .sheet-ink'); if (!svg) return;
+  var w = sheet.clientWidth + 24, h = sheet.clientHeight + 24, o = 12, e = 9;
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  svg.querySelector('.ink-path').setAttribute('d',
+    'M ' + (o - e) + ' ' + (o + 1) + ' L ' + (w - o + e) + ' ' + (o - 1) +
+    ' M ' + (w - o) + ' ' + (o - e) + ' L ' + (w - o + 1) + ' ' + (h - o + e) +
+    ' M ' + (w - o + e) + ' ' + (h - o) + ' L ' + (o - e) + ' ' + (h - o + 1) +
+    ' M ' + (o + 1) + ' ' + (h - o + e) + ' L ' + (o - 1) + ' ' + (o - e));
+}
+function placeCrops(){
+  document.querySelectorAll('.crop').forEach(function(c){
+    var r = c.getAttribute('data-r').split(',').map(Number), s = c.clientWidth / r[2];
+    c.style.height = fx(r[3] * s) + 'px';
+    c.querySelector('iframe').style.transform = 'translate(' + fx(-r[0] * s) + 'px,' + fx(-r[1] * s) + 'px) scale(' + s.toFixed(4) + ')';
+  });
+}
+var layoutT = 0;
+function doLayout(){
+  placeCrops();
+  document.querySelectorAll('.sheet').forEach(inkFrame);
+  drawS2();
+  planeEdge(document.querySelector('#faq .plane'), 401);
+  frame();
+}
+function layout(){ clearTimeout(layoutT); layoutT = setTimeout(doLayout, 90); }
+window.__placeSheet = layout;
+addEventListener('resize', layout);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+if ('ResizeObserver' in window) { var ro = new ResizeObserver(layout); document.querySelectorAll('#hero,#real-thing,#faq,#cove,#add,.win').forEach(function(b){ ro.observe(b); }); }
+
+/* ---------- the art bands' one slow loop each runs only while the band is on screen ---------- */
+[cove, $('add')].forEach(function(b){
+  new IntersectionObserver(function(es){ b.classList.toggle('paused', !es[0].isIntersecting); }).observe(b);
+});
+
+/* ---------- section 2: if nobody touches the window for a second, it nudges once ---------- */
+var nudgeOff = false;
+(function(){
+  var sheet = document.querySelector('.s2 .sheet'), inv = $('invite'), touched = false, done = false, timer = 0;
+  function touch(){ touched = true; clearTimeout(timer); }
+  ['pointerenter', 'pointerdown', 'focusin'].forEach(function(ev){ sheet.addEventListener(ev, touch); });
+  addEventListener('blur', function(){ if (document.activeElement && document.activeElement.id === 'real') touch(); });
+  new IntersectionObserver(function(es){
+    if (!es[0].isIntersecting) { clearTimeout(timer); return; }
+    if (done || touched || nudgeOff) return;
+    timer = setTimeout(function(){
+      if (touched || done || nudgeOff) return;
+      done = true; inv.classList.add('lit');
+      if (!reduce) sheet.classList.add('nudge');
+    }, 1100);
+  }, {threshold:.4}).observe(sheet);
+  sheet.addEventListener('animationend', function(e){ if (e.animationName === 'nudge') sheet.classList.remove('nudge'); });
+})();
+
+/* ---------- the delight: turn the signpost; its arms swing round and settle, and the lane to House lights up ---------- */
+var signOn = false;
+(function(){
+  var btn = $('delight'), cap = $('cove-cap'), raf2 = 0;
+  function swing(k){ /* a damped swing about each arm's pin, ending at the turned rest (k = 0..1 of the way through) */
+    var e = Math.exp(-3.2 * k) * Math.sin(k * 3 * Math.PI);
+    CV.arms.forEach(function(a, i){ a.g.setAttribute('transform', 'rotate(' + (a.base + (i === 0 ? -4 : 2) * Math.min(1, k * 2) + a.swing * e).toFixed(2) + ' ' + fx(CV.P[0]) + ' ' + fx(a.y) + ')'); });
+  }
+  function set(on, instant){
+    signOn = on; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); cancelAnimationFrame(raf2);
+    $('coveLit').classList.toggle('on', on);
+    if (!on){ armsAt(0); btn.textContent = 'Turn the signpost'; cap.textContent = 'Fig. 7 — 17:50, golden hour at the crossroads. The signpost points three ways.'; return; }
+    btn.textContent = 'Let it rest';
+    if (instant || reduce){ armsAt(1); cap.textContent = 'Fig. 7 — The arms swung round and settled. The lane to House is lit.'; return; }
+    cap.textContent = 'Fig. 7 — 17:50. The arms swing round.';
+    var t0 = 0, DUR = 2200;
+    raf2 = requestAnimationFrame(function run(ts){ if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / DUR); swing(k); if (k < 1) raf2 = requestAnimationFrame(run); else { armsAt(1); cap.textContent = 'Fig. 7 — The arms swung round and settled. The lane to House is lit.'; } });
+  }
+  btn.addEventListener('click', function(){ set(!signOn); });
+  window.__sign = function(on){ set(on, true); };
+})();
+
+/* test-only hooks, for deterministic captures */
+window.__hero = {
+  set:function(v){ dial.value = v; setTarget(v, true); },
+  settle:function(){ nudgeOff = true; document.documentElement.classList.add('settled'); hero.classList.remove('arrive'); cur = target; apply(); doLayout(); },
+  sign:function(on){ window.__sign(on); }
+};
+
+doLayout();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,739 @@
+{
+ "competitor": "vivaldi",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "8.2.4133.45 installed; latest appcast 8.2.4133.94",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://vivaldi.com/features/",
+   "title": "Vivaldi features",
+   "kind": "docs"
+  },
+  {
+   "id": "s2",
+   "url": "https://vivaldi.com/blog/vivaldi-on-desktop-8-2/",
+   "title": "Vivaldi 8.2",
+   "kind": "blog"
+  },
+  {
+   "id": "s3",
+   "url": "https://vivaldi.com/blog/vivaldi-on-desktop-8-0/",
+   "title": "Vivaldi 8.0",
+   "kind": "blog"
+  },
+  {
+   "id": "s4",
+   "url": "https://vivaldi.com/blog/desktop/more-ad-blocker-polishing-vivaldi-desktop-snapshot-4191-1/",
+   "title": "Vivaldi snapshot 4191.1 (8.3 prep)",
+   "kind": "blog"
+  },
+  {
+   "id": "s5",
+   "url": "https://vivaldi.com/changelog-vivaldi-browser-8-2/",
+   "title": "Vivaldi 8.2 changelog",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s6",
+   "url": "https://update.vivaldi.com/update/1.0/public/mac/appcast.xml",
+   "title": "Vivaldi macOS appcast (latest 8.2.4133.94, 2026-10-23)",
+   "kind": "release-notes"
+  }
+ ],
+ "features": [
+  {
+   "name": "Ad Blocker",
+   "category": "privacy-and-blocking",
+   "summary": "Built-in ad blocker with stats and strict/document blocking.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "vivaldi://settings/privacy; load ad test page."
+  },
+  {
+   "name": "Tracker Blocker",
+   "category": "privacy-and-blocking",
+   "summary": "Blocks cross-site trackers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "vivaldi://settings/privacy"
+  },
+  {
+   "name": "Hide cookie warnings",
+   "category": "privacy-and-blocking",
+   "summary": "Hides cookie banners.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "vivaldi://settings/privacy"
+  },
+  {
+   "name": "Private Window",
+   "category": "privacy-and-blocking",
+   "summary": "Private browsing window.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Shift+N."
+  },
+  {
+   "name": "Password Manager",
+   "category": "sync-and-portability",
+   "summary": "Stores logins; declined sites list.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "vivaldi://settings/privacy passwords."
+  },
+  {
+   "name": "Proton VPN for Vivaldi",
+   "category": "privacy-and-blocking",
+   "summary": "One-click VPN activation.",
+   "status": "ga",
+   "plan": "free; Proton plans",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Privacy dashboard on Start Page",
+   "category": "privacy-and-blocking",
+   "summary": "Start Page shows blocked trackers/ads statistics.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open Start Page."
+  },
+  {
+   "name": "Tab Tools",
+   "category": "tabs-and-windows",
+   "summary": "Collection of tab management tools.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Tab right-click menu."
+  },
+  {
+   "name": "Tab Stacking",
+   "category": "tabs-and-windows",
+   "summary": "Two-level tab stacks.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Drag a tab on another; stack forms."
+  },
+  {
+   "name": "Tab Hibernation",
+   "category": "tabs-and-windows",
+   "summary": "Sleeps unused tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Right-click tab > Hibernate."
+  },
+  {
+   "name": "Tab Tiling",
+   "category": "tabs-and-windows",
+   "summary": "Show multiple pages side by side (Tile); tiling two PDF tabs fixed in snapshot.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "Select two tabs, right-click > Tile Tabs."
+  },
+  {
+   "name": "Follower Tab",
+   "category": "tabs-and-windows",
+   "summary": "Tab that follows main tab content.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "8.0",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Tab right-click menu look for Follower Tab."
+  },
+  {
+   "name": "Tab Button",
+   "category": "tabs-and-windows",
+   "summary": "Tab button in UI for tab actions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "8.0",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Screenshot toolbar."
+  },
+  {
+   "name": "Workspaces",
+   "category": "spaces-and-profiles",
+   "summary": "Organize tabs into switchable categories.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Workspace button in tab bar."
+  },
+  {
+   "name": "User Profiles",
+   "category": "spaces-and-profiles",
+   "summary": "Several profiles in one installation.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Profile menu > Add."
+  },
+  {
+   "name": "Session Management",
+   "category": "tabs-and-windows",
+   "summary": "Save open tabs as named sessions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "File > Save Open Tabs as Session."
+  },
+  {
+   "name": "Recently Closed Tabs",
+   "category": "tabs-and-windows",
+   "summary": "Reopen closed tabs, also in session-only mode.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Shift+T."
+  },
+  {
+   "name": "Web Panels",
+   "category": "notes-and-library",
+   "summary": "Add any site to sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Panel + button in sidebar."
+  },
+  {
+   "name": "Reader View",
+   "category": "reading-and-capture",
+   "summary": "Distraction-free article view.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Reader icon in address bar."
+  },
+  {
+   "name": "Dashboard",
+   "category": "notes-and-library",
+   "summary": "Control center with mail, calendar, notes, tasks, feeds widgets.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open Start Page / dashboard."
+  },
+  {
+   "name": "Pop-out Video",
+   "category": "media-and-drm",
+   "summary": "Floating video window.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Hover video > Pop out."
+  },
+  {
+   "name": "Mail",
+   "category": "integrations",
+   "summary": "Built-in email client, unified inbox; domains markable as mailing lists.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "Mail panel; add account."
+  },
+  {
+   "name": "Calendar",
+   "category": "notes-and-library",
+   "summary": "Built-in private calendar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Calendar panel."
+  },
+  {
+   "name": "Feed Reader",
+   "category": "reading-and-capture",
+   "summary": "RSS reader.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Feeds panel."
+  },
+  {
+   "name": "Notes",
+   "category": "notes-and-library",
+   "summary": "Sidebar notes synced across devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Notes panel."
+  },
+  {
+   "name": "History with visual statistics",
+   "category": "notes-and-library",
+   "summary": "History view with charts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Y."
+  },
+  {
+   "name": "Capture",
+   "category": "reading-and-capture",
+   "summary": "Screenshot full page or area.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Status bar camera icon."
+  },
+  {
+   "name": "Translate",
+   "category": "ui-and-accessibility",
+   "summary": "One-click page translation.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Translate icon in address bar."
+  },
+  {
+   "name": "Sync",
+   "category": "sync-and-portability",
+   "summary": "Encrypted sync of browser data.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "vivaldi://settings/sync"
+  },
+  {
+   "name": "Speed Dials",
+   "category": "navigation-and-search",
+   "summary": "Start Page favorites.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open Start Page."
+  },
+  {
+   "name": "Mouse Gestures",
+   "category": "navigation-and-search",
+   "summary": "Browser actions via mouse movements.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > Mouse; right-button drag."
+  },
+  {
+   "name": "Keyboard shortcuts",
+   "category": "navigation-and-search",
+   "summary": "Most actions have editable shortcuts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "vivaldi://settings/keyboard"
+  },
+  {
+   "name": "Spatial Navigation",
+   "category": "navigation-and-search",
+   "summary": "Keyboard-only page navigation.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Shift+Arrow."
+  },
+  {
+   "name": "Quick Commands",
+   "category": "navigation-and-search",
+   "summary": "Universal search over web, tabs, history, commands.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "F2 / Cmd+E."
+  },
+  {
+   "name": "Command Chains",
+   "category": "automation",
+   "summary": "Custom workflows triggered by a key or gesture.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > Quick Commands > Command Chains."
+  },
+  {
+   "name": "Address field calculator",
+   "category": "navigation-and-search",
+   "summary": "Local calculator in address bar; result copied on Enter; not saved to history.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "8.2",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Type 2+2, Enter; clipboard has 4."
+  },
+  {
+   "name": "PWA install icon, open prompt, vivaldi://apps",
+   "category": "platform-and-distribution",
+   "summary": "Install PWAs from address field; manage at vivaldi://apps.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "8.2",
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open vivaldi://apps."
+  },
+  {
+   "name": "Extensions support (Chrome extensions)",
+   "category": "developer-and-extensions",
+   "summary": "Use Chrome Web Store extensions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "vivaldi://extensions"
+  },
+  {
+   "name": "Customizable UI and editable toolbars",
+   "category": "ui-and-accessibility",
+   "summary": "Move or remove most UI items.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > Appearance."
+  },
+  {
+   "name": "Themes and shareable themes",
+   "category": "ui-and-accessibility",
+   "summary": "Install/share themes; theme colors page with contrast visualization.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "8.2",
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "vivaldi://themecolors"
+  },
+  {
+   "name": "Unified design and full-window theme flow",
+   "category": "ui-and-accessibility",
+   "summary": "Continuous surface; wallpapers with translucency/blur; new default themes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "8.0",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > Themes."
+  },
+  {
+   "name": "Six preset layouts",
+   "category": "ui-and-accessibility",
+   "summary": "Simple, Classic, Vertical Right/Left, Auto Hide, Bottom.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "8.0",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > Appearance > Layout."
+  },
+  {
+   "name": "UI auto-hide",
+   "category": "ui-and-accessibility",
+   "summary": "Hide menus and bars until needed.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Layout > Auto Hide."
+  },
+  {
+   "name": "Narrow-window UI adaptation",
+   "category": "ui-and-accessibility",
+   "summary": "UI adapts better to narrow window widths.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "8.2",
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Resize window narrow."
+  },
+  {
+   "name": "Page Zoom slider",
+   "category": "ui-and-accessibility",
+   "summary": "Status bar zoom slider.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Status bar."
+  },
+  {
+   "name": "Razer Chroma",
+   "category": "integrations",
+   "summary": "Windows lighting integration.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none (Windows)"
+  },
+  {
+   "name": "Vivaldia game",
+   "category": "platform-and-distribution",
+   "summary": "Built-in arcade game.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "vivaldi://vivaldia"
+  },
+  {
+   "name": "Enterprise technical preview",
+   "category": "platform-and-distribution",
+   "summary": "Policy management and customization for organizations.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": "8.2",
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Follow Theme (auto light/dark)",
+   "category": "ui-and-accessibility",
+   "summary": "Automatic light/dark following; put behind flag for 8.3.",
+   "status": "announced",
+   "plan": "free",
+   "sinceVersion": "8.3",
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

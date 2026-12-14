@@ -1,0 +1,15 @@
+{
+  "label": "gpui-probe composition anim control",
+  "app": "/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app",
+  "url": "file:///Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Resources/anim.html",
+  "flags": [],
+  "settle_s": 5,
+  "window_s": 15,
+  "traced_s": 20.6,
+  "counts_in_window": {
+    "CVDisplayLinkCallback": 3600,
+    "Display::DrawAndSwap": 1800,
+    "PipelineReporter:Renderer": 1800
+  },
+  "note": "traced_s must exceed settle_s + window_s, or the window was cut short."
+}

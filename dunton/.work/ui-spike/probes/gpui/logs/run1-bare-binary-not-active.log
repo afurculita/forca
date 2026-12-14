@@ -1,0 +1,41 @@
+[      1ms] pid=82671
+[    697ms] gpui view class=GPUIView superview class=NSView contentView frame w=1000 h=701
+[   3482ms] T1 content CGSize { width: 1000.0, height: 701.0 } web frame x=260 y=0 w=740 h=701
+[   3482ms] T1 firstResponder=GPUIView isKey=false appActive=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0]
+could not create image from window
+[   3636ms] screenshot (window -l) /Users/afurculita/Developer/dunton/.work/ui-spike/probes/gpui/shots/01-hosting-window.png: Ok(ExitStatus(unix_wait_status(256)))
+could not create image from rect
+[   3777ms] screenshot (region 364,209,1000,733) /Users/afurculita/Developer/dunton/.work/ui-spike/probes/gpui/shots/01b-hosting-region.png: Ok(ExitStatus(unix_wait_status(256)))
+[   4824ms] T1 after resize content w=1300 h=851 web frame x=260 y=0 w=1040 h=851 -> width_ok=true height_ok=true
+could not create image from window
+[   5023ms] screenshot (window -l) /Users/afurculita/Developer/dunton/.work/ui-spike/probes/gpui/shots/02-resized-window.png: Ok(ExitStatus(unix_wait_status(256)))
+[   5023ms] T2 hitTest at overlay-over-page point -> Some("NSKVONotifying_WKWebView")
+could not create image from rect
+[   5213ms] screenshot (region 364,59,1300,883) /Users/afurculita/Developer/dunton/.work/ui-spike/probes/gpui/shots/03-overlay-region.png: Ok(ExitStatus(unix_wait_status(256)))
+[   5232ms] T3 popup open_window ok=true
+[   6382ms] T3 child frame x=924 y=626 w=280 h=140 parent frame x=364 y=175 w=1300 h=883 child level=0 parent isKey=false child isKey=false
+could not create image from rect
+[   6558ms] screenshot (region 364,59,1300,883) /Users/afurculita/Developer/dunton/.work/ui-spike/probes/gpui/shots/04-child-popup-region.png: Ok(ExitStatus(unix_wait_status(256)))
+[   7399ms] T3 after parent move by (-120,-80): child moved by (-120,-80) tracks=true
+could not create image from rect
+[   7544ms] screenshot (region 244,139,1300,883) /Users/afurculita/Developer/dunton/.work/ui-spike/probes/gpui/shots/05-child-popup-after-move.png: Ok(ExitStatus(unix_wait_status(256)))
+[   7857ms] T4.0 firstResponder=GPUIView isKey=false appActive=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="" gpui_focused=true
+[   7861ms] gpui: field mouse_down -> focus
+[   8068ms] gpui: key_down "a"
+[   8069ms] gpui: key_down "b"
+[   8073ms] gpui: key_down "c"
+[   8591ms] T4.a click GPUI field + type abc: firstResponder=GPUIView isKey=false appActive=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abc" gpui_focused=true
+[   9115ms] gpui: key_down "x"
+[   9116ms] gpui: key_down "y"
+[   9116ms] gpui: key_down "z"
+[   9847ms] T4.b click page input + type xyz: firstResponder=GPUIView isKey=false appActive=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abcxyz" gpui_focused=true
+[   9847ms] gpui: field mouse_down -> focus
+[  10158ms] gpui: key_down "d"
+[  10891ms] T4.c click GPUI field again + type d: firstResponder=GPUIView isKey=false appActive=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abcxyzd" gpui_focused=true
+[  11207ms] T4.d makeFirstResponder(web)=true: firstResponder=NSKVONotifying_WKWebView isKey=false appActive=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abcxyzd" gpui_focused=true
+[  11515ms] T4.e makeFirstResponder(gpui view)=true: firstResponder=GPUIView isKey=false appActive=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abcxyzd" gpui_focused=true
+could not create image from rect
+[  11671ms] screenshot (region 244,139,1300,883) /Users/afurculita/Developer/dunton/.work/ui-spike/probes/gpui/shots/06-after-focus-tests.png: Ok(ExitStatus(unix_wait_status(256)))
+[  13254ms] IDLE_START ps(time,rss_kb)=[0:00.34 112592] renders=11 paints=11
+[  88569ms] IDLE_END ps(time,rss_kb)=[0:00.34 111360] renders=11 paints=11 (+0 renders, +0 paints in 60s)
+[  88569ms] DONE quitting

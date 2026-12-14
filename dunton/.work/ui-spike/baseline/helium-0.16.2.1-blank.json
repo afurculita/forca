@@ -1,0 +1,83 @@
+{
+  "label": "Helium 0.16.2.1 installed, about:blank, M2 Max",
+  "app": "/Applications/Helium.app",
+  "url": "about:blank",
+  "settle_s": 60,
+  "window_s": 300.1,
+  "process_count": 9,
+  "roles": {
+    "browser": 3,
+    "gpu-process": 1,
+    "utility:NetworkService": 1,
+    "utility:StorageService": 1,
+    "renderer": 3
+  },
+  "rss_total_mb": 1025.3,
+  "cpu_pct_of_one_core": 0.516,
+  "processes": [
+    {
+      "pid": 25878,
+      "role": "browser",
+      "rss_mb": 254.2,
+      "cpu_pct_of_core": 0.267,
+      "new_during_window": false
+    },
+    {
+      "pid": 25898,
+      "role": "browser",
+      "rss_mb": 8.7,
+      "cpu_pct_of_core": 0.0,
+      "new_during_window": false
+    },
+    {
+      "pid": 25900,
+      "role": "browser",
+      "rss_mb": 7.4,
+      "cpu_pct_of_core": 0.0,
+      "new_during_window": false
+    },
+    {
+      "pid": 25904,
+      "role": "gpu-process",
+      "rss_mb": 132.6,
+      "cpu_pct_of_core": 0.05,
+      "new_during_window": false
+    },
+    {
+      "pid": 25905,
+      "role": "utility:NetworkService",
+      "rss_mb": 98.9,
+      "cpu_pct_of_core": 0.03,
+      "new_during_window": false
+    },
+    {
+      "pid": 25906,
+      "role": "utility:StorageService",
+      "rss_mb": 78.4,
+      "cpu_pct_of_core": 0.003,
+      "new_during_window": false
+    },
+    {
+      "pid": 25913,
+      "role": "renderer",
+      "rss_mb": 124.8,
+      "cpu_pct_of_core": 0.03,
+      "new_during_window": false
+    },
+    {
+      "pid": 25929,
+      "role": "renderer",
+      "rss_mb": 100.1,
+      "cpu_pct_of_core": 0.0,
+      "new_during_window": false
+    },
+    {
+      "pid": 25930,
+      "role": "renderer",
+      "rss_mb": 220.2,
+      "cpu_pct_of_core": 0.137,
+      "new_during_window": false
+    }
+  ],
+  "note": "RSS double-counts shared pages; compare like with like only."
+}

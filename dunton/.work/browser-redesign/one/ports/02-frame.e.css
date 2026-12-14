@@ -1,0 +1,30 @@
+/* 02 · E Profile frame. The window wears the Profile: one tinted material (core Profile colour), the page sits in a
+   4 px matte of it, and the plate is the frame's largest words. Name, shaped mark and space carry identity in greyscale. */
+.dn-window[data-frame-look='02-e']:is([data-layout='vtabs'], [data-layout='onerow']) { --fr-bar: var(--fr-chrome); }
+.dn-window[data-frame-look='02-e'] .fr-top { border-bottom-color: transparent; }
+.dn-window[data-frame-look='02-e'][data-layout='vtabs'] .fr-side { border-right-color: transparent; }
+.dn-window[data-frame-look='02-e'] .dk-plate { gap: 8px; font: 600 15px/1 var(--dn-font-display); letter-spacing: -0.005em; }
+.dn-window[data-frame-look='02-e'] .dk-plate .dk-mark { width: 22px; height: 22px; }
+.dn-window[data-frame-look='02-e'] .dk-plate b { font-weight: 600; }
+.dn-window[data-frame-look='02-e'] .fr-top .dk-plate .dk-plate-space { display: inline; }
+.dn-window[data-frame-look='02-e'] .dk-plate .dk-plate-sep { font-size: 0; }
+.dn-window[data-frame-look='02-e'] .dk-plate .dk-plate-sep::before { content: '/'; font: 300 20px/1 var(--dn-font-display); color: color-mix(in srgb, var(--dn-profile) 55%, var(--muted-foreground)); }
+.dn-window[data-frame-look='02-e'][data-tint='off'] .dk-plate .dk-plate-sep::before { color: var(--muted-foreground); }
+.dn-window[data-frame-look='02-e'] .op-health { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--muted-foreground); }
+.dn-window[data-frame-look='02-e'] .op-health > span { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 5px; }
+.dn-window[data-frame-look='02-e'] .op-health > span > svg:last-child { color: var(--success); }
+/* A lease: the material itself changes. Hatching is the survey sign for a restricted area; the band below keeps Revoke. */
+.dn-window[data-frame-look='02-e']:has(> .fr-lease:not([hidden])) { --fr-chrome: var(--dn-zone-status-ground);
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dn-zone-status) 30%, transparent) 0 1.5px, transparent 1.5px 9px); }
+.dn-window[data-frame-look='02-e']:is([data-layout='vtabs'], [data-layout='onerow']):has(> .fr-lease:not([hidden])) .fr-top { background: transparent; }
+.dn-window[data-frame-look='02-e']:has(> .fr-lease:not([hidden])) .fr-body { box-shadow: 0 0 0 1.5px var(--dn-zone-status); }
+/* One row and Sidebar have the least room: the plate stacks its two facts (Profile over space), never cut. */
+.dn-window[data-frame-look='02-e'] :is([data-layout='onerow'] .fr-top, [data-layout='sidebar'] .fr-side-plate) .dk-plate { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; row-gap: 2px; }
+.dn-window[data-frame-look='02-e'] :is([data-layout='onerow'] .fr-top, [data-layout='sidebar'] .fr-side-plate) .dk-plate .dk-mark { grid-row: 1 / 3; }
+.dn-window[data-frame-look='02-e'] :is([data-layout='onerow'] .fr-top, [data-layout='sidebar'] .fr-side-plate) .dk-plate b { grid-column: 2; font: 600 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.dn-window[data-frame-look='02-e'] :is([data-layout='onerow'] .fr-top, [data-layout='sidebar'] .fr-side-plate) .dk-plate .dk-plate-sep { display: none; }
+.dn-window[data-frame-look='02-e'] :is([data-layout='onerow'] .fr-top, [data-layout='sidebar'] .fr-side-plate) .dk-plate .dk-plate-space { display: block; grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+/* Sidebar: the plate gets its own line so the space name is never cut by the Project button. */
+.dn-window[data-frame-look='02-e'][data-layout='sidebar'] .fr-side-plate { flex-wrap: wrap; row-gap: 4px; }
+.dn-window[data-frame-look='02-e'][data-layout='sidebar'] .fr-side-plate .dk-plate { flex: 1 0 100%; }
+.dn-window[data-frame-look='02-e'][data-layout='sidebar'] .fr-side-plate .fr-project { flex: 1 1 0; min-width: 0; }

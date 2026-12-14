@@ -1,0 +1,20 @@
+const { chromium } = require('@playwright/test');
+(async () => {
+  const [url, w, h, tag] = process.argv.slice(2);
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: +w, height: +h } });
+  await p.goto(url, { waitUntil: 'networkidle' });
+  await p.waitForTimeout(700); await p.screenshot({ path: `${__dirname}/${tag}-load.png` });
+  await p.waitForTimeout(15500); await p.screenshot({ path: `${__dirname}/${tag}-loops.png` });
+  await p.evaluate(() => window.__hero.set(21)); await p.waitForTimeout(500); await p.screenshot({ path: `${__dirname}/${tag}-w21.png` });
+  const st = await p.evaluate(() => ({ arrive: document.getElementById('hero').className, anims: document.getAnimations().filter(a => a.playState === 'running').length }));
+  console.log(tag, JSON.stringify(st));
+  await p.evaluate(() => window.__hero.set(0)); await p.evaluate(() => scrollTo(0, 2000)); await p.waitForTimeout(400);
+  const paused = await p.evaluate(() => document.getElementById('hero').classList.contains('paused'));
+  console.log(tag, 'paused offscreen', paused);
+  await b.close();
+  const q = await chromium.launch(); const r = await q.newPage({ viewport: { width: +w, height: +h }, reducedMotion: 'reduce' });
+  await r.goto(url, { waitUntil: 'networkidle' }); await r.waitForTimeout(800); await r.screenshot({ path: `${__dirname}/${tag}-reduced.png` });
+  console.log(tag, 'reduced running anims', await r.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length));
+  await q.close();
+})();

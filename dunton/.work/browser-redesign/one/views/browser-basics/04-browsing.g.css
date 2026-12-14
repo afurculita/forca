@@ -1,0 +1,15 @@
+[data-view="04-browsing"][data-variant="g"] { font: 15px/1.5 var(--dn-font-ui); }
+[data-view="04-browsing"][data-variant="g"] :is(.bg-popup,.bg-dialog,.bg-page) { padding: 20px; overflow: auto; overflow-wrap: anywhere; }
+[data-view="04-browsing"][data-variant="g"] .bg-popup { position: absolute; background: var(--card); border: 1px solid var(--border); border-radius: var(--dn-r-card); box-shadow: var(--shadow-lg); }
+[data-view="04-browsing"][data-variant="g"] .bg-dialog { width: 420px; max-width: 100%; }
+[data-view="04-browsing"][data-variant="g"] .bg-page { width: 100%; height: 100%; padding: 56px max(24px, calc((100% - 640px) / 2)); background: var(--background); }
+[data-view="04-browsing"][data-variant="g"] .bg-band { padding: 8px 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+[data-view="04-browsing"][data-variant="g"] h1 { margin: 0; font: 500 20px/1.3 var(--dn-font-display); }
+[data-view="04-browsing"][data-variant="g"] p { margin: 12px 0; }
+[data-view="04-browsing"][data-variant="g"] header { display: flex; gap: 12px; align-items: start; justify-content: space-between; }
+[data-view="04-browsing"][data-variant="g"] .bg-setting { padding-top: 16px; }
+[data-view="04-browsing"][data-variant="g"] .bg-source { display: block; color: var(--muted-foreground); font-size: 13px; margin: 4px 8px; }
+[data-view="04-browsing"][data-variant="g"] :is(.bg-options,.bg-actions) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+[data-view="04-browsing"][data-variant="g"] button { min-height: 36px; height: auto; white-space: normal; text-align: left; font-size: 15px; max-width: 100%; }
+[data-view="04-browsing"][data-variant="g"] button[aria-pressed="true"] { color: var(--accent-text); }
+@container dn-slot (max-width: 640px) { [data-view="04-browsing"][data-variant="g"] .bg-page { padding: 32px 16px; } }

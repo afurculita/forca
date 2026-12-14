@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton — Archipelago</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --magenta:#E4599B; --teal:#3ECFB2; --sun:#FFC945; --coral:#FF6B4A; --violet:#8B5CF6;
+  --cream:#FFF7EC; --ink:#33291F; --ink-2:#4a3e31;
+  --head:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --body:'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --gutter:clamp(16px,3vw,40px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink)}
+body{font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:12px;line-height:1.5;letter-spacing:.02em}
+
+/* ---------- shared art plumbing ---------- */
+.art{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.art svg.layer{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.drop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;display:none;z-index:1}
+.drop.on{display:block}
+.edge{position:absolute;left:0;bottom:-2px;width:100%;height:clamp(36px,5.5vw,76px);display:block;z-index:2;pointer-events:none}
+.paper{position:absolute;inset:0;z-index:3;background-image:var(--paper);background-size:360px 360px;mix-blend-mode:multiply;opacity:.75;pointer-events:none}
+.has-art .paper{display:none}
+/* framed scenes: the wash stops short of a deckled paper edge */
+.deckle{-webkit-mask:var(--deckle) 0 0/100% 100% no-repeat;mask:var(--deckle) 0 0/100% 100% no-repeat}
+
+.cta{display:inline-flex;align-items:center;gap:10px;padding:14px 22px 14px 18px;border-radius:999px;background:var(--ink);color:var(--cream);
+  font:600 16px/1 var(--body);text-decoration:none;transition:transform .2s ease, background .2s ease}
+.cta svg{width:18px;height:18px}
+.cta:hover{transform:translateY(-1px);background:#463a2d}
+.cta:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.wait{display:inline-block;margin-top:14px;font:500 14px/1.3 var(--body);text-decoration:none;border-bottom:1px solid rgba(51,41,31,.45);padding-bottom:2px}
+.wait:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.fig{margin:0;color:var(--ink);background:rgba(255,247,236,.86);padding:6px 10px;border-radius:3px;display:inline-block;max-width:62ch}
+
+/* ---------- top bar ---------- */
+.top{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px var(--gutter)}
+.mark{font:700 22px/1 var(--head);letter-spacing:-.02em;text-decoration:none}
+.top a.dl{font:500 14px/1 var(--body);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px}
+
+/* ---------- 1. hero: morning ---------- */
+.hero{position:relative;height:100svh;min-height:600px;max-height:1200px}
+.base{position:absolute;inset:0}
+.sea{position:absolute;inset:0;mix-blend-mode:multiply;will-change:transform}
+#boats{will-change:transform}
+.copy{position:relative;z-index:4;text-align:center;padding:clamp(84px,12.5vh,130px) 16px 0}
+h1{margin:0;font:700 clamp(50px,6.2vw,104px)/.98 var(--head);letter-spacing:-.035em;font-variation-settings:'opsz' 96}
+h1 span{white-space:nowrap}
+.lede{margin:clamp(14px,2.4vh,24px) auto 0;max-width:34ch;font:400 clamp(16px,1.35vw,20px)/1.45 var(--body);color:var(--ink-2)}
+.copy .cta{margin-top:clamp(18px,3vh,30px)}
+.copy .wait{display:table;margin:12px auto 0}
+
+.control{position:absolute;z-index:5;left:var(--gutter);bottom:clamp(40px,6.4vh,70px);display:flex;align-items:center;gap:18px;flex-wrap:wrap;max-width:calc(100% - 32px)}
+.label{display:flex;align-items:center;gap:12px;background:rgba(255,247,236,.9);border:1px solid rgba(51,41,31,.18);border-radius:3px;padding:8px 14px}
+.label label{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.label output{font:500 13px/1 var(--mono);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.caption{margin:0;max-width:46ch;color:var(--ink);background:rgba(255,247,236,.82);padding:6px 10px;border-radius:3px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(150px,14vw,200px);height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;background:var(--cream);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--cream);border:2px solid var(--ink)}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+
+/* arrival: one, then rest */
+.arrive .base{animation:rise 1.8s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive #ink{animation:draw 2.2s .5s cubic-bezier(.4,0,.2,1) backwards}
+.arrive #boats{animation:sail 1.8s 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .copy > *{animation:up .9s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .copy .lede{animation-delay:.12s}.arrive .copy .cta,.arrive .copy .wait{animation-delay:.22s}
+.arrive .control{animation:up .9s 1.6s cubic-bezier(.2,.7,.2,1) backwards}
+/* the one ambient loop: the water laps, a few pixels */
+.sea,#caps{animation:lap 9s ease-in-out infinite alternate}
+.paused .sea,.paused #caps{animation-play-state:paused}
+@keyframes rise{from{opacity:0;transform:scale(1.015)}}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sail{from{opacity:0;transform:translateX(-1.5%)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes lap{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+
+/* ---------- sheets: paper laid on the painting, inked with a quick frame ---------- */
+.sheet{position:relative;padding:10px;background:var(--cream);border-radius:4px}
+.sheet::before{content:"";position:absolute;inset:18px -6px -24px 22px;background:rgba(40,70,80,.36);filter:blur(20px);mix-blend-mode:multiply;z-index:-1;border-radius:12px}
+.sheet-ink{position:absolute;left:-12px;top:-12px;width:calc(100% + 24px);height:calc(100% + 24px);pointer-events:none;overflow:visible}
+
+/* ---------- 2. the real thing: late morning on the jetty ---------- */
+.s2{position:relative;padding:clamp(110px,15vh,170px) var(--gutter) clamp(120px,15vh,180px)}
+.s2 .inner{position:relative;z-index:4;max-width:1180px;margin:0 auto}
+h2{margin:0;font:650 clamp(38px,4.6vw,70px)/1.02 var(--head);letter-spacing:-.03em;max-width:14ch}
+.invite{display:inline-flex;align-items:center;gap:8px;margin:clamp(22px,3.4vh,34px) 0 0;padding:6px 10px;border-radius:3px;background:rgba(255,247,236,.9);transition:background .5s ease}
+.invite.lit{background:var(--sun)}
+.s2 .sheet{margin:18px 0 0;isolation:isolate}
+.s2 .sheet iframe{display:block;width:100%;height:720px;border:0;border-radius:2px;background:var(--cream)}
+.s2 .fig{margin-top:22px}
+.nudge{animation:nudge 1.1s cubic-bezier(.3,.7,.3,1) 1}
+@keyframes nudge{28%{transform:translateY(-9px) rotate(-.5deg)}58%{transform:translateY(2px) rotate(.15deg)}100%{transform:none}}
+
+/* ---------- 3. four feature rows: noon to golden hour ---------- */
+.features{max-width:1240px;margin:0 auto;padding:clamp(90px,12vh,150px) var(--gutter) clamp(40px,6vh,80px)}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,84px);align-items:center;margin:0 0 clamp(90px,13vh,150px)}
+.row.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.row.flip .text{order:2}
+.kicker{margin:0 0 14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+h3{margin:0;font:650 clamp(32px,3.3vw,50px)/1.04 var(--head);letter-spacing:-.025em}
+.row .text p.body{margin:16px 0 0;max-width:34ch;font:400 clamp(17px,1.3vw,19px)/1.5 var(--body);color:var(--ink-2)}
+.row figure{margin:0}
+.scene{position:relative;display:flex;align-items:center;padding:clamp(30px,4vw,58px) clamp(22px,3.6vw,52px);min-height:clamp(330px,31vw,450px)}
+.scene .sheet{z-index:4;width:var(--sw,62%);margin:0 0 0 auto;padding:7px;transform:rotate(var(--rot,0deg))}
+.scene.left .sheet{margin:0 auto 0 0}
+.scene.mid .sheet{margin:auto}
+.crop{position:relative;overflow:hidden;width:100%;border-radius:2px}
+.crop iframe{position:absolute;left:0;top:0;width:1180px;height:830px;border:0;transform-origin:0 0;pointer-events:none}
+.row figcaption{margin-top:14px}
+
+/* ---------- 4. the hidden delight: one paper boat ---------- */
+.cove{position:relative;height:clamp(420px,40vw,580px)}
+.find{position:absolute;z-index:5;right:clamp(16px,6vw,96px);bottom:clamp(64px,8vw,110px);width:min(300px,calc(100% - 32px));background:var(--cream);
+  border:1px solid rgba(51,41,31,.2);border-radius:3px;padding:14px 16px 16px;box-shadow:0 10px 30px -14px rgba(40,70,80,.45)}
+.find p{margin:0}
+.find p + p{margin-top:6px;font-size:15px;color:var(--ink-2)}
+.find button{margin-top:12px;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer}
+.find button:hover{background:var(--sun)}
+.find button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.find button:disabled{opacity:.5;cursor:default;background:transparent}
+#cove-cap{position:absolute;z-index:5;left:var(--gutter);bottom:clamp(64px,8vw,110px);max-width:min(44ch,calc(100% - 32px))}
+
+/* ---------- 5. questions: the heading sticks ---------- */
+.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,6vw,96px);max-width:1180px;margin:0 auto;padding:clamp(100px,14vh,170px) var(--gutter) clamp(90px,12vh,150px)}
+.stick{position:sticky;top:88px;align-self:start}
+.vign{position:relative;margin-top:28px;width:min(230px,100%);aspect-ratio:4/5}
+.stick .fig{margin-top:12px;max-width:30ch}
+.qa{border-top:1px solid rgba(51,41,31,.22);padding:36px 0 76px}
+.qa h3{font:600 clamp(21px,1.7vw,25px)/1.25 var(--head);letter-spacing:-.01em;margin:0 0 10px}
+.qa p{margin:0;max-width:44ch;font-size:18px;line-height:1.55;color:var(--ink-2)}
+
+/* ---------- 6. closing: dusk ---------- */
+.close-s{position:relative;min-height:92svh;display:flex;align-items:flex-start;justify-content:center;text-align:center;padding:clamp(120px,19vh,200px) 16px 140px}
+.close-s .inner{position:relative;z-index:4}
+p.close{margin:0 auto;max-width:15ch;font:650 clamp(42px,5.4vw,84px)/1.02 var(--head);letter-spacing:-.03em}
+.close-s .cta{margin-top:34px}
+.close-s .wait{display:table;margin:14px auto 0}
+.close-s .fig{position:absolute;z-index:4;left:var(--gutter);bottom:clamp(56px,7vw,96px)}
+
+/* ---------- 7. footer ---------- */
+footer{max-width:1180px;margin:0 auto;padding:clamp(48px,7vh,80px) var(--gutter) 40px;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:28px;font-size:14px}
+footer h4{margin:0 0 10px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{margin:0 0 7px}
+footer a{text-decoration:none;color:var(--ink-2)}
+footer a:hover{color:var(--ink);text-decoration:underline}
+footer .legal{grid-column:1/-1;margin:20px 0 0;padding-top:18px;border-top:1px solid rgba(51,41,31,.18);color:#6b5d4d;font-size:13px}
+
+.settled *, .settled *::before{animation:none !important}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
+
+@media (max-width:760px){
+  .row,.row.flip{grid-template-columns:minmax(0,1fr);gap:22px}
+  .row.flip .text{order:0}
+  .scene .sheet{width:var(--swm,90%)}
+  .faq{grid-template-columns:minmax(0,1fr);gap:8px}
+  .stick{top:0;z-index:3;background:var(--cream);padding:12px 0 8px}
+  .vign,.stick .fig{display:none}
+  footer{grid-template-columns:repeat(3,minmax(0,1fr))}
+  footer .brand{grid-column:1/-1}
+  .caption{font-size:11px}
+  .find{left:16px;right:16px;width:auto;bottom:20px}
+  #cove-cap{bottom:auto;top:20px}
+}
+</style>
+<script>
+/* Listen before the iframe can load: the real browser posts its height as soon as it renders. */
+addEventListener('message', function(e){
+  var f = document.getElementById('real');
+  if (!f || e.source !== f.contentWindow || !e.data || e.data.type !== 'dunton-real-browser:height') return;
+  var h = Number(e.data.height);
+  if (h > 0 && h < 4000) { f.style.height = Math.ceil(h) + 'px'; if (window.__placeSheet) window.__placeSheet(); }
+});
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wash" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.1" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves="4" seed="11" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.62" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <filter id="washSea" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.1" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0025 0.022" numOctaves="4" seed="17" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- wet-in-wet: pigment spreads into damp paper, soft blooms, hard-ish backrun rims -->
+    <filter id="wet" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="3" seed="5" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="64" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="7" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.005 0.01" numOctaves="4" seed="21" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.1 1.85" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <filter id="washS" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".5" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="13" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.4" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- opaque paper under a glaze: same wobble, no bloom holes, so nearer planes hide farther ones -->
+    <filter id="bodyF" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".5"/>
+    </filter>
+    <!-- the drying edge of a wash where it meets bare paper -->
+    <filter id="edgeF" x="-5%" y="-40%" width="110%" height="180%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.01 0.025" numOctaves="2" seed="27" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="11" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".7"/>
+    </filter>
+    <filter id="nib" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".35"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="mark" href="#">Dunton</a>
+  <a class="dl" href="#add">Add to Chrome</a>
+</header>
+
+<main>
+<!-- 1. Hero: 07:30, morning -->
+<section class="hero arrive" id="hero" aria-labelledby="hero-title">
+  <div class="art" aria-hidden="true" data-edge="#3ECFB2">
+    <div class="base">
+      <svg id="paint" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="sea">
+        <svg id="calm" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+        <svg id="windy" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" style="opacity:0"></svg>
+      </div>
+      <svg id="caps" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" style="opacity:0"></svg>
+      <svg id="isles" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+    </div>
+    <svg id="ink" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+    <svg id="boats" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" id="artB" alt="">
+    <img class="drop" id="artA" alt="">
+  </div>
+
+  <div class="copy">
+    <h1 id="hero-title"><span>Tabs drift.</span> <span>Work stays.</span></h1>
+    <p class="lede">A browser where tabs come and go, and your Projects stay for weeks.</p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+
+  <div class="control">
+    <div class="label">
+      <label for="wind">Wind</label>
+      <input id="wind" type="range" min="0" max="1" step="0.01" value="0" aria-describedby="wind-cap">
+      <output for="wind" id="wind-out">0.00</output>
+    </div>
+    <p class="caption mono" id="wind-cap">Fig. 1 — 07:30, morning. Raise the wind: the loose tabs drift off, the islands stay.</p>
+  </div>
+</section>
+
+<!-- 2. The real thing: 10:40, late morning -->
+<section class="s2" id="real-thing" aria-labelledby="s2-title">
+  <div class="art" aria-hidden="true" data-edge="#3ECFB2">
+    <svg id="s2art" class="layer" viewBox="0 0 1600 1300" preserveAspectRatio="xMidYMin slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="c" alt="">
+  </div>
+  <div class="inner">
+    <h2 id="s2-title">Not a picture. The real window.</h2>
+    <p class="invite mono" id="invite"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Click anything. Accept a suggestion, or come back after 23 days.</p>
+    <figure class="sheet" style="margin-left:0;margin-right:0">
+      <svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></svg>
+      <iframe id="real" title="The Dunton browser, showing the House Project" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe>
+    </figure>
+    <p class="fig mono">Fig. 2 — 10:40, late morning. The real Dunton window, laid on the House jetty.</p>
+  </div>
+</section>
+
+<!-- 3. Four feature rows: noon to golden hour -->
+<section class="features" id="features" aria-label="What Dunton does">
+  <article class="row" id="f1">
+    <div class="text">
+      <p class="kicker mono">No. 01 · 12:10</p>
+      <h3>Projects, not tabs.</h3>
+      <p class="body">Tabs come and go. A Project keeps its pages, notes and open questions for weeks.</p>
+    </div>
+    <figure>
+      <div class="scene" style="--sw:42%;--swm:62%;--rot:.8deg">
+        <div class="art deckle" aria-hidden="true"><svg id="sc1" class="layer" viewBox="0 0 800 600" preserveAspectRatio="xMinYMid slice"></svg><div class="paper"></div><img class="drop" data-slot="e" alt=""></div>
+        <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+          <div class="crop" data-r="17,138,248,454"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Projects and Kept" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="fig mono">Fig. 3 — Noon on the House island. The Projects list and what is Kept, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row flip" id="f2">
+    <div class="text">
+      <p class="kicker mono">No. 02 · 13:30</p>
+      <h3>Come back to it.</h3>
+      <p class="body">Away three weeks? Dunton shows what changed and what is next.</p>
+    </div>
+    <figure>
+      <div class="scene left" style="--sw:64%;--rot:-.7deg">
+        <div class="art deckle" aria-hidden="true"><svg id="sc2" class="layer" viewBox="0 0 800 600" preserveAspectRatio="xMaxYMid slice"></svg><div class="paper"></div><img class="drop" data-slot="f" alt=""></div>
+        <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+          <div class="crop" data-r="803,84,350,206"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: the return summary" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="fig mono">Fig. 4 — Early afternoon at the lab mooring. The return summary, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row" id="f3">
+    <div class="text">
+      <p class="kicker mono">No. 03 · 15:00</p>
+      <h3>Steward suggests. You decide.</h3>
+      <p class="body">Steward tidies and proposes. Nothing is written until you accept.</p>
+    </div>
+    <figure>
+      <div class="scene left" style="--sw:62%;--rot:.6deg">
+        <div class="art deckle" aria-hidden="true"><svg id="sc3" class="layer" viewBox="0 0 800 600" preserveAspectRatio="xMaxYMid slice"></svg><div class="paper"></div><img class="drop" data-slot="g" alt=""></div>
+        <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+          <div class="crop" data-r="803,288,350,222"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Steward's suggestions" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="fig mono">Fig. 5 — Afternoon under the lighthouse. Suggestions waiting for a yes, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row flip" id="f4">
+    <div class="text">
+      <p class="kicker mono">No. 04 · 17:30</p>
+      <h3>Receipts. Your files.</h3>
+      <p class="body">Every save leaves a receipt. A Project is a folder of plain files on your disk.</p>
+    </div>
+    <figure>
+      <div class="scene mid" style="--sw:74%;--rot:-1.2deg">
+        <div class="art deckle" aria-hidden="true"><svg id="sc4" class="layer" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"></svg><div class="paper"></div><img class="drop" data-slot="h" alt=""></div>
+        <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+          <div class="crop" data-r="803,612,350,108"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: a receipt" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="fig mono">Fig. 6 — Golden hour on the jetty. A receipt, from the real window.</figcaption>
+    </figure>
+  </article>
+</section>
+
+<!-- 4. The hidden delight: 18:10 -->
+<section class="cove" id="cove" aria-labelledby="cove-title">
+  <div class="art" aria-hidden="true" data-edge="#3ECFB2">
+    <svg id="coveArt" class="layer" viewBox="0 0 1600 560" preserveAspectRatio="xMinYMid slice"></svg>
+    <svg id="coveBoats" class="layer" viewBox="0 0 1600 560" preserveAspectRatio="xMinYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="i" alt="">
+  </div>
+  <p class="fig mono" id="cove-cap" aria-live="polite">Fig. 7 — 18:10. The beach in the late sun.</p>
+  <div class="find">
+    <p class="mono" id="cove-title">One paper boat is left on the beach.</p>
+    <p>Fold it, then let it go. Nothing is lost.</p>
+    <button type="button" id="fold">Fold &amp; let go</button>
+  </div>
+</section>
+
+<!-- 5. Questions: 19:20 -->
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="stick">
+    <h2 id="faq-title">Questions.</h2>
+    <div class="vign"><div class="art deckle" aria-hidden="true"><svg id="vignArt" class="layer" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"></svg><div class="paper"></div><img class="drop" data-slot="j" alt=""></div></div>
+    <p class="fig mono">Fig. 8 — 19:20. The lighthouse lamp goes on.</p>
+  </div>
+  <div class="answers">
+    <div class="qa"><h3>Chrome or Mac?</h3><p>Dunton for Chrome comes first, as an extension. Dunton Browser for Mac comes later, on the same Projects.</p></div>
+    <div class="qa"><h3>Where do my Projects live?</h3><p>A Project is a folder of plain files you own. It works offline. The cloud is optional, and Dunton asks each time.</p></div>
+    <div class="qa"><h3>What does Dunton read?</h3><p>Only what you capture, when you capture it. Dunton never reads your history, cookies, passwords or form values.</p></div>
+    <div class="qa"><h3>Will Steward change things on its own?</h3><p>No. Steward never writes without your yes, and every write gets a receipt.</p></div>
+    <div class="qa"><h3>Do I give up tabs?</h3><p>No. Tabs still work as tabs. A Project just keeps what matters.</p></div>
+  </div>
+</section>
+
+<!-- 6. Closing: 20:40, dusk -->
+<section class="close-s" id="add" aria-labelledby="close-title">
+  <div class="art" aria-hidden="true" data-edge="#FF6B4A">
+    <svg id="closeArt" class="layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="d" alt="">
+  </div>
+  <div class="inner">
+    <p class="close" id="close-title">Let the tabs go. Keep the work.</p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+  <p class="fig mono">Fig. 9 — 20:40, dusk. The boats are gone. The islands stay.</p>
+</section>
+</main>
+
+<!-- 7. Footer -->
+<footer>
+  <div class="brand"><a class="mark" href="#">Dunton</a><p class="mono" style="margin:10px 0 0;color:#6b5d4d">A browser for projects that last weeks.</p></div>
+  <div><h4>Product</h4><ul><li><a href="#add">Add to Chrome</a></li><li><a href="#add">Mac waitlist</a></li><li><a href="#real-thing">The real window</a></li></ul></div>
+  <div><h4>Projects</h4><ul><li><a href="#f1">How Projects work</a></li><li><a href="#f4">Receipts and files</a></li><li><a href="#faq">Questions</a></li></ul></div>
+  <div><h4>Dunton</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Contact</a></li></ul></div>
+  <p class="legal">© 2026 Dunton. Chrome is a trademark of Google LLC. Illustrations: watercolour and ink.</p>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var NS = 'http://www.w3.org/2000/svg';
+var C = {magenta:'#E4599B', teal:'#3ECFB2', sun:'#FFC945', coral:'#FF6B4A', violet:'#8B5CF6', cream:'#FFF7EC', ink:'#33291F'};
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(tag, attrs, parent){
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+/* One wash: a fill and a denser rim on the same shape, displaced together, glazed with multiply. */
+function wash(parent, d, color, op, f, rim){
+  var g = el('g', {filter:'url(#'+(f||'wash')+')', opacity:op, style:'mix-blend-mode:multiply'}, parent);
+  el('path', {d:d, fill:color, 'fill-opacity':.8}, g);
+  if (rim !== 0) el('path', {d:d, fill:'none', stroke:color, 'stroke-width':rim||5, 'stroke-opacity':.6, 'stroke-linejoin':'round'}, g);
+  return g;
+}
+function body(parent, d, color, op){ /* opaque paper, not a glaze */
+  var g = el('g', {filter:'url(#bodyF)', opacity:op}, parent);
+  el('path', {d:d, fill:color}, g);
+  return g;
+}
+/* lifting: a damp brush takes pigment back to the paper (clouds, haze) */
+function lift(parent, d, op, f){
+  var g = el('g', {filter:'url(#'+(f||'wet')+')', opacity:op}, parent);
+  el('path', {d:d, fill:C.cream}, g);
+  return g;
+}
+function inkGroup(parent, extra){ return el('g', Object.assign({filter:'url(#nib)', fill:'none', stroke:C.ink, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, extra||{}), parent); }
+function line(g, d, w, op){ el('path', {d:d, 'stroke-width':w||1.6, opacity:op==null?.85:op}, g); }
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function smooth(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+function fx(v){ return v.toFixed(1); }
+
+/* ---------- shape makers: wobbly edges, blobs, clouds ---------- */
+function wobble(r, x0, x1, y, amp, step){
+  var pts = [], p1 = r() * 6.28, p2 = r() * 6.28, f1 = .003 + r() * .004, f2 = .011 + r() * .01;
+  for (var x = x0; x <= x1 + step; x += step) pts.push([x, y + Math.sin(x * f1 + p1) * amp + Math.sin(x * f2 + p2) * amp * .45 + (r() - .5) * amp * .3]);
+  return pts;
+}
+function curve(pts){ /* open Catmull-Rom through the points */
+  var d = 'M' + fx(pts[0][0]) + ' ' + fx(pts[0][1]);
+  for (var i = 0; i < pts.length - 1; i++){
+    var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ' C' + fx(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + fx(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + fx(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + fx(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + fx(p2[0]) + ' ' + fx(p2[1]);
+  }
+  return d;
+}
+function band(r, x0, x1, top, amp, bottom){ return curve(wobble(r, x0, x1, top, amp, 70)) + ' L' + x1 + ' ' + bottom + ' L' + x0 + ' ' + bottom + ' Z'; }
+function blob(r, cx, cy, rx, ry, n){
+  var pts = [], ph = r() * 6.28, i;
+  for (i = 0; i < n; i++){ var a = ph + i / n * 6.283, k = .78 + r() * .4; pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
+  var d = 'M' + fx(pts[0][0]) + ' ' + fx(pts[0][1]);
+  for (i = 0; i < n; i++){
+    var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    d += ' C' + fx(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + fx(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + fx(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + fx(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + fx(p2[0]) + ' ' + fx(p2[1]);
+  }
+  return d + 'Z';
+}
+function cloud(r, cx, cy, rx, ry){
+  return blob(r, cx, cy, rx * .62, ry, 9) + blob(r, cx - rx * .48, cy + ry * .3, rx * .5, ry * .7, 8) + blob(r, cx + rx * .45, cy + ry * .25, rx * .55, ry * .75, 8);
+}
+
+/* ---------- paper: cold-press tile, made once ---------- */
+var tile = "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><filter id='p' x='0' y='0' width='100%' height='100%'>" +
+  "<feTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='4' stitchTiles='stitch' result='n'/>" +
+  "<feDiffuseLighting in='n' lighting-color='#fff' surfaceScale='2.4' result='l'><feDistantLight azimuth='225' elevation='62'/></feDiffuseLighting>" +
+  "<feComponentTransfer><feFuncR type='linear' slope='.42' intercept='.62'/><feFuncG type='linear' slope='.42' intercept='.61'/><feFuncB type='linear' slope='.42' intercept='.59'/></feComponentTransfer>" +
+  "</filter><rect width='100%' height='100%' filter='url(#p)'/></svg>";
+document.documentElement.style.setProperty('--paper', 'url("data:image/svg+xml,' + encodeURIComponent(tile) + '")');
+var deckle = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'><filter id='d' x='-5%' y='-5%' width='110%' height='110%'>" +
+  "<feTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='3' seed='9'/><feDisplacementMap in='SourceGraphic' scale='26' xChannelSelector='R' yChannelSelector='G'/></filter>" +
+  "<rect x='18' y='18' width='964' height='964' fill='#000' filter='url(#d)'/></svg>";
+document.documentElement.style.setProperty('--deckle', 'url("data:image/svg+xml,' + encodeURIComponent(deckle) + '")');
+
+/* ---------- sky and sea, painted per moment of the day ---------- */
+/* P.bands: [colour, opacity, top as a share of the horizon, rim]; P.blobs: [colour, op, cx, cy, rx, ry] as shares; P.clouds: [cx, cy, rx, ry] */
+function sky(svg, W, hz, seed, P){
+  var r = rng(seed);
+  (P.bands || []).forEach(function(b){ wash(svg, band(r, -200, W + 200, b[2] * hz, 14 + hz * .06, hz + 16), C[b[0]], b[1], 'wet', b[3] || 0); });
+  (P.blobs || []).forEach(function(b){ wash(svg, blob(r, b[2] * W, b[3] * hz, b[4] * W, b[5] * hz, 9), C[b[0]], b[1], 'wet', 0); });
+  (P.clouds || []).forEach(function(c){
+    var cx = c[0] * W, cy = c[1] * hz, rx = c[2] * W, ry = c[3] * hz;
+    wash(svg, blob(r, cx + rx * .06, cy + ry * .75, rx * .95, ry * .42, 9), C[P.under || 'coral'], P.underOp || .26, 'wet', 0);
+    lift(svg, cloud(r, cx, cy, rx, ry), .92);
+  });
+}
+/* cols: [colour, op, top as a share of the sea depth] */
+function sea(svg, W, hz, bot, seed, cols, streaks){
+  var r = rng(seed), D = bot - hz, i, k = W / 1600;
+  wash(svg, 'M -200 ' + (hz + 3) + ' L ' + (W + 200) + ' ' + (hz + 3) + ' L ' + (W + 200) + ' ' + (bot + 200) + ' L -200 ' + (bot + 200) + ' Z', C[cols[0][0]], cols[0][1], 'washSea', 6 * Math.max(.6, k));
+  for (i = 1; i < cols.length; i++) wash(svg, band(r, -200, W + 200, hz + D * cols[i][2], 6, bot + 200), C[cols[i][0]], cols[i][1], 'washSea', 0);
+  var g = el('g', {filter:'url(#washS)', fill:'none', stroke:C.cream, 'stroke-linecap':'round'}, svg), n = streaks == null ? Math.round(W / 60) : streaks;
+  for (i = 0; i < n; i++){
+    var t = r(), y = hz + 12 + (D - 20) * Math.pow(t, 1.4), dep = (y - hz) / D, x = -100 + r() * (W + 200), len = (30 + 240 * dep * (.4 + r())) * Math.max(.5, k);
+    el('path', {d:'M' + fx(x) + ' ' + fx(y) + ' q' + fx(len / 2) + ' ' + fx((r() - .5) * 3) + ' ' + fx(len) + ' 0', 'stroke-width':((1.2 + 4.5 * dep) * Math.max(.6, k)).toFixed(2), opacity:(.5 + .35 * r()).toFixed(2)}, g);
+  }
+}
+function ripples(svg, W, hz, bot, seed, n){
+  var r = rng(seed), k = inkGroup(svg), D = bot - hz, s = Math.max(.6, W / 1600);
+  for (var i = 0; i < n; i++){
+    var t = r(), y = hz + 14 + (D - 20) * Math.pow(t, 1.3), dep = (y - hz) / D, x = -40 + r() * (W + 80), len = (14 + 64 * dep) * s;
+    line(k, 'M' + fx(x) + ' ' + fx(y) + ' q' + fx(len / 2) + ' ' + fx(-2 - 3 * dep) + ' ' + fx(len) + ' 0', ((.8 + 1.1 * dep) * s).toFixed(2), .45);
+  }
+}
+/* sun on the water: a few lifted, warm strokes */
+function glints(svg, cx, hz, n, w, col){
+  var g = el('g', {filter:'url(#washS)', fill:'none', stroke:C[col || 'sun'], 'stroke-linecap':'round'}, svg), r = rng(cx | 0);
+  for (var i = 0; i < n; i++){
+    var y = hz + 8 + i * 9 + r() * 6, len = w - i * w / (n + 4) + r() * 40, x = cx - len / 2 + (r() - .5) * 50;
+    el('path', {d:'M' + fx(x) + ' ' + fx(y) + ' l' + fx(len) + ' 0', 'stroke-width':(2.6 + i * .3).toFixed(1), opacity:(.6 - i * .035).toFixed(2), style:'mix-blend-mode:screen'}, g);
+  }
+}
+
+/* ---------- the islands, drawn once around their own base point ---------- */
+var PIV = {house:[800,614], lab:[350,612], light:[1210,608], spit:[1600,1000]};
+function placeT(kind, x, y, s){ var p = PIV[kind]; return 'translate(' + fx(x - p[0] * s) + ' ' + fx(y - p[1] * s) + ') scale(' + s + ')'; }
+var DRAW = {
+  light: function(g, kp, io){
+    wash(g, 'M 1130 608 L 1300 608 C 1262 630 1170 632 1130 608 Z', C.violet, .2, 'washS', 0);
+    body(g, 'M 1100 609 C 1124 588 1156 572 1196 566 C 1236 562 1276 578 1320 609 Z', C.cream, 1);
+    wash(g, 'M 1100 609 C 1124 588 1156 572 1196 566 C 1236 562 1276 578 1320 609 Z', C.violet, .62);
+    wash(g, 'M 1118 602 C 1180 590 1260 592 1314 603 L 1320 609 L 1100 609 Z', C.magenta, .3, 'washS', 0);
+    wash(g, 'M 1220 566 C 1256 568 1290 584 1318 606 L 1270 606 C 1262 590 1246 576 1220 566 Z', C.teal, .25, 'washS', 0);
+    body(g, 'M 1192 570 L 1199 480 L 1213 480 L 1220 570 Z', C.cream, .96);
+    wash(g, 'M 1193.4 552 L 1194.8 534 L 1217.2 534 L 1218.6 552 Z', C.magenta, .85, 'washS', 0);
+    wash(g, 'M 1196.2 516 L 1197.6 498 L 1214.4 498 L 1215.8 516 Z', C.magenta, .85, 'washS', 0);
+    wash(g, 'M 1210 480 L 1213 480 L 1220 570 L 1214 570 Z', C.teal, .3, 'washS', 0);
+    wash(g, 'M 1197 480 L 1197 466 L 1215 466 L 1215 480 Z', C.sun, .9, 'washS', 0);
+    wash(g, 'M 1194 466 L 1206 454 L 1218 466 Z', C.coral, .85, 'washS', 0);
+    var k = inkGroup(kp, {opacity:io});
+    line(k, 'M 1104 607 C 1128 588 1158 572 1196 566 M 1222 565 C 1258 568 1286 584 1314 604', 1.5);
+    line(k, 'M 1192 570 L 1199 480 L 1213 480 L 1220 570 M 1197 480 v -14 h 18 v 14 M 1193 480 h 26 M 1194 466 L 1206 454 L 1218 466 M 1206 454 v -6', 1.3);
+    line(k, 'M 1203 492 v 6 M 1206 540 v 9', 1.1, .7);
+  },
+  lab: function(g, kp, io){
+    wash(g, 'M 230 612 L 480 612 C 450 632 300 636 230 612 Z', C.coral, .22, 'washS', 0);
+    body(g, 'M 196 613 C 222 590 252 566 300 556 C 340 548 380 548 412 560 C 450 574 480 594 506 613 Z', C.cream, 1);
+    wash(g, 'M 196 613 C 222 590 252 566 300 556 C 340 548 380 548 412 560 C 450 574 480 594 506 613 Z', C.coral, .74);
+    wash(g, 'M 380 556 C 430 570 470 592 506 613 L 404 613 C 414 590 404 570 380 556 Z', C.magenta, .3, 'washS', 0);
+    wash(g, 'M 246 590 C 270 566 312 553 352 552 C 324 562 290 574 262 594 Z', C.sun, .45, 'washS', 0);
+    body(g, 'M 322 557 L 322 530 L 382 530 L 382 557 Z', C.cream, .96);
+    wash(g, 'M 364 530 L 382 530 L 382 557 L 364 557 Z', C.teal, .3, 'washS', 0);
+    wash(g, 'M 326 530 A 26 26 0 0 1 378 530 Z', C.teal, .72, 'washS', 0);
+    wash(g, 'M 346 557 L 346 543 L 358 543 L 358 557 Z', C.violet, .45, 'washS', 0);
+    var k = inkGroup(kp, {opacity:io});
+    line(k, 'M 200 611 C 226 590 256 566 300 556 C 336 549 376 548 410 560 C 444 572 470 590 496 607', 1.5);
+    line(k, 'M 326 530 A 26 26 0 0 1 378 530 M 320 531 L 384 531 M 323 531 L 323 556 M 381 531 L 381 556 M 346 556 L 346 543 L 358 543 L 358 556 M 352 504 L 352 492 M 347 492 L 357 492 M 338 512 C 344 520 346 526 346 531', 1.3);
+  },
+  house: function(g, kp, io){
+    wash(g, 'M 640 614 L 980 614 C 920 652 720 654 640 614 Z', C.magenta, .2, 'washS', 0);
+    body(g, 'M 596 615 C 632 586 668 548 718 524 C 760 504 806 498 846 508 C 900 522 950 562 1010 615 Z', C.cream, 1);
+    wash(g, 'M 596 615 C 632 586 668 548 718 524 C 760 504 806 498 846 508 C 900 522 950 562 1010 615 Z', C.magenta, .76);
+    wash(g, 'M 880 520 C 930 545 970 580 1010 615 L 902 615 C 916 585 906 545 880 520 Z', C.coral, .3, 'washS', 0);
+    wash(g, 'M 652 586 C 690 546 744 514 800 504 C 760 526 716 556 684 598 Z', C.sun, .3, 'washS', 0);
+    wash(g, 'M 620 604 C 700 598 860 600 1000 607 L 1010 615 L 596 615 Z', C.teal, .22, 'washS', 0);
+    body(g, 'M 556 615 L 652 615 L 652 624 L 556 624 Z', C.cream, 1);
+    wash(g, 'M 556 615 L 652 615 L 652 624 L 556 624 Z', C.sun, .85, 'washS', 0);
+    wash(g, 'M 556 620 L 652 620 L 652 624 L 556 624 Z', C.coral, .45, 'washS', 0);
+    body(g, 'M 778 507 L 778 472 L 834 472 L 834 507 Z', C.cream, .97);
+    wash(g, 'M 818 472 L 834 472 L 834 507 L 818 507 Z', C.coral, .28, 'washS', 0);
+    wash(g, 'M 770 475 L 806 444 L 842 475 Z', C.coral, .88, 'washS', 0);
+    wash(g, 'M 822 456 L 822 442 L 830 442 L 830 463 Z', C.coral, .8, 'washS', 0);
+    wash(g, 'M 792 482 h 12 v 11 h -12 Z', C.sun, .95, 'washS', 0);
+    wash(g, 'M 814 507 v -18 h 10 v 18 Z', C.teal, .55, 'washS', 0);
+    wash(g, 'M 850 502 C 844 486 856 472 868 478 C 880 470 892 488 882 502 Z', C.teal, .75, 'washS', 0);
+    var k = inkGroup(kp, {opacity:io});
+    line(k, 'M 600 613 C 636 585 670 548 718 524 C 760 504 806 498 846 508 C 896 521 940 556 984 594', 1.6);
+    line(k, 'M 770 475 L 806 444 L 842 475 M 778 474 L 778 507 M 834 474 L 834 507 M 792 482 h12 v11 h-12 z M 814 507 v-18 h10 v18 M 822 456 v-14 h8 v20 M 770 507 L 842 507', 1.3);
+    line(k, 'M 866 501 L 866 510 M 852 496 C 848 486 856 476 866 479', 1.1, .75);
+    line(k, 'M 552 615 L 654 615 M 556 623 L 652 623 M 566 616 L 566 636 M 596 616 L 596 638 M 626 616 L 626 636', 1.3);
+    line(k, 'M 700 540 l 3 -7 M 708 536 l 2 -7 M 716 532 l 1 -6 M 930 560 l -2 -7 M 938 566 l -2 -6', 1, .6);
+  },
+  /* a near spit of sand, cut by the frame: the closest plane */
+  spit: function(g, kp, io){
+    var d = 'M 1300 1010 C 1350 968 1420 936 1510 920 C 1580 910 1650 914 1720 928 L 1720 1010 Z';
+    body(g, d, C.cream, 1);
+    wash(g, d, C.sun, .62, 'wash', 6);
+    wash(g, 'M 1340 1010 C 1400 975 1470 950 1560 938 C 1620 932 1680 936 1720 944 L 1720 1010 Z', C.coral, .26, 'washS', 0);
+    var k = inkGroup(kp, {opacity:io});
+    line(k, 'M 1304 1006 C 1352 966 1420 936 1510 921 C 1580 911 1650 915 1716 928', 2);
+    line(k, 'M 1470 930 l -6 -26 M 1478 929 l 2 -30 M 1486 928 l 8 -24 M 1560 918 l -4 -22 M 1568 917 l 3 -27 M 1640 916 l -3 -18 M 1647 916 l 4 -22', 1.4, .7);
+  }
+};
+var REF = {house:[800,616,190,'magenta'], lab:[350,614,140,'coral'], light:[1210,610,100,'violet']};
+function reflect(g, kind){
+  var R = REF[kind]; if (!R) return; var r = rng(R[0]);
+  var gg = el('g', {filter:'url(#washSea)', fill:'none', 'stroke-linecap':'round', style:'mix-blend-mode:multiply'}, g);
+  for (var i = 0; i < 6; i++){
+    var y = R[1] + 8 + i * 10, hw = R[2] * (1 - i * .14) * (.85 + r() * .3), x = R[0] + (r() - .5) * 20;
+    el('path', {d:'M' + fx(x - hw) + ' ' + y + ' q' + fx(hw) + ' ' + fx((r() - .5) * 4) + ' ' + fx(2 * hw) + ' 0', stroke:C[R[3]], 'stroke-width':(7 - i * .8).toFixed(1), opacity:(.32 - i * .045).toFixed(2)}, gg);
+  }
+}
+/* an island placed in a scene: [kind, x, y, scale, fade] */
+function isleAt(svg, i){
+  var g = el('g', {transform:placeT(i[0], i[1], i[2], i[3]), opacity:i[4] || 1}, svg);
+  reflect(g, i[0]);
+  DRAW[i[0]](g, g, i[4] ? .85 : .9);
+  return g;
+}
+/* a folded paper boat, centred on its waterline */
+function makeBoat(parent, name){
+  var outer = el('g', {}, parent), inner = el('g', {}, outer);
+  var col = C[name], paper = name === 'cream';
+  wash(inner, 'M -26 2 L 26 2 L 16 11 L -16 11 Z', C.teal, .5, 'washS', 0);
+  body(inner, 'M -30 -12 L 30 -12 L 20 0 L -20 0 Z', paper ? C.cream : col, paper ? .98 : .92);
+  body(inner, 'M -16 -12 L 0 -40 L 16 -12 Z', paper ? C.cream : col, paper ? .98 : .7);
+  wash(inner, 'M 0 -40 L 16 -12 L 0 -12 Z', paper ? C.sun : C.ink, paper ? .45 : .14, 'washS', 0);
+  wash(inner, 'M -30 -12 L 30 -12 L 24 -6 L -24 -6 Z', paper ? C.coral : C.ink, paper ? .18 : .1, 'washS', 0);
+  var k = inkGroup(inner);
+  line(k, 'M -30 -12 L 30 -12 L 20 0 L -20 0 Z M -16 -12 L 0 -40 L 16 -12 M 0 -39 L 0 -13', 1.5);
+  line(k, 'M -38 5 q 8 -3 16 0 M 20 6 q 8 -3 16 0', 1.1, .6);
+  return outer;
+}
+/* a jetty in perspective: near edge (x0..x1 at y0), far edge (x2..x3 at y1) */
+function jetty(svg, x0, x1, y0, x2, x3, y1, cols, planks){
+  var d = 'M ' + x0 + ' ' + y0 + ' L ' + x1 + ' ' + y0 + ' L ' + x3 + ' ' + y1 + ' L ' + x2 + ' ' + y1 + ' Z';
+  body(svg, d, C.cream, 1);
+  wash(svg, d, C[cols[0]], cols[1], 'washSea', 5);
+  wash(svg, 'M ' + x0 + ' ' + y0 + ' L ' + (x0 + (x1 - x0) * .2) + ' ' + y0 + ' L ' + (x2 + (x3 - x2) * .2) + ' ' + y1 + ' L ' + x2 + ' ' + y1 + ' Z', C[cols[2]], cols[3], 'washS', 0);
+  var k = inkGroup(svg);
+  line(k, 'M ' + x2 + ' ' + y1 + ' L ' + x0 + ' ' + y0 + ' M ' + x3 + ' ' + y1 + ' L ' + x1 + ' ' + y0, 2);
+  for (var i = 0; i < planks; i++){
+    var t = Math.pow(i / (planks - 1), 1.7), y = y1 + (y0 - y1) * t, xl = x2 + (x0 - x2) * t, xr = x3 + (x1 - x3) * t;
+    line(k, 'M ' + fx(xl + 3) + ' ' + fx(y) + ' L ' + fx(xr - 3) + ' ' + fx(y + 1), (1 + 1.4 * t).toFixed(2), .55);
+  }
+  return k;
+}
+function paperRect(svg, W, H){ el('rect', {x:-400, y:-400, width:W + 800, height:H + 800, fill:C.cream}, svg); }
+
+/* ---------- 1. hero painting (1600 x 1000, horizon at 600), 07:30 ---------- */
+var paint = document.getElementById('paint'), islesSvg = document.getElementById('isles'), ink = document.getElementById('ink');
+paperRect(paint, 1600, 1000);
+sky(paint, 1600, 600, 5, {
+  bands:[['sun', .24, .52, 3], ['coral', .13, .78], ['magenta', .07, .92]],
+  blobs:[['teal', .2, .1, .34, .2, .14], ['teal', .17, .9, .3, .17, .12], ['teal', .07, .5, .06, .22, .12],
+         ['sun', .2, .76, .82, .2, .14], ['coral', .11, .2, .66, .15, .1], ['magenta', .07, .42, .72, .12, .1], ['sun', .14, .3, .7, .14, .1]],
+  clouds:[[.2, .55, .1, .055], [.63, .5, .13, .05], [.86, .66, .07, .04], [.42, .76, .06, .03]],
+  under:'coral', underOp:.16
+});
+sea(paint, 1600, 600, 1000, 9, [['teal', .56], ['teal', .3, .42], ['violet', .08, .8]]);
+// far planes: two low ridges, paler and cooler, no ink
+(function(){
+  var r = rng(61);
+  wash(paint, 'M 1290 604 C 1340 586 1400 578 1460 582 C 1520 586 1580 594 1660 604 Z', C.violet, .16, 'washS', 0);
+  wash(paint, 'M 1290 604 C 1340 586 1400 578 1460 582 C 1520 586 1580 594 1660 604 Z', C.teal, .14, 'washS', 0);
+  wash(paint, 'M -60 604 C 0 590 80 584 150 590 C 190 594 220 598 250 604 Z', C.teal, .2, 'washS', 0);
+  wash(paint, 'M 560 604 C 600 596 640 594 690 600 L 700 604 Z', C.violet, .12, 'washS', 0);
+  void r;
+})();
+// far: the lighthouse, faded by the air between
+reflect(el('g', {'data-isle':'light'}, paint), 'light');
+var lightG = el('g', {'data-isle':'light', opacity:.62}, paint); DRAW.light(lightG, lightG, .55); /* far ink stays behind the near islands */
+// haze lies on the horizon
+lift(paint, band(rng(71), -200, 1800, 574, 5, 630), .38);
+// mid: the lab; near: the House; nearest: the spit
+reflect(el('g', {'data-isle':'lab'}, islesSvg), 'lab');
+var labG = el('g', {'data-isle':'lab', opacity:.88}, islesSvg); DRAW.lab(labG, labG, .75);
+lift(islesSvg, band(rng(73), -200, 1800, 640, 4, 668), .14);
+reflect(el('g', {'data-isle':'house'}, islesSvg), 'house');
+DRAW.house(el('g', {'data-isle':'house'}, islesSvg), el('g', {'data-isle':'house'}, ink), .92);
+DRAW.spit(el('g', {'data-isle':'spit'}, islesSvg), el('g', {'data-isle':'spit'}, ink), .9);
+line(inkGroup(ink, {'data-wide':'1'}), 'M 20 603 L 200 603 M 410 604 L 580 604 M 1310 604 L 1580 604', 1.1, .4);
+
+/* ---------- water: calm (long strokes) and wind (chop) ---------- */
+(function(){
+  var calm = document.getElementById('calm'), windy = document.getElementById('windy'), caps = document.getElementById('caps');
+  var r = rng(7), g = el('g', {filter:'url(#washS)', fill:'none', stroke:C.teal, 'stroke-linecap':'round'}, calm), i, t, y, dep, x, len;
+  for (i = 0; i < 30; i++){
+    t = r(); y = 614 + 380 * Math.pow(t, 1.5); dep = (y - 600) / 400; x = -120 + r() * 1840; len = 60 + 380 * dep * (.5 + r());
+    el('path', {d:'M'+fx(x)+' '+fx(y)+' q'+fx(len/2)+' '+fx((r()-.5)*4)+' '+fx(len)+' 0', 'stroke-width':(1.5 + 6*dep).toFixed(2), opacity:(.3 + .25*r()).toFixed(2)}, g);
+  }
+  var k = inkGroup(calm);
+  for (i = 0; i < 24; i++){
+    t = r(); y = 618 + 370 * Math.pow(t, 1.3); dep = (y - 600) / 400; x = -60 + r() * 1720; len = 14 + 64 * dep;
+    line(k, 'M'+fx(x)+' '+fx(y)+' q'+fx(len/2)+' '+fx(-2 - 3*dep)+' '+fx(len)+' 0', (.8 + 1.1*dep).toFixed(2), .5);
+  }
+  wash(windy, 'M -160 604 L 1760 604 L 1760 1160 L -160 1160 Z', C.teal, .4, 'washSea', 0);
+  wash(windy, 'M -160 820 C 400 800 900 830 1760 806 L1760 1160 L-160 1160 Z', C.teal, .22, 'washSea', 0);
+  var sk = el('g', {filter:'url(#wet)', fill:'none', 'stroke-linecap':'round'}, windy);
+  var skyCols = [C.coral, C.teal, C.magenta, C.sun, C.teal, C.coral, C.teal];
+  for (i = 0; i < 7; i++){
+    y = 330 + r() * 220; x = -100 + r() * 1300; len = 380 + r() * 520;
+    el('path', {d:'M'+fx(x)+' '+fx(y)+' q'+fx(len/2)+' '+fx(-6 - r()*8)+' '+fx(len)+' '+fx(-10 - r()*10), stroke:skyCols[i], 'stroke-width':fx(16 + r()*18), opacity:.28, style:'mix-blend-mode:multiply'}, sk);
+  }
+  var ch = el('g', {filter:'url(#washS)', fill:'none', 'stroke-linecap':'round'}, windy);
+  for (i = 0; i < 170; i++){
+    t = r(); y = 616 + 380 * Math.pow(t, 1.25); dep = (y - 600) / 400; x = -120 + r() * 1840; len = 10 + 46 * dep;
+    el('path', {d:'M'+fx(x)+' '+fx(y)+' l'+fx(len)+' '+fx(-len*.16)+' l'+fx(len*.5)+' '+fx(len*.22),
+      stroke: r() < .85 ? C.teal : C.violet, 'stroke-width':(1.4 + 5.2*dep).toFixed(2), opacity:(.45 + .3*r()).toFixed(2)}, ch);
+  }
+  var kw = inkGroup(windy);
+  for (i = 0; i < 70; i++){
+    t = r(); y = 620 + 370 * Math.pow(t, 1.2); dep = (y - 600) / 400; x = -60 + r() * 1720; len = 6 + 22 * dep;
+    line(kw, 'M'+fx(x)+' '+fx(y)+' q'+fx(len/4)+' '+fx(-len*.22)+' '+fx(len/2)+' 0 t'+fx(len/2)+' 0', (.8 + 1.1*dep).toFixed(2), .6);
+  }
+  var cp = el('g', {filter:'url(#washS)', fill:'none', stroke:C.cream, 'stroke-linecap':'round'}, caps);
+  for (i = 0; i < 120; i++){
+    t = r(); y = 618 + 375 * Math.pow(t, 1.25); dep = (y - 600) / 400; x = -100 + r() * 1800; len = 8 + 34 * dep;
+    el('path', {d:'M'+fx(x)+' '+fx(y)+' q'+fx(len*.45)+' '+fx(-len*.32)+' '+fx(len)+' '+fx(-len*.05), 'stroke-width':(1.6 + 3.4*dep).toFixed(2), opacity:(.75 + .25*r()).toFixed(2)}, cp);
+  }
+})();
+
+/* ---------- the loose paper boats: tabs ---------- */
+var boatsSvg = document.getElementById('boats');
+var BOATS = [
+  [90,690,.7,'cream'],[560,676,.55,'magenta'],[250,770,.95,'sun'],[470,850,1.15,'cream'],[140,880,1.25,'magenta'],[780,880,1.3,'cream'],
+  [1030,960,1.55,'sun'],[1200,840,1.1,'magenta'],[1420,700,.75,'cream'],[1520,790,1.0,'sun'],[1250,925,1.3,'cream'],[1500,640,.5,'magenta']
+];
+var boats = BOATS.map(function(b, i){
+  var r = rng(100 + i);
+  return {el:makeBoat(boatsSvg, b[3]), x:b[0], y:b[1], s:b[2], t:.06 + .62 * (1 - b[0]/1600) * .9 + r() * .07, bob:r() * 6.28};
+});
+var pennant = el('path', {fill:C.coral, opacity:.92, filter:'url(#washS)'}, el('g', {'data-isle':'light'}, boatsSvg));
+
+/* ---------- art direction: wide or tall framing (each plane is re-placed, never squashed) ---------- */
+var ISLES = {
+  light:{wide:[300,603,.55],  tall:[950,606,.42]},
+  lab:  {wide:[760,656,.95],  tall:[745,668,.6]},
+  house:{wide:[960,770,1.5],  tall:[800,775,.95]},
+  spit: {wide:[1600,1000,1],  tall:[1085,1000,.7]}
+};
+var tall = false;
+function frame(){
+  var hero = document.getElementById('hero');
+  tall = hero.clientWidth / hero.clientHeight < .8;
+  document.querySelectorAll('#hero [data-isle]').forEach(function(g){
+    var m = ISLES[g.getAttribute('data-isle')][tall ? 'tall' : 'wide'];
+    g.setAttribute('transform', placeT(g.getAttribute('data-isle'), m[0], m[1], m[2]));
+  });
+  document.querySelector('[data-wide]').style.display = tall ? 'none' : '';
+  apply();
+}
+
+/* ---------- the one number ---------- */
+var slider = document.getElementById('wind'), out = document.getElementById('wind-out');
+var windy = document.getElementById('windy'), calm = document.getElementById('calm'), caps = document.getElementById('caps');
+var target = 0, cur = 0, raf = 0, live = true;
+function apply(){
+  var w = cur;
+  calm.style.opacity = (1 - .75 * w).toFixed(3);
+  windy.style.opacity = w.toFixed(3);
+  caps.style.opacity = smooth(.15, .9, w).toFixed(3);
+  boats.forEach(function(b){
+    var p = smooth(b.t, b.t + .3, w);
+    var bx = tall ? 590 + b.x / 1600 * 420 : b.x, by = tall ? 800 + (b.y - 600) * .45 : b.y, s = (tall ? .6 : 1.18) * b.s;
+    var dx = p * (1900 - bx), dy = -p * 26 * s + Math.sin(b.bob + p * 5) * p * 6;
+    b.el.setAttribute('transform', 'translate(' + fx(bx + dx) + ' ' + fx(by + dy) + ') rotate(' + (p * 9 + w * 2).toFixed(2) + ') scale(' + s + ')');
+    b.el.setAttribute('opacity', (1 - smooth(.85, 1, p)).toFixed(3));
+  });
+  var L = 9 + 20 * w;
+  pennant.setAttribute('d', 'M 1206 446 L ' + fx(1206 + L) + ' ' + fx(449 + 2 * (1 - w)) + ' L 1206 453 Z');
+  art(w);
+  out.textContent = w.toFixed(2);
+}
+function tick(){
+  raf = 0;
+  cur += (target - cur) * .12;
+  if (Math.abs(target - cur) < .002) cur = target;
+  apply();
+  if (cur !== target && live) raf = requestAnimationFrame(tick);
+}
+function setTarget(v, instant){
+  target = Math.min(1, Math.max(0, +v));
+  if (instant || reduce) { cur = target; apply(); return; }
+  if (!raf && live) raf = requestAnimationFrame(tick);
+}
+slider.addEventListener('input', function(){ setTarget(slider.value); });
+
+var hero = document.getElementById('hero');
+new IntersectionObserver(function(es){
+  live = es[0].isIntersecting;
+  hero.classList.toggle('paused', !live);
+  if (!live) { if (raf) cancelAnimationFrame(raf); raf = 0; cur = target; apply(); }
+}).observe(hero);
+hero.addEventListener('animationend', function(e){ if (e.target.id === 'boats') hero.classList.remove('arrive'); });
+
+/* ---------- drop-in stills: art/archipelago-*.jpg replace the code art for their scene ---------- */
+var ART = {};
+function probe(name){
+  return new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i.src); }; i.onerror = function(){ res(null); }; i.src = '../art/archipelago-' + name + '.jpg'; });
+}
+function art(w){
+  var a = document.getElementById('artA'), b = document.getElementById('artB');
+  if (ART.a && ART.b) { b.style.opacity = 1; a.style.opacity = (1 - w).toFixed(3); }
+  else if (ART.a) a.style.opacity = (1 - w).toFixed(3);
+  else if (ART.b) b.style.opacity = w.toFixed(3);
+}
+function useArt(img, src){ img.src = src; img.classList.add('on'); img.style.opacity = 1; }
+var portrait = matchMedia('(max-aspect-ratio: 4/5)').matches;
+Promise.all(['a','b','a-portrait','b-portrait'].map(probe)).then(function(r){
+  ART.a = (portrait && r[2]) || r[0]; ART.b = (portrait && r[3]) || r[1];
+  if (ART.a) useArt(document.getElementById('artA'), ART.a);
+  if (ART.b) useArt(document.getElementById('artB'), ART.b);
+  if (ART.a && ART.b) hero.querySelector('.art').classList.add('has-art');
+  apply();
+});
+document.querySelectorAll('img[data-slot]').forEach(function(img){
+  probe(img.getAttribute('data-slot')).then(function(src){ if (!src) return; useArt(img, src); img.closest('.art').classList.add('has-art'); });
+});
+
+/* ---------- 2. late morning: House close-up, a jetty, the real window laid on it ---------- */
+(function(){
+  var s = document.getElementById('s2art');
+  paperRect(s, 1600, 1300);
+  sky(s, 1600, 466, 23, {
+    bands:[['teal', .2, .2], ['sun', .3, .5], ['coral', .14, .84]],
+    blobs:[['teal', .18, .78, .32, .2, .16], ['sun', .2, .3, .72, .25, .16], ['magenta', .08, .55, .8, .2, .1]],
+    clouds:[[.16, .46, .08, .07], [.55, .36, .1, .055], [.83, .6, .07, .05]], under:'teal', underOp:.2
+  });
+  sea(s, 1600, 466, 1300, 29, [['teal', .52], ['teal', .28, .3], ['teal', .14, .62]]);
+  wash(s, 'M 1300 470 C 1360 452 1440 446 1520 452 C 1580 456 1640 462 1700 470 Z', C.violet, .14, 'washS', 0);
+  // the House island, close
+  body(s, 'M 860 470 C 960 370 1080 300 1210 282 C 1340 266 1490 310 1760 400 L 1760 472 Z', C.cream, 1);
+  wash(s, 'M 860 470 C 960 370 1080 300 1210 282 C 1340 266 1490 310 1760 400 L 1760 472 Z', C.magenta, .76, 'wash', 7);
+  wash(s, 'M 1400 300 C 1520 320 1640 360 1760 400 L 1760 472 L 1480 472 C 1500 420 1470 340 1400 300 Z', C.coral, .3, 'washS', 0);
+  wash(s, 'M 900 452 C 980 380 1080 318 1190 296 C 1110 330 1020 390 960 460 Z', C.sun, .45, 'washS', 0);
+  body(s, 'M 1196 286 L 1196 214 L 1296 214 L 1296 286 Z', C.cream, .97);
+  wash(s, 'M 1266 214 L 1296 214 L 1296 286 L 1266 286 Z', C.coral, .26, 'washS', 0);
+  wash(s, 'M 1182 220 L 1246 164 L 1310 220 Z', C.coral, .88, 'washS', 0);
+  wash(s, 'M 1220 236 h 22 v 20 h -22 Z', C.sun, .95, 'washS', 0);
+  wash(s, 'M 1258 286 v -32 h 18 v 32 Z', C.teal, .55, 'washS', 0);
+  wash(s, 'M 1330 284 C 1318 254 1340 230 1362 240 C 1386 226 1408 258 1390 284 Z', C.teal, .75, 'washS', 0);
+  var r0 = rng(31), rg = el('g', {filter:'url(#washSea)', fill:'none', stroke:C.magenta, 'stroke-linecap':'round', style:'mix-blend-mode:multiply'}, s);
+  for (var i = 0; i < 6; i++) el('path', {d:'M ' + fx(980 + r0() * 60 + i * 30) + ' ' + (482 + i * 14) + ' l ' + fx(600 - i * 60) + ' 0', 'stroke-width':8 - i, opacity:(.3 - i * .04).toFixed(2)}, rg);
+  var k = jetty(s, 120, 1480, 1500, 690, 930, 470, ['sun', .6, 'coral', .3], 16);
+  line(k, 'M 866 468 C 966 368 1084 300 1210 283 C 1340 266 1480 306 1700 380', 2);
+  line(k, 'M 1182 220 L 1246 164 L 1310 220 M 1196 218 L 1196 286 M 1296 218 L 1296 286 M 1220 236 h22 v20 h-22 z M 1258 286 v-32 h18 v32 M 1186 287 L 1306 287 M 1362 284 v 14', 1.8);
+  line(k, 'M 690 470 l -6 26 M 930 470 l 6 26 M 560 720 l -12 60 M 1060 720 l 12 60', 1.6, .8);
+  line(k, 'M 40 463 L 600 463 M 1000 464 L 1080 464', 1.2, .45);
+})();
+
+/* ---------- 3. feature scenes: noon, early afternoon, afternoon, golden hour ---------- */
+function scene(id, o){
+  var s = document.getElementById(id), W = 800, H = 600;
+  paperRect(s, W, H);
+  sky(s, W, o.hz, o.seed, o.sky);
+  sea(s, W, o.hz, H, o.seed + 1, o.sea, 16);
+  if (o.glint) glints(s, o.glint[0], o.hz, o.glint[1], o.glint[2]);
+  ripples(s, W, o.hz, H, o.seed + 2, 12);
+  (o.isles || []).forEach(function(i){ isleAt(s, i); });
+  if (o.extra) o.extra(s);
+}
+scene('sc1', {seed:41, hz:330,
+  sky:{bands:[['teal', .3, .06], ['sun', .2, .6]], blobs:[['teal', .16, .78, .4, .26, .22], ['sun', .14, .2, .8, .3, .2]],
+       clouds:[[.22, .38, .13, .09], [.7, .55, .1, .07], [.46, .7, .06, .04]], under:'teal', underOp:.22},
+  sea:[['teal', .62], ['teal', .28, .4], ['violet', .06, .85]],
+  isles:[['lab', 600, 336, .32, .55], ['house', 250, 440, .95]],
+  extra:function(s){ [[470, 500, .8, 'magenta'], [90, 540, 1.1, 'cream']].forEach(function(b){ makeBoat(s, b[3]).setAttribute('transform', 'translate(' + b[0] + ' ' + b[1] + ') scale(' + b[2] + ')'); }); }
+});
+scene('sc2', {seed:43, hz:300,
+  sky:{bands:[['teal', .26, .1], ['sun', .26, .52], ['coral', .12, .86]], blobs:[['teal', .14, .3, .3, .24, .2]],
+       clouds:[[.2, .5, .1, .07], [.66, .34, .13, .08]], under:'coral', underOp:.18},
+  sea:[['teal', .58], ['teal', .26, .45]],
+  isles:[['light', 380, 304, .3, .5], ['lab', 600, 410, 1.15]],
+  extra:function(s){
+    var k = inkGroup(s);
+    body(s, 'M 716 610 L 716 470 L 734 466 L 736 610 Z', C.cream, 1);
+    wash(s, 'M 716 610 L 716 470 L 734 466 L 736 610 Z', C.coral, .6, 'washS', 0);
+    line(k, 'M 716 610 L 716 470 L 734 466 L 736 610 M 716 500 C 690 520 660 540 640 600', 1.8);
+  }
+});
+scene('sc3', {seed:47, hz:340,
+  sky:{bands:[['sun', .34, .3, 3], ['coral', .16, .74]], blobs:[['teal', .2, .24, .2, .22, .2], ['teal', .14, .9, .12, .2, .18]],
+       clouds:[[.3, .42, .11, .07], [.84, .3, .09, .06]], under:'magenta', underOp:.16},
+  sea:[['teal', .58], ['teal', .26, .4], ['violet', .06, .8]],
+  isles:[['house', 300, 344, .3, .5], ['light', 620, 450, 1.6]]
+});
+scene('sc4', {seed:53, hz:280,
+  sky:{bands:[['sun', .4, .26, 4], ['coral', .22, .6], ['magenta', .12, .86]], blobs:[['sun', .3, .55, .85, .3, .16], ['teal', .14, .12, .2, .16, .18]],
+       clouds:[[.22, .44, .1, .06], [.8, .5, .09, .05]], under:'magenta', underOp:.2},
+  sea:[['teal', .5], ['coral', .12, .25], ['teal', .24, .55]],
+  glint:[460, 10, 150],
+  isles:[['house', 470, 290, .42, .7]],
+  extra:function(s){ jetty(s, 40, 760, 640, 360, 420, 300, ['sun', .55, 'coral', .32], 12); }
+});
+
+/* ---------- 4. the hidden delight: a beach at 18:10, one boat to let go ---------- */
+(function(){
+  var s = document.getElementById('coveArt');
+  paperRect(s, 1600, 560);
+  sky(s, 1600, 300, 61, {
+    bands:[['sun', .28, .36, 3], ['coral', .16, .66], ['magenta', .08, .88]],
+    blobs:[['teal', .16, .2, .25, .2, .3], ['teal', .12, .86, .2, .16, .28], ['sun', .14, .7, .8, .2, .2]],
+    clouds:[[.38, .45, .06, .07], [.72, .4, .08, .07]], under:'magenta', underOp:.18
+  });
+  sea(s, 1600, 300, 560, 63, [['teal', .54], ['teal', .24, .45]], 20);
+  glints(s, 1150, 300, 8, 200);
+  ripples(s, 1600, 300, 560, 64, 14);
+  isleAt(s, ['lab', 980, 304, .42, .65]);
+  isleAt(s, ['light', 1300, 302, .36, .55]);
+  var d = 'M -60 600 L -60 420 C 100 410 260 432 420 470 C 520 494 600 530 680 600 Z';
+  body(s, d, C.cream, 1);
+  wash(s, d, C.sun, .55, 'wash', 6);
+  wash(s, 'M -60 600 L -60 470 C 120 466 300 500 460 560 L 500 600 Z', C.coral, .22, 'washS', 0);
+  var k = inkGroup(s);
+  line(k, 'M -40 421 C 100 411 260 433 420 471 C 520 495 600 531 676 598', 1.8);
+  line(k, 'M 120 480 q 6 -3 12 0 M 210 520 q 5 -3 10 0 M 330 500 q 5 -2 10 0 M 70 540 q 6 -3 12 0', 1.2, .6);
+})();
+(function(){
+  var svg = document.getElementById('coveBoats'), btn = document.getElementById('fold'), cap = document.getElementById('cove-cap');
+  var boat = null, raf2 = 0, t0 = 0, DUR = 11000;
+  function place(p){
+    if (!boat) boat = makeBoat(svg, 'cream');
+    var e = .5 - Math.cos(Math.PI * Math.min(1, p)) / 2;
+    var x = 380 + (1760 - 380) * e, y = 474 - 150 * e + Math.sin(p * 14) * 3 * (1 - p), s = 1.4 - .8 * e, unfold = Math.min(1, p / .05);
+    boat.setAttribute('transform', 'translate(' + fx(x) + ' ' + fx(y) + ') rotate(' + (Math.sin(p * 9) * 2.5).toFixed(2) + ') scale(' + s.toFixed(3) + ' ' + (s * unfold).toFixed(3) + ')');
+    boat.setAttribute('opacity', (1 - smooth(.9, 1, p)).toFixed(3));
+  }
+  function end(){ cap.textContent = 'Fig. 7 — It drifted off. Nothing was lost: the House is still on its island.'; btn.textContent = 'Fold another'; btn.disabled = false; }
+  function run(ts){ if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / DUR); place(p); if (p < 1) raf2 = requestAnimationFrame(run); else end(); }
+  btn.addEventListener('click', function(){
+    btn.disabled = true; cap.textContent = 'Fig. 7 — Off it goes.';
+    if (reduce) { place(1); end(); return; }
+    t0 = 0; cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(run);
+  });
+  window.__cove = place;
+})();
+
+/* ---------- 5. the lighthouse at 19:20, beside the questions ---------- */
+(function(){
+  var s = document.getElementById('vignArt');
+  paperRect(s, 400, 500);
+  sky(s, 400, 340, 71, {
+    bands:[['coral', .34, .3, 3], ['sun', .44, .62], ['teal', .14, .04]],
+    blobs:[['magenta', .14, .3, .55, .5, .2]], clouds:[[.3, .3, .2, .06], [.76, .5, .14, .05]], under:'magenta', underOp:.2
+  });
+  sea(s, 400, 340, 500, 73, [['teal', .55], ['coral', .12, .3], ['teal', .2, .6]], 10);
+  glints(s, 270, 340, 6, 90);
+  isleAt(s, ['light', 190, 420, 1.3]);
+})();
+
+/* ---------- 6. dusk at 20:40: airy, the boats are gone ---------- */
+(function(){
+  var s = document.getElementById('closeArt');
+  paperRect(s, 1600, 900);
+  sky(s, 1600, 560, 83, {
+    bands:[['teal', .2, .06], ['magenta', .16, .4], ['coral', .34, .62], ['sun', .5, .82, 4]],
+    blobs:[['teal', .16, .5, .14, .34, .22], ['coral', .18, .76, .72, .25, .14], ['sun', .26, .66, .92, .24, .1], ['violet', .06, .2, .3, .2, .16]],
+    clouds:[[.18, .5, .1, .045], [.74, .44, .12, .045], [.5, .7, .07, .03]], under:'magenta', underOp:.22
+  });
+  sea(s, 1600, 560, 900, 87, [['teal', .48], ['coral', .16, .12], ['teal', .2, .55]], 22);
+  glints(s, 1080, 560, 12, 280);
+  ripples(s, 1600, 560, 900, 88, 16);
+  isleAt(s, ['light', 420, 561, .38, .6]);
+  isleAt(s, ['house', 1110, 566, .5, .92]);
+  jetty(s, 60, 640, 1000, 560, 640, 648, ['coral', .4, 'magenta', .2], 10);
+  line(inkGroup(s), 'M 600 648 L 600 600 M 594 600 L 606 600 M 40 563 L 340 563 M 1360 562 L 1580 562', 1.4, .6);
+})();
+
+/* ---------- wet edges: every painted section stops at a drying wash line ---------- */
+document.querySelectorAll('[data-edge]').forEach(function(host, n){
+  var r = rng(200 + n), svg = el('svg', {class:'edge', viewBox:'0 0 1600 100', preserveAspectRatio:'none', 'aria-hidden':'true'});
+  var d = curve(wobble(r, -40, 1640, 44, 12, 40));
+  var g = el('g', {filter:'url(#edgeF)'}, svg);
+  el('path', {d:d, fill:'none', stroke:host.getAttribute('data-edge'), 'stroke-width':7, 'stroke-opacity':.4, transform:'translate(0 -3)'}, g);
+  el('path', {d:d + ' L1640 160 L-40 160 Z', fill:C.cream}, g);
+  host.insertBefore(svg, host.querySelector('.paper'));
+});
+
+/* ---------- sheets: a quick ink frame, corners overshooting ---------- */
+function inkFrame(sheet){
+  var svg = sheet.querySelector('.sheet-ink'); if (!svg) return;
+  var w = sheet.clientWidth + 24, h = sheet.clientHeight + 24, o = 12, e = 9;
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  svg.querySelector('.ink-path').setAttribute('d',
+    'M ' + (o - e) + ' ' + (o + 1) + ' L ' + (w - o + e) + ' ' + (o - 1) +
+    ' M ' + (w - o) + ' ' + (o - e) + ' L ' + (w - o + 1) + ' ' + (h - o + e) +
+    ' M ' + (w - o + e) + ' ' + (h - o) + ' L ' + (o - e) + ' ' + (h - o + 1) +
+    ' M ' + (o + 1) + ' ' + (h - o + e) + ' L ' + (o - 1) + ' ' + (o - e));
+}
+/* crops: the same real browser, at its desktop width, scaled and moved to the part that matters */
+function placeCrops(){
+  document.querySelectorAll('.crop').forEach(function(c){
+    var r = c.getAttribute('data-r').split(',').map(Number), s = c.clientWidth / r[2];
+    c.style.height = fx(r[3] * s) + 'px';
+    c.querySelector('iframe').style.transform = 'translate(' + fx(-r[0] * s) + 'px,' + fx(-r[1] * s) + 'px) scale(' + s.toFixed(4) + ')';
+  });
+}
+function placeSheets(){ placeCrops(); document.querySelectorAll('.sheet').forEach(inkFrame); }
+window.__placeSheet = placeSheets;
+if ('ResizeObserver' in window) { var ro = new ResizeObserver(function(){ placeSheets(); }); document.querySelectorAll('.sheet').forEach(function(s){ ro.observe(s); }); }
+addEventListener('resize', function(){ frame(); placeSheets(); });
+
+/* ---------- section 2: if nobody touches the window for a second, it nudges once ---------- */
+var nudgeOff = false;
+(function(){
+  var sheet = document.querySelector('.s2 .sheet'), inv = document.getElementById('invite'), touched = false, done = false, timer = 0;
+  function touch(){ touched = true; clearTimeout(timer); }
+  ['pointerenter', 'pointerdown', 'focusin'].forEach(function(ev){ sheet.addEventListener(ev, touch); });
+  addEventListener('blur', function(){ if (document.activeElement && document.activeElement.id === 'real') touch(); });
+  new IntersectionObserver(function(es){
+    if (!es[0].isIntersecting) { clearTimeout(timer); return; }
+    if (done || touched || nudgeOff) return;
+    timer = setTimeout(function(){
+      if (touched || done || nudgeOff) return;
+      done = true; inv.classList.add('lit');
+      if (!reduce) sheet.classList.add('nudge');
+    }, 1100);
+  }, {threshold:.4}).observe(sheet);
+  sheet.addEventListener('animationend', function(e){ if (e.animationName === 'nudge') sheet.classList.remove('nudge'); });
+})();
+
+/* test-only hooks, for deterministic captures */
+window.__hero = {
+  set: function(v){ slider.value = v; setTarget(v, true); },
+  settle: function(){ nudgeOff = true; document.documentElement.classList.add('settled'); hero.classList.remove('arrive'); cur = target; apply(); placeSheets(); },
+  boat: function(p){ window.__cove(p); }
+};
+
+frame(); placeSheets();
+})();
+</script>
+</body>
+</html>

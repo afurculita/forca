@@ -1,0 +1,63 @@
+{
+  "label": "gpui-probe composition about:blank",
+  "app": "/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app",
+  "url": "about:blank",
+  "flags": [],
+  "settle_s": 60,
+  "window_s": 300.2,
+  "process_count": 6,
+  "roles": {
+    "browser": 1,
+    "gpu-process": 1,
+    "utility:NetworkService": 1,
+    "utility:StorageService": 1,
+    "renderer": 2
+  },
+  "rss_total_mb": 458.2,
+  "cpu_pct_of_one_core": 0.883,
+  "processes": [
+    {
+      "pid": 57840,
+      "role": "browser",
+      "rss_mb": 144.6,
+      "cpu_pct_of_core": 0.71,
+      "new_during_window": false
+    },
+    {
+      "pid": 57847,
+      "role": "gpu-process",
+      "rss_mb": 65.4,
+      "cpu_pct_of_core": 0.007,
+      "new_during_window": false
+    },
+    {
+      "pid": 57848,
+      "role": "utility:NetworkService",
+      "rss_mb": 61.2,
+      "cpu_pct_of_core": 0.157,
+      "new_during_window": false
+    },
+    {
+      "pid": 57851,
+      "role": "utility:StorageService",
+      "rss_mb": 49.7,
+      "cpu_pct_of_core": 0.003,
+      "new_during_window": false
+    },
+    {
+      "pid": 57906,
+      "role": "renderer",
+      "rss_mb": 62.1,
+      "cpu_pct_of_core": 0.003,
+      "new_during_window": false
+    },
+    {
+      "pid": 57907,
+      "role": "renderer",
+      "rss_mb": 75.2,
+      "cpu_pct_of_core": 0.003,
+      "new_during_window": false
+    }
+  ],
+  "note": "RSS double-counts shared pages; compare like with like only."
+}

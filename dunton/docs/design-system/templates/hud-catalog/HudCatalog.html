@@ -1,0 +1,47 @@
+<!-- @template name="HUD Screen Catalog" description="Every flow, branch, and C1–C9 variation by section — Tweaks re-render all frames" -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dunton — Screen Catalog</title>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="./ds-base.js"></script>
+<script src="data.js"></script>
+<script type="text/babel" src="shared.jsx"></script>
+<script type="text/babel" src="CatalogFlows.jsx"></script>
+<script type="text/babel" src="CatalogVariants.jsx"></script>
+<style>#root{min-height:100vh}
+.cat-sticky{position:sticky;top:12px;z-index:50;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;pointer-events:none;margin-bottom:6px}
+.cat-sticky>*{pointer-events:auto}
+.cat-toc{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface-overlay);border:1px solid var(--hair-strong);border-radius:var(--r-card);box-shadow:var(--shadow-overlay);padding:6px;max-width:640px}
+.cat-toc a{font:500 11px/1 var(--font-mono);color:var(--text-2);padding:6px 8px;border-radius:var(--r-inner);text-decoration:none}
+.cat-toc a:hover{background:var(--hair);color:var(--text-1);text-decoration:none}
+</style></head><body>
+<div id="root"></div>
+<script type="text/babel">
+const {SectionHappy,SectionBranches,SectionStates,SectionStatus,SectionPickers,SectionConfirm,SectionAmbient,SectionApproval,SectionOnboarding,SectionFlow,TweaksBar,useTweaks}=window;
+function CatalogApp(){
+  const [t,set]=useTweaks('hud_tweaks');
+  const secs=[['happy','1 happy path'],['branches','2 draft branches'],['states','3 states'],['status','4 status family'],['pickers','5 pickers'],['confirm','6 confirmation'],['ambient','7 signals'],['approval','8 approval'],['onboarding','9 onboarding'],['flow','10 C1×C5']];
+  return <div className="cat-wrap">
+    <div className="cat-head" data-screen-label="Catalog header">
+      <h1>Dunton<i>.</i> screen catalog</h1>
+      <span className="m">by flow and state · every C1–C9 option materialized · <a href="../hud-prototype/HudPrototype.html">← happy-path prototype</a></span>
+    </div>
+    <div className="cat-sticky">
+      <nav className="cat-toc" aria-label="Sections">{secs.map(([id,l])=><a key={id} href={'#'+id}>{l}</a>)}</nav>
+      <TweaksBar t={t} set={set}/>
+    </div>
+    <div id="happy" data-screen-label="Happy path"><SectionHappy t={t}/></div>
+    <div id="branches" data-screen-label="Draft branches"><SectionBranches t={t}/></div>
+    <div id="states" data-screen-label="States and branches"><SectionStates t={t}/></div>
+    <div id="status" data-screen-label="Status family"><SectionStatus t={t}/></div>
+    <div id="pickers" data-screen-label="Pickers"><SectionPickers t={t}/></div>
+    <div id="confirm" data-screen-label="Confirmation"><SectionConfirm t={t}/></div>
+    <div id="ambient" data-screen-label="Ambient signals"><SectionAmbient t={t}/></div>
+    <div id="approval" data-screen-label="Approval visibility"><SectionApproval t={t}/></div>
+    <div id="onboarding" data-screen-label="Onboarding"><SectionOnboarding t={t}/></div>
+    <div id="flow" data-screen-label="Flow models"><SectionFlow t={t}/></div>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<CatalogApp/>);
+</script>
+</body></html>

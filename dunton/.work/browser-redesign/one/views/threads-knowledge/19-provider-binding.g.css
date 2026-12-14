@@ -1,0 +1,34 @@
+[data-view="19-provider-binding"][data-variant="g"] { min-width: 0; overflow: auto; color: var(--foreground); }
+[data-view="19-provider-binding"][data-variant="g"] .pg { box-sizing: border-box; max-width: 688px; width: 100%; margin: 0 auto; padding: 32px 24px 48px; font: 400 15px/1.5 var(--dn-font-ui); overflow-wrap: anywhere; }
+[data-view="19-provider-binding"][data-variant="g"][data-surface="dialog"] .pg { padding: 24px; }
+[data-view="19-provider-binding"][data-variant="g"] h1 { margin: 0 0 24px; font: 600 28px/1.2 var(--dn-font-display); }
+[data-view="19-provider-binding"][data-variant="g"] p { margin: 0 0 16px; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-project, [data-view="19-provider-binding"][data-variant="g"] [data-text="meta"] { color: var(--muted-foreground); font-size: 13px; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-field { display: block; margin: 24px 0; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-field input, [data-view="19-provider-binding"][data-variant="g"] select { display: block; box-sizing: border-box; width: 100%; min-height: 40px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--background); color: var(--foreground); font: inherit; margin-top: 6px; padding: 8px 10px; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+[data-view="19-provider-binding"][data-variant="g"] .dk-btn { min-height: 36px; height: auto; font-size: 14px; white-space: normal; text-align: left; }
+[data-view="19-provider-binding"][data-variant="g"] fieldset { border: 0; margin: 24px 0; padding: 0; }
+[data-view="19-provider-binding"][data-variant="g"] legend { margin-bottom: 12px; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-radio { display: flex; align-items: baseline; gap: 10px; margin: 10px 0; min-height: 36px; }
+[data-view="19-provider-binding"][data-variant="g"] input[type="radio"], [data-view="19-provider-binding"][data-variant="g"] input[type="checkbox"] { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--primary); }
+[data-view="19-provider-binding"][data-variant="g"] .pg-scopes { margin: 24px 0; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-scopes > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: baseline; gap: 16px; margin-bottom: 10px; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-scopes dd { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-effect { margin-top: 24px; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-references { list-style: none; padding: 0; margin: 20px 0; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-references li { margin: 0 0 14px; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-references label { display: flex; gap: 12px; align-items: flex-start; min-height: 36px; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-references p { margin: 2px 0 0; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-facts { margin: 24px 0; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-facts dt { font-weight: 500; margin-top: 14px; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-facts dd { margin: 2px 0 0; }
+[data-view="19-provider-binding"][data-variant="g"] summary { cursor: pointer; min-height: 36px; }
+[data-view="19-provider-binding"][data-variant="g"] blockquote { margin: 24px 0; font-style: italic; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-settings { margin-top: 24px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+[data-view="19-provider-binding"][data-variant="g"] .pg-error { margin-top: 18px; }
+[data-view="19-provider-binding"][data-variant="g"] :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+@container dn-slot (max-width: 640px) {
+  [data-view="19-provider-binding"][data-variant="g"] .pg { padding: 24px 18px 36px; }
+  [data-view="19-provider-binding"][data-variant="g"] .pg-scopes > div { grid-template-columns: 1fr; gap: 2px; margin-bottom: 16px; }
+}

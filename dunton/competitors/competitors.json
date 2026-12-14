@@ -1,0 +1,268 @@
+{
+  "$comment": "Every product Dunton tracks. tier 1 = parity floor (deepest probes), 2 = watched closely, 3 = watched. drivers: chromium (Playwright over the DevTools port), bidi (WebDriver BiDi, Gecko), safari (safaridriver), menus (macOS Accessibility menu-bar read), cli (the product's own command line). sources feed `npm run competitors -- check`; type is sparkle | rss | atom | page, with optional title `match` / `exclude` regexes.",
+  "competitors": [
+    {
+      "id": "dunton",
+      "self": true,
+      "name": "Dunton for Chrome",
+      "tier": 0,
+      "app": null,
+      "drivers": ["chromium"],
+      "launch": { "playwrightChromium": true, "extension": "apps/extension" },
+      "sources": [],
+      "notes": "Dunton itself: the unpacked extension in Playwright's Chromium, so engine probes measure what a Dunton user gets today."
+    },
+    {
+      "id": "aside",
+      "name": "Aside",
+      "maker": "Aside Studio",
+      "tier": 1,
+      "status": "active",
+      "app": "/Applications/Aside.app",
+      "rawCdp": true,
+      "drivers": ["chromium", "menus", "cli"],
+      "sources": [{ "type": "page", "url": "https://aside.com/changelog" }],
+      "notes": "Declared parity floor (founder, 2026-09-11). The `aside` CLI runs real agent tasks."
+    },
+    {
+      "id": "dia",
+      "name": "Dia",
+      "maker": "The Browser Company (Atlassian)",
+      "tier": 1,
+      "status": "active",
+      "app": "/Applications/Dia.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [
+        { "type": "sparkle", "url": "https://releases.diabrowser.com/BoostBrowser-updates.xml", "versions": true },
+        { "type": "page", "url": "https://www.diabrowser.com/release-notes/latest" }
+      ]
+    },
+    {
+      "id": "arc",
+      "name": "Arc",
+      "maker": "The Browser Company (Atlassian)",
+      "tier": 1,
+      "status": "sunsetting",
+      "app": "/Applications/Arc.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [{ "type": "sparkle", "url": "https://releases.arc.net/updates.xml", "versions": true }],
+      "notes": "Seed research (2026-10-28) found a reported end date of 2026-12-22; unverified first-party."
+    },
+    {
+      "id": "comet",
+      "name": "Comet",
+      "maker": "Perplexity",
+      "tier": 1,
+      "status": "active",
+      "app": "/Applications/Comet.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [{ "type": "page", "url": "https://www.perplexity.ai/changelog" }],
+      "notes": "Perplexity's changelog covers all Perplexity products; extraction keeps only Comet."
+    },
+    {
+      "id": "chrome",
+      "name": "Google Chrome (with Gemini)",
+      "maker": "Google",
+      "tier": 1,
+      "status": "active",
+      "app": "/Applications/Google Chrome.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [
+        { "type": "rss", "url": "https://blog.google/products/chrome/rss/" },
+        { "type": "atom", "url": "https://chromereleases.googleblog.com/feeds/posts/default", "match": "stable channel update for desktop" }
+      ],
+      "notes": "F-01: the real threat is Chrome + Gemini with good-enough Projects."
+    },
+    {
+      "id": "brave",
+      "name": "Brave",
+      "maker": "Brave Software",
+      "tier": 2,
+      "status": "active",
+      "app": "/Applications/Brave Browser.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [{ "type": "atom", "url": "https://github.com/brave/brave-browser/releases.atom", "exclude": "nightly|beta|dev", "versions": true }],
+      "notes": "Explicit architecture inspiration (founder, 2026-08-30)."
+    },
+    {
+      "id": "edge",
+      "name": "Microsoft Edge",
+      "maker": "Microsoft",
+      "tier": 2,
+      "status": "active",
+      "app": "/Applications/Microsoft Edge.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [
+        { "type": "page", "url": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel" },
+        { "type": "rss", "url": "https://blogs.windows.com/msedgedev/feed/" }
+      ]
+    },
+    {
+      "id": "opera",
+      "name": "Opera",
+      "maker": "Opera",
+      "tier": 2,
+      "status": "active",
+      "app": "/Applications/Opera.app",
+      "rawCdp": true,
+      "drivers": ["chromium", "menus"],
+      "sources": [{ "type": "rss", "url": "https://blogs.opera.com/desktop/feed/" }]
+    },
+    {
+      "id": "vivaldi",
+      "name": "Vivaldi",
+      "maker": "Vivaldi Technologies",
+      "tier": 2,
+      "status": "active",
+      "app": "/Applications/Vivaldi.app",
+      "rawCdp": true,
+      "drivers": ["chromium", "menus"],
+      "sources": [
+        { "type": "sparkle", "url": "https://update.vivaldi.com/update/1.0/public/mac/appcast.xml", "versions": true },
+        { "type": "rss", "url": "https://vivaldi.com/feed/" }
+      ]
+    },
+    {
+      "id": "zen",
+      "name": "Zen",
+      "maker": "Zen Browser community",
+      "tier": 2,
+      "status": "active",
+      "app": "/Applications/Zen.app",
+      "drivers": ["bidi", "menus"],
+      "sources": [{ "type": "atom", "url": "https://github.com/zen-browser/desktop/releases.atom", "versions": true }]
+    },
+    {
+      "id": "safari",
+      "name": "Safari",
+      "maker": "Apple",
+      "tier": 2,
+      "status": "active",
+      "app": "/Applications/Safari.app",
+      "drivers": ["safari", "menus"],
+      "sources": [
+        { "type": "rss", "url": "https://developer.apple.com/news/releases/rss/releases.rss", "match": "safari", "exclude": "beta|technology preview", "versions": true },
+        { "type": "rss", "url": "https://webkit.org/feed/", "match": "safari" }
+      ],
+      "notes": "safaridriver needs one-time setup: `safaridriver --enable` (admin password)."
+    },
+    {
+      "id": "helium",
+      "name": "Helium",
+      "maker": "imput",
+      "tier": 2,
+      "status": "active",
+      "app": "/Applications/Helium.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [{ "type": "atom", "url": "https://github.com/imputnet/helium-macos/releases.atom", "versions": true }],
+      "notes": "Dunton Browser's planned base."
+    },
+    {
+      "id": "crest",
+      "name": "Crest",
+      "maker": "Paul Davis",
+      "tier": 2,
+      "status": "active",
+      "app": "/Applications/Crest.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [
+        { "type": "sparkle", "url": "https://raw.githubusercontent.com/pauljoda/Crest/updates/appcast.xml", "versions": true },
+        { "type": "atom", "url": "https://github.com/pauljoda/Crest/releases.atom" }
+      ]
+    },
+    {
+      "id": "ardia",
+      "name": "Ardia",
+      "maker": "mantrakp04",
+      "tier": 2,
+      "status": "active",
+      "app": "/Applications/Ardia.app",
+      "drivers": ["menus"],
+      "chromiumProfile": true,
+      "sources": [
+        { "type": "sparkle", "url": "https://ardia.dev/appcast.xml", "versions": true },
+        { "type": "page", "url": "https://ardia.dev/release-notes" }
+      ],
+      "notes": "Ignores --remote-debugging-port (spike 2026-10-28), so only menus are probed."
+    },
+    {
+      "id": "openwork",
+      "name": "openwork",
+      "maker": "different-ai",
+      "tier": 2,
+      "status": "active",
+      "app": "/Applications/OpenWork.app",
+      "drivers": ["menus"],
+      "sources": [{ "type": "atom", "url": "https://github.com/different-ai/openwork/releases.atom", "versions": true }],
+      "notes": "Desktop agent app, not a browser. Clone in inspiration/openwork."
+    },
+    {
+      "id": "opera-neon",
+      "name": "Opera Neon",
+      "maker": "Opera",
+      "tier": 3,
+      "status": "active",
+      "app": "/Applications/Opera Neon.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [
+        { "type": "page", "url": "https://www.operaneon.com/news" },
+        { "type": "rss", "url": "https://blogs.opera.com/news/feed/", "match": "neon" }
+      ]
+    },
+    {
+      "id": "fellou",
+      "name": "Fellou",
+      "maker": "Fellou AI",
+      "tier": 3,
+      "status": "active",
+      "app": "/Applications/Fellou.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [{ "type": "page", "url": "https://fellou.ai/" }],
+      "notes": "fellou.ai/blog returned 503 on 2026-10-28; the homepage is watched instead."
+    },
+    {
+      "id": "genspark",
+      "name": "Genspark Browser",
+      "maker": "Genspark",
+      "tier": 3,
+      "status": "active",
+      "app": "/Applications/Genspark.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [{ "type": "page", "url": "https://www.genspark.ai/blog" }]
+    },
+    {
+      "id": "firefox",
+      "name": "Firefox",
+      "maker": "Mozilla",
+      "tier": 3,
+      "status": "active",
+      "app": "/Applications/Firefox.app",
+      "drivers": ["bidi", "menus"],
+      "sources": [{ "type": "page", "url": "https://www.firefox.com/en-US/firefox/notes/" }]
+    },
+    {
+      "id": "browseros",
+      "name": "BrowserOS",
+      "maker": "BrowserOS",
+      "tier": 3,
+      "status": "active",
+      "app": "/Applications/BrowserOS.app",
+      "drivers": ["chromium", "menus"],
+      "sources": [
+        { "type": "atom", "url": "https://github.com/browseros-ai/BrowserOS/releases.atom", "versions": true },
+        { "type": "page", "url": "https://docs.browseros.com/browseros/changelog.md" }
+      ]
+    },
+    {
+      "id": "claude-for-chrome",
+      "name": "Claude for Chrome",
+      "maker": "Anthropic",
+      "tier": 3,
+      "status": "active",
+      "app": null,
+      "drivers": [],
+      "sources": [{ "type": "page", "url": "https://support.claude.com/en/articles/12138966-release-notes" }],
+      "notes": "A Chrome extension, not an app. Release notes cover every Claude app; extraction keeps only the Chrome extension."
+    }
+  ]
+}

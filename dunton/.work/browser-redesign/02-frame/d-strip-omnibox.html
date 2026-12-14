@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D · Strip and omnibox · Dunton frame</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* D · Strip and omnibox. Chrome's two rows, kept exactly where muscle memory looks, with Dunton built into them:
+   the omnibox starts with who you are (Profile › space), the Project is the first tab, Threads are a labelled
+   tab group on survey paper, and a lease is the automation infobar every Chrome user already knows, plus Revoke. */
+.d-win { display: flex; flex-direction: column; background: var(--card); }
+.d-head { position: relative; z-index: 30; flex: none; background: var(--card); }
+
+/* Row 1 · tab strip */
+.d-strip { display: flex; align-items: flex-end; height: 42px; padding: 0 8px 0 16px; background: color-mix(in oklab, var(--muted) 60%, var(--background)); }
+.d-strip > .dn-traffic { align-self: center; margin-right: 14px; }
+.d-tabs { display: flex; align-items: flex-end; flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 10px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.d-tabs::-webkit-scrollbar { display: none; }
+.d-tab { position: relative; display: flex; align-items: center; gap: 8px; flex: 0 1 220px; min-width: 42px; height: 34px; padding: 0 6px 0 12px; border-radius: 10px 10px 0 0; color: var(--muted-foreground); font-size: 13px; container-type: inline-size; user-select: none; cursor: default; }
+.d-tab > * { position: relative; }
+.d-tab > .o-paper { position: absolute; }
+.d-tab .tt { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); }
+.d-tab:not([aria-selected='true']):hover { background: color-mix(in oklab, var(--card) 55%, transparent); }
+.d-tab[aria-selected='true'] { background: var(--card); color: var(--foreground); z-index: 2; }
+.d-tab[aria-selected='true']::before, .d-tab[aria-selected='true']::after { content: ''; position: absolute; bottom: 0; width: 10px; height: 10px; pointer-events: none; }
+.d-tab[aria-selected='true']::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--card) 10px); }
+.d-tab[aria-selected='true']::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--card) 10px); }
+.d-tab:not([aria-selected='true'])::after { content: ''; position: absolute; right: 0; top: 10px; bottom: 9px; width: 1px; background: var(--border-strong); }
+.d-tab:hover::after, .d-tab:has(+ .d-tab[aria-selected='true'])::after, .d-tab:has(+ .d-group)::after, .d-tab:has(+ .d-new)::after { display: none; }
+.d-x { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); opacity: 0; }
+.d-tab:hover .d-x, .d-tab[aria-selected='true'] .d-x { opacity: 1; }
+.d-x:hover { background: color-mix(in oklab, var(--foreground) 10%, transparent); color: var(--foreground); }
+@container (max-width: 100px) { .d-x { display: none; } }
+@container (max-width: 70px) { .tt, .d-tab .o-prov { display: none; } }
+@container (max-width: 180px) { .d-tab:not([aria-selected='true']) .o-prov { display: none; } }
+.d-tab--pin { flex: 0 0 42px; padding: 0; justify-content: center; }
+.d-tab--thread:not([aria-selected='true']) { background: color-mix(in oklab, var(--card) 38%, transparent); }
+.d-tab--thread .o-dot { color: var(--dn-zone-tray-ink); margin-right: -3px; }
+.d-tab--run { color: var(--dn-zone-status-ink); background-image: var(--o-hatch); }
+.d-tab--run[aria-selected='true'] { background-color: var(--card); }
+.d-group { display: inline-flex; align-items: center; gap: 5px; align-self: center; flex: none; height: 24px; margin: 0 4px 0 12px; padding: 0 8px; border-radius: var(--dn-r-inner); box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--muted-foreground); font: 500 12px/1 var(--dn-font-mono); }
+.d-group--run { background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); box-shadow: inset 0 0 0 1px var(--dn-zone-status-hair); }
+.d-new { align-self: center; margin-left: 6px; }
+
+/* The Project tab: always first, always the same place. Survey paper says “this is Dunton's, not the web's”. */
+.d-ptab { container-type: normal; flex: 0 0 auto; max-width: 330px; min-width: 0; padding: 0 12px; gap: 9px; color: var(--foreground); background: color-mix(in oklab, var(--card) 45%, transparent); margin-right: 2px; }
+.d-ptab .d-pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/1 var(--dn-font-display); letter-spacing: -0.005em; }
+.d-ptab > .o-i { color: var(--dn-zone-chrome-ink); }
+.d-noproj { align-self: center; display: inline-flex; align-items: center; gap: 7px; height: 28px; margin-right: 6px; padding: 0 10px; border: 0; border-radius: var(--dn-r-control); background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--muted-foreground); font-size: 13px; white-space: nowrap; }
+.d-noproj:hover { color: var(--foreground); background: color-mix(in oklab, var(--card) 55%, transparent); }
+.d-allwrap { position: relative; align-self: center; flex: none; margin-left: 4px; }
+.d-all { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px 0 9px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); font-size: 13px; }
+.d-all:hover, .d-all[aria-expanded='true'] { background: color-mix(in oklab, var(--card) 70%, transparent); color: var(--foreground); }
+.d-allpop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 50; }
+
+/* Row 2 · toolbar with the omnibox */
+.d-bar { display: flex; align-items: center; gap: 2px; height: 48px; padding: 0 10px 0 12px; }
+.d-omni { --tint: var(--chart-1); position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 36px; margin: 0 10px; border-radius: 10px; background: var(--background); box-shadow: inset 0 0 0 1px var(--border); }
+.d-omni[data-open] { z-index: 40; background: var(--popover); box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-md); border-radius: 10px 10px 0 0; }
+.d-who { display: flex; align-items: center; gap: 8px; flex: none; height: 100%; padding: 0 10px 0 7px; border: 0; border-radius: 10px 0 0 10px; background: color-mix(in oklab, var(--tint) 17%, var(--background)); color: var(--foreground); font-size: 13px; white-space: nowrap; box-shadow: inset -1px 0 0 color-mix(in oklab, var(--tint) 35%, var(--border)); }
+.d-who:hover { background: color-mix(in oklab, var(--tint) 26%, var(--background)); }
+.d-omni[data-open] .d-who { border-radius: 10px 0 0 0; }
+.d-who .d-prof { font-weight: 600; }
+.d-who .d-sep { color: var(--muted-foreground); margin: 0 -2px; }
+.d-who .d-space { font: 600 14px/1 var(--dn-font-display); letter-spacing: -0.005em; }
+.d-who .o-i { color: var(--muted-foreground); margin-left: -2px; }
+.d-origin { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 10px 0 12px; border: 0; background: transparent; color: var(--foreground); font-size: 14px; text-align: left; cursor: text; }
+.d-origin .h { flex: none; font-weight: 500; }
+.d-origin .p { min-width: 0; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-origin > .o-i { color: var(--muted-foreground); }
+.d-origin--thread .h { font: 600 14px/1 var(--dn-font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 60px; }
+.d-origin--thread .d-tm { flex: none; color: var(--muted-foreground); font-size: 13px; white-space: nowrap; }
+.d-origin--thread .p { font: 12px/1 var(--dn-font-mono); margin-left: auto; }
+.d-input { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 12px; }
+.d-acts { display: flex; align-items: center; gap: 0; flex: none; padding-right: 3px; }
+.d-acts .o-iconbtn { width: 28px; height: 28px; }
+.d-kbtn { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin-left: 2px; padding: 0 6px; border: 0; border-radius: var(--dn-r-inner); background: transparent; color: var(--muted-foreground); font-size: 12px; }
+.d-kbtn:hover { background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--foreground); }
+.d-pal { position: absolute; top: 100%; left: 0; right: 0; z-index: 41; border-radius: 0 0 12px 12px; border-top-color: var(--border); max-height: calc(100vh - 120px); }
+.d-pop-left { position: absolute; top: calc(100% + 8px); left: 0; z-index: 45; }
+.d-hwrap { position: relative; flex: none; }
+.d-pop-right { position: absolute; top: calc(100% + 10px); right: 0; z-index: 45; }
+
+
+/* Lease: the infobar Chrome shows when software controls it, made into a real instrument with Revoke. */
+.d-lease { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 12px 6px 14px; background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); box-shadow: inset 0 -1px 0 var(--dn-zone-status-hair); animation: o-drop var(--dn-duration-morph) var(--ease-needle); }
+.d-lease-ic { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: var(--dn-r-control); background: var(--o-hatch), var(--card); color: var(--dn-zone-status-ink); box-shadow: inset 0 0 0 1px var(--dn-zone-status-hair); }
+.d-lease-txt { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; overflow: hidden; }
+.d-lease-txt b { font-weight: 600; color: var(--foreground); }
+.d-lease-txt .d-ls { color: var(--dn-zone-status-ink); overflow: hidden; text-overflow: ellipsis; }
+.d-lease-time { display: inline-flex; align-items: center; gap: 8px; flex: none; font: 600 13px/1 var(--dn-font-mono); color: var(--foreground); }
+.d-meter { position: relative; width: 72px; height: 8px; background: repeating-linear-gradient(90deg, var(--dn-zone-status-hair) 0 1px, transparent 1px 9px) left bottom / 100% 4px no-repeat, linear-gradient(var(--dn-zone-status-hair), var(--dn-zone-status-hair)) left bottom / 100% 1px no-repeat; }
+.d-meter::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--frac, 0.5) * 100%); background: var(--dn-status-cta); border-radius: 2px; transition: width 1s linear; }
+.d-lease .o-btn--ghost { color: var(--dn-zone-status-ink); }
+
+.d-main { position: relative; flex: 1 1 auto; min-height: 0; }
+.d-main > .o-wb { position: absolute; inset: 0; }
+
+@media (max-width: 1180px) {
+  .d-ptab .d-pname, .d-group span, .d-lease-for, .d-all .d-all-w, .d-kbtn .d-kw { display: none; }
+  .d-ptab { gap: 6px; padding: 0 9px; }
+  .d-group { margin-left: 8px; padding: 0 6px; }
+  .d-origin--thread .d-tm, .d-origin--thread .p { display: none; }
+  .d-meter { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app" class="d-win"></div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const { S, esc, icon, mark } = O;
+  const app = document.getElementById('app');
+  O.acts['wb-open'] = () => { S.workbench = true; S.overview = false; S.popover = null; };
+
+  function tab(v, i) {
+    const sel = i === S.active && !S.workbench;
+    const thread = v.kind === 'thread';
+    const cls = ['d-tab', v.pinned && 'd-tab--pin', thread && 'd-tab--thread', v.run && 'd-tab--run'].filter(Boolean).join(' ');
+    const p = O.who().project;
+    const tip = thread
+      ? `Thread · ${v.title} · ${O.provider(v)} · open in this View. Closing the View keeps the Thread in ${p?.name ?? 'its Project'}.`
+      : v.run ? `${v.title} · opened by Run r-412 under its lease` : `${v.title}\n${v.url}`;
+    return `<div class="${cls}" role="tab" tabindex="${sel ? 0 : -1}" aria-selected="${sel}" data-act="view" data-i="${i}" title="${esc(tip)}">
+      ${thread ? '<span class="o-paper"></span><i class="o-dot" data-s="open" aria-label="Open now"></i>' : ''}
+      ${O.fav(v)}
+      ${v.pinned ? '' : `<span class="tt">${esc(v.title)}</span>`}
+      ${thread ? `<span class="o-prov">${esc(O.provider(v))}</span>` : ''}
+      ${v.pinned ? '' : `<button class="d-x" data-act="close-view" data-i="${i}" aria-label="Close ${esc(v.title)}${thread ? ' (the Thread stays in the Project)' : ''}">${icon('close', 'o-i--sm')}</button>`}
+    </div>`;
+  }
+
+  function strip() {
+    const w = O.who();
+    const all = S.views.map((v, i) => [v, i]);
+    const pinned = all.filter(([v]) => v.pinned);
+    const web = all.filter(([v]) => !v.pinned && v.kind !== 'thread' && !v.run);
+    const threads = all.filter(([v]) => v.kind === 'thread');
+    const runs = all.filter(([v]) => v.run);
+    const project = w.project
+      ? `<div class="d-tab d-ptab" role="tab" aria-selected="${S.workbench}" data-act="wb-open" title="Project workbench · ⌘J · opening it reads nothing and calls no model">
+          <span class="o-paper"></span>${icon('project')}<span class="d-pname">${esc(w.project.name)}</span>
+          ${S.runtime === 'ok' ? `<span class="o-att" data-a="${w.project.attention}">${O.ATT[w.project.attention]}</span>` : '<span class="o-att" data-a="paused">Paused</span>'}</div>`
+      : `<button class="d-noproj" data-act="wb-open" title="This space has no Project · ⌘J">${icon('project', 'o-i--sm')}No Project</button>`;
+    return `<div class="d-strip" data-chrome>
+      <span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+      ${project}
+      <div class="d-tabs" role="tablist" aria-label="Views in ${esc(w.space.name)}">
+        ${pinned.map(([v, i]) => tab(v, i)).join('')}
+        ${web.map(([v, i]) => tab(v, i)).join('')}
+        ${threads.length ? `<span class="d-group" title="Threads live in the Project. These tabs only view them.">${icon('thread', 'o-i--sm')}<span>Threads</span></span>${threads.map(([v, i]) => tab(v, i)).join('')}` : ''}
+        ${runs.length ? `<span class="d-group d-group--run" title="Views Run r-412 opened under its lease">${icon('run', 'o-i--sm')}<span>r-412</span></span>${runs.map(([v, i]) => tab(v, i)).join('')}` : ''}
+        <button class="o-iconbtn d-new" data-act="new-view" aria-label="New View" title="New View · or just start typing">${icon('plus')}</button>
+      </div>
+      <div class="d-allwrap"><button class="d-all" data-act="overview" aria-expanded="${S.overview}" title="All Views in this space">${icon('grid', 'o-i--sm')}<span class="dn-num">${S.views.length}</span><span class="d-all-w">Views</span>${icon('chev', 'o-i--sm')}</button>
+        ${S.overview ? `<div class="d-allpop o-layer">${O.allViewsHTML()}</div>` : ''}</div>
+    </div>`;
+  }
+
+  function origin() {
+    const w = O.who();
+    const v = O.view_();
+    if (S.palette) return `<div class="d-input">${O.palInputHTML()}</div>`;
+    if (S.workbench) return `<div class="d-origin">${icon('project')}<span class="h">${esc(w.project?.name ?? 'No Project')}</span><span class="p">Project workbench · on this device, nothing loaded from the web</span></div>`;
+    if (v.kind === 'thread') return `<button class="d-origin d-origin--thread" data-act="pal" aria-label="Thread ${esc(v.title)}. Click to edit the address">${O.fav(v)}<span class="h">${esc(v.title)}</span><span class="d-tm">Thread in ${esc(w.project?.name ?? '')}</span><span class="o-prov">${esc(O.provider(v))}</span><span class="p">${esc(v.url)}</span></button>`;
+    return `<button class="d-origin" data-act="pal" aria-label="Address ${esc(v.url)}. Click to edit">${icon('lock', 'o-i--sm')}<span class="h">${esc(O.host(v.url))}</span><span class="p">${esc(O.path(v.url))}</span></button>`;
+  }
+
+  function toolbar() {
+    const w = O.who();
+    const narrow = innerWidth < 1180;
+    return `<div class="d-bar" data-chrome>
+      <button class="o-iconbtn" data-act="back" aria-label="Back" title="Back · ⌘[">${icon('back')}</button>
+      <button class="o-iconbtn" data-act="fwd" aria-disabled="true" aria-label="Forward" title="Forward · ⌘]">${icon('fwd')}</button>
+      <button class="o-iconbtn" data-act="reload" aria-label="Reload" title="Reload · ⌘R">${icon('reload')}</button>
+      <div class="d-omni"${S.palette ? ' data-open' : ''} style="--tint:${O.tintVar()}">
+        <button class="d-who" data-act="spaces" aria-haspopup="dialog" aria-expanded="${S.popover === 'spaces'}" aria-label="${esc(w.profile.name)} Profile, ${esc(w.space.name)} space. Switch space" title="${esc(w.profile.name)} Profile (${esc(w.profile.account)}) · ${esc(w.space.name)} space">
+          ${mark(w.profile.id, 22)}<span class="d-prof">${esc(w.profile.name)}</span><span class="d-sep">›</span><span class="d-space">${esc(w.space.name)}</span>${icon('chev', 'o-i--sm')}</button>
+        ${origin()}
+        ${S.palette ? '' : `<span class="d-acts">
+          <button class="o-iconbtn" data-act="keep" aria-label="Keep in Project" title="Keep in ${esc(w.project?.name ?? 'a Project')}">${icon('keep')}</button>
+          <button class="o-iconbtn" data-act="bookmark" aria-label="Bookmark to Library" title="Bookmark to the ${esc(w.profile.name)} Library">${icon('star')}</button>
+          <button class="d-kbtn" data-act="pal-k" title="Find in Project Knowledge">${icon('book', 'o-i--sm')}<span class="d-kw">Knowledge</span><span class="o-kbd">⌘K</span></button></span>`}
+        ${S.palette ? `<div class="d-pal o-pal"><div class="o-pal-head">${O.palModesHTML()}${O.palScopeHTML()}</div>${O.palListWrapHTML()}${O.palFootHTML()}</div>` : ''}
+        ${S.popover === 'spaces' ? `<div class="d-pop-left o-layer">${O.spacesHTML()}</div>` : ''}
+        ${S.card === 'route' ? `<div class="d-pop-left o-layer">${O.cardHTML('route')}</div>` : ''}
+      </div>
+      <div class="d-hwrap">${O.healthHTML({ short: false })}${S.card && S.card !== 'route' ? `<div class="d-pop-right o-layer">${O.cardHTML(S.card)}</div>` : ''}</div>
+      <button class="o-iconbtn" data-act="toast" data-msg="Downloads · 3 · newest Halden KYC requirements v2.pdf at 10:42" aria-label="Downloads" title="Downloads">${icon('download')}</button>
+      <button class="o-iconbtn" data-act="toast" data-msg="Menu: History, Library, Extensions, Settings" aria-label="Menu" title="Menu">${icon('more')}</button>
+    </div>`;
+  }
+
+  function lease() {
+    if (!S.lease) return '';
+    const w = O.who();
+    return `<div class="d-lease" role="region" aria-label="Run r-412 holds a lease on the ${esc(w.profile.name)} Profile" data-chrome>
+      <span class="d-lease-ic">${icon('run')}</span>
+      <span class="d-lease-txt"><b>Run r-412</b> is browsing as ${mark(w.profile.id, 18)}<b>${esc(w.profile.name)}</b><span class="d-ls">· withpersona.com and onfido.com only<span class="d-lease-for"> · Compare Persona and Onfido pricing</span></span></span>
+      <span class="d-lease-time"><span class="d-meter" data-lease-frac></span><span><span data-countdown>${O.leftText()}</span> left</span></span>
+      <button class="o-btn o-btn--ghost" data-act="lease-card" aria-expanded="${S.popover === 'lease'}">What it did</button>
+      <button class="o-btn o-btn--status" data-act="revoke">Revoke <span class="o-kbd">⌥⌘.</span></button>
+      ${S.popover === 'lease' ? `<div class="d-pop-right o-layer" style="right:12px">${O.cardHTML('lease')}</div>` : ''}
+    </div>`;
+  }
+
+  O.view = () => {
+    const v = O.view_();
+    app.innerHTML = `<div class="d-head">${strip()}${toolbar()}<div class="o-edge" aria-hidden="true"></div>${lease()}</div>
+      <main class="d-main" aria-label="${S.workbench ? 'Project workbench' : esc(v.title)}">${S.workbench ? O.workbenchHTML({ back: 'Back to ' + v.title }) : `<div class="o-site-host">${O.pageHTML(v)}</div>`}</main>
+      ${O.receiptsHTML()}`;
+  };
+  // Keep the active tab in view when the strip overflows (scroll only the strip, never the window).
+  O.after = () => {
+    const tabs = app.querySelector('.d-tabs');
+    const act = tabs?.querySelector('.d-tab[aria-selected="true"]');
+    if (!tabs || !act) return;
+    const l = act.offsetLeft - tabs.offsetLeft, r = l + act.offsetWidth;
+    if (r > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = r - tabs.clientWidth + 12;
+    else if (l < tabs.scrollLeft) tabs.scrollLeft = l - 12;
+  };
+  addEventListener('resize', () => O.render());
+  O.boot({ palMode: 'go', palQ: 'onfido' });
+})();
+</script>
+</body>
+</html>

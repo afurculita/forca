@@ -1,0 +1,16 @@
+[package]
+name = "gpui-probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Spike only: one-day hosting probe (GPUI window hosting CEF's NSView).
+[dependencies]
+gpui-kit = { version = "0.9.1", default-features = false, features = ["gpui-fast", "component"] }
+raw-window-handle = "0.6"
+
+[build-dependencies]
+cc = "1"
+
+[profile.dev]
+debug = "line-tables-only"

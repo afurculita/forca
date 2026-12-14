@@ -1,0 +1,62 @@
+OpenAI Codex v0.164.0
+--------
+workdir: /Users/afurculita/Developer/dunton
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a18145-7d8c-7110-a5ee-59578fcf409d
+--------
+user
+Who you are: a blind accountant who uses a screen reader and only the keyboard, every day, in Safari and Chrome
+
+# Cold read: what does this word mean to you?
+
+You are using a web browser you have never seen before. Below are bits of its screens. Nobody has explained
+anything to you. Answer from first sight only. Do not read any files.
+
+Screen 1, in the browser's settings, on a page titled "Studio":
+
+```text
+Personas          Work    Personal    + Add persona
+```
+
+Screen 2, a small line under the address bar while you sign in to google.com:
+
+```text
+You're using your Personal persona here.  Use another persona?
+```
+
+Screen 3, when you right-click a link:
+
+```text
+Open in new tab
+Open as Work
+Open as Personal
+```
+
+Answer:
+
+1. What is a persona here? One sentence.
+2. If you open a page "as Work", what is different from opening it normally?
+3. Would you be surprised to find your saved passwords and your history are the same in Work and Personal? (yes / no)
+4. Would you expect Work to be more private, anonymous or harder to track? (yes / no)
+5. Did you have to stop and think about the word? (yes / no)
+
+Output: at most 10 lines.
+
+codex
+1. A persona is a separate browser identity that keeps my Work and Personal browsing apart.
+2. I’d expect the page to use my Work sign-ins and settings instead of my current ones.
+3. Yes.
+4. No.
+5. Yes.
+tokens used
+9.180
+1. A persona is a separate browser identity that keeps my Work and Personal browsing apart.
+2. I’d expect the page to use my Work sign-ins and settings instead of my current ones.
+3. Yes.
+4. No.
+5. Yes.

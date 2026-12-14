@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F · One row · Dunton frame</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* F · One row. Safari's compact tabs, fixed: one 54px glass row holds who you are, back and forward, and the
+   tabs; the active tab is the address and always shows the host, never only a title. Tabs keep their place
+   (the active one widens in place), overflow goes to a counted “+N” that opens a grid. The plain line under the
+   row shows page-load progress; under a lease it carries a violet countdown bar that shrinks to expiry. The
+   workbench is a companion sidecar that stays while you change tabs. */
+.f-win { background: var(--card); }
+.f-page { position: absolute; inset: 0; transition: right var(--dn-duration-morph) var(--ease-needle); }
+.f-win[data-side] .f-page { right: 440px; }
+.f-page .site { padding-top: 54px; }
+
+.f-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; gap: 6px; height: 54px; padding: 0 10px 7px 16px; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.4); backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.4); }
+.f-bar > .dn-traffic { margin-right: 8px; }
+.f-bar > .o-edge { position: absolute; left: 0; right: 0; bottom: 0; }
+.f-idwrap, .f-lwrap, .f-hwrap { position: relative; flex: none; display: flex; align-items: center; gap: 4px; }
+
+/* Who: Profile and space as one plate with two facts; tint reinforces, shape + names carry it. */
+.f-who { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 6px; border: 0; border-radius: var(--dn-r-control); background: color-mix(in oklab, var(--tint) 17%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 34%, var(--border)); color: var(--foreground); font-size: 13px; white-space: nowrap; }
+.f-who:hover, .f-who[aria-expanded='true'] { background: color-mix(in oklab, var(--tint) 26%, var(--card)); }
+.f-who .f-facts { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.f-who .pr { font: 600 12px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.f-who .dt { color: var(--muted-foreground); }
+.f-who .sp { font: 600 14px/1 var(--dn-font-display); letter-spacing: -0.005em; }
+.f-who > .o-i { color: var(--muted-foreground); margin-left: -2px; }
+
+/* Tabs */
+.f-tabs { display: flex; align-items: center; gap: 3px; flex: 1 1 auto; min-width: 0; height: 100%; margin: 0 2px; }
+.f-tab { position: relative; display: flex; align-items: center; gap: 7px; flex: 1 1 150px; min-width: 38px; max-width: 190px; height: 34px; padding: 0 6px 0 10px; border-radius: var(--dn-r-control); color: var(--muted-foreground); font-size: 13px; container-type: inline-size; cursor: default; user-select: none; }
+.f-tab > * { position: relative; }
+.f-tab > .o-paper, .f-tab > .f-pal { position: absolute; }
+.f-tab:not([aria-selected='true']):hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.f-tab .tt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-x { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); opacity: 0; }
+.f-tab:hover .f-x { opacity: 1; }
+.f-x:hover { background: color-mix(in oklab, var(--foreground) 10%, transparent); color: var(--foreground); }
+@container (max-width: 76px) { .f-tab .tt, .f-tab .f-x, .f-tab .o-prov, .f-tab .o-dot { display: none; } }
+@container (max-width: 170px) { .f-tab:not([aria-selected='true']) .o-prov { display: none; } }
+.f-tab--pin { flex: 0 0 38px; max-width: 38px; padding: 0; justify-content: center; }
+.f-tab--thread { background: color-mix(in oklab, var(--card) 40%, transparent); box-shadow: inset 0 0 0 1px var(--border); }
+.f-tab--thread .o-dot { color: var(--dn-zone-tray-ink); }
+.f-tab--run { color: var(--dn-zone-status-ink); background-image: var(--o-hatch); box-shadow: inset 0 0 0 1px var(--dn-zone-status-hair); }
+.f-tab[aria-selected='true'] { flex: 0 1 370px; max-width: 370px; min-width: 200px; padding: 0 4px 0 10px; background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-sm); cursor: text; z-index: 2; }
+.f-tab[aria-selected='true'] .h { flex: none; font-weight: 500; font-size: 14px; }
+.f-tab[aria-selected='true'] .p { flex: 1; min-width: 0; color: var(--muted-foreground); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-tab[aria-selected='true'] .tn { flex: 0 1 auto; min-width: 0; font: 600 14px/1 var(--dn-font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-tab[aria-selected='true'] .lb { flex: 1; min-width: 0; color: var(--muted-foreground); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f-tab[aria-selected='true'] .o-iconbtn { width: 28px; height: 28px; }
+.f-tab[aria-selected='true'].f-tab--run { background-image: var(--o-hatch); background-color: var(--card); }
+.f-tab .f-in { display: flex; align-items: center; flex: 1; min-width: 0; height: 100%; }
+.f-more { flex: none; height: 30px; padding: 0 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); font: 600 13px/1 var(--dn-font-mono); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.f-more:hover, .f-more[aria-expanded='true'] { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+
+.f-proj { display: inline-flex; align-items: center; gap: 7px; flex: none; height: 34px; padding: 0 6px 0 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); }
+.f-proj:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.f-proj[aria-pressed='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.f-k .kw { display: none; }
+.f-k { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 6px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); font-size: 12px; }
+.f-k:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); color: var(--foreground); }
+
+/* Lease chip + the edge line as a countdown */
+.f-lchip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; border: 0; border-radius: var(--dn-r-control) 0 0 var(--dn-r-control); background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); box-shadow: inset 0 0 0 1.5px var(--dn-zone-status); font: 600 13px/1 var(--dn-font-ui); white-space: nowrap; animation: o-pop var(--dn-duration-peak) var(--ease-pop); }
+.f-lchip .dn-num { color: var(--foreground); }
+.f-lchip .f-lw { font-weight: 500; }
+.f-rev { height: 36px; margin-left: -4px; border-radius: 0 var(--dn-r-control) var(--dn-r-control) 0; }
+.f-win[data-lease] .f-bar > .o-edge { background: var(--dn-zone-status-hair); }
+.f-win[data-lease] .f-bar > .o-edge::after { opacity: 1; height: 3px; width: calc(var(--frac, 0.5) * 100%); background: var(--dn-status-cta); transition: width 1s linear; }
+
+.f-pop-left { position: absolute; top: calc(100% + 10px); left: 0; z-index: 50; }
+.f-pop-right { position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; }
+.f-pal { top: calc(100% + 8px); left: -1px; z-index: 50; width: max(100%, 640px); border-radius: var(--dn-r-shell); cursor: default; }
+
+/* Overview grid for overflow (Safari's tab overview, scoped to one space) */
+.f-over { position: absolute; top: 62px; left: 50%; z-index: 40; width: min(980px, calc(100% - 32px)); max-height: calc(100% - 84px); display: flex; flex-direction: column; transform: translateX(-50%); border-radius: var(--dn-r-shell); background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.4); backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.4); box-shadow: 0 0 0 1px var(--dn-glass-edge), var(--shadow-lg); animation: o-drop var(--duration-slow) var(--ease-needle); }
+.f-over-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px; }
+.f-over-head b { font: 600 17px/1.2 var(--dn-font-display); }
+.f-over-head span { color: var(--muted-foreground); font-size: 13px; }
+.f-over-head .o-av-filter { margin: 0 0 0 auto; width: 260px; background: var(--card); }
+.f-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; padding: 4px 16px 16px; overflow: auto; }
+.f-card { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 92px; padding: 12px; border: 0; border-radius: var(--dn-r-card); background: var(--card); box-shadow: 0 0 0 1px var(--border), var(--shadow-sm); text-align: left; color: var(--foreground); }
+.f-card > * { position: relative; }
+.f-card > .o-paper { position: absolute; }
+.f-card:hover { box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-sm); }
+.f-card[aria-current='true'] { box-shadow: 0 0 0 2px var(--dn-accent), var(--shadow-sm); }
+.f-card .t { font-size: 13px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.f-card .m { margin-top: auto; display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); font: 12px/1.2 var(--dn-font-mono); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.f-card--thread { background: color-mix(in oklab, var(--dn-surface-source) 30%, var(--card)); }
+.f-card--run { background: var(--o-hatch), var(--card); }
+
+/* Workbench as a companion sidecar */
+.f-side { position: absolute; top: 54px; right: 0; bottom: 0; z-index: 20; width: 440px; border-left: 1px solid var(--border); box-shadow: var(--shadow-md); animation: f-slide var(--dn-duration-morph) var(--ease-needle); }
+.f-side .o-wb { padding: 20px 22px 32px; }
+.f-side .o-wb-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.f-side .o-wb-id h2 { font-size: 23px; }
+.f-side .o-wb-aside > section:first-child .o-wb-h { margin-top: 24px; }
+@keyframes f-slide { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 1180px) {
+  .f-win[data-side] .f-page { right: 400px; }
+  .f-side { width: 400px; }
+  .f-who { gap: 7px; padding-right: 8px; }
+  .f-who .dt, .f-who > .o-i, .f-proj .o-att, .f-k .kw, .f-lchip .f-lw { display: none; }
+  .f-tab[aria-selected='true'] { min-width: 172px; }
+}
+</style>
+</head>
+<body>
+<div id="app" class="f-win"></div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const { S, esc, icon, mark } = O;
+  const app = document.getElementById('app');
+  const narrow = () => innerWidth < 1180;
+  // The sidecar is a companion: switching tabs keeps it open.
+  O.acts.view = el => { S.active = +el.dataset.i; S.overview = false; S.popover = null; };
+
+  function activeInner(v) {
+    const w = O.who();
+    if (S.palette) return `<span class="f-in">${O.palInputHTML()}</span>`;
+    if (v.kind === 'thread') return `${O.fav(v)}<span class="tn">${esc(v.title)}</span><span class="lb">Thread · ${esc(w.project?.name ?? '')}</span><span class="o-prov">${esc(O.provider(v))}</span>`;
+    return `${O.fav(v)}<span class="h">${esc(O.host(v.url))}</span><span class="p">${esc(O.path(v.url))}</span>
+      <button class="o-iconbtn" data-act="keep" aria-label="Keep in Project" title="Keep in ${esc(w.project?.name ?? 'a Project')}">${icon('keep', 'o-i--sm')}</button>
+      <button class="o-iconbtn" data-act="reload" aria-label="Reload" title="Reload · ⌘R">${icon('reload', 'o-i--sm')}</button>`;
+  }
+
+  function tab(v, i) {
+    const sel = i === S.active;
+    const thread = v.kind === 'thread';
+    const cls = ['f-tab', v.pinned && !sel && 'f-tab--pin', thread && 'f-tab--thread', v.run && 'f-tab--run'].filter(Boolean).join(' ');
+    const tip = thread ? `Thread · ${v.title} · ${O.provider(v)} · closing this View keeps the Thread in the Project` : v.run ? `${v.title} · opened by Run r-412` : `${v.title}\n${v.url}`;
+    if (sel) return `<div class="${cls}" role="tab" tabindex="0" aria-selected="true" data-act="${S.palette ? '' : 'pal'}" data-i="${i}" title="${esc(tip)} · click to edit the address">
+      ${thread ? '<span class="o-paper"></span>' : ''}${activeInner(v)}
+      ${S.palette ? `<div class="f-pal o-pal"><div class="o-pal-head">${O.palModesHTML()}${O.palScopeHTML()}</div>${O.palListWrapHTML()}${O.palFootHTML()}</div>` : ''}</div>`;
+    return `<div class="${cls}" role="tab" tabindex="-1" aria-selected="false" data-act="view" data-i="${i}" title="${esc(tip)}">
+      ${thread ? '<span class="o-paper"></span><i class="o-dot" data-s="open" aria-label="Open now"></i>' : ''}${O.fav(v)}
+      ${v.pinned ? '' : `<span class="tt">${esc(v.title)}</span>`}${thread ? `<span class="o-prov">${esc(O.provider(v))}</span>` : ''}
+      ${v.pinned ? '' : `<button class="f-x" data-act="close-view" data-i="${i}" aria-label="Close ${esc(v.title)}">${icon('close', 'o-i--sm')}</button>`}</div>`;
+  }
+
+  function overview() {
+    const w = O.who();
+    const card = (v, i) => `<button class="f-card${v.kind === 'thread' ? ' f-card--thread' : ''}${v.run ? ' f-card--run' : ''}" data-act="view" data-i="${i}" data-q="${esc((v.title + ' ' + v.url).toLowerCase())}" aria-current="${i === S.active}">
+      ${v.kind === 'thread' ? '<span class="o-paper"></span>' : ''}<span class="t">${esc(v.title)}</span>
+      <span class="m">${O.fav(v)}${v.kind === 'thread' ? `Thread · ${esc(O.provider(v))}` : v.run ? 'r-412 · ' + esc(O.host(v.url)) : esc(O.host(v.url))}</span></button>`;
+    return `<div class="f-over o-layer" role="dialog" aria-label="All Views in ${esc(w.space.name)}">
+      <div class="f-over-head"><b>${S.views.length} Views</b><span>in ${esc(w.profile.name)} · ${esc(w.space.name)} only</span>
+        <label class="o-av-filter">${icon('search', 'o-i--sm')}<input id="f-filter" placeholder="Filter Views" aria-label="Filter Views"></label></div>
+      <div class="f-grid">${S.views.map(card).join('')}</div></div>`;
+  }
+
+  O.view = () => {
+    const w = O.who();
+    const v = O.view_();
+    const all = S.views.map((x, i) => [x, i]);
+    const ordered = [...all.filter(([x]) => x.pinned), ...all.filter(([x]) => !x.pinned && x.kind !== 'thread' && !x.run), ...all.filter(([x]) => x.kind === 'thread'), ...all.filter(([x]) => x.run)];
+    const att = !w.project ? '' : S.runtime === 'ok' ? `<span class="o-att" data-a="${w.project.attention}">${O.ATT[w.project.attention]}</span>` : '<span class="o-att" data-a="paused">Paused</span>';
+    app.style.setProperty('--tint', O.tintVar());
+    app.toggleAttribute('data-lease', !!S.lease);
+    app.toggleAttribute('data-side', S.workbench);
+    app.innerHTML = `
+      <main class="f-page" aria-label="${esc(v.title)}"><div class="o-site-host">${O.pageHTML(v)}</div></main>
+      <header class="f-bar" data-chrome>
+        <span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="f-idwrap">
+          <button class="f-who" data-act="spaces" aria-haspopup="dialog" aria-expanded="${S.popover === 'spaces'}" aria-label="${esc(w.profile.name)} Profile, ${esc(w.space.name)} space. Switch space" title="${esc(w.profile.name)} Profile (${esc(w.profile.account)}) · ${esc(w.space.name)} space">
+            ${mark(w.profile.id, 24)}<span class="f-facts"><span class="pr">${esc(w.profile.name)} Profile</span><span class="sp">${esc(w.space.name)}</span></span>${icon('chev', 'o-i--sm')}</button>
+          ${S.popover === 'spaces' ? `<div class="f-pop-left o-layer">${O.spacesHTML()}</div>` : ''}
+          ${S.card === 'route' ? `<div class="f-pop-left o-layer">${O.cardHTML('route')}</div>` : ''}
+        </div>
+        ${S.lease ? `<span class="f-lwrap"><button class="f-lchip" data-act="lease-card" aria-expanded="${S.popover === 'lease'}" aria-label="Run r-412 holds a lease on ${esc(w.profile.name)}. Details">${icon('run', 'o-i--sm')}r-412<span class="f-lw">as ${esc(w.profile.name)}</span><span class="dn-num" data-countdown>${O.leftText()}</span></button><button class="o-btn o-btn--status f-rev" data-act="revoke" title="Revoke the lease · ⌥⌘.">Revoke</button>
+          ${S.popover === 'lease' ? `<div class="f-pop-left o-layer">${O.cardHTML('lease')}</div>` : ''}</span>` : ''}
+        <button class="o-iconbtn" data-act="back" aria-label="Back" title="Back · ⌘[">${icon('back')}</button>
+        <button class="o-iconbtn" data-act="fwd" aria-disabled="true" aria-label="Forward" title="Forward · ⌘]">${icon('fwd')}</button>
+        <div class="f-tabs" role="tablist" aria-label="Views in ${esc(w.space.name)}">
+          ${ordered.map(([x, i]) => tab(x, i)).join('')}
+          <button class="f-more" data-act="overview" aria-expanded="${S.overview}" hidden></button>
+        </div>
+        <button class="o-iconbtn" data-act="new-view" aria-label="New View" title="New View · or just start typing">${icon('plus')}</button>
+        <button class="f-proj" data-act="wb" aria-pressed="${S.workbench}" title="${esc(w.project?.name ?? 'No Project')} · workbench · ⌘J">${icon('project')}${att}</button>
+        <div class="f-hwrap">${O.healthHTML({ short: true })}${S.card && S.card !== 'route' ? `<div class="f-pop-right o-layer">${O.cardHTML(S.card)}</div>` : ''}</div>
+        <button class="f-k" data-act="pal-k" title="Find in Project Knowledge">${icon('book', 'o-i--sm')}<span class="kw">Knowledge</span><span class="o-kbd">⌘K</span></button>
+        <div class="o-edge" data-lease-frac aria-hidden="true"></div>
+      </header>
+      ${S.workbench ? `<aside class="f-side" aria-label="Project workbench">${O.workbenchHTML({ back: 'Close' })}</aside>` : ''}
+      ${S.overview ? overview() : ''}
+      ${O.receiptsHTML()}`;
+  };
+
+  // Fit tabs: hide inactive tabs from the end until the row fits, then count them on “+N”.
+  O.after = () => {
+    const box = app.querySelector('.f-tabs');
+    const more = app.querySelector('.f-more');
+    if (!box || !more) return;
+    const tabs = [...box.querySelectorAll('.f-tab')];
+    const minW = t => (t.getAttribute('aria-selected') === 'true' ? parseFloat(getComputedStyle(t).minWidth) : t.classList.contains('f-tab--pin') ? 38 : 40) + 3;
+    let total = tabs.reduce((s, t) => s + minW(t), 0);
+    const room = box.clientWidth;
+    let hidden = 0;
+    if (total > room) {
+      total += 52;
+      for (let k = tabs.length - 1; k >= 0 && total > room; k--) {
+        if (tabs[k].getAttribute('aria-selected') === 'true') continue;
+        total -= minW(tabs[k]); tabs[k].hidden = true; hidden++;
+      }
+    }
+    if (hidden || S.overview) { more.hidden = false; more.textContent = hidden ? `+${hidden}` : 'All'; more.title = `${S.views.length} Views · show all`; }
+    // Keep the palette dropdown inside the window.
+    const pal = app.querySelector('.f-pal');
+    if (pal) { const r = pal.getBoundingClientRect(); if (r.right > innerWidth - 12) pal.style.left = `${innerWidth - 12 - r.right}px`; }
+    const f = document.getElementById('f-filter');
+    f?.addEventListener('input', () => { const q = f.value.trim().toLowerCase(); app.querySelectorAll('.f-card').forEach(c => (c.hidden = !!q && !c.dataset.q.includes(q))); });
+  };
+  addEventListener('resize', () => O.render());
+  O.boot({ palMode: 'go', palQ: 'persona', leaseCard: true, overflowOpen: true });
+})();
+</script>
+</body>
+</html>

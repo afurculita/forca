@@ -1,0 +1,16 @@
+/* 15 Splits · D Lean. Two pages side by side, stable widths; the focused one carries the accent ring.
+   Pane chips appear only on hover, focus or drag (a pane holding two pages keeps its tabs visible). */
+[data-view='15-splits'][data-variant='d'] .ln { position: relative; display: flex; height: 100%; padding: 6px; background: var(--background); }
+[data-view='15-splits'][data-variant='d'] .ln-gap { flex: 0 0 6px; }
+[data-view='15-splits'][data-variant='d'] .ln-chip { position: absolute; top: 8px; right: 8px; z-index: 2; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 16px); height: 34px; padding: 0 3px 0 10px; border-radius: var(--dn-r-control); background: var(--popover); box-shadow: var(--shadow-md); font: 400 13px/1 var(--dn-font-ui); opacity: 0; pointer-events: none; transition: opacity var(--duration-fast); }
+[data-view='15-splits'][data-variant='d'] .os-pane:hover .ln-chip,
+[data-view='15-splits'][data-variant='d'] .ln-chip:focus-within,
+[data-view='15-splits'][data-variant='d'] .ln-chip.is-stack,
+[data-view='15-splits'][data-variant='d'] .ln-chip.is-open,
+[data-view='15-splits'][data-variant='d'] .ln.is-drag .ln-chip { opacity: 1; pointer-events: auto; }
+[data-view='15-splits'][data-variant='d'] .ln-chip-t { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+[data-view='15-splits'][data-variant='d'] .ln-chip-t > span:last-child, [data-view='15-splits'][data-variant='d'] .ln-stack button > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-view='15-splits'][data-variant='d'] .ln-stack { display: inline-flex; gap: 2px; min-width: 0; }
+[data-view='15-splits'][data-variant='d'] .ln-stack button { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 200px; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--dn-r-inner); background: transparent; color: var(--muted-foreground); font: inherit; }
+[data-view='15-splits'][data-variant='d'] .ln-stack button[aria-selected='true'] { border-color: var(--dn-accent-hair); background: var(--dn-accent-dim); color: var(--foreground); }
+@container dn-slot (max-width: 760px) { [data-view='15-splits'][data-variant='d'] .ln-stack button { max-width: 130px; } }

@@ -1,0 +1,14 @@
+/* 15 Splits · B Follow focus: one glass nav line over the panes; the accent wash sits under the focused pane. */
+[data-view='15-splits'][data-variant='b'] .sp-navwrap { position: absolute; left: 14px; right: 14px; top: 14px; z-index: 3; pointer-events: none; }
+[data-view='15-splits'][data-variant='b'] .sp-head:not(:empty) ~ .sp-navwrap { display: none; }
+[data-view='15-splits'][data-variant='b'] .sp-nav { pointer-events: auto; height: 40px; border-radius: var(--dn-r-control); border: 1px solid var(--dn-glass-edge); background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); box-shadow: var(--shadow-md); overflow: hidden; }
+[data-view='15-splits'][data-variant='b'] .sp-navcols { position: relative; display: grid; height: 100%; }
+[data-view='15-splits'][data-variant='b'] .sp-focusbg { position: absolute; top: 3px; bottom: 3px; border: 1px solid var(--dn-accent-hair); border-radius: var(--dn-r-inner); background: var(--dn-accent-dim); pointer-events: none; transition: left var(--dn-duration-morph) var(--ease-needle), width var(--dn-duration-morph) var(--ease-needle); }
+[data-view='15-splits'][data-variant='b'] .sp-col { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px 0 12px; }
+[data-view='15-splits'][data-variant='b'] .sp-ttl { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 0; border-radius: var(--dn-r-inner); background: none; color: var(--muted-foreground); font: inherit; text-align: left; }
+[data-view='15-splits'][data-variant='b'] .sp-ttl:hover { background: var(--muted); color: var(--foreground); }
+[data-view='15-splits'][data-variant='b'] .sp-ttl span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-view='15-splits'][data-variant='b'] .sp-body > .dn-content-region { padding-top: 50px; }
+[data-view='15-splits'][data-variant='b'] .sp-head:not(:empty) ~ .sp-panes .sp-body > .dn-content-region { padding-top: 0; }
+[data-view='15-splits'][data-variant='b'] .sp-head:not(:empty) ~ .sp-panes .sp-pane[aria-current='true'] { border-color: var(--dn-accent-hair); }
+[data-view='15-splits'][data-variant='b'] .dk-seg { max-width: 60%; }

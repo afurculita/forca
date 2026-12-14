@@ -1,0 +1,48 @@
+/* 07 Command box · shared by Opus's D, E and F ports: rows and cards. Flat on purpose: text lines and buttons,
+   never a box inside the drop-down (synthesis §4: round 1 measured nesting depth 6). */
+/* 63-bangs/a draws the same ⌘K box for a typed bang (its rows come from OpusCommand.web), so it shares these rows. */
+:is([data-view='07-command']:is([data-variant='d'], [data-variant='e'], [data-variant='f']), [data-view='63-bangs'][data-variant='a']) {
+  & .oc-head { margin: 8px 10px 4px; color: var(--muted-foreground); font: 500 12px/1.3 var(--dn-font-ui); }
+  & .oc-row { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 10px; border-radius: 8px; cursor: default; }
+  & .oc-row:hover { background: color-mix(in srgb, var(--foreground) 4%, transparent); }
+  & .oc-row[aria-selected='true'] { background: var(--dn-selected-ground); color: var(--dn-selected-ink); }
+  & .oc-nested { margin-left: 26px; }
+  & .oc-ic { display: grid; place-items: center; width: 18px; flex: none; color: var(--muted-foreground); }
+  & .oc-text { display: flex; flex-direction: column; flex: 1; min-width: 0; font: 400 var(--dn-text-body)/1.35 var(--dn-font-ui); }
+  & .oc-text > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  & .oc-text b { font-weight: 700; }
+  & .oc-meta { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; color: var(--muted-foreground); font-size: 12px; }
+  & .oc-meta > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  & .oc-flag { color: var(--warning); font-size: 12px; }
+  & .oc-act { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 12px; }
+  & .oc-diff { margin: 0 10px 8px 54px; font: 400 var(--dn-text-body)/1.4 var(--dn-font-ui); }
+  & .oc-diff p { display: flex; gap: 8px; margin: 3px 0; }
+  & .oc-row:has(+ .oc-nested[aria-selected='true'] + .oc-diff) .oc-text > span:first-child { color: var(--muted-foreground); text-decoration: line-through; }
+  & .oc-plus > span:first-child { color: var(--dn-signal-delta); font-weight: 600; }
+  & .oc-why { color: var(--muted-foreground); font-size: 12px; }
+  & .oc-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 2px; }
+  & .oc-change, & .oc-ask, & .oc-msg { padding: 4px 10px 8px; }
+  & .oc-kinds, & .oc-dests { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0; color: var(--muted-foreground); font-size: 12px; }
+  & .oc-kinds button, & .oc-dests button { height: 30px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted-foreground); font: 500 13px/1 var(--dn-font-ui); }
+  & .oc-kinds button[aria-checked='true'], & .oc-dests button[aria-checked='true'] { background: var(--secondary); color: var(--foreground); font-weight: 600; }
+  & .oc-title { margin: 8px 0 4px; font: 600 15px/1.3 var(--dn-font-ui); overflow-wrap: anywhere; }
+  & .oc-line { margin: 3px 0; font: 400 13px/1.45 var(--dn-font-ui); }
+  & .oc-line[data-text='meta'] { color: var(--muted-foreground); font-size: 12px; }
+  & .oc-src { display: flex; align-items: flex-start; gap: 6px; }
+  & .oc-src input, & .oc-srcs input { margin: 3px 0 0; accent-color: var(--primary); }
+  & q { font-style: italic; }
+  & .oc-quiet { color: var(--muted-foreground); }
+  & .oc-srcs { margin: 4px 0; padding: 0; list-style: none; font: 400 13px/1.4 var(--dn-font-ui); }
+  & .oc-srcs li { display: flex; align-items: baseline; gap: 8px; padding: 2px 0; }
+  & .oc-srcs label { display: flex; gap: 8px; min-width: 0; }
+  & .oc-msg p:not(.oc-btns) { margin: 4px 0; font: 400 var(--dn-text-body)/1.45 var(--dn-font-ui); }
+  & .oc-tape { margin: 6px; padding: 10px 14px 12px; border-top: 2px dashed var(--dn-zone-receipt-hair); border-bottom: 2px dashed var(--dn-zone-receipt-hair); border-radius: var(--dn-r-tape, 3px); background: var(--dn-zone-receipt-ground); }
+  & .oc-saved { margin: 0 0 6px; font: 300 64px/0.9 var(--dn-font-display); letter-spacing: -0.03em; color: var(--dn-zone-receipt-ink); }
+  & .oc-foot { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 8px 10px 4px; color: var(--muted-foreground); font-size: 12px; }
+  & .oc-foot > span { margin-right: auto; }
+  & .oc-hint { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-foreground); font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-view='07-command']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .oc-tape { animation: oc-print var(--dn-duration-peak, 700ms) var(--ease-needle) both; }
+}
+@keyframes oc-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }

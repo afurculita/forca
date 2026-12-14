@@ -1,0 +1,181 @@
+Apple > About This Mac
+Apple > App Store
+Apple > Force Quit Comet
+Apple > Force Quit…
+Apple > Lock Screen
+Apple > Log Out Furculita Alexandru
+Apple > Log Out Furculita Alexandru…
+Apple > Restart
+Apple > Restart…
+Apple > Shut Down
+Apple > Shut Down…
+Apple > Sleep
+Apple > System Information
+Apple > System Settings…
+Assistant > Summarize the current webpage
+Assistant > Toggle Assistant
+Bookmarks > Bookmark All Tabs…
+Bookmarks > Bookmark This Tab…
+Bookmarks > Open Bookmarks Manager
+Comet > Delete Browsing Data…
+Comet > Hide Comet
+Comet > Hide Others
+Comet > Import from Another Browser
+Comet > Quit Comet
+Comet > Services
+Comet > Services > Activity Monitor
+Comet > Services > Allocations & Leaks
+Comet > Services > File Activity
+Comet > Services > Services Settings…
+Comet > Services > System Trace
+Comet > Services > Time Profile Active Application
+Comet > Services > Time Profile App Under Mouse
+Comet > Services > Time Profile Entire System
+Comet > Services > Toggle Instruments Recording
+Comet > Set as Default Browser
+Comet > Settings…
+Comet > Show All
+Comet > Warn Before Quitting (⌘Q)
+Edit > AutoFill
+Edit > AutoFill > Contact…
+Edit > AutoFill > Credit Card…
+Edit > AutoFill > Passwords…
+Edit > Copy
+Edit > Cut
+Edit > Delete
+Edit > Emoji & Symbols
+Edit > Find
+Edit > Find > Find Next
+Edit > Find > Find Previous
+Edit > Find > Find…
+Edit > Find > Jump to Selection
+Edit > Find > Search the Web…
+Edit > Find > Use Selection for Find
+Edit > Paste
+Edit > Paste and Match Style
+Edit > Redo
+Edit > Select All
+Edit > Speech
+Edit > Speech > Start Speaking
+Edit > Speech > Stop Speaking
+Edit > Spelling and Grammar
+Edit > Spelling and Grammar > Check Document Now
+Edit > Spelling and Grammar > Check Grammar With Spelling
+Edit > Spelling and Grammar > Check Spelling While Typing
+Edit > Spelling and Grammar > Show Spelling and Grammar
+Edit > Start Dictation
+Edit > Substitutions
+Edit > Substitutions > Show Substitutions
+Edit > Substitutions > Smart Dashes
+Edit > Substitutions > Smart Quotes
+Edit > Substitutions > Text Replacement
+Edit > Transformations
+Edit > Transformations > Capitalize
+Edit > Transformations > Make Lowercase
+Edit > Transformations > Make Uppercase
+Edit > Undo
+File > Close All
+File > Close Window
+File > New Incognito Window
+File > New Tab
+File > New Window
+File > Open File…
+File > Open Location…
+File > Print Using System Dialog…
+File > Print…
+File > Reopen Closed Tab
+File > Save Page As…
+File > Share
+File > Share > AirDrop
+File > Share > Email Link
+File > Share > Freeform
+File > Share > Journal
+File > Share > Messages
+File > Share > More…
+File > Share > Notes
+File > Share > Reminders
+Help > About Comet
+Help > FAQ
+Help > Get started
+Help > Keyboard shortcuts
+Help > Report an Issue…
+History > Back
+History > Example Domain
+History > Forward
+History > Home
+History > Recently Closed
+History > Recently Visited
+History > Show Full History
+Profiles > Add Profile…
+Profiles > Edit…
+Profiles > Your Comet
+Tab > Close Other Tabs
+Tab > Close Tabs to the Right
+Tab > Duplicate Selected Tab
+Tab > Duplicate Tab
+Tab > Example Domain
+Tab > Group Selected Tab
+Tab > Group Tab
+Tab > Move Tab to New Window
+Tab > Mute Selected Site
+Tab > Mute Site
+Tab > New Tab to the Right
+Tab > Pin Selected Tab
+Tab > Pin Tab
+Tab > Select Next Tab
+Tab > Select Previous Tab
+View > Actual Size
+View > Always Show Bookmarks Bar
+View > Always Show Full URLs
+View > Always Show Toolbar in Full Screen
+View > Cast…
+View > Developer
+View > Developer > Allow JavaScript from Apple Events
+View > Developer > Developer Tools
+View > Developer > Inspect Elements
+View > Developer > JavaScript Console
+View > Developer > View Source
+View > Enter Full Screen
+View > Force Reload This Page
+View > Reload Selected Page
+View > Show Bookmarks Bar On New Tab Page
+View > Show Search Shortcuts
+View > Stop
+View > Zoom In
+View > Zoom Out
+Window > Arrange in Front
+Window > Bring All to Front
+Window > Center
+Window > Downloads
+Window > Example Domain
+Window > Extensions
+Window > Fill
+Window > Full Screen Tile
+Window > Minimize
+Window > Minimize All
+Window > Move & Resize
+Window > Move & Resize > Arrange
+Window > Move & Resize > Bottom
+Window > Move & Resize > Bottom & Quarters
+Window > Move & Resize > Bottom & Top
+Window > Move & Resize > Bottom Left
+Window > Move & Resize > Bottom Right
+Window > Move & Resize > Halves
+Window > Move & Resize > Left
+Window > Move & Resize > Left & Quarters
+Window > Move & Resize > Left & Right
+Window > Move & Resize > Quarters
+Window > Move & Resize > Return to Previous Size
+Window > Move & Resize > Right
+Window > Move & Resize > Right & Left
+Window > Move & Resize > Right & Quarters
+Window > Move & Resize > Top
+Window > Move & Resize > Top & Bottom
+Window > Move & Resize > Top & Quarters
+Window > Move & Resize > Top Left
+Window > Move & Resize > Top Right
+Window > Name Window…
+Window > Remove Window from Set
+Window > Task Manager
+Window > Zoom
+Window > Zoom All

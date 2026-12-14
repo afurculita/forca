@@ -1,0 +1,17 @@
+competitor	name	status	summary
+ardia	Clean link copy	ga	Copy link strips trackers; Copy URL as Markdown; text-fragment super copy.
+ardia	Share sheet and Handoff	ga	File > Share, Handoff browsing activity, print and Save as PDF.
+aside	Enterprise controls	plan-gated	Seats, who can run agents, shared profiles and vaults, team logins.
+brave	Brave Talk	ga	Private video calls in browser; can be disabled by policy.
+comet	Comet Plus	plan-gated	Paid publisher content access, $5/mo.
+crest	Share extension	ga	Open links in Crest from the iOS share sheet.
+dia	Dia for Work (SSO and admin)	plan-gated	Business tier with SSO and admin tools.
+firefox	Send tab button	ga	Toolbar button to send tab to device.
+firefox	Native macOS share picker	ga	Share multiple selected tabs via macOS share.
+firefox	QR code sharing	ga	Share > Generate QR Code from tab menu.
+firefox	Copy link from tab menu	ga	Copy links for selected tabs.
+openwork	Members, RBAC, SSO and SCIM	plan-gated	Invite teammates, teams and roles; Entra SSO and SCIM provisioning.
+openwork	Share skills and connectors with team (marketplaces)	plan-gated	Publish skills and plugins via marketplaces and assign to org, team or people.
+opera	Pinboards	ga	Collect web content and share visually.
+safari	Report a Website Issue	ga	Page menu entry to report a site problem.
+zen	Shareable links for Spaces, folders and splits	ga	Share Spaces, folders and split views via link.

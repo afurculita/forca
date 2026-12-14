@@ -1,0 +1,14 @@
+// Reach paths for 11-spaces/d (core/API.md § 13). The Spaces menu opens at the page's top-left; the Profile card from
+// its Profile header. The runner replays each in all four frames at 1440 and 960.
+Dunton.paths('11-spaces', 'd', {
+  'layout.profile': [{ id: 'studio-vtabs', state: 'menu', layout: 'any', primaryMoment: true, doing: 'Studio should use vertical tabs',
+    surface: 'overlay', entry: 'Studio in the Spaces menu, then Layout on its card',
+    path: [{ click: 'role=button[name="Studio Profile"]' }, { click: 'role=radio[name="Vertical tabs"]' }],
+    keys: [{ tabTo: 'role=button[name="Studio Profile"]' }, 'Enter', { tabTo: 'role=radio[name="Vertical tabs"]' }, 'Enter'],
+    expect: { value: 'vtabs', scope: 'profile' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
+  'layout.space': [{ id: 'space-strip', state: 'menu', layout: 'any', primaryMoment: true, doing: 'Plain tabs in this space for screen-sharing',
+    surface: 'overlay', entry: 'the current space’s ⋯ menu in the Spaces menu',
+    path: [{ click: 'role=button[name="More for KYC flow"]' }, { click: 'role=menuitemradio[name="Tab strip"]' }],
+    keys: [{ tabTo: 'role=button[name="More for KYC flow"]' }, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'],
+    expect: { value: 'strip', scope: 'space' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
+});

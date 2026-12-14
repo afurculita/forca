@@ -1,0 +1,20 @@
+/* REGRESSION PORT (API 1 freeze check). 10-switcher · E One line, scoped as API.md asks. Centred on the page with .dk-on-page; no scrim (the overlay is not modal). */
+[data-view='10-switcher'][data-variant='e'] .sw-panel { width: min(640px, calc(var(--page-w, 100%) - 64px)); border-radius: var(--dn-r-shell, 14px); background: var(--card); box-shadow: var(--shadow-lg, 0 12px 40px rgb(0 0 0 / .18)); overflow: hidden; }
+[data-view='10-switcher'][data-variant='e'] .sw-line { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 18px; border-bottom: 1px solid var(--border); }
+[data-view='10-switcher'][data-variant='e'] .sw-line svg { width: 20px; height: 20px; color: var(--muted-foreground); flex: none; }
+[data-view='10-switcher'][data-variant='e'] .sw-line input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 24px/1 var(--dn-font-display); color: var(--foreground); }
+[data-view='10-switcher'][data-variant='e'] .sw-list { padding: 6px; }
+[data-view='10-switcher'][data-variant='e'] .sw-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px; border-radius: var(--dn-r-card, 10px); cursor: pointer; }
+[data-view='10-switcher'][data-variant='e'] .sw-row[aria-selected='true'] { background: var(--secondary); }
+[data-view='10-switcher'][data-variant='e'] .sw-main { flex: 1; min-width: 0; }
+[data-view='10-switcher'][data-variant='e'] .sw-nm { font: 450 18px/1.2 var(--dn-font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-view='10-switcher'][data-variant='e'] .sw-sub { margin-top: 2px; font-size: 13px; color: var(--muted-foreground); }
+[data-view='10-switcher'][data-variant='e'] .sw-where { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-foreground); white-space: nowrap; }
+[data-view='10-switcher'][data-variant='e'] .sw-where b { color: var(--foreground); font-weight: 600; }
+[data-view='10-switcher'][data-variant='e'] .sw-same, [data-view='10-switcher'][data-variant='e'] .sw-msg { margin: 0 6px 6px; padding: 10px 14px; font-size: 13px; color: var(--muted-foreground); }
+[data-view='10-switcher'][data-variant='e'] .sw-door { display: flex; align-items: center; gap: 10px; margin: 0 6px 6px; padding: 12px 14px; border-radius: var(--dn-r-card, 10px); background: color-mix(in oklab, var(--tint) 12%, var(--card)); }
+[data-view='10-switcher'][data-variant='e'] .sw-tx { font-size: 13px; color: var(--muted-foreground); }
+[data-view='10-switcher'][data-variant='e'] .sw-big { display: block; font: 450 16px/1.25 var(--dn-font-display); color: var(--foreground); }
+[data-view='10-switcher'][data-variant='e'] .sw-head { padding: 12px 18px 0; }
+[data-view='10-switcher'][data-variant='e'] .sw-head h2 { margin: 0; font: 450 18px/1.25 var(--dn-font-display); }
+[data-view='10-switcher'][data-variant='e'] .sw-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }

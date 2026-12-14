@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.1",
+  "project_id": "0198a2f0-1b2c-7d3e-8f40-112233445566",
+  "roots": [
+    {
+      "root_id": "0198a2f0-1b2c-7d3e-8f40-112233445567",
+      "alias": "project",
+      "display_name": "Portable Project",
+      "kind": "managed",
+      "portable_mode": "include",
+      "required": true,
+      "managed_path": ".",
+      "capabilities": {
+        "read": "allow",
+        "create": "allow",
+        "write": "ask",
+        "watch": "allow",
+        "execute": "deny",
+        "git": "deny",
+        "index_local": "allow",
+        "cloud_egress": "ask"
+      },
+      "sensitivity": "confidential",
+      "egress_policy": "ask",
+      "extensions": {}
+    },
+    {
+      "root_id": "0198a2f0-1b2c-7d3e-8f40-112233445568",
+      "alias": "product-repo",
+      "display_name": "Dunton source repository",
+      "kind": "git",
+      "portable_mode": "reference",
+      "required": true,
+      "capabilities": {
+        "read": "allow",
+        "create": "ask",
+        "write": "ask",
+        "watch": "allow",
+        "execute": "ask",
+        "git": "allow",
+        "index_local": "allow",
+        "cloud_egress": "allow_excerpt"
+      },
+      "sensitivity": "confidential",
+      "egress_policy": "allow_excerpt",
+      "relocation": {
+        "git_remote": "https://github.com/example/dunton.git",
+        "git_revision": "main"
+      },
+      "extensions": {}
+    },
+    {
+      "root_id": "0198a2f0-1b2c-7d3e-8f40-112233445569",
+      "alias": "research-documents",
+      "display_name": "Research documents",
+      "kind": "external",
+      "portable_mode": "snapshot",
+      "required": false,
+      "capabilities": {
+        "read": "allow",
+        "create": "deny",
+        "write": "deny",
+        "watch": "allow",
+        "execute": "deny",
+        "git": "deny",
+        "index_local": "allow",
+        "cloud_egress": "ask"
+      },
+      "sensitivity": "internal",
+      "egress_policy": "ask",
+      "relocation": {
+        "relative_hint": "Dunton Research"
+      },
+      "extensions": {}
+    }
+  ],
+  "extensions": {}
+}

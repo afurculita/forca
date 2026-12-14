@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton — Atlas</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.">
+<!--
+  Atlas: a mid-century pictorial map of your work, gouache and ink on Dunton's survey paper.
+  Surveyors draw in pencil, then ink what stays: the pencil wander-lines are tabs, the inked roads and towns are Projects.
+
+  Round 2 (balance): the art has a budget. The page ground is plain cream; the hero map is one bounded picture
+  framed by its own neatline; below it the product leads, with four small spot drawings and one bounded dusk band.
+
+  Drop-in stills (each replaces the code art for its scene when the file loads; missing files are expected):
+    art/atlas-a.jpg   2000x1668  hero map, week 0 (midsummer, pencil lines on), 6:5, shown inside the neatline
+    art/atlas-b.jpg   2000x1668  hero map, week 21 (autumn, pencil gone); crossfades with a on the dial
+    art/atlas-e.jpg    800x560   spot, No. 01: the House town at noon, on cream (no background rectangle)
+    art/atlas-g.jpg    800x560   spot, No. 03: the theodolite on the hill, on cream
+    art/atlas-h.jpg    800x560   spot, No. 04: the benchmark stone at golden hour, on cream
+    art/atlas-delight.jpg 3200x1600  delight band: midsummer coast, open sea top-left under the title (2:1 on desktop; a 9:16 crop, 2000x3500, for phones). The still replaces the pencilled road too, so "Ink it in" then changes only the caption.
+    art/atlas-close.jpg   3200x1600  closing band: home at dusk, a dark sea across the top for the cream headline (2:1 on desktop; 9:16 crop, 2000x3500, for phones)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --magenta:#E4599B; --teal:#3ECFB2; --sun:#FFC945; --coral:#FF6B4A; --violet:#8B5CF6;
+  --cream:#FFF7EC; --sheet:#FFFCF6; --ink:#33291F; --ink-2:#4a3e31; --margin:#E6D2A8; --deep:#10585A;
+  --head:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --body:'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --gutter:clamp(16px,3vw,40px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink)}
+body{font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:12px;line-height:1.5;letter-spacing:.02em}
+main{position:relative}
+main > section{position:relative}
+
+/* ---------- shared art plumbing ---------- */
+.art{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.art svg.layer{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
+.drop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;display:none;z-index:1}
+.drop.on{display:block}
+.paper{position:absolute;inset:0;z-index:3;background-image:var(--paper);background-size:360px 360px;mix-blend-mode:multiply;opacity:.6;pointer-events:none}
+.has-art .paper{display:none}
+
+/* a bounded map: an outer rule, a chain bar between fine rules, an inner rule; the medium's own edge */
+.map{position:relative;background:var(--cream);border:2px solid var(--ink)}
+.map::before{content:"";position:absolute;z-index:1;inset:3px;border:1px solid var(--ink);pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,var(--ink) 0 28px,transparent 28px 56px) 0 0/100% 4px no-repeat,
+    repeating-linear-gradient(90deg,var(--ink) 0 28px,transparent 28px 56px) 0 100%/100% 4px no-repeat,
+    repeating-linear-gradient(180deg,var(--ink) 0 28px,transparent 28px 56px) 0 0/4px 100% no-repeat,
+    repeating-linear-gradient(180deg,var(--ink) 0 28px,transparent 28px 56px) 100% 0/4px 100% no-repeat}
+.map > .art{inset:12px;box-shadow:0 0 0 1px var(--ink)}
+
+/* a quiet neatline between sections: two hairlines and graticule ticks */
+.neat{position:absolute;left:0;right:0;bottom:0;height:8px;pointer-events:none;
+  background:
+    linear-gradient(rgba(51,41,31,.55),rgba(51,41,31,.55)) 0 0/100% 1px no-repeat,
+    repeating-linear-gradient(90deg,rgba(51,41,31,.45) 0 1px,transparent 1px 16px) 0 1px/100% 4px no-repeat,
+    linear-gradient(rgba(51,41,31,.55),rgba(51,41,31,.55)) 0 7px/100% 1px no-repeat}
+
+.cta{display:inline-flex;align-items:center;gap:10px;padding:14px 22px 14px 18px;border-radius:999px;background:var(--ink);color:var(--cream);
+  font:600 16px/1 var(--body);text-decoration:none;transition:transform .2s ease, background .2s ease}
+.cta svg{width:18px;height:18px}
+.cta:hover{transform:translateY(-1px);background:#463a2d}
+.cta:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.wait{display:inline-block;margin-top:14px;font:500 14px/1.3 var(--body);text-decoration:none;border-bottom:1px solid rgba(51,41,31,.45);padding-bottom:2px}
+.wait:focus-visible,.topbar a:focus-visible,footer a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.fig{margin:0;color:var(--ink-2);max-width:62ch}
+
+/* ---------- header ---------- */
+.topbar{position:absolute;z-index:8;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px var(--gutter)}
+.mark{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:300 30px/1 var(--head);letter-spacing:-.02em;font-variation-settings:'opsz' 48}
+.mark span{padding-bottom:3px}
+.dmark{width:24px;height:28px;display:block}
+.topbar a.dl{font:500 14px/1 var(--body);text-decoration:none;padding:9px 2px;box-shadow:inset 0 -1px 0 var(--ink)}
+
+/* ---------- 1. hero: plain cream copy beside one bounded map ---------- */
+/* ---------- 1. hero: the full-screen map, the headline on its quiet open sea ---------- */
+.hero{height:100svh;min-height:620px;max-height:1200px;overflow:hidden}
+.base{position:absolute;inset:0}
+.copy{position:relative;z-index:4;padding:clamp(92px,13vh,140px) var(--gutter) 0;max-width:640px}
+.hero .control{position:absolute;z-index:5;left:var(--gutter);bottom:clamp(44px,6.4vh,72px);display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:calc(100% - 32px)}
+.hero .label{background:rgba(255,247,236,.95);border-color:rgba(51,41,31,.3)}
+.hero .caption{margin:0;max-width:50ch;color:var(--ink);background:rgba(255,247,236,.94);padding:6px 10px;border-radius:2px}
+/* the hero ends in the map's own neatline: rules and chain ticks, then the cream page */
+.hero > .neat,.band-s > .neat{z-index:6;height:19px;
+  background:
+    linear-gradient(var(--ink),var(--ink)) 0 0/100% 2px no-repeat,
+    linear-gradient(var(--ink),var(--ink)) 0 6px/100% 1px no-repeat,
+    repeating-linear-gradient(90deg,var(--ink) 0 64px,var(--cream) 64px 128px) 0 7px/100% 5px no-repeat,
+    linear-gradient(var(--ink),var(--ink)) 0 12px/100% 1px no-repeat,
+    repeating-linear-gradient(90deg,rgba(51,41,31,.75) 0 1px,transparent 1px 16px) 0 13px/100% 4px no-repeat,
+    linear-gradient(var(--ink),var(--ink)) 0 18px/100% 1px no-repeat,
+    var(--cream)}
+h1{margin:0;font:650 clamp(46px,5.6vw,92px)/.98 var(--head);letter-spacing:-.035em;font-variation-settings:'opsz' 96}
+h1 span{white-space:nowrap}
+.lede{margin:clamp(16px,2.4vh,24px) 0 0;max-width:32ch;font:400 clamp(16px,1.35vw,20px)/1.45 var(--body);color:var(--ink-2)}
+.copy .cta{margin-top:clamp(22px,3.2vh,32px)}
+.copy .wait{display:table;margin:14px 0 0}
+
+.label{flex:none;display:flex;align-items:center;gap:12px;border:1px solid rgba(51,41,31,.35);border-radius:2px;padding:6px 12px}
+.label label{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.label output{font:500 13px/1 var(--mono);min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(140px,12vw,190px);height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+
+/* arrival: the paint settles, the ink is drawn, the pencil goes on last; then rest */
+.arrive .base{animation:rise 1.6s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive #mInk{animation:draw 2.4s .4s cubic-bezier(.4,0,.2,1) backwards}
+.arrive #mPencil{animation:fade 1.4s 2.2s ease-out backwards}
+.arrive .copy > *{animation:up .9s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .control{animation:up .9s 1.4s cubic-bezier(.2,.7,.2,1) backwards}
+/* three slow ambient loops, after the arrival: (1) wave marks drift, (2) the compass needle swings and settles, (3) a pencil line is drawn, rests, fades */
+#mWaves > g{animation:lap 9s ease-in-out infinite alternate}
+#mWaves > g + g{animation-duration:13s;animation-delay:-5s;animation-direction:alternate-reverse}
+.needle{animation:settle 22s 3s ease-in-out infinite}
+.trace{stroke-dasharray:1;animation:pen 24s 5s linear infinite backwards}
+.trace.t2{animation-delay:5.15s}
+.paused #mWaves > g,.paused .needle,.paused .trace{animation-play-state:paused}
+#mSummer,#mAutumn,#mPencil,#mWaves,#mTrace{mix-blend-mode:multiply}
+@keyframes rise{from{opacity:0;transform:scale(1.012)}}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes lap{from{transform:translate(-7px,1.5px)}to{transform:translate(7px,-1.5px)}}
+@keyframes settle{0%{transform:rotate(15deg)}5%{transform:rotate(-11deg)}10%{transform:rotate(7deg)}15%{transform:rotate(-4deg)}20%{transform:rotate(2deg)}25%{transform:rotate(-1deg)}30%,100%{transform:rotate(0)}}
+@keyframes pen{0%{stroke-dashoffset:1;opacity:1}42%{stroke-dashoffset:0;opacity:1}68%{stroke-dashoffset:0;opacity:1}86%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1;opacity:0}}
+
+/* ---------- paper sheets: the product, on plain ground, with a thin rule ---------- */
+.sheet{position:relative;background:var(--sheet);border:1px solid rgba(51,41,31,.38);border-radius:2px;box-shadow:0 22px 44px -30px rgba(51,41,31,.5)}
+
+/* the margin road: below the sections' own content, above the plain ground */
+#roadArt{position:absolute;left:0;top:0;width:100%;pointer-events:none;overflow:visible}
+
+/* ---------- 2. the real thing ---------- */
+.s2{padding:clamp(88px,12vh,140px) var(--gutter) clamp(96px,12vh,150px)}
+.s2 .inner{max-width:1180px;margin:0 auto}
+.s2-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+h2{margin:0;font:650 clamp(38px,4.6vw,70px)/1.02 var(--head);letter-spacing:-.03em;max-width:14ch}
+.rose{flex:none;width:clamp(58px,7vw,100px);height:auto;margin:0 4px -4px 0}
+.invite{display:inline-flex;align-items:center;gap:8px;margin:18px 0 0;padding:6px 10px;border-radius:2px;border:1px solid rgba(51,41,31,.25);transition:background .5s ease}
+.invite.lit{background:var(--sun)}
+.inset{margin:26px 0 0;padding:12px}
+.inset iframe{display:block;width:100%;height:720px;border:0;background:var(--cream)}
+.s2 .fig{margin-top:18px}
+.nudge{animation:nudge 1.1s cubic-bezier(.3,.7,.3,1) 1}
+@keyframes nudge{28%{transform:translateY(-9px) rotate(-.4deg)}58%{transform:translateY(2px) rotate(.12deg)}100%{transform:none}}
+
+/* ---------- 3. four stops on the road ---------- */
+.features{padding:clamp(20px,4vh,50px) 0 clamp(20px,4vh,40px)}
+.rows{max-width:1240px;margin:0 auto;padding:0 var(--gutter)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,6vw,96px);align-items:center;margin:0 0 clamp(96px,14vh,160px)}
+.row:last-child{margin-bottom:clamp(40px,6vh,70px)}
+.row.flip{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.row.flip .text{order:2}
+.kicker{margin:0 0 14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+h3{margin:0;font:650 clamp(32px,3.3vw,50px)/1.04 var(--head);letter-spacing:-.025em}
+.row .text p.body{margin:16px 0 0;max-width:34ch;font:400 clamp(17px,1.3vw,19px)/1.5 var(--body);color:var(--ink-2)}
+.spot{position:relative;width:clamp(190px,19vw,270px);aspect-ratio:10/7;margin:clamp(18px,3vh,30px) 0 0 -10px}
+.spot svg{display:block;width:100%;height:100%;overflow:visible}
+.row figure{margin:0;justify-self:center;width:min(100%,var(--sw,480px))}
+.row .sheet{padding:7px}
+.crop{position:relative;overflow:hidden;width:100%;border-radius:1px}
+.crop iframe{position:absolute;left:0;top:0;width:1180px;height:830px;border:0;transform-origin:0 0;pointer-events:none}
+.row figcaption{margin-top:14px}
+
+/* ---------- 4. the delight: a full-bleed band; the title on the open sea ---------- */
+.band-s{overflow:hidden}
+.band-s > .neat.up{top:0;bottom:auto;transform:scaleY(-1)}
+.close-s .chip{position:absolute;z-index:5;bottom:clamp(36px,5svh,56px);margin:0;max-width:min(46ch,calc(100% - 2 * var(--gutter)));background:rgba(255,247,236,.94);padding:6px 10px;border-radius:2px;color:var(--ink)}
+.pencil-s{height:clamp(560px,82svh,900px)}
+.find{position:absolute;z-index:4;left:var(--gutter);top:clamp(64px,10svh,110px);max-width:min(600px,calc(100% - 2 * var(--gutter)))}
+.find h2{color:var(--ink);text-wrap:balance}
+.find p.sub{margin:14px 0 0;font:400 clamp(17px,1.4vw,20px)/1.4 var(--body);color:var(--ink)}
+.find button{margin-top:18px;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:rgba(255,247,236,.94);color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:11px 16px;cursor:pointer}
+.find button:hover{background:var(--sun)}
+.find button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.find button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.find .chip{position:static;display:block;margin:18px 0 0;max-width:44ch;background:rgba(255,247,236,.94);padding:6px 10px;border-radius:2px;color:var(--ink)}
+.band-waves > g{animation:lap 11s ease-in-out infinite alternate}
+.paused .band-waves > g{animation-play-state:paused}
+.penInk{stroke-dasharray:var(--len) var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 2.6s cubic-bezier(.5,0,.3,1)}
+.inked .penInk{stroke-dashoffset:0}
+
+/* ---------- 5. questions: one deep sea-teal plane; the heading sticks ---------- */
+.faq{background:var(--deep);color:var(--cream)}
+.faq-in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,6vw,96px);max-width:1180px;margin:0 auto;padding:clamp(100px,14vh,160px) var(--gutter) clamp(110px,14vh,160px)}
+.stick{position:sticky;top:88px;align-self:start}
+.faq h2{color:var(--cream)}
+.qa{border-top:1px solid rgba(255,247,236,.26);padding:30px 0 48px}
+.qa:first-child{border-top:0;padding-top:12px}
+.qa:last-child{padding-bottom:0}
+.qa h3{font:600 clamp(21px,1.7vw,25px)/1.25 var(--head);letter-spacing:-.01em;margin:0 0 10px;color:var(--cream)}
+.qa p{margin:0;max-width:44ch;font-size:18px;line-height:1.55;color:rgba(255,247,236,.86)}
+
+/* ---------- 6. closing: a full-bleed band at dusk; cream type on the dark sea ---------- */
+.close-s{height:clamp(560px,88svh,960px);color:var(--cream)}
+.close-s .inner{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:clamp(64px,10svh,104px);width:min(900px,calc(100% - 2 * var(--gutter)));text-align:center}
+p.close{text-wrap:balance;margin:0 auto;max-width:15ch;font:650 clamp(42px,5.2vw,82px)/1.02 var(--head);letter-spacing:-.03em;color:var(--cream)}
+.close-s .cta{margin-top:30px;background:var(--cream);color:var(--ink)}
+.close-s .cta:hover{background:#fff}
+.close-s .cta:focus-visible,.close-s .wait:focus-visible{outline-color:var(--cream)}
+.close-s .wait{display:table;margin:14px auto 0;color:var(--cream);border-bottom-color:rgba(255,247,236,.6)}
+#close-cap{left:var(--gutter)}
+
+/* ---------- 7. footer: the map's margin ---------- */
+footer{position:relative;background:var(--margin);border-top:2px solid var(--ink)}
+footer::before{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:var(--ink)}
+footer{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:28px;font-size:14px;padding:clamp(48px,7vh,80px) max(var(--gutter),calc((100% - 1180px)/2)) 40px}
+footer .mark{font-size:26px}
+footer h4{margin:0 0 10px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{margin:0 0 7px}
+footer a{text-decoration:none;color:var(--ink-2)}
+footer a:hover{color:var(--ink);text-decoration:underline}
+footer .legal{grid-column:1/-1;margin:20px 0 0;padding-top:18px;border-top:1px solid rgba(51,41,31,.25);color:#5e5040;font-size:13px}
+
+.settled *, .settled *::before{animation:none !important}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
+
+@media (max-width:760px){
+  .topbar{padding:12px 16px}
+  .mark{font-size:26px}
+  .copy{padding:78px 16px 0}
+  .map::before{inset:2px;background-size:100% 3px,100% 3px,3px 100%,3px 100%}
+  .map > .art{inset:9px}
+  .hero .control{bottom:34px;gap:8px}
+  .hero .caption{font-size:11px}
+  .s2-head{align-items:flex-start}
+  .rose{margin-top:6px}
+  .inset{padding:8px}
+  .row,.row.flip{grid-template-columns:minmax(0,1fr);gap:24px}
+  .row.flip .text{order:0}
+  .row figure{width:min(100%,var(--swm,100%))}
+  .spot{width:min(220px,62%)}
+  .faq-in{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:72px}
+  .stick{top:0;z-index:3;background:var(--deep);padding:14px 0 10px}
+  .close-s .inner{top:64px}
+  #close-cap{left:16px;right:16px}
+  footer{grid-template-columns:repeat(3,minmax(0,1fr))}
+  footer .brand{grid-column:1/-1}
+}
+</style>
+<script>
+/* Listen before the iframe can load: the real browser posts its height as soon as it renders. */
+addEventListener('message', function(e){
+  var f = document.getElementById('real');
+  if (!f || e.source !== f.contentWindow || !e.data || e.data.type !== 'dunton-real-browser:height') return;
+  var h = Number(e.data.height);
+  if (h > 0 && h < 4000) { f.style.height = Math.ceil(h) + 'px'; if (window.__placeSheet) window.__placeSheet(); }
+});
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- gouache: a body of colour, slightly uneven, its edge a little ragged -->
+    <filter id="wash" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".9" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.009" numOctaves="4" seed="11" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.55" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <filter id="washS" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".45" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="13" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 1.45" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- opaque paper under a glaze: same wobble, no bloom holes -->
+    <filter id="bodyF" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".45"/>
+    </filter>
+    <filter id="nib" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".3"/>
+    </filter>
+    <!-- graphite: a soft lead that skips on the paper tooth -->
+    <filter id="lead" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -.62" result="ga"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="6" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+<header class="topbar">
+  <a class="mark" href="#" aria-label="dunton, home"><svg class="dmark" viewBox="4 3 22 26" aria-hidden="true"><path d="M22 4v23" stroke="#33291F" stroke-width="2.4" stroke-linecap="round" fill="none"/><g fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M22 12.5A7.5 7.5 0 0 0 14.15 11.79" stroke="#3ECFB2"/><path d="M14.15 11.79A7.5 7.5 0 0 0 10 18.5" stroke="#FFC945"/><path d="M10 18.5A7.5 7.5 0 0 0 14.15 25.21" stroke="#FF6B4A"/><path d="M14.15 25.21A7.5 7.5 0 0 0 22 24.5" stroke="#8B5CF6"/></g></svg><span>dunton</span></a>
+  <a class="dl" href="#add">Add to Chrome</a>
+</header>
+
+<main>
+<!-- the thin inked road in the left margin, from the real window down to the pencilled road (wide screens only) -->
+<svg id="roadArt" aria-hidden="true" focusable="false"></svg>
+
+<!-- 1. Hero: the map at 07:30, week 0 -->
+<section class="hero arrive" id="hero" aria-labelledby="hero-title">
+  <div class="art" aria-hidden="true">
+    <div class="base">
+      <svg id="mBase" class="layer" preserveAspectRatio="xMidYMid slice"></svg>
+      <svg id="mSummer" class="layer" preserveAspectRatio="xMidYMid slice"></svg>
+      <svg id="mAutumn" class="layer" preserveAspectRatio="xMidYMid slice" style="opacity:0"></svg>
+    </div>
+    <svg id="mWaves" class="layer" preserveAspectRatio="xMidYMid slice"></svg>
+    <svg id="mPencil" class="layer" preserveAspectRatio="xMidYMid slice"></svg>
+    <svg id="mTrace" class="layer" preserveAspectRatio="xMidYMid slice"></svg>
+    <svg id="mInk" class="layer" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" id="artB" alt="">
+    <img class="drop" id="artA" alt="">
+  </div>
+
+  <div class="copy">
+    
+      <h1 id="hero-title"><span>Right where</span> <span>you left it.</span></h1>
+      <p class="lede">A browser where tabs come and go, and your Projects stay for weeks.</p>
+      <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+      <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+
+  <div class="control">
+    <div class="label">
+      <label for="dial">Weeks away</label>
+      <input id="dial" type="range" min="0" max="21" step="1" value="0" aria-describedby="dial-cap">
+      <output for="dial" id="dialOut">0 wk</output>
+    </div>
+    <p class="caption mono" id="dial-cap">Fig. 1 — 07:30, week 0, midsummer. Three inked towns, and your pencilled wanderings all around them.</p>
+  </div>
+  <div class="neat" aria-hidden="true"></div>
+</section>
+
+<!-- 2. The real thing: the real window on a paper sheet; the world touches only its edges -->
+<section class="s2" id="real-thing" aria-labelledby="s2-title">
+  <div class="inner">
+    <div class="s2-head">
+      <div>
+        <h2 id="s2-title">Not a picture. The real window.</h2>
+        <p class="invite mono" id="invite"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Click anything. Accept a suggestion, or come back after 23 days.</p>
+      </div>
+      <svg id="roseArt" class="rose" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    </div>
+    <figure class="sheet inset">
+      <iframe id="real" title="The Dunton browser, showing the House Project" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe>
+    </figure>
+    <p class="fig mono">Fig. 2 — 10:40. The real Dunton window, laid on the survey table. The inked road to the House starts at its corner.</p>
+  </div>
+</section>
+
+<!-- 3. Four feature rows: four stops on one inked road; the product leads, three rows carry one small drawing -->
+<section class="features" id="features" aria-label="What Dunton does">
+  <div class="rows">
+  <article class="row" id="f1">
+    <div class="text">
+      <p class="kicker mono">No. 01 · 12:10</p>
+      <h3>Projects, not tabs.</h3>
+      <p class="body">Tabs come and go. A Project keeps its pages, notes and open questions for weeks.</p>
+      <div class="spot" aria-hidden="true"><svg id="sc1" viewBox="0 0 400 280"></svg><img class="drop" data-slot="e" alt=""></div>
+    </div>
+    <figure style="--sw:330px;--swm:260px">
+      <div class="sheet"><div class="crop" data-r="17,138,248,454"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Projects and Kept" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      <figcaption class="fig mono">Fig. 3 — Noon in the House town. The Projects list and what is Kept, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row flip" id="f2">
+    <div class="text">
+      <p class="kicker mono">No. 02 · 13:30</p>
+      <h3>Come back to it.</h3>
+      <p class="body">Away three weeks? Dunton shows what changed and what is next.</p>
+    </div>
+    <figure style="--sw:500px">
+      <div class="sheet"><div class="crop" data-r="803,84,350,206"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: the return summary" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      <figcaption class="fig mono">Fig. 4 — 13:30, three weeks on. The return summary, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row" id="f3">
+    <div class="text">
+      <p class="kicker mono">No. 03 · 15:00</p>
+      <h3>Steward suggests. You decide.</h3>
+      <p class="body">Steward tidies and proposes. Nothing is written until you accept.</p>
+      <div class="spot" aria-hidden="true"><svg id="sc3" viewBox="0 0 400 280"></svg><img class="drop" data-slot="g" alt=""></div>
+    </div>
+    <figure style="--sw:500px">
+      <div class="sheet"><div class="crop" data-r="803,288,350,222"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Steward's suggestions" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      <figcaption class="fig mono">Fig. 5 — Afternoon at the theodolite. Suggestions in pencil, waiting for your yes, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row flip" id="f4">
+    <div class="text">
+      <p class="kicker mono">No. 04 · 17:30</p>
+      <h3>Receipts. Your files.</h3>
+      <p class="body">Every save leaves a receipt. A Project is a folder of plain files on your disk.</p>
+      <div class="spot" aria-hidden="true"><svg id="sc4" viewBox="0 0 400 280"></svg><img class="drop" data-slot="h" alt=""></div>
+    </div>
+    <figure style="--sw:500px">
+      <div class="sheet"><div class="crop" data-r="803,612,350,108"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: a receipt" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      <figcaption class="fig mono">Fig. 6 — Golden hour at the benchmark stone. A receipt, from the real window.</figcaption>
+    </figure>
+  </article>
+  </div>
+</section>
+
+<!-- 4. The hidden delight: a full-bleed band, the coast in midsummer; the title sits on the open sea -->
+<section class="pencil-s band-s" id="pencil" aria-labelledby="pencil-title">
+  <div class="art" aria-hidden="true">
+    <svg id="penArt" class="layer" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="delight" alt="">
+  </div>
+  <div class="find">
+    <h2 id="pencil-title">One road on the map is still in pencil.</h2>
+    <p class="sub">Ink it, and it stays.</p>
+    <button type="button" id="delight" aria-pressed="false">Ink it in</button>
+    <p class="fig mono chip" id="pen-cap" aria-live="polite">Fig. 7 — 17:50. A road to the far hill, still in pencil.</p>
+  </div>
+  <div class="neat up" aria-hidden="true"></div>
+  <div class="neat" aria-hidden="true"></div>
+</section>
+
+<!-- 5. Questions: one deep sea-teal plane, cream type; the heading sticks -->
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="faq-in">
+    <div class="stick"><h2 id="faq-title">Questions.</h2></div>
+    <div class="answers">
+      <div class="qa"><h3>Chrome or Mac?</h3><p>Dunton for Chrome comes first, as an extension. Dunton Browser for Mac comes later, on the same Projects.</p></div>
+      <div class="qa"><h3>Where do my Projects live?</h3><p>A Project is a folder of plain files you own. It works offline. The cloud is optional, and Dunton asks each time.</p></div>
+      <div class="qa"><h3>What does Dunton read?</h3><p>Only what you capture, when you capture it. Dunton never reads your history, cookies, passwords or form values.</p></div>
+      <div class="qa"><h3>Will Steward change things on its own?</h3><p>No. Steward never writes without your yes, and every write gets a receipt.</p></div>
+      <div class="qa"><h3>Do I give up tabs?</h3><p>No. Tabs still work as tabs. A Project just keeps what matters.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Closing: a full-bleed band, the end state: home at dusk, the lamps lit; the headline sits on the dark sea -->
+<section class="close-s band-s" id="add" aria-labelledby="close-title">
+  <div class="art" aria-hidden="true">
+    <svg id="closeArt" class="layer" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="close" alt="">
+  </div>
+  <div class="inner">
+    <p class="close" id="close-title">Let the tabs go. Keep the work.</p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+  <p class="fig mono chip" id="close-cap">Fig. 8 — 20:40, dusk. Home on the map: the lamps are on, and every inked road leads back.</p>
+  <div class="neat up" aria-hidden="true"></div>
+  <div class="neat" aria-hidden="true"></div>
+</section>
+</main>
+
+<!-- 7. Footer: the map's margin -->
+<footer>
+  <div class="brand"><a class="mark" href="#" aria-label="dunton, home"><svg class="dmark" viewBox="4 3 22 26" aria-hidden="true"><path d="M22 4v23" stroke="#33291F" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M22 12.5A7.5 7.5 0 1 0 22 24.5" stroke="#33291F" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span>dunton</span></a><p class="mono" style="margin:10px 0 0;color:#5e5040">A browser for projects that last weeks.</p></div>
+  <div><h4>Product</h4><ul><li><a href="#add">Add to Chrome</a></li><li><a href="#add">Mac waitlist</a></li><li><a href="#real-thing">The real window</a></li></ul></div>
+  <div><h4>Projects</h4><ul><li><a href="#f1">How Projects work</a></li><li><a href="#f4">Receipts and files</a></li><li><a href="#faq">Questions</a></li></ul></div>
+  <div><h4>Dunton</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Contact</a></li></ul></div>
+  <p class="legal">© 2026 Dunton. Chrome is a trademark of Google LLC. Illustrations: gouache and ink.</p>
+</footer>
+<script>
+(function(){
+'use strict';
+var NS = 'http://www.w3.org/2000/svg';
+var C = {magenta:'#E4599B', teal:'#3ECFB2', sun:'#FFC945', coral:'#FF6B4A', violet:'#8B5CF6', cream:'#FFF7EC', ink:'#33291F',
+  blue:'#2F5FB3', aegean:'#17A4A1', viridian:'#2F8A6A', green:'#5FA35A', leaf:'#8DC26F', ochre:'#D99A3A', brick:'#B5452F', rust:'#C9693F', lead:'#4E4C50'};
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* the season, as pigments: summer greens, autumn ochres */
+var SUM = {field:['#7DB65A', '#B5D65E', '#FFC945', '#4E9A56', '#9B7BD8', '#2F8A6A', '#F2A65A'], tree:['#2F7A4E', '#2F8A6A', '#4E9A56'], hill:['#A6D27A', '#7FB85E', '#5FA35A', '#3F8A5F', '#2F6E4E'], meadow:'#93C468'};
+var AUT = {field:['#D99A3A', '#E8B04A', '#C9693F', '#B5452F', '#A8642F', '#E6C35C', '#D9702F'], tree:['#D9702F', '#C2492F', '#E09A2C'], hill:['#E8BC5C', '#D99A3A', '#C9693F', '#A8552F', '#8E4F2E'], meadow:'#E2AE52'};
+
+function el(tag, attrs, parent){
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function fx(v){ return v.toFixed(1); }
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function smooth(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+function R(x, y, w, h){ return 'M' + fx(x) + ' ' + fx(y) + ' h' + fx(w) + ' v' + fx(h) + ' h' + fx(-w) + ' Z'; }
+/* one gouache layer of colour, glazed with multiply */
+function wash(parent, d, color, op, f, rim){
+  var g = el('g', {filter:'url(#' + (f || 'wash') + ')', opacity:op, style:'mix-blend-mode:multiply'}, parent);
+  el('path', {d:d, fill:color, 'fill-opacity':.85}, g);
+  if (rim) el('path', {d:d, fill:'none', stroke:color, 'stroke-width':rim, 'stroke-opacity':.55, 'stroke-linejoin':'round'}, g);
+  return g;
+}
+/* many coloured shapes under one filter: [[d, colour, opacity], ...] */
+function glaze(parent, items, f){
+  var g = el('g', {filter:'url(#' + (f || 'washS') + ')', style:'mix-blend-mode:multiply'}, parent);
+  items.forEach(function(it){ el('path', {d:it[0], fill:it[1], 'fill-opacity':it[2] == null ? .85 : it[2]}, g); });
+  return g;
+}
+function body(parent, d, color, op){
+  var g = el('g', {filter:'url(#bodyF)', opacity:op == null ? 1 : op}, parent);
+  el('path', {d:d, fill:color}, g);
+  return g;
+}
+function inkGroup(parent, extra){ return el('g', Object.assign({filter:'url(#nib)', fill:'none', stroke:C.ink, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, extra || {}), parent); }
+function line(g, d, w, op){ return el('path', {d:d, 'stroke-width':w || 1.6, opacity:op == null ? .85 : op}, g); }
+function paperRect(svg, W, H){ el('rect', {x:-400, y:-400, width:W + 800, height:H + 800, fill:C.cream}, svg); }
+
+function wobble(r, x0, x1, y, amp, step){
+  var pts = [], p1 = r() * 6.28, p2 = r() * 6.28, f1 = .003 + r() * .004, f2 = .011 + r() * .01;
+  for (var x = x0; x <= x1 + step; x += step) pts.push([x, y + Math.sin(x * f1 + p1) * amp + Math.sin(x * f2 + p2) * amp * .45 + (r() - .5) * amp * .3]);
+  return pts;
+}
+function curve(pts){ /* open Catmull-Rom through the points */
+  var d = 'M' + fx(pts[0][0]) + ' ' + fx(pts[0][1]);
+  for (var i = 0; i < pts.length - 1; i++){
+    var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ' C' + fx(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + fx(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + fx(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + fx(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + fx(p2[0]) + ' ' + fx(p2[1]);
+  }
+  return d;
+}
+function closed(pts){
+  var n = pts.length, d = 'M' + fx(pts[0][0]) + ' ' + fx(pts[0][1]);
+  for (var i = 0; i < n; i++){
+    var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    d += ' C' + fx(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + fx(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + fx(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + fx(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + fx(p2[0]) + ' ' + fx(p2[1]);
+  }
+  return d + 'Z';
+}
+function blobPts(r, cx, cy, rx, ry, n, jit){
+  var pts = [], ph = r() * 6.28;
+  for (var i = 0; i < n; i++){ var a = ph + i / n * 6.283, k = 1 - (jit || .22) + r() * (jit || .22) * 2; pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
+  return pts;
+}
+function blob(r, cx, cy, rx, ry, n, jit){ return closed(blobPts(r, cx, cy, rx, ry, n || 9, jit)); }
+function inPoly(p, poly){
+  for (var c = false, i = 0, j = poly.length - 1; i < poly.length; j = i++)
+    if (((poly[i][1] > p[1]) !== (poly[j][1] > p[1])) && (p[0] < (poly[j][0] - poly[i][0]) * (p[1] - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0])) c = !c;
+  return c;
+}
+
+/* ---------- survey paper: cold-press tooth with faint level lines, made once ---------- */
+var tile = "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><filter id='p' x='0' y='0' width='100%' height='100%'>" +
+  "<feTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='4' stitchTiles='stitch' result='n'/>" +
+  "<feDiffuseLighting in='n' lighting-color='#fff' surfaceScale='2.2' result='l'><feDistantLight azimuth='225' elevation='62'/></feDiffuseLighting>" +
+  "<feComponentTransfer><feFuncR type='linear' slope='.4' intercept='.64'/><feFuncG type='linear' slope='.4' intercept='.63'/><feFuncB type='linear' slope='.4' intercept='.61'/></feComponentTransfer>" +
+  "</filter><rect width='100%' height='100%' filter='url(#p)'/>" +
+  "<g fill='none' stroke='#33291F' stroke-opacity='.06' stroke-width='1'><path d='M0 46 C90 36 270 56 360 46 M0 136 C90 126 270 146 360 136 M0 226 C90 216 270 236 360 226 M0 316 C90 306 270 326 360 316'/></g></svg>";
+document.documentElement.style.setProperty('--paper', 'url("data:image/svg+xml,' + encodeURIComponent(tile) + '")');
+
+/* ---------- map makers ---------- */
+/* the sea and the land: L.coast plus L.close bound the land. Water lines follow the coast out to sea. */
+function ground(M, L, seed, sea){
+  var r = rng(seed), W = L.W, H = L.H, b = M.base;
+  paperRect(b, W, H);
+  wash(b, R(-60, -60, W + 120, H + 120), C[sea && sea[0] || 'aegean'], sea && sea[1] || .62, 'wash', 0);
+  wash(b, L.deep, C[L.deepC || 'blue'], L.deepO || .34, 'wash', 0);
+  var coastD = curve(L.coast), landC = coastD + ' L' + L.close.map(function(p){ return fx(p[0]) + ' ' + fx(p[1]); }).join(' L') + ' Z';
+  body(b, landC, C.cream, 1);
+  wash(b, landC, C.sun, .22, 'wash', 0);
+  if (M.sum) wash(M.sum, landC, (M.S||SUM).meadow, (M.S||SUM).mop || .74, 'wash', 0);
+  if (M.aut) wash(M.aut, landC, (M.A||AUT).meadow, (M.A||AUT).mop || .74, 'wash', 0);
+  if (M.one) wash(M.one, landC, M.pal.meadow, .74, 'wash', 0);
+  /* a sand line along the shore, kept on the land side */
+  el('path', {d:coastD, transform:'translate(' + fx(12 * L.wx) + ' ' + fx(12 * L.wy) + ')', fill:'none', stroke:C.sun, 'stroke-width':20, 'stroke-opacity':.75, filter:'url(#washS)'}, M.ink);
+  var k = inkGroup(M.ink);
+  line(k, coastD, 2, .9);
+  [[7, .42], [15, .3], [25, .2], [38, .12]].forEach(function(o){ el('path', {d:coastD, transform:'translate(' + fx(-o[0] * L.wx) + ' ' + fx(-o[0] * L.wy) + ')', 'stroke-width':1.1, opacity:o[1]}, k); });
+  return landC;
+}
+/* hills drawn as contour rings: the survey's level lines, painted */
+function hill(M, cx, cy, rx, ry, n, seed){
+  var r = rng(seed), rings = [];
+  for (var i = 0; i < n; i++){ var t = 1 - i / n; rings.push(blob(r, cx + (r() - .5) * rx * .12 * i, cy - i * ry * .06, rx * t, ry * t, 11, .14)); }
+  rings.forEach(function(d, i){
+    if (M.sum) wash(M.sum, d, (M.S||SUM).hill[Math.min(i, 4)], .44, 'washS', 0);
+    if (M.aut) wash(M.aut, d, (M.A||AUT).hill[Math.min(i, 4)], .44, 'washS', 0);
+    if (M.one) wash(M.one, d, M.pal.hill[Math.min(i, 4)], .44, 'washS', 0);
+  });
+  var k = inkGroup(M.ink, {opacity:.5});
+  rings.forEach(function(d, i){ el('path', {d:d, 'stroke-width':i % 2 ? .8 : 1.2}, k); });
+  var top = [cx + (n - 1) * 0, cy - (n - 1) * ry * .06];
+  line(k, 'M' + fx(top[0] - 5) + ' ' + fx(top[1] + 3) + ' l5 -9 l5 9 Z', 1.2, 1);
+}
+/* a copse: round canopies, the season in their colour, ink trunks */
+function trees(M, cx, cy, rx, ry, n, seed, s){
+  var r = rng(seed), k = inkGroup(M.ink, {opacity:.8}), sItems = [], aItems = [], oItems = [], d = '', pts = [];
+  s = s || 1;
+  for (var i = 0; i < n; i++){ var a = r() * 6.28, q = Math.sqrt(r()); pts.push([cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q, (.8 + r() * .5) * s]); }
+  pts.sort(function(a, b){ return a[1] - b[1]; });
+  pts.forEach(function(p, i){
+    var c = blob(r, p[0], p[1] - 12 * p[2], 10 * p[2], 9 * p[2], 7, .16);
+    sItems.push([c, (M.S||SUM).tree[i % 3], .9]); aItems.push([c, (M.A||AUT).tree[(i + 1) % 3], .9]); oItems.push([c, M.pal ? M.pal.tree[i % 3] : '', .9]);
+    d += 'M' + fx(p[0]) + ' ' + fx(p[1] - 4 * p[2]) + ' v' + fx(6 * p[2]) + ' M' + fx(p[0] - 8 * p[2]) + ' ' + fx(p[1] - 9 * p[2]) + ' a ' + fx(9 * p[2]) + ' ' + fx(8 * p[2]) + ' 0 0 0 ' + fx(13 * p[2]) + ' ' + fx(5 * p[2]) + ' ';
+  });
+  if (M.sum) glaze(M.sum, sItems); if (M.aut) glaze(M.aut, aItems); if (M.one) glaze(M.one, oItems);
+  wash(M.base, blob(r, cx + 10 * s, cy + 4 * s, rx * .85, ry * .36, 9), '#2F6E4E', .1, 'washS', 0);
+  line(k, d, 1.1, .8);
+}
+/* a patchwork of fields, hedged in ink */
+function fields(M, cx, cy, cols, rows, cw, ch, rot, seed){
+  var r = rng(seed), sI = [], aI = [], oI = [], hedge = '', a = rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  function P(u, v){ return [cx + u * ca - v * sa, cy + u * sa + v * ca]; }
+  var jx = [], i, j;
+  for (i = 0; i <= cols; i++){ jx[i] = []; for (j = 0; j <= rows; j++) jx[i][j] = [(i - cols / 2) * cw + (i % cols ? (r() - .5) * cw * .3 : 0), (j - rows / 2) * ch + (j % rows ? (r() - .5) * ch * .3 : 0)]; }
+  for (i = 0; i < cols; i++) for (j = 0; j < rows; j++){
+    var q = [jx[i][j], jx[i + 1][j], jx[i + 1][j + 1], jx[i][j + 1]].map(function(p){ return P(p[0], p[1]); });
+    var d = 'M' + q.map(function(p){ return fx(p[0]) + ' ' + fx(p[1]); }).join(' L') + ' Z', ci = Math.floor(r() * 7);
+    sI.push([d, (M.S||SUM).field[ci], .8]); aI.push([d, (M.A||AUT).field[ci], .8]); if (M.pal) oI.push([d, M.pal.field[ci], .8]);
+    hedge += d + ' ';
+    if (r() < .45){ /* furrows */
+      for (var f = 1; f < 4; f++){ var t = f / 4, p0 = [q[0][0] + (q[3][0] - q[0][0]) * t, q[0][1] + (q[3][1] - q[0][1]) * t], p1 = [q[1][0] + (q[2][0] - q[1][0]) * t, q[1][1] + (q[2][1] - q[1][1]) * t];
+        hedge += 'M' + fx(p0[0] + (p1[0] - p0[0]) * .12) + ' ' + fx(p0[1] + (p1[1] - p0[1]) * .12) + ' L' + fx(p0[0] + (p1[0] - p0[0]) * .88) + ' ' + fx(p0[1] + (p1[1] - p0[1]) * .88) + ' '; }
+    }
+  }
+  if (M.sum) glaze(M.sum, sI); if (M.aut) glaze(M.aut, aI); if (M.one) glaze(M.one, oI);
+  line(inkGroup(M.ink, {opacity:.45}), hedge, .9, 1);
+}
+/* water in the land: drawn on top of the season, it does not change colour */
+function river(g, pts, w){
+  var d = curve(pts);
+  var p = el('g', {filter:'url(#washS)', style:'mix-blend-mode:multiply'}, g);
+  el('path', {d:d, fill:'none', stroke:C.aegean, 'stroke-width':w + 3, 'stroke-opacity':.5, 'stroke-linecap':'round'}, p);
+  el('path', {d:d, fill:'none', stroke:C.blue, 'stroke-width':w * .55, 'stroke-opacity':.45, 'stroke-linecap':'round'}, p);
+  var k = inkGroup(g);
+  line(k, d, 1.1, .55);
+  el('path', {d:d, transform:'translate(1.5 ' + fx(w * .6) + ')', 'stroke-width':.9, opacity:.4}, k);
+  return d;
+}
+/* an inked road: an ink casing with sunflower laid inside it */
+function road(g, pts, w, fill){
+  var d = curve(pts); w = w || 8;
+  var k = el('g', {filter:'url(#nib)', fill:'none', 'stroke-linecap':'round', 'stroke-linejoin':'round'}, g);
+  el('path', {d:d, stroke:C.ink, 'stroke-width':w + 3.2}, k);
+  el('path', {d:d, stroke:fill || C.sun, 'stroke-width':w}, k);
+  el('path', {d:d, stroke:C.ink, 'stroke-width':.8, 'stroke-dasharray':'2 9', opacity:.5}, k);
+  return d;
+}
+function bridge(g, x, y, a, s){
+  var k = inkGroup(g, {transform:'translate(' + fx(x) + ' ' + fx(y) + ') rotate(' + a + ') scale(' + (s || 1) + ')'});
+  line(k, 'M -12 -9 q 12 4 24 0 M -12 9 q 12 -4 24 0 M -12 -9 l -4 -4 M 12 -9 l 4 -4 M -12 9 l -4 4 M 12 9 l 4 4', 1.5, .9);
+}
+
+/* ---------- towns: little gouache houses, gable to the viewer ---------- */
+var WALLS = [C.cream, C.sun, C.coral, C.teal, '#F2C98A', C.magenta];
+var ROOFS = [C.brick, C.coral, C.rust, C.violet, C.viridian, C.brick];
+function pth(a){ return a.map(function(v){ return typeof v === 'number' ? fx(v) : v; }).join(' '); }
+/* x,y: bottom-left of the front wall. o.lit paints the windows as lamps (opaque, over the glaze). */
+function house(g, inkD, x, y, w, h, rh, wall, roof, o){
+  o = o || {};
+  var dx = w * .55, dy = -w * .26;
+  var front = pth(['M', x, y, 'v', -h, 'l', w / 2, -rh, 'l', w / 2, rh, 'v', h, 'Z']);
+  var side = pth(['M', x + w, y, 'l', dx, dy, 'v', -h, 'l', -dx, -dy, 'Z']);
+  var roofS = pth(['M', x + w / 2, y - h - rh, 'l', dx, dy, 'L', x + w + dx, y - h + dy, 'L', x + w, y - h, 'Z']);
+  body(g, front + side + roofS, C.cream, 1);
+  glaze(g, [[front, wall, .5], [side, wall, .55], [side, C.violet, .34], [roofS, roof, .95], [front, C.ochre, .08]].concat(o.lit ? [[front + side, C.blue, .26], [roofS, C.blue, .18]] : []));
+  var win = [], dw = w * .2, dh = h * .5;
+  win.push(pth(['M', x + w / 2 - dw / 2, y, 'v', -dh, 'h', dw, 'v', dh]));
+  if (w > 18) { var ws = w * .16; win.push(R(x + w * .1, y - h * .82, ws, ws * .9), R(x + w * .9 - ws, y - h * .82, ws, ws * .9)); }
+  if (o.lit) win.forEach(function(d, i){ el('path', {d:i ? d : d + 'Z', fill:'#FFB52E'}, g); });
+  if (o.chimney) { var cx = x + w / 2 + dx * .55, cy = y - h - rh + dy * .55 + 4; body(g, R(cx, cy - 12, 6, 12), C.cream, 1); glaze(g, [[R(cx, cy - 12, 6, 12), C.brick, .8]]); inkD.push(R(cx, cy - 12, 6, 12)); }
+  var A = [x + w / 2, y - h - rh], Dq = [x + w, y - h];
+  [.34, .67].forEach(function(t){ var p = [A[0] + (Dq[0] - A[0]) * t, A[1] + (Dq[1] - A[1]) * t]; inkD.push(pth(['M', p[0] + dx * .08, p[1] + dy * .08, 'l', dx * .84, dy * .84])); });
+  inkD.push(front, side, roofS);
+  inkD.push.apply(inkD, win);
+}
+/* a town: rows of houses back to front, one landmark, a name lettered under it */
+function town(g, x, y, s, kind, seed, o){
+  o = o || {};
+  var r = rng(seed), t = el('g', {}, g), inkD = [], list = [];
+  var rows = [[-26, 2], [0, 2], [28, 3]];
+  rows.forEach(function(rw, ri){
+    for (var i = 0; i < rw[1]; i++){
+      var off = (i - (rw[1] - 1) / 2) * 44 + (r() - .5) * 8 + (ri === 1 ? 0 : (r() - .5) * 10);
+      if (ri === 1 && Math.abs(off) < 30) off += off < 0 ? -26 : 26;
+      list.push({x:x + off * s, y:y + rw[0] * s, w:(20 + r() * 8) * s, h:(13 + r() * 5) * s, rh:(9 + r() * 5) * s, wall:WALLS[Math.floor(r() * 6)], roof:ROOFS[Math.floor(r() * 6)]});
+    }
+  });
+  list.push({mark:true, x:x, y:y + 4 * s});
+  list.sort(function(a, b){ return a.y - b.y; });
+  list.forEach(function(h){
+    if (!h.mark) return house(t, inkD, h.x - h.w / 2, h.y, h.w, h.h, h.rh, h.wall, h.roof, {lit:o.lit});
+    landmark(t, inkD, h.x, h.y, s, kind, o);
+  });
+  line(inkGroup(t), inkD.join(' '), 1.15 * Math.max(.8, s), .9);
+  if (o.name) label(g, x + 6 * s, y + 52 * s, o.name, o.size || 15);
+  return t;
+}
+function landmark(t, inkD, x, y, s, kind, o){
+  if (kind === 'house') { /* the House: the biggest roof in town, a chimney, a garden fence */
+    house(t, inkD, x - 24 * s, y, 44 * s, 26 * s, 20 * s, C.sun, C.brick, {lit:o.lit, chimney:true});
+  } else if (kind === 'interviews') { /* a hall with a clock tower */
+    house(t, inkD, x - 16 * s, y, 40 * s, 20 * s, 14 * s, C.cream, C.viridian, {lit:o.lit});
+    var tx = x - 30 * s, tw = 14 * s, th = 50 * s, tower = R(tx, y - th, tw, th), cap = pth(['M', tx - 2 * s, y - th, 'L', tx + tw / 2, y - th - 18 * s, 'L', tx + tw + 2 * s, y - th, 'Z']);
+    body(t, tower + cap, C.cream, 1);
+    glaze(t, [[tower, C.teal, .5], [pth(['M', tx + tw * .55, y, 'V', y - th, 'H', tx + tw, 'V', y, 'Z']), C.violet, .3], [cap, C.coral, .95]]);
+    el('circle', {cx:fx(tx + tw / 2), cy:fx(y - th + 9 * s), r:fx(4 * s), fill:C.cream, stroke:C.ink, 'stroke-width':1}, t);
+    inkD.push(tower, cap, pth(['M', tx + tw / 2, y - th + 9 * s, 'v', -3 * s, 'M', tx + tw / 2, y - th + 9 * s, 'l', 2.4 * s, 1 * s]));
+  } else { /* product work: a workshop with a sawtooth roof and a tall chimney */
+    var w = 58 * s, h = 18 * s, x0 = x - w / 2, teeth = '', glass = [];
+    var wall = R(x0, y - h, w, h);
+    for (var i = 0; i < 3; i++){ var a = x0 + i * w / 3; teeth += pth(['M', a, y - h, 'L', a, y - h - 13 * s, 'L', a + w / 3, y - h, 'Z']); glass.push([pth(['M', a, y - h, 'L', a, y - h - 13 * s, 'L', a + 5 * s, y - h - 9 * s, 'L', a + 5 * s, y - h, 'Z']), C.teal, .7]); }
+    var side = pth(['M', x0 + w, y, 'l', 16 * s, -8 * s, 'v', -h, 'l', -16 * s, 8 * s, 'Z']), ch = R(x0 + w * .72, y - h - 40 * s, 7 * s, 40 * s);
+    body(t, wall + teeth + side + ch, C.cream, 1);
+    glaze(t, [[wall, C.coral, .55], [teeth, C.violet, .45], [side, C.coral, .5], [side, C.violet, .34], [ch, C.brick, .85]].concat(glass));
+    if (o.lit) for (var j = 0; j < 4; j++) el('path', {d:R(x0 + 6 * s + j * 13 * s, y - h * .7, 7 * s, 6 * s), fill:C.sun}, t);
+    inkD.push(wall, teeth, side, ch, pth(['M', x0 + w * .72, y - h - 30 * s, 'h', 7 * s, 'M', x0 + w * .72, y - h - 20 * s, 'h', 7 * s]));
+  }
+}
+function label(g, x, y, text, size){
+  var t = el('text', {x:fx(x), y:fx(y), 'text-anchor':'middle', fill:C.ink, stroke:C.cream, 'stroke-width':4.5, 'stroke-opacity':.85, 'paint-order':'stroke', 'stroke-linejoin':'round',
+    style:'font:500 ' + size + 'px "Bricolage Grotesque", sans-serif;letter-spacing:.16em;text-transform:uppercase'}, g);
+  t.textContent = text;
+  return t;
+}
+
+/* ---------- survey furniture ---------- */
+function graticule(g, W, H, step){
+  var k = inkGroup(g, {opacity:.14}), d = '';
+  for (var x = step / 2; x < W; x += step) d += pth(['M', x, -20, 'Q', x + (x - W / 2) * .05, H / 2, x, H + 20]) + ' ';
+  for (var y = step / 2; y < H; y += step) d += pth(['M', -20, y, 'Q', W / 2, y - 14, W + 20, y]) + ' ';
+  line(k, d, 1, 1);
+}
+function compass(g, x, y, r){
+  var k = inkGroup(g), d = '', i;
+  function pt(a, rr){ return [x + Math.cos(a) * rr, y + Math.sin(a) * rr]; }
+  function tri(a, b, c){ return 'M' + [a, b, c].map(function(p){ return fx(p[0]) + ' ' + fx(p[1]); }).join(' L') + ' Z'; }
+  var ring = pth(['M', x - r, y, 'a', r, r, '0 1 0', 2 * r, 0, 'a', r, r, '0 1 0', -2 * r, 0]);
+  body(g, ring, C.cream, .9);
+  glaze(g, [[ring, C.sun, .22]]);
+  for (i = 0; i < 36; i++){ var a = i / 36 * 6.283, p0 = pt(a, r * (i % 9 ? .9 : .82)), p1 = pt(a, r); d += pth(['M', p0[0], p0[1], 'L', p1[0], p1[1]]) + ' '; }
+  var dark = '', light = [];
+  for (i = 0; i < 8; i++){
+    var A = -Math.PI / 2 + i * Math.PI / 4, big = i % 2 === 0, tip = pt(A, r * (big ? (i === 0 ? 1.22 : 1.08) : .68)), wl = pt(A - Math.PI / 2, r * (big ? .15 : .09)), wr = pt(A + Math.PI / 2, r * (big ? .15 : .09)), c = [x, y];
+    var L1 = tri(c, tip, wl), L2 = tri(c, tip, wr);
+    if (big) { dark += L1 + ' '; light.push([L2, C.sun, .95]); } else { light.push([L1, C.teal, .8], [L2, C.cream, .2]); }
+    d += L1 + ' ' + L2 + ' ';
+  }
+  var lg = el('g', {}, g); body(lg, light.map(function(l){ return l[0]; }).join(' '), C.cream, 1); glaze(lg, light);
+  el('path', {d:dark, fill:C.ink, opacity:.9}, el('g', {filter:'url(#nib)'}, g));
+  line(k, ring + ' ' + pth(['M', x - r * .9, y, 'a', r * .9, r * .9, '0 1 0', 1.8 * r, 0, 'a', r * .9, r * .9, '0 1 0', -1.8 * r, 0]) + ' ' + d, 1.1, .9);
+  el('circle', {cx:fx(x), cy:fx(y), r:fx(r * .07), fill:C.coral, stroke:C.ink, 'stroke-width':1}, g);
+  label(g, x, y - r * 1.3, 'N', Math.max(12, r * .26));
+}
+/* wave marks in the open sea, never close to the coast */
+function waves(g, L, seed, n){
+  var r = rng(seed), k = inkGroup(g, {opacity:.4, stroke:L.waveColor || C.ink}), d = '', c = 0, tries = 0;
+  while (c < n && tries++ < n * 30){
+    var x = r() * L.W, y = r() * L.H;
+    if (inPoly([x + 50 * L.wx, y + 50 * L.wy], L.poly) || (L.skip && L.skip(x, y))) continue;
+    var s = .8 + r() * .6; d += pth(['M', x, y, 'q', 5 * s, -5 * s, 10 * s, 0, 'q', 5 * s, -5 * s, 10 * s, 0]) + ' '; c++;
+  }
+  line(k, d, 1.2, 1);
+}
+/* pencil: loose wandering routes, the tabs. A loop where you went round in circles, an x where you stopped. */
+function wander(r, x, y, steps, step){
+  var pts = [[x, y]], a = r() * 6.283, cv = 0;
+  for (var i = 0; i < steps; i++){
+    cv += (r() - .5) * .45; cv *= .9;
+    if (r() < .04) cv = (r() < .5 ? -1 : 1) * (.55 + r() * .3);
+    a += cv; x += Math.cos(a) * step; y += Math.sin(a) * step; pts.push([x, y]);
+  }
+  return pts;
+}
+function pencil(g, towns, seed, per, k){
+  var r = rng(seed), gg = el('g', {filter:'url(#lead)', fill:'none', stroke:C.lead, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, g), x = '';
+  k = k || 1;
+  towns.forEach(function(t){
+    for (var i = 0; i < per; i++){
+      var pts = wander(r, t[0] + (r() - .5) * 40 * k, t[1] + (r() - .5) * 26 * k, 30 + Math.floor(r() * 50), 10 * k);
+      el('path', {d:curve(pts), 'stroke-width':(1.3 + r() * .7).toFixed(2), opacity:(.62 + r() * .32).toFixed(2)}, gg);
+      if (r() < .5) { var e = pts[pts.length - 1], q = 4 * k; x += pth(['M', e[0] - q, e[1] - q, 'l', 2 * q, 2 * q, 'M', e[0] + q, e[1] - q, 'l', -2 * q, 2 * q]) + ' '; }
+    }
+  });
+  el('path', {d:x, 'stroke-width':1.3, opacity:.75}, gg);
+}
+
+
+/* ================= 1. hero: the map, and the weeks away ================= */
+/* Two compositions of the same map: wide (the sea on the left, under the cartouche) and tall (the sea on top). */
+/* Poster pigments for the hero (from round 2): sunflower and coral fields, a teal sea, so the brights carry the map, not the greens. */
+var HSUM = {field:['#FFC945', '#FF6B4A', '#FFC945', '#E4599B', '#8DC26F', '#FF6B4A', '#3ECFB2'], tree:SUM.tree, hill:['#D3E7A0', '#B5D985', '#93C468', '#6FAE5C', '#4E9A56'], meadow:'#D9E8A0', mop:.5};
+var HAUT = {field:AUT.field, tree:AUT.tree, hill:AUT.hill, meadow:'#EDC36E', mop:.58};
+var LAY = {
+  wide:{W:1600, H:1000, wx:1, wy:0, k:1,
+    coast:[[800, -40], [822, 100], [782, 220], [762, 330], [792, 430], [832, 500], [802, 570], [742, 650], [692, 750], [662, 870], [632, 1040]],
+    close:[[1640, 1040], [1640, -40]],
+    deep:'M -60 -60 L 430 -60 C 390 300 300 700 210 1060 L -60 1060 Z',
+    towns:[['house', 1030, 600, 1.55, 'House'], ['interviews', 1335, 300, 1.25, 'Interviews'], ['product', 1395, 800, 1.3, 'Product work']],
+    river:[[1080, -30], [1040, 90], [1080, 200], [1010, 320], [940, 420], [880, 480], [826, 504]],
+    roads:[[[1030, 600], [1110, 540], [1180, 450], [1260, 380], [1335, 300]], [[1030, 600], [1130, 660], [1250, 720], [1395, 800]],
+      [[1030, 600], [960, 560], [905, 470], [880, 360], [900, 240], [870, 120], [880, -30]], [[1335, 300], [1450, 250], [1650, 230]], [[1395, 800], [1480, 880], [1560, 1040]]],
+    bridges:[[902, 458, -62, 1]],
+    hills:[[1250, 120, 150, 80, 5], [1505, 150, 130, 95, 5], [1530, 500, 90, 66, 4], [1130, 250, 70, 46, 3]],
+    forests:[[1470, 650, 70, 46, 9], [1180, 890, 90, 56, 11], [990, 810, 60, 40, 6], [1565, 340, 46, 56, 6], [880, 730, 50, 40, 5], [985, 262, 36, 50, 6], [1290, 525, 50, 30, 6], [1110, 365, 40, 28, 5], [1600, 770, 40, 80, 7]],
+    fields:[[1090, 725, 3, 2, 60, 39, -8], [1245, 585, 2, 2, 52, 36, 10], [1230, 935, 3, 2, 57, 36, -4], [1420, 410, 2, 2, 52, 34, 6], [1550, 945, 3, 2, 52, 34, -6], [900, 930, 3, 2, 57, 36, 6]],
+    compass:[520, 740, 76], grat:160, per:5, waves:60, label:15, road:8},
+  tall:{W:700, H:1400, wx:0, wy:1, k:.8,
+    coast:[[-40, 700], [80, 672], [190, 700], [290, 660], [360, 600], [450, 615], [540, 575], [620, 520], [740, 470]],
+    close:[[740, 1440], [-40, 1440]],
+    deep:'M -60 -60 L 760 -60 L 760 240 C 500 290 200 330 -60 400 Z',
+    towns:[['house', 300, 860, 1.15, 'House'], ['interviews', 585, 712, .82, 'Interviews'], ['product', 175, 1050, .95, 'Product work']],
+    river:[[740, 880], [640, 860], [560, 900], [470, 860], [420, 780], [380, 700], [362, 626]],
+    roads:[[[300, 860], [380, 820], [470, 760], [585, 712]], [[300, 860], [260, 940], [200, 1010], [175, 1050]], [[175, 1050], [120, 1200], [60, 1440]],
+      [[300, 860], [380, 960], [470, 1100], [560, 1440]], [[585, 712], [660, 670], [760, 650]]],
+    bridges:[[432, 790, 30, .8]],
+    hills:[[565, 1090, 110, 60, 4], [110, 800, 70, 45, 3]],
+    forests:[[440, 1000, 50, 34, 6], [80, 960, 50, 40, 5], [655, 795, 36, 28, 4], [300, 1230, 80, 50, 8]],
+    fields:[[215, 775, 3, 2, 44, 29, -6], [400, 1185, 2, 2, 49, 31, 8], [110, 1150, 3, 2, 42, 26, -4]],
+    compass:[606, 945, 34], grat:140, per:4, waves:34, label:13, road:6.5}
+};
+/* phones: the sea is 160 units deeper, so the headline, the button and the waitlist link all sit on open sea */
+(function(){
+  var T = LAY.tall, dy = 160;
+  function dn(pts, i){ return pts.map(function(p){ var q = p.slice(); q[i] += dy; return q; }); }
+  T.H += dy;
+  T.coast = dn(T.coast, 1); T.close = dn(T.close, 1); T.river = dn(T.river, 1);
+  T.roads = T.roads.map(function(r){ return dn(r, 1); });
+  T.towns = dn(T.towns, 2); T.bridges = dn(T.bridges, 1); T.hills = dn(T.hills, 1); T.forests = dn(T.forests, 1); T.fields = dn(T.fields, 1);
+  T.compass = [T.compass[0], T.compass[1] + dy, T.compass[2]];
+  T.deep = 'M -60 -60 L 760 -60 L 760 ' + (240 + dy) + ' C 500 ' + (290 + dy) + ' 200 ' + (330 + dy) + ' -60 ' + (400 + dy) + ' Z';
+})();
+var heroEl = document.getElementById('hero');
+var HS = {base:'mBase', sum:'mSummer', aut:'mAutumn', wav:'mWaves', pen:'mPencil', trc:'mTrace', ink:'mInk'};
+Object.keys(HS).forEach(function(k){ HS[k] = document.getElementById(HS[k]); });
+var heroMode = null;
+/* ambient 2: the compass needle, a coral and cream needle on the rose that swings and settles (CSS rotates it about its pivot) */
+function needle(g, x, y, r){
+  var n = el('g', {'class':'needle', style:'transform-origin:' + fx(x) + 'px ' + fx(y) + 'px'}, g), w = r * .075;
+  el('path', {d:'M' + fx(x) + ' ' + fx(y - r * 1.04) + ' L' + fx(x - w) + ' ' + fx(y) + ' L' + fx(x + w) + ' ' + fx(y) + ' Z', fill:C.coral, stroke:C.ink, 'stroke-width':1.1, 'stroke-linejoin':'round'}, n);
+  el('path', {d:'M' + fx(x) + ' ' + fx(y + r * .74) + ' L' + fx(x - w) + ' ' + fx(y) + ' L' + fx(x + w) + ' ' + fx(y) + ' Z', fill:C.cream, stroke:C.ink, 'stroke-width':1.1, 'stroke-linejoin':'round'}, n);
+  el('circle', {cx:fx(x), cy:fx(y), r:fx(r * .06), fill:C.cream, stroke:C.ink, 'stroke-width':1.1}, n);
+}
+/* ambient 3: a pencil line that wanders from Interviews to the House (looping once there) and on to Product work. It is drawn, rests, fades. */
+function traceRoute(towns, k){
+  var a = towns[1], b = towns[0], c = towns[2], pts = [], i, u;
+  function lerp(p, q, t){ return [p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]; }
+  var N = 70, bx = b[1], by = b[2] - 38 * k;
+  for (i = 0; i <= N; i++){
+    u = i / N;
+    var seg = u < .5 ? lerp(a, b, u * 2) : lerp(b, c, (u - .5) * 2), dx = c[1] - a[1], dy = c[2] - a[2], len = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / len, ny = dx / len;
+    var wob = Math.sin(u * 19) * 7 * k + Math.sin(u * 7 + 1) * 15 * k;
+    pts.push([seg[0] + nx * wob, seg[1] + ny * wob]);
+  }
+  var loop = [], R2 = 26 * k;
+  for (i = 0; i <= 18; i++){ var ang = -1.2 + i / 18 * 5.0; loop.push([bx + Math.cos(ang) * R2 * (1 + i / 40), by + 38 * k + Math.sin(ang) * R2 * .8]); }
+  var half = Math.floor(N / 2);
+  return pts.slice(0, half).concat(loop, pts.slice(half));
+}
+function buildHero(m){
+  heroMode = m;
+  var L = LAY[m], seed = 20;
+  L.poly = L.coast.concat(L.close);
+  Object.keys(HS).forEach(function(k){ HS[k].textContent = ''; HS[k].setAttribute('viewBox', '0 0 ' + L.W + ' ' + L.H); });
+  var M = {base:HS.base, sum:HS.sum, aut:HS.aut, ink:HS.ink, S:HSUM, A:HAUT};
+  L.deepC = 'aegean'; L.deepO = .1;
+  ground(M, L, 11, ['teal', .86]);
+  graticule(HS.ink, L.W, L.H, L.grat);
+  L.hills.forEach(function(h){ hill(M, h[0], h[1], h[2], h[3], h[4], seed++); });
+  L.fields.forEach(function(f){ fields(M, f[0], f[1], f[2], f[3], f[4], f[5], f[6], seed++); });
+  L.forests.forEach(function(f){ trees(M, f[0], f[1], f[2], f[3], f[4], seed++, L.k); });
+  river(HS.ink, L.river, 9 * L.k);
+  L.roads.forEach(function(p){ road(HS.ink, p, L.road); });
+  L.bridges.forEach(function(b){ bridge(HS.ink, b[0], b[1], b[2], b[3]); });
+  L.towns.forEach(function(t){ town(HS.ink, t[1], t[2], t[3], t[0], seed++, {name:t[4], size:L.label}); });
+  compass(HS.ink, L.compass[0], L.compass[1], L.compass[2]);
+  needle(HS.ink, L.compass[0], L.compass[1], L.compass[2]);
+  /* ambient 1: two sets of wave marks that drift against each other */
+  waves(HS.wav, L, 5, Math.ceil(L.waves / 2));
+  waves(HS.wav, L, 6, Math.floor(L.waves / 2));
+  pencil(HS.pen, L.towns.map(function(t){ return [t[1], t[2], t[3]]; }), 7, L.per, L.k);
+  var tg = el('g', {fill:'none', stroke:C.lead, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, HS.trc), td = curve(traceRoute(L.towns, L.k));
+  el('path', {d:td, 'class':'trace', pathLength:1, 'stroke-width':2.8 * Math.max(1, L.k), opacity:.9}, tg);
+  el('path', {d:td, 'class':'trace t2', pathLength:1, 'stroke-width':1, opacity:.55, transform:'translate(1.6 1.2)'}, tg);
+}
+
+/* ---------- the one number: weeks away. The season turns; the pencil fades; the ink stays. ---------- */
+var dial = document.getElementById('dial'), dialOut = document.getElementById('dialOut'), dialCap = document.getElementById('dial-cap');
+var target = 0, cur = 0, raf = 0, live = true;
+function capFor(w){
+  if (w === 0) return 'Fig. 1 — 07:30, week 0, midsummer. Three inked towns, and your pencilled wanderings all around them.';
+  if (w <= 5) return 'Fig. 1 — Week ' + w + ' away. The pencil is fading. The roads and the towns are in ink.';
+  if (w <= 14) return 'Fig. 1 — Week ' + w + '. Summer turns to ochre, and the pencil routes are almost gone.';
+  return 'Fig. 1 — Week ' + w + ', autumn. The pencil is gone. The towns and the roads are right where you left them.';
+}
+function apply(){
+  var t = cur / 21, au = smooth(.06, .95, t);
+  HS.aut.style.opacity = au.toFixed(3);
+  HS.sum.style.opacity = (1 - au * .92).toFixed(3);
+  HS.pen.style.opacity = HS.trc.style.opacity = (1 - smooth(0, .8, t)).toFixed(3);
+  var w = Math.round(target);
+  dialOut.textContent = w + ' wk';
+  dialCap.textContent = capFor(w);
+  heroArt(au);
+}
+function tick(){
+  raf = 0;
+  cur += (target - cur) * .09;
+  if (Math.abs(target - cur) < .02) cur = target;
+  apply();
+  if (cur !== target && live) raf = requestAnimationFrame(tick);
+}
+function setTarget(v, instant){
+  target = Math.min(21, Math.max(0, Math.round(+v)));
+  if (instant || reduce || !live) { cur = target; apply(); return; }
+  apply();
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+dial.addEventListener('input', function(){ setTarget(dial.value); });
+new IntersectionObserver(function(es){
+  live = es[0].isIntersecting;
+  heroEl.classList.toggle('paused', !live);
+  if (!live) { if (raf) cancelAnimationFrame(raf); raf = 0; cur = target; apply(); }
+}).observe(heroEl);
+heroEl.addEventListener('animationend', function(e){ if (e.target.id === 'mPencil') heroEl.classList.remove('arrive'); });
+function frame(){
+  var m = heroEl.clientWidth / heroEl.clientHeight < .8 ? 'tall' : 'wide';
+  if (m !== heroMode) buildHero(m);
+  apply();
+}
+
+
+/* ================= below the hero: the product leads; the world touches only edges and four small spots ================= */
+function layers(svg, pal){
+  return {base:el('g', {}, svg), one:el('g', {}, svg), ink:el('g', {}, svg), pal:pal};
+}
+/* a patch of ground under a spot drawing: its gouache edge is the drawing's edge, no frame, no rectangle */
+function patch(M, cx, cy, rx, ry, seed, col, op){
+  var d = blob(rng(seed), cx, cy, rx, ry, 11, .12);
+  wash(M.base, d, C.sun, .2, 'wash', 0);
+  wash(M.one, d, col || M.pal.meadow, op || .5, 'wash', 0);
+}
+var SPOT = {field:['#FFC945', '#FF6B4A', '#FFC945', '#E4599B', '#8DC26F', '#FF6B4A', '#3ECFB2'], tree:SUM.tree, hill:['#D3E7A0', '#B5D985', '#93C468', '#6FAE5C', '#4E9A56'], meadow:'#B9D77E'};
+var GOLD = {field:SPOT.field, tree:SUM.tree, hill:SPOT.hill, meadow:'#E9C76A'};
+
+/* ---------- 2. the real thing: one compass rose beside the sheet ---------- */
+(function(){
+  var s = document.getElementById('roseArt');
+  compass(s, 100, 112, 62);
+})();
+
+/* ---------- the four vignettes ---------- */
+function theodolite(g, x, y, s){
+  var k = inkGroup(g), legs = [[-52, 0], [46, 6], [8, 16]], top = [x, y - 120 * s], d = '';
+  var wood = legs.map(function(l){ return pth(['M', top[0], top[1], 'L', x + l[0] * s, y + l[1] * s]); }).join(' ');
+  el('path', {d:wood, stroke:C.ochre, 'stroke-width':7 * s, fill:'none', 'stroke-linecap':'round', filter:'url(#washS)', opacity:.95}, g);
+  var plate = pth(['M', x - 24 * s, y - 122 * s, 'a', 24 * s, 7 * s, '0 1 0', 48 * s, 0, 'a', 24 * s, 7 * s, '0 1 0', -48 * s, 0]);
+  var bodyD = R(x - 13 * s, y - 162 * s, 26 * s, 38 * s), tube = R(x - 40 * s, y - 182 * s, 80 * s, 13 * s), vial = R(x - 9 * s, y - 196 * s, 18 * s, 6 * s);
+  body(g, plate + bodyD + tube + vial, C.cream, 1);
+  glaze(g, [[plate, C.ochre, .8], [bodyD, C.sun, .9], [pth(['M', x + 2 * s, y - 162 * s, 'h', 11 * s, 'v', 38 * s, 'h', -11 * s, 'Z']), C.violet, .35], [tube, C.sun, .85], [tube, C.ochre, .3], [vial, C.teal, .9]]);
+  legs.forEach(function(l){ d += pth(['M', top[0] - 3 * s, top[1], 'L', x + l[0] * s - 3 * s, y + l[1] * s, 'M', top[0] + 3 * s, top[1], 'L', x + l[0] * s + 3 * s, y + l[1] * s]) + ' '; });
+  d += plate + bodyD + tube + vial + pth(['M', x - 13 * s, y - 182 * s, 'v', 20 * s, 'M', x + 13 * s, y - 182 * s, 'v', 20 * s, 'M', x - 30 * s, y - 182 * s, 'v', 13 * s, 'M', x + 30 * s, y - 182 * s, 'v', 13 * s]);
+  d += pth(['M', x - 6 * s, y - 143 * s, 'a', 6 * s, 6 * s, '0 1 0', 12 * s, 0, 'a', 6 * s, 6 * s, '0 1 0', -12 * s, 0]);
+  line(k, d, 1.3, .9);
+}
+function pole(g, x, y, h, s){ /* a ranging pole, banded red and white */
+  var items = [], d = R(x - 2.5 * s, y - h, 5 * s, h);
+  for (var i = 0; i < 6; i++) if (i % 2 === 0) items.push([R(x - 2.5 * s, y - h + i * h / 6, 5 * s, h / 6), C.brick, .95]);
+  body(g, d, C.cream, 1); glaze(g, items); line(inkGroup(g), d, 1, .9);
+}
+function stone(g, x, y, s){ /* the benchmark stone: a broad arrow under a bar, cut into the face */
+  var face = pth(['M', x - 30 * s, y, 'L', x - 28 * s, y - 70 * s, 'Q', x - 27 * s, y - 94 * s, x, y - 95 * s, 'Q', x + 27 * s, y - 94 * s, x + 28 * s, y - 70 * s, 'L', x + 30 * s, y, 'Z']);
+  var side = pth(['M', x + 30 * s, y, 'L', x + 28 * s, y - 70 * s, 'Q', x + 27 * s, y - 94 * s, x, y - 95 * s, 'L', x + 14 * s, y - 99 * s, 'Q', x + 40 * s, y - 96 * s, x + 42 * s, y - 72 * s, 'L', x + 44 * s, y - 6 * s, 'Z']);
+  wash(g, pth(['M', x - 30 * s, y, 'L', x - 190 * s, y + 30 * s, 'L', x - 170 * s, y + 52 * s, 'L', x + 44 * s, y + 4 * s, 'Z']), C.violet, .4, 'washS', 0);
+  body(g, face + side, C.cream, 1);
+  glaze(g, [[face, C.ochre, .4], [face, C.teal, .14], [side, C.violet, .45], [side, C.ochre, .3], [pth(['M', x - 26 * s, y - 40 * s, 'L', x + 28 * s, y - 52 * s, 'L', x + 30 * s, y, 'L', x - 30 * s, y, 'Z']), C.coral, .16]]);
+  line(inkGroup(g), face + side + pth(['M', x - 14 * s, y - 64 * s, 'h', 28 * s, 'M', x, y - 61 * s, 'v', 24 * s, 'M', x, y - 61 * s, 'l', -9 * s, 15 * s, 'M', x, y - 61 * s, 'l', 9 * s, 15 * s]), 1.4, .9);
+}
+
+function spot(id, pal, draw){ var s = document.getElementById(id), M = layers(s, pal); draw(M, s); }
+spot('sc1', SPOT, function(M){ /* No. 01: the House town at noon */
+  patch(M, 205, 196, 178, 66, 501);
+  fields(M, 318, 214, 2, 1, 46, 32, -6, 502);
+  trees(M, 82, 170, 34, 18, 4, 503, 1.4);
+  road(M.ink, [[30, 246], [110, 226], [196, 200]], 9);
+  town(M.ink, 205, 186, 1.55, 'house', 506, {name:'House', size:17});
+});
+spot('sc3', SPOT, function(M){ /* No. 03: the theodolite on the hill, Steward's lines still in pencil */
+  patch(M, 205, 214, 180, 52, 521);
+  hill(M, 262, 214, 118, 46, 4, 522);
+  var g = el('g', {filter:'url(#lead)', fill:'none', stroke:C.lead, 'stroke-linecap':'round'}, M.ink);
+  el('path', {d:'M 262 92 C 200 98 140 120 92 150 M 262 92 C 210 120 150 160 120 200', 'stroke-width':1.5, 'stroke-dasharray':'9 6', opacity:.85}, g);
+  pole(M.ink, 92, 210, 66, .9);
+  theodolite(M.ink, 262, 236, .9);
+});
+spot('sc4', GOLD, function(M){ /* No. 04: the benchmark stone at golden hour */
+  patch(M, 200, 214, 176, 54, 531);
+  road(M.ink, [[24, 244], [140, 236], [270, 226], [380, 214]], 8);
+  stone(M.ink, 232, 214, 1.35);
+});
+
+/* ---------- the road that links the stops: a thin inked line in the left margin (wide screens only) ---------- */
+var roadSvg = document.getElementById('roadArt'), roadW = 0;
+function buildRoad(){
+  var Wp = document.documentElement.clientWidth;
+  if (Wp < 1360) { roadSvg.style.display = 'none'; roadW = 0; return; }
+  roadSvg.style.display = '';
+  var mr = roadSvg.parentNode.getBoundingClientRect(), sh = document.querySelector('.s2 .sheet').getBoundingClientRect(), pa = document.getElementById('pencil').getBoundingClientRect();
+  var top = sh.bottom - mr.top - 120, bot = pa.top - mr.top, W = Wp;
+  roadSvg.style.top = fx(top) + 'px'; roadSvg.style.height = fx(bot - top + 40) + 'px';
+  roadSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + fx(bot - top + 40));
+  roadSvg.textContent = '';
+  var mx = Math.max(30, (sh.left - mr.left) * .5), y0 = sh.bottom - mr.top - top, pts = [[sh.left - mr.left + 40, y0 - 40], [sh.left - mr.left - 6, y0 + 10], [mx + 6, y0 + 90]], stops = [];
+  document.querySelectorAll('#features .row').forEach(function(rw, i){
+    var b = rw.getBoundingClientRect(), y = b.top + b.height / 2 - mr.top - top;
+    pts.push([mx + (i % 2 ? 12 : -12), y - b.height * .3], [mx + (i % 2 ? -8 : 8), y + b.height * .3]);
+    stops.push([mx + (i % 2 ? 2 : -2), y]);
+  });
+  var ey = pa.top - mr.top - top;
+  pts.push([mx, ey - 70], [mx + 4, ey]);
+  var k = el('g', {filter:'url(#nib)', fill:'none', 'stroke-linecap':'round', 'stroke-linejoin':'round'}, roadSvg), d = curve(pts);
+  el('path', {d:d, stroke:C.ink, 'stroke-width':4.6, opacity:.85}, k);
+  el('path', {d:d, stroke:C.sun, 'stroke-width':2.6}, k);
+  /* a survey station at each stop: a small ring on the road */
+  var p = el('path', {d:d}, roadSvg), L = p.getTotalLength(); roadSvg.removeChild(p);
+  stops.forEach(function(s){
+    var best = 0, bd = 1e9; for (var t = 0; t < L; t += 6){ var q = p.getPointAtLength(t), dd = Math.abs(q.y - s[1]); if (dd < bd) { bd = dd; best = t; } }
+    var q2 = p.getPointAtLength(best);
+    el('circle', {cx:fx(q2.x), cy:fx(q2.y), r:6, fill:C.cream, stroke:C.ink, 'stroke-width':1.4}, roadSvg);
+    el('circle', {cx:fx(q2.x), cy:fx(q2.y), r:1.8, fill:C.ink}, roadSvg);
+  });
+  roadW = Wp;
+}
+
+
+/* ================= round 4: the two art bands. One full-bleed picture each, the title on open sea. =================
+   Delight (#pencil): midsummer coast, the title on the teal sea, the pencilled road runs from the House to the far hill.
+   Closing (#add): the end state, dusk, the sea gone dark blue, the lamps lit on every road home. */
+var DUSKPAL = {field:SPOT.field, tree:SUM.tree, hill:SPOT.hill, meadow:'#A9CF86'};
+function bandMode(sec){ return sec.clientWidth / sec.clientHeight < 1 ? 'tall' : 'wide'; }
+function lighthouse(g, x, y, s, lit){
+  var tower = pth(['M', x - 13 * s, y, 'L', x - 8 * s, y - 80 * s, 'H', x + 8 * s, 'L', x + 13 * s, y, 'Z']), lamp = R(x - 9 * s, y - 94 * s, 18 * s, 14 * s), cap = pth(['M', x - 11 * s, y - 94 * s, 'L', x, y - 106 * s, 'L', x + 11 * s, y - 94 * s, 'Z']), bands = [];
+  for (var i = 0; i < 4; i++) bands.push([pth(['M', x - 13 * s + i * 1.25 * s, y - i * 20 * s, 'L', x - 12 * s + i * 1.25 * s, y - i * 20 * s - 10 * s, 'H', x + 12 * s - i * 1.25 * s, 'L', x + 13 * s - i * 1.25 * s, y - i * 20 * s, 'Z']), C.coral, .95]);
+  body(g, tower + lamp + cap, C.cream, 1);
+  glaze(g, bands.concat([[cap, C.brick, .95], [pth(['M', x + 2 * s, y, 'L', x + 2 * s, y - 80 * s, 'H', x + 8 * s, 'L', x + 13 * s, y, 'Z']), C.violet, .3]]));
+  if (lit) el('path', {d:lamp, fill:C.sun}, g);
+  line(inkGroup(g), tower + lamp + cap, 1.3, .9);
+}
+
+/* ---------- the delight band ---------- */
+var PENLAY = {
+  wide:{W:1600, H:800, wx:0, wy:1, grat:200,
+    coast:[[-40, 540], [220, 520], [460, 552], [700, 500], [900, 420], [1100, 330], [1300, 250], [1500, 200], [1700, 170]], close:[[1700, 860], [-40, 860]],
+    deep:'M 1000 -60 L 1700 -60 L 1700 300 C 1500 200 1250 130 1000 -60 Z',
+    town:[330, 690, 1.6], inRoad:[[-30, 745], [140, 728], [310, 700]],
+    way:[[420, 690], [580, 705], [730, 650], [880, 575], [1030, 500], [1180, 440], [1290, 412]], hut:[1290, 410, 44, 26, 20],
+    hill:[1300, 480, 240, 120, 5], fields:[920, 722, 3, 2, 104, 58, -3], trees:[[590, 610, 90, 34, 8], [1440, 650, 80, 56, 7]],
+    compass:[1120, 140, 60], waves:46, skip:function(x, y){ return x < 780 && y < 470; }},
+  tall:{W:700, H:1170, wx:0, wy:1, grat:160,
+    coast:[[-40, 700], [140, 670], [300, 710], [460, 690], [600, 650], [740, 620]], close:[[740, 1300], [-40, 1300]],
+    deep:'M 360 -60 L 760 -60 L 760 350 C 650 230 480 140 360 -60 Z',
+    town:[190, 950, 1.3], inRoad:[[-30, 1035], [100, 1000], [230, 970]],
+    way:[[280, 970], [350, 1030], [440, 960], [500, 870], [535, 800], [545, 775]], hut:[545, 772, 36, 22, 17],
+    hill:[540, 830, 170, 100, 5], fields:[400, 1100, 3, 2, 82, 48, -3], trees:[[110, 1110, 70, 30, 6], [590, 1050, 50, 40, 5]],
+    compass:null, waves:30, skip:function(x, y){ return y < 600; }}
+};
+var penSec = document.getElementById('pencil'), penSvg = document.getElementById('penArt'), penMode = null;
+function buildDelight(m){
+  penMode = m;
+  var L = PENLAY[m], sd = 600;
+  L.poly = L.coast.concat(L.close);
+  penSvg.textContent = '';
+  penSvg.setAttribute('viewBox', '0 0 ' + L.W + ' ' + L.H);
+  var M = layers(penSvg, SPOT);
+  L.deepC = 'blue'; L.deepO = .3;
+  ground(M, L, 31, ['teal', .86]);
+  graticule(M.ink, L.W, L.H, L.grat);
+  hill(M, L.hill[0], L.hill[1], L.hill[2], L.hill[3], L.hill[4], sd++);
+  fields(M, L.fields[0], L.fields[1], L.fields[2], L.fields[3], L.fields[4], L.fields[5], L.fields[6], sd++);
+  L.trees.forEach(function(t){ trees(M, t[0], t[1], t[2], t[3], t[4], sd++, 1.5); });
+  if (L.compass) compass(M.ink, L.compass[0], L.compass[1], L.compass[2]);
+  /* ambient loop (the only one): the wave marks drift */
+  waves(el('g', {'class':'band-waves'}, M.ink), L, 41, L.waves);
+  road(M.ink, L.inRoad, 10);
+  var g = el('g', {filter:'url(#lead)', fill:'none', stroke:C.lead, 'stroke-linecap':'round'}, M.ink), r = rng(607);
+  for (var i = 0; i < 3; i++) el('path', {d:curve(L.way.map(function(p){ return [p[0] + (r() - .5) * 6, p[1] + (r() - .5) * 6 + (i - 1) * 4]; })), 'stroke-width':1.8, opacity:.92}, g);
+  /* the ink version waits under a dash, drawn along the route when you ask */
+  var d = curve(L.way), inkG = el('g', {filter:'url(#nib)', fill:'none', 'stroke-linecap':'round'}, M.ink);
+  el('path', {d:d, 'class':'penInk', stroke:C.ink, 'stroke-width':13.2}, inkG);
+  el('path', {d:d, 'class':'penInk', stroke:C.sun, 'stroke-width':10}, inkG);
+  penSvg.style.setProperty('--len', Math.ceil(inkG.firstChild.getTotalLength()) + 20);
+  town(M.ink, L.town[0], L.town[1], L.town[2], 'house', sd++, {name:'House', size:17});
+  var hutInk = [];
+  house(M.ink, hutInk, L.hut[0] - L.hut[2] / 2, L.hut[1], L.hut[2], L.hut[3], L.hut[4], C.coral, C.viridian, {});
+  line(inkGroup(M.ink), hutInk.join(' '), 1.3, .9);
+}
+
+/* ---------- the closing band: dusk, the lamps are on ---------- */
+var CLOSELAY = {
+  wide:{W:1600, H:800, wx:0, wy:1, grat:200,
+    coast:[[-40, 480], [260, 455], [520, 490], [800, 462], [1080, 495], [1340, 450], [1700, 470]], close:[[1700, 860], [-40, 860]],
+    deep:'M -60 -60 L 1700 -60 L 1700 380 C 1300 350 900 390 -60 350 Z',
+    house:[800, 650, 2.4], lighthouse:[1400, 520, 1.6],
+    roads:[[[-30, 600], [300, 640], [600, 668], [800, 650]], [[1630, 590], [1300, 640], [1000, 672], [800, 650]], [[640, 860], [730, 770], [800, 650]]],
+    fields:[[330, 600, 3, 2, 100, 58, -5], [1290, 700, 3, 2, 100, 58, 5]], trees:[[560, 560, 80, 30, 7], [1050, 720, 80, 36, 7]], hill:null,
+    waves:34, skip:function(x, y){ return x > 300 && x < 1300 && y < 440; }},
+  tall:{W:700, H:1330, wx:0, wy:1, grat:160,
+    coast:[[-40, 720], [180, 700], [360, 740], [540, 710], [740, 690]], close:[[740, 1400], [-40, 1400]],
+    deep:'M -60 -60 L 760 -60 L 760 600 C 520 570 260 620 -60 580 Z',
+    house:[350, 1000, 2.0], lighthouse:[600, 800, 1.3],
+    roads:[[[-30, 900], [150, 950], [300, 1000], [350, 1020]], [[740, 880], [600, 940], [450, 1000], [350, 1020]], [[200, 1400], [300, 1220], [350, 1020]]],
+    fields:[[110, 1090, 2, 2, 70, 40, -5], [600, 1105, 2, 2, 64, 40, 5]], trees:[[520, 950, 60, 28, 6], [150, 950, 50, 26, 5]], hill:null,
+    waves:22, skip:function(x, y){ return y < 660; }}
+};
+var closeSec = document.getElementById('add'), closeSvg = document.getElementById('closeArt'), closeMode = null;
+function buildClose(m){
+  closeMode = m;
+  var L = CLOSELAY[m], sd = 800;
+  L.poly = L.coast.concat(L.close);
+  L.waveColor = C.cream;
+  closeSvg.textContent = '';
+  closeSvg.setAttribute('viewBox', '0 0 ' + L.W + ' ' + L.H);
+  var M = layers(closeSvg, DUSKPAL);
+  L.deepC = 'violet'; L.deepO = .4;
+  ground(M, L, 51, ['blue', .8]);
+  /* the night sea: one even indigo glaze over the water only (no bloom holes), so the cream headline always has a dark ground */
+  el('path', {d:curve(L.coast) + ' L' + (L.W + 60) + ' -60 L-60 -60 Z', fill:'#2B3A9A', opacity:.6, style:'mix-blend-mode:multiply', filter:'url(#bodyF)'}, M.one);
+  L.fields.forEach(function(f){ fields(M, f[0], f[1], f[2], f[3], f[4], f[5], f[6], sd++); });
+  if (L.hill) hill(M, L.hill[0], L.hill[1], L.hill[2], L.hill[3], L.hill[4], sd++);
+  L.trees.forEach(function(t){ trees(M, t[0], t[1], t[2], t[3], t[4], sd++, 1.5); });
+  /* painted in daylight colours, then one even dusk glaze: the brights deepen, no paper mist shows through */
+  el('rect', {x:-40, y:-40, width:L.W + 80, height:L.H + 80, fill:'#4F57C4', opacity:.3, style:'mix-blend-mode:multiply'}, M.one);
+  graticule(M.ink, L.W, L.H, L.grat);
+  /* ambient loop (the only one): the wave marks drift */
+  waves(el('g', {'class':'band-waves'}, M.ink), L, 61, L.waves);
+  lighthouse(M.ink, L.lighthouse[0], L.lighthouse[1], L.lighthouse[2], true);
+  var lamps = L.roads.map(function(p){ return road(M.ink, p, 10); });
+  /* lamps along every road home, opaque paint over the dusk glaze */
+  var lg = el('g', {}, M.ink);
+  lamps.forEach(function(d){
+    var p = el('path', {d:d}, lg), len = p.getTotalLength(); lg.removeChild(p);
+    for (var t = 70; t < len - 150; t += 130){ var q = p.getPointAtLength(t); el('circle', {cx:fx(q.x + 14), cy:fx(q.y - 10), r:5, fill:C.sun, stroke:C.ink, 'stroke-width':1.3}, lg); el('path', {d:pth(['M', q.x + 14, q.y - 5, 'v', 12]), stroke:C.ink, 'stroke-width':1.3}, lg); }
+  });
+  town(M.ink, L.house[0], L.house[1], L.house[2], 'house', sd++, {lit:true});
+}
+
+function bands(){
+  var m = bandMode(penSec); if (m !== penMode) buildDelight(m);
+  m = bandMode(closeSec); if (m !== closeMode) buildClose(m);
+}
+addEventListener('resize', bands);
+bands();
+/* the ambient loops rest while their band is off screen */
+var bandWatch = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('paused', !e.isIntersecting); }); });
+bandWatch.observe(penSec); bandWatch.observe(closeSec);
+
+
+/* ---------- drop-in stills: art/atlas-*.jpg replace the code art for their scene ---------- */
+var ART = {};
+function probe(name){
+  return new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i.src); }; i.onerror = function(){ res(null); }; i.src = 'art/atlas-' + name + '.jpg'; });
+}
+function heroArt(w){
+  var a = document.getElementById('artA'), b = document.getElementById('artB');
+  if (ART.a && ART.b) { b.style.opacity = 1; a.style.opacity = (1 - w).toFixed(3); }
+  else if (ART.a) a.style.opacity = (1 - w).toFixed(3);
+  else if (ART.b) b.style.opacity = w.toFixed(3);
+}
+function useArt(img, src){ img.src = src; img.classList.add('on'); img.style.opacity = 1; }
+Promise.all(['a', 'b'].map(probe)).then(function(r){
+  ART.a = r[0]; ART.b = r[1];
+  if (ART.a) useArt(document.getElementById('artA'), ART.a);
+  if (ART.b) useArt(document.getElementById('artB'), ART.b);
+  if (ART.a && ART.b) heroEl.querySelector('.art').classList.add('has-art');
+  apply();
+});
+document.querySelectorAll('img[data-slot]').forEach(function(img){
+  probe(img.getAttribute('data-slot')).then(function(src){ if (!src) return; useArt(img, src); (img.closest('.art') || img.parentNode).classList.add('has-art'); });
+});
+
+/* ---------- crops: the same real browser, at its desktop width, scaled and moved to the part that matters ---------- */
+function placeCrops(){
+  document.querySelectorAll('.crop').forEach(function(c){
+    var r = c.getAttribute('data-r').split(',').map(Number), s = c.clientWidth / r[2];
+    c.style.height = fx(r[3] * s) + 'px';
+    c.querySelector('iframe').style.transform = 'translate(' + fx(-r[0] * s) + 'px,' + fx(-r[1] * s) + 'px) scale(' + s.toFixed(4) + ')';
+  });
+}
+function placeSheets(){ placeCrops(); buildRoad(); }
+window.__placeSheet = placeSheets;
+var resizeT = 0;
+addEventListener('resize', function(){ frame(); placeCrops(); clearTimeout(resizeT); resizeT = setTimeout(buildRoad, 200); });
+
+/* ---------- the real window: if nobody touches it for a second, it nudges once ---------- */
+var nudgeOff = false;
+(function(){
+  var sheet = document.querySelector('.s2 .sheet'), inv = document.getElementById('invite'), touched = false, done = false, timer = 0;
+  function touch(){ touched = true; clearTimeout(timer); }
+  ['pointerenter', 'pointerdown', 'focusin'].forEach(function(ev){ sheet.addEventListener(ev, touch); });
+  addEventListener('blur', function(){ if (document.activeElement && document.activeElement.id === 'real') touch(); });
+  new IntersectionObserver(function(es){
+    if (!es[0].isIntersecting) { clearTimeout(timer); return; }
+    if (done || touched || nudgeOff) return;
+    timer = setTimeout(function(){
+      if (touched || done || nudgeOff) return;
+      done = true; inv.classList.add('lit');
+      if (!reduce) sheet.classList.add('nudge');
+    }, 1100);
+  }, {threshold:.4}).observe(sheet);
+  sheet.addEventListener('animationend', function(e){ if (e.animationName === 'nudge') sheet.classList.remove('nudge'); });
+})();
+
+/* ---------- the delight: ink the pencilled road, or leave it in pencil ---------- */
+(function(){
+  var btn = document.getElementById('delight'), sec = document.getElementById('pencil'), cap = document.getElementById('pen-cap');
+  btn.addEventListener('click', function(){
+    var on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(on));
+    sec.classList.toggle('inked', on);
+    btn.textContent = on ? 'Back to pencil' : 'Ink it in';
+    cap.textContent = on ? 'Fig. 7 — Inked. The road to the far hill stays on the map.' : 'Fig. 7 — 17:50. A road to the far hill, still in pencil.';
+  });
+})();
+
+/* test-only hooks, for deterministic captures */
+window.__hero = {
+  set: function(v){ dial.value = v; setTarget(v, true); },
+  settle: function(){ nudgeOff = true; document.documentElement.classList.add('settled'); heroEl.classList.remove('arrive'); cur = target; apply(); placeSheets(); }
+};
+
+frame(); placeSheets();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ placeCrops(); buildRoad(); });
+
+})();
+</script>
+</body>
+</html>

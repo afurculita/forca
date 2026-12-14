@@ -1,0 +1,11 @@
+{
+  "schema": "dunton-browser-network-allowlist/v1",
+  "serviceAllowlist": [],
+  "allowedCleanInstallClasses": ["loopback-test-fixture", "user-navigation", "certificate-or-revocation"],
+  "observedDestinations": { "unique": true },
+  "rules": {
+    "loopbackTestFixture": { "classification": "loopback-test-fixture", "hosts": ["127.0.0.1", "::1", "localhost"], "mechanical": true },
+    "userNavigation": { "classification": "user-navigation", "exactIanaTarget": "https://example.com/" },
+    "certificateOrRevocation": { "classification": "certificate-or-revocation", "requireObservedHostnameOrIp": true, "purposes": ["certificate", "revocation"], "requireRawEventReference": true, "requireRawEventSha256": true, "wildcardAllowed": false }
+  }
+}

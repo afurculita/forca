@@ -1,0 +1,12 @@
+/* Six more moments (more/moments-more.js): the Back tide, the carried tab and its rope marker, the paper corner,
+ * the mooring line under a space name, the import's waterline. Each layer takes no click and changes no layout. */
+.mmfx{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.mmfx.u,.mmfx.o,.mm-level{mix-blend-mode:multiply}
+:root[data-scheme="dark"] .mmfx.u,:root[data-scheme="dark"] .mmfx.o{mix-blend-mode:screen}
+/* Reduce transparency: no water wash, only the solid ink and rope. */
+:root[data-rt] .mmfx .wash{display:none}
+/* A carried tab lifts over its neighbours (a transform only: nothing else moves). */
+#win.mm-dragging,#win.mm-dragging *{user-select:none;-webkit-user-select:none}
+#win.mm-dragging{cursor:grabbing}
+#frame .mm-carry{position:relative;z-index:5;background:var(--pop);box-shadow:0 0 0 1px var(--line2),0 6px 16px #33291F29;will-change:transform;transition:none}
+:root[data-scheme="dark"] #frame .mm-carry{box-shadow:0 0 0 1px var(--line2),0 6px 16px #0008}

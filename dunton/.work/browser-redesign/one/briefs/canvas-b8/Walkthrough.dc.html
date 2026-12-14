@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser with AI, then Projects months later</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/38a230dca76787804ca1b5f3dd2797b0">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Serif:wght@400&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="dn">
+<nav class="steps" aria-label="Walkthrough steps">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="7">
+<button class="{{s.cls}}" onClick="{{s.go}}" aria-current="{{s.current}}">{{s.label}}</button>
+</sc-for>
+</nav>
+<div class="win">
+<div class="strip">
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<sc-if value="{{atHome}}" hint-placeholder-val="{{ true }}">
+<div class="tab on"><span class="fav"></span><span>New tab</span></div>
+</sc-if>
+<sc-if value="{{early}}" hint-placeholder-val="{{ false }}">
+<div class="tab on"><span class="fav"></span><span>Fresnel lens — how lighthouses reach the horizon</span></div>
+<div class="tab"><span class="fav"></span><span>Inbox</span></div>
+</sc-if>
+<sc-if value="{{later}}" hint-placeholder-val="{{ false }}">
+<div class="tab on"><span class="fav"></span><span>Fresnel lens — how lighthouses reach the horizon</span></div>
+<div class="tab"><span class="fav"></span><span>Cordouan lighthouse — Wikipedia</span></div>
+<div class="tab"><span class="fav"></span><span>Optics of lighthouse lenses (PDF)</span></div>
+<div class="tab"><span class="fav"></span><span>Inbox</span></div>
+</sc-if>
+</div>
+<div class="bar">
+<button class="ib" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"></path></svg></button>
+<button class="ib" aria-label="Forward"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg></button>
+<button class="ib" aria-label="Reload"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"></path></svg></button>
+<sc-if value="{{plain}}" hint-placeholder-val="{{ true }}">
+<button class="{{spaceClass}}" onClick="{{openSpace}}" aria-label="Space: General, Profile Personal"><span class="dot"></span><span>General</span><span class="sep">·</span><span>Personal</span></button>
+</sc-if>
+<sc-if value="{{isProject}}" hint-placeholder-val="{{ false }}">
+<button class="space" aria-label="Project Lighthouse lenses, Profile Personal"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"></path></svg><b>Lighthouse lenses</b><span class="sep">·</span><span>Personal</span></button>
+</sc-if>
+<div class="addr">
+<sc-if value="{{atHome}}" hint-placeholder-val="{{ true }}"><span style="padding-left: 8px; color: #75644F">Search or type an address</span></sc-if>
+<sc-if value="{{onArticle}}" hint-placeholder-val="{{ false }}">
+<button class="site" aria-label="Site settings"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"></rect><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"></path></svg></button>
+<span><span class="host">lighthouse-heritage.org</span>/fresnel-lens</span>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{atHome}}" hint-placeholder-val="{{ true }}">
+<div class="home">
+<div class="search">Search or type an address</div>
+<div class="tiles"><div class="tile"><i></i>Inbox</div><div class="tile"><i></i>Calendar</div><div class="tile"><i></i>News</div><div class="tile"><i></i>Maps</div></div>
+</div>
+<div class="offer" role="region" aria-labelledby="w-title">
+<h2 id="w-title">One choice, any time</h2>
+<p class="lead">Dunton already works as a browser. Change this later from the space label.</p>
+<button class="row-ai" style="width: 100%; border: none; text-align: left" onClick="{{toggleAi}}" aria-pressed="{{aiPressed}}">
+<span class="{{checkClass}}" aria-hidden="true"><sc-if value="{{ai}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="m2.5 6 2.5 2.5 4.5-5"></path></svg></sc-if></span>
+<span><b>Answers — AI replies when you ask</b><small>Ask about a page or your work. Off: no AI buttons appear and no model runs.</small></span>
+</button>
+<div class="foot"><span class="meta">{{doneHint}}</span><button class="btn primary" onClick="{{toReading}}">Done</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{onArticle}}" hint-placeholder-val="{{ false }}">
+<div class="content">
+<div class="page" style="position: relative">
+<div class="article">
+<p class="kicker">Lighthouse heritage</p>
+<h1>The Fresnel lens: how lighthouses reach the horizon</h1>
+<p>Before 1823, a lighthouse lamp lost most of its light to the sky and the ground. Mirrors helped, but they tarnished and wasted half of what they caught.</p>
+<sc-if value="{{showMark}}" hint-placeholder-val="{{ false }}"><p>Augustin-Jean Fresnel cut a large lens into <mark>rings of glass prisms</mark>. Each ring bent light toward the horizon, and the whole lens weighed far less than one solid piece of glass of the same power.</p></sc-if>
+<sc-if value="{{noMark}}" hint-placeholder-val="{{ true }}"><p>Augustin-Jean Fresnel cut a large lens into rings of glass prisms. Each ring bent light toward the horizon, and the whole lens weighed far less than one solid piece of glass of the same power.</p></sc-if>
+<p>The first was lit at the Cordouan lighthouse in France. Within decades, coasts around the world could be seen from many miles out to sea.</p>
+</div>
+<sc-if value="{{showSelbar}}" hint-placeholder-val="{{ false }}">
+<div class="selbar" style="top: 214px; left: 330px">
+<button>Copy</button>
+<sc-if value="{{ai}}" hint-placeholder-val="{{ true }}"><button class="hi" onClick="{{toAsk}}">Ask about this</button></sc-if>
+<sc-if value="{{noAi}}" hint-placeholder-val="{{ false }}"><button onClick="{{toLater}}">Search for this</button></sc-if>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{showPanel}}" hint-placeholder-val="{{ false }}">
+<aside class="panel" aria-label="Thread">
+<header><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3h10v7H7l-3 3v-3H3z"></path></svg><span>{{panelTitle}}</span><span class="meta">{{panelMeta}}</span></header>
+<div class="thread">
+<div class="msg me">Why rings of prisms instead of one solid lens?</div>
+<div class="msg">A solid lens that strong would be very thick and heavy, and it would soak up light. The rings keep the same curve at each edge, so the light bends the same way with far less glass.<span class="meta">From this page, paragraph 2 · local model</span></div>
+<sc-if value="{{isProject}}" hint-placeholder-val="{{ false }}"><div class="msg" style="background: #DDF6EE; color: #116656">Filed in Lighthouse lenses, with this page as its source.</div></sc-if>
+</div>
+<sc-if value="{{showLaterBtn}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 16px"><button class="btn" onClick="{{toLater}}">Months later →</button></div></sc-if>
+<div class="composer">Ask about this page</div>
+</aside>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showMenu}}" hint-placeholder-val="{{ false }}">
+<div class="menu" style="top: 94px; left: 128px">
+<h3>General · Personal</h3>
+<button class="mi hi" onClick="{{toSheet}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"></path></svg><span class="two"><span>Make this a Project…</span><small>Give this work its own memory</small></span></button>
+<div class="hr"></div>
+<h3>Spaces</h3>
+<button class="mi"><span class="fav" style="background: #E4599B"></span><span>General</span><span class="src">4 tabs</span></button>
+<button class="mi"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg><span>New space</span><span class="k">⌃⇧N</span></button>
+</div>
+</sc-if>
+
+<sc-if value="{{showSheet}}" hint-placeholder-val="{{ false }}">
+<div class="scrim">
+<div class="sheet" role="dialog" aria-labelledby="w-mp">
+<h2 id="w-mp">Make this space a Project</h2>
+<p class="lead">A Project gives one goal its own memory. What you find, note and decide is kept and searchable. Everything in it, Answers too if you turn them on, works from that memory and nothing else.</p>
+<p class="meta" style="margin-bottom: 10px">It starts with this space’s 4 tabs and is kept as a folder on this Mac. Other spaces stay plain.</p>
+<div class="chips"><span class="chip"><span class="fav"></span>Fresnel lens</span><span class="chip"><span class="fav"></span>Cordouan lighthouse</span><span class="chip"><span class="fav"></span>Optics of lighthouse lenses</span><span class="chip"><span class="fav"></span>Inbox</span></div>
+<div class="field"><label for="w-name">Project name</label><input id="w-name" value="Lighthouse lenses"></div>
+<div class="actions"><button class="btn quiet" onClick="{{toLater}}">Cancel</button><button class="btn primary" onClick="{{toProject}}">Make Project</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isProject}}" hint-placeholder-val="{{ false }}">
+<div class="toast" role="status"><span>This space is now the Project “Lighthouse lenses”.</span><button onClick="{{toLater}}">Undo</button></div>
+</sc-if>
+<sc-if value="{{showHint}}" hint-placeholder-val="{{ false }}">
+<div class="toast" role="status" style="background: #FFF1C6; color: #7A5A0A"><span>{{hint}}</span></div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0, ai: false }; }
+  renderVals() {
+    const step = this.state.step, ai = this.state.ai;
+    const go = n => () => this.setState({ step: n });
+    const labels = ['1 · First run', '2 · Reading', '3 · Ask', '4 · Months later', '5 · Space label', '6 · Make Project', '7 · A Project'];
+    const hints = {
+      1: ai ? 'Select text: “Ask about this” appears because Answers is on.' : 'Answers is off, so the selection offers no Ask. Go back to step 1 to tick it.',
+      3: 'Same browser, more tabs. Click the space label.'
+    };
+    return {
+      steps: labels.map((label, i) => ({ label, go: go(i), cls: i === step ? 'step on' : 'step', current: i === step ? 'step' : 'false' })),
+      ai, noAi: !ai, aiPressed: ai ? 'true' : 'false',
+      checkClass: ai ? 'check on' : 'check',
+      doneHint: ai ? 'Answers on. Agent Runs stay off.' : 'Answers off. Tick it to follow the Answers path.',
+      atHome: step === 0,
+      early: step === 1 || step === 2,
+      later: step >= 3,
+      onArticle: step >= 1,
+      plain: step < 6,
+      isProject: step === 6,
+      spaceClass: step === 4 ? 'space open' : 'space',
+      showMark: step === 1 || step === 2, noMark: !(step === 1 || step === 2),
+      showSelbar: step === 1,
+      showPanel: (step === 2 && ai) || (step === 6 && ai),
+      panelTitle: step === 6 ? 'Lighthouse lenses · Thread' : 'About this page',
+      panelMeta: step === 6 ? 'kept in the Project' : 'not kept',
+      showLaterBtn: step === 2,
+      showMenu: step === 4,
+      showSheet: step === 5,
+      showHint: step === 1 || step === 3,
+      hint: hints[step] || '',
+      toggleAi: () => this.setState({ ai: !ai }),
+      toReading: go(1), toAsk: go(2), toLater: go(3), toSheet: go(5), toProject: go(6),
+      openSpace: () => { if (step === 3) this.setState({ step: 4 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

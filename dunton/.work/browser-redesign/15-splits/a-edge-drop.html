@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · 15 Splits · A · Edge drop</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<style>
+/* ---------- frame ---------- */
+.win { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100%; }
+.side { display: flex; flex-direction: column; min-width: 0; background: var(--sidebar-background); border-right: 1px solid var(--sidebar-border); }
+.side-top { display: flex; align-items: center; height: 44px; padding: 0 16px; flex: none; }
+.ident { display: flex; align-items: center; gap: 10px; padding: 4px 12px 12px; flex: none; }
+.mark { width: 30px; height: 30px; border-radius: var(--dn-r-control); display: grid; place-items: center; font: 600 14px var(--dn-font-display); background: var(--chart-1); color: var(--dn-on-accent); flex: none; }
+.ident .nm { min-width: 0; }
+.ident b { display: block; font: 500 14px/1.2 var(--dn-font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ident small { display: block; color: var(--muted-foreground); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 4px; font: 500 11px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.vlist { flex: 1; overflow: auto; padding: 0 8px; min-height: 0; }
+.vrow { display: flex; align-items: center; gap: 8px; width: 100%; height: var(--dn-control-h); padding: 0 8px; border-radius: var(--dn-r-control); border: 1px solid transparent; background: none; color: inherit; text-align: left; cursor: grab; }
+.vrow:hover { background: var(--muted); }
+.vrow[aria-current="true"] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.vrow .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vrow .tag { font: 500 10px/1 var(--dn-font-mono); padding: 3px 5px; border-radius: 4px; background: var(--muted); color: var(--muted-foreground); flex: none; }
+.vrow .where { flex: none; color: var(--muted-foreground); display: inline-flex; }
+.vrow[data-dragging] { opacity: .5; }
+.side-foot { flex: none; padding: 10px 16px 14px; border-top: 1px solid var(--sidebar-border); font-size: 12px; color: var(--muted-foreground); display: grid; gap: 6px; }
+.side-foot .proj { color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-foot .k { display: flex; justify-content: space-between; gap: 8px; }
+
+/* ---------- stage ---------- */
+.stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px; gap: 8px; }
+.spaceline { display: none; align-items: center; gap: 8px; height: 28px; padding: 0 4px; font-size: 12px; color: var(--muted-foreground); flex: none; }
+.spaceline .mark { width: 20px; height: 20px; font-size: 11px; border-radius: 5px; }
+.spaceline b { color: var(--foreground); font-weight: 500; }
+.notice { display: none; align-items: flex-start; gap: 12px; padding: 10px 14px; border: 1px solid var(--dn-zone-review-hair); background: var(--dn-zone-review-ground); color: var(--dn-zone-review-ink); border-radius: var(--dn-r-card); font-size: 13px; flex: none; }
+.notice[data-open] { display: flex; }
+.notice .txt { flex: 1; min-width: 0; }
+.notice .txt b { font-weight: 600; }
+.notice .acts { display: flex; gap: 6px; flex: none; }
+.btn { height: 28px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font-weight: 500; white-space: nowrap; }
+.btn:hover { background: var(--muted); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+.btn.quiet { border-color: transparent; background: transparent; color: inherit; }
+.cbar { display: none; align-items: center; gap: 10px; height: 36px; padding: 0 4px; flex: none; font-size: 12px; color: var(--muted-foreground); }
+.stage[data-collapsed] .cbar { display: flex; }
+.seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--dn-r-control); overflow: hidden; }
+.seg button { height: 28px; padding: 0 10px; border: 0; background: var(--card); color: var(--muted-foreground); display: inline-flex; align-items: center; gap: 6px; max-width: 220px; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--dn-accent-dim); color: var(--foreground); }
+.seg button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.panes-wrap { position: relative; flex: 1; min-height: 0; min-width: 0; }
+.panes { display: grid; height: 100%; min-width: 0; align-items: stretch; }
+.pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--dn-r-card); overflow: hidden; box-shadow: var(--shadow-sm); position: relative; animation: pane-in var(--dn-duration-morph) var(--ease-needle); }
+.pane[aria-current="true"] { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+@keyframes pane-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+.pbar { display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 6px 0 6px; border-bottom: 1px solid var(--border); flex: none; }
+.pane:not([aria-current="true"]) .pbar { color: var(--muted-foreground); background: var(--background); }
+.ib { width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: none; border-radius: var(--dn-r-inner); color: inherit; flex: none; }
+.ib:hover { background: var(--muted); }
+.ib:active { transform: translateY(1px); }
+.ib:disabled { opacity: .35; cursor: default; }
+.ib svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.addr { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 28px; margin: 0 4px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid transparent; background: none; color: inherit; text-align: left; }
+.pane[aria-current="true"] .addr { background: var(--background); border-color: var(--border); }
+.addr:hover { border-color: var(--border-strong); }
+.addr .url { font: 500 12px var(--dn-font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.addr .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.addr .tag { font: 500 10px/1 var(--dn-font-mono); padding: 3px 5px; border-radius: 4px; background: var(--muted); color: var(--muted-foreground); flex: none; }
+.pbar kbd { margin: 0 4px 0 2px; }
+.pane:not([aria-current="true"]) .pbar kbd { display: none; }
+.pbody { flex: 1; min-height: 0; position: relative; }
+.pbody > * { height: 100%; }
+
+.gut { position: relative; width: 10px; cursor: col-resize; display: grid; place-items: center; border-radius: 4px; outline-offset: -2px; }
+.gut::before { content: ""; width: 2px; height: 28px; border-radius: 2px; background: var(--border-strong); transition: height var(--duration-default) var(--ease-needle), background var(--duration-fast); }
+.gut:hover::before, .gut:focus-visible::before, .gut[data-active]::before { background: var(--dn-accent); height: 48px; }
+.gut .ratio { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) translateY(40px); font: 500 12px var(--dn-font-mono); background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--dn-r-inner); padding: 4px 8px; box-shadow: var(--shadow-md); display: none; pointer-events: none; white-space: nowrap; }
+.gut[data-active] .ratio, .gut:focus-visible .ratio { display: block; }
+.ticks { position: absolute; left: 0; right: 0; top: -2px; height: 10px; pointer-events: none; display: none; }
+.panes-wrap[data-resizing] .ticks { display: block; }
+.ticks i { position: absolute; top: 0; width: 2px; height: 10px; background: var(--dn-accent); border-radius: 1px; transform: translateX(-1px); }
+.ticks i::after { content: attr(data-l); position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font: 500 10px var(--dn-font-mono); color: var(--dn-accent-text); }
+
+/* drag targets */
+.drop { position: absolute; inset: 0; display: none; pointer-events: none; }
+.panes-wrap[data-drag] .drop { display: block; }
+.zone { position: absolute; top: 0; bottom: 0; border: 2px dashed var(--dn-accent-hair); border-radius: var(--dn-r-card); background: var(--dn-accent-dim); display: grid; place-items: center; font: 500 15px var(--dn-font-display); color: var(--dn-accent-text); opacity: 0; transition: opacity var(--duration-fast); }
+.zone[data-on] { opacity: 1; }
+.zone span { background: var(--card); padding: 6px 12px; border-radius: var(--dn-r-control); box-shadow: var(--shadow-md); }
+
+/* pane menu */
+.menu { position: absolute; right: 6px; top: 44px; z-index: 6; min-width: 272px; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--dn-r-card); box-shadow: var(--shadow-lg); padding: 6px; display: none; }
+.menu[data-open] { display: block; animation: pane-in var(--duration-default) var(--ease-needle); }
+.menu button { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: none; color: inherit; text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); outline: none; }
+.menu button .hint { margin-left: auto; color: var(--muted-foreground); font-size: 12px; }
+.menu hr { border: 0; border-top: 1px solid var(--border); margin: 6px 4px; }
+.menu .lbl { padding: 6px 10px 2px; font-size: 11px; color: var(--muted-foreground); }
+.menu .lbl.note { padding-top: 2px; line-height: 1.4; }
+.menu .sp { display: grid; gap: 1px; }
+.menu .sp .pm { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
+.menu .sp small { color: var(--muted-foreground); }
+
+/* palette */
+.scrim { position: fixed; inset: 0; display: none; z-index: 50; background: hsl(30 24% 16% / 0.08); }
+.scrim[data-open] { display: block; }
+.pal { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); width: min(620px, calc(100vw - 32px)); background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border: 1px solid var(--dn-glass-edge); border-radius: var(--dn-r-shell); box-shadow: var(--shadow-lg); overflow: hidden; animation: pal-in var(--duration-default) var(--ease-needle); }
+@keyframes pal-in { from { opacity: 0; transform: translateX(-50%) translateY(-6px); } to { opacity: 1; transform: translateX(-50%); } }
+.pal .scope { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; font-size: 12px; color: var(--muted-foreground); }
+.pal .scope .mark { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
+.pal .scope b { color: var(--foreground); font-weight: 500; }
+.pal input { width: 100%; height: 48px; padding: 0 16px; border: 0; background: transparent; font-size: 15px; outline: none; border-bottom: 1px solid var(--border); }
+.pal ul { list-style: none; margin: 0; padding: 8px; max-height: 340px; overflow: auto; }
+.pal li { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid transparent; cursor: default; }
+.pal li .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pal li .t small { color: var(--muted-foreground); margin-left: 6px; }
+.pal li .hint { color: var(--muted-foreground); font-size: 12px; display: flex; gap: 4px; align-items: center; flex: none; }
+.pal li[aria-selected="true"] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.pal li .pm { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
+.pal .grp { padding: 10px 10px 4px; font-size: 11px; color: var(--muted-foreground); }
+.pal .empty { padding: 14px 16px; color: var(--muted-foreground); }
+.pal .explain { margin: 0 8px 8px; padding: 12px 14px; border-radius: var(--dn-r-card); background: var(--card); border: 1px solid var(--border); font-size: 13px; line-height: 1.5; }
+.pal .explain p { margin: 0 0 8px; }
+.pal .explain .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pal .explain .pm { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; display: inline-grid; vertical-align: middle; }
+.pal .foot { display: flex; gap: 14px; padding: 8px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); flex-wrap: wrap; }
+.pal .foot span { display: inline-flex; gap: 4px; align-items: center; }
+kbd { font: 500 11px/1 var(--dn-font-mono); padding: 3px 5px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--card); color: var(--muted-foreground); }
+
+/* toast */
+.toast { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: none; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--dn-r-card); box-shadow: var(--shadow-lg); font-size: 13px; max-width: calc(100% - 48px); z-index: 7; }
+.toast[data-open] { display: flex; animation: pane-in var(--duration-default) var(--ease-needle); }
+.toast .btn { height: 26px; }
+
+/* ---------- stand-in sites (other companies' pages: their own look) ---------- */
+.ls { height: 100%; overflow: auto; background: #fff; color: #1f2328; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+.ls nav { display: flex; gap: 20px; align-items: center; padding: 14px 28px; border-bottom: 1px solid #e8e8ee; font-size: 13px; color: #4b4f63; }
+.ls nav b { color: #111; font-size: 16px; margin-right: 10px; }
+.ls .wrap { max-width: 920px; margin: 0 auto; padding: 28px; }
+.ls h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 10px; letter-spacing: -.01em; }
+.ls .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 22px 0; }
+.ls .cards div { border: 1px solid #e3e4ea; border-radius: 10px; padding: 16px; }
+.ls .cards h3 { margin: 0 0 6px; font-size: 15px; }
+.ls .cards p { margin: 0; color: #4b4f63; font-size: 13px; }
+.ls.onf nav b { color: #353ff4; }
+.ls.onf .k { color: #353ff4; font-weight: 600; margin: 0; }
+.ls.pdf { background: #e9e9ec; }
+.ls.pdf .page { background: #fff; width: min(680px, calc(100% - 48px)); margin: 24px auto; padding: 44px 48px; box-shadow: 0 2px 12px rgb(0 0 0 / .12); font: 13px/1.6 Georgia, serif; color: #222; }
+.ls.pdf h1 { font: 700 22px/1.2 Georgia, serif; margin: 0 0 14px; }
+.ls.pdf h2 { font: 700 15px Georgia, serif; margin: 20px 0 6px; }
+.ls.lin { background: #fbfbfc; }
+.ls.lin .id { font: 500 12px ui-monospace, Menlo, monospace; color: #6b6f80; }
+.ls.lin .st { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #eef0ff; color: #3b45b8; margin-right: 8px; }
+.ls.thr { background: #faf9f5; color: #2b2922; }
+.ls.thr nav { border-color: #e8e4d8; }
+.ls.thr .msg { max-width: 700px; margin: 0 auto 18px; padding: 0 24px; }
+.ls.thr .me { display: inline-block; background: #efece2; border-radius: 14px; padding: 10px 14px; }
+.ls.thr table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 10px 0; }
+.ls.thr td, .ls.thr th { border-bottom: 1px solid #e6e2d6; padding: 7px 8px; text-align: left; }
+.ls.thr th { color: #6b665a; font-weight: 600; }
+.ls.thr .cite { font: 11px ui-monospace, Menlo, monospace; color: #8a7f6a; }
+.ls.home .wrap { padding-top: 60px; }
+.ls.home p { color: #4b4f63; max-width: 520px; }
+
+/* ---------- narrow: the sidebar becomes a rail, the split stays if both panes fit ---------- */
+@media (max-width: 1000px) {
+  .win { grid-template-columns: 56px minmax(0, 1fr); }
+  .side-top { padding: 0 12px; }
+  .ident { justify-content: center; padding: 4px 0 12px; }
+  .ident .nm, .sec, .side-foot .proj, .side-foot .k span:first-child, .vrow .t, .vrow .tag, .vrow .where { display: none; }
+  .vrow { justify-content: center; padding: 0; }
+  .side-foot { padding: 10px 0 14px; }
+  .side-foot .k { justify-content: center; }
+  .spaceline { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+</style>
+</head>
+<body>
+<div class="win">
+  <aside class="side" aria-label="Sidebar">
+    <div class="side-top"><span class="dn-traffic"><i></i><i></i><i></i></span></div>
+    <div class="ident" id="ident"></div>
+    <div class="sec"><span>Views</span><span id="viewCount" class="dn-num"></span></div>
+    <div class="vlist" id="vlist" role="list"></div>
+    <div class="side-foot">
+      <div class="proj" id="projLine"></div>
+      <div class="k"><span>Commands</span><span><kbd>⌘K</kbd></span></div>
+      <div class="k"><span>Split with the next View</span><span><kbd>⌘\</kbd></span></div>
+    </div>
+  </aside>
+  <main class="stage" id="stage">
+    <div class="spaceline" id="spaceline"></div>
+    <div class="notice" id="notice" role="status"></div>
+    <div class="cbar" id="cbar"></div>
+    <div class="panes-wrap" id="wrap">
+      <div class="panes" id="panes"></div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <div class="drop" id="drop" aria-hidden="true"></div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+</div>
+<div class="scrim" id="scrim">
+  <div class="pal" id="pal" role="dialog" aria-label="Command box">
+    <div class="scope" id="palScope"></div>
+    <input id="palInput" type="text" autocomplete="off" spellcheck="false" aria-label="Command" role="combobox" aria-expanded="true" aria-controls="palList">
+    <ul id="palList" role="listbox"></ul>
+    <div id="palExplain"></div>
+    <div class="foot" id="palFoot"></div>
+  </div>
+</div>
+
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script>
+(() => {
+  const SPACE = DN.spaces.find(s => s.id === 'studio-halden');
+  const PROFILE = DN.profiles.find(p => p.id === SPACE.profile);
+  const PROJECT = DN.projects.find(p => p.id === SPACE.project);
+  const VIEWS = DN.views['studio-halden'];
+  const MIN_PANE = 380;
+  const GUT = 10;
+  const SNAPS = [1 / 3, 1 / 2, 2 / 3];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const profileOf = sp => DN.profiles.find(p => p.id === sp.profile);
+  const markHTML = (p, cls = 'mark') => `<span class="${cls} mark" style="background:var(--${p.tint})" aria-hidden="true">${p.mark}</span>`;
+
+  const ICON = {
+    back: '<svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg>',
+    fwd: '<svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>',
+    more: '<svg viewBox="0 0 16 16"><circle cx="3.5" cy="8" r=".9"/><circle cx="8" cy="8" r=".9"/><circle cx="12.5" cy="8" r=".9"/></svg>',
+    close: '<svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg>',
+  };
+  const splitGlyph = (n, i) => {
+    const w = 14, h = 10, cw = (w - (n - 1)) / n;
+    let r = '';
+    for (let k = 0; k < n; k++) r += `<rect x="${(k * (cw + 1)).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${h}" rx="1.5" ${k === i ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1"'}/>`;
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${r}</svg>`;
+  };
+
+  /* ---- stand-in pages ---- */
+  const KIT = { figma: 'figma-flows', persona: 'persona-pricing' };
+  const LOCAL = {
+    onfido: () => `<div class="ls onf"><nav><b>Onfido</b><span>Products</span><span>Solutions</span><span>Pricing</span><span>Developers</span></nav><div class="wrap"><p class="k">Document verification</p><h1>Verify 2,500 document types from 195 countries</h1><p style="color:#4b4f63;max-width:600px">Capture, classify and check government IDs in under 10 seconds. Add a liveness check on any new device.</p><div class="cards"><div><h3>Document check</h3><p>Fraud signals, data extraction and template matching.</p></div><div><h3>Liveness</h3><p>Motion-based selfie check, certified against presentation attacks.</p></div><div><h3>Pricing</h3><p>Monthly plans from $0.80 per check. No minimum term since October 2026.</p></div></div><h3>EU data residency</h3><p style="color:#4b4f63">Processing and storage in Frankfurt and Dublin for EU customers.</p></div></div>`,
+    drive: () => `<div class="ls pdf"><div class="page"><h1>Halden KYC requirements v2</h1><p>Internal · Halden Bank compliance · 18 October 2026</p><h2>1. Scope</h2><p>Applies to every new retail account opened through the mobile app. Covers identity documents, proof of address and device binding.</p><h2>2. Document check</h2><p>The vendor must verify national IDs and passports from all EEA states. A liveness check is required on every new device.</p><h2>3. Data residency</h2><p>Personal data stays inside the EU. Vendors outside the EU need a written policy exception.</p><h2>4. Contract</h2><p>Prefer monthly billing. Minimum terms longer than 6 months need sign-off from procurement.</p></div></div>`,
+    linear: () => `<div class="ls lin"><nav><b>Linear</b><span>Tessellate</span><span>Halden</span></nav><div class="wrap"><div class="id">HAL-212</div><h1 style="font-size:24px">Step-up auth with passkeys</h1><p><span class="st">In review</span><span style="color:#6b6f80">Assigned to Ilinca · Cycle 14</span></p><p>When a user changes a payout account or adds a device, ask for a passkey instead of SMS. Falls back to the document check when no passkey is enrolled.</p><div class="cards"><div><h3>Acceptance</h3><p>Passkey prompt within 400 ms. Fallback path tested on iOS and Android.</p></div><div><h3>Depends on</h3><p>Vendor decision: Persona or Onfido (Friday).</p></div></div></div></div>`,
+    claude: () => `<div class="ls thr"><nav><b>Claude</b><span>KYC vendor comparison</span><span style="margin-left:auto">18 messages</span></nav><div style="padding:22px 0"><div class="msg" style="text-align:right"><span class="me">Compare Persona and Onfido for Halden. Price at 2,000 checks a month, EU residency, liveness, contract terms.</span></div><div class="msg"><p>At 2,000 checks a month, both land in the same range. The differences are contract shape and residency.</p><table><tr><th></th><th>Persona</th><th>Onfido</th></tr><tr><td>Price at 2,000/mo</td><td>$2,250 ($1.50 above 500)</td><td>$1,600 ($0.80 per check)</td></tr><tr><td>Liveness</td><td>Included in Growth</td><td>Add-on, included in Plus</td></tr><tr><td>EU residency</td><td>Enterprise plan only</td><td>Frankfurt and Dublin, all plans</td></tr><tr><td>Minimum term</td><td>Monthly</td><td>Monthly since Oct 2026 <span class="cite">[S3]</span></td></tr></table><p>Open question: Halden's policy on vendors outside the EU. Persona processes in the US unless you take Enterprise.</p></div><div class="msg" style="text-align:right"><span class="me">Draft the decision note for Friday.</span></div></div></div>`,
+    home: name => `<div class="ls home"><nav><b>${esc(name)}</b><span>Products</span><span>Solutions</span><span>Pricing</span></nav><div class="wrap"><h1>${esc(name)}</h1><p>Home page.</p></div></div>`,
+  };
+  const pageHTML = (v, e) => e.kind === 'home' ? LOCAL.home(DN.sites[v.site].name) : (KIT[v.site] ? Sites.render(KIT[v.site]) : LOCAL[v.site]());
+
+  /* ---- model ---- */
+  const S = { panes: [], focus: 0, forcedNarrow: false, undo: null, menu: null };
+  const mkPane = vi => {
+    const v = VIEWS[vi];
+    return { vi, w: 1, at: 1, hist: [{ kind: 'home', title: DN.sites[v.site].name, url: v.url.split('/')[0] }, { kind: 'page', title: v.title, url: v.url }] };
+  };
+  const equalize = () => { S.panes.forEach(p => { p.w = 100 / S.panes.length; }); };
+  const paneOf = vi => S.panes.findIndex(p => p.vi === vi);
+  const cur = p => p.hist[p.at];
+
+  let toastTimer;
+  function toast(text, action) {
+    const t = $('toast');
+    t.innerHTML = `<span>${text}</span>${action ? `<button class="btn" data-toast-act>${esc(action.label)}${action.key ? ` <kbd>${action.key}</kbd>` : ''}</button>` : ''}<button class="ib" data-toast-close aria-label="Dismiss">${ICON.close}</button>`;
+    t.dataset.open = '';
+    t.onclick = e => {
+      if (e.target.closest('[data-toast-act]')) { action?.run(); hideToast(); }
+      else if (e.target.closest('[data-toast-close]')) hideToast();
+    };
+    clearTimeout(toastTimer);
+    if (!action?.sticky) toastTimer = setTimeout(hideToast, 7000);
+  }
+  function hideToast() { delete $('toast').dataset.open; }
+
+  /* ---- actions ---- */
+  function splitWith(vi, side = 'right', from = 'command') {
+    if (S.panes.length >= 3 && paneOf(vi) < 0) { toast('Three panes is the most one Window holds. Close or replace a pane first.'); return; }
+    const existing = paneOf(vi);
+    if (existing >= 0) S.panes.splice(existing, 1);
+    const p = mkPane(vi);
+    if (side === 'left') S.panes.unshift(p); else S.panes.push(p);
+    equalize();
+    S.focus = S.panes.indexOf(p);
+    render();
+    toast(`${esc(VIEWS[vi].title)} opened on the ${side}. ${from === 'drag' ? 'Drop a View on the other edge to add a third.' : 'Same space, same Profile.'}`);
+  }
+  function replacePane(idx, vi) {
+    const existing = paneOf(vi);
+    if (existing >= 0) { const t = S.panes[idx]; S.panes[idx] = S.panes[existing]; S.panes[existing] = t; }
+    else S.panes[idx] = mkPane(vi);
+    S.focus = idx;
+    render();
+  }
+  function closePane(idx) {
+    if (S.panes.length === 1) { toast('This is the only View in the pane. Close the View from the sidebar, or the Window with <kbd>⌘⇧W</kbd>.'); return; }
+    const [gone] = S.panes.splice(idx, 1);
+    S.undo = { pane: gone, idx };
+    equalize();
+    S.focus = Math.min(S.focus, S.panes.length - 1);
+    render();
+    toast(`${esc(VIEWS[gone.vi].title)} left the split. It is still open in the sidebar. ${esc(VIEWS[S.panes[S.focus].vi].title)} kept its scroll and history.`, { label: 'Undo', key: '⌘Z', run: undoClose });
+  }
+  function undoClose() {
+    if (!S.undo) return;
+    S.panes.splice(S.undo.idx, 0, S.undo.pane);
+    S.focus = S.undo.idx; S.undo = null;
+    equalize(); render();
+  }
+  function swapPanes() {
+    if (S.panes.length < 2) { toast('Nothing to swap: one pane.'); return; }
+    const i = S.focus, j = i === S.panes.length - 1 ? i - 1 : i + 1;
+    [S.panes[i], S.panes[j]] = [S.panes[j], S.panes[i]];
+    S.focus = j; render();
+    toast('Panes swapped. Each pane kept its own history.');
+  }
+  function promote(idx) {
+    const keep = S.panes[idx];
+    S.panes = [keep]; keep.w = 100; S.focus = 0; S.menu = null; render();
+    toast(`${esc(VIEWS[keep.vi].title)} is the only View now, page as it was. The others are still in the sidebar.`);
+  }
+  function copyToSpace(idx, spaceId) {
+    const sp = DN.spaces.find(s => s.id === spaceId), pr = profileOf(sp);
+    S.menu = null; render();
+    toast(`Opened a fresh copy of ${esc(VIEWS[S.panes[idx].vi].title)} in a new Window: ${esc(sp.name)} · ${esc(pr.name)} Profile. This pane stays here.`);
+  }
+  function nav(idx, d) {
+    const p = S.panes[idx]; const n = p.at + d;
+    if (n < 0 || n >= p.hist.length) return;
+    p.at = n; S.focus = idx; render();
+  }
+  function goTo(idx, url) {
+    const p = S.panes[idx];
+    p.hist = p.hist.slice(0, p.at + 1).concat({ kind: 'home', title: url, url });
+    p.at = p.hist.length - 1; S.focus = idx; render();
+  }
+  function resetRatio() { equalize(); render(); toast('Split reset to equal widths.'); }
+
+  /* ---- render ---- */
+  function render() {
+    $('ident').innerHTML = `${markHTML(PROFILE)}<span class="nm"><b>${esc(SPACE.name)}</b><small>${esc(PROFILE.name)} Profile · ${esc(PROFILE.account)}</small></span>`;
+    $('spaceline').innerHTML = `${markHTML(PROFILE)}<span><b>${esc(SPACE.name)}</b> · ${esc(PROFILE.name)} Profile</span>`;
+    $('projLine').textContent = `Project: ${PROJECT.name}`;
+    $('viewCount').textContent = VIEWS.length;
+    const focusVi = S.panes[S.focus]?.vi;
+    $('vlist').innerHTML = VIEWS.map((v, vi) => {
+      const pi = paneOf(vi);
+      return `<div class="vrow" role="listitem" tabindex="0" draggable="true" data-vi="${vi}" ${vi === focusVi ? 'aria-current="true"' : ''} title="${esc(v.title)} — drag onto the page to open it beside">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.kind === 'thread' ? '<span class="tag">Thread</span>' : ''}${pi >= 0 && S.panes.length > 1 ? `<span class="where" title="Pane ${pi + 1} of ${S.panes.length}">${splitGlyph(S.panes.length, pi)}</span>` : ''}</div>`;
+    }).join('');
+
+    const wrap = $('wrap'), panesEl = $('panes'), n = S.panes.length;
+    const width = panesEl.clientWidth || 1000;
+    const collapsed = n > 1 && (S.forcedNarrow || (width - GUT * (n - 1)) / n < MIN_PANE);
+    const stage = $('stage');
+    if (collapsed) stage.dataset.collapsed = ''; else delete stage.dataset.collapsed;
+    $('cbar').innerHTML = collapsed ? `<span>Not enough room for ${n} side by side.</span><div class="seg" role="tablist" aria-label="Panes">${S.panes.map((p, i) => `<button role="tab" data-show="${i}" aria-pressed="${i === S.focus}">${Proto.fav(VIEWS[p.vi].site)}<span>${esc(cur(p).title)}</span></button>`).join('')}</div><span>They come back side by side when the window is wider.</span><button class="btn quiet" data-act="unsplit" style="margin-left:auto">Keep only this one</button>` : '';
+
+    // keyed panes
+    const have = new Map([...panesEl.querySelectorAll('.pane')].map(el => [Number(el.dataset.vi), el]));
+    const frag = document.createDocumentFragment();
+    S.panes.forEach((p, i) => {
+      let el = have.get(p.vi);
+      if (!el) { el = document.createElement('section'); el.className = 'pane'; el.dataset.vi = p.vi; el.innerHTML = '<div class="pbar"></div><div class="pbody"></div><div class="menu" role="menu"></div>'; }
+      have.delete(p.vi);
+      const v = VIEWS[p.vi], e = cur(p), focused = i === S.focus;
+      el.dataset.idx = i;
+      el.setAttribute('aria-current', focused ? 'true' : 'false');
+      el.setAttribute('aria-label', `Pane ${i + 1} of ${n}: ${v.title}${focused ? ' (focused)' : ''}`);
+      el.style.display = collapsed && !focused ? 'none' : '';
+      el.querySelector('.pbar').innerHTML = `<button class="ib" data-act="back" ${p.at === 0 ? 'disabled' : ''} aria-label="Back in this pane" title="Back · ⌘[">${ICON.back}</button><button class="ib" data-act="fwd" ${p.at >= p.hist.length - 1 ? 'disabled' : ''} aria-label="Forward in this pane" title="Forward · ⌘]">${ICON.fwd}</button><button class="addr" data-act="addr" aria-label="Address of this pane, ${esc(e.url)}">${Proto.fav(v.site)}${focused ? `<span class="url">${esc(e.url)}</span>` : `<span class="title">${esc(e.title)}</span>`}${v.kind === 'thread' ? '<span class="tag">Thread</span>' : ''}</button><kbd title="Edit the address of the focused pane">⌘L</kbd><button class="ib" data-act="menu" aria-label="Pane menu" aria-haspopup="menu">${ICON.more}</button><button class="ib" data-act="close" aria-label="Close this pane" title="Close pane · ⌘W">${ICON.close}</button>`;
+      const body = el.querySelector('.pbody'); const key = `${p.vi}:${p.at}:${e.url}`;
+      if (body.dataset.key !== key) { body.dataset.key = key; body.innerHTML = pageHTML(v, e); }
+      const menu = el.querySelector('.menu');
+      const open = S.menu && S.menu.idx === i;
+      if (open) menu.dataset.open = ''; else delete menu.dataset.open;
+      menu.innerHTML = open ? menuHTML(i) : '';
+      frag.append(el);
+      if (i < n - 1 && !collapsed) {
+        const g = document.createElement('div');
+        g.className = 'gut'; g.tabIndex = 0; g.dataset.gut = i;
+        g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical');
+        const pair = p.w + S.panes[i + 1].w, frac = p.w / pair;
+        g.setAttribute('aria-valuenow', Math.round(frac * 100)); g.setAttribute('aria-valuemin', 20); g.setAttribute('aria-valuemax', 80);
+        g.setAttribute('aria-label', `Divider between ${v.title} and ${VIEWS[S.panes[i + 1].vi].title}. Arrow keys resize, Shift jumps to thirds and half, Enter resets.`);
+        g.title = 'Drag to resize · double-click for half';
+        g.innerHTML = `<span class="ratio dn-num">${Math.round(frac * 100)} · ${100 - Math.round(frac * 100)}</span>`;
+        frag.append(g);
+      }
+    });
+    have.forEach(el => el.remove());
+    panesEl.replaceChildren(frag);
+    panesEl.style.gridTemplateColumns = collapsed ? '1fr' : S.panes.map(p => `${p.w}fr`).join(` ${GUT}px `);
+    $('notice').toggleAttribute('data-open', !!S.notice);
+    $('notice').innerHTML = S.notice ?? '';
+  }
+
+  function menuHTML(i) {
+    const v = VIEWS[S.panes[i].vi];
+    const others = DN.spaces.filter(s => s.id !== SPACE.id);
+    return `<button data-m="only" role="menuitem">Make this the only View here<span class="hint">page stays as it is</span></button>
+      <button data-m="swap" role="menuitem" ${S.panes.length < 2 ? 'disabled' : ''}>Swap with the pane beside it<span class="hint"><kbd>⌥⌘\\</kbd></span></button>
+      <button data-m="reset" role="menuitem">Equal widths<span class="hint">⇧ on the divider</span></button>
+      <hr>
+      <div class="lbl">Open a copy in another space</div>
+      <div class="lbl note">A Window holds one space. A copy loads fresh in a new Window on that space's Profile; this pane stays here.</div>
+      <div class="sp">${others.map(s => { const p = profileOf(s); return `<button data-m="copy" data-space="${s.id}" role="menuitem">${markHTML(p, 'pm')}<span>${esc(s.name)}</span><small>· ${esc(p.name)} Profile</small></button>`; }).join('')}</div>
+      <hr>
+      <button data-m="close" role="menuitem">Close this pane<span class="hint"><kbd>⌘W</kbd></span></button>`;
+  }
+
+  /* ---- palette ---- */
+  const P = { open: false, mode: 'commands', q: '', sel: 0, items: [] };
+  function openPal(mode, q = '') {
+    P.open = true; P.mode = mode; P.q = q; P.sel = 0;
+    $('scrim').dataset.open = '';
+    const inp = $('palInput'); inp.value = q;
+    inp.placeholder = mode === 'split' ? 'Split with… type a View name' : mode === 'address' ? 'Address for this pane' : 'Type a command or a View';
+    renderPal(); inp.focus(); if (mode === 'address') inp.select();
+  }
+  function closePal() { P.open = false; delete $('scrim').dataset.open; }
+  const match = (q, ...fields) => !q || fields.some(f => f.toLowerCase().includes(q.toLowerCase()));
+  function palItems() {
+    const q = P.q.trim(), focused = S.panes[S.focus], fv = VIEWS[focused.vi];
+    if (P.mode === 'address') {
+      const url = q || cur(focused).url;
+      return [{ t: `Go to <b>${esc(url)}</b>`, hint: `in the ${esc(fv.title)} pane`, run: () => goTo(S.focus, url) },
+        { t: `Open <b>${esc(url)}</b> in a new pane on the right`, hint: 'same space', run: () => { splitWith(focused.vi === 0 ? 1 : 0, 'right'); goTo(S.focus, url); } }];
+    }
+    const out = [];
+    if (P.mode === 'commands') {
+      [['Split with…', '⌘\\', () => openPal('split')], ['Swap panes', '⌥⌘\\', swapPanes], ['Equal widths', '', resetRatio], ['Make this pane the only View', '', () => promote(S.focus)], ['Close this pane', '⌘W', () => closePane(S.focus)]]
+        .filter(([l]) => match(q, l)).forEach(([l, k, run]) => out.push({ t: esc(l), hint: k ? `<kbd>${k}</kbd>` : '', run }));
+      if (out.length && q) return out;
+    }
+    const sameGrp = { grp: `In ${SPACE.name} · ${PROFILE.name} Profile` };
+    const same = VIEWS.map((v, vi) => ({ vi, v })).filter(({ v, vi }) => paneOf(vi) < 0 && match(q, v.title, v.url, DN.sites[v.site].name))
+      .map(({ v, vi }) => ({ t: `${Proto.fav(v.site)}<span class="t">${esc(v.title)}${v.kind === 'thread' ? '<small>Thread</small>' : ''}</span>`, raw: true, hint: 'opens on the right', run: () => splitWith(vi, 'right') }));
+    if (same.length) out.push(sameGrp, ...same);
+    const other = [];
+    DN.spaces.filter(s => s.id !== SPACE.id).forEach(s => (DN.views[s.id] ?? []).forEach(v => { if (q && match(q, v.title, v.url, DN.sites[v.site].name)) other.push({ s, v }); }));
+    if (other.length) out.push({ grp: 'In other spaces · would open a new Window' }, ...other.map(({ s, v }) => { const p = profileOf(s); return { t: `${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>`, raw: true, hint: `${markHTML(p, 'pm')} ${esc(s.name)} · ${esc(p.name)}`, cross: { s, p, v }, run: () => { toast(`Opened ${esc(v.title)} in a new Window: ${esc(s.name)} · ${esc(p.name)} Profile. Put the two Windows side by side with macOS tiling.`); } }; }));
+    return out;
+  }
+  function renderPal() {
+    $('palScope').innerHTML = `${markHTML(PROFILE)}<span>${P.mode === 'address' ? 'Address applies to the focused pane in' : P.mode === 'split' ? 'Split inside' : 'Commands for'} <b>${esc(SPACE.name)}</b> · ${esc(PROFILE.name)} Profile</span>`;
+    P.items = palItems();
+    const selectable = P.items.filter(i => !i.grp);
+    P.sel = Math.max(0, Math.min(P.sel, selectable.length - 1));
+    let k = 0;
+    $('palList').innerHTML = P.items.length ? P.items.map(it => {
+      if (it.grp) return `<li class="grp" role="presentation">${esc(it.grp)}</li>`;
+      const idx = k++;
+      return `<li role="option" data-i="${idx}" aria-selected="${idx === P.sel}">${it.raw ? it.t : `<span class="t">${it.t}</span>`}<span class="hint">${it.hint}</span></li>`;
+    }).join('') : `<li class="empty">No View called “${esc(P.q)}” in this Window or any other space.</li>`;
+    const sel = selectable[P.sel];
+    $('palExplain').innerHTML = sel?.cross ? `<div class="explain"><p>A Window holds one space, so this cannot join the split. This Window is <b>${esc(SPACE.name)}</b> on the ${markHTML(PROFILE, 'pm')} <b>${esc(PROFILE.name)}</b> Profile. <b>${esc(sel.cross.v.title)}</b> lives in <b>${esc(sel.cross.s.name)}</b> on the ${markHTML(sel.cross.p, 'pm')} <b>${esc(sel.cross.p.name)}</b> Profile.</p><p>Safe option: open it in its own Window with that space's name on it. Both Windows can sit side by side.</p><div class="row"><button class="btn primary" data-pal-run>Open a new Window <kbd style="background:transparent;color:inherit;border-color:currentColor">↩</kbd></button><button class="btn quiet" data-pal-close>Not now</button></div></div>` : '';
+    $('palFoot').innerHTML = `<span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↩</kbd> ${P.mode === 'address' ? 'go' : 'open'}</span>${P.mode === 'commands' ? '<span><kbd>⌘\\</kbd> split with the next View</span>' : ''}<span><kbd>esc</kbd> close</span><span style="margin-left:auto">Layout stays on this Mac; never written to the Project</span>`;
+    $('palList').querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }
+  function palRun() {
+    const it = P.items.filter(i => !i.grp)[P.sel];
+    if (!it) return;
+    closePal(); it.run();
+  }
+  $('palInput').addEventListener('input', e => { P.q = e.target.value; P.sel = 0; renderPal(); });
+  $('palInput').addEventListener('keydown', e => {
+    const n = P.items.filter(i => !i.grp).length;
+    if (e.key === 'ArrowDown') { e.preventDefault(); P.sel = (P.sel + 1) % Math.max(n, 1); renderPal(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); P.sel = (P.sel - 1 + n) % Math.max(n, 1); renderPal(); }
+    else if (e.key === 'Enter') { e.preventDefault(); palRun(); }
+    else if (e.key === 'Backspace' && !P.q && P.mode !== 'commands') { e.preventDefault(); openPal('commands'); }
+  });
+  $('palList').addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (!li) return; P.sel = Number(li.dataset.i); palRun(); });
+  $('palList').addEventListener('mousemove', e => { const li = e.target.closest('[data-i]'); if (li && Number(li.dataset.i) !== P.sel) { P.sel = Number(li.dataset.i); renderPal(); } });
+  $('palExplain').addEventListener('click', e => { if (e.target.closest('[data-pal-run]')) palRun(); else if (e.target.closest('[data-pal-close]')) closePal(); });
+  $('scrim').addEventListener('mousedown', e => { if (e.target === e.currentTarget) closePal(); });
+
+  /* ---- events: panes ---- */
+  $('panes').addEventListener('mousedown', e => {
+    const pane = e.target.closest('.pane'); if (!pane) return;
+    const idx = Number(pane.dataset.idx);
+    if (idx !== S.focus && !e.target.closest('.menu')) { S.focus = idx; if (!e.target.closest('[data-act]')) render(); }
+  });
+  $('panes').addEventListener('click', e => {
+    const pane = e.target.closest('.pane'); if (!pane) return;
+    const idx = Number(pane.dataset.idx);
+    const m = e.target.closest('[data-m]');
+    if (m) {
+      const k = m.dataset.m;
+      if (k === 'only') promote(idx); else if (k === 'swap') { S.menu = null; S.focus = idx; swapPanes(); } else if (k === 'reset') { S.menu = null; resetRatio(); }
+      else if (k === 'copy') copyToSpace(idx, m.dataset.space); else if (k === 'close') { S.menu = null; closePane(idx); }
+      return;
+    }
+    const b = e.target.closest('[data-act]'); if (!b) { if (S.menu) { S.menu = null; render(); } return; }
+    const a = b.dataset.act;
+    if (a === 'back') nav(idx, -1); else if (a === 'fwd') nav(idx, 1);
+    else if (a === 'addr') { S.focus = idx; render(); openPal('address', cur(S.panes[idx]).url); }
+    else if (a === 'menu') { S.menu = S.menu?.idx === idx ? null : { idx }; S.focus = idx; render(); el(idx)?.querySelector('.menu button')?.focus(); }
+    else if (a === 'close') closePane(idx);
+  });
+  const el = idx => $('panes').querySelector(`.pane[data-idx="${idx}"]`);
+  $('cbar').addEventListener('click', e => {
+    const s = e.target.closest('[data-show]'); if (s) { S.focus = Number(s.dataset.show); render(); return; }
+    if (e.target.closest('[data-act="unsplit"]')) promote(S.focus);
+  });
+  $('notice').addEventListener('click', e => { const a = e.target.closest('[data-n]'); if (!a) return; if (a.dataset.n === 'add') { S.notice = null; splitWith(2, 'right'); } else { S.notice = null; render(); } });
+
+  /* ---- resize: pointer and keyboard ---- */
+  function pairInfo(gi) {
+    const panesEl = $('panes'), total = panesEl.clientWidth - GUT * (S.panes.length - 1);
+    const left = S.panes[gi], right = S.panes[gi + 1];
+    let leftEdge = panesEl.getBoundingClientRect().left;
+    for (let k = 0; k < gi; k++) leftEdge += total * S.panes[k].w / 100 + GUT;
+    const pairPx = total * (left.w + right.w) / 100;
+    return { left, right, leftEdge, pairPx, total };
+  }
+  function setFrac(gi, frac, snap) {
+    const { left, right, pairPx } = pairInfo(gi);
+    const min = Math.max(0.2, MIN_PANE / pairPx), max = 1 - min;
+    let f = Math.min(max, Math.max(min, frac)), snapped = false;
+    if (snap) for (const s of SNAPS) if (Math.abs(f - s) < 0.025) { f = s; snapped = true; }
+    const pair = left.w + right.w; left.w = pair * f; right.w = pair - left.w;
+    return { f, snapped };
+  }
+  function showTicks(gi) {
+    const { leftEdge, pairPx } = pairInfo(gi), base = $('panes').getBoundingClientRect().left;
+    $('ticks').innerHTML = SNAPS.map(s => `<i style="left:${leftEdge - base + pairPx * s}px" data-l="${Math.round(s * 100)}"></i>`).join('');
+  }
+  $('panes').addEventListener('pointerdown', e => {
+    const g = e.target.closest('.gut'); if (!g) return;
+    e.preventDefault();
+    const gi = Number(g.dataset.gut); g.dataset.active = ''; $('wrap').dataset.resizing = ''; showTicks(gi);
+    g.setPointerCapture(e.pointerId);
+    const move = ev => {
+      const { leftEdge, pairPx } = pairInfo(gi);
+      const { f } = setFrac(gi, (ev.clientX - leftEdge) / pairPx, !ev.altKey);
+      $('panes').style.gridTemplateColumns = S.panes.map(p => `${p.w}fr`).join(` ${GUT}px `);
+      g.querySelector('.ratio').textContent = `${Math.round(f * 100)} · ${100 - Math.round(f * 100)}`;
+      g.setAttribute('aria-valuenow', Math.round(f * 100));
+    };
+    const up = () => { delete g.dataset.active; delete $('wrap').dataset.resizing; g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); render(); };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up);
+  });
+  $('panes').addEventListener('dblclick', e => { const g = e.target.closest('.gut'); if (!g) return; const gi = Number(g.dataset.gut); setFrac(gi, 0.5, false); render(); $('panes').querySelector(`[data-gut="${gi}"]`)?.focus(); });
+  $('panes').addEventListener('keydown', e => {
+    const g = e.target.closest('.gut'); if (!g) return;
+    const gi = Number(g.dataset.gut), { left, right } = pairInfo(gi), f0 = left.w / (left.w + right.w);
+    let f = null;
+    if (e.key === 'ArrowLeft') f = e.shiftKey ? [...SNAPS].reverse().find(s => s < f0 - 0.01) ?? SNAPS[0] : f0 - 0.05;
+    else if (e.key === 'ArrowRight') f = e.shiftKey ? SNAPS.find(s => s > f0 + 0.01) ?? SNAPS[2] : f0 + 0.05;
+    else if (e.key === 'Enter' || e.key === ' ') f = 0.5;
+    else if (e.key === 'Home') f = SNAPS[0]; else if (e.key === 'End') f = SNAPS[2];
+    if (f === null) return;
+    e.preventDefault(); setFrac(gi, f, false); render(); $('panes').querySelector(`[data-gut="${gi}"]`)?.focus();
+  });
+
+  /* ---- drag from the sidebar onto an edge ---- */
+  let dragVi = null;
+  $('vlist').addEventListener('dragstart', e => { const r = e.target.closest('.vrow'); if (!r) return; dragVi = Number(r.dataset.vi); r.dataset.dragging = ''; e.dataTransfer.setData('text/plain', String(dragVi)); e.dataTransfer.effectAllowed = 'move'; });
+  $('vlist').addEventListener('dragend', e => { e.target.closest('.vrow')?.removeAttribute('data-dragging'); dragVi = null; delete $('wrap').dataset.drag; });
+  $('vlist').addEventListener('click', e => { const r = e.target.closest('.vrow'); if (!r) return; const vi = Number(r.dataset.vi); const pi = paneOf(vi); if (pi >= 0) { S.focus = pi; render(); } else { replacePane(S.focus, vi); toast(`${esc(VIEWS[vi].title)} opened in the focused pane. Drag a View onto an edge to open it beside instead.`); } });
+  $('vlist').addEventListener('keydown', e => { const r = e.target.closest('.vrow'); if (!r) return; const vi = Number(r.dataset.vi); if (e.key === 'Enter') r.click(); else if (e.key === '\\' && e.metaKey) { e.preventDefault(); splitWith(vi, e.shiftKey ? 'left' : 'right'); } });
+  function dropZones(x) {
+    const wrap = $('wrap'), r = wrap.getBoundingClientRect(), rel = (x - r.left) / r.width;
+    const n = S.panes.length, canAdd = n < 3 || paneOf(dragVi) >= 0;
+    if (canAdd && rel < 0.18) return { kind: 'left', left: 0, width: r.width * 0.5, label: 'Open on the left' };
+    if (canAdd && rel > 0.82) return { kind: 'right', left: r.width * 0.5, width: r.width * 0.5, label: 'Open on the right' };
+    const panes = [...$('panes').querySelectorAll('.pane')];
+    for (const p of panes) { const pr = p.getBoundingClientRect(); if (x >= pr.left && x <= pr.right) { const idx = Number(p.dataset.idx); return { kind: 'replace', idx, left: pr.left - r.left, width: pr.width, label: paneOf(dragVi) >= 0 ? `Swap with ${cur(S.panes[idx]).title}` : `Replace ${cur(S.panes[idx]).title}` }; } }
+    return null;
+  }
+  $('wrap').addEventListener('dragover', e => {
+    if (dragVi === null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    const z = dropZones(e.clientX); const wrap = $('wrap'); wrap.dataset.drag = '';
+    $('drop').innerHTML = z ? `<div class="zone" data-on style="left:${z.left}px;width:${z.width}px"><span>${esc(z.label)}</span></div>` : '';
+  });
+  $('wrap').addEventListener('dragleave', e => { if (!$('wrap').contains(e.relatedTarget)) { delete $('wrap').dataset.drag; } });
+  $('wrap').addEventListener('drop', e => {
+    e.preventDefault(); const z = dropZones(e.clientX); delete $('wrap').dataset.drag; const vi = dragVi; dragVi = null;
+    if (!z || vi === null) return;
+    if (z.kind === 'replace') replacePane(z.idx, vi); else splitWith(vi, z.kind, 'drag');
+  });
+
+  /* ---- keyboard ---- */
+  document.addEventListener('keydown', e => {
+    if (P.open) { if (e.key === 'Escape') { e.preventDefault(); closePal(); } return; }
+    if (S.menu && e.key === 'Escape') { S.menu = null; render(); return; }
+    const meta = e.metaKey && !e.ctrlKey;
+    if (meta && e.key.toLowerCase() === 'k') { e.preventDefault(); openPal('commands'); }
+    else if (meta && e.key.toLowerCase() === 'l') { e.preventDefault(); openPal('address', cur(S.panes[S.focus]).url); }
+    else if (meta && e.key === '\\' && e.altKey) { e.preventDefault(); swapPanes(); }
+    else if (meta && e.key === '\\') { e.preventDefault(); const next = VIEWS.findIndex((v, vi) => paneOf(vi) < 0 && vi > S.panes[S.focus].vi) ?? -1; const vi = next >= 0 ? next : VIEWS.findIndex((v, vi) => paneOf(vi) < 0); if (vi >= 0) splitWith(vi, e.shiftKey ? 'left' : 'right'); else toast('Every View in this space is already in a pane.'); }
+    else if (meta && e.key.toLowerCase() === 'w') { e.preventDefault(); closePane(S.focus); }
+    else if (meta && e.key.toLowerCase() === 'z') { if (S.undo) { e.preventDefault(); undoClose(); } }
+    else if (meta && e.key === '[') { e.preventDefault(); nav(S.focus, -1); }
+    else if (meta && e.key === ']') { e.preventDefault(); nav(S.focus, 1); }
+    else if (meta && e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); const n = S.panes.length; S.focus = (S.focus + (e.key === 'ArrowRight' ? 1 : n - 1)) % n; render(); }
+    else if (e.key === 'Escape' && $('toast').dataset.open !== undefined) hideToast();
+  });
+  new ResizeObserver(() => render()).observe($('panes'));
+
+  /* ---- states ---- */
+  function base(...vis) { S.panes = vis.map(mkPane); equalize(); S.focus = 0; S.forcedNarrow = false; S.undo = null; S.menu = null; S.notice = null; closePal(); hideToast(); }
+  Proto.states([
+    { id: 'split', label: 'Split: Figma | Persona' },
+    { id: 'single', label: 'Single View' },
+    { id: 'three', label: 'Three panes' },
+    { id: 'thread', label: 'Thread beside its source' },
+    { id: 'cross-space', label: 'Cross-space: refused kindly' },
+    { id: 'promote', label: 'Pane menu: promote / copy' },
+    { id: 'closed', label: 'Pane closed, undo' },
+    { id: 'narrow', label: 'Narrow: collapsed' },
+    { id: 'restored', label: 'Restored after restart' },
+  ], id => {
+    switch (id) {
+      case 'single': base(0); break;
+      case 'three': base(0, 1, 2); break;
+      case 'thread': base(2, 5); S.panes[0].w = 55; S.panes[1].w = 45; S.focus = 1; break;
+      case 'cross-space': base(0, 1); render(); openPal('split', 'arroios'); return;
+      case 'promote': base(0, 1); S.focus = 1; S.menu = { idx: 1 }; break;
+      case 'closed': base(0, 1); render(); closePane(1); return;
+      case 'narrow': base(0, 1); S.forcedNarrow = true; break;
+      case 'restored': base(0, 1); S.notice = `<div class="txt"><b>Restored from last night</b> (${esc(DN.lastSession.quit)}): Figma and Persona side by side, in ${esc(SPACE.name)} on the ${esc(PROFILE.name)} Profile, as before. The third pane, Onfido, did not come back: its page state was lost in the quit. It is open in the sidebar as a fresh load, in this same space.</div><div class="acts"><button class="btn" data-n="add">Put Onfido back in the split</button><button class="btn quiet" data-n="ok">Fine as it is</button></div>`; break;
+      default: base(0, 1);
+    }
+    render();
+  });
+})();
+</script>
+</body>
+</html>

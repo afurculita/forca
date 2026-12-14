@@ -1,0 +1,78 @@
+{
+  "about": "Words the product uses and words it must not use in labels. Read by scripts/ux/reach.cjs (Words part) and by reviewers. Object names are spelled exactly; never call a Profile a workspace, a space an identity, a Glance a tab, or a Chat just a tab.",
+  "objects": [
+    "Profile",
+    "Project",
+    "space",
+    "View",
+    "Chat",
+    "Run",
+    "Glance",
+    "Sign-in",
+    "Skill",
+    "Connection",
+    "Craft",
+    "kit",
+    "Library",
+    "Reading view"
+  ],
+  "banned": [
+    "RoutePlan",
+    "resolver",
+    "Browser Context",
+    "lease",
+    "Tier 1",
+    "Persona",
+    "Cast",
+    "Steward",
+    "AI",
+    "config",
+    "preferences",
+    "workspace",
+    "seamless",
+    "magic",
+    "unlock",
+    "Revoke",
+    "Reader mode",
+    "Reading mode",
+    "Sweep",
+    "Previews",
+    "Connectors",
+    "Thread",
+    "Threads"
+  ],
+  "bannedNote": "'Persona' is the internal name of the Sign-in object: never in the interface (founder, 2026-10-28). The site Persona (withpersona.com) is web content and is never checked. 'Reader mode' and 'Reading mode' are old names of Reading view (founder, 2026-11-04). Thread and Sweep left the screen on 2026-11-04 (docs/decisions/LOG.md § 2026-11-04): the list is Chats, one item is a chat; the switch is Summarise, its row is \"Summarise what this space kept\". 'Agents' is banned only as one of Dunton's own objects: never an Agents part or object in a Project (a saved or scheduled Run is an agent, never an object); the Settings row 'Outside agents' stays, so there is no bare 'Agents' ban. Matching is whole-word and case-sensitive for object names, case-insensitive for the rest.",
+  "exceptions": [
+    {
+      "word": "AI",
+      "settings": [
+        "ai.all",
+        "ai.answers",
+        "ai.acts",
+        "ai.project",
+        "ai.space"
+      ],
+      "why": "the AI on/off switches: \"AI in Dunton\" (off everywhere, R-ux6-S2-2), the masters (Answers, Agent Runs), the per-Project row \"AI in this Project\" and the per-space row \"AI in this space\""
+    }
+  ],
+  "exceptionsNote": "Founder decision 2026-10-28 (core/REQUESTS.md R-1). A banned word is allowed only where an exception names it: in a setting row's own controls, label, palette line and need phrases (by setting id). Everywhere else it stays banned; features say what they do (Answers, Agent Runs). Never add a global unban.",
+  "terms": {
+    "lease": "Never in the interface. A Run's time-boxed use of your tabs is access: \"Run r-412 has access to 2 of your tabs until 15:35\". Its button is End access. In Settings, history and receipts: Browser access.",
+    "Revoke": "End access (it says what stops).",
+    "Persona": "Internal only. In the interface it is a Sign-in: the list is \"Sign-ins\", under the Profile in Settings; the menu says \"Open as Client A\". Creating one first asks one question: \"Keep work and personal separate\" makes a Profile; \"Use another account on a website\" makes a Sign-in. The Sign-in creating screen says once that passwords, history and bookmarks stay shared with the Profile. Sign-in names are jobs (Admin, Client A, Viewer), never Work or Personal (those are Profiles). Keep a Sign-in visually apart from any browser sync sign-in row. Founder, 2026-10-28 (one/review/naming/RESULT.md, RFC-0009 amendment).",
+    "Reading view": "The name on screen (founder, 2026-11-04; it was Reader mode from 10-28). Its colours row is \"Reading view colours\"; its key is ⌃⌘R (API.md § 6).",
+    "Thread": "Gone from the screen (founder, 2026-11-04). The list is \"Chats\" (Project page side, Library kind and filter, the 06 view title); one item is a chat: \"Chat: KYC vendors\". The action stays \"Ask this space\". The setting ai.feature.threads reads \"Chats\".",
+    "Sweep": "Gone from the screen (founder, 2026-11-04). The same switch, new words: \"Summarise what this space kept\", an address-box row as you type. Off removes the row.",
+    "Connections": "A Project's outside services, through your sign-in or a key. Never Connectors.",
+    "tools": "Setup items are never tools. The space panel holds \"what this space keeps\" (Knowledge, Files).",
+    "Ask this space": "The address-box row for a question: \"Ask this space: ‘…’\", answered from what the space kept, with sources, in the Chats panel beside the page.",
+    "Summarise what this space kept": "The address-box row of the Summarise switch: a summary of the kept pages, notes and decisions, with a source for each point.",
+    "Glance": "A page opened over the page, from holding a link or a force click. Explained on its first use, never defined elsewhere.",
+    "Make": "The verb on a Run's receipt (\"Make a tracker\"). The noun is a Craft; it lives on the Project page and in Library › Made. Forgehouse stays off screen.",
+    "agent": "A saved or scheduled Run, never an object of its own: no Agents part, list or page in a Project.",
+    "Resume": "The one verb for going back to where you were (a space or Project with work to pick up): \"Resume ↵\". Never Open window, Open 6, Open Halden. UX build 2, § 4 addition (OP6).",
+    "Open": "A space or Project with nothing to resume: \"Open\". Resume means there is something to go back to; Open means there is not. UX build 2, § 4 addition.",
+    "New Run": "The title of the Run-starting step (17d): \"New Run\". Never Start this run?, Ask Dunton, Agent Runs as a title. The Settings switch stays \"Agent Runs\" (founder, R-founder-2). UX build 2, § 4 addition.",
+    "fixture names": "A space and a Project never share a name stem: space \"Halden\", Project \"Onboarding redesign\" (the map is at the top of kit/data.js). Captions put the Profile first: \"Studio · Halden\". UX build 2, FF6."
+  }
+}

@@ -1,0 +1,996 @@
+{
+ "competitor": "aside",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "1.0.928.1 (app); CLI 1.26.916.1741",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://www.aside.com",
+   "title": "Aside home page",
+   "kind": "blog"
+  },
+  {
+   "id": "s2",
+   "url": "https://aside.com/pricing",
+   "title": "Aside pricing",
+   "kind": "docs"
+  },
+  {
+   "id": "s3",
+   "url": "https://docs.aside.com",
+   "title": "Aside help center index",
+   "kind": "help-center"
+  },
+  {
+   "id": "s4",
+   "url": "local: aside --help, aside <cmd> --help (CLI 1.26.916.1741)",
+   "title": "Aside CLI help output",
+   "kind": "cli"
+  },
+  {
+   "id": "s5",
+   "url": "/Users/afurculita/Developer/dunton/docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+   "title": "Dunton Aside analysis (local install + web, 2026-09-11)",
+   "kind": "repo"
+  }
+ ],
+ "features": [
+  {
+   "name": "Browser agent on logged-in sites",
+   "category": "ai-agent",
+   "summary": "Give a task in plain language and the agent works in your real signed-in sites.",
+   "status": "ga",
+   "plan": "free (credit-metered)",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3",
+    "s4",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open side panel, enter task, watch agent tab act; or CLI: aside exec \"<prompt>\""
+  },
+  {
+   "name": "Task mode with permissions and folders",
+   "category": "ai-agent",
+   "summary": "Choose what folders and actions a task may touch before it runs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3",
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "Settings > agent permissions; CLI --permission ask|guard|full-access"
+  },
+  {
+   "name": "Permission modes (Guard / Full access)",
+   "category": "ai-agent",
+   "summary": "Guard asks before other folders; full-access removes asks.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside exec --permission guard; observe approval prompt"
+  },
+  {
+   "name": "Approval prompts for sensitive actions",
+   "category": "ai-agent",
+   "summary": "Payments, posts and messages wait for your confirm.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Run a task that posts; observe inline approve/deny"
+  },
+  {
+   "name": "Ultrabrowse",
+   "category": "ai-agent",
+   "summary": "Proactive browsing at the model highest thinking level for deep research.",
+   "status": "plan-gated",
+   "plan": "Pro",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside --effort ultrabrowse; needs Pro"
+  },
+  {
+   "name": "Reasoning effort levels",
+   "category": "ai-agent",
+   "summary": "Pick effort from off to max per task.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside --effort high"
+  },
+  {
+   "name": "Model speed setting (default/fast)",
+   "category": "ai-agent",
+   "summary": "Choose fast model variant per task.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside -s fast"
+  },
+  {
+   "name": "Multi-provider model picker",
+   "category": "ai-chat",
+   "summary": "Pick model/provider (OpenAI, Gemini, Grok, DeepSeek, OpenRouter) per task.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s4",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside -m provider/model; model selector in UI"
+  },
+  {
+   "name": "Bring your own subscription or API key",
+   "category": "ai-chat",
+   "summary": "Use your ChatGPT or Claude subscription or an API key.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "Settings > AI providers"
+  },
+  {
+   "name": "Search and Ask modes in task input",
+   "category": "ai-chat",
+   "summary": "Task box has Search and Ask modes besides running tasks.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open new task box; see mode toggle"
+  },
+  {
+   "name": "@-mention context in task input",
+   "category": "ai-chat",
+   "summary": "Add tabs/files/context to a task with @.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Type @ in task box"
+  },
+  {
+   "name": "Side panel chat with page context",
+   "category": "ai-chat",
+   "summary": "Side panel keeps page context while switching tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open side panel; ask about page"
+  },
+  {
+   "name": "Lasso region select",
+   "category": "reading-and-capture",
+   "summary": "Select a page region to send to the agent.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Trigger lasso in side panel; select region"
+  },
+  {
+   "name": "Image generation in chat",
+   "category": "ai-chat",
+   "summary": "Chat can generate images.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Ask chat to draw an image"
+  },
+  {
+   "name": "Math (TeX) rendering in chat",
+   "category": "ui-and-accessibility",
+   "summary": "Chat renders TeX math.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Ask for a formula; observe rendering"
+  },
+  {
+   "name": "Live task status and artifacts folder",
+   "category": "ai-agent",
+   "summary": "Shows screenshots and saves outputs to an artifacts folder during a task.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Run task; observe status + artifacts"
+  },
+  {
+   "name": "Recent tasks and chat history",
+   "category": "ai-chat",
+   "summary": "List of past tasks and chats with new-chat option.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open chat list; aside session list"
+  },
+  {
+   "name": "Session resume",
+   "category": "ai-agent",
+   "summary": "Continue an earlier session with a new prompt.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside session resume <id> \"<prompt>\""
+  },
+  {
+   "name": "Session steer",
+   "category": "ai-agent",
+   "summary": "Interrupt current step with a new prompt.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside session steer <id> \"<prompt>\""
+  },
+  {
+   "name": "Session queue",
+   "category": "ai-agent",
+   "summary": "Queue a follow-up to run after the current step.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside session queue <id> \"<prompt>\""
+  },
+  {
+   "name": "Session stop, archive, delete",
+   "category": "ai-agent",
+   "summary": "Stop, archive, or delete sessions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside session stop|archive|delete <id>"
+  },
+  {
+   "name": "Child sessions (subagents)",
+   "category": "ai-agent",
+   "summary": "Agent can spawn child sessions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Agent tabs separate from user tabs",
+   "category": "tabs-and-windows",
+   "summary": "Agent works in its own tabs, counted in sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Start task; see agent tab count"
+  },
+  {
+   "name": "Tabs and new tab",
+   "category": "tabs-and-windows",
+   "summary": "Standard multi-tab browsing with keyboard switching.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+T, Cmd+1..9"
+  },
+  {
+   "name": "Vertical tabs",
+   "category": "tabs-and-windows",
+   "summary": "Tabs listed in a sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Observe sidebar layout"
+  },
+  {
+   "name": "Split tabs",
+   "category": "tabs-and-windows",
+   "summary": "View two tabs side by side.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open split view from tab menu"
+  },
+  {
+   "name": "Bookmarks bar with shortcuts",
+   "category": "navigation-and-search",
+   "summary": "Bookmarks bar with app shortcuts (Notion, Figma, GitHub, Google, Slack).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "View bookmarks bar"
+  },
+  {
+   "name": "Multiple profiles",
+   "category": "spaces-and-profiles",
+   "summary": "Several profiles mapped to CLI account ids u0/u1.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "aside account list"
+  },
+  {
+   "name": "Profile routing of agent sessions",
+   "category": "spaces-and-profiles",
+   "summary": "Choose which profile/account an agent session uses.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside --account u1 ..."
+  },
+  {
+   "name": "CLI default profile",
+   "category": "spaces-and-profiles",
+   "summary": "Set default profile for CLI commands.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "aside settings set-default-profile u1"
+  },
+  {
+   "name": "Import browser data",
+   "category": "sync-and-portability",
+   "summary": "Import bookmarks, passwords, history from other browsers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Get started > import"
+  },
+  {
+   "name": "Password manager (Aside Vault)",
+   "category": "privacy-and-blocking",
+   "summary": "Agents sign in via autofill without seeing credentials; Secure Enclave backed.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Save a login; run task that signs in"
+  },
+  {
+   "name": "Password autofill configuration",
+   "category": "privacy-and-blocking",
+   "summary": "Configure autofill behaviour.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > passwords"
+  },
+  {
+   "name": "Credential-use audit log",
+   "category": "privacy-and-blocking",
+   "summary": "Log of when credentials were used.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open vault audit log"
+  },
+  {
+   "name": "Local-first data storage",
+   "category": "privacy-and-blocking",
+   "summary": "Tasks, memory, data stored locally; not shared with LLM providers beyond context.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Inspect ~/.aside data folder"
+  },
+  {
+   "name": "Sandboxed filesystem and network for agent",
+   "category": "privacy-and-blocking",
+   "summary": "Agent file/network access is sandboxed.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Updatable agent safety lists",
+   "category": "privacy-and-blocking",
+   "summary": "Component-updated lists for risky actors, amounts, captchas.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Check Application Support/Aside component folders"
+  },
+  {
+   "name": "Ad blocker",
+   "category": "privacy-and-blocking",
+   "summary": "Per-profile built-in ad blocker.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Load ad test page"
+  },
+  {
+   "name": "Widevine DRM",
+   "category": "media-and-drm",
+   "summary": "Widevine CDM shipped for DRM playback.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Play a DRM video; check WidevineCdm folder"
+  },
+  {
+   "name": "Persistent memory",
+   "category": "ai-memory",
+   "summary": "Learns which sites to use and builds memory from browsing so you do not repeat context.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside memory list"
+  },
+  {
+   "name": "Memory search",
+   "category": "ai-memory",
+   "summary": "Semantic search over memory.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside memory search \"<q>\""
+  },
+  {
+   "name": "Memory files viewable/editable",
+   "category": "ai-memory",
+   "summary": "Memory is plain Markdown you can read and edit.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "aside memory path; aside memory show MEMORY.md"
+  },
+  {
+   "name": "Layered memory (L1, semantic, episodic) with Dreaming",
+   "category": "ai-memory",
+   "summary": "Background pass promotes facts into people/companies/sites pages.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside memory list"
+  },
+  {
+   "name": "Routines (scheduled tasks)",
+   "category": "automation",
+   "summary": "Recurring tasks at set times, each with own memory.",
+   "status": "plan-gated",
+   "plan": "free: 3; Pro/Max: unlimited",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2",
+    "s3",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Create routine for 9am; see it listed"
+  },
+  {
+   "name": "Daily briefing",
+   "category": "automation",
+   "summary": "Scheduled daily summary.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Create daily briefing routine"
+  },
+  {
+   "name": "Channels (Slack, Telegram, Discord)",
+   "category": "integrations",
+   "summary": "Start and steer tasks from chat apps with run notifications.",
+   "status": "plan-gated",
+   "plan": "Pro",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Connect Slack; send task"
+  },
+  {
+   "name": "Remote control of other hosts",
+   "category": "integrations",
+   "summary": "Run sessions on another machine or cloud host.",
+   "status": "plan-gated",
+   "plan": "Pro",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside host list; aside --host <id>"
+  },
+  {
+   "name": "Cloud handoff",
+   "category": "automation",
+   "summary": "Move a running task to the cloud.",
+   "status": "plan-gated",
+   "plan": "Pro",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Projects",
+   "category": "notes-and-library",
+   "summary": "Projects hold files, instructions and workspace folders; sessions scope to a project.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.26.723",
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Create project in UI"
+  },
+  {
+   "name": "Site skills (Slack, Gmail, Notion, Google apps...)",
+   "category": "developer-and-extensions",
+   "summary": "Built-in per-site skills usable from repl.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside skills list"
+  },
+  {
+   "name": "Skill install into coding agents",
+   "category": "developer-and-extensions",
+   "summary": "Installs aside-browser skill into Codex, Claude Code, Cursor, OpenCode.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "aside skills install"
+  },
+  {
+   "name": "CLI exec",
+   "category": "developer-and-extensions",
+   "summary": "Run a browser agent session from terminal.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside exec --help"
+  },
+  {
+   "name": "CLI REPL (Playwright-style)",
+   "category": "developer-and-extensions",
+   "summary": "Script real tabs with Playwright-style JS, 120s timeout.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "aside repl \"const page=await openTab(url)\""
+  },
+  {
+   "name": "MCP server",
+   "category": "integrations",
+   "summary": "Stdio MCP server exposing exec and repl tools.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "aside mcp; list tools via MCP client"
+  },
+  {
+   "name": "CLI multi-account and login",
+   "category": "developer-and-extensions",
+   "summary": "Sign CLI in/out; list and switch accounts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "aside account list; aside login"
+  },
+  {
+   "name": "CLI self-update",
+   "category": "platform-and-distribution",
+   "summary": "aside update installs newest release.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "aside update --help"
+  },
+  {
+   "name": "CLI session visibility setting",
+   "category": "developer-and-extensions",
+   "summary": "Choose whether CLI runs appear in browser chat list.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "aside settings save-sessions true"
+  },
+  {
+   "name": "Files on your computer",
+   "category": "notes-and-library",
+   "summary": "Agent can work with local docs and spreadsheets.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Task referencing local file"
+  },
+  {
+   "name": "Enterprise controls",
+   "category": "sharing-and-collaboration",
+   "summary": "Seats, who can run agents, shared profiles and vaults, team logins.",
+   "status": "plan-gated",
+   "plan": "Enterprise",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Early access program",
+   "category": "platform-and-distribution",
+   "summary": "Early access to features.",
+   "status": "plan-gated",
+   "plan": "Max",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Privacy and local data controls",
+   "category": "privacy-and-blocking",
+   "summary": "Settings to manage local data and privacy.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > privacy"
+  },
+  {
+   "name": "Post-quantum encryption of data",
+   "category": "privacy-and-blocking",
+   "summary": "Data protected with password and post-quantum encryption (vendor claim).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "macOS app with auto-update",
+   "category": "platform-and-distribution",
+   "summary": "macOS only; Windows private beta; no mobile or Linux.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Launch app; check updates"
+  },
+  {
+   "name": "Chrome extension companion",
+   "category": "developer-and-extensions",
+   "summary": "Chrome Web Store listing exists; relation to app unclear.",
+   "status": "announced",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Subscription management",
+   "category": "platform-and-distribution",
+   "summary": "Manage plan in-app/web.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Troubleshooting for stuck tasks",
+   "category": "ui-and-accessibility",
+   "summary": "Help for waiting/stuck tasks, autofill, import issues.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

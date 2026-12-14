@@ -1,0 +1,35 @@
+/* 02 Browser chrome · C Frame chip (Fable). All four frames. Tokens only; scoped to the look. */
+/* The band: glass on the window frame line. */
+.dn-window[data-frame-look='frame-chip'] .fr-top { height: 40px; padding: 0 10px 0 12px; gap: 6px; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border-bottom: 1px solid var(--dn-glass-edge); }
+.dn-window[data-frame-look='frame-chip'][data-layout='strip'] .fr-tabs { background: var(--dn-glass-panel); }
+/* The chip: one bordered control, Profile | space, each segment its own cell. */
+.dn-window[data-frame-look='frame-chip'] .dk-plate { gap: 0; height: 30px; margin: 0 4px; border: 1px solid var(--border-strong, var(--border)); border-radius: var(--dn-r-control); background: var(--card); box-shadow: var(--shadow-sm); overflow: hidden; }
+.dn-window[data-frame-look='frame-chip'] .dk-plate .dk-mark { margin-left: 9px; }
+.dn-window[data-frame-look='frame-chip'] .dk-plate b { padding: 0 10px 0 6px; font-size: 13px; }
+.dn-window[data-frame-look='frame-chip'] .dk-plate .dk-plate-sep { width: 1px; height: 100%; font-size: 0; background: var(--border); }
+.dn-window[data-frame-look='frame-chip'] .dk-plate .dk-plate-space { padding: 0 10px; font: 600 13px/1 var(--dn-font-display); letter-spacing: -0.005em; }
+.dn-window[data-frame-look='frame-chip'][data-layout='onerow'] .fr-top .dk-plate .dk-plate-sep, .dn-window[data-frame-look='frame-chip'][data-layout='onerow'] .fr-top .dk-plate .dk-plate-space { display: revert; }
+/* The address: centred, mono, no field until focused; like a document title on the window frame. */
+.dn-window[data-frame-look='frame-chip'] .fr-top .fr-address { height: 30px; max-width: 620px; margin: 0 auto; background: transparent; }
+.dn-window[data-frame-look='frame-chip'] .fr-top .fr-address:hover { background: var(--muted); border-color: var(--border); }
+.dn-window[data-frame-look='frame-chip'] .fr-top .fr-address:focus-within { background: var(--card); border-color: var(--ring); }
+.dn-window[data-frame-look='frame-chip'] .fr-top .fr-address input { font: 500 13px/1 var(--dn-font-mono); text-align: center; }
+.dn-window[data-frame-look='frame-chip'] .fr-top .fr-address:focus-within input { text-align: left; }
+.dn-window[data-frame-look='frame-chip'][data-layout='onerow'] .fr-top .fr-address { margin: 0; }
+.dn-window[data-frame-look='frame-chip'][data-layout='onerow'] .fr-top .fr-address input { text-align: left; }
+/* Tab column (Vertical tabs, Sidebar): the selected tab in the accent wash. */
+.dn-window[data-frame-look='frame-chip'] .fr-side .dk-tab { border: 1px solid transparent; }
+.dn-window[data-frame-look='frame-chip'] .fr-side .dk-tab[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); box-shadow: none; }
+/* Sidebar frame: the column is the glass drawer, the page runs edge to edge. */
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-side { background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border-right: 1px solid var(--dn-glass-edge); }
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-body { margin: 0; border-radius: 0; box-shadow: none; }
+/* In the column the chip has no room for segments: the two facts stack, no box. */
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-side .dk-plate { height: auto; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; flex-wrap: wrap; gap: 2px 0; white-space: normal; }
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-side .dk-plate .dk-mark { margin-left: 0; }
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-side .dk-plate b { padding: 0 0 0 6px; }
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-side .dk-plate .dk-plate-sep { display: none; }
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-side .dk-plate .dk-plate-space { flex: 1 1 100%; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-side .fr-address { background: transparent; }
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-side .fr-address:hover { background: var(--muted); }
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-side .fr-address:focus-within { background: var(--card); border-color: var(--ring); }
+.dn-window[data-frame-look='frame-chip'][data-layout='sidebar'] .fr-side .fr-address input { font: 500 13px/1 var(--dn-font-mono); }

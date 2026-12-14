@@ -1,0 +1,95 @@
+03-home/d: checks=384 problems=0
+07-command/d: checks=288 problems=0
+10-switcher/e: checks=240 problems=0
+11-spaces/b: checks=288 problems=0
+14-restore/d: checks=216 problems=0
+15-splits/d: checks=240 problems=0
+17-workbench/e: checks=240 problems=0
+01-default-browser/g: checks=312 problems=0
+00-first-run/a: checks=96 problems=0
+42-profile-import/a: checks=216 problems=0
+08-shape/d: checks=192 problems=0
+70-lens/g: checks=552 problems=0
+05-extensions/a: checks=168 problems=0
+60-history/a: checks=168 problems=0
+63-bangs/a: checks=216 problems=0
+04-browsing/d: checks=240 problems=0
+61-downloads/d: checks=288 problems=0
+62-library/d: checks=336 problems=0
+34-glance-archive/a: checks=192 problems=0
+30-window-glance/d: checks=216 problems=0
+31-inline-glance/d: checks=192 problems=0
+32-glance-promotion/d: checks=144 problems=0
+33-glance-close/d: checks=192 problems=0
+35-glance-overflow/d: checks=168 problems=0
+12-create-profile/g: checks=312 problems=0
+40-space-binding/a: checks=216 problems=0
+41-profile-groups/d: checks=264 problems=0
+43-isolation/d: checks=408 problems=0
+13-activation/a: checks=216 problems=0
+17e-health/a: checks=192 problems=0
+25-export-sync/a: checks=216 problems=0
+26-vault/a: checks=264 problems=0
+17d-run-review/d: checks=288 problems=0
+24-route-rules/g: checks=360 problems=0
+20-routeplan/d: checks=312 problems=0
+21-route-conflict/d: checks=216 problems=0
+22-external-link/d: checks=240 problems=0
+23-route-announce/d: checks=192 problems=0
+50-run-context/a: checks=168 problems=0
+52-lease-audit/a: checks=168 problems=0
+51-lease-grant/d: checks=216 problems=0
+53-brokered-actions/d: checks=168 problems=0
+18-domains/a: checks=216 problems=0
+19-provider-binding/a: checks=216 problems=0
+06-threads/d: checks=216 problems=0
+16-knowledge/d: checks=288 problems=0
+settings/core: checks=24 problems=0
+verify: 11160 checks, 0 problems
+STALE 03-home/d: 648 of 1296 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 03-home/d)
+STALE 07-command/d: 528 of 1056 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 07-command/d)
+STALE 10-switcher/e: 480 of 960 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 10-switcher/e)
+STALE 11-spaces/b: 576 of 1152 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 11-spaces/b)
+STALE 14-restore/d: 432 of 864 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 14-restore/d)
+STALE 15-splits/d: 480 of 960 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 15-splits/d)
+STALE 17-workbench/e: 408 of 816 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 17-workbench/e)
+STALE 01-default-browser/g: 624 of 1248 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 01-default-browser/g)
+STALE 00-first-run/a: 192 of 384 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 00-first-run/a)
+STALE 42-profile-import/a: 432 of 864 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 42-profile-import/a)
+STALE 08-shape/d: 264 of 528 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 08-shape/d)
+STALE 70-lens/g: 1032 of 2064 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 70-lens/g)
+STALE 05-extensions/a: 336 of 672 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 05-extensions/a)
+STALE 60-history/a: 336 of 672 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 60-history/a)
+STALE 63-bangs/a: 432 of 864 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 63-bangs/a)
+STALE 04-browsing/d: 480 of 960 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 04-browsing/d)
+STALE 61-downloads/d: 552 of 1104 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 61-downloads/d)
+STALE 62-library/d: 672 of 1344 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 62-library/d)
+STALE 34-glance-archive/a: 384 of 768 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 34-glance-archive/a)
+STALE 30-window-glance/d: 432 of 864 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 30-window-glance/d)
+STALE 31-inline-glance/d: 384 of 768 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 31-inline-glance/d)
+STALE 32-glance-promotion/d: 288 of 576 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 32-glance-promotion/d)
+STALE 33-glance-close/d: 384 of 768 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 33-glance-close/d)
+STALE 35-glance-overflow/d: 336 of 672 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 35-glance-overflow/d)
+STALE 12-create-profile/g: 624 of 1248 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 12-create-profile/g)
+STALE 40-space-binding/a: 432 of 864 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 40-space-binding/a)
+STALE 41-profile-groups/d: 528 of 1056 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 41-profile-groups/d)
+STALE 43-isolation/d: 816 of 1632 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 43-isolation/d)
+STALE 13-activation/a: 408 of 816 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 13-activation/a)
+STALE 17e-health/a: 360 of 720 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 17e-health/a)
+STALE 25-export-sync/a: 432 of 864 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 25-export-sync/a)
+STALE 26-vault/a: 528 of 1056 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 26-vault/a)
+STALE 17d-run-review/d: 288 of 576 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 17d-run-review/d)
+STALE 24-route-rules/g: 720 of 1440 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 24-route-rules/g)
+STALE 20-routeplan/d: 552 of 1104 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 20-routeplan/d)
+STALE 21-route-conflict/d: 432 of 864 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 21-route-conflict/d)
+STALE 22-external-link/d: 480 of 960 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 22-external-link/d)
+STALE 23-route-announce/d: 384 of 768 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 23-route-announce/d)
+STALE 50-run-context/a: 168 of 336 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 50-run-context/a)
+STALE 52-lease-audit/a: 168 of 336 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 52-lease-audit/a)
+STALE 51-lease-grant/d: 216 of 432 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 51-lease-grant/d)
+STALE 53-brokered-actions/d: 168 of 336 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 53-brokered-actions/d)
+STALE 18-domains/a: 432 of 864 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 18-domains/a)
+STALE 19-provider-binding/a: 216 of 432 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 19-provider-binding/a)
+STALE 06-threads/d: 216 of 432 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 06-threads/d)
+STALE 16-knowledge/d: 528 of 1056 checkpoints have no row for the current files: your files and the core both changed (run measure.cjs --views 16-knowledge/d)
+Heft rows are missing or stale: run scripts/ux/measure.cjs

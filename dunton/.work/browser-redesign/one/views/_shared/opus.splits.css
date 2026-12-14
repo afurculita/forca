@@ -1,0 +1,33 @@
+/* 15 Splits · Opus ports D, E, F: shared pieces (page card, region fill, notes, divider, readout, spine). */
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) { height: 100%; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-card { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--dn-r-card); background: var(--card); box-shadow: 0 0 0 1px var(--border), var(--shadow-sm); transition: box-shadow var(--duration-default); }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-card.is-f { box-shadow: 0 0 0 2px var(--dn-accent-hair), var(--shadow-sm); }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-body { position: relative; flex: 1; min-height: 0; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-body > .dn-content-region { position: absolute; inset: 0; display: block; overflow: hidden; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-note,
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-cross { display: flex; align-items: center; gap: 10px; flex: none; margin: 0; padding: 8px 10px 8px 12px; background: var(--dn-zone-status-ground); color: var(--foreground); font: 400 13px/1.4 var(--dn-font-ui); }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-note > span,
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-cross > span { flex: 1; min-width: 0; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-crosswin { display: flex; flex-direction: column; height: 100%; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-crosswin .os-cross { border-bottom: 1px solid var(--border); }
+/* Divider: a 6 px gap with a 16 px hit area; the grip shows on hover, focus and drag. */
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-div { position: relative; flex: 0 0 6px; z-index: 3; cursor: col-resize; outline: none; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-div::before { content: ''; position: absolute; inset: 0 -5px; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-div::after { content: ''; position: absolute; left: 1px; top: 50%; width: 4px; height: 40px; margin-top: -20px; border-radius: 2px; background: var(--dn-accent); opacity: 0; transition: opacity var(--duration-fast); }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-div:hover::after,
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-div:focus-visible::after,
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .is-drag .os-div::after { opacity: 1; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-div:focus-visible::after { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring); }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-ticks { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-ticks i { position: absolute; top: 12px; bottom: 16px; border-left: 1px dashed var(--dn-accent-hair); }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-ticks i span { position: absolute; bottom: 0; left: 6px; padding: 2px 5px; border-radius: 4px; background: var(--card); color: var(--dn-accent-text); font: 500 12px/1 var(--dn-font-mono); white-space: nowrap; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-read { position: absolute; top: 44%; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 14px; border-radius: var(--dn-r-card); background: var(--popover); box-shadow: var(--shadow-md); transform: translateX(-50%); white-space: nowrap; pointer-events: none; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-read b { font: 600 22px/1 var(--dn-font-mono); letter-spacing: -0.02em; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-read span { color: var(--muted-foreground); font-size: 13px; }
+/* A folded page: a spine at the edge, one click from opening again. */
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-spine { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 12px 0; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--background); color: var(--muted-foreground); font: 400 13px/1 var(--dn-font-ui); }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-spine:hover { background: var(--muted); color: var(--foreground); }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-spine-t { flex: 1; min-height: 0; writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .os-pane { position: relative; display: flex; flex: 0 0 auto; min-width: 0; transition: flex-basis var(--dn-duration-morph) var(--ease-needle); }
+[data-view='15-splits']:is([data-variant='d'], [data-variant='e'], [data-variant='f']) .is-drag .os-pane { transition: none; }
+@media (prefers-reduced-motion: reduce) { [data-view='15-splits'] .os-pane { transition: none; } }

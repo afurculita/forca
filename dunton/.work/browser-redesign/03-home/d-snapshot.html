@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Home · D Snapshot</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* D · Snapshot — Home is a picture of where you left off. Chrome-style frame: tabs on top, address bar below. */
+.d-home { height: 100%; padding: 22px 36px 18px; display: grid; grid-template-columns: minmax(0, 1fr) 368px; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head brief" "stage brief" "shelf shelf"; column-gap: 34px; row-gap: 14px; }
+.d-head { grid-area: head; min-width: 0; }
+.d-kick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted-foreground); min-height: 22px; }
+.d-kick .nm { font-weight: 600; color: var(--foreground); font-size: 13px; }
+.d-obj { font: 400 24px/1.25 var(--dn-font-display); letter-spacing: -0.01em; margin: 6px 0 0; max-width: 860px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; outline-offset: 4px; }
+.d-obj.dim { color: var(--muted-foreground); }
+.d-tag { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: var(--dn-r-inner); border: 1px solid var(--dn-accent-hair); background: var(--dn-accent-dim); color: var(--dn-accent-text); font-size: 12px; font-weight: 600; }
+.d-tag.plain { border-color: var(--border); background: var(--muted); color: var(--foreground); }
+
+/* stage: the picture */
+.d-stage { grid-area: stage; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.d-shot { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-md); overflow: hidden; }
+.d-bar { height: 34px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--border); font-size: 12px; min-width: 0; }
+.d-bar b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.d-bar .u { font: 11.5px var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 0; }
+.d-bar .when { margin-left: auto; font: 11.5px var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; flex: none; }
+.d-shot > .o-thumb, .d-shot > .d-paper { flex: 1; min-height: 0; }
+.d-go { position: absolute; right: 16px; bottom: 16px; box-shadow: var(--shadow-lg); }
+.d-note { position: absolute; left: 14px; bottom: 16px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--dn-r-control); background: var(--popover); border: 1px solid var(--border); box-shadow: var(--shadow-sm); font-size: 12px; color: var(--muted-foreground); max-width: calc(100% - 240px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-note svg { width: 13px; height: 13px; flex: none; }
+.d-ws { flex: none; display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; height: 30px; }
+.d-ws .lbl { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; margin-right: 4px; }
+.d-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px 0 7px; flex: 0 1 auto; min-width: 34px; max-width: 190px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); font-size: 12px; white-space: nowrap; overflow: hidden; }
+.d-chip .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.d-chip:hover { background: var(--muted); }
+.d-chip[data-active] { border-color: var(--dn-accent-hair); }
+.d-chip .pinw { font-size: 11px; color: var(--muted-foreground); }
+
+/* generated paper (a Run's result) and the no-picture placeholder */
+.d-paper { position: relative; background: var(--card); padding: 26px 34px; overflow: hidden; }
+.d-paper h4 { font: 600 18px/1.3 var(--dn-font-display); margin: 0 0 4px; }
+.d-paper .meta { font: 11.5px var(--dn-font-mono); color: var(--muted-foreground); margin-bottom: 16px; }
+.d-paper ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 13px; }
+.d-paper ol li::marker { font-family: var(--dn-font-mono); color: var(--muted-foreground); }
+.d-paper .tagg { display: inline-block; margin-left: 6px; font: 600 10.5px/1 var(--dn-font-ui); padding: 3px 6px; border-radius: 4px; background: var(--dn-zone-receipt-ground); color: var(--dn-zone-receipt-ink); }
+.d-none { flex: 1; display: grid; place-items: center; text-align: center; color: var(--muted-foreground); padding: 20px; background: var(--muted); }
+.d-none svg { width: 26px; height: 26px; margin-bottom: 8px; }
+.d-none b { display: block; color: var(--foreground); font-weight: 600; margin-bottom: 2px; }
+
+/* brief */
+.d-brief { grid-area: brief; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 20px; padding: 2px 2px 4px; }
+.d-sec h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font: 600 13px/1.3 var(--dn-font-ui); margin: 0 0 6px; }
+.d-sec h2 .o-num { font-weight: 400; color: var(--muted-foreground); font-size: 12px; }
+.d-item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px; align-items: start; padding: 11px 0; border-top: 1px solid var(--border); }
+.d-item > .o-g, .d-item > .ic { grid-row: 1 / span 2; margin-top: 1px; }
+.d-item .ic { width: 24px; height: 24px; display: grid; place-items: center; color: var(--muted-foreground); }
+.d-item .ic svg { width: 16px; height: 16px; }
+.d-item .tt { font-weight: 600; font-size: 13.5px; min-width: 0; }
+.d-item .dd { grid-column: 2; color: var(--muted-foreground); font-size: 12.5px; min-width: 0; }
+.d-item .act { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+.d-close { margin: 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted-foreground); }
+.d-facts { font: 12px var(--dn-font-mono); color: var(--muted-foreground); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.d-facts b { color: var(--foreground); font-weight: 500; }
+.d-vault { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted-foreground); flex-wrap: wrap; }
+.d-vault svg { width: 15px; height: 15px; }
+.d-dest { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-sm); }
+.d-dest .sp { font: 600 17px/1.2 var(--dn-font-display); }
+.d-dest .pf { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.d-dest .acct { font: 11.5px var(--dn-font-mono); color: var(--muted-foreground); }
+.d-dest .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.d-small { font-size: 12px; color: var(--muted-foreground); margin: 0; }
+
+/* shelf of Projects */
+.d-shelf { grid-area: shelf; min-width: 0; }
+.d-shelf-h { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; min-width: 0; }
+.d-shelf-h h2 { font: 600 13px/1 var(--dn-font-ui); margin: 0; white-space: nowrap; }
+.d-shelf-h .o-muted { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.d-shelf-h .o-btn { margin-left: auto; }
+.d-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(190px, 0.85fr); gap: 12px; }
+.d-cover { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 8px 7px 7px; min-width: 0; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); cursor: pointer; transition: transform 200ms var(--ease-needle), box-shadow 200ms; }
+.d-cover:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.d-cover[aria-selected='true'], .d-q[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.d-pic { height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); background: var(--muted); display: grid; }
+.d-pic > .o-thumb, .d-pic > .d-paper { height: 100%; }
+.d-pic .d-paper { padding: 7px 8px; }
+.d-pic .d-paper h4 { font-size: 8px; margin: 0 0 4px; }
+.d-pic .d-paper i { display: block; height: 3px; border-radius: 2px; background: var(--border); margin: 4px 0; }
+.d-ct { min-width: 0; display: grid; gap: 3px; }
+.d-ct .nm { font-weight: 600; font-size: 13px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-ct .o-att { overflow: hidden; }
+.d-ct .wh { min-width: 0; overflow: hidden; display: flex; }
+.d-ct .here { font-size: 12px; font-weight: 600; color: var(--dn-accent-text); }
+.d-key { position: absolute; top: 6px; right: 6px; font-size: 10px; padding: 2px 4px; }
+.d-cover[data-gone] { border-style: dashed; background: transparent; }
+.d-cover[data-gone] .d-pic { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--border) 6px 7px); }
+.d-quiet { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.d-q { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--dn-r-control); cursor: pointer; font-size: 12.5px; min-width: 0; }
+.d-q .nm { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-q .o-muted { font-size: 11.5px; font-family: var(--dn-font-mono); white-space: nowrap; }
+.d-q:hover { background: var(--muted); }
+.d-spaces { display: flex; flex-wrap: wrap; gap: 8px; }
+.d-sp { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); }
+.d-unknown { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: var(--dn-r-card); color: var(--muted-foreground); font-size: 12.5px; margin-bottom: 8px; }
+.d-unknown svg { width: 16px; height: 16px; flex: none; }
+
+/* General space: pictures of where your work is */
+.d-gen { height: 100%; padding: 26px 36px 18px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; row-gap: 16px; }
+.d-gen .d-obj { font-size: 26px; max-width: 900px; }
+.d-big { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; min-height: 0; }
+.d-bc { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-sm); overflow: hidden; cursor: pointer; transition: transform 200ms var(--ease-needle), box-shadow 200ms; }
+.d-bc:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.d-bc[aria-selected='true'] { border-color: var(--dn-accent-hair); box-shadow: 0 0 0 3px var(--dn-accent-dim), var(--shadow-md); }
+.d-bc-pic { min-height: 0; display: grid; border-bottom: 1px solid var(--border); }
+.d-bc-pic > * { min-height: 0; }
+.d-bc-t { padding: 12px 14px 13px; display: grid; gap: 5px; min-width: 0; }
+.d-bc-t .nm { font: 600 15px/1.25 var(--dn-font-display); }
+.d-bc-t .why { margin: 0; font-size: 12.5px; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; }
+.d-bc-t .wh { display: flex; min-width: 0; overflow: hidden; }
+.d-bc .d-key { top: 8px; right: 8px; }
+.d-qline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; }
+.d-qline .d-q { height: 30px; }
+.d-destbar { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 14px; border-radius: var(--dn-r-card); background: var(--card); border: 1px solid var(--border); font-size: 13px; min-width: 0; }
+.d-destbar .txt { min-width: 0; flex: 1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.d-destbar .o-btn { margin-left: auto; }
+
+/* first run */
+.d-first { height: 100%; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 56px; padding: 32px 72px; }
+.d-art { display: grid; justify-items: center; gap: 4px; color: var(--muted-foreground); }
+.d-art .o-ill { width: min(300px, 100%); height: auto; }
+.d-word { font: 300 88px/1 var(--dn-font-display); color: var(--foreground); letter-spacing: -0.03em; }
+.d-first h1 { font: 600 34px/1.15 var(--dn-font-display); margin: 8px 0 12px; outline-offset: 4px; }
+.d-first .lead { font-size: 15px; line-height: 1.55; margin: 0 0 10px; max-width: 520px; }
+.d-first .o-muted { margin: 0 0 22px; max-width: 520px; }
+.d-next { margin-top: 14px; display: grid; gap: 10px; max-width: 520px; }
+.d-next .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 1180px) {
+  .d-home { padding: 16px 20px 14px; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 22px; row-gap: 12px; }
+  .d-obj { font-size: 19px; }
+  .d-gen { padding: 18px 20px 14px; }
+  .d-gen .d-obj { font-size: 20px; }
+  .d-list { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(150px, 0.8fr); gap: 8px; }
+  .d-cover { grid-template-columns: 56px minmax(0, 1fr); gap: 8px; padding: 6px; }
+  .d-pic { height: 46px; }
+  .d-cover .wh, .d-cover .d-key, .d-facts, .d-vault { display: none; }
+  .d-big { gap: 10px; }
+  .d-bc-t { padding: 9px 10px; }
+  .d-bc-t .wh { display: none; }
+  .d-first { padding: 24px 32px; gap: 28px; }
+  .d-word { font-size: 64px; }
+  .d-first h1 { font-size: 28px; }
+  .d-chip .t { max-width: 70px; }
+  .d-note { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="o-win" id="win"></div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const { D, ATT, OBJ, esc, sp, pf, pj, ranked, dest, kindOf, icon, pmark, g, att, where, kbd } = O;
+  const win = document.getElementById('win');
+  const S = { space: 'studio-halden', project: 'halden', sel: null, mode: 'normal', tabs: [], tab: 0, created: null, creating: false };
+
+  const baseTabs = (spaceId, home = true) => {
+    const t = (D.views[spaceId] ?? []).map(view => ({ view }));
+    if (home) t.push({ home: true, title: 'Home' });
+    return t;
+  };
+  const leftAt = p => (p.id === 'halden' ? 'left 13:20 · 2 h ago' : `last here ${p.last}`);
+
+  // ---------- pictures ----------
+  function talkPaper(mini) {
+    if (mini) return `<div class="d-paper"><h4>Talk outline · draft</h4><i style="width:90%"></i><i style="width:70%"></i><i style="width:84%"></i><i style="width:60%"></i></div>`;
+    return `<div class="d-paper"><h4>Talk: local-first browsers · outline draft <span class="tagg">Result ready</span></h4><div class="meta">From a Run · 9 sources · waiting for your review</div>
+      <ol><li>Why a browser should keep your work, not just your tabs</li><li>What “local-first” means when the data is a Project</li><li>Profiles are identities; Projects are records</li><li>Demo: capture, review, receipt</li><li>What we would not build</li></ol></div>`;
+  }
+  function picture(p, mini) {
+    const d = dest(p);
+    const v = d.own ? d.views[0] : null;
+    const k = kindOf(v);
+    if (k) return O.thumb(k);
+    if (p.id === 'talk') return talkPaper(mini);
+    if (mini) return `<div class="d-none" style="padding:4px">${icon('clock')}</div>`;
+    return `<div class="d-none"><div>${icon('clock')}<b>No picture kept for this Project</b>It has no space of its own. Last used in ${esc(d.space.name)} · ${esc(d.profile.name)}, ${esc(p.last)}.</div></div>`;
+  }
+  function shotBar(p) {
+    const d = dest(p), v = d.own ? d.views[0] : null;
+    if (v) return `<div class="d-bar">${Proto.fav(v.site)}<b>${esc(v.title)}</b><span class="u">${esc(v.url)}</span><span class="when">${esc(leftAt(p))}</span></div>`;
+    return `<div class="d-bar">${g(p.attention)}<b>${esc(p.name)}</b><span class="u"></span><span class="when">${esc(leftAt(p))}</span></div>`;
+  }
+
+  // ---------- Project Home ----------
+  function projectHome() {
+    const here = pj(S.project);
+    const shown = S.sel ? pj(S.sel) : here;
+    const preview = !!S.sel && S.sel !== S.project;
+    const m = S.mode;
+    const hd = dest(here);
+    let kick, h1;
+    if (m === 'runtime-down') {
+      kick = where(S.space);
+      h1 = `<h1 class="d-obj" id="d-h" tabindex="-1">The Runtime is not reachable, so this Project’s details can’t load. Your Views are fine.</h1>`;
+    } else if (m === 'missing') {
+      kick = where(S.space);
+      h1 = `<h1 class="d-obj" id="d-h" tabindex="-1">This space’s Project can’t be found. Dunton did not pick a replacement.</h1>`;
+    } else {
+      kick = `<span class="nm">${esc(shown.name)}</span>${m === 'archived' && !preview ? '<span class="d-tag plain">Archived 26 Oct · read-only</span>' : att(shown.attention)}<span>${esc(preview ? `last here ${shown.last}` : 'last here 2 h ago')}</span>${preview ? '<span class="d-tag">Preview · nothing opens until ↵</span>' : ''}`;
+      h1 = `<h1 class="d-obj${m === 'archived' && !preview ? ' dim' : ''}" id="d-h" tabindex="-1">${esc(OBJ[shown.id])}</h1>`;
+    }
+    const sd = dest(shown);
+    const wsViews = sd.own ? sd.views : [];
+    const goBtn = preview
+      ? `<button class="o-btn primary d-go" data-act="open" data-p="${shown.id}">Open ${sd.own ? 'its window' : 'here'} ${kbd('↵')}</button>`
+      : `<button class="o-btn primary d-go" data-act="resume">Resume ${kbd('↵')}</button>`;
+    const note = preview ? '' : `<span class="d-note">${icon('clock')}Picture kept on this Mac only</span>`;
+    const stage = `<section class="d-stage" aria-label="${preview ? 'Preview of ' + esc(shown.name) : 'Where you left off'}">
+      <div class="d-shot" id="d-shot">${shotBar(shown)}${picture(shown)}${note}${goBtn}</div>
+      <div class="d-ws">${wsViews.length ? `<span class="lbl">Working Set · <span class="o-num">${wsViews.length}</span> Views</span>${wsViews.map((v, i) => `<button class="d-chip" data-view="${i}" ${i === 0 ? 'data-active' : ''} title="${esc(v.title)}">${Proto.fav(v.site)}<span class="t">${v.kind === 'thread' ? '“ ' : ''}${esc(v.title)}</span>${v.pinned ? '<span class="pinw">pinned</span>' : ''}</button>`).join('')}` : `<span class="lbl">No space of its own · ${shown.counts.views} Views last open in ${esc(sd.space.name)} · ${esc(sd.profile.name)}</span>`}</div>
+    </section>`;
+    return `<div class="d-home o-contour"><header class="d-head"><div class="d-kick">${kick}</div>${h1}</header>${stage}<aside class="d-brief" aria-label="Brief">${brief(shown, preview)}</aside>${shelf()}</div>`;
+  }
+
+  function brief(p, preview) {
+    const m = S.mode;
+    if (m === 'runtime-down') {
+      return `<section class="d-sec"><h2>What still works</h2>${O.verdicts({ views: 6, profile: 'Studio' })}</section>
+        <section class="d-sec"><div class="d-dest" style="gap:10px"><p class="d-small" style="color:var(--foreground)">Resume, your tabs and ordinary browsing work now. Project details, captures and Runs wait for the Runtime.</p><div class="row"><button class="o-btn primary" data-act="retry">${icon('reload')}Try again</button><button class="o-btn" data-act="status">Runtime status</button></div></div></section>`;
+    }
+    if (m === 'missing') {
+      return `<section class="d-sec"><h2>What happened</h2><p class="d-small" style="color:var(--foreground);font-size:13px">Halden onboarding was linked to Project <span class="o-num">prj_halden</span>. The Runtime has no record of it now. It may have been deleted on another device, or its folder moved.</p></section>
+        <section class="d-sec"><h2>What is safe</h2><p class="d-small" style="font-size:13px">Your 6 Views here and everything on the Studio Profile are untouched.</p></section>
+        <section class="d-sec"><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="o-btn primary" data-act="choose">Choose another Project</button><button class="o-btn" data-act="detach">Keep this space, no Project</button></div></section>`;
+    }
+    if (m === 'archived' && !preview) {
+      return `<section class="d-sec"><h2>Archived on 26 Oct</h2><p class="d-small" style="color:var(--foreground);font-size:13px">Its 23 sources, 7 decisions and 3 Threads are kept, read-only. Nothing new is captured into it while it is archived.</p></section>
+        <section class="d-sec"><p class="d-small">You can still browse here. Resume opens your Views as usual.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="o-btn primary" data-act="unarchive">Unarchive</button><button class="o-btn" data-act="choose">Choose another Project</button></div></section>`;
+    }
+    if (preview) {
+      const d = dest(p);
+      const run = D.runs.find(r => r.project === p.id && r.state === 'working');
+      const destBox = d.own
+        ? `<div class="sp">${esc(d.space.name)}</div><div class="pf">${pmark(d.profile.id, 'lg')}${esc(d.profile.name)} Profile${d.profile.managed ? ' · managed' : ''}</div><div class="acct">${esc(d.profile.account)}</div><p class="d-small">Its own window · ${d.views.length} Views · you were last there ${esc(p.last)}.</p>`
+        : `<div class="sp">${esc(d.space.name)}</div><div class="pf">${pmark(d.profile.id, 'lg')}${esc(d.profile.name)} Profile</div><div class="acct">${esc(d.profile.account)}</div><p class="d-small">This Project has no space of its own. It opens here, in ${esc(d.space.name)} on ${esc(d.profile.name)}, where you last used it.</p>`;
+      return `<section class="d-sec"><h2>Since you were there <span class="o-num">${esc(p.last)}</span></h2>
+          <div class="d-item">${g(p.attention, 'lg')}<div class="tt">${esc(ATT[p.attention].word)}</div><div class="dd">${esc(p.why)}${run ? `<div style="margin-top:8px;display:flex;align-items:center;gap:10px"><span class="o-trav" style="--p:${run.progress}"><span class="done"></span><span class="mer"></span></span><span class="o-num">${Math.round(run.progress * 5)} of ${run.sources}</span></div>` : ''}</div></div></section>
+        <section class="d-sec"><h2>Opens in</h2><div class="d-dest">${destBox}<div class="row"><button class="o-btn primary" data-act="open" data-p="${p.id}">Open ${kbd('↵')}</button><button class="o-btn quiet" data-act="back">Back to ${esc(pj(S.project).name.split(' ')[0])} ${kbd('Esc')}</button></div></div>
+          <p class="d-small" style="margin-top:10px">Selecting changes nothing. This window stays on ${esc(sp(S.space).name)} · ${esc(pf(sp(S.space).profile).name)} until you press ↵.</p></section>`;
+    }
+    if (p.id !== 'halden') {
+      const d = dest(p);
+      return `<section class="d-sec"><h2>Now <span class="o-num">15:20</span></h2><div class="d-item">${g(p.attention, 'lg')}<div class="tt">${esc(ATT[p.attention].word)}</div><div class="dd">${esc(p.why)}</div></div>${d.own ? '' : `<p class="d-close">No space of its own. You opened it in ${esc(d.space.name)} on ${esc(d.profile.name)}. <button class="o-link" data-act="space">Give it a space</button></p>`}</section>
+        <div class="d-facts"><span><b>${p.counts.sources}</b> sources</span><span><b>${p.counts.decisions}</b> decisions</span><span><b>${p.counts.threads}</b> Threads</span></div>`;
+    }
+    const run = D.runs.find(r => r.id === 'r-412'), q = D.knowledge.find(k => k.kind === 'question'), th = D.threads[0];
+    return `<section class="d-sec" aria-label="Since you left"><h2>Since you left <span class="o-num">13:20 → 15:20</span></h2>
+        <div class="d-item">${g('result', 'lg')}<div class="tt">Run ${run.id} finished</div><button class="o-btn sm act" data-act="review">Review</button><div class="dd">${esc(run.title)} · ${esc(run.detail)} · ${run.sources} sources · ${esc(run.took)}</div></div>
+        <div class="d-item">${g('decision', 'lg')}<div class="tt">Your decision is still waiting</div><button class="o-btn sm act" data-act="decide">Decide</button><div class="dd">${esc(p.why)}. ${run.id} proposes that one of its inputs is out of date.</div></div>
+        <p class="d-close">That’s everything since 13:20.</p></section>
+      <section class="d-sec"><h2>Still open</h2>
+        <div class="d-item"><span class="ic">${icon('question')}</span><div class="tt" style="font-weight:500">${esc(q.title)}</div><div class="dd">${esc(q.meta)}</div></div>
+        <div class="d-item"><span class="ic">${icon('thread')}</span><div class="tt" style="font-weight:500">${esc(th.title)}</div><button class="o-btn sm quiet act" data-view="5">Open Thread</button><div class="dd">Thread · Claude · ${th.messages} messages · ${esc(th.last)}</div></div></section>
+      <div class="d-facts"><span><b>${p.counts.sources}</b> sources</span><span><b>${p.counts.decisions}</b> decisions</span><span><b>${p.counts.threads}</b> Threads</span><span>last receipt <b>${run.id}</b></span></div>
+      <div class="d-vault">${icon('folder')}<button class="o-link" data-act="vault">Open Project Vault</button><span>local folder on this Mac · no outside edits</span></div>`;
+  }
+
+  function cover(p, i) {
+    const d = dest(p);
+    const here = p.id === S.project;
+    const sel = (S.sel ?? S.project) === p.id;
+    const gone = here && S.mode === 'missing';
+    const arch = here && S.mode === 'archived';
+    const whereHtml = gone ? '<span class="here" style="color:var(--muted-foreground)">Not found · not replaced</span>' : here ? '<span class="here">You are here</span>' : where(d.space.id, { word: false });
+    return `<div class="d-cover" role="option" tabindex="${sel ? 0 : -1}" data-p="${p.id}" aria-selected="${sel}" ${gone ? 'data-gone' : ''} aria-label="${esc(p.name)}, ${gone ? 'not found' : arch ? 'archived' : ATT[p.attention].word}${here ? ', you are here' : ', opens in ' + esc(d.space.name) + ' on the ' + esc(d.profile.name) + ' Profile'}">
+      <div class="d-pic">${gone ? '' : picture(p, true)}</div>
+      <div class="d-ct"><div class="nm">${esc(p.name)}</div>${gone ? `<span class="o-att" data-a="quiet">${icon('missing', 'o-g')}<span class="w">Missing</span></span>` : arch ? `<span class="o-att" data-a="quiet">${g('quiet')}<span class="w">Archived</span></span>` : att(p.attention)}<div class="wh">${whereHtml}</div></div>
+      <span class="o-kbd d-key">⌃${i + 1}</span></div>`;
+  }
+  function shelf() {
+    if (S.mode === 'runtime-down') {
+      const spaces = D.spaces.filter(s => s.id !== S.space);
+      return `<section class="d-shelf" aria-label="Projects"><div class="d-shelf-h"><h2>Projects</h2><span class="o-muted">Not empty: unknown until the Runtime answers.</span></div>
+        <div class="d-unknown">${icon('plug')}Projects can’t be listed right now. Your spaces live in the browser, so they still open:</div>
+        <div class="d-spaces">${spaces.map(s => `<button class="d-sp" data-space="${s.id}">${where(s.id, { word: false })}</button>`).join('')}</div></section>`;
+    }
+    const list = ranked();
+    const loud = list.filter(p => p.attention !== 'quiet'), quiet = list.filter(p => p.attention === 'quiet');
+    return `<section class="d-shelf" aria-label="Projects"><div class="d-shelf-h"><h2>Projects</h2><span class="o-muted">ranked by what needs you · arrows select · ↵ opens · ⌃1–6</span><button class="o-btn sm" data-act="create">New Project ${kbd('⌥⌘N')}</button></div>
+      <div class="d-list" role="listbox" aria-label="Projects, ranked by what needs you" aria-orientation="horizontal">${loud.map((p, i) => cover(p, i)).join('')}
+        <div class="d-quiet"><span class="o-muted" style="font-size:12px">Quiet</span>${quiet.map((p, j) => { const i = loud.length + j, sel = (S.sel ?? S.project) === p.id; return `<div class="d-q" role="option" tabindex="${sel ? 0 : -1}" data-p="${p.id}" aria-selected="${sel}" aria-label="${esc(p.name)}, quiet, opens in ${esc(dest(p).space.name)} on ${esc(dest(p).profile.name)}">${g('quiet')}<span class="nm">${esc(p.name)}</span><span class="o-muted">${esc(p.last)}</span></div>`; }).join('')}</div>
+      </div></section>`;
+  }
+
+  // ---------- General space ----------
+  function general() {
+    const list = ranked();
+    const loud = list.filter(p => p.attention !== 'quiet'), quiet = list.filter(p => p.attention === 'quiet');
+    const selP = S.sel ? pj(S.sel) : null;
+    const bc = (p, i) => {
+      const d = dest(p), sel = S.sel === p.id;
+      return `<div class="d-bc" role="option" tabindex="${sel || (!S.sel && i === 0) ? 0 : -1}" data-p="${p.id}" aria-selected="${sel}" aria-label="${esc(p.name)}, ${ATT[p.attention].word}, opens in ${esc(d.space.name)} on the ${esc(d.profile.name)} Profile">
+        <div class="d-bc-pic">${picture(p, false)}</div>
+        <div class="d-bc-t"><div class="nm">${esc(p.name)}</div><div style="display:flex;gap:8px;align-items:center">${att(p.attention)}<span class="o-muted o-num" style="font-size:11.5px">${esc(p.last)}</span></div><p class="why">${esc(p.why)}</p><div class="wh">${where(d.space.id, { word: false })}</div></div>
+        <span class="o-kbd d-key">⌃${i + 1}</span></div>`;
+    };
+    const sd = selP && dest(selP);
+    const bar = selP
+      ? `<div class="txt">${g(selP.attention)}<b>${esc(selP.name)}</b><span class="o-muted">opens in</span>${where(sd.space.id)}<span class="o-muted">· ${sd.own ? `its own window · ${sd.views.length} Views` : 'this window'}</span></div><button class="o-btn primary" data-act="open" data-p="${selP.id}">Open ${kbd('↵')}</button>`
+      : `<div class="txt o-muted">Select a Project to see where it opens. Selecting changes nothing; ↵ opens.</div>`;
+    return `<div class="d-gen o-contour">
+      <header><div class="d-kick">${where(S.space)}<span class="o-dot">·</span><span>no Project</span></div><h1 class="d-obj" id="d-h" tabindex="-1">Everyday browsing on Studio. Nothing here joins a Project unless you capture it.</h1></header>
+      <section style="min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px" aria-label="Projects"><div class="d-shelf-h"><h2>Where your work is</h2><span class="o-muted">ranked by what needs you · ⌃1–6</span><button class="o-btn sm" data-act="create">New Project ${kbd('⌥⌘N')}</button></div>
+        <div class="d-big" role="listbox" aria-label="Projects, ranked by what needs you" aria-orientation="horizontal">${loud.map(bc).join('')}</div></section>
+      <div class="d-qline" role="listbox" aria-label="Quiet Projects"><span class="o-muted">Quiet</span>${quiet.map((p, j) => `<div class="d-q" role="option" tabindex="-1" data-p="${p.id}" aria-selected="${S.sel === p.id}">${g('quiet')}<span class="nm">${esc(p.name)}</span><span class="o-muted">${esc(p.last)} · ⌃${loud.length + j + 1}</span></div>`).join('')}</div>
+      <footer class="d-destbar" aria-live="polite">${bar}</footer></div>`;
+  }
+
+  // ---------- first run / created ----------
+  function firstRun() {
+    let right;
+    if (S.mode === 'created') {
+      right = `${O.receipt(S.created)}<div class="d-next"><p class="d-small" style="color:var(--foreground);font-size:13px"><b>Selected, not opened.</b> It has no space yet, so ↵ opens it here in ${where('studio-general')}.</p><div class="row"><button class="o-btn primary" data-act="open-new">Open here ${kbd('↵')}</button><button class="o-btn" data-act="space">Give it its own space…</button></div></div>`;
+    } else if (S.creating) {
+      right = O.createForm();
+    } else {
+      right = `<button class="o-btn primary" data-act="create" style="height:40px;padding:0 16px;font-size:14px">Create Project ${kbd('⌥⌘N')}</button>`;
+    }
+    return `<div class="d-first o-contour"><div class="d-art">${O.theodolite}<div class="d-word">dunton</div></div>
+      <div><div class="d-kick">${where('studio-general')}<span class="o-dot">·</span><span>no Project</span></div>
+        <h1 id="d-h" tabindex="-1">${S.mode === 'created' ? 'Your first Project.' : 'No Projects yet.'}</h1>
+        ${S.mode === 'created' ? '' : `<p class="lead">A Project keeps one piece of work together: its sources, decisions and Threads. It lives in a folder on this Mac that you own, and it goes wherever you take it.</p><p class="o-muted">You don’t need one to browse. Type an address above. Nothing is captured unless you say so.</p>`}
+        <div id="d-create">${right}</div></div></div>`;
+  }
+
+  function home() {
+    if (S.mode === 'first-run' || S.mode === 'created') return firstRun();
+    if (!S.project) return general();
+    return projectHome();
+  }
+
+  // ---------- paint + behaviour ----------
+  function paint({ focus = 'addr', morph = false } = {}) {
+    const t = S.tabs[S.tab];
+    const onHome = !!t?.home;
+    const resumeView = S.project && dest(pj(S.project)).own ? (D.views[S.space] ?? [])[0] : null;
+    const hint = onHome && S.mode !== 'first-run' && S.mode !== 'created'
+      ? (resumeView && S.mode !== 'missing' ? `${kbd('↵')} resumes <b>${esc(resumeView.title)}</b>` : `${kbd('⌃1')}–${kbd('6')} Projects`)
+      : '';
+    win.innerHTML = O.frame({ layout: 'chrome', spaceId: S.space, tabs: S.tabs, active: S.tab, addr: onHome ? { hint } : { value: t.view.url } })
+      + `<main class="o-content" id="content">${onHome ? home() : O.page(t.view)}</main>`;
+    if (morph) document.getElementById('o-id')?.classList.add('morph');
+    O.fit(win);
+    if (S.creating) O.bindCreate(win, { onCreated: c => { S.creating = false; S.created = c; S.mode = 'created'; paint({ focus: 'content' }); O.announce(`Project ${c.name} created. Selected, not opened.`); }, onCancel: () => { S.creating = false; paint(); } });
+    if (focus === 'addr') document.getElementById('o-addr')?.focus();
+    else if (focus === 'sel') (win.querySelector('[role=option][aria-selected=true]') ?? win.querySelector('[role=option]'))?.focus();
+    else if (focus === 'content' && !S.creating) document.getElementById('d-h')?.focus();
+  }
+
+  function select(pid, { focus = true } = {}) {
+    if (S.mode === 'runtime-down' || S.mode === 'first-run' || S.mode === 'created') return;
+    S.sel = pid === S.project ? null : pid;
+    paint({ focus: focus ? 'sel' : 'none' });
+    const p = pj(pid), d = dest(p);
+    O.announce(`${p.name} selected. ${ATT[p.attention].word}. Opens in ${d.space.name} on the ${d.profile.name} Profile. Press Enter to open.`);
+  }
+  function activate(pid) {
+    const p = pj(pid);
+    if (!p) return;
+    if (pid === S.project && !S.sel) return resume();
+    const d = dest(p);
+    const el = document.getElementById('d-shot') ?? win.querySelector(`[data-p="${pid}"] .d-bc-pic, [data-p="${pid}"] .d-pic`);
+    O.zoom(el, document.getElementById('content'), () => {
+      Object.assign(S, { space: d.space.id, project: p.id, sel: null, mode: 'normal' });
+      S.tabs = baseTabs(S.space, !d.own);
+      S.tab = d.own ? 0 : S.tabs.length - 1;
+      paint({ focus: 'content', morph: true });
+      O.announce(`Opened ${p.name} in ${d.space.name} on the ${d.profile.name} Profile.`);
+    });
+  }
+  function resume() {
+    if (!S.tabs.some(t => !t.home)) return;
+    O.zoom(document.getElementById('d-shot'), document.getElementById('content'), () => {
+      S.tabs = S.tabs.filter(t => !t.home);
+      S.tab = 0;
+      paint({ focus: 'none' });
+      O.announce(`Back on ${S.tabs[0].view.title}. The unused new tab closed.`);
+    });
+  }
+  function newTab() {
+    let i = S.tabs.findIndex(t => t.home);
+    if (i < 0) { S.tabs.push({ home: true, title: 'Home' }); i = S.tabs.length - 1; }
+    S.tab = i;
+    S.sel = null;
+    paint();
+  }
+  function openCreate() {
+    if (S.mode === 'first-run') { S.creating = true; paint({ focus: 'none' }); return; }
+    O.toast(win, `New Project opens the same form as the first-run page. ${kbd('Esc')}`);
+  }
+  function stub(msg) { O.toast(win, msg); O.announce(msg); }
+
+  win.addEventListener('click', e => {
+    const tab = e.target.closest('[data-tab]');
+    if (tab) { S.tab = +tab.dataset.tab; S.sel = null; paint({ focus: S.tabs[S.tab].home ? 'addr' : 'none' }); return; }
+    if (e.target.closest('[data-newtab]')) return newTab();
+    const vw = e.target.closest('[data-view]');
+    if (vw) { const i = +vw.dataset.view; S.tabs = S.tabs.filter(t => !t.home); S.tab = i; paint({ focus: 'none' }); return; }
+    const spc = e.target.closest('[data-space]');
+    if (spc) return stub(`Opens the ${sp(spc.dataset.space).name} window on the ${pf(sp(spc.dataset.space).profile).name} Profile. Browsing works without the Runtime.`);
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      const a = act.dataset.act;
+      if (a === 'resume') return resume();
+      if (a === 'open') return activate(act.dataset.p);
+      if (a === 'back') { S.sel = null; return paint(); }
+      if (a === 'create') return openCreate();
+      if (a === 'open-new') return stub('Opens your new Project here in General on Studio. You can give it its own space at any time.');
+      if (a === 'retry') return stub('Checking the Runtime… still not reachable. Browsing keeps working.');
+      if (a === 'choose') { S.mode = 'normal'; S.project = null; S.space = 'studio-general'; S.tabs = baseTabs(S.space); S.tab = S.tabs.length - 1; return paint({ focus: 'sel', morph: true }); }
+      if (a === 'unarchive') { S.mode = 'normal'; paint({ focus: 'content' }); return O.announce('Halden onboarding redesign is active again.'); }
+      const words = { review: 'Opens the r-412 review in the Project workbench.', decide: 'Opens the vendor decision in the Project workbench.', vault: 'Opens the Project folder in your editor. Dunton reconciles changes when you come back.', status: 'Runtime status: process not running since 15:18.', detach: 'This space keeps its Views and its Studio Profile, with no Project.', space: 'Make a space: you name it and pick its Profile.' };
+      return stub(words[a] ?? 'Done.');
+    }
+    const opt = e.target.closest('[role=option]');
+    if (opt) select(opt.dataset.p);
+  });
+  win.addEventListener('dblclick', e => { const opt = e.target.closest('[role=option]'); if (opt) activate(opt.dataset.p); });
+  win.addEventListener('input', e => { if (e.target.id === 'o-addr') { const h = document.getElementById('o-addr-hint'); if (h) h.hidden = !!e.target.value; } });
+
+  document.addEventListener('keydown', e => {
+    const k = e.key;
+    if (e.metaKey && e.code === 'KeyL') { e.preventDefault(); return document.getElementById('o-addr')?.select(); }
+    if (e.metaKey && e.altKey && e.code === 'KeyN') { e.preventDefault(); return openCreate(); }
+    if (e.metaKey && e.code === 'KeyT') { e.preventDefault(); return newTab(); }
+    if (e.ctrlKey && /^Digit[1-6]$/.test(e.code)) {
+      e.preventDefault();
+      if (S.project || !S.tabs[S.tab]?.home) { if (!S.tabs[S.tab]?.home) newTab(); }
+      return select(ranked()[+e.code.slice(5) - 1].id);
+    }
+    if (k === 'Escape') {
+      if (S.creating) { S.creating = false; return paint(); }
+      if (S.sel) { S.sel = null; return paint(); }
+      return document.getElementById('o-addr')?.focus();
+    }
+    if (e.target.id === 'o-addr') {
+      if (k === 'ArrowDown') { e.preventDefault(); (win.querySelector('.d-go') ?? win.querySelector('[role=option][tabindex="0"]'))?.focus(); }
+      if (k === 'Enter') {
+        e.preventDefault();
+        const v = e.target.value.trim();
+        if (!v) { if (S.project && S.mode !== 'missing') resume(); return; }
+        const i = S.tabs.findIndex(t => t.home);
+        S.tabs[i < 0 ? S.tab : i] = { view: { site: null, title: v, url: /\./.test(v) ? v : `Search · ${v}` } };
+        S.tab = i < 0 ? S.tab : i;
+        paint({ focus: 'none' });
+      }
+      return;
+    }
+    if (O.typingIn(e)) return;
+    const opt = e.target.closest?.('[role=option]');
+    if (opt) {
+      const all = [...win.querySelectorAll('[role=option]')];
+      const i = all.indexOf(opt);
+      let n = null;
+      if (k === 'ArrowRight' || k === 'ArrowDown') n = all[Math.min(i + 1, all.length - 1)];
+      if (k === 'ArrowLeft' || k === 'ArrowUp') n = all[Math.max(i - 1, 0)];
+      if (k === 'Home') n = all[0];
+      if (k === 'End') n = all[all.length - 1];
+      if (n) { e.preventDefault(); return select(n.dataset.p); }
+      if (k === 'Enter') { e.preventDefault(); return activate(opt.dataset.p); }
+      if (k === ' ') { e.preventDefault(); return select(opt.dataset.p); }
+    }
+  });
+
+  Proto.states([
+    { id: 'reentry', label: 'Re-entry · Halden, back after 2 h' },
+    { id: 'selected', label: 'Selected · Lisbon (preview only)' },
+    { id: 'general', label: 'General space · no Project' },
+    { id: 'first-run', label: 'First run · no Projects' },
+    { id: 'created', label: 'Project created' },
+    { id: 'runtime-down', label: 'Runtime unavailable' },
+    { id: 'missing', label: 'Project missing' },
+    { id: 'archived', label: 'Project archived' },
+  ], id => {
+    Object.assign(S, { space: 'studio-halden', project: 'halden', sel: null, mode: 'normal', created: null, creating: false });
+    if (id === 'selected') S.sel = 'lisbon';
+    if (id === 'general') Object.assign(S, { space: 'studio-general', project: null });
+    if (id === 'first-run' || id === 'created') Object.assign(S, { space: 'studio-general', project: null, mode: id });
+    if (id === 'created') S.created = { name: 'Halden onboarding redesign', obj: OBJ.halden, id: 'prj_7hq2k' };
+    if (['runtime-down', 'missing', 'archived'].includes(id)) S.mode = id;
+    S.tabs = S.mode === 'first-run' || S.mode === 'created' ? [{ home: true, title: 'Home' }] : baseTabs(S.space);
+    S.tab = S.tabs.length - 1;
+    paint({ focus: id === 'selected' ? 'sel' : 'addr' });
+  });
+})();
+</script>
+</body>
+</html>

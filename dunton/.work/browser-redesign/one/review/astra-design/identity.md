@@ -1,0 +1,4 @@
+- Mechanism: Name the place, explain the effect, then act—one consistent sheet across all four views.
+- Hardest: view 40, repairing the wrong Profile.
+- Heaviest: 40-tab repair, estimated **38.8 Heft**, amber.
+- [NOTES-astra.md](/Users/afurculita/Developer/dunton/.work/browser-redesign/one/views/identity/NOTES-astra.md) — 392 lines; only this file written.

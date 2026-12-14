@@ -1,0 +1,56 @@
+/* Core pages: the internal-page template (API.md § 17), Settings on it, and the Catalog (full page). */
+
+/* ── Internal pages (UX build 2, review/ux2/SYNTHESIS.md T6) ─────────────────────────────────────────────────────
+   Every page Dunton draws itself (Home, Settings, History, Downloads, Extensions, Knowledge, Access, Record, Profiles)
+   uses this grid. One left edge: the body is a 760 px column centred in the slot, at the same x on every page, with or
+   without a rail. One title row: glyph · h1 · scope menu · search. One status line. Sections split by space, never rules. */
+.dn-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(0, 1fr); column-gap: 24px; padding: 32px 32px 64px; font: 400 15px/1.5 var(--dn-font-ui); color: var(--foreground); }
+.dn-page-body { grid-column: 2; min-width: 0; }
+.dn-page-rail { grid-column: 1; justify-self: end; align-self: start; position: sticky; top: 0; display: grid; gap: 2px; width: 150px; margin: 0; padding: 0; }
+.dn-page-rail button { height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--muted-foreground); text-align: left; font: 500 13px/1 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.dn-page-rail button:hover { color: var(--foreground); }
+.dn-page-rail button[aria-current='true'] { background: var(--secondary); color: var(--foreground); }
+.dn-page-rail button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.dn-page-title { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+.dn-page-title > .dk-icon { flex: none; color: var(--muted-foreground); }
+.dn-page-title h1 { flex: none; margin: 0; font: 600 24px/1.2 var(--dn-font-display); letter-spacing: -0.01em; }
+.dn-page-title h1:focus { outline: none; }
+.dn-page-title .dn-page-scope { flex: none; }
+.dn-page-title .dn-page-search { flex: 0 1 320px; min-width: 160px; height: 36px; margin-left: auto; }
+.dn-page-status { margin: 4px 0 0; color: var(--muted-foreground); font-size: 13px; }
+.dn-page-status:empty { display: none; }
+.dn-page-section { margin: 24px 0 0; }
+.dn-page-section > h2 { margin: 0 0 8px; font: 600 15px/1.3 var(--dn-font-ui); }
+.dn-page-section-note { margin: -4px 0 8px; color: var(--muted-foreground); font-size: 13px; }
+.dn-page-group { margin: 16px 0 0; }
+.dn-page-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.dn-page .dk-setting { padding: 8px 0; border-bottom: 0; }
+@container dn-slot (max-width: 1100px) { .dn-page-rail { display: none; } }
+@container dn-slot (max-width: 640px) { .dn-page { padding: 24px 16px 48px; column-gap: 0; } .dn-page-title { flex-wrap: wrap; } .dn-page-title .dn-page-search { flex-basis: 100%; margin-left: 0; } }
+
+/* ── Settings, on the template ───────────────────────────────────────────────────────────────────────────────── */
+.sp .sp-row { padding: 2px 0; }
+.sp .sp-target { background: var(--dn-accent-dim); border-radius: 8px; }
+.sp .dk-setting-source:empty { display: none; }
+/* The caption line of a row with more than one scope: "Sidebar only · for Studio ⌄" (the kit caption is empty there). */
+.sp .sp-caption { display: flex; align-items: center; gap: 6px; margin: -10px 0 6px; color: var(--muted-foreground); font-size: 13px; }
+.sp .sp-scope-btn { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--muted-foreground); font: 500 13px/1 var(--dn-font-ui); cursor: pointer; }
+.sp .sp-scope-btn:hover { background: var(--secondary); color: var(--foreground); }
+.sp .sp-scope-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.sp .sp-note { margin: -4px 0 8px; color: var(--muted-foreground); font-size: 13px; }
+.sp .sp-features { margin: 0 0 8px; padding-left: 16px; }
+.sp .sp-features summary { cursor: pointer; color: var(--muted-foreground); font-size: 13px; }
+.sp .sp-empty { margin: 32px 0; color: var(--muted-foreground); }
+
+/* ── Catalog (the review index, not a Dunton page) ──────────────────────────────────────────────────────────────── */
+.dn-catalog { position: fixed; inset: 0; overflow: auto; padding: 24px 40px 64px; background: var(--background); color: var(--foreground); font: 400 14px/1.5 var(--dn-font-ui); }
+.dn-catalog header { position: sticky; top: -24px; z-index: 2; display: flex; align-items: center; gap: 16px; padding: 12px 0; background: var(--background); }
+.dn-catalog header .dk-address { width: 360px; height: 36px; }
+.dn-catalog .ct-at { color: var(--muted-foreground); font-size: 13px; }
+.dn-catalog h2 { margin: 28px 0 8px; font: 600 18px/1.2 var(--dn-font-display); }
+.dn-catalog ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 24px; }
+.dn-catalog li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.dn-catalog li b { font-weight: 600; }
+.dn-catalog .ct-page, .dn-catalog .ct-none, .dn-catalog .ct-heft { margin-left: 8px; color: var(--muted-foreground); font-size: 12px; }
+.dn-catalog .ct-heft[data-band='red'] { color: var(--destructive); }
+.dn-catalog a { color: var(--dn-accent-text); }

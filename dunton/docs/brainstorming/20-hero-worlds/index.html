@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton Hero Worlds</title>
+<style>
+/* Deliberately neutral: this page compares four hero worlds and should not lean toward any of them. */
+:root { --bg: #f6f5f2; --card: #fff; --fg: #1d1c1a; --muted: #5d5a54; --line: #dcd9d2; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171716; --card: #21201e; --fg: #ecebe7; --muted: #a7a49d; --line: #3a3935; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 ui-sans-serif, system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 48px 16px 80px; }
+h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+.lede { color: var(--muted); max-width: 46em; margin: 0 0 28px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 20px; }
+@media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
+.body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.card h2 { margin: 0; font-size: 1.2rem; }
+.card h2 a { color: inherit; }
+.meta { font: 12px/1.4 ui-monospace, monospace; color: var(--muted); }
+.card p { margin: 0; }
+.con { font-size: .92rem; color: var(--muted); }
+.open { margin-top: auto; padding-top: 8px; }
+.open a { display: inline-block; padding: 8px 14px; border: 1px solid var(--fg); border-radius: 6px; color: var(--fg); text-decoration: none; font-weight: 600; }
+.open a:hover, .open a:focus-visible { background: var(--fg); color: var(--bg); }
+section { margin-top: 44px; }
+h3 { font-size: 1.1rem; margin: 0 0 10px; }
+ul { margin: 0; padding-left: 1.3em; }
+li { margin: 4px 0; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dunton hero worlds</h1>
+  <p class="lede">Four first screens for the marketing site. Each borrows Ardia's structure (one living world, one toy, a journey on scroll) in Dunton's own world, colours and words. Pick one; it then grows into the full page. Earlier identity sketches are in <a href="../19-identity-prototypes/index.html">19-identity-prototypes</a>.</p>
+
+  <h3>Full pages</h3>
+  <p class="lede">Each world grown into a whole page: hero, the real browser, four features with crops of the real browser, one hidden delight, questions, closing. Scrolling moves the world forward. Image slots for every scene: <a href="art-first-brief.md">art-first-brief.md</a>.</p>
+  <div class="grid">
+    <article class="card">
+      <img src="full/thumbs/archipelago.jpg" alt="Archipelago full page, watercolour hero">
+      <div class="body">
+        <h2><a href="full/archipelago.html">Archipelago</a></h2>
+        <p class="meta">a day at sea · 07:30 to dusk</p>
+        <p class="con">Airy and calm; the feature scenes are small on cream.</p>
+        <p class="open"><a href="full/archipelago.html">Open page</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="full/thumbs/clay-diorama.jpg" alt="Clay diorama full page, clay island on sunflower">
+      <div class="body">
+        <h2><a href="full/clay-diorama.html">Clay diorama</a></h2>
+        <p class="meta">studio light through a day · sunflower, coral, teal, violet</p>
+        <p class="con">The most colourful: every section is a full field of colour. Still reads as 3D render.</p>
+        <p class="open"><a href="full/clay-diorama.html">Open page</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="full/thumbs/night-town.jpg" alt="Night town full page, street at dusk">
+      <div class="body">
+        <h2><a href="full/night-town.html">Night town</a></h2>
+        <p class="meta">one night · dusk to dawn</p>
+        <p class="con">Strongest "come back" story; the page is dark and violet for most of its length.</p>
+        <p class="open"><a href="full/night-town.html">Open page</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="full/thumbs/pop-up-paper.jpg" alt="Pop-up paper full page, open book">
+      <div class="body">
+        <h2><a href="full/pop-up-paper.html">Pop-up paper</a></h2>
+        <p class="meta">one book · a spread per section, closes at the end</p>
+        <p class="con">Big, charming hero; the four spreads sit small on a lot of cream desk.</p>
+        <p class="open"><a href="full/pop-up-paper.html">Open page</a></p>
+      </div>
+    </article>
+  </div>
+
+  <h3 style="margin-top:44px">Round 2: art first</h3>
+  <p class="lede">After "too much like a game": one picture per world, one control that changes its mood, the real browser framed in the art from section 2. Rules and image slots: <a href="art-first-brief.md">art-first-brief.md</a>. Drop your stills into <code>art/</code> and they replace the code drawing.</p>
+  <div class="grid">
+    <article class="card">
+      <img src="round-2/thumbs/archipelago.jpg" alt="Watercolour sea with three islands and paper boats">
+      <div class="body">
+        <h2><a href="round-2/archipelago.html">Archipelago</a></h2>
+        <p class="meta">watercolour and ink · control: wind</p>
+        <p>Raise the wind and the loose paper boats drift out of frame; the islands stay.</p>
+        <p class="con">Gap: islands sit in one row; the sky is a flat band.</p>
+        <p class="open"><a href="round-2/archipelago.html">Open hero</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="round-2/thumbs/clay-diorama.jpg" alt="Clay island with three workshops in sharp focus on a sunflower backdrop">
+      <div class="body">
+        <h2><a href="round-2/clay-diorama.html">Clay diorama</a></h2>
+        <p class="meta">macro photo of plasticine · control: focus</p>
+        <p>Drag across the picture to pull focus from the loose tabs to the Project workshop.</p>
+        <p class="con">Gap: reads as a good 3D render, not yet a real photo.</p>
+        <p class="open"><a href="round-2/clay-diorama.html">Open hero</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="round-2/thumbs/night-town.jpg" alt="Gouache night street with lit windows and a street clock">
+      <div class="body">
+        <h2><a href="round-2/night-town.html">Night town</a></h2>
+        <p class="meta">gouache · control: days away</p>
+        <p>Turn the street clock; dusk deepens and the Project windows light one by one.</p>
+        <p class="con">Gap: violet dominates; still the busiest of the four.</p>
+        <p class="open"><a href="round-2/night-town.html">Open hero</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="round-2/thumbs/pop-up-paper.jpg" alt="Pop-up book open on a cream desk with three paper buildings">
+      <div class="body">
+        <h2><a href="round-2/pop-up-paper.html">Pop-up paper</a></h2>
+        <p class="meta">photographed paper craft · control: how open the book is</p>
+        <p>Pull the coral tab; the pages, hills and three Project buildings rise on their hinges.</p>
+        <p class="con">Gap: the book is small in the frame; closed, it looks like a game board.</p>
+        <p class="open"><a href="round-2/pop-up-paper.html">Open hero</a></p>
+      </div>
+    </article>
+  </div>
+
+  <h3 style="margin-top:44px">Round 1: playsets</h3>
+  <div class="grid">
+    <article class="card">
+      <img src="thumbs/clay-diorama.jpg" alt="Clay diorama: a plasticine island with three clay workshops and hopping clay tabs">
+      <div class="body">
+        <h2><a href="clay-diorama.html">Clay diorama</a></h2>
+        <p class="meta">Three.js · "Make your work stick."</p>
+        <p>Grab a hopping clay tab, drop it on a workshop. It squishes in, the workshop grows a room, a receipt ticket flies out. Steward sweeps and offers to move loose tabs in.</p>
+        <p class="con">Gap: reads as clean 3D, not yet as real plasticine; workshops are small on phone.</p>
+        <p class="open"><a href="clay-diorama.html">Open hero</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="thumbs/pop-up-paper.jpg" alt="Pop-up paper world: cut-paper hills, rainbow and three pop-up buildings">
+      <div class="body">
+        <h2><a href="pop-up-paper.html">Pop-up paper world</a></h2>
+        <p class="meta">Three.js · "Tabs flutter. Projects stay."</p>
+        <p>Pull the big paper tab and the Projects pop up in a wave. Drag a paper slip into a Project: it folds twice, flies in the door, a receipt prints. Click a Project and its front swings open.</p>
+        <p class="con">Gap: before the pull, the flat Projects look like clutter; lighting is even.</p>
+        <p class="open"><a href="pop-up-paper.html">Open hero</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="thumbs/archipelago.jpg" alt="Archipelago: low-poly islands on a teal sea with paper boats">
+      <div class="body">
+        <h2><a href="archipelago.html">Archipelago</a></h2>
+        <p class="meta">Three.js · "Tabs drift. Work stays."</p>
+        <p>Flick a paper boat (a tab) across the water. It docks, the island grows a hut, a receipt flag pops up. Leave it alone and Steward's tug nudges a boat, then waits for "Dock it".</p>
+        <p class="con">Gap: plain toy-plastic lighting; no depth haze.</p>
+        <p class="open"><a href="archipelago.html">Open hero</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="thumbs/night-town.jpg" alt="Night town: a candy-coloured street at night with lit windows and a street clock">
+      <div class="body">
+        <h2><a href="night-town.html">Night town</a></h2>
+        <p class="meta">Canvas 2D · "Your work waits up."</p>
+        <p>Wind the street clock forward. Calendar pages tear off, the town time-lapses, then "21 days later" — windows light one by one with what changed. Steward's windows glow teal until you accept.</p>
+        <p class="con">Gap: flat vector look; the town fills less than half the screen on wide displays.</p>
+        <p class="open"><a href="night-town.html">Open hero</a></p>
+      </div>
+    </article>
+  </div>
+
+  <section>
+    <h3>Shared limits</h3>
+    <ul>
+      <li>All art is drawn in code. Each file has a marked poster slot for a generated still.</li>
+      <li>Checked in a headless browser with software rendering; smoothness on a real Mac is not measured yet.</li>
+      <li>Each hero is the first screen plus one scroll step only.</li>
+      <li>Libraries and fonts load from jsDelivr and Google Fonts; offline, the pages fall back.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

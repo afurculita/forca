@@ -1,0 +1,118 @@
+competitor	name	status	summary
+arc	Vertical sidebar	ga	Sidebar holds search bar, tabs, bookmarks, audio controls.
+arc	Pinned tabs and Favorites	ga	Always-there tabs; unpinned tabs auto-expire.
+arc	Auto-archive unpinned tabs	ga	Unpinned tabs archive after set time.
+arc	Folders	ga	Group tabs in folders.
+arc	Split View	ga	Up to four tabs per window.
+arc	Tab renaming	ga	Rename tabs.
+arc	Little Arc	ga	Small window for quick links.
+arc	Peek	ga	Preview links in overlay.
+arc	Live Folders	ga	Folders that auto-update (e.g. GitHub PRs).
+ardia	Vertical sidebar tabs	ga	Tabs in an Arc-style sidebar; address bar can live in the sidebar.
+ardia	Top tab strip layout	ga	Alternative top tab strip layout.
+ardia	Pinned tabs / Top Apps	ga	Pinned tile grid and Arc-style pinned rows with base URL and Back to Pinned URL.
+ardia	Tab groups on drop	ga	Drop a tab on a tab to form a named group; nested groups; single-tab auto-ungroup.
+ardia	Split view up to 3 panes	ga	Side by side or stacked panes, drag tab onto page.
+ardia	Clean Up Tabs	ga	Option+Cmd+K sweeps untouched tabs into Recently Cleaned.
+ardia	Tab search and switcher	ga	Cmd+Shift+A search; Ctrl+Tab MRU switcher.
+ardia	Multi-select tabs	ga	Cmd/Shift-click with bulk actions; copy URLs as Markdown.
+ardia	Rename tab and custom icon	ga	Inline rename and emoji/icon picker.
+ardia	Reopen closed tabs and windows	ga	Reopen last tab/window and recently closed groups.
+ardia	Merge All Windows / move tab between windows	ga	Window management commands.
+ardia	Little Ardia	ga	Option+Cmd+N opens a small one-page window without sidebar.
+ardia	Peek link preview	ga	Preview a link in an overlay and open as tab.
+ardia	Tab sleeping / battery saver	ga	Background tabs past latest five freeze and sleep after about 20-30 minutes.
+ardia	Warn before quit with many tabs	ga	Quit guard for many tabs and active downloads.
+aside	Agent tabs separate from user tabs	ga	Agent works in its own tabs, counted in sidebar.
+aside	Tabs and new tab	ga	Standard multi-tab browsing with keyboard switching.
+aside	Vertical tabs	ga	Tabs listed in a sidebar.
+aside	Split tabs	ga	View two tabs side by side.
+brave	Vertical tabs	ga	Tab strip on the side with pinning and grouping; show/hide button; collapses.
+brave	Scrollable horizontal tab strip	ga	Tab strip scrolls instead of shrinking tabs.
+brave	Tab groups	ga	Group tabs and name/colour them.
+brave	Close all duplicate tabs	ga	Menu and keyboard shortcut to close duplicate tabs.
+brave	Tab search with context menu	ga	Searchable tab list button with a context menu.
+brave	Tab hover cards	ga	Hover preview shows title, URL and container name.
+brave	PWAs in tabbed window	ga	Open Progressive Web Apps in a tabbed window.
+browseros	Agent tab group isolation (neo)	ga	AI tabs sit in a colored named tab group; your tabs are read-only context; closing session closes group.
+browseros	Vertical tabs	ga	Vertical tab strip, default since v0.42.0.
+browseros	Native split view	ga	View two tabs side by side.
+chrome	AI tab grouping	ga	AI suggests tab groups.
+claude-for-chrome	Multi-tab work with tab group	ga	Claude works in its own colored tab group; drag tabs in to let it read across them.
+crest	Blank Window	ga	Disposable window with the Space's signed-in session, also by dragging a tab out.
+crest	Shared windows	ga	Multiple Mac windows over the same Spaces and tabs, each with its own selection.
+crest	Quick Window	ga	Open a link from another app in the right Space; promote it to a tab.
+crest	Sidebar with pins, saved tabs and folders	ga	Pins, saved tabs with home URL, nested folders and current tabs.
+crest	Multi-select organise	ga	Select tabs, Split Views and folders together to move or organise.
+crest	Split View (2-4 pages)	ga	Keep two to four live pages in a group; resizable columns.
+crest	Peek	ga	Preview a link above the page; close or keep as tab; drag links into a live Peek.
+crest	Return to saved URL	ga	Pinned/saved tabs return to their home URL by click or double-click.
+crest	Archive of closed tabs	ga	Closed and cleaned-up tabs go to a recoverable Archive.
+dia	Split view	ga	Two items side by side, layout remembered.
+dia	Favorites	ga	Pinned favorite tabs.
+dia	Pin tabs shortcut	ga	Cmd+Shift+D pins tab to Favorites.
+dia	Arc-style pinned tabs	ga	Pin tabs outside Favorites or groups.
+dia	Tab groups	ga	Group tabs under names.
+dia	Live Groups (GitHub PR)	ga	Live groups for pull-request workflows; imported from Arc Live Folders.
+dia	Selected tab overflow indicator	ga	Shows active tab favicon when scrolled out.
+dia	Close tabs button / Close All Tabs	ga	Close unpinned tabs; menu item for Tabs on Top.
+edge	Tab organization suggestions	ga	AI suggests groupings, names and labels for tabs and Workspaces; toggle at edge://settings/privacy/services.
+edge	Vertical tabs	ga	Side tab panel that collapses.
+edge	Tab search	ga	Find and switch between open tabs.
+edge	Split screen	ga	Two pages side by side within one tab.
+edge	Sleeping tabs	ga	Sleeps inactive tabs; default timer 15 min since 152.
+firefox	AI tab grouping (local model)	ga	Local model suggests similar tab groups; Organize Tabs.
+firefox	Vertical tabs	ga	Vertical tab layout with sidebar.
+firefox	Tab Groups	ga	Group, name and colour tabs.
+firefox	Split View	ga	Show two tabs side by side.
+firefox	Unload tabs	ga	Right-click to unload tabs.
+firefox	Drag-to-pin tabs	ga	Drag tabs to pin.
+helium	Vertical tabs	ga	Vertical tab strip with floating/collapsed states and hover-expand.
+helium	Split view	ga	Split view including stacked option and drag-and-drop with 500ms delay.
+helium	Stacked split view	ga	Stacked split option and context menu.
+helium	Tab groups	ga	Tab groups with hover cards and polished UI in all layouts.
+helium	MRU tab switching	ga	Most-recently-used tab cycling.
+helium	Tab hibernation	ga	Idle tabs hibernate to save memory and battery; hibernate-others option.
+helium	Lazy-loaded restored tabs	ga	Restored tabs load lazily.
+helium	Mute tab context option	ga	Tab context menu mutes tabs.
+helium	Copy URLs from tab context menu	ga	Copy tab URLs from context menu; quick link copying.
+helium	BackToOpener	ga	Back returns to opener tab; enabled by default.
+openwork	Split-view workflows	ga	View a session beside other panes (split view) while work runs.
+opera	Tab Islands	ga	Auto groups of related tabs; custom names and colors in R3.
+opera	Split Screen (up to 4 tabs)	ga	Show up to four tabs in horizontal/vertical/grid layouts.
+opera	Vertical tabs	ga	Side tab list with full titles.
+opera	Search in Tabs	ga	Quickly find open tabs.
+opera	Tab Emojis	ga	Emoji labels on tabs.
+safari	AI automatic tab groups	ga	Apple Intelligence sorts open tabs into topic groups you can save.
+safari	Tab Groups	ga	Name, edit, switch and share tab groups across devices.
+vivaldi	Tab Tools	ga	Collection of tab management tools.
+vivaldi	Tab Stacking	ga	Two-level tab stacks.
+vivaldi	Tab Hibernation	ga	Sleeps unused tabs.
+vivaldi	Tab Tiling	ga	Show multiple pages side by side (Tile); tiling two PDF tabs fixed in snapshot.
+vivaldi	Follower Tab	ga	Tab that follows main tab content.
+vivaldi	Tab Button	ga	Tab button in UI for tab actions.
+vivaldi	Session Management	ga	Save open tabs as named sessions.
+vivaldi	Recently Closed Tabs	ga	Reopen closed tabs, also in session-only mode.
+zen	Essentials	ga	A shared set of always-visible pinned tabs across all Spaces.
+zen	Pinned tabs per Space	ga	Pin tabs separately in each Space.
+zen	Edit pinned tab	ga	Context menu item to edit a pinned tab's URL/title.
+zen	Reset pinned tab	ga	Return a pinned tab to its original URL; modifier-hover duplicates it in the background.
+zen	Vertical tab sidebar	ga	Tabs live in a vertical sidebar, left or right.
+zen	Tab folders	ga	Nestable tab folders in the sidebar.
+zen	Live folders (GitHub, RSS)	ga	Folders that auto-populate from GitHub issues, pull requests and RSS feeds.
+zen	Live folder draft-PR filter	ga	Filter draft GitHub pull requests in a live folder.
+zen	Move to folder	ga	Context menu item to move a tab into a folder.
+zen	Rename any tab	ga	Rename tabs inline.
+zen	Collapse all pinned tabs	ga	Click the Space name to collapse pinned tabs.
+zen	Clear Tabs button	ga	Sidebar button closes all unpinned tabs.
+zen	Close to most recently used tab	ga	Closing a tab focuses the last-used tab (option).
+zen	Duplicate tab shortcut	ga	Keyboard shortcut to duplicate a tab.
+zen	Ctrl+Tab cycling options	ga	Choose Ctrl+Tab cycling over Essentials/regular and pending tabs.
+zen	Back navigation closes opener-spawned tab	ga	Swipe back closes a tab opened from another tab.
+zen	Window Sync	beta	Keep open windows synchronised with each other (experimental).
+zen	Glance	ga	Preview a link in a modal over the current tab, then close, expand or split it.
+zen	Open Link in Glance	ga	Context-menu item to open a link in Glance.
+zen	Split View	ga	Show up to four tabs side by side in one window.
+zen	Drag tab to split	ga	Drag a tab to the window edge/centre to split; hold over another tab 1s to split.
+zen	Alt-click tab to split	ga	Alt/Option+click a tab to split with the selected tab.
+zen	Un-split tabs	ga	Context menu item to un-split.

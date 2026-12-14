@@ -1,0 +1,25 @@
+{
+  "schema": "dunton-onboarding-review-input/v1",
+  "application_receipt_bytes_sha256": "fededdb691117786f179b991fd61fce165461e14a253958f104c843cad5898d1",
+  "identity_audit_bytes_sha256": "95817604b07427d1de12b74d96a376a5217824d902eeba022afe0c2b03983daf",
+  "capture_receipt_bytes_sha256": "7f7ad8108dde1e3a7936a9cdf46e68558f6137463f89ee18360ea0c5358579c1",
+  "witness_bytes_sha256": {
+    "first-paint": "68e1be91ae08eea9fccf1a5de131e1d08b245ee0b5111dc16a8adb03fdc98198",
+    "local-policy-pages": "50d4da3a26abeeefa433747657e107aaaf34f7627d6e17a13dfedec9ed48c358",
+    "dismissal-relaunch": "9fe62cde8490f6aa57862787950893bc9073d2aa6082ae3d80a29c473dbb8a5d",
+    "keyboard-focus": "7638a48f1ee0cb0225d9ebde2cc303e0ae208b396729b780920b02559d966395",
+    "browse-without-account": "81d0ccb397c1e52e42fb184e768e04ffda140b6954a2b93e50e2447dfe24e3a3"
+  },
+  "assertions": {
+    "first-paint": "pass",
+    "local-policy-pages": "pass",
+    "dismissal-relaunch": "pass",
+    "keyboard-focus": "pass",
+    "browse-without-account": "pass"
+  },
+  "reviewed_at": "2026-09-02T19:35:28Z",
+  "reviewer": {
+    "id": "afurculita",
+    "role": "founder/operator"
+  }
+}

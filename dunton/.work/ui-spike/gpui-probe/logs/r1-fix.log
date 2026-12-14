@@ -1,0 +1,44 @@
+[probe-gpui] pid=41098 route=composition focus_fix=true url=file:///Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Resources/probe.html
+[probe-cef] patched GPUIApplication: protocols(cr=1 control=1 cef=1) sendEvent added=1
+[probe-cef] root_cache_path=/private/tmp/gpui-probe-cef-nLr0p4 helper=/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Frameworks/cefsimple Helper.app/Contents/MacOS/cefsimple Helper pump_max_ms=33
+[probe-cef] context initialized
+[probe-cef] CefInitialize ok
+[probe-cef] DRIVE start: 21 steps
+[probe-gpui] creating CEF browser in "composition surface" parent=0x10c016b0080 bounds=Bounds { origin: Point { x: 0px, y: 64px }, size: Size { 1100px × 716px } }
+[probe-cef] browser created id=1
+[probe-cef] FOCUS page got focus
+[probe-cef] browser view CefBrowserHostView 0x10c016b5a80 in parent NSView 0x10c016b0080 frame=1100x716
+[probe-gpui] GPUI blurred: the page took keyboard focus
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] DRIVE click 345,98 -> window 1086 (main) hit=RenderWidgetHostViewCocoa
+[probe-cef] FOCUS page got focus
+[probe-cef] PAGE window focus
+[probe-gpui] GPUI blurred: the page took keyboard focus
+[probe-cef] DRIVE type "pg1" into window 1086 first responder=RenderWidgetHostViewCocoa
+[probe-cef] FOCUS [after-page-click] first responder=RenderWidgetHostViewCocoa app active=1 main key=1
+[probe-cef] DRIVE click 360,32 -> window 1086 (main) hit=GPUIView
+[probe-cef] FOCUS makeFirstResponder(GPUIView) ok=1 before=RenderWidgetHostViewCocoa after=GPUIView
+[probe-cef] PAGE window blur
+[probe-gpui] GPUI_INPUT focus
+[probe-cef] DRIVE type "gp2" into window 1086 first responder=GPUIView
+[probe-gpui] GPUI_INPUT value="g"
+[probe-gpui] GPUI_INPUT value="gp"
+[probe-gpui] GPUI_INPUT value="gp2"
+[probe-cef] FOCUS [after-gpui-click] first responder=GPUIView app active=1 main key=1
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] SHOT r1fix-a-gpui-typed window=1086
+[probe-cef] DRIVE click 345,98 -> window 1086 (main) hit=RenderWidgetHostViewCocoa
+[probe-cef] FOCUS page got focus
+[probe-gpui] GPUI blurred: the page took keyboard focus
+[probe-cef] PAGE window focus
+[probe-gpui] GPUI_INPUT blur
+[probe-cef] PAGE mousedown x=345 y=34 target=box clicks=1
+[probe-cef] PAGE input focus
+[probe-cef] DRIVE type "pg3" into window 1086 first responder=RenderWidgetHostViewCocoa
+[probe-cef] PAGE keydown key=p value_before=""
+[probe-cef] PAGE keydown key=g value_before="p"
+[probe-cef] PAGE keydown key=3 value_before="pg"
+[probe-cef] FOCUS [back-to-page] first responder=RenderWidgetHostViewCocoa app active=1 main key=1
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] SHOT r1fix-b-back-to-page window=1086
+[probe-cef] DRIVE done

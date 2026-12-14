@@ -1,0 +1,15 @@
+/* Tab strip: tabs on top, one toolbar (Chrome habit). About 84 px of chrome. */
+.dn-window[data-layout='strip'] { grid-template: 'tabs' auto 'tool' auto 'lease' auto 'band' auto 'body' 1fr / minmax(0, 1fr); }
+.dn-window[data-layout='strip'] .fr-tabs { height: 40px; padding: 6px 8px 0 14px; align-items: end; }
+.dn-window[data-layout='strip'] .fr-tabs .dn-traffic { align-self: center; margin: 0 10px 6px 0; }
+.dn-window[data-layout='strip'] .fr-tabs .fr-tablist { flex: 1; align-items: end; }
+.dn-window[data-layout='strip'] .fr-tabs .dk-tab { height: 32px; border-radius: 9px 9px 0 0; }
+/* Overflow (ux7): a tab never goes under 72 px; the selected one keeps 160 px, its title and its ×. The rest go to All tabs. */
+.dn-window[data-layout='strip'] .fr-tabs .dk-tab { min-width: 72px; }
+.dn-window[data-layout='strip'] .fr-tabs .dk-tab[aria-selected='true'] { flex: 1 0 160px; min-width: 160px; }
+.dn-window[data-layout='strip'] .fr-tabs .dk-tab[aria-selected='true'] { background: var(--fr-bar); box-shadow: none; }
+.dn-window[data-layout='strip'] .fr-tabs .fr-newtab { margin-bottom: 2px; }
+.dn-window[data-layout='strip'] .fr-tabs .fr-hint-slot { display: contents; }
+.dn-window[data-layout='strip'] .fr-tabs .fr-hint { margin-bottom: 4px; }
+.dn-window[data-layout='strip'] .fr-top { height: 44px; padding: 0 10px; background: var(--fr-bar); border-bottom: 1px solid transparent; }
+.dn-window[data-layout='strip'] .fr-top .dk-plate { margin: 0 4px 0 6px; }

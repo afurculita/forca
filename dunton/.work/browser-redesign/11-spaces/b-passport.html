@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Spaces · B · Passport</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<style>
+/* B · Passport — the Profile tile in the masthead opens a glass sheet with two columns: Profiles on the left
+   (passports: what each one holds), the chosen Profile's spaces on the right (places inside it). Every task
+   (create, rename, link, retire, move a View) happens in that same two-column geometry, so the hierarchy
+   "Profile holds · space organizes" is taught by the layout, not by a paragraph. */
+:root { --side-w: 272px; }
+.win { position: fixed; inset: 0; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); background: var(--background); }
+.side { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--card); border-right: 1px solid var(--border); }
+.mast { padding: 12px 14px 8px; flex: none; }
+.mast-top { display: flex; align-items: center; justify-content: space-between; height: 20px; }
+.stack { margin-top: 12px; display: grid; gap: 1px; }
+.stack .row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 30px; padding: 2px 6px; border-radius: var(--dn-r-control); border: 0; background: transparent; text-align: left; color: inherit; width: 100%; }
+.stack button.row:hover { background: var(--dn-contour-ink); }
+.stack .row .txt { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.stack .row .name { font: 600 14px/1.25 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stack .row.space .name { font-family: var(--dn-font-display); font-weight: 600; font-size: 15px; }
+.stack .row .sub { font: 400 12px/1.3 var(--dn-font-ui); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stack .row .sub.mono { font-family: var(--dn-font-mono); font-size: 11px; }
+.stack .tick { width: 22px; height: 22px; display: grid; place-items: center; color: var(--muted-foreground); }
+.stack .tick svg, .stack .chev svg { width: 14px; height: 14px; }
+.stack .chev { color: var(--muted-foreground); display: grid; place-items: center; }
+.mast-edge { height: 1px; margin: 15px 6px 0; }
+.mark { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 6px; font: 700 11px/1 var(--dn-font-display); color: var(--foreground); background: color-mix(in oklab, var(--tint) 26%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 70%, var(--border-strong)); position: relative; }
+.mark[data-shape='circle'] { border-radius: 50%; }
+.mark[data-shape='shield'] { border-radius: 4px 4px 9px 9px; }
+.mark.lg { width: 36px; height: 36px; font-size: 17px; border-radius: 10px; }
+.mark.lg[data-shape='circle'] { border-radius: 50%; }
+.mark.lg[data-shape='shield'] { border-radius: 6px 6px 16px 16px; }
+.mark .lock { position: absolute; right: -4px; bottom: -4px; width: 13px; height: 13px; border-radius: 3px; background: var(--card); display: grid; place-items: center; box-shadow: 0 0 0 1px var(--border-strong); }
+.mark .lock svg { width: 8px; height: 8px; }
+.sect-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px 4px; }
+.sect-h h2 { margin: 0; font: 600 11px/1 var(--dn-font-mono); letter-spacing: 0.02em; color: var(--muted-foreground); }
+.views { flex: none; padding: 0 8px; max-height: 244px; overflow: auto; }
+.view { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: center; height: 30px; padding: 0 8px; border-radius: var(--dn-r-control); color: var(--foreground); }
+.view:hover { background: var(--dn-contour-ink); }
+.view[aria-current='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.view .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.view .pin { width: 12px; height: 12px; color: var(--muted-foreground); }
+.view .more { opacity: 0; width: 20px; height: 20px; border: 0; background: transparent; border-radius: 5px; color: var(--muted-foreground); display: grid; place-items: center; }
+.view:hover .more, .view .more:focus-visible { opacity: 1; }
+.view .more svg { width: 14px; height: 14px; }
+.quick { flex: 1; min-height: 0; overflow: auto; padding: 0 8px 8px; }
+.qgrp { margin-top: 4px; }
+.qgrp + .qgrp { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+.qgrp .h { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 30px; padding: 0 6px; font: 600 12.5px var(--dn-font-ui); }
+.qgrp .h .acct { font: 400 11px var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qgrp .h .tag { font: 400 11px var(--dn-font-ui); color: var(--muted-foreground); }
+.qs { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 34px; padding: 3px 8px 3px 36px; border-radius: var(--dn-r-control); border: 0; background: transparent; text-align: left; color: var(--foreground); width: 100%; }
+.qs:hover { background: var(--dn-contour-ink); }
+.qs[aria-current='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.qs > span:first-child { display: block; min-width: 0; overflow: hidden; }
+.qs .nm { display: block; font: 500 13px/1.25 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qs .meta { display: block; font: 400 11.5px/1.3 var(--dn-font-ui); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qs .cnt { font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; }
+.qs .here { font: 500 10.5px/1 var(--dn-font-mono); color: var(--dn-accent-text); }
+.qs:disabled { opacity: 0.5; }
+.side-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 10px; border-top: 1px solid var(--border); font: 400 11.5px var(--dn-font-ui); color: var(--muted-foreground); }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font: 500 12.5px/1 var(--dn-font-ui); white-space: nowrap; }
+.btn:hover { background: var(--dn-contour-ink); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+.btn.primary:hover { filter: brightness(1.08); background: var(--primary); }
+.btn.primary:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
+.btn.danger { color: var(--destructive); border-color: color-mix(in oklab, var(--destructive) 50%, transparent); }
+.btn.danger:hover { background: color-mix(in oklab, var(--destructive) 10%, transparent); }
+.btn.quiet { border-color: transparent; background: transparent; }
+.btn[aria-disabled='true'] { color: var(--muted-foreground); border-style: dashed; cursor: not-allowed; }
+.btn svg { width: 14px; height: 14px; }
+kbd { font: 500 10.5px/1 var(--dn-font-mono); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--background); color: var(--muted-foreground); }
+.page { position: relative; min-width: 0; min-height: 0; }
+.host { position: absolute; inset: 8px 8px 8px 0; border-radius: var(--dn-r-shell); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-sm); background: #fff; }
+.host .site { border-radius: inherit; }
+
+/* ---- the passport sheet (glass, chrome surface) ---- */
+.scrim { position: absolute; inset: 0; z-index: 40; }
+.sheet { position: absolute; top: 8px; left: 12px; bottom: auto; min-height: 540px; max-height: calc(100% - 16px); width: min(820px, calc(100% - 24px)); display: grid; grid-template-columns: 272px minmax(0, 1fr); border-radius: var(--dn-r-shell); background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border: 1px solid var(--dn-glass-edge); box-shadow: var(--shadow-lg); overflow: hidden; animation: rise var(--dn-duration-morph, 440ms) var(--ease-needle); }
+@supports not (backdrop-filter: blur(1px)) { .sheet { background: var(--popover); } }
+@keyframes rise { from { transform: translateX(-12px); opacity: 0; } }
+.sheet[data-one] { grid-template-columns: minmax(0, 1fr); width: min(620px, calc(100% - 24px)); }
+.col { display: flex; flex-direction: column; min-height: 0; min-width: 0; max-height: calc(100vh - 18px); }
+.col.left { border-right: 1px solid var(--dn-glass-edge); }
+.col-h { flex: none; padding: 16px 16px 8px; }
+.col-h h3 { margin: 0; font: 600 20px/1.2 var(--dn-font-display); letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.col-h .lede { margin: 6px 0 0; font: 400 12.5px/1.45 var(--dn-font-ui); color: var(--muted-foreground); }
+.col-h .lede b { color: var(--foreground); font-weight: 600; }
+.col-b { flex: 1; min-height: 0; overflow: auto; padding: 4px 10px 10px; }
+.col-f { flex: none; padding: 10px 16px 14px; border-top: 1px solid var(--dn-glass-edge); display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.col-f .left { margin-right: auto; font: 400 11.5px var(--dn-font-ui); color: var(--muted-foreground); display: flex; gap: 10px; flex-wrap: wrap; }
+.pass { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 10px; align-items: start; width: 100%; padding: 10px 10px; margin-top: 4px; border-radius: var(--dn-r-card); border: 0; background: transparent; text-align: left; color: var(--foreground); position: relative; }
+.pass:hover { background: var(--dn-contour-ink); }
+.pass[aria-selected='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.pass:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.pass .nm { font: 600 14px/1.2 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pass .acct { font: 400 11px/1.3 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pass .holds { grid-column: 2; font: 400 12px/1.4 var(--dn-font-ui); color: var(--muted-foreground); }
+.pass .holds b { font-family: var(--dn-font-mono); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--foreground); }
+.pass .holds .pol { display: block; color: var(--dn-text-subtle); }
+.pass .holds .bad { display: block; color: var(--destructive); font-weight: 500; }
+.pass.add { border: 1px dashed var(--border-strong); color: var(--muted-foreground); grid-template-columns: 36px minmax(0, 1fr); align-items: center; min-height: 52px; }
+.pass.add .plus { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--dn-contour-ink); }
+.pass.add .plus svg { width: 16px; height: 16px; }
+.pass.add:hover { color: var(--foreground); }
+.pass.add .nm { font-weight: 500; font-size: 13px; }
+.pass.add .acct { font-family: var(--dn-font-ui); font-size: 11.5px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: var(--dn-r-pill); border: 1px solid var(--border-strong); background: transparent; color: var(--foreground); font: 500 12px/1 var(--dn-font-ui); }
+.chip:hover { background: var(--dn-contour-ink); }
+.chip .n { font-family: var(--dn-font-mono); font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.chip svg { width: 12px; height: 12px; }
+.chip[aria-disabled='true'] { color: var(--muted-foreground); border-style: dashed; cursor: not-allowed; }
+.chip.danger { color: var(--destructive); }
+.sp { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto 24px; gap: 0 8px; align-items: center; min-height: 44px; padding: 4px 8px; margin-top: 2px; border-radius: var(--dn-r-control); color: var(--foreground); }
+.sp:hover { background: var(--dn-contour-ink); }
+.sp[aria-current='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.sp:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.sp .grip { width: 14px; height: 28px; display: grid; place-items: center; color: var(--muted-foreground); cursor: grab; }
+.sp .grip svg { width: 10px; height: 14px; }
+.sp .nm { font: 500 13.5px/1.25 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp .meta { font: 400 11.5px/1.35 var(--dn-font-ui); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp .cnt { font: 500 11px/1.4 var(--dn-font-mono); font-variant-numeric: tabular-nums; color: var(--muted-foreground); white-space: nowrap; text-align: right; }
+.sp .here { color: var(--dn-accent-text); }
+.sp .more { width: 24px; height: 24px; border: 0; border-radius: 5px; background: transparent; color: var(--muted-foreground); display: grid; place-items: center; }
+.sp .more:hover { background: var(--dn-contour-ink); color: var(--foreground); }
+.sp .more svg { width: 14px; height: 14px; }
+.sp[data-dragging] { opacity: 0.45; }
+.sp[data-over='before'] { box-shadow: inset 0 2px 0 0 var(--dn-accent); }
+.sp[data-over='after'] { box-shadow: inset 0 -2px 0 0 var(--dn-accent); }
+.sp[aria-disabled='true'] { opacity: 0.55; }
+.sp input.rename { width: 100%; height: 26px; padding: 0 6px; border-radius: var(--dn-r-inner); border: 1px solid var(--ring); background: var(--popover); color: var(--foreground); font: 500 13px var(--dn-font-ui); outline: none; }
+.newsp { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 36px; padding: 2px 8px; margin-top: 6px; border-radius: var(--dn-r-control); border: 1px dashed var(--border-strong); background: transparent; color: var(--muted-foreground); font: 500 12.5px var(--dn-font-ui); width: 100%; text-align: left; }
+.newsp svg { width: 14px; height: 14px; }
+.newsp:hover { color: var(--foreground); background: var(--dn-contour-ink); }
+.newsp:disabled { cursor: not-allowed; opacity: 0.6; }
+.fact { padding: 10px 12px; border-radius: var(--dn-r-card); background: var(--dn-surface-source); font: 400 12.5px/1.5 var(--dn-font-ui); margin: 8px 6px; }
+.fact b { font-weight: 600; }
+.fact.fail { background: var(--dn-zone-receipt-ground); box-shadow: inset 0 0 0 1px var(--dn-zone-receipt-hair); }
+.fact.warn { background: var(--dn-zone-review-ground); box-shadow: inset 0 0 0 1px var(--dn-zone-review-hair); }
+.fact .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.form { padding: 4px 6px; }
+.form label { display: block; font: 500 12px/1 var(--dn-font-ui); color: var(--muted-foreground); margin: 10px 0 6px; }
+.form input[type='text'], .form select { width: 100%; height: 34px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font: 400 13px var(--dn-font-ui); }
+.form input[type='text']:focus { outline: 2px solid var(--ring); outline-offset: 1px; border-color: transparent; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tags span { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: var(--dn-r-pill); background: var(--dn-contour-ink); font: 500 12px var(--dn-font-ui); max-width: 100%; }
+.tags span i { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d { display: block; width: 100%; padding: 6px 10px; margin-top: 2px; border-radius: var(--dn-r-control); border: 0; background: transparent; color: var(--foreground); text-align: left; font: 500 13px/1.3 var(--dn-font-ui); }
+.d small { display: block; font: 400 11.5px/1.35 var(--dn-font-ui); color: var(--muted-foreground); }
+.d small.ok { color: var(--dn-signal-delta); }
+.d:hover { background: var(--dn-contour-ink); }
+.d[aria-checked='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.menu { position: fixed; z-index: 60; min-width: 220px; padding: 4px; border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+.menu button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; height: 30px; padding: 0 10px; border: 0; background: transparent; border-radius: var(--dn-r-inner); color: inherit; font: 400 13px var(--dn-font-ui); text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--dn-contour-ink); outline: none; }
+.menu button.danger { color: var(--destructive); }
+.menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 6px; }
+.menu .hd { padding: 6px 10px 4px; font: 500 11px var(--dn-font-mono); color: var(--muted-foreground); }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+</style>
+</head>
+<body>
+<div class="win" id="win">
+  <aside class="side" id="side" aria-label="Sidebar">
+    <div class="mast">
+      <div class="mast-top"><span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="dn-num" style="font-size:11px;color:var(--muted-foreground)" id="clock"></span></div>
+      <div class="stack" id="stack" aria-label="Where you are"></div>
+      <div class="mast-edge" aria-hidden="true"></div>
+    </div>
+    <div class="sect-h"><h2 id="views-h">views</h2></div>
+    <div class="views" id="views" role="list" aria-labelledby="views-h"></div>
+    <div class="sect-h"><h2 id="quick-h">spaces</h2><button class="btn quiet" id="open-btn" type="button" title="Spaces and Profiles (⌘⇧M)">Manage <kbd>⌘⇧M</kbd></button></div>
+    <div class="quick" id="quick" aria-labelledby="quick-h"></div>
+    <div class="side-foot"><span id="foot-left"></span></div>
+  </aside>
+  <main class="page" id="page"><div class="host" id="host"></div></main>
+</div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script>
+(() => {
+  const P = Object.fromEntries(DN.profiles.map(p => [p.id, p]));
+  const PJ = Object.fromEntries(DN.projects.map(p => [p.id, p]));
+  const HOLDS = { // kit gap: what each Profile holds
+    studio: { signins: ['Google · ilinca@tessellate.studio', 'Figma', 'Slack', 'Linear', 'GitHub', 'Persona'], ext: ['1Password', 'Grammarly', 'React DevTools', 'uBlock Origin'] },
+    personal: { signins: ['Google · ilinca.radu@gmail.com', 'YouTube', 'Idealista'], ext: ['1Password', 'uBlock Origin'] },
+    halden: { signins: ['Halden SSO · i.radu@halden-bank.eu', 'Atlassian'], ext: [] },
+  };
+  const SHAPE = { studio: 'square', personal: 'circle', halden: 'shield' };
+  const KIND = { figma: 'figma-flows', persona: 'persona-pricing', github: 'github-issue', idealista: 'idealista-listing', gmail: 'gmail-inbox' };
+  const model = { spaces: [], profiles: [], current: 'studio-halden', unavailable: null, open: false, pid: 'studio', pane: 'list', paneArg: null, renaming: null, menu: null, pick: null };
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const I = {
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    grip: '<svg viewBox="0 0 10 16" fill="currentColor"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="3" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/></svg>',
+    dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l-1 7 3 3H7l3-3z"/></svg>',
+    tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M15 5l3 3M18 2l3 3"/></svg>',
+    puzzle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M10 3a2 2 0 0 1 4 0v2h4v4h2a2 2 0 0 1 0 4h-2v4h-4v2a2 2 0 0 1-4 0v-2H6v-4H4a2 2 0 0 1 0-4h2V5h4z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  };
+  const mark = (pid, lg) => { const p = P[pid]; return `<span class="mark${lg ? ' lg' : ''}" data-shape="${SHAPE[pid]}" style="--tint:var(--${p.tint})" aria-hidden="true">${p.mark}${p.managed ? `<span class="lock">${I.lock}</span>` : ''}</span>`; };
+  const spacesOf = pid => model.spaces.filter(s => s.profile === pid);
+  const viewsOf = sid => DN.views[sid] ?? [];
+  const space = id => model.spaces.find(s => s.id === id);
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  function renderStack() {
+    const s = space(model.current); const p = P[s.profile]; const v = viewsOf(s.id)[0]; const origin = v ? v.url.split('/')[0] : '—';
+    $('#stack').innerHTML = `
+      <button class="row profile" type="button" id="prof-tile" title="Spaces and Profiles (⌘⇧M)" aria-haspopup="dialog">${mark(p.id)}<div class="txt"><span class="name">${esc(p.name)}</span><span class="sub mono">${esc(p.account)}</span></div><span class="chev">${I.chev}</span></button>
+      <div class="row space"><span class="tick">${I.tick}</span><div class="txt"><span class="name">${esc(s.name)}</span><span class="sub">${s.project ? 'Project · ' + esc(PJ[s.project].name) : 'General browsing · no Project'}</span></div></div>
+      <div class="row origin"><span class="tick">${I.tick}</span><div class="txt"><span class="sub mono" style="color:var(--foreground)">${esc(origin)}</span></div></div>`;
+    $('#clock').textContent = DN.now;
+  }
+  function renderViews() {
+    const vs = viewsOf(model.current); $('#views-h').textContent = `views · ${vs.length}`;
+    $('#views').innerHTML = vs.map((v, i) => `<div class="view" role="listitem" aria-current="${i === 0}">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.pinned ? `<span class="pin" title="Pinned">${I.pin}</span>` : `<button class="more" type="button" aria-label="More for ${esc(v.title)}" data-view-menu="${i}">${I.dots}</button>`}</div>`).join('');
+  }
+  function renderQuick() {
+    const one = model.profiles.length === 1; let h = '';
+    for (const pid of model.profiles) {
+      const p = P[pid]; const down = model.unavailable === pid;
+      h += `<div class="qgrp">${one ? '' : `<div class="h">${mark(pid)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span><span class="tag">${down ? 'unavailable' : p.managed ? 'managed' : ''}</span></div>`}`;
+      for (const s of spacesOf(pid)) { const here = s.id === model.current; const vs = viewsOf(s.id); h += `<button class="qs" type="button" aria-current="${here}" data-open="${s.id}" ${down ? 'disabled' : ''} style="${one ? 'padding-left:8px' : ''}"><span style="min-width:0"><span class="nm">${esc(s.name)}</span><span class="meta">${s.project ? esc(PJ[s.project].name) : 'General · no Project'}${one ? '' : ' · ' + esc(p.name)}</span></span>${here ? `<span class="here">this window</span>` : `<span class="cnt">${vs.length ? plural(vs.length, 'View') : 'closed'}</span>`}</button>`; }
+      h += `</div>`;
+    }
+    $('#quick').innerHTML = h;
+    $('#foot-left').textContent = one ? `1 Profile · ${model.spaces.length} spaces` : `${model.profiles.length} Profiles · ${model.spaces.length} spaces`;
+  }
+  function renderPage() { const v = viewsOf(model.current)[0]; $('#host').innerHTML = v && KIND[v.site] ? Sites.render(KIND[v.site]) : plainSite(v); }
+  function plainSite(v) {
+    if (!v) return `<div style="height:100%;display:grid;place-items:center;background:#fff;color:#666;font:14px -apple-system,sans-serif">Nothing open in this space</div>`;
+    const site = DN.sites[v.site];
+    return `<div style="height:100%;overflow:auto;background:#fff;color:#222;font:14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif"><div style="padding:14px 32px;border-bottom:1px solid #e5e5e5;display:flex;gap:10px;align-items:center"><span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:${site.color};color:#fff;font-weight:700;font-size:11px">${site.letter}</span><b>${esc(site.name)}</b><span style="color:#777;font-size:13px">${esc(v.url)}</span></div><div style="max-width:760px;margin:0 auto;padding:36px 32px"><h1 style="font-size:28px;line-height:1.2;margin:0 0 12px">${esc(v.title)}</h1><p style="color:#555">Page content for ${esc(site.name)}.</p><div style="height:12px;background:#f0f0f0;border-radius:6px;margin:14px 0;width:92%"></div><div style="height:12px;background:#f0f0f0;border-radius:6px;margin:14px 0;width:80%"></div><div style="height:180px;background:#f6f6f6;border-radius:10px;margin:22px 0"></div><div style="height:12px;background:#f0f0f0;border-radius:6px;margin:14px 0;width:70%"></div></div></div>`;
+  }
+
+  // ---- sheet ----
+  function renderSheet() {
+    $('.scrim')?.remove(); if (!model.open) return;
+    const one = model.profiles.length === 1;
+    const el = document.createElement('div'); el.className = 'scrim';
+    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spaces and Profiles" id="sheet" ${one ? 'data-one' : ''}>${one ? '' : `<div class="col left">${leftCol()}</div>`}<div class="col right" id="right">${rightCol()}</div></div>`;
+    $('#page').append(el);
+    el.addEventListener('click', e => { if (e.target === el) closeSheet(); });
+    const f = el.querySelector('#right input[type=text]') || el.querySelector('#right [autofocus]') || el.querySelector(`.pass[aria-selected="true"]`) || el.querySelector('.sp'); f?.focus();
+    if (f?.tagName === 'INPUT') f.select();
+  }
+  function leftCol() {
+    const moving = model.pane === 'move';
+    let h = `<div class="col-h"><h3>Profiles</h3><p class="lede">${moving ? 'Pick a Profile, then a space in it.' : 'Each one is a separate identity. <b>Nothing passes between them.</b>'}</p></div><div class="col-b" role="listbox" aria-label="Profiles">`;
+    for (const pid of model.profiles) {
+      const p = P[pid]; const h0 = HOLDS[pid]; const down = model.unavailable === pid;
+      h += `<button class="pass" type="button" role="option" aria-selected="${model.pid === pid}" data-pass="${pid}">${mark(pid, true)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="acct">${esc(p.account)}</div></div>
+        <div class="holds">${down ? `<span class="bad">Can't open right now</span>` : `<b>${h0.signins.length}</b> sign-ins · <b>${h0.ext.length}</b> extensions · <b>${spacesOf(pid).length}</b> ${spacesOf(pid).length === 1 ? 'space' : 'spaces'}`}${p.managed ? `<span class="pol">Managed by Halden Bank IT</span>` : ''}</div></button>`;
+    }
+    if (!moving) h += `<button class="pass add" type="button" data-addprof><span class="plus">${I.plus}</span><div><div class="nm">Add a Profile</div><div class="acct">Only for an identity that must stay apart</div></div></button>`;
+    return h + `</div>`;
+  }
+  function rightCol() {
+    const pid = model.pid; const p = P[pid]; const h0 = HOLDS[pid]; const down = model.unavailable === pid; const list = spacesOf(pid); const one = model.profiles.length === 1;
+    const head = (title, lede) => `<div class="col-h"><h3>${title}</h3>${lede ? `<p class="lede">${lede}</p>` : ''}</div>`;
+    const foot = (keys, acts) => `<div class="col-f"><div class="left">${keys}</div>${acts}</div>`;
+    if (model.pane === 'create') {
+      const free = DN.projects.filter(pj => space(pj.defaultSpace)?.project !== pj.id);
+      return head(`${mark(pid, true)} New space in ${esc(p.name)}`, 'A named place for one line of work. It opens in its own Window.') + `<div class="col-b"><div class="form">
+        <label for="nm">Name</label><input id="nm" type="text" placeholder="e.g. Q4 pricing page">
+        <label for="pj">Project (optional)</label><select id="pj"><option value="">None · general browsing</option>${free.map(pj => `<option value="${pj.id}">${esc(pj.name)}</option>`).join('')}</select></div>
+        <div class="fact">It <b>uses ${esc(p.name)}'s sign-ins</b> and ${h0.ext.length ? `its <b>${h0.ext.length} extensions</b>` : 'extensions'} as they are. Nothing to set up, nothing copied. It shares history with ${esc(p.name)}'s other ${plural(list.length, 'space')}.<div class="tags">${h0.signins.map(s => `<span>${I.key}<i>${esc(s)}</i></span>`).join('')}</div></div></div>`
+        + foot('', `<button class="btn quiet" type="button" data-pane="list">Back <kbd>esc</kbd></button><button class="btn primary" type="button" data-do="create">Create space <kbd>↵</kbd></button>`);
+    }
+    if (model.pane === 'retire') {
+      const s = space(model.paneArg); const vs = viewsOf(s.id); const pj = s.project ? PJ[s.project] : null;
+      return head(`Retire “${esc(s.name)}”?`, 'The space goes away. The Profile keeps everything.') + `<div class="col-b">
+        <div class="fact warn"><b>${vs.length ? `Its ${plural(vs.length, 'open View')} close.` : 'It has no open Views.'}</b> ${vs.length ? `Their pages stay in ${esc(p.name)}'s history.` : ''} Sign-ins, extensions and cookies stay in ${esc(p.name)}: a space never owned them.${pj ? `<br><b>${esc(pj.name)}</b> keeps its ${pj.counts.sources} sources and ${pj.counts.decisions} decisions. It just has no space until you link one.` : ''}</div>
+        ${vs.length ? `<div class="tags" style="padding:0 6px">${vs.map(v => `<span>${Proto.fav(v.site)}<i>${esc(v.title)}</i></span>`).join('')}</div>` : ''}</div>`
+        + foot('', `<button class="btn quiet" type="button" data-pane="list">Keep space <kbd>esc</kbd></button><button class="btn danger" type="button" data-do="retire">Retire space</button>`);
+    }
+    if (model.pane === 'link') {
+      const s = space(model.paneArg); const pj = model.pick ? PJ[model.pick] : null;
+      return head(`Link “${esc(s.name)}” to a Project`, 'Links from that Project open in this space from now on.') + `<div class="col-b" role="radiogroup">${DN.projects.map(x => { const d = space(x.defaultSpace); return `<button class="d" type="button" role="radio" aria-checked="${model.pick === x.id}" data-pick="${x.id}">${esc(x.name)}<small>${d && d.project === x.id ? `Has its own space: ${esc(d.name)} · ${esc(P[d.profile].name)}` : d ? `Opens in ${esc(d.name)} · ${esc(P[d.profile].name)} for now` : 'No space yet'}</small></button>`; }).join('')}
+        <div class="fact">A Project is work, not an identity. <b>It does not get ${esc(p.name)}'s sign-ins</b>; the space does, because the space is in ${esc(p.name)}. Unlink any time; nothing moves.</div></div>`
+        + foot('', `<button class="btn quiet" type="button" data-pane="list">Back <kbd>esc</kbd></button><button class="btn primary" type="button" data-do="link" ${pj ? '' : 'disabled'}>Link to ${pj ? esc(pj.name) : '…'} <kbd>↵</kbd></button>`);
+    }
+    if (model.pane === 'move') {
+      const { sid, vi } = model.paneArg; const from = space(sid); const v = viewsOf(sid)[vi]; const origin = v.url.split('/')[0]; const same = pid === from.profile;
+      const signed = same || h0.signins.some(x => x.toLowerCase().includes(DN.sites[v.site].name.toLowerCase()));
+      const to = model.pick ? space(model.pick) : null;
+      return head(`Move “${esc(v.title)}”`, `From ${esc(from.name)} · ${esc(P[from.profile].name)}. Into a space in <b>${esc(p.name)}</b>:`) + `<div class="col-b" role="radiogroup">
+        ${down ? `<div class="fact fail"><b>${esc(p.name)} can't open right now.</b> Pick another Profile, or try again later.</div>` : list.filter(s => s.id !== sid).map(s => `<button class="d" type="button" role="radio" aria-checked="${model.pick === s.id}" data-pick="${s.id}">${esc(s.name)}<small class="${same ? 'ok' : ''}">${same ? `Same Profile · stays signed in to ${esc(origin)}` : signed ? `${esc(p.name)} has its own sign-in for ${esc(origin)} · reopens as that account` : `${esc(p.name)} has no sign-in for ${esc(origin)} · reopens signed out`}</small></button>`).join('') || `<div class="fact">No other space in ${esc(p.name)} yet.</div>`}
+        <div class="fact">${same ? `<b>Same Profile.</b> Only the place changes. Cookies, sign-in and history are already shared.` : `<b>Crossing Profiles.</b> ${esc(P[from.profile].name)} keeps its sign-in. Nothing is copied to ${esc(p.name)}.`}</div></div>`
+        + foot('', `<button class="btn quiet" type="button" data-close>Keep here <kbd>esc</kbd></button><button class="btn primary" type="button" data-do="move" ${to ? '' : 'disabled'}>Move to ${to ? esc(to.name) : '…'} <kbd>↵</kbd></button>`);
+    }
+    if (model.pane === 'signins' || model.pane === 'ext') {
+      const isS = model.pane === 'signins'; const items = isS ? h0.signins : h0.ext;
+      return head(`${mark(pid, true)} ${isS ? 'Sign-ins' : 'Extensions'} in ${esc(p.name)}`, `${isS ? 'Shared by' : 'On in'} all ${plural(list.length, 'space')} of ${esc(p.name)}.`) + `<div class="col-b">${items.map(x => `<div class="d" style="cursor:default">${esc(x)}<small>${isS ? 'Signed in' : 'On'} · every ${esc(p.name)} space</small></div>`).join('') || `<div class="fact">None.</div>`}
+        ${p.managed ? `<div class="fact warn">${isS ? "Signing out goes through Halden's SSO. Halden Bank IT can end these sessions." : 'Halden Bank IT sets this list. You can\'t add or remove extensions here.'}</div>` : `<div class="fact">${isS ? `Signing out here signs out in every ${esc(p.name)} space. Other Profiles are not touched.` : 'Want one in another Profile too? Install it there. Extensions never cross Profiles.'}</div>`}</div>`
+        + foot('', `<button class="btn quiet" type="button" data-pane="list">Back <kbd>esc</kbd></button>${p.managed ? '' : `<button class="btn" type="button" data-pane="list">${isS ? 'Sign out of all' : 'Add an extension'}</button>`}`);
+    }
+    if (model.pane === 'locked') {
+      return head(`${mark(pid, true)} Extensions are locked`, esc(p.policy)) + `<div class="col-b"><div class="fact fail"><b>Halden Bank IT sets this Profile's extension list.</b> You can't add or remove extensions here. Browsing in Halden spaces keeps working. Studio and Personal are not affected.</div></div>`
+        + foot('', `<button class="btn quiet" type="button" data-pane="list">OK <kbd>esc</kbd></button><button class="btn" type="button" data-pane="list">See Halden's list</button><button class="btn" type="button" data-pane="list">Email Halden IT</button>`);
+    }
+    if (model.pane === 'addprof') {
+      return head('Add a Profile', 'A separate identity: its own sign-ins, cookies, extensions and history.') + `<div class="col-b"><div class="form"><label for="pn">Name</label><input id="pn" type="text" placeholder="e.g. Tessellate · second account"></div>
+        <div class="fact">It starts with <b>one General space</b>, signed out everywhere. Nothing is copied from ${model.profiles.map(x => P[x].name).join(', ')}.</div>
+        <div class="fact warn">Just another topic under the same sign-ins? <b>Add a space instead.</b></div></div>`
+        + foot('', `<button class="btn quiet" type="button" data-pane="list">Back <kbd>esc</kbd></button><button class="btn" type="button" data-pane="list">Import from another browser…</button><button class="btn primary" type="button" data-pane="list">Add Profile <kbd>↵</kbd></button>`);
+    }
+    // list pane
+    let h = head(`${one ? '' : mark(pid, true)} ${one ? 'Spaces' : esc(p.name)}`, down ? '' : `${list.length === 1 ? 'This space uses' : `These ${list.length} spaces share`} <b>${esc(p.name)}'s</b> sign-ins, extensions and history. They are places, not walls.`);
+    h += `<div class="col-b" role="tree" aria-label="Spaces in ${esc(p.name)}">`;
+    if (down) h += `<div class="fact fail"><b>${esc(p.name)} can't open right now.</b> Another copy of Dunton holds its storage. Its ${plural(list.length, 'space')} stay listed and open when it clears. Nothing is lost; sign-ins and history are intact.<div class="acts"><button class="btn" type="button" data-retry>Try again</button><button class="btn quiet" type="button" data-pane="list">Show the other app</button></div></div>`;
+    else h += `<div class="chips" style="padding:0 6px 6px"><button class="chip" type="button" data-pane="signins">${I.key} Sign-ins <span class="n">${h0.signins.length}</span></button>${p.managed ? `<button class="chip" type="button" aria-disabled="true" data-pane="locked">${I.lock} Extensions locked</button>` : `<button class="chip" type="button" data-pane="ext">${I.puzzle} Extensions <span class="n">${h0.ext.length}</span></button>`}${one ? '' : p.managed ? `<button class="chip" type="button" aria-disabled="true" title="Managed by Halden Bank IT">${I.lock} Remove Profile</button>` : `<button class="chip danger" type="button" data-pane="list">Remove Profile…</button>`}</div>`;
+    if (p.managed && !down) h += `<div class="fact warn"><b>Halden Bank IT manages this Profile.</b> Extensions are set by them. You can add, rename and reorder spaces. Signing out goes through Halden's SSO.</div>`;
+    for (const s of list) {
+      const vs = viewsOf(s.id); const here = s.id === model.current; const ren = model.renaming === s.id;
+      h += `<div class="sp" role="treeitem" tabindex="${here ? 0 : -1}" aria-current="${here}" ${down ? 'aria-disabled="true"' : ''} data-sid="${s.id}" draggable="${!down}"><span class="grip" aria-hidden="true">${I.grip}</span>
+        <div style="min-width:0">${ren ? `<input class="rename" type="text" value="${esc(s.name)}" aria-label="Rename space" data-rename="${s.id}">` : `<div class="nm">${esc(s.name)}</div>`}<div class="meta">${s.project ? esc(PJ[s.project].name) : 'General · no Project'}</div></div>
+        <div class="cnt">${here ? `<div class="here">this window</div>` : vs.length ? `<div>1 Window</div>` : `<div>closed</div>`}<div>${vs.length ? plural(vs.length, 'View') : ''}</div></div>
+        <button class="more" type="button" aria-label="Actions for ${esc(s.name)}" data-space-menu="${s.id}" tabindex="-1">${I.dots}</button></div>`;
+    }
+    h += `<button class="newsp" type="button" data-pane="create" ${down ? 'disabled' : ''}>${I.plus}<span>New space in ${esc(p.name)}</span></button></div>`;
+    h += foot(`<span><kbd>←→</kbd> column</span><span><kbd>↑↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>N</kbd> new</span><span><kbd>R</kbd> rename</span><span><kbd>⌫</kbd> retire</span>`, `<button class="btn quiet" type="button" data-close>Done <kbd>esc</kbd></button>`);
+    return h;
+  }
+  function openSheet(pid, pane = 'list', arg = null) { model.open = true; model.pid = pid ?? space(model.current).profile; model.pane = pane; model.paneArg = arg; model.pick = null; model.renaming = null; closeMenu(); renderSheet(); }
+  function closeSheet() { model.open = false; model.pane = 'list'; model.pick = null; model.renaming = null; renderSheet(); $('#prof-tile')?.focus(); }
+  function setPane(pane, arg) { model.pane = pane; model.paneArg = arg ?? model.paneArg; model.pick = null; model.renaming = null; renderSheet(); }
+
+  // ---- menus ----
+  function openMenu(anchor, items, head) {
+    closeMenu(); const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = (head ? `<div class="hd">${head}</div>` : '') + items.map(it => it === '-' ? '<hr>' : `<button type="button" role="menuitem" class="${it.danger ? 'danger' : ''}" data-mi="${it.id}">${it.label}${it.key ? `<kbd>${it.key}</kbd>` : '<span></span>'}</button>`).join('');
+    document.body.append(m); const r = anchor.getBoundingClientRect(); const mw = m.offsetWidth, mh = m.offsetHeight;
+    m.style.left = Math.min(r.left, innerWidth - mw - 8) + 'px'; m.style.top = (r.bottom + mh + 8 > innerHeight ? r.top - mh - 4 : r.bottom + 4) + 'px';
+    m.querySelector('button')?.focus(); model.menu = { el: m };
+  }
+  function closeMenu() { model.menu?.el.remove(); model.menu = null; }
+
+  // ---- actions ----
+  function openSpace(sid) { if (model.unavailable === space(sid).profile) return; model.current = sid; model.open = false; renderStack(); renderViews(); renderQuick(); renderPage(); renderSheet(); }
+  function reorder(sid, targetSid, where) {
+    const a = model.spaces.findIndex(s => s.id === sid), b0 = model.spaces.findIndex(s => s.id === targetSid);
+    if (a < 0 || b0 < 0 || model.spaces[a].profile !== model.spaces[b0].profile) return;
+    const [it] = model.spaces.splice(a, 1); let b = model.spaces.findIndex(s => s.id === targetSid); if (where === 'after') b += 1;
+    model.spaces.splice(b, 0, it); renderSheet(); renderQuick(); $(`.sp[data-sid="${sid}"]`)?.focus();
+  }
+  function spaceMenu(anchor, sid) {
+    const s = space(sid);
+    openMenu(anchor, [
+      { id: 'open', label: s.id === model.current ? 'This window' : 'Open in its Window', key: '↵' }, { id: 'rename', label: 'Rename', key: 'R' },
+      { id: 'up', label: 'Move up', key: '⌥↑' }, { id: 'down', label: 'Move down', key: '⌥↓' }, '-',
+      { id: 'link', label: s.project ? 'Change Project link…' : 'Link to a Project…' }, '-',
+      { id: 'retire', label: 'Retire space…', key: '⌫', danger: true },
+    ], `${esc(s.name)} · ${esc(P[s.profile].name)}`);
+    model.menu.sid = sid;
+  }
+  function doMenu(id) {
+    const sid = model.menu?.sid; const vi = model.menu?.vi; closeMenu();
+    if (id === 'v-move') return openSheet(space(model.current).profile, 'move', { sid: model.current, vi });
+    if (id.startsWith('v-')) return;
+    const s = space(sid); const list = spacesOf(s.profile); const i = list.indexOf(s);
+    if (id === 'open') openSpace(sid);
+    if (id === 'rename') { model.renaming = sid; renderSheet(); }
+    if (id === 'up' && i > 0) reorder(sid, list[i - 1].id, 'before');
+    if (id === 'down' && i < list.length - 1) reorder(sid, list[i + 1].id, 'after');
+    if (id === 'link') setPane('link', sid);
+    if (id === 'retire') setPane('retire', sid);
+  }
+  function commitRename(input) { const s = space(input.dataset.rename); const v = input.value.trim(); if (v) s.name = v; model.renaming = null; renderSheet(); renderQuick(); renderStack(); $(`.sp[data-sid="${s.id}"]`)?.focus(); }
+
+  // ---- events ----
+  document.addEventListener('click', e => {
+    if (model.menu && !e.target.closest('.menu')) closeMenu();
+    const mi = e.target.closest('[data-mi]'); if (mi) return doMenu(mi.dataset.mi);
+    if (e.target.closest('#prof-tile') || e.target.closest('#open-btn')) return openSheet(null);
+    const q = e.target.closest('[data-open]'); if (q) return openSpace(q.dataset.open);
+    const vm = e.target.closest('[data-view-menu]'); if (vm) { const vi = +vm.dataset.viewMenu; openMenu(vm, [{ id: 'v-move', label: 'Move to another space…' }, { id: 'v-pin', label: 'Pin' }, '-', { id: 'v-close', label: 'Close View', key: '⌘W' }], esc(viewsOf(model.current)[vi].title)); model.menu.vi = vi; return; }
+    const sh = e.target.closest('#sheet'); if (!sh) return;
+    if (e.target.closest('[data-close]')) return closeSheet();
+    const pass = e.target.closest('[data-pass]'); if (pass) { model.pid = pass.dataset.pass; model.pick = null; if (!['move'].includes(model.pane)) model.pane = 'list'; renderSheet(); $(`[data-pass="${model.pid}"]`)?.focus(); return; }
+    if (e.target.closest('[data-addprof]')) return setPane('addprof');
+    if (e.target.closest('[data-retry]')) { model.unavailable = null; renderSheet(); renderQuick(); return; }
+    const pn = e.target.closest('[data-pane]'); if (pn && !pn.hasAttribute('aria-disabled')) return setPane(pn.dataset.pane);
+    if (pn?.dataset.pane === 'locked') return setPane('locked');
+    const sm = e.target.closest('[data-space-menu]'); if (sm) return spaceMenu(sm, sm.dataset.spaceMenu);
+    const pk = e.target.closest('[data-pick]'); if (pk) { model.pick = pk.dataset.pick; renderSheet(); $(`[data-pick="${model.pick}"]`)?.focus(); return; }
+    const row = e.target.closest('.sp'); if (row && !e.target.closest('input')) return openSpace(row.dataset.sid);
+    const d = e.target.closest('[data-do]'); if (!d) return;
+    const k = d.dataset.do;
+    if (k === 'create') { const nm = $('#nm').value.trim() || 'New space'; const pj = $('#pj').value || null; model.spaces.push({ id: model.pid + '-' + Date.now(), name: nm, profile: model.pid, project: pj }); setPane('list'); renderQuick(); }
+    if (k === 'retire') { const s = space(model.paneArg); model.spaces = model.spaces.filter(x => x.id !== s.id); if (model.current === s.id) model.current = spacesOf(s.profile)[0]?.id ?? model.spaces[0].id; setPane('list'); renderStack(); renderViews(); renderQuick(); renderPage(); }
+    if (k === 'link') { space(model.paneArg).project = model.pick; PJ[model.pick].defaultSpace = model.paneArg; setPane('list'); renderQuick(); renderStack(); }
+    if (k === 'move') { const to = space(model.pick); const { sid, vi } = model.paneArg; const v = DN.views[sid].splice(vi, 1)[0]; (DN.views[to.id] ??= []).push(v); closeSheet(); renderViews(); renderQuick(); $('#foot-left').textContent = `Moved to ${to.name} · ${P[to.profile].name}`; }
+  });
+  document.addEventListener('dblclick', e => { const row = e.target.closest('#sheet .sp'); if (row) { model.renaming = row.dataset.sid; renderSheet(); } });
+  document.addEventListener('focusout', e => { if (e.target.matches?.('input.rename')) setTimeout(() => { if (model.renaming === e.target.dataset.rename && document.contains(e.target)) commitRename(e.target); }, 0); });
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'm') { e.preventDefault(); return model.open ? closeSheet() : openSheet(null); }
+    if (model.menu) { if (e.key === 'Escape') return closeMenu(); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const bs = [...model.menu.el.querySelectorAll('button')]; const i = bs.indexOf(document.activeElement); bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length].focus(); } return; }
+    if (!model.open) return;
+    const inp = e.target.closest('input.rename');
+    if (inp) { if (e.key === 'Enter') commitRename(inp); if (e.key === 'Escape') { model.renaming = null; renderSheet(); } return; }
+    if (e.key === 'Escape') { e.preventDefault(); return model.pane === 'list' || model.pane === 'move' ? closeSheet() : setPane('list'); }
+    if (e.key === 'Enter' && !e.target.closest('button, .sp, .pass') && !e.target.closest('select')) { const p = $('#sheet .btn.primary'); if (p && !p.disabled) p.click(); return; }
+    const inLeft = e.target.closest('.col.left'); const inRight = e.target.closest('.col.right');
+    if (e.key === 'ArrowRight' && inLeft) { e.preventDefault(); ($('#right .sp[tabindex="0"]') || $('#right .sp') || $('#right button'))?.focus(); return; }
+    if (e.key === 'ArrowLeft' && inRight && !e.target.matches('input, select')) { e.preventDefault(); $(`.pass[aria-selected="true"]`)?.focus(); return; }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && inLeft) { e.preventDefault(); const ps = model.profiles; const i = ps.indexOf(model.pid); const n = ps[Math.max(0, Math.min(ps.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; model.pid = n; model.pick = null; if (model.pane !== 'move') model.pane = 'list'; renderSheet(); $(`[data-pass="${n}"]`)?.focus(); return; }
+    if (inRight && model.pane === 'list') {
+      const rows = [...document.querySelectorAll('#right .sp')]; const cur = e.target.closest('.sp'); const i = rows.indexOf(cur);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const d = e.key === 'ArrowDown' ? 1 : -1; if (e.altKey && cur) { const s = space(cur.dataset.sid); const list = spacesOf(s.profile); const j = list.indexOf(s) + d; if (j >= 0 && j < list.length) reorder(s.id, list[j].id, d > 0 ? 'after' : 'before'); return; } const n = rows[Math.max(0, Math.min(rows.length - 1, (i < 0 ? 0 : i) + d))]; rows.forEach(r => r.tabIndex = -1); if (n) { n.tabIndex = 0; n.focus(); } return; }
+      if (e.key.toLowerCase() === 'n') { e.preventDefault(); return setPane('create'); }
+      if (!cur) return;
+      if (e.key === 'Enter') { e.preventDefault(); return openSpace(cur.dataset.sid); }
+      if (e.key.toLowerCase() === 'r') { e.preventDefault(); model.renaming = cur.dataset.sid; renderSheet(); }
+      if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); setPane('retire', cur.dataset.sid); }
+    }
+    if (inRight && ['move', 'link'].includes(model.pane) && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); const bs = [...document.querySelectorAll('#right [data-pick]')]; const i = bs.indexOf(document.activeElement); bs[Math.max(0, Math.min(bs.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus(); }
+  });
+  let dragSid = null;
+  document.addEventListener('dragstart', e => { const r = e.target.closest?.('#right .sp'); if (!r) return; dragSid = r.dataset.sid; r.setAttribute('data-dragging', ''); e.dataTransfer.effectAllowed = 'move'; });
+  document.addEventListener('dragover', e => { const r = e.target.closest?.('#right .sp'); document.querySelectorAll('.sp[data-over]').forEach(x => x.removeAttribute('data-over')); if (!r || !dragSid || r.dataset.sid === dragSid) return; e.preventDefault(); const rc = r.getBoundingClientRect(); r.setAttribute('data-over', e.clientY < rc.top + rc.height / 2 ? 'before' : 'after'); });
+  document.addEventListener('drop', e => { const r = e.target.closest?.('#right .sp'); if (!r || !dragSid) return; e.preventDefault(); reorder(dragSid, r.dataset.sid, r.dataset.over || 'after'); dragSid = null; });
+  document.addEventListener('dragend', () => { dragSid = null; document.querySelectorAll('.sp[data-over],.sp[data-dragging]').forEach(x => { x.removeAttribute('data-over'); x.removeAttribute('data-dragging'); }); });
+
+  // ---- states ----
+  function render(id) {
+    model.profiles = DN.profiles.map(p => p.id); model.spaces = DN.spaces.map(s => ({ ...s })); model.current = 'studio-halden'; model.unavailable = null; model.renaming = null; model.pick = null; model.open = false; model.pane = 'list'; model.pid = 'studio'; closeMenu();
+    Proto.setGrey(id === 'greyscale');
+    if (id === 'one-profile') { model.profiles = ['studio']; model.spaces = model.spaces.filter(s => s.profile === 'studio'); }
+    if (id === 'unavailable') { model.unavailable = 'personal'; model.pid = 'personal'; }
+    renderStack(); renderViews(); renderQuick(); renderPage();
+    const openStates = { sheet: ['studio', 'list'], create: ['studio', 'create'], retire: ['studio', 'retire', 'studio-runtime'], 'link-project': ['studio', 'link', 'studio-runtime'], managed: ['halden', 'locked'], unavailable: ['personal', 'list'], 'one-profile': ['studio', 'list'], greyscale: ['studio', 'list'], rename: ['studio', 'list'], 'move-view': ['personal', 'move', { sid: 'studio-halden', vi: 1 }] };
+    const o = openStates[id]; if (!o) return;
+    model.open = true; model.pid = o[0]; model.pane = o[1]; model.paneArg = o[2] ?? null;
+    if (id === 'rename') model.renaming = 'studio-runtime';
+    if (id === 'link-project') model.pick = 'talk';
+    if (id === 'move-view') model.pick = 'personal-lisbon';
+    renderSheet();
+  }
+  Proto.states([
+    { id: 'default', label: 'Default · browsing' },
+    { id: 'sheet', label: 'Passport sheet · Studio' },
+    { id: 'create', label: 'New space' },
+    { id: 'move-view', label: 'Move a View across Profiles' },
+    { id: 'retire', label: 'Retire a space' },
+    { id: 'unavailable', label: 'Profile unavailable' },
+    { id: 'managed', label: 'Managed Profile · locked' },
+    { id: 'one-profile', label: 'One Profile' },
+    { id: 'greyscale', label: 'Greyscale check' },
+    { id: 'link-project', label: 'Link to a Project' },
+    { id: 'rename', label: 'Rename inline' },
+  ], render);
+})();
+</script>
+</body>
+</html>

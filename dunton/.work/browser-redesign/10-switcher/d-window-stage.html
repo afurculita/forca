@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D · Window stage · Project switcher</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* D · Window stage. Switching Projects is moving between real Windows: the current Window steps back onto a
+   stage where every space is a live Window on its Profile's shelf, and the chosen one comes forward. */
+#app { position: fixed; inset: 0; }
+
+.d-stage { position: fixed; inset: 0; z-index: 10; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--muted); animation: d-in var(--dn-duration-morph) var(--ease-needle); }
+@keyframes d-in { from { opacity: 0; transform: scale(1.03); } }
+
+/* Top: find + the destination, named in words before anything happens. Glass: chrome only. */
+.d-top { display: flex; align-items: center; gap: 22px; min-height: 84px; padding: 14px 24px; background: var(--dn-glass-panel); backdrop-filter: blur(var(--dn-glass-blur)); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); border-bottom: 1px solid var(--dn-glass-edge); min-width: 0; }
+.d-find { display: flex; align-items: center; gap: 8px; flex: 0 0 280px; height: 40px; padding: 0 12px; border-radius: var(--dn-r-control); background: var(--card); box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--muted-foreground); }
+.d-find svg { width: 16px; height: 16px; flex: none; }
+.d-find input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 15px; color: var(--foreground); }
+.d-find:focus-within { box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 3px var(--dn-accent-dim); }
+.d-dest { display: flex; align-items: center; gap: 14px; flex: 1 1 auto; min-width: 0; }
+.d-dest .txt { min-width: 0; }
+.d-dest .l1 { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.d-dest .nm { font: 450 26px/1.15 var(--dn-font-display); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.d-dest .why { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 10 auto; min-width: 0; }
+.d-dest .l2 { margin-top: 4px; font-size: 14px; line-height: 1.4; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.d-dest .l2 b { color: var(--foreground); font-weight: 600; }
+.d-dest .acts { display: flex; gap: 8px; margin-left: auto; flex: none; }
+.d-verd { display: flex; gap: 14px; margin-top: 6px; font-size: 13px; flex-wrap: wrap; }
+.d-verd span { display: inline-flex; align-items: center; gap: 6px; }
+.d-verd svg { width: 15px; height: 15px; }
+.d-verd .ok { color: var(--success); }
+.d-verd .bad { color: var(--destructive); }
+
+/* Body: Profile shelves (common region does the identity work) + Projects with no space yet. */
+.d-body { display: grid; grid-template-columns: minmax(0, 1fr) 248px; gap: 20px; padding: 18px 24px; min-height: 0; }
+.d-shelves { display: grid; grid-template-columns: max-content max-content; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px; min-height: 0; min-width: 0; }
+.d-shelf { --tint: var(--chart-1); display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px; min-height: 0; min-width: 0; border-radius: var(--dn-r-shell); background: color-mix(in oklab, var(--tint) 7%, var(--background)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 20%, transparent); transition: box-shadow var(--duration-default); }
+.d-shelf:first-child { grid-column: 1 / -1; }
+.d-shelf[data-target] { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--tint) 62%, transparent); }
+.d-id { display: flex; align-items: center; gap: 10px; height: 34px; width: 0; min-width: 100%; } /* the cards, not the header, set the shelf width */
+.d-id .nm { display: flex; flex-direction: column; min-width: 0; }
+.d-id b { font: 450 19px/1.1 var(--dn-font-display); white-space: nowrap; }
+.d-id .acct { font: 12px/1.35 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-id .youon { margin-left: auto; padding-left: 12px; font-size: 12px; font-weight: 600; color: var(--foreground); white-space: nowrap; }
+.d-row { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
+
+.d-card { width: var(--tw, 240px); flex: none; cursor: pointer; border-radius: var(--dn-r-card); transition: transform var(--duration-slow) var(--ease-needle), opacity var(--duration-default); outline: none; }
+.d-shot { position: relative; height: calc(var(--tw, 240px) / 1.6); border-radius: var(--dn-r-card); overflow: hidden; background: var(--card); box-shadow: var(--shadow-sm), 0 0 0 1px var(--border-strong); }
+.d-bar { display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; background: var(--muted); }
+.d-bar .dn-fav { width: 12px; height: 12px; font-size: 7px; border-radius: 3px; }
+.d-bar .op-mark { --s: 14px; margin-right: 3px; }
+.d-pg { position: absolute; inset: 20px 0 0 0; overflow: hidden; background: #fff; }
+.d-scale { width: 1280px; height: 800px; transform: scale(var(--k, 0.2)); transform-origin: 0 0; pointer-events: none; }
+.d-card:hover .d-shot { box-shadow: var(--shadow-md), 0 0 0 1px var(--border-strong); }
+.d-card[aria-selected='true'] { transform: translateY(-3px); }
+.d-card[aria-selected='true'] .d-shot { box-shadow: 0 0 0 3px var(--ring), var(--shadow-md); }
+.d-card[data-dim] { opacity: 0.3; }
+.d-lab { padding: 8px 2px 0; min-width: 0; }
+.d-name { display: flex; align-items: center; gap: 6px; font: 600 15px/1.25 var(--dn-font-ui); min-width: 0; }
+.d-name .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-meta { padding-left: 26px; margin-top: 2px; font-size: 13px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-card.gen .d-meta { padding-left: 0; }
+.d-tag { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: var(--dn-r-inner); background: var(--foreground); color: var(--background); font-size: 12px; font-weight: 600; }
+.d-tag.prev { left: auto; right: 8px; background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px var(--border-strong); font-weight: 500; }
+.d-tag .op-kbd { height: 16px; min-width: 16px; font-size: 11px; }
+
+/* First space: one dashed slot per shelf; the new Window appears where you put it. */
+.d-slot { display: grid; place-content: center; justify-items: center; gap: 8px; height: calc(var(--tw, 240px) / 1.6); border-radius: var(--dn-r-card); border: 2px dashed color-mix(in oklab, var(--tint) 65%, var(--border-strong)); background: color-mix(in oklab, var(--tint) 8%, transparent); text-align: center; font-size: 13px; color: var(--foreground); padding: 8px; }
+.d-card[data-slot][aria-selected='true'] .d-slot { border-style: solid; box-shadow: 0 0 0 3px var(--ring); }
+.d-slot .op-kbd { height: 22px; min-width: 22px; font-size: 13px; }
+
+.d-ghosts { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; padding: 2px; }
+.d-ghosts h3 { margin: 4px 0 0; font: 450 19px/1.15 var(--dn-font-display); }
+.d-ghosts .sub { margin: 0 0 4px; font-size: 13px; color: var(--muted-foreground); }
+.d-ghost { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--dn-r-card); border: 1.5px dashed var(--border-strong); cursor: pointer; transition: opacity var(--duration-default), transform var(--duration-slow) var(--ease-needle); outline: none; }
+.d-ghost .d-name { font-size: 14px; }
+.d-ghost .d-name .t { white-space: normal; }
+.d-ghost .w { font-size: 13px; color: var(--muted-foreground); line-height: 1.35; padding-left: 26px; }
+.d-ghost .ns { font-size: 12px; color: var(--dn-text-subtle); padding-left: 26px; }
+.d-ghost[aria-selected='true'] { border-style: solid; border-color: var(--ring); background: var(--card); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.d-ghost[data-dim] { opacity: 0.3; }
+.d-ghost[data-off] { cursor: not-allowed; }
+.d-ghost.arch .d-name svg { width: 18px; height: 18px; color: var(--muted-foreground); }
+
+.d-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 52px; padding: 10px 24px; background: var(--dn-glass-panel); border-top: 1px solid var(--dn-glass-edge); font-size: 13px; color: var(--muted-foreground); min-width: 0; }
+.d-foot p { margin: 0; min-width: 0; }
+.d-foot p b { color: var(--foreground); font-weight: 600; }
+.d-foot .op-keyrow { flex: none; }
+
+/* The chosen Window coming forward. */
+.d-fly { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 20; transform-origin: 0 0; overflow: hidden; border-radius: 18px; box-shadow: var(--shadow-lg); }
+.d-stage[data-leaving] .d-card:not([data-here]), .d-stage[data-leaving] .d-ghost { opacity: 0.25; }
+.d-stage[data-leaving] .d-top, .d-stage[data-leaving] .d-foot { opacity: 0.5; }
+
+/* 960 × 700: tighter columns, same model. */
+@media (max-width: 1100px) {
+  .d-top { gap: 14px; padding: 12px 16px; min-height: 76px; }
+  .d-find { flex-basis: 200px; }
+  .d-dest .nm { font-size: 21px; }
+  .d-dest .why { display: none; }
+  .d-body { grid-template-columns: minmax(0, 1fr) 190px; gap: 14px; padding: 12px 16px; }
+  .d-shelf { padding: 10px 12px 12px; gap: 8px; }
+  .d-id b { font-size: 17px; }
+  .d-row { gap: 12px; }
+  .d-name { font-size: 14px; }
+  .d-meta { font-size: 12px; }
+  .d-foot { padding: 8px 16px; }
+  .d-foot .op-keyrow .wide { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const { D, esc, profile, space, project, spaceOf, views, projectOf, placeName, mark, cross, att, kbd, hit, icon, frame, routeNotice, leaveLine } = OP;
+  const app = document.getElementById('app');
+
+  // Model. `cur` is the space of the Window in front; `prev` is what ⌥Tab returns to.
+  const M = { cur: 'studio-halden', prev: 'studio-runtime', open: false, sel: null, q: '', pick: null, pickSel: null, down: false, missing: false, notice: false, mid: null };
+
+  const ghostIds = () => {
+    const g = D.projects.filter(p => !spaceOf(p.id)).map(p => 'g:' + p.id);
+    if (M.q.length > 1 && OP.ARCHIVED.name.toLowerCase().includes(M.q.toLowerCase())) g.push('g:' + OP.ARCHIVED.id);
+    return g;
+  };
+  const shelves = () => D.profiles.map(p => ({ p, wins: D.spaces.filter(s => s.profile === p.id).map(s => s.id) }));
+  const rows = () => [...shelves().map(s => s.wins), ghostIds()];
+  const label = id => id.startsWith('g:') ? project(id.slice(2)).name : [projectOf(id)?.name, space(id).name, profile(space(id).profile).name].filter(Boolean).join(' ');
+  const matches = id => {
+    if (!M.q) return true;
+    if (M.q === '!') { const p = id.startsWith('g:') ? project(id.slice(2)) : projectOf(id); return !!p && (p.attention === 'decision' || p.attention === 'result'); }
+    return label(id).toLowerCase().includes(M.q.toLowerCase());
+  };
+  const flat = () => rows().flat().filter(matches);
+
+  // ── Destination: what Enter will do, named before it happens ──
+  function dest() {
+    if (M.down) return `<div class="txt"><div class="l1"><span class="nm">Project details can’t be checked</span></div>
+      <div class="d-verd"><span class="ok">${icon('check')}Browser core · 6 spaces ready</span><span class="bad">${icon('x')}Runtime · not answering since 15:18</span></div>
+      <div class="l2">Your Windows and their Views are safe, and you can still switch between them. Names are from 15:12; attention is hidden until the Runtime answers.</div></div>
+      <div class="acts"><button class="op-btn primary" type="button" data-retry>${icon('reload')}Retry the Runtime</button></div>`;
+    if (M.missing) return `${`<span class="op-att" style="width:36px;height:36px">${icon('archive')}</span>`}<div class="txt"><div class="l1"><span class="nm">Studio website refresh is archived</span></div>
+      <div class="l2">It was archived on 3 Oct on your other Mac, so it has no Window here. Nothing opened: you are still in <b>Halden onboarding on Studio</b>.</div></div>
+      <div class="acts"><button class="op-btn primary" type="button" data-restore>Restore and open ${kbd('↵')}</button><button class="op-btn" type="button" data-another>Choose another ${kbd('Esc')}</button></div>`;
+    if (M.pick) {
+      const p = project(M.pick);
+      return `<div class="txt"><div class="l1"><span class="nm">Where should ${esc(p.name)} live?</span></div>
+        <div class="l2">It has no space yet. Choose a Profile: its first space is created on that shelf. Nothing is created until you choose. Its ${p.counts.sources} sources were captured on Studio.</div></div>`;
+    }
+    const id = M.sel;
+    if (!id) return `<div class="txt"><div class="l1"><span class="nm">No Project or space matches “${esc(M.q)}”</span></div><div class="l2">Check the spelling, or press Esc to clear.</div></div>`;
+    if (id.startsWith('g:')) {
+      const p = project(id.slice(2));
+      return `<div class="txt"><div class="l1"><span class="nm">${esc(p.name)}</span><span class="why">${att(p.attention)}${esc(p.why)}</span></div>
+        <div class="l2"><b>No space yet.</b> Press Enter, then choose the Profile it should live on.</div></div>`;
+    }
+    const s = space(id), pr = profile(s.profile), here = profile(space(M.cur).profile), p = projectOf(id);
+    const name = p ? p.name : `${s.name} on ${pr.name}`;
+    const why = p ? `<span class="why">${att(p.attention)}${esc(p.why)}</span>` : '';
+    if (id === M.cur) return `${mark(pr.id, 40)}<div class="txt"><div class="l1"><span class="nm">${esc(name)}</span>${why}</div><div class="l2">You are here: <b>${esc(s.name)}</b> on <b>${esc(pr.name)}</b>. Esc goes back to it.</div></div>`;
+    if (pr.id === here.id) return `${mark(pr.id, 40)}<div class="txt"><div class="l1"><span class="nm">${esc(name)}</span>${why}</div>
+      <div class="l2">Its own Window comes forward: <b>${esc(s.name)}</b> on <b>${esc(pr.name)}</b>, same Profile.</div></div>`;
+    return `${cross(here.id, pr.id, 40)}<div class="txt"><div class="l1"><span class="nm">${esc(name)}</span>${why}</div>
+      <div class="l2"><b>A different Window comes forward, on ${esc(pr.name)}</b> · ${esc(pr.account)}. Its sign-ins and extensions are ${esc(pr.name)}’s.</div></div>`;
+  }
+
+  // ── Cards ──
+  function card(id) {
+    const s = space(id), p = projectOf(id), vs = views(id);
+    const here = id === M.cur, prev = id === M.prev && !here;
+    const favs = vs.slice(0, 7).map(v => Proto.fav(v.site)).join('');
+    const nm = p ? p.name : s.name;
+    const a = p ? (M.down ? att('unknown') : att(p.attention)) : '';
+    const meta = p ? `${esc(s.name)} · <span class="dn-num">${vs.length}</span> Views${M.down ? ' · as of 15:12' : ` · ${esc(p.last)}`}` : `No Project · <span class="dn-num">${vs.length}</span> Views`;
+    const tag = here ? `<span class="d-tag">You are here</span>` : prev ? `<span class="d-tag prev">Previous ${kbd('⌥Tab')}</span>` : '';
+    return `<div class="d-card${p ? '' : ' gen'}" role="option" id="o-${id}" data-id="${id}" aria-selected="${M.sel === id}" ${here ? 'data-here' : ''} ${matches(id) && !M.pick ? '' : 'data-dim'}
+        aria-label="${esc(nm)}, space ${esc(s.name)} on ${esc(profile(s.profile).name)}${here ? ', you are here' : ''}${prev ? ', previous, ⌥Tab' : ''}">
+      <div class="d-shot"><div class="d-bar">${mark(s.profile, 14)}${favs}</div><div class="d-pg" inert aria-hidden="true"><div class="d-scale">${OP.pageHTML(id)}</div></div>${tag}</div>
+      <div class="d-lab"><div class="d-name">${a}<span class="t">${hit(nm, M.q === '!' ? '' : M.q)}</span></div><div class="d-meta">${meta}</div></div></div>`;
+  }
+  function slot(pr) {
+    const id = 'slot:' + pr.id;
+    return `<div class="d-card" role="option" id="o-${id}" data-id="${id}" data-slot="${pr.id}" aria-selected="${M.pickSel === pr.id}" aria-label="Create the first space on ${esc(pr.name)}">
+      <div class="d-slot">${mark(pr.id, 30)}<span><b>New space on ${esc(pr.name)}</b></span>${kbd(pr.mark)}</div>
+      <div class="d-lab"><div class="d-meta" style="padding:0">${pr.managed ? 'Managed by Halden Bank IT' : esc(pr.account)}</div></div></div>`;
+  }
+  function ghost(id) {
+    const p = project(id.slice(2));
+    const arch = p.id === OP.ARCHIVED.id;
+    const off = M.down && !arch;
+    const sub = arch ? 'Archived 3 Oct · no Window' : off ? 'Needs the Runtime to get a space' : 'No space yet';
+    return `<div class="d-ghost${arch ? ' arch' : ''}" role="option" id="o-${id}" data-id="${id}" aria-selected="${M.sel === id}" ${matches(id) && !(M.pick && M.pick !== p.id) ? '' : 'data-dim'} ${off ? 'data-off aria-disabled="true"' : ''}>
+      <div class="d-name">${arch ? icon('archive') : M.down ? att('unknown') : att(p.attention)}<span class="t">${hit(p.name, M.q === '!' ? '' : M.q)}</span></div>
+      ${arch ? '' : `<div class="w">${esc(M.down ? 'Last known: ' + p.why : p.why)}</div>`}<div class="ns">${sub}</div></div>`;
+  }
+
+  function stageHTML() {
+    const here = space(M.cur).profile;
+    const selSpace = M.sel && !M.sel.startsWith('g:') ? space(M.sel) : null;
+    const target = selSpace && selSpace.profile !== here ? selSpace.profile : null;
+    const sh = shelves().map(({ p, wins }) => `
+      <section class="d-shelf" style="--tint:var(--${p.tint})" ${target === p.id || M.pickSel === p.id ? 'data-target' : ''} aria-label="${esc(p.name)} Profile">
+        <header class="d-id">${mark(p.id, 34)}<div class="nm"><b>${esc(p.name)}</b><span class="acct" title="${esc(p.policy ?? p.account)}">${esc(p.account)}${p.managed ? ' · managed by Halden Bank IT' : ''}</span></div>${p.id === here && !M.pick ? '<span class="youon">You are on this Profile</span>' : ''}</header>
+        <div class="d-row">${wins.map(card).join('')}${M.pick ? slot(p) : ''}</div></section>`).join('');
+    const keys = M.pick
+      ? `${kbd('S')}${kbd('P')}${kbd('H')}<span>choose a Profile</span><span class="op-keys">${kbd('↑')}${kbd('↓')} move</span><span class="op-keys">${kbd('Esc')} back</span>`
+      : `<span class="op-keys wide">${kbd('⌥Tab')} hold to walk, let go to switch</span><span class="op-keys">${kbd('←')}${kbd('→')}${kbd('↑')}${kbd('↓')} move</span><span class="op-keys">${kbd('↵')} switch</span><span class="op-keys wide">${kbd('!')} needs you</span><span class="op-keys">${kbd('Esc')} stay</span>`;
+    return `<div class="d-stage" role="dialog" aria-modal="true" aria-label="Switch Project">
+      <div class="d-top"><label class="d-find">${icon('search')}<input id="q" autocomplete="off" spellcheck="false" placeholder="Type a Project or space" value="${esc(M.q)}" ${M.pick ? 'disabled' : ''} aria-controls="lb" aria-activedescendant="${M.sel ? 'o-' + M.sel : ''}"></label>
+        <div class="d-dest" aria-live="polite">${dest()}</div></div>
+      <div class="d-body"><div class="d-shelves" id="lb" role="listbox" aria-label="Windows by Profile">${sh}</div>
+        <aside class="d-ghosts" role="listbox" aria-label="Projects with no space yet"><h3>No space yet</h3><p class="sub">These Projects have no Window. Pick one to give it a space on a Profile.</p>${ghostIds().map(ghost).join('')}</aside></div>
+      <div class="d-foot"><p>${M.pick ? 'Talk: local-first browsers gets a new, empty space. No sign-ins or cookies are copied: they belong to the Profile you choose.' : leaveLine(M.cur)}</p><div class="op-keyrow">${keys}</div></div></div>`;
+  }
+
+  // Thumbnail size follows the window: three shelves always fit; the page never scrolls.
+  function layout() {
+    // Two rows: the first Profile's shelf on top, the others side by side below. Positions never change.
+    const st = document.querySelector('.d-shelves');
+    if (!st) return;
+    const narrow = innerWidth < 1100;
+    const W = st.clientWidth, H = st.clientHeight;
+    const gap = narrow ? 12 : 16, pad = narrow ? 12 : 16, between = 14, lab = narrow ? 46 : 50;
+    const counts = shelves().map(s => s.wins.length + (M.pick ? 1 : 0));
+    const [c1, ...rest] = counts;
+    const w1 = (W - 2 * pad - gap * (c1 - 1)) / c1;
+    const w2 = (W - rest.length * 2 * pad - (rest.length - 1) * between - rest.reduce((a, c) => a + gap * (c - 1), 0)) / rest.reduce((a, c) => a + c, 0);
+    const th = (H - between) / 2 - 12 - 34 - 10 - lab - 14;
+    const tw = Math.floor(Math.min(w1, w2, th * 1.6, 400));
+    st.style.setProperty('--tw', tw + 'px');
+    st.style.setProperty('--k', String((tw / 1280).toFixed(4)));
+  }
+
+  function render() {
+    if (M.open) {
+      app.innerHTML = frame(M.cur) + stageHTML();
+      layout();
+      const q = document.getElementById('q');
+      if (q && !M.pick && !M.missing && !M.mid) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+      if (M.mid) placeFlyer(M.mid, 0.55);
+    } else {
+      app.innerHTML = frame(M.cur, { plateAttrs: `data-open title="Switch Project · ⌥Tab returns to ${esc(OP.placeName(M.prev))}"`, notice: M.notice ? routeNotice() : '' });
+    }
+  }
+
+  // ── The chosen Window comes forward (FLIP from its thumbnail to the full window) ──
+  function flyer(id) {
+    const shot = document.querySelector(`[data-id="${id}"] .d-shot`);
+    if (!shot) return null;
+    const r = shot.getBoundingClientRect();
+    const f = document.createElement('div');
+    f.className = 'd-fly';
+    f.innerHTML = frame(id);
+    document.body.append(f);
+    return { f, r, k: r.width / innerWidth };
+  }
+  function placeFlyer(id, t) {
+    const x = flyer(id);
+    if (!x) return;
+    const s = x.k + (1 - x.k) * t;
+    x.f.style.transform = `translate(${x.r.left * (1 - t)}px, ${x.r.top * (1 - t)}px) scale(${s})`;
+    document.querySelector('.d-stage').setAttribute('data-leaving', '');
+  }
+  function go(id) {
+    const done = () => { if (M.cur !== id) { M.prev = M.cur; M.cur = id; } M.open = false; M.q = ''; M.pick = null; M.pickSel = null; M.missing = false; render(); };
+    const x = OP.reduced() ? null : flyer(id);
+    if (!x) return done();
+    document.querySelector('.d-stage').setAttribute('data-leaving', '');
+    x.f.animate([{ transform: `translate(${x.r.left}px, ${x.r.top}px) scale(${x.k})`, borderRadius: '40px' }, { transform: 'none', borderRadius: '0px' }],
+      { duration: 440, easing: 'cubic-bezier(0.3, 1.42, 0.36, 1)' }).finished.then(() => { done(); x.f.remove(); });
+  }
+
+  function open() { if (M.open) return; M.open = true; M.sel = M.prev; M.q = ''; render(); }
+  function close() { M.open = false; M.q = ''; M.pick = null; M.pickSel = null; M.missing = false; render(); }
+  function select(id) { M.sel = id; refresh(); }
+  function refresh() {
+    // Re-render the stage in place, keeping the caret in the find field.
+    const q = document.getElementById('q'), pos = q ? q.selectionStart : 0;
+    render();
+    const q2 = document.getElementById('q');
+    if (q2 && !M.pick) q2.setSelectionRange(pos, pos);
+    document.getElementById('o-' + M.sel)?.scrollIntoView({ block: 'nearest' });
+  }
+  function step(dir) {
+    const f = flat();
+    if (!f.length) return;
+    const i = f.indexOf(M.sel);
+    select(f[(i + dir + f.length) % f.length]);
+  }
+  function stepRow(dir) {
+    const rs = rows().map(r => r.filter(matches));
+    let ri = rs.findIndex(r => r.includes(M.sel));
+    if (ri < 0) return step(1);
+    const ci = rs[ri].indexOf(M.sel);
+    for (let n = 1; n <= rs.length; n++) {
+      const r = rs[(ri + dir * n + rs.length * 4) % rs.length];
+      if (r.length) return select(r[Math.min(ci, r.length - 1)]);
+    }
+  }
+  function commit() {
+    if (M.pick) { if (M.pickSel) choose(M.pickSel); return; }
+    if (M.missing) return;
+    const id = M.sel;
+    if (!id || id === M.cur) return close();
+    if (id.startsWith('g:')) {
+      const pid = id.slice(2);
+      if (pid === OP.ARCHIVED.id) { M.missing = true; return render(); }
+      if (M.down) return;
+      M.pick = pid; M.pickSel = null; return render();
+    }
+    go(id);
+  }
+  function choose(profileId) {
+    const id = OP.createSpace(M.pick, profileId);
+    M.pick = null; M.pickSel = null;
+    go(id);
+  }
+  function previous() {
+    if (M.open) return;
+    if (!space(M.prev)) return;
+    M.open = true; M.sel = M.prev; render(); go(M.prev);
+  }
+
+  OP.holdSwitch({ isOpen: () => M.open, open, step, commit, previous });
+
+  document.addEventListener('keydown', e => {
+    if (!M.open) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (M.missing) { M.missing = false; M.q = ''; M.sel = M.prev; return render(); }
+      if (M.pick) { M.pick = null; M.pickSel = null; return render(); }
+      if (M.q) { M.q = ''; M.sel = M.prev; return refresh(); }
+      return close();
+    }
+    if (M.pick) {
+      const k = e.key.toUpperCase();
+      const pr = D.profiles.find(p => p.mark === k);
+      if (pr) { e.preventDefault(); return choose(pr.id); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const ids = D.profiles.map(p => p.id), i = ids.indexOf(M.pickSel);
+        M.pickSel = ids[(i + (e.key === 'ArrowDown' ? 1 : i < 0 ? 0 : -1) + ids.length) % ids.length];
+        return render();
+      }
+      if (e.key === 'Enter') { e.preventDefault(); return commit(); }
+      return;
+    }
+    if (M.missing && e.key === 'Enter') { e.preventDefault(); M.missing = false; return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); stepRow(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); stepRow(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); commit(); }
+  });
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'q') return;
+    M.q = e.target.value.trim() === '!' ? '!' : e.target.value;
+    const f = flat();
+    M.sel = f.includes(M.sel) && M.q === '' ? M.sel : f[0] ?? null;
+    refresh();
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-open]')) return open();
+    if (e.target.closest('[data-undo]')) { M.notice = false; M.cur = 'studio-general'; M.prev = 'personal-lisbon'; return render(); }
+    if (e.target.closest('[data-retry]')) { M.down = false; return render(); }
+    if (e.target.closest('[data-another]')) { M.missing = false; M.q = ''; M.sel = M.prev; return render(); }
+    if (e.target.closest('[data-restore]')) return;
+    const c = e.target.closest('.d-stage [data-id]');
+    if (!c) return;
+    if (c.dataset.slot) return choose(c.dataset.slot);
+    if (c.hasAttribute('data-off')) return;
+    M.sel = c.dataset.id; commit();
+  });
+  addEventListener('resize', layout);
+
+  const S = (o) => Object.assign(M, { cur: 'studio-halden', prev: 'studio-runtime', open: false, sel: null, q: '', pick: null, pickSel: null, down: false, missing: false, notice: false, mid: null }, o);
+  Proto.states([
+    { id: 'open', label: 'Open · previous preselected' },
+    { id: 'filter-cross', label: 'Typing “lis” · crosses to Personal' },
+    { id: 'mid', label: 'Mid-switch · Lisbon comes forward' },
+    { id: 'after-same', label: 'After Halden → Async runtime' },
+    { id: 'after-cross', label: 'After Halden → Lisbon (direct, silent)' },
+    { id: 'resolver', label: 'Resolver route · announced + undo' },
+    { id: 'first-space', label: 'First space · choose a Profile' },
+    { id: 'missing', label: 'Archived Project' },
+    { id: 'runtime-down', label: 'Runtime unavailable' },
+  ], id => {
+    document.querySelectorAll('.d-fly').forEach(f => f.remove());
+    if (id === 'open') S({ open: true, sel: 'studio-runtime' });
+    if (id === 'filter-cross') S({ open: true, q: 'lis', sel: 'personal-lisbon' });
+    if (id === 'mid') S({ open: true, sel: 'personal-lisbon', mid: 'personal-lisbon' });
+    if (id === 'after-same') S({ cur: 'studio-runtime', prev: 'studio-halden' });
+    if (id === 'after-cross') S({ cur: 'personal-lisbon', prev: 'studio-halden' });
+    if (id === 'resolver') S({ cur: 'personal-lisbon', prev: 'studio-general', notice: true });
+    if (id === 'first-space') S({ open: true, sel: 'g:talk', pick: 'talk' });
+    if (id === 'missing') S({ open: true, q: 'website', sel: 'g:website', missing: true });
+    if (id === 'runtime-down') S({ open: true, sel: 'studio-runtime', down: true });
+    render();
+  });
+})();
+</script>
+</body>
+</html>

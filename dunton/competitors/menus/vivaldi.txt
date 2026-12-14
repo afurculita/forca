@@ -1,0 +1,193 @@
+Apple > About This Mac
+Apple > App Store
+Apple > Force Quit Vivaldi
+Apple > Force Quit…
+Apple > Lock Screen
+Apple > Log Out Furculita Alexandru
+Apple > Log Out Furculita Alexandru…
+Apple > Restart
+Apple > Restart…
+Apple > Shut Down
+Apple > Shut Down…
+Apple > Sleep
+Apple > System Information
+Apple > System Settings…
+Bookmarks > Add Active Tab
+Bookmarks > Bookmarks
+Bookmarks > Home
+Bookmarks > Home > Add Active Tab
+Bookmarks > Home > Booking.com
+Bookmarks > Home > Vivaldi Browser
+Bookmarks > Home > Vivaldi Community
+Bookmarks > Home > Vivaldi Social
+Bookmarks > Shopping
+Bookmarks > Shopping > Add Active Tab
+Bookmarks > Shopping > AliExpress
+Bookmarks > Shopping > Eneba
+Bookmarks > Shopping > SHEIN
+Bookmarks > Shopping > eBay
+Bookmarks > Travel
+Bookmarks > Travel > Add Active Tab
+Bookmarks > Travel > GetYourGuide
+Bookmarks > Travel > Skyscanner
+Bookmarks > Travel > Trip.com
+Bookmarks > Travel > Tripadvisor
+Edit > Copy
+Edit > Cut
+Edit > Emoji & Symbols
+Edit > Find in Page...
+Edit > Paste
+Edit > Paste and Go
+Edit > Paste and Match Style
+Edit > Redo
+Edit > Select All
+Edit > Speech
+Edit > Speech > Start Speaking
+Edit > Speech > Stop Speaking
+Edit > Spelling and Grammar
+Edit > Spelling and Grammar > Check Document Now
+Edit > Spelling and Grammar > Check Grammar with Spelling
+Edit > Spelling and Grammar > Check Spelling while Typing
+Edit > Spelling and Grammar > Show Spelling and Grammar
+Edit > Start Dictation
+Edit > Substitutions
+Edit > Substitutions > Show Substitutions
+Edit > Substitutions > Smart Dashes
+Edit > Substitutions > Smart Quotes
+Edit > Substitutions > Text Replacement
+Edit > Undo
+File > Cast...
+File > Close Tab
+File > Close Window
+File > Export
+File > Export > Export Bookmarks...
+File > Export > Export Notes...
+File > Export > Export Passwords...
+File > Export > Export Reading List...
+File > Focus Address Field...
+File > Import from Applications or Files...
+File > New Private Window
+File > New Tab
+File > New Window
+File > Open File...
+File > Open Saved Session...
+File > Print...
+File > Save All Tabs as Session...
+File > Save Page As...
+File > Share
+File > Share > AirDrop
+File > Share > Email Link
+File > Share > Freeform
+File > Share > Journal
+File > Share > Messages
+File > Share > More…
+File > Share > Notes
+File > Share > Reminders
+Help > Community Blogs
+Help > Donate
+Help > Help us Grow
+Help > Keyboard Cheat Sheet
+Help > Report a Problem
+Help > Share Vivaldi
+Help > Vivaldi Help
+Help > Vivaldi Welcome Tour
+Tools > Bookmarks
+Tools > Capture
+Tools > Capture > Area to Clipboard
+Tools > Capture > Area to File
+Tools > Capture > Page to Clipboard
+Tools > Capture > Page to File
+Tools > Delete Browsing Data...
+Tools > Extensions
+Tools > History
+Tools > Notes
+Tools > Quick Commands...
+Tools > Task Manager
+View > Customize Toolbars...
+View > Enable UI Auto-hide
+View > Enter Full Screen
+View > Hide Address Bar
+View > Hide Panel
+View > Hide Status Bar
+View > Hide Tab Bar
+View > Hide UI
+View > Images and Animations
+View > Images and Animations > Images Off
+View > Images and Animations > Images On
+View > Images and Animations > Load Images From Cache
+View > Images and Animations > Loop Animations
+View > Images and Animations > No Animations
+View > Images and Animations > Play Animations Once
+View > Page Zoom In
+View > Page Zoom Out
+View > Page Zoom Reset
+View > Panels
+View > Panels > Bookmarks Panel
+View > Panels > Downloads Panel
+View > Panels > History Panel
+View > Panels > Notes Panel
+View > Panels > Open Tab Button Popup
+View > Panels > Reading List Panel
+View > Panels > Session Panel
+View > Panels > Translate Panel
+View > Panels > Windows Panel
+View > Show Bookmarks Bar
+View > Web Panels
+View > Web Panels > Vivaldi Help
+View > Web Panels > Vivaldi Social
+View > Web Panels > Wikipedia
+Vivaldi > About Vivaldi
+Vivaldi > Check for Updates...
+Vivaldi > Hide Others
+Vivaldi > Hide Vivaldi
+Vivaldi > Quit Vivaldi
+Vivaldi > Services
+Vivaldi > Services > Activity Monitor
+Vivaldi > Services > Allocations & Leaks
+Vivaldi > Services > File Activity
+Vivaldi > Services > Services Settings…
+Vivaldi > Services > System Trace
+Vivaldi > Services > Time Profile Active Application
+Vivaldi > Services > Time Profile App Under Mouse
+Vivaldi > Services > Time Profile Entire System
+Vivaldi > Services > Toggle Instruments Recording
+Vivaldi > Settings...
+Vivaldi > Show All
+Vivaldi > Warn on Quit (⌘Q)
+Window > Arrange in Front
+Window > Bring All to Front
+Window > Centre
+Window > Fill
+Window > Full-Screen Tile
+Window > Full-Screen Tile > Left of Screen
+Window > Full-Screen Tile > Right of Screen
+Window > Minimise
+Window > Move & Resize
+Window > Move & Resize > Arrange
+Window > Move & Resize > Bottom
+Window > Move & Resize > Bottom & Quarters
+Window > Move & Resize > Bottom & Top
+Window > Move & Resize > Bottom Left
+Window > Move & Resize > Bottom Right
+Window > Move & Resize > Halves
+Window > Move & Resize > Left
+Window > Move & Resize > Left & Quarters
+Window > Move & Resize > Left & Right
+Window > Move & Resize > Quarters
+Window > Move & Resize > Return to Previous Size
+Window > Move & Resize > Right
+Window > Move & Resize > Right & Left
+Window > Move & Resize > Right & Quarters
+Window > Move & Resize > Top
+Window > Move & Resize > Top & Bottom
+Window > Move & Resize > Top & Quarters
+Window > Move & Resize > Top Left
+Window > Move & Resize > Top Right
+Window > Other Windows and Tabs
+Window > Other Workspaces and Tabs
+Window > Pinned Tabs
+Window > Remove Window from Set
+Window > Welcome - Vivaldi
+Window > Zoom
+Window > Zoom All
+Window > • Welcome

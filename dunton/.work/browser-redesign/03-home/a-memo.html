@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · 03 Home · A memo</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<style>
+  /* ---------- frame: a light sidebar-only shell (02-frame owns the real one) ---------- */
+  .win { display: grid; grid-template-columns: 248px minmax(0, 1fr); height: 100vh; }
+  .rail { display: flex; flex-direction: column; min-height: 0; background: var(--sidebar-background); border-right: 1px solid var(--sidebar-border); }
+  .rail-top { display: flex; align-items: center; height: 44px; padding: 0 14px; flex: none; }
+  .ident { padding: 6px 12px 10px; }
+  .space-name { font: 500 15px/1.3 var(--dn-font-display); margin: 0; }
+  .profile-line { display: flex; align-items: center; gap: 6px; margin-top: 3px; color: var(--muted-foreground); font-size: 12px; }
+  .mark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--tint, var(--border-strong)); font: 700 10px/1 var(--dn-font-ui); color: var(--foreground); flex: none; }
+  .mark.lg { width: 24px; height: 24px; border-radius: 7px; font-size: 12px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; margin: 0 12px 8px; padding: 2px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--muted); }
+  .seg button { height: 26px; border: 0; border-radius: var(--dn-r-inner); background: transparent; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
+  .seg button[aria-pressed='true'] { background: var(--dn-accent-dim); color: var(--dn-accent-text); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+  .views { flex: 1; min-height: 0; overflow: auto; padding: 4px 8px 8px; }
+  .views h6 { margin: 10px 6px 4px; font: 500 11px/1 var(--dn-font-ui); color: var(--dn-text-subtle); }
+  .view { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: var(--dn-r-inner); font-size: 12.5px; white-space: nowrap; }
+  .view span { overflow: hidden; text-overflow: ellipsis; }
+  .view:hover { background: var(--accent); }
+  .view.thread::after { content: 'Thread'; margin-left: auto; font: 500 10px/1 var(--dn-font-mono); color: var(--dn-text-subtle); }
+  .rail-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--sidebar-border); font-size: 12px; color: var(--muted-foreground); flex: none; }
+  .ghost { height: 28px; padding: 0 8px; border: 0; background: transparent; border-radius: var(--dn-r-inner); color: inherit; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+  .ghost:hover { background: var(--accent); color: var(--foreground); }
+  .policy { margin: 0 12px 8px; padding: 6px 8px; border-radius: var(--dn-r-inner); background: var(--dn-zone-review-ground); color: var(--dn-zone-review-ink); font-size: 11.5px; line-height: 1.35; }
+
+  /* ---------- stage ---------- */
+  .stage { position: relative; min-width: 0; min-height: 0; overflow: auto; background: var(--background); }
+  .stage::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(to bottom, var(--dn-contour-ink) 0 1px, transparent 1px 32px); mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent); }
+  .page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; padding: 36px 48px 48px; max-width: 1180px; }
+  @media (max-width: 1120px) { .page { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 28px 32px 40px; } }
+
+  /* go field: a real address field. Jakob: it looks like one. Focus does NOT start here (contract) — type-to-go does. */
+  .go { position: relative; }
+  .go-input { width: 100%; height: 40px; padding: 0 92px 0 40px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: var(--card); box-shadow: var(--shadow-sm); font-size: 14px; outline-offset: 0; }
+  .go-input:focus-visible { border-color: var(--ring); outline: 2px solid var(--ring); outline-offset: 1px; }
+  .go-input::placeholder { color: var(--muted-foreground); }
+  .go svg { position: absolute; left: 14px; top: 12px; width: 16px; height: 16px; color: var(--muted-foreground); pointer-events: none; }
+  .go kbd, .kbd { font: 500 11px/1 var(--dn-font-mono); padding: 3px 5px; border-radius: 4px; border: 1px solid var(--border-strong); color: var(--dn-text-subtle); background: var(--background); }
+  .go > .hint { position: absolute; right: 10px; top: 10px; display: inline-flex; gap: 4px; pointer-events: none; }
+  .go-menu { position: absolute; left: 0; right: 0; top: 46px; z-index: 5; margin: 0; padding: 6px; list-style: none; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--dn-r-card); box-shadow: var(--shadow-lg); }
+  .go-menu li { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: var(--dn-r-inner); font-size: 13px; }
+  .go-menu li[aria-selected='true'] { background: var(--dn-accent-dim); color: var(--dn-accent-text); }
+  .go-menu li small { margin-left: auto; color: var(--muted-foreground); font-size: 11px; }
+  .go-menu li b { font-weight: 500; }
+  .go-menu .scope { font: 500 11px/1 var(--dn-font-mono); color: var(--dn-text-subtle); }
+
+  /* brief */
+  .brief { margin-top: 28px; }
+  .brief .crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-foreground); }
+  .brief .crumb b { font-weight: 500; color: var(--foreground); }
+  .brief h1 { margin: 10px 0 0; font: 500 28px/1.2 var(--dn-font-display); letter-spacing: -0.01em; max-width: 30ch; border-radius: 4px; }
+  /* focus lands on the heading (contract), not in the field. A reading focus, not a control focus: quiet dashed hairline. */
+  .brief h1:focus-visible, .notice h1:focus-visible { outline: 1px dashed var(--dn-accent-hair); outline-offset: 8px; }
+  .stage::before { opacity: 0.7; }
+  @media (max-width: 1120px) { .brief h1 { font-size: 24px; } }
+  .resume { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 12px 12px 12px 14px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-sm); }
+  .resume .what { min-width: 0; flex: 1; }
+  .resume .what .t { display: flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .resume .what .m { margin-top: 2px; color: var(--muted-foreground); font-size: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); font-weight: 500; font-size: 13px; white-space: nowrap; transition: transform 120ms var(--ease-needle); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+  .btn.primary kbd, .btn.primary .kbd { color: var(--primary-foreground); border-color: color-mix(in srgb, var(--primary-foreground) 40%, transparent); background: transparent; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 12px; }
+
+  .since { margin-top: 28px; }
+  .since h2, .side h2 { margin: 0; font: 500 13px/1 var(--dn-font-ui); color: var(--muted-foreground); display: flex; align-items: center; gap: 8px; }
+  .since h2 .dn-num, .side h2 .dn-num { color: var(--dn-text-subtle); font-size: 12px; }
+  .rows { margin: 10px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+  .row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .row .g { margin-top: 1px; }
+  .row .t { font-weight: 500; }
+  .row .t em { font-style: normal; color: var(--muted-foreground); font-weight: 400; }
+  .row .d { color: var(--muted-foreground); font-size: 12.5px; margin-top: 2px; overflow-wrap: anywhere; }
+  .row .act { display: inline-flex; gap: 6px; align-items: center; }
+  /* attention glyph: text + word always; colour is the zone family (never alone) */
+  .g { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 600 12px/1 var(--dn-font-mono); border: 1px solid var(--border-strong); color: var(--foreground); background: var(--card); flex: none; }
+  .g[data-a='decision'] { background: var(--dn-zone-review-ground); color: var(--dn-zone-review-ink); border-color: var(--dn-zone-review-hair); }
+  .g[data-a='result'] { background: var(--dn-zone-receipt-ground); color: var(--dn-zone-receipt-ink); border-color: var(--dn-zone-receipt-hair); }
+  .g[data-a='working'] { background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); border-color: var(--dn-zone-status-hair); }
+  .g[data-a='monitoring'] { background: var(--dn-zone-tray-ground); color: var(--dn-zone-tray-ink); border-color: var(--dn-zone-tray-hair); }
+  .g[data-a='quiet'] { color: var(--muted-foreground); }
+  .g[data-a='thread'] { border-style: dashed; color: var(--muted-foreground); }
+
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 26px 0 0; padding: 0; }
+  .facts div { min-width: 0; }
+  .facts dt { font-size: 12px; color: var(--muted-foreground); }
+  .facts dd { margin: 3px 0 0; font-size: 13px; }
+  .facts dd .dn-num { font-size: 12.5px; }
+  .counts { margin-top: 28px; padding-top: 14px; border-top: 1px dashed var(--border-strong); color: var(--muted-foreground); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .counts .dn-num { color: var(--foreground); }
+
+  /* side: the Projects rail (B4-A sidebar list, ranked by attention) */
+  .side { margin-top: 68px; align-self: start; position: sticky; top: 36px; }
+  @media (max-width: 1120px) { .side { margin-top: 0; position: static; } }
+  .plist { margin: 10px 0 0; padding: 0; list-style: none; }
+  .proj { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 9px 10px; margin: 0 -10px; border-radius: var(--dn-r-control); cursor: default; border: 1px solid transparent; }
+  .proj:hover { background: var(--accent); }
+  .proj[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+  .proj[aria-current='true'] .n::after { content: 'current'; margin-left: 8px; font: 500 10px/1 var(--dn-font-mono); color: var(--dn-text-subtle); }
+  .proj .n { font-weight: 500; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj .w { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj .s { display: flex; align-items: center; gap: 6px; margin-top: 3px; font: 400 11px/1 var(--dn-font-mono); color: var(--dn-text-subtle); white-space: nowrap; overflow: hidden; }
+  .proj .s .mark { width: 14px; height: 14px; font-size: 8px; border-radius: 4px; }
+  .proj .g { margin-top: 1px; }
+  .proj.archived .n, .proj.archived .w { color: var(--muted-foreground); }
+  .proj.archived .n::before { content: 'Archived · '; color: var(--dn-text-subtle); font-weight: 400; }
+  .side-foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sel-note { margin-top: 12px; padding: 10px 12px; border-radius: var(--dn-r-control); background: var(--card); border: 1px solid var(--border); font-size: 12.5px; }
+  .sel-note .mark { vertical-align: -4px; margin: 0 2px; }
+  .sel-note .act { margin-top: 8px; display: flex; gap: 6px; }
+
+  /* full-stage messages: runtime, missing, archived, empty */
+  .notice { margin-top: 28px; max-width: 560px; }
+  .notice h1 { margin: 0; font: 500 26px/1.2 var(--dn-font-display); letter-spacing: -0.01em; }
+  .notice p { margin: 10px 0 0; font-size: 14px; color: var(--muted-foreground); line-height: 1.55; }
+  .notice p b { color: var(--foreground); font-weight: 500; }
+  .notice .act { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; max-width: 520px; }
+  .verdict { padding: 10px 12px; border-radius: var(--dn-r-control); border: 1px solid var(--border); background: var(--card); font-size: 12.5px; }
+  .verdict .k { color: var(--muted-foreground); font-size: 11.5px; }
+  .verdict .v { margin-top: 2px; font-weight: 500; }
+  .verdict.down .v { color: var(--dn-zone-review-ink); }
+  .skel { margin-top: 10px; border-top: 1px solid var(--border); }
+  .skel div { height: 44px; border-bottom: 1px solid var(--border); position: relative; }
+  .skel div::before { content: ''; position: absolute; left: 32px; top: 15px; width: 46%; height: 10px; border-radius: 5px; background: var(--muted); }
+  .skel div::after { content: ''; position: absolute; left: 0; top: 11px; width: 22px; height: 22px; border-radius: 50%; border: 1px dashed var(--border-strong); }
+  .hero-ill { width: 120px; height: 120px; color: var(--dn-ill-line, var(--foreground)); margin-bottom: 18px; }
+  .create { margin-top: 20px; padding: 16px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); max-width: 520px; box-shadow: var(--shadow-sm); }
+  .create label { display: block; font-size: 12px; color: var(--muted-foreground); margin-top: 12px; }
+  .create label:first-child { margin-top: 0; }
+  .create input, .create textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--input); border-radius: var(--dn-r-inner); background: var(--background); font-size: 13.5px; resize: vertical; }
+  .create .err { color: var(--destructive); font-size: 12px; margin-top: 6px; }
+  .create .act { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+  .create .act .st { margin-left: auto; font: 500 12px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+
+  /* a page opened from Home (simulated navigation) */
+  .opened { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--background); }
+  .opened .bar { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--muted-foreground); flex: none; }
+  .opened .bar .url { flex: 1; min-width: 0; font-family: var(--dn-font-mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--foreground); }
+  .opened .body { flex: 1; min-height: 0; }
+  .sheet { height: 100%; overflow: auto; padding: 36px 48px; }
+  .sheet h1 { margin: 0; font: 500 24px/1.2 var(--dn-font-display); }
+  .sheet .meta { color: var(--muted-foreground); font-size: 12.5px; margin-top: 6px; }
+  .tape { margin-top: 20px; max-width: 640px; padding: 14px 16px; border: 1px dashed var(--border-strong); border-radius: var(--dn-r-tape); background: var(--card); font-family: var(--dn-font-mono); font-size: 12.5px; line-height: 1.7; }
+  .tape .lc { font: 300 22px/1 var(--dn-font-display); color: var(--dn-accent-text); margin-bottom: 8px; }
+  .tape i { color: var(--muted-foreground); font-style: normal; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="win">
+  <aside class="rail" id="rail" aria-label="Sidebar"></aside>
+  <main class="stage" id="stage" aria-live="polite"></main>
+</div>
+<div class="sr-only" role="status" id="live"></div>
+
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ATT = {
+    decision: { glyph: '!', word: 'Decision required' },
+    result: { glyph: '✓', word: 'Result ready' },
+    working: { glyph: '●', word: 'Working' },
+    monitoring: { glyph: '◔', word: 'Monitoring' },
+    quiet: { glyph: '○', word: 'Quiet' },
+    thread: { glyph: '“', word: 'Thread' },
+  };
+  const RANK = ['decision', 'result', 'working', 'monitoring', 'quiet'];
+  // Kit gap: data.js has no objective sentence per Project. Written here so the brief can lead with it.
+  const OBJECTIVE = {
+    halden: 'Redesign Halden Bank’s mobile onboarding so a new customer can open an account in under ten minutes and pass the document check first time.',
+    runtime: 'Choose an async runtime for the SDK rewrite and write down why.',
+    lisbon: 'Find a T2 in Lisbon by January and sort the paperwork before the move.',
+    talk: 'Give a 30-minute talk on local-first browsers that a product designer can follow.',
+    pricing: 'Ship the Q4 pricing page with three tiers and plain usage limits.',
+    taxes: 'File 2026 taxes in two countries without paying twice.',
+  };
+  const glyph = a => `<span class="g" data-a="${a}" role="img" aria-label="${ATT[a].word}">${ATT[a].glyph}</span>`;
+  const spaceOf = id => DN.spaces.find(s => s.id === id);
+  const profileOf = id => DN.profiles.find(p => p.id === id);
+  const mark = (pr, cls = '') => `<span class="mark ${cls}" style="--tint:var(--${pr.tint})" aria-hidden="true">${pr.mark}</span>`;
+  const ranked = () => [...DN.projects].sort((a, b) => RANK.indexOf(a.attention) - RANK.indexOf(b.attention));
+
+  // ---- model ----
+  let state = 'halden';           // registered state
+  let spaceId = 'studio-halden';  // the Window's space (identity)
+  let selected = null;            // selecting is not activating
+  let opened = null;              // a page opened from Home (simulated navigation)
+
+  function changes(p) {
+    const out = [];
+    const run = DN.runs.find(r => r.project === p.id);
+    if (p.attention === 'decision') out.push({ a: 'decision', t: 'Decision waiting', d: p.why, act: 'Decide', key: 'D', go: 'decide' });
+    if (run?.state === 'result') out.push({ a: 'result', t: `Run ${run.id} finished`, d: `${run.title} · ${run.detail} · ${run.took} · ${run.sources} sources`, act: 'Review', key: 'R', go: 'review' });
+    else if (p.attention === 'result') out.push({ a: 'result', t: 'Result ready', d: p.why, act: 'Review', key: 'R', go: 'review' });
+    if (run?.state === 'working') out.push({ a: 'working', t: `Run ${run.id} is working`, d: `${run.title} · ${run.detail}`, act: 'Watch', go: 'review' });
+    if (p.attention === 'monitoring') out.push({ a: 'monitoring', t: 'Watching', d: p.why, act: 'See listings', go: 'resume' });
+    DN.threads.filter(t => t.project === p.id).slice(0, 1).forEach(t => out.push({ a: 'thread', t: t.title, d: `${t.messages} messages · ${t.last} · ${DN.sites[t.provider].name}`, act: 'Open Thread', go: 'thread' }));
+    if (!out.length) out.push({ a: 'quiet', t: 'Nothing new', d: p.why });
+    return out;
+  }
+
+  // ---- rail ----
+  function renderRail() {
+    const sp = spaceOf(spaceId); const pr = profileOf(sp.profile);
+    const views = DN.views[spaceId] ?? [];
+    const pinned = views.filter(v => v.pinned), rest = views.filter(v => !v.pinned);
+    const li = v => `<div class="view ${v.kind === 'thread' ? 'thread' : ''}" title="${esc(v.title)}">${Proto.fav(v.site)}<span>${esc(v.title)}</span></div>`;
+    $('#rail').innerHTML = `
+      <div class="rail-top"><span class="dn-traffic"><i></i><i></i><i></i></span></div>
+      <div class="ident">
+        <h1 class="space-name">${esc(sp.name)}</h1>
+        <div class="profile-line">${mark(pr)}<span>${esc(pr.name)} Profile</span></div>
+      </div>
+      ${pr.managed ? `<div class="policy">${esc(pr.policy)}</div>` : ''}
+      <div class="seg" role="group" aria-label="Project">
+        <button type="button" aria-pressed="${!opened}" data-home>Home</button>
+        <button type="button" aria-pressed="false" title="Project Knowledge">Knowledge</button>
+      </div>
+      <div class="views">
+        ${pinned.length ? `<h6>Pinned</h6>${pinned.map(li).join('')}` : ''}
+        <h6>${views.length ? `Views · <span class="dn-num">${views.length}</span>` : 'No Views yet'}</h6>
+        ${rest.map(li).join('')}
+      </div>
+      <div class="rail-foot">
+        <button class="ghost" type="button">Downloads · <span class="dn-num">${DN.downloads.length}</span></button>
+        <button class="ghost" type="button" title="${esc(DN.person.name)}"><span class="mark" style="--tint:var(--border-strong)">${DN.person.initials}</span></button>
+      </div>`;
+    $('[data-home]', $('#rail')).addEventListener('click', () => { opened = null; render(); });
+  }
+
+  // ---- go field (shared by every state) ----
+  function goField(scopeName) {
+    return `<div class="go">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="go-input" id="go" type="text" autocomplete="off" spellcheck="false" placeholder="Type a URL or search" aria-label="Type a URL or search">
+      <span class="hint"><kbd>⌘</kbd><kbd>L</kbd></span>
+      <ul class="go-menu" id="go-menu" role="listbox" hidden data-scope="${esc(scopeName ?? '')}"></ul>
+    </div>`;
+  }
+  const SITE_MATCH = [['persona', 'persona-pricing', 'withpersona.com/pricing'], ['github', 'github-issue', 'github.com/tokio-rs/tokio/issues/6431'], ['tokio', 'github-issue', 'github.com/tokio-rs/tokio/issues/6431'], ['figma', 'figma-flows', 'figma.com/design/k2Pq/Onboarding-v3'], ['idealista', 'idealista-listing', 'idealista.pt/imovel/33829104'], ['gmail', 'gmail-inbox', 'mail.google.com/mail/u/0/#inbox'], ['mail', 'gmail-inbox', 'mail.google.com/mail/u/0/#inbox']];
+  function wireGo() {
+    const input = $('#go'), menu = $('#go-menu');
+    if (!input) return;
+    let idx = 0;
+    const items = q => {
+      const scope = menu.dataset.scope;
+      const url = /\.|\//.test(q);
+      const list = [];
+      if (url) list.push({ k: 'go', l: `Go to <b>${esc(q)}</b>`, s: 'URL' });
+      list.push({ k: 'search', l: `Search <b>${esc(q)}</b>`, s: 'Web' });
+      if (!url) list.push({ k: 'go', l: `Go to <b>${esc(q)}</b>`, s: 'URL' });
+      if (scope) list.push({ k: 'find', l: `Find <b>${esc(q)}</b> in Project Knowledge`, s: `<span class="scope">${esc(scope)}</span> · local, no model` });
+      return list;
+    };
+    const paint = () => {
+      const q = input.value.trim();
+      if (!q) { menu.hidden = true; return; }
+      menu.hidden = false;
+      menu.innerHTML = items(q).map((it, i) => `<li role="option" aria-selected="${i === idx}">${it.l}<small>${it.s}</small></li>`).join('');
+    };
+    input.addEventListener('input', () => { idx = 0; paint(); });
+    input.addEventListener('keydown', e => {
+      const n = menu.children.length;
+      if (e.key === 'ArrowDown' && n) { idx = (idx + 1) % n; paint(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp' && n) { idx = (idx - 1 + n) % n; paint(); e.preventDefault(); }
+      else if (e.key === 'Escape') { if (input.value) { input.value = ''; paint(); } else { input.blur(); focusHome(); } }
+      else if (e.key === 'Enter' && input.value.trim()) { navigate(input.value.trim()); }
+    });
+    input.addEventListener('blur', () => setTimeout(() => { menu.hidden = true; }, 120));
+  }
+  function navigate(q) {
+    const hit = SITE_MATCH.find(([k]) => q.toLowerCase().includes(k));
+    if (hit) openPage({ kind: hit[1], url: hit[2], title: q });
+    else openPage({ kind: null, url: /\.|\//.test(q) ? q : `search · ${q}`, title: q });
+  }
+
+  // ---- opened page (simulated navigation; opaque content surface) ----
+  function openPage(p) { opened = p; render(); }
+  function renderOpened() {
+    const sp = spaceOf(spaceId), pr = profileOf(sp.profile);
+    let body;
+    if (opened.kind && Sites?.render) body = Sites.render(opened.kind);
+    else if (opened.kind === null && opened.sheet === 'review') body = reviewSheet();
+    else body = `<div class="sheet"><h1>${esc(opened.title)}</h1><p class="meta">Prototype: this page would load here.</p></div>`;
+    $('#stage').innerHTML = `<div class="opened">
+      <div class="bar"><button class="ghost" type="button" data-back title="Back to Home (⌘⇧H)">← Home</button><span class="url">${esc(opened.url)}</span>${mark(pr)}<span>${esc(sp.name)} · ${esc(pr.name)}</span></div>
+      <div class="body">${body}</div></div>`;
+    $('[data-back]').addEventListener('click', () => { opened = null; render(); });
+    announce(`Opened ${opened.url} in ${sp.name}, ${pr.name} Profile`);
+  }
+  function reviewSheet() {
+    const run = DN.runs[0];
+    const f = DN.knowledge.filter(k => k.kind === 'finding'), pr = DN.knowledge.find(k => k.kind === 'proposal');
+    return `<div class="sheet"><h1>Run ${run.id} · ${esc(run.title)}</h1><p class="meta">Finished · ${run.took} · <span class="dn-num">${run.sources}</span> sources read · nothing written yet</p>
+      <div class="tape"><div class="lc">result</div>${f.map((k, i) => `<div><i>[S${i + 1}]</i> ${esc(k.title)}</div>`).join('')}<div><i>proposal</i> ${esc(pr.title)}</div><div style="margin-top:8px"><i>${esc(pr.meta)}</i></div></div>
+      <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" type="button">Accept 3 findings</button><button class="btn" type="button">Review proposal</button><button class="btn" type="button">Open receipts</button></div></div>`;
+  }
+
+  // ---- Home states ----
+  function act(go, p) {
+    const sp = spaceOf(p.defaultSpace);
+    const first = DN.views[p.defaultSpace]?.[0];
+    const KIND = { figma: 'figma-flows', github: 'github-issue', idealista: 'idealista-listing', gmail: 'gmail-inbox', persona: 'persona-pricing' };
+    if (go === 'resume') return openPage({ kind: KIND[first?.site] ?? 'gmail-inbox', url: first?.url ?? sp.name, title: first?.title });
+    if (go === 'review') return openPage({ kind: null, sheet: 'review', url: `dunton://project/${p.id}/runs/${DN.runs.find(r => r.project === p.id)?.id ?? ''}`, title: 'Run' });
+    if (go === 'decide') return openPage({ kind: 'persona-pricing', url: 'withpersona.com/pricing', title: 'Persona' });
+    if (go === 'thread') { const t = DN.threads.find(t => t.project === p.id); return openPage({ kind: null, url: `claude.ai/chat/7f3e…`, title: `Thread · ${t.title}` }); }
+  }
+  function activate(p) {
+    // Activation names its destination space (and Profile) visibly; it never inherits one.
+    spaceId = p.defaultSpace; selected = null; opened = null; state = p.id === 'halden' ? 'halden' : 'project';
+    currentProject = p; render();
+    const sp = spaceOf(spaceId), pr = profileOf(sp.profile);
+    announce(`${p.name} · opened in ${sp.name}, ${pr.name} Profile`);
+  }
+  let currentProject = DN.projects[0];
+
+  function brief(p) {
+    const sp = spaceOf(p.defaultSpace), pr = profileOf(sp.profile);
+    const first = DN.views[p.defaultSpace]?.[0];
+    const run = DN.runs.find(r => r.project === p.id);
+    const ch = changes(p);
+    const toReview = p.id === 'halden' ? 1 : 0;
+    return `
+      <div class="brief">
+        <div class="crumb"><b>${esc(p.name)}</b><span>·</span>${mark(pr)}<span>${esc(sp.name)} · ${esc(pr.name)} Profile</span><span>·</span><span>last here ${esc(p.last)}</span></div>
+        <h1 id="h1" tabindex="-1">${esc(OBJECTIVE[p.id] ?? '')}</h1>
+        <div class="resume">
+          <div class="what"><div class="t">${first ? Proto.fav(first.site) : ''}<span>${esc(first?.title ?? 'No Views kept')}</span></div><div class="m">Where you left off · <span class="dn-num">${p.counts.views}</span> Views kept in ${esc(sp.name)}</div></div>
+          <button class="btn primary" type="button" data-go="resume">Resume <span class="kbd">↵</span></button>
+        </div>
+        <section class="since" aria-labelledby="since-h">
+          <h2 id="since-h">Since you left · ${esc(p.last)}</h2>
+          <ul class="rows">${ch.map(c => `<li class="row">${glyph(c.a)}<div><div class="t">${esc(c.t)}${c.a !== 'thread' ? ` <em>· ${ATT[c.a].word}</em>` : ''}</div><div class="d">${esc(c.d)}</div></div>${c.act ? `<span class="act"><button class="btn sm" type="button" data-go="${c.go}">${c.act}${c.key ? ` <span class="kbd">${c.key}</span>` : ''}</button></span>` : '<span></span>'}</li>`).join('')}</ul>
+        </section>
+        <dl class="facts">
+          <div><dt>Last receipt</dt><dd>${run?.state === 'result' ? `Run ${run.id} · <span class="dn-num">${run.took}</span> · <span class="dn-num">${run.sources}</span> sources` : `Nothing written since <span class="dn-num">${esc(p.last)}</span>`}</dd></div>
+          <div><dt>Working set</dt><dd><span class="dn-num">${p.counts.views}</span> Views · <span class="dn-num">${p.counts.threads}</span> Threads</dd></div>
+          <div><dt>To review</dt><dd>${toReview ? `<span class="dn-num">${toReview}</span> proposal` : 'Nothing waiting'}</dd></div>
+        </dl>
+        <div class="counts"><span><span class="dn-num">${p.counts.sources}</span> sources</span><span><span class="dn-num">${p.counts.decisions}</span> decisions</span><span><span class="dn-num">${p.counts.threads}</span> Threads</span><span style="margin-left:auto">Browse Project files · Open Project Vault</span></div>
+      </div>`;
+  }
+
+  function projectList(current) {
+    const list = ranked().filter(p => !(state === 'archived' && p.id === 'taxes') || true);
+    return `<aside class="side" aria-labelledby="pl-h">
+      <h2 id="pl-h">Projects <span class="dn-num">${list.length}</span></h2>
+      <ul class="plist" role="listbox" aria-label="Projects, most needing you first" id="plist">
+        ${list.map(p => { const sp = spaceOf(p.defaultSpace), pr = profileOf(sp.profile); const arch = state === 'archived' && p.id === 'taxes';
+          return `<li class="proj ${arch ? 'archived' : ''}" role="option" tabindex="0" data-id="${p.id}" aria-selected="${selected === p.id}" aria-current="${current?.id === p.id}">
+            ${glyph(p.attention)}<div><div class="n">${esc(p.name)}</div><div class="w">${esc(arch ? 'Archived 14 Sep' : p.why)}</div><div class="s">${mark(pr)}<span>${esc(sp.name)} · ${esc(pr.name)}</span></div></div></li>`; }).join('')}
+      </ul>
+      ${selected ? selNote() : ''}
+      <div class="side-foot"><button class="btn sm" type="button" data-create>New Project <span class="kbd">⌘N</span></button><span class="kbd">↑↓ select · ↵ open</span></div>
+    </aside>`;
+  }
+  function selNote() {
+    const p = DN.projects.find(p => p.id === selected); const sp = spaceOf(p.defaultSpace), pr = profileOf(sp.profile);
+    const same = p.defaultSpace === spaceId;
+    return `<div class="sel-note" role="status"><b>${esc(p.name)}</b> is selected. Nothing has changed yet.<br>Open ${same ? 'here, in' : 'in a Window for'} <b>${esc(sp.name)}</b> on the ${mark(pr)}<b>${esc(pr.name)}</b> Profile.<div class="act"><button class="btn sm primary" type="button" data-activate="${p.id}">Open ${esc(p.name.split(' ')[0])}… <span class="kbd">↵</span></button><button class="btn sm" type="button" data-deselect>Keep looking</button></div></div>`;
+  }
+
+  function homeHalden() { return `<div class="page">${briefCol(currentProject)}${projectList(currentProject)}</div>`; }
+  function briefCol(p) { return `<div>${goField(p.name)}${brief(p)}</div>`; }
+
+  function homeGeneral() {
+    const sp = spaceOf(spaceId), pr = profileOf(sp.profile);
+    const here = DN.projects.filter(p => p.defaultSpace === spaceId);
+    return `<div class="page"><div>${goField('')}
+      <div class="brief">
+        <div class="crumb"><b>${esc(sp.name)}</b><span>·</span>${mark(pr)}<span>${esc(pr.name)} Profile</span><span>·</span><span>no Project</span></div>
+        <h1 id="h1" tabindex="-1">Everyday browsing on ${esc(pr.name)}. Nothing is captured unless you say so.</h1>
+        <section class="since"><h2>Open here <span class="dn-num">${(DN.views[spaceId] ?? []).length} Views</span></h2>
+          <ul class="rows">${(DN.views[spaceId] ?? []).map(v => `<li class="row"><span class="g" style="border-color:transparent;background:transparent">${Proto.fav(v.site)}</span><div><div class="t">${esc(v.title)}</div><div class="d">${esc(v.url)}</div></div><span class="act"><button class="btn sm" type="button" data-nav="${esc(v.site)}">Open</button></span></li>`).join('')}</ul>
+        </section>
+        ${here.length ? `<section class="since"><h2>Projects that live in this space <span class="dn-num">${here.length}</span></h2>
+          <ul class="rows">${here.map(p => `<li class="row">${glyph(p.attention)}<div><div class="t">${esc(p.name)} <em>· ${ATT[p.attention].word}</em></div><div class="d">${esc(p.why)}</div></div><span class="act"><button class="btn sm" type="button" data-activate="${p.id}">Open Home</button></span></li>`).join('')}</ul></section>` : ''}
+      </div></div>${projectList(null)}</div>`;
+  }
+
+  function homeEmpty() {
+    return `<div class="page"><div>${goField('')}
+      <div class="notice">
+        <svg class="hero-ill" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 96h80M30 96V44l30-20 30 20v52"/><path d="M60 24v72"/><path d="M38 60h44M38 76h44"/><circle cx="60" cy="52" r="3" fill="currentColor"/><path d="M8 108c20-8 84-8 104 0" stroke-dasharray="2 5"/></svg>
+        <h1>Keep a piece of work in a Project</h1>
+        <p>A Project holds the sources, decisions and Threads for one goal. It lives on this Mac as plain files you can move, and it is <b>never a sign-in</b>: your Profiles stay exactly as they are.</p>
+        <p>You do not need one to browse. ${esc(spaceOf(spaceId).name)} works as it always has.</p>
+        <div class="act"><button class="btn primary" type="button" data-create autofocus>Create a Project <span class="kbd">⌘N</span></button><button class="btn" type="button" data-import>Import one from a folder…</button></div>
+        <div id="create-slot"></div>
+      </div></div></div>`;
+  }
+  function createForm() {
+    return `<form class="create" id="create" novalidate>
+      <label>Name<input id="c-name" required maxlength="80" placeholder="Halden onboarding redesign"></label>
+      <label>Objective · one sentence, what done looks like<textarea id="c-obj" rows="2" required placeholder="Redesign the mobile onboarding so a new customer can open an account in under ten minutes."></textarea></label>
+      <div class="err" id="c-err" hidden></div>
+      <div class="act"><button class="btn primary" type="submit">Create Project <span class="kbd">↵</span></button><button class="btn" type="button" data-cancel>Not now</button><span class="st" id="c-st"></span></div>
+    </form>`;
+  }
+
+  function homeRuntimeDown() {
+    return `<div class="page"><div>${goField('')}
+      <div class="notice">
+        <h1>Projects can’t load right now</h1>
+        <p>The Runtime stopped answering at <span class="dn-num">15:18</span>. Nothing was lost: Project records are on disk and your Views are untouched.</p>
+        <p><b>Browsing works as usual.</b> Type an address above, or pick a View in the sidebar.</p>
+        <div class="verdicts"><div class="verdict"><div class="k">Browser core</div><div class="v">OK · navigation, Profiles, downloads</div></div><div class="verdict down"><div class="k">Runtime</div><div class="v">Unreachable since <span class="dn-num">15:18</span></div></div></div>
+        <div class="act"><button class="btn primary" type="button" data-retry>Retry <span class="kbd">R</span></button><button class="btn" type="button">Open Runtime log</button></div>
+      </div></div>
+      <aside class="side"><h2>Projects <span class="dn-num">· not loaded</span></h2><div class="skel"><div></div><div></div><div></div><div></div></div><p style="font-size:12px;color:var(--muted-foreground);margin-top:10px">This list is not empty, it is unknown. It will fill when the Runtime answers.</p></aside>
+    </div>`;
+  }
+
+  function homeMissing() {
+    return `<div class="page"><div>${goField('')}
+      <div class="notice">
+        <div class="crumb" style="display:flex;gap:8px;color:var(--muted-foreground);font-size:13px"><b style="color:var(--foreground);font-weight:500">Halden onboarding redesign</b><span>·</span>${mark(profileOf('studio'))}<span>Halden onboarding · Studio Profile</span></div>
+        <h1 style="margin-top:10px">This Project isn’t where it was</h1>
+        <p>Its folder was moved or removed outside Dunton. Last seen <span class="dn-num">2 h ago</span> at <span class="dn-num">~/Projects/halden-onboarding</span>. Nothing is substituted: this space keeps its <span class="dn-num">6</span> Views and its Studio Profile exactly as they are.</p>
+        <div class="act"><button class="btn primary" type="button">Locate the folder…</button><button class="btn" type="button" data-choose>Choose another Project</button><button class="btn" type="button">Keep browsing without one</button></div>
+      </div></div>${projectList(null)}</div>`;
+  }
+  function homeArchived() {
+    const p = DN.projects.find(p => p.id === 'taxes');
+    return `<div class="page"><div>${goField('')}
+      <div class="notice">
+        <div class="crumb" style="display:flex;gap:8px;color:var(--muted-foreground);font-size:13px"><b style="color:var(--foreground);font-weight:500">${esc(p.name)}</b><span>·</span>${mark(profileOf('personal'))}<span>General · Personal Profile</span></div>
+        <h1 style="margin-top:10px">Archived on <span class="dn-num" style="font:inherit">14 Sep</span></h1>
+        <p>Its <span class="dn-num">${p.counts.sources}</span> sources and Working Set are kept read-only. Nothing happens until you choose: unarchive it, or open a different Project.</p>
+        <div class="act"><button class="btn primary" type="button">Unarchive</button><button class="btn" type="button" data-choose>Choose another Project</button><button class="btn" type="button">Read it as it was</button></div>
+      </div></div>${projectList(null)}</div>`;
+  }
+
+  // ---- render + wiring ----
+  function render() {
+    renderRail();
+    if (opened) { renderOpened(); return; }
+    const st = $('#stage');
+    st.innerHTML = ({ halden: homeHalden, project: homeHalden, general: homeGeneral, empty: homeEmpty, 'runtime-down': homeRuntimeDown, missing: homeMissing, archived: homeArchived })[state]();
+    wireGo();
+    const p = currentProject;
+    st.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go, p)));
+    st.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => navigate(b.dataset.nav)));
+    st.querySelectorAll('[data-activate]').forEach(b => b.addEventListener('click', () => activate(DN.projects.find(x => x.id === b.dataset.activate))));
+    st.querySelectorAll('[data-deselect]').forEach(b => b.addEventListener('click', () => { selected = null; render(); }));
+    st.querySelectorAll('[data-choose]').forEach(b => b.addEventListener('click', () => $('#plist .proj')?.focus()));
+    st.querySelectorAll('[data-retry]').forEach(b => b.addEventListener('click', () => { announce('Runtime answered. Projects loaded.'); state = 'halden'; render(); }));
+    st.querySelectorAll('[data-create]').forEach(b => b.addEventListener('click', openCreate));
+    const list = $('#plist');
+    if (list) {
+      list.addEventListener('click', e => { const li = e.target.closest('.proj'); if (!li) return; selected = li.dataset.id; render(); $(`.proj[data-id="${selected}"]`)?.focus(); });
+      list.addEventListener('dblclick', e => { const li = e.target.closest('.proj'); if (li) activate(DN.projects.find(x => x.id === li.dataset.id)); });
+      list.addEventListener('keydown', e => {
+        const items = [...list.querySelectorAll('.proj')]; const i = items.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') { items[Math.min(i + 1, items.length - 1)]?.focus(); e.preventDefault(); }
+        else if (e.key === 'ArrowUp') { items[Math.max(i - 1, 0)]?.focus(); e.preventDefault(); }
+        else if (e.key === ' ') { selected = items[i]?.dataset.id ?? selected; render(); $(`.proj[data-id="${selected}"]`)?.focus(); e.preventDefault(); }
+        else if (e.key === 'Enter' && i >= 0) { activate(DN.projects.find(x => x.id === items[i].dataset.id)); e.preventDefault(); }
+      });
+    }
+    focusHome();
+  }
+  function focusHome() { ($('#h1') ?? $('.notice h1') ?? $('#stage'))?.focus?.(); }
+  function announce(t) { $('#live').textContent = t; }
+
+  function openCreate() {
+    let slot = $('#create-slot');
+    if (!slot) { const n = $('.notice') ?? $('.brief'); slot = document.createElement('div'); slot.id = 'create-slot'; n.append(slot); }
+    if ($('#create')) { $('#c-name').focus(); return; }
+    slot.innerHTML = createForm();
+    const form = $('#create'); const err = $('#c-err'), st = $('#c-st');
+    $('#c-name').focus();
+    form.querySelector('[data-cancel]').addEventListener('click', () => { slot.innerHTML = ''; focusHome(); });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#c-name').value.trim(), obj = $('#c-obj').value.trim();
+      if (name.length < 3 || obj.length < 12) { err.hidden = false; err.textContent = name.length < 3 ? 'Give the Project a name of at least 3 characters.' : 'Write the objective as one sentence (12 characters or more).'; return; }
+      err.hidden = true; st.textContent = 'Creating…'; form.querySelectorAll('button,input,textarea').forEach(x => x.disabled = true);
+      setTimeout(() => {
+        const id = 'prj_' + Math.random().toString(36).slice(2, 8);
+        st.textContent = `created · ${id}`;
+        announce(`Project ${name} created, ${id}. It has no space yet.`);
+        slot.innerHTML = `<div class="tape" style="margin-top:16px"><div class="lc">created</div><div>${esc(name)} <i>· ${id}</i></div><div><i>objective</i> ${esc(obj)}</div><div><i>space</i> none yet · opens in <b>${esc(spaceOf(spaceId).name)}</b> on the ${esc(profileOf(spaceOf(spaceId).profile).name)} Profile when you activate it</div></div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary" type="button" data-after>Open ${esc(name)} <span class="kbd">↵</span></button></div>`;
+        $('[data-after]').focus();
+        $('[data-after]').addEventListener('click', () => { state = 'halden'; render(); });
+      }, 700);
+    });
+  }
+
+  // Keyboard: type-to-go (any printable key without modifiers goes to the address field), ⌘L, ⌘N, ⌘⇧H, R/D on the brief.
+  document.addEventListener('keydown', e => {
+    const inField = /INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? '');
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'l') { e.preventDefault(); $('#go')?.focus(); $('#go')?.select(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') { e.preventDefault(); openCreate(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'h') { e.preventDefault(); opened = null; render(); return; }
+    if (inField || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (opened) { if (e.key === 'Escape') { opened = null; render(); } return; }
+    if (document.activeElement?.closest('#plist')) return;
+    if (e.key === 'Enter' && document.activeElement === $('#h1') && ['halden', 'project'].includes(state)) { act('resume', currentProject); return; }
+    if (e.key.toLowerCase() === 'r' && ['halden', 'project'].includes(state)) { act('review', currentProject); return; }
+    if (e.key.toLowerCase() === 'r' && state === 'runtime-down') { $('[data-retry]')?.click(); return; }
+    if (e.key.toLowerCase() === 'd' && state === 'halden') { act('decide', currentProject); return; }
+    if (e.key === 'Escape') { selected = null; render(); return; }
+    if (e.key.length === 1 && e.key !== ' ' && $('#go')) { const g = $('#go'); g.focus(); }
+  });
+
+  Proto.states([
+    { id: 'halden', label: 'Re-entry · Halden (decision + Run result)' },
+    { id: 'general', label: 'General space · no Project' },
+    { id: 'empty', label: 'First run · no Projects' },
+    { id: 'runtime-down', label: 'Runtime unavailable' },
+    { id: 'missing', label: 'Project missing' },
+    { id: 'archived', label: 'Project archived' },
+  ], id => {
+    state = id; opened = null; selected = null;
+    spaceId = { halden: 'studio-halden', general: 'studio-general', empty: 'studio-general', 'runtime-down': 'studio-halden', missing: 'studio-halden', archived: 'personal-general' }[id] ?? 'studio-halden';
+    currentProject = DN.projects[0];
+    render();
+  });
+})();
+</script>
+</body>
+</html>

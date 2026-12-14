@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton — Archipelago</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --magenta:#E4599B; --teal:#3ECFB2; --sun:#FFC945; --coral:#FF6B4A; --violet:#8B5CF6;
+  --cream:#FFF7EC; --ink:#33291F;
+  --head:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --body:'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink)}
+body{font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:12px;line-height:1.5;letter-spacing:.02em}
+
+/* ---------- shared art plumbing ---------- */
+.art{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.art svg.layer{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.paper{position:absolute;inset:0;background-image:var(--paper);background-size:360px 360px;mix-blend-mode:multiply;opacity:.75;pointer-events:none}
+.drop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;display:none}
+.drop.on{display:block}
+.has-art .paper{display:none}
+
+.cta{display:inline-flex;align-items:center;gap:10px;padding:14px 22px 14px 18px;border-radius:999px;background:var(--ink);color:var(--cream);
+  font:600 16px/1 var(--body);text-decoration:none;transition:transform .2s ease, background .2s ease}
+.cta svg{width:18px;height:18px}
+.cta:hover{transform:translateY(-1px);background:#463a2d}
+.cta:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+
+/* ---------- top bar ---------- */
+.top{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(16px,3vw,40px)}
+.mark{font:700 22px/1 var(--head);letter-spacing:-.02em;text-decoration:none}
+.top a.dl{font:500 14px/1 var(--body);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:100svh;min-height:560px;max-height:1200px}
+.base{position:absolute;inset:0}
+.sea{position:absolute;inset:0;mix-blend-mode:multiply;will-change:transform}
+#boats{will-change:transform}
+.copy{position:relative;z-index:3;text-align:center;padding:clamp(84px,12.5vh,130px) 16px 0}
+h1{margin:0;font:700 clamp(50px,6.2vw,104px)/.98 var(--head);letter-spacing:-.035em;font-variation-settings:'opsz' 96}
+h1 span{white-space:nowrap}
+.lede{margin:clamp(14px,2.4vh,24px) auto 0;max-width:34ch;font:400 clamp(16px,1.35vw,20px)/1.45 var(--body);color:#4a3e31}
+.copy .cta{margin-top:clamp(18px,3vh,30px)}
+
+.control{position:absolute;z-index:4;left:clamp(16px,3vw,40px);bottom:clamp(16px,3.4vh,36px);display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  max-width:calc(100% - 32px)}
+.label{display:flex;align-items:center;gap:12px;background:rgba(255,247,236,.9);border:1px solid rgba(51,41,31,.18);border-radius:3px;padding:8px 14px}
+.label label{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.label output{font:500 13px/1 var(--mono);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.caption{margin:0;max-width:44ch;color:var(--ink);background:rgba(255,247,236,.82);padding:6px 10px;border-radius:3px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(150px,14vw,200px);height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;background:var(--cream);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--cream);border:2px solid var(--ink)}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+
+/* arrival: one, then rest */
+.arrive .base{animation:rise 1.8s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive #ink{animation:draw 2.2s .5s cubic-bezier(.4,0,.2,1) backwards}
+.arrive #boats{animation:sail 1.8s 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .copy > *{animation:up .9s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .copy .lede{animation-delay:.12s}.arrive .copy .cta{animation-delay:.22s}
+.arrive .control{animation:up .9s 1.6s cubic-bezier(.2,.7,.2,1) backwards}
+/* the one ambient loop: the water laps, a few pixels */
+.sea,#caps{animation:lap 9s ease-in-out infinite alternate}
+.paused .sea,.paused #caps{animation-play-state:paused}
+@keyframes rise{from{opacity:0;transform:scale(1.015)}}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sail{from{opacity:0;transform:translateX(-1.5%)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes lap{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+.settled *, .settled *::before{animation:none !important}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
+
+/* ---------- section 2: the real window on the jetty ---------- */
+.s2{position:relative;padding:clamp(96px,14vh,160px) clamp(16px,3vw,40px) clamp(96px,12vh,150px)}
+.s2 .inner{position:relative;z-index:2;max-width:1180px;margin:0 auto}
+h2{margin:0;font:650 clamp(38px,4.6vw,70px)/1.02 var(--head);letter-spacing:-.03em;max-width:12ch}
+.sheet{position:relative;margin:clamp(36px,6vh,64px) 0 0;padding:10px;background:var(--cream);border-radius:4px}
+.sheet::before{content:"";position:absolute;inset:18px -6px -26px 22px;background:rgba(40,70,80,.38);filter:blur(22px);mix-blend-mode:multiply;z-index:-1;border-radius:12px}
+.sheet iframe{display:block;width:100%;height:720px;border:0;border-radius:2px;background:var(--cream)}
+.sheet-ink{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);pointer-events:none;overflow:visible}
+.s2 figcaption{margin-top:22px;max-width:62ch;background:rgba(255,247,236,.86);padding:6px 10px;border-radius:3px;display:inline-block}
+
+/* ---------- section 3: dusk ---------- */
+.s3{position:relative;min-height:88svh;display:flex;align-items:flex-start;justify-content:center;text-align:center;padding:clamp(110px,18vh,190px) 16px 120px;color:var(--cream)}
+.s3 .inner{position:relative;z-index:2}
+.s3 p.close{margin:0 auto;max-width:16ch;font:650 clamp(40px,5.2vw,80px)/1.02 var(--head);letter-spacing:-.03em}
+.s3 .cta{margin-top:34px;background:var(--cream);color:var(--ink)}
+.s3 .cta:hover{background:#fff}
+.s3 .cta:focus-visible{outline-color:var(--cream)}
+footer{position:absolute;z-index:2;left:0;right:0;bottom:20px;text-align:center;color:rgba(255,247,236,.85)}
+</style>
+<script>
+/* Listen before the iframe can load: the real browser posts its height as soon as it renders. */
+addEventListener('message', function(e){
+  var f = document.getElementById('real');
+  if (!f || e.source !== f.contentWindow || !e.data || e.data.type !== 'dunton-real-browser:height') return;
+  var h = Number(e.data.height);
+  if (h > 0 && h < 4000) { f.style.height = Math.ceil(h) + 'px'; if (window.__placeSheet) window.__placeSheet(); }
+});
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- big washes: displaced wet edge, pigment blooms -->
+    <filter id="wash" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.1" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves="4" seed="11" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.62" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- sea: blooms stretched along the water, gentler -->
+    <filter id="washSea" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.1" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0025 0.022" numOctaves="4" seed="17" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- wet-in-wet sky: soft, feathered -->
+    <filter id="wet" x="-15%" y="-60%" width="130%" height="220%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="3" seed="5" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="70" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="9" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.009" numOctaves="3" seed="21" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.8 1.7" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- small washes: buildings, boats -->
+    <filter id="washS" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".5" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="13" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.4" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- ink: a slightly wobbly nib -->
+    <filter id="nib" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".35"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="mark" href="#">Dunton</a>
+  <a class="dl" href="#download">Download</a>
+</header>
+
+<main>
+<section class="hero arrive" id="hero" aria-labelledby="hero-title">
+  <div class="art" aria-hidden="true">
+    <div class="base">
+      <svg id="paint" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="sea">
+        <svg id="calm" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+        <svg id="windy" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" style="opacity:0"></svg>
+      </div>
+      <svg id="caps" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" style="opacity:0"></svg>
+    </div>
+    <svg id="ink" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+    <svg id="boats" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" id="artB" alt="">
+    <img class="drop" id="artA" alt="">
+  </div>
+
+  <div class="copy">
+    <h1 id="hero-title"><span>Tabs drift.</span> <span>Work stays.</span></h1>
+    <p class="lede">A browser where tabs come and go, and your Projects stay for weeks.</p>
+    <a class="cta" href="#download"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0l-4.5-4.5M10 13l4.5-4.5M4 17h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Mac</a>
+  </div>
+
+  <div class="control">
+    <div class="label">
+      <label for="wind">Wind</label>
+      <input id="wind" type="range" min="0" max="1" step="0.01" value="0" aria-describedby="wind-cap">
+      <output for="wind" id="wind-out">0.00</output>
+    </div>
+    <p class="caption mono" id="wind-cap">Fig. 1 — Archipelago, watercolour and ink. Raise the wind: the loose tabs drift off, the islands stay.</p>
+  </div>
+</section>
+
+<section class="s2" aria-labelledby="s2-title">
+  <div class="art" aria-hidden="true">
+    <svg id="s2art" class="layer" viewBox="0 0 1600 1300" preserveAspectRatio="xMidYMin slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" id="artC" alt="">
+  </div>
+  <div class="inner">
+    <h2 id="s2-title">Gone three weeks? Nothing drifted.</h2>
+    <figure class="sheet" style="margin-left:0;margin-right:0">
+      <svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path id="sheetPath" fill="none" stroke="#33291F" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></svg>
+      <iframe id="real" title="The Dunton browser, showing the House Project" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe>
+    </figure>
+    <figcaption class="mono" id="s2-cap">Fig. 2 — The real Dunton window, laid on the House jetty. Three weeks away, and the Project is where you left it.</figcaption>
+  </div>
+</section>
+
+<section class="s3" id="download" aria-labelledby="s3-title">
+  <div class="art" aria-hidden="true">
+    <svg id="s3art" class="layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" id="artD" alt="">
+  </div>
+  <div class="inner">
+    <p class="close" id="s3-title">Let the tabs go. Keep the work.</p>
+    <a class="cta" href="#download"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0l-4.5-4.5M10 13l4.5-4.5M4 17h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Mac</a>
+  </div>
+  <footer class="mono">Dunton — a browser for projects that last weeks</footer>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+var NS = 'http://www.w3.org/2000/svg';
+var C = {magenta:'#E4599B', teal:'#3ECFB2', sun:'#FFC945', coral:'#FF6B4A', violet:'#8B5CF6', cream:'#FFF7EC', ink:'#33291F'};
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(tag, attrs, parent){
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+/* One wash: a fill and a denser rim on the same shape, displaced together, glazed with multiply. */
+function wash(parent, d, color, op, f, rim){
+  var g = el('g', {filter:'url(#'+(f||'wash')+')', opacity:op, style:'mix-blend-mode:multiply'}, parent);
+  el('path', {d:d, fill:color, 'fill-opacity':.8}, g);
+  if (rim !== 0) el('path', {d:d, fill:'none', stroke:color, 'stroke-width':rim||5, 'stroke-opacity':.6, 'stroke-linejoin':'round'}, g);
+  return g;
+}
+function body(parent, d, color, op){ /* opaque paper, not a glaze */
+  var g = el('g', {filter:'url(#washS)', opacity:op}, parent);
+  el('path', {d:d, fill:color}, g);
+  return g;
+}
+function inkGroup(parent, extra){ return el('g', Object.assign({filter:'url(#nib)', fill:'none', stroke:C.ink, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, extra||{}), parent); }
+function line(g, d, w, op){ el('path', {d:d, 'stroke-width':w||1.6, opacity:op==null?.85:op}, g); }
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- paper: cold-press tile, made once ---------- */
+var tile = "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><filter id='p' x='0' y='0' width='100%' height='100%'>" +
+  "<feTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='4' stitchTiles='stitch' result='n'/>" +
+  "<feDiffuseLighting in='n' lighting-color='#fff' surfaceScale='2.4' result='l'><feDistantLight azimuth='225' elevation='62'/></feDiffuseLighting>" +
+  "<feComponentTransfer><feFuncR type='linear' slope='.42' intercept='.62'/><feFuncG type='linear' slope='.42' intercept='.61'/><feFuncB type='linear' slope='.42' intercept='.59'/></feComponentTransfer>" +
+  "</filter><rect width='100%' height='100%' filter='url(#p)'/></svg>";
+document.documentElement.style.setProperty('--paper', 'url("data:image/svg+xml,' + encodeURIComponent(tile) + '")');
+
+/* ---------- hero painting (1600 x 1000, horizon at 600) ---------- */
+var paint = document.getElementById('paint');
+el('rect', {x:-400, y:-200, width:2400, height:1400, fill:C.cream}, paint);
+// sky, wet in wet; the top third stays paper
+wash(paint, 'M-160 300 C 200 262 420 330 700 296 C 980 262 1200 318 1760 280 L1760 614 L-160 614 Z', C.sun, .5, 'wet', 0);
+wash(paint, 'M 500 468 C 760 430 1000 474 1240 444 C 1400 424 1560 452 1760 440 L1760 612 L 500 612 Z', C.coral, .42, 'wet', 0);
+wash(paint, 'M -160 520 C 120 500 300 532 560 516 L 560 608 L -160 608 Z', C.magenta, .2, 'wet', 0);
+wash(paint, 'M 1100 372 C 1190 350 1330 352 1440 370 C 1360 388 1190 392 1100 372 Z', C.teal, .22, 'wet', 0);
+wash(paint, 'M 120 410 C 240 392 380 396 470 410 C 380 424 220 424 120 410 Z', C.teal, .18, 'wet', 0);
+// sea
+wash(paint, 'M -160 603 L 1760 603 L 1760 1160 L -160 1160 Z', C.teal, .56, 'washSea', 6);
+wash(paint, 'M -160 770 C 300 756 700 778 1000 762 C 1250 750 1450 770 1760 756 L 1760 1160 L -160 1160 Z', C.teal, .34, 'washSea', 6);
+wash(paint, 'M -160 905 C 400 888 900 910 1760 892 L1760 1160 L-160 1160 Z', C.violet, .18, 'washSea', 0);
+// reserved paper: lifted streaks on the water
+(function(){
+  var r = rng(41), g = el('g', {filter:'url(#washS)', fill:'none', stroke:C.cream, 'stroke-linecap':'round'}, paint);
+  for (var i = 0; i < 26; i++){
+    var t = r(), y = 618 + 370 * Math.pow(t, 1.4), dep = (y - 600) / 400;
+    var x = -100 + r() * 1800, len = 40 + 260 * dep * (.4 + r());
+    el('path', {d:'M'+x.toFixed(1)+' '+y.toFixed(1)+' q'+(len/2).toFixed(1)+' '+((r()-.5)*3).toFixed(1)+' '+len.toFixed(1)+' 0', 'stroke-width':(1.2 + 4.5*dep).toFixed(2), opacity:(.55 + .35*r()).toFixed(2)}, g);
+  }
+})();
+
+// islands: each a group so phones can re-place it (art direction, not squash)
+var ISLES = {
+  light: {wide:[56,0,1.18], tall:[-238,-2,.66], pivot:[1210,608]},
+  lab:   {wide:[-60,0,1.15], tall:[300,-2,.6], pivot:[350,612]},
+  house: {wide:[0,0,1.26], tall:[0,16,.92],   pivot:[800,614]}
+};
+function isle(svg, name){ return el('g', {'data-isle':name}, svg); }
+
+var ink = document.getElementById('ink');
+// back to front: lighthouse (far), lab, house (near)
+(function(){
+  var g = isle(paint, 'light');
+  wash(g, 'M 1130 608 L 1300 608 C 1262 630 1170 632 1130 608 Z', C.violet, .2, 'washS', 0);
+  body(g, 'M 1100 609 C 1124 588 1156 572 1196 566 C 1236 562 1276 578 1320 609 Z', C.cream, 1);
+  wash(g, 'M 1100 609 C 1124 588 1156 572 1196 566 C 1236 562 1276 578 1320 609 Z', C.violet, .72);
+  wash(g, 'M 1118 602 C 1180 590 1260 592 1314 603 L 1320 609 L 1100 609 Z', C.magenta, .3, 'washS', 0);
+  wash(g, 'M 1220 566 C 1256 568 1290 584 1318 606 L 1270 606 C 1262 590 1246 576 1220 566 Z', C.ink, .1, 'washS', 0);
+  body(g, 'M 1192 570 L 1199 480 L 1213 480 L 1220 570 Z', C.cream, .96);
+  wash(g, 'M 1193.4 552 L 1194.8 534 L 1217.2 534 L 1218.6 552 Z', C.magenta, .85, 'washS', 0);
+  wash(g, 'M 1196.2 516 L 1197.6 498 L 1214.4 498 L 1215.8 516 Z', C.magenta, .85, 'washS', 0);
+  wash(g, 'M 1210 480 L 1213 480 L 1220 570 L 1214 570 Z', C.violet, .25, 'washS', 0);
+  wash(g, 'M 1197 480 L 1197 466 L 1215 466 L 1215 480 Z', C.sun, .9, 'washS', 0);
+  wash(g, 'M 1194 466 L 1206 454 L 1218 466 Z', C.coral, .85, 'washS', 0);
+  var k = inkGroup(isle(ink, 'light'));
+  line(k, 'M 1104 607 C 1128 588 1158 572 1196 566 M 1222 565 C 1258 568 1286 584 1314 604', 1.5);
+  line(k, 'M 1192 570 L 1199 480 L 1213 480 L 1220 570 M 1197 480 v -14 h 18 v 14 M 1193 480 h 26 M 1194 466 L 1206 454 L 1218 466 M 1206 454 v -6', 1.3);
+  line(k, 'M 1203 492 v 6 M 1206 540 v 9', 1.1, .7);
+})();
+(function(){
+  var g = isle(paint, 'lab');
+  wash(g, 'M 230 612 L 480 612 C 450 632 300 636 230 612 Z', C.coral, .22, 'washS', 0);
+  body(g, 'M 196 613 C 222 590 252 566 300 556 C 340 548 380 548 412 560 C 450 574 480 594 506 613 Z', C.cream, 1);
+  wash(g, 'M 196 613 C 222 590 252 566 300 556 C 340 548 380 548 412 560 C 450 574 480 594 506 613 Z', C.coral, .78);
+  wash(g, 'M 380 556 C 430 570 470 592 506 613 L 404 613 C 414 590 404 570 380 556 Z', C.magenta, .32, 'washS', 0);
+  wash(g, 'M 246 590 C 270 566 312 553 352 552 C 324 562 290 574 262 594 Z', C.sun, .45, 'washS', 0);
+  body(g, 'M 322 557 L 322 530 L 382 530 L 382 557 Z', C.cream, .96);
+  wash(g, 'M 364 530 L 382 530 L 382 557 L 364 557 Z', C.teal, .3, 'washS', 0);
+  wash(g, 'M 326 530 A 26 26 0 0 1 378 530 Z', C.teal, .72, 'washS', 0);
+  wash(g, 'M 346 557 L 346 543 L 358 543 L 358 557 Z', C.violet, .5, 'washS', 0);
+  var k = inkGroup(isle(ink, 'lab'));
+  line(k, 'M 200 611 C 226 590 256 566 300 556 C 336 549 376 548 410 560 C 444 572 470 590 496 607', 1.5);
+  line(k, 'M 326 530 A 26 26 0 0 1 378 530 M 320 531 L 384 531 M 323 531 L 323 556 M 381 531 L 381 556 M 346 556 L 346 543 L 358 543 L 358 556 M 352 504 L 352 492 M 347 492 L 357 492 M 338 512 C 344 520 346 526 346 531', 1.3);
+})();
+(function(){
+  var g = isle(paint, 'house');
+  wash(g, 'M 640 614 L 980 614 C 920 652 720 654 640 614 Z', C.magenta, .22, 'washS', 0);
+  body(g, 'M 596 615 C 632 586 668 548 718 524 C 760 504 806 498 846 508 C 900 522 950 562 1010 615 Z', C.cream, 1);
+  wash(g, 'M 596 615 C 632 586 668 548 718 524 C 760 504 806 498 846 508 C 900 522 950 562 1010 615 Z', C.magenta, .8);
+  wash(g, 'M 880 520 C 930 545 970 580 1010 615 L 902 615 C 916 585 906 545 880 520 Z', C.violet, .34, 'washS', 0);
+  wash(g, 'M 652 586 C 690 546 744 514 800 504 C 760 526 716 556 684 598 Z', C.sun, .42, 'washS', 0);
+  wash(g, 'M 620 604 C 700 598 860 600 1000 607 L 1010 615 L 596 615 Z', C.coral, .28, 'washS', 0);
+  // jetty
+  wash(g, 'M 556 615 L 652 615 L 652 624 L 556 624 Z', C.sun, .85, 'washS', 0);
+  wash(g, 'M 556 620 L 652 620 L 652 624 L 556 624 Z', C.coral, .45, 'washS', 0);
+  // cottage
+  body(g, 'M 778 507 L 778 472 L 834 472 L 834 507 Z', C.cream, .97);
+  wash(g, 'M 818 472 L 834 472 L 834 507 L 818 507 Z', C.coral, .28, 'washS', 0);
+  wash(g, 'M 770 475 L 806 444 L 842 475 Z', C.coral, .88, 'washS', 0);
+  wash(g, 'M 822 456 L 822 442 L 830 442 L 830 463 Z', C.coral, .8, 'washS', 0);
+  wash(g, 'M 792 482 h 12 v 11 h -12 Z', C.sun, .95, 'washS', 0);
+  wash(g, 'M 814 507 v -18 h 10 v 18 Z', C.violet, .55, 'washS', 0);
+  wash(g, 'M 850 502 C 844 486 856 472 868 478 C 880 470 892 488 882 502 Z', C.teal, .75, 'washS', 0);
+  var k = inkGroup(isle(ink, 'house'));
+  line(k, 'M 600 613 C 636 585 670 548 718 524 C 760 504 806 498 846 508 C 896 521 940 556 984 594', 1.6);
+  line(k, 'M 770 475 L 806 444 L 842 475 M 778 474 L 778 507 M 834 474 L 834 507 M 792 482 h12 v11 h-12 z M 814 507 v-18 h10 v18 M 822 456 v-14 h8 v20 M 770 507 L 842 507', 1.3);
+  line(k, 'M 866 501 L 866 510 M 852 496 C 848 486 856 476 866 479', 1.1, .75);
+  line(k, 'M 552 615 L 654 615 M 556 623 L 652 623 M 566 616 L 566 636 M 596 616 L 596 638 M 626 616 L 626 636', 1.3);
+  line(k, 'M 700 540 l 3 -7 M 708 536 l 2 -7 M 716 532 l 1 -6 M 930 560 l -2 -7 M 938 566 l -2 -6', 1, .6);
+})();
+// horizon, a few strokes of the nib
+line(inkGroup(ink), 'M 20 603 L 170 603 M 520 604 L 548 604 M 1030 603 L 1092 603 M 1336 604 L 1580 604', 1.1, .45);
+
+/* ---------- water: calm (long strokes) and wind (chop) ---------- */
+(function(){
+  var calm = document.getElementById('calm'), windy = document.getElementById('windy'), caps = document.getElementById('caps');
+  var r = rng(7), g = el('g', {filter:'url(#washS)', fill:'none', stroke:C.teal, 'stroke-linecap':'round'}, calm), i, t, y, dep, x, len;
+  for (i = 0; i < 30; i++){
+    t = r(); y = 614 + 380 * Math.pow(t, 1.5); dep = (y - 600) / 400; x = -120 + r() * 1840; len = 60 + 380 * dep * (.5 + r());
+    el('path', {d:'M'+x.toFixed(1)+' '+y.toFixed(1)+' q'+(len/2).toFixed(1)+' '+((r()-.5)*4).toFixed(1)+' '+len.toFixed(1)+' 0', 'stroke-width':(1.5 + 6*dep).toFixed(2), opacity:(.3 + .25*r()).toFixed(2)}, g);
+  }
+  var k = inkGroup(calm);
+  for (i = 0; i < 24; i++){
+    t = r(); y = 618 + 370 * Math.pow(t, 1.3); dep = (y - 600) / 400; x = -60 + r() * 1720; len = 14 + 64 * dep;
+    line(k, 'M'+x.toFixed(1)+' '+y.toFixed(1)+' q'+(len/2).toFixed(1)+' '+(-2 - 3*dep).toFixed(1)+' '+len.toFixed(1)+' 0', (.8 + 1.1*dep).toFixed(2), .5);
+  }
+  // wind: the sea darkens and chops, the sky streaks
+  wash(windy, 'M -160 604 L 1760 604 L 1760 1160 L -160 1160 Z', C.teal, .42, 'washSea', 0);
+  wash(windy, 'M -160 820 C 400 800 900 830 1760 806 L1760 1160 L-160 1160 Z', C.violet, .28, 'washSea', 0);
+  var sk = el('g', {filter:'url(#wet)', fill:'none', 'stroke-linecap':'round'}, windy);
+  var skyCols = [C.coral, C.teal, C.magenta, C.sun, C.teal, C.coral, C.teal];
+  for (i = 0; i < 7; i++){
+    y = 360 + r() * 190; x = -100 + r() * 1300; len = 380 + r() * 520;
+    el('path', {d:'M'+x.toFixed(1)+' '+y.toFixed(1)+' q'+(len/2).toFixed(1)+' '+(-6 - r()*8).toFixed(1)+' '+len.toFixed(1)+' '+(-10 - r()*10).toFixed(1), stroke:skyCols[i], 'stroke-width':(16 + r()*18).toFixed(1), opacity:.3}, sk);
+  }
+  var ch = el('g', {filter:'url(#washS)', fill:'none', 'stroke-linecap':'round'}, windy);
+  for (i = 0; i < 170; i++){
+    t = r(); y = 616 + 380 * Math.pow(t, 1.25); dep = (y - 600) / 400; x = -120 + r() * 1840; len = 10 + 46 * dep;
+    el('path', {d:'M'+x.toFixed(1)+' '+y.toFixed(1)+' l'+len.toFixed(1)+' '+(-len*.16).toFixed(1)+' l'+(len*.5).toFixed(1)+' '+(len*.22).toFixed(1),
+      stroke: r() < .78 ? C.teal : C.violet, 'stroke-width':(1.4 + 5.2*dep).toFixed(2), opacity:(.45 + .3*r()).toFixed(2)}, ch);
+  }
+  var kw = inkGroup(windy);
+  for (i = 0; i < 70; i++){
+    t = r(); y = 620 + 370 * Math.pow(t, 1.2); dep = (y - 600) / 400; x = -60 + r() * 1720; len = 6 + 22 * dep;
+    line(kw, 'M'+x.toFixed(1)+' '+y.toFixed(1)+' q'+(len/4).toFixed(1)+' '+(-len*.22).toFixed(1)+' '+(len/2).toFixed(1)+' 0 t'+(len/2).toFixed(1)+' 0', (.8 + 1.1*dep).toFixed(2), .6);
+  }
+  var cp = el('g', {filter:'url(#washS)', fill:'none', stroke:C.cream, 'stroke-linecap':'round'}, caps);
+  for (i = 0; i < 120; i++){
+    t = r(); y = 618 + 375 * Math.pow(t, 1.25); dep = (y - 600) / 400; x = -100 + r() * 1800; len = 8 + 34 * dep;
+    el('path', {d:'M'+x.toFixed(1)+' '+y.toFixed(1)+' q'+(len*.45).toFixed(1)+' '+(-len*.32).toFixed(1)+' '+len.toFixed(1)+' '+(-len*.05).toFixed(1), 'stroke-width':(1.6 + 3.4*dep).toFixed(2), opacity:(.75 + .25*r()).toFixed(2)}, cp);
+  }
+})();
+
+/* ---------- the loose paper boats: tabs ---------- */
+var boatsSvg = document.getElementById('boats');
+var BOATS = [
+  [180,700,.85,'cream'],[420,664,.6,'magenta'],[560,760,1.05,'sun'],[300,862,1.3,'cream'],[728,692,.7,'cream'],
+  [880,800,1.2,'magenta'],[1032,684,.62,'sun'],[1130,905,1.5,'cream'],[1296,724,.9,'magenta'],[1452,826,1.1,'cream'],
+  [1350,948,1.3,'magenta'],[1486,656,.55,'sun'],[1010,980,1.6,'sun']
+];
+var boats = BOATS.map(function(b, i){
+  var r = rng(100 + i);
+  var outer = el('g', {}, boatsSvg), inner = el('g', {}, outer);
+  var col = C[b[3]], paper = b[3] === 'cream';
+  wash(inner, 'M -26 2 L 26 2 L 16 11 L -16 11 Z', C.teal, .5, 'washS', 0);
+  body(inner, 'M -30 -12 L 30 -12 L 20 0 L -20 0 Z', paper ? C.cream : col, paper ? .98 : .92);
+  body(inner, 'M -16 -12 L 0 -40 L 16 -12 Z', paper ? C.cream : col, paper ? .98 : .7);
+  wash(inner, 'M 0 -40 L 16 -12 L 0 -12 Z', paper ? C.sun : C.ink, paper ? .45 : .14, 'washS', 0);
+  wash(inner, 'M -30 -12 L 30 -12 L 24 -6 L -24 -6 Z', paper ? C.coral : C.ink, paper ? .18 : .1, 'washS', 0);
+  var k = inkGroup(inner);
+  line(k, 'M -30 -12 L 30 -12 L 20 0 L -20 0 Z M -16 -12 L 0 -40 L 16 -12 M 0 -39 L 0 -13', 1.5);
+  line(k, 'M -38 5 q 8 -3 16 0 M 20 6 q 8 -3 16 0', 1.1, .6);
+  return {el:outer, x:b[0], y:b[1], s:b[2], t:.06 + .62 * (1 - b[0]/1600) * .9 + r() * .07, bob:r() * 6.28};
+});
+var pennantG = isle(boatsSvg, 'light');
+var pennant = el('path', {fill:C.coral, opacity:.92, filter:'url(#washS)'}, pennantG);
+
+/* ---------- art direction: wide or tall framing ---------- */
+var tall = false;
+function frame(){
+  var hero = document.getElementById('hero');
+  tall = hero.clientWidth / hero.clientHeight < .8;
+  document.querySelectorAll('[data-isle]').forEach(function(g){
+    var I = ISLES[g.getAttribute('data-isle')], m = tall ? I.tall : I.wide, s = m[2];
+    var tx = I.pivot[0] * (1 - s) + m[0], ty = I.pivot[1] * (1 - s) + m[1];
+    g.setAttribute('transform', 'translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') scale(' + s + ')');
+  });
+  apply();
+}
+
+/* ---------- the one number ---------- */
+var slider = document.getElementById('wind'), out = document.getElementById('wind-out');
+var windy = document.getElementById('windy'), calm = document.getElementById('calm'), caps = document.getElementById('caps');
+var target = 0, cur = 0, raf = 0, live = true;
+function smooth(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+function apply(){
+  var w = cur;
+  calm.style.opacity = (1 - .75 * w).toFixed(3);
+  windy.style.opacity = w.toFixed(3);
+  caps.style.opacity = smooth(.15, .9, w).toFixed(3);
+  boats.forEach(function(b){
+    var p = smooth(b.t, b.t + .3, w);
+    var bx = tall ? 584 + b.x / 1600 * 436 : b.x, by = tall ? 640 + (b.y - 600) * .46 : b.y, s = (tall ? .66 : 1.18) * b.s;
+    var dx = p * (1900 - bx), dy = -p * 26 * s + Math.sin(b.bob + p * 5) * p * 6;
+    b.el.setAttribute('transform', 'translate(' + (bx + dx).toFixed(1) + ' ' + (by + dy).toFixed(1) + ') rotate(' + (p * 9 + w * 2).toFixed(2) + ') scale(' + s + ')');
+    b.el.setAttribute('opacity', (1 - smooth(.85, 1, p)).toFixed(3));
+  });
+  var L = 9 + 20 * w;
+  pennant.setAttribute('d', 'M 1206 446 L ' + (1206 + L).toFixed(1) + ' ' + (449 + 2 * (1 - w)).toFixed(1) + ' L 1206 453 Z');
+  art(w);
+  out.textContent = w.toFixed(2);
+}
+function tick(){
+  raf = 0;
+  cur += (target - cur) * .12;
+  if (Math.abs(target - cur) < .002) cur = target;
+  apply();
+  if (cur !== target && live) raf = requestAnimationFrame(tick);
+}
+function setTarget(v, instant){
+  target = Math.min(1, Math.max(0, +v));
+  if (instant || reduce) { cur = target; apply(); return; }
+  if (!raf && live) raf = requestAnimationFrame(tick);
+}
+slider.addEventListener('input', function(){ setTarget(slider.value); });
+
+/* pause off screen */
+var hero = document.getElementById('hero');
+new IntersectionObserver(function(es){
+  live = es[0].isIntersecting;
+  hero.classList.toggle('paused', !live);
+  if (!live) { if (raf) cancelAnimationFrame(raf); raf = 0; cur = target; apply(); }
+}).observe(hero);
+addEventListener('resize', function(){ frame(); placeSheet(); });
+hero.addEventListener('animationend', function(e){ if (e.target.id === 'boats') hero.classList.remove('arrive'); });
+
+/* ---------- drop-in stills: art/archipelago-*.jpg replace the code art for their state ---------- */
+var ART = {};
+function probe(name){
+  return new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i.src); }; i.onerror = function(){ res(null); }; i.src = '../art/archipelago-' + name + '.jpg'; });
+}
+function art(w){
+  var a = document.getElementById('artA'), b = document.getElementById('artB');
+  if (ART.a && ART.b) { b.style.opacity = 1; a.style.opacity = (1 - w).toFixed(3); }
+  else if (ART.a) a.style.opacity = (1 - w).toFixed(3);
+  else if (ART.b) b.style.opacity = w.toFixed(3);
+}
+function useArt(id, src){ var i = document.getElementById(id); i.src = src; i.classList.add('on'); i.style.opacity = 1; }
+var portrait = matchMedia('(max-aspect-ratio: 4/5)').matches;
+Promise.all(['a','b','a-portrait','b-portrait','c','d'].map(probe)).then(function(r){
+  ART.a = (portrait && r[2]) || r[0]; ART.b = (portrait && r[3]) || r[1];
+  if (ART.a) useArt('artA', ART.a);
+  if (ART.b) useArt('artB', ART.b);
+  if (ART.a && ART.b) hero.classList.add('has-art');
+  if (r[4]) { useArt('artC', r[4]); document.querySelector('.s2').classList.add('has-art'); }
+  if (r[5]) { useArt('artD', r[5]); document.querySelector('.s3').classList.add('has-art'); }
+  apply();
+});
+
+/* ---------- section 2: House close-up, a jetty, the real window laid on it ---------- */
+(function(){
+  var s = document.getElementById('s2art');
+  el('rect', {x:-400, y:-200, width:2400, height:1800, fill:C.cream}, s);
+  wash(s, 'M -160 150 C 400 110 900 170 1760 120 L 1760 470 L -160 470 Z', C.sun, .34, 'wet', 0);
+  wash(s, 'M 300 330 C 700 300 1100 340 1760 310 L 1760 470 L 300 470 Z', C.coral, .26, 'wet', 0);
+  wash(s, 'M -160 462 L 1760 462 L 1760 1500 L -160 1500 Z', C.teal, .52, 'washSea', 6);
+  wash(s, 'M -160 760 C 400 740 1000 770 1760 748 L 1760 1500 L -160 1500 Z', C.teal, .3, 'washSea', 0);
+  wash(s, 'M -160 1100 C 400 1080 1000 1110 1760 1090 L 1760 1500 L -160 1500 Z', C.violet, .16, 'washSea', 0);
+  // the House island, close
+  body(s, 'M 860 470 C 960 370 1080 300 1210 282 C 1340 266 1490 310 1760 400 L 1760 472 Z', C.cream, 1);
+  wash(s, 'M 860 470 C 960 370 1080 300 1210 282 C 1340 266 1490 310 1760 400 L 1760 472 Z', C.magenta, .8, 'wash', 7);
+  wash(s, 'M 1400 300 C 1520 320 1640 360 1760 400 L 1760 472 L 1480 472 C 1500 420 1470 340 1400 300 Z', C.violet, .32, 'washS', 0);
+  wash(s, 'M 900 452 C 980 380 1080 318 1190 296 C 1110 330 1020 390 960 460 Z', C.sun, .4, 'washS', 0);
+  body(s, 'M 1196 286 L 1196 214 L 1296 214 L 1296 286 Z', C.cream, .97);
+  wash(s, 'M 1266 214 L 1296 214 L 1296 286 L 1266 286 Z', C.coral, .26, 'washS', 0);
+  wash(s, 'M 1182 220 L 1246 164 L 1310 220 Z', C.coral, .88, 'washS', 0);
+  wash(s, 'M 1220 236 h 22 v 20 h -22 Z', C.sun, .95, 'washS', 0);
+  wash(s, 'M 1258 286 v -32 h 18 v 32 Z', C.violet, .55, 'washS', 0);
+  wash(s, 'M 1330 284 C 1318 254 1340 230 1362 240 C 1386 226 1408 258 1390 284 Z', C.teal, .75, 'washS', 0);
+  // the jetty runs from the island to us
+  body(s, 'M 120 1500 L 1480 1500 L 930 470 L 690 470 Z', C.cream, 1);
+  wash(s, 'M 120 1500 L 1480 1500 L 930 470 L 690 470 Z', C.sun, .62, 'washSea', 6);
+  wash(s, 'M 120 1500 L 360 1500 L 760 470 L 690 470 Z', C.coral, .3, 'washS', 0);
+  var k = inkGroup(s);
+  line(k, 'M 866 468 C 966 368 1084 300 1210 283 C 1340 266 1480 306 1700 380', 2);
+  line(k, 'M 1182 220 L 1246 164 L 1310 220 M 1196 218 L 1196 286 M 1296 218 L 1296 286 M 1220 236 h22 v20 h-22 z M 1258 286 v-32 h18 v32 M 1186 287 L 1306 287 M 1362 284 v 14', 1.8);
+  line(k, 'M 690 470 L 120 1500 M 930 470 L 1480 1500', 2);
+  for (var i = 0; i < 16; i++){
+    var t = Math.pow(i / 15, 1.7), y = 470 + 1030 * t, xl = 690 - 570 * t, xr = 930 + 550 * t;
+    line(k, 'M ' + (xl + 4).toFixed(1) + ' ' + y.toFixed(1) + ' L ' + (xr - 4).toFixed(1) + ' ' + (y + 1).toFixed(1), (1 + 1.4 * t).toFixed(2), .55);
+  }
+  line(k, 'M 690 470 l -6 26 M 930 470 l 6 26 M 560 720 l -12 60 M 1060 720 l 12 60', 1.6, .8);
+  line(k, 'M 40 463 L 600 463 M 1000 464 L 1080 464', 1.2, .45);
+})();
+// ink frame around the sheet, corners overshooting like a quick sketch
+function placeSheet(){
+  var sheet = document.querySelector('.sheet'), svg = sheet.querySelector('.sheet-ink');
+  var w = sheet.clientWidth + 24, h = sheet.clientHeight + 24, o = 12, e = 9;
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  document.getElementById('sheetPath').setAttribute('d',
+    'M ' + (o - e) + ' ' + (o + 1) + ' L ' + (w - o + e) + ' ' + (o - 1) +
+    ' M ' + (w - o) + ' ' + (o - e) + ' L ' + (w - o + 1) + ' ' + (h - o + e) +
+    ' M ' + (w - o + e) + ' ' + (h - o) + ' L ' + (o - e) + ' ' + (h - o + 1) +
+    ' M ' + (o + 1) + ' ' + (h - o + e) + ' L ' + (o - 1) + ' ' + (o - e));
+}
+window.__placeSheet = placeSheet;
+if ('ResizeObserver' in window) new ResizeObserver(placeSheet).observe(document.querySelector('.sheet'));
+
+/* ---------- section 3: dusk on the jetty ---------- */
+(function(){
+  var s = document.getElementById('s3art');
+  el('rect', {x:-400, y:-200, width:2400, height:1400, fill:C.cream}, s);
+  wash(s, 'M -160 -100 L 1760 -100 L 1760 580 L -160 580 Z', C.violet, .78, 'washSea', 0);
+  wash(s, 'M -160 -100 L 1760 -100 L 1760 260 C 1100 300 500 240 -160 280 Z', C.ink, .22, 'wet', 0);
+  wash(s, 'M -160 330 C 400 300 1000 342 1760 312 L 1760 580 L -160 580 Z', C.magenta, .42, 'washSea', 0);
+  wash(s, 'M -160 440 C 500 418 1100 452 1760 430 L 1760 576 L -160 576 Z', C.coral, .72, 'wet', 0);
+  wash(s, 'M 260 506 C 700 488 1100 506 1440 496 L 1440 566 L 260 566 Z', C.sun, .7, 'wet', 0);
+  wash(s, 'M -160 560 L 1760 560 L 1760 1100 L -160 1100 Z', C.teal, .7, 'washSea', 6);
+  wash(s, 'M -160 560 L 1760 560 L 1760 1100 L -160 1100 Z', C.violet, .6, 'washSea', 0);
+  wash(s, 'M -160 760 C 500 740 1100 770 1760 750 L 1760 1100 L -160 1100 Z', C.ink, .2, 'washSea', 0);
+  var g = el('g', {filter:'url(#washS)', fill:'none', stroke:C.sun, 'stroke-linecap':'round'}, s), r = rng(3);
+  for (var i = 0; i < 14; i++){
+    var y = 572 + i * 9 + r() * 6, len = 260 - i * 14 + r() * 60, x = 1080 - len / 2 + (r() - .5) * 60;
+    el('path', {d:'M'+x.toFixed(1)+' '+y.toFixed(1)+' l'+len.toFixed(1)+' 0', 'stroke-width':(3 + i * .3).toFixed(1), opacity:(.55 - i * .03).toFixed(2), style:'mix-blend-mode:screen'}, g);
+  }
+  // House island, far, one window warm
+  wash(s, 'M 960 562 C 1000 532 1050 512 1100 506 C 1150 502 1200 522 1250 562 Z', C.magenta, .85);
+  wash(s, 'M 960 562 C 1000 532 1050 512 1100 506 C 1150 502 1200 522 1250 562 Z', C.violet, .5, 'washS', 0);
+  wash(s, 'M 1084 506 L 1084 488 L 1112 488 L 1112 506 Z M 1080 490 L 1098 474 L 1116 490 Z', C.violet, .9, 'washS', 0);
+  wash(s, 'M 1090 494 h 7 v 6 h -7 Z', C.sun, 1, 'washS', 0);
+  // jetty, near
+  wash(s, 'M 60 1000 L 640 1000 L 640 648 L 560 648 Z', C.coral, .5, 'wash', 5);
+  wash(s, 'M 60 1000 L 640 1000 L 640 648 L 560 648 Z', C.violet, .55, 'washS', 0);
+  var k = inkGroup(s);
+  line(k, 'M 560 648 L 60 1000 M 640 648 L 640 1000', 2);
+  for (var j = 0; j < 10; j++){
+    var t = Math.pow(j / 9, 1.6), yy = 648 + 352 * t, xl = 560 - 500 * t;
+    line(k, 'M ' + (xl + 3).toFixed(1) + ' ' + yy.toFixed(1) + ' L 637 ' + (yy + 1).toFixed(1), (1.2 + 1.4 * t).toFixed(2), .7);
+  }
+  line(k, 'M 600 648 L 600 600 M 594 600 L 606 600 M 640 700 L 640 640', 1.6, .9);
+  line(k, 'M 964 561 C 1004 531 1052 511 1100 506 C 1150 502 1200 522 1246 559 M 1080 490 L 1098 474 L 1116 490 M 1084 489 L 1084 506 M 1112 489 L 1112 506', 1.3, .8);
+  line(k, 'M 40 563 L 900 563 M 1300 562 L 1580 562', 1.1, .5);
+})();
+
+/* test-only hooks, for deterministic captures */
+window.__hero = {
+  set: function(v){ slider.value = v; setTarget(v, true); },
+  settle: function(){ document.documentElement.classList.add('settled'); hero.classList.remove('arrive'); cur = target; apply(); placeSheet(); }
+};
+
+frame(); placeSheet();
+})();
+</script>
+</body>
+</html>

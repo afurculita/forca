@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Dunton U1 controller",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtExcAOY1MEKnrKMcKDSafMEeD33H7xc0PiwrKZ8rQPWpsOG2h1p+X0oo9XZT+Q6JmKtEABJ56//RZKGm0fPkpxy9gr8KHR5W5IQ8Mqu89mjy2P7F22xV9EqMdfBH0LQFr0QTiVuxWohWvZ7zSqW0Fa+xGkPDWkbEZLxqkWXV31V6HFiT8/nWAGJYo+aZbGNHqRiLqmkRP4yA0Bt81SEv2iTx4LfCMttB4WU3bgDIAF5DVOD/extRW6blQOFUld5WcPk6nI74jJXyv8ZryrjhMQJpFh/PUj0vw1cEYzjALlkol74kWwt+vGMO7GuyYxY5I2BkcMJa/27h9AbIaX2owwIDAQAB",
+  "permissions": ["management"],
+  "action": {"default_popup": "controller.html"}
+}

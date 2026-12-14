@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Command box · A · One field</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<style>
+  /* ───────── Dunton frame: sidebar only, no resting text field ───────── */
+  .win { display: grid; grid-template-columns: 236px minmax(0, 1fr); height: 100%; background: var(--background); }
+  .side { display: flex; flex-direction: column; min-height: 0; background: var(--sidebar-background); border-right: 1px solid var(--sidebar-border); }
+  .side-top { display: flex; align-items: center; gap: 8px; padding: 14px 12px 6px 14px; }
+  .nav { display: inline-flex; gap: 2px; margin-left: auto; }
+  .icon-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: var(--dn-r-inner); background: transparent; color: var(--muted-foreground); }
+  .icon-btn:hover { background: var(--muted); color: var(--foreground); }
+  .icon-btn:active { transform: translateY(1px); }
+  .icon-btn[disabled] { opacity: .4; cursor: default; }
+  .icon-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* The address affordance: a button, not a field. Jakob: people look for the address top-left. */
+  .addr { display: flex; align-items: center; gap: 8px; margin: 4px 10px 10px; height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); text-align: left; min-width: 0; }
+  .addr:hover { border-color: var(--border-strong); }
+  .addr .lock { width: 12px; height: 12px; fill: none; stroke: var(--muted-foreground); stroke-width: 1.75; flex: none; }
+  .addr .host { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12.5px/1 var(--dn-font-mono); }
+
+  .space { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center; padding: 8px 14px 8px; }
+  .mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--dn-r-inner); font: 600 12px/1 var(--dn-font-display); color: var(--dn-on-accent); }
+  .space b { display: block; font: 600 13px/1.25 var(--dn-font-display); }
+  .space small { display: block; color: var(--muted-foreground); font-size: 11.5px; line-height: 1.3; }
+
+  .proj { margin: 2px 10px 6px; padding: 8px 10px; border-radius: var(--dn-r-control); background: var(--dn-zone-chrome-ground); color: var(--dn-zone-chrome-ink); }
+  .proj b { display: block; font: 600 12.5px/1.3 var(--dn-font-ui); }
+  .proj span { display: block; font-size: 11.5px; line-height: 1.35; opacity: .9; }
+
+  .views { flex: 1; min-height: 0; overflow: auto; padding: 4px 6px 8px; }
+  .views h4 { margin: 8px 8px 4px; font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); letter-spacing: .02em; }
+  .view { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); text-align: left; min-width: 0; }
+  .view:hover { background: var(--muted); }
+  .view[aria-current='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+  .view .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+  .view .k { font: 500 10.5px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+  .side-foot { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--sidebar-border); font-size: 12px; color: var(--muted-foreground); }
+  .avatar { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); color: var(--foreground); font: 600 10px/1 var(--dn-font-display); }
+
+  .content { position: relative; min-width: 0; padding: 8px 8px 8px 0; }
+  .page { height: 100%; overflow: hidden; border-radius: var(--dn-r-card); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+
+  /* ───────── Palette: glass shell over the page; content cards opaque ───────── */
+  .scrim { position: fixed; inset: 0; background: hsl(from var(--foreground) h s l / 0.14); }
+  .scrim[hidden] { display: none; }
+  .pal { position: fixed; left: 50%; top: 84px; width: 640px; max-width: calc(100vw - 48px); max-height: calc(100vh - 150px); transform: translateX(-50%); display: flex; flex-direction: column; border-radius: var(--dn-r-shell); background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border: 1px solid var(--dn-glass-edge); box-shadow: var(--shadow-lg); animation: rise var(--dn-duration-morph) var(--ease-needle); }
+  [data-theme='dark'] .pal { box-shadow: var(--shadow-lg), inset 0 1px 0 hsl(0 0% 100% / 0.06); }
+  @keyframes rise { from { opacity: 0; transform: translate(-50%, -8px) scale(.985); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+  .row-in { display: flex; align-items: center; gap: 12px; padding: 12px 16px 10px; }
+  .lane { flex: none; min-width: 58px; font: 500 20px/1 var(--dn-font-display); letter-spacing: -.01em; color: var(--dn-accent-text); transition: color var(--duration-default); }
+  .lane[data-lane='go'] { color: var(--foreground); }
+  .lane[data-lane='views'] { color: var(--dn-zone-tray-ink); }
+  .lane[data-lane='change'] { color: var(--dn-zone-receipt-ink); }
+  .lane[data-lane='ask'] { color: var(--dn-zone-status-ink); }
+  .q { flex: 1; min-width: 0; height: 36px; border: 0; background: transparent; outline: 0; font: 400 20px/1 var(--dn-font-ui); color: var(--foreground); }
+  .q::placeholder { color: var(--muted-foreground); opacity: .8; }
+  .lane-key { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 11.5px; }
+
+  .bound { display: flex; align-items: center; gap: 8px; padding: 0 16px 10px; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+  .bound > * { flex: none; }
+  .bound .id { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  .bound .pm { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; font: 600 9px/1 var(--dn-font-display); color: var(--dn-on-accent); }
+  .bound b { color: var(--foreground); font-weight: 500; }
+  .bound .sep { flex: 1; }
+  .bound .id { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* A plain line that closes the context zone. */
+  .ctx-edge { height: 1px; margin: 0 16px; }
+
+  .list { flex: 1; min-height: 0; overflow: auto; padding: 8px 8px 6px; }
+  .grp { margin: 6px 8px 4px; display: flex; align-items: baseline; gap: 8px; font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+  .grp .cnt { margin-left: auto; }
+  .it { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); text-align: left; }
+  .it:hover { background: var(--muted); }
+  .it[aria-selected='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+  .it .ic { display: grid; place-items: center; width: 22px; height: 22px; color: var(--muted-foreground); }
+  .it .ic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .it .tt { min-width: 0; }
+  .it .tt b { display: block; font-weight: 500; font-size: 13.5px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it .tt b mark { background: transparent; color: var(--dn-accent-text); font-weight: 600; }
+  .it .tt small { display: block; color: var(--muted-foreground); font-size: 11.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it .tt small .kind { font: 500 10.5px/1 var(--dn-font-mono); color: var(--foreground); margin-right: 6px; }
+  .it .tt small .kind.decision { color: var(--dn-zone-chrome-ink); }
+  .it .tt small .kind.proposal { color: var(--dn-zone-review-ink); }
+  .it .act { display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 11.5px; white-space: nowrap; opacity: 0; }
+  .it[aria-selected='true'] .act, .it:hover .act { opacity: 1; }
+
+  kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font: 500 10.5px/1 var(--dn-font-mono); }
+  .it[aria-selected='true'] kbd { border-color: var(--dn-accent-hair); }
+
+  .foot { display: flex; align-items: center; gap: 14px; padding: 8px 16px 10px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--muted-foreground); }
+  .foot .k { display: inline-flex; align-items: center; gap: 5px; }
+  .foot .local { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+  .foot .local i { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+
+  /* Opaque content cards inside the glass shell */
+  .card { margin: 6px 8px; padding: 12px 14px; border-radius: var(--dn-r-card); background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+  .card h3 { margin: 0 0 8px; display: flex; align-items: baseline; gap: 8px; font: 600 13px/1.3 var(--dn-font-ui); }
+  .card h3 .tag { font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+  .card h3 .tag.z-receipt { color: var(--dn-zone-receipt-ink); }
+  .card h3 .tag.z-status { color: var(--dn-zone-status-ink); }
+  .card h3 .r { margin-left: auto; font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+  .rec { padding: 10px 12px; border-radius: var(--dn-r-control); background: var(--dn-surface-source); }
+  .rec .ttl { font: 500 17px/1.3 var(--dn-font-display); letter-spacing: -.01em; }
+  .rec .by { margin-top: 4px; font-size: 11.5px; color: var(--muted-foreground); }
+  .kv { display: grid; grid-template-columns: 92px 1fr; gap: 6px 12px; margin: 10px 0 0; font-size: 12.5px; }
+  .kv dt { margin: 0; color: var(--muted-foreground); }
+  .kv dd { margin: 0; min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: var(--dn-r-pill); border: 1px solid var(--border-strong); background: var(--card); font-size: 12px; color: var(--foreground); }
+  .chip[aria-pressed='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+  .chip[aria-pressed='false'] { color: var(--muted-foreground); text-decoration: line-through; }
+  .chip .fav-wrap { display: inline-flex; }
+  .acts { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font-weight: 500; font-size: 12.5px; white-space: nowrap; flex: none; }
+  .acts { flex-wrap: wrap; }
+  .foot { white-space: nowrap; overflow: hidden; }
+  .foot .k { flex: none; }
+  .btn:hover { background: var(--muted); }
+  .btn:active { transform: translateY(1px); }
+  .btn.pri { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+  .btn.pri:hover { filter: brightness(1.08); }
+  .btn.pri kbd { background: hsl(0 0% 100% / 0.16); color: inherit; border-color: transparent; }
+  .btn.status { background: var(--dn-status-cta); color: var(--dn-status-cta-foreground); border-color: transparent; }
+  .acts .hint { margin-left: auto; font-size: 11.5px; color: var(--muted-foreground); }
+  .before { color: var(--muted-foreground); text-decoration: line-through; }
+
+  /* Receipt tape: printed matter, 3px radius, perforated edges, mono lines */
+  .tape { position: relative; margin: 8px 8px 8px; padding: 12px 14px 12px; border-radius: var(--dn-r-tape); background: var(--card); border: 1px dashed var(--border-strong); overflow: hidden; animation: print var(--dn-duration-peak) var(--ease-needle); }
+  @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  .tape .saved { font: 300 32px/1 var(--dn-font-display); color: var(--dn-zone-receipt-ink); letter-spacing: -.01em; }
+  .tape .line { margin-top: 8px; font: 400 12px/1.6 var(--dn-font-mono); font-variant-numeric: tabular-nums; }
+  .tape .line b { font-weight: 500; }
+  .tape .stamp { position: absolute; right: 14px; top: 10px; width: 46px; height: 46px; border: 1.5px solid var(--dn-accent); border-radius: 50%; display: grid; place-items: center; color: var(--dn-accent-text); font: 300 22px/1 var(--dn-font-display); transform: rotate(-12deg); animation: pop var(--dn-duration-celebrate) var(--ease-pop); }
+  @keyframes pop { 0% { transform: rotate(-12deg) scale(.4); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(-12deg) scale(1); } }
+  .confetti { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+  .confetti i { position: absolute; width: 5px; height: 8px; border-radius: 1px; animation: fall var(--dn-duration-celebrate) ease-out forwards; }
+  @keyframes fall { from { transform: translateY(-20px) rotate(0); opacity: 1; } to { transform: translateY(90px) rotate(260deg); opacity: 0; } }
+
+  /* Status card (Runtime unavailable) */
+  .status { margin: 6px 8px; padding: 12px 14px; border-radius: var(--dn-r-card); background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); border: 1px solid var(--dn-zone-status-hair); }
+  .status b { display: block; font: 600 13.5px/1.3 var(--dn-font-ui); }
+  .status p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--foreground); }
+  .status .acts { margin-top: 10px; }
+
+  .empty-hint { padding: 14px 16px 6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font-size: 12px; color: var(--muted-foreground); }
+  .empty-hint div { display: flex; gap: 8px; align-items: baseline; }
+  .empty-hint code { font: 500 11.5px/1 var(--dn-font-mono); color: var(--foreground); }
+  .nores { padding: 18px 16px 8px; text-align: left; }
+  .nores b { display: block; font: 500 14px/1.3 var(--dn-font-ui); }
+  .nores p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 12.5px; }
+
+  @media (prefers-reduced-motion: reduce) { .pal, .tape, .tape .stamp, .confetti i { animation: none; } }
+  @media (max-width: 1000px) { .win { grid-template-columns: 212px minmax(0, 1fr); } .pal { top: 56px; } }
+</style>
+</head>
+<body>
+<div class="win">
+  <aside class="side" aria-label="Sidebar">
+    <div class="side-top">
+      <span class="dn-traffic"><i></i><i></i><i></i></span>
+      <span class="nav">
+        <button class="icon-btn" type="button" aria-label="Back" title="Back ⌘["><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="icon-btn" type="button" aria-label="Forward" title="Forward ⌘]" disabled><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="icon-btn" type="button" aria-label="Reload" title="Reload ⌘R"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+      </span>
+    </div>
+    <button class="addr" type="button" id="addr" title="Search or type a URL (⌘L)">
+      <svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span class="host" id="host">withpersona.com</span>
+      <kbd>⌘L</kbd>
+    </button>
+    <div class="space" id="spaceHd"></div>
+    <div class="proj" id="projHd"></div>
+    <nav class="views" id="views" aria-label="Open Views"></nav>
+    <div class="side-foot"><span class="avatar">IR</span><span>Ilinca Radu</span><span style="margin-left:auto" class="dn-num">15:20</span></div>
+  </aside>
+  <main class="content">
+    <div class="page" id="page"></div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden>
+  <section class="pal" id="pal" role="dialog" aria-modal="true" aria-label="Command box">
+    <div class="row-in">
+      <span class="lane" id="lane" data-lane="find" aria-hidden="true">Find</span>
+      <input class="q" id="q" type="text" autocomplete="off" spellcheck="false" aria-label="Type a URL, a search, a word to find in the Project, or a change" placeholder="Type a URL, a search, or a word from this Project">
+      <span class="lane-key"><kbd>Tab</kbd> lane</span>
+    </div>
+    <div class="bound" id="bound" aria-live="polite"></div>
+    <div class="ctx-edge" aria-hidden="true"></div>
+    <div class="list" id="list" role="listbox" aria-label="Results"></div>
+    <div class="foot" id="foot"></div>
+  </section>
+</div>
+
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ICONS = {
+    go: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    view: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>',
+    file: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+    thread: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z"/></svg>',
+    project: '<svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>',
+  };
+
+  // ── world ─────────────────────────────────────────────────────────────
+  let spaceId = 'studio-halden';
+  const space = () => DN.spaces.find(s => s.id === spaceId);
+  const profile = () => DN.profiles.find(p => p.id === space().profile);
+  const project = () => DN.projects.find(p => p.id === space().project) ?? null;
+  // The View behind the palette is the Persona pricing page; pinned Views stay at the top of the sidebar.
+  const ACTIVE = { 'studio-halden': DN.views['studio-halden'][1] };
+  const activeView = () => ACTIVE[spaceId] ?? DN.views[spaceId][0];
+  const ordered = sid => [...DN.views[sid]].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+  const st = { open: false, lane: null, forced: null, q: '', sel: 0, runtime: true, phase: 'list', askScope: {}, receipt: null };
+
+  // ── frame ─────────────────────────────────────────────────────────────
+  function renderFrame() {
+    const sp = space(), pr = profile(), pj = project();
+    $('spaceHd').innerHTML = `<span class="mark" style="background:var(--${pr.tint})" aria-hidden="true">${pr.mark}</span><div><b>${esc(sp.name)}</b><small>${esc(pr.name)} Profile · ${esc(pr.account)}</small></div>`;
+    $('projHd').innerHTML = pj
+      ? `<b>${esc(pj.name)}</b><span>${esc(pj.why)}</span>`
+      : `<b>General space</b><span>No Project here. Find and Change are off.</span>`;
+    const vs = ordered(spaceId), av = activeView();
+    $('views').innerHTML = `<h4>Views · ${vs.length}</h4>` + vs.map(v => `<button class="view" type="button" data-title="${esc(v.title)}" aria-current="${v === av}" title="${esc(v.title)}">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.kind === 'thread' ? '<span class="k">Thread</span>' : v.pinned ? '<span class="k">pinned</span>' : ''}</button>`).join('');
+    $('host').textContent = av.url.split('/')[0];
+    const PAGE = { figma: 'figma-flows', persona: 'persona-pricing', gmail: 'gmail-inbox', idealista: 'idealista-listing', github: 'github-issue' };
+    $('page').innerHTML = Sites.render(PAGE[av.site] ?? 'persona-pricing');
+  }
+
+  // ── interpretation: deterministic, local, never a model ──────────────
+  const LANES = ['go', 'views', 'find', 'change', 'ask'];
+  const LANE_WORD = { go: 'Go', views: 'Views', find: 'Find', change: 'Change', ask: 'Ask' };
+  const isUrl = q => /^(https?:\/\/|!)/.test(q) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q);
+  const CHANGE_RE = /^(decide|note|remember)\s*:\s*(.*)$/i;
+  function detectLane(q) {
+    if (!q) return 'find';
+    if (CHANGE_RE.test(q)) return 'change';
+    if (/^ask\b/i.test(q)) return 'ask';
+    if (isUrl(q)) return 'go';
+    return 'find';
+  }
+  const STOP = new Set(['the', 'and', 'for', 'with', 'which', 'what', 'fits', 'rule', 'rule?', 'does', 'did', 'about', 'this', 'that', 'from', 'into', 'our']);
+  const words = q => q.toLowerCase().split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+  const hit = (text, q) => { const t = text.toLowerCase(); return words(q).some(w => t.includes(w)); };
+  const hl = (text, q) => { let out = esc(text); for (const w of words(q)) out = out.replace(new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i'), '<mark>$1</mark>'); return out; };
+
+  function viewMatches(q) {
+    const out = [];
+    for (const [sid, list] of Object.entries(DN.views)) {
+      const sp = DN.spaces.find(s => s.id === sid), pr = DN.profiles.find(p => p.id === sp.profile);
+      list.forEach(v => {
+        if (q && !hit(v.title + ' ' + v.url, q)) return;
+        if (v === activeView() && q) return; // the View you are already on
+        const away = sid !== spaceId;
+        out.push({ type: 'view', view: v, title: v.title, meta: away ? `in ${sp.name} · ${pr.name} Profile · ${v.url}` : v.url, verb: away ? (pr.id !== profile().id ? `Switch · ${pr.name} Profile` : `Switch to ${sp.name}`) : 'Switch', icon: Proto.fav(v.site), sid });
+      });
+    }
+    return out;
+  }
+  function knowledgeMatches(q) {
+    const items = DN.knowledge.filter(k => hit(k.title + ' ' + k.meta, q)).map(k => ({ type: 'know', kind: k.kind, title: k.title, meta: k.meta, verb: k.kind === 'proposal' ? 'Review' : 'Open', icon: `<span class="ic">${ICONS.file}</span>` }));
+    const docs = DN.downloads.filter(d => d.project === project()?.id && hit(d.name, q)).map(d => ({ type: 'source', kind: 'source', title: d.name, meta: `PDF · ${d.size} · saved ${d.when}`, verb: 'Open', icon: `<span class="ic">${ICONS.file}</span>` }));
+    const threads = DN.threads.filter(t => t.project === project()?.id && hit(t.title, q)).map(t => ({ type: 'thread', kind: 'thread', title: t.title, meta: `Thread · ${DN.sites[t.provider].name} · ${t.messages} messages · ${t.last}`, verb: 'Open', icon: `<span class="ic">${ICONS.thread}</span>` }));
+    return [...items, ...docs, ...threads];
+  }
+  function goItems(q) {
+    if (!q) return [];
+    if (q.startsWith('!')) { const [bang, ...rest] = q.slice(1).split(' '); return [{ type: 'go', title: `${rest.join(' ') || '…'} · ${bang} search`, meta: `A bang is navigation. Opens the ${bang} result page in ${space().name}`, verb: 'Go', icon: `<span class="ic">${ICONS.go}</span>` }]; }
+    if (isUrl(q)) return [{ type: 'go', title: q.replace(/^https?:\/\//, ''), meta: `Open in ${space().name} · ${profile().name} Profile`, verb: 'Go', icon: `<span class="ic">${ICONS.go}</span>` }];
+    return [{ type: 'search', title: `Search “${q}”`, meta: 'DuckDuckGo · opens as a new View here', verb: 'Search', icon: `<span class="ic">${ICONS.search}</span>` }];
+  }
+  function parseChange(q) {
+    const m = q.match(CHANGE_RE); if (!m) return null;
+    const kind = { decide: 'decision', note: 'note', remember: 'memory' }[m[1].toLowerCase()];
+    const text = m[2].trim();
+    const srcs = [];
+    const av = activeView(); srcs.push({ label: av.title, fav: Proto.fav(av.site), on: true });
+    DN.knowledge.filter(k => k.kind === 'finding' && hit(k.title, text)).forEach(k => srcs.push({ label: k.title, fav: '', on: true }));
+    const resolves = kind === 'decision' && /persona|onfido/i.test(text) ? project().why : null;
+    return { kind, text, srcs, resolves, base: 'r41', direct: kind !== 'memory' };
+  }
+  function parseAsk(q) { return { text: q.replace(/^ask\b[:\s]*/i, '').trim() }; }
+
+  // ── palette render ────────────────────────────────────────────────────
+  function open(lane, q) {
+    st.open = true; st.forced = lane ?? null; st.q = q ?? ''; st.sel = 0; st.phase = 'list'; st.receipt = null; st.askScope = {};
+    $('scrim').hidden = false; $('q').value = st.q; render();
+    requestAnimationFrame(() => { $('q').focus(); if (lane === 'go' && q) $('q').select(); });
+  }
+  function close() { st.open = false; $('scrim').hidden = true; $('addr').focus(); }
+
+  function render() {
+    const q = st.q.trim();
+    const lane = st.forced ?? detectLane(q);
+    st.lane = lane;
+    $('lane').textContent = LANE_WORD[lane]; $('lane').dataset.lane = lane;
+    const pj = project(), pr = profile(), sp = space();
+    const scope = { go: 'opens here', views: 'open Views', find: pj ? 'this Project only · local' : 'needs a Project', change: pj ? 'preview, then write' : 'needs a Project', ask: pj ? 'to a Thread · nothing sent yet' : 'needs a Project' }[lane];
+    $('bound').innerHTML = `${pj ? `<span class="pm" style="background:var(--${pr.tint})" aria-hidden="true">${pr.mark}</span><b>${esc(pj.name)}</b>` : `<b>No Project</b>`}<span>· ${scope}</span><span class="sep"></span><span class="id">${esc(sp.name)} · ${esc(pr.name)} Profile <span class="pm" style="background:var(--${pr.tint})" aria-hidden="true">${pr.mark}</span></span>`;
+    const list = $('list');
+    if (st.phase === 'receipt') { list.innerHTML = receiptHtml(); foot(['<kbd>⌘Z</kbd> undo', '<kbd>↵</kbd> open in Knowledge', '<kbd>Esc</kbd> close']); return; }
+    if (lane === 'change') return renderChange(q);
+    if (lane === 'ask') return renderAsk(q);
+    renderList(q, lane);
+  }
+
+  let flat = [];
+  function renderList(q, lane) {
+    const pj = project();
+    const groups = [];
+    if (!q && lane !== 'views') {
+      $('list').innerHTML = `<div class="empty-hint">
+        <div><code>withpersona.com</code><span>go there</span></div><div><code>onfido</code><span>find it in the Project</span></div>
+        <div><code>decide:</code> <code>note:</code> <code>remember:</code><span>record a change</span></div><div><code>ask …</code><span>start or continue a Thread</span></div></div>`;
+      flat = viewMatches('').filter(v => v.sid === spaceId && v.view !== activeView()).slice(0, 3).map(v => ({ ...v, verb: 'Switch' }));
+      $('list').innerHTML += group('Back to', flat) ;
+      const th = DN.threads.filter(t => t.project === pj?.id).slice(0, 1).map(t => ({ type: 'thread', title: t.title, meta: `Thread · ${DN.sites[t.provider].name} · ${t.last}`, verb: 'Open', icon: `<span class="ic">${ICONS.thread}</span>` }));
+      if (th.length) { $('list').innerHTML += group('Continue', th, flat.length); flat = flat.concat(th); }
+      paint(); foot(['<kbd>↑↓</kbd> move', '<kbd>↵</kbd> open', '<kbd>Tab</kbd> lane', '<kbd>Esc</kbd> close']); return;
+    }
+    const views = viewMatches(q);
+    const go = goItems(q);
+    if (lane === 'go') { groups.push(['Go', go]); if (views.length) groups.push(['Open Views', views]); }
+    else if (lane === 'views') groups.push(['Open Views', views]);
+    else {
+      if (pj) {
+        if (st.runtime) { const k = knowledgeMatches(q); groups.push([`In ${pj.name}`, k, `${pj.counts.sources} sources · ${pj.counts.decisions} decisions`]); }
+        else groups.push([`In ${pj.name}`, [], 'paused']);
+      } else groups.push(['Project', [{ type: 'noproj', title: 'No Project in this space', meta: 'Find reads one Project. Choose one, or create one for this space', verb: 'Choose Project', icon: `<span class="ic">${ICONS.project}</span>` }]]);
+      if (views.length) groups.push(['Open Views', views]);
+      groups.push(['Web', go]);
+    }
+    flat = [];
+    let html = '';
+    if (lane === 'find' && pj && !st.runtime) html += `<div class="status"><b>Runtime unavailable</b><p>Find and Change are paused. Views, URLs and search still work. Nothing was lost.</p><div class="acts"><button class="btn status" type="button" data-retry>Retry</button></div></div>`;
+    const kn = groups.find(g => g[0].startsWith('In ')); const anyLocal = (kn?.[1].length ?? 0) + views.length;
+    if (lane === 'find' && pj && st.runtime && q && anyLocal === 0) html += `<div class="nores"><b>Nothing in ${esc(pj.name)} or your open Views matches “${esc(q)}”</b><p>Find reads only this Project. Search the web instead, or try one word.</p></div>`;
+    for (const [name, items, cnt] of groups) { if (!items.length && name !== 'Web') continue; html += group(name, items, flat.length, cnt); flat = flat.concat(items); }
+    $('list').innerHTML = html; paint();
+    foot(['<kbd>↑↓</kbd> move', '<kbd>↵</kbd> ' + (flat[st.sel]?.verb ?? 'open').toLowerCase(), '<kbd>⌘↵</kbd> open in split', '<kbd>Tab</kbd> lane', '<kbd>Esc</kbd> close']);
+  }
+  function group(name, items, offset = 0, cnt) {
+    if (!items.length) return '';
+    return `<div class="grp"><span>${esc(name)}</span>${cnt ? `<span class="cnt">${esc(cnt)}</span>` : ''}</div>` + items.map((it, i) => `<button class="it" type="button" role="option" data-i="${offset + i}" aria-selected="false">${it.icon}<span class="tt"><b>${hl(it.title, st.q)}</b><small>${it.kind ? `<span class="kind ${it.kind}">${it.kind}</span>` : ''}${esc(it.meta)}</small></span><span class="act">${esc(it.verb)} <kbd>↵</kbd></span></button>`).join('');
+  }
+  function paint() {
+    st.sel = Math.max(0, Math.min(st.sel, flat.length - 1));
+    document.querySelectorAll('.it').forEach(el => el.setAttribute('aria-selected', String(+el.dataset.i === st.sel)));
+    document.querySelector('.it[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }
+  function foot(keys) { $('foot').innerHTML = keys.map(k => `<span class="k">${k}</span>`).join('') + `<span class="local"><i aria-hidden="true"></i>Local · nothing sent while typing</span>`; }
+
+  function renderChange(q) {
+    const pj = project(); const c = parseChange(q);
+    flat = [];
+    if (!pj) { $('list').innerHTML = `<div class="status"><b>No Project in this space</b><p>A change needs a Project to land in. Choose one or create one; your text is kept.</p><div class="acts"><button class="btn pri" type="button">Choose Project <kbd>↵</kbd></button><button class="btn" type="button">Create Project</button></div></div>`; return foot(['<kbd>Esc</kbd> close']); }
+    if (!c || !c.text) { $('list').innerHTML = `<div class="empty-hint"><div><code>decide: go with Persona</code><span>a Decision</span></div><div><code>note: …</code><span>a plain note</span></div><div><code>remember: …</code><span>Project memory · reviewed</span></div></div>`; return foot(['<kbd>Esc</kbd> close']); }
+    if (!st.runtime) { $('list').innerHTML = `<div class="status"><b>Runtime unavailable</b><p>Your ${c.kind} draft is kept in this box. Nothing was written. Views, URLs and search still work.</p><div class="acts"><button class="btn status" type="button" data-retry>Retry <kbd>↵</kbd></button><button class="btn" type="button">Copy draft <kbd>⌘C</kbd></button></div></div>`; return foot(['<kbd>↵</kbd> retry', '<kbd>Esc</kbd> close · draft kept']); }
+    const label = { decision: 'Decision', note: 'Note', memory: 'Memory' }[c.kind];
+    $('list').innerHTML = `<div class="card" id="preview">
+      <h3><span class="tag z-receipt">preview · ${label.toLowerCase()}</span><span>${c.direct ? 'Saves directly, then prints a receipt' : 'Goes to Review first: memory needs a source'}</span><span class="r">base ${c.base}</span></h3>
+      <div class="rec"><div class="ttl">${esc(c.text.charAt(0).toUpperCase() + c.text.slice(1))}</div><div class="by">${label} · ${esc(pj.name)} · by Ilinca Radu · ${DN.now}</div></div>
+      <dl class="kv">
+        <dt>Sources</dt><dd class="chips">${c.srcs.map((s, i) => `<button class="chip" type="button" data-src="${i}" aria-pressed="${s.on}">${s.fav}${esc(s.label.length > 44 ? s.label.slice(0, 43) + '…' : s.label)}</button>`).join('')}</dd>
+        ${c.resolves ? `<dt>Resolves</dt><dd><span class="before">${esc(c.resolves)}</span> → decided</dd>` : ''}
+        <dt>Checked by</dt><dd>Runtime · Project policy. No browser action, so nothing for browser core to check</dd>
+      </dl>
+      <div class="acts"><button class="btn pri" type="button" data-save>${c.direct ? `Save to ${esc(pj.name)}` : 'Send to Review'} <kbd>↵</kbd></button><button class="btn" type="button" data-edit>Keep editing <kbd>Esc</kbd></button><span class="hint">Nothing written until Enter</span></div>
+    </div>`;
+    foot(['<kbd>↵</kbd> ' + (c.direct ? 'save' : 'send to review'), '<kbd>Esc</kbd> keep editing', '<kbd>⌘1–9</kbd> toggle a source']);
+  }
+
+  function renderAsk(q) {
+    const pj = project(); const a = parseAsk(q);
+    flat = [];
+    if (!pj) { $('list').innerHTML = `<div class="status"><b>No Project in this space</b><p>Ask starts a Thread inside a Project. Choose one first.</p><div class="acts"><button class="btn pri" type="button">Choose Project <kbd>↵</kbd></button></div></div>`; return foot(['<kbd>Esc</kbd> close']); }
+    if (!a.text) { $('list').innerHTML = `<div class="empty-hint"><div><code>ask which vendor fits the EU rule?</code><span>continue a Thread with chosen sources</span></div></div>`; return foot(['<kbd>Esc</kbd> close']); }
+    if (!st.runtime) { $('list').innerHTML = `<div class="status"><b>Runtime unavailable</b><p>Ask needs the Runtime to open a Thread. Your question is kept here. Nothing was sent.</p><div class="acts"><button class="btn status" type="button" data-retry>Retry <kbd>↵</kbd></button></div></div>`; return foot(['<kbd>↵</kbd> retry', '<kbd>Esc</kbd> close · question kept']); }
+    const cands = [{ label: activeView().title, fav: Proto.fav(activeView().site) }, ...DN.knowledge.filter(k => ['finding', 'note', 'question', 'decision'].includes(k.kind) && hit(k.title, a.text + ' persona onfido vendor')).slice(0, 3).map(k => ({ label: k.title, fav: '' }))];
+    const on = cands.filter((_, i) => st.askScope[i] !== false).length;
+    const th = DN.threads.find(t => t.project === pj.id);
+    $('list').innerHTML = `<div class="card">
+      <h3><span class="tag z-status">ask · hands off to a Thread</span><span>${esc(pj.name)}</span><span class="r">${on} of ${cands.length} sources · ⌘1–${cands.length} toggle</span></h3>
+      <div class="rec"><div class="ttl">${esc(a.text.charAt(0).toUpperCase() + a.text.slice(1))}</div><div class="by">Goes to the Thread as your next message · cited answer lands in the Thread tab</div></div>
+      <dl class="kv">
+        <dt>What leaves</dt><dd class="chips">${cands.map((s, i) => `<button class="chip" type="button" data-scope="${i}" aria-pressed="${st.askScope[i] !== false}">${s.fav}${esc(s.label.length > 46 ? s.label.slice(0, 45) + '…' : s.label)}</button>`).join('')}</dd>
+        <dt>Thread</dt><dd>${Proto.fav(th.provider)} ${esc(th.title)} · ${DN.sites[th.provider].name} · ${th.messages} messages · ${th.last}</dd>
+        <dt>Grant</dt><dd>${on} sources leave this device to ${DN.sites[th.provider].name} · 1 turn · expires when answered · Runtime checks Project policy first</dd>
+      </dl>
+      <div class="acts"><button class="btn status" type="button" data-ask="thread">Continue in Thread <kbd>↵</kbd></button><button class="btn" type="button" data-ask="new">New Thread <kbd>⇧↵</kbd></button><button class="btn" type="button" data-ask="run">Start a Run <kbd>⌘↵</kbd></button><span class="hint">Nothing sent until Enter</span></div>
+    </div>`;
+    foot(['<kbd>↵</kbd> continue', '<kbd>⇧↵</kbd> new Thread', '<kbd>⌘↵</kbd> run', '<kbd>Esc</kbd> close']);
+  }
+
+  function receiptHtml() {
+    const r = st.receipt;
+    const confetti = Array.from({ length: 14 }, (_, i) => `<i style="left:${8 + i * 6.5}%;background:var(--chart-${(i % 5) + 1});animation-delay:${(i % 4) * 60}ms"></i>`).join('');
+    return `<div class="tape" role="status"><span class="saved">saved</span><span class="stamp" aria-hidden="true">d</span>
+      <div class="line"><b>${esc(r.kind)}</b> · ${esc(r.text)}</div>
+      <div class="line">${esc(r.project)} · ${r.base} → <b>${r.rev}</b> · ${r.srcs} source${r.srcs === 1 ? '' : 's'} linked · ${DN.now}</div>
+      ${r.resolved ? `<div class="line">resolved · ${esc(r.resolved)}</div>` : ''}
+      <div class="line">Runtime ok · browser core ok</div>
+      <div class="acts"><button class="btn pri" type="button" data-open-know>Open in Knowledge <kbd>↵</kbd></button><button class="btn" type="button" data-undo>Undo <kbd>⌘Z</kbd></button></div>
+      <div class="confetti" aria-hidden="true">${confetti}</div></div>`;
+  }
+
+  function save() {
+    const c = parseChange(st.q.trim()); const pj = project(); if (!c || !pj) return;
+    const btn = document.querySelector('[data-save]'); if (btn) { btn.textContent = 'Saving…'; btn.disabled = true; }
+    const srcs = c.srcs.filter(s => s.on).length;
+    setTimeout(() => { st.receipt = { kind: c.kind, text: c.text, project: pj.name, base: c.base, rev: 'r42', srcs, resolved: c.resolves }; st.phase = 'receipt'; render(); }, 420);
+  }
+
+  // ── events ────────────────────────────────────────────────────────────
+  $('q').addEventListener('input', e => { st.q = e.target.value; st.sel = 0; st.askScope = {}; if (st.phase === 'receipt') st.phase = 'list'; render(); });
+  $('q').addEventListener('keydown', e => {
+    if (e.key === 'Tab') { e.preventDefault(); const cur = LANES.indexOf(st.lane); st.forced = LANES[(cur + (e.shiftKey ? LANES.length - 1 : 1)) % LANES.length]; st.sel = 0; render(); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); st.sel++; paint(); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); st.sel--; paint(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (st.phase === 'receipt') { st.phase = 'list'; st.q = ''; $('q').value = ''; render(); } else close(); return; }
+    if ((e.metaKey || e.ctrlKey) && /^[1-9]$/.test(e.key)) { const chips = document.querySelectorAll('.card .chip'); const c = chips[+e.key - 1]; if (c) { e.preventDefault(); c.click(); } return; }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (st.phase === 'receipt') return close();
+      if (!st.runtime && (st.lane === 'change' || st.lane === 'ask')) { st.runtime = true; return render(); }
+      if (st.lane === 'change') return save();
+      if (st.lane === 'ask') return handoff(e.shiftKey ? 'new' : e.metaKey ? 'run' : 'thread');
+      act(flat[st.sel]);
+    }
+  });
+  $('list').addEventListener('click', e => {
+    const it = e.target.closest('.it'); if (it) return act(flat[+it.dataset.i]);
+    if (e.target.closest('[data-save]')) return save();
+    if (e.target.closest('[data-edit]')) return $('q').focus();
+    if (e.target.closest('[data-retry]')) { st.runtime = true; return render(); }
+    if (e.target.closest('[data-undo]')) { st.phase = 'list'; st.receipt = null; render(); return; }
+    if (e.target.closest('[data-open-know]')) return close();
+    const sc = e.target.closest('[data-scope]'); if (sc) { const i = +sc.dataset.scope; st.askScope[i] = st.askScope[i] === false; render(); return; }
+    const sr = e.target.closest('[data-src]'); if (sr) { sr.setAttribute('aria-pressed', String(sr.getAttribute('aria-pressed') !== 'true')); return; }
+    const ak = e.target.closest('[data-ask]'); if (ak) return handoff(ak.dataset.ask);
+  });
+  $('scrim').addEventListener('mousedown', e => { if (e.target === $('scrim')) close(); });
+  function act(it) {
+    if (!it) return;
+    if (it.type === 'view') { spaceId = it.sid; ACTIVE[spaceId] = it.view; renderFrame(); }
+    if (it.type === 'go' || it.type === 'search') { const v = { site: it.type === 'go' ? 'onfido' : 'github', title: it.title, url: it.title }; DN.views[spaceId].push(v); ACTIVE[spaceId] = v; renderFrame(); }
+    close();
+  }
+  function handoff(how) { const pj = project(); if (!pj) return; const th = DN.threads.find(t => t.project === pj.id); const v = { site: th.provider, title: how === 'run' ? 'Run · ' + parseAsk(st.q).text : how === 'new' ? parseAsk(st.q).text : th.title, url: how === 'run' ? 'dunton://run/r-416' : 'claude.ai/chat/7f3e…', kind: 'thread' }; DN.views[spaceId].push(v); ACTIVE[spaceId] = v; renderFrame(); close(); }
+  $('addr').addEventListener('click', () => open('go', activeView().url));
+  $('views').addEventListener('click', e => { const b = e.target.closest('.view'); if (!b) return; ACTIVE[spaceId] = DN.views[spaceId].find(v => v.title === b.dataset.title); renderFrame(); });
+  document.addEventListener('keydown', e => {
+    if (!(e.metaKey || e.ctrlKey)) return;
+    const k = e.key.toLowerCase();
+    if (k === 'k') { e.preventDefault(); open(null, ''); }
+    if (k === 'l') { e.preventDefault(); open('go', activeView().url); }
+    if (k === 't') { e.preventDefault(); open(null, ''); }
+  });
+
+  // ── states for the review toolbar ─────────────────────────────────────
+  renderFrame();
+  Proto.states([
+    { id: 'default', label: 'Open · empty' },
+    { id: 'url', label: 'Typing a URL' },
+    { id: 'views', label: 'Switch View' },
+    { id: 'find', label: 'Find “onfido”' },
+    { id: 'change', label: 'Change · preview' },
+    { id: 'receipt', label: 'Receipt' },
+    { id: 'ask', label: 'Ask · handoff' },
+    { id: 'no-results', label: 'No results' },
+    { id: 'runtime-down', label: 'Runtime unavailable' },
+    { id: 'no-project', label: 'No Project' },
+    { id: 'closed', label: 'Closed frame' },
+  ], id => {
+    spaceId = id === 'no-project' ? 'studio-general' : 'studio-halden'; st.runtime = id !== 'runtime-down'; renderFrame();
+    if (id === 'closed') return close();
+    const q = { url: 'onfido.com/pricing', views: 'hal', find: 'onfido', change: 'decide: go with Persona', receipt: 'decide: go with Persona', ask: 'ask which vendor fits the EU residency rule?', 'no-results': 'zebra crossing', 'runtime-down': 'decide: go with Persona', 'no-project': 'onfido' }[id] ?? '';
+    open(id === 'views' ? 'views' : null, q);
+    if (id === 'receipt') { st.receipt = { kind: 'decision', text: 'Go with Persona', project: project().name, base: 'r41', rev: 'r42', srcs: 2, resolved: project().why }; st.phase = 'receipt'; render(); }
+    if (id === 'find') { st.sel = 1; paint(); }
+  });
+})();
+</script>
+</body>
+</html>

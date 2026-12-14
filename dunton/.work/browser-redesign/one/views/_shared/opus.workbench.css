@@ -1,0 +1,87 @@
+/* Opus shared pieces for 17-workbench D, E and F. Scoped to those three variants' slots. One hue: the accent on the
+   primary button and links. Status is words and a rule, never a colour. Body text 13 px or more; meta 12 px. */
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) {
+  --ow-gap: 14px;
+  font: 400 14px/1.5 var(--dn-font-ui); color: var(--foreground);
+}
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) :is(h1, h2, h3, p, ul, ol, blockquote, figure) { margin: 0; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) :is(ul, ol) { padding: 0; list-style: none; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) [data-text='meta'] { font-size: 12px; color: var(--muted-foreground); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-head { display: flex; align-items: center; gap: 8px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-head h1 { display: flex; align-items: center; gap: 10px; font: 600 26px/1.2 var(--dn-font-display); letter-spacing: -0.01em; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-cite { font: 500 12px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-crumb { margin-bottom: 18px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-crumb .dk-link { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Status: a rule on the left, no fill. */
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-status { display: grid; gap: 4px; padding: 2px 0 2px 14px; border-left: 2px solid var(--border-strong); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-status h3 { display: flex; align-items: center; gap: 8px; font: 600 15px/1.3 var(--dn-font-ui); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-status .ow-acts { margin-top: 6px; }
+
+/* Review: one card, unboxed quote (a rule on the left), verbs with their keys beside them. */
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-rhead { display: grid; gap: 2px; margin-bottom: var(--ow-gap); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-rhead h2 { font: 600 20px/1.25 var(--dn-font-display); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pager { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-card { display: grid; gap: 10px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-card h3 { font: 600 17px/1.35 var(--dn-font-ui); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-target s { text-decoration-thickness: 1px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-quote { display: grid; gap: 4px; padding-left: 12px; border-left: 2px solid var(--border); font-family: var(--dn-font-display); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-from { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font: 400 13px/1.4 var(--dn-font-ui); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-note { color: var(--muted-foreground); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) :is(.ow-verbs, .ow-done) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-verbs .dk-kbd { margin-right: 8px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-done { font-weight: 600; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-done .dk-link { margin-left: 6px; font-weight: 400; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-edit { display: grid; gap: 4px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-edit textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: var(--background); color: var(--foreground); font: inherit; resize: vertical; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-savebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* Decide: two columns of facts, a word for each fact's state. */
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-vendors { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-bottom: var(--ow-gap); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-vendor { display: grid; align-content: start; gap: 8px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-vendor h3 { display: flex; align-items: center; gap: 8px; font: 600 16px/1.3 var(--dn-font-ui); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-vendor li { display: grid; gap: 1px; padding: 6px 0; border-top: 1px solid var(--border); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-vendor em { font-style: normal; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-q { display: flex; align-items: baseline; gap: 8px; margin-bottom: var(--ow-gap); }
+
+/* Knowledge by kind: headed groups, the person's titles as content. */
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-kinds { display: grid; gap: 16px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-kinds h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font: 600 14px/1.3 var(--dn-font-ui); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-kinds li { display: grid; gap: 1px; padding: 4px 0 4px 23px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-kinds .ow-old > span:first-child { text-decoration: line-through; color: var(--muted-foreground); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-kinds em { font-style: normal; }
+
+/* Composer: the field and its hand-offs in one row; no box around them. */
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-comp-row { display: flex; flex-wrap: wrap; gap: 6px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-comp input { flex: 1 1 240px; min-width: 0; height: var(--dn-control-h); padding: 0 12px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: var(--background); color: var(--foreground); font: 400 14px/1 var(--dn-font-ui); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-comp .dk-btn { height: var(--dn-control-h); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-find { display: grid; gap: 2px; margin-top: 6px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-hit { display: flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: none; color: var(--foreground); font: 400 14px/1.4 var(--dn-font-ui); text-align: left; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-hit:hover { text-decoration: underline; }
+
+/* Receipt: printed matter. The receipt zone ground is its one box. */
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-receipt { position: relative; display: grid; gap: 3px; max-width: 420px; padding: 18px 20px; border-radius: var(--dn-r-inner); background: var(--dn-zone-receipt-ground); color: var(--dn-zone-receipt-ink, var(--foreground)); font: 400 13px/1.45 var(--dn-font-mono); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-word { font: 600 34px/1 var(--dn-font-display); letter-spacing: -0.02em; margin-bottom: 6px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-stamp { position: absolute; top: 14px; right: 16px; font: 600 15px/1 var(--dn-font-display); opacity: 0.5; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-tail { margin-top: 6px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-receipt .ow-acts { margin-top: 12px; font-family: var(--dn-font-ui); }
+
+/* Capture and the picker: an overlay box under the address field. */
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pop { position: absolute; display: grid; gap: 16px; overflow: auto; padding: 24px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pop.ow-pop-receipt { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pop-receipt .ow-receipt { box-shadow: var(--shadow-lg); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pop h2 { font: 600 15px/1.3 var(--dn-font-ui); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-target { display: flex; align-items: flex-start; gap: 10px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-target > span { display: grid; min-width: 0; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-target small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-verdicts { display: grid; gap: 4px; font-size: 13px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-verdicts li { display: flex; align-items: flex-start; gap: 8px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-verdicts svg { flex: none; margin-top: 3px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pick { display: grid; gap: 2px; margin: 0; padding: 0; border: 0; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pick legend { margin-bottom: 4px; padding: 0; font-size: 13px; color: var(--muted-foreground); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pick label { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-pick label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-none { display: grid; gap: 12px; max-width: 560px; }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .ow-none h1 { font: 600 26px/1.2 var(--dn-font-display); }
+:is([data-view='17-workbench'][data-variant='d'], [data-view='17-workbench'][data-variant='e'], [data-view='17-workbench'][data-variant='f']) .dk-btn:disabled { opacity: 0.45; cursor: default; }

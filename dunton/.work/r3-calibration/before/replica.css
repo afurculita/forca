@@ -1,0 +1,20 @@
+/* Calibration replicas: DOM stand-ins for the calmest familiar browser of each shape, measured by heft-core.js.
+   Sizes and counts follow the synthesis §2a spec and the known default layouts of the versions named in replica.js.
+   They have NOT yet been checked against fresh screenshots (core/REQUESTS.md R-3). System fonts, like the real browsers. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; color: #1f1f1f; }
+button { font: inherit; color: inherit; border: 0; background: transparent; padding: 0; cursor: default; }
+.win { display: grid; width: 100vw; height: 100vh; background: #fff; }
+.bar { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ib { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; flex: none; }
+.ib svg { width: 16px; height: 16px; fill: none; stroke: #474747; stroke-width: 1.7; stroke-linecap: round; }
+.dn-traffic { display: inline-flex; gap: 8px; margin: 0 10px 0 6px; flex: none; }
+.dn-traffic i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; } .dn-traffic i:nth-child(2) { background: #febc2e; } .dn-traffic i:nth-child(3) { background: #28c840; }
+.dn-fav { display: inline-grid; place-items: center; width: 16px; height: 16px; flex: none; border-radius: 4px; font: 700 9px/1 sans-serif; color: #fff; }
+.tab { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 8px; }
+.tab .t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.addr { display: flex; align-items: center; gap: 6px; min-width: 0; height: 34px; padding: 0 8px; border-radius: 17px; }
+.addr input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: #1f1f1f; }
+main { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+[data-site] { height: 100%; padding: 40px 64px; background: #fff; font: 16px/1.6 Georgia, serif; color: #222; }
+[data-site] h1 { font: 700 30px/1.2 -apple-system, sans-serif; margin: 0 0 12px; }

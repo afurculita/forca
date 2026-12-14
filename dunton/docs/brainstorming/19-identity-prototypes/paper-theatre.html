@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Paper Theatre</title>
+<meta name="description" content="Identity prototype for Dunton: each project is a small stage that stays set between shows.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,100;1,9..144,400..600,100&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  (function(){var d=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';})();
+</script>
+<style>
+:root{
+  --bg:#FFF7EC;--card:#FFFDF8;--card2:#F6E8D4;--ink:#2A1E16;--ink2:#5E4B3C;--line:#E2CFB6;
+  --sh:rgba(84,48,20,.22);--groove:rgba(90,60,30,.28);--focus:#A82C69;--wall:#F4E3CA;
+  --floor1:#E7B062;--floor2:#D99F51;--held:#B9A893;
+  --mag:#E4599B;--teal:#3ECFB2;--sun:#FFC945;--coral:#FF6B4A;--violet:#8B5CF6;
+  --display:'Fraunces',Georgia,serif;--body:'Figtree',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+html[data-theme=dark]{
+  --bg:#16100D;--card:#231A15;--card2:#2D221B;--ink:#FBEFDF;--ink2:#CDB8A2;--line:#47372C;
+  --sh:rgba(0,0,0,.55);--groove:rgba(0,0,0,.55);--focus:#FFC945;--wall:#2A1F18;
+  --floor1:#8C6334;--floor2:#7B562C;--held:#7D6E60;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;line-height:1.08;margin:0;font-variation-settings:'SOFT' 100}
+p{margin:0 0 .8em}
+a{color:inherit}
+.mono{font-family:var(--mono)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn{font:600 15px/1 var(--body);padding:11px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 2px 0 var(--ink);display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.small{font-size:13px;padding:7px 11px;border-radius:8px}
+.part-label{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:10px}
+.part-label::after{content:"";flex:1;height:4px;border-radius:2px;box-shadow:inset 0 1px 2px var(--groove)}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 0 var(--line),0 10px 22px -12px var(--sh)}
+
+/* ---------- site header ---------- */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font:600 22px/1 var(--display);text-decoration:none}
+.brand svg{width:30px;height:26px}
+.nav{display:flex;gap:18px;margin-left:auto;font-size:15px}
+.nav a{text-decoration:none;color:var(--ink2);white-space:nowrap}
+section,#mock{scroll-margin-top:76px}
+.nav a:hover{color:var(--ink);text-decoration:underline}
+.lights{font-size:13px;padding:8px 12px}
+.lights svg{width:14px;height:14px}
+
+/* ---------- hero ---------- */
+.hero{padding:28px 0 56px}
+.hero-grid{display:grid;grid-template-columns:5fr 7fr;gap:44px;align-items:center;margin-top:22px}
+.hero h1{font-size:clamp(42px,5.4vw,74px)}
+.hero h1 em{font-style:italic;font-weight:500}
+.lede{font-size:19px;color:var(--ink2);max-width:30em;margin:20px 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.stage{position:relative;aspect-ratio:8/5;border-radius:20px 20px 10px 10px;overflow:hidden;background:var(--wall);box-shadow:0 26px 50px -26px var(--sh),0 0 0 1px var(--line)}
+.flat{position:absolute;inset:0;pointer-events:none;transition:transform .25s ease-out}
+.flat svg{width:100%;height:100%;display:block}
+.f-sun{fill:var(--sun)}.f-teal{fill:var(--teal)}.f-coral{fill:var(--coral)}.f-violet{fill:var(--violet)}.f-mag{fill:var(--mag)}.f-card{fill:var(--card)}.f-ink{fill:#2A1E16}.s-card{stroke:var(--card)}.s-ink2{stroke:var(--ink2)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:20%;background:repeating-linear-gradient(180deg,var(--floor1) 0 22%,var(--floor2) 22% 25%);box-shadow:inset 0 6px 10px -4px rgba(60,30,10,.35)}
+.floor::before{content:"";position:absolute;left:12%;right:12%;top:18%;height:4px;border-radius:2px;background:rgba(40,20,5,.35)}
+.pelmet{position:absolute;left:0;right:0;top:0;height:9%;background:radial-gradient(circle at 50% 0,var(--mag) 66%,transparent 67%) 0 0/56px 100% repeat-x;filter:drop-shadow(0 4px 3px rgba(60,20,30,.25));z-index:4}
+.curtain{position:absolute;top:0;bottom:0;width:7%;background:repeating-linear-gradient(90deg,var(--coral) 0 10px,#E85A3B 10px 13px);z-index:4;box-shadow:0 0 14px rgba(60,20,10,.3)}
+.curtain.l{left:0;border-bottom-right-radius:60% 30%}.curtain.r{right:0;border-bottom-left-radius:60% 30%}
+.fig{position:absolute;bottom:6%;width:clamp(48px,9.5%,112px);left:-14%;z-index:3;cursor:grab;touch-action:none;filter:drop-shadow(0 6px 4px rgba(60,30,10,.3))}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig:not(.carrying) .carry{display:none}
+.fig.walking .leg1{animation:step .5s ease-in-out infinite alternate}
+.fig.walking .leg2{animation:step .5s ease-in-out infinite alternate-reverse}
+@keyframes step{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.leg1,.leg2{transform-origin:50% 0;transform-box:fill-box}
+.set-props{position:absolute;inset:0;z-index:3;pointer-events:none}
+.prop{position:absolute;bottom:3%;font:600 clamp(8px,1.1vw,12px)/1.15 var(--mono);color:#2A1E16;padding:6px 8px;border-radius:4px;max-width:20%;box-shadow:0 5px 8px -3px rgba(60,30,10,.4);animation:settle .45s cubic-bezier(.3,1.4,.6,1)}
+@keyframes settle{from{transform:translateY(-40px) rotate(-6deg);opacity:0}}
+.p-quote{background:var(--sun);transform:rotate(-3deg)}
+.p-oak{background:repeating-linear-gradient(90deg,#D69C55 0 7px,#C88B45 7px 9px);transform:rotate(2deg)}
+.p-note{background:var(--teal);transform:rotate(-1deg)}
+.toy-ui{display:grid;grid-template-columns:1fr auto;gap:12px 16px;align-items:center;margin-top:16px}
+.toy-ui label{font-weight:600;font-size:14px}
+.rope{width:100%;accent-color:var(--mag);height:28px}
+.ends{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--ink2)}
+.toy-cap{grid-column:1/-1;font-family:var(--display);font-size:20px;min-height:2.6em;margin:0}
+
+/* ---------- site sections ---------- */
+section.s{padding:64px 0;border-top:1px solid var(--line)}
+.kicker{font:500 13px/1 var(--mono);color:var(--ink2);letter-spacing:.04em;margin-bottom:14px;display:block}
+.s h2{font-size:clamp(32px,3.6vw,48px);max-width:18em}
+.s .intro{font-size:18px;color:var(--ink2);max-width:36em;margin-top:16px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:36px}
+.diecut{padding:24px;position:relative;border-top:10px solid var(--c)}
+.diecut::before{content:"";position:absolute;top:-10px;left:22px;width:34%;height:16px;background:var(--c);border-radius:8px 8px 0 0;transform:translateY(-12px)}
+.diecut h3{font-size:24px;margin:6px 0 10px}
+.diecut p{color:var(--ink2);margin:0}
+.diecut .n{font:600 13px var(--mono)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.cuesheet{padding:20px;font-family:var(--mono);font-size:14px}
+.cuesheet .hdr{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px;border-bottom:2px dashed var(--line);padding-bottom:10px;margin-bottom:6px}
+.cue-line{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cue-no{font-weight:600;background:color-mix(in srgb,var(--mag) 26%,var(--card));padding:4px 8px;border-radius:6px;white-space:nowrap}
+.cue-line.done .cue-no{background:color-mix(in srgb,var(--teal) 30%,var(--card))}
+.cue-line.held .cue-no{background:color-mix(in srgb,var(--held) 40%,var(--card))}
+.cue-acts{display:flex;gap:6px}
+.programme{background:var(--card);border-radius:6px;padding:26px 28px;box-shadow:0 0 0 1px var(--line),0 0 0 7px var(--card),0 0 0 8px var(--line),0 24px 40px -18px var(--sh);max-width:520px}
+.programme .pre{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);text-align:center}
+.programme h3{font-style:italic;font-weight:500;font-size:40px;text-align:center;margin:8px 0 14px}
+.programme .sum{font:500 13px/1.5 var(--mono);text-align:center;border-block:2px solid var(--ink);padding:10px 4px;margin-bottom:14px}
+.programme dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px}
+.programme dt{font:600 12px/1.9 var(--mono);color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.programme dd{margin:0}
+.programme ul{margin:0;padding-left:18px}
+.file{padding:0;overflow:hidden}
+.file .path{font:500 12px var(--mono);padding:10px 16px;background:var(--card2);color:var(--ink2);border-bottom:1px solid var(--line)}
+.file pre{margin:0;padding:16px;font:13px/1.65 var(--mono);overflow-x:auto;white-space:pre}
+.file .h{color:var(--ink);font-weight:600}.file .m{color:var(--ink2)}
+.theatres{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.theatre{padding:12px 16px;font-size:14px;border-left:8px solid var(--c)}
+.tickets{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:34px}
+.ticket-w{filter:drop-shadow(0 12px 16px var(--sh))}
+.ticket{display:grid;grid-template-columns:1fr auto;background:var(--card);border-radius:14px;-webkit-mask:radial-gradient(circle 14px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 14px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.ticket .main{padding:24px 26px}
+.ticket .stub{padding:24px 22px;border-left:2px dashed var(--line);display:flex;flex-direction:column;justify-content:center;gap:4px;font:500 12px var(--mono);color:var(--ink2);background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.ticket h3{font-size:26px;margin:4px 0 8px}
+.ticket p{color:var(--ink2);font-size:15px}
+.note-small{font-size:13px;color:var(--ink2);margin-top:18px}
+footer.site-foot{padding:36px 0 44px;border-top:1px solid var(--line);color:var(--ink2);font-size:14px}
+footer.site-foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ---------- part two: the real browser ---------- */
+.part2{padding:56px 0 80px;background:var(--card2);border-top:1px solid var(--line)}
+.part2 h2{font-size:clamp(30px,3.4vw,44px);margin-top:16px}
+.part2 .intro{color:var(--ink2);max-width:46em;margin:12px 0 22px}
+.real-browser{display:block;width:100%;height:800px;border:0}
+.hint{font:12px var(--mono);color:var(--ink2);margin:0}
+
+@media (max-width:860px){
+  .hero-grid,.split,.tickets{grid-template-columns:1fr}
+  .three{grid-template-columns:1fr}
+  .nav a:not(.keep){display:none}
+}
+@media (max-width:520px){
+  .wrap{padding:0 16px}
+  .ticket{grid-template-columns:1fr}.ticket .stub{border-left:0;border-top:2px dashed var(--line)}
+  .top .lights .lbl{display:none}
+  .nav a[href="#download"]{display:none}
+  .programme{padding:20px 16px}.programme h3{font-size:32px}.programme dl{grid-template-columns:1fr}
+  .cue-line{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Dunton home">
+      <svg viewBox="0 0 30 26" aria-hidden="true"><path d="M2 25V9a13 9 0 0 1 26 0v16" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M2 8h26" stroke="#E4599B" stroke-width="4"/><rect x="11" y="15" width="8" height="10" rx="1.5" fill="#3ECFB2"/><rect x="11" y="12" width="4" height="4" rx="1" fill="#3ECFB2"/></svg>
+      Dunton
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="#stage">The stage</a><a href="#standby">Standby</a><a href="#previously">Previously</a><a href="#promptbook">Prompt book</a><a class="keep" href="#download">Download</a><a class="keep" href="#browser">The browser ↓</a>
+    </nav>
+    <button class="btn small lights" type="button" data-theme-toggle aria-pressed="false">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h6l-1 6H6z" fill="currentColor"/><path d="M8 8v3M4 13h8" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span class="lbl">House lights down</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+<!-- ================= PART ONE: THE SITE ================= -->
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap">
+    <p class="part-label">Part one · The site</p>
+    <div class="hero-grid">
+      <div>
+        <h1 id="h1">A tab is not <em>the work.</em></h1>
+        <p class="lede">A tab is one temporary view into the work. Dunton gives each project a small stage that stays set between shows. Tabs walk on and walk off. The work stays where you left it, for days or for months.</p>
+        <div class="cta">
+          <a class="btn primary" href="#download">Download for macOS</a>
+          <a class="btn" href="#browser">Watch one evening</a>
+        </div>
+      </div>
+      <div>
+        <div class="stage" id="hero-stage">
+          <div class="flat" data-depth="6" aria-hidden="true">
+            <svg viewBox="0 0 1600 1000">
+              <defs><filter id="ds" x="-10%" y="-10%" width="120%" height="135%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#4a2a10" flood-opacity=".28"/></filter></defs>
+              <g filter="url(#ds)"><path class="f-sun" d="M960 330a190 190 0 0 1 380 0v330H960z"/><path class="s-card" d="M1150 140v520M960 420h380" stroke-width="16" fill="none"/></g>
+              <g filter="url(#ds)"><rect class="f-coral" x="250" y="360" width="420" height="18" rx="5"/><rect class="f-teal" x="282" y="262" width="66" height="98" rx="14"/><rect class="f-violet" x="370" y="290" width="54" height="70" rx="11"/><rect class="f-mag" x="446" y="246" width="80" height="114" rx="14"/><rect class="f-card" x="548" y="300" width="88" height="60" rx="6"/><text x="592" y="338" text-anchor="middle" font-family="IBM Plex Mono" font-size="20" fill="#2A1E16">OCT</text></g>
+              <path class="s-ink2" d="M780 120v120" stroke-width="3"/><path class="f-violet" filter="url(#ds)" d="M716 300l64-62 64 62z"/>
+            </svg>
+          </div>
+          <div class="flat" data-depth="14" aria-hidden="true">
+            <svg viewBox="0 0 1600 1000">
+              <g filter="url(#ds)"><rect class="f-teal" x="120" y="590" width="500" height="230" rx="8"/><rect class="f-coral" x="96" y="560" width="548" height="40" rx="9"/><path d="M290 610v200M450 610v200" stroke="#2A1E16" stroke-opacity=".25" stroke-width="4"/></g>
+              <g filter="url(#ds)"><rect class="f-coral" x="1120" y="660" width="290" height="160" rx="6"/><rect class="f-sun" x="1150" y="530" width="240" height="130" rx="6"/><text x="1270" y="608" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="34" fill="#2A1E16">OAK 14mm</text><text x="1265" y="752" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="30" fill="#2A1E16">18 m²</text></g>
+            </svg>
+          </div>
+          <div class="floor" aria-hidden="true"></div>
+          <div class="set-props" id="set-props"></div>
+          <div class="fig carrying" id="fig" role="img" aria-label="A paper tab figure">
+            <svg viewBox="0 0 130 210" aria-hidden="true">
+              <path class="f-mag f-ear" d="M14 30V14a7 7 0 0 1 7-7h26a7 7 0 0 1 6 3l7 12v8z"/>
+              <rect class="f-card" x="8" y="24" width="94" height="44" rx="7" stroke="#2A1E16" stroke-opacity=".3" stroke-width="2"/>
+              <text class="f-label" x="55" y="51" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2A1E16">oakandco.pdf</text>
+              <rect class="f-body" x="28" y="74" width="54" height="74" rx="11" style="fill:var(--violet)"/>
+              <rect class="f-arm" x="12" y="80" width="12" height="50" rx="6" transform="rotate(14 18 82)" style="fill:var(--violet)"/>
+              <rect class="f-arm" x="86" y="80" width="12" height="44" rx="6" transform="rotate(-48 92 82)" style="fill:var(--violet)"/>
+              <rect class="leg1 f-leg" x="34" y="146" width="14" height="58" rx="7" style="fill:var(--violet)"/>
+              <rect class="leg2 f-leg" x="62" y="146" width="14" height="58" rx="7" style="fill:var(--violet)"/>
+              <g class="carry"><rect class="f-carry" x="96" y="70" width="34" height="26" rx="3" style="fill:var(--sun)" stroke="#2A1E16" stroke-opacity=".3"/><path d="M101 78h22M101 85h16" stroke="#2A1E16" stroke-opacity=".5" stroke-width="2.5"/></g>
+            </svg>
+          </div>
+          <div class="pelmet" aria-hidden="true"></div>
+          <div class="curtain l" aria-hidden="true"></div><div class="curtain r" aria-hidden="true"></div>
+        </div>
+        <div class="toy-ui">
+          <div>
+            <label for="walk">Walk the tab on, then pull it off</label>
+            <input class="rope" id="walk" type="range" min="0" max="100" value="0" aria-describedby="toy-cap">
+            <div class="ends" aria-hidden="true"><span>← wings</span><span>centre stage →</span></div>
+          </div>
+          <button class="btn small" id="reset-set" type="button" hidden>Strike the set</button>
+          <p class="toy-cap" id="toy-cap" aria-live="polite">A tab waits in the wings, carrying a quote. Drag it on.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="stage" aria-labelledby="stage-h">
+  <div class="wrap">
+    <span class="kicker">01 · The set stays</span>
+    <h2 id="stage-h">Every project is a stage that stays set.</h2>
+    <p class="intro">House, Interviews, Product work. Each one keeps its backdrop and its props between visits. You close the browser on a Tuesday and find the same set three weeks later.</p>
+    <div class="three">
+      <article class="card diecut" style="--c:var(--violet)"><span class="n">Backdrop = context</span><h3>Why you started</h3><p>The question, the decisions so far, the one line you left for next time. Painted once, kept up.</p></article>
+      <article class="card diecut" style="--c:var(--sun)"><span class="n">Props = resources</span><h3>12 sources, 2 quotes, 1 draft</h3><p>Saved pages, files and notes sit on the set in plain sight. They stay where you put them.</p></article>
+      <article class="card diecut" style="--c:var(--mag)"><span class="n">Actors = tabs</span><h3>They walk on, then off</h3><p>A tab says its line and leaves. Closing one loses nothing, because the prop it carried is already on the set.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="standby" aria-labelledby="standby-h">
+  <div class="wrap split">
+    <div>
+      <span class="kicker">02 · Standby. Go.</span>
+      <h2 id="standby-h">Steward calls the cues. Only you say Go.</h2>
+      <p class="intro">Steward is the stage manager who lives in each project. It keeps the prompt book and proposes the next move. It never runs a cue on its own. Each one waits on standby until you say Go or Hold, and every Go writes a receipt.</p>
+    </div>
+    <div class="card cuesheet" role="group" aria-label="Sample cue sheet">
+      <div class="hdr"><span>CUE SHEET · HOUSE</span><span>called by Steward</span></div>
+      <div class="cue-line" data-demo>
+        <span class="cue-no">Standby 13</span><span>File 4 Saturday captures → House ▸ Quotes</span>
+        <span class="cue-acts"><button class="btn small primary" data-act="go">Go</button><button class="btn small" data-act="hold">Hold</button></span>
+      </div>
+      <div class="cue-line" data-demo>
+        <span class="cue-no">Standby 14</span><span>Email the contractor about the subfloor</span>
+        <span class="cue-acts"><button class="btn small primary" data-act="go">Go</button><button class="btn small" data-act="hold">Hold</button></span>
+      </div>
+      <p class="hint" style="margin-top:12px" aria-live="polite" id="demo-say">2 cues on standby. Nothing happens until you call it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="previously" aria-labelledby="prev-h">
+  <div class="wrap split">
+    <div class="programme" aria-hidden="true">
+      <div class="pre">Tonight's programme · House</div>
+      <h3>Previously…</h3>
+      <div class="sum">away 23 days · 3 changes · 1 blocker · 2 suggestions waiting</div>
+      <dl><dt>Changed</dt><dd>A new oak quote, 11% lower</dd><dt>Blocked</dt><dd>Subfloor question for the contractor</dd><dt>You left</dt><dd>Next: compare the two finalist quotes</dd></dl>
+    </div>
+    <div>
+      <span class="kicker">03 · Re-entry</span>
+      <h2 id="prev-h">Come back to a programme, not a pile of tabs.</h2>
+      <p class="intro">When you return after a week or a month, Dunton hands you a short programme card. What changed while you were gone, what is stuck, what is waiting, and the line you wrote for yourself. You read it in a minute, then take your places.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="promptbook" aria-labelledby="pb-h">
+  <div class="wrap split">
+    <div>
+      <span class="kicker">04 · The prompt book</span>
+      <h2 id="pb-h">The prompt book is a plain file you own.</h2>
+      <p class="intro">Every write leaves a receipt in a Markdown file on your disk. Open it in any editor. Back it up, move it, delete it. Each Profile is its own theatre with its own folder, so Personal never sees Work.</p>
+      <div class="theatres">
+        <div class="card theatre" style="--c:var(--teal)"><b>Personal</b> · 3 stages</div>
+        <div class="card theatre" style="--c:var(--coral)"><b>Work</b> · 5 stages</div>
+      </div>
+    </div>
+    <div class="card file">
+      <div class="path">~/Dunton/Personal/House/prompt-book.md</div>
+<pre><span class="h">## Receipt 0142 · 4 Oct · you</span>
+Saved 12 sources → Kitchen Flooring
+
+<span class="h">## Cue 13 · Steward · standby</span>
+File 4 Saturday captures → House ▸ Quotes
+<span class="m">reason: 4 PDFs captured Sat, none filed</span>
+
+<span class="h">## Cue 14 · Steward · standby</span>
+Draft: email to contractor about subfloor
+
+<span class="h">## Next</span>
+Compare the two finalist quotes</pre>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="download" aria-labelledby="dl-h">
+  <div class="wrap">
+    <span class="kicker">05 · Take your seat</span>
+    <h2 id="dl-h">Two tickets. Same stage.</h2>
+    <div class="tickets">
+      <div class="ticket-w"><div class="ticket" style="--c:var(--teal)">
+        <div class="main"><span class="kicker" style="margin:0">Admit one · the browser</span><h3>Dunton for macOS</h3><p>Built on Chromium. Apple silicon and Intel. Your Chrome extensions work.</p><button class="btn primary" type="button">Download for macOS</button></div>
+        <div class="stub"><span>ROW A</span><span>SEAT 1</span><span>macOS 14+</span></div>
+      </div></div>
+      <div class="ticket-w"><div class="ticket" style="--c:var(--sun)">
+        <div class="main"><span class="kicker" style="margin:0">Admit one · the extension</span><h3>Dunton for Chrome</h3><p>Keep the Chrome you have. Projects, Steward and receipts in a side panel.</p><button class="btn" type="button">Add to Chrome</button></div>
+        <div class="stub"><span>ROW A</span><span>SEAT 2</span><span>Chrome 120+</span></div>
+      </div></div>
+    </div>
+    <p class="note-small">Prototype page. The buttons do not download anything.</p>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <div class="wrap"><span>Dunton · a browser for long projects · your files stay yours</span><span>The set stays.</span></div>
+</footer>
+
+<!-- ================= PART TWO: THE BROWSER ================= -->
+<section class="part2" id="browser" aria-labelledby="b-h">
+  <div class="wrap">
+    <p class="part-label">Part two · The browser</p>
+    <h2 id="b-h">One evening in House.</h2>
+    <p class="intro">The real thing. Same House Project, in Dunton's own design. Focus a suggestion and press Enter to accept it.</p>
+    <iframe class="real-browser" src="real-browser.html" title="Dunton Browser, interactive demo" loading="lazy"></iframe>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const root=document.documentElement;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- theme ---- */
+const rb=$('iframe.real-browser');
+function setTheme(t){root.dataset.theme=t;$$('[data-theme-toggle]').forEach(b=>{b.setAttribute('aria-pressed',String(t==='dark'));b.querySelector('.lbl').textContent=t==='dark'?'House lights up':'House lights down';});rb.src='real-browser.html?theme='+t;}
+$$('[data-theme-toggle]').forEach(b=>b.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark')));
+setTheme(root.dataset.theme||'light');
+
+/* ---- hero toy ---- */
+const toyProps=[
+  {tab:'oakandco.pdf',label:'Quote · oak plank · 11% lower',cls:'p-quote',body:'violet',carry:'sun',slot:30},
+  {tab:'flooringguide',label:'Oak sample · 14 mm',cls:'p-oak',body:'teal',carry:'coral',slot:47},
+  {tab:'notes',label:'Next: compare the two quotes',cls:'p-note',body:'coral',carry:'teal',slot:63}
+];
+const walk=$('#walk'),fig=$('#fig'),cap=$('#toy-cap'),setEl=$('#set-props'),stageEl=$('#hero-stage'),resetBtn=$('#reset-set');
+let k=0,carrying=true,finished=false,walkTimer=0;
+function dressFig(){const p=toyProps[k];fig.querySelector('.f-label').textContent=p.tab;fig.querySelectorAll('.f-body,.f-arm,.f-leg').forEach(n=>n.style.fill=`var(--${p.body})`);fig.querySelector('.f-carry').style.fill=`var(--${p.carry})`;fig.setAttribute('aria-label',`A paper tab figure, ${p.tab}, carrying ${p.label}`);fig.classList.toggle('carrying',carrying);}
+function placeProp(i){const p=toyProps[i],d=document.createElement('div');d.className='prop '+p.cls;d.style.left=p.slot+'%';d.textContent=p.label;setEl.appendChild(d);}
+function toy(v){
+  if(finished)return;
+  fig.style.left=(-14+v*0.6)+'%';
+  if(!still){fig.classList.add('walking');clearTimeout(walkTimer);walkTimer=setTimeout(()=>fig.classList.remove('walking'),220);}
+  const p=toyProps[k];
+  if(v>=90&&carrying){carrying=false;placeProp(k);dressFig();cap.textContent=`The tab set down “${p.label}”. Now pull the tab off.`;}
+  else if(v<=3&&!carrying){
+    if(k<toyProps.length-1){k++;carrying=true;dressFig();cap.textContent=`The tab left. “${p.label}” stayed on the set. A tab is not the work. Walk the next one on.`;}
+    else{finished=true;fig.hidden=true;walk.disabled=true;resetBtn.hidden=false;cap.textContent='The set is dressed: 3 props on stage, 0 tabs open. Nothing was lost.';}
+  }
+}
+walk.addEventListener('input',()=>toy(+walk.value));
+let drag=null;
+fig.addEventListener('pointerdown',e=>{if(finished)return;drag={x:e.clientX,v:+walk.value,w:stageEl.clientWidth};fig.setPointerCapture(e.pointerId);fig.style.cursor='grabbing';});
+fig.addEventListener('pointermove',e=>{if(!drag)return;const v=Math.max(0,Math.min(100,drag.v+(e.clientX-drag.x)/(drag.w*0.006)));walk.value=v;toy(v);});
+const endDrag=()=>{drag=null;fig.style.cursor='';};
+fig.addEventListener('pointerup',endDrag);fig.addEventListener('pointercancel',endDrag);
+resetBtn.addEventListener('click',()=>{k=0;carrying=true;finished=false;setEl.innerHTML='';fig.hidden=false;walk.disabled=false;walk.value=0;fig.style.left='-14%';dressFig();resetBtn.hidden=true;cap.textContent='A tab waits in the wings, carrying a quote. Drag it on.';walk.focus();});
+dressFig();
+if(!still){stageEl.addEventListener('pointermove',e=>{const r=stageEl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$$('#hero-stage .flat').forEach(f=>{const d=+f.dataset.depth;f.style.transform=`translate(${-x*d}px,${-y*d*.5}px)`;});});
+  stageEl.addEventListener('pointerleave',()=>$$('#hero-stage .flat').forEach(f=>f.style.transform=''));}
+
+/* ---- site cue-sheet demo ---- */
+let demoNo=143;
+$$('[data-demo]').forEach(row=>row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const no=row.querySelector('.cue-no'),acts=row.querySelector('.cue-acts');
+  if(b.dataset.act==='go'){row.classList.add('done');no.textContent='Went · receipt '+String(demoNo).padStart(4,'0');$('#demo-say').textContent=`Receipt ${String(demoNo++).padStart(4,'0')} written to the prompt book.`;}
+  else{row.classList.add('held');no.textContent='Held';$('#demo-say').textContent='Held. Steward drops the cue and writes nothing.';}
+  acts.remove();}));
+
+/* ---- the real browser ---- */
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='dunton-real-browser:height'&&e.source===rb.contentWindow)rb.style.height=e.data.height+'px';});
+})();
+</script>
+</body>
+</html>

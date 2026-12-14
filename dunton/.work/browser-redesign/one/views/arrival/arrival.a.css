@@ -1,0 +1,100 @@
+/* Arrival · Fable (a). One sentence, then the options. No hue beyond the primary button; no box inside a box:
+   options sit directly on the page, the picture is the only bordered box, selection is an outline plus the word Now. */
+:is([data-view='00-first-run'], [data-view='01-default-browser'], [data-view='08-shape'], [data-view='42-profile-import'])[data-variant='a'] { height: 100%; overflow: auto; font: 400 15px/1.5 var(--dn-font-ui); color: var(--foreground); }
+:is([data-view='00-first-run'], [data-view='01-default-browser'], [data-view='08-shape'], [data-view='42-profile-import'])[data-variant='a'] .ar-webpage { height: 100%; }
+:is([data-view='00-first-run'], [data-view='01-default-browser'], [data-view='08-shape'], [data-view='42-profile-import'])[data-variant='a'] .ar-card.ar-settings { max-width: 960px; padding: 44px 48px 40px; }
+:is([data-view='00-first-run'], [data-view='01-default-browser'], [data-view='08-shape'], [data-view='42-profile-import'])[data-variant='a'] .ar-settings h1 { margin: 0 0 24px; font: 600 26px/1.2 var(--dn-font-display); letter-spacing: -0.01em; }
+:is([data-view='00-first-run'], [data-view='01-default-browser'], [data-view='08-shape'], [data-view='42-profile-import'])[data-variant='a'] h1:focus { outline: none; }
+/* 00 and 42 sit on the page template (glyph · title); 24 px of air between the title row and the first thing under it. */
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] :is(.ar-options, .dn-page-title + .ar-list, .dn-page-title + .ar-plain) { margin-top: 24px; }
+:is([data-view='00-first-run'], [data-view='01-default-browser'], [data-view='08-shape'], [data-view='42-profile-import'])[data-variant='a'] .dk-setting .dk-setting-source { font-size: 13px; }
+:is([data-view='00-first-run'], [data-view='01-default-browser'], [data-view='08-shape'], [data-view='42-profile-import'])[data-variant='a'] .ar-plain { margin: 0 0 16px; max-width: 64ch; }
+:is([data-view='00-first-run'], [data-view='01-default-browser'], [data-view='08-shape'], [data-view='42-profile-import'])[data-variant='a'] .ar-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 28px 0 0; }
+:is([data-view='00-first-run'], [data-view='01-default-browser'], [data-view='08-shape'], [data-view='42-profile-import'])[data-variant='a'] .dk-btn { height: 34px; padding: 0 14px; font-size: 14px; }
+
+/* The options: radios with a picture and a name. */
+[data-view='00-first-run'][data-variant='a'] .ar-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 0; }
+[data-view='00-first-run'][data-variant='a'] .ar-options [role='radio'] { display: grid; align-content: start; gap: 8px; padding: 0 0 8px; border: 0; border-radius: var(--dn-r-card); background: transparent; color: var(--foreground); text-align: left; font: inherit; cursor: pointer; }
+[data-view='00-first-run'][data-variant='a'] .ar-options [role='radio']:focus-visible { outline: none; }
+[data-view='00-first-run'][data-variant='a'] .ar-options [role='radio']:focus-visible .ar-pic { box-shadow: 0 0 0 2px var(--ring); } /* one 2 px ring: focus wins over checked (OP8) */
+[data-view='00-first-run'][data-variant='a'] .ar-pic { display: grid; place-items: center; height: 120px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); color: var(--muted-foreground); }
+[data-view='00-first-run'][data-variant='a'] [role='radio'][aria-checked='true'] .ar-pic { border-color: transparent; box-shadow: 0 0 0 2px var(--foreground); color: var(--foreground); }
+[data-view='00-first-run'][data-variant='a'] .ar-opt-name { font-weight: 600; font-size: 15px; }
+[data-view='00-first-run'][data-variant='a'] .ar-opt-name em { margin-left: 6px; font-style: normal; font-weight: 500; color: var(--muted-foreground); }
+[data-view='00-first-run'][data-variant='a'] .ar-opt-what { color: var(--muted-foreground); font-size: 14px; line-height: 1.4; }
+[data-view='00-first-run'][data-variant='a'] .dn-turn-on { display: contents; }
+@container dn-slot (max-width: 640px) {
+  [data-view='08-shape'][data-variant='a'] .ar-card.ar-settings { padding: 28px 24px 32px; }
+  [data-view='00-first-run'][data-variant='a'] .ar-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
+
+/* Import: the list whose rows change tense. Rows have no border; glyphs are ink. */
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-import h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-inline { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 12px; border: 1px solid transparent; border-radius: var(--dn-r-control, 8px); background: transparent; color: inherit; font: inherit; cursor: pointer; } /* plain like .dk-btn: no border at rest */
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-inline:hover { background: var(--muted); }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-list { margin: 0; padding: 0; list-style: none; }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-row { position: relative; display: grid; grid-template-columns: 28px 180px minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 10px 0; }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-row-name { font-weight: 600; }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-row-what { color: var(--muted-foreground); line-height: 1.5; }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-row-what .dk-btn { vertical-align: middle; margin-top: -2px; }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] [role='checkbox'] { width: 22px; height: 22px; margin-top: 1px; padding: 0; border: 1.5px solid var(--muted-foreground); border-radius: 5px; background: var(--card); color: var(--foreground); } /* the one "on" colour, as the switch and the native checkbox */
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] [role='checkbox'][aria-checked='true'] { background: var(--primary); border-color: var(--primary); }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] [role='checkbox'][aria-checked='true']::after { content: ''; display: block; width: 6px; height: 11px; margin: 1px auto 0; border: solid var(--primary-foreground); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-heavy { margin: 20px 0 4px; font-weight: 600; }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-preview { max-width: 56ch; color: var(--muted-foreground); }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-glyph { font-size: 16px; line-height: 1.4; text-align: center; }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-none .ar-row-name, :is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-none .ar-row-what, :is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-wait .ar-row-what { color: var(--muted-foreground); }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-fail .ar-row-what { color: var(--foreground); }
+:is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-bar { grid-column: 2 / -1; display: block; height: 4px; width: 33%; border-radius: 2px; background: var(--foreground); }
+@container dn-slot (max-width: 640px) {
+  :is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-row { grid-template-columns: 28px minmax(0, 1fr); }
+  :is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-row-what { grid-column: 2; }
+  :is([data-view='00-first-run'], [data-view='42-profile-import'])[data-variant='a'] .ar-foot { flex-direction: column; align-items: flex-start; }
+}
+
+/* 01: one line under the chrome; the system sheet inside the dialog box. */
+[data-view='01-default-browser'][data-variant='a'] .ar-band { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; padding: 0 16px; font-size: 14px; }
+[data-view='01-default-browser'][data-variant='a'] .ar-band .dk-btn { height: 28px; font-size: 13px; }
+[data-view='01-default-browser'][data-variant='a'] .ar-sheet { display: grid; gap: 16px; padding: 20px 24px; }
+[data-view='01-default-browser'][data-variant='a'] .ar-sheet .ar-line { margin: 0; }
+[data-view='01-default-browser'][data-variant='a'] .ar-settings h1 { font-size: 22px; }
+[data-view='01-default-browser'][data-variant='a'] .ar-settings .dk-setting { max-width: 720px; }
+[data-view='01-default-browser'][data-variant='a'] .ar-settings .ar-plain { margin-top: 16px; color: var(--muted-foreground); }
+
+/* 08: the sentence, the level row, then the two masters with their features folded. */
+[data-view='08-shape'][data-variant='a'] .ar-settings { max-width: 760px; }
+[data-view='08-shape'][data-variant='a'] .ar-settings h1 { font-size: 22px; max-width: 30ch; }
+[data-view='08-shape'][data-variant='a'] .ar-master { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
+[data-view='08-shape'][data-variant='a'] .ar-master > .ar-row-name { font-weight: 600; font-size: 15px; }
+[data-view='08-shape'][data-variant='a'] .ar-master > .ar-val { color: var(--muted-foreground); }
+[data-view='08-shape'][data-variant='a'] .ar-master > .dk-switch { grid-row: 1 / span 2; }
+[data-view='08-shape'][data-variant='a'] .ar-master > .ar-row-what { grid-column: 1 / 3; color: var(--muted-foreground); }
+[data-view='08-shape'][data-variant='a'] .ar-feats { grid-column: 1 / -1; margin-top: 6px; }
+[data-view='08-shape'][data-variant='a'] .ar-feats summary { display: inline-block; cursor: pointer; color: var(--muted-foreground); font-size: 14px; }
+[data-view='08-shape'][data-variant='a'] .ar-feat { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 10px 0 10px 16px; }
+[data-view='08-shape'][data-variant='a'] .ar-feat .ar-row-name { font-weight: 500; }
+[data-view='08-shape'][data-variant='a'] .ar-feat .ar-row-what { color: var(--muted-foreground); font-size: 14px; }
+[data-view='08-shape'][data-variant='a'] .ar-locked .ar-row-name { color: var(--muted-foreground); }
+[data-view='08-shape'][data-variant='a'] .dk-switch[data-mixed]::after { background: var(--muted-foreground); }
+[data-view='08-shape'][data-variant='a'] .ar-receipt { margin-top: 20px; padding-left: 0; }
+[data-view='08-shape'][data-variant='a'] .ar-receipt .dk-receipt { padding-left: 0; }
+@container dn-slot (max-width: 640px) {
+  [data-view='08-shape'][data-variant='a'] .ar-master, [data-view='08-shape'][data-variant='a'] .ar-feat { grid-template-columns: minmax(0, 1fr) auto; }
+  [data-view='08-shape'][data-variant='a'] .ar-master > .ar-val, [data-view='08-shape'][data-variant='a'] .ar-master > .ar-row-what, [data-view='08-shape'][data-variant='a'] .ar-feat .ar-row-what { grid-column: 1; }
+}
+
+/* 00 · the question pages (UX build 7, review ux7 § 3 A): the line under the heading, four window miniatures in one row
+   (two by two in a narrow slot) that fill the 760 px column, the result in words under them. The miniature is the box. */
+[data-view='00-first-run'][data-variant='a'] .ar-q .ar-sub { margin: 8px 0 0; max-width: 64ch; color: var(--muted-foreground); }
+[data-view='00-first-run'][data-variant='a'] .ar-options.ar-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+[data-view='00-first-run'][data-variant='a'] .ar-options.ar-two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 460px; }
+[data-view='00-first-run'][data-variant='a'] .ar-four .ar-pic { display: block; height: auto; aspect-ratio: 168 / 104; padding: 0; overflow: hidden; background: var(--muted); }
+[data-view='00-first-run'][data-variant='a'] .ar-mini { display: block; width: 100%; height: 100%; }
+[data-view='00-first-run'][data-variant='a'] .ar-m-chrome { fill: var(--muted); }
+[data-view='00-first-run'][data-variant='a'] .ar-m-field, [data-view='00-first-run'][data-variant='a'] .ar-m-tab { fill: var(--card); }
+[data-view='00-first-run'][data-variant='a'] .ar-m-tab { opacity: 0.55; }
+[data-view='00-first-run'][data-variant='a'] .ar-m-bar { fill: var(--muted-foreground); opacity: 0.45; }
+[data-view='00-first-run'][data-variant='a'] .ar-m-page { fill: var(--card); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.14)); }
+[data-view='00-first-run'][data-variant='a'] .ar-result { margin: 20px 0 0; font-weight: 600; }
+[data-view='00-first-run'][data-variant='a'] .ar-result + .ar-foot { margin-top: 20px; }
+@container dn-slot (max-width: 900px) { [data-view='00-first-run'][data-variant='a'] .ar-options.ar-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

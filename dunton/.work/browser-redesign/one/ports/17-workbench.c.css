@@ -1,0 +1,19 @@
+/* 17 Workbench · C Summons. A glass-framed sheet centred on the page (overlay slot); the body is opaque and scrolls. */
+[data-view='17-workbench'][data-variant='c'] .fw-c { display: flex; flex-direction: column; width: min(560px, calc(var(--page-w, 100vw) - 48px)); max-height: calc(var(--page-h, 100vh) - 96px); overflow: hidden; background: var(--dn-glass-panel); border-color: var(--dn-glass-edge); backdrop-filter: blur(var(--dn-glass-blur)); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); }
+[data-view='17-workbench'][data-variant='c'] .fw-c-head { position: relative; padding: 16px 20px 12px; }
+[data-view='17-workbench'][data-variant='c'] .fw-c-head .fw-head h1 { font-size: 15px; font-family: var(--dn-font-ui); font-weight: 600; padding-right: 150px; }
+[data-view='17-workbench'][data-variant='c'] .fw-c-head .fw-head .dk-iconbtn { right: 150px; top: -4px; }
+[data-view='17-workbench'][data-variant='c'] .fw-c-hero { margin: 6px 0 0; font: 300 26px/1.15 var(--dn-font-display); letter-spacing: -0.015em; }
+[data-view='17-workbench'][data-variant='c'] .fw-c-hero b { font-weight: 500; }
+[data-view='17-workbench'][data-variant='c'] .fw-c-close { position: absolute; right: 12px; top: 12px; gap: 6px; }
+[data-view='17-workbench'][data-variant='c'] .fw-c-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 20px 16px; background: var(--card); border-top: 1px solid var(--border); }
+[data-view='17-workbench'][data-variant='c'] .fw-c-body .fw-since { margin-top: 12px; }
+[data-view='17-workbench'][data-variant='c'] .fw-c-body .fw-back { margin: 12px 0 8px; display: flex; align-items: center; gap: 8px; }
+[data-view='17-workbench'][data-variant='c'] .fw-c-body .fw-back [data-text='meta'] { color: var(--muted-foreground); font-size: 12px; }
+[data-view='17-workbench'][data-variant='c'] .fw-c-body .fw-none { padding-top: 12px; }
+[data-view='17-workbench'][data-variant='c'] .fw-c > .fw-composer { margin: 0; padding: 10px 20px 14px; border-top: 1px solid var(--dn-glass-edge); }
+@container dn-slot (max-width: 720px) {
+  [data-view='17-workbench'][data-variant='c'] .fw-c-head .fw-head h1 { padding-right: 0; }
+  [data-view='17-workbench'][data-variant='c'] .fw-c-close { position: static; margin-top: 8px; }
+  [data-view='17-workbench'][data-variant='c'] .fw-c-head .fw-head .dk-iconbtn { right: 0; }
+}

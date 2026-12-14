@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:common",
+  "title": "DPPS common definitions",
+  "type": "object",
+  "$defs": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.1$"
+    },
+    "uuid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:[\\\\/])(?!\\\\\\\\)(?!~)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "sensitivity": {
+      "type": "string",
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ]
+    },
+    "egress_policy": {
+      "type": "string",
+      "enum": [
+        "deny",
+        "ask",
+        "allow_excerpt",
+        "allow_full"
+      ]
+    },
+    "entity_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity_type",
+        "entity_id"
+      ],
+      "properties": {
+        "entity_type": {
+          "type": "string",
+          "pattern": "^(project|resource|relationship|memory|decision|task|run|action|artifact|binding|automation|view|[a-z0-9.-]+:[a-z0-9._-]+)$"
+        },
+        "entity_id": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+        }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "user",
+            "agent",
+            "automation",
+            "system",
+            "import"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "run_id": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actor": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/actor"
+        },
+        "captured_at": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+        },
+        "method": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/entity_ref"
+          },
+          "uniqueItems": true
+        },
+        "source_fragment": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "selector": {
+          "type": "object"
+        },
+        "run_id": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 10000
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(x-[A-Za-z0-9._-]+|[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+\\.[A-Za-z0-9._-]+)$"
+      },
+      "additionalProperties": true
+    },
+    "capability_effect": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    "capability_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "effect"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)+$"
+        },
+        "resource_pattern": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "effect": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/capability_effect"
+        },
+        "egress_policy": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/egress_policy"
+        },
+        "expires_at": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton homepage: pick a world</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --cream: #FFF7EC; --ink: #33291F; --muted: #6B5D4E; --rule: #E6DAC8; --magenta: #E4599B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.5 'IBM Plex Sans', system-ui, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font: 700 clamp(32px, 5vw, 52px)/1.05 'Bricolage Grotesque', sans-serif; margin: 0 0 12px; letter-spacing: -0.02em; }
+  .lede { color: var(--muted); max-width: 62ch; margin: 0 0 40px; }
+  h2 { font: 600 22px/1.2 'Bricolage Grotesque', sans-serif; margin: 40px 0 16px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  h2 small { font: 400 13px 'IBM Plex Mono', monospace; color: var(--muted); margin-left: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px; }
+  a.card { display: block; color: inherit; text-decoration: none; }
+  a.card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--rule); transition: transform .15s ease, box-shadow .15s ease; }
+  a.card:hover img, a.card:focus-visible img { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(51, 41, 31, .14); }
+  a.card:focus-visible { outline: 2px solid var(--magenta); outline-offset: 4px; border-radius: 6px; }
+  .name { font: 600 19px/1.2 'Bricolage Grotesque', sans-serif; margin: 12px 0 2px; }
+  .head { font-style: italic; margin: 0 0 4px; }
+  .what { color: var(--muted); font-size: 14px; margin: 0; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font: 13px/1.6 'IBM Plex Mono', monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pick a world.</h1>
+  <p class="lede">Nine homepage prototypes for Dunton. Each shows the same page in a different illustrated world. Click a picture to open the full page and scroll it. Tell Claude which one wins.</p>
+
+  <h2>Dunton as a place <small>round 5</small></h2>
+  <div class="grid">
+    <a class="card" href="village-rhythm.html"><img src="ref/pick/village.jpg" alt="Village hero"><p class="name">Village</p><p class="head">"Stalls pack up. The village stays."</p><p class="what">Linocut print. Cottages are Projects; market stalls are tabs.</p></a>
+    <a class="card" href="city-rhythm.html"><img src="ref/pick/city.jpg" alt="City hero"><p class="name">City</p><p class="head">"Every Project gets its own street."</p><p class="what">Risograph print. Districts are Projects; traffic is tabs.</p></a>
+    <a class="card" href="highstreet-rhythm.html"><img src="ref/pick/highstreet.jpg" alt="High street hero"><p class="name">High street</p><p class="head">"Close the tabs. The shop stays open."</p><p class="what">Sign painting. Shop signs are Projects; window displays are tabs.</p></a>
+  </div>
+
+  <h2>Other new worlds <small>round 5</small></h2>
+  <div class="grid">
+    <a class="card" href="stars-rhythm.html"><img src="ref/pick/stars.jpg" alt="Stars hero"><p class="name">Stars</p><p class="head">"Tabs fall. Projects stay fixed."</p><p class="what">Old star atlas. Constellations are Projects; shooting stars are tabs.</p></a>
+    <a class="card" href="pantry-rhythm.html"><img src="ref/pick/pantry.jpg" alt="Pantry hero"><p class="name">Pantry</p><p class="head">"Tabs spoil. Projects keep."</p><p class="what">Cookbook gouache. Jars are Projects; fresh produce is tabs.</p></a>
+  </div>
+
+  <h2>The first four worlds <small>round 4</small></h2>
+  <div class="grid">
+    <a class="card" href="harbour-rhythm.html"><img src="ref/pick/harbour.jpg" alt="Harbour hero"><p class="name">Harbour</p><p class="head">"Tabs drift. Work stays."</p><p class="what">Watercolour. An island harbour town; paper boats are tabs.</p></a>
+    <a class="card" href="cutaway-rhythm.html"><img src="ref/pick/cutaway.jpg" alt="Cutaway hero"><p class="name">Cutaway</p><p class="head">"Tabs are windows. Projects are the house."</p><p class="what">Coloured pencil. A house cut open, floor by floor.</p></a>
+    <a class="card" href="glasshouse-rhythm.html"><img src="ref/pick/glasshouse.jpg" alt="Glasshouse hero"><p class="name">Glasshouse</p><p class="head">"Tabs come and go. Projects grow."</p><p class="what">Stained glass. Projects grow in labelled beds.</p></a>
+    <a class="card" href="atlas-rhythm.html"><img src="ref/pick/atlas.jpg" alt="Atlas hero"><p class="name">Atlas</p><p class="head">"Right where you left it."</p><p class="what">Gouache map. Projects are towns; pencil lines are tabs.</p></a>
+  </div>
+
+  <footer>Every other .html file in this folder is an older round (1–3), kept only for history. You can ignore them.</footer>
+</main>
+</body>
+</html>

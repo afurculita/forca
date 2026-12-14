@@ -1,0 +1,22 @@
+{
+  "competitor": "genspark",
+  "checkedAt": "2026-10-28",
+  "versionSeen": null,
+  "sources": [
+    {"id":"s1","url":"https://www.genspark.ai/blog/genspark-ai-browser","title":"Genspark AI Browser announcement (official; fetch blocked 403, seen via search snippet)","kind":"blog"},
+    {"id":"s2","url":"https://book.st-hakky.com/en/data-science/genspark-ai-browser-features-cases-pricing","title":"Genspark AI Browser features, cases, pricing (third party)","kind":"press"},
+    {"id":"s3","url":"https://lilys.ai/notes/zh/gensparkai-20260114/genspark-ai-browser-mcp-store","title":"Genspark AI Browser and MCP Store intro (video notes)","kind":"press"}
+  ],
+  "features": [
+    {"name":"Super Agent in the page","category":"ai-agent","summary":"AI works on the open page to search, summarize, fill forms, compare prices and build comparison tables.","status":"ga","plan":"free (partial)","sinceVersion":null,"sinceDate":"2025-06","sources":["s1","s2"],"needsLogin":true,"probeHint":"Open sidebar on a product page; ask for a comparison table."},
+    {"name":"Autopilot mode","category":"ai-agent","summary":"Runs background tasks such as crawling pages, clicking, filling forms, and summarizing feeds.","status":"ga","plan":"free (partial); paid for full","sinceVersion":null,"sinceDate":"2025-06","sources":["s1","s2"],"needsLogin":true,"probeHint":"Start Autopilot on a task; browser acts."},
+    {"name":"MCP Store","category":"integrations","summary":"One-click install of external tool integrations (reported 700+, e.g. Discord, GitHub, Slack, Notion).","status":"ga","plan":"paid for full access (per third party)","sinceVersion":null,"sinceDate":"2026-01","sources":["s1","s2","s3"],"needsLogin":true,"probeHint":"Open MCP Store; install Notion."},
+    {"name":"Built-in ad blocking","category":"privacy-and-blocking","summary":"Suppresses banners, pop-ups and tracking scripts.","status":"ga","plan":"free","sinceVersion":null,"sinceDate":"2025-06","sources":["s1","s2"],"needsLogin":false,"probeHint":"Load ad test page."},
+    {"name":"Find Best Deal on retail sites","category":"ai-agent","summary":"A button on shopping sites compares prices.","status":"ga","plan":"free (partial)","sinceVersion":null,"sinceDate":null,"sources":["s1"],"needsLogin":true,"probeHint":"Open a product page; button appears."},
+    {"name":"Video analysis and summaries","category":"reading-and-capture","summary":"Summarizes pages and analyzes videos.","status":"ga","plan":"free (partial)","sinceVersion":null,"sinceDate":null,"sources":["s1"],"needsLogin":true,"probeHint":"Open a YouTube video; request summary."},
+    {"name":"On-device model","category":"ai-chat","summary":"Vendor-claimed on-device/offline model (unverified).","status":"announced","plan":null,"sinceVersion":null,"sinceDate":null,"sources":["s2"],"needsLogin":false,"probeHint":"Disconnect network; chat."},
+    {"name":"macOS and Windows availability","category":"platform-and-distribution","summary":"Mac downloadable; Windows reported coming soon in some sources; Android unconfirmed.","status":"ga","plan":null,"sinceVersion":null,"sinceDate":null,"sources":["s2"],"needsLogin":false,"probeHint":"Download app."},
+    {"name":"Credit plans (Free, Plus $24.99, Pro $249.99 per third party)","category":"platform-and-distribution","summary":"Daily/monthly credits tiers.","status":"ga","plan":"Free; Plus; Pro","sinceVersion":null,"sinceDate":null,"sources":["s2"],"needsLogin":true,"probeHint":"none."},
+    {"name":"Workflow integration with Notion and Slack via MCP","category":"integrations","summary":"Save findings to Notion or share updates in Slack.","status":"ga","plan":"paid (reported)","sinceVersion":null,"sinceDate":null,"sources":["s2"],"needsLogin":true,"probeHint":"Install MCP and send message."}
+  ]
+}

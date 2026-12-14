@@ -1,0 +1,17 @@
+/* 17 Project workbench · E One at a time. UX build 8: no drawer. The work a Project-page row opens (review, decide,
+   knowledge, a problem) covers the page area on the slot's own ground, one thing at a time; the page shows alone when
+   there is nothing over it. One hue: the primary button and links. */
+[data-view='17-workbench'][data-variant='e'] .ow-e { position: relative; height: 100%; background: var(--background); }
+[data-view='17-workbench'][data-variant='e'] .ow-e-page { position: absolute; inset: 0; overflow: hidden; }
+[data-view='17-workbench'][data-variant='e'] .ow-e-page > * { position: absolute; inset: 0; overflow: hidden; }
+[data-view='17-workbench'][data-variant='e'] .ow-e-over { position: absolute; inset: 0; z-index: 1; display: grid; align-content: start; gap: 12px; overflow: auto; padding: 32px 32px 48px; background: var(--background); }
+[data-view='17-workbench'][data-variant='e'] .ow-e[data-up='none'] .ow-e-over { display: none; }
+[data-view='17-workbench'][data-variant='e'] .ow-e[data-up='page'] .ow-e-page { visibility: hidden; }
+[data-view='17-workbench'][data-variant='e'] .ow-e-over > * { width: 100%; max-width: 760px; margin-inline: auto; }
+[data-view='17-workbench'][data-variant='e'] .ow-crumb { margin-bottom: 4px; }
+[data-view='17-workbench'][data-variant='e'] .ow-e-chats { display: grid; gap: 8px; margin-top: 16px; }
+[data-view='17-workbench'][data-variant='e'] .ow-e-chats li { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+[data-view='17-workbench'][data-variant='e'] .ow-e-chats li > span { display: grid; min-width: 0; }
+@container dn-slot (max-width: 640px) {
+  [data-view='17-workbench'][data-variant='e'] .ow-e-over { padding: 16px 16px 24px; }
+}

@@ -1,0 +1,174 @@
+/* Dunton kit: shared components (round 1 drew each of these several times). Markup comes from components.js
+   (window.DuntonKit); the API is the comment block at its top. Every class starts with dk- so variant CSS never
+   collides. Tokens only; all three themes. Type scale: 13 body · 15 head · 24 title · 12 meta (tokens.css kit block).
+   One selected style: tinted row, no outline, no shadow. Spacing 8 / 16 / 24; no rules, no divider lines. */
+
+/* Type scale */
+.dk-head { margin: 0; font: 600 var(--dn-text-head) / 1.3 var(--dn-font-ui); color: var(--foreground); }
+.dk-title { margin: 0; font: 600 var(--dn-text-title) / 1.2 var(--dn-font-display); color: var(--foreground); letter-spacing: -0.01em; }
+.dk-meta { font-size: var(--dn-text-meta); line-height: 1.3; color: var(--muted-foreground); }
+.dk-body { font: 400 var(--dn-text-body) / 1.45 var(--dn-font-ui); color: var(--foreground); }
+.dk-body p { margin: 0; } .dk-body p + p { margin-top: 8px; }
+
+/* Icons and keycaps */
+.dk-icon { display: inline-block; flex: none; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dk-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; font: 500 var(--dn-text-meta)/1 var(--dn-font-mono); color: var(--muted-foreground); background: var(--card); white-space: nowrap; }
+
+/* Profile mark: shape + texture + name, never colour alone. */
+.dk-mark { display: inline-block; flex: none; vertical-align: middle; }
+.dk-mark .dk-mark-edge { stroke: var(--foreground); stroke-opacity: 0.55; stroke-width: 1.2; }
+.dk-mark .dk-mark-tex { stroke: var(--foreground); stroke-opacity: 0.6; stroke-width: 1.1; fill: var(--foreground); fill-opacity: 0.6; }
+
+/* Identity plate: mark + Profile + space. The account shows on hover (title). */
+.dk-plate { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font: 500 var(--dn-text-body)/1.2 var(--dn-font-ui); color: var(--foreground); white-space: nowrap; }
+.dk-plate b { font-weight: 600; }
+.dk-plate .dk-plate-sep { color: var(--muted-foreground); }
+.dk-plate .dk-plate-space { overflow: hidden; text-overflow: ellipsis; }
+
+/* Address field */
+.dk-address { display: flex; align-items: center; gap: 8px; min-width: 0; height: 32px; padding: 0 10px; border-radius: var(--dn-r-control); background: var(--secondary); color: var(--foreground); border: 1px solid transparent; }
+.dk-address:focus-within { background: var(--card); border-color: var(--ring); }
+.dk-address input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 var(--dn-text-body)/1 var(--dn-font-ui); color: inherit; }
+.dk-address input::placeholder { color: var(--muted-foreground); }
+.dk-address .dk-siteinfo { display: grid; place-items: center; width: 24px; height: 24px; margin-left: -6px; border: 0; border-radius: 6px; background: transparent; color: var(--muted-foreground); }
+.dk-address .dk-siteinfo:hover { background: var(--muted); color: var(--foreground); }
+
+/* Buttons (founder, UX build 6): every secondary is plain text, everywhere, in a pair or alone; the primary (pink) is the
+   one filled button on a surface and sits rightmost; destructive (dark red) is the filled one of a delete. No hairline
+   button exists any more; .dk-quiet is the same as a bare .dk-btn and stays for old markup. Pink on nothing else. */
+.dk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--dn-control-h-sm); min-width: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 500 var(--dn-text-body)/1 var(--dn-font-ui); white-space: nowrap; text-decoration: none; }
+.dk-btn:hover { background: var(--muted); }
+.dk-btn.dk-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.dk-btn.dk-primary:hover { background: var(--dn-accent-text); border-color: var(--dn-accent-text); }
+.dk-btn.dk-destructive { background: var(--destructive); border-color: var(--destructive); color: var(--destructive-foreground); }
+.dk-btn[disabled] { opacity: 0.5; cursor: default; }
+.dk-iconbtn { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); }
+.dk-iconbtn:hover { background: var(--muted); color: var(--foreground); }
+.dk-iconbtn[disabled] { opacity: 0.4; cursor: default; }
+/* The pair, macOS order left → right: destructive (apart) · secondary (text) · primary (default, rightmost). */
+.dk-btn-pair { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.dk-btn-pair .dk-destructive:not(:last-child) { margin-right: auto; }
+.dn-page .dk-btn-pair { justify-content: flex-start; }
+.dk-dialog .dk-btn-pair, .dk-popover .dk-btn-pair { margin-top: 16px; }
+/* One close: ✕ at the surface's top right, icon only, on every surface that has one (panel, drawer, popover, Glance bar, Reader mode). */
+.dk-close { margin-left: auto; }
+/* Native controls' "on" state is the one accent, like the switch and the checked row: never black. */
+input[type='checkbox'], input[type='radio'], progress, meter { accent-color: var(--primary); }
+/* Links are ink; a chrome action is a quiet button, not a link. Underline on hover and focus; .dk-jump (to another page) at rest. */
+.dk-link { border: 0; padding: 0; background: none; color: var(--foreground); font: inherit; text-decoration: none; cursor: pointer; }
+.dk-link:hover, .dk-link:focus-visible, .dk-link.dk-jump { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--border-strong); }
+
+/* Tabs: horizontal row and vertical list. Titles are the person's own content (data-heft=content). */
+.dk-tab { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; height: 30px; padding: 0 8px 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-foreground); font: 400 var(--dn-text-body)/1 var(--dn-font-ui); text-align: left; }
+.dk-tab:hover { background: var(--muted); color: var(--foreground); }
+.dk-tab[aria-selected='true'] { background: var(--dn-selected-ground); color: var(--dn-selected-ink); }
+.dk-tab .dk-tab-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dk-tab .dk-tab-kind { color: var(--muted-foreground); }
+.dk-tab .dk-tab-close { display: none; width: 20px; height: 20px; border-radius: 5px; place-items: center; color: var(--muted-foreground); }
+.dk-tab:hover .dk-tab-close, .dk-tab:focus-visible .dk-tab-close, .dk-tab[aria-selected='true'] .dk-tab-close { display: grid; }
+.dk-tab .dk-tab-close:hover { background: var(--muted); }
+.dk-tab .dk-tab-glyph { display: grid; place-items: center; width: 16px; height: 16px; color: var(--muted-foreground); flex: none; }
+.dk-tab .dk-tab-phrase { flex: none; max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--dn-text-meta); color: var(--muted-foreground); }
+.dk-tab .dk-tab-busy { width: 14px; height: 14px; border-radius: 50%; background: none !important; border: 2px solid var(--border); border-top-color: var(--muted-foreground); animation: dk-spin 0.9s linear infinite; }
+@keyframes dk-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .dk-tab .dk-tab-busy { animation: none; } }
+
+/* Menu (the frame's one menu). Long menus scroll inside the window. Separators are space, not lines. */
+.dk-menu { position: absolute; z-index: 40; min-width: 240px; max-width: 340px; max-height: min(560px, calc(var(--win-h, 700px) - 32px)); overflow-y: auto; padding: 6px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); font: 400 var(--dn-text-body)/1.3 var(--dn-font-ui); }
+.dk-menu [role^='menuitem'] { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 30px; padding: 5px 10px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: left; }
+.dk-menu [role^='menuitem']:hover, .dk-menu [role^='menuitem']:focus-visible { background: var(--dn-selected-ground); color: var(--dn-selected-ink); outline: none; }
+.dk-menu [role^='menuitem'] .dk-menu-check { width: 16px; flex: none; color: var(--foreground); }
+.dk-menu [role^='menuitem'] .dk-menu-label { flex: 1; }
+.dk-menu .dk-menu-head { padding: 8px 10px 4px; color: var(--muted-foreground); font: 500 var(--dn-text-meta)/1.2 var(--dn-font-ui); }
+.dk-menu .dk-menu-note { padding: 0 10px 6px 36px; color: var(--muted-foreground); font-size: var(--dn-text-meta); }
+.dk-menu hr { height: 8px; margin: 0; border: 0; }
+.dk-menu-btn { gap: 4px; max-width: 100%; }
+.dk-menu-btn .dk-icon { color: var(--muted-foreground); }
+
+/* Surfaces: dialog (slot dialog), popover (overlay, under its row), panel (side-panel), band (band), Glance header. */
+.dk-sheet { border: 1px solid var(--border); border-radius: var(--dn-r-shell); background: var(--popover); box-shadow: var(--shadow-lg); }
+.dk-dialog { width: 100%; padding: 24px; border: 1px solid var(--border); border-radius: var(--dn-r-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); }
+.dk-dialog .dk-head { margin-bottom: 8px; }
+.dk-popover { position: relative; padding: 16px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); }
+.dk-popover:focus-visible { outline: none; } /* a popover takes focus quietly when it opens; Tab reaches its first control, which then shows the ring */
+.dk-popover .dk-popover-head { display: flex; align-items: center; gap: 8px; min-height: 28px; margin-bottom: 8px; }
+.dk-popover .dk-popover-head .dk-close { margin: -6px -8px -6px auto; }
+/* Under its sidebar row (D4): the view sets --row-x/-y/-w/-h to the anchor row's window-relative rect. */
+.dk-under-row { position: absolute; left: var(--row-x, 8px); top: calc(var(--row-y, 0px) + var(--row-h, 30px) + 8px); width: var(--row-w, 280px); }
+.dk-under-row::before { content: ''; position: absolute; top: -6px; left: 20px; width: 10px; height: 10px; border-left: 1px solid var(--border); border-top: 1px solid var(--border); background: var(--popover); transform: rotate(45deg); }
+.dk-panel { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--card); color: var(--foreground); }
+.dk-panel .dk-panel-head { display: flex; align-items: center; gap: 4px; flex: none; min-height: 48px; padding: 8px 8px 8px 16px; }
+.dk-panel .dk-panel-head .dk-head { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dk-panel .dk-panel-body { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; }
+.dk-band { display: flex; align-items: center; gap: 16px; min-height: 40px; padding: 6px 8px 6px 16px; border-radius: var(--dn-r-card) var(--dn-r-card) 0 0; background: var(--secondary); color: var(--foreground); font: 400 var(--dn-text-body)/1.35 var(--dn-font-ui); }
+.dk-band .dk-band-text { flex: 1; min-width: 0; }
+.dk-band .dk-btn-pair { flex: none; gap: 4px; }
+.dk-glance-head { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 4px 6px 4px 12px; color: var(--foreground); font: 400 var(--dn-text-body)/1.2 var(--dn-font-ui); }
+.dk-glance-head .dk-close { flex: none; margin-left: 0; }
+.dk-glance-head .dk-glance-site { display: inline-flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.dk-glance-head .dk-glance-domain { font-weight: 600; }
+.dk-glance-head .dk-glance-title { overflow: hidden; text-overflow: ellipsis; color: var(--muted-foreground); }
+.dk-glance-head .dk-plate { flex: none; }
+
+/* Note (a question in place) and toast (the one receipt, with Undo) */
+.dk-note, .dk-receipt { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 36px; padding: 6px 8px 6px 12px; border-radius: var(--dn-r-control); background: var(--secondary); color: var(--foreground); font: 400 var(--dn-text-body)/1.35 var(--dn-font-ui); }
+.dk-note .dk-note-text, .dk-receipt .dk-receipt-text { flex: 1 1 200px; min-width: 0; }
+.dk-note .dk-note-acts { display: inline-flex; gap: 4px; flex: none; margin-left: auto; }
+.dk-receipt .dk-btn:first-of-type { margin-left: auto; }
+.dk-toast { display: inline-flex; align-items: center; gap: 12px; max-width: min(560px, calc(100% - 32px)); padding: 9px 8px 9px 16px; border-radius: var(--dn-r-control); background: var(--foreground); color: var(--background); box-shadow: var(--shadow-lg); font: 500 var(--dn-text-body)/1.3 var(--dn-font-ui); }
+.dk-toast > span { min-width: 0; }
+.dk-toast .dk-btn { flex: none; height: 26px; border-color: transparent; background: transparent; color: inherit; font-weight: 600; }
+.dk-toast .dk-btn:hover { background: hsl(0 0% 100% / 0.12); }
+
+/* Picker: mark · name · email; the selected row is the one tint, no outline. */
+.dk-picker { padding: 8px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); }
+.dk-picker .dk-head { padding: 8px 10px 12px; }
+.dk-picker-row { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 10px; align-items: center; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+.dk-picker-row .dk-mark { grid-row: 1 / span 2; }
+.dk-picker-row .dk-picker-name { font: 500 var(--dn-text-body)/1.3 var(--dn-font-ui); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dk-picker-row .dk-picker-sub { color: var(--muted-foreground); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dk-picker-row:hover { background: var(--muted); }
+.dk-picker-row[aria-selected='true'], .dk-picker-row:focus-visible { background: var(--dn-selected-ground); color: var(--dn-selected-ink); outline: none; }
+
+/* Run log: time · verb · object · outcome */
+.dk-log { margin: 0; padding: 0; list-style: none; }
+.dk-log-row { display: grid; grid-template-columns: 44px auto minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; padding: 6px 0; font: 400 var(--dn-text-body)/1.4 var(--dn-font-ui); }
+.dk-log-row .dk-log-time { color: var(--muted-foreground); }
+.dk-log-row .dk-log-object { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dk-log-row .dk-log-outcome { color: var(--muted-foreground); }
+
+/* Radio rows (the grant choice): the checked row is tinted and shows ✓. */
+.dk-radio-rows { display: flex; flex-direction: column; gap: 2px; }
+.dk-radio-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 6px 10px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 500 var(--dn-text-body)/1.3 var(--dn-font-ui); text-align: left; }
+.dk-radio-row:hover { background: var(--muted); }
+.dk-radio-row[aria-checked='true'] { background: var(--dn-selected-ground); color: var(--dn-selected-ink); }
+.dk-radio-row .dk-radio-check { display: grid; place-items: center; width: 16px; flex: none; visibility: hidden; color: currentColor; }
+.dk-radio-row[aria-checked='true'] .dk-radio-check { visibility: visible; }
+.dk-radio-row .dk-radio-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dk-radio-row .dk-radio-note { font-weight: 400; color: var(--muted-foreground); }
+
+/* Lease: the one Run tint inside the card, with End access. Shown once, by the frame. The hatch is the tab glyph. */
+.dk-lease { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-height: 36px; padding: 6px 8px 6px 12px; border-radius: var(--dn-r-control); background: var(--dn-run-ground); color: var(--foreground); font: 400 var(--dn-text-body)/1.35 var(--dn-font-ui); }
+.dk-lease b { font-weight: 600; }
+.dk-lease .dk-lease-text { display: inline-flex; align-items: center; gap: 4px; flex: 1 1 240px; flex-wrap: wrap; min-width: 0; }
+.dk-lease .dk-btn { flex: none; margin-left: auto; }
+
+/* Settings row: label, control, "value · source". Rows are split by space, not lines. */
+.dk-setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 10px 0; }
+.dk-setting .dk-setting-label { font: 500 var(--dn-text-body)/1.3 var(--dn-font-ui); }
+.dk-setting .dk-setting-source { grid-column: 1; color: var(--muted-foreground); font: 400 var(--dn-text-meta)/1.3 var(--dn-font-ui); }
+.dk-setting .dk-setting-control { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.dk-seg { display: inline-flex; padding: 2px; border-radius: var(--dn-r-control); background: var(--secondary); }
+.dk-seg [role='radio'] { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--muted-foreground); font: 500 var(--dn-text-body)/1 var(--dn-font-ui); }
+.dk-seg [role='radio'][aria-checked='true'] { background: var(--dn-selected-ground); color: var(--dn-selected-ink); }
+.dk-switch { position: relative; width: 40px; height: 24px; border: 0; border-radius: 12px; background: var(--muted); }
+.dk-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow-sm); transition: transform var(--duration-fast) var(--ease-needle); }
+.dk-switch[aria-checked='true'] { background: var(--primary); }
+.dk-switch[aria-checked='true']::after { transform: translateX(16px); }
+/* Mixed (R-ux6-S2-1): the value differs across the places the row covers; the thumb sits half-way on a half-tinted track. */
+.dk-switch[aria-checked='mixed'] { background: color-mix(in oklab, var(--primary) 45%, var(--muted)); }
+.dk-switch[aria-checked='mixed']::after { transform: translateX(8px); }
+@media (prefers-reduced-motion: reduce) { .dk-switch::after { transition: none; } }
+
+/* Centre a box on the page from a window-wide slot (overlay): one width, one shadow. The frame keeps --page-x/-y/-w/-h current. */
+.dk-on-page { position: absolute; left: calc(var(--page-x, 0px) + var(--page-w, 100%) / 2); top: calc(var(--page-y, 0px) + 48px); transform: translateX(-50%); width: min(var(--dn-surface-w), calc(var(--page-w, 100%) - 48px)); max-width: calc(var(--page-w, 100%) - 48px); }

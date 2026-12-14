@@ -1,0 +1,9 @@
+# Build output from the UI-stack spike probes. Rebuild with each probe's
+# build or bundle script; never commit it (gigabytes, includes CEF binaries).
+gpui-probe/target/
+gpui-probe/GPUIProbe.app/
+gpui-probe/scripts/bin/
+probes/gpui/target/
+probes/gpui/GpuiProbe.app/
+probes/qt/build/
+probes/qt/deploy/

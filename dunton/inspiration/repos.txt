@@ -1,0 +1,5 @@
+# Competitor repos we study for Dunton. One git URL per line.
+# `npm run inspiration` clones missing ones into inspiration/ and updates the rest.
+https://github.com/different-ai/openwork.git
+https://github.com/pauljoda/Crest.git
+https://github.com/mantrakp04/ardia.git

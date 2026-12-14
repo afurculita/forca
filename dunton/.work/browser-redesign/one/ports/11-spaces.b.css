@@ -1,0 +1,64 @@
+/* 11 Spaces · B Passport. A sheet centred on the page (overlay); glass chrome over the page; content inside stays flat. */
+[data-view='11-spaces'][data-variant='b'] .pp { display: grid; grid-template-columns: 220px minmax(0, 1fr); max-height: calc(var(--page-h, 100vh) - 96px); overflow: hidden; border: 1px solid var(--dn-glass-edge); border-radius: var(--dn-r-shell); background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); box-shadow: var(--shadow-lg); font: 400 13px/1.4 var(--dn-font-ui); color: var(--foreground); }
+@supports not (backdrop-filter: blur(1px)) { [data-view='11-spaces'][data-variant='b'] .pp { background: var(--popover); } }
+[data-view='11-spaces'][data-variant='b'] .pp:focus-visible { outline: none; } /* the sheet takes focus quietly when it opens; its controls show the ring */
+[data-view='11-spaces'][data-variant='b'] .pp[data-one] { grid-template-columns: minmax(0, 1fr); }
+/* Under 1000 px one pane (founder 2026-10-31 21:45): the spaces or the Profiles, with "‹ Profiles" leading between them. */
+[data-view='11-spaces'][data-variant='b'] .pp[data-pane] { grid-template-columns: minmax(0, 1fr); }
+/* UX build 8: the "This space" door spans the sheet on top, one quiet line (a menu in a Project, Library alone in a plain
+   space); space, not a line, sets it apart. */
+[data-view='11-spaces'][data-variant='b'] .pp:has(> .pp-here) { grid-template-rows: auto minmax(0, 1fr); }
+[data-view='11-spaces'][data-variant='b'] .pp-here { grid-column: 1 / -1; padding: 10px 10px 0; }
+[data-view='11-spaces'][data-variant='b'] .pp-do { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 32px; padding: 0 10px 0 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 500 13px/1.3 var(--dn-font-ui); text-align: left; }
+[data-view='11-spaces'][data-variant='b'] .pp-do > svg { flex: none; color: var(--muted-foreground); }
+[data-view='11-spaces'][data-variant='b'] .pp-do > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-view='11-spaces'][data-variant='b'] .pp-do:hover { background: var(--secondary); }
+[data-view='11-spaces'][data-variant='b'] .pp-do:focus-visible { outline: none; background: var(--dn-selected-ground); }
+[data-view='11-spaces'][data-variant='b'] .pp-back { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; height: 26px; margin: -6px 0 4px; padding: 0 8px 0 4px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); font: 500 13px var(--dn-font-ui); }
+[data-view='11-spaces'][data-variant='b'] .pp-back:hover { color: var(--foreground); background: var(--secondary); }
+[data-view='11-spaces'][data-variant='b'] .pp-left { display: flex; flex-direction: column; min-height: 0; padding: 14px 10px 12px; }
+[data-view='11-spaces'][data-variant='b'] .pp h2 { display: flex; align-items: center; gap: 8px; margin: 0 6px 8px; font: 600 16px/1.2 var(--dn-font-display); letter-spacing: -0.01em; }
+[data-view='11-spaces'][data-variant='b'] .pp ul { margin: 0; padding: 0; list-style: none; }
+[data-view='11-spaces'][data-variant='b'] .pp-pass { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 8px; border: 0; border-radius: var(--dn-r-card); background: transparent; color: var(--foreground); font: 600 13px/1.25 var(--dn-font-ui); text-align: left; }
+[data-view='11-spaces'][data-variant='b'] .pp-pass > span { display: flex; flex-direction: column; min-width: 0; }
+[data-view='11-spaces'][data-variant='b'] .pp-pass small { font-size: 12px; font-weight: 400; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-view='11-spaces'][data-variant='b'] .pp-pass:hover { background: var(--secondary); }
+[data-view='11-spaces'][data-variant='b'] .pp-pass[aria-pressed='true'] { background: var(--dn-selected-ground); color: var(--dn-selected-ink); } /* the kit's one selected fill, no ring */
+[data-view='11-spaces'][data-variant='b'] .pp-add, [data-view='11-spaces'][data-variant='b'] .pp-new { display: inline-flex; align-items: center; gap: 6px; width: 100%; min-height: 34px; margin-top: 8px; padding: 0 10px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); font: 500 13px var(--dn-font-ui); text-align: left; }
+[data-view='11-spaces'][data-variant='b'] .pp-add:hover, [data-view='11-spaces'][data-variant='b'] .pp-new:hover { color: var(--foreground); background: var(--secondary); }
+[data-view='11-spaces'][data-variant='b'] .pp-new[disabled] { opacity: 0.5; }
+[data-view='11-spaces'][data-variant='b'] .pp-right { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 14px 12px 12px; overflow: auto; }
+[data-view='11-spaces'][data-variant='b'] .pp-right header { display: flex; align-items: center; gap: 4px; }
+[data-view='11-spaces'][data-variant='b'] .pp-right header h2 { flex: 1; min-width: 0; margin-bottom: 0; }
+[data-view='11-spaces'][data-variant='b'] .pp-lede { margin: 6px 6px 8px; color: var(--muted-foreground); }
+[data-view='11-spaces'][data-variant='b'] .pp-row { position: relative; display: flex; align-items: center; min-height: 42px; border-radius: var(--dn-r-control); }
+[data-view='11-spaces'][data-variant='b'] .pp-row:hover { background: var(--secondary); }
+[data-view='11-spaces'][data-variant='b'] .pp-row[aria-current='true'] { background: var(--dn-selected-ground); }
+/* One selected style in the sheet (R-ux6-S3-5): a focused row shows the kit's row fill, as menus and pickers do, never an
+   outline; the current row, already filled, deepens a step so focus still shows on it. */
+[data-view='11-spaces'][data-variant='b'] .pp-sp:focus-visible, [data-view='11-spaces'][data-variant='b'] .pp-pass:focus-visible { outline: none; }
+[data-view='11-spaces'][data-variant='b'] .pp-row:has(.pp-sp:focus-visible), [data-view='11-spaces'][data-variant='b'] .pp-pass:focus-visible { background: var(--dn-selected-ground); }
+[data-view='11-spaces'][data-variant='b'] .pp-row[aria-current='true']:has(.pp-sp:focus-visible), [data-view='11-spaces'][data-variant='b'] .pp-pass[aria-pressed='true']:focus-visible { background: color-mix(in srgb, var(--foreground) 7%, var(--dn-selected-ground)); }
+[data-view='11-spaces'][data-variant='b'] .pp-row[aria-current='true'] .pp-name { color: var(--dn-selected-ink); font-weight: 600; }
+[data-view='11-spaces'][data-variant='b'] .pp-row[data-dragging] { opacity: 0.45; }
+[data-view='11-spaces'][data-variant='b'] .pp-row[data-over='before'] { box-shadow: inset 0 2px 0 0 var(--dn-accent); }
+[data-view='11-spaces'][data-variant='b'] .pp-row[data-over='after'] { box-shadow: inset 0 -2px 0 0 var(--dn-accent); }
+[data-view='11-spaces'][data-variant='b'] .pp-sp { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 8px; border: 0; background: transparent; color: var(--foreground); font: 500 13px/1.3 var(--dn-font-ui); text-align: left; }
+[data-view='11-spaces'][data-variant='b'] .pp-sp[disabled] { color: var(--muted-foreground); }
+[data-view='11-spaces'][data-variant='b'] .pp-name, [data-view='11-spaces'][data-variant='b'] .pp-meta { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-view='11-spaces'][data-variant='b'] .pp-meta { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
+[data-view='11-spaces'][data-variant='b'] .pp-row[aria-current='true'] .pp-meta { color: var(--dn-selected-ink); }
+[data-view='11-spaces'][data-variant='b'] .pp-more { display: none; margin-right: 4px; }
+[data-view='11-spaces'][data-variant='b'] .pp-row:hover .pp-more, [data-view='11-spaces'][data-variant='b'] .pp-row:focus-within .pp-more { display: inline-grid; }
+[data-view='11-spaces'][data-variant='b'] .fs-rename { width: 100%; height: 26px; padding: 0 6px; border: 1px solid var(--ring); border-radius: var(--dn-r-inner); background: var(--popover); color: var(--foreground); font: 500 13px var(--dn-font-ui); outline: none; }
+[data-view='11-spaces'][data-variant='b'] .fs-note { margin: 6px 6px 8px; padding: 8px 10px; border-radius: var(--dn-r-card); background: var(--dn-zone-receipt-ground); box-shadow: inset 0 0 0 1px var(--dn-zone-receipt-hair); line-height: 1.45; }
+[data-view='11-spaces'][data-variant='b'] .fs-dialog { width: min(440px, 80vw); padding: 20px 22px 18px; font: 400 14px/1.5 var(--dn-font-ui); color: var(--foreground); }
+[data-view='11-spaces'][data-variant='b'] .fs-dialog h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: 600 20px/1.2 var(--dn-font-display); letter-spacing: -0.01em; }
+[data-view='11-spaces'][data-variant='b'] .fs-dialog label { display: block; margin: 0 0 6px; font-size: 13px; color: var(--muted-foreground); }
+[data-view='11-spaces'][data-variant='b'] .fs-dialog input { width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font: 400 14px var(--dn-font-ui); }
+[data-view='11-spaces'][data-variant='b'] .fs-dialog p { margin: 12px 0 0; }
+[data-view='11-spaces'][data-variant='b'] .fs-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+/* "Retire space" and "Remove <Profile>" are their dialog's main action: the kit's filled destructive button, last (R-ux6-S3-5). */
+[data-view='11-spaces'][data-variant='b'] .fs-choices { display: grid; gap: 4px 0; margin-top: 10px; }
+[data-view='11-spaces'][data-variant='b'] .fs-choices .dk-btn { justify-content: flex-start; height: 34px; margin-top: 8px; }
+[data-view='11-spaces'][data-variant='b'] .fs-choices span { font-size: 12px; color: var(--muted-foreground); padding-left: 10px; }

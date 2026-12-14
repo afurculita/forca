@@ -1,0 +1,674 @@
+{
+ "competitor": "crest",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "0.8.50",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://github.com/pauljoda/Crest/blob/main/README.md",
+   "title": "Crest README (local clone inspiration/Crest)",
+   "kind": "repo"
+  },
+  {
+   "id": "s2",
+   "url": "https://github.com/pauljoda/Crest/blob/main/CHANGELOG.md",
+   "title": "Crest CHANGELOG (0.4.0 to 0.8.50)",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s3",
+   "url": "https://crestbrowser.com/guides/",
+   "title": "Crest guides (referenced by README, not fetched)",
+   "kind": "help-center"
+  }
+ ],
+ "features": [
+  {
+   "name": "Spaces with isolated data",
+   "category": "spaces-and-profiles",
+   "summary": "Each Space has its own cookies, site data, history, archive, tabs, extensions and permissions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Create two Spaces; log in to a site in one; open it in the other and see logged-out."
+  },
+  {
+   "name": "Space banners / Crest Studio",
+   "category": "ui-and-accessibility",
+   "summary": "Design each Space's crest and sidebar background from templates, shapes, patterns, emblems and colours.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.3",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Space reorder and next/previous",
+   "category": "spaces-and-profiles",
+   "summary": "Reorder Spaces in Settings; Next/Previous Space wraps around.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.3",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Private Spaces",
+   "category": "spaces-and-profiles",
+   "summary": "Temporary storage, no history, restoration or sync; may require device authentication and relock.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Blank Window",
+   "category": "tabs-and-windows",
+   "summary": "Disposable window with the Space's signed-in session, also by dragging a tab out.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.3",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Shared windows",
+   "category": "tabs-and-windows",
+   "summary": "Multiple Mac windows over the same Spaces and tabs, each with its own selection.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.3",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Quick Window",
+   "category": "tabs-and-windows",
+   "summary": "Open a link from another app in the right Space; promote it to a tab.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Link Routing",
+   "category": "automation",
+   "summary": "Send matching external links to a chosen Space by rules (Is Exactly, domain).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Sidebar with pins, saved tabs and folders",
+   "category": "tabs-and-windows",
+   "summary": "Pins, saved tabs with home URL, nested folders and current tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Pin a tab, create a folder, drag tabs in."
+  },
+  {
+   "name": "Multi-select organise",
+   "category": "tabs-and-windows",
+   "summary": "Select tabs, Split Views and folders together to move or organise.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.3",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Split View (2-4 pages)",
+   "category": "tabs-and-windows",
+   "summary": "Keep two to four live pages in a group; resizable columns.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Create a split from two tabs; check panes resize."
+  },
+  {
+   "name": "Peek",
+   "category": "tabs-and-windows",
+   "summary": "Preview a link above the page; close or keep as tab; drag links into a live Peek.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.3",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Trigger Peek on a link; confirm overlay."
+  },
+  {
+   "name": "Return to saved URL",
+   "category": "tabs-and-windows",
+   "summary": "Pinned/saved tabs return to their home URL by click or double-click.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.33",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Archive of closed tabs",
+   "category": "tabs-and-windows",
+   "summary": "Closed and cleaned-up tabs go to a recoverable Archive.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Command palette",
+   "category": "navigation-and-search",
+   "summary": "Ranks most-used pages and tabs, completes sites, lists recent tabs, searches a site or asks an assistant with Tab.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.8.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Press Cmd+L; type text; confirm ranked results and Tab to search-site."
+  },
+  {
+   "name": "Custom search engines and AI assistants in search",
+   "category": "navigation-and-search",
+   "summary": "Set default search per Space and for private windows; enable engines, assistants, websites.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.8.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Hover link preview",
+   "category": "navigation-and-search",
+   "summary": "Preview link destinations on hover.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.3",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Local address http handling",
+   "category": "navigation-and-search",
+   "summary": "Local addresses open over http.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.8.50",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Rebindable shortcuts",
+   "category": "ui-and-accessibility",
+   "summary": "Mac shortcuts can be rebound.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Getting Started tab",
+   "category": "ui-and-accessibility",
+   "summary": "Interactive tab teaching tabs, pins, folders and Split View.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Two engines: Chromium and WebKit",
+   "category": "developer-and-extensions",
+   "summary": "Chromium (ungoogled base) by default; open any page or site in WebKit.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.7.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Check Settings > Engines; open a page in each engine."
+  },
+  {
+   "name": "Per-site engine rules",
+   "category": "developer-and-extensions",
+   "summary": "Choose engine for new pages, one page or a site; auto-switch to WebKit for protected video.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.7.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chrome Web Store extensions",
+   "category": "developer-and-extensions",
+   "summary": "Install extensions per Space with popups, side panels, shortcuts and native companions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.7.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Extension tab groups as folders",
+   "category": "developer-and-extensions",
+   "summary": "Extension-created tab groups appear as folders.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.8.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Coding agents use Crest as browser",
+   "category": "ai-agent",
+   "summary": "Claude Code, Codex and other agents drive Crest in chosen Spaces with per-agent approval and tab badges.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.8.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > Agents; connect an agent and see badge on its tabs."
+  },
+  {
+   "name": "Developer toolbar and viewports",
+   "category": "developer-and-extensions",
+   "summary": "Phone/desktop/custom viewport previews; Chromium DevTools or Web Inspector (Shift-Cmd-I).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.3",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "MHTML and web archive saving",
+   "category": "reading-and-capture",
+   "summary": "Save Chromium pages as MHTML, WebKit as web archives.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.7.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "On-device translation (WebKit)",
+   "category": "reading-and-capture",
+   "summary": "Detect language and translate whole pages, optionally automatic.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.3",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "On-device translation (Chromium)",
+   "category": "reading-and-capture",
+   "summary": "Same translation toolbar for Chromium pages.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.8.50",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Reader and page tools",
+   "category": "reading-and-capture",
+   "summary": "Reader on WebKit pages, find, zoom 25-500%, Markdown link copy, print, PDF export.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Picture in Picture and media controls",
+   "category": "media-and-drm",
+   "summary": "Sidebar media controls and PiP including auto-PiP; mute tabs from icon.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "FairPlay protected video via WebKit",
+   "category": "media-and-drm",
+   "summary": "Protected video switches pages to WebKit automatically.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Downloads with pause/resume",
+   "category": "notes-and-library",
+   "summary": "Download progress, pause/resume Chromium transfers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.7.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Content blocking (WebKit)",
+   "category": "privacy-and-blocking",
+   "summary": "Built-in ad/tracker blocking on WebKit pages; Chromium needs an extension.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Per-Space site permissions",
+   "category": "privacy-and-blocking",
+   "summary": "Site permissions and content blocking controlled per Space.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Crest Passwords",
+   "category": "privacy-and-blocking",
+   "summary": "Origin- and Space-matched credentials in Keychain; optional iCloud Keychain.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "iCloud sync",
+   "category": "sync-and-portability",
+   "summary": "Sync Spaces, tabs, folders, Split Views, appearance, history, Archive via CloudKit.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Import from many browsers",
+   "category": "sync-and-portability",
+   "summary": "Import from Brave, Edge, Vivaldi, Opera, Dia, Comet, Aside, Chromium, Chrome channels, Safari, Zen/Firefox including extensions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.8.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Look and Feel / Appearance",
+   "category": "ui-and-accessibility",
+   "summary": "Sidebar edge, borderless, tab shape/scale, pin layout, colours, sidebar translucency levels.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.6.3",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Crest on iPhone and iPad",
+   "category": "platform-and-distribution",
+   "summary": "WebKit-only iOS/iPadOS apps with the same Spaces; share extension, edge swipes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.8.50",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Setup flow",
+   "category": "ui-and-accessibility",
+   "summary": "Full-screen setup choosing heraldic or gradient look and importing.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.8.50",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Distribution and updates",
+   "category": "platform-and-distribution",
+   "summary": "Signed notarized DMG, Sparkle updates, stable/nightly/development channels, Homebrew cask; Apple silicon macOS 26.1+.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "brew info --cask crest-browser."
+  },
+  {
+   "name": "Open source (MPL-2.0)",
+   "category": "platform-and-distribution",
+   "summary": "Source on GitHub under MPL-2.0.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Local service-worker notifications",
+   "category": "platform-and-distribution",
+   "summary": "Notifications while Crest runs with Space permissions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.7.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Share extension",
+   "category": "sharing-and-collaboration",
+   "summary": "Open links in Crest from the iOS share sheet.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.8.50",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

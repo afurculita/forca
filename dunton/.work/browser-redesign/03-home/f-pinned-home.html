@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Home · F Palette + pinned Home</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* F · No new-tab page. ⌘T drops a glass palette over the page you are on (nothing materialises until you commit);
+   Home is a pinned, fixed View per Project space, read decision-first. Safari-compact frame: one row. */
+.o-chrome--compact .o-row { height: 46px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 14px; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.3); backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.3); border-bottom: 1px solid var(--dn-glass-edge); }
+.o-chrome--compact .dn-traffic { margin-right: 8px; }
+.o-chrome--compact .o-tabs { align-items: center; height: 100%; gap: 3px; }
+.o-chrome--compact .o-tab { height: 30px; border-radius: var(--dn-r-control); flex: 0 1 190px; }
+.o-chrome--compact .o-tab[aria-selected='true'] { background: var(--background); box-shadow: inset 0 0 0 1px var(--border); }
+.o-chrome--compact .o-tab.pin { flex: 0 0 34px; }
+.o-chrome--compact .o-tab-home { flex: 0 0 auto; font-weight: 600; color: var(--foreground); padding: 0 10px; }
+.o-chrome--compact .o-tab-home .t { overflow: visible; }
+.o-chrome--compact .o-tab-home::after { content: ''; position: absolute; right: -2px; top: 7px; bottom: 7px; border-right: 1px solid var(--border); }
+.o-chrome--compact .o-new:hover { background: var(--muted); }
+
+/* palette: a chrome surface, so glass; the rows sit on 92–95% panel tint */
+.f-scrim { position: absolute; inset: 0; z-index: 10; background: color-mix(in srgb, var(--background) 38%, transparent); }
+.f-pal { position: absolute; z-index: 11; top: 18px; left: 50%; width: min(700px, calc(100% - 48px)); max-height: calc(100% - 40px); transform: translateX(-50%); display: flex; flex-direction: column; background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.3); backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.3); border: 1px solid var(--dn-glass-edge); border-radius: var(--dn-r-shell); box-shadow: var(--shadow-lg); overflow: hidden; animation: f-drop 300ms var(--ease-needle); }
+@keyframes f-drop { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.f-field { flex: none; display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.f-field svg { width: 18px; height: 18px; color: var(--muted-foreground); flex: none; }
+.f-field input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: 400 17px var(--dn-font-ui); }
+.f-field input::placeholder { color: var(--muted-foreground); }
+.f-dest { flex: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 16px; font-size: 12px; color: var(--muted-foreground); border-bottom: 1px solid var(--border); }
+.f-list { flex: 1; min-height: 0; overflow: auto; padding: 6px; }
+.f-gh { padding: 10px 10px 4px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); display: flex; justify-content: space-between; }
+.f-gh .o-muted { font-weight: 400; }
+.f-opt { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; min-height: 46px; padding: 6px 10px; border-radius: var(--dn-r-control); border: 1px solid transparent; cursor: pointer; }
+.f-opt:hover { background: var(--muted); }
+.f-opt[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.f-opt .ic { width: 24px; height: 24px; display: grid; place-items: center; color: var(--muted-foreground); }
+.f-opt .ic svg { width: 16px; height: 16px; }
+.f-opt .ic .dn-fav { width: 20px; height: 20px; font-size: 10px; border-radius: 5px; }
+.f-opt .mn { min-width: 0; }
+.f-opt .tt { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f-opt .tt.src { font-style: italic; font-weight: 500; }
+.f-opt .sb { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.f-opt .rt { display: flex; align-items: center; gap: 8px; min-width: 0; justify-content: flex-end; }
+.f-opt .ex { grid-column: 2 / span 2; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--dn-accent-hair); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+.f-opt .ex .acct { font: 11.5px var(--dn-font-mono); color: var(--muted-foreground); }
+.f-opt[data-off] { opacity: 0.55; cursor: default; }
+.f-foot { flex: none; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 9px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); }
+.f-foot span { display: inline-flex; align-items: center; gap: 5px; }
+.f-foot .end { margin-left: auto; }
+.f-block { margin: 6px 6px 8px; padding: 14px; border-radius: var(--dn-r-card); background: var(--card); border: 1px solid var(--border); display: grid; gap: 10px; font-size: 13px; }
+.f-block p { margin: 0; }
+.f-block .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* empty window behind the first-run palette: one identity moment */
+.f-blank { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 7vh; }
+.f-blank .w { font: 300 120px/1 var(--dn-font-display); letter-spacing: -0.03em; color: var(--muted-foreground); opacity: 0.35; }
+
+/* Home: a pinned View, decision-first */
+.f-home { position: absolute; inset: 0; overflow: auto; }
+.f-wrap { max-width: 1140px; margin: 0 auto; padding: 30px 44px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 52px; }
+.f-head { grid-column: 1 / -1; margin-bottom: 52px; }
+.f-kick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted-foreground); }
+.f-head h1 { font: 600 30px/1.15 var(--dn-font-display); margin: 8px 0 6px; letter-spacing: -0.01em; outline-offset: 4px; }
+.f-obj { font-size: 16px; line-height: 1.5; color: var(--muted-foreground); max-width: 800px; margin: 0; }
+.f-flag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--dn-r-inner); border: 1px solid var(--border); background: var(--muted); color: var(--foreground); font-size: 12px; font-weight: 600; }
+.f-lbl { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--dn-zone-review-ink); }
+.f-lead h3 { font: 600 23px/1.25 var(--dn-font-display); margin: 8px 0 16px; }
+.f-have { font-size: 12px; font-weight: 600; color: var(--muted-foreground); margin: 0 0 8px; }
+.f-q { position: relative; margin: 0 0 10px; padding: 11px 14px 11px 40px; background: var(--dn-surface-source); border-radius: var(--dn-r-control); font-style: italic; font-size: 14px; }
+.f-q::before { content: '“'; position: absolute; left: 13px; top: 6px; font: 600 32px/1 var(--dn-font-display); font-style: normal; color: var(--dn-accent-text); }
+.f-q .cite { display: block; margin-top: 3px; font: 11.5px var(--dn-font-mono); font-style: normal; color: var(--muted-foreground); }
+.f-q .cite b { color: var(--dn-accent-text); font-weight: 600; }
+.f-gen { display: flex; gap: 10px; align-items: baseline; margin: 0 0 14px 40px; font-size: 13px; }
+.f-gen .tag { flex: none; font: 600 10.5px/1 var(--dn-font-ui); padding: 4px 6px; border-radius: 4px; background: var(--dn-zone-review-ground); color: var(--dn-zone-review-ink); border: 1px solid var(--dn-zone-review-hair); }
+.f-open { display: flex; align-items: center; gap: 10px; margin: 16px 0 20px; font-size: 13.5px; }
+.f-open .o-muted { font-size: 12px; }
+.f-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.f-side { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.f-side h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font: 600 13px/1.3 var(--dn-font-ui); margin: 0 0 6px; }
+.f-side h2 .o-num { font-weight: 400; font-size: 12px; color: var(--muted-foreground); }
+.f-it { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 1px; align-items: start; padding: 10px 0; border-top: 1px solid var(--border); }
+.f-it > .o-g { grid-row: 1 / span 2; }
+.f-it .tt { font-weight: 600; font-size: 13px; }
+.f-it .dd { grid-column: 2; font-size: 12px; color: var(--muted-foreground); }
+.f-it .o-btn { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+.f-close { margin: 0; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted-foreground); }
+.f-res { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 1px 10px; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-sm); }
+.f-res .dn-fav { width: 26px; height: 26px; border-radius: 7px; font-size: 12px; grid-row: 1 / span 2; }
+.f-res b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f-res .u { grid-column: 2; font: 11.5px var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.f-res .o-btn { grid-column: 3; grid-row: 1 / span 2; }
+.f-ws { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.f-ws button { display: inline-flex; align-items: center; gap: 6px; height: 26px; max-width: 160px; padding: 0 8px 0 6px; border: 1px solid var(--border); border-radius: var(--dn-r-inner); background: var(--card); font-size: 12px; white-space: nowrap; overflow: hidden; }
+.f-ws button span { overflow: hidden; text-overflow: ellipsis; }
+.f-facts { font: 12px var(--dn-font-mono); color: var(--muted-foreground); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.f-facts b { color: var(--foreground); font-weight: 500; }
+.f-vault { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted-foreground); }
+.f-vault svg { width: 15px; height: 15px; }
+.f-box { padding: 16px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); display: grid; gap: 10px; max-width: 640px; }
+.f-box p { margin: 0; font-size: 13.5px; }
+.f-box .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 1180px) {
+  .f-wrap { grid-template-columns: minmax(0, 1fr) 280px; column-gap: 28px; padding: 20px 22px 30px; }
+  .f-head h1 { font-size: 24px; }
+  .f-obj { font-size: 14px; }
+  .f-lead h3 { font-size: 19px; }
+  .f-head { margin-bottom: 36px; }
+  .o-chrome--compact .o-id .pf { display: none; }
+  .f-opt .rt .o-where .o-pmark + span { display: none; }
+  .f-facts, .f-vault { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="o-win" id="win"></div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const { D, ATT, OBJ, esc, sp, pf, pj, ranked, dest, icon, pmark, g, att, where, kbd } = O;
+  const win = document.getElementById('win');
+  const S = { space: 'studio-halden', project: 'halden', mode: 'normal', tabs: [], tab: 1, pal: true, q: '', i: 0, creating: false, created: null };
+  const r412 = D.runs.find(r => r.id === 'r-412');
+
+  // Project spaces get a pinned, fixed Home View first; General spaces have no Home (no Project).
+  const baseTabs = spaceId => {
+    const t = (D.views[spaceId] ?? []).map(view => ({ view }));
+    return sp(spaceId).project ? [{ home: true, title: 'Home', fixed: true }, ...t] : t;
+  };
+  const curView = () => S.tabs[S.tab]?.view;
+
+  // ---------- palette options ----------
+  function options() {
+    const o = [];
+    const here = S.project && S.space && sp(S.space).project ? pj(S.project) : null;
+    if (S.mode === 'first-run') {
+      o.push({ g: 'Start', kind: 'create', icon: 'plus', tt: 'Create Project', sb: 'Name it and say what done looks like. Stored on this Mac.', rt: kbd('⌥⌘N') });
+      return o;
+    }
+    const q = S.q.trim().toLowerCase();
+    if (q) {
+      o.push({ g: 'Go', kind: 'search', icon: 'search', tt: S.q, sb: 'Search the web', rt: '<span class="o-muted">new tab here</span>' });
+      const views = (D.views[S.space] ?? []).map((v, i) => ({ v, i })).filter(({ v }) => (v.title + v.url).toLowerCase().includes(q.split(' ')[0]));
+      views.forEach(({ v, i }) => o.push({ g: 'Open in this space', kind: 'tab', fav: v.site, tt: v.title, sb: v.url, rt: '<span class="o-muted">switch to View</span>', ti: i }));
+      if (q.includes('persona') && S.mode !== 'runtime-down') {
+        o.push({ g: 'Go', kind: 'url', fav: 'persona', tt: 'withpersona.com/pricing', sb: 'Visited 24 Oct · on Studio', rt: '' });
+        const f = D.knowledge.find(k => k.title.startsWith('Persona'));
+        o.push({ g: 'In Halden Knowledge · found on this Mac, no model', kind: 'find', icon: 'quote', tt: f.title, src: true, sb: `Finding · ${f.meta}`, rt: kbd('⌘↵') });
+      }
+      D.projects.filter(p => p.name.toLowerCase().includes(q)).forEach(p => o.push(projOpt(p, 'Projects')));
+      return o;
+    }
+    if (S.mode === 'runtime-down') {
+      if (here) o.push({ g: 'This Project', kind: 'home', icon: 'home', tt: `${sp(S.space).name} · Home`, sb: 'Project details wait for the Runtime', rt: kbd('⌘⇧H'), off: true });
+      D.spaces.filter(s => s.id !== S.space).forEach(s => o.push({ g: 'Your spaces · still open, they live in the browser', kind: 'space', icon: 'layers', tt: s.name, sb: s.project ? 'Project space' : 'General space', rt: where(s.id, { word: false }), sid: s.id }));
+      return o;
+    }
+    if (here) o.push({ g: 'This Project', kind: 'home', icon: 'home', tt: `${here.name} · Home`, sb: here.id === 'halden' ? `${att('decision')}${att('result', 'r-412 ready to review')}` : att(here.attention), rt: kbd('⌘⇧H') });
+    ranked().filter(p => p.id !== here?.id).forEach(p => o.push(projOpt(p, here ? 'Switch Project' : 'Projects')));
+    return o;
+  }
+  function projOpt(p, group) {
+    const d = dest(p), n = ranked().indexOf(p) + 1;
+    return { g: group, kind: 'project', p, tt: p.name, sb: `${att(p.attention)}<span>${esc(p.why)}</span>`, rt: `${where(d.space.id, { word: false })}${kbd('⌃' + n)}` };
+  }
+  function optHTML(o, i) {
+    const sel = i === S.i;
+    let ex = '';
+    if (sel && o.kind === 'project') {
+      const d = dest(o.p);
+      ex = `<div class="ex"><span>${d.own ? 'Opens its own window:' : 'No space of its own. Opens here, in'}</span>${where(d.space.id)}<span class="acct">${esc(d.profile.account)}</span><span class="o-muted">${d.own ? `· ${d.views.length} Views · last there ${esc(o.p.last)}` : `· last used ${esc(o.p.last)}`}</span></div>`;
+    }
+    const lead = o.p ? g(o.p.attention, 'lg') : o.fav ? Proto.fav(o.fav) : icon(o.icon);
+    return `<div class="f-opt" role="option" id="f-o${i}" data-i="${i}" aria-selected="${sel}" ${o.off ? 'data-off aria-disabled="true"' : ''}><span class="ic">${lead}</span><span class="mn"><div class="tt${o.src ? ' src' : ''}">${esc(o.tt)}</div><div class="sb">${o.sb}</div></span><span class="rt">${o.rt}</span>${ex}</div>`;
+  }
+  function palette() {
+    const opts = options();
+    S.i = Math.min(S.i, Math.max(opts.length - 1, 0));
+    let last = null, body = '';
+    if (S.mode === 'runtime-down') body += `<div class="f-block">${O.verdicts({ views: (D.views[S.space] ?? []).length, profile: pf(sp(S.space).profile).name })}<div class="row"><button class="o-btn sm primary" data-act="retry">${icon('reload')}Try again</button><button class="o-btn sm" data-act="status">Runtime status</button><span class="o-muted" style="font-size:12px;align-self:center">Projects: not empty, unknown.</span></div></div>`;
+    if (S.mode === 'first-run' && !S.creating) body += `<div class="f-block"><p><b>No Projects yet.</b> A Project keeps one piece of work together: its sources, decisions and Threads, in a folder on this Mac that you own.</p><p class="o-muted">You don’t need one to browse. Type an address above.</p></div>`;
+    if (S.created) body += `<div class="f-block">${O.receipt(S.created)}<p><b>Selected, not opened.</b> It has no space yet, so ↵ opens it here in ${where(S.space)}.</p><div class="row"><button class="o-btn primary" data-act="open-new">Open here ${kbd('↵')}</button><button class="o-btn" data-act="space">Give it its own space…</button></div></div>`;
+    else if (S.creating) body += `<div class="f-block">${O.createForm()}</div>`;
+    else opts.forEach((o, i) => {
+      if (o.g !== last) { body += `<div class="f-gh" role="presentation"><span>${esc(o.g)}</span>${o.g === 'Switch Project' || o.g === 'Projects' ? '<span class="o-muted">ranked by what needs you · ⌃1–6</span>' : ''}</div>`; last = o.g; }
+      body += optHTML(o, i);
+    });
+    const v = curView();
+    const sel = opts[S.i];
+    const enterSays = !opts.length ? '' : sel?.kind === 'project' ? `opens ${esc(dest(sel.p).space.name)} · ${esc(dest(sel.p).profile.name)}` : sel?.kind === 'home' ? 'opens Home' : sel?.kind === 'create' ? 'creates' : 'opens';
+    return `<div class="f-scrim" data-act="close"></div><div class="f-pal" role="dialog" aria-label="New tab">
+      <div class="f-field">${icon('search')}<input id="f-q" value="${esc(S.q)}" placeholder="Search or type a URL" role="combobox" aria-expanded="true" aria-controls="f-list" aria-activedescendant="f-o${S.i}" autocomplete="off" spellcheck="false">${kbd('esc')}</div>
+      <div class="f-dest">${icon('arrow', '').replace('<svg', '<svg style="width:13px;height:13px"')}<span>A new tab opens in</span>${where(S.space)}${sp(S.space).project ? '' : '<span class="o-dot">·</span><span>no Project</span>'}<span class="o-dot">·</span><span>nothing exists until you press ↵</span></div>
+      <div class="f-list" id="f-list" role="listbox" aria-label="Suggestions">${body}</div>
+      <div class="f-foot"><span>${kbd('↑')}${kbd('↓')} move</span><span>${kbd('↵')} ${enterSays}</span><span>${kbd('⌥⌘N')} new Project</span><span class="end">${kbd('esc')} ${v ? 'back to ' + esc(v.title.length > 26 ? v.title.slice(0, 25) + '…' : v.title) : 'close'}</span></div></div>`;
+  }
+
+  // ---------- Home (pinned View) ----------
+  function homePage() {
+    const p = pj(S.project), m = S.mode;
+    const kick = `${where(S.space)}<span class="o-dot">·</span><span>Home · pinned · last here ${p.id === 'halden' ? '2 h ago' : esc(p.last)}</span>`;
+    if (m === 'missing') {
+      return `<div class="f-home o-contour"><div class="f-wrap"><header class="f-head"><div class="f-kick">${where(S.space)}<span class="o-dot">·</span><span>Home</span></div><h1 id="f-h" tabindex="-1">This space’s Project can’t be found</h1><p class="f-obj">Dunton did not pick a replacement.</p></header>
+        <div class="f-box"><p><b>What happened.</b> Halden onboarding was linked to Project <span class="o-num">prj_halden</span>. The Runtime has no record of it now. It may have been deleted on another device, or its folder moved.</p><p><b>What is safe.</b> Your 6 Views here and everything on the Studio Profile are untouched.</p><div class="row"><button class="o-btn primary" data-act="choose">Choose another Project ${kbd('⌘T')}</button><button class="o-btn" data-act="detach">Keep this space, no Project</button></div></div></div></div>`;
+    }
+    const arch = m === 'archived';
+    const k = D.knowledge;
+    const fP = k.find(x => x.title.startsWith('Persona')), fO = k.find(x => x.title.startsWith('Onfido')), prop = k.find(x => x.kind === 'proposal'), q = k.find(x => x.kind === 'question');
+    const lead = arch
+      ? `<section class="f-lead"><div class="f-box"><p><b>Archived on 26 Oct.</b> Its 23 sources, 7 decisions and 3 Threads are kept, read-only. Nothing new is captured into it.</p><div class="row"><button class="o-btn primary" data-act="unarchive">Unarchive</button><button class="o-btn" data-act="choose">Choose another Project ${kbd('⌘T')}</button></div></div></section>`
+      : `<section class="f-lead" aria-label="Waiting on you"><div class="f-lbl">${g('decision', 'lg')}Waiting on you · open since 21 Oct</div>
+          <h3>${esc(p.why)}</h3>
+          <p class="f-have">What you have so far</p>
+          <blockquote class="f-q">${esc(fP.title)}<span class="cite"><b>[S1]</b> ${esc(fP.meta)}</span></blockquote>
+          <blockquote class="f-q">${esc(fO.title)}<span class="cite"><b>[S2]</b> ${esc(fO.meta)}</span></blockquote>
+          <div class="f-gen"><span class="tag">Proposal · not reviewed</span><span>Run r-412 says [S2] is out of date: the new Onfido pricing page lists monthly plans.</span></div>
+          <div class="f-open">${g('question', 'lg')}<span>${esc(q.title)} <span class="o-muted">· ${esc(q.meta.toLowerCase())}</span></span></div>
+          <div class="f-acts"><button class="o-btn" data-act="review">Review r-412 first</button><button class="o-btn primary" data-act="decide">Decide in the workbench</button></div></section>`;
+    const views = D.views[S.space];
+    const side = `<aside class="f-side">
+      ${arch ? '' : `<section><h2>Since you left <span class="o-num">13:20 → 15:20</span></h2><div class="f-it">${g('result', 'lg')}<div class="tt">Run ${r412.id} finished</div><button class="o-btn sm" data-act="review">Review</button><div class="dd">${esc(r412.title)} · ${esc(r412.detail)} · ${r412.took}</div></div><p class="f-close">That’s everything since you left.</p></section>`}
+      <section><h2>Pick up</h2><div class="f-res">${Proto.fav(views[0].site)}<b>${esc(views[0].title)}</b><button class="o-btn ${arch ? '' : 'primary'}" data-act="resume">Resume ${kbd('↵')}</button><span class="u">${esc(views[0].url)}</span></div>
+        <div class="f-ws">${views.map((v, i) => `<button data-tabi="${i + 1}" title="${esc(v.title)}">${Proto.fav(v.site)}<span>${v.kind === 'thread' ? '“ ' : ''}${esc(v.title)}</span></button>`).join('')}</div></section>
+      <div class="f-facts"><span><b>${p.counts.sources}</b> sources</span><span><b>${p.counts.decisions}</b> decisions</span><span><b>${p.counts.threads}</b> Threads</span><span>last receipt <b>r-412</b></span></div>
+      <div class="f-vault">${icon('folder')}<button class="o-link" data-act="vault">Open Project Vault</button><span>local folder · no outside edits</span></div>
+      <p class="f-close" style="border:0;padding:0">Other Projects: ${kbd('⌘T')} or ${kbd('⌃1')}–${kbd('6')}</p></aside>`;
+    return `<div class="f-home o-contour"><div class="f-wrap"><header class="f-head"><div class="f-kick">${kick}${arch ? '<span class="f-flag">Archived 26 Oct · read-only</span>' : ''}</div><h1 id="f-h" tabindex="-1">${esc(p.name)}</h1><p class="f-obj">${esc(OBJ[p.id])}</p></header><div style="min-width:0;${arch ? 'opacity:.9' : ''}">${lead}</div>${side}</div></div>`;
+  }
+  function otherHome() {
+    // a Project without its own space, opened in General: same reading order, shorter
+    const p = pj(S.project), d = dest(p);
+    return `<div class="f-home o-contour"><div class="f-wrap"><header class="f-head"><div class="f-kick">${where(S.space)}<span class="o-dot">·</span><span>Home · no space of its own</span></div><h1 id="f-h" tabindex="-1">${esc(p.name)}</h1><p class="f-obj">${esc(OBJ[p.id])}</p></header>
+      <section class="f-lead"><div class="f-lbl" style="color:var(--foreground)">${att(p.attention)}</div><h3>${esc(p.why)}</h3><div class="f-acts"><button class="o-btn primary" data-act="review">Open</button><button class="o-btn" data-act="space">Give it a space…</button></div></section>
+      <aside class="f-side"><div class="f-facts"><span><b>${p.counts.sources}</b> sources</span><span><b>${p.counts.decisions}</b> decisions</span></div><p class="f-close" style="border:0;padding:0">Opened in ${esc(d.space.name)} on ${esc(d.profile.name)}, where you last used it.</p></aside></div></div>`;
+  }
+
+  // ---------- paint ----------
+  function content() {
+    const t = S.tabs[S.tab];
+    if (S.mode === 'first-run') return `<div class="f-blank o-contour"><div class="w">dunton</div></div>`;
+    if (!t) return `<div class="f-blank o-contour"><div class="w">dunton</div></div>`;
+    if (t.home) return t.pid ? otherHome() : homePage();
+    return O.page(t.view);
+  }
+  function paint({ focus = 'auto', morph = false } = {}) {
+    win.innerHTML = O.frame({ layout: 'compact', spaceId: S.space, tabs: S.tabs, active: S.tab })
+      + `<main class="o-content" id="content">${content()}${S.pal ? palette() : ''}</main>`;
+    if (morph) document.getElementById('o-id')?.classList.add('morph');
+    if (S.creating) O.bindCreate(win, { onCreated: c => { S.creating = false; S.created = c; paint(); O.announce(`Project ${c.name} created. Selected, not opened.`); }, onCancel: () => { S.creating = false; paint(); } });
+    else if (S.pal) { const q = document.getElementById('f-q'); q?.focus(); q?.setSelectionRange(q.value.length, q.value.length); document.getElementById('f-o' + S.i)?.scrollIntoView({ block: 'nearest' }); }
+    else if (focus === 'auto') document.getElementById('f-h')?.focus({ preventScroll: true });
+  }
+
+  // ---------- behaviour ----------
+  function openPal() { S.pal = true; S.q = ''; S.i = 0; paint(); }
+  function closePal() { S.pal = false; S.creating = false; paint({ focus: 'none' }); }
+  function act(o) {
+    if (!o || o.off) return;
+    if (o.kind === 'home') return goHome();
+    if (o.kind === 'project') return activate(o.p.id);
+    if (o.kind === 'create') { S.creating = true; return paint(); }
+    if (o.kind === 'tab') { S.pal = false; S.tab = baseTabs(S.space).findIndex(t => t.view === D.views[S.space][o.ti]); return paint({ focus: 'none' }); }
+    if (o.kind === 'space') { stub(`Opens the ${o.tt} window on the ${pf(sp(o.sid).profile).name} Profile. Browsing works without the Runtime.`); return closePal(); }
+    if (o.kind === 'find') { stub('Opens this finding in Halden Knowledge. Nothing was sent anywhere.'); return; }
+    // search / url: the tab materialises now, in the named space
+    const v = { site: o.kind === 'url' ? 'persona' : null, title: o.kind === 'url' ? 'Pricing · Persona' : o.tt, url: o.kind === 'url' ? o.tt : `Search · ${o.tt}` };
+    S.tabs.push({ view: v }); S.tab = S.tabs.length - 1; S.pal = false; S.q = '';
+    paint({ focus: 'none' });
+    O.announce(`New tab in ${sp(S.space).name}.`);
+  }
+  function activate(pid) {
+    const p = pj(pid), d = dest(p);
+    Object.assign(S, { space: d.space.id, project: p.id, mode: 'normal', pal: false, q: '', i: 0 });
+    S.tabs = baseTabs(S.space);
+    if (d.own) S.tab = 1;
+    else { S.tabs.push({ home: true, title: `${p.name}`, pid: p.id }); S.tab = S.tabs.length - 1; }
+    paint({ focus: 'none', morph: true });
+    O.announce(`Opened ${p.name} in ${d.space.name} on the ${d.profile.name} Profile.`);
+  }
+  function goHome() {
+    if (!sp(S.space).project) return stub('General has no Home: it has no Project. ⌘T lists your Projects.');
+    S.pal = false; S.tab = 0; paint();
+  }
+  const stub = msg => { O.toast(win, msg); O.announce(msg); };
+
+  win.addEventListener('click', e => {
+    const opt = e.target.closest('.f-opt');
+    if (opt) {
+      const i = +opt.dataset.i, o = options()[i];
+      if (o?.kind === 'project' && S.i !== i) { S.i = i; return paint(); }
+      S.i = i; return act(o);
+    }
+    const a = e.target.closest('[data-act]');
+    if (a) {
+      const k = a.dataset.act;
+      if (k === 'close') return closePal();
+      if (k === 'resume') { S.tab = 1; return paint({ focus: 'none' }); }
+      if (k === 'choose') return openPal();
+      if (k === 'unarchive') { S.mode = 'normal'; paint(); return O.announce('Halden onboarding redesign is active again.'); }
+      const words = { review: 'Opens the r-412 review in the Project workbench.', decide: 'Opens the vendor decision in the Project workbench, with [S1], [S2] and the proposal.', vault: 'Opens the Project folder in your editor. Dunton reconciles changes when you come back.', retry: 'Checking the Runtime… still not reachable. Browsing keeps working.', status: 'Runtime status: process not running since 15:18.', detach: 'This space keeps its Views and its Studio Profile, with no Project.', space: 'Make a space: you name it and pick its Profile.', 'open-new': 'Opens your new Project here in General on Studio.' };
+      return stub(words[k] ?? 'Done.');
+    }
+    const ti = e.target.closest('[data-tabi]');
+    if (ti) { S.tab = +ti.dataset.tabi; return paint({ focus: 'none' }); }
+    const tab = e.target.closest('[data-tab]');
+    if (tab) { S.pal = false; S.tab = +tab.dataset.tab; return paint(); }
+    if (e.target.closest('[data-newtab]')) return openPal();
+  });
+  win.addEventListener('input', e => { if (e.target.id === 'f-q') { S.q = e.target.value; S.i = 0; paint(); } });
+
+  document.addEventListener('keydown', e => {
+    const k = e.key;
+    if (e.metaKey && e.altKey && e.code === 'KeyN') { e.preventDefault(); if (!S.pal) openPal(); S.creating = true; return paint(); }
+    if (e.metaKey && e.shiftKey && e.code === 'KeyH') { e.preventDefault(); return goHome(); }
+    if (e.metaKey && (e.code === 'KeyT' || e.code === 'KeyL')) { e.preventDefault(); return openPal(); }
+    if (e.ctrlKey && /^Digit[1-6]$/.test(e.code)) {
+      e.preventDefault();
+      const p = ranked()[+e.code.slice(5) - 1];
+      if (!S.pal) { S.pal = true; S.q = ''; }
+      const i = options().findIndex(o => o.p?.id === p.id || (o.kind === 'home' && p.id === S.project));
+      S.i = Math.max(i, 0); return paint();
+    }
+    if (!S.pal) { if (k === 'Enter' && e.target.id === 'f-h' && sp(S.space).project) { e.preventDefault(); S.tab = 1; paint({ focus: 'none' }); } return; }
+    if (S.created) { if (k === 'Escape') closePal(); if (k === 'Enter') { e.preventDefault(); stub('Opens your new Project here in General on Studio.'); } return; }
+    if (S.creating) { if (k === 'Escape') { S.creating = false; paint(); } return; }
+    const opts = options();
+    if (k === 'Escape') { e.preventDefault(); return closePal(); }
+    if (k === 'ArrowDown' || k === 'ArrowUp') {
+      e.preventDefault();
+      S.i = (S.i + (k === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+      paint();
+      const o = opts[S.i];
+      if (o?.kind === 'project') { const d = dest(o.p); O.announce(`${o.p.name}. ${ATT[o.p.attention].word}. Opens in ${d.space.name} on the ${d.profile.name} Profile.`); }
+      return;
+    }
+    if (k === 'Enter') { e.preventDefault(); return act(opts[S.i]); }
+  });
+
+  Proto.states([
+    { id: 'palette', label: 'New tab (⌘T) in Halden · palette' },
+    { id: 'home', label: 'Home · Halden, back after 2 h' },
+    { id: 'typing', label: 'Typing · going somewhere' },
+    { id: 'selected', label: 'Selected · Lisbon (nothing opened)' },
+    { id: 'general', label: 'General space · new tab' },
+    { id: 'first-run', label: 'First run · no Projects' },
+    { id: 'runtime-down', label: 'Runtime unavailable' },
+    { id: 'missing', label: 'Project missing (Home)' },
+    { id: 'archived', label: 'Project archived (Home)' },
+  ], id => {
+    Object.assign(S, { space: 'studio-halden', project: 'halden', mode: 'normal', pal: true, q: '', i: 0, creating: false, created: null });
+    if (id === 'general') Object.assign(S, { space: 'studio-general', project: null });
+    if (id === 'first-run' || id === 'created') Object.assign(S, { space: 'studio-general', project: null, mode: 'first-run' });
+    if (id === 'created') S.created = { name: 'Halden onboarding redesign', obj: OBJ.halden, id: 'prj_7hq2k' };
+    if (id === 'runtime-down') S.mode = 'runtime-down';
+    if (['home', 'missing', 'archived'].includes(id)) { S.pal = false; if (id !== 'home') S.mode = id; }
+    if (id === 'typing') S.q = 'persona pricing';
+    S.tabs = id === 'first-run' || id === 'created' ? [] : baseTabs(S.space);
+    S.tab = ['home', 'missing', 'archived'].includes(id) ? 0 : S.space === 'studio-general' ? 0 : 1;
+    if (id === 'selected') S.i = options().findIndex(o => o.p?.id === 'lisbon');
+    paint();
+  });
+})();
+</script>
+</body>
+</html>

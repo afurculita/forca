@@ -1,0 +1,44 @@
+competitor	name	status	summary
+arc	Gmail and Calendar integrations	ga	Integration with Gmail and Google Calendar.
+ardia	Password manager apps	ga	Native messaging for 1Password, Bitwarden, KeePass.
+aside	Channels (Slack, Telegram, Discord)	plan-gated	Start and steer tasks from chat apps with run notifications.
+aside	Remote control of other hosts	plan-gated	Run sessions on another machine or cloud host.
+aside	MCP server	ga	Stdio MCP server exposing exec and repl tools.
+brave	Brave Rewards (BAT)	ga	Opt-in ads for BAT tokens and tipping creators.
+brave	Brave Wallet	ga	Built-in self-custody wallet (EVM, Solana, Bitcoin, Zcash, Cardano) without extension.
+browseros	Connect Apps (40+ apps via OAuth MCP)	ga	Connect 40+ apps (Gmail, Calendar, Slack, Notion etc.) with OAuth; tokens stored locally.
+browseros	Custom MCP servers (SSE)	ga	Add your own MCP server exposing an SSE endpoint.
+browseros	BrowserOS as MCP server for external agents	ga	One-click MCP install lets Claude Code, Codex, Cursor, VS Code, Zed and others drive the browser; stable port.
+browseros	n8n integration	ga	Use BrowserOS as the browser for n8n workflows.
+chrome	Connected apps	ga	Gmail, Calendar, YouTube, Maps, Shopping, Flights.
+chrome	Workspace page access	ga	Reads Docs via Workspace account.
+chrome	Universal Commerce Protocol support	announced	Open agentic commerce standard.
+claude-for-chrome	Claude Code integration	ga	Claude Code builds in the terminal and tests/verifies in the browser.
+claude-for-chrome	Claude Desktop connector (Chat, Cowork, Code)	ga	Toggle the Claude in Chrome connector so Desktop sessions drive Chrome (off by default per chat).
+claude-for-chrome	Skills, plugins and connectors in side panel	ga	Skills saved in the side panel work on any surface.
+claude-for-chrome	1Password sign-in	beta	Claude requests credentials from 1Password; you approve with biometrics and Claude never sees them (macOS).
+comet	Gmail and Calendar connector	ga	Email and calendar queries.
+comet	App connectors (400+ claimed)	plan-gated	Third-party connectors; tier claims conflict.
+dia	Connected apps	ga	Connect Slack, Notion, Teams, GSuite, GitHub, Atlassian.
+dia	Atlassian connections	ga	Atlassian Identity sign-in auto-connects Dia.
+edge	Copilot data sources (email, files, calendar)	plan-gated	Copilot draws on your emails, files and calendars.
+fellou	Account integrations (Google, Notion, Reddit, X, Salesforce, LinkedIn)	ga	Acts inside connected accounts; research-to-Notion claimed.
+genspark	MCP Store	ga	One-click install of external tool integrations (reported 700+, e.g. Discord, GitHub, Slack, Notion).
+genspark	Workflow integration with Notion and Slack via MCP	ga	Save findings to Notion or share updates in Slack.
+openwork	Skills	ga	Create, load and share SKILL.md skills; org skills load in one call.
+openwork	Library (skills, plugins, connectors in one place)	ga	A single Library screen manages skills, plugins and connected apps (renamed from Extensions).
+openwork	Agent Plugins / Claude-compatible plugins	ga	Install portable agent plugins that bundle skills and remote MCPs.
+openwork	MCP servers and connectors (OAuth)	ga	Connect remote MCP servers with OAuth; connections work as standard MCP servers.
+openwork	OpenWork MCP for other agents	ga	One remote MCP (search_capabilities, execute_capability, list_skills, get_skill) lets Codex, Claude Code, Cursor use your skills and connectors.
+openwork	Google Workspace tools (Gmail drafts, Drive, Docs)	ga	Create Gmail drafts with attachments, pull/check/save Drive files, edit Google Docs.
+openwork	Microsoft 365 files (OneDrive, SharePoint, Word, Excel, PowerPoint)	plan-gated	Agents search, open, edit and save Office files in OneDrive and SharePoint once admin enables it.
+openwork	Slack integration (Slack Assistant, send as bot)	beta	Talk to the agent in Slack and let it send Slack messages as the OpenWork bot.
+opera	Browser AI with ChatGPT and Gemini access	ga	Sidebar access to ChatGPT and Gemini alongside Opera AI.
+opera	Integrated messengers	ga	WhatsApp, Telegram, Messenger, Slack, Discord in sidebar.
+opera	Integrated social (X, Instagram, Bluesky)	ga	Social apps in sidebar.
+opera	Google services integration	ga	Quick access to Google tools.
+opera	Opera Cashback	ga	Cash back while shopping.
+safari	Identity documents from Wallet	ga	Sites can request ID documents from Apple Wallet with approval.
+safari	Apple Pay and AutoFill cards	ga	Apple Pay in Safari and Wallet card AutoFill.
+vivaldi	Mail	ga	Built-in email client, unified inbox; domains markable as mailing lists.
+vivaldi	Razer Chroma	ga	Windows lighting integration.

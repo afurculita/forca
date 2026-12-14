@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · F · Command line</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* F · The address lives in a line along the bottom edge, with who you are (space + Profile), the Project it is
+   bound to and the Runtime's state always in view. Results rise toward the caret, best match nearest. Every
+   write prints a receipt up out of the line, like a till. Opaque surfaces only. */
+.f-win { position: relative; height: 100vh; display: grid; grid-template-rows: 40px minmax(0, 1fr) 58px; overflow: hidden; background: var(--background); }
+.f-top { display: flex; align-items: flex-end; gap: 12px; min-width: 0; padding: 0 10px 0 16px; background: color-mix(in srgb, var(--foreground) 7%, var(--background)); }
+.f-top .dn-traffic { align-self: center; }
+.f-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; }
+.f-tab { position: relative; flex: 0 1 210px; min-width: 0; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 9px 9px 0 0; font: 500 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.f-tab:hover { background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.f-tab.on { background: var(--card); color: var(--foreground); }
+.f-tab.pin { flex: none; width: 44px; justify-content: center; padding: 0; }
+.f-tab-t { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.f-tab-k { flex: none; padding: 3px 5px; border-radius: 4px; font: 500 12px/1 var(--dn-font-mono); background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+.f-tab.target { color: var(--foreground); background: var(--dn-zone-status-ground); outline: 2px dashed var(--dn-zone-status-ink); outline-offset: -3px; }
+.f-land { position: absolute; z-index: 25; top: 46px; padding: 6px 10px; border-radius: var(--dn-r-inner); background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); box-shadow: 0 0 0 1px var(--dn-zone-status-hair), var(--shadow-sm); font: 600 13px/1.2 var(--dn-font-ui); white-space: nowrap; }
+.f-land[hidden] { display: none; }
+.f-ib { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); }
+.f-ib:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); color: var(--foreground); }
+.f-ib[aria-disabled='true'] { opacity: 0.4; }
+.f-page { position: relative; min-height: 0; overflow: hidden; }
+
+.f-line { position: relative; z-index: 20; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 12px; background: var(--card); box-shadow: 0 -1px 0 var(--border); }
+.f-ident { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 7px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); font: 600 13px/1 var(--dn-font-ui); white-space: nowrap; }
+.f-ident small { font: 400 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.f-field { flex: 1 1 auto; min-width: 0; height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 8px; border-radius: 11px; background: color-mix(in srgb, var(--foreground) 6%, var(--card)); cursor: text; }
+.f-win[data-open] .f-field { background: var(--popover); box-shadow: 0 0 0 1.5px var(--dn-accent-hair), var(--shadow-sm); }
+.f-prompt { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 7px; font: 600 14px/1 var(--dn-font-mono); background: var(--z-ground); color: var(--z-ink); box-shadow: inset 0 0 0 1px var(--z-hair); }
+.f-prompt.rest { background: transparent; box-shadow: none; color: var(--muted-foreground); padding: 0 2px 0 4px; }
+[data-zone='chrome'] { --z-ground: var(--dn-zone-chrome-ground); --z-ink: var(--dn-zone-chrome-ink); --z-hair: var(--dn-zone-chrome-hair); }
+[data-zone='tray'] { --z-ground: var(--dn-zone-tray-ground); --z-ink: var(--dn-zone-tray-ink); --z-hair: var(--dn-zone-tray-hair); }
+[data-zone='review'] { --z-ground: var(--dn-zone-review-ground); --z-ink: var(--dn-zone-review-ink); --z-hair: var(--dn-zone-review-hair); }
+[data-zone='status'] { --z-ground: var(--dn-zone-status-ground); --z-ink: var(--dn-zone-status-ink); --z-hair: var(--dn-zone-status-hair); }
+.f-rest { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 15px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.f-rest b { font-weight: 500; color: var(--foreground); }
+.f-inwrap { position: relative; flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; }
+.f-input { width: 100%; padding: 0; border: 0; outline: 0; background: transparent; font: 400 18px/1.2 var(--dn-font-ui); color: var(--foreground); }
+.f-input::placeholder { color: var(--muted-foreground); }
+.f-ghost { position: absolute; left: 0; top: 50%; max-width: 100%; overflow: hidden; transform: translateY(-50%); white-space: pre; font: 400 18px/1.2 var(--dn-font-ui); pointer-events: none; }
+.f-ghost span:first-child { visibility: hidden; }
+.f-ghost span:last-child { background: var(--dn-accent-dim); border-radius: 2px; }
+.f-win:not([data-open]) .f-inwrap, .f-win[data-open] .f-rest { display: none; }
+.f-proj { flex: 0 1 auto; min-width: 0; max-width: 320px; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--border); background: transparent; font: 500 14px/1 var(--dn-font-ui); color: var(--foreground); }
+.f-proj > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.f-proj .op-ic { color: var(--dn-accent-text); }
+.f-proj .dn-num { flex: none; font-size: 12px; color: var(--muted-foreground); }
+.f-proj[data-reading] { background: var(--dn-zone-tray-ground); border-color: var(--dn-zone-tray-hair); }
+.f-proj[data-reading] .dn-num { color: var(--dn-zone-tray-ink); }
+.f-proj[data-bumped] .dn-num { color: var(--dn-zone-receipt-ink); font-weight: 600; }
+.f-rt { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 4px; font: 500 13px/1 var(--dn-font-ui); color: var(--muted-foreground); white-space: nowrap; }
+.f-rt .op-ic { width: 16px; height: 16px; color: var(--success); }
+.f-rt[data-down] { color: var(--dn-zone-status-ink); }
+.f-rt[data-down] .op-ic { color: var(--dn-zone-status-ink); }
+
+.f-scrim { position: absolute; inset: 40px 0 58px; z-index: 10; background: color-mix(in srgb, var(--foreground) 12%, transparent); animation: f-fade var(--dn-duration-morph) ease both; }
+@keyframes f-fade { from { opacity: 0; } }
+.f-rise { position: absolute; z-index: 18; bottom: 66px; left: var(--rise-l, 300px); width: var(--rise-w, 720px); max-height: calc(100% - 66px - 48px); display: flex; flex-direction: column; background: var(--popover); border-radius: var(--dn-r-shell); box-shadow: 0 0 0 1px var(--border), var(--shadow-lg); overflow: hidden; transform-origin: bottom center; animation: f-up var(--dn-duration-morph) var(--ease-needle) both; }
+.f-rise[hidden] { display: none; }
+@keyframes f-up { from { transform: translateY(12px) scaleY(0.96); opacity: 0; } }
+.f-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column-reverse; }
+.f-stack { padding: 6px 8px 8px; }
+.f-stack .op-card { margin: 6px 4px 2px; }
+.f-effect { flex: none; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 11px 16px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--foreground) 3%, var(--popover)); font: 400 14px/1.4 var(--dn-font-ui); }
+.f-effect-s { flex: 1; min-width: 0; }
+.f-effect-s b { font-weight: 600; }
+.f-effect-scope { flex: none; display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1 var(--dn-font-ui); color: var(--z-ink); }
+
+.f-tape { position: absolute; z-index: 30; right: 14px; bottom: 66px; width: 400px; animation: f-print var(--dn-duration-peak) var(--ease-needle) both; }
+.f-tape[hidden] { display: none; }
+@keyframes f-print { from { clip-path: inset(100% -20px -20px -20px); transform: translateY(18px); } to { clip-path: inset(-40px -20px -20px -20px); transform: none; } }
+.op-toast { top: auto; bottom: 72px; }
+@media (max-width: 1100px) {
+  .f-rt span, .f-proj .dn-num, .f-ident small { display: none; }
+  .f-proj { max-width: 200px; }
+}
+@media (prefers-reduced-motion: reduce) { .f-rise, .f-tape, .f-scrim { animation: none; } }
+</style>
+</head>
+<body>
+<div class="f-win" id="win">
+  <header class="f-top">
+    <span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="f-tabs" role="tablist" aria-label="Views" id="tabs"></div>
+    <button class="f-ib" type="button" aria-label="New View (⌘T)" id="b-new"></button>
+  </header>
+  <main class="f-page" id="page"></main>
+  <div class="f-scrim" id="scrim" hidden></div>
+  <div class="f-land" id="land" hidden></div>
+  <section class="f-rise" id="rise" hidden>
+    <div class="f-scroll" id="scroll"><div class="f-stack" id="stack" role="listbox" aria-label="Results"></div></div>
+    <div class="f-effect" id="effect" aria-live="polite"></div>
+  </section>
+  <div class="f-tape" id="tape" hidden></div>
+  <footer class="f-line" role="toolbar" aria-label="Address and command line">
+    <button class="f-ident" type="button" id="ident"></button>
+    <button class="f-ib" type="button" aria-label="Back" id="b-back"></button>
+    <button class="f-ib" type="button" aria-label="Forward" aria-disabled="true" id="b-fwd"></button>
+    <button class="f-ib" type="button" aria-label="Reload" id="b-reload"></button>
+    <div class="f-field" id="field">
+      <span class="f-prompt" id="prompt"></span>
+      <div class="f-rest" id="rest"></div>
+      <div class="f-inwrap"><span class="f-ghost" aria-hidden="true"><span id="gpad"></span><span id="grest"></span></span>
+        <input class="f-input" id="input" role="combobox" aria-expanded="false" aria-controls="stack" autocomplete="off" spellcheck="false" aria-label="Address and command line"></div>
+      <span id="tail"></span>
+    </div>
+    <button class="f-proj" type="button" id="proj"></button>
+    <span class="f-rt" id="rt"></span>
+  </footer>
+</div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const { esc, icon, kbd, mark, LANES } = OP;
+  const $ = id => document.getElementById(id);
+  const input = $('input');
+  const win = $('win');
+  [['b-new', 'plus'], ['b-back', 'back'], ['b-fwd', 'fwd'], ['b-reload', 'reload']].forEach(([id, ic]) => { $(id).innerHTML = icon(ic); });
+  let built = null;
+
+  function frame(c) {
+    built = c.space.id;
+    $('ident').innerHTML = `${mark(c.profile)}${esc(c.space.name)} <small>· ${esc(c.profile.name)}</small>`;
+    $('ident').setAttribute('aria-label', `Space ${c.space.name}, ${c.profile.name} Profile`);
+    $('tabs').innerHTML = c.views.map(v => `<div class="f-tab${v.active ? ' on' : ''}${v.pinned ? ' pin' : ''}" role="tab" aria-selected="${v.active}" title="${esc(v.title)}"${v.kind === 'thread' ? ' data-thread' : ''}>${Proto.fav(v.site)}${v.pinned ? `<span class="sr-only">${esc(v.title)}</span>` : `<span class="f-tab-t">${esc(v.title)}</span>`}${v.kind === 'thread' ? '<span class="f-tab-k">Thread</span>' : ''}</div>`).join('');
+    $('page').innerHTML = Sites.render(c.page);
+  }
+
+  // The prompt word is the lane, like a shell prompt: web › · find › · decide › · note › · remember › · ask ›
+  function promptWord(st, m) {
+    if (!st.open) return { cls: 'rest', html: icon('lock') };
+    if (st.route === 'web') return { zone: 'chrome', html: 'web ›' };
+    const word = m.lane === 'change' ? (m.p.prefix.replace(':', '').trim().toLowerCase() || m.change?.kind || 'change') : m.lane;
+    const zone = m.problem === 'noproject' ? 'chrome' : LANES[m.lane].zone;
+    return { zone, html: `${esc(word)} ›` };
+  }
+
+  function effect(st, m) {
+    const c = m.c;
+    const r = m.rows[st.sel];
+    const L = LANES[m.lane];
+    const scope = st.route === 'web' ? `${esc(c.space.name)} · ${esc(c.profile.name)} Profile` : c.project ? `${L.name} · ${esc(c.project.name)}` : 'no Project';
+    let s;
+    if (m.problem === 'noproject') s = `${kbd('⌥ 1')} looks in Halden onboarding redesign. This Window stays in ${esc(c.space.name)} · ${esc(c.profile.name)}.`;
+    else if (m.problem === 'down') s = r ? `${kbd('↵')} still opens <b>${r.title}</b>. Find, Change and Ask wait for the Runtime.` : 'Web and open Views still work. Find, Change and Ask wait for the Runtime.';
+    else if (m.problem === 'none') s = `${kbd('⇧ ↵')} searches the web. ${kbd('⌘ ↵')} asks in a Thread. Nothing was sent.`;
+    else if (m.change) s = m.change.kind === 'memory' ? `${kbd('↵')} sends 1 Memory proposal to Review. Nothing is accepted yet.` : `${kbd('↵')} saves 1 ${OP.KINDS.find(k => k.id === m.change.kind).label} to <b>${esc(c.project.name)}</b>, rev 41 → 42. Nothing leaves this Mac.`;
+    else if (m.ask) { const d = OP.DESTS(m.ask)[m.ask.dest]; s = `${kbd('↵')} sends your question and ${m.ask.sources.filter(x => x.on).length} sources to Claude. The answer lands in <b>${esc(d.lands)}</b>.`; }
+    else if (!r) s = st.route === 'web' ? `Type an address or a search. ${kbd('Tab')} looks in the Project instead.` : `Type to find in ${esc(c.project.name)}. ${kbd('⌘ L')} for the web.`;
+    else if (r.type === 'proposal') s = `${kbd('↵')} opens the proposal in Review. ${kbd('⌥ A')} ${kbd('⌥ R')} ${kbd('⌥ D')} act on it here.`;
+    else if (r.type === 'view') s = `${kbd('↵')} ${r.verb === 'Switch Window' ? 'switches to that space’s Window. Its Profile does not change.' : r.verb === 'Stay' ? 'keeps you here.' : 'switches to that View.'}`;
+    else if (r.type === 'go') s = `${kbd('↵')} opens <b>${r.title}</b> here, as ${esc(c.profile.name)}.`;
+    else if (r.type === 'search') s = `${kbd('↵')} searches the web in this View.`;
+    else if (r.type === 'toask') s = `${kbd('↵')} picks sources and a Thread or Run. Nothing is sent yet.`;
+    else if (r.type === 'vault') s = `${kbd('↵')} opens a local folder for your editor. Not an export or a sync.`;
+    else s = `${kbd('↵')} opens it. Nothing is written.`;
+    return `<span class="f-effect-s">${s}</span><span class="f-effect-scope" data-zone="${st.route === 'web' ? 'chrome' : L.zone}">${icon(st.route === 'web' ? 'globe' : 'project')}${scope}</span>`;
+  }
+
+  function place() {
+    const f = $('field').getBoundingClientRect();
+    const l = Math.max(12, f.left - 8);
+    const w = Math.min(innerWidth - l - 12, Math.max(f.width + 16, 760));
+    win.style.setProperty('--rise-l', `${l}px`);
+    win.style.setProperty('--rise-w', `${w}px`);
+  }
+
+  function render(st, m, a) {
+    const c = m.c;
+    if (built !== c.space.id) frame(c);
+    win.toggleAttribute('data-open', st.open);
+    input.setAttribute('aria-expanded', String(st.open));
+    $('scrim').hidden = !st.open;
+    const pw = promptWord(st, m);
+    const pr = $('prompt');
+    pr.className = `f-prompt${pw.cls ? ' ' + pw.cls : ''}`;
+    pr.dataset.zone = pw.zone ?? '';
+    pr.innerHTML = pw.html;
+    const domain = c.active.url.split('/')[0];
+    $('rest').innerHTML = `<b>${esc(domain)}</b>${esc(c.active.url.slice(domain.length))}`;
+    $('tail').innerHTML = st.open ? kbd('Esc') : kbd('⌘ L');
+    const proj = $('proj');
+    proj.innerHTML = c.project ? `${icon('project')}<span>${esc(c.project.name)}</span><span class="dn-num">rev ${st.receipt && !st.open ? 42 : 41}</span>${st.open ? '' : kbd('⌘ K')}` : `<span class="op-quiet">No Project</span>${kbd('⌘ K')}`;
+    proj.toggleAttribute('data-reading', st.open && st.route === 'project' && !!c.project && !m.problem);
+    proj.toggleAttribute('data-bumped', !!(st.receipt && !st.open));
+    proj.setAttribute('aria-label', c.project ? `Bound to Project ${c.project.name}. ⌘K looks in it.` : 'No Project in this space');
+    const down = st.runtime === 'down';
+    $('rt').toggleAttribute('data-down', down);
+    $('rt').innerHTML = `${icon(down ? 'pause' : 'ring')}<span>${down ? 'Runtime not answering' : 'Runtime ready'}</span>`;
+
+    if (input.value !== st.text) input.value = st.text;
+    input.placeholder = st.route === 'project' ? 'Find words, or start with decide:  note:  ask' : 'Search or type an address';
+    const comp = st.route === 'web' ? m.web.completion : '';
+    const ghost = comp && st.text && comp.toLowerCase().startsWith(st.text.toLowerCase()) && comp.length > st.text.length;
+    $('gpad').textContent = ghost ? st.text : '';
+    $('grest').textContent = ghost ? comp.slice(st.text.length) : '';
+
+    // Handoff target: the Thread tab the answer will land in is marked before anything is sent.
+    const tt = document.querySelector('.f-tab[data-thread]');
+    const target = st.open && m.ask && m.ask.dest === 0 && tt;
+    document.querySelectorAll('.f-tab.target').forEach(t => t.classList.remove('target'));
+    $('land').hidden = !target;
+    if (target) { tt.classList.add('target'); const b = tt.getBoundingClientRect(); $('land').style.left = `${Math.max(12, Math.min(b.left, innerWidth - 220))}px`; $('land').textContent = '↑ The answer lands in this Thread'; }
+
+    $('rise').hidden = !st.open;
+    if (st.open) {
+      place();
+      let cards = '';
+      if (m.problem === 'noproject') cards += OP.noProjectCard(c);
+      if (m.problem === 'down') cards += OP.downCard(m.p.body);
+      if (m.problem === 'none') cards += OP.noneCard(m.p.body, c.project);
+      if (m.change) cards += OP.changeCard(m.change);
+      if (m.ask) cards += OP.askCard(m.ask);
+      $('stack').innerHTML = (m.empty ? OP.grammarHTML() : '') + OP.groupsHTML(m.groups, st.sel, { reverse: true }) + cards;
+      $('effect').innerHTML = effect(st, m);
+      input.setAttribute('aria-activedescendant', m.rows[st.sel] ? `op-r${st.sel}` : '');
+      document.getElementById(`op-r${st.sel}`)?.scrollIntoView({ block: 'nearest' });
+      if (document.activeElement !== input && !document.activeElement?.closest?.('.f-rise')) input.focus();
+      if (st.selectAll) { input.select(); st.selectAll = false; }
+    }
+    const tape = $('tape');
+    tape.hidden = !(st.receipt && !st.open);
+    tape.innerHTML = tape.hidden ? '' : OP.receiptHTML(a.receiptModel());
+  }
+
+  const api = OP.app({
+    render,
+    focus: a => { if (a.st.open) input.focus(); },
+    blur: () => input.blur(),
+    key(e, a) {
+      const st = a.st;
+      if (!st.open) return false;
+      if (e.key === 'Tab' && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        a.set({ route: st.route === 'web' ? 'project' : 'web', sel: 0 });
+        return true;
+      }
+      if (e.key === 'Backspace' && st.route === 'project' && input.selectionStart === 0 && input.selectionEnd === 0) { e.preventDefault(); a.set({ route: 'web', sel: 0 }); return true; }
+      return false;
+    },
+    // Results rise from the line: ↑ walks away from the caret to weaker matches, ↓ comes back.
+    move(d, a) {
+      if (a.m.change || a.m.ask || !a.m.rows.length) return false;
+      a.set({ sel: Math.max(0, Math.min(a.m.rows.length - 1, a.st.sel - d)) });
+      return true;
+    },
+  });
+  input.addEventListener('input', () => api.type(input.value));
+  $('field').addEventListener('click', () => { if (!api.st.open) api.open('web', api.m.c.active.url, { selectAll: true }); });
+  $('proj').addEventListener('click', () => api.open('project'));
+  $('scrim').addEventListener('click', () => api.close());
+  addEventListener('resize', () => { if (api.st.open) place(); });
+})();
+</script>
+</body>
+</html>

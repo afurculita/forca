@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1",
+  "run_id": "0198a2f0-1b2c-7d3e-8f40-11223344557d",
+  "project_id": "0198a2f0-1b2c-7d3e-8f40-112233445566",
+  "title": "Prototype Project switcher",
+  "objective": "Implement a Chrome extension prototype that switches between three Dunton Projects.",
+  "definition_of_done": [
+    "Three Projects can be switched",
+    "Associated tab groups restore",
+    "Tests pass"
+  ],
+  "status": "reviewing",
+  "base_project_revision": "x-example:41",
+  "engine": {
+    "adapter": "codex-app-server",
+    "runtime": "codex",
+    "provider": "openai",
+    "model": "example",
+    "version": "example",
+    "binding_id": "0198a2f0-1b2c-7d3e-8f40-112233445578",
+    "external_session_id": "thread-example-001"
+  },
+  "isolation": {
+    "mode": "worktree",
+    "root_alias": "product-repo",
+    "working_path": ".dunton-worktrees/project-switcher",
+    "notes": "Worktree isolation prevents edit collisions but is not a security sandbox."
+  },
+  "capabilities": [
+    {
+      "action": "file.read",
+      "resource_pattern": "product-repo/**",
+      "effect": "allow",
+      "egress_policy": "allow_excerpt"
+    },
+    {
+      "action": "file.edit",
+      "resource_pattern": "product-repo/**",
+      "effect": "ask",
+      "egress_policy": "deny"
+    },
+    {
+      "action": "process.execute",
+      "resource_pattern": "product-repo",
+      "effect": "ask",
+      "egress_policy": "deny"
+    }
+  ],
+  "context": {
+    "resource_refs": [
+      {
+        "entity_type": "resource",
+        "entity_id": "0198a2f0-1b2c-7d3e-8f40-112233445571"
+      },
+      {
+        "entity_type": "resource",
+        "entity_id": "0198a2f0-1b2c-7d3e-8f40-112233445572"
+      }
+    ],
+    "root_aliases": [
+      "product-repo"
+    ],
+    "instructions_path": "DUNTON.md"
+  },
+  "budget": {
+    "max_cost": 10,
+    "currency": "USD",
+    "max_duration_seconds": 7200
+  },
+  "created_at": "2026-08-12T16:35:00Z",
+  "updated_at": "2026-08-12T16:55:00Z",
+  "started_at": "2026-08-12T16:36:00Z",
+  "created_by": {
+    "type": "user",
+    "id": "alex"
+  },
+  "result": {
+    "summary": "Prototype implemented and tests pass; changes await review.",
+    "validation": [
+      "Unit tests pass",
+      "Playwright smoke test passes"
+    ],
+    "result_path": ".dunton/runs/0198a2f0-1b2c-7d3e-8f40-11223344557d/result.md",
+    "changes_path": ".dunton/runs/0198a2f0-1b2c-7d3e-8f40-11223344557d/changes.json",
+    "artifact_refs": [
+      {
+        "entity_type": "resource",
+        "entity_id": "0198a2f0-1b2c-7d3e-8f40-112233445573"
+      }
+    ]
+  },
+  "extensions": {}
+}

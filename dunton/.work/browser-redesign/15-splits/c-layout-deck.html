@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · 15 Splits · C · Layout deck</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<style>
+/* ---------- frame ---------- */
+.win { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100%; }
+.side { display: flex; flex-direction: column; min-width: 0; background: var(--sidebar-background); border-right: 1px solid var(--sidebar-border); }
+.side-top { display: flex; align-items: center; height: 44px; padding: 0 16px; flex: none; }
+.ident { display: flex; align-items: center; gap: 10px; padding: 4px 12px 12px; flex: none; }
+.mark { width: 30px; height: 30px; border-radius: var(--dn-r-control); display: grid; place-items: center; font: 600 14px var(--dn-font-display); background: var(--chart-1); color: var(--dn-on-accent); flex: none; }
+.ident .nm { min-width: 0; }
+.ident b { display: block; font: 500 14px/1.2 var(--dn-font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ident small { display: block; color: var(--muted-foreground); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 4px; font: 500 11px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.vlist { flex: 1; overflow: auto; padding: 0 8px; min-height: 0; }
+.vrow { display: flex; align-items: center; gap: 8px; width: 100%; height: var(--dn-control-h); padding: 0 8px; border-radius: var(--dn-r-control); border: 1px solid transparent; background: none; color: inherit; text-align: left; }
+.vrow:hover { background: var(--muted); }
+.vrow[aria-current="true"] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.vrow .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vrow .tag { font: 500 10px/1 var(--dn-font-mono); padding: 3px 5px; border-radius: 4px; background: var(--muted); color: var(--muted-foreground); flex: none; }
+.vrow .where { flex: none; color: var(--muted-foreground); display: inline-flex; }
+.side-foot { flex: none; padding: 10px 16px 14px; border-top: 1px solid var(--sidebar-border); font-size: 12px; color: var(--muted-foreground); display: grid; gap: 6px; }
+.side-foot .proj { color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-foot .k { display: flex; justify-content: space-between; gap: 8px; }
+
+/* ---------- stage ---------- */
+.stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 6px 8px 8px; gap: 6px; }
+.stagebar { display: flex; align-items: center; gap: 10px; height: 32px; flex: none; font-size: 12px; color: var(--muted-foreground); padding: 0 2px; }
+.stagebar .status { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stagebar .seg { flex: 0 1 auto; min-width: 0; }
+.stagebar .seg button { max-width: 180px; }
+@media (max-width: 1000px) { .stagebar #layoutBtn kbd { display: none; } .stagebar .seg button { max-width: 130px; } }
+.stagebar .spacer { flex: 1; }
+.btn { height: 28px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font-weight: 500; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--muted); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+.btn.quiet { border-color: transparent; background: transparent; color: inherit; }
+.btn[aria-expanded="true"] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.glyph { display: inline-flex; gap: 1.5px; height: 10px; width: 16px; }
+.glyph i { display: block; height: 100%; border-radius: 1.5px; background: currentColor; opacity: .85; }
+.seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--dn-r-control); overflow: hidden; }
+.seg button { height: 28px; padding: 0 10px; border: 0; background: var(--card); color: var(--muted-foreground); display: inline-flex; align-items: center; gap: 6px; max-width: 220px; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--dn-accent-dim); color: var(--foreground); }
+.seg button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notice { display: none; align-items: flex-start; gap: 12px; padding: 10px 14px; border: 1px solid var(--dn-zone-review-hair); background: var(--dn-zone-review-ground); color: var(--dn-zone-review-ink); border-radius: var(--dn-r-card); font-size: 13px; flex: none; }
+.notice[data-open] { display: flex; }
+.notice .txt { flex: 1; min-width: 0; }
+.notice .txt b { font-weight: 600; }
+.notice .acts { display: flex; gap: 6px; flex: none; }
+
+.panes-wrap { position: relative; flex: 1; min-height: 0; min-width: 0; }
+.panes { display: grid; height: 100%; min-width: 0; align-items: stretch; }
+.pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--dn-r-card); overflow: hidden; box-shadow: var(--shadow-sm); position: relative; animation: pane-in var(--dn-duration-morph) var(--ease-needle); }
+.pane[aria-current="true"] { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+@keyframes pane-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+.pbar { display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 6px; border-bottom: 1px solid var(--border); flex: none; }
+.pane:not([aria-current="true"]) .pbar { color: var(--muted-foreground); background: var(--background); }
+.pbar .slotno { font: 500 11px var(--dn-font-mono); color: var(--muted-foreground); width: 18px; text-align: center; flex: none; }
+.ib { width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: none; border-radius: var(--dn-r-inner); color: inherit; flex: none; }
+.ib:hover { background: var(--muted); }
+.ib:active { transform: translateY(1px); }
+.ib:disabled { opacity: .35; cursor: default; }
+.ib svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.addr { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 28px; margin: 0 4px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid transparent; background: none; color: inherit; text-align: left; }
+.pane[aria-current="true"] .addr { background: var(--background); border-color: var(--border); }
+.addr:hover { border-color: var(--border-strong); }
+.addr .url { font: 500 12px var(--dn-font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.addr .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.addr .tag { font: 500 10px/1 var(--dn-font-mono); padding: 3px 5px; border-radius: 4px; background: var(--muted); color: var(--muted-foreground); flex: none; }
+.pbar kbd { margin: 0 4px 0 2px; }
+.pane:not([aria-current="true"]) .pbar kbd { display: none; }
+.pbody { flex: 1; min-height: 0; position: relative; }
+.pbody > * { height: 100%; }
+
+/* empty slot */
+.pane.empty { background: var(--background); border-style: dashed; border-color: var(--border-strong); box-shadow: none; }
+.pane.empty[aria-current="true"] { border-color: var(--dn-accent-hair); }
+.chooser { flex: 1; min-height: 0; overflow: auto; padding: 28px 24px; display: grid; align-content: start; justify-items: center; gap: 6px; }
+.chooser h2 { font: 300 25px/1.1 var(--dn-font-display); margin: 0 0 4px; letter-spacing: -.01em; text-align: center; }
+.chooser p { margin: 0 0 14px; color: var(--muted-foreground); text-align: center; max-width: 360px; }
+.chooser .list { width: min(360px, 100%); display: grid; gap: 2px; }
+.chooser .list button { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: var(--card); color: inherit; text-align: left; box-shadow: var(--shadow-sm); }
+.chooser .list button:hover, .chooser .list button:focus-visible { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); outline: none; }
+.chooser .list button .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chooser .list button .tag { font: 500 10px/1 var(--dn-font-mono); padding: 3px 5px; border-radius: 4px; background: var(--muted); color: var(--muted-foreground); }
+.chooser .grp { width: min(360px, 100%); font-size: 11px; color: var(--muted-foreground); padding: 12px 10px 4px; }
+.chooser .other button { background: transparent; box-shadow: none; color: var(--muted-foreground); }
+.chooser .other .pm { width: 16px; height: 16px; border-radius: 4px; font-size: 9px; }
+.chooser .keys { margin-top: 14px; font-size: 12px; color: var(--muted-foreground); display: flex; gap: 12px; }
+
+.gut { position: relative; width: 10px; cursor: col-resize; display: grid; place-items: center; border-radius: 4px; outline-offset: -2px; }
+.gut::before { content: ""; width: 2px; height: 28px; border-radius: 2px; background: var(--border-strong); transition: height var(--duration-default) var(--ease-needle), background var(--duration-fast); }
+.gut:hover::before, .gut:focus-visible::before, .gut[data-active]::before { background: var(--dn-accent); height: 48px; }
+.gut .ratio { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) translateY(40px); font: 500 12px var(--dn-font-mono); background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--dn-r-inner); padding: 4px 8px; box-shadow: var(--shadow-md); display: none; pointer-events: none; white-space: nowrap; }
+.gut[data-active] .ratio, .gut:focus-visible .ratio { display: block; }
+.ticks { position: absolute; left: 0; right: 0; top: -2px; height: 10px; pointer-events: none; display: none; }
+.panes-wrap[data-resizing] .ticks { display: block; }
+.ticks i { position: absolute; top: 0; width: 2px; height: 10px; background: var(--dn-accent); border-radius: 1px; transform: translateX(-1px); }
+.ticks i::after { content: attr(data-l); position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font: 500 10px var(--dn-font-mono); color: var(--dn-accent-text); }
+
+/* layout picker (glass) */
+.picker { position: absolute; right: 8px; top: 40px; z-index: 20; width: min(440px, calc(100vw - 280px)); background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border: 1px solid var(--dn-glass-edge); border-radius: var(--dn-r-shell); box-shadow: var(--shadow-lg); display: none; }
+.picker[data-open] { display: block; animation: pane-in var(--duration-default) var(--ease-needle); }
+.picker .hd { display: flex; align-items: center; gap: 8px; padding: 12px 16px 4px; font-size: 12px; color: var(--muted-foreground); }
+.picker .hd .mark { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
+.picker .hd b { color: var(--foreground); font-weight: 500; }
+.picker .hd .ttl { font: 500 15px var(--dn-font-display); color: var(--foreground); margin-right: auto; }
+.presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 8px 12px; }
+.preset { display: grid; justify-items: center; gap: 6px; padding: 10px 4px 8px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); color: var(--muted-foreground); font-size: 11px; }
+.preset:hover { border-color: var(--border-strong); }
+.preset[aria-pressed="true"] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); color: var(--foreground); }
+.preset .pg { display: flex; gap: 2px; width: 44px; height: 28px; }
+.preset .pg i { display: block; height: 100%; border-radius: 3px; border: 1px solid currentColor; opacity: .7; }
+.preset[aria-pressed="true"] .pg i { background: var(--dn-accent-dim); border-color: var(--dn-accent); opacity: 1; }
+.preset kbd { font-size: 10px; }
+.picker .lbl { padding: 10px 16px 4px; font-size: 11px; color: var(--muted-foreground); }
+.slots { display: grid; gap: 4px; padding: 0 12px; }
+.slot { display: grid; grid-template-columns: 18px 1fr; align-items: center; gap: 8px; }
+.slot b { font: 500 11px var(--dn-font-mono); color: var(--muted-foreground); text-align: center; }
+.slot select { width: 100%; height: 30px; padding: 0 8px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); }
+.picker .explain { margin: 8px 12px 0; padding: 10px 12px; border-radius: var(--dn-r-card); background: var(--card); border: 1px solid var(--border); font-size: 12px; line-height: 1.5; }
+.picker .explain p { margin: 0 0 8px; }
+.picker .explain .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pm { width: 16px; height: 16px; border-radius: 4px; font-size: 9px; display: inline-grid; vertical-align: middle; }
+.remember { display: flex; align-items: flex-start; gap: 10px; margin: 12px 12px 0; padding: 10px 12px; border-top: 1px solid var(--border); }
+.switch { width: 34px; height: 20px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--muted); position: relative; flex: none; padding: 0; margin-top: 1px; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow-sm); transition: left var(--duration-default) var(--ease-needle); }
+.switch[aria-checked="true"] { background: var(--dn-accent-dim); border-color: var(--dn-accent); }
+.switch[aria-checked="true"]::after { left: 16px; background: var(--dn-accent); }
+.remember .t { font-size: 13px; }
+.remember small { display: block; color: var(--muted-foreground); font-size: 12px; line-height: 1.4; margin-top: 2px; }
+.picker .foot { display: flex; gap: 14px; padding: 10px 16px 12px; font-size: 12px; color: var(--muted-foreground); flex-wrap: wrap; }
+.picker .foot span { display: inline-flex; gap: 4px; align-items: center; }
+kbd { font: 500 11px/1 var(--dn-font-mono); padding: 3px 5px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--card); color: var(--muted-foreground); }
+
+/* pane menu */
+.menu { position: absolute; right: 6px; top: 44px; z-index: 6; min-width: 272px; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--dn-r-card); box-shadow: var(--shadow-lg); padding: 6px; display: none; }
+.menu[data-open] { display: block; animation: pane-in var(--duration-default) var(--ease-needle); }
+.menu button { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: none; color: inherit; text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); outline: none; }
+.menu button .hint { margin-left: auto; color: var(--muted-foreground); font-size: 12px; }
+.menu hr { border: 0; border-top: 1px solid var(--border); margin: 6px 4px; }
+.menu .lbl { padding: 6px 10px 2px; font-size: 11px; color: var(--muted-foreground); }
+.menu .lbl.note { padding-top: 2px; line-height: 1.4; }
+.menu small { color: var(--muted-foreground); }
+
+/* address box (⌘L) */
+.scrim { position: fixed; inset: 0; display: none; z-index: 50; background: hsl(30 24% 16% / 0.08); }
+.scrim[data-open] { display: block; }
+.pal { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); width: min(620px, calc(100vw - 32px)); background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--dn-r-shell); box-shadow: var(--shadow-lg); overflow: hidden; }
+.pal .scope { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; font-size: 12px; color: var(--muted-foreground); }
+.pal .scope .mark { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
+.pal .scope b { color: var(--foreground); font-weight: 500; }
+.pal input { width: 100%; height: 48px; padding: 0 16px; border: 0; background: transparent; font-size: 15px; outline: none; border-bottom: 1px solid var(--border); }
+.pal ul { list-style: none; margin: 0; padding: 8px; }
+.pal li { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid transparent; }
+.pal li .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pal li .hint { color: var(--muted-foreground); font-size: 12px; }
+.pal li[aria-selected="true"] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.pal .foot { display: flex; gap: 14px; padding: 8px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); }
+
+/* toast */
+.toast { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: none; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--dn-r-card); box-shadow: var(--shadow-lg); font-size: 13px; max-width: calc(100% - 48px); z-index: 7; }
+.toast[data-open] { display: flex; animation: pane-in var(--duration-default) var(--ease-needle); }
+.toast .btn { height: 26px; }
+
+/* ---------- stand-in sites ---------- */
+.ls { height: 100%; overflow: auto; background: #fff; color: #1f2328; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+.ls nav { display: flex; gap: 20px; align-items: center; padding: 14px 28px; border-bottom: 1px solid #e8e8ee; font-size: 13px; color: #4b4f63; }
+.ls nav b { color: #111; font-size: 16px; margin-right: 10px; }
+.ls .wrap { max-width: 920px; margin: 0 auto; padding: 28px; }
+.ls h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 10px; letter-spacing: -.01em; }
+.ls .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 22px 0; }
+.ls .cards div { border: 1px solid #e3e4ea; border-radius: 10px; padding: 16px; }
+.ls .cards h3 { margin: 0 0 6px; font-size: 15px; }
+.ls .cards p { margin: 0; color: #4b4f63; font-size: 13px; }
+.ls.onf nav b { color: #353ff4; }
+.ls.onf .k { color: #353ff4; font-weight: 600; margin: 0; }
+.ls.pdf { background: #e9e9ec; }
+.ls.pdf .page { background: #fff; width: min(680px, calc(100% - 48px)); margin: 24px auto; padding: 44px 48px; box-shadow: 0 2px 12px rgb(0 0 0 / .12); font: 13px/1.6 Georgia, serif; color: #222; }
+.ls.pdf h1 { font: 700 22px/1.2 Georgia, serif; margin: 0 0 14px; }
+.ls.pdf h2 { font: 700 15px Georgia, serif; margin: 20px 0 6px; }
+.ls.lin { background: #fbfbfc; }
+.ls.lin .id { font: 500 12px ui-monospace, Menlo, monospace; color: #6b6f80; }
+.ls.lin .st { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #eef0ff; color: #3b45b8; margin-right: 8px; }
+.ls.thr { background: #faf9f5; color: #2b2922; }
+.ls.thr nav { border-color: #e8e4d8; }
+.ls.thr .msg { max-width: 700px; margin: 0 auto 18px; padding: 0 24px; }
+.ls.thr .me { display: inline-block; background: #efece2; border-radius: 14px; padding: 10px 14px; }
+.ls.thr table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 10px 0; }
+.ls.thr td, .ls.thr th { border-bottom: 1px solid #e6e2d6; padding: 7px 8px; text-align: left; }
+.ls.thr th { color: #6b665a; font-weight: 600; }
+.ls.thr .cite { font: 11px ui-monospace, Menlo, monospace; color: #8a7f6a; }
+.ls.home .wrap { padding-top: 60px; }
+.ls.home p { color: #4b4f63; max-width: 520px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+</style>
+</head>
+<body>
+<div class="win">
+  <aside class="side" aria-label="Sidebar">
+    <div class="side-top"><span class="dn-traffic"><i></i><i></i><i></i></span></div>
+    <div class="ident" id="ident"></div>
+    <div class="sec"><span>Views</span><span id="viewCount" class="dn-num"></span></div>
+    <div class="vlist" id="vlist" role="list"></div>
+    <div class="side-foot">
+      <div class="proj" id="projLine"></div>
+      <div class="k"><span>Layout</span><span><kbd>⌘⇧L</kbd></span></div>
+      <div class="k"><span>Next View into a pane</span><span><kbd>⌘\</kbd></span></div>
+      <div class="k"><span>Focus next pane</span><span><kbd>⌥⌘→</kbd></span></div>
+    </div>
+  </aside>
+  <main class="stage" id="stage">
+    <div class="stagebar" id="stagebar"></div>
+    <div class="notice" id="notice" role="status"></div>
+    <div class="panes-wrap" id="wrap">
+      <div class="panes" id="panes"></div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+    </div>
+    <div class="picker" id="picker" role="dialog" aria-label="Layout"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+</div>
+<div class="scrim" id="scrim">
+  <div class="pal" id="pal" role="dialog" aria-label="Address">
+    <div class="scope" id="palScope"></div>
+    <input id="palInput" type="text" autocomplete="off" spellcheck="false" aria-label="Address">
+    <ul id="palList" role="listbox"></ul>
+    <div class="foot"><span><kbd>↩</kbd> go</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script>
+(() => {
+  const SPACE = DN.spaces.find(s => s.id === 'studio-halden');
+  const PROFILE = DN.profiles.find(p => p.id === SPACE.profile);
+  const PROJECT = DN.projects.find(p => p.id === SPACE.project);
+  const VIEWS = DN.views['studio-halden'];
+  const MIN_PANE = 380, GUT = 10, SNAPS = [1 / 3, 1 / 2, 2 / 3];
+  const PRESETS = [
+    { id: 'single', name: 'Single', cols: [100] },
+    { id: 'halves', name: 'Halves', cols: [50, 50] },
+    { id: 'wide-left', name: 'Wide left', cols: [200 / 3, 100 / 3] },
+    { id: 'wide-right', name: 'Wide right', cols: [100 / 3, 200 / 3] },
+    { id: 'thirds', name: 'Thirds', cols: [100 / 3, 100 / 3, 100 / 3] },
+  ];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const profileOf = sp => DN.profiles.find(p => p.id === sp.profile);
+  const markHTML = (p, cls = 'mark') => `<span class="${cls} mark" style="background:var(--${p.tint})" aria-hidden="true">${p.mark}</span>`;
+  const ICON = {
+    back: '<svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg>',
+    fwd: '<svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>',
+    more: '<svg viewBox="0 0 16 16"><circle cx="3.5" cy="8" r=".9"/><circle cx="8" cy="8" r=".9"/><circle cx="12.5" cy="8" r=".9"/></svg>',
+    close: '<svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg>',
+  };
+  const glyph = (cols, cls = 'glyph') => `<span class="${cls}" aria-hidden="true">${cols.map(c => `<i style="flex:${c}"></i>`).join('')}</span>`;
+  const splitGlyph = (n, i) => { const w = 14, h = 10, cw = (w - (n - 1)) / n; let r = ''; for (let k = 0; k < n; k++) r += `<rect x="${(k * (cw + 1)).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${h}" rx="1.5" ${k === i ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1"'}/>`; return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${r}</svg>`; };
+
+  const KIT = { figma: 'figma-flows', persona: 'persona-pricing' };
+  const LOCAL = {
+    onfido: () => `<div class="ls onf"><nav><b>Onfido</b><span>Products</span><span>Solutions</span><span>Pricing</span><span>Developers</span></nav><div class="wrap"><p class="k">Document verification</p><h1>Verify 2,500 document types from 195 countries</h1><p style="color:#4b4f63;max-width:600px">Capture, classify and check government IDs in under 10 seconds. Add a liveness check on any new device.</p><div class="cards"><div><h3>Document check</h3><p>Fraud signals, data extraction and template matching.</p></div><div><h3>Liveness</h3><p>Motion-based selfie check, certified against presentation attacks.</p></div><div><h3>Pricing</h3><p>Monthly plans from $0.80 per check. No minimum term since October 2026.</p></div></div><h3>EU data residency</h3><p style="color:#4b4f63">Processing and storage in Frankfurt and Dublin for EU customers.</p></div></div>`,
+    drive: () => `<div class="ls pdf"><div class="page"><h1>Halden KYC requirements v2</h1><p>Internal · Halden Bank compliance · 18 October 2026</p><h2>1. Scope</h2><p>Applies to every new retail account opened through the mobile app. Covers identity documents, proof of address and device binding.</p><h2>2. Document check</h2><p>The vendor must verify national IDs and passports from all EEA states. A liveness check is required on every new device.</p><h2>3. Data residency</h2><p>Personal data stays inside the EU. Vendors outside the EU need a written policy exception.</p><h2>4. Contract</h2><p>Prefer monthly billing. Minimum terms longer than 6 months need sign-off from procurement.</p></div></div>`,
+    linear: () => `<div class="ls lin"><nav><b>Linear</b><span>Tessellate</span><span>Halden</span></nav><div class="wrap"><div class="id">HAL-212</div><h1 style="font-size:24px">Step-up auth with passkeys</h1><p><span class="st">In review</span><span style="color:#6b6f80">Assigned to Ilinca · Cycle 14</span></p><p>When a user changes a payout account or adds a device, ask for a passkey instead of SMS. Falls back to the document check when no passkey is enrolled.</p><div class="cards"><div><h3>Acceptance</h3><p>Passkey prompt within 400 ms. Fallback path tested on iOS and Android.</p></div><div><h3>Depends on</h3><p>Vendor decision: Persona or Onfido (Friday).</p></div></div></div></div>`,
+    claude: () => `<div class="ls thr"><nav><b>Claude</b><span>KYC vendor comparison</span><span style="margin-left:auto">18 messages</span></nav><div style="padding:22px 0"><div class="msg" style="text-align:right"><span class="me">Compare Persona and Onfido for Halden. Price at 2,000 checks a month, EU residency, liveness, contract terms.</span></div><div class="msg"><p>At 2,000 checks a month, both land in the same range. The differences are contract shape and residency.</p><table><tr><th></th><th>Persona</th><th>Onfido</th></tr><tr><td>Price at 2,000/mo</td><td>$2,250 ($1.50 above 500)</td><td>$1,600 ($0.80 per check)</td></tr><tr><td>Liveness</td><td>Included in Growth</td><td>Add-on, included in Plus</td></tr><tr><td>EU residency</td><td>Enterprise plan only</td><td>Frankfurt and Dublin, all plans</td></tr><tr><td>Minimum term</td><td>Monthly</td><td>Monthly since Oct 2026 <span class="cite">[S3]</span></td></tr></table><p>Open question: Halden's policy on vendors outside the EU. Persona processes in the US unless you take Enterprise.</p></div><div class="msg" style="text-align:right"><span class="me">Draft the decision note for Friday.</span></div></div></div>`,
+    home: name => `<div class="ls home"><nav><b>${esc(name)}</b><span>Products</span><span>Solutions</span><span>Pricing</span></nav><div class="wrap"><h1>${esc(name)}</h1><p>Home page.</p></div></div>`,
+  };
+  const pageHTML = (v, e) => e.kind === 'home' ? LOCAL.home(DN.sites[v.site].name) : (KIT[v.site] ? Sites.render(KIT[v.site]) : LOCAL[v.site]());
+
+  /* ---- model: a preset gives slots; a slot holds a pane or nothing ---- */
+  const S = { preset: 'halves', slots: [], w: [], focus: 0, adjusted: false, remember: false, forcedNarrow: false, undo: null, menu: null, picker: false, cross: null, notice: null };
+  const mkPane = vi => { const v = VIEWS[vi]; return { vi, at: 1, hist: [{ kind: 'home', title: DN.sites[v.site].name, url: v.url.split('/')[0] }, { kind: 'page', title: v.title, url: v.url }] }; };
+  const preset = () => PRESETS.find(p => p.id === S.preset);
+  const slotOf = vi => S.slots.findIndex(p => p && p.vi === vi);
+  const cur = p => p.hist[p.at];
+  const filled = () => S.slots.filter(Boolean);
+  function applyPreset(id, quiet) {
+    const pr = PRESETS.find(p => p.id === id); const keep = filled();
+    const dropped = keep.slice(pr.cols.length);
+    S.preset = id; S.w = pr.cols.slice(); S.adjusted = false;
+    S.slots = pr.cols.map((_, i) => keep[i] ?? null);
+    S.focus = Math.min(S.focus, S.slots.length - 1);
+    if (!quiet) {
+      if (dropped.length) toast(`${pr.name}. ${dropped.map(p => esc(VIEWS[p.vi].title)).join(' and ')} left the layout and ${dropped.length > 1 ? 'are' : 'is'} still open in the sidebar.`);
+      else if (S.slots.some(p => !p)) { S.focus = S.slots.findIndex(p => !p); toast(`${pr.name}. Pick a View for the empty pane, or press <kbd>⌘\\</kbd> for the next one.`); }
+    }
+  }
+
+  let toastTimer;
+  function toast(text, action) {
+    const t = $('toast');
+    t.innerHTML = `<span>${text}</span>${action ? `<button class="btn" data-toast-act>${esc(action.label)}${action.key ? ` <kbd>${action.key}</kbd>` : ''}</button>` : ''}<button class="ib" data-toast-close aria-label="Dismiss">${ICON.close}</button>`;
+    t.dataset.open = '';
+    t.onclick = e => { if (e.target.closest('[data-toast-act]')) { action?.run(); hideToast(); } else if (e.target.closest('[data-toast-close]')) hideToast(); };
+    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 7000);
+  }
+  function hideToast() { delete $('toast').dataset.open; }
+
+  /* ---- actions ---- */
+  function fillSlot(i, vi) { const ex = slotOf(vi); if (ex >= 0 && ex !== i) { S.slots[ex] = S.slots[i]; } S.slots[i] = mkPane(vi); S.focus = i; render(); }
+  function nextViewIn() {
+    const empty = S.slots.findIndex(p => !p);
+    const vi = VIEWS.findIndex((v, k) => slotOf(k) < 0 && k > (S.slots[S.focus]?.vi ?? -1)); const pick = vi >= 0 ? vi : VIEWS.findIndex((v, k) => slotOf(k) < 0);
+    if (pick < 0) { toast('Every View in this space is already in a pane.'); return; }
+    if (empty >= 0) { fillSlot(empty, pick); return; }
+    const grow = { single: 'halves', halves: 'thirds', 'wide-left': 'thirds', 'wide-right': 'thirds' }[S.preset];
+    if (!grow) { toast('Thirds is the widest layout. Replace a pane from Layout (<kbd>⌘⇧L</kbd>) instead.'); return; }
+    applyPreset(grow, true); fillSlot(S.slots.findIndex(p => !p), pick);
+    toast(`Layout is now ${preset().name}: ${esc(VIEWS[pick].title)} opened in pane ${S.focus + 1}.`);
+  }
+  function closePane(i) {
+    if (S.slots.length === 1) { toast('This is the only pane. Close the View from the sidebar, or the Window with <kbd>⌘⇧W</kbd>.'); return; }
+    const gone = S.slots[i]; const before = { preset: S.preset, slots: S.slots.slice(), w: S.w.slice(), focus: S.focus };
+    S.slots.splice(i, 1); S.w.splice(i, 1);
+    const shrink = { thirds: 'halves', halves: 'single', 'wide-left': 'single', 'wide-right': 'single' }[S.preset];
+    const keep = S.slots.slice(); applyPreset(shrink, true); S.slots = keep.concat(Array(Math.max(0, preset().cols.length - keep.length)).fill(null)).slice(0, preset().cols.length);
+    S.focus = Math.min(S.focus, S.slots.length - 1); S.menu = null; S.undo = before; render();
+    toast(`${gone ? esc(VIEWS[gone.vi].title) + ' left the layout. It is still open in the sidebar.' : 'Empty pane removed.'} Layout is ${preset().name}; ${S.slots[S.focus] ? esc(cur(S.slots[S.focus]).title) + ' kept its scroll and history.' : ''}`, { label: 'Undo', key: '⌘Z', run: undoClose });
+  }
+  function undoClose() { if (!S.undo) return; Object.assign(S, S.undo); S.undo = null; render(); }
+  function swapPanes() { const n = S.slots.length; if (n < 2) { toast('Nothing to swap: one pane.'); return; } const i = S.focus, j = i === n - 1 ? i - 1 : i + 1; [S.slots[i], S.slots[j]] = [S.slots[j], S.slots[i]]; S.focus = j; S.menu = null; render(); toast('Panes swapped. Widths stayed with the layout; each pane kept its own history.'); }
+  function promote(i) { const keep = S.slots[i]; S.preset = 'single'; S.slots = [keep]; S.w = [100]; S.focus = 0; S.menu = null; S.adjusted = false; render(); toast(`${esc(VIEWS[keep.vi].title)} is the only View now, page as it was. Layout is Single.`); }
+  function copyToSpace(i, spaceId) { const sp = DN.spaces.find(s => s.id === spaceId), pr = profileOf(sp); S.menu = null; render(); toast(`Opened a fresh copy of ${esc(VIEWS[S.slots[i].vi].title)} in a new Window: ${esc(sp.name)} · ${esc(pr.name)} Profile. This pane stays here.`); }
+  function nav(i, d) { const p = S.slots[i]; if (!p) return; const n = p.at + d; if (n < 0 || n >= p.hist.length) return; p.at = n; S.focus = i; render(); }
+  function goTo(i, url) { const p = S.slots[i]; p.hist = p.hist.slice(0, p.at + 1).concat({ kind: 'home', title: url, url }); p.at = p.hist.length - 1; S.focus = i; render(); }
+
+  /* ---- render ---- */
+  function render() {
+    $('ident').innerHTML = `${markHTML(PROFILE)}<span class="nm"><b>${esc(SPACE.name)}</b><small>${esc(PROFILE.name)} Profile · ${esc(PROFILE.account)}</small></span>`;
+    $('projLine').textContent = `Project: ${PROJECT.name}`; $('viewCount').textContent = VIEWS.length;
+    const n = S.slots.length, focusVi = S.slots[S.focus]?.vi;
+    $('vlist').innerHTML = VIEWS.map((v, vi) => { const si = slotOf(vi); return `<button class="vrow" role="listitem" data-vi="${vi}" ${vi === focusVi ? 'aria-current="true"' : ''} title="${esc(v.title)}">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.kind === 'thread' ? '<span class="tag">Thread</span>' : ''}${si >= 0 && n > 1 ? `<span class="where" title="Pane ${si + 1} of ${n}">${splitGlyph(n, si)}</span>` : ''}</button>`; }).join('');
+
+    const panesEl = $('panes'), width = panesEl.clientWidth || 1000;
+    const collapsed = n > 1 && (S.forcedNarrow || (width - GUT * (n - 1)) / n < MIN_PANE);
+    const pr = preset();
+    $('stagebar').innerHTML = (collapsed
+      ? `<div class="seg" role="tablist" aria-label="Panes, one at a time">${S.slots.map((p, i) => `<button role="tab" data-show="${i}" aria-pressed="${i === S.focus}">${p ? Proto.fav(VIEWS[p.vi].site) + `<span>${esc(cur(p).title)}</span>` : `<span>Pane ${i + 1} · empty</span>`}</button>`).join('')}</div><span class="status">${esc(pr.name)} paused: not enough room for ${n} panes. Back side by side when the window is wider.</span>`
+      : `<span class="status">${S.remember ? `Remembered for ${esc(SPACE.name)} on this Mac` : 'Layout is View state: this Window only, never written to the Project'}</span>`)
+      + `<span class="spacer"></span><button class="btn" id="layoutBtn" aria-haspopup="dialog" aria-expanded="${S.picker}" title="Layout · ⌘⇧L">${glyph(S.w)}<span>${esc(pr.name)}${S.adjusted ? ' · adjusted' : ''}</span><kbd>⌘⇧L</kbd></button>`;
+
+    const have = new Map([...panesEl.querySelectorAll('.pane')].map(el => [el.dataset.key, el]));
+    const frag = document.createDocumentFragment();
+    S.slots.forEach((p, i) => {
+      const key = p ? `v${p.vi}` : `empty${i}`;
+      let el = have.get(key);
+      if (!el) { el = document.createElement('section'); el.className = 'pane'; el.dataset.key = key; el.innerHTML = p ? '<div class="pbar"></div><div class="pbody"></div><div class="menu" role="menu"></div>' : '<div class="pbar"></div><div class="chooser"></div>'; }
+      have.delete(key);
+      const focused = i === S.focus;
+      el.dataset.idx = i; el.classList.toggle('empty', !p);
+      el.setAttribute('aria-current', focused ? 'true' : 'false');
+      el.style.display = collapsed && !focused ? 'none' : '';
+      if (p) {
+        const v = VIEWS[p.vi], e = cur(p);
+        el.setAttribute('aria-label', `Pane ${i + 1} of ${n}: ${v.title}${focused ? ' (focused)' : ''}`);
+        el.querySelector('.pbar').innerHTML = `<span class="slotno dn-num" title="Pane ${i + 1}">${i + 1}</span><button class="ib" data-act="back" ${p.at === 0 ? 'disabled' : ''} aria-label="Back in this pane" title="Back · ⌘[">${ICON.back}</button><button class="ib" data-act="fwd" ${p.at >= p.hist.length - 1 ? 'disabled' : ''} aria-label="Forward in this pane" title="Forward · ⌘]">${ICON.fwd}</button><button class="addr" data-act="addr" aria-label="Address of this pane, ${esc(e.url)}">${Proto.fav(v.site)}${focused ? `<span class="url">${esc(e.url)}</span>` : `<span class="title">${esc(e.title)}</span>`}${v.kind === 'thread' ? '<span class="tag">Thread</span>' : ''}</button><kbd title="Edit the address of the focused pane">⌘L</kbd><button class="ib" data-act="menu" aria-label="Pane menu" aria-haspopup="menu">${ICON.more}</button><button class="ib" data-act="close" aria-label="Close this pane" title="Close pane · ⌘W">${ICON.close}</button>`;
+        const body = el.querySelector('.pbody'), bk = `${p.vi}:${p.at}:${e.url}`;
+        if (body.dataset.key !== bk) { body.dataset.key = bk; body.innerHTML = pageHTML(v, e); }
+        const menu = el.querySelector('.menu'), open = S.menu === i;
+        if (open) menu.dataset.open = ''; else delete menu.dataset.open; menu.innerHTML = open ? menuHTML(i) : '';
+      } else {
+        el.setAttribute('aria-label', `Pane ${i + 1} of ${n}: empty, pick a View`);
+        el.querySelector('.pbar').innerHTML = `<span class="slotno dn-num">${i + 1}</span><span style="flex:1;padding:0 6px;color:var(--muted-foreground)">Empty pane</span><button class="ib" data-act="close" aria-label="Remove this pane" title="Remove pane · ⌘W">${ICON.close}</button>`;
+        const free = VIEWS.map((v, vi) => ({ v, vi })).filter(({ vi }) => slotOf(vi) < 0);
+        const others = DN.spaces.filter(s => s.id !== SPACE.id).flatMap(s => (DN.views[s.id] ?? []).slice(0, 1).map(v => ({ s, v })));
+        el.querySelector('.chooser').innerHTML = `<h2>pick a View</h2><p>Pane ${i + 1} of ${n} in ${esc(SPACE.name)} on the ${esc(PROFILE.name)} Profile. Only Views from this space can sit here.</p><div class="list" role="list">${free.map(({ v, vi }) => `<button data-pick="${vi}" role="listitem">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.kind === 'thread' ? '<span class="tag">Thread</span>' : ''}</button>`).join('') || '<span style="color:var(--muted-foreground)">Every View in this space is already in a pane.</span>'}</div><div class="grp">In other spaces · opens a new Window instead</div><div class="list other" role="list">${others.map(({ s, v }) => { const p2 = profileOf(s); return `<button data-pick-other="${s.id}" data-title="${esc(v.title)}" role="listitem">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${markHTML(p2, 'pm')}<small>${esc(s.name)} · ${esc(p2.name)}</small></button>`; }).join('')}</div><div class="keys"><span><kbd>⌘\\</kbd> next View</span><span><kbd>⌘W</kbd> remove pane</span></div>`;
+      }
+      frag.append(el);
+      if (i < n - 1 && !collapsed) {
+        const g = document.createElement('div'); g.className = 'gut'; g.tabIndex = 0; g.dataset.gut = i;
+        g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical');
+        const pair = S.w[i] + S.w[i + 1], frac = S.w[i] / pair;
+        g.setAttribute('aria-valuenow', Math.round(frac * 100)); g.setAttribute('aria-valuemin', 20); g.setAttribute('aria-valuemax', 80);
+        g.setAttribute('aria-label', `Divider after pane ${i + 1}. Arrow keys resize, Shift jumps to thirds and half, Enter resets to the layout.`);
+        g.title = 'Drag to resize · double-click to reset to the layout';
+        g.innerHTML = `<span class="ratio dn-num">${Math.round(frac * 100)} · ${100 - Math.round(frac * 100)}</span>`;
+        frag.append(g);
+      }
+    });
+    have.forEach(el => el.remove());
+    panesEl.replaceChildren(frag);
+    panesEl.style.gridTemplateColumns = collapsed ? '1fr' : S.w.map(w => `${w}fr`).join(` ${GUT}px `);
+    renderPicker();
+    $('notice').toggleAttribute('data-open', !!S.notice); $('notice').innerHTML = S.notice ?? '';
+  }
+  function menuHTML(i) {
+    const others = DN.spaces.filter(s => s.id !== SPACE.id);
+    return `<button data-m="only" role="menuitem">Make this the only View here<span class="hint">page stays as it is</span></button>
+      <button data-m="swap" role="menuitem" ${S.slots.length < 2 ? 'disabled' : ''}>Swap with the pane beside it<span class="hint"><kbd>⌥⌘\\</kbd></span></button>
+      <button data-m="layout" role="menuitem">Change layout…<span class="hint"><kbd>⌘⇧L</kbd></span></button>
+      <hr><div class="lbl">Open a copy in another space</div>
+      <div class="lbl note">A Window holds one space. A copy loads fresh in a new Window on that space's Profile; this pane stays here.</div>
+      ${others.map(s => { const p = profileOf(s); return `<button data-m="copy" data-space="${s.id}" role="menuitem">${markHTML(p, 'pm')}<span>${esc(s.name)}</span><small>· ${esc(p.name)} Profile</small></button>`; }).join('')}
+      <hr><button data-m="close" role="menuitem">Close this pane<span class="hint"><kbd>⌘W</kbd></span></button>`;
+  }
+  function renderPicker() {
+    const pk = $('picker');
+    if (!S.picker) { delete pk.dataset.open; pk.innerHTML = ''; return; }
+    pk.dataset.open = '';
+    const others = DN.spaces.filter(s => s.id !== SPACE.id);
+    pk.innerHTML = `<div class="hd"><span class="ttl">Layout</span>${markHTML(PROFILE)}<span>this Window · <b>${esc(SPACE.name)}</b> · ${esc(PROFILE.name)} Profile</span></div>
+      <div class="presets" role="radiogroup" aria-label="Arrangement">${PRESETS.map((p, k) => `<button class="preset" role="radio" data-preset="${p.id}" aria-pressed="${p.id === S.preset}" aria-checked="${p.id === S.preset}">${glyph(p.cols, 'pg')}<span>${esc(p.name)}</span><kbd>${k + 1}</kbd></button>`).join('')}</div>
+      <div class="lbl">Panes, left to right</div>
+      <div class="slots">${S.slots.map((p, i) => `<label class="slot"><b>${i + 1}</b><select data-slot="${i}" aria-label="View in pane ${i + 1}"><option value="" ${p ? '' : 'selected'}>Empty: pick a View</option><optgroup label="${esc(SPACE.name)} · ${esc(PROFILE.name)} Profile">${VIEWS.map((v, vi) => `<option value="${vi}" ${p && p.vi === vi ? 'selected' : ''} ${slotOf(vi) >= 0 && slotOf(vi) !== i ? 'disabled' : ''}>${esc(v.title)}${v.kind === 'thread' ? ' (Thread)' : ''}${slotOf(vi) >= 0 && slotOf(vi) !== i ? ` · in pane ${slotOf(vi) + 1}` : ''}</option>`).join('')}</optgroup>${others.map(s => `<optgroup label="${esc(s.name)} · ${esc(profileOf(s).name)} Profile · opens a new Window">${(DN.views[s.id] ?? []).map(v => `<option value="x:${s.id}:${esc(v.title)}">${esc(v.title)}</option>`).join('')}</optgroup>`).join('')}</select></label>`).join('')}</div>
+      ${S.cross ? `<div class="explain"><p>Pane ${S.cross.slot + 1} cannot hold <b>${esc(S.cross.title)}</b>: a Window holds one space. This Window is <b>${esc(SPACE.name)}</b> on the ${markHTML(PROFILE, 'pm')} <b>${esc(PROFILE.name)}</b> Profile; that View lives in <b>${esc(S.cross.s.name)}</b> on the ${markHTML(S.cross.p, 'pm')} <b>${esc(S.cross.p.name)}</b> Profile.</p><p>Safe option: open it in its own Window and tile the two Windows. Pane ${S.cross.slot + 1} is unchanged.</p><div class="row"><button class="btn primary" data-cross="open">Open a new Window</button><button class="btn quiet" data-cross="no">Not now</button></div></div>` : ''}
+      <div class="remember"><button class="switch" role="switch" id="rememberSw" aria-checked="${S.remember}" aria-labelledby="rememberLbl"></button><div class="t"><span id="rememberLbl">Remember this layout for ${esc(SPACE.name)} on this Mac</span><small>Which panes and how wide. Never written to the Project, never follows you to another Mac. Off: the layout lives and dies with this Window.</small></div></div>
+      <div class="foot"><span><kbd>1</kbd>–<kbd>5</kbd> arrangement</span><span><kbd>tab</kbd> panes</span><span><kbd>esc</kbd> close</span></div>`;
+  }
+
+  /* ---- address box ---- */
+  const P = { open: false, sel: 0, items: [] };
+  function openAddr() {
+    const p = S.slots[S.focus]; if (!p) { toast('This pane is empty. Pick a View first.'); return; }
+    P.open = true; P.sel = 0; $('scrim').dataset.open = ''; const inp = $('palInput'); inp.value = cur(p).url; renderAddr(); inp.focus(); inp.select();
+  }
+  function closeAddr() { P.open = false; delete $('scrim').dataset.open; }
+  function renderAddr() {
+    const url = $('palInput').value.trim() || cur(S.slots[S.focus]).url;
+    $('palScope').innerHTML = `${markHTML(PROFILE)}<span>Address applies to pane ${S.focus + 1} in <b>${esc(SPACE.name)}</b> · ${esc(PROFILE.name)} Profile</span>`;
+    P.items = [{ t: `Go to <b>${esc(url)}</b>`, hint: `pane ${S.focus + 1}`, run: () => goTo(S.focus, url) }];
+    $('palList').innerHTML = P.items.map((it, k) => `<li role="option" aria-selected="${k === P.sel}"><span class="t">${it.t}</span><span class="hint">${it.hint}</span></li>`).join('');
+  }
+  $('palInput').addEventListener('input', renderAddr);
+  $('palInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); closeAddr(); P.items[0].run(); } });
+  $('palList').addEventListener('click', () => { closeAddr(); P.items[0].run(); });
+  $('scrim').addEventListener('mousedown', e => { if (e.target === e.currentTarget) closeAddr(); });
+
+  /* ---- events ---- */
+  $('stagebar').addEventListener('click', e => {
+    if (e.target.closest('#layoutBtn')) { S.picker = !S.picker; S.cross = null; render(); if (S.picker) $('picker').querySelector('[aria-pressed="true"]')?.focus(); return; }
+    const s = e.target.closest('[data-show]'); if (s) { S.focus = Number(s.dataset.show); render(); }
+  });
+  $('picker').addEventListener('click', e => {
+    const p = e.target.closest('[data-preset]'); if (p) { applyPreset(p.dataset.preset); render(); return; }
+    if (e.target.closest('#rememberSw')) { S.remember = !S.remember; render(); toast(S.remember ? `Layout remembered for ${esc(SPACE.name)} on this Mac. Nothing was written to the Project.` : 'Layout no longer remembered. This Window keeps it until it closes.'); return; }
+    const c = e.target.closest('[data-cross]'); if (c) { if (c.dataset.cross === 'open') toast(`Opened ${esc(S.cross.title)} in a new Window: ${esc(S.cross.s.name)} · ${esc(S.cross.p.name)} Profile. Tile the two Windows side by side.`); S.cross = null; render(); }
+  });
+  $('picker').addEventListener('change', e => {
+    const sel = e.target.closest('[data-slot]'); if (!sel) return; const i = Number(sel.dataset.slot), v = sel.value;
+    if (v === '') { S.slots[i] = null; S.focus = i; render(); }
+    else if (v.startsWith('x:')) { const [, sid, title] = v.split(':'); const s = DN.spaces.find(x => x.id === sid); S.cross = { slot: i, s, p: profileOf(s), title }; render(); }
+    else { S.cross = null; fillSlot(i, Number(v)); }
+  });
+  $('panes').addEventListener('mousedown', e => { const pane = e.target.closest('.pane'); if (!pane) return; const idx = Number(pane.dataset.idx); if (idx !== S.focus && !e.target.closest('.menu')) { S.focus = idx; if (!e.target.closest('[data-act]')) render(); } });
+  $('panes').addEventListener('click', e => {
+    const pane = e.target.closest('.pane'); if (!pane) return; const idx = Number(pane.dataset.idx);
+    const pk = e.target.closest('[data-pick]'); if (pk) { fillSlot(idx, Number(pk.dataset.pick)); toast(`${esc(VIEWS[Number(pk.dataset.pick)].title)} opened in pane ${idx + 1}.`); return; }
+    const po = e.target.closest('[data-pick-other]'); if (po) { const s = DN.spaces.find(x => x.id === po.dataset.pickOther); S.picker = true; S.cross = { slot: idx, s, p: profileOf(s), title: po.dataset.title }; render(); return; }
+    const m = e.target.closest('[data-m]');
+    if (m) { const k = m.dataset.m; if (k === 'only') promote(idx); else if (k === 'swap') { S.focus = idx; swapPanes(); } else if (k === 'layout') { S.menu = null; S.picker = true; render(); } else if (k === 'copy') copyToSpace(idx, m.dataset.space); else if (k === 'close') closePane(idx); return; }
+    const b = e.target.closest('[data-act]'); if (!b) { if (S.menu !== null) { S.menu = null; render(); } return; }
+    const a = b.dataset.act;
+    if (a === 'back') nav(idx, -1); else if (a === 'fwd') nav(idx, 1); else if (a === 'addr') { S.focus = idx; render(); openAddr(); }
+    else if (a === 'menu') { S.menu = S.menu === idx ? null : idx; S.focus = idx; render(); $('panes').querySelector(`.pane[data-idx="${idx}"] .menu button`)?.focus(); }
+    else if (a === 'close') closePane(idx);
+  });
+  $('vlist').addEventListener('click', e => { const r = e.target.closest('.vrow'); if (!r) return; const vi = Number(r.dataset.vi), si = slotOf(vi); if (si >= 0) { S.focus = si; render(); } else { const empty = S.slots.findIndex(p => !p); fillSlot(empty >= 0 ? empty : S.focus, vi); toast(`${esc(VIEWS[vi].title)} opened in pane ${S.focus + 1}. Layout (<kbd>⌘⇧L</kbd>) adds more panes.`); } });
+  $('notice').addEventListener('click', e => { const a = e.target.closest('[data-n]'); if (!a) return; S.notice = null; if (a.dataset.n === 'add') { applyPreset('thirds', true); fillSlot(2, 2); toast('Thirds restored with Onfido as a fresh load.'); } else render(); });
+
+  /* ---- resize ---- */
+  function pairInfo(gi) { const panesEl = $('panes'), total = panesEl.clientWidth - GUT * (S.slots.length - 1); let leftEdge = panesEl.getBoundingClientRect().left; for (let k = 0; k < gi; k++) leftEdge += total * S.w[k] / 100 + GUT; return { leftEdge, pairPx: total * (S.w[gi] + S.w[gi + 1]) / 100 }; }
+  function setFrac(gi, frac, snap) { const { pairPx } = pairInfo(gi); const min = Math.max(0.2, MIN_PANE / pairPx), max = 1 - min; let f = Math.min(max, Math.max(min, frac)); if (snap) for (const s of SNAPS) if (Math.abs(f - s) < 0.025) f = s; const pair = S.w[gi] + S.w[gi + 1]; S.w[gi] = pair * f; S.w[gi + 1] = pair - S.w[gi]; S.adjusted = S.w.some((w, k) => Math.abs(w - preset().cols[k]) > 0.5); return { f }; }
+  function showTicks(gi) { const { leftEdge, pairPx } = pairInfo(gi), base = $('panes').getBoundingClientRect().left; $('ticks').innerHTML = SNAPS.map(s => `<i style="left:${leftEdge - base + pairPx * s}px" data-l="${Math.round(s * 100)}"></i>`).join(''); }
+  $('panes').addEventListener('pointerdown', e => {
+    const g = e.target.closest('.gut'); if (!g) return; e.preventDefault();
+    const gi = Number(g.dataset.gut); g.dataset.active = ''; $('wrap').dataset.resizing = ''; showTicks(gi); g.setPointerCapture(e.pointerId);
+    const move = ev => { const { leftEdge, pairPx } = pairInfo(gi); const { f } = setFrac(gi, (ev.clientX - leftEdge) / pairPx, !ev.altKey); $('panes').style.gridTemplateColumns = S.w.map(w => `${w}fr`).join(` ${GUT}px `); g.querySelector('.ratio').textContent = `${Math.round(f * 100)} · ${100 - Math.round(f * 100)}`; g.setAttribute('aria-valuenow', Math.round(f * 100)); };
+    const up = () => { delete g.dataset.active; delete $('wrap').dataset.resizing; g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); render(); };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up);
+  });
+  $('panes').addEventListener('dblclick', e => { const g = e.target.closest('.gut'); if (!g) return; S.w = preset().cols.slice(); S.adjusted = false; render(); $('panes').querySelector(`[data-gut="${g.dataset.gut}"]`)?.focus(); });
+  $('panes').addEventListener('keydown', e => {
+    const g = e.target.closest('.gut'); if (!g) return; const gi = Number(g.dataset.gut), f0 = S.w[gi] / (S.w[gi] + S.w[gi + 1]); let f = null;
+    if (e.key === 'ArrowLeft') f = e.shiftKey ? [...SNAPS].reverse().find(s => s < f0 - 0.01) ?? SNAPS[0] : f0 - 0.05;
+    else if (e.key === 'ArrowRight') f = e.shiftKey ? SNAPS.find(s => s > f0 + 0.01) ?? SNAPS[2] : f0 + 0.05;
+    else if (e.key === 'Enter' || e.key === ' ') { S.w = preset().cols.slice(); S.adjusted = false; render(); $('panes').querySelector(`[data-gut="${gi}"]`)?.focus(); e.preventDefault(); return; }
+    else if (e.key === 'Home') f = SNAPS[0]; else if (e.key === 'End') f = SNAPS[2];
+    if (f === null) return; e.preventDefault(); setFrac(gi, f, false); render(); $('panes').querySelector(`[data-gut="${gi}"]`)?.focus();
+  });
+
+  /* ---- keyboard ---- */
+  document.addEventListener('keydown', e => {
+    if (P.open) { if (e.key === 'Escape') { e.preventDefault(); closeAddr(); } return; }
+    const meta = e.metaKey && !e.ctrlKey;
+    if (S.picker) {
+      if (e.key === 'Escape') { e.preventDefault(); S.picker = false; S.cross = null; render(); $('layoutBtn')?.focus(); return; }
+      if (/^[1-5]$/.test(e.key) && !e.metaKey && !(e.target instanceof HTMLSelectElement)) { e.preventDefault(); applyPreset(PRESETS[Number(e.key) - 1].id); render(); return; }
+    }
+    if (S.menu !== null && e.key === 'Escape') { S.menu = null; render(); return; }
+    if (meta && e.shiftKey && e.key.toLowerCase() === 'l') { e.preventDefault(); S.picker = !S.picker; S.cross = null; render(); if (S.picker) $('picker').querySelector('[aria-pressed="true"]')?.focus(); }
+    else if (meta && e.key.toLowerCase() === 'l') { e.preventDefault(); openAddr(); }
+    else if (meta && e.key === '\\' && e.altKey) { e.preventDefault(); swapPanes(); }
+    else if (meta && e.key === '\\') { e.preventDefault(); nextViewIn(); }
+    else if (meta && e.key.toLowerCase() === 'w') { e.preventDefault(); closePane(S.focus); }
+    else if (meta && e.key.toLowerCase() === 'z') { if (S.undo) { e.preventDefault(); undoClose(); } }
+    else if (meta && e.key === '[') { e.preventDefault(); nav(S.focus, -1); }
+    else if (meta && e.key === ']') { e.preventDefault(); nav(S.focus, 1); }
+    else if (meta && e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); const n = S.slots.length; S.focus = (S.focus + (e.key === 'ArrowRight' ? 1 : n - 1)) % n; render(); }
+    else if (e.key === 'Escape' && $('toast').dataset.open !== undefined) hideToast();
+  });
+  new ResizeObserver(() => render()).observe($('panes'));
+
+  /* ---- states ---- */
+  function base(presetId, ...vis) { S.slots = []; S.focus = 0; applyPreset(presetId, true); vis.forEach((vi, i) => { S.slots[i] = mkPane(vi); }); S.focus = 0; S.adjusted = false; S.remember = false; S.forcedNarrow = false; S.undo = null; S.menu = null; S.picker = false; S.cross = null; S.notice = null; closeAddr(); hideToast(); }
+  Proto.states([
+    { id: 'split', label: 'Halves: Figma | Persona' },
+    { id: 'single', label: 'Single View' },
+    { id: 'three', label: 'Thirds' },
+    { id: 'thread', label: 'Wide left: Onfido | Thread' },
+    { id: 'cross-space', label: 'Layout picker: cross-space refused' },
+    { id: 'empty', label: 'Halves with an empty pane' },
+    { id: 'closed', label: 'Pane closed, undo' },
+    { id: 'narrow', label: 'Narrow: layout paused' },
+    { id: 'restored', label: 'Restored after restart' },
+  ], id => {
+    switch (id) {
+      case 'single': base('single', 0); break;
+      case 'three': base('thirds', 0, 1, 2); break;
+      case 'thread': base('wide-left', 2, 5); S.focus = 1; break;
+      case 'cross-space': { base('halves', 0, 1); S.picker = true; const s = DN.spaces.find(x => x.id === 'personal-lisbon'); S.cross = { slot: 1, s, p: profileOf(s), title: DN.views['personal-lisbon'][0].title }; break; }
+      case 'empty': base('halves', 0); S.focus = 1; break;
+      case 'closed': base('halves', 0, 1); render(); closePane(1); return;
+      case 'narrow': base('halves', 0, 1); S.forcedNarrow = true; break;
+      case 'restored': base('halves', 0, 1); S.remember = true; S.notice = `<div class="txt"><b>Restored from last night</b> (${esc(DN.lastSession.quit)}): the remembered layout for ${esc(SPACE.name)} was Thirds, in this space on the ${esc(PROFILE.name)} Profile. Figma and Persona are back as they were. Onfido's page state was lost in the quit, so it is showing Halves; Onfido is open in the sidebar as a fresh load, in this same space.</div><div class="acts"><button class="btn" data-n="add">Back to Thirds with Onfido</button><button class="btn quiet" data-n="ok">Keep Halves</button></div>`; break;
+      default: base('halves', 0, 1);
+    }
+    render();
+  });
+})();
+</script>
+</body>
+</html>

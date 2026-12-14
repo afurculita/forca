@@ -1,0 +1,65 @@
+/* Runs & leases · A "One sentence, one hatch" (Fable). One hatch in the Run colour (setting run.colour), weight for the loud verbs, no fills inside fills. */
+[data-variant='a'] .rl-hatch { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 1px solid var(--dn-run-ink); border-radius: 3px;
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dn-run-ink) 60%, transparent) 0 2px, transparent 2px 5px); }
+[data-variant='a'] .rl-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; margin: 0; font: 400 14px/1.4 var(--dn-font-ui); color: var(--foreground); }
+[data-variant='a'] .rl-line b { font-weight: 600; }
+[data-variant='a'] .rl-line2 { justify-content: space-between; margin-top: 4px; color: var(--muted-foreground); }
+[data-variant='a'] .rl-line2 > .rl-text { flex: 1 1 320px; min-width: 0; }
+[data-variant='a'] .rl-line .dk-plate { display: inline-flex; align-items: center; gap: 4px; }
+[data-variant='a'] .rl-acts { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+[data-variant='a'] .rl-line:focus { outline: none; }
+
+/* 50 · the Run window: a hatched outline is the only container. The page inside is a core content region. */
+[data-view='50-run-context'][data-variant='a'] .rl-win { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; border: 4px solid transparent;
+  border-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dn-run-ink) 60%, transparent) 0 3px, transparent 3px 7px) 4; }
+[data-view='50-run-context'][data-variant='a'] .rl-win-head { flex: none; padding: 8px 16px; background: var(--dn-run-ground); } /* the one Run tint, inside the card */
+[data-view='50-run-context'][data-variant='a'] .rl-watch { flex: 1; min-height: 0; overflow: auto; cursor: default; }
+[data-view='50-run-context'][data-variant='a'] .rl-watch > * { pointer-events: none; }
+[data-view='50-run-context'][data-variant='a'] .rl-h1 { margin: 0; font: inherit; }
+/* restricted: the page is the person's own tab, so it stays theirs to click; the frame's bar carries the grant */
+[data-view='50-run-context'][data-variant='a'] .rl-mine .rl-watch > * { pointer-events: auto; }
+
+/* 51 · the request: one headline, three facts, one link, two buttons. Allow is last. */
+[data-view='51-lease-grant'][data-variant='a'] .rl-dlg { width: min(480px, calc(100vw - 48px)); padding: 24px 24px 20px; font: 400 14px/1.45 var(--dn-font-ui); color: var(--foreground); outline: none; }
+[data-view='51-lease-grant'][data-variant='a'][data-narrow='yes'] .rl-dlg { width: min(430px, calc(100vw - 48px)); padding: 20px 20px 16px; }
+[data-view='51-lease-grant'][data-variant='a'] .rl-dlg-h { display: block; margin: 0 0 14px; font: 600 17px/1.6 var(--dn-font-display); letter-spacing: -0.005em; }
+[data-view='51-lease-grant'][data-variant='a'] .rl-dlg-h .rl-hatch { margin-right: 2px; }
+[data-view='51-lease-grant'][data-variant='a'] .rl-pick { display: inline-flex; height: 28px; margin: 0 2px; padding: 0 8px 0 10px; vertical-align: middle; font-size: 15px; font-weight: 600; }
+[data-view='51-lease-grant'][data-variant='a'] .rl-fact { margin: 0 0 8px; }
+[data-view='51-lease-grant'][data-variant='a'] .rl-fact .dk-plate { display: inline-flex; align-items: center; gap: 4px; vertical-align: -3px; }
+[data-view='51-lease-grant'][data-variant='a'] .rl-tabs { line-height: 1.6; }
+[data-view='51-lease-grant'][data-variant='a'] .rl-dlg-acts { display: flex; justify-content: flex-end; gap: 8px; margin: 18px 0 0; }
+[data-view='51-lease-grant'][data-variant='a'] .rl-dlg-acts .dk-btn { height: 34px; padding: 0 14px; font-size: 14px; }
+[data-view='51-lease-grant'][data-variant='a'] .rl-dlg-acts .dk-btn[disabled] { opacity: 0.5; }
+[data-view='51-lease-grant'][data-variant='a'] .rl-page { position: absolute; inset: 0; overflow: auto; }
+
+/* 52 · on the page template (core/pages.css): rows are a title and a meta line, split by space, never rules. */
+[data-view='52-lease-audit'][data-variant='a'] .rl-title { display: block; margin: 0; font: 600 var(--dn-text-body)/1.4 var(--dn-font-ui); }
+[data-view='52-lease-audit'][data-variant='a'] .rl-meta { margin: 2px 0 0; color: var(--muted-foreground); font-size: 12px; }
+[data-view='52-lease-audit'][data-variant='a'] .rl-meta .dk-plate { display: inline-flex; align-items: center; gap: 4px; vertical-align: -3px; }
+[data-view='52-lease-audit'][data-variant='a'] .rl-item + .rl-item { margin-top: 16px; }
+[data-view='52-lease-audit'][data-variant='a'] .dk-log { margin-top: 8px; }
+[data-view='52-lease-audit'][data-variant='a'] .rl-details { margin-top: 8px; }
+[data-view='52-lease-audit'][data-variant='a'] .rl-details summary { cursor: default; color: var(--foreground); font-size: var(--dn-text-body); }
+
+/* Action lines (52 log, 53 feed): time · verb · target. Loud verbs by weight, never colour. */
+[data-variant='a'] .rl-log { margin: 8px 0 0; padding: 0; list-style: none; }
+[data-variant='a'] .rl-act { display: grid; grid-template-columns: 44px auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; padding: 5px 0; font: 400 14px/1.4 var(--dn-font-ui); }
+[data-variant='a'] .rl-act time { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
+[data-variant='a'] .rl-act .rl-verb { color: var(--muted-foreground); }
+[data-variant='a'] .rl-act.rl-loud .rl-verb { color: var(--foreground); font-weight: 600; }
+[data-variant='a'] .rl-act .rl-target { min-width: 0; overflow-wrap: anywhere; }
+[data-variant='a'] .rl-act .dk-btn { align-self: center; }
+[data-variant='a'] .rl-stop { height: 30px; padding: 0 14px; font-size: 14px; }
+
+/* 53 · the side panel: header sentence, then the feed. */
+[data-view='53-brokered-actions'][data-variant='a'] .rl-panel { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 14px 16px; font: 400 14px/1.4 var(--dn-font-ui); color: var(--foreground); }
+[data-view='53-brokered-actions'][data-variant='a'] .rl-panel-head { flex: none; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+[data-view='53-brokered-actions'][data-variant='a'] .rl-panel-head .rl-line:first-child { justify-content: space-between; }
+[data-view='53-brokered-actions'][data-variant='a'] .rl-panel-head .rl-line2 { justify-content: flex-start; }
+[data-view='53-brokered-actions'][data-variant='a'] .rl-feed { flex: 1; min-height: 0; overflow: auto; }
+[data-view='53-brokered-actions'][data-variant='a'] .rl-act { grid-template-columns: 40px minmax(0, 1fr) auto; }
+[data-view='53-brokered-actions'][data-variant='a'] .rl-act .rl-verb { grid-column: 2; }
+[data-view='53-brokered-actions'][data-variant='a'] .rl-act .rl-target { grid-column: 2; }
+[data-view='53-brokered-actions'][data-variant='a'] .rl-act .dk-btn { grid-column: 3; grid-row: 1 / span 2; }
+[data-view='53-brokered-actions'][data-variant='a'] .rl-end { height: 36px; padding: 0 16px; font-size: 14px; flex: none; }

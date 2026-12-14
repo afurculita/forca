@@ -1,0 +1,36 @@
+[data-view="16-knowledge"][data-variant="g"] { overflow: auto; min-width: 0; color: var(--foreground); }
+[data-view="16-knowledge"][data-variant="g"][data-surface="side-panel"] { align-self: flex-start; max-height: min(420px, 100%); }
+[data-view="16-knowledge"][data-variant="g"] .kg { width: min(100%, 704px); margin: 0 auto; padding: 30px 32px 44px; font: 400 15px/1.5 var(--dn-font-ui); overflow-wrap: anywhere; }
+[data-view="16-knowledge"][data-variant="g"] .kg-panel { width: 100%; max-height: 420px; overflow-y: auto; padding: 20px; }
+[data-view="16-knowledge"][data-variant="g"] h1 { margin: 0 0 20px; font: 600 26px/1.2 var(--dn-font-display); letter-spacing: -.015em; }
+[data-view="16-knowledge"][data-variant="g"] p { margin: 12px 0; }
+[data-view="16-knowledge"][data-variant="g"] .kg-project { margin: 0 0 10px; font-size: 13px; color: var(--muted-foreground); }
+[data-view="16-knowledge"][data-variant="g"] .kg-objective { margin: -6px 0 22px; color: var(--muted-foreground); }
+[data-view="16-knowledge"][data-variant="g"] .kg-meta { font-size: 13px; line-height: 1.4; color: var(--muted-foreground); margin: 5px 0 10px; }
+[data-view="16-knowledge"][data-variant="g"] .kg-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+[data-view="16-knowledge"][data-variant="g"] input[type="search"] { flex: 1 1 220px; min-width: 120px; width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--card); }
+[data-view="16-knowledge"][data-variant="g"] .kg-list { padding: 0; margin: 0; list-style: none; }
+[data-view="16-knowledge"][data-variant="g"] .kg-row { display: flex; align-items: flex-start; gap: 14px; border-bottom: 1px solid var(--border); padding: 14px 0; }
+[data-view="16-knowledge"][data-variant="g"] .kg-row-main { flex: 1; min-width: 0; }
+[data-view="16-knowledge"][data-variant="g"] .kg-title { display: block; min-height: 36px; padding: 0; border: 0; background: none; text-align: left; line-height: 1.5; font-weight: 500; width: 100%; overflow-wrap: anywhere; }
+[data-view="16-knowledge"][data-variant="g"] .kg-row > .dk-link { flex-shrink: 0; }
+[data-view="16-knowledge"][data-variant="g"] .kg-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 22px; }
+[data-view="16-knowledge"][data-variant="g"] .dk-btn { min-height: 36px; height: auto; white-space: normal; line-height: 1.4; font-size: 14px; padding: 7px 10px; max-width: 100%; }
+[data-view="16-knowledge"][data-variant="g"] .dk-link { font-size: inherit; min-height: 36px; line-height: 1.5; text-align: left; white-space: normal; text-decoration: underline; text-underline-offset: 3px; padding: 2px 0; }
+[data-view="16-knowledge"][data-variant="g"] .kg-field { display: flex; flex-direction: column; gap: 8px; }
+[data-view="16-knowledge"][data-variant="g"] textarea { width: 100%; resize: vertical; min-height: 112px; padding: 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--card); line-height: 1.5; }
+[data-view="16-knowledge"][data-variant="g"] .kg-selection { list-style: none; padding: 0; margin: 0; }
+[data-view="16-knowledge"][data-variant="g"] .kg-selection li { padding: 12px 0; border-bottom: 1px solid var(--border); }
+[data-view="16-knowledge"][data-variant="g"] input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); margin: 8px 5px 8px 0; vertical-align: middle; }
+[data-view="16-knowledge"][data-variant="g"] .kg-check { padding-top: 4px; }
+[data-view="16-knowledge"][data-variant="g"] blockquote { font-style: italic; margin: 20px 0; padding-left: 16px; border-left: 2px solid var(--border-strong); }
+[data-view="16-knowledge"][data-variant="g"] .kg-comparison { margin: 18px 0; }
+[data-view="16-knowledge"][data-variant="g"] .kg-source { height: 300px; min-height: 160px; overflow: auto; }
+[data-view="16-knowledge"][data-variant="g"] [data-result-block] { font-size: 17px; }
+[data-view="16-knowledge"][data-variant="g"] :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+@container dn-slot (max-width: 640px) {
+  [data-view="16-knowledge"][data-variant="g"] .kg { padding: 22px 20px 36px; }
+  [data-view="16-knowledge"][data-variant="g"] .kg-panel { padding: 18px; }
+  [data-view="16-knowledge"][data-variant="g"] h1 { font-size: 23px; }
+  [data-view="16-knowledge"][data-variant="g"] .kg-row { gap: 10px; }
+}

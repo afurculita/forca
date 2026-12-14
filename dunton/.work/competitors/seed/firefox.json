@@ -1,0 +1,917 @@
+{
+ "competitor": "firefox",
+ "checkedAt": "2026-10-28",
+ "versionSeen": null,
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://www.firefox.com/en-US/firefox/notes/",
+   "title": "Firefox release notes index (159.0, 2026-10-27)",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s2",
+   "url": "https://www.firefox.com/en-US/firefox/155.0/releasenotes/",
+   "title": "Firefox 155.0 release notes",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s3",
+   "url": "https://www.firefox.com/en-US/firefox/157.0/releasenotes/",
+   "title": "Firefox 157.0 release notes",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s4",
+   "url": "https://www.firefox.com/en-US/firefox/158.0/releasenotes/",
+   "title": "Firefox 158.0 release notes",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s5",
+   "url": "https://www.firefox.com/en-US/firefox/152.0/releasenotes/",
+   "title": "Firefox 152.0 release notes",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s6",
+   "url": "https://www.firefox.com/en-US/firefox/153.0/releasenotes/",
+   "title": "Firefox 153.0 release notes",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s7",
+   "url": "https://www.firefox.com/en-US/firefox/154.0/releasenotes/",
+   "title": "Firefox 154.0 release notes",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s8",
+   "url": "https://www.firefox.com/en-US/firefox/156.0/releasenotes/",
+   "title": "Firefox 156.0 release notes",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s9",
+   "url": "https://en.wikipedia.org/wiki/Firefox_version_history",
+   "title": "Firefox version history (Wikipedia)",
+   "kind": "press"
+  },
+  {
+   "id": "s10",
+   "url": "https://9to5mac.com/2026/08/18/firefox-smart-window-adds-ai-web-search-automatic-tab-groups-and-more/",
+   "title": "9to5Mac: Smart Window adds AI web search, tab groups",
+   "kind": "press"
+  },
+  {
+   "id": "s11",
+   "url": "https://www.firefox.com/en-US/features/",
+   "title": "Firefox features page",
+   "kind": "docs"
+  },
+  {
+   "id": "s12",
+   "url": "https://www.firefox.com/en-US/browsers/desktop/",
+   "title": "Firefox desktop page",
+   "kind": "docs"
+  },
+  {
+   "id": "s13",
+   "url": "https://betanews.com/article/firefox-155-smart-window-france-bug-fixes/",
+   "title": "BetaNews: Firefox 155 Smart Window",
+   "kind": "press"
+  }
+ ],
+ "features": [
+  {
+   "name": "Smart Window",
+   "category": "ai-chat",
+   "summary": "Opt-in AI window type with an assistant that answers about pages, searches the web and can act on tabs; model choice.",
+   "status": "regional",
+   "plan": null,
+   "sinceVersion": "155.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s2",
+    "s10",
+    "s13"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open File > New Smart Window if enabled in region; ask a question about the page."
+  },
+  {
+   "name": "Smart Window web search with citations",
+   "category": "ai-chat",
+   "summary": "Assistant answers current questions with inline sources via Exa, no results page.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": "155.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s10",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Smart Window natural-language history search",
+   "category": "ai-memory",
+   "summary": "Search history in plain language with visual previews.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-08",
+   "sources": [
+    "s10"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Smart Window duplicate tab detection",
+   "category": "ai-agent",
+   "summary": "Detects duplicate tabs and closes them in one click.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-08",
+   "sources": [
+    "s10"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Smart Window tab grouping",
+   "category": "ai-agent",
+   "summary": "Suggests related-tab groups and names for each.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": "154.0",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s7",
+    "s10"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Smart Window closes tabs",
+   "category": "ai-agent",
+   "summary": "Assistant can close tabs with confirmation and undo.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": "152.0.4",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s5",
+    "s10"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Smart Window form fill",
+   "category": "ai-agent",
+   "summary": "Suggests form-fill data from open tabs and saved autofill.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": "158.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Smart Window /watch page changes",
+   "category": "automation",
+   "summary": "Watch pages for price drops or restocks with desktop notifications.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": "159.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Smart Window model selection and new tab address bar",
+   "category": "ai-chat",
+   "summary": "Choose the AI model; New Tab gets an address bar.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": "153.0",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s6"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Smart Window resume conversation starters",
+   "category": "ai-chat",
+   "summary": "Resume prior conversations with starters.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": "155.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Planned Smart Window controls",
+   "category": "ai-chat",
+   "summary": "Planned: resurface recent sessions and user control over which tabs are shared.",
+   "status": "announced",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-08",
+   "sources": [
+    "s10"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "AI chatbot sidebar",
+   "category": "ai-chat",
+   "summary": "Sidebar chatbot with provider choice (incl. Copilot); Summarize now sends page address.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "143.0",
+   "sinceDate": "2025-09",
+   "sources": [
+    "s9",
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "AI Controls",
+   "category": "ai-chat",
+   "summary": "Settings to choose or disable AI features; Manage AI quick action.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "148.0",
+   "sinceDate": "2026-02",
+   "sources": [
+    "s9",
+    "s8"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open about:preferences, find AI controls."
+  },
+  {
+   "name": "Link Previews",
+   "category": "reading-and-capture",
+   "summary": "Preview a link with on-device AI summary.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "142.0",
+   "sinceDate": "2025-08",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "AI tab grouping (local model)",
+   "category": "tabs-and-windows",
+   "summary": "Local model suggests similar tab groups; Organize Tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "141.0",
+   "sinceDate": "2025-07",
+   "sources": [
+    "s9",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Vertical tabs",
+   "category": "tabs-and-windows",
+   "summary": "Vertical tab layout with sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "136.0",
+   "sinceDate": "2025-03",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "Right-click toolbar > Turn on Vertical Tabs."
+  },
+  {
+   "name": "New sidebar for everyone",
+   "category": "ui-and-accessibility",
+   "summary": "New sidebar enabled for all; old sidebar via pref until 2027.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "157.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Tab Groups",
+   "category": "tabs-and-windows",
+   "summary": "Group, name and colour tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "137.0",
+   "sinceDate": "2025-04",
+   "sources": [
+    "s9",
+    "s11"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Split View",
+   "category": "tabs-and-windows",
+   "summary": "Show two tabs side by side.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "149.0",
+   "sinceDate": "2026-03",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "Tab menu > Split View."
+  },
+  {
+   "name": "Unload tabs",
+   "category": "tabs-and-windows",
+   "summary": "Right-click to unload tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "140.0",
+   "sinceDate": "2025-06",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Drag-to-pin tabs",
+   "category": "tabs-and-windows",
+   "summary": "Drag tabs to pin.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "143.0",
+   "sinceDate": "2025-09",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Profile management",
+   "category": "spaces-and-profiles",
+   "summary": "Multiple profiles with a profile manager.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "138.0",
+   "sinceDate": "2025-04",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "about:profiles."
+  },
+  {
+   "name": "Containers",
+   "category": "spaces-and-profiles",
+   "summary": "Isolated logins in one window; reorderable.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "153.0",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s6",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Firefox Sync",
+   "category": "sync-and-portability",
+   "summary": "Sync tabs, passwords, bookmarks via Firefox account.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s11"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Local profile backups",
+   "category": "sync-and-portability",
+   "summary": "Back up profiles locally; macOS support added.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "154.0",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s7",
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Send tab button",
+   "category": "sharing-and-collaboration",
+   "summary": "Toolbar button to send tab to device.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "152.0",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Native macOS share picker",
+   "category": "sharing-and-collaboration",
+   "summary": "Share multiple selected tabs via macOS share.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "159.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "QR code sharing",
+   "category": "sharing-and-collaboration",
+   "summary": "Share > Generate QR Code from tab menu.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "153.0",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Copy link from tab menu",
+   "category": "sharing-and-collaboration",
+   "summary": "Copy links for selected tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "152.0",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Total Cookie Protection",
+   "category": "privacy-and-blocking",
+   "summary": "Isolates cookies per site by default.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s11"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Automatic tracker blocking",
+   "category": "privacy-and-blocking",
+   "summary": "Blocks trackers; blocked-tracker count in address bar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "155.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s11",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Fingerprint blocking and Private Browsing",
+   "category": "privacy-and-blocking",
+   "summary": "Fingerprinting protection, private mode.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s12"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Per-tab tracker blocking toggle in Private Browsing",
+   "category": "privacy-and-blocking",
+   "summary": "Temporarily disable blocking on a broken site.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "152.0",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Free built-in VPN",
+   "category": "privacy-and-blocking",
+   "summary": "Built-in VPN.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "149.0",
+   "sinceDate": "2026-03",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Local Network Access protections",
+   "category": "privacy-and-blocking",
+   "summary": "Sites must ask before reaching local-network devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "154.0",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s7"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Cookie-clear exemptions",
+   "category": "privacy-and-blocking",
+   "summary": "Per-site exemption from clearing cookies on shutdown.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "154.0",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s7"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Safe Browsing notification blocking",
+   "category": "privacy-and-blocking",
+   "summary": "Auto-block notifications from flagged sites.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "149.0",
+   "sinceDate": "2026-03",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Password manager",
+   "category": "privacy-and-blocking",
+   "summary": "Free password manager; passwords in sidebar by default.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "159.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s12",
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Full-page Translations",
+   "category": "reading-and-capture",
+   "summary": "On-device translation, iframes, language identification.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "154.0",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s7"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "PDF editor",
+   "category": "reading-and-capture",
+   "summary": "Sign, reorder, copy, delete, merge pages; add images; comments sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "150.0",
+   "sinceDate": "2026-04",
+   "sources": [
+    "s9",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Address bar quick actions",
+   "category": "navigation-and-search",
+   "summary": "Type mute, labs, Pick a color, translations etc.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "152.0",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Address bar calculator and unit converter",
+   "category": "navigation-and-search",
+   "summary": "Calculate and convert units in the URL bar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "137.0",
+   "sinceDate": "2025-04",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Firefox Suggest",
+   "category": "navigation-and-search",
+   "summary": "Wikipedia suggestions in several countries.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "156.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s8",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Search open tabs",
+   "category": "navigation-and-search",
+   "summary": "Cmd+Shift+A search open tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "159.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Press Cmd+Shift+A."
+  },
+  {
+   "name": "Google Lens visual search",
+   "category": "navigation-and-search",
+   "summary": "Visual search via Lens.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "144.0",
+   "sinceDate": "2025-10",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Compact mode and themes",
+   "category": "ui-and-accessibility",
+   "summary": "Built-in light/dark themes, compact density, visual refresh.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "157.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Redesigned Settings",
+   "category": "ui-and-accessibility",
+   "summary": "Regrouped Settings.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "152.0",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Custom New Tab wallpapers",
+   "category": "ui-and-accessibility",
+   "summary": "Wallpaper library.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "158.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Zoom levels",
+   "category": "ui-and-accessibility",
+   "summary": "More fine-grained zoom.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "152.0",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Websites as web apps",
+   "category": "platform-and-distribution",
+   "summary": "Install sites as web apps (Windows taskbar).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "143.0",
+   "sinceDate": "2025-09",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Launch at startup on macOS",
+   "category": "platform-and-distribution",
+   "summary": "Start Firefox at login.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "156.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s8"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "JPEG XL images",
+   "category": "media-and-drm",
+   "summary": "JPEG XL support.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "158.0",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Hardware AV1 and HDR",
+   "category": "media-and-drm",
+   "summary": "Hardware AV1 calls; HDR video on Windows.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "153.0",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s3",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "WebGPU on macOS",
+   "category": "developer-and-extensions",
+   "summary": "WebGPU on Apple Silicon.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "147.0",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s9"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "DevTools updates",
+   "category": "developer-and-extensions",
+   "summary": "JSON Lines viewer, rules reduced-motion emulation, local mode mapping.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "155.0",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s2",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Firefox Labs",
+   "category": "developer-and-extensions",
+   "summary": "Experimental features via about:labs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "153.0",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Extensions",
+   "category": "developer-and-extensions",
+   "summary": "Add-on ecosystem; local files permission.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Enterprise support cycles",
+   "category": "platform-and-distribution",
+   "summary": "Enterprise release notes and ESR.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s12"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

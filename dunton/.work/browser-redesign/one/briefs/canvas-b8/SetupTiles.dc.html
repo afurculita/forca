@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup as tiles</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/38a230dca76787804ca1b5f3dd2797b0">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Serif:wght@400&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
+<style>body{margin:0}
+.cc{top:94px;left:128px;width:392px;padding:14px 14px 12px}
+.cc-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.cc-h b{font-weight:600}
+.kits{display:flex;gap:6px;margin-bottom:12px}
+.kit{flex:1;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-size:12.5px;padding:0}
+.kit.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tl{height:80px;border-radius:14px;border:1px solid var(--line);background:var(--raised);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:10px;text-align:left;font-size:12px;font-weight:500;color:var(--muted)}
+.tl svg{width:20px;height:20px}
+.tl.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.tl.dim{opacity:.45}
+.tl.big{grid-column:span 2;grid-row:span 2;height:auto;padding:14px}
+.tl.big b{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:650;display:block;color:inherit}
+.tl.big small{font-size:12px;font-weight:400;opacity:.9;display:block}
+.tl.wide{grid-column:span 2;height:auto;min-height:84px;gap:6px}
+.tl.wide small{font-weight:400;font-size:11.5px;opacity:.85}
+.rounds{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.round{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);background:none;border:none;padding:0}
+.round .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--raised);border:1px solid var(--line)}
+.round.on .ic{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.secb{margin-top:12px;width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:left}
+.secb .t{flex:1;min-width:0}.secb .t b{font-weight:500;display:block}.secb .t small{color:var(--muted);font-size:12px}
+.secb.strict{background:var(--tray-ground);border-color:#11665633;color:var(--tray-ink)}
+.secb.strict .t small{color:var(--tray-ink)}
+.cap{margin-top:12px;font-size:12.5px;color:var(--muted);min-height:38px;padding:8px 10px;border-radius:10px;background:var(--raised)}
+.ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.ft a{color:var(--primary);font-size:12.5px;font-weight:500;text-decoration:none}
+.back{display:flex;align-items:center;gap:6px;background:none;border:none;padding:0;font-weight:600}</style>
+</helmet>
+<div class="dn">
+<div class="win">
+<div class="strip">
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="tab on"><span class="fav"></span><span>Fresnel lens — how lighthouses reach the horizon</span></div>
+</div>
+<div class="bar">
+<button class="ib" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"></path></svg></button>
+<button class="ib" aria-label="Forward"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg></button>
+<button class="ib" aria-label="Reload"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"></path></svg></button>
+<button class="space open" aria-expanded="true" aria-label="Space: Lighthouse lenses, Profile Personal, setup open"><sc-if value="{{knowledge}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"></path></svg></sc-if><b>{{spaceName}}</b><span class="sep">·</span><span>{{profileName}}</span></button>
+<div class="addr"><button class="site" aria-label="Site settings"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"></rect><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"></path></svg></button><span><span class="host">lighthouse-heritage.org/fresnel-lens</span></span></div>
+</div>
+<div class="content"><div class="page"></div></div>
+<div class="menu cc" role="dialog" aria-label="Set up this space">
+<sc-if value="{{isMain}}" hint-placeholder-val="{{ true }}">
+<div class="cc-h"><b>Set up this space</b><span class="meta" style="margin:0">{{kitName}}</span></div>
+<div class="kits" role="radiogroup" aria-label="Kit">
+<sc-for list="{{kits}}" as="k" hint-placeholder-count="4"><button role="radio" class="{{k.cls}}" aria-checked="{{k.checked}}" onClick="{{k.pick}}">{{k.label}}</button></sc-for>
+</div>
+<div class="grid">
+<button class="{{kCls}}" aria-pressed="{{kPressed}}" aria-label="Knowledge" onClick="{{kClick}}"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-4-2.5-4 2.5z"></path></svg><span><b>Knowledge</b><small>{{kStatus}}</small></span></button>
+<sc-for list="{{mem}}" as="p" hint-placeholder-count="4">
+<button class="{{p.cls}}" aria-pressed="{{p.pressed}}" aria-label="{{p.aria}}" onClick="{{p.click}}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.icon}}"></path></svg><span>{{p.label}}</span></button>
+</sc-for>
+</div>
+<div class="rounds" role="group" aria-label="On every page">
+<sc-for list="{{page}}" as="p" hint-placeholder-count="4"><button class="{{p.cls}}" aria-pressed="{{p.pressed}}" onClick="{{p.click}}"><span class="ic"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.icon}}"></path></svg></span>{{p.label}}</button></sc-for>
+</div>
+<button class="{{secCls}}" onClick="{{openSec}}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 13 4v4c0 3-2.2 5.2-5 6.2C5.2 13.2 3 11 3 8V4z"></path></svg><span class="t"><b>Security</b><small>{{secLine}}</small></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg></button>
+</sc-if>
+<sc-if value="{{isSec}}" hint-placeholder-val="{{ false }}">
+<div class="cc-h"><button class="back" onClick="{{closeSec}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"></path></svg>Security</button><span class="meta" style="margin:0">This space only</span></div>
+<div class="grid">
+<sc-for list="{{sec}}" as="p" hint-placeholder-count="4">
+<button class="{{p.cls}}" aria-pressed="{{p.pressed}}" onClick="{{p.click}}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.icon}}"></path></svg><span>{{p.label}}<br><small>{{p.desc}}</small></span></button>
+</sc-for>
+</div>
+</sc-if>
+<p class="cap" aria-live="polite">{{last}}</p>
+<div class="ft"><span class="meta" style="margin:0">Only this space changes.</span><a href="SavePreset.dc.html">Save as a kit…</a></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { t: null, view: 'main', last: 'Tap a tile to turn it on or off. Hold the Security card for more.' };
+  }
+  renderVals() {
+    const I = {"knowledge": "M4 2.5h8v11l-4-2.5-4 2.5z", "instructions": "M3.5 2.5h6l3 3v8h-9zM6 8h4M6 10.5h4", "files": "M2 4.5h4l1.5 1.5H14v6.5H2z", "connectors": "M2.5 8a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0 -4.5 0M9 8a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0 -4.5 0", "tasks": "M2.5 4.5l1 1 2-2M8 4.5h5.5M2.5 10l1 1 2-2M8 10h5.5", "thread": "M3 3h10v7H7l-3 3v-3H3z", "sweep": "M2.5 4h11M4.5 8h7M6.5 12h3", "workshop": "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z", "code": "M6 4.5 2.5 8 6 11.5M10 4.5l3.5 3.5-3.5 3.5", "reader": "M2 3.5c2-.7 4-.7 6 .8 2-1.5 4-1.5 6-.8v9c-2-.7-4-.7-6 .8-2-1.5-4-1.5-6-.8zM8 4.3v9.5", "glance": "M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM6 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "split": "M2 3h12v10H2zM8 3v10", "dev": "M5 5 2 8l3 3M11 5l3 3-3 3M9.5 3.5l-3 9", "ownProfile": "M5.5 5.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M3 14c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5", "onlySites": "M2 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12", "aiOff": "M3 3h10v7H7l-3 3v-3H3zM2 2l12 12", "lock": "M4 7.5h8v6H4zM5.5 7.5V5.5a2.5 2.5 0 0 1 5 0v2", "shield": "M8 1.8 13 4v4c0 3-2.2 5.2-5 6.2C5.2 13.2 3 11 3 8V4z", "plus": "M8 3v10M3 8h10", "back": "M10 3 5 8l5 5", "chev": "m6 3 5 5-5 5", "search": "M3 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M10 10l3.5 3.5"};
+    const base = { knowledge: false, instructions: false, files: false, connectors: false, tasks: false, thread: false, sweep: false, workshop: false, code: false, reader: true, glance: true, split: true, dev: false, ownProfile: false, onlySites: false, aiOff: false, lock: false };
+    const KITS = {
+      browse: { ...base },
+      research: { ...base, knowledge: true, instructions: true, files: true, thread: true, sweep: true },
+      build: { ...base, knowledge: true, instructions: true, files: true, connectors: true, tasks: true, thread: true, workshop: true, code: true, dev: true },
+      banking: { ...base, reader: false, glance: false, split: false, ownProfile: true, onlySites: true, aiOff: true, lock: true }
+    };
+    const P = {
+      knowledge: ['Knowledge', 'This work’s memory: what you find, note and decide.'],
+      instructions: ['Instructions', 'How answers should work here.'], files: ['Files', 'A folder on this Mac.'],
+      connectors: ['Connectors', 'GitHub, Notion, mail, Slack.'], tasks: ['Tasks', 'What is done and what is next.'],
+      thread: ['Thread', 'Answers from this work’s memory only.'], sweep: ['Sweep', 'A cited summary across what you kept.'],
+      workshop: ['Workshop', 'Small apps, like a tracker.'], code: ['Code', 'Repositories and coding runs.'],
+      reader: ['Reader', '“Read with Dunton” on articles.'], glance: ['Previews', 'Open a link without leaving the page.'],
+      split: ['Split', 'Two pages side by side.'], dev: ['Dev', 'Developer tools for local sites.'],
+      ownProfile: ['Its own Profile', 'Separate logins, cookies, passwords.'], onlySites: ['Only these sites', 'Other links open in General.'],
+      aiOff: ['No answers', 'Nothing here asks a model.'], lock: ['Lock when away', 'Touch ID after 5 idle minutes.']
+    };
+    const MEM = ['instructions', 'files', 'connectors', 'tasks', 'thread', 'sweep', 'workshop', 'code'];
+    const PAGE = ['reader', 'glance', 'split', 'dev'];
+    const SEC = ['ownProfile', 'onlySites', 'aiOff', 'lock'];
+    const ASK = ['thread', 'sweep'];
+
+    const t = this.state.t || KITS.research;
+    const set = (next, last) => this.setState({ t: next, last });
+    const same = p => Object.keys(p).every(k => p[k] === t[k]);
+    const current = Object.keys(KITS).find(k => same(KITS[k])) || 'custom';
+    const flip = k => () => {
+      const next = { ...t, [k]: !t[k] };
+      let msg = P[k][0] + (next[k] ? ' on. ' : ' off. ') + P[k][1];
+      if (ASK.includes(k) && t.aiOff) { set(t, 'This space asks no model. Turn off “No answers” in Security first.'); return; }
+      if (MEM.includes(k) && next[k] && !t.knowledge) { next.knowledge = true; msg = P[k][0] + ' on. Knowledge turned on too: it works from this space’s memory.'; }
+      if (k === 'knowledge' && !next.knowledge) { MEM.forEach(x => { next[x] = false; }); msg = 'Knowledge off. Nothing new is kept. What you kept stays.'; }
+      if (k === 'aiOff' && next.aiOff) { next.thread = false; next.sweep = false; msg = 'No answers here. Thread and Sweep are off in this space.'; }
+      set(next, msg);
+    };
+    const tile = (k, extra) => ({
+      label: P[k][0], desc: P[k][1], icon: I[k], aria: P[k][0], pressed: t[k] ? 'true' : 'false', click: flip(k),
+      cls: 'tl' + (extra || '') + (t[k] ? ' on' : '') + ((!t.knowledge && MEM.includes(k)) || (t.aiOff && ASK.includes(k)) ? ' dim' : '')
+    });
+    const round = k => ({ label: P[k][0], icon: I[k], pressed: t[k] ? 'true' : 'false', click: flip(k), cls: 'round' + (t[k] ? ' on' : '') });
+    const secOn = SEC.filter(k => t[k]);
+    const kitNames = [['browse', 'Browse'], ['research', 'Research'], ['build', 'Build'], ['banking', 'Banking']];
+    const banking = t.ownProfile;
+    return {
+      isMain: this.state.view === 'main', isSec: this.state.view === 'sec',
+      kits: kitNames.map(([id, label]) => ({ label, cls: 'kit' + (id === current ? ' on' : ''), checked: id === current ? 'true' : 'false', pick: () => set({ ...KITS[id] }, label + ' kit. ' + ({ browse: 'A plain browser. Nothing is kept.', research: 'Remembers, answers from it, sums it up.', build: 'Memory, tasks, connectors, apps and code.', banking: 'Its own Profile, locked, no answers.' })[id]) })),
+      kitName: current === 'custom' ? 'Custom' : 'From the ' + current[0].toUpperCase() + current.slice(1) + ' kit',
+      kCls: 'tl big' + (t.knowledge ? ' on' : ''), kPressed: t.knowledge ? 'true' : 'false', kClick: flip('knowledge'),
+      kStatus: t.knowledge ? '14 pages · 6 notes kept' : 'Off · nothing is kept',
+      mem: MEM.map(k => tile(k)), page: PAGE.map(round), sec: SEC.map(k => tile(k, ' wide')),
+      secCls: 'secb' + (secOn.length ? ' strict' : ''),
+      secLine: secOn.length ? secOn.map(k => P[k][0]).join(' · ') : 'Standard · shares Personal’s logins',
+      openSec: () => this.setState({ view: 'sec' }), closeSec: () => this.setState({ view: 'main' }),
+      last: this.state.last, knowledge: t.knowledge,
+      spaceName: banking ? 'Bank' : 'Lighthouse lenses', profileName: banking ? 'Banking' : 'Personal'
+    };
+  }
+}
+</script>
+</body>
+</html>

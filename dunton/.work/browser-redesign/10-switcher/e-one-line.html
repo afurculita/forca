@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E · One line · Project switcher</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* E · One line. A Spotlight-sized switcher with big type and at most five answers. Nothing about identity is
+   shown while you stay on your Profile; a "door" line appears only when the answer would cross to another. */
+#app { position: fixed; inset: 0; }
+
+/* Safari-style compact frame: one row; the active tab is the address. */
+.e-bar { display: flex; align-items: center; gap: 6px; height: 50px; padding: 0 10px 0 14px; background: var(--muted); border-bottom: 1px solid var(--border); flex: none; min-width: 0; }
+.e-bar .dn-traffic { margin-right: 8px; }
+.e-tabs { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; overflow: hidden; margin-left: 4px; }
+.e-tab { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; flex: 0 1 150px; min-width: 40px; border-radius: var(--dn-r-control); color: var(--muted-foreground); font-size: 13px; }
+.e-tab .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-tab.pinned { flex: none; width: 38px; min-width: 38px; padding: 0; justify-content: center; }
+.e-tab.on { flex: 3 1 420px; background: var(--card); color: var(--foreground); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border); }
+.e-tab.on .u { color: var(--muted-foreground); }
+.e-tab.on .u b { color: var(--foreground); font-weight: 500; }
+.e-tab.on svg { width: 13px; height: 13px; flex: none; color: var(--muted-foreground); }
+
+/* The switcher: glass (chrome), centred high, like Spotlight. Content behind stays opaque. */
+.e-scrim { position: fixed; inset: 0; z-index: 10; background: color-mix(in oklab, var(--foreground) 14%, transparent); animation: e-fade var(--duration-default) ease-out; }
+.e-panel { position: fixed; z-index: 11; left: 50%; top: 96px; width: min(720px, calc(100vw - 80px)); transform: translateX(-50%); border-radius: var(--dn-r-shell); background: var(--dn-glass-panel); backdrop-filter: blur(var(--dn-glass-blur)); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); box-shadow: var(--shadow-lg), 0 0 0 1px var(--dn-glass-edge); overflow: hidden; animation: e-pop var(--dn-duration-morph) var(--ease-needle); }
+@keyframes e-pop { from { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(0.98); } }
+@keyframes e-fade { from { opacity: 0; } }
+
+.e-line { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 22px; border-bottom: 1px solid var(--border); }
+.e-line > svg { width: 24px; height: 24px; color: var(--muted-foreground); flex: none; }
+.e-line input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 30px/1 var(--dn-font-display); letter-spacing: -0.01em; color: var(--foreground); }
+.e-line input::placeholder { color: var(--dn-text-subtle); }
+.e-line input:disabled { color: var(--foreground); }
+
+.e-list { padding: 8px; }
+.e-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 62px; padding: 8px 14px; border-radius: var(--dn-r-card); cursor: pointer; border: 1px solid transparent; }
+.e-row:hover { background: var(--secondary); }
+.e-row[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.e-row[data-off] { opacity: 0.45; cursor: not-allowed; }
+.e-row .op-att { width: 24px; height: 24px; }
+.e-row .op-att svg { width: 18px; height: 18px; }
+.e-row .op-att > svg[class=''] { width: 18px; }
+.e-nm { font: 450 21px/1.2 var(--dn-font-display); letter-spacing: -0.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-sub { margin-top: 2px; font-size: 13px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-where { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted-foreground); white-space: nowrap; text-align: right; }
+.e-where b { color: var(--foreground); font-weight: 600; }
+.e-where .op-kbd { margin-left: 4px; }
+.e-where .none { color: var(--dn-text-subtle); }
+
+/* The door: the only identity element, and only when the answer crosses Profiles. */
+.e-door { display: flex; align-items: center; gap: 16px; margin: 0 8px 8px; padding: 14px 16px; border-radius: var(--dn-r-card); background: color-mix(in oklab, var(--tint) 12%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 45%, transparent); animation: e-door var(--duration-slow) var(--ease-needle); }
+@keyframes e-door { from { opacity: 0; transform: translateY(-4px); } }
+.e-door .tx { min-width: 0; font-size: 14px; line-height: 1.45; color: var(--muted-foreground); }
+.e-door .tx b { color: var(--foreground); font-weight: 600; }
+.e-door .tx .big { display: block; font: 450 19px/1.25 var(--dn-font-display); color: var(--foreground); }
+.e-same { margin: 0 8px 8px; padding: 10px 16px; font-size: 13px; color: var(--muted-foreground); }
+.e-same b { color: var(--foreground); font-weight: 600; }
+
+/* Messages (archived, Runtime) follow: what happened → what is safe → one or two actions. */
+.e-msg { margin: 0 8px 8px; padding: 14px 16px; border-radius: var(--dn-r-card); background: var(--card); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.e-msg h3 { margin: 0 0 4px; font: 450 19px/1.25 var(--dn-font-display); }
+.e-msg p { margin: 0 0 10px; font-size: 14px; color: var(--muted-foreground); }
+.e-msg p b { color: var(--foreground); }
+.e-msg .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.e-verd { display: flex; gap: 16px; flex-wrap: wrap; margin: 0 0 8px; font-size: 13px; }
+.e-verd span { display: inline-flex; align-items: center; gap: 6px; }
+.e-verd svg { width: 15px; height: 15px; }
+.e-verd .ok { color: var(--success); }
+.e-verd .bad { color: var(--destructive); }
+
+/* First space: three Profile answers; the mark letter is the key. */
+.e-head { padding: 14px 22px 4px; }
+.e-head h2 { margin: 0; font: 450 22px/1.25 var(--dn-font-display); }
+.e-head p { margin: 4px 0 0; font-size: 14px; color: var(--muted-foreground); }
+.e-prof { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 64px; padding: 8px 14px; border-radius: var(--dn-r-card); border: 1px solid transparent; cursor: pointer; }
+.e-prof:hover { background: var(--secondary); }
+.e-prof[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.e-prof b { font: 450 20px/1.2 var(--dn-font-display); font-weight: 500; }
+.e-prof .a { display: block; font: 12px/1.4 var(--dn-font-mono); color: var(--muted-foreground); }
+.e-prof .pol { display: block; font-size: 12px; color: var(--muted-foreground); }
+.e-prof .op-kbd { height: 26px; min-width: 26px; font-size: 14px; }
+
+.e-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--border); background: color-mix(in oklab, var(--card) 60%, transparent); }
+
+@media (max-width: 1100px) {
+  .e-panel { top: 64px; }
+  .e-line { height: 64px; }
+  .e-line input { font-size: 25px; }
+  .e-nm { font-size: 19px; }
+  .e-row { min-height: 56px; }
+  .e-foot .wide { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const { D, RANK, ARCHIVED, esc, profile, space, project, spaceOf, views, projectOf, placeName, mark, cross, att, kbd, hit, icon, routeNotice, leaveLine } = OP;
+  const app = document.getElementById('app');
+  const M = { cur: 'studio-halden', prev: 'studio-runtime', open: false, q: '', sel: 0, pick: null, pickSel: null, down: false, missing: false, notice: false };
+
+  // ── Compact frame (Safari-style): one row; the active tab carries the address ──
+  function compact(sid) {
+    const vs = views(sid);
+    const tabs = vs.map((v, i) => {
+      if (i === 0) {
+        const [host, ...rest] = v.url.split('/');
+        return `<div class="e-tab on" title="${esc(v.title)}">${Proto.fav(v.site)}${icon('lock')}<span class="t u"><b>${esc(host)}</b>${rest.length ? '/' + esc(rest.join('/')) : ''}</span></div>`;
+      }
+      return `<div class="e-tab${v.pinned ? ' pinned' : ''}" title="${esc(v.title)}">${Proto.fav(v.site)}${v.pinned ? '' : `<span class="t">${esc(v.title)}</span>`}</div>`;
+    }).join('');
+    const r = D.runs.find(x => x.state === 'working');
+    const run = r && space(sid).project !== r.project ? `<span class="op-run">${att('working')}Run · Async runtime · <span class="dn-num">3 of 5</span></span>` : '';
+    return `<div class="op-win"><div class="e-bar"><span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+      ${OP.plateHTML(sid, `data-open title="Switch Project · ⌥Space · ⌥Tab returns to ${esc(placeName(M.prev))}"`)}
+      <button class="op-ib" aria-label="Back">${icon('back')}</button><button class="op-ib" aria-label="Forward">${icon('fwd')}</button>
+      <div class="e-tabs" role="tablist" aria-label="Views in this space">${tabs}</div>
+      <button class="op-ib" aria-label="New tab">${icon('plus')}</button>${run}<button class="op-ib" aria-label="Downloads">${icon('down')}</button></div>
+      ${M.notice ? routeNotice() : ''}<div class="op-page">${OP.pageHTML(sid)}</div></div>`;
+  }
+
+  // ── Answers: at most five. No query: previous first, then by attention. Typed: by match, then attention. ──
+  function answers() {
+    const q = M.q.trim().toLowerCase();
+    const all = [
+      ...D.spaces.filter(s => s.id !== M.cur).map(s => ({ kind: 'space', id: s.id, p: projectOf(s.id), name: projectOf(s.id)?.name ?? s.name })),
+      ...D.projects.filter(p => !spaceOf(p.id)).map(p => ({ kind: 'ghost', id: p.id, p, name: p.name })),
+    ];
+    if (q.length > 1 && ARCHIVED.name.toLowerCase().includes(q)) all.push({ kind: 'archived', id: ARCHIVED.id, p: ARCHIVED, name: ARCHIVED.name });
+    const rank = a => (a.kind === 'space' && a.id === M.prev ? -1 : a.p ? RANK[a.p.attention] : 9);
+    let list;
+    if (!q) list = all.filter(a => a.p && a.kind !== 'archived');
+    else if (q === '!') list = all.filter(a => a.p && (a.p.attention === 'decision' || a.p.attention === 'result'));
+    else {
+      const hay = a => `${a.name} ${a.kind === 'space' ? space(a.id).name + ' ' + profile(space(a.id).profile).name : ''}`.toLowerCase();
+      list = all.filter(a => hay(a).includes(q));
+      const word = a => (a.name.toLowerCase().split(/[\s:]+/).some(w => w.startsWith(q)) ? 0 : 1);
+      list.sort((a, b) => word(a) - word(b) || rank(a) - rank(b));
+      return list.slice(0, 5);
+    }
+    return list.sort((a, b) => rank(a) - rank(b)).slice(0, 5);
+  }
+
+  function row(a, i) {
+    const sel = i === M.sel;
+    const isPrev = a.kind === 'space' && a.id === M.prev;
+    let glyph = a.p ? (M.down ? att('unknown') : att(a.p.attention)) : `<span class="op-att">${icon('windows')}</span>`;
+    if (a.kind === 'archived') glyph = `<span class="op-att">${icon('archive')}</span>`;
+    let sub = a.p ? (M.down ? 'Last known: ' + a.p.why : a.p.why) : `General space · ${views(a.id).length} Views`;
+    if (a.kind === 'archived') sub = 'Archived 3 Oct on your other Mac';
+    let where;
+    if (a.kind === 'space') { const s = space(a.id), pr = profile(s.profile); where = `${a.p ? `<span>${esc(s.name)}</span>` : ''}${mark(pr.id, 24)}<b>${esc(pr.name)}</b>`; }
+    else if (a.kind === 'ghost') where = `<span class="none">${M.down ? 'Needs the Runtime' : 'No space yet'}</span>`;
+    else where = `<span class="none">No Window</span>`;
+    const off = M.down && a.kind === 'ghost';
+    return `<div class="e-row" role="option" id="e-o-${i}" data-i="${i}" aria-selected="${sel}" ${off ? 'data-off aria-disabled="true"' : ''}>${glyph}
+      <div style="min-width:0"><div class="e-nm">${hit(a.name, M.q === '!' ? '' : M.q.trim())}</div><div class="e-sub">${esc(sub)}</div></div>
+      <div class="e-where">${where}${isPrev ? kbd('⌥Tab') : kbd('⌘' + (i + 1))}</div></div>`;
+  }
+
+  // Below the list: one quiet line for a same-Profile answer; the door for a cross-Profile one.
+  function below(a) {
+    if (!a) return `<div class="e-same">No Project or space matches “${esc(M.q)}”. Esc clears.</div>`;
+    if (M.missing && a.kind === 'archived') return `<div class="e-msg" role="alert"><h3>Studio website refresh is archived</h3>
+      <p>It was archived on 3 Oct on your other Mac, so it has no space here. Nothing opened: you are still in <b>Halden onboarding on Studio</b>.</p>
+      <div class="acts"><button class="op-btn primary" type="button">Restore and open ${kbd('↵')}</button><button class="op-btn" type="button" data-another>Choose another ${kbd('Esc')}</button></div></div>`;
+    if (a.kind === 'archived') return `<div class="e-same">Archived. Press Enter to see what you can do.</div>`;
+    if (a.kind === 'ghost') return `<div class="e-same"><b>No space yet.</b> Enter asks which Profile it should live on. Nothing is created until you choose.</div>`;
+    const s = space(a.id), pr = profile(s.profile), here = profile(space(M.cur).profile);
+    if (pr.id === here.id) return `<div class="e-same">${kbd('↵')} <b>Its own Window comes forward</b> on ${esc(pr.name)}. ${leaveLine(M.cur)}</div>`;
+    return `<div class="e-door" style="--tint:var(--${pr.tint})" aria-live="polite">${cross(here.id, pr.id, 40)}
+      <div class="tx"><span class="big">A different Window comes forward, on ${esc(pr.name)}</span><b>${esc(pr.name)}</b> · ${esc(pr.account)} · its sign-ins and extensions. <b>${esc(placeName(M.cur))}</b> stays open on ${esc(here.name)} with its ${views(M.cur).length} Views.</div></div>`;
+  }
+
+  function panel() {
+    const keys = `<div class="op-keyrow"><span class="op-keys">${kbd('↑')}${kbd('↓')} move</span><span class="op-keys">${kbd('↵')} switch</span><span class="op-keys wide">${kbd('⌥Tab')} previous</span><span class="op-keys wide">${kbd('!')} needs you</span><span class="op-keys">${kbd('Esc')} close</span></div>`;
+    if (M.pick) {
+      const p = project(M.pick);
+      const opts = D.profiles.map(pr => `<div class="e-prof" role="option" data-prof="${pr.id}" aria-selected="${M.pickSel === pr.id}">${mark(pr.id, 40)}
+        <div style="min-width:0"><b>${esc(pr.name)}</b><span class="a">${esc(pr.account)}</span>${pr.policy ? `<span class="pol">${esc(pr.policy)}</span>` : ''}</div>${kbd(pr.mark)}</div>`).join('');
+      return `<div class="e-line">${icon('search')}<input value="${esc(p.name)}" disabled aria-label="Project"></div>
+        <div class="e-head"><h2>${esc(p.name)} has no space yet</h2><p>Choose the Profile it should live on. Its first space is created there, empty. Its ${p.counts.sources} sources were captured on Studio.</p></div>
+        <div class="e-list" role="listbox" aria-label="Profiles">${opts}</div>
+        <div class="e-foot"><div class="op-keyrow"><span class="op-keys">${kbd('S')}${kbd('P')}${kbd('H')} choose</span><span class="op-keys">${kbd('↑')}${kbd('↓')}${kbd('↵')}</span><span class="op-keys">${kbd('Esc')} back</span></div></div>`;
+    }
+    const list = answers();
+    if (M.sel >= list.length) M.sel = 0;
+    const a = list[M.sel];
+    const down = M.down ? `<div class="e-msg" role="status"><div class="e-verd"><span class="ok">${icon('check')}Browser core · 6 spaces ready</span><span class="bad">${icon('x')}Runtime · not answering since 15:18</span></div>
+      <p><b>Project details can’t be checked right now.</b> Your Windows and their Views are safe, and switching between spaces still works. Names are from 15:12.</p>
+      <div class="acts"><button class="op-btn" type="button" data-retry>${icon('reload')}Retry the Runtime</button></div></div>` : '';
+    return `<div class="e-line">${icon('search')}<input id="q" autocomplete="off" spellcheck="false" placeholder="Go to a Project…" value="${esc(M.q)}" aria-label="Go to a Project or space" aria-controls="e-lb" aria-activedescendant="${a ? 'e-o-' + M.sel : ''}">${kbd('Esc')}</div>
+      ${down}<div class="e-list" id="e-lb" role="listbox" aria-label="Projects and spaces">${list.map(row).join('')}</div>${below(a)}<div class="e-foot">${keys}</div>`;
+  }
+
+  function render() {
+    app.innerHTML = compact(M.cur) + (M.open ? `<div class="e-scrim" data-close></div><div class="e-panel" role="dialog" aria-modal="true" aria-label="Switch Project">${panel()}</div>` : '');
+    const q = document.getElementById('q');
+    if (q && !M.missing) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  }
+
+  function open() { if (M.open) return; M.open = true; M.q = ''; M.sel = 0; render(); }
+  function close() { Object.assign(M, { open: false, q: '', sel: 0, pick: null, pickSel: null, missing: false }); render(); }
+  function step(d) { const n = answers().length; if (!n) return; M.sel = (M.sel + d + n) % n; render(); }
+  function go(sid) { if (sid !== M.cur) { M.prev = M.cur; M.cur = sid; } close(); }
+  function commit() {
+    if (M.pick) { if (M.pickSel) choose(M.pickSel); return; }
+    const a = answers()[M.sel];
+    if (!a) return;
+    if (a.kind === 'archived') { M.missing = true; return render(); }
+    if (a.kind === 'ghost') { if (M.down) return; M.pick = a.id; M.pickSel = null; return render(); }
+    go(a.id);
+  }
+  function choose(pid) { const id = OP.createSpace(M.pick, pid); M.pick = null; go(id); }
+  function previous() { if (!M.open && space(M.prev)) go(M.prev); }
+
+  OP.holdSwitch({ isOpen: () => M.open, open, step, commit, previous });
+
+  document.addEventListener('keydown', e => {
+    if (!M.open) {
+      if (e.altKey && e.code === 'Space') { e.preventDefault(); open(); }
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (M.missing) { M.missing = false; M.q = ''; M.sel = 0; return render(); }
+      if (M.pick) { M.pick = null; return render(); }
+      if (M.q) { M.q = ''; M.sel = 0; return render(); }
+      return close();
+    }
+    if (M.pick) {
+      const pr = D.profiles.find(p => p.mark === e.key.toUpperCase());
+      if (pr) { e.preventDefault(); return choose(pr.id); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const ids = D.profiles.map(p => p.id), i = ids.indexOf(M.pickSel);
+        M.pickSel = ids[(i + (e.key === 'ArrowDown' ? 1 : i < 0 ? 0 : -1) + ids.length) % ids.length];
+        return render();
+      }
+      if (e.key === 'Enter') { e.preventDefault(); commit(); }
+      return;
+    }
+    if (e.metaKey && /^Digit[1-5]$/.test(e.code)) { e.preventDefault(); M.sel = Number(e.code.slice(5)) - 1; return commit(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); commit(); }
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'q') { M.q = e.target.value; M.sel = 0; M.missing = false; render(); } });
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-open]')) return open();
+    if (e.target.closest('[data-close]')) return close();
+    if (e.target.closest('[data-retry]')) { M.down = false; return render(); }
+    if (e.target.closest('[data-another]')) { M.missing = false; M.q = ''; M.sel = 0; return render(); }
+    if (e.target.closest('[data-undo]')) { M.notice = false; M.cur = 'studio-general'; M.prev = 'personal-lisbon'; return render(); }
+    const pr = e.target.closest('[data-prof]');
+    if (pr) return choose(pr.dataset.prof);
+    const r = e.target.closest('.e-row');
+    if (r && !r.hasAttribute('data-off')) { M.sel = Number(r.dataset.i); commit(); }
+  });
+
+  const S = o => Object.assign(M, { cur: 'studio-halden', prev: 'studio-runtime', open: false, q: '', sel: 0, pick: null, pickSel: null, down: false, missing: false, notice: false }, o);
+  Proto.states([
+    { id: 'open', label: 'Open · previous first' },
+    { id: 'filter-cross', label: 'Typing “lis” · door to Personal' },
+    { id: 'gen', label: 'Two spaces called General' },
+    { id: 'after-same', label: 'After Halden → Async runtime' },
+    { id: 'after-cross', label: 'After Halden → Lisbon (direct, silent)' },
+    { id: 'resolver', label: 'Resolver route · announced + undo' },
+    { id: 'first-space', label: 'First space · choose a Profile' },
+    { id: 'missing', label: 'Archived Project' },
+    { id: 'runtime-down', label: 'Runtime unavailable' },
+  ], id => {
+    if (id === 'open') S({ open: true });
+    if (id === 'filter-cross') S({ open: true, q: 'lis' });
+    if (id === 'gen') S({ open: true, q: 'gen', sel: 1 });
+    if (id === 'after-same') S({ cur: 'studio-runtime', prev: 'studio-halden' });
+    if (id === 'after-cross') S({ cur: 'personal-lisbon', prev: 'studio-halden' });
+    if (id === 'resolver') S({ cur: 'personal-lisbon', prev: 'studio-general', notice: true });
+    if (id === 'first-space') S({ open: true, pick: 'talk' });
+    if (id === 'missing') S({ open: true, q: 'website', missing: true });
+    if (id === 'runtime-down') S({ open: true, down: true });
+    render();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · D · Letter</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* D · Letter. Familiar Chrome/Safari frame (tab strip + toolbar). The Project lives under every page of its space:
+   ⌘J lifts the page away to a live peek at the bottom and the Project reads as a short letter. */
+.d-strip { height: 40px; display: flex; align-items: flex-end; padding: 0 8px 0 14px; background: var(--muted); flex: none; min-width: 0; }
+.d-strip .dn-traffic { align-self: center; margin-right: 16px; }
+.d-tabs { display: flex; align-items: flex-end; gap: 2px; min-width: 0; flex: 1; height: 100%; }
+.d-tab { position: relative; display: flex; align-items: center; gap: 8px; height: 33px; min-width: 38px; max-width: 230px; flex: 1 1 210px; padding: 0 8px 0 11px; border: 0; border-radius: 10px 10px 0 0; background: transparent; color: var(--muted-foreground); font: 500 12.5px/1 var(--dn-font-ui); text-align: left; }
+.d-tab:hover { background: color-mix(in srgb, var(--card) 55%, transparent); color: var(--foreground); }
+.d-tab.on { background: var(--card); color: var(--foreground); box-shadow: 0 -1px 2px hsl(30 24% 16% / 0.06); }
+.d-tab.pin { flex: 0 0 42px; justify-content: center; padding: 0; }
+.d-tab .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-tab .x { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; opacity: 0; flex: none; }
+.d-tab:hover .x, .d-tab.on .x { opacity: 0.65; }
+.d-thr { display: inline-flex; align-items: center; gap: 3px; font: 500 11px/1 var(--dn-font-ui); color: var(--muted-foreground); flex: none; }
+.d-tab.picked { background: var(--dn-accent-dim); color: var(--foreground); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.d-tab .d-sel { color: var(--dn-accent-text); }
+.d-tab[aria-disabled='true'] { opacity: 0.55; }
+.d-new { margin: 0 0 3px 4px; }
+
+.d-tool { height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--card); border-bottom: 1px solid var(--border); flex: none; min-width: 0; position: relative; z-index: 6; }
+.d-idc { flex: 0 1 auto; margin: 0 2px 0 4px; }
+.d-addr { flex: 1 1 auto; min-width: 140px; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 12px; border-radius: var(--dn-r-pill); background: var(--muted); color: var(--muted-foreground); font: 400 13px/1 var(--dn-font-ui); }
+.d-addr .u { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-addr .host { color: var(--foreground); }
+.d-keep { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: var(--dn-r-pill); background: transparent; color: var(--foreground); font: 500 12.5px/1 var(--dn-font-ui); flex: none; }
+.d-keep:hover { background: var(--card); }
+.d-keep[aria-pressed='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.d-keep[disabled] { opacity: 0.4; cursor: not-allowed; }
+.d-proj { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); font: 500 13px/1 var(--dn-font-ui); min-width: 0; max-width: 320px; flex: 0 1 auto; }
+.d-proj:hover { background: var(--muted); }
+.d-proj[aria-pressed='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.d-proj .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-proj .n { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--dn-accent-dim); color: var(--dn-accent-text); font: 600 12px/1 var(--dn-font-mono); flex: none; }
+
+.d-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--background); }
+.d-desk { position: absolute; inset: 0; }
+.d-scroll { position: absolute; inset: 0; overflow: auto; }
+.d-page { position: absolute; inset: 0; z-index: 3; background: #fff; transform-origin: 50% 0; transition: transform var(--dn-duration-morph, 440ms) var(--ease-needle), border-radius var(--dn-duration-morph, 440ms) ease, box-shadow var(--dn-duration-morph, 440ms) ease; }
+.d-pagebody { position: absolute; inset: 0; overflow: hidden; }
+.d-stage.lifted .d-page { transform: translateY(calc(100% - 78px)) scale(0.97); border-radius: 14px 14px 0 0; box-shadow: var(--shadow-lg), 0 -1px 0 var(--border-strong); overflow: hidden; }
+.d-peek { display: none; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 34px; align-items: center; gap: 10px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--border); background: var(--card); color: var(--foreground); font: 500 13px/1 var(--dn-font-ui); text-align: left; }
+.d-stage.lifted .d-peek { display: flex; }
+.d-peek .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-peek .r { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-weight: 400; flex: none; }
+.d-peek:hover { background: var(--muted); }
+
+/* The letter */
+.d-col { position: relative; max-width: 780px; margin: 0 auto; padding: 38px 40px 120px; }
+.d-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.d-h1 { display: flex; align-items: center; gap: 10px; margin: 0; font: 500 25px/1.2 var(--dn-font-display); letter-spacing: -0.01em; outline: none; }
+.d-where { margin: 6px 0 0; font-size: 13px; color: var(--muted-foreground); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.d-where b { color: var(--foreground); font-weight: 500; }
+.d-checkwrap { position: relative; flex: none; }
+.d-checks { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid transparent; background: transparent; color: var(--muted-foreground); font: 400 12px/1 var(--dn-font-mono); }
+.d-checks:hover, .d-checks:focus-visible { border-color: var(--border-strong); color: var(--foreground); }
+.d-checks .o-i { color: var(--success); }
+.d-checks.bad .o-i { color: var(--destructive); }
+.d-checkpop { display: none; position: absolute; right: 0; top: 34px; z-index: 5; width: 300px; padding: 12px 14px; border-radius: var(--dn-r-card); background: var(--popover); border: 1px solid var(--border-strong); box-shadow: var(--shadow-md); }
+.d-checkwrap:hover .d-checkpop, .d-checks:focus-visible + .d-checkpop { display: block; }
+.d-checkpop p { margin: 0 0 8px; font-size: 12px; color: var(--muted-foreground); }
+
+.d-lead { margin: 34px 0 30px; font: 350 40px/1.16 var(--dn-font-display); letter-spacing: -0.02em; text-wrap: balance; }
+.d-lead .o-link { font-weight: 480; text-decoration-thickness: 2px; text-underline-offset: 0.14em; }
+.d-lead .soft { color: var(--muted-foreground); }
+.d-statuswrap { margin: -10px 0 30px; }
+
+.d-steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.d-row { position: relative; outline-offset: -2px; border-radius: var(--dn-r-inner); }
+.d-row:hover, .d-row:focus-visible, .d-row.on { background: color-mix(in srgb, var(--card) 80%, transparent); }
+.d-step { display: grid; grid-template-columns: 32px 1fr auto; gap: 3px 14px; align-items: center; padding: 16px 12px 16px 8px; border-bottom: 1px solid var(--border); }
+.d-num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border-strong); font: 500 13px/1 var(--dn-font-mono); color: var(--muted-foreground); grid-row: 1 / span 2; }
+.d-step.first .d-num { border-color: var(--dn-accent-hair); background: var(--dn-accent-dim); color: var(--dn-accent-text); }
+.d-step.fail .d-num { border-color: var(--dn-zone-receipt-hair); background: var(--dn-zone-receipt-ground); color: var(--dn-zone-receipt-ink); }
+.d-step h3 { margin: 0; font: 500 20px/1.25 var(--dn-font-display); letter-spacing: -0.005em; }
+.d-step p { margin: 0; grid-column: 2; font-size: 14px; line-height: 1.45; color: var(--muted-foreground); }
+.d-step .acts { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; gap: 8px; }
+.d-calm { padding: 18px 8px; border-bottom: 1px solid var(--border); font-size: 15px; color: var(--muted-foreground); }
+
+.d-facts { margin: 30px 0 0; }
+.d-fact { display: grid; grid-template-columns: 130px 1fr auto; gap: 12px; align-items: baseline; padding: 12px 8px; border-bottom: 1px solid var(--border); }
+.d-fact dt { font-size: 13px; color: var(--muted-foreground); }
+.d-fact dd { margin: 0; font-size: 15px; line-height: 1.5; min-width: 0; }
+.d-fact dd b { font: 500 14px var(--dn-font-mono); }
+.d-fact .go { align-self: center; }
+.d-thr-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.d-thr-row + .d-thr-row { margin-top: 4px; }
+.d-thr-row .o-subtle { font-size: 13px; }
+
+.how { display: none; font: 400 12px/1.55 var(--dn-font-mono); color: var(--muted-foreground); }
+.how::before { content: 'How we know · '; font-family: var(--dn-font-ui); color: var(--dn-text-subtle); }
+.d-row:hover .how, .d-row:focus-visible .how, .d-row.how-on .how { display: block; }
+.d-step .how, .d-fact .how { grid-column: 2 / -1; margin-top: 6px; }
+@media (min-width: 1240px) {
+  .d-step .how, .d-fact .how, .d-krow .how { position: absolute; left: calc(100% + 36px); top: 14px; width: 230px; margin: 0; }
+}
+.d-compose { margin-top: 30px; }
+.d-legend { margin-top: 18px; font: 400 12px/1.6 var(--dn-font-mono); color: var(--dn-text-subtle); }
+.d-legend kbd { margin-right: 3px; }
+
+/* Sub-pages: review, decide, knowledge */
+.d-back { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; margin-left: -8px; border: 0; border-radius: var(--dn-r-inner); background: none; color: var(--muted-foreground); font: 500 13px/1 var(--dn-font-ui); }
+.d-back:hover { background: var(--muted); color: var(--foreground); }
+.d-h2 { margin: 14px 0 8px; font: 400 40px/1.1 var(--dn-font-display); letter-spacing: -0.02em; outline: none; }
+.d-intro { margin: 0 0 26px; font-size: 15px; line-height: 1.5; color: var(--muted-foreground); max-width: 620px; }
+.d-ri { display: grid; grid-template-columns: 32px 1fr auto; gap: 4px 14px; align-items: center; padding: 15px 12px 15px 8px; border-bottom: 1px solid var(--border); cursor: default; }
+.d-ri h3 { margin: 0; font: 500 17px/1.35 var(--dn-font-display); }
+.d-ri.open h3 { font-size: 22px; line-height: 1.25; }
+.d-ri .d-num { grid-row: 1; }
+.d-ri .d-num.done { border-color: var(--border); color: var(--foreground); }
+.d-ri .state { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 6px; font: 500 12.5px/1 var(--dn-font-ui); color: var(--muted-foreground); white-space: nowrap; }
+.d-ri .body { grid-column: 2 / -1; display: grid; gap: 12px; margin-top: 8px; }
+.d-ri .src { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted-foreground); }
+.d-ri .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.d-ri p { margin: 0; font-size: 14px; line-height: 1.5; }
+.d-sec { margin: 26px 0 6px; font: 500 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.d-diff { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--dn-r-inner); background: var(--dn-zone-review-ground); border: 1px solid var(--dn-zone-review-hair); font-size: 15px; }
+.d-diff > div { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: baseline; }
+.d-diff .lbl { font: 500 11.5px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.d-diff s { color: var(--muted-foreground); text-decoration-thickness: 1.5px; }
+.d-edit { width: 100%; min-height: 64px; padding: 10px 12px; border-radius: var(--dn-r-control); border: 1px solid var(--dn-accent-hair); background: var(--card); font: 400 14px/1.5 var(--dn-font-ui); resize: vertical; }
+.d-savebar { position: sticky; bottom: 84px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 22px; padding: 12px 0; font-size: 14px; color: var(--muted-foreground); background: var(--background); box-shadow: 0 -1px 0 var(--border), 0 -12px 16px -12px hsl(30 24% 16% / 0.12); }
+.d-savebar b { color: var(--foreground); font-weight: 500; }
+.d-srcs { display: none; }
+@media (min-width: 1240px) {
+  .d-srcs { display: block; position: absolute; left: calc(100% - 4px); top: 168px; width: 250px; }
+  .d-srcs h4 { margin: 0 0 10px; font: 500 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+  .d-srcs div { display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; padding: 7px 0; font-size: 12.5px; }
+  .d-srcs .o-cite { grid-row: span 2; padding-top: 2px; }
+  .d-srcs span:not(.o-cite) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .d-srcs small { font: 400 11.5px var(--dn-font-mono); color: var(--muted-foreground); }
+}
+.d-warn { display: flex; align-items: center; gap: 8px; margin: -10px 0 18px; font-size: 14px; color: var(--dn-zone-review-ink); }
+.d-opts { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.d-opt { padding: 22px 22px 22px 8px; border-radius: var(--dn-r-inner); }
+.d-opt + .d-opt { box-shadow: -1px 0 0 var(--border); padding-left: 24px; }
+.d-opt[aria-pressed='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.d-opt h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font: 450 32px/1 var(--dn-font-display); letter-spacing: -0.01em; }
+.d-opt h3 .dn-fav { width: 22px; height: 22px; font-size: 12px; border-radius: 6px; }
+.d-opt ul { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; }
+.d-opt li { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 15px; line-height: 1.4; }
+.d-open { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 16px 8px; border-bottom: 1px solid var(--border); font-size: 15px; }
+.d-open .o-i { align-self: center; color: var(--muted-foreground); }
+.d-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.o-toggle { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: transparent; font: 500 13px/1 var(--dn-font-ui); color: var(--foreground); }
+.o-toggle:hover { background: var(--muted); }
+.o-toggle .n { font: 500 12px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.d-krow { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 13px 8px; border-bottom: 1px solid var(--border); }
+.d-krow .o-i { color: var(--muted-foreground); }
+.d-krow .ti { font-size: 16px; line-height: 1.4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.d-krow.prop .ti > span:first-child { font-style: italic; }
+.d-krow .kd { font-size: 12.5px; color: var(--muted-foreground); white-space: nowrap; }
+.d-krow .how { grid-column: 2 / -1; }
+.d-old { text-decoration: line-through; text-decoration-color: var(--muted-foreground); color: var(--muted-foreground); }
+
+/* Keep: anchored to the Keep button inside the address field, like a bookmark bubble. */
+.d-pop { position: absolute; z-index: 20; top: 8px; width: 440px; max-width: calc(100% - 24px); padding: 18px 20px 20px; border-radius: var(--dn-r-shell); background: var(--popover); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg); animation: d-drop var(--duration-slow, 300ms) var(--ease-needle) both; }
+.d-pop.receipt { padding: 0; border: 0; background: transparent; box-shadow: none; }
+@keyframes d-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.d-pop h2 { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0 0 14px; font: 500 16px/1.3 var(--dn-font-ui); }
+.d-target { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: var(--dn-r-control); background: var(--muted); }
+.d-target b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-target > .dn-fav { grid-column: 1; grid-row: 1 / span 2; }
+.d-target span:not(.dn-fav) { grid-column: 2; font: 400 12px var(--dn-font-mono); color: var(--muted-foreground); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-kept { display: grid; grid-template-columns: 72px 1fr; gap: 4px 10px; margin: 14px 0; font-size: 13px; }
+.d-kept dt { color: var(--muted-foreground); }
+.d-kept dd { margin: 0; }
+.d-pop .o-verdicts { padding: 10px 0 2px; border-top: 1px solid var(--border); }
+.d-pop-acts { display: grid; gap: 6px; margin-top: 16px; }
+.d-pop-acts .o-btn.primary { height: 40px; justify-content: space-between; }
+.d-pop-acts .o-btn.quiet { justify-content: space-between; }
+.d-pickbar { position: absolute; z-index: 15; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--popover); border-bottom: 1px solid var(--border-strong); box-shadow: var(--shadow-md); font-size: 13px; animation: d-drop 300ms var(--ease-needle) both; }
+.d-pickbar .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.d-pickbar .grow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-vmini { display: inline-flex; align-items: center; gap: 4px; font: 400 12px/1 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; }
+.d-vmini .o-i { color: var(--success); }
+
+@media (max-width: 1100px) {
+  .d-lead, .d-h2 { font-size: 32px; }
+  .d-col { padding: 28px 28px 110px; }
+  .d-proj { max-width: 220px; }
+  .d-idc .sp { max-width: 110px; }
+  .d-comp-hide { display: none; }
+}
+@media (max-width: 1000px) {
+  .d-proj kbd, .d-keep span { display: none; }
+  .d-opt h3 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<div class="o-win">
+  <div class="d-strip" id="strip"></div>
+  <div class="d-tool" id="tool"></div>
+  <div class="d-stage" id="stage">
+    <section class="d-desk o-contour" id="desk" aria-label="Project">
+      <div class="d-scroll" id="deskScroll"><div class="d-col" id="deskCol"></div></div>
+    </section>
+    <div class="d-page" id="page">
+      <button class="d-peek" id="peek" data-act="desk"></button>
+      <div class="d-pagebody" id="pageBody"></div>
+    </div>
+    <div class="d-pickbar" id="pick" hidden></div>
+    <div class="d-pop" id="pop" hidden></div>
+  </div>
+</div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+const { DN, P, esc, icon, pmark, profMark, idChip, fav, KINDS, kindOf, SOURCES, REVIEW, STATE_WORD, STATE_ICON, reviewSummary, reviewReceipt, DECIDE, decideReceipt, statusCard, verdicts, receipt, page, say, keys, composer } = O;
+const $ = s => document.querySelector(s);
+const S = {};
+function reset() {
+  Object.assign(S, { space: 'studio-halden', active: 0, desk: true, sub: 'letter', focus: -1, howOn: false, rv: O.freshReview(), rfocus: 1, editing: false, pick: null, kind: 'all', pop: null, select: false, sel: new Set([0]), health: null, reviewed: false, decided: null, deskReceipt: null, saving: false, pageKey: '' });
+}
+const views = () => DN.views[S.space];
+const sp = () => O.spaceOf(S.space);
+const hasProject = () => !!sp().project;
+const needCount = () => (S.reviewed ? 0 : 1) + (S.decided ? 0 : 1);
+const srcOf = id => SOURCES.find(s => s.id === id);
+const cite = id => id ? `<span class="o-cite">[${id}]</span>` : '';
+
+function render() { renderStrip(); renderTool(); renderStage(); }
+
+function renderStrip() {
+  const vs = views();
+  $('#strip').innerHTML = `<span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="d-tabs" role="tablist" aria-label="Views in ${esc(sp().name)}">${vs.map((v, i) => {
+      const on = i === S.active && !S.select, thread = v.kind === 'thread', picked = S.select && S.sel.has(i);
+      const lead = S.select ? (thread ? icon('thread', 16) : icon(picked ? 'boxCheck' : 'box', 16, picked ? 'd-sel' : '')) : fav(v.site);
+      return `<button class="d-tab ${on ? 'on' : ''} ${v.pinned ? 'pin' : ''} ${picked ? 'picked' : ''}" role="tab" aria-selected="${on}" data-tab="${i}" title="${esc(v.title)}${thread ? ' · Thread' : ''}" ${S.select && thread ? 'aria-disabled="true"' : ''}>${lead}${v.pinned ? '' : `<span class="t">${esc(v.title)}</span>`}${thread && !v.pinned ? `<span class="d-thr">${icon('thread', 12)}Thread</span>` : ''}${!v.pinned && !S.select ? `<span class="x" aria-hidden="true">${icon('x', 12)}</span>` : ''}</button>`;
+    }).join('')}<button class="o-iconbtn d-new" aria-label="New tab">${icon('plus', 16)}</button></div>`;
+}
+
+function renderTool() {
+  const v = views()[S.active], proj = hasProject();
+  const [host, ...rest] = v.url.split('/');
+  $('#tool').innerHTML = `
+    <button class="o-iconbtn" aria-label="Back">${icon('chevL', 18)}</button><button class="o-iconbtn" aria-label="Forward" disabled>${icon('chevR', 18)}</button><button class="o-iconbtn" aria-label="Reload">${icon('reload', 16)}</button>
+    ${idChip(S.space, 'd-idc')}
+    <div class="d-addr" id="addr">${icon('lock', 13)}<span class="u"><span class="host">${esc(host)}</span>${rest.length ? '/' + esc(rest.join('/')) : ''}</span>
+      <button class="d-keep" id="keepBtn" data-act="capture" ${proj ? '' : 'disabled'} aria-pressed="${!!S.pop || S.select}" title="${proj ? `Keep this page in ${esc(P.name)} · ⌘⇧S` : 'Keep needs a Project in this space'}">${icon('keep', 15)}<span>Keep</span></button></div>
+    <button class="d-proj" data-act="desk" aria-pressed="${S.desk}" title="${proj ? `Project ${esc(P.name)} · ⌘J` : 'No Project in this space · ⌘J'}">${pmark(16)}<span class="nm">${proj ? esc(P.name) : 'No Project here'}</span>${proj && needCount() ? `<span class="n" aria-label="${needCount()} need you">${needCount()}</span>` : ''}<kbd>⌘J</kbd></button>
+    <button class="o-iconbtn" aria-label="Downloads">${icon('download', 16)}</button>
+    <button class="o-iconbtn" aria-label="More">${icon('more', 16)}</button>`;
+}
+
+function renderStage() {
+  const st = $('#stage');
+  st.classList.toggle('lifted', S.desk);
+  $('#page').inert = S.desk;
+  $('#desk').inert = !S.desk;
+  const v = views()[S.active];
+  const key = S.space + ':' + S.active;
+  if (S.pageKey !== key) { $('#pageBody').innerHTML = page(v); S.pageKey = key; }
+  $('#peek').innerHTML = `${icon('arrowU', 14)}${fav(v.site)}<span class="t">${esc(v.title)}</span><span class="r">Back to the page <kbd>⌘J</kbd><kbd>Esc</kbd></span>`;
+  $('#deskCol').innerHTML = !hasProject() ? noProject() : S.sub === 'review' ? review() : S.sub === 'decide' ? decide() : S.sub === 'know' ? know() : letter();
+  renderPop(); renderPick();
+}
+
+/* ---------- The letter ---------- */
+function steps() {
+  const h = S.health, out = [];
+  const paused = h === 'runtime';
+  if (!S.reviewed) out.push(h === 'runfail'
+    ? { act: 'review', fail: true, title: 'See why Run r-412 stopped', sub: 'It stopped at source 3 of 4: onfido-pricing-2026.pdf was moved after the grant. Sources 1 and 2 were read. Nothing was written to Project Knowledge.', btn: 'See what it read', key: 'R', extra: '<button class="o-btn" data-act="h-rerun">Set up again</button>', how: 'Run r-412 · stopped 15:12 · 2 of 4 sources read · receipt rcpt-9a41 verified by the Runtime' }
+    : { act: 'review', title: 'Review what Run r-412 found', sub: paused ? 'Paused until the Runtime is back. The result is safe.' : '3 findings and 1 proposed change, from 4 sources. Nothing changes until you save.', btn: 'Review', key: 'R', how: 'Run r-412 · finished 15:12 · 4 sources · took 6 min · receipt rcpt-9a41 verified by the Runtime at 15:19' });
+  if (!S.decided) out.push({ act: 'decide', title: 'Decide: Persona or Onfido', sub: paused ? 'Paused until the Runtime is back.' : S.reviewed ? 'Your review is saved, so the facts it uses are current.' : 'Best after the review: it changes a fact this decision uses.', btn: 'Decide', key: 'D', how: 'Decision opened 21 Oct in Thread “KYC vendor comparison” · evidence: 2 findings, 1 open question · verified 15:19' });
+  return out;
+}
+function letter() {
+  const h = S.health, paused = h === 'runtime';
+  const linkRun = '<button class="o-link" data-act="review">Run r-412</button>';
+  const linkDec = '<button class="o-link" data-act="decide">One decision</button>';
+  let lead;
+  if (paused) lead = 'The Runtime is not answering. <span class="soft">Browsing still works.</span>';
+  else if (S.reviewed && S.decided) lead = `You reviewed ${linkRun} and picked ${esc(S.decided)}. <span class="soft">Nothing else needs you.</span>`;
+  else if (S.reviewed) lead = `You reviewed ${linkRun}. ${linkDec} still needs you.`;
+  else if (h === 'runfail') lead = `Since you left at 13:20, ${linkRun} stopped before it finished. ${linkDec} still needs you.`;
+  else lead = `Since you left at 13:20, ${linkRun} finished. ${linkDec} still needs you.`;
+  const st = steps();
+  let row = 0;
+  const stepHTML = st.length ? `<ol class="d-steps" aria-label="What needs you">${st.map((s, i) => `<li class="d-row d-step ${i === 0 ? 'first' : ''} ${s.fail ? 'fail' : ''} ${S.focus === row ? 'on' : ''} ${S.howOn && S.focus === row ? 'how-on' : ''}" tabindex="0" data-row="${row++}" data-go="${s.act}">
+      <span class="d-num" aria-hidden="true">${s.fail ? icon('alert', 14) : i + 1}</span><h3>${esc(s.title)}</h3><p>${esc(s.sub)}</p>
+      <span class="acts">${s.extra || ''}<button class="o-btn ${i === 0 ? 'primary' : ''}" data-act="${s.act}" ${paused ? 'disabled' : ''}>${esc(s.btn)} <kbd>${s.key}</kbd></button></span>
+      <div class="how">${esc(s.how)}</div></li>`).join('')}</ol>`
+    : `<p class="d-calm">Nothing needs you. The next Run result or anything you keep will show up here.</p>`;
+  const thr = O.threads.map(t => {
+    const down = h === 'provider' && t.provider === 'claude';
+    return `<div class="d-thr-row">${fav(t.provider)}<button class="o-link" data-act="open-thread" data-thread="${esc(t.title)}">${esc(t.title)}</button><span class="o-subtle">${esc(DN.sites[t.provider].name)} · ${t.messages} messages · ${esc(t.last)}</span>${down ? `<span class="o-tag bad">${icon('x', 11)} Claude not answering</span>` : ''}</div>`;
+  }).join('');
+  const facts = [
+    { label: 'What we know', body: `<b>23</b> sources · <b>7</b> decisions · 1 open question${S.reviewed ? '' : ' · 1 proposal waiting'}`, act: 'know', key: 'K', how: 'Counts from Project Knowledge, confirmed by the Runtime at ' + (paused ? '15:14' : '15:19') },
+    { label: 'Threads', body: thr, how: 'Threads are kept in the Project. Opening one opens a View on its provider site, in this space on Profile Studio.' },
+    { label: 'Running', body: 'Nothing is running in this Project.', how: 'No Run holds a grant in this Project · checked ' + (paused ? '15:14' : '15:19') },
+  ];
+  const factHTML = `<dl class="d-facts">${facts.map(f => `<div class="d-row d-fact ${S.focus === row ? 'on' : ''} ${S.howOn && S.focus === row ? 'how-on' : ''}" tabindex="0" data-row="${row++}" ${f.act ? `data-go="${f.act}"` : ''}><dt>${f.label}</dt><dd>${f.body}</dd>${f.act ? `<button class="o-btn quiet sm go" data-act="${f.act}">Browse <kbd>${f.key}</kbd></button>` : '<span></span>'}<div class="how">${esc(f.how)}</div></div>`).join('')}</dl>`;
+  const status = paused ? `<div class="d-statuswrap">${statusCard('runtime', verdicts('runtime'))}</div>` : h === 'provider' ? `<div class="d-statuswrap">${statusCard('provider')}</div>` : '';
+  return `${head()}
+    <p class="d-lead" aria-live="polite">${lead}</p>
+    ${status}${stepHTML}${factHTML}
+    <div class="d-compose">${composer({ health: h })}</div>
+    <p class="d-legend"><kbd>↑</kbd><kbd>↓</kbd>move · <kbd>↵</kbd>open · <kbd>R</kbd>review · <kbd>D</kbd>decide · <kbd>K</kbd>knowledge · <kbd>I</kbd>how we know · <kbd>/</kbd>ask · <kbd>⌘J</kbd>back to the page</p>`;
+}
+function head() {
+  const bad = S.health === 'runtime';
+  return `<div class="d-head"><div><h1 class="d-h1" id="deskFocus" tabindex="-1">${pmark(24)}${esc(P.name)}</h1>
+    <p class="d-where">Project · in space <b>Halden onboarding</b> · on Profile ${profMark('studio', 16)}<b>Studio</b></p></div>
+    <div class="d-checkwrap"><button class="d-checks ${bad ? 'bad' : ''}" aria-describedby="checkpop">${icon(bad ? 'x' : 'check', 14)}${bad ? 'Runtime down · 15:16' : 'Up to date · 15:19'}</button>
+    <div class="d-checkpop" id="checkpop" role="tooltip"><p>Two separate checks</p>${verdicts(bad ? 'runtime' : 'ok')}</div></div></div>`;
+}
+function noProject() {
+  return `<div class="d-head"><div><h1 class="d-h1" id="deskFocus" tabindex="-1">${icon('home', 22)}No Project in this space</h1>
+    <p class="d-where">Space <b>General</b> · on Profile ${profMark('studio', 16)}<b>Studio</b></p></div></div>
+    <p class="d-lead">Browsing works as usual. <span class="soft">Dunton does not guess a Project from your tabs, sites or history.</span></p>
+    <div class="d-steps"><div class="d-row d-step first" tabindex="0" data-row="0" data-go="home"><span class="d-num">${icon('home', 14)}</span><h3>Open Project Home</h3><p>Pick a Project, or make one. Then this page shows what changed and what needs you.</p><span class="acts"><button class="o-btn primary" data-act="home">Project Home <kbd>⌘⇧H</kbd></button></span></div></div>
+    <p class="d-calm">Keep is off in this space: there is no Project to keep pages in.</p>`;
+}
+
+/* ---------- Review: a read-through, one item open at a time ---------- */
+function review() {
+  const back = `<button class="d-back" data-act="letter">${icon('arrowL', 15)}${esc(P.name)} <kbd>Esc</kbd></button>`;
+  if (S.health === 'runtime') return `${back}<h2 class="d-h2" id="deskFocus" tabindex="-1">Review waits for the Runtime</h2><div class="d-statuswrap" style="margin-top:20px">${statusCard('runtime', verdicts('runtime'))}</div>`;
+  if (S.health === 'runfail') return `${back}<h2 class="d-h2" id="deskFocus" tabindex="-1">What Run r-412 read</h2><p class="d-intro">It stopped at 15:12, so there is nothing to review. Nothing was written to Project Knowledge.</p>
+    ${SOURCES.map((s, i) => `<div class="d-ri"><span class="d-num ${i < 2 ? 'done' : ''}">${i < 2 ? icon('check', 14) : i === 2 ? icon('x', 14) : icon('minus', 14)}</span><h3>${esc(s.title)}</h3><span class="state">${i < 2 ? 'read ' + s.read : i === 2 ? 'could not open' : 'not reached'}</span><div class="body"><p class="o-muted">${i === 2 ? 'The file was moved after the grant was given. The Run did not look for it elsewhere.' : esc(s.url)}</p></div></div>`).join('')}
+    <div class="d-savebar"><span>The 2 sources it read stay in the Run's receipts.</span><span style="display:flex;gap:8px"><button class="o-btn primary" data-act="h-rerun">Set up again</button><button class="o-btn" data-act="h-runlog">Open the Run</button></span></div>`;
+  const s = reviewSummary(S.rv);
+  const items = REVIEW.map((it, i) => rItem(it, i));
+  const done = S.deskReceipt ? `<div style="margin:0 0 22px">${receipt({ ...S.deskReceipt, acts: `<button class="o-btn primary sm" data-act="decide">Decide now <kbd>D</kbd></button><button class="o-btn sm" data-act="letter">Back to the letter <kbd>Esc</kbd></button>` })}</div>` : '';
+  return `${back}<h2 class="d-h2" id="deskFocus" tabindex="-1">What Run r-412 found</h2>
+    <p class="d-intro">It read 4 sources in 6 minutes and finished at 15:12. Go through each one. Nothing changes in the Project until you save.</p>
+    ${done}
+    <div class="d-rlist">${items.slice(0, 3).join('')}<p class="d-sec">The proposed change</p>${items[3]}</div>
+    ${S.deskReceipt ? '' : `<div class="d-savebar"><span>${s.open ? `<b>${s.open} still to look at.</b> ` : '<b>All looked at.</b> '}${s.parts.length ? 'You will ' + s.parts.join(', ') + '.' : 'Nothing to save yet.'}</span>
+      <button class="o-btn primary big" data-act="save-review" ${s.writes && !S.saving ? '' : 'disabled'}>${S.saving ? 'Saving…' : `Save to ${esc(P.name)}`} <kbd>⌘↵</kbd></button></div>`}
+    <aside class="d-srcs" aria-label="Sources the Run read"><h4>Sources the Run read</h4>${SOURCES.map(x => `<div><span class="o-cite">[${x.id}]</span><span>${esc(x.title)}</span><small>${esc(x.url)} · ${x.read}</small></div>`).join('')}</aside>`;
+}
+function tagFor(it) {
+  if (it.type === 'proposal') return '<span class="o-tag plain">proposal</span>';
+  return it.st === 'ok' ? `<span class="o-tag ok">${icon('check', 11)}supported</span>` : '<span class="o-tag unv">? unverified</span>';
+}
+function rItem(it, i) {
+  const v = S.rv[it.id], open = i === S.rfocus && !S.deskReceipt;
+  const num = v ? icon(STATE_ICON[v], 14) : i + 1;
+  const state = v ? `${tagFor(it)}<span>${STATE_WORD[v]}</span>` : tagFor(it);
+  const title = it.type === 'proposal' ? 'Mark a finding out of date' : it.t;
+  let body = '';
+  if (open) {
+    const src = srcOf(it.c);
+    const srcLine = `<div class="src">${fav(src.site)}<span>${esc(src.title)}</span><span class="o-mono">${esc(src.url)}</span><span>· read ${src.read}</span><button class="o-link" data-act="open-src" data-src="${src.id}">Open as a View</button></div>`;
+    if (it.type === 'finding') {
+      body = `<blockquote class="o-quote">${esc(it.q)}${cite(it.c)}</blockquote>${srcLine}${it.why ? `<p class="o-muted">${esc(it.why)}</p>` : ''}${it.known ? `<p class="o-muted">${esc(it.known)}</p><div class="acts"><button class="o-btn" data-act="r-next">Next <kbd>↓</kbd></button></div>` : `<div class="acts"><button class="o-btn primary" data-act="r-keep">${it.st === 'unv' ? 'Keep as unverified' : 'Keep as finding'} <kbd>K</kbd></button><button class="o-btn" data-act="r-skip">Skip <kbd>S</kbd></button></div>`}`;
+    } else {
+      body = `<div class="d-diff"><div><span class="lbl">now</span><span><s>${esc(it.target)}</s> ${cite(it.targetCite)}</span></div><div><span class="lbl">after</span><span>${esc(it.after)}</span></div></div>
+        <p>Why: ${esc(it.reason)} ${cite(it.c)} ${esc(it.effect)}</p>
+        ${S.editing ? `<textarea class="d-edit" id="editBox" aria-label="Your wording for the change">Out of date since 27 Oct: onfido.com/pricing now lists monthly plans with no minimum term.</textarea><div class="acts"><button class="o-btn primary" data-act="r-editsave">Accept with my words <kbd>⌘↵</kbd></button><button class="o-btn" data-act="r-editcancel">Cancel <kbd>Esc</kbd></button></div>`
+          : `<div class="acts"><button class="o-btn primary" data-act="r-accept">Accept <kbd>A</kbd></button><button class="o-btn" data-act="r-edit">Edit <kbd>E</kbd></button><button class="o-btn" data-act="r-reject">Reject <kbd>R</kbd></button></div>`}`;
+    }
+  }
+  return `<div class="d-ri ${open ? 'open' : ''}" data-ri="${i}" tabindex="0"><span class="d-num ${v ? 'done' : ''}" aria-hidden="true">${num}</span><h3>${esc(title)}</h3><span class="state">${state}</span>${open ? `<div class="body">${body}</div>` : ''}</div>`;
+}
+
+/* ---------- Decide ---------- */
+function decide() {
+  const back = `<button class="d-back" data-act="letter">${icon('arrowL', 15)}${esc(P.name)} <kbd>Esc</kbd></button>`;
+  if (S.health === 'runtime') return `${back}<h2 class="d-h2" id="deskFocus" tabindex="-1">Deciding waits for the Runtime</h2><div class="d-statuswrap" style="margin-top:20px">${statusCard('runtime', verdicts('runtime'))}</div>`;
+  if (S.decided && S.deskReceipt) return `${back}<h2 class="d-h2" id="deskFocus" tabindex="-1">Persona or Onfido?</h2><div style="margin-top:20px">${receipt({ ...S.deskReceipt, acts: `<button class="o-btn sm" data-act="letter">Back to the letter <kbd>Esc</kbd></button>` })}</div>`;
+  const accepted = ['accept', 'edit'].includes(S.rv.p1) && S.reviewed;
+  const opt = o => `<div class="d-opt" role="radio" tabindex="0" aria-checked="${S.pick === o.id}" aria-pressed="${S.pick === o.id}" data-pick="${o.id}">
+      <h3>${fav(o.site)}${o.id}</h3>
+      <ul>${o.facts.map(([t, c, st, w]) => {
+        const old = w === 'proposed out of date' && accepted;
+        return `<li><span class="${old ? 'd-old' : ''}">${esc(t)}</span>${cite(c)}<span class="o-tag ${st === 'ok' ? 'ok' : old ? 'plain' : 'unv'}">${st === 'ok' ? icon('check', 11) : '?'} ${old ? 'out of date' : esc(w)}</span></li>`;
+      }).join('')}</ul>
+      <button class="o-btn ${S.pick === o.id ? 'primary' : ''}" data-pick="${o.id}">Choose ${o.id} <kbd>${o.key}</kbd></button></div>`;
+  return `${back}<h2 class="d-h2" id="deskFocus" tabindex="-1">Persona or Onfido?</h2>
+    <p class="d-intro">Pick the document-check vendor for Halden's onboarding. It becomes a Decision in the Project. You can change it later; the old choice stays in the record.</p>
+    ${S.reviewed ? '' : `<p class="d-warn">${icon('alert', 16)}<span>Run r-412 is not reviewed yet, so one Onfido fact may be out of date. <button class="o-link" data-act="review">Review first</button></span></p>`}
+    <div class="d-opts" role="radiogroup" aria-label="Vendor">${DECIDE.options.map(opt).join('')}</div>
+    <div class="d-open">${icon('question', 16)}<span>Still open since 21 Oct: <b>${esc(DECIDE.open)}</b></span><button class="o-link" data-act="open-thread" data-thread="KYC vendor comparison">Ask in the Thread</button></div>
+    <div class="d-savebar"><span><button class="o-btn quiet" data-pick="Not yet">Not yet <kbd>3</kbd></button> keeps it open; nothing is recorded.</span>
+      <button class="o-btn primary big" data-act="record" ${S.pick && S.pick !== 'Not yet' && !S.saving ? '' : 'disabled'}>${S.saving ? 'Saving…' : S.pick && S.pick !== 'Not yet' ? `Record ${S.pick} as the decision` : 'Pick one to record'} <kbd>↵</kbd></button></div>`;
+}
+
+/* ---------- Knowledge by kind ---------- */
+function knowledgeList() {
+  let list = DN.knowledge.map(k => ({ ...k }));
+  if (S.reviewed) {
+    list = list.filter(k => k.kind !== 'proposal');
+    if (['accept', 'edit'].includes(S.rv.p1)) list.forEach(k => { if (k.title.startsWith('Onfido requires')) k.old = true; });
+    REVIEW.filter(r => r.type === 'finding' && S.rv[r.id] === 'keep').forEach(r => list.unshift({ kind: 'finding', title: r.t, meta: `From Run r-412 · ${r.st === 'unv' ? 'kept as unverified' : 'kept'} 15:21 · [${r.c}]`, fresh: true }));
+  }
+  return list;
+}
+function know() {
+  const back = `<button class="d-back" data-act="letter">${icon('arrowL', 15)}${esc(P.name)} <kbd>Esc</kbd></button>`;
+  const list = knowledgeList();
+  const count = id => list.filter(k => k.kind === id).length;
+  const shown = list.filter(k => S.kind === 'all' || k.kind === S.kind);
+  return `${back}<h2 class="d-h2" id="deskFocus" tabindex="-1">What we know</h2>
+    <p class="d-intro">23 sources and 7 decisions in all. Here are the ${list.length} most recent records. A proposal is not knowledge until you accept it.</p>
+    <div class="d-kinds" role="tablist" aria-label="Kind"><button class="o-toggle" role="tab" aria-pressed="${S.kind === 'all'}" data-kind="all">All <span class="n">${list.length}</span></button>${KINDS.filter(k => count(k.id)).map(k => `<button class="o-toggle" role="tab" aria-pressed="${S.kind === k.id}" data-kind="${k.id}">${k.many} <span class="n">${count(k.id)}</span></button>`).join('')}</div>
+    <div>${shown.map((k, i) => `<div class="d-row d-krow ${k.kind === 'proposal' ? 'prop' : ''}" tabindex="0" data-row="${i}" ${k.kind === 'proposal' ? 'data-go="review"' : ''}>${icon(k.kind, 16)}<span class="ti"><span class="${k.old ? 'd-old' : ''}">${esc(k.title)}</span>${k.kind === 'proposal' ? `<button class="o-tag unv" data-act="review">waiting for your review</button>` : ''}${k.old ? '<span class="o-tag plain">out of date</span>' : ''}${k.fresh ? '<span class="o-tag ok">new · 15:21</span>' : ''}</span><span class="kd">${kindOf(k.kind).one}</span><div class="how">${esc(k.meta)}</div></div>`).join('') || '<p class="d-calm">Nothing of this kind yet.</p>'}</div>
+    <p class="d-legend"><kbd>←</kbd><kbd>→</kbd>kind · <kbd>↑</kbd><kbd>↓</kbd>move · <kbd>I</kbd>how we know · <kbd>Esc</kbd>back</p>`;
+}
+
+/* ---------- Keep (capture) and the exact View picker ---------- */
+function renderPop() {
+  const pop = $('#pop');
+  if (!S.pop) { pop.hidden = true; return; }
+  pop.hidden = false;
+  const v = views()[S.active];
+  if (S.pop === 'saved' || S.pop === 'saved-many') {
+    pop.classList.add('receipt');
+    const lines = S.pop === 'saved' ? [`1 source · ${v.title}`] : [`${S.sel.size} sources · ${[...S.sel].map(i => views()[i].title).join(' · ')}`];
+    pop.innerHTML = receipt({ word: 'saved', lines: [...lines, `to ${P.name} · 15:21`], tail: `rcpt-9a52 · Browser core ✓ · Runtime ✓`, acts: `<button class="o-btn sm" data-act="open-know">Open in Knowledge</button><button class="o-btn quiet sm" data-act="pop-close">Done <kbd>Esc</kbd></button>` });
+  } else {
+    pop.classList.remove('receipt');
+    const down = S.health === 'runtime';
+    pop.innerHTML = `<h2 id="popTitle">Keep this page in ${pmark(15)}<span>${esc(P.name)}</span></h2>
+      <div class="d-target">${fav(v.site)}<b>${esc(v.title)}</b><span>${esc(v.url)}</span></div>
+      <dl class="d-kept"><dt>Kept</dt><dd>Address, title and the page text as it is now.</dd><dt>Not kept</dt><dd>Sign-ins, cookies and anything typed into forms.</dd></dl>
+      ${verdicts(down ? 'runtime' : 'capture')}
+      ${down ? '<p style="margin:12px 0 0;font-size:13px">Nothing can be saved until the Runtime is back. The page stays open; try again later.</p>' : ''}
+      <div class="d-pop-acts"><button class="o-btn primary" data-act="do-keep" ${down || S.pop === 'saving' ? 'disabled' : ''}><span>${S.pop === 'saving' ? 'Saving…' : `Keep in ${esc(P.name)}`}</span><kbd>↵</kbd></button>
+      <button class="o-btn quiet" data-act="choose" ${down ? 'disabled' : ''}><span>Choose exact Views instead…</span><kbd>V</kbd></button></div>`;
+  }
+  const addr = $('#addr').getBoundingClientRect(), stage = $('#stage').getBoundingClientRect();
+  pop.style.right = Math.max(12, stage.right - addr.right) + 'px';
+}
+function renderPick() {
+  const bar = $('#pick');
+  if (!S.select) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const n = S.sel.size, titles = [...S.sel].map(i => views()[i].title).join(' · ');
+  bar.innerHTML = `${icon('keep', 18)}<div class="grow"><b>Choose the Views to keep. Click tabs above. Choosing is not keeping.</b><span class="o-muted">${n ? esc(titles) : 'None chosen yet'}</span></div>
+    <span class="d-vmini">${icon('check', 13)}Browser core ${icon('check', 13)}Runtime</span>
+    <button class="o-btn primary" data-act="keep-many" ${n && S.pop !== 'saving' ? '' : 'disabled'}>Keep ${n} View${n === 1 ? '' : 's'} <kbd>↵</kbd></button>
+    <button class="o-btn quiet" data-act="pick-cancel">Cancel <kbd>Esc</kbd></button>`;
+}
+
+/* ---------- Actions ---------- */
+function setDesk(open) { S.desk = open; if (open) { S.pop = null; S.select = false; } render(); if (open) setTimeout(() => $('#deskFocus')?.focus({ preventScroll: true }), 30); }
+function openCapture() {
+  if (!hasProject()) { say('Keep needs a Project. This space has none.'); return; }
+  S.desk = false; S.select = false; S.pop = 'capture'; render();
+  setTimeout(() => $('#pop .o-btn.primary')?.focus(), 30);
+}
+function nextOpen(from) { for (let k = 1; k <= REVIEW.length; k++) { const j = (from + k) % REVIEW.length; if (!S.rv[REVIEW[j].id]) return j; } return from; }
+function rAct(verb) {
+  const it = REVIEW[S.rfocus]; if (!it || S.deskReceipt) return;
+  if (it.type === 'finding' && !['keep', 'skip'].includes(verb)) return;
+  if (it.type === 'proposal' && !['accept', 'edit', 'reject'].includes(verb)) return;
+  if (it.known) return;
+  S.rv[it.id] = verb; S.editing = false;
+  say(`${STATE_WORD[verb]}: ${it.type === 'proposal' ? 'the proposed change' : it.t}. Not saved yet.`);
+  S.rfocus = nextOpen(S.rfocus); render();
+  document.querySelector(`[data-ri="${S.rfocus}"]`)?.focus();
+}
+function act(a, el) {
+  switch (a) {
+    case 'desk': setDesk(!S.desk); break;
+    case 'letter': S.sub = 'letter'; S.deskReceipt = null; S.editing = false; render(); $('#deskFocus')?.focus(); break;
+    case 'review': if (!S.desk) S.desk = true; S.sub = 'review'; S.deskReceipt = null; S.rfocus = nextOpen(0); render(); $('#deskFocus')?.focus(); break;
+    case 'decide': if (!S.desk) S.desk = true; S.sub = 'decide'; S.deskReceipt = null; render(); $('#deskFocus')?.focus(); break;
+    case 'know': if (!S.desk) S.desk = true; S.sub = 'know'; S.deskReceipt = null; render(); $('#deskFocus')?.focus(); break;
+    case 'home': say('Opens Project Home (03): pick or make a Project. Nothing is guessed.'); break;
+    case 'open-thread': say(`Opened Thread “${el?.dataset.thread}” as a View in this space. Nothing was sent.`); break;
+    case 'open-src': say(`Opens ${srcOf(el.dataset.src).url} as a new View in this space.`); break;
+    case 'open-know': S.pop = null; S.desk = true; S.sub = 'know'; render(); break;
+    case 'capture': S.pop ? (S.pop = null, render()) : openCapture(); break;
+    case 'pop-close': S.pop = null; render(); break;
+    case 'do-keep': S.pop = 'saving'; render(); setTimeout(() => { S.pop = 'saved'; render(); say(`Saved: 1 source, ${views()[S.active].title}, to ${P.name}. Receipt rcpt-9a52.`); $('#pop .o-btn')?.focus(); }, 700); break;
+    case 'choose': S.pop = null; S.select = true; S.sel = new Set([S.active]); render(); break;
+    case 'pick-cancel': S.select = false; render(); break;
+    case 'keep-many': if (!S.sel.size) return; S.pop = 'saving'; renderPick(); setTimeout(() => { S.select = false; S.pop = 'saved-many'; render(); say(`Saved: ${S.sel.size} sources to ${P.name}.`); }, 700); break;
+    case 'r-keep': rAct('keep'); break;
+    case 'r-skip': rAct('skip'); break;
+    case 'r-accept': rAct('accept'); break;
+    case 'r-reject': rAct('reject'); break;
+    case 'r-edit': S.editing = true; render(); $('#editBox')?.focus(); break;
+    case 'r-editsave': rAct('edit'); break;
+    case 'r-editcancel': S.editing = false; render(); break;
+    case 'r-next': S.rfocus = nextOpen(S.rfocus); render(); break;
+    case 'save-review': { const s = reviewSummary(S.rv); if (!s.writes || S.saving) return; S.saving = true; render(); setTimeout(() => { S.saving = false; S.deskReceipt = reviewReceipt(S.rv); S.reviewed = true; render(); say('Saved your review of Run r-412. Receipt rcpt-9a57.'); }, 700); break; }
+    case 'record': if (!S.pick || S.pick === 'Not yet' || S.saving) return; S.saving = true; render(); setTimeout(() => { S.saving = false; S.decided = S.pick; S.deskReceipt = decideReceipt(S.pick); render(); say(`Recorded ${S.pick} as the document-check vendor. Receipt rcpt-9a56.`); }, 700); break;
+  }
+}
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]');
+  if (tab) {
+    const i = +tab.dataset.tab;
+    if (S.select) { if (views()[i].kind === 'thread') { say('Threads are already kept in the Project. Nothing to keep.'); return; } S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i); renderStrip(); renderPick(); return; }
+    S.active = i; S.desk = false; S.pop = null; render(); return;
+  }
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { S.pick = pick.dataset.pick; if (S.pick === 'Not yet') { say('Kept open. Nothing was recorded.'); S.pick = null; } render(); return; }
+  const kind = e.target.closest('[data-kind]');
+  if (kind) { S.kind = kind.dataset.kind; render(); return; }
+  const a = e.target.closest('[data-act]');
+  if (a && !a.disabled && !a.dataset.act.startsWith('h-')) { e.stopPropagation(); act(a.dataset.act, a); return; }
+  const ri = e.target.closest('[data-ri]');
+  if (ri && +ri.dataset.ri !== S.rfocus && !S.deskReceipt) { S.rfocus = +ri.dataset.ri; S.editing = false; render(); return; }
+  const row = e.target.closest('[data-row]');
+  if (row && !e.target.closest('button,a')) { S.focus = +row.dataset.row; if (row.dataset.go) act(row.dataset.go); return; }
+  if (S.pop && !e.target.closest('#pop')) { S.pop = null; render(); }
+});
+document.addEventListener('o:knowledge', e => { S.kind = e.detail; act('know'); });
+
+function rows() { return [...document.querySelectorAll('#deskCol [data-row]')]; }
+function moveRow(d) { const r = rows(); if (!r.length) return; S.focus = Math.max(0, Math.min(r.length - 1, S.focus + d)); r.forEach((x, i) => x.classList.toggle('on', i === S.focus)); r[S.focus].focus(); }
+keys((e, typing) => {
+  const k = e.key, lower = k.toLowerCase();
+  if (e.metaKey && lower === 'j') { e.preventDefault(); setDesk(!S.desk); return; }
+  if (e.metaKey && e.shiftKey && lower === 's') { e.preventDefault(); openCapture(); return; }
+  if (e.metaKey && e.shiftKey && lower === 'h') { e.preventDefault(); act('home'); return; }
+  if (e.metaKey && k === 'Enter') {
+    if (S.editing) { e.preventDefault(); act('r-editsave'); }
+    else if (S.desk && S.sub === 'review') { e.preventDefault(); act('save-review'); }
+    return;
+  }
+  if (k === 'Escape') {
+    if (S.editing) { S.editing = false; render(); return; }
+    if (S.pop) { S.pop = null; render(); return; }
+    if (S.select) { S.select = false; render(); return; }
+    if (S.desk && S.sub !== 'letter') { act('letter'); return; }
+    if (S.desk) { setDesk(false); return; }
+    return;
+  }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (S.pop === 'capture') { if (k === 'Enter') { e.preventDefault(); act('do-keep'); } else if (lower === 'v') act('choose'); return; }
+  if (S.select) { if (k === 'Enter') { e.preventDefault(); act('keep-many'); } return; }
+  if (!S.desk || !hasProject()) { if (!hasProject() && S.desk && k === 'Enter') act('home'); return; }
+  if (k === '/') { e.preventDefault(); document.querySelector('[data-comp-in]')?.focus(); return; }
+  if (S.sub === 'review') {
+    if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); S.rfocus = Math.max(0, Math.min(REVIEW.length - 1, S.rfocus + (k === 'ArrowDown' ? 1 : -1))); S.editing = false; render(); document.querySelector(`[data-ri="${S.rfocus}"]`)?.focus(); return; }
+    const map = { k: 'r-keep', s: 'r-skip', a: 'r-accept', r: 'r-reject', e: 'r-edit' };
+    if (map[lower]) { e.preventDefault(); act(map[lower]); }
+    return;
+  }
+  if (S.sub === 'decide') {
+    if (k === '1' || k === '2') { S.pick = DECIDE.options[+k - 1].id; render(); }
+    else if (k === '3') { S.pick = null; say('Kept open. Nothing was recorded.'); render(); }
+    else if (k === 'Enter') { e.preventDefault(); act('record'); }
+    return;
+  }
+  if (S.sub === 'know' && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+    const ids = ['all', ...KINDS.map(x => x.id).filter(id => knowledgeList().some(q => q.kind === id))];
+    S.kind = ids[(ids.indexOf(S.kind) + (k === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]; render(); return;
+  }
+  if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); moveRow(k === 'ArrowDown' ? 1 : -1); return; }
+  if (k === 'Enter') { const r = rows()[S.focus]; if (r?.dataset.go) act(r.dataset.go); return; }
+  if (lower === 'i') { S.howOn = !S.howOn; if (S.focus < 0) S.focus = 0; render(); rows()[S.focus]?.focus(); return; }
+  if (lower === 'r' && !S.reviewed) act('review');
+  else if (lower === 'd' && !S.decided) act('decide');
+  else if (lower === 'k') act('know');
+});
+
+function preset(id) {
+  if (id === 'review') S.sub = 'review';
+  if (id === 'decide') S.sub = 'decide';
+  if (id === 'knowledge') S.sub = 'know';
+  if (id === 'capture') { S.desk = false; S.pop = 'capture'; }
+  if (id === 'saved') { S.desk = false; S.pop = 'saved'; }
+  if (id === 'runtime-down') S.health = 'runtime';
+  if (id === 'run-failed') S.health = 'runfail';
+  if (id === 'provider-down') S.health = 'provider';
+  if (id === 'no-project') { S.space = 'studio-general'; S.active = 0; }
+}
+reset(); render();
+Proto.states([
+  { id: 'default', label: 'Letter (Project open)' },
+  { id: 'review', label: 'Review Run r-412' },
+  { id: 'decide', label: 'Decide Persona or Onfido' },
+  { id: 'knowledge', label: 'Knowledge by kind' },
+  { id: 'capture', label: 'Keep this page' },
+  { id: 'saved', label: 'Kept · receipt' },
+  { id: 'runtime-down', label: 'Runtime unavailable' },
+  { id: 'run-failed', label: 'Run failed' },
+  { id: 'provider-down', label: 'Provider unavailable' },
+  { id: 'no-project', label: 'No Project in this space' },
+], id => { reset(); preset(id); render(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+[probe-cef] DRIVE start: 24 steps
+[probe-cef] FOCUS page got focus
+[probe-cef] PAGE window blur
+[probe-cef] FOCUS page got focus
+[probe-cef] PAGE window focus
+[probe-cef] DRIVE activate: app active=1 main key=1 after 2 tries
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] DRIVE click 345,98 -> window 1231 (main) hit=RenderWidgetHostViewCocoa
+[probe-cef] PAGE mousedown x=345 y=34 target=box clicks=1
+[probe-cef] PAGE input focus
+[probe-cef] PAGE input blur
+[probe-cef] PAGE window blur
+[probe-cef] DRIVE type "pg1" into window 1231 first responder=RenderWidgetHostViewCocoa
+[probe-cef] PAGE keydown key=p value_before=""
+[probe-cef] PAGE keydown key=g value_before="p"
+[probe-cef] PAGE keydown key=1 value_before="pg"
+[probe-cef] FOCUS [after-page-click] first responder=RenderWidgetHostViewCocoa app active=0 main key=0
+[probe-cef] FOCUS page got focus
+[probe-cef] PAGE window focus
+[probe-cef] PAGE input focus
+[probe-cef] DRIVE activate: app active=1 main key=1 after 2 tries
+[probe-cef] DRIVE click 360,32 -> window 1231 (main) hit=GPUIView
+[probe-cef] FOCUS makeFirstResponder(GPUIView) ok=1 before=RenderWidgetHostViewCocoa after=GPUIView
+[probe-cef] PAGE input blur
+[probe-cef] PAGE window blur
+[probe-gpui] GPUI_INPUT focus
+[probe-cef] DRIVE type "gp2" into window 1231 first responder=GPUIView
+[probe-gpui] GPUI_INPUT value="g"
+[probe-gpui] GPUI_INPUT value="gp"
+[probe-gpui] GPUI_INPUT value="gp2"
+[probe-cef] FOCUS [after-gpui-click] first responder=GPUIView app active=1 main key=1
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] DRIVE activate: app active=1 main key=1 after 1 tries
+[probe-cef] DRIVE click 345,98 -> window 1231 (main) hit=RenderWidgetHostViewCocoa
+[probe-cef] FOCUS page got focus
+[probe-cef] PAGE window focus
+[probe-cef] PAGE input focus
+[probe-cef] PAGE mousedown x=345 y=34 target=box clicks=2
+[probe-gpui] GPUI_INPUT blur
+[probe-cef] DRIVE type "pg3" into window 1231 first responder=RenderWidgetHostViewCocoa
+[probe-cef] PAGE keydown key=p value_before="pg1"
+[probe-cef] PAGE keydown key=g value_before="pg1p"
+[probe-cef] PAGE keydown key=3 value_before="pg1pg"
+[probe-cef] FOCUS [back-to-page] first responder=RenderWidgetHostViewCocoa app active=1 main key=1
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] PAGE input blur
+[probe-cef] PAGE window blur
+[probe-cef] DRIVE done

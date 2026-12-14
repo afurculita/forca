@@ -1,0 +1,7 @@
+/* 07 Command box · D. One box: a sheet centred over the page (the frame places it: API.md § 5b). Rows and cards: views/_shared/opus.command.css. */
+[data-view='07-command'][data-variant='d'] .od-drop { z-index: 25; overflow: auto; padding: 8px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); font: 400 var(--dn-text-body)/1.35 var(--dn-font-ui); }
+[data-view='07-command'][data-variant='d'] .od-proj { display: flex; align-items: center; gap: 8px; margin: 4px 4px 0; }
+[data-view='07-command'][data-variant='d'] .dk-menu { position: absolute; }
+[data-view='07-command'][data-variant='d'] .od-new { display: flex; align-items: center; gap: 12px; margin: 0 4px 8px; padding: 8px 10px; border-radius: var(--dn-r-card); background: var(--muted); font-size: 13px; }
+[data-view='07-command'][data-variant='d'] .od-new span { flex: 1 1 auto; }
+[data-view='07-command'][data-variant='d'] .od-new b { font-weight: 600; }

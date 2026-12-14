@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton — High Street</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.">
+<!--
+  High Street: Dunton's high street at eye level, in sign-writing and poster gouache.
+  Each Project is a shop with a gilded sign on its fascia; the window displays are its tabs.
+  The one control is closing time (17:00 to 23:00): the displays come down and the awnings roll in;
+  the painted signs light up and stay.
+
+  Round 4 rhythm: art hero / calm #real / calm #features (3 spots) / art band (delight) / plane #faq / art band (closing).
+
+  Drop-in stills (each replaces the code art for its scene when the file loads; missing files are expected):
+    art/highstreet-a.jpg        2000x1250  hero, 17:00: awnings out, windows full, pale sky over the low parade (left half) for the headline
+    art/highstreet-b.jpg        2000x1250  hero, 23:00: same street at night, signs lit; crossfades with a on the dial
+    art/highstreet-e.jpg         800x560   spot, No. 01: the House hanging sign, on cream (no background rectangle)
+    art/highstreet-g.jpg         800x560   spot, No. 03: a sign half gilded, half chalk, a brush jar, on cream
+    art/highstreet-h.jpg         800x560   spot, No. 04: the receipt spike by the till, on cream
+    art/highstreet-delight.jpg  3200x1640  delight band: the corner shop at 17:50, open sky top-left for the title (about 2:1; a 9:16 crop, 2000x3550, for phones).
+                                           The still replaces the chalk sign too, so "Gild it" then changes only the caption.
+    art/highstreet-close.jpg    3200x1760  closing band: the street at 23:00, night sky across the top for the cream headline (about 2:1; 9:16 crop for phones)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --magenta:#E4599B; --teal:#3ECFB2; --sun:#FFC945; --coral:#FF6B4A; --violet:#8B5CF6;
+  --cream:#FFF7EC; --sheet:#FFFCF6; --ink:#33291F; --ink-2:#4a3e31; --margin:#E8D9B8; --deep:#1E4A3B; --gold:#D8A13A;
+  --head:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --body:'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --gutter:clamp(16px,3vw,40px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink)}
+body{font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:12px;line-height:1.5;letter-spacing:.02em}
+main{position:relative}
+main > section{position:relative}
+
+/* ---------- shared art plumbing ---------- */
+.art{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.art svg.layer{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
+.drop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;display:none;z-index:1}
+.drop.on{display:block}
+.paper{position:absolute;inset:0;z-index:3;background-image:var(--paper);background-size:360px 360px;mix-blend-mode:multiply;opacity:.6;pointer-events:none}
+.has-art .paper{display:none}
+
+/* the medium's own edge: a painted border in bottle green, a gold pinstripe run along it, an ink kerb line */
+.edge{position:absolute;z-index:6;left:0;right:0;bottom:0;height:18px;pointer-events:none;
+  background:
+    linear-gradient(var(--ink),var(--ink)) 0 0/100% 2px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 0 8px/100% 2px no-repeat,
+    var(--deep)}
+.edge.up{top:0;bottom:auto;transform:scaleY(-1)}
+
+.cta{display:inline-flex;align-items:center;gap:10px;padding:14px 22px 14px 18px;border-radius:999px;background:var(--ink);color:var(--cream);
+  font:600 16px/1 var(--body);text-decoration:none;transition:transform .2s ease, background .2s ease}
+.cta svg{width:18px;height:18px}
+.cta:hover{transform:translateY(-1px);background:#463a2d}
+.cta:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.wait{display:inline-block;margin-top:14px;font:500 14px/1.3 var(--body);text-decoration:none;border-bottom:1px solid rgba(51,41,31,.45);padding-bottom:2px}
+.wait:focus-visible,.topbar a:focus-visible,footer a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.fig{margin:0;color:var(--ink-2);max-width:62ch}
+
+/* ---------- header ---------- */
+.topbar{position:absolute;z-index:8;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px var(--gutter)}
+.mark{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:300 30px/1 var(--head);letter-spacing:-.02em;font-variation-settings:'opsz' 48}
+.mark span{padding-bottom:3px}
+.dmark{width:24px;height:28px;display:block}
+.topbar a.dl{font:500 14px/1 var(--body);text-decoration:none;padding:9px 2px;box-shadow:inset 0 -1px 0 var(--ink)}
+
+/* ---------- 1. hero: the full-screen street, the headline on the open sky over the low parade ---------- */
+.hero{height:100svh;min-height:620px;max-height:1200px;overflow:hidden;--hero-ink:#33291F}
+.copy{position:relative;z-index:4;padding:clamp(92px,13vh,140px) var(--gutter) 0;max-width:920px;color:var(--hero-ink);transition:color .4s ease}
+.hero .control{position:absolute;z-index:5;left:var(--gutter);bottom:clamp(44px,6.4vh,72px);display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:calc(100% - 32px)}
+.hero .label{background:rgba(255,247,236,.95);border-color:rgba(51,41,31,.3)}
+.hero .caption{margin:0;max-width:50ch;color:var(--ink);background:rgba(255,247,236,.94);padding:6px 10px;border-radius:2px}
+h1{margin:0;font:650 clamp(46px,5.6vw,92px)/.98 var(--head);letter-spacing:-.035em;font-variation-settings:'opsz' 96}
+h1 span{white-space:nowrap}
+h1 span:first-child{display:block}
+.lede{margin:clamp(16px,2.4vh,24px) 0 0;max-width:32ch;font:400 clamp(16px,1.35vw,20px)/1.45 var(--body);color:var(--hero-ink)}
+.hero .wait{border-bottom-color:currentColor}
+.hero-dark .hero .cta{background:var(--cream);color:var(--ink)}
+.hero-dark .topbar{color:var(--cream)}
+.hero-dark .topbar .dmark path:first-child{stroke:var(--cream)}
+.hero-dark .topbar a.dl{box-shadow:inset 0 -1px 0 var(--cream)}
+.topbar{transition:color .4s ease}
+.copy .cta{margin-top:clamp(22px,3.2vh,32px)}
+.copy .wait{display:table;margin:14px 0 0}
+
+.label{flex:none;display:flex;align-items:center;gap:12px;border:1px solid rgba(51,41,31,.35);border-radius:2px;padding:6px 12px}
+.label label{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.label output{font:500 13px/1 var(--mono);min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(140px,12vw,190px);height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+
+/* arrival: the street is painted in, the gold is laid on the signs, the awnings let down; then rest */
+.arrive .base{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .gild{animation:draw 1.6s 1s cubic-bezier(.4,0,.2,1) backwards}
+.arrive .awn{animation:unroll 1.2s 2.2s cubic-bezier(.3,.7,.2,1) backwards}
+.arrive .copy > *{animation:up .9s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .control{animation:up .9s 1.4s cubic-bezier(.2,.7,.2,1) backwards}
+/* the slow loops, one per kind: (1) the hanging sign swings, (2) chimney smoke drifts, (3) a lit lamp breathes */
+.swing{animation:swing 7s ease-in-out infinite alternate}
+.smoke path{animation:drift 15s linear infinite}
+.halo{animation:breathe 5s ease-in-out infinite alternate}
+.paused .swing,.paused .smoke path,.paused .halo{animation-play-state:paused}
+@keyframes unroll{from{transform:scaleY(.04)}}
+@keyframes swing{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+@keyframes drift{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}100%{transform:translate(-40px,-70px);opacity:0}}
+@keyframes breathe{from{opacity:.12}to{opacity:.24}}
+@keyframes rise{from{opacity:0;transform:scale(1.012)}}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+
+/* ---------- paper sheets: the product, on plain ground, with a thin rule ---------- */
+.sheet{position:relative;background:var(--sheet);border:1px solid rgba(51,41,31,.38);border-radius:2px;box-shadow:0 22px 44px -30px rgba(51,41,31,.5)}
+
+/* ---------- 2. the real thing ---------- */
+.s2{padding:clamp(88px,12vh,140px) var(--gutter) clamp(96px,12vh,150px)}
+.s2 .inner{max-width:1180px;margin:0 auto}
+.s2-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+h2{margin:0;font:650 clamp(38px,4.6vw,70px)/1.02 var(--head);letter-spacing:-.03em;max-width:14ch}
+.bell{flex:none;width:clamp(64px,7.5vw,108px);height:auto;margin:0 4px -4px 0}
+.invite{display:inline-flex;align-items:center;gap:8px;margin:18px 0 0;padding:6px 10px;border-radius:2px;border:1px solid rgba(51,41,31,.25);transition:background .5s ease}
+.invite.lit{background:var(--sun)}
+.inset{margin:26px 0 0;padding:12px}
+.inset iframe{display:block;width:100%;height:720px;border:0;background:var(--cream)}
+.s2 .fig{margin-top:18px}
+.nudge{animation:nudge 1.1s cubic-bezier(.3,.7,.3,1) 1}
+@keyframes nudge{28%{transform:translateY(-9px) rotate(-.4deg)}58%{transform:translateY(2px) rotate(.12deg)}100%{transform:none}}
+
+/* ---------- 3. four feature rows ---------- */
+.features{padding:clamp(20px,4vh,50px) 0 clamp(20px,4vh,40px)}
+.rows{max-width:1240px;margin:0 auto;padding:0 var(--gutter)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,6vw,96px);align-items:center;margin:0 0 clamp(96px,14vh,160px)}
+.row:last-child{margin-bottom:clamp(40px,6vh,70px)}
+.row.flip{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.row.flip .text{order:2}
+.kicker{margin:0 0 14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+h3{margin:0;font:650 clamp(32px,3.3vw,50px)/1.04 var(--head);letter-spacing:-.025em}
+.row .text p.body{margin:16px 0 0;max-width:34ch;font:400 clamp(17px,1.3vw,19px)/1.5 var(--body);color:var(--ink-2)}
+.spot{position:relative;width:clamp(190px,19vw,270px);aspect-ratio:10/7;margin:clamp(18px,3vh,30px) 0 0 -10px}
+.spot svg{display:block;width:100%;height:100%;overflow:visible}
+.row figure{margin:0;justify-self:center;width:min(100%,var(--sw,480px))}
+.row .sheet{padding:7px}
+.crop{position:relative;overflow:hidden;width:100%;border-radius:1px}
+.crop iframe{position:absolute;left:0;top:0;width:1180px;height:830px;border:0;transform-origin:0 0;pointer-events:none}
+.row figcaption{margin-top:14px}
+
+/* ---------- 4. the delight: a full-bleed band; the title on the open sky ---------- */
+.band-s{overflow:hidden}
+.close-s .chip{position:absolute;z-index:5;bottom:clamp(36px,5svh,56px);margin:0;max-width:min(46ch,calc(100% - 2 * var(--gutter)));background:rgba(255,247,236,.94);padding:6px 10px;border-radius:2px;color:var(--ink)}
+.chalk-s{height:clamp(560px,82svh,900px)}
+.find{position:absolute;z-index:4;left:var(--gutter);top:clamp(64px,10svh,110px);max-width:min(600px,calc(100% - 2 * var(--gutter)))}
+.find h2{color:var(--ink);text-wrap:balance}
+.find p.sub{margin:14px 0 0;font:400 clamp(17px,1.4vw,20px)/1.4 var(--body);color:var(--ink)}
+.find button{margin-top:18px;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:rgba(255,247,236,.94);color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:11px 16px;cursor:pointer}
+.find button:hover{background:var(--sun)}
+.find button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.find button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.find .chip{position:static;display:block;margin:18px 0 0;max-width:44ch;background:rgba(255,247,236,.94);padding:6px 10px;border-radius:2px;color:var(--ink)}
+.gildIn{clip-path:inset(0 100% 0 0);transition:clip-path 2.2s cubic-bezier(.5,0,.3,1)}
+.gilded .gildIn{clip-path:inset(0 0 0 0)}
+
+/* ---------- 5. questions: one deep bottle-green plane; the heading sticks ---------- */
+.faq{background:var(--deep);color:var(--cream)}
+.faq-in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,6vw,96px);max-width:1180px;margin:0 auto;padding:clamp(100px,14vh,160px) var(--gutter) clamp(110px,14vh,160px)}
+.stick{position:sticky;top:88px;align-self:start}
+.faq h2{color:var(--cream)}
+.qa{border-top:1px solid rgba(255,247,236,.26);padding:30px 0 48px}
+.qa:first-child{border-top:0;padding-top:12px}
+.qa:last-child{padding-bottom:0}
+.qa h3{font:600 clamp(21px,1.7vw,25px)/1.25 var(--head);letter-spacing:-.01em;margin:0 0 10px;color:var(--cream)}
+.qa p{margin:0;max-width:44ch;font-size:18px;line-height:1.55;color:rgba(255,247,236,.86)}
+
+/* ---------- 6. closing: a full-bleed band at night; cream type on the night sky ---------- */
+.close-s{height:clamp(560px,88svh,960px);color:var(--cream)}
+.close-s .inner{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:clamp(64px,10svh,104px);width:min(900px,calc(100% - 2 * var(--gutter)));text-align:center}
+p.close{text-wrap:balance;margin:0 auto;max-width:15ch;font:650 clamp(42px,5.2vw,82px)/1.02 var(--head);letter-spacing:-.03em;color:var(--cream)}
+.close-s .cta{margin-top:30px;background:var(--cream);color:var(--ink)}
+.close-s .cta:hover{background:#fff}
+.close-s .cta:focus-visible,.close-s .wait:focus-visible{outline-color:var(--cream)}
+.close-s .wait{display:table;margin:14px auto 0;color:var(--cream);border-bottom-color:rgba(255,247,236,.6)}
+#close-cap{left:var(--gutter)}
+
+/* ---------- 7. footer: the stone kerb ---------- */
+footer{position:relative;background:var(--margin);border-top:2px solid var(--ink)}
+footer::before{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:var(--ink)}
+footer{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:28px;font-size:14px;padding:clamp(48px,7vh,80px) max(var(--gutter),calc((100% - 1180px)/2)) 40px}
+footer .mark{font-size:26px}
+footer h4{margin:0 0 10px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{margin:0 0 7px}
+footer a{text-decoration:none;color:var(--ink-2)}
+footer a:hover{color:var(--ink);text-decoration:underline}
+footer .legal{grid-column:1/-1;margin:20px 0 0;padding-top:18px;border-top:1px solid rgba(51,41,31,.25);color:#5e5040;font-size:13px}
+
+.settled *, .settled *::before{animation:none !important}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
+
+@media (max-width:760px){
+  .topbar{padding:12px 16px}
+  .mark{font-size:26px}
+  .copy{padding:78px 16px 0}
+  h1{font-size:clamp(40px,11vw,46px)}
+  .hero .control{bottom:34px;gap:8px}
+  .hero .caption{font-size:11px}
+  .s2-head{align-items:flex-start}
+  .bell{margin-top:6px}
+  .inset{padding:8px}
+  .row,.row.flip{grid-template-columns:minmax(0,1fr);gap:24px}
+  .row.flip .text{order:0}
+  .row figure{width:min(100%,var(--swm,100%))}
+  .spot{width:min(220px,62%)}
+  .faq-in{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:72px}
+  .stick{top:0;z-index:3;background:var(--deep);padding:14px 0 10px}
+  .close-s .inner{top:64px}
+  #close-cap{left:16px;right:16px}
+  footer{grid-template-columns:repeat(3,minmax(0,1fr))}
+  footer .brand{grid-column:1/-1}
+}
+</style>
+<script>
+/* Listen before the iframe can load: the real browser posts its height as soon as it renders. */
+addEventListener('message', function(e){
+  var f = document.getElementById('real');
+  if (!f || e.source !== f.contentWindow || !e.data || e.data.type !== 'dunton-real-browser:height') return;
+  var h = Number(e.data.height);
+  if (h > 0 && h < 4000) { f.style.height = Math.ceil(h) + 'px'; if (window.__placeSheet) window.__placeSheet(); }
+});
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- poster gouache: flat opaque colour, the edge a little hand-cut, a faint dry-brush drag inside -->
+    <filter id="gouache" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="5" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.14" numOctaves="2" seed="9" result="streak"/>
+      <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .12 0 0 0 -.045" result="sA"/>
+      <feComposite in="sA" in2="d" operator="in" result="sIn"/>
+      <feMerge><feMergeNode in="d"/><feMergeNode in="sIn"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+<header class="topbar">
+  <a class="mark" href="#" aria-label="dunton, home"><svg class="dmark" viewBox="4 3 22 26" aria-hidden="true"><path d="M22 4v23" stroke="#33291F" stroke-width="2.4" stroke-linecap="round" fill="none"/><g fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M22 12.5A7.5 7.5 0 0 0 14.15 11.79" stroke="#3ECFB2"/><path d="M14.15 11.79A7.5 7.5 0 0 0 10 18.5" stroke="#FFC945"/><path d="M10 18.5A7.5 7.5 0 0 0 14.15 25.21" stroke="#FF6B4A"/><path d="M14.15 25.21A7.5 7.5 0 0 0 22 24.5" stroke="#8B5CF6"/></g></svg><span>dunton</span></a>
+  <a class="dl" href="#add">Add to Chrome</a>
+</header>
+
+<main>
+<!-- 1. Hero: the high street at 17:00, closing time -->
+<section class="hero arrive" id="hero" aria-labelledby="hero-title">
+  <div class="art" aria-hidden="true">
+    <svg id="hArt" class="layer base" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" id="artB" alt="">
+    <img class="drop" id="artA" alt="">
+  </div>
+
+  <div class="copy">
+    
+      <h1 id="hero-title"><span>Close the tabs.</span> <span>The shop</span> <span>stays open.</span></h1>
+      <p class="lede">A browser where tabs come and go, and your Projects stay for weeks.</p>
+      <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+      <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+
+  <div class="control">
+    <div class="label">
+      <label for="dial">Closing time</label>
+      <input id="dial" type="range" min="0" max="12" step="1" value="0" aria-valuetext="17:00" aria-describedby="dial-cap">
+      <output for="dial" id="dialOut">17:00</output>
+    </div>
+    <p class="caption mono" id="dial-cap">Fig. 1 — 17:00. Three shops on the high street, their windows full of the day’s tabs.</p>
+  </div>
+  <div class="edge" aria-hidden="true"></div>
+</section>
+
+<!-- 2. The real thing: the real window on a paper sheet; the world touches only its edges -->
+<section class="s2" id="real-thing" aria-labelledby="s2-title">
+  <div class="inner">
+    <div class="s2-head">
+      <div>
+        <h2 id="s2-title">Not a picture. The real window.</h2>
+        <p class="invite mono" id="invite"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Click anything. Accept a suggestion, or come back after 23 days.</p>
+      </div>
+      <svg id="bellArt" class="bell" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    </div>
+    <figure class="sheet inset">
+      <iframe id="real" title="The Dunton browser, showing the House Project" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe>
+    </figure>
+    <p class="fig mono">Fig. 2 — 10:40. The real Dunton window, on the counter of the House shop. The bell is over the door.</p>
+  </div>
+</section>
+
+<!-- 3. Four feature rows: the product leads, three rows carry one small drawing -->
+<section class="features" id="features" aria-label="What Dunton does">
+  <div class="rows">
+  <article class="row" id="f1">
+    <div class="text">
+      <p class="kicker mono">No. 01 · 12:10</p>
+      <h3>Projects, not tabs.</h3>
+      <p class="body">Tabs come and go. A Project keeps its pages, notes and open questions for weeks.</p>
+      <div class="spot" aria-hidden="true"><svg id="sc1" viewBox="0 0 400 280"></svg><img class="drop" data-slot="e" alt=""></div>
+    </div>
+    <figure style="--sw:330px;--swm:260px">
+      <div class="sheet"><div class="crop" data-r="17,138,248,454"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Projects and Kept" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      <figcaption class="fig mono">Fig. 3 — Noon at the House shop. The Projects list and what is Kept, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row flip" id="f2">
+    <div class="text">
+      <p class="kicker mono">No. 02 · 13:30</p>
+      <h3>Come back to it.</h3>
+      <p class="body">Away three weeks? Dunton shows what changed and what is next.</p>
+    </div>
+    <figure style="--sw:500px">
+      <div class="sheet"><div class="crop" data-r="803,84,350,206"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: the return summary" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      <figcaption class="fig mono">Fig. 4 — 13:30, three weeks on. The return summary, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row" id="f3">
+    <div class="text">
+      <p class="kicker mono">No. 03 · 15:00</p>
+      <h3>Steward suggests. You decide.</h3>
+      <p class="body">Steward tidies and proposes. Nothing is written until you accept.</p>
+      <div class="spot" aria-hidden="true"><svg id="sc3" viewBox="0 0 400 280"></svg><img class="drop" data-slot="g" alt=""></div>
+    </div>
+    <figure style="--sw:500px">
+      <div class="sheet"><div class="crop" data-r="803,288,350,222"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Steward's suggestions" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      <figcaption class="fig mono">Fig. 5 — 15:00, a sign half gilded. Suggestions in chalk, waiting for your yes, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row flip" id="f4">
+    <div class="text">
+      <p class="kicker mono">No. 04 · 17:30</p>
+      <h3>Receipts. Your files.</h3>
+      <p class="body">Every save leaves a receipt. A Project is a folder of plain files on your disk.</p>
+      <div class="spot" aria-hidden="true"><svg id="sc4" viewBox="0 0 400 280"></svg><img class="drop" data-slot="h" alt=""></div>
+    </div>
+    <figure style="--sw:500px">
+      <div class="sheet"><div class="crop" data-r="803,612,350,108"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: a receipt" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      <figcaption class="fig mono">Fig. 6 — 17:30, the spike by the till. A receipt, from the real window.</figcaption>
+    </figure>
+  </article>
+  </div>
+</section>
+
+<!-- 4. The hidden delight: a full-bleed band, the corner shop at 17:50; the title sits on the open sky -->
+<section class="chalk-s band-s" id="chalk" aria-labelledby="chalk-title">
+  <div class="art" aria-hidden="true">
+    <svg id="penArt" class="layer" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="delight" alt="">
+  </div>
+  <div class="find">
+    <h2 id="chalk-title">One sign on the street is still in chalk.</h2>
+    <p class="sub">Gild it, and it stays.</p>
+    <button type="button" id="delight" aria-pressed="false">Gild it</button>
+    <p class="fig mono chip" id="pen-cap" aria-live="polite">Fig. 7 — 17:50. A new sign over the corner shop, Quotes, still in chalk.</p>
+  </div>
+  <div class="edge up" aria-hidden="true"></div>
+  <div class="edge" aria-hidden="true"></div>
+</section>
+
+<!-- 5. Questions: one deep bottle-green plane, the shopfront colour, cream type; the heading sticks -->
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="faq-in">
+    <div class="stick"><h2 id="faq-title">Questions.</h2></div>
+    <div class="answers">
+      <div class="qa"><h3>Chrome or Mac?</h3><p>Dunton for Chrome comes first, as an extension. Dunton Browser for Mac comes later, on the same Projects.</p></div>
+      <div class="qa"><h3>Where do my Projects live?</h3><p>A Project is a folder of plain files you own. It works offline. The cloud is optional, and Dunton asks each time.</p></div>
+      <div class="qa"><h3>What does Dunton read?</h3><p>Only what you capture, when you capture it. Dunton never reads your history, cookies, passwords or form values.</p></div>
+      <div class="qa"><h3>Will Steward change things on its own?</h3><p>No. Steward never writes without your yes, and every write gets a receipt.</p></div>
+      <div class="qa"><h3>Do I give up tabs?</h3><p>No. Tabs still work as tabs. A Project just keeps what matters.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Closing: a full-bleed band, the end state: the street at 23:00, every sign lit; the headline sits on the night sky -->
+<section class="close-s band-s" id="add" aria-labelledby="close-title">
+  <div class="art" aria-hidden="true">
+    <svg id="closeArt" class="layer" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="close" alt="">
+  </div>
+  <div class="inner">
+    <p class="close" id="close-title">Let the tabs go. Keep the work.</p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+  <p class="fig mono chip" id="close-cap">Fig. 8 — 23:00. The high street at night. The windows are bare, and every sign is lit.</p>
+  <div class="edge up" aria-hidden="true"></div>
+  <div class="edge" aria-hidden="true"></div>
+</section>
+</main>
+
+<!-- 7. Footer -->
+<footer>
+  <div class="brand"><a class="mark" href="#" aria-label="dunton, home"><svg class="dmark" viewBox="4 3 22 26" aria-hidden="true"><path d="M22 4v23" stroke="#33291F" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M22 12.5A7.5 7.5 0 1 0 22 24.5" stroke="#33291F" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span>dunton</span></a><p class="mono" style="margin:10px 0 0;color:#5e5040">A browser for projects that last weeks.</p></div>
+  <div><h4>Product</h4><ul><li><a href="#add">Add to Chrome</a></li><li><a href="#add">Mac waitlist</a></li><li><a href="#real-thing">The real window</a></li></ul></div>
+  <div><h4>Projects</h4><ul><li><a href="#f1">How Projects work</a></li><li><a href="#f4">Receipts and files</a></li><li><a href="#faq">Questions</a></li></ul></div>
+  <div><h4>Dunton</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Contact</a></li></ul></div>
+  <p class="legal">© 2026 Dunton. Chrome is a trademark of Google LLC. Illustrations: sign-writing and gouache.</p>
+</footer>
+<script>
+(function(){
+'use strict';
+/* ================= toolkit: sign-writing and poster gouache ================= */
+var NS = 'http://www.w3.org/2000/svg';
+var C = {magenta:'#E4599B', teal:'#3ECFB2', sun:'#FFC945', coral:'#FF6B4A', violet:'#8B5CF6', cream:'#FFF7EC', ink:'#33291F',
+  green:'#1E4A3B', ultra:'#25357A', oxblood:'#6B2232',
+  gold:'#D8A13A', goldL:'#F7DD8C', goldD:'#7E5016', shade:'#20140D', brass:'#B98A3A',
+  stone:'#E8D9B8', lime:'#EFE2C2', brick:'#C66B48', pot:'#C46A3E', glass:'#2C4650', glassL:'#A9C7C8', top:'#86A9AC',
+  pave:'#C8B391', kerb:'#E6DAC0', lamp:'#FFE08A', moon:'#F6E8BA', chalk:'#F5F0E4', wood:'#9A6B43', enamel:'#F5F2EA', iron:'#2B2A2E'};
+var NIGHT = '#1B2250';
+var BRIGHT = [C.magenta, C.teal, C.sun, C.coral, C.violet];
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var UID = 0;
+
+function el(tag, attrs, parent){
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function fx(v){ return (Math.round(v * 10) / 10).toString(); }
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function smooth(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+function pick(r, a){ return a[Math.floor(r() * a.length) % a.length]; }
+function hex(c){ return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function mix(a, b, t){ t = Math.min(1, Math.max(0, t)); var x = hex(a), y = hex(b); return '#' + x.map(function(v, i){ var m = Math.round(v + (y[i] - v) * t); return (m < 16 ? '0' : '') + m.toString(16); }).join(''); }
+function lum(c){ var v = hex(c).map(function(x){ x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }
+function contrast(a, b){ var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+function R(x, y, w, h){ return 'M' + fx(x) + ' ' + fx(y) + 'h' + fx(w) + 'v' + fx(h) + 'h' + fx(-w) + 'Z'; }
+function RR(x, y, w, h, r){ return 'M' + fx(x + r) + ' ' + fx(y) + 'H' + fx(x + w - r) + 'A' + fx(r) + ' ' + fx(r) + ' 0 0 1 ' + fx(x + w) + ' ' + fx(y + r) + 'V' + fx(y + h - r) + 'A' + fx(r) + ' ' + fx(r) + ' 0 0 1 ' + fx(x + w - r) + ' ' + fx(y + h) + 'H' + fx(x + r) + 'A' + fx(r) + ' ' + fx(r) + ' 0 0 1 ' + fx(x) + ' ' + fx(y + h - r) + 'V' + fx(y + r) + 'A' + fx(r) + ' ' + fx(r) + ' 0 0 1 ' + fx(x + r) + ' ' + fx(y) + 'Z'; }
+/* the sign-writer's lining: a panel with hollow (concave) corners */
+function concave(x0, y0, x1, y1, r){ var a = 'A' + fx(r) + ' ' + fx(r) + ' 0 0 0 '; return 'M' + fx(x0 + r) + ' ' + fx(y0) + 'H' + fx(x1 - r) + a + fx(x1) + ' ' + fx(y0 + r) + 'V' + fx(y1 - r) + a + fx(x1 - r) + ' ' + fx(y1) + 'H' + fx(x0 + r) + a + fx(x0) + ' ' + fx(y1 - r) + 'V' + fx(y0 + r) + a + fx(x0 + r) + ' ' + fx(y0) + 'Z'; }
+function circ(x, y, r){ return 'M' + fx(x - r) + ' ' + fx(y) + 'a' + fx(r) + ' ' + fx(r) + ' 0 1 0 ' + fx(2 * r) + ' 0a' + fx(r) + ' ' + fx(r) + ' 0 1 0 ' + fx(-2 * r) + ' 0Z'; }
+function TAB(x, y, w, h, r){ return 'M' + fx(x) + ' ' + fx(y + h) + 'V' + fx(y + r) + 'Q' + fx(x) + ' ' + fx(y) + ' ' + fx(x + r) + ' ' + fx(y) + 'H' + fx(x + w - r) + 'Q' + fx(x + w) + ' ' + fx(y) + ' ' + fx(x + w) + ' ' + fx(y + r) + 'V' + fx(y + h) + 'Z'; }
+
+/* ---------- a scene: every flat colour is registered, so the hour can repaint it toward night ---------- */
+function scene(svg, W, H){
+  svg.textContent = '';
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  var under = el('g', {}, svg), root = el('g', {filter:'url(#gouache)'}, svg);
+  return {svg:svg, under:under, root:root, W:W, H:H, tint:[], fx:[]};
+}
+function night(c, n){ return n ? mix(c, NIGHT, n * .62) : c; }
+function fill(S, parent, d, col, extra){
+  var a = {d:d, fill:col};
+  if (extra) for (var k in extra) a[k] = extra[k];
+  var e = el('path', a, parent);
+  S.tint.push([e, col]);
+  return e;
+}
+/* paint without night (lights, gold): set by fx */
+function flat(parent, d, col, extra){
+  var a = {d:d, fill:col};
+  if (extra) for (var k in extra) a[k] = extra[k];
+  return el('path', a, parent);
+}
+function setState(S, st){
+  S.tint.forEach(function(t){ t[0].setAttribute(t[2] || 'fill', night(t[1], st.n)); });
+  S.fx.forEach(function(f){ f(st); });
+}
+function txt(parent, s, x, y, fs, tl, a){
+  var o = {x:fx(x), y:fx(y), 'font-size':fx(fs), 'text-anchor':'middle', 'font-family':"'Bricolage Grotesque', system-ui, sans-serif", 'font-weight':700};
+  if (tl) { o.textLength = fx(tl); o.lengthAdjust = 'spacing'; }
+  if (a) for (var k in a) o[k] = a[k];
+  var e = el('text', o, parent); e.textContent = s; return e;
+}
+
+/* ---------- gouache paper: a fine tooth, made once ---------- */
+var tile = "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><filter id='p' x='0' y='0' width='100%' height='100%'>" +
+  "<feTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='4' seed='7' stitchTiles='stitch' result='n'/>" +
+  "<feDiffuseLighting in='n' lighting-color='#fff' surfaceScale='1.6' result='l'><feDistantLight azimuth='225' elevation='64'/></feDiffuseLighting>" +
+  "<feComponentTransfer><feFuncR type='linear' slope='.3' intercept='.72'/><feFuncG type='linear' slope='.3' intercept='.71'/><feFuncB type='linear' slope='.3' intercept='.69'/></feComponentTransfer>" +
+  "</filter><rect width='100%' height='100%' filter='url(#p)'/></svg>";
+document.documentElement.style.setProperty('--paper', 'url("data:image/svg+xml,' + encodeURIComponent(tile) + '")');
+
+/* ---------- gold leaf: a shade line, the leaf, its burnished top half ---------- */
+function gilt(S, g, name, cx, by, fs, tl, o){
+  o = o || {};
+  var t = el('g', {'class':o.cls || 'gild'}, g), id = 'gc' + (++UID);
+  var cp = el('clipPath', {id:id, clipPathUnits:'userSpaceOnUse'}, t);
+  el('rect', {x:fx(cx - tl), y:fx(by - fs * 1.2), width:fx(tl * 2), height:fx(fs * .82)}, cp);
+  txt(t, name, cx + fs * .075, by + fs * .075, fs, tl, {fill:C.shade});
+  var body = txt(t, name, cx, by, fs, tl, {fill:C.gold, stroke:C.goldD, 'stroke-width':fx(fs * .028), 'paint-order':'stroke'});
+  txt(t, name, cx, by, fs, tl, {fill:C.goldL, 'clip-path':'url(#' + id + ')'});
+  S.fx.push(function(st){ body.setAttribute('fill', mix(C.gold, C.goldL, (st.lit || 0) * .32)); });
+  return t;
+}
+/* the sign before the gold: a chalk outline, pounced and dashed */
+function chalk(g, name, cx, by, fs, tl){
+  return txt(g, name, cx, by, fs, tl, {fill:'none', stroke:C.chalk, 'stroke-width':fx(fs * .03), 'stroke-dasharray':fx(fs * .07) + ' ' + fx(fs * .05), opacity:.9});
+}
+function signSize(name, w, h){
+  var fs = Math.min(h * .56, w * .8 / (name.length * .7));
+  return {fs:fs, tl:Math.min(w * .82, fs * .7 * name.length)};
+}
+
+/* ---------- window displays: the tabs, in the five brights ---------- */
+function tabCard(S, g, x, base, w, h, col, k){
+  var y = base - h;
+  fill(S, g, TAB(x, y, w, h, Math.min(w * .2, 12 * k)), col);
+  fill(S, g, R(x + w * .14, y + h * .16, w * .72, Math.max(5 * k, h * .1)), C.cream);
+  fill(S, g, circ(x + w * .26, y + h * .44, Math.max(3 * k, w * .07)), mix(col, C.ink, .35));
+  fill(S, g, R(x + w * .4, y + h * .42, w * .44, 3.2 * k), mix(col, '#ffffff', .5));
+  fill(S, g, R(x + w * .16, y + h * .6, w * .68, 3.2 * k), mix(col, '#ffffff', .5));
+  fill(S, g, R(x + w * .16, y + h * .72, w * .46, 3.2 * k), mix(col, '#ffffff', .5));
+}
+function display(S, g, win, seed, k, t0){
+  var r = rng(seed), x0 = win[0], y0 = win[1], x1 = win[2], bed = win[3], hMax = (bed - y0) * .62, x = x0 + 14 * k, i = 0, items = [];
+  /* a brass rail across the top, the hanging tabs on strings */
+  fill(S, g, R(x0, y0 + 14 * k, x1 - x0, 4 * k), C.brass);
+  var hx = x0 + 30 * k + r() * 30 * k;
+  while (hx < x1 - 70 * k){
+    var hw = (40 + r() * 18) * k, hh = hw * 1.15, hy = y0 + (34 + r() * 36) * k, hg = el('g', {'class':'item'}, g);
+    fill(S, hg, R(hx + hw / 2 - 1.2 * k, y0 + 16 * k, 2.4 * k, hy - y0 - 16 * k), C.ink);
+    tabCard(S, hg, hx, hy + hh, hw, hh, BRIGHT[(i + 2) % 5], k);
+    items.push(hg); i++;
+    hx += hw + (26 + r() * 40) * k;
+  }
+  /* the bed: standing tabs on brass easels, a teal jar, a stack of boxes */
+  while (x < x1 - 50 * k){
+    var kind = r(), w = (54 + r() * 40) * k, ig = el('g', {'class':'item'}, g), col = BRIGHT[(i * 3 + 1) % 5];
+    if (x + w > x1 - 12 * k) w = x1 - 12 * k - x;
+    if (w < 40 * k) break;
+    if (kind < .16){
+      w = Math.min(w, 56 * k);
+      var jh = w * 1.3;
+      fill(S, ig, RR(x, bed - jh, w, jh, w * .24), mix(C.teal, C.glass, .2));
+      fill(S, ig, R(x + w * .12, bed - jh - 8 * k, w * .76, 12 * k), C.gold);
+      fill(S, ig, R(x + w * .2, bed - jh * .62, w * .6, jh * .3), C.cream);
+    } else if (kind < .3){
+      fill(S, ig, R(x, bed - 34 * k, w, 34 * k), col);
+      fill(S, ig, R(x + w * .1, bed - 62 * k, w * .8, 28 * k), BRIGHT[(i + 3) % 5]);
+      fill(S, ig, R(x + w * .46, bed - 62 * k, 5 * k, 62 * k), C.cream);
+    } else {
+      var h = Math.min(hMax, (78 + r() * 90) * k);
+      fill(S, ig, R(x + w * .28, bed - 14 * k, 4 * k, 14 * k), C.brass);
+      fill(S, ig, R(x + w * .68, bed - 14 * k, 4 * k, 14 * k), C.brass);
+      fill(S, ig, R(x + w * .18, bed - 3 * k, w * .64, 3 * k), C.brass);
+      tabCard(S, ig, x, bed - 12 * k, w, h, col, k);
+    }
+    items.push(ig); i++;
+    x += w + (12 + r() * 16) * k;
+  }
+  /* each display comes down at its own time (in dial steps: 1 = 17:30) */
+  items.forEach(function(it){
+    var t = t0 + r() * 4.2;
+    S.fx.push(function(st){ var o = 1 - smooth(t, t + .55, st.v); it.style.opacity = o.toFixed(3); it.style.transform = o < 1 ? 'translate(0,' + fx((1 - o) * 10 * k) + 'px)' : ''; });
+  });
+}
+
+/* ---------- an awning, striped canvas with a scalloped valance; it rolls up into its box ---------- */
+function awning(S, g, x0, x1, y, d, cols, k, a0){
+  var a = el('g', {'class':'awn', style:'transform-box:fill-box;transform-origin:50% 0'}, g), sw = 30 * k, n = Math.ceil((x1 - x0) / sw);
+  sw = (x1 - x0) / n;
+  fill(S, a, R(x0, y, x1 - x0, d), cols[1]);
+  var st = '', sc1 = '', sc2 = '';
+  for (var i = 0; i < n; i++){
+    var sx = x0 + i * sw, sc = 'M' + fx(sx) + ' ' + fx(y + d - .5) + 'A' + fx(sw / 2) + ' ' + fx(sw * .42) + ' 0 0 0 ' + fx(sx + sw) + ' ' + fx(y + d - .5) + 'Z';
+    if (i % 2 === 0) { st += R(sx, y, sw, d); sc1 += sc; } else sc2 += sc;
+  }
+  fill(S, a, st, cols[0]); fill(S, a, sc1, cols[0]); fill(S, a, sc2, cols[1]);
+  fill(S, a, R(x0, y + d - 16 * k, x1 - x0, 3 * k), C.ink, {opacity:.16});
+  fill(S, a, R(x0, y, x1 - x0, 9 * k), C.ink, {opacity:.18});
+  S.fx.push(function(st){ var s = 1 - smooth(a0, a0 + 1.4, st.v); a.style.transform = 'scaleY(' + Math.max(s, .002).toFixed(3) + ')'; a.style.opacity = s < .02 ? 0 : 1; });
+  return a;
+}
+
+/* ---------- the shopfront: pilasters, consoles, the fascia sign, toplights, the window and its display ---------- */
+function shop(S, g, lights, o){
+  var k = o.k || 1, x = o.x, w = o.w, pw = Math.max(15 * k, w * .05), cH = o.fH * .36, fy0 = o.y0 + cH, fy1 = fy0 + o.fH, tH = o.fH * .44, wy0 = fy1 + tH, bed = o.bed, gy = o.gy;
+  var fx0 = x + pw, fx1 = x + w - pw, fw = fx1 - fx0, pil = o.pil, fas = o.fas, pilD = mix(pil, C.ink, .2), fasL = mix(fas, '#ffffff', .16);
+  if (o.up) upper(S, g, lights, x, w, o.up, o.y0, k);
+  else if (o.par) { fill(S, g, R(x, o.par, w, o.y0 - o.par), mix(pil, C.lime, .5)); fill(S, g, R(x - 5 * k, o.par - 4 * k, w + 10 * k, 12 * k), mix(pil, '#ffffff', .35)); }
+  /* pilasters, each with a flute and a plinth */
+  [x, x + w - pw].forEach(function(px){
+    fill(S, g, R(px, o.y0, pw, gy - o.y0), pil);
+    fill(S, g, R(px + pw * .4, wy0 + 10 * k, pw * .2, bed - wy0 - 4 * k), pilD);
+    fill(S, g, R(px - 3 * k, gy - 30 * k, pw + 6 * k, 30 * k), pilD);
+  });
+  /* the cornice over the sign */
+  fill(S, g, R(x - 10 * k, o.y0, w + 20 * k, cH * .5), mix(pil, '#ffffff', .3));
+  fill(S, g, R(x - 5 * k, o.y0 + cH * .5, w + 10 * k, cH * .5), pil);
+  fill(S, g, R(x - 5 * k, o.y0 + cH * .86, w + 10 * k, cH * .14), pilD);
+  /* the fascia: deep enamel, a gold pinstripe with hollow corners */
+  fill(S, g, R(fx0, fy0, fw, o.fH), fas);
+  fill(S, g, R(fx0, fy0, fw, 5 * k), C.ink, {opacity:.25});
+  var lin = el('path', {d:concave(fx0 + 10 * k, fy0 + 11 * k, fx1 - 10 * k, fy1 - 9 * k, 11 * k), fill:'none', stroke:C.gold, 'stroke-width':fx(2.4 * k)}, g);
+  S.fx.push(function(st){ lin.setAttribute('stroke', mix(C.gold, C.goldL, (st.lit || 0) * .3)); });
+  /* consoles: a scroll each side of the sign */
+  [x, x + w - pw].forEach(function(px){
+    fill(S, g, 'M' + fx(px) + ' ' + fx(fy0 - 2 * k) + 'h' + fx(pw) + 'v' + fx(o.fH * .82) + 'q0 ' + fx(o.fH * .36) + ' ' + fx(-pw / 2) + ' ' + fx(o.fH * .36) + 'q' + fx(-pw / 2) + ' 0 ' + fx(-pw / 2) + ' ' + fx(-o.fH * .36) + 'Z', fasL);
+    fill(S, g, circ(px + pw / 2, fy0 + o.fH * .96, pw * .2), C.gold);
+  });
+  var sz = signSize(o.name, fw, o.fH), cx = fx0 + fw / 2, by = fy0 + o.fH / 2 + sz.fs * .35;
+  if (o.chalk) o.chalkG = { line:chalk(g, o.name, cx, by, sz.fs, sz.tl), gold:gilt(S, g, o.name, cx, by, sz.fs, sz.tl, {cls:'gildIn'}) };
+  else gilt(S, g, o.name, cx, by, sz.fs, sz.tl);
+  /* toplights: a row of small panes over the window */
+  fill(S, g, R(fx0, fy1, fw, tH), fas);
+  var nT = Math.max(3, Math.round(fw / (64 * k))), tw = fw / nT, tp = '';
+  for (var i = 0; i < nT; i++) tp += R(fx0 + i * tw + 5 * k, fy1 + 7 * k, tw - 10 * k, tH - 12 * k);
+  fill(S, g, tp, C.top);
+  /* the door and the window */
+  var dw = Math.max(78 * k, w * .2), dx = o.door === 'l' ? fx0 : fx1 - dw, gx0 = o.door === 'l' ? fx0 + dw : fx0, gx1 = o.door === 'l' ? fx1 : fx1 - dw;
+  fill(S, g, R(gx0, wy0, gx1 - gx0, bed - wy0), fas);
+  var win = [gx0 + 7 * k, wy0 + 7 * k, gx1 - 7 * k, bed];
+  fill(S, g, R(win[0], win[1], win[2] - win[0], bed - win[1]), C.glass);
+  if (o.items) display(S, g, win, o.seed, k, o.t0 == null ? 1 : o.t0);
+  else {
+    /* after closing: a far lamp at the back of the shop, and the street light on the glass */
+    flat(g, RR(win[0] + (win[2] - win[0]) * .62, win[1] + 30 * k, 46 * k, 64 * k, 5 * k), C.lamp, {opacity:.5});
+  }
+  var nL = (gx1 - gx0) > 300 * k ? 3 : 2, lw = (win[2] - win[0]) / nL, bars = '', refl = '';
+  for (i = 1; i < nL; i++) bars += R(win[0] + i * lw - 4 * k, win[1], 8 * k, bed - win[1]);
+  for (i = 0; i < nL; i++){
+    var lx = win[0] + i * lw, wh = bed - win[1];
+    refl += 'M' + fx(lx + lw * .12) + ' ' + fx(win[1] + wh) + 'L' + fx(lx + lw * .46) + ' ' + fx(win[1]) + 'h' + fx(lw * .14) + 'L' + fx(lx + lw * .26) + ' ' + fx(win[1] + wh) + 'Z';
+    refl += 'M' + fx(lx + lw * .6) + ' ' + fx(win[1] + wh) + 'L' + fx(lx + lw * .86) + ' ' + fx(win[1]) + 'h' + fx(lw * .05) + 'L' + fx(lx + lw * .65) + ' ' + fx(win[1] + wh) + 'Z';
+  }
+  if (bars) fill(S, g, bars, fas);
+  var rf = flat(g, refl, C.glassL, {opacity:.2});
+  S.fx.push(function(st){ rf.setAttribute('opacity', (.2 - st.n * .12).toFixed(3)); });
+  /* the stall board and the panelled riser */
+  fill(S, g, R(gx0 - 5 * k, bed, gx1 - gx0 + 10 * k, 11 * k), mix(pil, '#ffffff', .25));
+  fill(S, g, R(gx0, bed + 11 * k, gx1 - gx0, gy - bed - 11 * k), fas);
+  var pp = el('path', {d:R(gx0 + 16 * k, bed + 24 * k, gx1 - gx0 - 32 * k, gy - bed - 48 * k), fill:'none', stroke:fasL, 'stroke-width':fx(3 * k)}, g);
+  S.tint.push([pp, fasL, 'stroke']);
+  doorway(S, g, dx, dw, fy1, wy0, gy, o, k);
+  /* the awning, out until closing time; its box stays */
+  if (o.awnD) awning(S, g, fx0 - 6 * k, fx1 + 6 * k, fy1 + 4 * k, o.awnD, o.awn, k, o.a0 == null ? 3 : o.a0);
+  fill(S, g, R(fx0 - 8 * k, fy1 - 2 * k, fw + 16 * k, 12 * k), fasL);
+  fill(S, g, R(fx0 - 8 * k, fy1 + 3 * k, fw + 16 * k, 2 * k), C.gold);
+  /* swan-neck sign lamps on the cornice; at night their light falls on the gold */
+  var n = o.lamps || 2;
+  for (i = 0; i < n; i++){
+    var lx2 = fx0 + (i + .5) * fw / n;
+    var arm = el('path', {d:'M' + fx(lx2 - 12 * k) + ' ' + fx(o.y0 + 2 * k) + 'C' + fx(lx2 - 12 * k) + ' ' + fx(o.y0 - 30 * k) + ' ' + fx(lx2 + 12 * k) + ' ' + fx(o.y0 - 34 * k) + ' ' + fx(lx2 + 10 * k) + ' ' + fx(o.y0 - 14 * k), fill:'none', stroke:C.brass, 'stroke-width':fx(4 * k), 'stroke-linecap':'round'}, g);
+    S.tint.push([arm, C.brass, 'stroke']);
+    fill(S, g, 'M' + fx(lx2) + ' ' + fx(o.y0 - 18 * k) + 'h' + fx(20 * k) + 'l' + fx(7 * k) + ' ' + fx(16 * k) + 'h' + fx(-34 * k) + 'Z', C.brass);
+    var bulb = flat(g, R(lx2 - 5 * k, o.y0 - 2 * k, 30 * k, 4 * k), C.lamp, {opacity:0});
+    var spread = fw / n * .5, fan = flat(lights, 'M' + fx(lx2 - 4 * k) + ' ' + fx(o.y0 + 1 * k) + 'h' + fx(28 * k) + 'L' + fx(lx2 + 10 * k + spread) + ' ' + fx(fy1) + 'H' + fx(lx2 + 10 * k - spread) + 'Z', C.lamp, {opacity:0});
+    (function(b, f){ S.fx.push(function(st){ b.setAttribute('opacity', (st.lit || 0).toFixed(3)); f.setAttribute('opacity', ((st.lit || 0) * .16).toFixed(3)); }); })(bulb, fan);
+  }
+  return {fy0:fy0, fy1:fy1, wy0:wy0};
+}
+function doorway(S, g, dx, dw, ty, wy0, gy, o, k){
+  var fas = o.fas;
+  fill(S, g, R(dx, ty, dw, gy - ty), fas);
+  fill(S, g, R(dx + 8 * k, ty + 8 * k, dw - 16 * k, wy0 - ty - 14 * k), C.top);
+  txt(g, o.num, dx + dw / 2, wy0 - 14 * k, (wy0 - ty) * .52, 0, {fill:C.gold, stroke:C.shade, 'stroke-width':fx(1.4 * k), 'paint-order':'stroke'});
+  fill(S, g, R(dx + 9 * k, wy0, dw - 18 * k, gy - wy0 - 8 * k), o.dcol);
+  var dh = gy - wy0;
+  fill(S, g, R(dx + 20 * k, wy0 + 14 * k, dw - 40 * k, dh * .46), C.glass);
+  fill(S, g, R(dx + 20 * k, wy0 + dh * .58, dw - 40 * k, dh * .3), mix(o.dcol, C.ink, .2));
+  fill(S, g, R(dx + 26 * k, wy0 + dh * .62, dw - 52 * k, dh * .22), o.dcol);
+  fill(S, g, circ(dx + dw - 22 * k, wy0 + dh * .54, 5 * k), C.brass);
+  fill(S, g, R(dx - 4 * k, gy - 8 * k, dw + 8 * k, 8 * k), C.stone);
+}
+/* upper storeys: a stucco or brick wall, stone quoins, sash windows that light one by one at night */
+function upper(S, g, lights, x, w, u, base, k){
+  var top = u.top, r = rng(u.seed || 5);
+  fill(S, g, R(x, top, w, base - top), u.wall);
+  var q = '';
+  for (var y = top + 24 * k, i = 0; y < base - 10 * k; y += 34 * k, i++){ q += R(x, y, i % 2 ? 30 * k : 46 * k, 28 * k); q += R(x + w - (i % 2 ? 30 * k : 46 * k), y, i % 2 ? 30 * k : 46 * k, 28 * k); }
+  fill(S, g, q, C.stone);
+  fill(S, g, R(x - 8 * k, top - 6 * k, w + 16 * k, 20 * k), mix(C.stone, '#ffffff', .3));
+  fill(S, g, R(x - 4 * k, top + 14 * k, w + 8 * k, 6 * k), mix(u.wall, C.ink, .3));
+  if (u.chim) u.chim.forEach(function(cx){
+    fill(S, g, R(cx, top - 84 * k, 70 * k, 84 * k), mix(u.wall, C.ink, .12));
+    fill(S, g, R(cx - 5 * k, top - 90 * k, 80 * k, 12 * k), C.stone);
+    fill(S, g, R(cx + 10 * k, top - 116 * k, 18 * k, 26 * k), C.pot);
+    fill(S, g, R(cx + 42 * k, top - 110 * k, 18 * k, 20 * k), C.pot);
+  });
+  var fh = (base - top - 40 * k) / u.rows, cw = w / u.cols;
+  for (var row = 0; row < u.rows; row++) for (var c = 0; c < u.cols; c++){
+    var ww = Math.min(108 * k, cw * .46), wh = fh * .62, wx = x + c * cw + (cw - ww) / 2, wy = top + 40 * k + row * fh + fh * .14;
+    fill(S, g, R(wx - 10 * k, wy - 12 * k, ww + 20 * k, wh + 18 * k), C.stone);
+    fill(S, g, R(wx + ww / 2 - 9 * k, wy - 18 * k, 18 * k, 18 * k), mix(C.stone, '#ffffff', .3));
+    fill(S, g, R(wx, wy, ww, wh), C.glass);
+    fill(S, g, R(wx, wy, ww, wh * (.22 + r() * .2)), C.cream);
+    var lit = flat(g, R(wx, wy, ww, wh), C.lamp, {opacity:0});
+    fill(S, g, R(wx, wy + wh * .5 - 3 * k, ww, 6 * k) + R(wx + ww / 2 - 2.5 * k, wy, 5 * k, wh), C.cream);
+    fill(S, g, R(wx - 14 * k, wy + wh + 6 * k, ww + 28 * k, 9 * k), C.stone);
+    (function(e, on, off){ S.fx.push(function(st){ e.setAttribute('opacity', (smooth(on, on + .4, st.v) * (1 - smooth(off, off + .4, st.v)) * .92).toFixed(3)); }); })(lit, 4.2 + r() * 3, r() < .4 ? 10 + r() * 1.5 : 99);
+  }
+}
+/* the street: flagstones, a shadow at the shop bases, the kerb */
+function pavement(S, g, W, gy, ky, H, k){
+  fill(S, g, R(-60, gy, W + 120, ky - gy), C.pave);
+  var j = '', rowH = (ky - gy) / 2;
+  for (var row = 0; row < 2; row++) for (var x = -60 + (row ? 70 : 0) * k; x < W + 60; x += 150 * k) j += R(x, gy + row * rowH, 2.4 * k, rowH);
+  j += R(-60, gy + rowH, W + 120, 2.4 * k);
+  fill(S, g, j, mix(C.pave, C.ink, .22));
+  fill(S, g, R(-60, gy, W + 120, 10 * k), C.ink, {opacity:.14});
+  fill(S, g, R(-60, ky, W + 120, H - ky + 60), C.kerb);
+  fill(S, g, R(-60, ky, W + 120, 3 * k), mix(C.pave, C.ink, .45));
+}
+/* a street lamp: green iron post, a lantern; lit, it throws a soft pool */
+function streetLamp(S, g, lights, x, top, gy, k){
+  var halo = el('g', {opacity:0}, lights);
+  flat(halo, circ(x, top + 28 * k, 40 * k), C.lamp, {'class':'halo', opacity:.2});
+  fill(S, g, 'M' + fx(x - 6 * k) + ' ' + fx(gy) + 'L' + fx(x - 4 * k) + ' ' + fx(top + 50 * k) + 'h' + fx(8 * k) + 'L' + fx(x + 6 * k) + ' ' + fx(gy) + 'Z', C.green);
+  fill(S, g, R(x - 13 * k, gy - 54 * k, 26 * k, 54 * k), C.green);
+  fill(S, g, R(x - 24 * k, top + 56 * k, 48 * k, 5 * k), C.green);
+  var glassE = flat(g, 'M' + fx(x - 19 * k) + ' ' + fx(top + 10 * k) + 'H' + fx(x + 19 * k) + 'L' + fx(x + 13 * k) + ' ' + fx(top + 48 * k) + 'H' + fx(x - 13 * k) + 'Z', '#D4E2DA');
+  fill(S, g, R(x - 1.5 * k, top + 10 * k, 3 * k, 38 * k), C.green);
+  fill(S, g, 'M' + fx(x - 25 * k) + ' ' + fx(top + 12 * k) + 'L' + fx(x) + ' ' + fx(top - 8 * k) + 'L' + fx(x + 25 * k) + ' ' + fx(top + 12 * k) + 'Z', C.green);
+  fill(S, g, circ(x, top - 11 * k, 5 * k), C.gold);
+  fill(S, g, R(x - 15 * k, top + 46 * k, 30 * k, 6 * k), C.green);
+  S.fx.push(function(st){ var l = smooth(3.4, 5, st.v); glassE.setAttribute('fill', mix(night('#D4E2DA', st.n), C.lamp, l)); halo.setAttribute('opacity', l.toFixed(3)); });
+}
+/* an enamel street plate: white vitreous ground, a blue border and letters */
+function enamel(S, g, x, y, w, h, text, k){
+  fill(S, g, RR(x + 3 * k, y + 4 * k, w, h, 9 * k), C.ink, {opacity:.2});
+  fill(S, g, RR(x, y, w, h, 9 * k), C.enamel);
+  var b = el('path', {d:RR(x + 5 * k, y + 5 * k, w - 10 * k, h - 10 * k, 6 * k), fill:'none', stroke:C.ultra, 'stroke-width':fx(3.4 * k)}, g);
+  S.tint.push([b, C.ultra, 'stroke']);
+  var t = txt(g, text, x + w / 2, y + h * .64, h * .4, w * .7, {'font-family':"'IBM Plex Sans', system-ui, sans-serif", 'font-weight':600, fill:C.ultra});
+  S.tint.push([t, C.ultra]);
+}
+/* a hanging bracket sign: a scrolled iron arm, two chains, a lined board with the d painted on */
+function hangSign(S, g, x0, x1, y, k, cls){
+  var dir = x1 < x0 ? -1 : 1, iron = el('path', {d:'M' + fx(x0) + ' ' + fx(y) + 'H' + fx(x1) + 'M' + fx(x0) + ' ' + fx(y + 46 * k) + 'Q' + fx(x0 + dir * 40 * k) + ' ' + fx(y + 4 * k) + ' ' + fx(x0 + dir * 92 * k) + ' ' + fx(y + 4 * k) + 'M' + fx(x0 + dir * 54 * k) + ' ' + fx(y + 18 * k) + 'a' + fx(12 * k) + ' ' + fx(12 * k) + ' 0 1 1 ' + fx(dir * 14 * k) + ' ' + fx(10 * k), fill:'none', stroke:C.iron, 'stroke-width':fx(5 * k), 'stroke-linecap':'round'}, g);
+  S.tint.push([iron, C.iron, 'stroke']);
+  var bx = Math.min(x0, x1) + Math.abs(x1 - x0) * (dir < 0 ? .04 : .2), bw = Math.abs(x1 - x0) * .76, bh = bw * .9, by = y + 28 * k;
+  var sw = el('g', {'class':cls || 'swing', style:'transform-box:fill-box;transform-origin:50% 0'}, g);
+  fill(S, sw, R(bx + bw * .18, y, 2.6 * k, 30 * k) + R(bx + bw * .8, y, 2.6 * k, 30 * k), C.iron);
+  fill(S, sw, R(bx, by, bw, bh), C.ultra);
+  fill(S, sw, R(bx + 8 * k, by + 8 * k, bw - 16 * k, bh - 16 * k), C.cream);
+  var ln = el('path', {d:concave(bx + 15 * k, by + 15 * k, bx + bw - 15 * k, by + bh - 15 * k, 8 * k), fill:'none', stroke:C.gold, 'stroke-width':fx(2.2 * k)}, sw);
+  S.tint.push([ln, C.gold, 'stroke']);
+  var s = bw / 34, m = el('g', {transform:'translate(' + fx(bx + bw / 2 - 15 * s) + ' ' + fx(by + bh / 2 - 15.5 * s) + ') scale(' + s.toFixed(3) + ')', fill:'none', 'stroke-width':3, 'stroke-linecap':'round'}, sw);
+  [['M22 4v23', C.ink], ['M22 12.5A7.5 7.5 0 0 0 14.15 11.79', C.teal], ['M14.15 11.79A7.5 7.5 0 0 0 10 18.5', C.sun], ['M10 18.5A7.5 7.5 0 0 0 14.15 25.21', C.coral], ['M14.15 25.21A7.5 7.5 0 0 0 22 24.5', C.violet]].forEach(function(p){
+    var e = el('path', {d:p[0], stroke:p[1]}, m); S.tint.push([e, p[1], 'stroke']);
+  });
+  return sw;
+}
+
+/* ================= 1. hero: the high street at eye level, 17:00 to 23:00 ================= */
+/* sky per half hour, flat gouache. Each step is light enough for ink or dark enough for cream (>= 4.5:1). */
+var SKY = ['#F4E6C2', '#F1DDB0', '#EDD29C', '#E6C385', '#CBCBA8', '#9DB5B2', '#4A6383', '#3B4F7A', '#2F3F6E', '#283565', '#222D5A', '#1D264F', '#1A2147'];
+function skyAt(v){ var i = Math.min(11, Math.floor(v)); return mix(SKY[i], SKY[i + 1], v - i); }
+var SHOPS = [
+  {name:'HOUSE', fas:C.green, pil:C.stone, awn:[C.sun, C.cream], dcol:C.magenta, num:'1', door:'r', a0:3, seed:31},
+  {name:'INTERVIEWS', fas:C.oxblood, pil:'#F1D7A2', awn:[C.teal, C.cream], dcol:C.violet, num:'3', door:'l', a0:3.5, seed:47},
+  {name:'PRODUCT WORK', fas:C.ultra, pil:'#EADFCB', awn:[C.coral, C.cream], dcol:C.sun, num:'5', door:'r', a0:4, seed:63}
+];
+function withShop(i, o){ var s = {}, k; for (k in SHOPS[i]) s[k] = SHOPS[i][k]; for (k in o) s[k] = o[k]; return s; }
+var HLAY = {
+  /* desktop: a low parade (House, Interviews) under open sky for the headline; Product work rises on the corner */
+  wide:{W:1600, H:1000, gy:930, ky:984, sliver:[-20, 126, 592], plate:[16, 640, 100, 40, 'HIGH ST'],
+    shops:[withShop(0, {x:126, w:466, y0:548, fH:88, bed:860, gy:930, par:522, awnD:66, lamps:3, items:1}),
+           withShop(1, {x:592, w:478, y0:548, fH:88, bed:860, gy:930, par:522, awnD:66, lamps:3, items:1}),
+           withShop(2, {x:1070, w:560, y0:548, fH:88, bed:860, gy:930, awnD:66, lamps:3, items:1, up:{top:176, wall:C.brick, rows:2, cols:3, chim:[1452], seed:9}})],
+    lamp:[592, 446], hang:[1076, 956, 346], moon:[1240, 96, 34], smoke:[1492, 52]},
+  /* phone: the same street, closer; two whole shops and the next one beginning at the edge */
+  tall:{W:800, H:1730, gy:1470, ky:1692, sliver:[-20, 24, 900], plate:null,
+    shops:[withShop(0, {x:24, w:380, y0:900, fH:110, bed:1330, gy:1470, par:872, awnD:88, lamps:2, items:1, k:1.12}),
+           withShop(1, {x:404, w:380, y0:900, fH:110, bed:1330, gy:1470, par:872, awnD:88, lamps:2, items:1, k:1.12}),
+           withShop(2, {x:784, w:380, y0:900, fH:110, bed:1330, gy:1470, par:872, awnD:88, lamps:2, items:1, k:1.12})],
+    lamp:[404, 840], hang:null, moon:[690, 800, 26], smoke:null}
+};
+var heroEl = document.getElementById('hero'), hSvg = document.getElementById('hArt'), heroMode = null, HS = null, skyEl = null, moonEl = null;
+function buildStreet(S, L, lights){
+  var g = S.root;
+  if (L.sliver){ fill(S, g, R(L.sliver[0], L.sliver[2], L.sliver[1] - L.sliver[0], L.gy - L.sliver[2]), C.lime); fill(S, g, R(L.sliver[0] - 6, L.sliver[2] - 6, L.sliver[1] - L.sliver[0] + 12, 16), C.stone); }
+  if (L.plate) enamel(S, g, L.plate[0], L.plate[1], L.plate[2], L.plate[3], L.plate[4], 1);
+  L.shops.forEach(function(o){ shop(S, g, lights, o); });
+  pavement(S, g, L.W, L.gy, L.ky, L.H, 1);
+  if (L.lamp) streetLamp(S, g, lights, L.lamp[0], L.lamp[1], L.gy + 30, 1);
+}
+function buildHero(m){
+  heroMode = m;
+  var L = HLAY[m];
+  var S = HS = scene(hSvg, L.W, L.H);
+  skyEl = flat(S.under, R(-60, -60, L.W + 120, L.H + 120), SKY[0]);
+  moonEl = flat(S.under, circ(L.moon[0], L.moon[1], L.moon[2]), C.moon, {opacity:0});
+  /* ambient: chimney smoke, flat puffs that drift up and thin out */
+  if (L.smoke){
+    var sm = el('g', {'class':'smoke'}, S.root);
+    for (var i = 0; i < 3; i++) fill(S, sm, circ(L.smoke[0] + i * 14, L.smoke[1] - i * 24, 16 + i * 7), '#F7EFE0', {opacity:.75 - i * .18, style:'animation-delay:' + (-i * 5) + 's'});
+  }
+  var lights = el('g', {style:'mix-blend-mode:screen'}, hSvg);
+  buildStreet(S, L, lights);
+  if (L.hang) hangSign(S, S.root, L.hang[0], L.hang[1], L.hang[2], 1);
+  S.fx.push(function(st){ skyEl.setAttribute('fill', skyAt(st.v)); moonEl.setAttribute('opacity', smooth(6, 9, st.v).toFixed(3)); });
+}
+
+/* ---------- the one number: closing time. Displays come down, awnings roll in; the signs light and stay ---------- */
+var dial = document.getElementById('dial'), dialOut = document.getElementById('dialOut'), dialCap = document.getElementById('dial-cap');
+var target = 0, cur = 0, raf = 0, live = true;
+function hhmm(v){ var m = 17 * 60 + Math.round(v) * 30; return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
+function capFor(s){
+  if (s === 0) return 'Fig. 1 — 17:00. Three shops on the high street, their windows full of the day’s tabs.';
+  if (s <= 3) return 'Fig. 1 — ' + hhmm(s) + '. Closing time. The window displays come down, one by one.';
+  if (s <= 6) return 'Fig. 1 — ' + hhmm(s) + '. The awnings roll in. The painted signs light up.';
+  if (s <= 9) return 'Fig. 1 — ' + hhmm(s) + '. The windows are bare. House, Interviews and Product work are still lit.';
+  return 'Fig. 1 — ' + hhmm(s) + '. The street is dark. Every sign is lit, right where you left it.';
+}
+function heroState(v){ return {v:v, n:smooth(3, 10, v), lit:smooth(4.5, 6.5, v)}; }
+function apply(){
+  var st = heroState(cur);
+  setState(HS, st);
+  var sky = skyAt(cur), dark = contrast(sky, C.cream) > contrast(sky, C.ink);
+  heroEl.style.setProperty('--hero-ink', dark ? C.cream : C.ink);
+  document.documentElement.classList.toggle('hero-dark', dark);
+  var s = Math.round(target);
+  dialOut.textContent = hhmm(s);
+  dial.setAttribute('aria-valuetext', hhmm(s));
+  dialCap.textContent = capFor(s);
+  heroArt(st.n);
+}
+function tick(){
+  raf = 0;
+  cur += (target - cur) * .08;
+  if (Math.abs(target - cur) < .01) cur = target;
+  apply();
+  if (cur !== target && live) raf = requestAnimationFrame(tick);
+}
+function setTarget(v, instant){
+  target = Math.min(12, Math.max(0, Math.round(+v)));
+  if (instant || reduce || !live) { cur = target; apply(); return; }
+  apply();
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+dial.addEventListener('input', function(){ setTarget(dial.value); });
+new IntersectionObserver(function(es){
+  live = es[0].isIntersecting;
+  heroEl.classList.toggle('paused', !live);
+  if (!live) { if (raf) cancelAnimationFrame(raf); raf = 0; cur = target; apply(); }
+}).observe(heroEl);
+setTimeout(function(){ heroEl.classList.remove('arrive'); }, reduce ? 0 : 4600);
+function frame(){
+  var m = heroEl.clientWidth / heroEl.clientHeight < .8 ? 'tall' : 'wide';
+  if (m !== heroMode) buildHero(m);
+  apply();
+}
+
+/* ================= below the hero: the product leads; three small spot drawings and one small bell ================= */
+function spotScene(id){ var s = document.getElementById(id); return scene(s, 400, 280); }
+
+/* No. 01: a hanging sign for the House Project, gilded on bottle green */
+(function(){
+  var S = spotScene('sc1'), g = S.root;
+  var iron = el('path', {d:'M40 40H330M40 92Q86 46 150 46M104 58a14 14 0 1 1 16 12', fill:'none', stroke:C.iron, 'stroke-width':6, 'stroke-linecap':'round'}, g);
+  S.tint.push([iron, C.iron, 'stroke']);
+  fill(S, g, R(30, 26, 14, 90), C.iron);
+  fill(S, g, R(150, 40, 3, 34) + R(300, 40, 3, 34), C.iron);
+  fill(S, g, R(124, 72, 206, 150), C.ink, {opacity:.18, transform:'translate(6 7)'});
+  fill(S, g, R(124, 72, 206, 150), C.green);
+  el('path', {d:concave(136, 84, 318, 210, 10), fill:'none', stroke:C.gold, 'stroke-width':2.6}, g);
+  var sz = signSize('HOUSE', 182, 126);
+  gilt(S, g, 'HOUSE', 227, 147 + sz.fs * .35, sz.fs, sz.tl, {cls:'spotgild'});
+  setState(S, {v:0, n:0, lit:0});
+})();
+
+/* No. 03: a sign half gilded; the rest is still chalk, waiting for a yes. A jar of the sign-writer's brushes beside it. */
+(function(){
+  var S = spotScene('sc3'), g = S.root;
+  fill(S, g, R(26, 70, 270, 132), C.ink, {opacity:.18, transform:'translate(6 7)'});
+  fill(S, g, R(26, 70, 270, 132), C.oxblood);
+  el('path', {d:concave(38, 82, 284, 190, 10), fill:'none', stroke:C.gold, 'stroke-width':2.4}, g);
+  var name = 'QUOTES', sz = signSize(name, 246, 132), by = 136 + sz.fs * .35;
+  chalk(g, name, 161, by, sz.fs, sz.tl);
+  var gt = gilt(S, g, name, 161, by, sz.fs, sz.tl, {cls:'spotgild'});
+  var cp = el('clipPath', {id:'half3'}, g); el('rect', {x:0, y:0, width:122, height:280}, cp);
+  gt.setAttribute('clip-path', 'url(#half3)');
+  /* the brush jar: a teal pot, three brushes and a gilder's tip */
+  fill(S, g, R(322, 166, 4, 70) + R(340, 150, 4, 86) + R(356, 172, 4, 64), C.wood);
+  fill(S, g, 'M318 170l8-16 8 16z M336 154l8-18 8 18z M352 176l8-14 8 14z', C.shade);
+  fill(S, g, RR(310, 196, 68, 62, 12), C.teal);
+  fill(S, g, R(316, 214, 56, 14), C.cream);
+  fill(S, g, 'M300 256h88', C.ink);
+  setState(S, {v:0, n:0, lit:0});
+})();
+
+/* No. 04: the shop's receipt spike, the day's slips on it */
+(function(){
+  var S = spotScene('sc4'), g = S.root;
+  fill(S, g, RR(126, 232, 150, 24, 8), C.wood);
+  fill(S, g, R(198, 58, 6, 178), C.brass);
+  fill(S, g, 'M198 58l3-14 3 14z', C.brass);
+  [[150, 176, -4, C.cream], [146, 140, 5, '#FFF2CF'], [156, 104, -2, C.cream]].forEach(function(p, i){
+    var s = el('g', {transform:'rotate(' + p[2] + ' 201 ' + (p[1] + 28) + ')'}, g);
+    fill(S, s, R(p[0], p[1], 104, 58), C.ink, {opacity:.14, transform:'translate(4 5)'});
+    fill(S, s, R(p[0], p[1], 104, 58), p[3]);
+    fill(S, s, R(p[0] + 12, p[1] + 12, 40, 5) + R(p[0] + 12, p[1] + 26, 78, 3) + R(p[0] + 12, p[1] + 36, 62, 3), C.ink, {opacity:.55});
+    fill(S, s, R(p[0] + 76, p[1] + 10, 16, 8), BRIGHT[i * 2 % 5]);
+  });
+  fill(S, g, R(198, 58, 6, 46), C.brass);
+  setState(S, {v:0, n:0, lit:0});
+})();
+
+/* section 2: the shop bell on its curled spring, beside the real window */
+(function(){
+  var s = document.getElementById('bellArt'); s.textContent = '';
+  var S = scene(s, 200, 200), g = S.root;
+  var iron = el('path', {d:'M20 30H120M120 30q22 0 22 20t-12 26', fill:'none', stroke:C.iron, 'stroke-width':6, 'stroke-linecap':'round'}, g);
+  S.tint.push([iron, C.iron, 'stroke']);
+  fill(S, g, R(14, 18, 12, 40), C.iron);
+  fill(S, g, 'M130 76c-30 0-36 30-36 56l-10 14h92l-10-14c0-26-6-56-36-56z', C.gold);
+  fill(S, g, 'M108 100c4-10 10-14 18-15-6 6-9 16-10 30z', C.goldL);
+  fill(S, g, circ(130, 156, 9), C.goldD);
+  fill(S, g, R(84, 144, 92, 5), C.goldD);
+  setState(S, {v:0, n:0, lit:0});
+})();
+
+/* ================= 4 and 6: the two full-bleed bands ================= */
+function bandMode(sec){ return sec.clientWidth / sec.clientHeight < 1 ? 'tall' : 'wide'; }
+
+/* ---------- 4. the delight: 17:50, a new sign over the corner shop, still in chalk; the title on the open sky ---------- */
+var DAYSKY = '#DCE8DE';
+var DLAY = {
+  wide:{W:1600, H:820, gy:760, ky:806, wall:[-20, 820, 600], plate:[70, 650, 170, 46, 'HIGH STREET'],
+    shop:{x:820, w:690, y0:318, fH:132, bed:690, gy:760, k:1.15, up:{top:70, wall:'#E9B95E', rows:1, cols:2, seed:4}},
+    side:[1510, 1640, 40], hang:[1512, 1380, 150], ladder:[872, 760, 930, 352], kettle:[1012, 760]},
+  tall:{W:800, H:1420, gy:1340, ky:1398, wall:null, plate:null,
+    shop:{x:26, w:748, y0:842, fH:128, bed:1262, gy:1340, k:1.15},
+    side:null, hang:null, ladder:[96, 1340, 150, 874], kettle:[236, 1340]}
+};
+var penSec = document.getElementById('chalk'), penSvg = document.getElementById('penArt'), penMode = null;
+function ladder(S, g, x0, y0, x1, y1, k){
+  var dx = 52 * k, n = 9, p = '';
+  p += 'M' + fx(x0) + ' ' + fx(y0) + 'L' + fx(x1) + ' ' + fx(y1) + 'l' + fx(9 * k) + ' 0L' + fx(x0 + 9 * k) + ' ' + fx(y0) + 'Z';
+  p += 'M' + fx(x0 + dx) + ' ' + fx(y0) + 'L' + fx(x1 + dx) + ' ' + fx(y1) + 'l' + fx(9 * k) + ' 0L' + fx(x0 + dx + 9 * k) + ' ' + fx(y0) + 'Z';
+  for (var i = 1; i < n; i++){ var t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; p += R(x, y - 3 * k, dx + 9 * k, 6 * k); }
+  fill(S, g, p, C.wood);
+}
+function kettle(S, g, x, base, k){
+  fill(S, g, 'M' + fx(x) + ' ' + fx(base) + 'l' + fx(6 * k) + ' ' + fx(-52 * k) + 'h' + fx(48 * k) + 'l' + fx(6 * k) + ' ' + fx(52 * k) + 'Z', C.coral);
+  fill(S, g, R(x + 4 * k, base - 56 * k, 52 * k, 8 * k), C.gold);
+  fill(S, g, R(x + 10 * k, base - 40 * k, 40 * k, 14 * k), C.cream);
+  fill(S, g, R(x + 30 * k, base - 120 * k, 5 * k, 72 * k), C.wood);
+  fill(S, g, circ(x + 32.5 * k, base - 124 * k, 9 * k), C.shade);
+}
+function buildDelight(m){
+  penMode = m;
+  var L = DLAY[m], S = scene(penSvg, L.W, L.H), g = S.root, lights = el('g', {}, penSvg);
+  flat(S.under, R(-60, -60, L.W + 120, L.H + 120), DAYSKY);
+  if (L.wall){ fill(S, g, R(L.wall[0], L.wall[2], L.wall[1] - L.wall[0], L.gy - L.wall[2]), C.lime); fill(S, g, R(L.wall[0] - 6, L.wall[2] - 6, L.wall[1] - L.wall[0] + 12, 18), C.stone); }
+  if (L.plate) enamel(S, g, L.plate[0], L.plate[1], L.plate[2], L.plate[3], L.plate[4], 1.1);
+  if (L.side) fill(S, g, R(L.side[0], L.side[2], L.side[1] - L.side[0], L.gy - L.side[2]), C.lime);
+  var o = {}, kk;
+  for (kk in L.shop) o[kk] = L.shop[kk];
+  o.name = 'QUOTES'; o.fas = C.green; o.pil = C.stone; o.awn = [C.magenta, C.cream]; o.awnD = 0; o.dcol = C.teal; o.num = '7'; o.door = 'r'; o.lamps = 2; o.items = 1; o.seed = 77; o.t0 = 99; o.chalk = true;
+  shop(S, g, lights, o);
+  pavement(S, g, L.W, L.gy, L.ky, L.H, 1.1);
+  ladder(S, g, L.ladder[0], L.ladder[1], L.ladder[2], L.ladder[3], 1.1);
+  kettle(S, g, L.kettle[0], L.kettle[1], 1.1);
+  if (L.hang) hangSign(S, g, L.hang[0], L.hang[1], L.hang[2], 1.2);
+  setState(S, {v:0, n:0, lit:0});
+}
+
+/* ---------- 6. closing: 23:00, the street at night. Windows bare, awnings in, every sign lit ---------- */
+var NIGHTSKY = '#1A2147';
+var CLAY = {
+  wide:{W:1600, H:880, gy:800, ky:848,
+    shops:[withShop(0, {x:14, w:436, y0:470, fH:90, bed:724, gy:800, up:{top:236, wall:'#C9897A', rows:1, cols:2, chim:[300], seed:3}}),
+           withShop(1, {x:450, w:700, y0:470, fH:90, bed:724, gy:800, par:446}),
+           withShop(2, {x:1150, w:470, y0:470, fH:90, bed:724, gy:800, up:{top:218, wall:C.brick, rows:1, cols:2, chim:[1460], seed:8}})],
+    lamps:[[450, 392], [1150, 392]], moon:[1300, 104, 38]},
+  tall:{W:800, H:1524, gy:1360, ky:1480,
+    shops:[withShop(0, {x:24, w:380, y0:708, fH:112, bed:1234, gy:1360, par:680, k:1.12}),
+           withShop(1, {x:404, w:380, y0:708, fH:112, bed:1234, gy:1360, par:680, k:1.12}),
+           withShop(2, {x:784, w:380, y0:708, fH:112, bed:1234, gy:1360, par:680, k:1.12})],
+    lamps:[[784, 650]], moon:[716, 628, 26]}
+};
+var closeSec = document.getElementById('add'), closeSvg = document.getElementById('closeArt'), closeMode = null;
+function buildClose(m){
+  closeMode = m;
+  var L = CLAY[m], S = scene(closeSvg, L.W, L.H), g = S.root, lights = el('g', {style:'mix-blend-mode:screen'}, closeSvg);
+  flat(S.under, R(-60, -60, L.W + 120, L.H + 120), NIGHTSKY);
+  flat(S.under, circ(L.moon[0], L.moon[1], L.moon[2]), C.moon);
+  L.shops.forEach(function(s){ var o = {}, kk; for (kk in s) o[kk] = s[kk]; o.awnD = 0; o.items = 0; o.lamps = 2; shop(S, g, lights, o); });
+  pavement(S, g, L.W, L.gy, L.ky, L.H, 1);
+  L.lamps.forEach(function(p){ streetLamp(S, g, lights, p[0], p[1], L.gy + 20, 1); });
+  setState(S, {v:12, n:1, lit:1});
+}
+
+function bands(){
+  var m = bandMode(penSec); if (m !== penMode) buildDelight(m);
+  m = bandMode(closeSec); if (m !== closeMode) buildClose(m);
+}
+addEventListener('resize', bands);
+bands();
+/* the ambient loops rest while their band is off screen */
+var bandWatch = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('paused', !e.isIntersecting); }); });
+bandWatch.observe(penSec); bandWatch.observe(closeSec);
+
+
+/* ---------- drop-in stills: art/highstreet-*.jpg replace the code art for their scene ---------- */
+var ART = {};
+function probe(name){
+  return new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i.src); }; i.onerror = function(){ res(null); }; i.src = 'art/highstreet-' + name + '.jpg'; });
+}
+function heroArt(w){
+  var a = document.getElementById('artA'), b = document.getElementById('artB');
+  if (ART.a && ART.b) { b.style.opacity = 1; a.style.opacity = (1 - w).toFixed(3); }
+  else if (ART.a) a.style.opacity = (1 - w).toFixed(3);
+  else if (ART.b) b.style.opacity = w.toFixed(3);
+}
+function useArt(img, src){ img.src = src; img.classList.add('on'); img.style.opacity = 1; }
+Promise.all(['a', 'b'].map(probe)).then(function(r){
+  ART.a = r[0]; ART.b = r[1];
+  if (ART.a) useArt(document.getElementById('artA'), ART.a);
+  if (ART.b) useArt(document.getElementById('artB'), ART.b);
+  if (ART.a && ART.b) heroEl.querySelector('.art').classList.add('has-art');
+  apply();
+});
+document.querySelectorAll('img[data-slot]').forEach(function(img){
+  probe(img.getAttribute('data-slot')).then(function(src){ if (!src) return; useArt(img, src); (img.closest('.art') || img.parentNode).classList.add('has-art'); });
+});
+
+/* ---------- crops: the same real browser, at its desktop width, scaled and moved to the part that matters ---------- */
+function placeCrops(){
+  document.querySelectorAll('.crop').forEach(function(c){
+    var r = c.getAttribute('data-r').split(',').map(Number), s = c.clientWidth / r[2];
+    c.style.height = fx(r[3] * s) + 'px';
+    c.querySelector('iframe').style.transform = 'translate(' + fx(-r[0] * s) + 'px,' + fx(-r[1] * s) + 'px) scale(' + s.toFixed(4) + ')';
+  });
+}
+function placeSheets(){ placeCrops(); }
+window.__placeSheet = placeSheets;
+var resizeT = 0;
+addEventListener('resize', function(){ frame(); placeCrops(); clearTimeout(resizeT); resizeT = setTimeout(placeCrops, 200); });
+
+/* ---------- the real window: if nobody touches it for a second, it nudges once ---------- */
+var nudgeOff = false;
+(function(){
+  var sheet = document.querySelector('.s2 .sheet'), inv = document.getElementById('invite'), touched = false, done = false, timer = 0;
+  function touch(){ touched = true; clearTimeout(timer); }
+  ['pointerenter', 'pointerdown', 'focusin'].forEach(function(ev){ sheet.addEventListener(ev, touch); });
+  addEventListener('blur', function(){ if (document.activeElement && document.activeElement.id === 'real') touch(); });
+  new IntersectionObserver(function(es){
+    if (!es[0].isIntersecting) { clearTimeout(timer); return; }
+    if (done || touched || nudgeOff) return;
+    timer = setTimeout(function(){
+      if (touched || done || nudgeOff) return;
+      done = true; inv.classList.add('lit');
+      if (!reduce) sheet.classList.add('nudge');
+    }, 1100);
+  }, {threshold:.4}).observe(sheet);
+  sheet.addEventListener('animationend', function(e){ if (e.animationName === 'nudge') sheet.classList.remove('nudge'); });
+})();
+
+/* ---------- the delight: gild the chalked sign, or leave it in chalk ---------- */
+(function(){
+  var btn = document.getElementById('delight'), sec = document.getElementById('chalk'), cap = document.getElementById('pen-cap');
+  btn.addEventListener('click', function(){
+    var on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(on));
+    sec.classList.toggle('gilded', on);
+    btn.textContent = on ? 'Back to chalk' : 'Gild it';
+    cap.textContent = on ? 'Fig. 7 — Gilded. Quotes is over the corner shop now, and it stays.' : 'Fig. 7 — 17:50. A new sign over the corner shop, Quotes, still in chalk.';
+  });
+})();
+
+/* test-only hooks, for deterministic captures */
+window.__hero = {
+  set: function(v){ dial.value = v; setTarget(v, true); },
+  settle: function(){ nudgeOff = true; document.documentElement.classList.add('settled'); heroEl.classList.remove('arrive'); cur = target; apply(); placeSheets(); }
+};
+
+frame(); placeSheets();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ placeCrops(); });
+
+})();
+</script>
+</body>
+</html>

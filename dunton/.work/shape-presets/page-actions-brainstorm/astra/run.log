@@ -1,0 +1,691 @@
+Reading prompt from stdin...
+OpenAI Codex v0.166.0
+--------
+workdir: /Users/afurculita/Developer/dunton
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a1a82c-be00-7132-9ab3-4c2e628ec6a4
+--------
+user
+You are Astra, one of three brainstormers. Working directory is the dunton repo root. Read .work/shape-presets/page-actions-brainstorm/BRIEF.md first and follow it exactly. The attached image is dia-tab-hover.png from that folder. You cannot write files: your final message IS proposal.md, in the format the brief gives. Read only the files the brief lists.
+
+codex
+I’ll read the brief first, then only the files it lists, and return the proposal in the required format.
+
+exec
+/bin/zsh -lc 'cat .work/shape-presets/page-actions-brainstorm/BRIEF.md' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+# Brainstorm brief: the tab hover card, and showing what a page can do (2026-11-04)
+
+You are one of three brainstormers (Opus, Fable, Astra). Each writes alone; one person merges after.
+Explore widely, then commit to a recommendation. Do not ask the founder a menu of questions.
+
+## The founder's words (verbatim)
+
+"I like this Dia feature, where a hover over a tab gets you this. We need to decide what to put in there.
+Also one frustration for me is that in the current design if i go to a blog post page and I don't know
+that i can have a Reading view enabled - brainstorm on the best way to show to the user all the actions
+he can do with the current page. Also integrate this in the chat?"
+
+Picture: `dia-tab-hover.png`. In Dia, hovering a tab in the vertical tab list shows a card: the title,
+the domain, and four icon buttons (pin, bookmark, split view, chat about this tab).
+
+## Three questions
+
+1. **The tab hover card.** What goes on it, in every layout (Tab strip, Vertical tabs, One row, Sidebar
+   only)? When does it appear and go away? What does it do for a tab that is not the current one, a tab
+   in a Project space, a Banking tab, a tab a Run is working in?
+2. **"What can I do with this page?"** The founder went to a blog post and did not know Reading view
+   existed. Find the best way to show every action available on the current page (Reading view, Glance,
+   Ask about this page, Keep this page, Split, Summarise, Arrange this page, Save as a Skill, …) without
+   breaking the golden rule below. Several options, then a pick.
+3. **"Integrate this in the chat?"** Dunton's chat is Ask: typed in the address bar ("Ask this space"),
+   answered in a side panel; in a plain space it answers "About this page · not kept". How should page
+   actions and the chat meet? (For example: the chat knows the page's actions and can do them; "make this
+   easier to read" turns on Reading view; the hover card's chat button; the answer panel offers actions.)
+   Say what must stay true when Answers is off (then there is no chat at all).
+
+## What is already decided (do not propose against these; you may name a tension)
+
+Read only these, in this order. They are short or read in parts:
+- `docs/decisions/LOG.md` (the 2026-11-04 decisions section).
+- `docs/features/browser-shape/README.md`, the "Helpers" section (grep `### Helpers`).
+- `docs/sitemap/browser/70-native-lens-views.md` and `31-inline-glance.md`: skim the states.
+
+The key rules:
+- **Progressive discovery is the golden rule.** Nothing heavy at rest. Helpers "show up where they help":
+  Reading view and Glance offer themselves on the page **once**, switch off in place, and are undone from
+  the site menu (the lock). ADR-0034 item 20: "No 'try this', badge, toast, or panel, for any item."
+  The founder's frustration is a direct test of this rule: an offer shown once and dismissed or missed
+  leaves the person not knowing. Your answer must resolve that, not ignore it.
+- ⌘K is the palette; it lists every item that is on, one sentence each.
+- The space panel holds only what a space keeps (Knowledge, Files). Ask and Summarise are typed in the
+  address bar. Reading view has a book icon by the address after its first offer.
+- Never on screen: AI, Steward, Agents, Connectors, Thread, Sweep, magic, workspace, "tools" for setup.
+  Use: spaces, Projects, Library, Reading view, Glance, Ask this space, Runs, Skills, Connections.
+- Answers can be off for a whole Profile; Banking spaces have no Answers and no Reading view.
+- No default AI-UI tropes (sparkle icons, pulsing dots, gradients). The founder's UX bar: slight
+  confusion = refused.
+
+Also look at how other browsers solve it (from your own knowledge; no web needed): Safari's Reader button
+and page menu, Arc's command bar and page actions, Dia's chat and hover card, Edge's address-bar icons,
+Chrome's side panel. Say what each gets right and wrong for this case.
+
+## Output
+
+One file in your own folder (`opus/`, `fable/`, `astra/`) named `proposal.md`, at most 1,100 words:
+1. **Pick** in five lines: the hover card, the "what can I do" answer, the chat integration.
+2. **Hover card:** contents per tab kind, timing, keyboard, phone (no hover), with a small ASCII sketch.
+3. **Page actions:** 3–4 options with what the person sees, then the pick and why. Name how it keeps the
+   golden rule, and exactly where the founder's blog-post moment ends better.
+4. **Chat:** how it ties in; what changes when Answers is off.
+5. **Words:** the exact labels you would put on screen.
+6. **Risks / rejected:** one line each.
+
+Write nowhere else. Do not edit the prototype or any doc.
+
+exec
+/bin/zsh -lc "rg -n '"'^#{1,4} |2026-11-04'"' docs/decisions/LOG.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+1:# Decision and learning log
+10:## Decisions
+12:### 2026-11-04
+148:## Learnings
+150:### 2026-11-04
+
+exec
+/bin/zsh -lc "sed -n '12,147p' docs/decisions/LOG.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+### 2026-11-04
+
+- **"Reading view" is the name on screen**, not "Reader mode" (corrects the
+  10-28 rename; "Reader mode" is now banned). Prototype build 8.
+- **"Chats" replaces Thread** for the saved questions and answers of a space
+  (the list is Chats, one item is a chat; the action stays "Ask this space").
+  Why: the word people already know (ChatGPT, Claude say Chats). Build 8.
+- **Sweep is renamed "Summarise what this space kept"**: same switch; off
+  removes the address-bar row. Build 8.
+- **"Outside agents" keeps its name.** The ban on "Agents" covers Dunton's own
+  objects only (no Agents part in a Project); outside programs that act are
+  what the world calls agents. Build 8.
+- **One Project page, on ⌘J** and from the Project button; Home links to it;
+  the workbench drawer goes. Build 8.
+- **Open:** whether Research or Build in a plain space makes it a Project, or
+  any space can keep Knowledge. Being explored (Opus, Fable, Astra:
+  `.work/browser-redesign/one/briefs/storm-kits/`).
+- **The onboarding took a review round** (two Opus, two Fable, one Astra;
+  merged in `.work/shape-presets/place-prototype/review/merged.md`). One house
+  in the harbour is "your first space": the welcome boat delivers to it, your
+  tabs dock there, the Answers lamp rests on it. The picture answers the hand
+  (pointer = wind; the lamp turns by hand or arrow keys). The import is honest:
+  the Mac asks about passwords, Safari can need Full Disk Access, receipts say
+  only what came over, and you can go on while it runs. Every summary row has
+  "Change". Skip goes to the Answers question. Declined: a practice run inside
+  onboarding, a separate Profile house, naming "Project" in onboarding.
+- **The onboarding Answers question never blocks.** "Not now" leaves Answers
+  off (ADR-0034 item 22; it is still asked, never set silently).
+- **Everything the prototype missed gets built** (founder, 11-04: "include
+  them all extensively"). Gap list `review/gaps.md` (99 items). For the build,
+  30 conflicts were settled with defaults in `review/build-brief.md` § 3: the
+  ADR side wins where one exists (⌘K is the palette; Banking is a new Profile;
+  Harbor Co. lives in Work; Research = Knowledge and Files; "+ Add" is a search
+  with no Skills, Connections or Runs). Open for the founder: the Home line vs
+  "no try-this" (ADR-0034 item 20), Glance-off scope, where Tasks lives, the
+  reverse verb ("Stop remembering here…"), Settings section names.
+- **A separate clickable prototype holds this thread's decisions.** The
+  prototype session did not take in the written handoff, so the founder asked
+  for a prototype built only from the 11-03..11-04 Browser Shape work, apart
+  from the one prototype. File `.work/shape-presets/place-prototype/index.html`;
+  artifact [Dunton Place Prototype](https://claude.ai/artifact/WLoU8vbh2sU8U25ufipNBc).
+  It runs in all four layouts (Tab strip, Vertical tabs, One row, Sidebar
+  only), switched from the Browser menu (···) › Layout; no layout has a
+  resting Library icon, so History and Downloads sit in that menu.
+  Onboarding (founder request, 11-04) is staged in the picked Harbour world
+  as one day: welcome 07:30 → window 10:40 → bring over 13:30 (tabs arrive as
+  paper boats) → Answers 18:10 (choosing "on" winds the lighthouse lamp) →
+  dusk 20:40, then the harbour closes into the space button. Order follows
+  the build-7 decision (Answers last, naming the Profile). Open: on the Project page and in Library it says "Questions you asked" where
+  the canvas said "Threads", to keep the rule that Thread never appears on
+  screen. Founder to confirm.
+- **The Library has no resting icon in any layout.** The 11-04 Library
+  decision wins over the prototype's Sidebar floor icon (and the Vertical tabs
+  one build 7 added): it opens from the space-label menu or ⌘K, as a panel
+  beside the page. Prototype build 8; ADR-0025 amendment.
+- **All four layouts stay** (Tab strip, Vertical tabs, One row, Sidebar only)
+  and get the same review and fixes the Sidebar got. Onboarding asks the layout
+  that is the default for every space; a space or Profile can override it.
+  Prototype build 7 (`.work/browser-redesign/one/briefs/ux-build-7.md`).
+- **Onboarding keeps the Answers question and asks it last** (layout → bring
+  over → Answers), naming the Profile it applies to and how to change it later.
+  ADR-0034 item 22 (which replaced item 12). Prototype build 7.
+- **The Run colour is a person's setting** (Lavender, Sand, Sage, Slate;
+  Settings › Appearance, or right-click the Run bar). Prototype build 7.
+- **The one prototype gets today's decisions.** Handed to the prototype
+  session (workspace-0d) with a brief:
+  `.work/shape-presets/handoff-to-one-prototype.md`. Founder request.
+- **"Arrange this page" ships with the first Reading view release**, beside
+  the article layout, not after the hand-built site layouts. Why: only the
+  model arrangement makes Reading view universal; a built-in layout is just a
+  hand-written map of the same kind. ADR-0016 amendment; architecture/11.
+- **A Glance opens by holding a link (or a force click), or from the
+  right-click menu.** No modifier key: ⌘, ⇧, ⌥ and ⌃ clicks all already mean
+  something in browsers. Sitemap 31; glance README; product/09; canvas row 12.
+- **Kits set only what a space keeps and its security.** Reading view, Glance
+  and Splits left the kits (they are helpers, set per site or Profile).
+  Banking turns answers off. ADR-0034 item 16; charter; sitemap 08; open
+  question 9 resolved except suggested Skills.
+- **Reading view is set per Profile, per space and per site.** A good default
+  for the Profile; a space or a site may override it; the most specific wins.
+  Why: people read different sites in different ways (founder). Changes the
+  "Profile-local preference" line in [sitemap 70](../sitemap/browser/70-native-lens-views.md)
+  and [architecture/11](../architecture/11-site-lenses.md). ADR-0016 amendment;
+  canvas row 14.
+- **Reading view is universal, not only for articles.** Product pages,
+  discussion threads (with the original post shown at the top), and more.
+  Why: founder, "it should be universal".
+- **When no layout fits, a model arranges the page** on request. It returns a
+  map of the page's parts, not new prose: the page's own words, each with a
+  source anchor; what was left out is listed. A normal Run; the model on this
+  Mac by default and only that in Banking; never on sensitive routes. An
+  arrangement can be kept for a site by explicit choice, so later visits send
+  nothing to a model. Open: when it ships. ADR-0016 amendment; canvas rows
+  14–15.
+- **Helpers show up where they help.** The space panel holds only what the
+  space keeps (Knowledge with its Instructions, Files, and the four parts).
+  Ask and Summarise are typed in the address bar; the words Thread and Sweep
+  do not appear on screen. Reading view and Glance offer themselves on the
+  page once, switch off in place, and are undone from the site menu (the
+  lock). Why: founder could not tell what Thread, Sweep, Reader and Previews
+  were, or why they were on the panel. Canvas rows 12–13. The Glance key
+  was decided later the same day (see above).
+- **Make may later grow to designs, slides and documents**, like Claude's
+  Design. First version is Crafts only. ADR-0013/0014 amendments.
+- **Crafts keep their late timing.** "Make inside the Project" decides where,
+  not when. ADR-0013 amendment.
+- **ADR-0034 stays Proposed.**
+- **The browsing journal may offer "Teach a Skill?"** for a repeated pattern.
+  Offer only; no steps taken from the journal. ADR-0036 item 13; RFC-0018
+  decision 5.
+- **"Make" lives inside the Project**, opened on request, offered after a
+  useful Run ("Make a tracker"). A Craft holds and shows; Runs do the work.
+  Forgehouse stays off screen. Verb Make, noun Craft. ADR-0013/0014
+  amendments; canvas row 11.
+- **Library:** one Profile, every space; only things you kept, made or added
+  (unkept downloads stay out). One panel beside the work, opened from the
+  space-label menu or ⌘K; Expand widens it in place. The Downloads page stays,
+  with a "Search Downloads" line. ADR-0025 amendment; canvas row 9.
+- **Signed-in sites can be Connections** (read only, lent to one Run at a
+  time). **All three sensitive-site guards**: exact rows shown on this Mac,
+  local model only in Banking, ask page by page even in Full access.
+  **Skills come from both** "Save as a Skill" on a receipt and "Teach a
+  Skill". ADR-0036.
+- **A Project's parts are Knowledge, Skills, Connections, Runs.** No Agents
+  object; a saved or scheduled Run is what people call an agent.
+  Permissions are per Run (ADR-0033), Schedules are Scheduled Runs, Models
+  live in Profile Settings › Answers. ADR-0035; canvas row 10.
+- **Instructions are a section at the top of Knowledge**, each rule a Memory
+  record; proposals need Adopt. Chosen over the reviewers' majority for a
+  separate part. ADR-0035.
+- **Setup is called "Set up this space…" and offers kits** (Browse, Research,
+  Build, Banking, your own). Setup items are never called "tools". Panel
+  shape: only what is on, opened from kit previews (canvas row 8, C from D),
+  now narrowed by the helpers decision above.
+- **The canvas moved to the current account.** The old one is unreachable.
+
+
+exec
+/bin/zsh -lc "rg -n '"'^#{1,4} |''^### Helpers'"' docs/features/browser-shape/README.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+16:# Browser Shape
+18:## Outcome
+27:## Delivery boundary
+40:## What a space has (v1 list)
+56:### Profile — set in Settings, the same in every space
+67:### This space — set in "Set up this space…"
+94:### Helpers — offered on the page, never in a kit
+107:### Master: Answers — a model replies when asked
+122:### Master: Agent Runs — a model starts or continues work on its own
+133:### Where Skills, Connections and Runs appear
+150:## Acceptance criteria
+184:## Contract links
+
+exec
+/bin/zsh -lc "sed -n '94,106p' docs/features/browser-shape/README.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+### Helpers — offered on the page, never in a kit
+
+Founder, 2026-11-04. Helpers change how a page opens, not what a space keeps,
+so no kit sets them. Each offers itself when it helps, explains itself once,
+and switches off where it appears; the site menu (the lock) holds per-site
+choices.
+
+| Helper | Feature charter | Where it is set |
+| --- | --- | --- |
+| Reading view | [site-lens-foundation](../site-lens-foundation/README.md) | Profile default; a space or a site may override; the most specific wins ([ADR-0016](../../decisions/ADR-0016-site-lenses.md) amendment). |
+| Glance | [glance](../glance/README.md) | Profile, and per site in the lock menu. Opened by holding a link or force-clicking, or from the right-click menu. |
+| Splits | [sitemap 15](../../sitemap/browser/15-splits-and-layout.md) | Always available from a link's menu; nothing to set per space. |
+
+
+exec
+/bin/zsh -lc 'cat docs/sitemap/browser/70-native-lens-views.md docs/sitemap/browser/31-inline-glance.md' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+---
+page: 70-native-lens-views
+section: site-lenses
+status: proposed
+phase: 3A rendered in browser; delivered after Phase 5
+---
+
+# 70 — Native Lens Views
+
+## Purpose
+
+Render Site Lenses with the browser's native layout capability — richer reader,
+split, transcript workspace, or conversation view — through the **same** Lens
+contract the extension uses. The contract does not loosen because the host is
+privileged: browser core still owns navigation, Profiles, permissions, and
+Browser Contexts ([architecture/11](../../architecture/11-site-lenses.md) §
+Dunton Browser).
+
+## State brief
+
+| Concern | Contract |
+| --- | --- |
+| Trigger | The person invokes **Read with Dunton** on a supported active document. |
+| Visible content | The rendered Lens View, the source origin, and a persistent **Return to original**. Source anchors are visible on every generated item. |
+| Allowed actions | Read; navigate by anchor; adjust reader density and theme; open in split; return to original; explicitly capture material into a Project. |
+| Identity and route | The Lens renders inside the existing Window's Browser Context and named space under its backing Profile. A Lens can never use visual adaptation to bypass a navigation, permission, or Profile decision. |
+| Preserved data | The `LensPageProjection` is ephemeral, host-local, tagged `untrusted_web_content`, and discarded on navigation or close. Reader density, theme, and default-use settings are host-local preferences set per Profile, per space or per site; the most specific wins ([ADR-0016 amendment 2026-11-04](../../decisions/ADR-0016-site-lenses.md)). Never portable Project state. |
+| Durable owner | The Runtime authorizes `browser.read_visible` for one exact document and records the receipt; browser core owns the View. `authority` is `both`. |
+| Recovery / next state | `invoke → authorized → projection → rendered`; `navigate or close → projection discarded`; `denied → explain the route sensitivity`; `extractor mismatch → fall back to the original, never to a partial render`. |
+| Focus / accessibility | Focus enters the Lens View; Escape and **Return to original** are always available; anchors are keyboard-traversable; reduced motion is respected. A Lens must improve accessibility over the source page, never degrade it. |
+
+## Required states
+
+- **Not available** — the route is unsupported, sensitive, or blocked by the
+  classifier. Say which, and offer nothing further.
+- **Authorized and rendering** — one document, one epoch, with an audit
+  receipt recording origin, route sensitivity, duration, and actor.
+- **Rendered, reversible** — **Return to original** is always one action away.
+- **Split Lens** — the browser's native advantage: source and Lens side by
+  side ([15](15-splits-and-layout.md)) in the same Window/context, both
+  labelled with their named space and backing Profile.
+- **Anchored** — every generated item that summarizes or rearranges source
+  material retains an anchor resolving back to the original section, comment,
+  citation, or timestamp.
+- **Navigated away** — the projection is discarded; nothing persists.
+- **Captured** — an explicit, separate action creating a Resource with
+  provenance. Reading and saving are independent: a person may read without
+  saving and save without opening a Lens.
+
+## Boundaries
+
+No background scanning, persistent site adaptation, page-to-model transfer,
+adapter network access, account action, or Project write occurs because a Lens
+opened. Lenses have no arbitrary network access; a provider or model request
+uses `network.send` under a Run Grant. Renderer modules are Dunton-owned and
+allow-listed; the registry never loads remote executable code or arbitrary CSS.
+An AI Lens feature is a presentation of a normal selected-source Run, not a new
+adapter privilege. Community Lens authoring is not in scope.
+
+## UX laws
+
+- **Aesthetic–Usability Effect** — a Lens is explicitly a promise of "a
+  beautiful, source-anchored way to read". This is the one page in the folder
+  where visual craft *is* the feature.
+- **Law of Prägnanz** — a reader's job is to reduce a page to its clearest
+  possible form without losing its structure.
+- **Jakob's Law, at the boundary** — **Return to original** must always be one
+  obvious action away; a reader that traps you has broken the web's contract.
+- **Von Restorff Effect** — generated or rearranged material must be
+  distinguishable from source material at a glance, and not by an edge stripe.
+
+## Open challenges
+
+- **B12 — lens reading register** (primary): full replacement vs split
+  source/Lens vs overlay reader.
+- **B11 — split controls**: the split register is shared.
+- **B15 — theme and density**: reader density and theme are Profile-local
+  preferences and belong in the Tweaks panel.
+
+See [_challenges.md](_challenges.md).
+
+## Claude Design prompt
+
+> **Goal.** The most beautiful reading surface in the product — and the most
+> disciplined about staying anchored to its source.
+>
+> **Layout.** Render the browser's native advantage: a **split** with the source
+> page and the Lens View side by side, both labelled with their identity, as
+> well as the full-replacement and overlay registers.
+>
+> **Content.** A long Wikipedia article: typography, hierarchy, table of
+> contents, infobox and citation navigation, visible source anchors, and a
+> persistent **Return to original**. Then a Hacker News discussion: readable
+> comment hierarchy, branch controls, orientation, permalinks. Also render the
+> unavailable state for a sensitive route, and the extractor-mismatch fallback
+> to the original.
+>
+> **Audience.** A reader who currently uses a third-party reader extension and
+> would switch browsers for a better one.
+>
+> **Variations.** One variation per **B12** option, each shown with both content
+> types. Include reader density and theme as live Tweaks-panel axes.
+>
+> **Must hold.** Every generated item retains a resolvable source anchor. The
+> projection is ephemeral, `untrusted_web_content`, discarded on navigation or
+> close. Reader preferences are Profile-local, never portable Project state.
+> The Lens must **improve** accessibility over the source page. No background
+> scanning, no page-to-model transfer, no network access, no Project write
+> because a Lens opened. Reading and saving stay independent.
+
+## Contract links
+
+- [state contract](state-contract.md)
+- [15 — Splits and layout](15-splits-and-layout.md)
+- [Site Lenses](../../architecture/11-site-lenses.md)
+- [ADR-0016](../../decisions/ADR-0016-site-lenses.md)
+- [Site Lens foundation charter](../../features/site-lens-foundation/README.md)
+---
+page: 31-inline-glance
+section: glance
+status: proposed
+phase: 5
+delivery-sequence: 2
+---
+
+# 31 — Inline Glance
+
+## Purpose
+
+Open a live link destination over the current View without replacing it, for a
+deliberate in-context check. Inline Glance ships **second**, after Window
+Glance, and shares its lifecycle: dismiss, promote, or compare in a split.
+
+## State brief
+
+| Concern | Contract |
+| --- | --- |
+| Trigger | Holding the pointer down on a link (a force click on a trackpad), or **Open in a Glance** from the link's right-click menu, inside an existing normal View. No modifier key: every one already has a meaning in browsers (founder, 2026-11-04). The first Glance explains how it opened and offers to turn it off. |
+| Visible content | The live Glance page over the source View, with the source visibly present behind it; the target origin; and the inherited named browsing space with its backing Profile label. |
+| Allowed actions | Read; dismiss; promote to a normal View; open in a split beside the source; navigate within the Glance. |
+| Identity and route | Always inherits the source View's exact `contextId`. An Inline Glance has no separate identity-routing decision: an explicit rule for another named space opens a Window Glance or normal destination Window instead, never an Inline Glance. |
+| Preserved data | Nothing durable. The source View's own state — scroll, input, media — is untouched by the Glance opening over it. |
+| Durable owner | Browser core owns the overlay View and its lifecycle. |
+| Recovery / next state | `glance → dismiss → source View unchanged and focused`; `glance → promote → 32`; `glance → split → 15`. |
+| Focus / accessibility | Focus enters the Glance; Escape dismisses it when nothing is in progress; focus returns precisely to the link that opened it. The source View must remain perceivable, not merely present in the DOM. |
+
+## Required states
+
+- **Glance open** — the source View is visibly retained; the person never
+  loses their place.
+- **Inherited identity** — the Glance runs under the source's exact named
+  space and backing Profile; no announcement is needed because neither the
+  source Window nor its context changed.
+- **Another space requested** — an explicit rule or person selection for a
+  different named space cannot be rendered inline. Browser Core opens a Window
+  Glance or ordinary destination Window bound to that target instead.
+- **Dismissed** — the source View returns focused and unchanged.
+- **Promoted / split** — hands off to [32](32-glance-promotion.md) or
+  [15](15-splits-and-layout.md).
+- **Interactive Glance** — typed input, a download, a permission request, or
+  active media triggers the close safeguards
+  ([33](33-glance-close-safeguards.md)).
+- **Opt-in automatic Glance** — in an approved Anchor context, Dunton *may
+  later* offer automatic opening in Glance for outbound links. It is opt-in, never a
+  default, and out of scope for the first release.
+
+## Boundaries
+
+An Inline Glance is not a reader, a Lens, a summarizer, or a tab. It performs
+no capture, classification, or model call. It is a View in the source Window,
+so it cannot cross that Window's immutable Browser Context or suggest that two
+spaces on the same Profile are isolated. It never receives a stronger principal
+or looser target validation than an ordinary navigation — the Zen Browser
+Glance security advisory referenced in the charter is precisely a warning about
+that class of mistake. Dunton for Chrome cannot claim this behavior natively.
+
+## UX laws
+
+- **Law of Continuity / sense of place** — the person must never lose where
+  they were. The source View staying *perceivable* is the entire mechanism.
+- **Doherty Threshold** — a Glance that takes longer to appear than a new tab
+  takes to load has no reason to exist.
+- **Fitts's Law** — dismissal must be effortless: Escape, click-away, and a real
+  target, all three.
+
+## Open challenges
+
+- **B8 — inline glance presentation** (primary): overlay card over a dimmed
+  source vs slide-in beside vs expand-from-link.
+- **B9 — promotion affordance**: the split path from a Glance.
+- **B11 — split controls**: "compare in split" originates here.
+
+See [_challenges.md](_challenges.md).
+
+## Claude Design prompt
+
+> **Goal.** Check a link without leaving the page you are reading, and without
+> the check becoming a commitment.
+>
+> **Layout.** The source View must remain visibly present and recognizable —
+> not merely rendered underneath. Show the transition, not just the end state.
+>
+> **Content.** A long article with a citation link opened in Glance
+> mid-paragraph. Show the Glance open, the source still readable, and the three exits: dismiss,
+> promote, split.
+>
+> **Audience.** A reader following citations who loses their place every time a
+> link opens a new tab.
+>
+> **Variations.** One variation per **B8** option. For each, render the moment
+> of opening (the transition matters more here than in any other page) and the
+> moment of dismissal returning focus to the originating link.
+>
+> **Must hold.** Inherits the source's exact named space and backing Profile,
+> so identity can never change within the Window. A rule for another space
+> opens separately rather than overriding inheritance. Escape dismisses; focus
+> returns exactly to the link. No capture, no classification, no model call.
+> Never a stronger principal than an ordinary navigation.
+
+## Contract links
+
+- [state contract](state-contract.md)
+- [30 — Window Glance](30-window-glance.md)
+- [32 — Glance promotion](32-glance-promotion.md)
+- [Glance charter](../../features/glance/README.md)
+
+codex
+The decisions distinguish Reading view from “Arrange this page”: reading can stay local and reversible; arranging is a requested Run. I’m centering the proposal on a plainly named page menu that remains available after the one-time offer, with the hover card and Ask providing additional ways in.
+
+codex
+## 1. Pick
+
+**Hover card:** title, domain, space, kept status; labelled Pin, Keep, Split and Ask actions.  
+**Discovery:** one quiet, persistent **Page** menu beside the address, in every layout.  
+**Completeness:** the menu explains every available page action; ⌘K exposes the same actions.  
+**Chat:** Ask can invoke those actions, with the same scope, permissions and reversibility.  
+**Answers off:** the Page menu still works; chat and model-dependent actions disappear.
+
+## 2. Hover card
+
+```text
+┌─────────────────────────────────────┐
+│ Designing a quieter web             │
+│ example.com                         │
+│ Research · Not kept                 │
+│                                     │
+│ Pin     Keep page     Split     Ask  │
+│ Page actions…                       │
+└─────────────────────────────────────┘
+```
+
+Use small icons **with visible labels**. No screenshot, generated summary or suggested question. Hover reads existing tab metadata; it performs no capture, page inspection or model request.
+
+**Placement:** below the tab in Tab strip; beside the row in Vertical tabs and Sidebar only; below the tab entry in One row. A hidden tab gets the same card in its tab picker. Flip placement at window edges; never cover the originating tab.
+
+**Timing:** open after roughly 450 ms of settled hover. Allow a 200 ms crossing grace period between tab and card. Keep it open while pointer or keyboard focus remains inside. Escape, outside click, scrolling the tab list or target navigation dismisses it. Hover never steals focus.
+
+**Keyboard:** Shift–F10 on a focused tab opens the equivalent labelled menu. Keyboard focus remains until dismissal, then returns to the tab. **Phone:** an explicit menu button on each tab in the tab overview opens the same actions; long-press is an additional route.
+
+**Tab kinds:**
+
+- **Current:** actions target this document; Reading view becomes **Return to original** when active.
+- **Background:** the card names its target. Content actions bring that tab forward before reading it; hovering never activates it.
+- **Project:** show the Project name. Membership does not mean capture. **Not kept** and **Kept in Research** are distinct; keeping names its destination.
+- **Banking:** omit Ask, Summarise, Reading view and Arrange. No disabled promotional substitutes.
+- **Run-controlled:** show **Run in progress · View Run**. Actions that change its document require pausing first. Opening the card does not pause anything, and its actions never inherit the Run’s grant.
+
+## 3. Page actions
+
+Four possibilities:
+
+1. **Palette alone.** The person presses ⌘K and searches. Complete and quiet, but discovery requires knowing either the command or the capability. It fails the founder’s blog-post moment.
+2. **More contextual address icons.** Reading, summary, saving and splitting each appear when relevant. Immediate, but icons demand interpretation and accumulate. A missed offer remains a missed explanation.
+3. **Ask as the directory.** “What can I do here?” returns capabilities. Useful as a second entrance; inadequate as the primary entrance because Answers can be off.
+4. **A named Page menu.** The person sees **Page** beside the address. Opening it reveals actions with one short explanatory sentence each.
+
+**Pick option 4**, supported by the existing book button and ⌘K. Keep the lock recognizably about site identity and permissions. Per-site helper settings remain there; Page-menu settings entries lead to them.
+
+The menu has a stable order: reading and presentation, questions and summaries, keeping. Available actions come first. It is complete for this page, current selection and enabled features—not a catalogue of everything Dunton might support.
+
+Important distinctions:
+
+- **Reading view** uses an available local layout; it never silently invokes Arrange.
+- **Arrange this page…** starts a reviewed Run when permitted.
+- **Glance for links…** explains holding a link and opens its site setting. **Open in a Glance** belongs to a particular link’s menu.
+- **Save as a Skill…** appears on a suitable Run receipt, not on an arbitrary blog post.
+- Unsupported or sensitive Reading-view requests explain the reason without promoting another route.
+
+**The blog-post moment:** the person misses the one-time offer. The book button remains, as decided, but **Page** also gives them an entrance whose meaning requires no feature vocabulary. Opening it shows **Reading view — Read this page in a simpler layout.** One click enters; **Return to original** reverses it.
+
+This preserves progressive discovery: one structural menu at rest, detail only on request, no repeated offer, badge, toast or automatically opened panel. Nothing moves into the space panel.
+
+Lessons from familiar browser patterns:
+
+- **Safari:** Reader has a stable home; its icon and surrounding menu can still hide an unfamiliar capability.
+- **Arc:** command search makes actions quick once learned; unknown commands remain hard to discover.
+- **Dia:** the card clearly targets one tab; four unexplained icons underserve first use.
+- **Edge:** contextual icons expose capabilities; accumulating them makes the address area compete with the page.
+- **Chrome:** a side panel gives continuing work a home; opening one merely to discover reversible page actions is excessive.
+
+## 4. Chat
+
+The card’s **Ask** focuses the address bar with that exact page visibly selected. It sends nothing until submission. The answer opens beside that page; in a plain space its scope reads **About this page · not kept**. A Project tab does not silently broaden the question to all Project material.
+
+“What can I do here?” uses the same action definitions as Page and ⌘K. It needs no page upload merely to enumerate capabilities.
+
+“Make this easier to read” invokes Reading view when available, then offers **Return to original**. If arrangement requires a model, it presents **Arrange this page…** with the normal Run review. It does not silently escalate.
+
+Answers may contain relevant action buttons when they fulfil the request. No standing suggestion carousel. Navigation invalidates buttons tied to the previous document.
+
+With **Answers off**, there is no Ask entrance or answer panel. Summarise and model arrangement disappear. Local Reading view, existing local arrangements, Glance, Split and explicit keeping remain where permitted. Banking also removes Reading view.
+
+## 5. Words
+
+**Page · Page actions… · Pin tab · Unpin tab · Keep this page… · View kept copy · Open in split… · Ask about this page · Reading view · Return to original · Arrange this page… · Summarise this page · Glance for links… · Open in a Glance · Save as a Skill… · View Run · Pause Run**
+
+## 6. Risks / rejected
+
+- **Discovery risk:** test the missed-offer scenario without hints; finding Page must not require instruction.
+- **Width risk:** preserve the word **Page** in compact layouts; do not replace it with another unexplained icon.
+- **Rejected:** repeated Reading-view nudges, automatic answer chips and expandable capability dashboards.
+- **Rejected:** treating hover, Project membership or a chat response as permission to capture, transmit or save.
+tokens used
+22.219
+## 1. Pick
+
+**Hover card:** title, domain, space, kept status; labelled Pin, Keep, Split and Ask actions.  
+**Discovery:** one quiet, persistent **Page** menu beside the address, in every layout.  
+**Completeness:** the menu explains every available page action; ⌘K exposes the same actions.  
+**Chat:** Ask can invoke those actions, with the same scope, permissions and reversibility.  
+**Answers off:** the Page menu still works; chat and model-dependent actions disappear.
+
+## 2. Hover card
+
+```text
+┌─────────────────────────────────────┐
+│ Designing a quieter web             │
+│ example.com                         │
+│ Research · Not kept                 │
+│                                     │
+│ Pin     Keep page     Split     Ask  │
+│ Page actions…                       │
+└─────────────────────────────────────┘
+```
+
+Use small icons **with visible labels**. No screenshot, generated summary or suggested question. Hover reads existing tab metadata; it performs no capture, page inspection or model request.
+
+**Placement:** below the tab in Tab strip; beside the row in Vertical tabs and Sidebar only; below the tab entry in One row. A hidden tab gets the same card in its tab picker. Flip placement at window edges; never cover the originating tab.
+
+**Timing:** open after roughly 450 ms of settled hover. Allow a 200 ms crossing grace period between tab and card. Keep it open while pointer or keyboard focus remains inside. Escape, outside click, scrolling the tab list or target navigation dismisses it. Hover never steals focus.
+
+**Keyboard:** Shift–F10 on a focused tab opens the equivalent labelled menu. Keyboard focus remains until dismissal, then returns to the tab. **Phone:** an explicit menu button on each tab in the tab overview opens the same actions; long-press is an additional route.
+
+**Tab kinds:**
+
+- **Current:** actions target this document; Reading view becomes **Return to original** when active.
+- **Background:** the card names its target. Content actions bring that tab forward before reading it; hovering never activates it.
+- **Project:** show the Project name. Membership does not mean capture. **Not kept** and **Kept in Research** are distinct; keeping names its destination.
+- **Banking:** omit Ask, Summarise, Reading view and Arrange. No disabled promotional substitutes.
+- **Run-controlled:** show **Run in progress · View Run**. Actions that change its document require pausing first. Opening the card does not pause anything, and its actions never inherit the Run’s grant.
+
+## 3. Page actions
+
+Four possibilities:
+
+1. **Palette alone.** The person presses ⌘K and searches. Complete and quiet, but discovery requires knowing either the command or the capability. It fails the founder’s blog-post moment.
+2. **More contextual address icons.** Reading, summary, saving and splitting each appear when relevant. Immediate, but icons demand interpretation and accumulate. A missed offer remains a missed explanation.
+3. **Ask as the directory.** “What can I do here?” returns capabilities. Useful as a second entrance; inadequate as the primary entrance because Answers can be off.
+4. **A named Page menu.** The person sees **Page** beside the address. Opening it reveals actions with one short explanatory sentence each.
+
+**Pick option 4**, supported by the existing book button and ⌘K. Keep the lock recognizably about site identity and permissions. Per-site helper settings remain there; Page-menu settings entries lead to them.
+
+The menu has a stable order: reading and presentation, questions and summaries, keeping. Available actions come first. It is complete for this page, current selection and enabled features—not a catalogue of everything Dunton might support.
+
+Important distinctions:
+
+- **Reading view** uses an available local layout; it never silently invokes Arrange.
+- **Arrange this page…** starts a reviewed Run when permitted.
+- **Glance for links…** explains holding a link and opens its site setting. **Open in a Glance** belongs to a particular link’s menu.
+- **Save as a Skill…** appears on a suitable Run receipt, not on an arbitrary blog post.
+- Unsupported or sensitive Reading-view requests explain the reason without promoting another route.
+
+**The blog-post moment:** the person misses the one-time offer. The book button remains, as decided, but **Page** also gives them an entrance whose meaning requires no feature vocabulary. Opening it shows **Reading view — Read this page in a simpler layout.** One click enters; **Return to original** reverses it.
+
+This preserves progressive discovery: one structural menu at rest, detail only on request, no repeated offer, badge, toast or automatically opened panel. Nothing moves into the space panel.
+
+Lessons from familiar browser patterns:
+
+- **Safari:** Reader has a stable home; its icon and surrounding menu can still hide an unfamiliar capability.
+- **Arc:** command search makes actions quick once learned; unknown commands remain hard to discover.
+- **Dia:** the card clearly targets one tab; four unexplained icons underserve first use.
+- **Edge:** contextual icons expose capabilities; accumulating them makes the address area compete with the page.
+- **Chrome:** a side panel gives continuing work a home; opening one merely to discover reversible page actions is excessive.
+
+## 4. Chat
+
+The card’s **Ask** focuses the address bar with that exact page visibly selected. It sends nothing until submission. The answer opens beside that page; in a plain space its scope reads **About this page · not kept**. A Project tab does not silently broaden the question to all Project material.
+
+“What can I do here?” uses the same action definitions as Page and ⌘K. It needs no page upload merely to enumerate capabilities.
+
+“Make this easier to read” invokes Reading view when available, then offers **Return to original**. If arrangement requires a model, it presents **Arrange this page…** with the normal Run review. It does not silently escalate.
+
+Answers may contain relevant action buttons when they fulfil the request. No standing suggestion carousel. Navigation invalidates buttons tied to the previous document.
+
+With **Answers off**, there is no Ask entrance or answer panel. Summarise and model arrangement disappear. Local Reading view, existing local arrangements, Glance, Split and explicit keeping remain where permitted. Banking also removes Reading view.
+
+## 5. Words
+
+**Page · Page actions… · Pin tab · Unpin tab · Keep this page… · View kept copy · Open in split… · Ask about this page · Reading view · Return to original · Arrange this page… · Summarise this page · Glance for links… · Open in a Glance · Save as a Skill… · View Run · Pause Run**
+
+## 6. Risks / rejected
+
+- **Discovery risk:** test the missed-offer scenario without hints; finding Page must not require instruction.
+- **Width risk:** preserve the word **Page** in compact layouts; do not replace it with another unexplained icon.
+- **Rejected:** repeated Reading-view nudges, automatic answer chips and expandable capability dashboards.
+- **Rejected:** treating hover, Project membership or a chat response as permission to capture, transmit or save.

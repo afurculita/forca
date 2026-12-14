@@ -1,0 +1,142 @@
+Apple > About This Mac
+Apple > App Store
+Apple > Force Quit Opera
+Apple > Force Quit…
+Apple > Lock Screen
+Apple > Log Out Furculita Alexandru
+Apple > Log Out Furculita Alexandru…
+Apple > Restart
+Apple > Restart…
+Apple > Shut Down
+Apple > Shut Down…
+Apple > Sleep
+Apple > System Information
+Apple > System Settings…
+Bookmarks > Add to Bookmarks…
+Bookmarks > Bookmarks
+Developer > Developer Tools
+Developer > Task Manager
+Developer > View Source
+Edit > AutoFill
+Edit > AutoFill > Contact…
+Edit > AutoFill > Credit Card…
+Edit > AutoFill > Passwords…
+Edit > Copy
+Edit > Cut
+Edit > Emoji & Symbols
+Edit > Find Next
+Edit > Find Previous
+Edit > Find…
+Edit > Paste
+Edit > Paste and Match Style
+Edit > Redo
+Edit > Select All
+Edit > Snapshot
+Edit > Speech
+Edit > Speech > Start Speaking
+Edit > Speech > Stop Speaking
+Edit > Spelling and Grammar
+Edit > Spelling and Grammar > Check Document Now
+Edit > Spelling and Grammar > Check Grammar With Spelling
+Edit > Spelling and Grammar > Check Spelling While Typing
+Edit > Spelling and Grammar > Show Spelling and Grammar
+Edit > Start Dictation
+Edit > Undo
+File > Close All
+File > Close Other Tabs
+File > Close Tab
+File > Close Window
+File > New Private Window
+File > New Tab
+File > New Tab In Tab Island
+File > New Window
+File > Open File…
+File > Open Location…
+File > Print…
+File > Save Page As PDF…
+File > Save Page As…
+Help > Keyboard Shortcuts
+Help > Opera Help
+Help > Report an Issue…
+History > Back
+History > Forward
+History > Recently Closed
+History > Recently Visited
+History > Reopen Last Closed Tab
+History > Reopen Last Closed Window
+History > Show All History
+Opera > About Opera
+Opera > Clear Browsing Data…
+Opera > Get Extensions
+Opera > Get Wallpapers
+Opera > Hide Opera
+Opera > Hide Others
+Opera > Import Bookmarks and Settings…
+Opera > Log In to Opera Account…
+Opera > Quit Opera
+Opera > Quit and Keep Windows
+Opera > Services
+Opera > Services > Activity Monitor
+Opera > Services > Allocations & Leaks
+Opera > Services > File Activity
+Opera > Services > Services Settings…
+Opera > Services > System Trace
+Opera > Services > Time Profile Active Application
+Opera > Services > Time Profile App Under Mouse
+Opera > Services > Time Profile Entire System
+Opera > Services > Toggle Instruments Recording
+Opera > Set Opera as Default Browser
+Opera > Settings…
+Opera > Show All
+Opera > Update & Recovery…
+Opera > Warn Before Quitting (⌘Q)
+View > Actual Size
+View > Enter Full Screen
+View > Hide Sidebar
+View > Hide Toolbar in Full Screen Mode
+View > Show Bookmarks Bar
+View > Show Downloads
+View > Show Extensions
+View > Show News
+View > Show Password Manager
+View > Show Pinboards
+View > Show Search Tabs
+View > Show Speed Dial
+View > Zoom In
+View > Zoom Out
+Window > Arrange in Front
+Window > Bring All to Front
+Window > Centre
+Window > Example Domain
+Window > Fill
+Window > Full-Screen Tile
+Window > Minimise
+Window > Minimise All
+Window > Move & Resize
+Window > Move & Resize > Arrange
+Window > Move & Resize > Bottom
+Window > Move & Resize > Bottom & Quarters
+Window > Move & Resize > Bottom & Top
+Window > Move & Resize > Bottom Left
+Window > Move & Resize > Bottom Right
+Window > Move & Resize > Halves
+Window > Move & Resize > Left
+Window > Move & Resize > Left & Quarters
+Window > Move & Resize > Left & Right
+Window > Move & Resize > Quarters
+Window > Move & Resize > Return to Previous Size
+Window > Move & Resize > Right
+Window > Move & Resize > Right & Left
+Window > Move & Resize > Right & Quarters
+Window > Move & Resize > Top
+Window > Move & Resize > Top & Bottom
+Window > Move & Resize > Top & Quarters
+Window > Move & Resize > Top Left
+Window > Move & Resize > Top Right
+Window > Remove Window from Set
+Window > Show Next Tab
+Window > Show Previous Tab
+Window > Workspace 1
+Window > Workspace 2
+Window > Zoom
+Window > Zoom All

@@ -1,0 +1,28 @@
+/* Astra arrival: one flat addressed row; no additional chrome or nested cards. */
+[data-view='01-default-browser'][data-variant='g'] .adg {
+  color: var(--foreground);
+  font: 400 16px/1.45 var(--dn-font-ui);
+  overflow-wrap: anywhere;
+}
+[data-view='01-default-browser'][data-variant='g'] .adg-page {
+  max-width: 688px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+[data-view='01-default-browser'][data-variant='g'] .adg-band { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 0 16px; }
+[data-view='01-default-browser'][data-variant='g'] .adg-dialog { max-width: 540px; padding: 24px; }
+[data-view='01-default-browser'][data-variant='g'] h1 {
+  margin: 0;
+  font: 600 24px/1.25 var(--dn-font-display);
+}
+[data-view='01-default-browser'][data-variant='g'] .adg-band h1 { font: 500 16px/1.45 var(--dn-font-ui); }
+[data-view='01-default-browser'][data-variant='g'] p { margin: 8px 0 0; }
+[data-view='01-default-browser'][data-variant='g'] .adg-source { color: var(--muted-foreground); font-size: 14px; }
+[data-view='01-default-browser'][data-variant='g'] .adg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+[data-view='01-default-browser'][data-variant='g'] .adg-band .adg-actions { margin-top: 0; }
+[data-view='01-default-browser'][data-variant='g'] .adg .dk-btn { min-height: 40px; height: auto; white-space: normal; text-align: left; font-size: 16px; }
+[data-view='01-default-browser'][data-variant='g'] h1:focus { outline: none; }
+@container dn-slot (max-width: 640px) {
+  [data-view='01-default-browser'][data-variant='g'] .adg-page { padding-top: 28px; }
+  [data-view='01-default-browser'][data-variant='g'] .adg-band { gap: 8px; }
+}

@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:roots",
+  "title": "DPPS root declarations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "roots"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "roots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "root_id",
+          "alias",
+          "kind",
+          "portable_mode",
+          "capabilities",
+          "sensitivity",
+          "egress_policy"
+        ],
+        "properties": {
+          "root_id": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+          },
+          "alias": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/slug"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "managed",
+              "external",
+              "git",
+              "generated"
+            ]
+          },
+          "portable_mode": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "snapshot",
+              "include",
+              "exclude"
+            ]
+          },
+          "required": {
+            "type": "boolean",
+            "default": false
+          },
+          "managed_path": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+          },
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "read",
+              "create",
+              "write",
+              "watch",
+              "execute",
+              "git",
+              "index_local",
+              "cloud_egress"
+            ],
+            "properties": {
+              "read": {
+                "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/capability_effect"
+              },
+              "create": {
+                "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/capability_effect"
+              },
+              "write": {
+                "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/capability_effect"
+              },
+              "watch": {
+                "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/capability_effect"
+              },
+              "execute": {
+                "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/capability_effect"
+              },
+              "git": {
+                "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/capability_effect"
+              },
+              "index_local": {
+                "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/capability_effect"
+              },
+              "cloud_egress": {
+                "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/egress_policy"
+              }
+            }
+          },
+          "sensitivity": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/sensitivity"
+          },
+          "egress_policy": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/egress_policy"
+          },
+          "relocation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "git_remote": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "git_revision": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "relative_hint": {
+                "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+              },
+              "volume_hint": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "content_fingerprint": {
+                "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/hash"
+              }
+            }
+          },
+          "extensions": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "managed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "managed_path"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}
