@@ -396,7 +396,7 @@ test('the right side shows only the chat on the left: after a close, and for a p
     await show(chatB)
     await makeChatRoom(orcaPage, chatB.key)
     await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatB.key}"]`)).toBeVisible()
-    const { right } = await roomPanes(orcaPage, worktreeId)
+    const { left, right } = await roomPanes(orcaPage, worktreeId)
     const strip = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
 
     // B's page is the pane's most recent tab before A's: view B, back to A, view A2, close A2.
@@ -423,9 +423,24 @@ test('the right side shows only the chat on the left: after a close, and for a p
     await expect(strip).not.toContainText('Page B1')
     await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page A1')
 
+    // A page opened beside the plain chat lands on the right, as the chat's, not next to it.
+    await orcaPage.evaluate(
+      ({ id, url, left }) => {
+        const state = window.__store?.getState()
+        state?.focusGroup(id, left)
+        state?.createBrowserTab(id, url, { activate: true })
+      },
+      { id: worktreeId, url: `${base}/a4`, left }
+    )
+    await expect(strip).toContainText('Page A4')
+    const a4 = await pageTabId(orcaPage, worktreeId, 'Page A4')
+    expect(await tabGroup(orcaPage, worktreeId, a4)).toBe(right)
+
     // A plain chat with no tabs of its own: the right side folds away; B's page is not shown.
-    const a1 = await pageTabId(orcaPage, worktreeId, 'Page A1')
-    await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), a1)
+    for (const title of ['Page A1', 'Page A4']) {
+      const id = await pageTabId(orcaPage, worktreeId, title)
+      await orcaPage.evaluate((tabId) => window.__store?.getState().closeUnifiedTab(tabId), id)
+    }
     await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(1)
     await expect(orcaPage.locator(`[data-tab-group-body-id="${right}"]`)).toHaveCount(0)
     const pageBox = await orcaPage.evaluate(() =>
