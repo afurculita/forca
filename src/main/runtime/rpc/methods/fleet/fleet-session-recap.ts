@@ -2,6 +2,7 @@
 // the chat's host, so a remote chat's recap lives and is written where the chat runs.
 import { defineMethod, notShared } from '../../core'
 import {
+  FleetSessionRecapCatchUpParams,
   FleetSessionRecapConfigParams,
   FleetSessionRecapFactsParams,
   FleetSessionRecapIdParams,
@@ -13,7 +14,10 @@ import {
   saveSessionRecapConfig,
   saveSessionRecapFacts
 } from '../../../../fleet/session-recap/session-recap-store'
-import { summarizeSession } from '../../../../fleet/session-recap/session-recap-summarize'
+import {
+  catchUpSession,
+  summarizeSession
+} from '../../../../fleet/session-recap/session-recap-summarize'
 
 export const FLEET_SESSION_RECAP_METHODS = [
   defineMethod({
@@ -34,6 +38,17 @@ export const FLEET_SESSION_RECAP_METHODS = [
     params: FleetSessionRecapSummarizeParams,
     handler: async (input, context) =>
       summarizeSession(
+        { getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers() },
+        input,
+        context.signal
+      )
+  }),
+  defineMethod({
+    name: 'fleetSessionRecap.catchUp',
+    ...notShared('workspace'),
+    params: FleetSessionRecapCatchUpParams,
+    handler: async (input, context) =>
+      catchUpSession(
         { getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers() },
         input,
         context.signal

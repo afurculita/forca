@@ -1,7 +1,7 @@
 # Plan: session recap (what a chat did, at a glance)
 
-Status: A and B chosen by the founder and built on 2026-12-14. Mockups: `fleet/plans/session-recap-mockups/index.html`.
-C (recap panel), D ("while you were away" card) and E (all-sessions table) come later.
+Status: A and B built on 2026-12-14 (`9e9c309db`); C, D and E built the same day. Mockups: `fleet/plans/session-recap-mockups/index.html`.
+C, D and E: see "Built after A and B" at the end.
 
 ## The goal in one sentence
 
@@ -114,3 +114,19 @@ for state and "now". Shows: title, state, headline, "Needs you", files pill, sub
 C (recap panel with tree and timeline), D ("while you were away"), E (all-sessions table),
 a "same model as the chat" choice, and moving fact-building to the host so every chat has a
 recap without being opened.
+
+## Built after A and B (2026-12-14)
+
+- **C. Recap panel.** "Open full recap" in the strip's footer opens a panel from the right with
+  four tabs: Summary; Agents (the main agent and its subagents as a tree, each with state, job,
+  file count and result; a subagent hangs under the subagent that started it, from
+  `parentAgentId`); Files (grouped by folder or by agent); Timeline (your prompts, newest first,
+  each with its tool calls, subagent starts and the agent's last reply, with times; no model).
+- **D. "While you were away".** Each chat remembers, in local storage, the newest message you saw
+  and when. Coming back after the chosen minutes (5 by default; 15, 30 or never, picked on the
+  card) with new messages shows a card under the strip: time away, prompts sent, files and
+  subagents of the new part only, and a short Haiku catch-up (`fleetSessionRecap.catchUp`, not
+  saved). "Show these changes" opens the panel's Files tab.
+- **E. All chats at a glance.** A sidebar options menu item opens a dialog with every chat: needs
+  you first, then running, then stopped, newest first. Each row shows the question, the "now"
+  line or the last headline, plus file and subagent counts. Click to open the chat.

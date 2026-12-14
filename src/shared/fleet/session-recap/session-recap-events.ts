@@ -37,7 +37,7 @@ function field(input: unknown, ...names: string[]): string | undefined {
 }
 
 /** One tool call as "Name: what it touched", from the inputs agents commonly pass. */
-function toolLine(name: string, input: unknown): string {
+export function sessionRecapToolLine(name: string, input: unknown): string {
   const target =
     field(input, 'file_path', 'path', 'notebook_path', 'filePath') ??
     field(input, 'command', 'cmd') ??
@@ -68,7 +68,7 @@ function messageLines(message: NativeChatMessage, isNewestReply: boolean): strin
   }
   for (const block of message.blocks) {
     if (block.type === 'tool-call') {
-      lines.push(`${who(message)}TOOL ${toolLine(block.name, block.input)}`)
+      lines.push(`${who(message)}TOOL ${sessionRecapToolLine(block.name, block.input)}`)
     } else if (block.type === 'subagent-group') {
       for (const agent of block.agents) {
         const result = agent.lastMessage?.trim()

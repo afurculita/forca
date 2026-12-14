@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { writeFileAtomic } from '../trackers/atomic-write'
 import {
   DEFAULT_SESSION_RECAP_CONFIG,
+  isSessionRecapAwayMinutes,
   isSessionRecapModel,
   type SessionRecapConfig,
   type SessionRecapFacts,
@@ -94,13 +95,20 @@ export async function saveSessionRecapSummary(
 
 export async function readSessionRecapConfig(): Promise<SessionRecapConfig> {
   const value = await readJson(configPath())
-  const model = isObject(value) ? value.model : null
-  return isSessionRecapModel(model) ? { model } : DEFAULT_SESSION_RECAP_CONFIG
+  const saved = isObject(value) ? value : {}
+  return {
+    model: isSessionRecapModel(saved.model) ? saved.model : DEFAULT_SESSION_RECAP_CONFIG.model,
+    awayMinutes: isSessionRecapAwayMinutes(saved.awayMinutes)
+      ? saved.awayMinutes
+      : DEFAULT_SESSION_RECAP_CONFIG.awayMinutes
+  }
 }
 
+/** Merges a partial change into the saved choice. */
 export async function saveSessionRecapConfig(
-  config: SessionRecapConfig
+  change: Partial<SessionRecapConfig>
 ): Promise<SessionRecapConfig> {
+  const config = { ...(await readSessionRecapConfig()), ...change }
   await writeFileAtomic(configPath(), JSON.stringify(config, null, 2))
   return config
 }
