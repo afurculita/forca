@@ -35,6 +35,8 @@ export type SpacesSaved = {
   swipeOn: boolean
   /** Project groups folded in the spaces tree. */
   foldedGroups: string[]
+  /** Links from other apps open as a tab in the current space, or in the link window. */
+  linksIn: 'space' | 'window'
 }
 
 export const DEFAULT_SPACES: SpacesSaved = {
@@ -45,7 +47,8 @@ export const DEFAULT_SPACES: SpacesSaved = {
   needsYou: true,
   finishedAfterMs: DAY_MS,
   swipeOn: true,
-  foldedGroups: []
+  foldedGroups: [],
+  linksIn: 'space'
 }
 
 export function sleepAfterMs(value: SleepAfter): number | null {
@@ -90,7 +93,8 @@ export function parseSpacesSaved(value: unknown): SpacesSaved {
     swipeOn: value.swipeOn !== false,
     foldedGroups: Array.isArray(value.foldedGroups)
       ? value.foldedGroups.filter((id): id is string => typeof id === 'string')
-      : []
+      : [],
+    linksIn: value.linksIn === 'window' ? 'window' : 'space'
   }
 }
 

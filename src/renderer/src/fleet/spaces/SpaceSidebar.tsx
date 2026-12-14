@@ -17,7 +17,7 @@ import { SpaceDock } from './SpaceDock'
 import { SpaceSquare } from './SpaceIcon'
 import { SpaceFavorites } from './SpaceFavorites'
 import { openChat, SectionLabel } from './SpaceRows'
-import { SpaceTree } from './SpaceTree'
+import { SpaceOverview } from './SpaceOverview'
 import { SpaceDragContext } from './SpaceDragContext'
 import { useSpaceActivity, useSpaceTaskLoader } from './space-tasks'
 
@@ -87,7 +87,7 @@ function NeedsYou({
   )
 }
 
-/** Spaces mode: every project in a tree by project group, with the dock at the bottom. */
+/** Spaces mode: the space on screen (Tabs, Chats, Folders), with the dock at the bottom. */
 export function SpaceSidebar(): React.JSX.Element {
   const spaces = useSpaceList()
   const shownId = useShownSpace()
@@ -125,21 +125,25 @@ export function SpaceSidebar(): React.JSX.Element {
               : undefined
           }
         >
-          <SpaceTree
-            spaces={spaces}
-            rows={rows}
-            activity={activity}
-            shownId={shownId}
-            now={now}
-            top={
-              <>
-                <SpaceFavorites />
-                {needsYouOn ? (
-                  <NeedsYou rows={rows} shown={shownId} spaces={spaces} now={now} />
-                ) : null}
-              </>
-            }
-          />
+          {shown ? (
+            <SpaceOverview
+              space={shown}
+              spaces={spaces}
+              rows={rows}
+              activity={activity}
+              now={now}
+              top={
+                <>
+                  <SpaceFavorites />
+                  {needsYouOn ? (
+                    <NeedsYou rows={rows} shown={shownId} spaces={spaces} now={now} />
+                  ) : null}
+                </>
+              }
+            />
+          ) : (
+            <div className="flex-1" />
+          )}
         </div>
         <SpaceDock spaces={spaces} rows={rows} shown={shownId} activity={activity} />
       </SpaceDragContext>

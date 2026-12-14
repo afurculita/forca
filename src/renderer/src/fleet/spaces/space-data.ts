@@ -18,6 +18,13 @@ import {
   type SpacesSaved
 } from './spaces-model'
 import { useSpaces } from './spaces-store'
+import { useSpaceRecords } from './space-records-store'
+import {
+  spaceListEntries,
+  spaceOfRepoMap,
+  type SpaceListEntry,
+  type SpaceRecordsSaved
+} from './space-records'
 import { dockSpaces, groupSpaces, type NavSection, type SpaceStatus } from './space-nav-model'
 
 /** A space as the sidebar draws it: the project's icon when it has one, else its colour and letter. */
@@ -29,15 +36,20 @@ const EMPTY_WORKSPACES: readonly SpaceWorkspace[] = []
 // Grey for a folder group, which has no colour of its own until the person picks one.
 const FOLDER_GROUP_COLOR = '#737373'
 
+type Records = SpaceRecordsSaved['records']
+
+const records = (): Records => useSpaceRecords.getState().records
+
 let cached: { key: readonly unknown[]; catalog: SpaceCatalog } | null = null
 
-/** Every space's workspaces: git worktrees by project, folder workspaces by their project. */
-export function spaceCatalog(state: AppState): SpaceCatalog {
+/** Every space's workspaces: git worktrees by space, folder workspaces by their project's space. */
+export function spaceCatalog(state: AppState, spaceRecords: Records = records()): SpaceCatalog {
   const key = [
     state.repos,
     state.projectGroups,
     selectWorktreesByRepo(state),
-    selectFolderWorkspaces(state)
+    selectFolderWorkspaces(state),
+    spaceRecords
   ]
   if (cached && cached.key.every((value, index) => value === key[index])) {
     return cached.catalog
@@ -46,7 +58,8 @@ export function spaceCatalog(state: AppState): SpaceCatalog {
     repos: state.repos,
     projectGroups: state.projectGroups,
     worktreesByRepo: selectWorktreesByRepo(state),
-    folderWorkspaces: selectFolderWorkspaces(state)
+    folderWorkspaces: selectFolderWorkspaces(state),
+    repoSpace: spaceOfRepoMap(state.repos, spaceRecords)
   })
   cached = { key, catalog }
   return catalog
@@ -62,9 +75,26 @@ export function spaceOfWorktree(state: AppState, worktreeId: string | null): Spa
   return worktreeId ? (spaceCatalog(state).spaceOf.get(worktreeId) ?? null) : null
 }
 
+let cachedEntries: { repos: unknown; records: Records; entries: SpaceListEntry[] } | null = null
+
+/** Every space (projects by themselves and space records), in project-list order. */
+export function spaceEntries(state: AppState, spaceRecords: Records = records()): SpaceListEntry[] {
+  if (cachedEntries?.repos !== state.repos || cachedEntries.records !== spaceRecords) {
+    cachedEntries = {
+      repos: state.repos,
+      records: spaceRecords,
+      entries: spaceListEntries(state.repos, spaceRecords)
+    }
+  }
+  return cachedEntries.entries
+}
+
 /** Every space, in the order the projects are listed, then folder groups. */
-export function spaceIds(state: AppState): SpaceId[] {
-  return [...state.repos.map((repo) => repo.id), ...spaceCatalog(state).folderGroups]
+export function spaceIds(state: AppState, spaceRecords: Records = records()): SpaceId[] {
+  return [
+    ...spaceEntries(state, spaceRecords).map((entry) => entry.id),
+    ...spaceCatalog(state, spaceRecords).folderGroups
+  ]
 }
 
 /** The space on screen: the one picked, else the active workspace's project, else the first. */
@@ -153,7 +183,7 @@ export function todayRows(
 /** Every space's chats; follows agent status changes. */
 export function useSpaceRows(): SpaceRows {
   const projection = useAppStore((state) => state.agentStatusByPaneKey.projection)
-  const catalog = useAppStore(spaceCatalog)
+  const catalog = useSpaceCatalog()
   const subscribe = useCallback(
     (listener: () => void) => projection.subscribeChanges(() => listener()),
     [projection]
@@ -167,16 +197,17 @@ export function useSpaceRows(): SpaceRows {
 }
 
 export function useSpaceList(): SpaceInfo[] {
-  const repos = useAppStore((state) => state.repos)
+  const spaceRecords = useSpaceRecords((state) => state.records)
+  const entries = useAppStore((state) => spaceEntries(state, spaceRecords))
   const groups = useAppStore((state) => state.projectGroups)
-  const folderGroups = useAppStore((state) => spaceCatalog(state).folderGroups)
+  const folderGroups = useAppStore((state) => spaceCatalog(state, spaceRecords).folderGroups)
   return useMemo(
     () => [
-      ...repos.map((repo) => ({
-        id: repo.id,
-        name: repo.displayName,
-        color: repo.badgeColor,
-        icon: repo.repoIcon ?? null
+      ...entries.map((entry) => ({
+        id: entry.id,
+        name: entry.displayName,
+        color: entry.color,
+        icon: entry.icon
       })),
       ...folderGroups.flatMap((id) => {
         const group = groups.find((entry) => entry.id === id)
@@ -185,33 +216,39 @@ export function useSpaceList(): SpaceInfo[] {
           : []
       })
     ],
-    [folderGroups, groups, repos]
+    [folderGroups, groups, entries]
   )
 }
 
 /** The workspaces of the space on screen, archived ones left out. */
 export function useSpaceWorkspaces(space: SpaceId | null): readonly SpaceWorkspace[] {
-  return useAppStore((state) =>
-    space ? (spaceCatalog(state).bySpace.get(space) ?? EMPTY_WORKSPACES) : EMPTY_WORKSPACES
-  )
+  const catalog = useSpaceCatalog()
+  return space ? (catalog.bySpace.get(space) ?? EMPTY_WORKSPACES) : EMPTY_WORKSPACES
 }
 
 export function useShownSpace(): SpaceId | null {
   const picked = useSpaces((state) => state.current)
+  useSpaceRecords((state) => state.records)
   return useAppStore((state) => shownSpace(state, picked))
+}
+
+function useSpaceIds(): SpaceId[] {
+  const spaceRecords = useSpaceRecords((state) => state.records)
+  return useAppStore(useShallow((state: AppState) => spaceIds(state, spaceRecords)))
 }
 
 export function useDock(rows: SpaceRows): SpaceId[] {
   const docked = useSpaces((state) => state.docked)
-  const ids = useAppStore(useShallow(spaceIds))
+  const ids = useSpaceIds()
   return useMemo(() => dockFor(ids, docked, rows), [rows, docked, ids])
 }
 
 /** Spaces by the user's project groups, in their order, with "Not in a group" last. */
 export function useSpaceSections(noGroupName: string): NavSection[] {
-  const repos = useAppStore((state) => state.repos)
+  const spaceRecords = useSpaceRecords((state) => state.records)
+  const repos = useAppStore((state) => spaceEntries(state, spaceRecords))
   const groups = useAppStore((state) => state.projectGroups)
-  const folderGroups = useAppStore((state) => spaceCatalog(state).folderGroups)
+  const folderGroups = useAppStore((state) => spaceCatalog(state, spaceRecords).folderGroups)
   return useMemo(
     () => groupSpaces({ repos, groups, folderGroups, noGroupName }),
     [repos, groups, folderGroups, noGroupName]
@@ -220,7 +257,8 @@ export function useSpaceSections(noGroupName: string): NavSection[] {
 
 /** Every space's workspaces, for the tree and the sheet. */
 export function useSpaceCatalog(): SpaceCatalog {
-  return useAppStore(spaceCatalog)
+  const spaceRecords = useSpaceRecords((state) => state.records)
+  return useAppStore((state) => spaceCatalog(state, spaceRecords))
 }
 
 export function useSpaceStatus(rows: SpaceRows): Map<SpaceId, SpaceStatus> {
@@ -231,6 +269,6 @@ export function useSpaceStatus(rows: SpaceRows): Map<SpaceId, SpaceStatus> {
 /** The spaces pinned to the dock (put there by the person, or the first few by default). */
 export function usePinnedSpaces(): SpaceId[] {
   const docked = useSpaces((state) => state.docked)
-  const ids = useAppStore(useShallow(spaceIds))
+  const ids = useSpaceIds()
   return useMemo(() => dockedSpaces(docked, ids).filter((id) => ids.includes(id)), [docked, ids])
 }

@@ -3,6 +3,10 @@ import type { HistorySwipeUpdate } from '../../../../shared/history-swipe/histor
 import { colorNewProjects, followActiveWorkspace, stepFleetSpace } from './space-actions'
 import { registerSpaceSleep, sleepLeftSpaces } from './space-sleep'
 import { useSpaces } from './spaces-store'
+import { useAppStore } from '@/store/index'
+import { openOutsideLink } from '../browser/space-tabs/space-tabs'
+import { ensurePersonalSpace } from './personal-space'
+import { useSpaceRecords } from './space-records-store'
 
 /** What a swipe over the sidebar does: slide while it moves, change space when it lands. */
 export function onSpaceSwipe(update: HistorySwipeUpdate): void {
@@ -18,12 +22,57 @@ export function onSpaceSwipe(update: HistorySwipeUpdate): void {
   }
 }
 
-/** Starts spaces: follows the active workspace, sleeps tabs, and hears sidebar swipes. */
+/** Tells main where links from other apps go, now and whenever the setting changes. */
+function takeOutsideLinks(): () => void {
+  const api = window.api.fleet?.spaces
+  if (!api) {
+    return () => {}
+  }
+  void api.setLinkHandler(useSpaces.getState().linksIn)
+  const stopSetting = useSpaces.subscribe((state, previous) => {
+    if (state.linksIn !== previous.linksIn) {
+      void api.setLinkHandler(state.linksIn)
+    }
+  })
+  const stopLinks = api.onOpenLink((url) => void openOutsideLink(url))
+  return () => {
+    stopSetting()
+    stopLinks()
+  }
+}
+
+/** First run (no projects yet, spaces mode on): Forca makes the Personal space. */
+function personalOnFirstRun(): () => void {
+  const check = (state: ReturnType<typeof useAppStore.getState>): boolean => {
+    if (!state.workspaceSessionReady) {
+      return false
+    }
+    const firstRun =
+      state.repos.length === 0 && Object.keys(useSpaceRecords.getState().records).length === 0
+    if (firstRun && useSpaces.getState().on) {
+      void ensurePersonalSpace()
+    }
+    return true
+  }
+  if (check(useAppStore.getState())) {
+    return () => {}
+  }
+  const stop = useAppStore.subscribe((state) => {
+    if (check(state)) {
+      stop()
+    }
+  })
+  return stop
+}
+
+/** Starts spaces: follows the active workspace, sleeps tabs, and hears sidebar swipes and links. */
 export function registerFleetSpaces(): () => void {
   const unsubs = [
     followActiveWorkspace(),
     colorNewProjects(),
     registerSpaceSleep(),
+    takeOutsideLinks(),
+    personalOnFirstRun(),
     window.api.fleet?.spaces.onSwipe(onSpaceSwipe) ?? (() => {})
   ]
   if (import.meta.env.DEV || e2eConfig.exposeStore) {

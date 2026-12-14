@@ -426,6 +426,27 @@ Sleeping tabs (`space-sleep.ts`) touch no upstream file. They call upstream's ow
 `pageState` (scroll and form contents) and rebuilds the guest when the page is shown again. If upstream
 renames one of these, `pnpm tc:web` fails in `space-sleep.ts`.
 
+## Spaces with folders, space tabs and the side pane
+
+`fleet/plans/space-folders.md`. A space can hold its own folder (`~/Forca/Spaces/<name>`, an upstream
+folder project) and several projects. Records live in `localStorage` (`forca.space-records.v1`,
+`src/renderer/src/fleet/spaces/space-records*.ts`); a project in no record is a space by itself, as
+before. The sidebar shows one space (`SpaceOverview.tsx`: Tabs, Chats, Folders). Space tabs are the
+browser tabs of the space folder's workspace (`src/renderer/src/fleet/browser/space-tabs/`). Main
+takes outside links for the window (`src/main/fleet/link/outside-link-route.ts`,
+`src/main/fleet/spaces/space-folders-ipc.ts`), called from `src/main/fleet/index.ts`.
+
+| Upstream file                                                                                                      | Our change                                                                                                                                                                                                                                                                                                             | If it conflicts                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/terminal/workbench/TerminalSplitWorkspaceSurfaces.tsx`                                | `useSpaceSidePane()` after `useAnyBrowserGuestNeedsPaint`; the pane's workspace id is added to `mountedWorktreeIdsRef`; `isVisible` is also true for `sidePane?.homeId`; `placement={sidePanePlacement(…)}` on each surface; `<SpaceSidePaneChrome>` / `<SpaceSidePaneReopen>` before `NativeChatSurfaceHost`; imports | Keep upstream's surface loop and re-add the five lines. The surfaces keep their React key, so a page shown in the pane does not reload.                         |
+| `src/renderer/src/components/terminal/workbench/TerminalWorktreeSplitSurface.tsx`                                  | optional `placement?: React.CSSProperties` prop, passed as `style` on the surface's root div                                                                                                                                                                                                                           | Re-add the prop and the `style`. Unset keeps upstream's full-size surface.                                                                                      |
+| `src/renderer/src/components/browser-pane/assemble-chrome/BrowserPaneOverlayLayer.tsx`                             | `isFloatingWorkspace` is also true for `isSpaceSidePaneWorktree(worktreeId)`, plus its import                                                                                                                                                                                                                          | Keep it on whatever upstream uses for the floating panel's chord scope. Without it ⌘L and other browser keys fire in both the workspace and the pane.           |
+| `src/renderer/src/components/terminal/tab-lifecycle/use-terminal-create-actions.ts`                                | first lines of `openNewBrowserTab`: `if (!splitDirection && openNewTabAsSpaceTab()) { return }`, plus its import                                                                                                                                                                                                       | Re-add it at the top of the ⌘⇧B / "+" menu handler. Agents, dev servers, the CLI and page scripts never pass through it, so their tabs stay in their workspace. |
+| Generated: `src/renderer/src/i18n/locales/en.json` (`fleet.spaces.settings.linksIn*`, `fleet.spaces.menu.delete*`) | The "Open links from other apps in" setting and Delete Space                                                                                                                                                                                                                                                           | Take upstream's file and run `pnpm sync:localization-catalog`.                                                                                                  |
+
+Known limits of the side pane (first version): workspace keys (⌘T, ⌘W) still act on the workspace on
+the left; chat tabs and terminals of the space folder show only when you are in the space folder.
+
 ## Spaces and chat rooms: Settings and onboarding
 
 Step 6 of `fleet/plans/spaces-rooms.md`. Settings → Spaces (`src/renderer/src/fleet/spaces/settings/`),

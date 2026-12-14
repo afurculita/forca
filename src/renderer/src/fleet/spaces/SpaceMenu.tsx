@@ -11,7 +11,8 @@ import {
   // `Shapes` is lucide-react's own export name; exempted in config/oxlint-anti-slop.json.
   Shapes,
   SlidersHorizontal,
-  SquareArrowRight
+  SquareArrowRight,
+  Trash2
 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
@@ -39,6 +40,7 @@ import { getRepoExecutionHostId } from '../../../../shared/execution-host/execut
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { dockedSpaces, type SpaceId } from './spaces-model'
 import { useSpaces } from './spaces-store'
+import { useSpaceRecords } from './space-records-store'
 import type { SpaceInfo } from './space-data'
 import { newChatInSpace, switchToSpace } from './space-actions'
 import { FindIconsDialog } from './icons'
@@ -62,6 +64,7 @@ function SpaceMenuItems({
   windowEntries: readonly ResolvedProjectWindowEntry[] | null
 }): React.JSX.Element {
   const t = useTranslate()
+  const isRecord = useSpaceRecords((state) => Boolean(state.records[space.id]))
   const docked = useSpaces((state) => state.docked)
   const pinned = dockedSpaces(docked, spaceIds).filter((id) => spaceIds.includes(id))
   const at = pinned.indexOf(space.id)
@@ -112,7 +115,7 @@ function SpaceMenuItems({
           <DropdownMenuSeparator />
           <DropdownMenuItem
             {...item('icon')}
-            onSelect={() => useSpaces.getState().setIconsFor(space.id)}
+            onSelect={() => useSpaces.getState().setIconsFor(repo.id)}
           >
             <Shapes />
             {t('fleet.spaces.menu.changeIcon', 'Change Icon…')}
@@ -159,6 +162,30 @@ function SpaceMenuItems({
           </DropdownMenuItem>
         </>
       ) : null}
+      {isRecord ? (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            {...item('delete')}
+            variant="destructive"
+            onSelect={() => {
+              const ok = window.confirm(
+                t(
+                  'fleet.spaces.menu.deleteConfirm',
+                  'Delete the space “{{name}}”? Its folders stay in Forca as spaces of their own. Nothing is deleted on disk.',
+                  { name: space.name }
+                )
+              )
+              if (ok) {
+                useSpaceRecords.getState().deleteRecord(space.id)
+              }
+            }}
+          >
+            <Trash2 />
+            {t('fleet.spaces.menu.delete', 'Delete Space…')}
+          </DropdownMenuItem>
+        </>
+      ) : null}
     </>
   )
 }
@@ -183,7 +210,13 @@ export function SpaceMenu({
   const [windowEntries, setWindowEntries] = useState<readonly ResolvedProjectWindowEntry[] | null>(
     null
   )
-  const repo = useAppStore((state) => state.repos.find((entry) => entry.id === space.id))
+  // A new space's colour, icon and settings are its space folder's project's.
+  const homeRepoId = useSpaceRecords((state) => state.records[space.id]?.homeRepoId)
+  const repo = useAppStore(
+    (state) =>
+      state.repos.find((entry) => entry.id === space.id) ??
+      state.repos.find((entry) => entry.id === homeRepoId)
+  )
   const onContextMenu = (event: React.MouseEvent<HTMLDivElement>): void => {
     event.preventDefault()
     event.stopPropagation()

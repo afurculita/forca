@@ -54,6 +54,7 @@ type SpacesState = SpacesSaved & {
   setSwipeOn: (on: boolean) => void
   setSleepAfter: (value: SleepAfter) => void
   setNeedsYou: (on: boolean) => void
+  setLinksIn: (linksIn: SpacesSaved['linksIn']) => void
   /** The space on screen changed: note when the old one was left and the new one's workspace. */
   enter: (space: SpaceId, worktreeId: string | null, now: number) => void
   markAsleep: (pageIds: readonly string[]) => void
@@ -62,8 +63,18 @@ type SpacesState = SpacesSaved & {
 
 function saved(state: SpacesState): SpacesSaved {
   const { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn } = state
-  const { foldedGroups } = state
-  return { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn, foldedGroups }
+  const { foldedGroups, linksIn } = state
+  return {
+    on,
+    docked,
+    lastWorktree,
+    sleepAfter,
+    needsYou,
+    finishedAfterMs,
+    swipeOn,
+    foldedGroups,
+    linksIn
+  }
 }
 
 // One entry per setting and per space's last workspace, so windows saving at once keep each other's.
@@ -115,6 +126,7 @@ export const useSpaces = create<SpacesState>((set, get) => {
     setSwipeOn: (swipeOn) => update({ swipeOn }),
     setSleepAfter: (sleepAfter) => update({ sleepAfter }),
     setNeedsYou: (needsYou) => update({ needsYou }),
+    setLinksIn: (linksIn) => update({ linksIn }),
     enter: (space, worktreeId, now) => {
       const { current, leftAt, lastWorktree } = get()
       const nextLeftAt = { ...leftAt }

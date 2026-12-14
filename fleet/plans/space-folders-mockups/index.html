@@ -20,8 +20,8 @@
         overflow: hidden;
         position: relative;
         display: grid;
-        grid-template-columns: 250px 1fr;
-        min-height: 560px;
+        grid-template-columns: 240px 1fr;
+        height: 600px;
       }
       .fx * {
         box-sizing: border-box;
@@ -34,10 +34,15 @@
         border-right: 1px solid var(--line);
         display: flex;
         flex-direction: column;
-        position: relative;
+        min-height: 0;
+      }
+      .sbs {
+        overflow: auto;
+        flex: 1;
       }
       .tint {
         height: 4px;
+        flex: none;
       }
       .sh {
         display: flex;
@@ -64,7 +69,7 @@
         color: var(--dim);
       }
       .grp {
-        padding: 4px 8px 8px;
+        padding: 2px 8px 6px;
       }
       .gl {
         display: flex;
@@ -96,7 +101,7 @@
         padding: 2px 4px 4px;
       }
       .pin {
-        height: 34px;
+        height: 32px;
         border-radius: 8px;
         background: #1a1a1a;
         display: grid;
@@ -117,6 +122,7 @@
         font-weight: 700;
         color: #fff;
         flex: none;
+        font-style: normal;
       }
       .it {
         display: flex;
@@ -132,7 +138,8 @@
         background: var(--hov);
       }
       .it.on {
-        background: #1f1f1f;
+        background: #202020;
+        box-shadow: inset 2px 0 0 var(--sc, #888);
       }
       .it .t {
         flex: 1;
@@ -160,25 +167,13 @@
         border-radius: 8px;
         padding: 0 6px;
       }
-      .addcode {
-        margin: 4px 6px 6px;
-        border: 1px dashed #333;
-        border-radius: 8px;
-        padding: 10px;
-        color: var(--mut);
-        font-size: 12px;
-        line-height: 1.45;
-      }
-      .addcode button {
-        margin-top: 8px;
-      }
       .dock {
-        margin-top: auto;
         border-top: 1px solid var(--line);
         padding: 8px;
         display: flex;
         gap: 6px;
         align-items: center;
+        flex: none;
       }
       .dk {
         width: 30px;
@@ -189,30 +184,24 @@
         cursor: pointer;
         border: 2px solid transparent;
         font-size: 14px;
-        position: relative;
       }
       .dk.on {
         border-color: #ededed;
       }
-      .dk .n {
-        position: absolute;
-        top: -5px;
-        right: -5px;
-        background: #ea580c;
-        color: #fff;
-        font-size: 9px;
-        border-radius: 8px;
-        padding: 0 4px;
-      }
-      .dk.plus {
-        background: none;
-        border: 1px dashed #3a3a3a;
-        color: var(--mut);
-      }
       .main {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        position: relative;
+      }
+      .col {
         display: flex;
         flex-direction: column;
         min-width: 0;
+        min-height: 0;
+      }
+      .wsCol {
+        flex: 1;
       }
       .tabs {
         display: flex;
@@ -220,6 +209,8 @@
         padding: 6px 8px 0;
         border-bottom: 1px solid var(--line);
         overflow: hidden;
+        align-items: flex-end;
+        flex: none;
       }
       .tb {
         display: flex;
@@ -230,10 +221,30 @@
         color: var(--mut);
         font-size: 12px;
         white-space: nowrap;
+        cursor: pointer;
+        max-width: 170px;
+        overflow: hidden;
       }
       .tb.on {
         background: #161616;
         color: var(--fg);
+      }
+      .tabs .sp {
+        flex: 1;
+      }
+      .tabs .tool {
+        background: none;
+        border: 0;
+        color: var(--dim);
+        cursor: pointer;
+        padding: 4px 6px;
+        border-radius: 5px;
+        margin-bottom: 3px;
+        font-size: 12px;
+      }
+      .tabs .tool:hover {
+        color: var(--fg);
+        background: #1f1f1f;
       }
       .bar {
         display: flex;
@@ -241,6 +252,7 @@
         gap: 8px;
         padding: 7px 10px;
         border-bottom: 1px solid var(--line);
+        flex: none;
       }
       .url {
         flex: 1;
@@ -264,6 +276,7 @@
         padding: 1px 8px 1px 3px;
         color: var(--fg);
         font-size: 11.5px;
+        flex: none;
       }
       .send {
         background: none;
@@ -273,21 +286,114 @@
         padding: 4px 8px;
         cursor: pointer;
         font-size: 12px;
+        flex: none;
       }
       .send:hover {
         color: var(--fg);
       }
       .view {
         flex: 1;
-        padding: 26px 30px;
+        padding: 22px 26px;
         color: var(--mut);
         line-height: 1.6;
-        position: relative;
+        overflow: auto;
       }
       .view h2 {
         color: var(--fg);
         margin: 0 0 6px;
-        font-size: 18px;
+        font-size: 17px;
+      }
+      .term {
+        flex: 1;
+        background: #0d0d0d;
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 12px;
+        padding: 14px 16px;
+        color: #b5b5b5;
+        line-height: 1.55;
+        overflow: auto;
+      }
+      .term .p {
+        color: #4ade80;
+      }
+      .term .d {
+        color: #666;
+      }
+      .chat {
+        flex: 1;
+        padding: 18px 22px;
+        overflow: auto;
+      }
+      .msg {
+        max-width: 520px;
+        margin-bottom: 12px;
+        line-height: 1.5;
+      }
+      .msg.u {
+        margin-left: auto;
+        background: #1c1c1c;
+        border-radius: 10px;
+        padding: 8px 12px;
+      }
+      .msg.a {
+        color: #cfcfcf;
+      }
+      .pane {
+        border-left: 1px solid var(--line);
+        background: #0e0e0e;
+        position: relative;
+      }
+      .pane .tint2 {
+        height: 2px;
+      }
+      .grip {
+        position: absolute;
+        left: -4px;
+        top: 0;
+        bottom: 0;
+        width: 8px;
+        cursor: col-resize;
+        z-index: 3;
+      }
+      .grip:hover,
+      .grip.drag {
+        background: linear-gradient(
+          90deg,
+          transparent 3px,
+          #7c9cff 3px,
+          #7c9cff 5px,
+          transparent 5px
+        );
+      }
+      .ph {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        font-size: 11.5px;
+        color: var(--mut);
+        flex: none;
+      }
+      .ph b {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .ph .sp {
+        flex: 1;
+      }
+      .ph button {
+        background: none;
+        border: 0;
+        color: var(--dim);
+        cursor: pointer;
+        padding: 3px 6px;
+        border-radius: 5px;
+        font-size: 12px;
+      }
+      .ph button:hover {
+        color: var(--fg);
+        background: #1f1f1f;
       }
       .btn {
         background: #ededed;
@@ -304,18 +410,15 @@
         color: var(--mut);
         border: 1px solid #2c2c2c;
       }
-      .ghost:hover {
-        color: var(--fg);
-      }
       .menu {
         position: absolute;
         background: #181818;
         border: 1px solid #2e2e2e;
         border-radius: 9px;
         padding: 5px;
-        min-width: 260px;
+        min-width: 250px;
         box-shadow: 0 12px 30px #000a;
-        z-index: 5;
+        z-index: 6;
         display: none;
       }
       .menu.on {
@@ -337,83 +440,10 @@
         color: var(--dim);
         font-size: 11px;
       }
-      .dlgw {
-        position: absolute;
-        inset: 0;
-        background: #000a;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        z-index: 9;
-      }
-      .dlgw.on {
-        display: flex;
-      }
-      .dlg {
-        width: 430px;
-        background: #151515;
-        border: 1px solid #2e2e2e;
-        border-radius: 12px;
-        padding: 18px;
-      }
-      .dlg h3 {
-        margin: 0 0 12px;
-        font-size: 15px;
-      }
-      .dlg input {
-        width: 100%;
-        background: #0f0f0f;
-        border: 1px solid #2c2c2c;
-        border-radius: 7px;
-        color: var(--fg);
-        padding: 8px 10px;
-        margin-bottom: 10px;
-      }
-      .cols {
-        display: flex;
-        gap: 6px;
-        margin-bottom: 12px;
-      }
-      .cols span {
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        cursor: pointer;
-        border: 2px solid transparent;
-      }
-      .cols span.on {
-        border-color: #fff;
-      }
-      .opt {
-        display: flex;
-        gap: 10px;
-        border: 1px solid #2a2a2a;
-        border-radius: 9px;
-        padding: 9px 11px;
-        margin-bottom: 7px;
-        cursor: pointer;
-      }
-      .opt.on {
-        border-color: #7c9cff;
-        background: #141a2b;
-      }
-      .opt b {
-        font-weight: 500;
-        display: block;
-      }
-      .opt small {
-        color: var(--mut);
-        font-size: 11.5px;
-      }
-      .foot {
-        display: flex;
-        justify-content: flex-end;
-        gap: 8px;
-        margin-top: 10px;
-      }
       .toast {
         position: absolute;
-        right: 14px;
+        left: 50%;
+        transform: translateX(-50%);
         bottom: 14px;
         background: #1e1e1e;
         border: 1px solid #333;
@@ -421,11 +451,20 @@
         padding: 9px 12px;
         font-size: 12px;
         display: none;
-        max-width: 320px;
+        max-width: 420px;
         z-index: 8;
       }
       .toast.on {
         display: block;
+      }
+      .empty {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        color: var(--dim);
+        font-size: 12px;
+        text-align: center;
+        padding: 20px;
       }
       .note {
         font-family: var(--font-sans, system-ui);
@@ -443,56 +482,19 @@
         <div class="sh">
           <span class="ic" id="sIc"></span><b id="sName"></b><span class="k" id="sKind"></span>
         </div>
-        <div id="side"></div>
+        <div class="sbs" id="side"></div>
         <div class="dock" id="dock"></div>
       </aside>
-      <section class="main">
-        <div class="tabs" id="tabs"></div>
-        <div class="bar">
-          <span style="color: var(--dim); letter-spacing: 5px">‹ › ↻</span>
-          <div class="url" id="url"></div>
-          <button class="send" id="sendBtn" data-open="sendM">Move to ▾</button>
-        </div>
-        <div class="view" id="view"></div>
-      </section>
-
-      <div class="menu" id="codeM"></div>
-      <div class="menu" id="sendM" style="right: 12px; top: 84px"></div>
-
-      <div class="dlgw" id="newDlg">
-        <div class="dlg">
-          <h3>New space</h3>
-          <input id="nsName" value="Trip to Lisbon" />
-          <div class="cols" id="nsCols"></div>
-          <div style="color: var(--mut); font-size: 12px; margin-bottom: 8px">Start with</div>
-          <div class="opt on" data-k="none">
-            <div>
-              <b>Just the space's own folder</b
-              ><small>Tabs and chats. Add more folders any time.</small>
-            </div>
-          </div>
-          <div class="opt" data-k="plain">
-            <div>
-              <b>A folder on this Mac</b><small>Any folder: documents, notes, or a git repo.</small>
-            </div>
-          </div>
-          <div class="opt" data-k="clone">
-            <div>
-              <b>Clone a git repo from a URL</b><small>GitHub, GitLab or any git address.</small>
-            </div>
-          </div>
-          <div class="foot">
-            <button class="btn ghost" onclick="closeDlg()">Cancel</button
-            ><button class="btn" onclick="createSpace()">Create space</button>
-          </div>
-        </div>
-      </div>
+      <section class="main" id="main"></section>
+      <div class="menu" id="sendM"></div>
       <div class="toast" id="toast"></div>
     </div>
     <p class="note">
-      Clickable concept. Try: the dock squares (Personal has a plain folder, Forca has a git repo,
-      Client A has two repos and a plain folder), “＋” next to Folders, “Move to ▾” on a web tab,
-      the dock “＋” for a new space, and “Simulate a link from Slack”.
+      Clickable prototype of the side pane. Start in Forca, in the repo workspace
+      <b>forca / feat/web-spaces</b>. Click a space tab under Tabs: it opens in a pane beside the
+      workspace. Drag the pane's left edge, use ⤢ (full width) and ✕ (close). Press “Simulate a link
+      from Slack” while in the workspace. Click the <b>Forca</b> space-folder row under Folders:
+      space tabs fill the whole area. Each space remembers its own pane width.
     </p>
 
     <script>
@@ -514,7 +516,8 @@
             ['Plan the Lisbon trip', 'Claude', 0],
             ['Compare 3 laptops', 'Claude', 1]
           ],
-          code: [{ name: 'Travel docs', plain: 1, path: '~/Documents/Travel' }]
+          members: [{ name: 'Travel docs', plain: 1 }],
+          paneW: 360
         },
         {
           id: 'f',
@@ -524,23 +527,26 @@
           folder: '~/Forca/Spaces/Forca',
           pins: ['GitHub', 'Linear', 'Coolify', 'Sentry'],
           tabs: [
-            ['Electron session.cookies', 'electronjs.org'],
-            ['PR #412 · browser profiles', 'github.com']
+            ['Electron session.cookies', 'electronjs.org/docs/latest/api/cookies'],
+            ['PR #412 · browser profiles', 'github.com/afurculita/forca/pull/412'],
+            ['Arc spaces — how they work', 'resources.arc.net']
           ],
           chats: [
             ['Browser profiles, step 5', 'Claude', 0],
             ['Review spaces plan', 'Codex', 1]
           ],
-          code: [
+          members: [
             {
               name: 'forca',
               ws: [
-                ['main', 1],
+                ['main', 0],
                 ['feat/web-spaces', 1],
                 ['fix/link-window', 0]
               ]
-            }
-          ]
+            },
+            { name: 'Design notes', plain: 1 }
+          ],
+          paneW: 440
         },
         {
           id: 'a',
@@ -549,9 +555,9 @@
           c: 2,
           folder: '~/Forca/Spaces/Client A',
           pins: ['Jira', 'Figma', 'Slack'],
-          tabs: [['Figma — Checkout v3', 'figma.com']],
+          tabs: [['Figma — Checkout v3', 'figma.com/file/…']],
           chats: [['Checkout bug triage', 'Claude', 0]],
-          code: [
+          members: [
             {
               name: 'shop-web',
               ws: [
@@ -560,187 +566,236 @@
               ]
             },
             { name: 'shop-api', ws: [['main', 1]] },
-            { name: 'Contracts', plain: 1, path: '~/Clients/A/Contracts' }
-          ]
+            { name: 'Contracts', plain: 1 }
+          ],
+          paneW: 400
         }
       ]
-      let cur = 0,
-        tab = 0,
-        nsCol = 3,
-        nsKind = 'none'
+      // view state per space: where = 'home' | 'repo/branch' ; pane open ; full ; active space tab
+      const V = {
+        p: { where: 'home', pane: false, full: false, tab: 0 },
+        f: { where: 'forca/feat/web-spaces', pane: false, full: false, tab: 0 },
+        a: { where: 'shop-web/fix/checkout', pane: false, full: false, tab: 0 }
+      }
+      let cur = 1
       const fav = (t, i) =>
         `<i class="fav" style="background:${COL[(i + 2) % COL.length]}">${t[0]}</i>`
-      function render() {
-        const s = S[cur]
-        document.getElementById('tint').style.background = COL[s.c]
+      const sp = () => S[cur],
+        vs = () => V[sp().id]
+
+      function sidebar() {
+        const s = sp(),
+          v = vs(),
+          c = COL[s.c]
+        document.getElementById('tint').style.background = c
         const ic = document.getElementById('sIc')
-        ic.style.background = COL[s.c]
+        ic.style.background = c
         ic.textContent = s.ic
         document.getElementById('sName').textContent = s.name
-        document.getElementById('sKind').textContent =
-          `${s.code.length + 1} folder${s.code.length ? 's' : ''}`
+        document.getElementById('sKind').textContent = `${s.members.length + 1} folders`
         let h = `<div class="grp"><div class="pins">${s.pins.map((p, i) => `<div class="pin" title="${p}">${fav(p, i)}</div>`).join('')}</div></div>`
         h +=
-          `<div class="grp"><div class="gl">Tabs <button title="New tab" onclick="newTab()">＋</button></div>` +
+          `<div class="grp"><div class="gl">Tabs <button title="New space tab" onclick="newTab()">＋</button></div>` +
           s.tabs
-            .map(
-              (t, i) =>
-                `<div class="it ${i === tab ? 'on' : ''}" onclick="tab=${i};render()">${fav(t[0], i + 1)}<span class="t">${t[0]}</span></div>`
-            )
+            .map((t, i) => {
+              const shown = (v.where === 'home' || v.pane) && i === v.tab
+              return `<div class="it ${shown ? 'on' : ''}" style="--sc:${c}" onclick="openSpaceTab(${i})">${fav(t[0], i + 1)}<span class="t">${t[0]}</span></div>`
+            })
             .join('') +
           `</div>`
         h +=
-          `<div class="grp"><div class="gl">Chats <button title="New chat">＋</button></div>` +
+          `<div class="grp"><div class="gl">Chats <button>＋</button></div>` +
           s.chats
             .map(
-              (c) =>
-                `<div class="it"><span style="width:16px;text-align:center">💬</span><span class="t">${c[0]}</span>${c[2] ? '<span class="wait">waiting</span>' : `<span class="m">${c[1]}</span>`}</div>`
+              (ch) =>
+                `<div class="it"><span style="width:16px;text-align:center">💬</span><span class="t">${ch[0]}</span>${ch[2] ? '<span class="wait">waiting</span>' : `<span class="m">${ch[1]}</span>`}</div>`
             )
             .join('') +
           `</div>`
-        h += `<div class="grp"><div class="gl">Folders <button title="Add folder" data-open="codeM">＋</button></div>`
-        h += `<div class="it" title="${s.folder}"><span style="width:16px;text-align:center">${s.ic}</span><span class="t"><b style="font-weight:500">${s.name}</b></span><span class="m">space folder</span></div>`
-        h += s.code
-          .map((r) =>
-            r.plain
-              ? `<div class="it" title="${r.path}"><span style="width:16px;text-align:center">📁</span><span class="t"><b style="font-weight:500">${r.name}</b></span><span class="m">folder</span></div>`
-              : `<div class="it"><span style="width:16px;text-align:center;color:var(--dim)">⑂</span><span class="t"><b style="font-weight:500">${r.name}</b></span><span class="m">git</span></div>` +
-                r.ws
-                  .map(
-                    (w) =>
-                      `<div class="it sub">${w[1] ? '<span class="live"></span>' : '<span style="width:6px"></span>'}<span class="t">${w[0]}</span></div>`
-                  )
+        h += `<div class="grp"><div class="gl">Folders <button>＋</button></div>`
+        h += `<div class="it ${v.where === 'home' ? 'on' : ''}" style="--sc:${c}" onclick="go('home')" title="${s.folder}"><span style="width:16px;text-align:center">${s.ic}</span><span class="t"><b style="font-weight:500">${s.name}</b></span><span class="m">space folder</span></div>`
+        h += s.members
+          .map((m) =>
+            m.plain
+              ? `<div class="it"><span style="width:16px;text-align:center">📁</span><span class="t"><b style="font-weight:500">${m.name}</b></span><span class="m">folder</span></div>`
+              : `<div class="it"><span style="width:16px;text-align:center;color:var(--dim)">⑂</span><span class="t"><b style="font-weight:500">${m.name}</b></span><span class="m">git</span></div>` +
+                m.ws
+                  .map((w) => {
+                    const key = m.name + '/' + w[0]
+                    return `<div class="it sub ${v.where === key ? 'on' : ''}" style="--sc:${c}" onclick="go('${key}')">${w[1] ? '<span class="live"></span>' : '<span style="width:6px"></span>'}<span class="t">${w[0]}</span></div>`
+                  })
                   .join('')
           )
           .join('')
-        if (!s.code.length)
-          h += `<div class="addcode">Chats in this space work in its own folder, <code>${s.folder}</code>. Add any folder you want to keep here: notes, documents, or a git repo.<br><button class="btn ghost" data-open="codeM">＋ Add folder</button></div>`
         h += `</div>`
         document.getElementById('side').innerHTML = h
         document.getElementById('dock').innerHTML =
           S.map(
             (x, i) =>
-              `<div class="dk ${i === cur ? 'on' : ''}" style="background:${COL[x.c]}" onclick="cur=${i};tab=0;render()" title="${x.name}">${x.ic}${x.chats.some((c) => c[2]) && i !== cur ? `<span class="n">${x.chats.filter((c) => c[2]).length}</span>` : ''}</div>`
+              `<div class="dk ${i === cur ? 'on' : ''}" style="background:${COL[x.c]}" onclick="cur=${i};render()" title="${x.name}">${x.ic}</div>`
           ).join('') +
-          `<div class="dk plus" onclick="openDlg()" title="New space">＋</div><span style="margin-left:auto;font-size:11px;color:var(--dim);cursor:pointer" onclick="slack()">Simulate a link from Slack</span>`
-        const t = s.tabs[tab] || s.tabs[0]
-        document.getElementById('tabs').innerHTML = s.tabs
-          .map(
-            (x, i) =>
-              `<div class="tb ${i === tab ? 'on' : ''}">${fav(x[0], i + 1)}${x[0].slice(0, 22)}</div>`
-          )
-          .join('')
-        document.getElementById('url').innerHTML =
-          `<span class="chip"><span class="ic" style="width:14px;height:14px;border-radius:50%;background:${COL[s.c]};font-size:8px">${s.ic}</span>${s.name}</span>${t ? t[1] : ''}`
-        document.getElementById('view').innerHTML = t
-          ? `<h2>${t[0]}</h2><p>A web tab in the <b style="color:var(--fg)">${s.name}</b> space. It doesn't belong to any folder, so it stays here whichever workspace you open. Tabs that dev servers or agents open still go under their workspace.</p>`
+          `<span style="margin-left:auto;font-size:11px;color:var(--dim);cursor:pointer;text-align:right;line-height:1.2" onclick="slack()">Simulate a link<br>from Slack</span>`
+      }
+
+      function spaceTabsCol(inPane) {
+        const s = sp(),
+          v = vs(),
+          t = s.tabs[v.tab],
+          c = COL[s.c]
+        const strip = `<div class="tabs">${s.tabs.map((x, i) => `<div class="tb ${i === v.tab ? 'on' : ''}" onclick="vs().tab=${i};render()">${fav(x[0], i + 1)}${x[0]}</div>`).join('')}<span class="sp"></span><button class="tool" title="New space tab" onclick="newTab()">＋</button></div>`
+        const head = inPane
+          ? `<div class="tint2" style="background:${c}"></div><div class="ph"><span class="ic" style="width:16px;height:16px;border-radius:4px;background:${c};font-size:9px">${s.ic}</span><b>${s.name}</b> space tabs<span class="sp"></span>
+   <button title="${v.full ? 'Back to side by side' : 'Full width'}" onclick="vs().full=!vs().full;render()">${v.full ? '⤡' : '⤢'}</button>
+   <button title="Close pane (tabs stay)" onclick="vs().pane=false;vs().full=false;render()">✕</button></div>`
           : ''
-        document.getElementById('codeM').innerHTML =
-          `<div class="mi" onclick="addCode('plain')">📁<div>A folder on this Mac<small>Notes, documents, a vault, or a git repo. Git repos also get branches and workspaces.</small></div></div>
-  <div class="mi" onclick="addCode('clone')">⤓<div>Clone a git repo from a URL<small>Cloned into the space's folder.</small></div></div>
-  <div class="mi" onclick="addCode('new')">＋<div>New empty folder<small>Made inside the space's folder.</small></div></div>
-  <div class="mi" onclick="addCode('init')">✦<div>Turn the space folder into a git repo<small>${s.folder} keeps its files and gets git.</small></div></div>`
+        const bar = t
+          ? `<div class="bar"><span style="color:var(--dim);letter-spacing:4px">‹ › ↻</span><div class="url"><span class="chip"><span class="ic" style="width:14px;height:14px;border-radius:50%;background:${c};font-size:8px">${s.ic}</span>${s.name}</span>${t[1]}</div><button class="send" data-open="sendM">Move to ▾</button></div>`
+          : ''
+        const body = t
+          ? `<div class="view"><h2>${t[0]}</h2><p>${inPane ? `A space tab, shown beside the workspace you're in. The page was already loaded, so opening the pane did not reload it.` : `You're in the space folder. Space tabs fill the main area, like any tabs.`}</p><p style="color:var(--dim)">${t[1]}</p></div>`
+          : `<div class="empty">No space tabs</div>`
+        return head + strip + bar + body
+      }
+
+      function workspaceCol() {
+        const v = vs(),
+          [repo, ...b] = v.where.split('/'),
+          br = b.join('/')
+        const showChat = repo !== 'shop-api'
+        return `<div class="tabs"><div class="tb on">💬 ${showChat ? 'Room · ' + br : 'Terminal'}</div><div class="tb">&gt;_ dev server</div><div class="tb">📄 README.md</div><span class="sp"></span>
+  ${v.pane ? '' : `<button class="tool" title="Show space tabs beside this workspace" onclick="vs().pane=true;render()">▧ Space tabs</button>`}</div>
+  <div style="padding:6px 12px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--dim)">Workspace <b style="color:var(--mut);font-weight:500">${repo} / ${br}</b> · its own tabs (chat, terminals, files, pages agents open)</div>
+  <div class="chat"><div class="msg u">Add a side pane for space tabs, like the mockup.</div>
+  <div class="msg a">Reading <code>TerminalSplitWorkspaceSurfaces.tsx</code>. Every mounted workspace already has a surface; only the active one is visible. I'll show the space folder's surface next to it…</div>
+  <div class="msg a" style="color:var(--dim)">● working</div></div>`
+      }
+
+      function main() {
+        const v = vs(),
+          m = document.getElementById('main'),
+          s = sp()
+        if (v.where === 'home') {
+          m.innerHTML = `<div class="col" style="flex:1">${spaceTabsCol(false)}</div>`
+          return
+        }
+        if (!v.pane) {
+          m.innerHTML = `<div class="col wsCol">${workspaceCol()}</div>`
+          return
+        }
+        if (v.full) {
+          m.innerHTML = `<div class="col pane" style="flex:1;border-left:0">${spaceTabsCol(true)}</div>`
+          return
+        }
+        m.innerHTML = `<div class="col wsCol">${workspaceCol()}</div><div class="col pane" id="pane" style="width:${s.paneW}px;flex:none"><div class="grip" id="grip" title="Drag to resize"></div>${spaceTabsCol(true)}</div>`
+        const g = document.getElementById('grip')
+        g.onmousedown = (e) => {
+          e.preventDefault()
+          g.classList.add('drag')
+          const sx = e.clientX,
+            sw = s.paneW,
+            mw = m.getBoundingClientRect().width
+          const mv = (ev) => {
+            s.paneW = Math.max(260, Math.min(mw - 220, sw + (sx - ev.clientX)))
+            document.getElementById('pane').style.width = s.paneW + 'px'
+          }
+          const up = () => {
+            document.removeEventListener('mousemove', mv)
+            document.removeEventListener('mouseup', up)
+            g.classList.remove('drag')
+            toast(`Pane width saved for ${s.name}: ${Math.round(s.paneW)}px`)
+          }
+          document.addEventListener('mousemove', mv)
+          document.addEventListener('mouseup', up)
+        }
+      }
+
+      function sendMenu() {
+        const s = sp()
         document.getElementById('sendM').innerHTML =
-          `<div class="mi" style="cursor:default;color:var(--dim);font-size:11px;padding:4px 8px">Move this tab to</div>` +
+          `<div class="mi" style="cursor:default;color:var(--dim);font-size:11px;padding:4px 8px">Move this tab to (opens the same address there; back history is not kept)</div>` +
           S.filter((x, i) => i !== cur)
             .map(
               (x) =>
                 `<div class="mi" onclick="moveTab('${x.id}')"><span class="ic" style="width:16px;height:16px;background:${COL[x.c]};font-size:9px">${x.ic}</span><div>${x.name}<small>space tabs</small></div></div>`
             )
             .join('') +
-          S[cur].code
-            .flatMap((r) =>
-              r.ws.map(
+          s.members
+            .filter((m) => !m.plain)
+            .flatMap((m) =>
+              m.ws.map(
                 (w) =>
-                  `<div class="mi" onclick="toast('Moved to workspace ${r.name} / ${w[0]}. Agents in that workspace can now use it.')">⑂<div>${r.name} / ${w[0]}<small>workspace in this space</small></div></div>`
+                  `<div class="mi" onclick="toWs('${m.name}/${w[0]}')">⑂<div>${m.name} / ${w[0]}<small>workspace tab, agents there can use it</small></div></div>`
               )
             )
             .join('')
       }
-      function newTab() {
-        S[cur].tabs.push(['New Tab', 'Search or enter URL'])
-        tab = S[cur].tabs.length - 1
-        render()
+
+      function render() {
+        sidebar()
+        main()
+        sendMenu()
       }
-      function addCode(k) {
-        const s = S[cur]
-        close()
-        if (k === 'plain') {
-          s.code.push({ name: 'Taxes 2026', plain: 1, path: '~/Documents/Taxes 2026' })
-          toast('Folder added. Agents in this space can read and write it.')
-        } else if (k === 'new') {
-          s.code.push({ name: 'Research', plain: 1, path: s.folder + '/Research' })
-          toast(`Made ${s.folder}/Research.`)
-        } else if (k === 'init') {
-          s.code.push({ name: s.name.toLowerCase().replace(/ /g, '-'), ws: [['main', 0]] })
-          toast(`${s.folder} is now a git repo. Nothing moved; chats and tabs stay.`)
-        } else {
-          s.code.push({ name: 'cloned-repo', ws: [['main', 0]] })
-          toast(`Cloned into ${s.folder}/cloned-repo.`)
+      function go(where) {
+        const v = vs()
+        v.where = where
+        if (where === 'home') {
+          v.full = false
         }
         render()
       }
+      function openSpaceTab(i) {
+        const v = vs()
+        v.tab = i
+        if (v.where !== 'home') {
+          v.pane = true
+        }
+        render()
+      }
+      function newTab() {
+        const s = sp(),
+          v = vs()
+        s.tabs.push(['New Tab', 'Search or enter URL'])
+        v.tab = s.tabs.length - 1
+        if (v.where !== 'home') v.pane = true
+        render()
+      }
+      function slack() {
+        const s = sp(),
+          v = vs()
+        s.tabs.push(['Shared doc from Slack', 'docs.google.com/document/…'])
+        v.tab = s.tabs.length - 1
+        if (v.where !== 'home') v.pane = true
+        render()
+        toast(
+          v.where === 'home'
+            ? `Outside link opened as a space tab in ${s.name}.`
+            : `Outside link opened as a space tab in ${s.name}, in the pane beside your workspace. Your workspace stays as it was.`
+        )
+      }
       function moveTab(id) {
-        const s = S[cur],
-          t = s.tabs.splice(tab, 1)[0],
+        const s = sp(),
+          v = vs(),
+          t = s.tabs.splice(v.tab, 1)[0],
           d = S.find((x) => x.id === id)
         d.tabs.push(t)
-        tab = 0
+        v.tab = 0
+        if (!s.tabs.length) {
+          v.pane = false
+        }
         close()
         render()
         toast(`Moved “${t[0]}” to ${d.name}.`)
       }
-      function slack() {
-        const s = S[cur]
-        s.tabs.push(['Shared doc from Slack', 'docs.google.com/document/…'])
-        tab = s.tabs.length - 1
+      function toWs(key) {
+        const s = sp(),
+          v = vs(),
+          t = s.tabs.splice(v.tab, 1)[0]
+        v.tab = 0
+        close()
+        v.where = key
+        if (!s.tabs.length) v.pane = false
         render()
-        toast(
-          `Outside link opened as a tab in the space you're in (${s.name}). “Move to ▾” sends it elsewhere.`
-        )
-      }
-      function openDlg() {
-        document.getElementById('newDlg').classList.add('on')
-        drawCols()
-      }
-      function closeDlg() {
-        document.getElementById('newDlg').classList.remove('on')
-      }
-      function drawCols() {
-        document.getElementById('nsCols').innerHTML = COL.map(
-          (c, i) =>
-            `<span class="${i === nsCol ? 'on' : ''}" style="background:${c}" onclick="nsCol=${i};drawCols()"></span>`
-        ).join('')
-      }
-      document.querySelectorAll('.opt').forEach(
-        (o) =>
-          (o.onclick = () => {
-            nsKind = o.dataset.k
-            document.querySelectorAll('.opt').forEach((x) => x.classList.toggle('on', x === o))
-          })
-      )
-      function createSpace() {
-        const n = document.getElementById('nsName').value || 'New space'
-        S.push({
-          id: 'n' + S.length,
-          name: n,
-          ic: '✨',
-          c: nsCol,
-          folder: `~/Forca/Spaces/${n}`,
-          pins: [],
-          tabs: [['New Tab', 'Search or enter URL']],
-          chats: [],
-          code:
-            nsKind === 'none'
-              ? []
-              : nsKind === 'plain'
-                ? [{ name: 'My folder', plain: 1, path: '~/Documents/My folder' }]
-                : [{ name: 'cloned-repo', ws: [['main', 0]] }]
-        })
-        cur = S.length - 1
-        tab = 0
-        closeDlg()
-        render()
+        toast(`“${t[0]}” is now a tab of workspace ${key}.`)
       }
       function toast(t) {
         const e = document.getElementById('toast')
@@ -758,12 +813,10 @@
         if (o) {
           const m = document.getElementById(o.dataset.open)
           m.classList.add('on')
-          if (o.dataset.open === 'codeM') {
-            const r = o.getBoundingClientRect(),
-              a = document.getElementById('app').getBoundingClientRect()
-            m.style.left = r.left - a.left + 'px'
-            m.style.top = r.bottom - a.top + 4 + 'px'
-          }
+          const r = o.getBoundingClientRect(),
+            a = document.getElementById('app').getBoundingClientRect()
+          m.style.left = Math.min(r.right - a.left - 260, a.width - 270) + 'px'
+          m.style.top = r.bottom - a.top + 4 + 'px'
         }
       })
       render()

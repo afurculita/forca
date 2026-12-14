@@ -11,6 +11,8 @@ export type SpaceWorkspace = {
   isPinned: boolean
   lastActivityAt: number
   folder: boolean
+  /** The project the workspace belongs to; null for a folder workspace with no project. */
+  repoId: string | null
 }
 
 type RepoLike = { id: string; projectGroupId?: string | null }
@@ -35,6 +37,8 @@ export type SpaceCatalogInput = {
   projectGroups: readonly GroupLike[]
   worktreesByRepo: Readonly<Record<string, readonly WorktreeLike[]>>
   folderWorkspaces: readonly FolderLike[]
+  /** Each project's space when it is not the project itself (space records). */
+  repoSpace?: ReadonlyMap<string, SpaceId>
 }
 
 /** Every space's workspaces (archived left out), and the folder groups that are spaces too. */
@@ -72,15 +76,17 @@ export function buildSpaceCatalog(input: SpaceCatalogInput): SpaceCatalog {
     }
     spaceOf.set(entry.id, space)
   }
+  const spaceOfRepo = (repoId: string): SpaceId => input.repoSpace?.get(repoId) ?? repoId
   for (const repo of input.repos) {
     for (const worktree of input.worktreesByRepo[repo.id] ?? []) {
       if (!worktree.isArchived) {
-        add(repo.id, {
+        add(spaceOfRepo(repo.id), {
           id: worktree.id,
           displayName: worktree.displayName,
           isPinned: worktree.isPinned,
           lastActivityAt: worktree.lastActivityAt,
-          folder: false
+          folder: false,
+          repoId: repo.id
         })
       }
     }
@@ -89,19 +95,21 @@ export function buildSpaceCatalog(input: SpaceCatalogInput): SpaceCatalog {
   const groupIds = new Set(input.projectGroups.map((group) => group.id))
   const folderGroups: string[] = []
   for (const folder of input.folderWorkspaces) {
-    const space = folderWorkspaceSpace(folder, input.repos)
-    if (folder.isArchived || (!repoIds.has(space) && !groupIds.has(space))) {
+    const owner = folderWorkspaceSpace(folder, input.repos)
+    if (folder.isArchived || (!repoIds.has(owner) && !groupIds.has(owner))) {
       continue
     }
-    if (!repoIds.has(space) && !folderGroups.includes(space)) {
-      folderGroups.push(space)
+    if (!repoIds.has(owner) && !folderGroups.includes(owner)) {
+      folderGroups.push(owner)
     }
+    const space = repoIds.has(owner) ? spaceOfRepo(owner) : owner
     add(space, {
       id: folderWorkspaceKey(folder.id),
       displayName: folder.name,
       isPinned: folder.isPinned,
       lastActivityAt: folder.lastActivityAt,
-      folder: true
+      folder: true,
+      repoId: repoIds.has(owner) ? owner : null
     })
   }
   return { bySpace, spaceOf, folderGroups }

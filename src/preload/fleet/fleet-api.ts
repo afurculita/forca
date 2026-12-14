@@ -18,6 +18,7 @@ import {
 } from '../../shared/fleet/chat-rooms/tab-owner-ids'
 import { FLEET_AGENT_WHEEL_CHANNELS } from '../../shared/fleet/browser-agent-wheel'
 import { FLEET_SPACE_SWIPE_CHANNELS } from '../../shared/fleet/spaces/space-swipe'
+import { FLEET_SPACE_FOLDER_CHANNELS } from '../../shared/fleet/spaces/space-folders-ipc'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -56,6 +57,14 @@ export const fleetApi: FleetApi = {
         listener(update)
       ipcRenderer.on(FLEET_SPACE_SWIPE_CHANNELS.swipe, handler)
       return () => ipcRenderer.removeListener(FLEET_SPACE_SWIPE_CHANNELS.swipe, handler)
+    },
+    foldersParent: () => ipcRenderer.invoke(FLEET_SPACE_FOLDER_CHANNELS.foldersParent),
+    gitInit: (path) => ipcRenderer.invoke(FLEET_SPACE_FOLDER_CHANNELS.gitInit, path),
+    setLinkHandler: (mode) => ipcRenderer.invoke(FLEET_SPACE_FOLDER_CHANNELS.linkHandler, mode),
+    onOpenLink: (listener) => {
+      const handler = (_event: IpcRendererEvent, url: string): void => listener(url)
+      ipcRenderer.on(FLEET_SPACE_FOLDER_CHANNELS.openLink, handler)
+      return () => ipcRenderer.removeListener(FLEET_SPACE_FOLDER_CHANNELS.openLink, handler)
     }
   },
   browserProfiles: {
