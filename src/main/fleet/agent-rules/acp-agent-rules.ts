@@ -32,10 +32,13 @@ export async function acpAgentRuleResponse(
 }
 
 /** A chat's permission handler with the rules first. Nobody-can-answer moments (Stop, a steer,
- *  teardown) and questions in a permission's shape (the dialect claims them) go straight to it. */
+ *  teardown) and questions in a permission's shape (the dialect claims them) go straight to it.
+ *  `withdrawals` is the chat's card-withdrawal counter: a request whose cards were withdrawn,
+ *  or that was aborted, while its rules were read is cancelled, as the handler itself would. */
 export function withAcpAgentRules(
   session: () => childState.AcpStructuredChild | null,
-  answer: AcpPermissionHandler
+  answer: AcpPermissionHandler,
+  withdrawals: () => number
 ): AcpPermissionHandler {
   return (request, context) => {
     const child = session()
@@ -46,8 +49,14 @@ export function withAcpAgentRules(
     ) {
       return answer(request, context)
     }
+    const generation = withdrawals()
     return acpAgentRuleResponse(child.spec.agent, child.sessionId, child.cwd, request).then(
-      (ruled) => ruled ?? answer(request, context)
+      (ruled): RequestPermissionResponse | Promise<RequestPermissionResponse> => {
+        if (context.signal.aborted || withdrawals() !== generation || session() !== child) {
+          return { outcome: { outcome: 'cancelled' } }
+        }
+        return ruled ?? answer(request, context)
+      }
     )
   }
 }
