@@ -36571,7 +36571,9 @@
       "startedSubagent": "Started subagent: {{job}}",
       "overviewTitle": "All chats at a glance",
       "overviewDescription": "Chats that need you come first. Click a chat to open it.",
-      "overviewEmpty": "No chats are open."
+      "overviewEmpty": "No chats are open.",
+      "work": "Work",
+      "openGoal": "Open the goal page"
     },
     "agentDrive": {
       "agent": "Agent",
@@ -36680,6 +36682,21 @@
       "open": "Open",
       "leftBehind": "\"{{title}}\" is still in the sidebar",
       "back": "Back"
+    },
+    "sidebarWork": {
+      "hidePhases": "Hide phases",
+      "showPhases": "Show phases",
+      "openGoal": "Open the goal page",
+      "now": "now",
+      "title": "Work",
+      "nowTitle": "Now",
+      "viaChat": "chat",
+      "viaWorkspace": "workspace",
+      "needsYou": "Needs you",
+      "more": "+{{count}} more",
+      "goals": "Goals",
+      "fewerGoals": "Show fewer",
+      "allGoals": "Show all goals ({{count}})"
     }
   },
   "projectSetup": {
