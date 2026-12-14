@@ -90,6 +90,8 @@ const STATIC_TITLE_COPY = {
   // Forca fork: chat rooms.
   'chatRoom.toggleTree': () =>
     translate('keybindings.title.chatRoomToggleTree', 'Show or hide the room tab tree'),
+  'fleet.agentPages': () =>
+    translate('keybindings.title.fleetAgentPages', 'Show the pages agents are driving'),
   'tab.nextTerminal': () => translate('keybindings.title.tabNextTerminal', 'Next terminal tab'),
   'tab.previousTerminal': () =>
     translate('keybindings.title.tabPreviousTerminal', 'Previous terminal tab'),

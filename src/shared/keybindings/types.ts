@@ -82,6 +82,7 @@ export type KeybindingActionId =
   | 'tab.previousAllTypes'
   | 'tab.previousRecent'
   | 'chatRoom.toggleTree' // Forca fork: chat rooms
+  | 'fleet.agentPages' // Forca fork: pages agents drive
   | 'tab.nextTerminal'
   | 'tab.previousTerminal'
   | 'tab.selectByIndex'
