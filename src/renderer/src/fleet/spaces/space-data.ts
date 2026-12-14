@@ -8,11 +8,20 @@ import {
   selectFolderWorkspaces,
   selectWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
+import type { RepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 import { buildSpaceCatalog, type SpaceCatalog, type SpaceWorkspace } from './space-workspaces'
-import { dockOrder, isWaitingForYou, showsInToday, type SpaceId } from './spaces-model'
+import {
+  dockedSpaces,
+  isWaitingForYou,
+  showsInToday,
+  type SpaceId,
+  type SpacesSaved
+} from './spaces-model'
 import { useSpaces } from './spaces-store'
+import { dockSpaces, groupSpaces, type NavSection, type SpaceStatus } from './space-nav-model'
 
-export type SpaceInfo = { id: SpaceId; name: string; color: string }
+/** A space as the sidebar draws it: the project's icon when it has one, else its colour and letter. */
+export type SpaceInfo = { id: SpaceId; name: string; color: string; icon: RepoIcon | null }
 
 export type SpaceRows = ReadonlyMap<SpaceId, readonly DashboardAgentRow[]>
 
@@ -96,17 +105,34 @@ export function hasWorking(rows: readonly DashboardAgentRow[] | undefined): bool
   return (rows ?? []).some((row) => row.state === 'working')
 }
 
+/** Spaces with an agent working or a chat waiting for you. */
+function busySpaces(rows: SpaceRows): Set<SpaceId> {
+  return new Set(
+    [...rows].filter(([, chats]) => hasWorking(chats) || countWaiting(chats) > 0).map(([id]) => id)
+  )
+}
+
+function dockFor(ids: readonly SpaceId[], docked: SpacesSaved['docked'], rows: SpaceRows) {
+  return dockSpaces({ spaces: ids, pinned: dockedSpaces(docked, ids), busy: busySpaces(rows) })
+}
+
 /** The dock as it stands now, for ⌘1–9 and the swipe. */
 export function currentDock(state: AppState): SpaceId[] {
-  const spaces = useSpaces.getState()
-  const rows = spaceRows(state)
-  const live = new Set([...rows].filter(([, chats]) => hasWorking(chats)).map(([id]) => id))
-  return dockOrder({
-    spaces: spaceIds(state),
-    docked: spaces.docked,
-    live,
-    current: shownSpace(state, spaces.current)
-  })
+  return dockFor(spaceIds(state), useSpaces.getState().docked, spaceRows(state))
+}
+
+/** Each space's working, waiting and last-activity state. */
+export function spaceStatus(rows: SpaceRows, catalog: SpaceCatalog): Map<SpaceId, SpaceStatus> {
+  const status = new Map<SpaceId, SpaceStatus>()
+  for (const [id, workspaces] of catalog.bySpace) {
+    const chats = rows.get(id)
+    status.set(id, {
+      working: hasWorking(chats),
+      waiting: countWaiting(chats),
+      lastActivityAt: Math.max(0, ...workspaces.map((workspace) => workspace.lastActivityAt))
+    })
+  }
+  return status
 }
 
 /** Today's chats: newest first, without chats finished longer ago than the setting. */
@@ -146,10 +172,17 @@ export function useSpaceList(): SpaceInfo[] {
   const folderGroups = useAppStore((state) => spaceCatalog(state).folderGroups)
   return useMemo(
     () => [
-      ...repos.map((repo) => ({ id: repo.id, name: repo.displayName, color: repo.badgeColor })),
+      ...repos.map((repo) => ({
+        id: repo.id,
+        name: repo.displayName,
+        color: repo.badgeColor,
+        icon: repo.repoIcon ?? null
+      })),
       ...folderGroups.flatMap((id) => {
         const group = groups.find((entry) => entry.id === id)
-        return group ? [{ id, name: group.name, color: group.color ?? FOLDER_GROUP_COLOR }] : []
+        return group
+          ? [{ id, name: group.name, color: group.color ?? FOLDER_GROUP_COLOR, icon: null }]
+          : []
       })
     ],
     [folderGroups, groups, repos]
@@ -170,10 +203,34 @@ export function useShownSpace(): SpaceId | null {
 
 export function useDock(rows: SpaceRows): SpaceId[] {
   const docked = useSpaces((state) => state.docked)
-  const current = useShownSpace()
   const ids = useAppStore(useShallow(spaceIds))
-  return useMemo(() => {
-    const live = new Set([...rows].filter(([, chats]) => hasWorking(chats)).map(([id]) => id))
-    return dockOrder({ spaces: ids, docked, live, current })
-  }, [rows, docked, current, ids])
+  return useMemo(() => dockFor(ids, docked, rows), [rows, docked, ids])
+}
+
+/** Spaces by the user's project groups, in their order, with "Not in a group" last. */
+export function useSpaceSections(noGroupName: string): NavSection[] {
+  const repos = useAppStore((state) => state.repos)
+  const groups = useAppStore((state) => state.projectGroups)
+  const folderGroups = useAppStore((state) => spaceCatalog(state).folderGroups)
+  return useMemo(
+    () => groupSpaces({ repos, groups, folderGroups, noGroupName }),
+    [repos, groups, folderGroups, noGroupName]
+  )
+}
+
+/** Every space's workspaces, for the tree and the sheet. */
+export function useSpaceCatalog(): SpaceCatalog {
+  return useAppStore(spaceCatalog)
+}
+
+export function useSpaceStatus(rows: SpaceRows): Map<SpaceId, SpaceStatus> {
+  const catalog = useSpaceCatalog()
+  return useMemo(() => spaceStatus(rows, catalog), [rows, catalog])
+}
+
+/** The spaces pinned to the dock (put there by the person, or the first few by default). */
+export function usePinnedSpaces(): SpaceId[] {
+  const docked = useSpaces((state) => state.docked)
+  const ids = useAppStore(useShallow(spaceIds))
+  return useMemo(() => dockedSpaces(docked, ids).filter((id) => ids.includes(id)), [docked, ids])
 }

@@ -281,5 +281,15 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'agent', 'browser', 'pages', 'overview', 'driving'],
     defaultBindings: platformBindings(['Mod+Alt+Shift+B']),
     allowInTerminal: true
+  },
+  {
+    // Forca fork: spaces navigation (fleet/plans/spaces-rooms.md). ⌘P is upstream's worktree.quickOpen.
+    id: 'fleet.goToSpace',
+    title: 'Go to project or workspace',
+    group: 'Tab Navigation',
+    scope: 'tabs',
+    searchKeywords: ['shortcut', 'space', 'project', 'workspace', 'go to', 'switch'],
+    defaultBindings: platformBindings(['Mod+Shift+P']),
+    allowInTerminal: true
   }
 ]
