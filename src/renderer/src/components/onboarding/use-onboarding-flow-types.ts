@@ -3,6 +3,7 @@ export type StepId =
   | 'agent_surface'
   | 'agent'
   | 'theme'
+  | 'workspaces' // Forca fork
   | 'integrations'
   | 'windows_terminal'
   | 'notifications'
@@ -18,6 +19,8 @@ export const STEPS: readonly {
   { id: 'agent_surface', stepNumber: 1, valueKind: 'agent' },
   { id: 'agent', stepNumber: 1, valueKind: 'agent' },
   { id: 'theme', stepNumber: 2, valueKind: 'theme' },
+  // Forca fork: Workspaces shares step 3 with integrations (like agent_surface and agent), so saved step numbers keep their meaning.
+  { id: 'workspaces', stepNumber: 3, valueKind: 'theme' },
   { id: 'integrations', stepNumber: 3, valueKind: 'integrations' },
   { id: 'windows_terminal', stepNumber: 4, valueKind: 'windows_terminal' },
   { id: 'notifications', stepNumber: 5, valueKind: 'notifications' }

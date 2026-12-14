@@ -35765,6 +35765,23 @@
         "changes": "{{count}} change views",
         "files": "{{count}} files",
         "moved": "Moved {{count}} tabs into this room"
+      },
+      "settings": {
+        "chat": "Chat",
+        "room": "Room",
+        "oneLine": "One line",
+        "fullList": "Full list",
+        "title": "Chats & rooms",
+        "runDefault": "New chats start as",
+        "runDefaultDescription": "A room keeps the chat on the left and opens its tabs on the right.",
+        "searchRoom": "room",
+        "searchDefault": "default",
+        "offer": "Offer a room at 3 tabs",
+        "offerDescription": "Asks once, when a chat has opened 3 tabs.",
+        "searchBusy": "busy chat",
+        "chipsStyle": "List the chat's tabs at the end",
+        "chipsStyleDescription": "In a chat, the tabs it opened show under the last message.",
+        "searchChips": "chips"
       }
     },
     "spaces": {
@@ -35780,7 +35797,58 @@
       "pinned": "Pinned",
       "today": "Today",
       "noChats": "No chats today",
-      "workspaces": "Workspaces"
+      "workspaces": "Workspaces",
+      "onboarding": {
+        "colours": "Click a project to change its colour.",
+        "changeLater": "You can change this later in <em>Settings → Workspaces</em>.",
+        "title": "How should the sidebar show your projects?",
+        "subtitle": "One project at a time, or all of them in one list.",
+        "tooltip": "Workspaces"
+      },
+      "settings": {
+        "sidebarStyle": "Sidebar style",
+        "oneAtATime": "One project at a time",
+        "oneAtATimeDescription": "The sidebar shows one project. Swipe or click the dock to move to the next.",
+        "allInOneList": "All projects in one list",
+        "allInOneListDescription": "Every project and its workspaces, one under another.",
+        "changeColor": "Change the colour of {{name}}",
+        "minutes10": "10 min",
+        "minutes30": "30 min",
+        "hour1": "1 hour",
+        "never": "Never",
+        "day1": "1 day",
+        "week1": "1 week",
+        "moveLeft": "Move {{name}} earlier in the dock",
+        "moveRight": "Move {{name}} later in the dock",
+        "inDock": "In dock",
+        "inDockFor": "Keep {{name}} in the dock",
+        "noProjects": "Add a project and it shows here.",
+        "moreOptions": "More options",
+        "title": "Workspaces",
+        "description": "How your projects show in the sidebar.",
+        "sidebarStyleSearch": "One project at a time (spaces), or all projects in one list.",
+        "searchSpaces": "spaces",
+        "searchOneAtATime": "one at a time",
+        "projects": "Projects",
+        "projectsDescription": "Each project is a space. Pick its colour and whether it sits in the dock.",
+        "searchColour": "colour",
+        "searchColor": "color",
+        "searchDock": "dock",
+        "searchOrder": "order",
+        "swipe": "Swipe over the sidebar",
+        "swipeDescription": "Two fingers over the sidebar move to the next project. Over the page, the swipe still goes back.",
+        "searchGesture": "gesture",
+        "needsYou": "Show chats that need you",
+        "needsYouDescription": "A small \"Needs you\" list for chats waiting in other projects.",
+        "searchWaiting": "waiting",
+        "finishedAfter": "Finished chats leave Today after",
+        "finishedAfterDescription": "Search still finds them.",
+        "searchToday": "today",
+        "sleepAfter": "Put tabs to sleep after leaving",
+        "sleepAfterDescription": "Pages in a project you left let go of their memory. Terminals keep running.",
+        "searchSleep": "sleep",
+        "searchMemory": "memory"
+      }
     }
   }
 }

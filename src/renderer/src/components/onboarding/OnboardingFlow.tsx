@@ -28,6 +28,8 @@ import { AgentSurfaceTreatment } from './AgentSurfaceTreatment'
 import { OnboardingLanguageLoading } from './OnboardingLanguageLoading'
 import { stepCopy } from './onboarding-step-copy'
 import { OnboardingStepper } from './OnboardingStepper'
+// Forca fork: the Workspaces step.
+import { WorkspacesStep } from '@/fleet/spaces/onboarding/WorkspacesStep'
 
 type OnboardingFlowProps = {
   onboarding: OnboardingState
@@ -277,6 +279,7 @@ export default function OnboardingFlow({
               {currentStep.id === 'notifications' && (
                 <NotificationStep settings={flow.settings} updateSettings={flow.updateSettings} />
               )}
+              {currentStep.id === 'workspaces' && <WorkspacesStep /> /* Forca fork */}
               {currentStep.id === 'integrations' && <IntegrationsStep />}
               {currentStep.id === 'windows_terminal' && (
                 <WindowsTerminalStep
