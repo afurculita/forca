@@ -50,9 +50,9 @@ export function roomTabIds(worktreeId: string, chat: ChatKey, right: string): st
  * Moves tabs to a group the way a drag does: through main, which owns the layout. Calls `done`
  * once every tab is there (or the wait runs out).
  */
-function moveTabsToGroup(
+export function moveTabsToGroup(
   worktreeId: string,
-  moves: readonly { tabId: string; groupId: string }[],
+  moves: readonly { tabId: string; groupId: string; index?: number }[],
   done: () => void
 ): void {
   const [move, ...rest] = moves
@@ -61,7 +61,12 @@ function moveTabsToGroup(
     return
   }
   // One at a time: moves sent together all land after the same last tab, so they come out reversed.
-  dropTabLikeDrag(worktreeId, { kind: 'move', tabId: move.tabId, groupId: move.groupId })
+  dropTabLikeDrag(worktreeId, {
+    kind: 'move',
+    tabId: move.tabId,
+    groupId: move.groupId,
+    ...(move.index === undefined ? {} : { index: move.index })
+  })
   // Wait for the group's order too: the next move is placed after its last tab.
   whenTabsLand(
     (state) =>
@@ -196,7 +201,7 @@ export function setChatRoomMode(chat: ChatKey, on: boolean): void {
   }
 }
 
-/** "Open as a room" from inside a chat. */
+/** "Make it a room" from inside a chat. */
 export function openChatAsRoom(worktreeId: string, chatTabId: string): void {
   const tab = findTab(useAppStore.getState(), worktreeId, chatTabId)
   const chat = tab ? chatKeyForTab(tab) : null

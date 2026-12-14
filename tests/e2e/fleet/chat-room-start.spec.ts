@@ -69,6 +69,19 @@ function isRoom(page: Page, chat: string): Promise<boolean> {
   )
 }
 
+/** Where every tab of a workspace sits: its pane and its place in that pane's strip. */
+function placements(page: Page, worktreeId: string): Promise<Record<string, string>> {
+  return page.evaluate((id) => {
+    const result: Record<string, string> = {}
+    for (const group of window.__store?.getState().groupsByWorktree[id] ?? []) {
+      group.tabOrder.forEach((tabId, index) => {
+        result[tabId] = `${group.id}:${index}`
+      })
+    }
+    return result
+  }, worktreeId)
+}
+
 /** How many tab groups (panes) a workspace has. */
 function groupCount(page: Page, worktreeId: string): Promise<number> {
   return page.evaluate(
@@ -232,13 +245,13 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
   await expect(trigger).toHaveCount(0)
   expect(await isRoom(orcaPage, chat)).toBe(true)
 
-  // "Turn back into a chat" with nothing open on the right closes that empty side too.
+  // "Make it a chat" with nothing open on the right closes that empty side too.
   await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)
   await orcaPage
     .locator(`[data-chat-room-title-bar="${chat}"]`)
     .getByRole('button', { name: 'Room actions' })
     .click()
-  await orcaPage.getByRole('menuitem', { name: 'Turn back into a chat' }).click()
+  await orcaPage.getByRole('menuitem', { name: 'Make it a chat' }).click()
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
   await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(1)
 })
@@ -281,12 +294,19 @@ test('a chat with 3 open tabs is offered a room once, and Undo turns it back', a
     await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
     await expect(orcaPage.locator('[data-chat-tab-chip]')).toHaveCount(2)
     await expect(offer).toHaveCount(0)
+    // From 2 open tabs the chip row offers "Make it a room".
+    const chipLink = orcaPage.locator('[data-chat-room-open]:visible')
+    await expect(chipLink).toHaveText('Make it a room')
 
     await openPage(electronApp, worktreeId, tabId, `${base}/three`)
     await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
     await expect(offer).toBeVisible()
     await expect(offer).toContainText('This chat opened 3 pages. Keep them together in a room?')
-    await orcaPage.screenshot({ path: '/tmp/forca-step4-offer.png' })
+    // The offer asks; the chip row's link waits, so the action shows once.
+    await expect(chipLink).toHaveCount(0)
+    await orcaPage.screenshot({ path: '/tmp/forca-fix2-offer.png' })
+    const before = await placements(orcaPage, worktreeId)
+    const panesBefore = await groupCount(orcaPage, worktreeId)
 
     await offer.getByRole('button', { name: 'Make it a room' }).click()
     await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
@@ -302,6 +322,9 @@ test('a chat with 3 open tabs is offered a room once, and Undo turns it back', a
     await moved.getByRole('button', { name: 'Undo' }).click()
     await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
     await expect(moved).toHaveCount(0)
+    // Undo puts every tab back in its pane and place, and the room's side goes.
+    await expect.poll(() => placements(orcaPage, worktreeId)).toEqual(before)
+    await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(panesBefore)
     // It asked once: back as a chat, the offer does not come again.
     await expect(orcaPage.locator('[data-fleet-chat-tab-chips]')).toBeVisible()
     await expect(offer).toHaveCount(0)

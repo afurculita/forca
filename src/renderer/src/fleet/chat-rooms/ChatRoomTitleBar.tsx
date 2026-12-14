@@ -105,7 +105,7 @@ function ChatRoomTitleBar({
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => setChatRoomMode(view.chat, false)}>
             <MessageSquare />
-            {t('fleet.chatRooms.room.turnBack', 'Turn back into a chat')}
+            {t('fleet.chatRooms.makeChat', 'Make it a chat')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

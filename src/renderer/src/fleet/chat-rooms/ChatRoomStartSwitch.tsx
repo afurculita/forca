@@ -27,8 +27,8 @@ export function chatRoomStartControls(): NativeChatComposerControl[] {
 
 /**
  * "Chat ▾" or "Room ▾": how this chat runs, picked before its first message. Picking Room lays the
- * room out at once. After the first message the chat menu has "Open as a room" and the room's ⋯
- * menu has "Turn back into a chat".
+ * room out at once. After the first message the chat menu has "Make it a room" and the room's ⋯
+ * menu has "Make it a chat".
  */
 function ChatRoomStartSwitch(): React.JSX.Element | null {
   const t = useTranslate()
