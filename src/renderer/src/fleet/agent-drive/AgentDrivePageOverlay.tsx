@@ -1,9 +1,9 @@
 import { useEffect, type RefObject } from 'react'
 import { ArrowLeft, Hand, MessageCircle, ShipWheel } from 'lucide-react'
-import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
+import { AgentFace } from './AgentDriveTab'
 import { giveAgentWheelBack, takeAgentWheel } from './agent-drive-store'
 import { useFleetAgentDrive, type AgentDrive } from './use-agent-drive'
 import './agent-drive.css'
@@ -133,7 +133,7 @@ export function AgentDrivePageOverlay({
         className="orca-agent-drive-pill flex items-center gap-2 rounded-full bg-popover py-1 pr-1 pl-2 text-xs text-popover-foreground"
       >
         <span className="orca-agent-drive-avatar" aria-hidden="true">
-          <AgentIcon agent={drive.agent} size={11} />
+          <AgentFace agent={drive.agent} />
         </span>
         <span className="min-w-0 truncate">
           <PillText drive={drive} />

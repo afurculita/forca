@@ -1,6 +1,7 @@
-import { Check, Hand, Pause } from 'lucide-react'
+import { Bot, Check, Hand, Pause } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useTranslate } from '@/i18n/use-translate'
+import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
 import type { AgentDrive } from './use-agent-drive'
 import './agent-drive.css'
 
@@ -32,13 +33,18 @@ function StateBadge({ drive }: { drive: AgentDrive }): React.JSX.Element | null 
   return null
 }
 
+/** The agent's icon; a plain bot when the chat behind the page isn't known. */
+export function AgentFace({ agent }: { agent: TerminalAgent | null }): React.JSX.Element {
+  return agent ? <AgentIcon agent={agent} size={11} /> : <Bot className="size-[11px]" />
+}
+
 /** Takes the favicon's place: the agent's face, a ring around the tab, and a state badge. */
 export function FleetAgentDriveTabIcon({ drive }: { drive: AgentDrive }): React.JSX.Element {
   return (
     <>
       <span className="orca-agent-drive-ring" aria-hidden="true" />
       <span className="orca-agent-drive-avatar" aria-hidden="true">
-        <AgentIcon agent={drive.agent} size={11} />
+        <AgentFace agent={drive.agent} />
         <StateBadge drive={drive} />
       </span>
     </>
