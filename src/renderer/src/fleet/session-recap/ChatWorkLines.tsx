@@ -4,15 +4,9 @@ import type React from 'react'
 import { ChevronRight, Target } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import type { ChatGoalWork } from '../../../../shared/fleet/trackers/overview-types'
 import { goalDot } from '../trackers/task-page/use-fleet-goals'
-import { requestFleetScopeOpen } from '../trackers/task-page/fleet-task-open-request'
-
-function openGoal(goalId: string): void {
-  requestFleetScopeOpen({ kind: 'goal', id: goalId })
-  useAppStore.getState().openTaskPage({ taskSource: 'fleet' }, { recordTasksInteraction: false })
-}
+import { openFleetGoalPage } from '../trackers/sidebar/open-in-tasks'
 
 /** `inset` pads each line like the strip's own row; the hover card has its own padding. */
 export function ChatWorkLines({
@@ -33,7 +27,7 @@ export function ChatWorkLines({
           <button
             type="button"
             title={t('fleet.sessionRecap.openGoal', 'Open the goal page')}
-            onClick={() => openGoal(goal.id)}
+            onClick={() => openFleetGoalPage(goal.id)}
             className={cn(
               'flex w-full min-w-0 items-center gap-2 rounded-sm text-left text-[12px] hover:bg-accent/50',
               inset ? 'px-3.5 py-1' : 'px-1 py-0.5'

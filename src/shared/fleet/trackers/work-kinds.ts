@@ -78,7 +78,8 @@ export function workProgressText(
 export type WorkTreeNode<T extends Task> = { task: T; children: WorkTreeNode<T>[] }
 
 const keyNumber = (task: Task) => Number(/(\d+)$/.exec(task.key ?? '')?.[1] ?? Number.MAX_VALUE)
-const byCreation = (a: Task, b: Task) =>
+/** Oldest first: by creation time, then by key number. */
+export const byCreation = (a: Task, b: Task): number =>
   (a.createdAt ?? '').localeCompare(b.createdAt ?? '') || keyNumber(a) - keyNumber(b)
 
 /**

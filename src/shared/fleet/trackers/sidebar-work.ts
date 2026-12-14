@@ -1,0 +1,112 @@
+// Forca fork: what the sidebar's Work section shows for one project: the tasks being worked on
+// now, what needs the user, and the goals with their phases (fleet/plans/work-in-forca.md, A).
+import type { FleetGoal } from './goal-types'
+import type { Progress } from './overview-types'
+import { fleetTaskUri, type FleetTaskSummary } from './tracker-types'
+import { byCreation, isOpenTask, workKind, workProgressText } from './work-kinds'
+
+export type SidebarNow = { task: FleetTaskSummary; via: 'workspace' | 'chat' }
+
+export type SidebarGoal = {
+  goal: FleetGoal
+  progress: Progress
+  /** "2 of 4 phases · 1 follow-up · 1 decision". */
+  line: string
+  /** The goal's phases, oldest first, done ones included. */
+  phases: FleetTaskSummary[]
+}
+
+export type SidebarWork = {
+  now: SidebarNow[]
+  /** Open decisions first, then things to verify, oldest first. */
+  needsYou: FleetTaskSummary[]
+  /** Goals with open work, the most recently changed first. */
+  goals: SidebarGoal[]
+  /** Goals marked done or with nothing open. */
+  doneGoals: SidebarGoal[]
+  /** The task each chat works on, by chat session id. */
+  chatTask: Map<string, FleetTaskSummary>
+}
+
+export type SidebarWorkContext = {
+  /** Session ids of the chats open in the current workspace. */
+  chatIds: ReadonlySet<string>
+  /** Task links the current workspace is linked to. */
+  linked: ReadonlySet<string>
+}
+
+const latest = (a: FleetTaskSummary, b: FleetTaskSummary): number =>
+  (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')
+
+/** In progress before other open tasks, open before done; then the most recently changed. */
+const busiest = (a: FleetTaskSummary, b: FleetTaskSummary): number => {
+  const rank = (task: FleetTaskSummary) =>
+    !isOpenTask(task) ? 2 : task.status?.category === 'doing' ? 0 : 1
+  return rank(a) - rank(b) || latest(a, b)
+}
+
+function goalWork(goal: FleetGoal, own: FleetTaskSummary[]): SidebarGoal {
+  return {
+    goal,
+    progress: { done: own.filter((task) => !isOpenTask(task)).length, total: own.length },
+    line: workProgressText(own),
+    phases: own.filter((task) => workKind(task) === 'phase').sort(byCreation)
+  }
+}
+
+export function sidebarWork(
+  tasks: readonly FleetTaskSummary[],
+  goals: readonly FleetGoal[],
+  context: SidebarWorkContext
+): SidebarWork {
+  const open = tasks.filter(isOpenTask)
+  const now: SidebarNow[] = open
+    .flatMap((task): SidebarNow[] => {
+      if (context.linked.has(fleetTaskUri(task.ref))) {
+        return [{ task, via: 'workspace' }]
+      }
+      const chats = task.planning?.chats ?? []
+      return chats.some((id) => context.chatIds.has(id)) ? [{ task, via: 'chat' }] : []
+    })
+    .sort((a, b) => busiest(a.task, b.task))
+
+  const kindRank = (task: FleetTaskSummary) => (workKind(task) === 'decision' ? 0 : 1)
+  const needsYou = open
+    .filter((task) => workKind(task) === 'decision' || workKind(task) === 'verify')
+    .sort((a, b) => kindRank(a) - kindRank(b) || byCreation(a, b))
+
+  const byGoal = new Map<string, FleetTaskSummary[]>()
+  for (const task of tasks) {
+    const goalId = task.planning?.goalId
+    if (goalId) {
+      byGoal.set(goalId, [...(byGoal.get(goalId) ?? []), task])
+    }
+  }
+  const changed = (own: FleetTaskSummary[]) =>
+    own.reduce((at, task) => ((task.updatedAt ?? '') > at ? (task.updatedAt ?? '') : at), '')
+  const withTasks = goals.filter((goal) => byGoal.has(goal.id))
+  const isOpenGoal = (goal: FleetGoal) => !goal.done && (byGoal.get(goal.id) ?? []).some(isOpenTask)
+  const toWork = (goal: FleetGoal) => goalWork(goal, byGoal.get(goal.id) ?? [])
+  const recent = (a: FleetGoal, b: FleetGoal) =>
+    changed(byGoal.get(b.id) ?? []).localeCompare(changed(byGoal.get(a.id) ?? []))
+
+  const chatTask = new Map<string, FleetTaskSummary>()
+  for (const task of [...tasks].sort(busiest)) {
+    for (const id of task.planning?.chats ?? []) {
+      if (!chatTask.has(id)) {
+        chatTask.set(id, task)
+      }
+    }
+  }
+
+  return {
+    now,
+    needsYou,
+    goals: withTasks.filter(isOpenGoal).sort(recent).map(toWork),
+    doneGoals: withTasks
+      .filter((goal) => !isOpenGoal(goal))
+      .sort(recent)
+      .map(toWork),
+    chatTask
+  }
+}
