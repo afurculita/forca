@@ -2,10 +2,12 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTrackerAdapterId, type TrackerAdapterId } from '../../fleet/trackers/tracker-types'
+import { GOAL_COLORS } from '../../fleet/trackers/goal-types'
 
 // Factories, not constants: each schema is built lazily, the first time a method parses params.
 const adapterId = () => z.custom<TrackerAdapterId>(isTrackerAdapterId, 'Unknown tracker')
 const id = () => z.string().trim().min(1).max(512)
+const date = () => z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
 const taskRef = () => z.object({ adapter: adapterId(), sourceId: id(), id: id() })
 const taskPatch = () =>
   z.object({
@@ -15,11 +17,10 @@ const taskPatch = () =>
     assigneeId: id().nullable().optional(),
     labels: z.array(z.string().trim().min(1).max(128)).max(64).optional(),
     priority: z.string().trim().max(64).nullable().optional(),
-    due: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
-      .nullable()
-      .optional()
+    due: date().nullable().optional(),
+    goalId: id().nullable().optional(),
+    blockedReason: z.string().max(2000).nullable().optional(),
+    waitsOn: z.array(taskRef()).max(20).optional()
   })
 
 export const FleetTrackerAdapterParams = lazyZodSchema(() => z.object({ adapter: adapterId() }))
@@ -91,3 +92,18 @@ export const FleetTrackerRemoveCustomParams = lazyZodSchema(() =>
 export const FleetTrackerLocalStoreParams = lazyZodSchema(() =>
   z.object({ repoId: id(), kind: z.enum(['app', 'repo']) })
 )
+
+export const FleetTrackerSaveGoalParams = lazyZodSchema(() =>
+  z.object({
+    goal: z.object({
+      id: id().optional(),
+      name: z.string().trim().min(1).max(200).optional(),
+      description: z.string().max(20_000).optional(),
+      color: z.enum(GOAL_COLORS).nullable().optional(),
+      targetDate: date().nullable().optional(),
+      done: z.boolean().optional()
+    })
+  })
+)
+
+export const FleetTrackerGoalIdParams = lazyZodSchema(() => z.object({ id: id() }))

@@ -4,7 +4,21 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 
 const TASK_NOTE =
   '<task> is the forca-task:/// link that `orca fleet-tasks list` and `show` print for each task.'
-const EDIT_FLAGS = ['title', 'body', 'body-file', 'status', 'assignee', 'priority', 'due', 'labels']
+const EDIT_FLAGS = [
+  'title',
+  'body',
+  'body-file',
+  'status',
+  'assignee',
+  'priority',
+  'due',
+  'labels',
+  'goal',
+  'blocked',
+  'waits-on'
+]
+const PLANNING_NOTE =
+  'Local tasks only: --goal <name|id|none>, --blocked <reason|none>, --waits-on <task> (repeat it; "none" clears).'
 
 export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
   {
@@ -39,7 +53,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca fleet-tasks show <task> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'task'],
     positionalArgs: ['task'],
-    examples: ['orca fleet-tasks show forca-task:///local/<repoId>/LOCAL-3'],
+    examples: ['orca fleet-tasks show forca-task:///local/<repoId>/3'],
     notes: [TASK_NOTE]
   },
   {
@@ -48,7 +62,12 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     usage:
       'orca fleet-tasks create --tracker <id> --source <id> --title <text> [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name>] [--priority <name>] [--due <YYYY-MM-DD>] [--labels <a,b>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'tracker', 'source', ...EDIT_FLAGS],
-    examples: ['orca fleet-tasks create --tracker local --source <repoId> --title "Fix login"']
+    repeatableFlags: ['waits-on'],
+    examples: [
+      'orca fleet-tasks create --tracker local --source <repoId> --title "Fix login"',
+      'orca fleet-tasks create --tracker local --source <repoId> --title "Billing" --goal "Launch v2"'
+    ],
+    notes: [PLANNING_NOTE]
   },
   {
     path: ['fleet-tasks', 'update'],
@@ -56,11 +75,16 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     usage:
       'orca fleet-tasks update <task> [--title <text>] [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name|none>] [--priority <name|none>] [--due <YYYY-MM-DD|none>] [--labels <a,b>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'task', ...EDIT_FLAGS],
+    repeatableFlags: ['waits-on'],
     positionalArgs: ['task'],
-    examples: ['orca fleet-tasks update forca-task:///local/<repoId>/LOCAL-3 --status Done'],
+    examples: [
+      'orca fleet-tasks update forca-task:///local/<repoId>/3 --status Done',
+      'orca fleet-tasks update forca-task:///local/<repoId>/3 --blocked "Needs the API key"'
+    ],
     notes: [
       TASK_NOTE,
-      'Status, assignee and priority match by name or id. --labels "" clears them.'
+      'Status, assignee and priority match by name or id. --labels "" clears them.',
+      PLANNING_NOTE
     ]
   },
   {
@@ -77,9 +101,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca fleet-tasks comment add <task> (--body <text> | --body-file <path|->) [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'task', 'body', 'body-file'],
     positionalArgs: ['task'],
-    examples: [
-      'orca fleet-tasks comment add forca-task:///local/<repoId>/LOCAL-3 --body "Done in #42"'
-    ],
+    examples: ['orca fleet-tasks comment add forca-task:///local/<repoId>/3 --body "Done in #42"'],
     notes: [TASK_NOTE]
   },
   {
@@ -89,5 +111,38 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'task'],
     positionalArgs: ['task'],
     notes: [TASK_NOTE, 'Uses the agent and model chosen for branch names in Orca Settings.']
+  },
+  {
+    path: ['fleet-tasks', 'goals', 'list'],
+    summary: 'List goals: groups of Local tasks across projects',
+    usage: 'orca fleet-tasks goals list [--all] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'all'],
+    notes: ['Done goals are hidden unless you pass --all.']
+  },
+  {
+    path: ['fleet-tasks', 'goals', 'create'],
+    summary: 'Create a goal',
+    usage:
+      'orca fleet-tasks goals create --name <text> [--description <text>] [--target <YYYY-MM-DD>] [--color <name>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'name', 'description', 'target', 'color'],
+    examples: ['orca fleet-tasks goals create --name "Launch v2" --target 2027-01-10']
+  },
+  {
+    path: ['fleet-tasks', 'goals', 'update'],
+    summary: 'Rename a goal, change its target date or color, or mark it done',
+    usage:
+      'orca fleet-tasks goals update <goal> [--name <text>] [--description <text>] [--target <YYYY-MM-DD|none>] [--color <name|none>] [--done|--not-done] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'goal',
+      'name',
+      'description',
+      'target',
+      'color',
+      'done',
+      'not-done'
+    ],
+    positionalArgs: ['goal'],
+    notes: ['<goal> is a goal name or id.']
   }
 ]

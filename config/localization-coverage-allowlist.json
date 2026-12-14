@@ -1,5 +1,11 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskPlanning.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskBadges.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskSummary.tsx"
   },
   {

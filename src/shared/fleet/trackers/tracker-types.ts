@@ -10,6 +10,8 @@ export type TrackerCapability =
   | 'comments'
   | 'addComment'
   | 'fields'
+  /** Goals, blocked and waits-on (fleet/plans/task-projects.md); Local only for now. */
+  | 'planning'
 
 export type TrackerDescription = {
   id: TrackerAdapterId
@@ -68,6 +70,25 @@ export type FleetTask = {
   url: string | null
   createdAt: string | null
   updatedAt: string | null
+  /** Present when the tracker has the 'planning' capability. */
+  planning?: TaskPlanning
+}
+
+/** A task this one waits on, as far as this host can tell. `done: null` means unknown. */
+export type WaitsOnTask = {
+  ref: FleetTaskRef
+  key: string | null
+  title: string | null
+  done: boolean | null
+}
+
+export type TaskPlanning = {
+  goalId: string | null
+  /** The reason, when someone marked the task blocked by hand. */
+  blockedReason: string | null
+  waitsOn: WaitsOnTask[]
+  /** Marked blocked, or waiting on a task that is not known to be done. */
+  blocked: boolean
 }
 
 export type FleetTaskSummary = Omit<FleetTask, 'descriptionMarkdown'>
@@ -97,6 +118,10 @@ export type TaskPatch = {
   labels?: string[]
   priority?: string | null
   due?: string | null
+  goalId?: string | null
+  /** A reason marks the task blocked; null or blank clears it. */
+  blockedReason?: string | null
+  waitsOn?: FleetTaskRef[]
 }
 
 export type NewTask = TaskPatch & { sourceId: string; title: string }
