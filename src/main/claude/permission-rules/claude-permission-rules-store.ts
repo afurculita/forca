@@ -1,9 +1,11 @@
 // Claude permission rules on this host's disk: which file each scope names, and one rule added or
 // removed at a time, each a fresh read-modify-write so a change made meanwhile is never lost.
-import { lstatSync, mkdirSync, readFileSync, realpathSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { lstat, mkdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { writeFileAtomicallyIfUnchanged } from '../../filesystem/atomic-file-publication'
+import { linkWithoutReplacing } from '../../filesystem/link-without-replacing'
+import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
 import {
   readUserClaudeConfigDir,
   resolveClaudeDefaultHome
@@ -52,9 +54,9 @@ export function claudePermissionRulesPath(
 
 type FileText = { kind: 'text'; text: string | null } | { kind: 'unreadable' }
 
-function readFileText(path: string): FileText {
+async function readFileText(path: string): Promise<FileText> {
   try {
-    return { kind: 'text', text: readFileSync(path, 'utf8') }
+    return { kind: 'text', text: await readFile(path, 'utf8') }
   } catch (error) {
     const code = error instanceof Error && 'code' in error ? error.code : undefined
     return code === 'ENOENT' || code === 'ENOTDIR'
@@ -71,37 +73,79 @@ function unreadableFile(path: string): ClaudePermissionRulesFile {
   }
 }
 
-export function readClaudePermissionRulesFile(path: string): ClaudePermissionRulesFile {
-  const read = readFileText(path)
+export async function readClaudePermissionRulesFile(
+  path: string
+): Promise<ClaudePermissionRulesFile> {
+  const read = await readFileText(path)
   return read.kind === 'text'
     ? readClaudePermissionRulesText(path, read.text)
     : unreadableFile(path)
 }
 
 /** The machine-wide managed settings, or null when there are none. */
-export function readClaudeManagedPermissionRules(
+export async function readClaudeManagedPermissionRules(
   path: string = claudeManagedSettingsFile()
-): ClaudePermissionRulesFile | null {
-  const file = readClaudePermissionRulesFile(path)
+): Promise<ClaudePermissionRulesFile | null> {
+  const file = await readClaudePermissionRulesFile(path)
   return file.exists ? file : null
 }
 
 // A settings file kept as a link (dotfiles) is written through, so the link survives.
-function writeTarget(path: string): string {
+async function writeTarget(path: string): Promise<string> {
   try {
-    return lstatSync(path).isSymbolicLink() ? realpathSync(path) : path
+    return (await lstat(path)).isSymbolicLink() ? await realpath(path) : path
   } catch {
     return path
   }
 }
 
+/** Puts `next` at `target` only while it still holds `expected` (null: no file yet). A sibling
+ *  temp file is renamed or linked in, so a reader never sees half a file. */
+async function replaceIfUnchanged(
+  target: string,
+  expected: string | null,
+  next: string
+): Promise<boolean> {
+  const mode = await stat(target).then(
+    (info) => info.mode & 0o777,
+    () => 0o644
+  )
+  const temp = `${target}.${process.pid}.${randomUUID()}.tmp`
+  try {
+    await writeFile(temp, next, { encoding: 'utf8', mode, flag: 'wx' })
+    if (expected === null) {
+      // A file created meanwhile makes the link fail, never get replaced.
+      return await linkWithoutReplacing(temp, target)
+    }
+    return await renameFileWithWindowsRetryAsync(
+      temp,
+      target,
+      async () => (await readFile(target, 'utf8').catch(() => null)) === expected
+    )
+  } finally {
+    await rm(temp, { force: true }).catch(() => undefined)
+  }
+}
+
+// Changes made in this process take turns, so two clicks never read the same text.
+let changes: Promise<unknown> = Promise.resolve()
+
 export function changeClaudePermissionRule(
   path: string,
   change: ClaudePermissionRuleChange
-): ClaudePermissionChangeResult {
-  const target = writeTarget(path)
+): Promise<ClaudePermissionChangeResult> {
+  const run = changes.then(() => changeOnce(path, change))
+  changes = run.catch(() => undefined)
+  return run
+}
+
+async function changeOnce(
+  path: string,
+  change: ClaudePermissionRuleChange
+): Promise<ClaudePermissionChangeResult> {
+  const target = await writeTarget(path)
   for (let attempt = 0; attempt < WRITE_ATTEMPTS; attempt++) {
-    const read = readFileText(target)
+    const read = await readFileText(target)
     if (read.kind === 'unreadable') {
       return { ok: false, reason: 'unreadable', file: unreadableFile(path) }
     }
@@ -113,10 +157,10 @@ export function changeClaudePermissionRule(
         file: readClaudePermissionRulesText(path, read.text)
       }
     }
-    mkdirSync(dirname(target), { recursive: true })
-    if (writeFileAtomicallyIfUnchanged(target, read.text, next.text)) {
+    await mkdir(dirname(target), { recursive: true })
+    if (await replaceIfUnchanged(target, read.text, next.text)) {
       return { ok: true, file: readClaudePermissionRulesText(path, next.text) }
     }
   }
-  return { ok: false, reason: 'conflict', file: readClaudePermissionRulesFile(path) }
+  return { ok: false, reason: 'conflict', file: await readClaudePermissionRulesFile(path) }
 }
