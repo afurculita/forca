@@ -106,3 +106,10 @@ export function buildSpaceCatalog(input: SpaceCatalogInput): SpaceCatalog {
   }
   return { bySpace, spaceOf, folderGroups }
 }
+
+/** Pinned workspaces first, then the most recently used. */
+export function workspaceOrder(list: readonly SpaceWorkspace[]): SpaceWorkspace[] {
+  return [...list].sort(
+    (a, b) => Number(b.isPinned) - Number(a.isPinned) || b.lastActivityAt - a.lastActivityAt
+  )
+}

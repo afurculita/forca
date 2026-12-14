@@ -16,13 +16,6 @@ import { SpaceMenu } from './SpaceMenu'
 import { OrcaStatusBadge } from '../mascot/OrcaStatusBadge'
 import { useSpaceDraggable } from './SpaceDragContext'
 
-/** Pinned workspaces first, then the most recently used. */
-export function workspaceOrder(list: readonly SpaceWorkspace[]): SpaceWorkspace[] {
-  return [...list].sort(
-    (a, b) => Number(b.isPinned) - Number(a.isPinned) || b.lastActivityAt - a.lastActivityAt
-  )
-}
-
 function chatState(chats: readonly DashboardAgentRow[]): 'waiting' | 'working' | null {
   return chats.some((row) => isWaitingForYou(row.state))
     ? 'waiting'
