@@ -1,0 +1,772 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      .fx {
+        --bg: #0b0b0b;
+        --side: #111;
+        --fg: #ededed;
+        --mut: #8f8f8f;
+        --dim: #606060;
+        --line: #232323;
+        --hov: #1b1b1b;
+        font-family: var(--font-sans, Inter, system-ui, sans-serif);
+        font-size: 13px;
+        color: var(--fg);
+        background: var(--bg);
+        border-radius: var(--radius, 10px);
+        border: 1px solid #262626;
+        overflow: hidden;
+        position: relative;
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        min-height: 560px;
+      }
+      .fx * {
+        box-sizing: border-box;
+      }
+      .fx button {
+        font: inherit;
+      }
+      .sb {
+        background: var(--side);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .tint {
+        height: 4px;
+      }
+      .sh {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 12px 8px;
+      }
+      .ic {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        flex: none;
+      }
+      .sh b {
+        font-size: 14px;
+        font-weight: 600;
+        flex: 1;
+      }
+      .sh .k {
+        font-size: 11px;
+        color: var(--dim);
+      }
+      .grp {
+        padding: 4px 8px 8px;
+      }
+      .gl {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--dim);
+        padding: 8px 6px 4px;
+      }
+      .gl button {
+        background: none;
+        border: 0;
+        color: var(--dim);
+        cursor: pointer;
+        font-size: 12px;
+        padding: 0 4px;
+        border-radius: 4px;
+      }
+      .gl button:hover {
+        color: var(--fg);
+        background: #222;
+      }
+      .pins {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        padding: 2px 4px 4px;
+      }
+      .pin {
+        height: 34px;
+        border-radius: 8px;
+        background: #1a1a1a;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .pin:hover {
+        border-color: #333;
+      }
+      .fav {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        font-size: 9px;
+        font-weight: 700;
+        color: #fff;
+        flex: none;
+      }
+      .it {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 6px;
+        border-radius: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .it:hover {
+        background: var(--hov);
+      }
+      .it.on {
+        background: #1f1f1f;
+      }
+      .it .t {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .it .m {
+        font-size: 11px;
+        color: var(--dim);
+      }
+      .sub {
+        padding-left: 22px;
+      }
+      .live {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #4ade80;
+        flex: none;
+      }
+      .wait {
+        font-size: 10px;
+        background: #7c2d12;
+        color: #fdba74;
+        border-radius: 8px;
+        padding: 0 6px;
+      }
+      .addcode {
+        margin: 4px 6px 6px;
+        border: 1px dashed #333;
+        border-radius: 8px;
+        padding: 10px;
+        color: var(--mut);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .addcode button {
+        margin-top: 8px;
+      }
+      .dock {
+        margin-top: auto;
+        border-top: 1px solid var(--line);
+        padding: 8px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .dk {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        border: 2px solid transparent;
+        font-size: 14px;
+        position: relative;
+      }
+      .dk.on {
+        border-color: #ededed;
+      }
+      .dk .n {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #ea580c;
+        color: #fff;
+        font-size: 9px;
+        border-radius: 8px;
+        padding: 0 4px;
+      }
+      .dk.plus {
+        background: none;
+        border: 1px dashed #3a3a3a;
+        color: var(--mut);
+      }
+      .main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .tabs {
+        display: flex;
+        gap: 2px;
+        padding: 6px 8px 0;
+        border-bottom: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .tb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 7px 7px 0 0;
+        color: var(--mut);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .tb.on {
+        background: #161616;
+        color: var(--fg);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      .url {
+        flex: 1;
+        background: #1a1a1a;
+        border: 1px solid #2a2a2a;
+        border-radius: 8px;
+        padding: 5px 10px;
+        color: var(--mut);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid #2c2c2c;
+        border-radius: 999px;
+        padding: 1px 8px 1px 3px;
+        color: var(--fg);
+        font-size: 11.5px;
+      }
+      .send {
+        background: none;
+        border: 1px solid #2c2c2c;
+        color: var(--mut);
+        border-radius: 6px;
+        padding: 4px 8px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .send:hover {
+        color: var(--fg);
+      }
+      .view {
+        flex: 1;
+        padding: 26px 30px;
+        color: var(--mut);
+        line-height: 1.6;
+        position: relative;
+      }
+      .view h2 {
+        color: var(--fg);
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+      .btn {
+        background: #ededed;
+        color: #111;
+        border: 0;
+        border-radius: 6px;
+        padding: 6px 11px;
+        font-size: 12px;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      .ghost {
+        background: none;
+        color: var(--mut);
+        border: 1px solid #2c2c2c;
+      }
+      .ghost:hover {
+        color: var(--fg);
+      }
+      .menu {
+        position: absolute;
+        background: #181818;
+        border: 1px solid #2e2e2e;
+        border-radius: 9px;
+        padding: 5px;
+        min-width: 260px;
+        box-shadow: 0 12px 30px #000a;
+        z-index: 5;
+        display: none;
+      }
+      .menu.on {
+        display: block;
+      }
+      .mi {
+        display: flex;
+        gap: 9px;
+        padding: 7px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        align-items: flex-start;
+      }
+      .mi:hover {
+        background: #252525;
+      }
+      .mi small {
+        display: block;
+        color: var(--dim);
+        font-size: 11px;
+      }
+      .dlgw {
+        position: absolute;
+        inset: 0;
+        background: #000a;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9;
+      }
+      .dlgw.on {
+        display: flex;
+      }
+      .dlg {
+        width: 430px;
+        background: #151515;
+        border: 1px solid #2e2e2e;
+        border-radius: 12px;
+        padding: 18px;
+      }
+      .dlg h3 {
+        margin: 0 0 12px;
+        font-size: 15px;
+      }
+      .dlg input {
+        width: 100%;
+        background: #0f0f0f;
+        border: 1px solid #2c2c2c;
+        border-radius: 7px;
+        color: var(--fg);
+        padding: 8px 10px;
+        margin-bottom: 10px;
+      }
+      .cols {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .cols span {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid transparent;
+      }
+      .cols span.on {
+        border-color: #fff;
+      }
+      .opt {
+        display: flex;
+        gap: 10px;
+        border: 1px solid #2a2a2a;
+        border-radius: 9px;
+        padding: 9px 11px;
+        margin-bottom: 7px;
+        cursor: pointer;
+      }
+      .opt.on {
+        border-color: #7c9cff;
+        background: #141a2b;
+      }
+      .opt b {
+        font-weight: 500;
+        display: block;
+      }
+      .opt small {
+        color: var(--mut);
+        font-size: 11.5px;
+      }
+      .foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .toast {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        background: #1e1e1e;
+        border: 1px solid #333;
+        border-radius: 9px;
+        padding: 9px 12px;
+        font-size: 12px;
+        display: none;
+        max-width: 320px;
+        z-index: 8;
+      }
+      .toast.on {
+        display: block;
+      }
+      .note {
+        font-family: var(--font-sans, system-ui);
+        font-size: 12.5px;
+        color: var(--muted-foreground, #777);
+        margin: 10px 0 0;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fx" id="app">
+      <aside class="sb">
+        <div class="tint" id="tint"></div>
+        <div class="sh">
+          <span class="ic" id="sIc"></span><b id="sName"></b><span class="k" id="sKind"></span>
+        </div>
+        <div id="side"></div>
+        <div class="dock" id="dock"></div>
+      </aside>
+      <section class="main">
+        <div class="tabs" id="tabs"></div>
+        <div class="bar">
+          <span style="color: var(--dim); letter-spacing: 5px">‹ › ↻</span>
+          <div class="url" id="url"></div>
+          <button class="send" id="sendBtn" data-open="sendM">Move to ▾</button>
+        </div>
+        <div class="view" id="view"></div>
+      </section>
+
+      <div class="menu" id="codeM"></div>
+      <div class="menu" id="sendM" style="right: 12px; top: 84px"></div>
+
+      <div class="dlgw" id="newDlg">
+        <div class="dlg">
+          <h3>New space</h3>
+          <input id="nsName" value="Trip to Lisbon" />
+          <div class="cols" id="nsCols"></div>
+          <div style="color: var(--mut); font-size: 12px; margin-bottom: 8px">Start with</div>
+          <div class="opt on" data-k="none">
+            <div>
+              <b>Just the space's own folder</b
+              ><small>Tabs and chats. Add more folders any time.</small>
+            </div>
+          </div>
+          <div class="opt" data-k="plain">
+            <div>
+              <b>A folder on this Mac</b><small>Any folder: documents, notes, or a git repo.</small>
+            </div>
+          </div>
+          <div class="opt" data-k="clone">
+            <div>
+              <b>Clone a git repo from a URL</b><small>GitHub, GitLab or any git address.</small>
+            </div>
+          </div>
+          <div class="foot">
+            <button class="btn ghost" onclick="closeDlg()">Cancel</button
+            ><button class="btn" onclick="createSpace()">Create space</button>
+          </div>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+    <p class="note">
+      Clickable concept. Try: the dock squares (Personal has a plain folder, Forca has a git repo,
+      Client A has two repos and a plain folder), “＋” next to Folders, “Move to ▾” on a web tab,
+      the dock “＋” for a new space, and “Simulate a link from Slack”.
+    </p>
+
+    <script>
+      const COL = ['#64748b', '#7c5cff', '#16a34a', '#ea580c', '#0ea5e9', '#db2777']
+      const S = [
+        {
+          id: 'p',
+          name: 'Personal',
+          ic: '🏠',
+          c: 0,
+          folder: '~/Forca/Spaces/Personal',
+          pins: ['Gmail', 'Calendar', 'Notion', 'YouTube'],
+          tabs: [
+            ['Gmail — Inbox (3)', 'mail.google.com'],
+            ['Flights to Lisbon', 'google.com/travel'],
+            ['The Verge', 'theverge.com']
+          ],
+          chats: [
+            ['Plan the Lisbon trip', 'Claude', 0],
+            ['Compare 3 laptops', 'Claude', 1]
+          ],
+          code: [{ name: 'Travel docs', plain: 1, path: '~/Documents/Travel' }]
+        },
+        {
+          id: 'f',
+          name: 'Forca',
+          ic: '🛠',
+          c: 1,
+          folder: '~/Forca/Spaces/Forca',
+          pins: ['GitHub', 'Linear', 'Coolify', 'Sentry'],
+          tabs: [
+            ['Electron session.cookies', 'electronjs.org'],
+            ['PR #412 · browser profiles', 'github.com']
+          ],
+          chats: [
+            ['Browser profiles, step 5', 'Claude', 0],
+            ['Review spaces plan', 'Codex', 1]
+          ],
+          code: [
+            {
+              name: 'forca',
+              ws: [
+                ['main', 1],
+                ['feat/web-spaces', 1],
+                ['fix/link-window', 0]
+              ]
+            }
+          ]
+        },
+        {
+          id: 'a',
+          name: 'Client A',
+          ic: '💼',
+          c: 2,
+          folder: '~/Forca/Spaces/Client A',
+          pins: ['Jira', 'Figma', 'Slack'],
+          tabs: [['Figma — Checkout v3', 'figma.com']],
+          chats: [['Checkout bug triage', 'Claude', 0]],
+          code: [
+            {
+              name: 'shop-web',
+              ws: [
+                ['main', 0],
+                ['fix/checkout', 1]
+              ]
+            },
+            { name: 'shop-api', ws: [['main', 1]] },
+            { name: 'Contracts', plain: 1, path: '~/Clients/A/Contracts' }
+          ]
+        }
+      ]
+      let cur = 0,
+        tab = 0,
+        nsCol = 3,
+        nsKind = 'none'
+      const fav = (t, i) =>
+        `<i class="fav" style="background:${COL[(i + 2) % COL.length]}">${t[0]}</i>`
+      function render() {
+        const s = S[cur]
+        document.getElementById('tint').style.background = COL[s.c]
+        const ic = document.getElementById('sIc')
+        ic.style.background = COL[s.c]
+        ic.textContent = s.ic
+        document.getElementById('sName').textContent = s.name
+        document.getElementById('sKind').textContent =
+          `${s.code.length + 1} folder${s.code.length ? 's' : ''}`
+        let h = `<div class="grp"><div class="pins">${s.pins.map((p, i) => `<div class="pin" title="${p}">${fav(p, i)}</div>`).join('')}</div></div>`
+        h +=
+          `<div class="grp"><div class="gl">Tabs <button title="New tab" onclick="newTab()">＋</button></div>` +
+          s.tabs
+            .map(
+              (t, i) =>
+                `<div class="it ${i === tab ? 'on' : ''}" onclick="tab=${i};render()">${fav(t[0], i + 1)}<span class="t">${t[0]}</span></div>`
+            )
+            .join('') +
+          `</div>`
+        h +=
+          `<div class="grp"><div class="gl">Chats <button title="New chat">＋</button></div>` +
+          s.chats
+            .map(
+              (c) =>
+                `<div class="it"><span style="width:16px;text-align:center">💬</span><span class="t">${c[0]}</span>${c[2] ? '<span class="wait">waiting</span>' : `<span class="m">${c[1]}</span>`}</div>`
+            )
+            .join('') +
+          `</div>`
+        h += `<div class="grp"><div class="gl">Folders <button title="Add folder" data-open="codeM">＋</button></div>`
+        h += `<div class="it" title="${s.folder}"><span style="width:16px;text-align:center">${s.ic}</span><span class="t"><b style="font-weight:500">${s.name}</b></span><span class="m">space folder</span></div>`
+        h += s.code
+          .map((r) =>
+            r.plain
+              ? `<div class="it" title="${r.path}"><span style="width:16px;text-align:center">📁</span><span class="t"><b style="font-weight:500">${r.name}</b></span><span class="m">folder</span></div>`
+              : `<div class="it"><span style="width:16px;text-align:center;color:var(--dim)">⑂</span><span class="t"><b style="font-weight:500">${r.name}</b></span><span class="m">git</span></div>` +
+                r.ws
+                  .map(
+                    (w) =>
+                      `<div class="it sub">${w[1] ? '<span class="live"></span>' : '<span style="width:6px"></span>'}<span class="t">${w[0]}</span></div>`
+                  )
+                  .join('')
+          )
+          .join('')
+        if (!s.code.length)
+          h += `<div class="addcode">Chats in this space work in its own folder, <code>${s.folder}</code>. Add any folder you want to keep here: notes, documents, or a git repo.<br><button class="btn ghost" data-open="codeM">＋ Add folder</button></div>`
+        h += `</div>`
+        document.getElementById('side').innerHTML = h
+        document.getElementById('dock').innerHTML =
+          S.map(
+            (x, i) =>
+              `<div class="dk ${i === cur ? 'on' : ''}" style="background:${COL[x.c]}" onclick="cur=${i};tab=0;render()" title="${x.name}">${x.ic}${x.chats.some((c) => c[2]) && i !== cur ? `<span class="n">${x.chats.filter((c) => c[2]).length}</span>` : ''}</div>`
+          ).join('') +
+          `<div class="dk plus" onclick="openDlg()" title="New space">＋</div><span style="margin-left:auto;font-size:11px;color:var(--dim);cursor:pointer" onclick="slack()">Simulate a link from Slack</span>`
+        const t = s.tabs[tab] || s.tabs[0]
+        document.getElementById('tabs').innerHTML = s.tabs
+          .map(
+            (x, i) =>
+              `<div class="tb ${i === tab ? 'on' : ''}">${fav(x[0], i + 1)}${x[0].slice(0, 22)}</div>`
+          )
+          .join('')
+        document.getElementById('url').innerHTML =
+          `<span class="chip"><span class="ic" style="width:14px;height:14px;border-radius:50%;background:${COL[s.c]};font-size:8px">${s.ic}</span>${s.name}</span>${t ? t[1] : ''}`
+        document.getElementById('view').innerHTML = t
+          ? `<h2>${t[0]}</h2><p>A web tab in the <b style="color:var(--fg)">${s.name}</b> space. It doesn't belong to any folder, so it stays here whichever workspace you open. Tabs that dev servers or agents open still go under their workspace.</p>`
+          : ''
+        document.getElementById('codeM').innerHTML =
+          `<div class="mi" onclick="addCode('plain')">📁<div>A folder on this Mac<small>Notes, documents, a vault, or a git repo. Git repos also get branches and workspaces.</small></div></div>
+  <div class="mi" onclick="addCode('clone')">⤓<div>Clone a git repo from a URL<small>Cloned into the space's folder.</small></div></div>
+  <div class="mi" onclick="addCode('new')">＋<div>New empty folder<small>Made inside the space's folder.</small></div></div>
+  <div class="mi" onclick="addCode('init')">✦<div>Turn the space folder into a git repo<small>${s.folder} keeps its files and gets git.</small></div></div>`
+        document.getElementById('sendM').innerHTML =
+          `<div class="mi" style="cursor:default;color:var(--dim);font-size:11px;padding:4px 8px">Move this tab to</div>` +
+          S.filter((x, i) => i !== cur)
+            .map(
+              (x) =>
+                `<div class="mi" onclick="moveTab('${x.id}')"><span class="ic" style="width:16px;height:16px;background:${COL[x.c]};font-size:9px">${x.ic}</span><div>${x.name}<small>space tabs</small></div></div>`
+            )
+            .join('') +
+          S[cur].code
+            .flatMap((r) =>
+              r.ws.map(
+                (w) =>
+                  `<div class="mi" onclick="toast('Moved to workspace ${r.name} / ${w[0]}. Agents in that workspace can now use it.')">⑂<div>${r.name} / ${w[0]}<small>workspace in this space</small></div></div>`
+              )
+            )
+            .join('')
+      }
+      function newTab() {
+        S[cur].tabs.push(['New Tab', 'Search or enter URL'])
+        tab = S[cur].tabs.length - 1
+        render()
+      }
+      function addCode(k) {
+        const s = S[cur]
+        close()
+        if (k === 'plain') {
+          s.code.push({ name: 'Taxes 2026', plain: 1, path: '~/Documents/Taxes 2026' })
+          toast('Folder added. Agents in this space can read and write it.')
+        } else if (k === 'new') {
+          s.code.push({ name: 'Research', plain: 1, path: s.folder + '/Research' })
+          toast(`Made ${s.folder}/Research.`)
+        } else if (k === 'init') {
+          s.code.push({ name: s.name.toLowerCase().replace(/ /g, '-'), ws: [['main', 0]] })
+          toast(`${s.folder} is now a git repo. Nothing moved; chats and tabs stay.`)
+        } else {
+          s.code.push({ name: 'cloned-repo', ws: [['main', 0]] })
+          toast(`Cloned into ${s.folder}/cloned-repo.`)
+        }
+        render()
+      }
+      function moveTab(id) {
+        const s = S[cur],
+          t = s.tabs.splice(tab, 1)[0],
+          d = S.find((x) => x.id === id)
+        d.tabs.push(t)
+        tab = 0
+        close()
+        render()
+        toast(`Moved “${t[0]}” to ${d.name}.`)
+      }
+      function slack() {
+        const s = S[cur]
+        s.tabs.push(['Shared doc from Slack', 'docs.google.com/document/…'])
+        tab = s.tabs.length - 1
+        render()
+        toast(
+          `Outside link opened as a tab in the space you're in (${s.name}). “Move to ▾” sends it elsewhere.`
+        )
+      }
+      function openDlg() {
+        document.getElementById('newDlg').classList.add('on')
+        drawCols()
+      }
+      function closeDlg() {
+        document.getElementById('newDlg').classList.remove('on')
+      }
+      function drawCols() {
+        document.getElementById('nsCols').innerHTML = COL.map(
+          (c, i) =>
+            `<span class="${i === nsCol ? 'on' : ''}" style="background:${c}" onclick="nsCol=${i};drawCols()"></span>`
+        ).join('')
+      }
+      document.querySelectorAll('.opt').forEach(
+        (o) =>
+          (o.onclick = () => {
+            nsKind = o.dataset.k
+            document.querySelectorAll('.opt').forEach((x) => x.classList.toggle('on', x === o))
+          })
+      )
+      function createSpace() {
+        const n = document.getElementById('nsName').value || 'New space'
+        S.push({
+          id: 'n' + S.length,
+          name: n,
+          ic: '✨',
+          c: nsCol,
+          folder: `~/Forca/Spaces/${n}`,
+          pins: [],
+          tabs: [['New Tab', 'Search or enter URL']],
+          chats: [],
+          code:
+            nsKind === 'none'
+              ? []
+              : nsKind === 'plain'
+                ? [{ name: 'My folder', plain: 1, path: '~/Documents/My folder' }]
+                : [{ name: 'cloned-repo', ws: [['main', 0]] }]
+        })
+        cur = S.length - 1
+        tab = 0
+        closeDlg()
+        render()
+      }
+      function toast(t) {
+        const e = document.getElementById('toast')
+        e.textContent = t
+        e.classList.add('on')
+        clearTimeout(window._t)
+        window._t = setTimeout(() => e.classList.remove('on'), 4200)
+      }
+      function close() {
+        document.querySelectorAll('.menu').forEach((m) => m.classList.remove('on'))
+      }
+      document.addEventListener('click', (e) => {
+        const o = e.target.closest('[data-open]')
+        if (!e.target.closest('.menu')) close()
+        if (o) {
+          const m = document.getElementById(o.dataset.open)
+          m.classList.add('on')
+          if (o.dataset.open === 'codeM') {
+            const r = o.getBoundingClientRect(),
+              a = document.getElementById('app').getBoundingClientRect()
+            m.style.left = r.left - a.left + 'px'
+            m.style.top = r.bottom - a.top + 4 + 'px'
+          }
+        }
+      })
+      render()
+    </script>
+  </body>
+</html>

@@ -8,7 +8,8 @@ Decisions (user, 2026-12-13):
 - In a room, the chat always stays on the left. Everything else opens on the right, with an
   easy way to switch.
 - The line between the chat and the right side can be dragged.
-- A space is one project (2026-12-13).
+- A space is one project (2026-12-13). Replaced 2026-12-14: a space has its own folder plus any
+  number of folders and git repos. See `fleet/plans/space-folders.md`.
 - New chats start as Chat until rooms are built and checked (end of step 4). Then the default
   becomes Room (2026-12-13). Done 2026-12-14: step 4 was checked and the built-in default is now
   Room. People who picked a default keep their pick.
