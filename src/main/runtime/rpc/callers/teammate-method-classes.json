@@ -1001,6 +1001,7 @@
     "host.pwsh.isAvailable",
     "host.wsl.isAvailable",
     "host.wsl.listDistros",
+    "fleetIcons.aiPick",
     "fleetKeybindings.reload",
     "fleetSessionRecap.catchUp",
     "fleetSessionRecap.config",
