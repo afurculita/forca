@@ -1,5 +1,14 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/trackers/settings/AutoStatusRow.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/work/FleetTaskWorkPanel.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/work/fleet-auto-status-run.ts"
+  },
+  {
     "filePath": "src/renderer/src/fleet/design/library/DesignCards.tsx"
   },
   {

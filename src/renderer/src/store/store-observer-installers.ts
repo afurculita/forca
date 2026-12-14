@@ -5,6 +5,8 @@ import { installTabGroupScopedStateRetirement } from '@/lib/workspace/tabs/tab-g
 import { installDiffCommentFailureOwnerRetirement } from './slices/diff-comments/diff-comment-failure-owners'
 import { installAgentTurnRecentActivity } from './slices/worktrees/session/agent-turn-recent-activity'
 import { installCustomAgentRegistryObserver } from './slices/settings/custom-agent-registry-observer'
+// Forca fork: fleet tasks follow their workspaces' work (fleet/plans/task-projects.md).
+import { installFleetAutoStatus } from '@/fleet/trackers/work/fleet-auto-status-observer'
 
 export type StoreObserverHost = {
   getState: () => AppState
@@ -20,5 +22,6 @@ export const STORE_OBSERVER_INSTALLERS: readonly StoreObserverInstaller[] = [
   installTabGroupScopedStateRetirement,
   installDiffCommentFailureOwnerRetirement,
   installAgentTurnRecentActivity,
-  installCustomAgentRegistryObserver
+  installCustomAgentRegistryObserver,
+  installFleetAutoStatus
 ]

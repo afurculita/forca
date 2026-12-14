@@ -144,6 +144,7 @@ a save, so run it after a sync.
 | `src/cli/dispatch/handler-group-manifest.ts`                                                             | `FLEET_TASKS_HANDLER_GROUP` after Linear's                                                                                       |
 | `src/cli/discovery/root-help-text-primary.ts`                                                            | a "Fleet tasks:" section after Jira's                                                                                            |
 | `src/main/startup/cli-launch/cli-command-names.ts`                                                       | `'fleet-tasks'` after `'find'`                                                                                                   |
+| `src/renderer/src/store/store-observer-installers.ts`                                                    | `installFleetAutoStatus` last in `STORE_OBSERVER_INSTALLERS`; linked fleet tasks follow their workspaces' work                   |
 
 ## Split panes that take only some tab kinds
 

@@ -5,16 +5,19 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { CommentMarkdownAsync } from '@/components/comment-markdown/comment-markdown-lazy'
-import type {
-  FleetTask,
-  FleetTaskRef,
-  TaskPatch,
-  TrackerCapability
+import {
+  fleetTaskUri,
+  type FleetTask,
+  type FleetTaskRef,
+  type TaskPatch,
+  type TrackerCapability
 } from '../../../../../shared/fleet/trackers/tracker-types'
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 import { FleetTaskComments } from './FleetTaskComments'
 import { FleetTaskFieldsRow } from './FleetTaskFieldsRow'
 import { FleetTaskPlanningRow } from './FleetTaskPlanning'
+import { FleetTaskWorkPanel } from '../work/FleetTaskWorkPanel'
+import { onFleetTasksChanged } from '../work/fleet-task-change-events'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
 import { FleetTaskSummaryButton, useFleetTaskSummary } from './FleetTaskSummary'
 
@@ -33,28 +36,37 @@ export function FleetTaskDetail({
   onStart: (task: FleetTask) => void
   onChanged: () => void
 }): React.JSX.Element {
-  const [task, setTask] = useState<FleetTask | null>(null)
+  // The loaded task and any error belong to one task link, so opening another never shows them.
+  const refKey = fleetTaskUri(taskRef)
+  const [loaded, setLoaded] = useState<{ key: string; task: FleetTask } | null>(null)
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null)
+  const task = loaded?.key === refKey ? loaded.task : null
+  const error = failure?.key === refKey ? failure.message : null
+  const setTask = (next: FleetTask) => setLoaded({ key: refKey, task: next })
+  const setError = (message: string | null) =>
+    setFailure(message === null ? null : { key: refKey, message })
   const [editingTitle, setEditingTitle] = useState<string | null>(null)
   const [editingBody, setEditingBody] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const fields = useFleetTaskFields(client, taskRef.adapter, taskRef.sourceId, capabilities)
   const can = (capability: TrackerCapability) => capabilities.includes(capability)
   const editable = can('update')
   const summary = useFleetTaskSummary(client, task)
 
+  const [reloadKey, setReloadKey] = useState(0)
+  useEffect(() => onFleetTasksChanged(() => setReloadKey((key) => key + 1)), [])
+
   useEffect(() => {
     let live = true
-    setTask(null)
-    setError(null)
+    const key = fleetTaskUri(taskRef)
     client
       .get(taskRef)
-      .then((loaded) => live && setTask(loaded))
-      .catch((caught) => live && setError(errorText(caught)))
+      .then((next) => live && setLoaded({ key, task: next }))
+      .catch((caught) => live && setFailure({ key, message: errorText(caught) }))
     return () => {
       live = false
     }
-  }, [client, taskRef])
+  }, [client, taskRef, reloadKey])
 
   const save = async (patch: TaskPatch): Promise<boolean> => {
     setBusy(true)
@@ -178,6 +190,8 @@ export function FleetTaskDetail({
               onSave={(patch) => void save(patch)}
             />
           ) : null}
+
+          <FleetTaskWorkPanel task={task} />
 
           {summary.panel}
 

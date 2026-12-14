@@ -623,7 +623,8 @@ import {
   FleetTrackerSearchParams,
   FleetTrackerSourceParams,
   FleetTrackerTaskRefParams,
-  FleetTrackerUpdateParams
+  FleetTrackerUpdateParams,
+  FleetTrackerWorkspaceIdsParams
 } from './fleet/fleet-trackers-params'
 import { BindableAccounts, ValidateAccountBinding } from './github/github-account-binding-params'
 import { UploadGitHubAttachment } from './github/github-attachment-params'
@@ -2087,6 +2088,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.writeTerminalArtifact': TerminalArtifactFileWrite,
   'fleetKeybindings.reload': null,
   'fleetTrackers.addComment': FleetTrackerAddCommentParams,
+  'fleetTrackers.archivedWorkspaces': FleetTrackerWorkspaceIdsParams,
   'fleetTrackers.asanaConnect': FleetTrackerAsanaConnectParams,
   'fleetTrackers.asanaDisconnect': null,
   'fleetTrackers.comments': FleetTrackerTaskRefParams,
