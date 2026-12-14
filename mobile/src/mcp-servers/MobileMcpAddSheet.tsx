@@ -72,6 +72,8 @@ export function MobileMcpAddSheet(props: {
     chat: t('mcpServers.category.chat', 'Chat'),
     monitoring: t('mcpServers.category.monitoring', 'Monitoring'),
     docs: t('mcpServers.category.docs', 'Docs and projects'),
+    // Forca fork: memory layers.
+    memory: t('mcpServers.category.memory', 'Memory'),
     more: t('mcpServers.category.more', 'More')
   }
   const onHost = (entry: McpServerCatalogEntry) =>

@@ -27,7 +27,14 @@ const BRANCH = 'main'
 const IDENTITY = ['-c', 'user.name=Orca memory', '-c', 'user.email=memory@orca.invalid']
 const NO_SIGN = ['-c', 'commit.gpgsign=false']
 // This machine's own files: its review bookkeeping and its sync settings.
-const IGNORED = ['reflect.json', 'sync.json', '.*.tmp', '.DS_Store']
+const IGNORED = [
+  'reflect.json',
+  'sync.json',
+  'layers.json',
+  'layers.json.*.tmp',
+  '.*.tmp',
+  '.DS_Store'
+]
 export const REFLECT_HOST_FILE = 'reflect-host'
 
 const scopeKeyOfPath = (path: string): string | null => {

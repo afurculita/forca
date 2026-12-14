@@ -72,3 +72,22 @@ export const MemorySync = lazyZodSchema(() =>
     reflectHere: OptionalBoolean
   })
 )
+
+/** Forca fork: the outside memory layers this machine connects (Settings → Memory, `orca memory layers`). */
+export const MemoryLayers = lazyZodSchema(() =>
+  z.object({
+    action: z.enum(['list', 'connect', 'update', 'remove', 'check', 'learn', 'mirror']).optional(),
+    /** The connection, for every action but list and connect. */
+    id: OptionalString,
+    /** The MCP server to connect, by its id in Settings → MCP Servers. */
+    serverId: OptionalString,
+    preset: z.enum(['mem0', 'supermemory', 'graphiti', 'basic-memory', 'custom']).optional(),
+    tag: z.string().trim().max(200).nullable().optional(),
+    searchTool: OptionalString,
+    queryArg: OptionalString,
+    recall: OptionalBoolean,
+    mirror: OptionalBoolean,
+    learn: OptionalBoolean,
+    scopes: z.enum(['you', 'all']).optional()
+  })
+)
