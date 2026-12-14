@@ -17,6 +17,8 @@ import {
 } from './space-data'
 import { NO_GROUP, parentRow, stepRow, treeRows, type TreeRow } from './space-nav-model'
 import { switchToSpace } from './space-actions'
+import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
+import { activeChatFilter, filterChats } from './space-chat-filter'
 import { SpaceChatRow } from './SpaceRows'
 import { GroupRow, ProjectRow, WorkspaceRow } from './SpaceTreeRows'
 
@@ -48,6 +50,10 @@ export function SpaceTree({
   const folded = useSpaces((state) => state.foldedGroups)
   const finderFocus = useSpaces((state) => state.finderFocus)
   const finishedAfterMs = useSpaces((state) => state.finishedAfterMs)
+  const filter = activeChatFilter(
+    useSpaces((state) => state.chatFilter),
+    shownId
+  )
   const pinnedIds = usePinnedSpaces()
   const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
   const [query, setQuery] = useState('')
@@ -66,11 +72,28 @@ export function SpaceTree({
     }
     return map
   }, [catalog])
-  const isOpen = (id: SpaceId): boolean => openOverride[id] ?? id === shownId
+  // The status badge's filter opens the project on screen and keeps only its matching chats.
+  const isOpen = (id: SpaceId): boolean =>
+    (filter !== null && id === shownId) || (openOverride[id] ?? id === shownId)
+  const shownChats = (shownId ? rows.get(shownId) : undefined) ?? []
+  const today = todayRows(shownChats, now, finishedAfterMs)
+  const filtered = filter
+    ? filterChats(shownChats, filter, lastEnteredDoneAt, now, finishedAfterMs)
+    : null
+  const filteredWorkspaces = new Set(filtered?.map((chat) => chat.tab.worktreeId))
   const all = treeRows({ sections, workspaces, folded, isOpen, query })
   // With no project groups at all, the tree is a plain list without a "Not in a group" header.
   const lone = sections.length === 1 && sections[0]?.id === NO_GROUP
-  const visible = lone ? all.filter((row) => row.kind !== 'group') : all
+  const visible = (lone ? all.filter((row) => row.kind !== 'group') : all).filter(
+    (row) =>
+      !(
+        filtered &&
+        row.kind === 'workspace' &&
+        row.space === shownId &&
+        !filteredWorkspaces.has(row.id)
+      )
+  )
+  const clearFilter = (): void => useSpaces.getState().setChatFilter(null)
   const shownCursor = cursor && visible.some((row) => row.key === cursor) ? cursor : null
 
   useEffect(() => {
@@ -161,6 +184,11 @@ export function SpaceTree({
         return
       }
       case 'Escape':
+        if (filter && !query) {
+          event.preventDefault()
+          clearFilter()
+          return
+        }
         if (query || document.activeElement === inputRef.current) {
           event.preventDefault()
           setQuery('')
@@ -173,8 +201,6 @@ export function SpaceTree({
   }
 
   const sectionOf = new Map(sections.map((section) => [section.id, section]))
-  const shownChats = (shownId ? rows.get(shownId) : undefined) ?? []
-  const today = todayRows(shownChats, now, finishedAfterMs)
 
   return (
     <div
@@ -261,6 +287,26 @@ export function SpaceTree({
               return null
             }
             const current = row.id === shownId
+            const empty =
+              current && filtered?.length === 0 ? (
+                <div
+                  data-forca-space-filter-empty
+                  className="flex items-center gap-1.5 py-1 ps-[34px] pe-2 text-[11.5px] text-muted-foreground"
+                >
+                  <span className="min-w-0 truncate">
+                    {filter === 'working'
+                      ? t('fleet.spaces.filter.noneWorking', 'No chats working right now.')
+                      : t('fleet.spaces.filter.noneDone', 'No finished chats today.')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={clearFilter}
+                    className="shrink-0 text-foreground underline-offset-2 hover:underline"
+                  >
+                    {t('fleet.spaces.filter.clearShort', 'Clear')}
+                  </button>
+                </div>
+              ) : null
             return wrap(
               <div data-forca-space-tree-project={row.id}>
                 <ProjectRow
@@ -282,7 +328,8 @@ export function SpaceTree({
                     }
                   }}
                 />
-              </div>
+              </div>,
+              empty
             )
           }
           const worktree = (workspaces.get(row.space) ?? EMPTY).find((ws) => ws.id === row.id)
@@ -291,12 +338,21 @@ export function SpaceTree({
           }
           const active = row.id === activeWorktreeId
           const chats = rows.get(row.space) ?? []
-          const mine =
-            active && !query ? today.filter((chat) => chat.tab.worktreeId === row.id) : []
+          const mine = filtered
+            ? row.space === shownId
+              ? filtered.filter((chat) => chat.tab.worktreeId === row.id)
+              : []
+            : active && !query
+              ? today.filter((chat) => chat.tab.worktreeId === row.id)
+              : []
           return wrap(
             <WorkspaceRow worktree={worktree} chats={chats} active={active} cursor={isCursor} />,
             mine.length > 0 ? (
-              <div data-forca-space-today className="ms-[26px] border-s border-border/50 ps-1">
+              <div
+                data-forca-space-today
+                data-forca-space-filtered={filter ?? undefined}
+                className="ms-[26px] border-s border-border/50 ps-1"
+              >
                 {mine.map((chat) => (
                   <SpaceChatRow key={chat.paneKey} row={chat} now={now} />
                 ))}
