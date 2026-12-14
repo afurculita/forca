@@ -2,6 +2,8 @@
 
 Written 2026-12-14. Status: phase 1 (rules) and phase 2 steps 1 to 5 (macOS sandbox and its website filter, both off by default) are on main, waiting for a test in the app. Steps 6 and 7 are not started.
 
+Tracked in Tasks as the goal **Agent rules and sandbox** (project `forca`): phases LOCAL-163 to LOCAL-168, decisions LOCAL-167, LOCAL-169 and LOCAL-170, checks LOCAL-171 to LOCAL-173, follow-ups LOCAL-174 to LOCAL-182.
+
 ## Why
 
 Forca runs about 47 agents. Today its permission modes (Ask, Accept edits, Auto, Full access) only pick each agent's own mode, and each agent enforces that mode itself. Only Codex sessions get a real OS sandbox. "Always allow" and the rules editor (commits `5bd2cad6e`, `401996f98`) work for Claude only.
