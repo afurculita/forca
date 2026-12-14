@@ -5,7 +5,7 @@ import { cn } from '@/lib/class-names'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { RepositoryIconColorSection } from '@/components/settings/repository/identity/RepositoryIconColorSection'
 import type { SpaceInfo } from '../space-data'
-import { SpaceSquare } from '../SpaceDock'
+import { SpaceSquare } from '../SpaceIcon'
 
 /**
  * Forca fork: a project's coloured square; clicking it picks the colour. The colour is the
@@ -37,7 +37,7 @@ export function SpaceColorButton({
             className
           )}
         >
-          <SpaceSquare space={space} size="sm" />
+          <SpaceSquare space={space} size="sm" plain />
           {withName ? <span className="truncate">{space.name}</span> : null}
         </button>
       </PopoverTrigger>
