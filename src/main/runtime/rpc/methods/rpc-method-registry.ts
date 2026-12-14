@@ -27,6 +27,8 @@ import { FLEET_TRACKER_METHODS } from './fleet/fleet-trackers'
 // Forca fork: one set of rules for every agent.
 import { FLEET_AGENT_RULES_METHODS } from './fleet/fleet-agent-rules'
 import { FLEET_KEYBINDING_METHODS } from './fleet/fleet-keybindings'
+// Forca fork: session recap (what a chat did, at a glance).
+import { FLEET_SESSION_RECAP_METHODS } from './fleet/fleet-session-recap'
 import { COMPUTER_METHODS } from './computer/computer'
 import { AUTOMATION_METHODS } from './automations/automations'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
@@ -155,6 +157,7 @@ const SERVICE_RPC_METHODS = [
   ...JIRA_METHODS,
   ...FLEET_TRACKER_METHODS,
   ...FLEET_KEYBINDING_METHODS,
+  ...FLEET_SESSION_RECAP_METHODS,
   ...COMPUTER_METHODS,
   ...AUTOMATIC_WORK_METHODS,
   ...SKILL_METHODS,

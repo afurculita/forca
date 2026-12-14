@@ -6,7 +6,7 @@ import { installWindowVisibilityInterval } from '@/lib/window-activity/window-vi
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
-import { CompactAgentRow } from '@/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row'
+import { CompactAgentRow } from '../session-recap/CompactAgentRowWithRecap'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { FLEET_SPACE_SWIPE_ATTR } from '../../../../shared/fleet/spaces/space-swipe'

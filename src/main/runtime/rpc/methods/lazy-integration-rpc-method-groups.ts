@@ -76,6 +76,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['fleetKeybindings.'],
     async () => (await import('./fleet/fleet-keybindings')).FLEET_KEYBINDING_METHODS
   ),
+  // Forca fork: session recap (what a chat did, at a glance).
+  prefixRpcMethodGroup(
+    ['fleetSessionRecap.'],
+    async () => (await import('./fleet/fleet-session-recap')).FLEET_SESSION_RECAP_METHODS
+  ),
   prefixRpcMethodGroup(
     ['computer.'],
     async () => (await import('./computer/computer')).COMPUTER_METHODS

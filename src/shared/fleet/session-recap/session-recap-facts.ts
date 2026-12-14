@@ -1,0 +1,101 @@
+// Forca fork: the recap's facts, counted from the chat's messages with no model.
+import type {
+  NativeChatMessage,
+  NativeChatSubagentEntry,
+  NativeChatSubagentState
+} from '../../native-chat/native-chat-types'
+import { nativeChatTurnDiffs } from '../../native-chat/tools/native-chat-turn-diffs'
+import {
+  SESSION_RECAP_MAIN_AGENT,
+  type SessionRecapAgent,
+  type SessionRecapAgentState,
+  type SessionRecapFacts,
+  type SessionRecapFile
+} from './session-recap-types'
+
+const WHOLE_CHAT = 'all'
+const LAST_MAX = 160
+
+export type SessionRecapFactsInput = {
+  messages: readonly NativeChatMessage[]
+  subagents: Iterable<NativeChatSubagentEntry>
+  now: string | null
+  working: boolean
+  partial: boolean
+  at: number
+  /** One key per file however an edit spells its path; the raw path without it. */
+  fileKey?: (path: string) => string
+}
+
+const STATE: Record<NativeChatSubagentState, SessionRecapAgentState> = {
+  working: 'working',
+  idle: 'idle',
+  completed: 'done',
+  failed: 'failed',
+  stopped: 'stopped',
+  unverifiable: 'done'
+}
+
+function clip(text: string, max: number): string {
+  const flat = text.replace(/\s+/g, ' ').trim()
+  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat
+}
+
+function recapAgent(entry: NativeChatSubagentEntry): SessionRecapAgent {
+  return {
+    id: entry.id,
+    name: entry.agentType?.trim() || entry.label,
+    job: entry.label,
+    state: STATE[entry.state],
+    ...(entry.lastMessage?.trim() ? { last: clip(entry.lastMessage, LAST_MAX) } : {})
+  }
+}
+
+/** Which agent wrote each message: its subagent id, or `main` for the chat's own agent. */
+function messageAgents(messages: readonly NativeChatMessage[]): Map<string, string> {
+  return new Map(messages.map((m) => [m.id, m.agentId ?? SESSION_RECAP_MAIN_AGENT]))
+}
+
+/** Files, line totals, subagents and the "now" line for the whole chat. */
+export function buildSessionRecapFacts(input: SessionRecapFactsInput): SessionRecapFacts {
+  const keys = input.messages.map(() => WHOLE_CHAT)
+  const diff = nativeChatTurnDiffs(input.messages, keys, undefined, undefined, input.fileKey).get(
+    WHOLE_CHAT
+  )
+  const authorOf = messageAgents(input.messages)
+  const files: SessionRecapFile[] = (diff?.files ?? []).map((file) => {
+    const agents: string[] = []
+    for (const edit of file.edits) {
+      const agent = authorOf.get(edit.target.messageId) ?? SESSION_RECAP_MAIN_AGENT
+      if (!agents.includes(agent)) {
+        agents.push(agent)
+      }
+    }
+    return {
+      path: file.path,
+      added: file.added,
+      removed: file.removed,
+      deleted: file.deleted,
+      agents
+    }
+  })
+  return {
+    files,
+    added: diff?.added ?? 0,
+    removed: diff?.removed ?? 0,
+    agents: Array.from(input.subagents, recapAgent),
+    now: input.now?.trim() ? clip(input.now, LAST_MAX) : null,
+    working: input.working,
+    partial: input.partial,
+    at: input.at
+  }
+}
+
+/** Same facts apart from the time they were counted. Saves skip a write when nothing changed. */
+export function sameSessionRecapFacts(left: SessionRecapFacts, right: SessionRecapFacts): boolean {
+  return JSON.stringify({ ...left, at: 0 }) === JSON.stringify({ ...right, at: 0 })
+}
+
+export function sessionRecapWorkingAgents(facts: SessionRecapFacts): number {
+  return facts.agents.filter((agent) => agent.state === 'working').length
+}

@@ -1,0 +1,116 @@
+# Plan: session recap (what a chat did, at a glance)
+
+Status: A and B chosen by the founder and built on 2026-12-14. Mockups: `fleet/plans/session-recap-mockups/index.html`.
+C (recap panel), D ("while you were away" card) and E (all-sessions table) come later.
+
+## The goal in one sentence
+
+Open a chat or hover it in the sidebar, and in two seconds you know what it changed, what it did,
+what it is doing now, and whether it needs you, including the work of its subagents.
+
+## The test that says we are done
+
+1. Start a Claude chat that edits 3 files and starts 2 subagents.
+2. While it runs, the strip under the chat's header shows the tool running now, "3 files +x −y"
+   and "2 subagents · 1 running". No model is involved yet.
+3. When the turn ends, the strip's open view shows a headline and a "Done" list written by Haiku.
+   Each file has a dot in the color of the agent that changed it.
+4. Hover the chat's row in the sidebar. A card shows the same headline, "Done" list, file count and
+   subagent count, plus the live "now" line.
+5. Pick "Sonnet" or "Off" in the strip's footer. The next summary uses it (or none is written).
+
+## Two layers
+
+- **Facts** (no model, instant, free): files changed with +/− lines and who changed each, the
+  subagents with their state and job, the tool running now, and the chat's state.
+- **Summary** (a fast model, Haiku by default): `headline`, `done[]`, `now`, `needsYou`.
+
+## What we build on (already in the code)
+
+- `nativeChatTurnDiffs(messages, turnKeys, …)` (`src/shared/native-chat/tools/native-chat-turn-diffs.ts`)
+  counts files and lines per turn. Passing one key for every message gives the whole chat.
+- Every `NativeChatMessage` carries `agentId?` (none = the main agent). That attributes edits.
+- The pane's controller (`useStructuredAgentSession`) exposes `messages`, `subagentRoster`
+  (`NativeChatSubagentEntry`: `label`, `state`, `operation`, `lastMessage`), `isWorking` and
+  `turnActivity` (the "now" text the chat already shows).
+- The sidebar has `agentStatusByPaneKey` (`AgentStatusEntry`: `state` working/blocked/waiting/done,
+  `toolName`, `prompt`, `lastAssistantMessage`) for every chat, open or not.
+- `runGenerationRequest` runs one prompt with any agent and model. `summarizeFleetTask`
+  (`src/main/fleet/trackers/summary/fleet-task-summary.ts`) is the template, called through a
+  runtime RPC method so it works on remote hosts too.
+
+## Design
+
+### Data
+
+`src/shared/fleet/session-recap/`:
+
+- `SessionRecapFacts`: `files[{path, added, removed, deleted, agents[]}]`, `added`, `removed`,
+  `agents[{id, label, state, job}]`, `now`, `working`, `at`.
+- `SessionRecapSummary`: `headline`, `done[]`, `now`, `needsYou`, `model`, `at`, `cursor`
+  (how many messages it has seen).
+- `SessionRecapRecord`: `{ sessionId, facts, summary? }`.
+- `SessionRecapConfig`: `{ model: 'haiku' | 'sonnet' | 'opus' | 'off' }`. Default `haiku`.
+
+### The summary prompt stays small
+
+The renderer turns messages into a short event log, never the whole transcript:
+user prompts, tool name + file path per call, subagent jobs and results, the last reply (cut to
+~600 characters). Each update sends the previous summary plus only the events after its `cursor`.
+A long session costs the same per update as a short one (about 2–4k tokens in, 300 out with Haiku).
+The model must answer with one JSON object. A strict parser drops anything else.
+
+### When it updates
+
+- Facts: recomputed live in the strip; saved to the host (debounced, 3 s) so the sidebar peek
+  can show them for chats whose pane is not mounted.
+- Summary: when a turn ends (`isWorking` goes from true to false) and there are new events,
+  or when the user clicks Refresh. Never while the model is off.
+
+### Where it is stored
+
+On the chat's host: `~/.orca/fleet-session-recaps/<sessionId>.json` (atomic writes).
+Config: `~/.orca/fleet-session-recap.json`.
+
+### Runtime methods (`fleetSessionRecap.*`)
+
+`get(sessionId)`, `saveFacts(sessionId, facts)`, `summarize(sessionId, input)`, `config()`,
+`setConfig(config)`. Summarize uses Claude with the chosen model (alias `haiku`, `sonnet`,
+`opus`), its own lane, and the home folder as cwd, like the task summary.
+
+### A. Strip (in the chat pane)
+
+Mounted under the pane header in `NativeChatStructuredSession.tsx` (one seam line).
+Closed: state dot, "now" line, files pill, subagents pill. Open: headline, "Needs you" box,
+"Done" list, files list with agent dots (click opens the file), agents list, footer with the
+model picker, "updated … ago", Refresh and Copy as Markdown.
+Hidden when the chat has no messages yet.
+
+### B. Peek (sidebar hover card)
+
+A hover card on each chat row in the workspace card agent list (one seam in the row component).
+It reads the saved record (`get`) when the card opens and mixes in the live `AgentStatusEntry`
+for state and "now". Shows: title, state, headline, "Needs you", files pill, subagents pill,
+"Done" list (first 4), "updated … ago". No record yet → only the live line and "No recap yet".
+
+## Build order (each step works on its own)
+
+1. Shared: types, facts builder, event log, prompt + parser, with unit tests.
+2. Host: store, summarize, runtime methods, registry seam.
+3. Renderer: client, `useSessionRecap` hook, strip, seam in the chat pane, fixture.
+4. Renderer: peek hover card, seam in the sidebar row, fixture.
+5. i18n keys, SEAMS rows, checks, commit.
+
+## Limits we accept for now
+
+- Facts cover the messages the pane has loaded. A very long chat with old history not loaded
+  counts only the loaded part (the strip says "loaded part" when history is partial).
+- A chat whose pane was never opened since this ships has no saved record. Its peek shows only
+  the live line.
+- Summaries use Claude. A machine without the Claude CLI gets facts only and a clear message.
+
+## Later
+
+C (recap panel with tree and timeline), D ("while you were away"), E (all-sessions table),
+a "same model as the chat" choice, and moving fact-building to the host so every chat has a
+recap without being opened.

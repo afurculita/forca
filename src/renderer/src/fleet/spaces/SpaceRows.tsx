@@ -1,5 +1,5 @@
 import React from 'react'
-import { CompactAgentRow } from '@/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row'
+import { CompactAgentRow } from '../session-recap/CompactAgentRowWithRecap'
 import { activateWorktreeAgentPane } from '@/components/sidebar/workspace-card/activity/use-worktree-agent-activation'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { ChatRoomTree } from '../chat-rooms/ChatRoomTree'

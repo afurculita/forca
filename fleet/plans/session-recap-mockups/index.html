@@ -1,0 +1,1227 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Forca: session recap mockups</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+        font: 14px/1.5 var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      .sec {
+        margin: 0 0 44px;
+      }
+      .sec > h2 {
+        font-size: 18px;
+        margin: 0 0 2px;
+      }
+      .muted {
+        color: var(--muted-foreground, #666);
+      }
+      p {
+        margin: 0 0 10px;
+        max-width: 82ch;
+      }
+      .mono {
+        font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+        font-size: 12.5px;
+      }
+      .ctl {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 8px 0 12px;
+        font-size: 13px;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--border, #ddd);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .seg button {
+        font: inherit;
+        font-size: 12.5px;
+        padding: 4px 10px;
+        border: 0;
+        background: var(--card, #fff);
+        color: var(--foreground, #171717);
+        cursor: pointer;
+      }
+      .seg button + button {
+        border-left: 1px solid var(--border, #ddd);
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--primary, #171717);
+        color: var(--primary-foreground, #fff);
+      }
+      .notes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .note {
+        border: 1px solid var(--border, #ddd);
+        border-radius: var(--radius, 10px);
+        padding: 10px 12px;
+        background: var(--card, #fff);
+        font-size: 13px;
+      }
+      .note b {
+        display: block;
+        margin-bottom: 2px;
+      }
+      .note.pick {
+        border-color: var(--primary, #171717);
+      }
+      /* mock app */
+      .win {
+        border: 1px solid var(--border, #ddd);
+        border-radius: var(--radius, 10px);
+        background: var(--background, #fff);
+        overflow: hidden;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--border, #ddd);
+        font-size: 13px;
+      }
+      .bar b {
+        font-weight: 600;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid var(--border, #ddd);
+        border-radius: 999px;
+        padding: 1px 8px;
+        font-size: 12px;
+        background: var(--card, #fff);
+        white-space: nowrap;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        flex: none;
+      }
+      .run {
+        background: #3b82f6;
+      }
+      .wait {
+        background: #f59e0b;
+      }
+      .done {
+        background: #22c55e;
+      }
+      .idle {
+        background: #9ca3af;
+      }
+      .err {
+        background: #ef4444;
+      }
+      .pulse {
+        animation: p 1.4s ease-in-out infinite;
+      }
+      @keyframes p {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      .a1 {
+        background: var(--chart-1, #2563eb);
+      }
+      .a2 {
+        background: var(--chart-2, #16a34a);
+      }
+      .a3 {
+        background: var(--chart-3, #d97706);
+      }
+      .a4 {
+        background: var(--chart-4, #9333ea);
+      }
+      .add {
+        color: #16a34a;
+      }
+      .del {
+        color: #dc2626;
+      }
+      .body {
+        padding: 14px;
+      }
+      .msg {
+        max-width: 70ch;
+        margin: 0 0 10px;
+        font-size: 13.5px;
+      }
+      .msg.user {
+        margin-left: auto;
+        background: var(--secondary, #f4f4f5);
+        color: var(--secondary-foreground, #171717);
+        padding: 8px 12px;
+        border-radius: 12px;
+        width: fit-content;
+      }
+      .tool {
+        font-size: 12.5px;
+        color: var(--muted-foreground, #666);
+        margin: 0 0 6px;
+      }
+      /* recap strip */
+      .strip {
+        margin: 0;
+        border-bottom: 1px solid var(--border, #ddd);
+        background: var(--card, #fff);
+      }
+      .strip-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        cursor: pointer;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      .strip-head .now {
+        flex: 1;
+        min-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .strip-body {
+        padding: 4px 14px 14px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 18px;
+      }
+      .strip-body[hidden] {
+        display: none;
+      }
+      .h {
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted-foreground, #666);
+        margin: 10px 0 4px;
+        font-weight: 600;
+      }
+      .headline {
+        font-size: 14.5px;
+        font-weight: 600;
+        margin: 6px 0 0;
+      }
+      ul.done {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      ul.done li {
+        display: flex;
+        gap: 7px;
+        margin: 0 0 4px;
+        font-size: 13px;
+      }
+      ul.done li .ic {
+        flex: none;
+        width: 16px;
+        text-align: center;
+      }
+      .ask {
+        border: 1px solid #f59e0b;
+        background: color-mix(in srgb, #f59e0b 10%, transparent);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+      .ask button {
+        font: inherit;
+        font-size: 12px;
+        margin: 6px 6px 0 0;
+        padding: 3px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border, #ddd);
+        background: var(--card, #fff);
+        color: var(--foreground, #171717);
+        cursor: pointer;
+      }
+      .files {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .files li {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        padding: 2px 4px;
+        border-radius: 5px;
+      }
+      .files li:hover {
+        background: var(--accent, #f4f4f5);
+        color: var(--accent-foreground, #171717);
+      }
+      .files .p {
+        flex: 1;
+        font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .files .p i {
+        font-style: normal;
+        color: var(--muted-foreground, #666);
+      }
+      .tag {
+        font-size: 10.5px;
+        border-radius: 4px;
+        padding: 0 5px;
+        border: 1px solid var(--border, #ddd);
+        color: var(--muted-foreground, #666);
+      }
+      .agents {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .agents li {
+        display: flex;
+        gap: 7px;
+        align-items: flex-start;
+        font-size: 12.5px;
+        margin: 0 0 6px;
+      }
+      .agents li .dot {
+        margin-top: 6px;
+      }
+      .agents .who {
+        font-weight: 600;
+      }
+      .foot {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: 11.5px;
+        color: var(--muted-foreground, #666);
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      .foot a {
+        color: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .foot select {
+        font: inherit;
+        font-size: 11.5px;
+        background: var(--card, #fff);
+        color: var(--foreground, #171717);
+        border: 1px solid var(--border, #ddd);
+        border-radius: 5px;
+        padding: 0 3px;
+      }
+      .skel {
+        display: inline-block;
+        height: 10px;
+        border-radius: 4px;
+        background: var(--muted, #eee);
+        animation: p 1.2s infinite;
+      }
+      /* sidebar peek */
+      .split {
+        display: flex;
+        min-height: 300px;
+      }
+      .side {
+        width: 250px;
+        flex: none;
+        border-right: 1px solid var(--border, #ddd);
+        padding: 8px;
+        background: var(--card, #fff);
+      }
+      .row {
+        padding: 6px 8px;
+        border-radius: 7px;
+        cursor: pointer;
+        margin-bottom: 2px;
+      }
+      .row:hover,
+      .row.sel {
+        background: var(--accent, #f4f4f5);
+        color: var(--accent-foreground, #171717);
+      }
+      .row .t {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .row .s {
+        font-size: 11.5px;
+        color: var(--muted-foreground, #666);
+        margin-left: 15px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .stack {
+        display: inline-flex;
+        margin-left: auto;
+      }
+      .stack .dot {
+        width: 7px;
+        height: 7px;
+        margin-left: -2px;
+        border: 1px solid var(--card, #fff);
+      }
+      .peekwrap {
+        flex: 1;
+        padding: 14px;
+        position: relative;
+      }
+      .peek {
+        width: 340px;
+        border: 1px solid var(--border, #ddd);
+        border-radius: var(--radius, 10px);
+        background: var(--popover, #fff);
+        color: var(--popover-foreground, #171717);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+        padding: 12px 14px;
+        font-size: 13px;
+      }
+      .peek .stats {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      /* panel */
+      .panel {
+        width: 100%;
+        max-width: 440px;
+      }
+      .tabs {
+        display: flex;
+        gap: 2px;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--border, #ddd);
+      }
+      .tabs button {
+        font: inherit;
+        font-size: 12.5px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 0;
+        background: none;
+        color: var(--muted-foreground, #666);
+        cursor: pointer;
+      }
+      .tabs button[aria-selected='true'] {
+        background: var(--secondary, #f4f4f5);
+        color: var(--foreground, #171717);
+        font-weight: 600;
+      }
+      .pane {
+        padding: 12px 14px;
+      }
+      .tree {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .tree ul {
+        list-style: none;
+        margin: 4px 0 0 7px;
+        padding: 0 0 0 14px;
+        border-left: 1px dashed var(--border, #ccc);
+      }
+      .node {
+        border: 1px solid var(--border, #ddd);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin: 0 0 6px;
+        background: var(--card, #fff);
+        font-size: 12.5px;
+      }
+      .node .top {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .node .top b {
+        font-size: 13px;
+      }
+      .node .meta {
+        margin-left: auto;
+        color: var(--muted-foreground, #666);
+        font-size: 11.5px;
+      }
+      .node .line {
+        margin: 3px 0 0;
+      }
+      .bar2 {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--muted, #eee);
+        margin-top: 6px;
+        overflow: hidden;
+      }
+      .bar2 i {
+        display: block;
+        height: 100%;
+        background: #3b82f6;
+      }
+      .tl {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .tl .phase {
+        font-weight: 600;
+        font-size: 12.5px;
+        margin: 10px 0 4px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .tl li.ev {
+        display: flex;
+        gap: 8px;
+        font-size: 12.5px;
+        margin: 0 0 3px 4px;
+      }
+      .tl .tm {
+        width: 40px;
+        flex: none;
+        color: var(--muted-foreground, #666);
+        font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+        font-size: 11.5px;
+      }
+      /* away divider */
+      .away {
+        border: 1px solid var(--border, #ddd);
+        border-radius: var(--radius, 10px);
+        padding: 10px 14px;
+        margin: 12px 0;
+        background: color-mix(in srgb, var(--primary, #171717) 4%, var(--card, #fff));
+      }
+      .away .lbl {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--muted-foreground, #666);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      /* board */
+      table.board {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      table.board td,
+      table.board th {
+        padding: 7px 10px;
+        border-bottom: 1px solid var(--border, #ddd);
+        text-align: left;
+        vertical-align: top;
+      }
+      table.board th {
+        font-size: 11.5px;
+        color: var(--muted-foreground, #666);
+        font-weight: 600;
+      }
+      /* settings */
+      .set {
+        max-width: 620px;
+      }
+      .srow {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border, #ddd);
+      }
+      .srow:last-child {
+        border-bottom: 0;
+      }
+      .srow .l {
+        font-size: 13.5px;
+      }
+      .srow .d {
+        font-size: 12px;
+        color: var(--muted-foreground, #666);
+      }
+      .srow select {
+        font: inherit;
+        font-size: 13px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border, #ddd);
+        background: var(--card, #fff);
+        color: var(--foreground, #171717);
+      }
+      .flow {
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+      }
+      .flow .box {
+        border: 1px solid var(--border, #ddd);
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: var(--card, #fff);
+        flex: 1;
+        min-width: 160px;
+      }
+      .flow .arr {
+        align-self: center;
+        color: var(--muted-foreground, #666);
+      }
+      @media (max-width: 720px) {
+        .strip-body {
+          grid-template-columns: 1fr;
+        }
+        .split {
+          flex-direction: column;
+        }
+        .side {
+          width: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--border, #ddd);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Session recap: see what a chat did, fast</h1>
+    <p class="muted">
+      Two layers. <b>Facts</b> show at once and cost nothing: files changed, subagents and their
+      state, the tool running now. They come from data Forca already has (turn diffs, the subagent
+      list). <b>Summary</b> is a short text written by a fast model (Haiku by default, you can pick
+      another). It says what was done, what is happening now, and what needs you.
+    </p>
+
+    <!-- A -->
+    <section class="sec">
+      <h2>A. Recap strip at the top of the chat</h2>
+      <p class="muted">
+        A one-line bar under the chat title. Click it to open the full recap. Try the states.
+      </p>
+      <div class="ctl">
+        State
+        <span class="seg" id="stateSeg">
+          <button data-s="running" aria-pressed="true">Running</button
+          ><button data-s="waiting">Needs you</button><button data-s="done">Done</button
+          ><button data-s="fresh">Summary loading</button></span
+        >
+        <label><input type="checkbox" id="openStrip" checked /> Opened</label>
+      </div>
+      <div class="win">
+        <div class="bar">
+          <b>Fix login redirect loop</b><span class="pill">Claude Opus 5.5</span
+          ><span class="muted" style="margin-left: auto; font-size: 12px" id="elapsed">23 min</span>
+        </div>
+        <div class="strip">
+          <div class="strip-head" id="stripHead">
+            <span class="dot" id="sDot"></span>
+            <span class="now" id="sNow"></span>
+            <span class="pill" id="sFiles"></span>
+            <span class="pill" id="sAgents"></span>
+            <span class="muted" style="font-size: 12px" id="sChev">▴</span>
+          </div>
+          <div class="strip-body" id="stripBody">
+            <div>
+              <div class="headline" id="sHeadline"></div>
+              <div id="sAsk"></div>
+              <div class="h">Done</div>
+              <ul class="done" id="sDone"></ul>
+              <div class="h" id="sNowH">Now</div>
+              <div id="sNowLong" style="font-size: 13px"></div>
+              <div class="foot">
+                <span
+                  >✦ Summary by
+                  <select>
+                    <option>Haiku 5.5</option>
+                    <option>Sonnet 5.5</option>
+                    <option>Same as chat</option>
+                  </select></span
+                ><span id="sAge">updated 20 s ago</span><a>Refresh</a><a>Copy as Markdown</a>
+              </div>
+            </div>
+            <div>
+              <div class="h">
+                Files changed
+                <span style="text-transform: none; font-weight: 400"
+                  >· <span id="sFilesTotal"></span
+                ></span>
+              </div>
+              <ul class="files" id="sFileList"></ul>
+              <div class="h">Agents</div>
+              <ul class="agents" id="sAgentList"></ul>
+            </div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="msg user">
+            The login page keeps sending me back to /login after I sign in. Fix it and add tests.
+          </div>
+          <div class="tool">▸ Read 9 files · Searched “redirectAfterLogin” · Edited 4 files</div>
+          <div class="msg">
+            I found the loop. The session guard checks the cookie before the callback sets it…
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="note pick">
+          <b>Why it works</b>The closed bar alone answers “what is it doing right now?” in one look.
+          Open it for the rest.
+        </div>
+        <div class="note">
+          <b>Colored dots = who</b>Each file and agent has a color. You see which subagent changed
+          which file.
+        </div>
+        <div class="note">
+          <b>Facts first</b>Files, agents and “now” never wait on the model. Only the summary text
+          shows a loading line.
+        </div>
+      </div>
+    </section>
+
+    <!-- B -->
+    <section class="sec">
+      <h2>B. Hover peek from the sidebar</h2>
+      <p class="muted">
+        Each chat row shows a tiny “now” line. Hover a row (here: click) to get the recap without
+        opening the chat. Good for checking many sessions.
+      </p>
+      <div class="win">
+        <div class="split">
+          <div class="side" id="side"></div>
+          <div class="peekwrap"><div class="peek" id="peek"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C -->
+    <section class="sec">
+      <h2>C. Recap panel (right sidebar tab), with the subagent tree</h2>
+      <p class="muted">
+        The deep view. Four tabs. <b>Agents</b> shows the main agent and every subagent as a tree,
+        each with its job, its state, its files and one result line.
+      </p>
+      <div class="win panel">
+        <div class="tabs" id="tabs">
+          <button data-t="sum" aria-selected="false">Summary</button
+          ><button data-t="agents" aria-selected="true">Agents</button
+          ><button data-t="files" aria-selected="false">Files</button
+          ><button data-t="tl" aria-selected="false">Timeline</button>
+        </div>
+        <div class="pane" id="pane"></div>
+      </div>
+      <div class="notes">
+        <div class="note">
+          <b>Job line is free</b>A subagent's job comes from the prompt it was given. Only its
+          result line uses the model.
+        </div>
+        <div class="note">
+          <b>Nested subagents</b>A subagent that starts its own subagents gets a deeper branch.
+          Closed by default past two levels.
+        </div>
+        <div class="note">
+          <b>Timeline phases</b>The model groups steps into phases (Look, Fix, Test). Steps
+          themselves are plain tool events.
+        </div>
+      </div>
+    </section>
+
+    <!-- D -->
+    <section class="sec">
+      <h2>D. “While you were away” card</h2>
+      <p class="muted">
+        You come back to a chat after some time (say 5+ minutes). A card appears where you stopped
+        reading. It covers only what is new since then.
+      </p>
+      <div class="win">
+        <div class="body">
+          <div class="msg user">Also make sure ?next= can't send users to another site.</div>
+          <div class="away">
+            <div class="lbl">Since you left · 14 min · 3 turns</div>
+            <div class="headline" style="font-size: 13.5px">
+              Added the safe-URL check and started a test-writer subagent. 12 of 18 tests pass.
+            </div>
+            <ul class="done" style="margin-top: 6px">
+              <li>
+                <span class="ic add">✓</span>Only same-site paths are allowed in
+                <span class="mono">?next=</span>
+              </li>
+              <li>
+                <span class="ic add">✓</span>Removed the old unused
+                <span class="mono">isSafeUrl</span> helper
+              </li>
+              <li>
+                <span class="ic" style="color: #3b82f6">●</span>Test writer is fixing 6 failing
+                tests
+              </li>
+            </ul>
+            <div class="foot">
+              <span>4 files · <span class="add">+117</span> <span class="del">−29</span></span
+              ><a>Show these changes</a><a>Jump to latest</a>
+            </div>
+          </div>
+          <div class="tool">
+            ▸ Edited redirect.ts · Started subagent “Write tests for the safe-URL check”
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- E -->
+    <section class="sec">
+      <h2>E. All sessions at a glance</h2>
+      <p class="muted">
+        One table for every running chat in the space. Sorted so “needs you” comes first.
+      </p>
+      <div class="win">
+        <table class="board">
+          <tr>
+            <th></th>
+            <th>Chat</th>
+            <th>Now</th>
+            <th>Files</th>
+            <th>Agents</th>
+          </tr>
+          <tr>
+            <td><span class="dot wait"></span></td>
+            <td><b>Upgrade Electron to 39</b></td>
+            <td>Asks: keep the old preload path for one release?</td>
+            <td>11 <span class="add">+204</span> <span class="del">−187</span></td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td><span class="dot run pulse"></span></td>
+            <td><b>Fix login redirect loop</b></td>
+            <td>Test writer: 12 of 18 tests pass</td>
+            <td>6 <span class="add">+142</span> <span class="del">−38</span></td>
+            <td>1 + 3</td>
+          </tr>
+          <tr>
+            <td><span class="dot run pulse"></span></td>
+            <td><b>Refactor billing hooks</b></td>
+            <td>Reading 14 files in src/billing</td>
+            <td>0</td>
+            <td>1 + 2</td>
+          </tr>
+          <tr>
+            <td><span class="dot done"></span></td>
+            <td><b>Write release notes</b></td>
+            <td>Done: notes for 2.8.0 in CHANGELOG.md</td>
+            <td>1 <span class="add">+58</span></td>
+            <td>1</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- F -->
+    <section class="sec">
+      <h2>F. Settings: pick the model</h2>
+      <div class="win set">
+        <div class="body">
+          <div class="srow">
+            <div>
+              <div class="l">Recap model</div>
+              <div class="d">Writes the summary. Facts never use a model.</div>
+            </div>
+            <select>
+              <option>Haiku 5.5 (fast, cheap) — default</option>
+              <option>Sonnet 5.5 (better wording)</option>
+              <option>Same model as the chat</option>
+              <option>Off — facts only</option>
+            </select>
+          </div>
+          <div class="srow">
+            <div>
+              <div class="l">When to update</div>
+              <div class="d">While a chat runs, how often to rewrite the summary.</div>
+            </div>
+            <select>
+              <option>At the end of each turn — default</option>
+              <option>Every 2 minutes while running</option>
+              <option>Only when I open the recap</option>
+            </select>
+          </div>
+          <div class="srow">
+            <div>
+              <div class="l">“While you were away” card</div>
+              <div class="d">Show it when I return after</div>
+            </div>
+            <select>
+              <option>5 minutes</option>
+              <option>15 minutes</option>
+              <option>Never</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How -->
+    <section class="sec">
+      <h2>How the summary stays fast and cheap</h2>
+      <div class="flow">
+        <div class="box">
+          <b>1. Event log</b><br />Built from the chat, no model: your prompts, tool names and
+          paths, file diffs counts, subagent prompts and results, last reply. Not the full
+          transcript.
+        </div>
+        <div class="arr">→</div>
+        <div class="box">
+          <b>2. Only what is new</b><br />Send the last recap plus the new events since then. A long
+          session costs the same per update as a short one.
+        </div>
+        <div class="arr">→</div>
+        <div class="box">
+          <b>3. Fixed answer shape</b><br />Haiku returns JSON: headline, done[], now, needsYou,
+          phases[]. Forca draws it. No free text to parse.
+        </div>
+        <div class="arr">→</div>
+        <div class="box">
+          <b>4. Saved with the chat</b><br />Stored per chat and per subagent. Opening a chat shows
+          the saved recap at once.
+        </div>
+      </div>
+      <p class="muted" style="margin-top: 10px">
+        Rough cost with Haiku: about 2–4k tokens in and 300 out per update. Under a tenth of a cent
+        each.
+      </p>
+    </section>
+
+    <script>
+      const F = [
+        { p: 'src/auth/', n: 'redirect.ts', a: 48, d: 12, w: 'a1' },
+        { p: 'src/auth/', n: 'session-guard.ts', a: 21, d: 9, w: 'a1' },
+        { p: 'src/auth/', n: 'redirect.test.ts', a: 62, d: 0, w: 'a3', tag: 'new' },
+        { p: 'src/routes/', n: 'login.tsx', a: 6, d: 4, w: 'a1' },
+        { p: 'src/routes/', n: 'callback.tsx', a: 5, d: 3, w: 'a1' },
+        { p: 'src/lib/', n: 'url.ts', a: 0, d: 10, w: 'a1' }
+      ]
+      const AG = [
+        {
+          c: 'a1',
+          who: 'Main · Opus',
+          job: 'Fix the redirect loop',
+          st: 'run',
+          res: 'Fixed the guard and added the safe-URL check. Waiting on tests.',
+          files: 5
+        },
+        {
+          c: 'a2',
+          who: 'Explore',
+          job: 'Find every caller of redirectAfterLogin',
+          st: 'done',
+          res: 'Found 4 callers. 2 skipped the safe-URL check.',
+          files: 0,
+          time: '1m 40s'
+        },
+        {
+          c: 'a3',
+          who: 'Test writer',
+          job: 'Write tests for the safe-URL check',
+          st: 'run',
+          res: '12 of 18 tests pass. Fixing a bad test setup.',
+          files: 1,
+          prog: 67
+        },
+        {
+          c: 'a4',
+          who: 'Reviewer',
+          job: 'Review the fix before I finish',
+          st: 'idle',
+          res: 'Starts after tests pass.',
+          files: 0
+        }
+      ]
+      const S = {
+        running: {
+          dot: 'run pulse',
+          now: 'Test writer: running tests · 12 of 18 pass',
+          head: 'Found and fixed the loop. Now adding tests.',
+          done: [
+            'Found the cause: the session guard checked the cookie before the callback set it',
+            'Moved the cookie check after the callback (session-guard.ts)',
+            'Only same-site paths are allowed in ?next= (redirect.ts)',
+            'Removed the unused isSafeUrl helper (url.ts)'
+          ],
+          nowL: 'The test-writer subagent is fixing 6 failing tests. Then the reviewer subagent checks the change.',
+          ask: null,
+          agents: '3 subagents · 1 running',
+          el: '23 min'
+        },
+        waiting: {
+          dot: 'wait',
+          now: 'Needs you: should ?next= allow subdomains?',
+          head: 'Found and fixed the loop. Paused on one question.',
+          done: [
+            'Found the cause: the session guard checked the cookie before the callback set it',
+            'Moved the cookie check after the callback (session-guard.ts)',
+            'Only same-site paths are allowed in ?next= (redirect.ts)'
+          ],
+          nowL: 'Waiting for your answer before writing the last tests.',
+          ask: 'Should <span class="mono">?next=</span> allow subdomains like <span class="mono">app.example.com</span>?',
+          agents: '3 subagents · 1 waiting',
+          el: '26 min'
+        },
+        done: {
+          dot: 'done',
+          now: 'Done · fixed the loop, all 18 tests pass',
+          head: 'Fixed the login redirect loop. All 18 tests pass. Reviewer found nothing.',
+          done: [
+            'Found the cause: the session guard checked the cookie before the callback set it',
+            'Moved the cookie check after the callback (session-guard.ts)',
+            'Only same-site paths are allowed in ?next= (redirect.ts)',
+            'Removed the unused isSafeUrl helper (url.ts)',
+            'Added 18 tests for redirects (redirect.test.ts)',
+            'Reviewer subagent checked the change: no issues'
+          ],
+          nowL: 'Nothing. Ready for you to review and commit.',
+          ask: null,
+          agents: '3 subagents · all done',
+          el: '31 min'
+        },
+        fresh: {
+          dot: 'run pulse',
+          now: 'Editing src/auth/redirect.ts',
+          head: null,
+          done: null,
+          nowL: 'Editing src/auth/redirect.ts',
+          ask: null,
+          agents: '1 subagent · running',
+          el: '4 min'
+        }
+      }
+      const tot = F.reduce((s, f) => [s[0] + f.a, s[1] + f.d], [0, 0])
+      const fileLi = (f) =>
+        `<li><span class="dot ${f.w}"></span><span class="p"><i>${f.p}</i>${f.n}</span>${f.tag ? `<span class="tag">${f.tag}</span>` : ''}<span class="add">+${f.a}</span><span class="del">−${f.d}</span></li>`
+      const $ = (id) => document.getElementById(id)
+      function renderStrip(k) {
+        const s = S[k]
+        $('sDot').className = 'dot ' + s.dot
+        $('sNow').innerHTML = s.now
+        $('elapsed').textContent = s.el
+        $('sFiles').innerHTML =
+          `${F.length} files <span class="add">+${tot[0]}</span> <span class="del">−${tot[1]}</span>`
+        $('sAgents').textContent = s.agents
+        $('sFilesTotal').innerHTML =
+          `<span class="add">+${tot[0]}</span> <span class="del">−${tot[1]}</span>`
+        $('sHeadline').innerHTML = s.head ?? '<span class="skel" style="width:70%"></span>'
+        $('sAsk').innerHTML = s.ask
+          ? `<div class="ask" style="margin-top:8px"><b>Needs you:</b> ${s.ask}<br><button>Yes, allow</button><button>No, same host only</button><button>Open chat</button></div>`
+          : ''
+        $('sDone').innerHTML = s.done
+          ? s.done.map((d) => `<li><span class="ic add">✓</span><span>${d}</span></li>`).join('')
+          : '<li><span class="skel" style="width:85%"></span></li><li><span class="skel" style="width:60%"></span></li>'
+        $('sNowLong').textContent = s.nowL
+        $('sAge').textContent = s.head ? 'updated 20 s ago' : 'writing summary…'
+        const files = k === 'fresh' ? F.slice(0, 1) : F
+        $('sFileList').innerHTML = files.map(fileLi).join('')
+        const ag = AG.map((a) => {
+          let st = a.st
+          if (k === 'done') st = 'done'
+          if (k === 'waiting' && a.c === 'a3') st = 'wait'
+          return { ...a, st }
+        }).filter((a) => k !== 'fresh' || a.c === 'a1')
+        $('sAgentList').innerHTML = ag
+          .map(
+            (a) =>
+              `<li><span class="dot ${a.c}"></span><div><span class="who">${a.who}</span> <span class="dot ${a.st}${a.st === 'run' ? ' pulse' : ''}" style="width:6px;height:6px;margin:0 0 1px 3px"></span><br><span class="muted">${a.job}</span></div></li>`
+          )
+          .join('')
+      }
+      document.querySelectorAll('#stateSeg button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll('#stateSeg button')
+              .forEach((x) => x.setAttribute('aria-pressed', x === b))
+            renderStrip(b.dataset.s)
+          })
+      )
+      function setOpen(o) {
+        $('stripBody').hidden = !o
+        $('sChev').textContent = o ? '▴' : '▾'
+        $('openStrip').checked = o
+      }
+      $('openStrip').onchange = (e) => setOpen(e.target.checked)
+      $('stripHead').onclick = () => setOpen($('stripBody').hidden)
+      renderStrip('running')
+      setOpen(true)
+
+      const CH = [
+        {
+          t: 'Fix login redirect loop',
+          st: 'run',
+          s: 'Test writer: 12 of 18 tests pass',
+          ag: ['a1', 'a2', 'a3', 'a4'],
+          head: 'Found and fixed the loop. Now adding tests.',
+          done: [
+            'Fixed the cookie check order',
+            'Only same-site ?next= allowed',
+            'Removed unused helper'
+          ],
+          files: '6 files',
+          add: 142,
+          del: 38,
+          agents: '3 subagents · 1 running',
+          time: '23 min'
+        },
+        {
+          t: 'Upgrade Electron to 39',
+          st: 'wait',
+          s: 'Needs you: keep old preload path?',
+          ag: ['a1'],
+          head: 'Upgraded Electron and fixed 9 type errors. One choice left.',
+          done: [
+            'Bumped electron and electron-builder',
+            'Fixed 9 type errors from the new API',
+            'Build passes on macOS'
+          ],
+          ask: 'Keep the old preload path for one release?',
+          files: '11 files',
+          add: 204,
+          del: 187,
+          agents: 'no subagents',
+          time: '48 min'
+        },
+        {
+          t: 'Refactor billing hooks',
+          st: 'run',
+          s: 'Reading 14 files in src/billing',
+          ag: ['a1', 'a2', 'a3'],
+          head: 'Still looking. Two Explore subagents are mapping the billing hooks.',
+          done: ['Listed the 7 hooks to merge'],
+          files: '0 files',
+          add: 0,
+          del: 0,
+          agents: '2 subagents · 2 running',
+          time: '6 min'
+        },
+        {
+          t: 'Write release notes',
+          st: 'done',
+          s: 'Done · 2 h ago',
+          ag: ['a1'],
+          head: 'Wrote release notes for 2.8.0.',
+          done: [
+            'Read 41 commits since 2.7.0',
+            'Grouped them into Features, Fixes, Other',
+            'Added the notes to CHANGELOG.md'
+          ],
+          files: '1 file',
+          add: 58,
+          del: 0,
+          agents: 'no subagents',
+          time: '9 min'
+        }
+      ]
+      let sel = 0
+      function renderSide() {
+        $('side').innerHTML =
+          '<div class="muted" style="font-size:11.5px;font-weight:600;margin:2px 8px 6px">CHATS</div>' +
+          CH.map(
+            (c, i) =>
+              `<div class="row${i === sel ? ' sel' : ''}" data-i="${i}"><div class="t"><span class="dot ${c.st}${c.st === 'run' ? ' pulse' : ''}"></span>${c.t}<span class="stack">${c.ag.length > 1 ? c.ag.map((a) => `<span class="dot ${a}"></span>`).join('') : ''}</span></div><div class="s">${c.s}</div></div>`
+          ).join('')
+        document.querySelectorAll('#side .row').forEach(
+          (r) =>
+            (r.onclick = () => {
+              sel = +r.dataset.i
+              renderSide()
+            })
+        )
+        const c = CH[sel]
+        $('peek').innerHTML =
+          `<div style="display:flex;gap:7px;align-items:center"><span class="dot ${c.st}"></span><b>${c.t}</b><span class="muted" style="margin-left:auto;font-size:11.5px">${c.time}</span></div>
+ <div style="margin-top:6px">${c.head}</div>
+ ${c.ask ? `<div class="ask" style="margin-top:8px"><b>Needs you:</b> ${c.ask}</div>` : ''}
+ <div class="stats"><span class="pill">${c.files} <span class="add">+${c.add}</span> <span class="del">−${c.del}</span></span><span class="pill">${c.agents}</span></div>
+ <ul class="done">${c.done.map((d) => `<li><span class="ic add">✓</span>${d}</li>`).join('')}</ul>
+ <div class="foot"><a>Open chat</a><a>Open recap</a><span style="margin-left:auto">✦ Haiku</span></div>`
+      }
+      renderSide()
+
+      const TL = [
+        {
+          ph: 'Look',
+          c: 'a2',
+          ev: [
+            ['10:02', 'You asked to fix the redirect loop'],
+            ['10:03', 'Read 9 files in src/auth and src/routes'],
+            ['10:04', 'Started Explore: find callers of redirectAfterLogin'],
+            ['10:06', 'Explore done: 4 callers found']
+          ]
+        },
+        {
+          ph: 'Fix',
+          c: 'a1',
+          ev: [
+            ['10:08', 'Edited session-guard.ts (+21 −9)'],
+            ['10:11', 'Edited redirect.ts (+48 −12)'],
+            ['10:12', 'Edited login.tsx, callback.tsx'],
+            ['10:14', 'Removed isSafeUrl from url.ts']
+          ]
+        },
+        {
+          ph: 'Test',
+          c: 'a3',
+          ev: [
+            ['10:15', 'Started Test writer'],
+            ['10:19', 'Created redirect.test.ts'],
+            ['10:24', 'Ran vitest: 12 of 18 pass']
+          ]
+        }
+      ]
+      const PANES = {
+        sum: () =>
+          `<div class="headline" style="margin-top:0">${S.running.head}</div><div class="h">Done</div><ul class="done">${S.running.done.map((d) => `<li><span class="ic add">✓</span>${d}</li>`).join('')}</ul><div class="h">Now</div><div style="font-size:13px">${S.running.nowL}</div><div class="h">Next</div><div style="font-size:13px">Reviewer checks the change. Then a final test run.</div><div class="foot"><span>✦ Haiku 5.5 · 20 s ago</span><a>Refresh</a><a>Copy</a></div>`,
+        agents: () =>
+          `<ul class="tree"><li>${node(AG[0])}<ul>${AG.slice(1)
+            .map((a) => `<li>${node(a)}</li>`)
+            .join('')}</ul></li></ul>`,
+        files: () =>
+          `<div class="ctl" style="margin-top:0">Group by <span class="seg"><button aria-pressed="true">Folder</button><button aria-pressed="false">Agent</button><button aria-pressed="false">Turn</button></span></div><ul class="files">${F.map(fileLi).join('')}</ul><div class="foot"><a>Open all in diff view</a><a>Copy paths</a></div>`,
+        tl: () =>
+          `<ul class="tl">${TL.map((p) => `<li class="phase"><span class="dot ${p.c}"></span>${p.ph}</li>${p.ev.map((e) => `<li class="ev"><span class="tm">${e[0]}</span>${e[1]}</li>`).join('')}`).join('')}<li class="ev" style="margin-top:6px"><span class="tm">now</span><span class="dot run pulse" style="margin-top:6px"></span>&nbsp;Test writer fixing tests</li></ul>`
+      }
+      function node(a) {
+        const lbl = { run: 'running', done: 'done', idle: 'waiting', wait: 'needs you' }[a.st]
+        return `<div class="node"><div class="top"><span class="dot ${a.c}"></span><b>${a.who}</b><span class="dot ${a.st}${a.st === 'run' ? ' pulse' : ''}" style="width:7px;height:7px"></span><span class="muted" style="font-size:11.5px">${lbl}</span><span class="meta">${a.files ? a.files + ' file' + (a.files > 1 ? 's' : '') : 'no files'}${a.time ? ' · ' + a.time : ''}</span></div><div class="line muted">Job: ${a.job}</div><div class="line">${a.res}</div>${a.prog ? `<div class="bar2"><i style="width:${a.prog}%"></i></div>` : ''}</div>`
+      }
+      function tab(t) {
+        document
+          .querySelectorAll('#tabs button')
+          .forEach((b) => b.setAttribute('aria-selected', b.dataset.t === t))
+        $('pane').innerHTML = PANES[t]()
+      }
+      document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => tab(b.dataset.t)))
+      tab('agents')
+    </script>
+  </body>
+</html>

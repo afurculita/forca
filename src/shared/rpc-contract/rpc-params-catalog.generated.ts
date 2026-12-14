@@ -563,6 +563,12 @@ import {
   AgentSandboxSet
 } from './fleet/fleet-agent-rules-params'
 import {
+  FleetSessionRecapConfigParams,
+  FleetSessionRecapFactsParams,
+  FleetSessionRecapIdParams,
+  FleetSessionRecapSummarizeParams
+} from './fleet/fleet-session-recap-params'
+import {
   FleetTrackerAdapterParams,
   FleetTrackerAddCommentParams,
   FleetTrackerAsanaConnectParams,
@@ -1953,6 +1959,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.writeIfUnchanged': FileWriteIfUnchanged,
   'files.writeTerminalArtifact': TerminalArtifactFileWrite,
   'fleetKeybindings.reload': null,
+  'fleetSessionRecap.config': null,
+  'fleetSessionRecap.get': FleetSessionRecapIdParams,
+  'fleetSessionRecap.saveFacts': FleetSessionRecapFactsParams,
+  'fleetSessionRecap.setConfig': FleetSessionRecapConfigParams,
+  'fleetSessionRecap.summarize': FleetSessionRecapSummarizeParams,
   'fleetTrackers.addComment': FleetTrackerAddCommentParams,
   'fleetTrackers.archivedWorkspaces': FleetTrackerWorkspaceIdsParams,
   'fleetTrackers.asanaConnect': FleetTrackerAsanaConnectParams,
