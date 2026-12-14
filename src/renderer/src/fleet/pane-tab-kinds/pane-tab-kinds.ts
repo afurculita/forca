@@ -154,12 +154,12 @@ export function pickPaneForKind(input: {
   if (!landing) {
     return undefined
   }
-  // A room's left pane holds only its chat; other tabs go to the room's right pane.
+  // A room's left pane holds only its chat; other tabs go to the room's right pane if it takes them.
   const roomRight = chatRoomRightPane(
     { groups, tabs: input.tabs, landing, isChat: kind === 'chat' },
     useChatRooms.getState()
   )
-  if (roomRight) {
+  if (roomRight && paneTakesKind(groups, roomRight, kind)) {
     return roomRight
   }
   if (paneClaimsKind(groups, landing, kind)) {

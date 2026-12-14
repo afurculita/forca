@@ -35710,10 +35710,6 @@
       },
       "running": "Still running",
       "closeTab": "Close {{title}}",
-      "empty": {
-        "title": "Nothing open yet",
-        "body": "Pages, terminals and changes from this chat open here."
-      },
       "openAsRoom": "Open as a room",
       "room": {
         "turnBack": "Turn back into a chat",

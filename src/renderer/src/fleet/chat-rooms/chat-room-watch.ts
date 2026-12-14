@@ -2,10 +2,11 @@ import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { arrangeChatRoom, resetChatRoomSplit, showChatRoomSide } from './chat-room-actions'
-import { chatRoomView, isChatRoomOn } from './chat-room-model'
+import { chatRoomView, isChatRoomOn, sideHasOwnTab } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
+import { chatOpenTabIds, workspaceOwners } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
-import { getChatTabOwner } from './tab-owner-store'
+import { getChatTabOwner, useChatTabOwners } from './tab-owner-store'
 
 // A room laid out again this soon after the last time is a loop; leave it as it is.
 const ARRANGE_GUARD_MS = 1_000
@@ -57,11 +58,18 @@ function onStateChanged(state: AppState, previous: AppState): void {
       queueMicrotask(() => showChatRoomSide(worktreeId))
       continue
     }
-    const active = state.groupsByWorktree[worktreeId]?.find(
-      (group) => group.id === view.right
-    )?.activeTabId
+    const right = state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
+    const active = right?.activeTabId
     if (active && getChatTabOwner(worktreeId, active)?.chat === view.chat) {
       rooms.setLastTab(view.chat, active)
+    }
+    const owned = chatOpenTabIds(
+      workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId),
+      view.chat
+    )
+    if (state.activeGroupIdByWorktree[worktreeId] === view.right && !sideHasOwnTab(right, owned)) {
+      // A folded side is not drawn; keep focus on the chat.
+      queueMicrotask(() => useAppStore.getState().focusGroup(worktreeId, view.left))
     }
   }
   const pending = roomChatNeedingLayout(state)
