@@ -1985,6 +1985,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTrackers.fields': FleetTrackerSourceParams,
   'fleetTrackers.get': FleetTrackerTaskRefParams,
   'fleetTrackers.goals': null,
+  'fleetTrackers.overview': null,
   'fleetTrackers.removeCustom': FleetTrackerRemoveCustomParams,
   'fleetTrackers.removeGoal': FleetTrackerGoalIdParams,
   'fleetTrackers.saveCustom': FleetTrackerCustomConfigParams,

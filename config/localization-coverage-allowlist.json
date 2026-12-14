@@ -1,5 +1,11 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/trackers/overview/FleetTaskOverview.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/overview/OverviewTaskRow.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/trackers/settings/AutoStatusRow.tsx"
   },
   {
