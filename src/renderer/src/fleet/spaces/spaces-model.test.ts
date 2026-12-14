@@ -31,7 +31,8 @@ describe('parseSpacesSaved', () => {
       needsYou: false,
       finishedAfterMs: DAY_MS,
       swipeOn: false,
-      foldedGroups: ['g1']
+      foldedGroups: ['g1'],
+      linksIn: 'space'
     })
     expect(parseSpacesSaved('junk')).toMatchObject({
       on: false,

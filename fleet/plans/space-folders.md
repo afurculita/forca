@@ -1,6 +1,9 @@
 # Plan: spaces with tabs, chats and folders (code is optional)
 
-Status: approved 2026-12-14, nothing built yet.
+Status: approved 2026-12-14. Steps 1–4 built 2026-12-14 (first version). Not built yet: the
+"Also move its folder to the Trash" choice when deleting a space, the Spaces onboarding step
+showing Personal, and chats with no workspace running in the space folder. The side pane's limits
+are listed in `fleet/SEAMS.md` ("Spaces with folders").
 
 Goal: one kind of space for everything. A space can start with no code, be used as a web
 browser and a place to chat, and get folders (plain or git) whenever you want. This is also
@@ -123,6 +126,11 @@ Update the "Words" list in `fleet/plans/spaces-rooms.md` to:
 3. **Personal space** on first run: space folder `~/Forca/Spaces/Personal`, Default browser
    profile, grey colour, house icon. Onboarding's Spaces step shows it. People who already use
    Forca get it the first time an outside link arrives.
+
+The sidebar in spaces mode shows only the space on screen (decided 2026-12-14, after the user saw
+every project listed while Forca was picked). The tree of every project is gone; the dock and the
+All sheet (⇧⌘P) move between spaces. A closed side pane comes back from the sidebar's Tabs or the
+"Space tabs" button at the bottom right of the workspace.
 
 ## Edge cases
 

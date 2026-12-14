@@ -21,6 +21,7 @@ import { translate } from '@/i18n/i18n'
 import { getActiveWorktreeRuntimeEnvironmentId } from '../workbench/terminal-workspace-model'
 import type { TerminalColdActivationController } from '../workspace-mounting/terminal-cold-activation'
 import type { TabSplitDirection } from '@/store/slices/tabs/tabs-slice-contract'
+import { openNewTabAsSpaceTab } from '@/fleet/browser/space-tabs/space-tabs' // Forca fork
 
 export function useTerminalCreateActions(controller: TerminalColdActivationController) {
   const {
@@ -93,6 +94,10 @@ export function useTerminalCreateActions(controller: TerminalColdActivationContr
   const openNewBrowserTab = useCallback(
     (splitDirection?: TabSplitDirection) => {
       if (!activeWorktreeId) {
+        return
+      }
+      // Forca fork: in spaces mode a tab you open yourself is a space tab (fleet/browser/space-tabs).
+      if (!splitDirection && openNewTabAsSpaceTab()) {
         return
       }
       const targetGroupId =

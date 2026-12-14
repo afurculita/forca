@@ -10,7 +10,9 @@ import { setFleetKeybindingsReloader } from './keybindings/fleet-keybindings-por
 import { reloadFleetKeybindings } from './keybindings/fleet-keybindings-reload'
 import { askOnceToBecomeDefaultBrowser } from './link/default-browser'
 import { registerLinkWindowIpc } from './link/link-ipc'
-import { isWebUrl, openLinkWindow } from './link/link-window'
+import { isWebUrl } from './link/link-window'
+import { outsideLinkModeKnown, routeOutsideLink } from './link/outside-link-route'
+import { registerSpaceFoldersIpc } from './spaces/space-folders-ipc'
 import { configureNodeToolchain } from './node-toolchain/node-toolchain-install'
 import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denials'
 
@@ -32,7 +34,7 @@ export function installFleet(): void {
     }
     event.preventDefault()
     if (app.isReady()) {
-      openLinkWindow(url)
+      routeOutsideLink(url)
     } else {
       pendingLinks.push(url)
     }
@@ -41,6 +43,7 @@ export function installFleet(): void {
     installFleetPrintedUrlWindows()
     installFleetTabOwnerWindows()
     registerLinkWindowIpc()
+    registerSpaceFoldersIpc(outsideLinkModeKnown)
     registerForcaIconIpc()
     registerChatNamingIpc()
     registerChatExportIpc()
@@ -48,7 +51,7 @@ export function installFleet(): void {
     registerAgentWheelIpc()
     installAgentSandboxDenials()
     for (const url of pendingLinks.splice(0)) {
-      openLinkWindow(url)
+      routeOutsideLink(url)
     }
     void askOnceToBecomeDefaultBrowser()
   })
