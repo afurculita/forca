@@ -101,4 +101,4 @@ To list files whose contents match a pattern across local commits, try `git rev-
 # Forca fork: commits and upstream PRs
 
 - `gh` is aliased to a 1Password shell plugin, which fails in agent shells. Call `command gh` instead.
-- Commits are signed through 1Password. A commit can still come out unsigned with no error. After each commit, check `git cat-file -p HEAD | grep -c 'BEGIN SSH SIGNATURE'` prints 1. If not, re-make it with `git -c commit.gpgsign=false commit --amend --no-edit -S`. If signing fails, stop and tell the founder.
+- Commits are signed through 1Password. A hook in `~/.claude/settings.json` adds `-c commit.gpgsign=false` to any shell command that contains `git commit`, even inside heredoc text, so a plain commit comes out unsigned with no error. Always pass `-S` (`git commit -S ...`); it wins over the hook. Check that `git cat-file -p HEAD | grep -c 'BEGIN SSH SIGNATURE'` prints 1. If signing fails, stop and tell the founder.
