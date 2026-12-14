@@ -243,21 +243,29 @@ test('a folder workspace has a space: its folder group, listed and followed like
 }) => {
   await waitForSessionReady(orcaPage)
   const first = await activeRepo(orcaPage)
-  const folderPath = mkdtempSync(path.join(tmpdir(), 'forca-space-folder-'))
-  const created = await orcaPage.evaluate(async (folderPath) => {
+  const root = mkdtempSync(path.join(tmpdir(), 'forca-space-folder-'))
+  const paths = ['journal', 'recipes'].map((name) => {
+    mkdirSync(path.join(root, name))
+    return path.join(root, name)
+  })
+  const created = await orcaPage.evaluate(async (paths) => {
     const state = window.__store?.getState()
     const group = await state?.createProjectGroup('Notes', 'local')
-    const result = group
-      ? await state?.createFolderWorkspace(
-          { projectGroupId: group.id, name: 'Journal', folderPath },
-          { runtimeEnvironmentId: null }
-        )
-      : null
-    return { group: group?.id ?? '', folder: result?.folderWorkspace.id ?? '' }
-  }, folderPath)
+    const folders: string[] = []
+    for (const [index, folderPath] of paths.entries()) {
+      const result = group
+        ? await state?.createFolderWorkspace(
+            { projectGroupId: group.id, name: index === 0 ? 'Journal' : 'Recipes', folderPath },
+            { runtimeEnvironmentId: null }
+          )
+        : null
+      folders.push(result?.folderWorkspace.id ?? '')
+    }
+    return { group: group?.id ?? '', folders }
+  }, paths)
   expect(created.group).not.toBe('')
-  expect(created.folder).not.toBe('')
-  const folderKey = `folder:${created.folder}`
+  expect(created.folders).not.toContain('')
+  const [journal = '', recipes = ''] = created.folders.map((id) => `folder:${id}`)
 
   await turnSpacesOn(orcaPage)
   // The folder group has no git project, so it is a space of its own, in the dock.
@@ -266,19 +274,25 @@ test('a folder workspace has a space: its folder group, listed and followed like
   await expect.poll(() => shownSpace(orcaPage)).toBe(first)
   await square.click()
   await expect.poll(() => shownSpace(orcaPage)).toBe(created.group)
-  const row = orcaPage.locator(`[data-forca-space-workspace="${folderKey}"]`)
-  await expect(row).toContainText('Journal')
-  await row.click()
-  await expect
-    .poll(() => orcaPage.evaluate(() => window.__store?.getState().activeWorktreeId ?? null))
-    .toBe(folderKey)
+  const active = () => orcaPage.evaluate(() => window.__store?.getState().activeWorktreeId ?? null)
+  // The square opens one of the space's folder workspaces; both are listed.
+  await expect.poll(active).toMatch(/^folder:/)
+  await expect(orcaPage.locator(`[data-forca-space-workspace="${journal}"]`)).toContainText(
+    'Journal'
+  )
+  await expect(orcaPage.locator(`[data-forca-space-workspace="${recipes}"]`)).toContainText(
+    'Recipes'
+  )
+  const other = (await active()) === journal ? recipes : journal
+  await orcaPage.locator(`[data-forca-space-workspace="${other}"]`).click()
+  await expect.poll(active).toBe(other)
 
   // Opening a git workspace elsewhere and then the folder workspace again brings its space back.
   await orcaPage.locator(`[data-forca-space-dock-square="${first}"]`).click()
   await expect.poll(() => shownSpace(orcaPage)).toBe(first)
   await orcaPage.evaluate(
     (id) => window.__store?.getState().setActiveFolderWorkspace(id),
-    created.folder
+    other.slice('folder:'.length)
   )
   await expect.poll(() => shownSpace(orcaPage)).toBe(created.group)
 })
