@@ -1,9 +1,8 @@
-import { useCallback, useContext, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { NativeChatViewTabContext } from '@/components/native-chat/pane/ownership/native-chat-view-memory'
 import { chatChips, oneLineChips, type ChatChip } from './chat-chips-model'
 import { closeChipTab, reopenClosedChip, showTabBesideChat } from './chat-chips-actions'
 import { useChatChipsStyle } from './chat-chips-style-store'
@@ -13,9 +12,7 @@ import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { useIsChatRoom } from './chat-room-store'
 import { openAsRoomTrailing } from './ChatRoomEntryPoints'
-import { findOwnTab } from './workspace-tabs'
-
-type ChatTabRef = { tabId: string; worktreeId: string }
+import { useChatTabRef, type ChatTabRef } from './use-chat-tab-ref'
 
 /** Extra actions at the end of the list for one chat, such as "Open as a room" (rooms step). */
 export type ChatTabChipsTrailing = (chat: ChatKey, chips: readonly ChatChip[]) => React.ReactNode
@@ -23,20 +20,6 @@ export type ChatTabChipsTrailing = (chat: ChatKey, chips: readonly ChatChip[]) =
 const FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
 // data-fleet-chat-tab-chips: tab-owner-resolve.ts skips clicks here; the chips link tabs themselves.
 const SHELL = 'my-3 rounded-lg border border-border/70 px-2.5 py-2'
-
-/** A chat drawn over a terminal pane has no chat-tab context; its pane names the tab. */
-function terminalChatTab(element: HTMLElement): ChatTabRef | null {
-  const id = element.closest('[data-terminal-tab-id]')?.getAttribute('data-terminal-tab-id')
-  if (!id) {
-    return null
-  }
-  const found = findOwnTab(
-    useAppStore.getState().unifiedTabsByWorktree,
-    (candidate) =>
-      candidate.id === id || (candidate.contentType === 'terminal' && candidate.entityId === id)
-  )
-  return found ? { tabId: found.tab.id, worktreeId: found.worktreeId } : null
-}
 
 /**
  * Forca fork: the tabs this chat opened, at the end of its transcript. Draws nothing when the
@@ -47,14 +30,7 @@ export function ChatTabChips({
 }: {
   trailing?: ChatTabChipsTrailing
 }) {
-  const viewTab = useContext(NativeChatViewTabContext)
-  const [coverTab, setCoverTab] = useState<ChatTabRef | null>(null)
-  const probe = useCallback((element: HTMLSpanElement | null) => {
-    if (element) {
-      setCoverTab(terminalChatTab(element))
-    }
-  }, [])
-  const ref = viewTab ?? coverTab
+  const { chatTab: ref, probe } = useChatTabRef()
   if (!ref) {
     return <span ref={probe} hidden />
   }
