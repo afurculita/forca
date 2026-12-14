@@ -997,6 +997,7 @@
     "host.pwsh.isAvailable",
     "host.wsl.isAvailable",
     "host.wsl.listDistros",
+    "fleetKeybindings.reload",
     "fleetTrackers.addComment",
     "fleetTrackers.asanaConnect",
     "fleetTrackers.asanaDisconnect",

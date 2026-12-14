@@ -11,8 +11,11 @@ import { formatCommandScopedFlagHelp } from './command-scoped-flag-help'
 import { FLAG_HELP_TEXT } from './flag-help-text'
 import { ROOT_HELP_TEXT_PRIMARY } from './root-help-text-primary'
 import { ROOT_HELP_TEXT_SECONDARY } from './root-help-text-secondary'
+import { fleetFlagHelp, withFleetRootHelp } from '../fleet/fleet-command-specs'
 
-const ROOT_HELP_TEXT = [ROOT_HELP_TEXT_PRIMARY, ROOT_HELP_TEXT_SECONDARY].join('\n')
+const ROOT_HELP_TEXT = withFleetRootHelp(
+  [ROOT_HELP_TEXT_PRIMARY, ROOT_HELP_TEXT_SECONDARY].join('\n')
+)
 
 export function printHelp(specs: CommandSpec[], commandPath: string[] = []): void {
   console.log(formatHelp(specs, commandPath))
@@ -234,7 +237,7 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
   if (flag === 'key' && command === 'computer press-key') {
     return '--key <key>            Single key: Return, Escape, Tab, Space, Backspace, Delete, Insert, Home, End, PageUp, PageDown, Left, Right, Up, Down, or one letter, digit or unshifted punctuation character'
   }
-  return formatFlagHelp(flag)
+  return fleetFlagHelp(command, flag) ?? formatFlagHelp(flag)
 }
 
 export function formatFlagHelp(flag: string): string {
