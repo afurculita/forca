@@ -23,6 +23,7 @@ import {
   type SleepAfter
 } from '../spaces-model'
 import { useSpaceList, type SpaceInfo } from '../space-data'
+import { setSpacesOn } from '../space-actions'
 import { SidebarStyleCards } from './SidebarStyleCards'
 import { SpaceColorButton } from './SpaceColorButton'
 import {
@@ -178,7 +179,7 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
           <div className="py-4">
             <SidebarStyleCards
               value={on ? 'spaces' : 'list'}
-              onChange={(style) => store().setOn(style === 'spaces')}
+              onChange={(style) => setSpacesOn(style === 'spaces')}
             />
           </div>
         </SettingsGroup>

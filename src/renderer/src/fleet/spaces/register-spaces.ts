@@ -1,6 +1,6 @@
 import { e2eConfig } from '@/app-shell/startup/e2e-config'
 import type { HistorySwipeUpdate } from '../../../../shared/history-swipe/history-swipe-gesture'
-import { followActiveWorkspace, stepFleetSpace } from './space-actions'
+import { colorNewProjects, followActiveWorkspace, stepFleetSpace } from './space-actions'
 import { registerSpaceSleep, sleepLeftSpaces } from './space-sleep'
 import { useSpaces } from './spaces-store'
 
@@ -22,6 +22,7 @@ export function onSpaceSwipe(update: HistorySwipeUpdate): void {
 export function registerFleetSpaces(): () => void {
   const unsubs = [
     followActiveWorkspace(),
+    colorNewProjects(),
     registerSpaceSleep(),
     window.api.fleet?.spaces.onSwipe(onSpaceSwipe) ?? (() => {})
   ]
