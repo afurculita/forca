@@ -1,7 +1,7 @@
 // Forca fork: read macOS sandbox denials from `log stream --style ndjson`
 // (fleet/plans/agent-rules-sandbox.md, phase 2). Pure.
 import { parseAgentJournalItemKey } from '../../agent-session/journal/agent-session-journal-item-key'
-import { sessionIdFromAgentSandboxTag } from './agent-sandbox-policy'
+import { sessionIdFromAgentSandboxTag } from './agent-sandbox-tag'
 
 /** The kernel message's text; each profile ends its denials with its tag on a new line. */
 export const SEATBELT_DENIAL_PREDICATE = 'eventMessage CONTAINS "FORCA_SBX_"'

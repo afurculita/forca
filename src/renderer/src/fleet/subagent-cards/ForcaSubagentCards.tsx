@@ -11,6 +11,7 @@ import type {
   NativeChatSubagentEntry,
   NativeChatSubagentState
 } from '../../../../shared/native-chat/native-chat-types'
+import { WorkerDockGlyph } from '@/components/native-chat/tools/tasks/dock/WorkerDockGlyph'
 import { subagentToolLine, useSubagentSummary } from './use-subagent-summary'
 import { subagentCardElapsed, subagentCardsShown, subagentCardTokens } from './subagent-cards-model'
 
@@ -234,12 +235,22 @@ function Section(props: { label: string; children: React.ReactNode }) {
 }
 
 function StateDot({ state }: { state: NativeChatSubagentState }) {
+  if (state === 'working') {
+    // The chip's own "work runs" dot grid.
+    return (
+      <span className="mt-[3px] inline-flex shrink-0">
+        <WorkerDockGlyph glyph="running" chip />
+      </span>
+    )
+  }
   return (
-    <span aria-hidden="true" className="mt-1.5 inline-flex size-2 shrink-0">
+    <span
+      aria-hidden="true"
+      className="mt-[5px] inline-flex size-3 shrink-0 items-center justify-center"
+    >
       <span
         className={cn(
           'block size-2 rounded-full',
-          state === 'working' && 'animate-pulse bg-primary',
           state === 'idle' && 'bg-status-warning',
           state === 'completed' && 'bg-status-success',
           (state === 'failed' || state === 'stopped') && 'bg-destructive',
