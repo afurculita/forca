@@ -6,6 +6,7 @@ import type {
   TaskStatusCategory
 } from '../../../../../shared/fleet/trackers/tracker-types'
 import type { FleetTaskBrowser } from './use-fleet-task-browser'
+import type { FleetTrackersClient } from '../fleet-trackers-client'
 import { FleetTaskBadges } from './FleetTaskBadges'
 import { useFleetGoals } from './use-fleet-goals'
 
@@ -15,28 +16,52 @@ export const CATEGORY_DOT: Record<TaskStatusCategory, string> = {
   done: 'bg-status-success'
 }
 
+/** What a task list or board shows: one tracker's page of tasks, or a goal's or project's tasks. */
+export type TaskListData = {
+  tasks: FleetTaskSummary[]
+  client: FleetTrackersClient
+  /** The tasks keep goals and blocked, so badges need the goals list. */
+  planning: boolean
+  error: string | null
+  loading: boolean
+  hasMore: boolean
+  loadMore: () => void
+  emptyText: string
+}
+
+export function browserListData(browser: FleetTaskBrowser): TaskListData {
+  return {
+    tasks: browser.tasks,
+    client: browser.client,
+    planning: browserHasPlanning(browser),
+    error: browser.error,
+    loading: browser.loading,
+    hasMore: browser.hasMore,
+    loadMore: browser.loadMore,
+    emptyText:
+      browser.trackers.length === 0
+        ? 'No tracker is ready. Set one up in Settings → Integrations → More task trackers.'
+        : 'No tasks here.'
+  }
+}
+
 export function FleetTaskList({
-  browser,
+  data: browser,
   onOpen,
   onStart
 }: {
-  browser: FleetTaskBrowser
+  data: TaskListData
   onOpen: (task: FleetTaskSummary) => void
   onStart: (task: FleetTaskSummary) => void
 }): React.JSX.Element {
-  const { trackers } = browser
-  const goals = useFleetGoals(browser.client, browserHasPlanning(browser))
+  const goals = useFleetGoals(browser.client, browser.planning)
   return (
     <>
       {browser.error ? <p className="text-xs text-destructive">{browser.error}</p> : null}
 
       <div className="scrollbar-sleek min-h-0 flex-1 overflow-auto rounded-md border border-border/50 bg-muted/50">
         {browser.tasks.length === 0 && !browser.loading ? (
-          <p className="p-6 text-center text-sm text-muted-foreground">
-            {trackers.length === 0
-              ? 'No tracker is ready. Set one up in Settings → Integrations → More task trackers.'
-              : 'No tasks here.'}
-          </p>
+          <p className="p-6 text-center text-sm text-muted-foreground">{browser.emptyText}</p>
         ) : (
           <ul className="divide-y divide-border/50">
             {browser.tasks.map((task) => (

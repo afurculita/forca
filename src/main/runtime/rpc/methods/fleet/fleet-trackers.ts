@@ -9,6 +9,7 @@ import {
   FleetTrackerCustomConfigParams,
   FleetTrackerGoalIdParams,
   FleetTrackerSaveGoalParams,
+  FleetTrackerScopeParams,
   FleetTrackerWorkspaceIdsParams,
   FleetTrackerLocalStoreParams,
   FleetTrackerRemoveCustomParams,
@@ -33,7 +34,7 @@ import { canUseRepoStore } from '../../../../fleet/trackers/local/local-adapter'
 import { TrackerUserError, type TrackerAdapter } from '../../../../fleet/trackers/tracker-adapter'
 import type { TaskPatch } from '../../../../../shared/fleet/trackers/tracker-types'
 import { listGoals, removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
-import { fleetOverview } from '../../../../fleet/trackers/overview/fleet-overview'
+import { fleetOverview, fleetScope } from '../../../../fleet/trackers/overview/fleet-overview'
 import { summarizeFleetTask } from '../../../../fleet/trackers/summary/fleet-task-summary'
 
 const ACCESS_REFUSAL =
@@ -189,6 +190,12 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: null,
     handler: async (_params, context) => fleetOverview(repos(context))
+  }),
+  defineMethod({
+    name: 'fleetTrackers.scope',
+    ...notShared('workspace'),
+    params: FleetTrackerScopeParams,
+    handler: async (scope, context) => fleetScope(repos(context), scope)
   }),
   defineMethod({
     name: 'fleetTrackers.goals',

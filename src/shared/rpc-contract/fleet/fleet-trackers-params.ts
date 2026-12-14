@@ -108,6 +108,10 @@ export const FleetTrackerSaveGoalParams = lazyZodSchema(() =>
 
 export const FleetTrackerGoalIdParams = lazyZodSchema(() => z.object({ id: id() }))
 
+export const FleetTrackerScopeParams = lazyZodSchema(() =>
+  z.object({ kind: z.enum(['goal', 'project']), id: id() })
+)
+
 export const FleetTrackerWorkspaceIdsParams = lazyZodSchema(() =>
   z.object({ ids: z.array(z.string().min(1).max(4096)).max(500) })
 )
