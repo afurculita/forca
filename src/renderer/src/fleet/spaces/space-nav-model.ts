@@ -257,7 +257,10 @@ export function sheetFilterCounts(
   return counts
 }
 
-/** "Recent & busy": spaces waiting for you, then working, then the most recently used. */
+/**
+ * "Recent & busy": spaces waiting for you, then working, then the most recently used, up to
+ * `limit`. Every busy space is in it, even past the limit, so none is missed.
+ */
 export function recentAndBusy(
   spaces: readonly SpaceId[],
   status: ReadonlyMap<SpaceId, SpaceStatus>,
@@ -274,5 +277,5 @@ export function recentAndBusy(
         score(b) - score(a) ||
         (status.get(b)?.lastActivityAt ?? 0) - (status.get(a)?.lastActivityAt ?? 0)
     )
-    .slice(0, limit)
+    .slice(0, Math.max(limit, spaces.filter((id) => score(id) > 0).length))
 }

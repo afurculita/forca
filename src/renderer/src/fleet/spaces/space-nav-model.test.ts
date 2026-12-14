@@ -143,5 +143,7 @@ describe('sheet', () => {
 
   it('puts waiting, then working, then recent spaces in Recent & busy', () => {
     expect(recentAndBusy(['a', 'b', 'c', 'd'], status, 3)).toEqual(['b', 'a', 'c'])
+    // Busy spaces are never cut off by the limit.
+    expect(recentAndBusy(['a', 'b', 'c', 'd'], status, 1)).toEqual(['b', 'a'])
   })
 })
