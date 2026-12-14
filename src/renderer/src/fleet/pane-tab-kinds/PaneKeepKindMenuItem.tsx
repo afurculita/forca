@@ -12,18 +12,24 @@ export function PaneKeepKindMenuItem({
   unifiedTabId: string
   groupId: string
 }): React.JSX.Element | null {
-  const found = useAppStore((state) =>
-    findTabAndWorktree(state.unifiedTabsByWorktree, unifiedTabId)
+  // Why: selectors must return stable values. findTabAndWorktree builds a new
+  // object on every call, which made the store re-render forever (React #185)
+  // the moment the tab menu opened. Read plain strings instead.
+  const worktreeId = useAppStore(
+    (state) => findTabAndWorktree(state.unifiedTabsByWorktree, unifiedTabId)?.worktreeId ?? null
   )
+  const kind = useAppStore((state) => {
+    const found = findTabAndWorktree(state.unifiedTabsByWorktree, unifiedTabId)
+    return found ? paneTabKindOf(found.tab.contentType, found.tab.viewMode) : null
+  })
   const isSplit = useAppStore((state) =>
-    found ? (state.groupsByWorktree[found.worktreeId]?.length ?? 0) > 1 : false
+    worktreeId ? (state.groupsByWorktree[worktreeId]?.length ?? 0) > 1 : false
   )
   const allowed = usePaneTabKinds((state) => state.allowedByGroupId[groupId] ?? null)
   const setAllowed = usePaneTabKinds((state) => state.setAllowed)
-  if (!found || !isSplit) {
+  if (!kind || !isSplit) {
     return null
   }
-  const kind = paneTabKindOf(found.tab.contentType, found.tab.viewMode)
   const keeps = allowed?.includes(kind) ?? false
   const Icon = KIND_ICONS[kind]
   const name = PANE_TAB_KIND_LABELS[kind].many.toLowerCase()
