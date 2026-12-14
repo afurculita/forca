@@ -190,6 +190,9 @@ test('spaces: one project at a time, switched from the dock, ⌘ number and a si
     .evaluate((element) =>
       Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished))
     )
+  // It stays inside the window, though "All" sits at the sidebar's right edge.
+  const allBox = await orcaPage.locator('[data-forca-space-all]').boundingBox()
+  expect(allBox?.x ?? -1).toBeGreaterThanOrEqual(0)
   await orcaPage.screenshot({
     path: '/tmp/forca-step5-all.png',
     clip: await bottomLeft(orcaPage)
