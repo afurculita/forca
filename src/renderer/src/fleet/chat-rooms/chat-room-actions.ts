@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
-import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { setGroupRatioThroughLayoutOwner } from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
 import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/terminal-active-workspace-creation'
 import { translate } from '@/i18n/i18n'
@@ -215,7 +215,7 @@ export function selectChatRoomTab(worktreeId: string, chatTabId: string, tabId: 
   const state = useAppStore.getState()
   useChatRooms.getState().setAllTabsFor(null)
   if (state.activeWorktreeId !== worktreeId) {
-    activateAndRevealWorktree(worktreeId)
+    activateAndRevealWorkspace(worktreeId)
   }
   const view = currentChatRoomView(worktreeId)
   if (view?.chatTabId === chatTabId && findTab(state, worktreeId, tabId)?.groupId === view.right) {
