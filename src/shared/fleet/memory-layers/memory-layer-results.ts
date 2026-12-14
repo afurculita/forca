@@ -91,7 +91,7 @@ function itemsOfText(text: string): MemoryLayerItem[] {
     if (scored) {
       return [{ id: scored[1], text: scored[2] }]
     }
-    const body = line.replace(/^[-*•]\s+/, '')
+    const body = line.replace(/^[-*\u2022]\s+/, '')
     return body === '' ? [] : [{ id: null, text: body }]
   })
 }
