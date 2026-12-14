@@ -12,6 +12,7 @@ import type { FleetGoal } from '../../../../../shared/fleet/trackers/goal-types'
 import { CATEGORY_DOT } from '../task-page/FleetTaskList'
 import { goalDot } from '../task-page/use-fleet-goals'
 import { agentStateLabel } from '../work/FleetTaskWorkPanel'
+import { KindBadge } from '../task-page/KindBadge'
 
 const PR_LABEL: Record<string, string> = {
   open: 'PR open',
@@ -115,7 +116,10 @@ export function OverviewTaskRow({
           {task.key}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm text-foreground">{task.title}</span>
+          <span className="flex items-center gap-1.5">
+            <KindBadge task={task} />
+            <span className="truncate text-sm text-foreground">{task.title}</span>
+          </span>
           {blocked ? (
             <span className="block truncate text-xs text-destructive">{blocked}</span>
           ) : null}

@@ -20,7 +20,8 @@ const taskPatch = () =>
     due: date().nullable().optional(),
     goalId: id().nullable().optional(),
     blockedReason: z.string().max(2000).nullable().optional(),
-    waitsOn: z.array(taskRef()).max(20).optional()
+    waitsOn: z.array(taskRef()).max(20).optional(),
+    cameFrom: taskRef().nullable().optional()
   })
 
 export const FleetTrackerAdapterParams = lazyZodSchema(() => z.object({ adapter: adapterId() }))
