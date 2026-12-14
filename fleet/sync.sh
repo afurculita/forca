@@ -15,6 +15,70 @@ GIT_PUSH=(git -c credential.helper= -c 'credential.helper=!/opt/homebrew/bin/gh 
 
 say() { printf 'fleet sync: %s\n' "$*"; }
 
+# Why: an import merge (Dunton came in this way) brings a separate history in under one
+# folder. A plain rebase flattens it and replays that history at the repo root, where it
+# conflicts with Orca. So the rebase drops the imported commits and rebuilds each merge:
+# our rebased tree plus the merge's folder, with the imported history as second parent.
+import_folder() { # the one top-level folder a merge changes; fails if it changes more
+  local folders
+  folders="$(git diff --name-only "$1^1" "$1" | cut -d/ -f1 | sort -u)"
+  [ -n "$folders" ] && [ "$(printf '%s\n' "$folders" | wc -l | tr -d ' ')" = 1 ] || return 1
+  printf '%s\n' "$folders"
+}
+
+# GIT_SEQUENCE_EDITOR: drop the imported commits; rebuild each merge before its first child.
+edit_todo() {
+  local todo="$1" out line sha merge drop=" " pending=()
+  for merge in $FLEET_IMPORT_MERGES; do
+    drop+="$(git rev-list "$merge^1..$merge^2" | tr '\n' ' ')"
+    pending+=("$merge")
+  done
+  out="$(mktemp)"
+  while IFS= read -r line; do
+    case "$line" in
+      pick\ *)
+        sha="$(git rev-parse "$(printf '%s\n' "$line" | awk '{print $2}')^{commit}")"
+        case "$drop" in *" $sha "*) continue ;; esac
+        while [ "${#pending[@]}" -gt 0 ] && git merge-base --is-ancestor "${pending[0]}" "$sha"; do
+          printf 'exec bash "%s" --import-merge %s\n' "$FLEET_SYNC_HELPER" "${pending[0]}" >>"$out"
+          pending=("${pending[@]:1}")
+        done
+        ;;
+    esac
+    printf '%s\n' "$line" >>"$out"
+  done <"$todo"
+  for merge in "${pending[@]+"${pending[@]}"}"; do
+    printf 'exec bash "%s" --import-merge %s\n' "$FLEET_SYNC_HELPER" "$merge" >>"$out"
+  done
+  mv "$out" "$todo"
+}
+
+# Runs mid-rebase: rebuild import merge $1 on top of HEAD.
+import_merge() {
+  local merge="$1" folder index tree new
+  folder="$(import_folder "$merge")" || {
+    say "merge $merge changes more than one folder. Rebuild it by hand, then 'git rebase --continue'."
+    exit 1
+  }
+  index="$(mktemp -d)/index"
+  GIT_INDEX_FILE="$index" git read-tree HEAD
+  GIT_INDEX_FILE="$index" git rm -r -q --cached --ignore-unmatch -- "$folder"
+  GIT_INDEX_FILE="$index" git read-tree --prefix="$folder/" "$merge:$folder"
+  tree="$(GIT_INDEX_FILE="$index" git write-tree)"
+  new="$(GIT_AUTHOR_NAME="$(git log -1 --format=%an "$merge")" \
+    GIT_AUTHOR_EMAIL="$(git log -1 --format=%ae "$merge")" \
+    GIT_AUTHOR_DATE="$(git log -1 --format=%aD "$merge")" \
+    git commit-tree "$tree" -p HEAD -p "$merge^2" -m "$(git log -1 --format=%B "$merge")")"
+  git reset -q --hard "$new"
+  say "rebuilt import merge $(git rev-parse --short "$merge") as $(git rev-parse --short "$new") ($folder/)."
+}
+
+# Why a copy in .git: mid-rebase the checked-out fleet/sync.sh can be an older version.
+case "${1:-}" in
+  --edit-todo) edit_todo "$2"; exit 0 ;;
+  --import-merge) import_merge "$2"; exit 0 ;;
+esac
+
 if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
   say "a rebase is still in progress. Resolve it, run 'git rebase --continue', then run this again."
   git status --short
@@ -43,7 +107,21 @@ if [ "$behind" != 0 ]; then
   say "upstream changes listed in $changes"
   # Why: Orca's commit hooks reformat staged files; a rebase must replay our commits as-is.
   # Why unsigned: a locked 1Password stops the rebase midway; fork commits are not signed.
-  if ! git -c core.hooksPath=/dev/null -c commit.gpgsign=false rebase origin/main 2>&1 | tee "$LOG_DIR/rebase-$STAMP.log"; then
+  rebase=(git -c core.hooksPath=/dev/null -c commit.gpgsign=false rebase origin/main)
+  import_merges="$(git rev-list --merges --topo-order --reverse origin/main..HEAD | tr '\n' ' ')"
+  if [ -n "${import_merges// /}" ]; then
+    for merge in $import_merges; do
+      import_folder "$merge" >/dev/null || {
+        say "merge $(git rev-parse --short "$merge") changes more than one folder; sync only keeps one-folder import merges."
+        exit 3
+      }
+    done
+    helper="$(cd "$(git rev-parse --git-dir)" && pwd)/fleet-sync-helper.sh"
+    cp fleet/sync.sh "$helper"
+    export FLEET_IMPORT_MERGES="$import_merges" FLEET_SYNC_HELPER="$helper"
+    rebase=(env GIT_SEQUENCE_EDITOR="bash '$helper' --edit-todo" "${rebase[@]}" --interactive)
+  fi
+  if ! "${rebase[@]}" 2>&1 | tee "$LOG_DIR/rebase-$STAMP.log"; then
     say "CONFLICT. Keep upstream's change, re-apply our small hook on top (fleet/SEAMS.md and 'git log -1 REBASE_HEAD' say how), then 'git rebase --continue' and run this again."
     git status --short
     exit 2
