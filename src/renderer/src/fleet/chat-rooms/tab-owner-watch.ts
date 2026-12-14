@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { e2eConfig } from '@/app-shell/startup/e2e-config'
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { AppState } from '@/store/types'
 import type { FleetTabOwnerEvent } from '../../../../shared/fleet/chat-rooms/tab-owner-ids'
@@ -17,6 +18,7 @@ import {
 import { useChatTabOwners } from './tab-owner-store'
 import { chatRoomOwnerForNewTab, registerFleetChatRooms } from './chat-room-watch'
 import { useChatRooms } from './chat-room-store'
+import { setChatRoomMode } from './chat-room-actions'
 import { registerFleetSpaces } from '../spaces/register-spaces'
 
 // A link's "Open in..." menu can take a few seconds to answer; later tabs are not the chat's.
@@ -152,6 +154,10 @@ export function registerFleetChatRoomOwners(): () => void {
   ]
   document.addEventListener('pointerdown', onPointerDown, true)
   document.addEventListener('keydown', onKeyDown, true)
+  if (import.meta.env.DEV || e2eConfig.exposeStore) {
+    // E2E turns a chat with one tab into a room (its chip-row link shows from 2 tabs).
+    Object.assign(window, { __forcaChatRooms: { setChatRoomMode } })
+  }
   return () => {
     unsubs.forEach((unsub) => unsub())
     document.removeEventListener('pointerdown', onPointerDown, true)

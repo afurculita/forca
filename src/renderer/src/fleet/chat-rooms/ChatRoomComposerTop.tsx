@@ -9,6 +9,7 @@ import type { NativeChatComposerProps } from '@/components/native-chat/composer/
 import type { TabContentType } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { RoomTabSection } from './chat-room-model'
 import { setChatRoomMode } from './chat-room-actions'
+import { makeChatRoomUndoable, undoChatRoom } from './chat-room-undo'
 import {
   countTabsBySection,
   isFreshChatTab,
@@ -149,7 +150,7 @@ function ChatRoomOfferLine({
         messageCount={messageCount}
         onUndo={() => {
           setMoved(chat, null)
-          setChatRoomMode(chat, false)
+          undoChatRoom(chat)
         }}
         onDismiss={() => setMoved(chat, null)}
       />
@@ -176,10 +177,10 @@ function ChatRoomOfferLine({
           onClick={() => {
             markAsked(chat)
             setMoved(chat, openIds.length)
-            setChatRoomMode(chat, true)
+            makeChatRoomUndoable(worktreeId, chat, openIds)
           }}
         >
-          {t('fleet.chatRooms.offer.accept', 'Make it a room')}
+          {t('fleet.chatRooms.makeRoom', 'Make it a room')}
         </Button>
         <Button type="button" variant="ghost" size="xs" onClick={() => markAsked(chat)}>
           {t('fleet.chatRooms.offer.decline', 'Keep as chat')}

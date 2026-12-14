@@ -12,7 +12,7 @@ export const DEFAULT_ROOM_RATIO = 0.38
 export const MIN_ROOM_RATIO = 0.25
 export const MAX_ROOM_RATIO = 0.7
 
-/** What a chat keeps about its room. Kept after "Turn back into a chat", so its width comes back. */
+/** What a chat keeps about its room. Kept after "Make it a chat", so its width comes back. */
 export type ChatRoomEntry = {
   on: boolean
   ratio: number

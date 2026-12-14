@@ -7,6 +7,7 @@ import { promisify } from 'node:util'
 import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { makeChatRoom } from './chat-room-hook'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import {
@@ -152,11 +153,13 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
     await expect.poll(() => hits.get('/b1') ?? 0).toBe(1)
 
-    // Room A: "Open as a room" at the end of chat A.
+    // Room A: chat A, with one page, made a room.
     const show = (chat: Chat) =>
       orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
     await show(chatA)
-    await orcaPage.locator('[data-chat-room-open]:visible').click()
+    // With one tab, the chip row has no "Make it a room" (it shows from 2).
+    await expect(orcaPage.locator('[data-chat-room-open]:visible')).toHaveCount(0)
+    await makeChatRoom(orcaPage, chatA.key)
     const barA = orcaPage.locator(`[data-chat-room-title-bar="${chatA.key}"]`)
     await expect(barA).toBeVisible()
     // The right pane is the new group, the one that does not hold the chats.
@@ -228,9 +231,9 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     const pagesBefore = await guests(electronApp)
     const shownInA = await activeRightTitle(orcaPage, worktreeId, right)
 
-    // Room B: "Open as a room" from chat B. Both sides swap; the width is B's own.
+    // Room B: chat B made a room. Both sides swap; the width is B's own.
     await show(chatB)
-    await orcaPage.locator('[data-chat-room-open]:visible').click()
+    await makeChatRoom(orcaPage, chatB.key)
     const barB = orcaPage.locator(`[data-chat-room-title-bar="${chatB.key}"]`)
     await expect(barB).toBeVisible()
     await expect(strip).toContainText('Page B1')
@@ -356,10 +359,11 @@ test('the right side shows only the chat on the left: after a close, and for a p
       await orcaPage.evaluate((tabId) => window.__store?.getState().activateTab(tabId), id)
     }
     await show(chatA)
+    // Two open tabs: the chip row offers "Make it a room".
     await orcaPage.locator('[data-chat-room-open]:visible').click()
     await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatA.key}"]`)).toBeVisible()
     await show(chatB)
-    await orcaPage.locator('[data-chat-room-open]:visible').click()
+    await makeChatRoom(orcaPage, chatB.key)
     await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatB.key}"]`)).toBeVisible()
     const right = await orcaPage.evaluate(
       ({ id, chatTabId }) =>
@@ -383,12 +387,12 @@ test('the right side shows only the chat on the left: after a close, and for a p
     await expect(strip).toContainText('Page A1')
     await expect(strip).not.toContainText('Page B1')
 
-    // Turned back into a chat, A still sees only its own page on the right.
+    // Made a chat again, A still sees only its own page on the right.
     await orcaPage
       .locator(`[data-chat-room-title-bar="${chatA.key}"]`)
       .getByRole('button', { name: 'Room actions' })
       .click()
-    await orcaPage.getByRole('menuitem', { name: 'Turn back into a chat' }).click()
+    await orcaPage.getByRole('menuitem', { name: 'Make it a chat' }).click()
     await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatA.key}"]`)).toHaveCount(0)
     await expect(strip).toContainText('Page A1')
     await expect(strip).not.toContainText('Page B1')

@@ -11,10 +11,10 @@ import { workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { useIsChatRoom } from './chat-room-store'
-import { openAsRoomTrailing } from './ChatRoomEntryPoints'
+import { makeRoomTrailing } from './ChatRoomEntryPoints'
 import { useChatTabRef, type ChatTabRef } from './use-chat-tab-ref'
 
-/** Extra actions at the end of the list for one chat, such as "Open as a room" (rooms step). */
+/** Extra actions at the end of the list for one chat, such as "Make it a room". */
 export type ChatTabChipsTrailing = (chat: ChatKey, chips: readonly ChatChip[]) => React.ReactNode
 
 const FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -25,11 +25,7 @@ const SHELL = 'my-3 rounded-lg border border-border/70 px-2.5 py-2'
  * Forca fork: the tabs this chat opened, at the end of its transcript. Draws nothing when the
  * chat owns no tabs. See fleet/plans/spaces-rooms.md, "Chats (not rooms): chips at the end".
  */
-export function ChatTabChips({
-  trailing = openAsRoomTrailing
-}: {
-  trailing?: ChatTabChipsTrailing
-}) {
+export function ChatTabChips({ trailing = makeRoomTrailing }: { trailing?: ChatTabChipsTrailing }) {
   const { chatTab: ref, probe } = useChatTabRef()
   if (!ref) {
     return <span ref={probe} hidden />

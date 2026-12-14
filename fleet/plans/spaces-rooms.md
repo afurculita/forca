@@ -126,7 +126,7 @@ the tree, in Arc spaces").
    - Use `setTabGroupSplitRatio`; don't build a second splitter.
 6. **Next and previous.** In a room, `⌃Tab` and `⌃⇧Tab` step through the right side's tabs.
    Outside rooms they do what they do today.
-7. **Leaving a room.** "Turn back into a chat" sits in the chat's ⋯ menu. The tabs stay open, and
+7. **Leaving a room.** "Make it a chat" sits in the chat's ⋯ menu. The tabs stay open, and
    the chips list them again.
 
 How to build it: use the real tab groups. Don't draw a separate view, because browser pages must
@@ -145,7 +145,10 @@ keep their webviews.
    Clicking the count shows all of them.
 3. Open tabs show as solid chips. Closed tabs show as dashed chips, and clicking one opens it
    again. Clicking an open chip shows that tab beside the chat, and its × closes the tab.
-4. "Open as a room" moves every open tab into a room in one step.
+4. "Make it a room" moves every open tab into a room in one step. It shows from 2 open tabs, and
+   waits while the offer at 3 tabs asks the same. One pair of names everywhere: "Make it a room"
+   and "Make it a chat". Undo after the offer's "Make it a room" puts each tab back in its pane and
+   place.
 5. Settings can switch the list to "Full list".
 
 ### 4. Starting a chat: Chat or Room
@@ -293,7 +296,7 @@ screenshot check in the running app.
    - Proof: two rooms in one workspace. Switching between them swaps both sides, and each keeps
      its own tabs and width.
 4. **Starting a chat.** The Chat or Room switch in the prompt box, the default setting, the offer
-   at 3 tabs, "Open as a room", and "Turn back into a chat". When this step is checked, change the
+   at 3 tabs, "Make it a room", and "Make it a chat". When this step is checked, change the
    default for new chats to Room.
 5. **Spaces sidebar.** One space at a time, colours from `Repo.badgeColor`, the dock with live
    spaces and badges, peek, `⌘1–⌘9` in dock order, Needs you, finished chats, and sleeping tabs. Then the swipe over the
