@@ -282,6 +282,35 @@ filters, with tests), `SpaceTree.tsx`, `SpaceTreeRows.tsx`, `SpacesSheet.tsx` (m
   - "Offer to turn a busy chat into a room".
 - Every row has a search entry.
 
+### 8. Find icons
+
+Most projects show a coloured first letter. "Find icons" (a button in Settings › Spaces, and later in
+the All spaces sheet, `FindIconsButton` from `src/renderer/src/fleet/spaces/icons/`) gives them real
+icons in one go.
+
+- It looks only at projects with no icon. A switch, "Include projects that have an icon", adds the rest.
+- For each project, three at a time, it reads the project's files on the project's own host (this
+  computer, SSH, WSL or a paired server) through the app's file reads. No shell. In order:
+  1. A logo or app icon file: `logo.svg`, `public/logo.*`, `assets/logo*`, `icon.png`,
+     `resources/build/icon.png`, `apple-touch-icon.png`, favicons. Wordmarks and dark/light variants
+     rank last; `.icns` is skipped. Small PNG/WebP files are kept as they are; SVG, JPEG, ICO and
+     big files are drawn into a 128 px PNG. Files over 4 MB are not read.
+  2. The website's favicon: `homepage` in `package.json`, `Cargo.toml` or `pyproject.toml`, else the
+     first README link that is not a code host, registry or badge.
+  3. The GitHub owner's avatar from the remote. An avatar that three or more projects share (all of
+     one person's repos) moves behind the AI pick.
+  4. Always: one Claude Haiku call with the project name, its description and the first 1,500
+     characters of the README. It answers with one icon from the 20 the app can draw and one emoji,
+     each with a short reason. Anything else in the reply is dropped.
+     It stops looking after step 1 when it finds a logo.
+- The review shows up to four choices per project (the first is picked) plus "Keep", and why. Nothing
+  changes until "Apply N icons", which saves each with `updateRepo(id, { repoIcon })`, the same save
+  as Settings › Project identity.
+- The model call is the runtime method `fleetIcons.aiPick`. It runs the Claude CLI the way chat
+  naming and the recap do: same sign-in, the user's own `claude` command if set.
+- Cost, measured on 2026-12-14: $0.0015 for the first call, $0.0008 once Claude's prompt cache is
+  warm, about 1.5 to 3 seconds each. Forty projects cost about 3 to 6 cents.
+
 ## Shortcuts
 
 Each one must be checked against `src/shared/keybindings/definitions-core-1..4.ts` before use.

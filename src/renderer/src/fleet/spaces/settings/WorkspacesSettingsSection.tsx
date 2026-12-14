@@ -26,6 +26,8 @@ import { useSpaceList, type SpaceInfo } from '../space-data'
 import { setSpacesOn } from '../space-actions'
 import { SidebarStyleCards } from './SidebarStyleCards'
 import { SpaceColorButton } from './SpaceColorButton'
+import { FindIconsButton } from '../icons'
+import { RepoMark } from '@/components/repo/RepoMark'
 import {
   getWorkspacesSettingsDescription,
   getWorkspacesSettingsEntriesByKey,
@@ -78,6 +80,7 @@ function ProjectRow({
   return (
     <div data-forca-space-settings-row={space.id} className="flex items-center gap-2.5 py-1.5">
       <SpaceColorButton space={space} />
+      <ProjectIcon id={space.id} />
       <span className="min-w-0 flex-1 truncate text-sm">{space.name}</span>
       {docked ? (
         <div className="flex items-center">
@@ -115,6 +118,34 @@ function ProjectRow({
         })}
         onCheckedChange={() => useSpaces.getState().toggleDocked(spaceIds, space.id)}
       />
+    </div>
+  )
+}
+
+/** The project's icon, when it has one (a folder group or a lettered project shows none). */
+function ProjectIcon({ id }: { id: string }): React.JSX.Element | null {
+  const repo = useAppStore((state) => state.repos.find((candidate) => candidate.id === id))
+  return repo?.repoIcon ? (
+    <span data-forca-space-settings-icon={id} className="inline-flex">
+      <RepoMark repo={repo} />
+    </span>
+  ) : null
+}
+
+/** How many projects still show only a letter, next to the button that finds them icons. */
+function FindIconsRow(): React.JSX.Element {
+  const t = useTranslate()
+  const missing = useAppStore((state) => state.repos.filter((repo) => !repo.repoIcon).length)
+  return (
+    <div className="flex items-center justify-between gap-3 pb-2">
+      <p className="text-xs text-muted-foreground">
+        {missing > 0
+          ? t('fleet.spaces.settings.lettersOnly', 'Projects that show only a letter: {{count}}', {
+              count: missing
+            })
+          : t('fleet.spaces.settings.allHaveIcons', 'Every project has an icon.')}
+      </p>
+      <FindIconsButton />
     </div>
   )
 }
@@ -192,6 +223,7 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
             description={entries.projects.description}
           >
             <div className="py-2">
+              <FindIconsRow />
               <ProjectRows />
             </div>
           </SettingsGroup>

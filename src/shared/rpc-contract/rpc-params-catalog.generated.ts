@@ -572,6 +572,7 @@ import {
   AgentSandboxRead,
   AgentSandboxSet
 } from './fleet/fleet-agent-rules-params'
+import { FleetIconsAiPickParams } from './fleet/fleet-icons-params'
 import {
   FleetSessionRecapCatchUpParams,
   FleetSessionRecapConfigParams,
@@ -1997,6 +1998,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.writeBase64Chunk': FileWriteBase64Chunk,
   'files.writeIfUnchanged': FileWriteIfUnchanged,
   'files.writeTerminalArtifact': TerminalArtifactFileWrite,
+  'fleetIcons.aiPick': FleetIconsAiPickParams,
   'fleetKeybindings.reload': null,
   'fleetSessionRecap.catchUp': FleetSessionRecapCatchUpParams,
   'fleetSessionRecap.config': null,
