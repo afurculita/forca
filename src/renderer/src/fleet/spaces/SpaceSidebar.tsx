@@ -1,16 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { Pin, FolderGit2 } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { Folder, Pin, FolderGit2 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { CompactAgentRow } from '../session-recap/CompactAgentRowWithRecap'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { FLEET_SPACE_SWIPE_ATTR } from '../../../../shared/fleet/spaces/space-swipe'
-import type { Worktree } from '../../../../shared/worktree/types'
+import type { SpaceWorkspace } from './space-workspaces'
 import { isWaitingForYou } from './spaces-model'
 import { useSpaces } from './spaces-store'
 import {
@@ -18,6 +17,7 @@ import {
   useShownSpace,
   useSpaceList,
   useSpaceRows,
+  useSpaceWorkspaces,
   type SpaceInfo,
   type SpaceRows
 } from './space-data'
@@ -41,7 +41,7 @@ function WorkspaceRow({
   rows,
   active
 }: {
-  worktree: Worktree
+  worktree: SpaceWorkspace
   rows: readonly DashboardAgentRow[]
   active: boolean
 }): React.JSX.Element {
@@ -55,7 +55,7 @@ function WorkspaceRow({
     <button
       type="button"
       data-forca-space-workspace={worktree.id}
-      onClick={() => activateAndRevealWorktree(worktree.id)}
+      onClick={() => activateAndRevealWorkspace(worktree.id)}
       className={cn(
         'flex h-7 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-[13px] text-foreground/90 hover:bg-accent/60',
         active && 'bg-accent text-foreground'
@@ -63,6 +63,8 @@ function WorkspaceRow({
     >
       {worktree.isPinned ? (
         <Pin aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+      ) : worktree.folder ? (
+        <Folder aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       ) : (
         <FolderGit2 aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       )}
@@ -130,12 +132,8 @@ export function SpaceSidebar(): React.JSX.Element {
   const swipeOn = useSpaces((state) => state.swipeOn)
   const swipe = useSpaces((state) => state.swipe)
   const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
-  const worktreesByRepo = useAppStore((state) => selectWorktreesByRepo(state))
   const shown = spaces.find((space) => space.id === shownId) ?? null
-  const worktrees = useMemo(
-    () => (shownId ? (worktreesByRepo[shownId] ?? []) : []).filter((entry) => !entry.isArchived),
-    [shownId, worktreesByRepo]
-  )
+  const worktrees = useSpaceWorkspaces(shownId)
   const spaceChats = (shownId ? rows.get(shownId) : undefined) ?? []
   const today = todayRows(spaceChats, now, finishedAfterMs)
   const pinned = worktrees.filter((worktree) => worktree.isPinned)

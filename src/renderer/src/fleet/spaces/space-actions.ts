@@ -1,9 +1,14 @@
 import { useAppStore } from '@/store/index'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
-import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { stepSpace, type SpaceId } from './spaces-model'
 import { useSpaces } from './spaces-store'
-import { currentDock, shownSpace, spaceOfWorktree, spaceWorktrees } from './space-data'
+import {
+  currentDock,
+  shownSpace,
+  spaceCatalog,
+  spaceOfWorktree,
+  spaceWorktrees
+} from './space-data'
 
 /** The workspace to open in a space: the one used last, else a pinned one, else the newest. */
 function landingWorktree(space: SpaceId): string | null {
@@ -28,7 +33,7 @@ export function switchToSpace(space: SpaceId): void {
   const target = landingWorktree(space)
   useSpaces.getState().enter(space, target, Date.now())
   if (target && state.activeWorktreeId !== target) {
-    activateAndRevealWorktree(target)
+    activateAndRevealWorkspace(target)
   }
 }
 
@@ -68,8 +73,7 @@ export function followActiveWorkspace(): () => void {
   sync(useAppStore.getState().activeWorktreeId)
   return useAppStore.subscribe((state, previous) => {
     const catalogArrived =
-      useSpaces.getState().current === null &&
-      selectWorktreesByRepo(state) !== selectWorktreesByRepo(previous)
+      useSpaces.getState().current === null && spaceCatalog(state) !== spaceCatalog(previous)
     if (state.activeWorktreeId !== previous.activeWorktreeId || catalogArrived) {
       sync(state.activeWorktreeId)
     }

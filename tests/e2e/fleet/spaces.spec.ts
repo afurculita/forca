@@ -208,6 +208,51 @@ test('spaces: one project at a time, switched from the dock, ⌘ number and a si
   await expect.poll(() => shownSpace(orcaPage)).toBe(first)
 })
 
+test('a folder workspace has a space: its folder group, listed and followed like a project', async ({
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  const first = await activeRepo(orcaPage)
+  const folderPath = mkdtempSync(path.join(tmpdir(), 'forca-space-folder-'))
+  const created = await orcaPage.evaluate(async (folderPath) => {
+    const state = window.__store?.getState()
+    const group = await state?.createProjectGroup('Notes', 'local')
+    const result = group
+      ? await state?.createFolderWorkspace(
+          { projectGroupId: group.id, name: 'Journal', folderPath },
+          { runtimeEnvironmentId: null }
+        )
+      : null
+    return { group: group?.id ?? '', folder: result?.folderWorkspace.id ?? '' }
+  }, folderPath)
+  expect(created.group).not.toBe('')
+  expect(created.folder).not.toBe('')
+  const folderKey = `folder:${created.folder}`
+
+  await turnSpacesOn(orcaPage)
+  // The folder group has no git project, so it is a space of its own, in the dock.
+  const square = orcaPage.locator(`[data-forca-space-dock-square="${created.group}"]`)
+  await expect(square).toBeVisible()
+  await expect.poll(() => shownSpace(orcaPage)).toBe(first)
+  await square.click()
+  await expect.poll(() => shownSpace(orcaPage)).toBe(created.group)
+  const row = orcaPage.locator(`[data-forca-space-workspace="${folderKey}"]`)
+  await expect(row).toContainText('Journal')
+  await row.click()
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store?.getState().activeWorktreeId ?? null))
+    .toBe(folderKey)
+
+  // Opening a git workspace elsewhere and then the folder workspace again brings its space back.
+  await orcaPage.locator(`[data-forca-space-dock-square="${first}"]`).click()
+  await expect.poll(() => shownSpace(orcaPage)).toBe(first)
+  await orcaPage.evaluate(
+    (id) => window.__store?.getState().setActiveFolderWorkspace(id),
+    created.folder
+  )
+  await expect.poll(() => shownSpace(orcaPage)).toBe(created.group)
+})
+
 function servePages(): Promise<{ server: Server; base: string }> {
   const server = createServer((request, response) => {
     const name = `Page ${(request.url ?? '/').slice(1).toUpperCase()}`
