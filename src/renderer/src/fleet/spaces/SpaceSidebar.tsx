@@ -26,6 +26,7 @@ import { SpaceDock, SpaceSquare } from './SpaceDock'
 import { SpaceFavorites } from './SpaceFavorites'
 import { openChat, SectionLabel, SpaceChatRow } from './SpaceRows'
 import { OrcaNote } from '../mascot/OrcaMascot'
+import { OrcaStatusBadge } from '../mascot/OrcaStatusBadge'
 
 /** A minute clock for the rows' ages and for when finished chats leave Today. */
 function useMinuteClock(): number {
@@ -184,6 +185,10 @@ export function SpaceSidebar(): React.JSX.Element {
             <span className="min-w-0 truncate text-[13.5px] font-semibold text-foreground">
               {shown.name}
             </span>
+            <OrcaStatusBadge
+              working={spaceChats.filter((row) => row.state === 'working').length}
+              done={today.filter((row) => row.state === 'done').length}
+            />
           </div>
         ) : null}
         {pinned.length > 0 ? (
