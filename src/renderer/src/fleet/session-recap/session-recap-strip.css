@@ -1,0 +1,28 @@
+/* Forca fork: the recap strip sits in the chat's normal flow, but the chat's header floats over the
+   top of the pane. So the strip moves down by the header's height, and only when a header is shown. */
+.pane-title-bar ~ [data-forca-session-recap] {
+  margin-top: var(--orca-pane-title-height);
+}
+
+/* A bot Home chat's name pill hangs below the header (8px + 32px), so the strip starts under it. */
+@container bot-chat-pane (width > 264px) {
+  .pane-title-bar ~ [data-forca-session-recap] {
+    margin-top: 40px;
+  }
+}
+
+/* The transcript's top padding clears the floating header. With the strip shown, the transcript
+   already starts below it, so keep only a small gap above the first message. */
+[data-forca-session-recap] ~ * .native-chat-transcript-inset {
+  padding-top: calc(var(--spacing) * 4);
+}
+
+/* While older history can load, its row (10 spacing tall) still needs its own band at the top. */
+[data-forca-session-recap] ~ * [data-native-chat-older-history] + .native-chat-transcript-inset {
+  padding-top: calc(var(--spacing) * 10);
+}
+
+/* When the message box takes the whole pane, it no longer needs to clear the header: the strip does. */
+[data-forca-session-recap] ~ [data-native-chat-dock] {
+  padding-top: 0;
+}
