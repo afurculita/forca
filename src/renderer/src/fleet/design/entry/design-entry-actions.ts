@@ -4,6 +4,7 @@ import { basename } from '@/lib/path'
 import { readNativeChatVisualFile } from '@/components/native-chat/media/visuals/native-chat-visual-read-client'
 import type { NativeChatVisualOwner } from '@/components/native-chat/media/visuals/native-chat-visual-owner'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
+import type { DesignKind } from '../../../../../shared/fleet/design/design-artifact'
 import { createDesign, openDesignTab } from '../design-actions'
 
 function reportFailure(error: unknown, fallback: string): void {
@@ -11,7 +12,7 @@ function reportFailure(error: unknown, fallback: string): void {
 }
 
 /** A new, empty design in the active workspace; it opens on the brief composer. */
-export async function newDesignInActiveWorkspace(): Promise<void> {
+export async function newDesignInActiveWorkspace(kind: DesignKind = 'prototype'): Promise<void> {
   const worktreeId = useAppStore.getState().activeWorktreeId
   if (!worktreeId) {
     toast.error('Open a workspace first.')
@@ -21,7 +22,7 @@ export async function newDesignInActiveWorkspace(): Promise<void> {
     const { workspace, slug } = await createDesign({
       worktreeId,
       title: 'Untitled design',
-      kind: 'prototype',
+      kind,
       source: { type: 'brief' }
     })
     openDesignTab(workspace, slug)

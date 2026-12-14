@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { newDesignManifest } from './design-artifact'
-import { designSlugsInFolder, sortDesignListings, type DesignListing } from './design-library'
+import {
+  designSlugsInFolder,
+  filterDesignListings,
+  sortDesignListings,
+  type DesignListing
+} from './design-library'
 
 function listing(title: string, createdAt: string, roundAt?: string): DesignListing {
   const manifest = newDesignManifest({
@@ -41,5 +46,15 @@ describe('design library', () => {
       'Fresh',
       'Old'
     ])
+  })
+
+  it('filters by text in the title, workspace or folder, and by kind', () => {
+    const hotel = listing('Tidewater hotel', '2026-01-01T00:00:00Z')
+    const deck = { ...listing('Q3 review', '2026-01-01T00:00:00Z'), workspaceName: 'finance' }
+    const deckOfKind = { ...deck, manifest: { ...deck.manifest, kind: 'deck' as const } }
+    expect(filterDesignListings([hotel, deckOfKind], ' HOTEL ', null)).toEqual([hotel])
+    expect(filterDesignListings([hotel, deckOfKind], 'finance', null)).toEqual([deckOfKind])
+    expect(filterDesignListings([hotel, deckOfKind], '', 'deck')).toEqual([deckOfKind])
+    expect(filterDesignListings([hotel, deckOfKind], 'hotel', 'deck')).toEqual([])
   })
 })

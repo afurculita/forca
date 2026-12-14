@@ -17,8 +17,10 @@ import { useArtifactPagination } from './useArtifactPagination'
 import { useArtifactDeletion } from './use-artifact-deletion'
 import { ArtifactLiveRegion } from './ArtifactLiveRegion'
 import { appStoreActions } from '@/store/actions'
-// Forca fork: local design artifacts are listed above the shared ones.
-import { DesignLibraryBand } from '@/fleet/design/library/DesignLibraryBand'
+// Forca fork: Artifacts opens on local designs; this page's own list is the Shared tab.
+import { useFleetArtifactsTab } from '@/fleet/design/library/artifacts-home-tab'
+import { FleetArtifactsHome } from '@/fleet/design/library/FleetArtifactsHome'
+import { FleetArtifactsTabBar } from '@/fleet/design/library/FleetArtifactsTabBar'
 
 /** Why after a frame: the pressed control (pill ×, Clear, Delete, a deleted row) unmounts on commit and
  * drops focus to body. Only then does focus move: to the Filters button, or to the page itself once the
@@ -78,6 +80,8 @@ export default function ArtifactsPage(): React.JSX.Element {
     removeArtifact,
     setError
   })
+  // Forca fork: which tab shows; every tab but Shared is Forca's designs home.
+  const fleetTabs = useFleetArtifactsTab()
   const clearSelectionRef = useRef<(() => boolean) | null>(null)
   const filterButtonRef = useRef<HTMLButtonElement>(null)
   const pageId = useId()
@@ -141,6 +145,20 @@ export default function ArtifactsPage(): React.JSX.Element {
     />
   ) : null
 
+  // Forca fork: All and Designs are Forca's home; a shared card opens here, on Shared.
+  if (fleetTabs.tab !== 'shared') {
+    return (
+      <FleetArtifactsHome
+        tabs={fleetTabs}
+        shared={signedIn ? artifacts : []}
+        onOpenShared={(slug) => {
+          fleetTabs.setTab('shared')
+          setSelectedSlug(slug)
+        }}
+      />
+    )
+  }
+
   return (
     <RailPage as="main" id={pageId} tabIndex={-1} className="outline-none">
       <RailPageHeader
@@ -156,8 +174,8 @@ export default function ArtifactsPage(): React.JSX.Element {
           ) : null
         }
       />
-      {/* Forca fork: local designs, shown signed in or not. */}
-      <DesignLibraryBand />
+      {/* Forca fork: All / Designs / Shared. */}
+      <FleetArtifactsTabBar tabs={fleetTabs} />
       {!signedIn ? (
         <>
           {errorNotice}

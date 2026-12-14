@@ -178,8 +178,8 @@ export function DesignView({
               <Button
                 key={option}
                 role="radio"
-                aria-checked={kind === option}
-                variant={kind === option ? 'secondary' : 'ghost-muted'}
+                aria-checked={manifest?.kind === option}
+                variant={manifest?.kind === option ? 'secondary' : 'ghost-muted'}
                 size="sm"
                 onClick={() => void updateManifest({ kind: option })}
               >
