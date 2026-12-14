@@ -1,0 +1,213 @@
+import { execFile } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { promisify } from 'node:util'
+import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
+import { test } from '../desktop/electron-fixtures/orca-app'
+import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
+import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
+import {
+  claudeTranscriptLines,
+  enableNativeChatSetting,
+  seedClaudeProviderSession,
+  toggleTerminalTabToChatView
+} from '../agents/session-fixtures/native-chat-transcript-fixture'
+import { showActivePaneAsNativeChat } from '../agents/session-fixtures/native-chat-view'
+
+// Forca fork only (fleet/plans/spaces-rooms.md, step 4): a chat starts as Chat or Room, picked in
+// the prompt box before the first message, and a chat that opened 3 tabs is offered a room once.
+
+const ROOMS_KEY = 'forca.chatRooms.rooms.v1'
+const DEFAULT_KEY = 'forca.chatRooms.runDefault.v1'
+const run = promisify(execFile)
+
+function servePages(): Promise<{ server: Server; base: string }> {
+  const server = createServer((request, response) => {
+    const name = `Page ${(request.url ?? '/').slice(1).toUpperCase()}`
+    response.setHeader('content-type', 'text/html')
+    response.end(`<title>${name}</title><h1>${name}</h1>`)
+  })
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address()
+      const port = typeof address === 'object' && address ? address.port : 0
+      resolve({ server, base: `http://127.0.0.1:${port}` })
+    })
+  })
+}
+
+/** The active terminal's tab and its chat key. */
+async function activeTerminal(
+  page: Page
+): Promise<{ tabId: string; terminalId: string; paneKey: string; worktreeId: string }> {
+  const { paneKey, worktreeId } = await waitForActivePaneHookDescriptor(page)
+  const terminalId = paneKey.split(':')[0] ?? ''
+  const tabId = await page.evaluate(
+    ({ worktreeId, terminalId }) =>
+      window.__store
+        ?.getState()
+        .unifiedTabsByWorktree[worktreeId]?.find(
+          (tab) => tab.contentType === 'terminal' && tab.entityId === terminalId
+        )?.id ?? '',
+    { worktreeId, terminalId }
+  )
+  return { tabId, terminalId, paneKey, worktreeId }
+}
+
+function isRoom(page: Page, chat: string): Promise<boolean> {
+  return page.evaluate(
+    ({ key, chat }) => {
+      const saved: { rooms?: Record<string, { on?: boolean } | undefined> } = JSON.parse(
+        localStorage.getItem(key) ?? '{}'
+      )
+      return saved.rooms?.[chat]?.on === true
+    },
+    { key: ROOMS_KEY, chat }
+  )
+}
+
+async function openPage(
+  electronApp: ElectronApplication,
+  worktreeId: string,
+  chatTabId: string,
+  url: string
+): Promise<void> {
+  const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+  )
+  await run(
+    process.execPath,
+    [
+      path.join(process.cwd(), 'out', 'cli', 'index.js'),
+      'tab',
+      'create',
+      '--url',
+      url,
+      '--worktree',
+      `id:${worktreeId}`,
+      '--json'
+    ],
+    { env: { ...env, ORCA_USER_DATA_PATH: userDataPath, ORCA_TAB_ID: chatTabId } }
+  )
+}
+
+test('Room picked before the first message shows the room at once', async ({ orcaPage }) => {
+  await waitForSessionReady(orcaPage)
+  // A terminal made now (after the first one is up), shown as a chat with no message yet.
+  await waitForActivePaneHookDescriptor(orcaPage)
+  await createTerminalTabFromMenu(orcaPage)
+  await enableNativeChatSetting(orcaPage)
+  await showActivePaneAsNativeChat(orcaPage, 'claude', 'Claude')
+  const { tabId, paneKey, worktreeId } = await activeTerminal(orcaPage)
+  const chat = `tab:${tabId}`
+
+  const trigger = orcaPage.locator('[data-chat-room-start]')
+  await expect(trigger).toBeVisible()
+  await expect(trigger).toHaveAttribute('data-chat-room-start', 'chat')
+  await trigger.click()
+  const menu = orcaPage.locator('[data-chat-room-start-menu]')
+  await expect(menu).toBeVisible()
+  // Let the menu's open animation finish, so the screenshot shows it fully drawn.
+  await menu.evaluate((element) =>
+    Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished))
+  )
+  await orcaPage.screenshot({ path: '/tmp/forca-step4-switch.png' })
+
+  await menu.getByRole('menuitemradio', { name: /Room/ }).click()
+  await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
+  await expect(trigger).toHaveAttribute('data-chat-room-start', 'room')
+  await expect(orcaPage.getByText('Nothing open yet')).toBeVisible()
+
+  // "Make this my default" saves Room as the person's own pick.
+  await trigger.click()
+  await menu.locator('[data-chat-room-start-default]').click()
+  await expect
+    .poll(() => orcaPage.evaluate((key) => localStorage.getItem(key), DEFAULT_KEY))
+    .toBe(JSON.stringify({ mode: 'room', picked: true }))
+
+  // Once the chat has a message, the switch is gone; the room stays.
+  const transcriptPath = path.join(mkdtempSync(path.join(tmpdir(), 'forca-start-')), 'chat.jsonl')
+  writeFileSync(
+    transcriptPath,
+    claudeTranscriptLines({
+      sessionId: 'e2e-start-session',
+      userText: 'Start working.',
+      assistantText: 'Working on it in this room.'
+    })
+  )
+  await seedClaudeProviderSession(orcaPage, {
+    paneKey,
+    worktreeId,
+    sessionId: 'e2e-start-session',
+    transcriptPath
+  })
+  await expect(orcaPage.getByText('Working on it in this room.')).toBeVisible()
+  await expect(trigger).toHaveCount(0)
+  expect(await isRoom(orcaPage, chat)).toBe(true)
+})
+
+test('a chat with 3 open tabs is offered a room once, and Undo turns it back', async ({
+  electronApp,
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  const { server, base } = await servePages()
+  try {
+    const { tabId, terminalId, paneKey, worktreeId } = await activeTerminal(orcaPage)
+    const chat = `tab:${tabId}`
+    const transcriptPath = path.join(mkdtempSync(path.join(tmpdir(), 'forca-offer-')), 'chat.jsonl')
+    writeFileSync(
+      transcriptPath,
+      claudeTranscriptLines({
+        sessionId: 'e2e-offer-session',
+        userText: 'Look these up.',
+        assistantText: 'I opened three pages.'
+      })
+    )
+    await enableNativeChatSetting(orcaPage)
+    await seedClaudeProviderSession(orcaPage, {
+      paneKey,
+      worktreeId,
+      sessionId: 'e2e-offer-session',
+      transcriptPath
+    })
+    await toggleTerminalTabToChatView(orcaPage, { tabId: terminalId, worktreeId })
+    await expect(orcaPage.getByText('I opened three pages.')).toBeVisible()
+    // An older conversation has no Chat/Room switch.
+    await expect(orcaPage.locator('[data-chat-room-start]')).toHaveCount(0)
+
+    const offer = orcaPage.locator('[data-chat-room-offer]')
+    for (const name of ['one', 'two']) {
+      await openPage(electronApp, worktreeId, tabId, `${base}/${name}`)
+    }
+    await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
+    await expect(orcaPage.locator('[data-chat-tab-chip]')).toHaveCount(2)
+    await expect(offer).toHaveCount(0)
+
+    await openPage(electronApp, worktreeId, tabId, `${base}/three`)
+    await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
+    await expect(offer).toBeVisible()
+    await expect(offer).toContainText('This chat opened 3 pages. Keep them together in a room?')
+    await orcaPage.screenshot({ path: '/tmp/forca-step4-offer.png' })
+
+    await offer.getByRole('button', { name: 'Make it a room' }).click()
+    await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
+    const moved = orcaPage.locator('[data-chat-room-moved]')
+    await expect(moved).toContainText('Moved 3 tabs into this room')
+    await expect(offer).toHaveCount(0)
+    await orcaPage.screenshot({ path: '/tmp/forca-step4-moved.png' })
+
+    await moved.getByRole('button', { name: 'Undo' }).click()
+    await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
+    await expect(moved).toHaveCount(0)
+    // It asked once: back as a chat, the offer does not come again.
+    await expect(orcaPage.locator('[data-fleet-chat-tab-chips]')).toBeVisible()
+    await expect(offer).toHaveCount(0)
+  } finally {
+    server.close()
+  }
+})
