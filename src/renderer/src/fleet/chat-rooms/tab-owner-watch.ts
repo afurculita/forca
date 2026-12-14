@@ -16,6 +16,7 @@ import {
 import { useChatTabOwners } from './tab-owner-store'
 import { chatRoomOwnerForNewTab, registerFleetChatRooms } from './chat-room-watch'
 import { useChatRooms } from './chat-room-store'
+import { registerFleetSpaces } from '../spaces/register-spaces'
 
 // A link's "Open in..." menu can take a few seconds to answer; later tabs are not the chat's.
 const CLICK_CLAIM_MS = 15_000
@@ -131,6 +132,7 @@ export function registerFleetChatRoomOwners(): () => void {
   const unsubs = [
     useAppStore.subscribe(onTabsChanged),
     registerFleetChatRooms(),
+    registerFleetSpaces(),
     window.api.fleet?.chatRooms.onTabOwner(onTabOwner) ?? (() => {})
   ]
   document.addEventListener('pointerdown', onPointerDown, true)
