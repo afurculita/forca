@@ -118,3 +118,32 @@ export async function turnSpacesOn(page: Page): Promise<void> {
   await page.keyboard.press('Escape')
   await expect(page.locator('[data-forca-space-sidebar]')).toBeVisible()
 }
+
+/** Closes upstream's toasts (such as the Claude theme offer), which sit over the bottom right. */
+export async function closeToasts(page: Page): Promise<void> {
+  const toasts = page.locator('[data-sonner-toast]')
+  await expect(async () => {
+    const close = toasts.getByRole('button', { name: 'Close toast' })
+    if ((await close.count()) > 0) {
+      await close.first().click()
+    }
+    await expect(toasts).toHaveCount(0, { timeout: 1_000 })
+  }).toPass()
+}
+
+/** Goes to a space from the All sheet, the way the sidebar's old tree did. */
+export async function openFromSheet(page: Page, id: string): Promise<void> {
+  await page.locator('[data-forca-space-all-button]').click()
+  await page
+    .locator(`[data-forca-space-sheet-section^="g:"] [data-forca-space-sheet-card="${id}"]`)
+    .click()
+  await expect(page.locator('[data-forca-space-sheet]')).toHaveCount(0)
+  await expect.poll(() => shownSpace(page)).toBe(id)
+}
+
+/** The ids of the workspace rows the sidebar lists. */
+export function listedWorkspaces(page: Page): Promise<string[]> {
+  return page
+    .locator('[data-forca-space-sidebar] [data-forca-space-workspace]')
+    .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-forca-space-workspace') ?? ''))
+}
