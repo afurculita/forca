@@ -396,6 +396,8 @@ module.exports = {
     '!notes{,/**/*}',
     // Local tooling directories are not runtime inputs and may contain symlink loops.
     '!{.claude,.grok,.agents,.codex}{,/**/*}',
+    // Forca fork: fork-only folders and local agent memory are never app resources.
+    '!{fleet,dunton,.remember,.local,test-results}{,/**/*}',
     '!Casks{,/**/*}',
     '!{AGENTS.md,CLAUDE.md,DEVELOPING.md,bundle-size-progress.md,ORCHESTRATION_IMPLEMENTATION_CHECKLIST.md,ORCHESTRATION_STRUCTURED_OUTPUT_DESIGN.md}',
     '!out/**/*.test.js',
