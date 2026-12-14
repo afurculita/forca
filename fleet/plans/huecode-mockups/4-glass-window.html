@@ -1,0 +1,1111 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Forca — liquid glass window</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+        font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      p.note {
+        margin: 4px 0 10px;
+        color: var(--muted-foreground, #737373);
+        font-size: 13px;
+      }
+      .switch {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--muted, #f5f5f5);
+        border: 1px solid var(--border, #e5e5e5);
+        margin: 0 0 12px;
+      }
+      .switch button {
+        border: 0;
+        background: transparent;
+        color: var(--foreground, #171717);
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .switch button:hover {
+        background: var(--accent, #f5f5f5);
+        color: var(--accent-foreground, #171717);
+      }
+      .switch button.on {
+        background: var(--primary, #171717);
+        color: var(--primary-foreground, #fafafa);
+      }
+      .scrollx {
+        overflow-x: auto;
+      }
+
+      /* ---------- theme ---------- */
+      .desk {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        padding: 30px 28px 34px;
+        min-width: 780px;
+      }
+      .desk.lt {
+        --wall1: #f7e7e1;
+        --wall2: #e6e1f8;
+        --win: rgba(250, 244, 242, 0.46);
+        --side: rgba(255, 255, 255, 0.34);
+        --glbg: rgba(255, 255, 255, 0.42);
+        --solid: rgba(255, 253, 251, 0.9);
+        --fg: #12100f;
+        --mut: #6e625d;
+        --line: rgba(18, 16, 15, 0.08);
+        --rimA: 0.95;
+        --rimB: 0.55;
+        --shadow: 0 12px 30px -16px rgba(60, 30, 20, 0.35);
+        --hov: rgba(255, 255, 255, 0.45);
+        --ink1: rgba(18, 16, 15, 0.74);
+        --ink2: rgba(18, 16, 15, 0.92);
+        --inkfg: #faf4f2;
+        --ok: #149553;
+        --path: #1e5eca;
+        --ask: rgba(252, 190, 20, 0.16);
+      }
+      .desk.dk {
+        --wall1: #120e16;
+        --wall2: #1e1219;
+        --win: rgba(24, 20, 19, 0.52);
+        --side: rgba(255, 255, 255, 0.07);
+        --glbg: rgba(255, 255, 255, 0.09);
+        --solid: rgba(20, 16, 15, 0.86);
+        --fg: #f6eee9;
+        --mut: #a3968f;
+        --line: rgba(255, 255, 255, 0.08);
+        --rimA: 0.55;
+        --rimB: 0.28;
+        --shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.7);
+        --hov: rgba(255, 255, 255, 0.08);
+        --ink1: rgba(255, 255, 255, 0.78);
+        --ink2: rgba(255, 255, 255, 0.92);
+        --inkfg: #12100f;
+        --ok: #3ccb7f;
+        --path: #7ba4ff;
+        --ask: rgba(252, 190, 20, 0.12);
+      }
+
+      /* desktop wallpaper: soft colour plus a few crisp Huecode shapes, so the glass has something to bend */
+      .wall {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--wall1), var(--wall2));
+        z-index: 0;
+      }
+      .wall .b {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(30px);
+      }
+      .wall .b1 {
+        width: 260px;
+        height: 260px;
+        background: #1e5eca;
+        left: -40px;
+        top: 40px;
+        opacity: 0.75;
+        animation: dr 14s ease-in-out infinite alternate;
+      }
+      .wall .b2 {
+        width: 220px;
+        height: 220px;
+        background: #fcbe14;
+        right: 60px;
+        top: -50px;
+        opacity: 0.8;
+        animation: dr 12s ease-in-out infinite alternate-reverse;
+      }
+      .wall .b3 {
+        width: 240px;
+        height: 240px;
+        background: #ed9fb9;
+        right: -30px;
+        bottom: -60px;
+        opacity: 0.85;
+        animation: dr 16s ease-in-out infinite alternate;
+      }
+      .wall .b4 {
+        width: 180px;
+        height: 180px;
+        background: #149553;
+        left: 40%;
+        bottom: -80px;
+        opacity: 0.55;
+      }
+      .dk .wall .b {
+        opacity: 0.45;
+      }
+      .wall svg {
+        position: absolute;
+      }
+      @keyframes dr {
+        to {
+          transform: translate(50px, 30px);
+        }
+      }
+
+      .win {
+        position: relative;
+        z-index: 1;
+        border-radius: 18px;
+        background: var(--win);
+        -webkit-backdrop-filter: blur(34px) saturate(1.8);
+        backdrop-filter: blur(34px) saturate(1.8);
+        box-shadow:
+          0 30px 70px -28px rgba(0, 0, 0, 0.55),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+        color: var(--fg);
+        display: grid;
+        grid-template-columns: 228px 1fr;
+        gap: 8px;
+        padding: 8px;
+        min-height: 470px;
+      }
+      .dk .win {
+        box-shadow:
+          0 30px 70px -24px rgba(0, 0, 0, 0.85),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      }
+
+      /* ---------- glass surface ---------- */
+      .gl {
+        position: relative;
+        background: var(--glbg);
+        box-shadow: var(--shadow);
+        --mx: 25%;
+        --my: 0%;
+      }
+      .gl::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        pointer-events: none;
+        background: linear-gradient(
+          150deg,
+          rgba(255, 255, 255, var(--rimA)),
+          rgba(255, 255, 255, 0.12) 30%,
+          rgba(255, 255, 255, 0) 55%,
+          rgba(255, 255, 255, var(--rimB))
+        );
+        -webkit-mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#000 0 0) content-box exclude,
+          linear-gradient(#000 0 0);
+      }
+      .gl::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+          circle at var(--mx) var(--my),
+          rgba(255, 255, 255, 0.55),
+          rgba(255, 255, 255, 0) 40%
+        );
+        mix-blend-mode: soft-light;
+      }
+      .gl > * {
+        position: relative;
+      }
+
+      /* ---------- sidebar ---------- */
+      .side {
+        border-radius: 14px;
+        background: var(--side);
+        padding: 10px 9px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 13px;
+      }
+      .lights {
+        display: flex;
+        gap: 7px;
+        padding: 4px 6px 10px;
+      }
+      .lights i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #ff5f57;
+        box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+      }
+      .lights i:nth-child(2) {
+        background: #febc2e;
+      }
+      .lights i:nth-child(3) {
+        background: #28c840;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        border-radius: 999px;
+        padding: 6px 11px;
+        font-size: 12.5px;
+        color: var(--mut);
+        margin-bottom: 4px;
+      }
+      .search kbd {
+        margin-left: auto;
+        font: inherit;
+        font-size: 11px;
+        opacity: 0.8;
+      }
+      .sec {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--mut);
+        margin: 12px 7px 3px;
+      }
+      .space {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 7px;
+        font-weight: 600;
+        margin-top: 5px;
+      }
+      .space .cnt {
+        margin-left: auto;
+        color: var(--mut);
+        font-weight: 500;
+        font-size: 12px;
+      }
+      .agent {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 7px 6px 15px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .agent:hover {
+        background: var(--hov);
+      }
+      .agent.on {
+        background: var(--glbg);
+        font-weight: 550;
+      }
+      .agent .t {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .st {
+        width: 14px;
+        height: 14px;
+        flex: none;
+        display: grid;
+        place-items: center;
+      }
+      .ring {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: conic-gradient(
+          #1e5eca 0 24%,
+          #f60e0b 0 40%,
+          #fcbe14 0 62%,
+          #149553 0 80%,
+          #f60e0b 0 88%,
+          #1e5eca 0
+        );
+        -webkit-mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 2.6px),
+          #000 calc(100% - 2.2px)
+        );
+        mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 2.6px),
+          #000 calc(100% - 2.2px)
+        );
+        animation: spin 1.6s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      .wait {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #fcbe14;
+        box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.25);
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        50% {
+          box-shadow: 0 0 0 6px rgba(252, 190, 20, 0);
+        }
+      }
+      .done {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #149553;
+        color: #fff;
+        font-size: 9px;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+      }
+
+      /* candy-glass chips and pills */
+      .c {
+        --s: 20px;
+        position: relative;
+        width: var(--s);
+        height: var(--s);
+        border-radius: calc(var(--s) * 0.31);
+        display: grid;
+        place-items: center;
+        flex: none;
+        font:
+          700 calc(var(--s) * 0.5)/1 Outfit,
+          system-ui;
+        color: #fff;
+        text-shadow: 0 1px 1.5px rgb(var(--cb) / 0.7);
+        background:
+          radial-gradient(
+            75% 45% at 50% 104%,
+            rgba(255, 255, 255, 0.6),
+            rgba(255, 255, 255, 0) 70%
+          ),
+          linear-gradient(165deg, rgb(var(--ca) / 0.65), rgb(var(--cb) / 0.9));
+        box-shadow:
+          inset 0 -3px 6px -2px rgba(255, 255, 255, 0.35),
+          0 6px 12px -7px rgb(var(--cb) / 0.85);
+        transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1);
+      }
+      .c.gl {
+        --shadow:
+          inset 0 -3px 6px -2px rgba(255, 255, 255, 0.35), 0 6px 12px -7px rgb(var(--cb) / 0.85);
+      }
+      .c:hover {
+        transform: scale(1.1);
+      }
+      .c:active {
+        transform: scale(0.9);
+        transition-duration: 0.12s;
+      }
+      .c1 {
+        --ca: 54 101 211;
+        --cb: 162 111 212;
+      }
+      .c2 {
+        --ca: 252 190 20;
+        --cb: 246 14 11;
+      }
+      .c3 {
+        --ca: 41 194 122;
+        --cb: 30 94 202;
+      }
+      .c4 {
+        --ca: 246 179 203;
+        --cb: 246 14 11;
+      }
+      .c5 {
+        --ca: 162 111 212;
+        --cb: 237 159 185;
+      }
+      .dock {
+        margin-top: auto;
+        display: flex;
+        gap: 7px;
+        padding: 10px 6px 4px;
+        border-top: 1px solid var(--line);
+      }
+      .dock .c {
+        --s: 26px;
+      }
+
+      .needs {
+        display: inline-flex;
+        align-self: flex-start;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 7px 5px 12px;
+        border-radius: 999px;
+        margin: 2px 4px 0;
+        color: var(--inkfg);
+        background:
+          radial-gradient(
+            70% 50% at 50% 110%,
+            rgba(255, 255, 255, 0.35),
+            rgba(255, 255, 255, 0) 70%
+          ),
+          linear-gradient(165deg, var(--ink1), var(--ink2));
+      }
+      .needs .n {
+        --ca: 255 90 60;
+        --cb: 246 14 11;
+        --s: 18px;
+        border-radius: 999px;
+        width: auto;
+        padding: 0 6px;
+        font-size: 11px;
+      }
+
+      /* ---------- main ---------- */
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+      .tabs {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        border-radius: 999px;
+        padding: 4px;
+        align-self: flex-start;
+        max-width: 100%;
+      }
+      .tab {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        color: var(--mut);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 0.2s;
+      }
+      .tab.on {
+        color: var(--fg);
+        font-weight: 550;
+      }
+      .lens {
+        position: absolute;
+        z-index: 0;
+        top: 4px;
+        bottom: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.6);
+        transition:
+          left 0.55s cubic-bezier(0.34, 1.45, 0.5, 1),
+          width 0.55s cubic-bezier(0.34, 1.45, 0.5, 1),
+          transform 0.3s ease;
+        --shadow:
+          0 4px 12px -6px rgba(0, 0, 0, 0.3), inset 0 -2px 5px -2px rgba(255, 255, 255, 0.6);
+      }
+      .dk .lens {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .lens.moving {
+        transform: scaleY(0.86) scaleX(1.04);
+      }
+      .lens .ul {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: -1px;
+        height: 2.5px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #1e5eca 0 30%, #f60e0b 0 48%, #fcbe14 0 72%, #149553 0);
+      }
+      .tab .c {
+        --s: 14px;
+        border-radius: 4px;
+        font-size: 8px;
+      }
+
+      .panes {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 8px;
+      }
+      .pane {
+        position: relative;
+        border-radius: 14px;
+        background: var(--solid);
+        padding: 13px 14px;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.4) inset,
+          0 8px 24px -16px rgba(0, 0, 0, 0.35);
+      }
+      .term {
+        font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+        font-size: 11.5px;
+        line-height: 1.65;
+      }
+      .term .ok {
+        color: var(--ok);
+      }
+      .term .p {
+        color: var(--path);
+      }
+      .term .dim {
+        opacity: 0.55;
+      }
+      .cur {
+        display: inline-block;
+        width: 7px;
+        height: 13px;
+        background: var(--fg);
+        vertical-align: -2px;
+        animation: blink 1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .outl {
+        position: absolute;
+        inset: -2px;
+        border-radius: 16px;
+        padding: 2px;
+        pointer-events: none;
+        background: conic-gradient(
+          from var(--a, 0deg),
+          #1e5eca 0 24%,
+          #f60e0b 0 40%,
+          #fcbe14 0 62%,
+          #149553 0 80%,
+          #f60e0b 0 88%,
+          #1e5eca 0
+        );
+        -webkit-mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#000 0 0) content-box exclude,
+          linear-gradient(#000 0 0);
+        animation: turn 6s linear infinite;
+        opacity: 0.9;
+      }
+      @property --a {
+        syntax: '<angle>';
+        inherits: true;
+        initial-value: 0deg;
+      }
+      @keyframes turn {
+        to {
+          --a: 360deg;
+        }
+      }
+
+      .who {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--mut);
+        margin-bottom: 6px;
+      }
+      .who .c {
+        --s: 18px;
+        border-radius: 50%;
+      }
+      .msg {
+        font-size: 13px;
+        margin: 0 0 12px;
+      }
+      .ask {
+        border-radius: 12px;
+        padding: 11px 12px;
+        font-size: 13px;
+        --glbg: var(--ask);
+        --shadow: 0 6px 16px -12px rgba(160, 110, 0, 0.5);
+      }
+      .ask b {
+        display: block;
+        margin-bottom: 9px;
+      }
+      .btns {
+        display: flex;
+        gap: 8px;
+      }
+      .btn {
+        border: 0;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 6px 14px;
+        cursor: pointer;
+        color: var(--inkfg);
+        background:
+          radial-gradient(
+            70% 50% at 50% 115%,
+            rgba(255, 255, 255, 0.35),
+            rgba(255, 255, 255, 0) 70%
+          ),
+          linear-gradient(165deg, var(--ink1), var(--ink2));
+        transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1);
+      }
+      .btn:active {
+        transform: scale(0.93);
+        transition-duration: 0.12s;
+      }
+      .btn.ghost {
+        color: var(--fg);
+        background: var(--glbg);
+      }
+
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        color: var(--mut);
+        align-self: stretch;
+      }
+      .status span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .prog {
+        position: relative;
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+      }
+      .prog .ring {
+        animation: none;
+      }
+      .prog::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(transparent 0 68%, var(--line) 0);
+        -webkit-mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 2.6px),
+          #000 calc(100% - 2.2px)
+        );
+        mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 2.6px),
+          #000 calc(100% - 2.2px)
+        );
+      }
+
+      .toast {
+        position: absolute;
+        z-index: 3;
+        right: 44px;
+        bottom: 78px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        border-radius: 16px;
+        padding: 8px 16px 8px 8px;
+        font-size: 12.5px;
+        color: var(--fg);
+        --glbg: rgba(255, 255, 255, 0.38);
+        -webkit-backdrop-filter: blur(18px) saturate(1.8);
+        backdrop-filter: blur(18px) saturate(1.8);
+      }
+      .dk .toast {
+        --glbg: rgba(40, 34, 32, 0.45);
+      }
+      .toast .mini {
+        width: 46px;
+        height: 46px;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.35);
+      }
+      .dk .toast .mini {
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .toast b {
+        display: block;
+        font-family: Outfit, system-ui;
+        font-weight: 600;
+        font-size: 13.5px;
+      }
+      .toast small {
+        color: var(--mut);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="o-body" x1="0" y1="0" x2=".4" y2="1">
+          <stop offset="0" stop-color="#2F6BE0" />
+          <stop offset=".45" stop-color="#4A45C8" />
+          <stop offset="1" stop-color="#2A1A55" />
+        </linearGradient>
+        <linearGradient id="o-fin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FCBE14" />
+          <stop offset=".5" stop-color="#FF7A1A" />
+          <stop offset="1" stop-color="#F60E0B" />
+        </linearGradient>
+        <linearGradient id="o-belly" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFF9F6" />
+          <stop offset="1" stop-color="#F8D9E4" />
+        </linearGradient>
+        <linearGradient id="o-skin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#F7B9CF" />
+          <stop offset="1" stop-color="#EA93B3" />
+        </linearGradient>
+        <linearGradient id="o-tail" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#F60E0B" />
+          <stop offset="1" stop-color="#FF5A3C" />
+        </linearGradient>
+        <symbol id="o-hand" viewBox="-17 -19 34 38">
+          <ellipse cx="0" cy="0" rx="13" ry="15" fill="url(#o-skin)" />
+          <ellipse cx="-12" cy="5" rx="5" ry="8" fill="#F2A7C2" transform="rotate(-20 -12 5)" />
+        </symbol>
+        <symbol id="o-base" viewBox="0 0 200 220">
+          <path
+            d="M60 206 C70 196 86 190 98 188 L100 196 C92 206 76 212 62 212 Z"
+            fill="url(#o-tail)"
+          />
+          <path
+            d="M140 206 C130 196 114 190 102 188 L100 196 C108 206 124 212 138 212 Z"
+            fill="url(#o-tail)"
+          />
+          <path d="M90 52 C94 28 106 12 124 4 C120 22 118 38 116 56 Z" fill="url(#o-fin)" />
+          <path
+            d="M100 40 C138 40 152 88 152 132 C152 176 130 198 100 198 C70 198 48 176 48 132 C48 88 62 40 100 40 Z"
+            fill="url(#o-body)"
+          />
+          <path
+            d="M100 94 C126 94 138 124 138 154 C138 182 122 196 100 196 C78 196 62 182 62 154 C62 124 74 94 100 94 Z"
+            fill="url(#o-belly)"
+          />
+          <ellipse cx="78" cy="78" rx="12" ry="7" fill="#FFF9F6" transform="rotate(-18 78 78)" />
+          <ellipse cx="122" cy="78" rx="12" ry="7" fill="#FFF9F6" transform="rotate(18 122 78)" />
+          <circle cx="81" cy="80" r="3.6" fill="#12100F" />
+          <circle cx="119" cy="80" r="3.6" fill="#12100F" />
+          <path
+            d="M92 105 Q100 112 108 105"
+            fill="none"
+            stroke="#12100F"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="o-done" viewBox="0 0 200 230">
+          <g fill="none" stroke-width="10" transform="rotate(-90 100 118)">
+            <circle cx="100" cy="118" r="92" stroke="#1E5ECA" stroke-dasharray="160 418" />
+            <circle
+              cx="100"
+              cy="118"
+              r="92"
+              stroke="#F60E0B"
+              stroke-dasharray="100 478"
+              stroke-dashoffset="-160"
+            />
+            <circle
+              cx="100"
+              cy="118"
+              r="92"
+              stroke="#FCBE14"
+              stroke-dasharray="170 408"
+              stroke-dashoffset="-260"
+            />
+            <circle
+              cx="100"
+              cy="118"
+              r="92"
+              stroke="#149553"
+              stroke-dasharray="148 430"
+              stroke-dashoffset="-430"
+            />
+          </g>
+          <g>
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0 4;0 -4;0 4"
+              dur="1.6s"
+              repeatCount="indefinite"
+            />
+            <g transform="rotate(-8 100 120)">
+              <path
+                d="M56 124 Q44 96 36 66"
+                stroke="url(#o-skin)"
+                stroke-width="11"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <path
+                d="M144 124 Q156 96 164 66"
+                stroke="url(#o-skin)"
+                stroke-width="11"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <use href="#o-hand" x="17" y="34" width="34" height="38" />
+              <use href="#o-hand" x="149" y="34" width="34" height="38" />
+              <use href="#o-base" x="0" y="0" width="200" height="220" />
+            </g>
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <p class="note">
+      The whole window as liquid glass, sitting on a colourful desktop. Click the tabs to see the
+      glass lens slide. Move your pointer around: the light on the glass follows it. The terminal
+      and chat stay on near-solid cards so text stays sharp.
+    </p>
+    <div class="switch">
+      <button data-t="lt" class="on">Light</button><button data-t="dk">Dark</button>
+    </div>
+
+    <div class="scrollx">
+      <div class="desk lt" id="desk">
+        <div class="wall">
+          <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
+          <svg style="left: -60px; bottom: -90px" width="300" height="300" viewBox="0 0 300 300">
+            <g fill="none" stroke-width="22" transform="rotate(-90 150 150)">
+              <circle cx="150" cy="150" r="110" stroke="#1E5ECA" stroke-dasharray="190 501" />
+              <circle
+                cx="150"
+                cy="150"
+                r="110"
+                stroke="#F60E0B"
+                stroke-dasharray="120 571"
+                stroke-dashoffset="-190"
+              />
+              <circle
+                cx="150"
+                cy="150"
+                r="110"
+                stroke="#FCBE14"
+                stroke-dasharray="200 491"
+                stroke-dashoffset="-310"
+              />
+              <circle
+                cx="150"
+                cy="150"
+                r="110"
+                stroke="#149553"
+                stroke-dasharray="181 510"
+                stroke-dashoffset="-510"
+              />
+            </g>
+          </svg>
+          <svg style="right: 90px; top: -30px" width="200" height="200" viewBox="0 0 200 200">
+            <path
+              d="M20 190 V100 a80 80 0 0 1 160 0 V190 h-40 V100 a40 40 0 0 0 -80 0 V190 z"
+              fill="url(#o-fin)"
+            />
+          </svg>
+          <svg style="right: -20px; top: 200px" width="160" height="80" viewBox="0 0 160 80">
+            <path
+              d="M6 60 C40 -10 70 90 100 30 S150 10 156 40"
+              fill="none"
+              stroke="#12100F"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <div class="win" id="win">
+          <aside class="side gl">
+            <div class="lights"><i></i><i></i><i></i></div>
+            <div class="search gl" style="--glbg: var(--hov); --shadow: none">
+              ⌕ Search or ask<kbd>⌘K</kbd>
+            </div>
+            <span class="needs gl" style="--shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.5)"
+              >Needs you <span class="c n">2</span></span
+            >
+            <div class="sec">Spaces</div>
+            <div class="space"><span class="c c1">F</span>forca<span class="cnt">3</span></div>
+            <div class="agent">
+              <span class="st"><span class="ring"></span></span
+              ><span class="t">Fix memory regex</span>
+            </div>
+            <div class="agent on gl" style="--shadow: 0 4px 12px -8px rgba(0, 0, 0, 0.3)">
+              <span class="st"><span class="ring"></span></span
+              ><span class="t">Agent tab · take the wheel</span>
+            </div>
+            <div class="agent">
+              <span class="st"><span class="wait"></span></span
+              ><span class="t">Linux build failed</span>
+            </div>
+            <div class="space"><span class="c c2">B</span>blog<span class="cnt">1</span></div>
+            <div class="agent">
+              <span class="st"><span class="done">✓</span></span
+              ><span class="t">Lighthouse pass</span>
+            </div>
+            <div class="space"><span class="c c3">S</span>server<span class="cnt">1</span></div>
+            <div class="agent">
+              <span class="st"><span class="wait"></span></span
+              ><span class="t">Approve deploy</span>
+            </div>
+            <div class="dock">
+              <span class="c gl c1">F</span><span class="c gl c2">B</span
+              ><span class="c gl c3">S</span><span class="c gl c4">M</span
+              ><span class="c gl c5">R</span>
+            </div>
+          </aside>
+
+          <main>
+            <div class="tabs gl" id="tabs">
+              <span class="lens gl" id="lens"><span class="ul"></span></span>
+              <div class="tab on"><span class="c c1">F</span>Agent tab · take the wheel</div>
+              <div class="tab"><span class="c c1">F</span>Terminal</div>
+              <div class="tab"><span class="c c2">B</span>localhost:4321</div>
+              <div class="tab">+</div>
+            </div>
+            <div class="panes">
+              <section class="pane term">
+                <i class="outl"></i>
+                <div>
+                  <span class="dim">~/Developer/</span><span class="p">forca</span>
+                  <span class="dim">main</span>
+                </div>
+                <div>$ pnpm vitest agent-wheel</div>
+                <div><span class="ok">✓</span> hold starts when the agent moves</div>
+                <div><span class="ok">✓</span> your wheel takes control back</div>
+                <div><span class="ok">✓</span> lock clears when the tab closes</div>
+                <div><span class="ok">✓</span> two agents can't hold one tab</div>
+                <div class="dim">… 4 more</div>
+                <div>
+                  <b>Tests</b> <span class="ok">8 passed</span>
+                  <span class="dim">(8) · 412 ms</span>
+                </div>
+                <div>$ <span class="cur"></span></div>
+              </section>
+              <section class="pane">
+                <div class="who"><span class="c c1">C</span>claude · just now</div>
+                <p class="msg">
+                  The take-the-wheel lock is in. All 8 tests pass. Next is the page pill and the
+                  name tag.
+                </p>
+                <div class="ask gl">
+                  <b>Run it end to end in the app?</b>
+                  <div class="btns">
+                    <button class="btn gl" style="--shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.55)">
+                      Yes, run it →</button
+                    ><button class="btn ghost gl" style="--shadow: none">Later</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="status gl">
+              <span
+                ><span class="prog"><span class="ring"></span></span>Mac build · 68%</span
+              >
+              <span
+                ><span class="st"><span class="ring"></span></span>2 agents working</span
+              >
+              <span style="margin-left: auto">2 waiting on you</span>
+            </div>
+          </main>
+        </div>
+
+        <div class="toast gl">
+          <span class="mini"
+            ><svg width="42" height="42" viewBox="0 0 200 230"><use href="#o-done" /></svg
+          ></span>
+          <span><b>Lighthouse pass is done</b><small>blog · score 98 → 100</small></span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const desk = document.getElementById('desk')
+      const tabs = document.getElementById('tabs')
+      const lens = document.getElementById('lens')
+
+      function placeLens(tab, animate) {
+        const t = tab.getBoundingClientRect(),
+          p = tabs.getBoundingClientRect()
+        if (animate) {
+          lens.classList.add('moving')
+          setTimeout(() => lens.classList.remove('moving'), 260)
+        }
+        lens.style.left = t.left - p.left + 'px'
+        lens.style.width = t.width + 'px'
+      }
+      tabs.querySelectorAll('.tab').forEach((tab) =>
+        tab.addEventListener('click', () => {
+          tabs.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === tab))
+          placeLens(tab, true)
+        })
+      )
+      requestAnimationFrame(() => placeLens(tabs.querySelector('.tab.on'), false))
+      document.fonts &&
+        document.fonts.ready.then(() => placeLens(tabs.querySelector('.tab.on'), false))
+
+      // Light on every glass surface follows the pointer.
+      const glass = desk.querySelectorAll('.gl')
+      desk.addEventListener('pointermove', (e) => {
+        glass.forEach((g) => {
+          const r = g.getBoundingClientRect()
+          g.style.setProperty(
+            '--mx',
+            Math.max(-30, Math.min(130, ((e.clientX - r.left) / r.width) * 100)) + '%'
+          )
+          g.style.setProperty(
+            '--my',
+            Math.max(-30, Math.min(130, ((e.clientY - r.top) / r.height) * 100)) + '%'
+          )
+        })
+      })
+
+      document.querySelectorAll('.switch button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll('.switch button')
+              .forEach((x) => x.classList.toggle('on', x === b))
+            desk.className = 'desk ' + b.dataset.t
+          })
+      )
+    </script>
+  </body>
+</html>

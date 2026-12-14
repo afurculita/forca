@@ -47,6 +47,8 @@ import type { UseWarpThemeImportReturn } from '../terminal/themes/useWarpThemeIm
 // Forca fork: the icon picker plus the Forca icon designer.
 import { ForcaAppIconSection } from '@/fleet/icon/ForcaAppIconSection'
 import { normalizeAppIconId } from '#shared/app-lifecycle/identity/app-icon'
+// Forca fork: the Huecode look switch.
+import { ForcaLookSetting } from '@/fleet/huecode/ForcaLookSetting'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { SHOW_UI_LANGUAGE_SETTING } from '@/i18n/supported-languages'
@@ -179,6 +181,7 @@ export function AppearancePane({
 
   return (
     <>
+      <ForcaLookSetting searchQuery={searchQuery} />
       {interfaceMatches ? (
         <SettingsGroup title={interfaceTitle}>
           <AppearanceInterfaceSection

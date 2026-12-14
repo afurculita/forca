@@ -523,6 +523,19 @@ room. ⌥⇧⌘B shows every page agents drive. New code lives in `src/renderer/
 | Shortcut: `types.ts`, `definitions-core-4.ts`, `keybinding-title-copy.ts`, `terminal-workspace-keydown.ts`     | `fleet.agentPages` (⌥⇧⌘B), next to `chatRoom.toggleTree` in each file                                                                                                                             | Re-add it as for `chatRoom.toggleTree`. Check ⌥⇧⌘B is still free.       |
 | Generated: `src/renderer/src/i18n/locales/en.json` (`fleet.agentDrive.*`, `keybindings.title.fleetAgentPages`) | The new strings                                                                                                                                                                                   | Take upstream's file and add the keys again.                            |
 
+## Huecode look: warm colours, four-colour ring, glass touches
+
+The code is in `src/renderer/src/fleet/huecode/`. `forca-look.css` restyles upstream elements only under
+`<html data-forca-look="huecode">`, by their existing classes and data attributes: `.agent-working-spinner`,
+`[data-worktree-card-slot='needs']`, `[data-active='true'].bg-pill-active-bg` and the theme tokens. If upstream
+renames one of those, update the selector in `forca-look.css`.
+
+| Upstream file                                                        | Our change                                                                                                         | If it conflicts                                                       |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `src/renderer/src/App.tsx`                                           | Import plus `<ForcaLookHost />` after `<ForcaSessionsOverviewHost />`                                              | Put the line back next to the other fork hosts.                       |
+| `src/renderer/src/components/settings/appearance/AppearancePane.tsx` | Import plus `<ForcaLookSetting searchQuery={searchQuery} />` as the first child of the returned fragment           | Keep it first in the pane.                                            |
+| `src/renderer/src/components/tab-bar/strip/WindowedTabStrip.tsx`     | Import plus `useForcaTabLens(stripRef, activeDragVisibleTabId !== null)` right after `useActiveDragVisibleTabId()` | Call it wherever the strip's ref and the drag state are both in hand. |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends
