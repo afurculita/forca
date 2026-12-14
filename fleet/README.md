@@ -34,6 +34,15 @@ Rules that keep syncing cheap:
 6. **Keep `fleet/SEAMS.md` current.** It lists every upstream file the stack changes, with
    the fix for a conflict in it. A commit that adds or moves a seam updates its row in the
    same commit.
+7. **Build on `main` in the main checkout, not in a separate worktree.** `fleet/live.sh`
+   runs it, so a saved change goes live: screen code at once, main-process code after an
+   automatic restart. If a change breaks startup, `live.sh` falls back to the last good
+   commit (`fleet/live.sh --last-good`).
+8. **Commit only your own changes.** Other agents edit the main checkout at the same time,
+   and their unfinished work sits next to yours. Right before `git add`, run `git diff` on
+   each file and check that every change in it is yours. Stage by path, never with
+   `git add -A` or `git add .`. In a file someone else also changed (often `fleet/SEAMS.md`),
+   stage only your own lines with `git add -p`. After the commit, check `git show --stat HEAD`.
 
 ## Updates are off in fork builds
 
