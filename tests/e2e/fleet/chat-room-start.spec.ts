@@ -69,6 +69,31 @@ function isRoom(page: Page, chat: string): Promise<boolean> {
   )
 }
 
+/** How many tab groups (panes) a workspace has. */
+function groupCount(page: Page, worktreeId: string): Promise<number> {
+  return page.evaluate(
+    (id) => window.__store?.getState().groupsByWorktree[id]?.length ?? 0,
+    worktreeId
+  )
+}
+
+/** The titles in a room's right strip, in strip order. */
+function rightStripTitles(page: Page, worktreeId: string): Promise<string[]> {
+  return page.evaluate(
+    ({ key, worktreeId }) => {
+      const saved: { panes?: Record<string, { right?: string } | undefined> } = JSON.parse(
+        localStorage.getItem(key) ?? '{}'
+      )
+      const right = saved.panes?.[worktreeId]?.right
+      const state = window.__store?.getState()
+      const group = state?.groupsByWorktree[worktreeId]?.find((entry) => entry.id === right)
+      const tabs = state?.unifiedTabsByWorktree[worktreeId] ?? []
+      return (group?.tabOrder ?? []).map((id) => tabs.find((tab) => tab.id === id)?.label ?? '')
+    },
+    { key: ROOMS_KEY, worktreeId }
+  )
+}
+
 async function openPage(
   electronApp: ElectronApplication,
   worktreeId: string,
@@ -120,10 +145,13 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
     await expect(menu).toBeVisible()
     await menu.getByRole('menuitemradio', { name }).click()
   }
+  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)
   await pick(/Chat/)
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
   await expect(trigger).toHaveAttribute('data-chat-room-start', 'chat')
   await expect(orcaPage.getByText('Nothing open yet')).toHaveCount(0)
+  // Back to Chat, the room's empty right side closes.
+  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(1)
 
   await trigger.click()
   await expect(menu).toBeVisible()
@@ -163,6 +191,16 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
   await expect(orcaPage.getByText('Working on it in this room.')).toBeVisible()
   await expect(trigger).toHaveCount(0)
   expect(await isRoom(orcaPage, chat)).toBe(true)
+
+  // "Turn back into a chat" with nothing open on the right closes that empty side too.
+  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)
+  await orcaPage
+    .locator(`[data-chat-room-title-bar="${chat}"]`)
+    .getByRole('button', { name: 'Room actions' })
+    .click()
+  await orcaPage.getByRole('menuitem', { name: 'Turn back into a chat' }).click()
+  await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
+  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(1)
 })
 
 test('a chat with 3 open tabs is offered a room once, and Undo turns it back', async ({
@@ -215,6 +253,10 @@ test('a chat with 3 open tabs is offered a room once, and Undo turns it back', a
     const moved = orcaPage.locator('[data-chat-room-moved]')
     await expect(moved).toContainText('Moved 3 tabs into this room')
     await expect(offer).toHaveCount(0)
+    // The right strip keeps the order the pages were opened in.
+    await expect
+      .poll(() => rightStripTitles(orcaPage, worktreeId))
+      .toEqual(['Page ONE', 'Page TWO', 'Page THREE'])
     await orcaPage.screenshot({ path: '/tmp/forca-step4-moved.png' })
 
     await moved.getByRole('button', { name: 'Undo' }).click()
