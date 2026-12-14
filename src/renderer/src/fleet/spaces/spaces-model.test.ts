@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   DAY_MS,
   dockOrder,
+  moveDocked,
   pagesToSleep,
   parseSpacesSaved,
   showsInToday,
@@ -18,7 +19,8 @@ describe('parseSpacesSaved', () => {
         lastWorktree: { a: 'a::/x', b: 7 },
         sleepAfter: '2h',
         needsYou: false,
-        finishedAfterMs: -1
+        finishedAfterMs: -1,
+        swipeOn: false
       })
     ).toEqual({
       on: true,
@@ -26,9 +28,24 @@ describe('parseSpacesSaved', () => {
       lastWorktree: { a: 'a::/x' },
       sleepAfter: '30m',
       needsYou: false,
-      finishedAfterMs: DAY_MS
+      finishedAfterMs: DAY_MS,
+      swipeOn: false
     })
-    expect(parseSpacesSaved('junk')).toMatchObject({ on: false, docked: null, sleepAfter: '30m' })
+    expect(parseSpacesSaved('junk')).toMatchObject({
+      on: false,
+      docked: null,
+      sleepAfter: '30m',
+      swipeOn: true
+    })
+  })
+})
+
+describe('moveDocked', () => {
+  it('swaps a space with its neighbour and keeps the ends', () => {
+    expect(moveDocked(['a', 'b', 'c'], ['a', 'b', 'c', 'd'], 'b', -1)).toEqual(['b', 'a', 'c'])
+    expect(moveDocked(['a', 'b', 'c'], ['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c'])
+    // Nothing saved yet: starts from the first spaces, as the dock shows them.
+    expect(moveDocked(null, ['a', 'b'], 'a', 1)).toEqual(['b', 'a'])
   })
 })
 

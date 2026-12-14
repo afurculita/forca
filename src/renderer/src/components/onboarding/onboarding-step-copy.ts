@@ -1,6 +1,12 @@
 import { translate } from '@/i18n/i18n'
+// Forca fork: the Workspaces step.
+import {
+  fleetWorkspacesStepCopy,
+  fleetWorkspacesStepTooltip
+} from '@/fleet/spaces/onboarding/workspaces-step'
 
 export const stepCopy = {
+  workspaces: fleetWorkspacesStepCopy, // Forca fork
   agent_surface: {
     get title() {
       return translate(
@@ -99,6 +105,7 @@ export const stepCopy = {
 } as const
 
 export const stepTooltipLabels = {
+  workspaces: fleetWorkspacesStepTooltip, // Forca fork
   agent_surface: {
     get value() {
       return translate('components.onboarding.flow.stepTooltip.agentSurface', 'Chat or Terminal')

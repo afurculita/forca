@@ -94,6 +94,10 @@ export function remapOpenOnboardingLastCompletedStep({
   if (flowVersion === ONBOARDING_FLOW_VERSION) {
     return lastCompletedStep
   }
+  // Forca fork: v5 added Workspaces inside step 3, so v4 numbers still fit; step 2 resumes on Workspaces.
+  if (flowVersion === 4) {
+    return lastCompletedStep
+  }
   if (outcome === 'completed' && lastCompletedStep >= 4) {
     return ONBOARDING_FINAL_STEP
   }

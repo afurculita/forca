@@ -122,6 +122,10 @@ export function remapLegacyOnboardingLastCompletedStep(
   lastCompletedStep: number,
   raw: Record<string, unknown>
 ): number {
+  // Forca fork: v5 added Workspaces inside step 3, so v4 numbers still fit; step 2 resumes on Workspaces.
+  if (raw.flowVersion === 4) {
+    return lastCompletedStep
+  }
   if (raw.outcome === 'completed' && lastCompletedStep >= 4) {
     return ONBOARDING_FINAL_STEP
   }
