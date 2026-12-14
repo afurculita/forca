@@ -179,4 +179,19 @@ else
   "${GIT_PUSH[@]}" --force-with-lease="refs/heads/fleet:${remote_fleet}" fork HEAD:refs/heads/fleet
   say "pushed $(git rev-parse --short HEAD) to fork/fleet (was $before locally)."
 fi
+# Why: upstream CI fails on the fork (no upstream secrets or runners) and mails a failure
+# on every push. A workflow upstream adds starts switched on, so turn new ones off here.
+# fleet/build.sh needs orca-server-artifact.yml, so it stays on.
+KEEP_WORKFLOW=orca-server-artifact.yml
+new_workflows="$(
+  /opt/homebrew/bin/gh workflow list --repo afurculita/forca --all --limit 500 --json id,state,path \
+    --jq ".[] | select(.state == \"active\" and (.path | endswith(\"/$KEEP_WORKFLOW\") | not)) | .id"
+)" || { say "could not list fork workflows; skipped turning off upstream CI."; new_workflows=""; }
+for id in $new_workflows; do
+  /opt/homebrew/bin/gh workflow disable "$id" --repo afurculita/forca >/dev/null ||
+    say "could not turn off fork workflow $id."
+done
+if [ -n "$new_workflows" ]; then
+  say "turned off $(echo "$new_workflows" | wc -l | tr -d ' ') new upstream workflow(s) on the fork."
+fi
 say "done. Next: fleet/build.sh"
