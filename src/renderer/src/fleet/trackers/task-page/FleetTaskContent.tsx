@@ -14,6 +14,7 @@ import { FleetTaskFilterBar } from './FleetTaskFilterBar'
 import { FleetTaskList } from './FleetTaskList'
 import { FleetTaskToolbar, type FleetTaskView } from './FleetTaskToolbar'
 import { FleetTaskBoard } from './FleetTaskBoard'
+import { FleetTaskOverview } from '../overview/FleetTaskOverview'
 import { useFleetTaskBrowser } from './use-fleet-task-browser'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
 import { onFleetTaskOpenRequest, takeFleetTaskOpenRequest } from './fleet-task-open-request'
@@ -32,9 +33,11 @@ export function FleetTaskContent({
   const [openRef, setOpenRef] = useState<FleetTaskRef | null>(null)
   const [creating, setCreating] = useState(false)
   const [startError, setStartError] = useState<string | null>(null)
-  const [view, setView] = useState<FleetTaskView>(() =>
-    localStorage.getItem(VIEW_KEY) === 'board' ? 'board' : 'list'
-  )
+  // The overview opens first unless the user last picked the list or the board.
+  const [view, setView] = useState<FleetTaskView>(() => {
+    const saved = localStorage.getItem(VIEW_KEY)
+    return saved === 'board' || saved === 'list' ? saved : 'overview'
+  })
   const { selection, show, reload } = browser
 
   // An automatic move (or its undo) changes tasks while this page is open.
@@ -115,7 +118,11 @@ export function FleetTaskContent({
             view={view}
             onViewChange={changeView}
           />
-          <FleetTaskFilterBar browser={browser} fields={fields} />
+          {view === 'overview' ? (
+            <FleetTaskOverview client={browser.client} onOpen={setOpenRef} />
+          ) : (
+            <FleetTaskFilterBar browser={browser} fields={fields} />
+          )}
           {view === 'board' ? (
             <FleetTaskBoard
               browser={browser}
@@ -138,7 +145,7 @@ export function FleetTaskContent({
               </Button>
             </div>
           ) : null}
-          {view === 'board' ? null : (
+          {view !== 'list' ? null : (
             <FleetTaskList
               browser={browser}
               onOpen={(task) => setOpenRef(task.ref)}
