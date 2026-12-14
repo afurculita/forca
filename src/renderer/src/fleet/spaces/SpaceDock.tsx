@@ -126,7 +126,15 @@ function DockSquare({
             <button
               type="button"
               data-forca-space-dock-square={space.id}
-              aria-label={space.name}
+              aria-label={
+                waiting > 0
+                  ? t('fleet.spaces.dock.waitingLabel', '{{name}}, {{count}} chats need you', {
+                      name: space.name,
+                      count: waiting,
+                      defaultValue_one: '{{name}}, {{count}} chat needs you'
+                    })
+                  : space.name
+              }
               aria-current={on ? 'true' : undefined}
               title={key ? `${space.name}  ${key}` : space.name}
               onClick={() => switchToSpace(space.id)}
