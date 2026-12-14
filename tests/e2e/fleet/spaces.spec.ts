@@ -395,15 +395,15 @@ test('a room page in a space you left goes to sleep and comes back; a running te
     await expect(orcaPage.locator(`[data-chat-room-title-bar="tab:${tabId}"]`)).toBeVisible()
     // You open a long page while the room is on screen, so it is the room's too.
     await orcaPage.evaluate(
-      ({ worktreeId, url, chatTabId }) => {
+      ({ worktreeId, url }) => {
         const state = window.__store?.getState()
-        // The room's right pane: the group that does not hold the chat.
-        const targetGroupId = state?.groupsByWorktree[worktreeId]?.find(
-          (group) => !group.tabOrder.includes(chatTabId)
-        )?.id
+        // The room's right pane, as the rooms store saved it.
+        const targetGroupId: string | undefined = JSON.parse(
+          localStorage.getItem('forca.chatRooms.rooms.v1') ?? '{}'
+        )?.panes?.[worktreeId]?.right
         state?.createBrowserTab(worktreeId, url, { activate: true, targetGroupId })
       },
-      { worktreeId, url: `${base}/long`, chatTabId: tabId }
+      { worktreeId, url: `${base}/long` }
     )
     await expect.poll(async () => '/long' in (await guests(electronApp))).toBe(true)
     await electronApp.evaluate(async ({ webContents }) => {

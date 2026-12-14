@@ -9,9 +9,11 @@ import { paneAllowedKinds, paneTabKindOf, paneTakesKind } from '../pane-tab-kind
 import {
   DEFAULT_ROOM_RATIO,
   canAdoptRoomPane,
+  canTakeChatPane,
   chatRoomView,
   chatSideView,
   clampRoomRatio,
+  isChatRoomOn,
   rightNeighbourLeaf,
   roomSplitPath,
   roomTabsInStripOrder,
@@ -86,7 +88,7 @@ function livePanes(state: AppState, worktreeId: string): ChatRoomPanes | null {
 }
 
 /** Applies a room's saved width to its split. */
-function applyRoomRatio(worktreeId: string, chat: ChatKey, panes: ChatRoomPanes): void {
+export function applyRoomRatio(worktreeId: string, chat: ChatKey, panes: ChatRoomPanes): void {
   const split = roomSplitPath(useAppStore.getState().layoutByWorktree[worktreeId], panes)
   const ratio = useChatRooms.getState().rooms[chat]?.ratio ?? DEFAULT_ROOM_RATIO
   if (split && Math.abs(split.ratio - ratio) > 0.001) {
@@ -124,6 +126,50 @@ export function showChatRoomSide(worktreeId: string): void {
 }
 
 /**
+ * The two panes for a workspace's first room. The chat keeps its pane when that pane holds only
+ * the room's own tabs and room chats; else the person's tabs stay there and the chat gets a new
+ * pane beside them.
+ */
+function newRoomPanes(
+  state: AppState,
+  worktreeId: string,
+  chatTabId: string,
+  chatGroupId: string,
+  chat: ChatKey
+): ChatRoomPanes | null {
+  const groups = state.groupsByWorktree[worktreeId] ?? []
+  const rooms = useChatRooms.getState()
+  const owned = chatOpenTabIds(
+    workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId),
+    chat
+  )
+  const isRoomsOwn = (tabId: string): boolean => {
+    const tab = findTab(state, worktreeId, tabId)
+    return (
+      tabId === chatTabId ||
+      owned.includes(tabId) ||
+      isChatRoomOn(rooms, tab ? chatKeyForTab(tab) : null)
+    )
+  }
+  const chatPane = groups.find((group) => group.id === chatGroupId)?.tabOrder ?? []
+  if (!canTakeChatPane(chatPane, isRoomsOwn)) {
+    const left = state.createEmptySplitGroup(worktreeId, chatGroupId, 'right', { activate: false })
+    const right = left
+      ? useAppStore.getState().createEmptySplitGroup(worktreeId, left, 'right', { activate: false })
+      : null
+    return left && right ? { left, right } : null
+  }
+  const neighbour = rightNeighbourLeaf(state.layoutByWorktree[worktreeId], chatGroupId)
+  const neighbourTabs = groups.find((group) => group.id === neighbour)?.tabOrder ?? []
+  // The person's own pane stays theirs; the room splits instead (an empty side stays folded).
+  const right =
+    neighbour && canAdoptRoomPane(neighbourTabs, paneAllowedKinds(neighbour) !== null, owned)
+      ? neighbour
+      : state.createEmptySplitGroup(worktreeId, chatGroupId, 'right', { activate: false })
+  return right ? { left: chatGroupId, right } : null
+}
+
+/**
  * Lays a room out on real tab groups: the chat in the workspace's left room pane, and every open
  * tab it owns in the right pane. Makes the right pane when there is none yet.
  */
@@ -134,24 +180,11 @@ export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
   if (!chatTab || !chat) {
     return
   }
-  let panes = livePanes(state, worktreeId)
+  const panes =
+    livePanes(state, worktreeId) ??
+    newRoomPanes(state, worktreeId, chatTab.id, chatTab.groupId, chat)
   if (!panes) {
-    const neighbour = rightNeighbourLeaf(state.layoutByWorktree[worktreeId], chatTab.groupId)
-    const neighbourTabs =
-      state.groupsByWorktree[worktreeId]?.find((group) => group.id === neighbour)?.tabOrder ?? []
-    const owned = chatOpenTabIds(
-      workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId),
-      chat
-    )
-    // The person's own pane stays theirs; the room splits instead (an empty side stays folded).
-    const right =
-      neighbour && canAdoptRoomPane(neighbourTabs, paneAllowedKinds(neighbour) !== null, owned)
-        ? neighbour
-        : state.createEmptySplitGroup(worktreeId, chatTab.groupId, 'right', { activate: false })
-    if (!right) {
-      return
-    }
-    panes = { left: chatTab.groupId, right }
+    return
   }
   useChatRooms.getState().setPanes(worktreeId, panes)
   const { left, right } = panes

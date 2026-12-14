@@ -110,10 +110,34 @@ function guests(electronApp: ElectronApplication): Promise<Record<string, string
   })
 }
 
+/** The workspace's two room panes, as the rooms store saved them. */
+async function roomPanes(page: Page, worktreeId: string): Promise<{ left: string; right: string }> {
+  const read = () =>
+    page.evaluate(
+      (id) =>
+        JSON.parse(localStorage.getItem('forca.chatRooms.rooms.v1') ?? '{}')?.panes?.[id] ?? null,
+      worktreeId
+    )
+  await expect.poll(read).not.toBeNull()
+  return read()
+}
+
+/** The chat's share of the room split (the split with the left room pane first). */
 function roomRatio(page: Page, worktreeId: string): Promise<number | null> {
   return page.evaluate((id) => {
-    const root = window.__store?.getState().layoutByWorktree[id]
-    return root?.type === 'split' ? (root.ratio ?? 0.5) : null
+    const left = JSON.parse(localStorage.getItem('forca.chatRooms.rooms.v1') ?? '{}')?.panes?.[id]
+      ?.left
+    type Node = { type: string; groupId?: string; ratio?: number; first?: Node; second?: Node }
+    const find = (node: Node | undefined): number | null => {
+      if (!node || node.type !== 'split') {
+        return null
+      }
+      if (node.first?.type === 'leaf' && node.first.groupId === left) {
+        return node.ratio ?? 0.5
+      }
+      return find(node.first) ?? find(node.second)
+    }
+    return find(window.__store?.getState().layoutByWorktree[id] as Node | undefined)
   }, worktreeId)
 }
 
@@ -162,15 +186,10 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     await makeChatRoom(orcaPage, chatA.key)
     const barA = orcaPage.locator(`[data-chat-room-title-bar="${chatA.key}"]`)
     await expect(barA).toBeVisible()
-    // The right pane is the new group, the one that does not hold the chats.
-    const right = await orcaPage.evaluate(
-      ({ id, chatTabId }) =>
-        window.__store
-          ?.getState()
-          .groupsByWorktree[id]?.find((group) => !group.tabOrder.includes(chatTabId))?.id ?? '',
-      { id: worktreeId, chatTabId: chatA.tabId }
-    )
-    expect(right).not.toBe('')
+    // Chat B shared chat A's pane, so A got a pane of its own; B's pane stays as it was.
+    const { left, right } = await roomPanes(orcaPage, worktreeId)
+    await expect.poll(() => tabGroup(orcaPage, worktreeId, chatA.tabId)).toBe(left)
+    expect(await tabGroup(orcaPage, worktreeId, chatB.tabId)).not.toBe(left)
     const strip = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
     await expect(strip).toContainText('Page A1')
     await expect(strip).not.toContainText('Page B1')
@@ -181,7 +200,7 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     await expect(strip).toContainText('Page A2')
 
     // Room A gets a wider chat: the divider moves 2% per arrow key.
-    const divider = orcaPage.locator('.tab-group-split-resize-handle').first()
+    const divider = roomDivider(orcaPage, left)
     await divider.focus()
     for (let step = 0; step < 3; step += 1) {
       await divider.press('ArrowRight')
@@ -316,6 +335,20 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
   }
 })
 
+/** The divider between the room's two panes (the one right after the left pane). */
+function roomDivider(page: Page, left: string) {
+  return page.locator(`*:has([data-tab-group-body-id="${left}"]) + .tab-group-split-resize-handle`)
+}
+
+function tabGroup(page: Page, worktreeId: string, tabId: string): Promise<string> {
+  return page.evaluate(
+    ({ worktreeId, tabId }) =>
+      window.__store?.getState().unifiedTabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)
+        ?.groupId ?? '',
+    { worktreeId, tabId }
+  )
+}
+
 /** The strip entry of a test page, found by its title. */
 function pageTabId(page: Page, worktreeId: string, title: string): Promise<string> {
   return page.evaluate(
@@ -345,8 +378,6 @@ test('the right side shows only the chat on the left: after a close, and for a p
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
     await createTerminalTabFromMenu(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'b')
-    await createTerminalTabFromMenu(orcaPage)
-    const chatC = await makeChat(orcaPage, worktreeId, 'c')
     await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
     await openPage(electronApp, worktreeId, chatA, `${base}/a2`)
     await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
@@ -365,13 +396,7 @@ test('the right side shows only the chat on the left: after a close, and for a p
     await show(chatB)
     await makeChatRoom(orcaPage, chatB.key)
     await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatB.key}"]`)).toBeVisible()
-    const right = await orcaPage.evaluate(
-      ({ id, chatTabId }) =>
-        window.__store
-          ?.getState()
-          .groupsByWorktree[id]?.find((group) => !group.tabOrder.includes(chatTabId))?.id ?? '',
-      { id: worktreeId, chatTabId: chatA.tabId }
-    )
+    const { right } = await roomPanes(orcaPage, worktreeId)
     const strip = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
 
     // B's page is the pane's most recent tab before A's: view B, back to A, view A2, close A2.
@@ -399,7 +424,8 @@ test('the right side shows only the chat on the left: after a close, and for a p
     await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page A1')
 
     // A plain chat with no tabs of its own: the right side folds away; B's page is not shown.
-    await show(chatC)
+    const a1 = await pageTabId(orcaPage, worktreeId, 'Page A1')
+    await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), a1)
     await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(1)
     await expect(orcaPage.locator(`[data-tab-group-body-id="${right}"]`)).toHaveCount(0)
     const pageBox = await orcaPage.evaluate(() =>
@@ -419,4 +445,39 @@ test('the right side shows only the chat on the left: after a close, and for a p
   } finally {
     server.close()
   }
+})
+
+test('a room leaves the person’s terminal in its own pane, with its strip', async ({
+  orcaPage
+}) => {
+  test.setTimeout(120_000)
+  await waitForSessionReady(orcaPage)
+  const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+  await enableNativeChatSetting(orcaPage)
+  const chat = await makeChat(orcaPage, worktreeId, 'solo')
+  await createTerminalTabFromMenu(orcaPage)
+  const terminal = await orcaPage.evaluate(
+    ({ id, chatTabId }) =>
+      window.__store
+        ?.getState()
+        .unifiedTabsByWorktree[id]?.find(
+          (tab) => tab.contentType === 'terminal' && tab.id !== chatTabId
+        )?.id ?? '',
+    { id: worktreeId, chatTabId: chat.tabId }
+  )
+  expect(terminal).not.toBe('')
+  const ownPane = await tabGroup(orcaPage, worktreeId, terminal)
+  expect(await tabGroup(orcaPage, worktreeId, chat.tabId)).toBe(ownPane)
+
+  await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
+  await makeChatRoom(orcaPage, chat.key)
+  const { left } = await roomPanes(orcaPage, worktreeId)
+  // The chat moved to a pane of its own; the terminal stayed, and its strip still shows it.
+  expect(left).not.toBe(ownPane)
+  await expect.poll(() => tabGroup(orcaPage, worktreeId, chat.tabId)).toBe(left)
+  expect(await tabGroup(orcaPage, worktreeId, terminal)).toBe(ownPane)
+  const strip = orcaPage.locator(`[data-tab-group-strip-id="${ownPane}"]`)
+  await expect(strip).toBeVisible()
+  await expect(strip.locator('[data-tab-id]')).toHaveCount(1)
+  await orcaPage.screenshot({ path: '/tmp/forca-fix3-left-pane.png' })
 })
