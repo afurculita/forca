@@ -22,6 +22,7 @@ import { useBotHomeRuleApplies } from '@/lib/bot-host-status'
 import { NativeChatSettingsButton } from '../../appearance/NativeChatSettingsButton'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
 import type { NativeChatHandOff } from './use-native-chat-hand-off'
+import { ChatRoomHeaderMenu, ChatRoomTreeButton } from '@/fleet/chat-rooms/ChatRoomHeaderControls'
 
 const HEADER_STYLE: React.CSSProperties & Record<'--orca-pane-title-bg', string> = {
   '--orca-pane-title-bg': 'var(--chat-canvas)'
@@ -94,6 +95,8 @@ export function NativeChatPaneHeader({
       data-pane-title-surface={light ? 'light' : 'dark'}
       style={HEADER_STYLE}
     >
+      {/* Forca fork: in a chat room, its tree button and the chat's name (the strip is hidden). */}
+      <ChatRoomTreeButton worktreeId={worktreeId} tabId={tabId} withName />
       {homeOf !== null && bot ? (
         <BotHomeBanner bot={bot} note={homeNote} opensPage={sharedHost === null} />
       ) : null}
@@ -164,6 +167,8 @@ export function NativeChatPaneHeader({
             </span>
           </TooltipContent>
         </Tooltip>
+        {/* Forca fork: a chat room's ⋯ menu ("Make it a chat"). */}
+        <ChatRoomHeaderMenu worktreeId={worktreeId} tabId={tabId} />
         <NativeChatSettingsButton />
       </div>
     </div>

@@ -9,7 +9,7 @@ import { setChatRoomMode } from './chat-room-actions'
 import { useIsChatRoom } from './chat-room-store'
 import type { ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
-import { ROOM_FOCUS_RING } from './ChatRoomTitleBar'
+import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 import { findOwnTab } from './workspace-tabs'
 import type { ChatChip } from './chat-chips-model'
 import { shouldOfferRoom } from './chat-room-start-model'
@@ -53,7 +53,7 @@ export function makeRoomTrailing(chat: ChatKey, chips: readonly ChatChip[]): Rea
 
 /**
  * Chat menu seam: "Make it a room" or "Make it a chat" in a native chat's menu. A chat
- * drawn over a terminal has no tab context here; its room bar's ⋯ menu covers it.
+ * drawn over a terminal has no tab context here; in a room its header's ⋯ menu covers it.
  */
 export function ChatRoomMenuItem({ tabId }: { tabId?: string }): React.JSX.Element | null {
   const t = useTranslate()
