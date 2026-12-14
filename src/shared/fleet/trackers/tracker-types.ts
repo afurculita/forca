@@ -89,6 +89,8 @@ export type TaskPlanning = {
   waitsOn: WaitsOnTask[]
   /** The task this one came from: side work found while doing it (fleet/plans/work-tracking.md). */
   cameFrom: WaitsOnTask | null
+  /** Orca chats that made or changed the task, latest first (fleet/plans/work-tracking.md, C). */
+  chats: string[]
   /** Marked blocked, or waiting on a task that is not known to be done. */
   blocked: boolean
 }
@@ -126,6 +128,8 @@ export type TaskPatch = {
   waitsOn?: FleetTaskRef[]
   /** The task this one came from; null clears it. */
   cameFrom?: FleetTaskRef | null
+  /** The Orca chat making this change; it joins the task's chats. Not a change by itself. */
+  chatId?: string
 }
 
 export type NewTask = TaskPatch & { sourceId: string; title: string }

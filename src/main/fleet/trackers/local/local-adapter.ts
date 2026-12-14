@@ -15,6 +15,7 @@ import { TrackerUserError, type TrackerAdapter } from '../tracker-adapter'
 import { readTrackersConfig } from '../tracker-config-store'
 import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 import {
+  chatIds,
   DEFAULT_LOCAL_PRIORITIES,
   DEFAULT_LOCAL_STATUSES,
   type LocalTask
@@ -69,6 +70,7 @@ function planningOf(task: LocalTask, waits: WaitsLookup): FleetTaskSummary['plan
     blockedReason: task.blocked,
     waitsOn,
     cameFrom: task.from ? linkedTask(task.from, waits) : null,
+    chats: task.chats,
     blocked: task.blocked !== null || waitsOn.some((wait) => wait.done !== true)
   }
 }
@@ -117,6 +119,7 @@ function applyPatch(task: LocalTask, patch: TaskPatch, now: string, self: string
     ...(patch.blockedReason !== undefined ? { blocked: patch.blockedReason?.trim() || null } : {}),
     ...(patch.waitsOn !== undefined ? { waitsOn: waitsOnLinks(self, patch.waitsOn) } : {}),
     ...(patch.cameFrom !== undefined ? { from: fromLink(self, patch.cameFrom) } : {}),
+    ...(patch.chatId ? { chats: chatIds([patch.chatId, ...task.chats]) } : {}),
     updatedAt: now
   }
 }
@@ -248,7 +251,8 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
             goal: null,
             blocked: null,
             waitsOn: [],
-            from: null
+            from: null,
+            chats: []
           }
           const save = applyPatch(blank, input, now, selfLink(input.sourceId, id))
           return { save, result: save }

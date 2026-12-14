@@ -26,6 +26,8 @@ import { SessionRecapAwayCard } from './SessionRecapAwayCard'
 import { useSessionRecapAway } from './use-session-recap-away'
 import './session-recap-strip.css'
 import type { SessionRecapFooterProps } from './SessionRecapFooter'
+import { useChatWork } from './use-chat-work'
+import { ChatWorkLines } from './ChatWorkLines'
 
 const OPEN_KEY = 'forca.sessionRecap.open'
 
@@ -70,6 +72,11 @@ export function SessionRecapStrip(props: SessionRecapStripProps): React.JSX.Elem
 function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element {
   const recap = useSessionRecap(props)
   const { facts, summary } = recap
+  const work = useChatWork({
+    target: props.target,
+    chatId: props.sessionId,
+    working: facts.working
+  })
   const root = useNativeChatFileOpen()?.worktreePath ?? null
   const [open, setOpen] = useState(readOpen)
   const [panel, setPanel] = useState<{ open: boolean; tab: SessionRecapPanelTab }>({
@@ -97,8 +104,15 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
     }
   }
   const markdown = useCallback(
-    () => sessionRecapMarkdown(props.title, facts, summary, root),
-    [facts, props.title, root, summary]
+    () =>
+      sessionRecapMarkdown(
+        props.title,
+        facts,
+        summary,
+        root,
+        work.map(({ goal, line }) => ({ name: goal.name, line }))
+      ),
+    [facts, props.title, root, summary, work]
   )
   const footer: SessionRecapFooterProps = {
     ...recap,
@@ -115,6 +129,7 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
         onToggle={toggle}
         footer={footer}
         onShowAll={(tab) => setPanel({ open: true, tab })}
+        work={work.length ? <ChatWorkLines goals={work} inset /> : null}
       />
       {away && recap.config ? (
         <SessionRecapAwayCard
@@ -148,7 +163,8 @@ export function SessionRecapStripView({
   open,
   onToggle,
   footer,
-  onShowAll
+  onShowAll,
+  work
 }: {
   facts: SessionRecapFacts
   summary: SessionRecapSummary | null
@@ -157,6 +173,8 @@ export function SessionRecapStripView({
   onToggle: () => void
   footer: SessionRecapFooterProps
   onShowAll?: (tab: SessionRecapPanelTab) => void
+  /** The goals this chat worked on, one line each, under the strip's own line. */
+  work?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const state = sessionRecapState(facts, waitingOnUser)
@@ -187,6 +205,7 @@ export function SessionRecapStripView({
           )}
         />
       </button>
+      {work ? <div className="border-t border-border/50 py-0.5">{work}</div> : null}
       {open ? (
         <SessionRecapDetails
           facts={facts}

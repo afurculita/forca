@@ -13,6 +13,8 @@ import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host
 import type { SessionRecapRecord } from '../../../../shared/fleet/session-recap/session-recap-types'
 import type { SessionRecapState } from '../../../../shared/fleet/session-recap/session-recap-text'
 import { sessionRecapClient } from './session-recap-client'
+import { useChatWork } from './use-chat-work'
+import { ChatWorkLines } from './ChatWorkLines'
 import {
   SessionRecapAgentsPill,
   SessionRecapDoneList,
@@ -38,10 +40,12 @@ function rowState(agent: DashboardAgentRow): SessionRecapState {
 
 function PeekBody({
   agent,
-  record
+  record,
+  work
 }: {
   agent: DashboardAgentRow
   record: SessionRecapRecord | null | undefined
+  work: React.ReactNode
 }): React.JSX.Element {
   const { name } = useAgentRowConversationNaming(agent)
   return (
@@ -50,6 +54,7 @@ function PeekBody({
       state={rowState(agent)}
       tool={clip(agent.entry.toolName)}
       record={record}
+      work={work}
     />
   )
 }
@@ -60,12 +65,15 @@ export function SessionRecapPeekCard({
   title,
   state,
   tool,
-  record
+  record,
+  work
 }: {
   title: string
   state: SessionRecapState
   tool: string | null
   record: SessionRecapRecord | null | undefined
+  /** The goals the chat worked on (fleet/plans/work-tracking.md, phase C). */
+  work?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const age = useSessionRecapAge()
@@ -89,6 +97,7 @@ export function SessionRecapPeekCard({
       {summary?.needsYou && state !== 'working' ? (
         <SessionRecapNeedsYou text={summary.needsYou} />
       ) : null}
+      {work}
       {facts ? (
         <div className="flex flex-wrap gap-1">
           <SessionRecapFilesPill facts={facts} />
@@ -124,6 +133,12 @@ function Peek({
   // undefined: loading; null: the host has no recap or could not be read.
   const [record, setRecord] = useState<SessionRecapRecord | null | undefined>(undefined)
   const client = useMemo(() => sessionRecapClient(target), [target])
+  const work = useChatWork({
+    target,
+    chatId: sessionId,
+    working: agent.entry.state === 'working',
+    enabled: open
+  })
   useEffect(() => {
     if (!open) {
       return
@@ -145,7 +160,11 @@ function Peek({
       </HoverCardTrigger>
       {open ? (
         <HoverCardContent side="right" align="start" className="w-80">
-          <PeekBody agent={agent} record={record} />
+          <PeekBody
+            agent={agent}
+            record={record}
+            work={work.length ? <ChatWorkLines goals={work} inset={false} /> : null}
+          />
         </HoverCardContent>
       ) : null}
     </HoverCard>

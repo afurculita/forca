@@ -2,6 +2,7 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   RECENT_DONE_DAYS,
+  type ChatWork,
   type FleetOverview,
   type FleetScope,
   type FleetScopeRef,
@@ -10,6 +11,7 @@ import {
 import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker-types'
 import { trackerAdapter } from '../tracker-service'
 import { listGoals } from '../goals/goal-store'
+import { workProgressText } from '../../../../shared/fleet/trackers/work-kinds'
 
 // One project's whole task list; Local search reads the file once, so this is one read.
 const ALL = 100_000
@@ -76,4 +78,36 @@ export async function fleetScope(
     .filter((task) => scope.kind === 'project' || task.planning?.goalId === scope.id)
   const projects = found.map(({ id, label }) => ({ id, label }))
   return { tasks, goals, projects }
+}
+
+/** A chat's recap shows a few goals at most. */
+const CHAT_GOALS = 3
+
+/**
+ * The goals a chat worked on: those holding a task the chat made or changed, the most recently
+ * changed first, each with its whole progress (fleet/plans/work-tracking.md, phase C).
+ */
+export async function fleetChatWork(listRepos: () => Repo[], chatId: string): Promise<ChatWork> {
+  const [found, goals] = await Promise.all([localProjects(listRepos), listGoals()])
+  const tasks = found.flatMap((project) => project.tasks)
+  const latest = new Map<string, string>()
+  for (const task of tasks) {
+    const goalId = task.planning?.goalId
+    if (goalId && task.planning?.chats.includes(chatId)) {
+      const at = task.updatedAt ?? ''
+      const before = latest.get(goalId) ?? ''
+      latest.set(goalId, at > before ? at : before)
+    }
+  }
+  return {
+    goals: goals
+      .filter((goal) => latest.has(goal.id))
+      .sort((a, b) => (latest.get(b.id) ?? '').localeCompare(latest.get(a.id) ?? ''))
+      .slice(0, CHAT_GOALS)
+      .map((goal) => {
+        const own = tasks.filter((task) => task.planning?.goalId === goal.id)
+        const done = own.filter((task) => task.status?.category === 'done').length
+        return { goal, progress: { done, total: own.length }, line: workProgressText(own) }
+      })
+  }
 }

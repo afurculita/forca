@@ -1,4 +1,4 @@
-import { taskLinks, type LocalComment, type LocalTask } from './local-task-model'
+import { chatIds, taskLinks, type LocalComment, type LocalTask } from './local-task-model'
 import { jsonRecord } from '../../../../shared/fleet/trackers/json-record'
 
 // Front matter values are JSON (a YAML subset), so agents and editors can read and write them.
@@ -15,6 +15,7 @@ const FRONT_MATTER_KEYS = [
   'blocked',
   'waits_on',
   'from',
+  'chats',
   'created',
   'updated'
 ] as const
@@ -50,6 +51,7 @@ export function serializeLocalTaskMarkdown(task: LocalTask): string {
     blocked: task.blocked,
     waits_on: task.waitsOn,
     from: task.from,
+    chats: task.chats,
     created: task.createdAt,
     updated: task.updatedAt
   }
@@ -142,7 +144,8 @@ export function parseLocalTaskMarkdown(text: string, fallbackId: number): LocalT
     goal: asString(front.goal),
     blocked: asString(front.blocked),
     waitsOn: taskLinks(front.waits_on),
-    from: asString(front.from)
+    from: asString(front.from),
+    chats: chatIds(front.chats)
   }
 }
 

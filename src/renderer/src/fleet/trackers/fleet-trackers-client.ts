@@ -19,6 +19,7 @@ import type {
 } from '../../../../shared/fleet/trackers/tracker-types'
 import type { FleetGoal, FleetGoalInput } from '../../../../shared/fleet/trackers/goal-types'
 import type {
+  ChatWork,
   FleetOverview,
   FleetScope,
   FleetScopeRef
@@ -62,6 +63,7 @@ export function fleetTrackersClient(target: RuntimeClientTarget) {
     goals: () => call<FleetGoal[]>('goals'),
     overview: () => call<FleetOverview>('overview'),
     scope: (scope: FleetScopeRef) => call<FleetScope>('scope', scope),
+    chatWork: (chatId: string) => call<ChatWork>('chatWork', { chatId }),
     saveGoal: (goal: FleetGoalInput) => call<FleetGoal>('saveGoal', { goal }),
     removeGoal: (id: string) => call<{ ok: true }>('removeGoal', { id }),
     summarize: (ref: FleetTaskRef) =>

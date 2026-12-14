@@ -25,7 +25,8 @@ const task: LocalTask = {
   goal: 'g-launch',
   blocked: 'Waiting on "infra": ticket #4 --> soon',
   waitsOn: ['forca-task:///local/repo%201/3', 'forca-task:///asana/99/1200'],
-  from: 'forca-task:///local/repo%201/2'
+  from: 'forca-task:///local/repo%201/2',
+  chats: ['chat-1']
 }
 
 describe('local task markdown', () => {

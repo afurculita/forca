@@ -10,6 +10,7 @@ import {
   FleetTrackerGoalIdParams,
   FleetTrackerSaveGoalParams,
   FleetTrackerScopeParams,
+  FleetTrackerChatWorkParams,
   FleetTrackerWorkspaceIdsParams,
   FleetTrackerLocalStoreParams,
   FleetTrackerRemoveCustomParams,
@@ -34,7 +35,11 @@ import { canUseRepoStore } from '../../../../fleet/trackers/local/local-adapter'
 import { TrackerUserError, type TrackerAdapter } from '../../../../fleet/trackers/tracker-adapter'
 import type { TaskPatch } from '../../../../../shared/fleet/trackers/tracker-types'
 import { listGoals, removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
-import { fleetOverview, fleetScope } from '../../../../fleet/trackers/overview/fleet-overview'
+import {
+  fleetChatWork,
+  fleetOverview,
+  fleetScope
+} from '../../../../fleet/trackers/overview/fleet-overview'
 import { summarizeFleetTask } from '../../../../fleet/trackers/summary/fleet-task-summary'
 
 const ACCESS_REFUSAL =
@@ -199,6 +204,13 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: FleetTrackerScopeParams,
     handler: async (scope, context) => fleetScope(repos(context), scope)
+  }),
+  defineMethod({
+    // The goals a chat worked on, for its recap (fleet/plans/work-tracking.md, phase C).
+    name: 'fleetTrackers.chatWork',
+    ...notShared('workspace'),
+    params: FleetTrackerChatWorkParams,
+    handler: async ({ chatId }, context) => fleetChatWork(repos(context), chatId)
   }),
   defineMethod({
     name: 'fleetTrackers.goals',

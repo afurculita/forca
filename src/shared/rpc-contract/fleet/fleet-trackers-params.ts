@@ -21,7 +21,8 @@ const taskPatch = () =>
     goalId: id().nullable().optional(),
     blockedReason: z.string().max(2000).nullable().optional(),
     waitsOn: z.array(taskRef()).max(20).optional(),
-    cameFrom: taskRef().nullable().optional()
+    cameFrom: taskRef().nullable().optional(),
+    chatId: id().optional()
   })
 
 export const FleetTrackerAdapterParams = lazyZodSchema(() => z.object({ adapter: adapterId() }))
@@ -112,6 +113,8 @@ export const FleetTrackerGoalIdParams = lazyZodSchema(() => z.object({ id: id() 
 export const FleetTrackerScopeParams = lazyZodSchema(() =>
   z.object({ kind: z.enum(['goal', 'project']), id: id() })
 )
+
+export const FleetTrackerChatWorkParams = lazyZodSchema(() => z.object({ chatId: id() }))
 
 export const FleetTrackerWorkspaceIdsParams = lazyZodSchema(() =>
   z.object({ ids: z.array(z.string().min(1).max(4096)).max(500) })

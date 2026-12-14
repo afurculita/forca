@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { FleetTaskSummary, TaskStatus } from './tracker-types'
 import { overviewSections } from './overview-sections'
-import { workKind, workLeft, workLeftText, workTree } from './work-kinds'
+import { workKind, workLeft, workLeftText, workProgressText, workTree } from './work-kinds'
 
 const todo: TaskStatus = { id: 'todo', label: 'To do', category: 'todo' }
 const done: TaskStatus = { id: 'done', label: 'Done', category: 'done' }
@@ -30,6 +30,7 @@ function task(
       blockedReason: null,
       waitsOn: [],
       cameFrom: from ? { ref: ref(from), key: null, title: null, done: null } : null,
+      chats: [],
       blocked: false
     }
   }
@@ -57,6 +58,21 @@ describe('work kinds', () => {
     expect(workLeft(tasks)).toEqual({ phase: 1, 'follow-up': 2, decision: 1, verify: 0, other: 0 })
     expect(workLeftText(workLeft(tasks))).toBe('1 phase · 2 follow-ups · 1 decision')
     expect(workLeftText(workLeft([]))).toBe('Nothing left')
+  })
+
+  it("says a plan's progress in one line, by phases when it has them", () => {
+    const tasks = [
+      task('1', ['phase'], null, done),
+      task('2', ['phase']),
+      task('3', ['follow-up'], '1'),
+      task('4', ['decision'], '2'),
+      task('5', [])
+    ]
+    expect(workProgressText(tasks)).toBe('1 of 2 phases · 1 follow-up · 1 task · 1 decision')
+    expect(workProgressText([task('1', ['phase'], null, done)])).toBe('1 of 1 phase')
+    expect(
+      workProgressText([task('1', [], null, done), task('2', []), task('3', ['verify'])])
+    ).toBe('1 of 3 done · 1 to verify')
   })
 
   it('nests tasks under where they came from, keeping loops and outside origins', () => {
