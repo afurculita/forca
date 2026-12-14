@@ -102,15 +102,26 @@ export function useChatRoomStripTabs(
   }, [groupId, isRight, shown, state])
 }
 
-/** The chat on the left whose side is folded: the right pane shows nothing for it. Else null. */
+/**
+ * The plain chat on the left whose side is folded: the right pane shows nothing for it. Else null.
+ * A room never folds: its empty side says "Nothing open yet" (ChatRoomEmptySide), so a new room
+ * looks like a room from the start.
+ */
 export function useFoldedChatSide(worktreeId: string): ChatSideView | null {
   const view = useChatSideView(worktreeId)
   const shownCount = useChatSideTabIds(worktreeId, view).length
-  return view && shownCount === 0 ? view : null
+  return view && !view.room && shownCount === 0 ? view : null
+}
+
+/** The room on screen whose right side has nothing to show yet. Else null. */
+export function useEmptyChatRoomSide(worktreeId: string): ChatSideView | null {
+  const view = useChatSideView(worktreeId)
+  const shownCount = useChatSideTabIds(worktreeId, view).length
+  return view?.room && shownCount === 0 ? view : null
 }
 
 /**
- * Layout seam for TabGroupSplitNodeTree: while the chat on the left (room or plain chat) has nothing
+ * Layout seam for TabGroupSplitNodeTree: while the plain chat on the left has nothing
  * to show on the right, the split is drawn as the chat pane alone, at full width. The right
  * pane stays in main's layout (other chats' tabs keep their pages) and comes back with the chat's
  * first tab there.

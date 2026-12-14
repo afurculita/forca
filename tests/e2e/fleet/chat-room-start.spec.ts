@@ -185,12 +185,14 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
 
   const trigger = orcaPage.locator('[data-chat-room-start]')
   const folded = orcaPage.locator('[data-chat-room-folded]')
+  const empty = orcaPage.locator('[data-chat-room-cover="empty"]')
   await expect(trigger).toBeVisible()
   // The built-in default is Room: a new chat with no message becomes a room by itself.
   await expect(trigger).toHaveAttribute('data-chat-room-start', 'room')
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
-  // A room with nothing open keeps the chat full width: its right side is folded away.
-  await expect(folded).toHaveCount(1)
+  // A room with nothing open shows its right side, saying so, instead of folding it away.
+  await expect(empty).toHaveCount(1)
+  await expect(folded).toHaveCount(0)
 
   const menu = orcaPage.locator('[data-chat-room-start-menu]')
   const pick = async (name: RegExp): Promise<void> => {
@@ -204,6 +206,7 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
   await expect(trigger).toHaveAttribute('data-chat-room-start', 'chat')
   await expect(folded).toHaveCount(0)
+  await expect(empty).toHaveCount(0)
   // Back to Chat, the room's empty right side closes; the chat keeps its own pane.
   await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)
 
@@ -217,7 +220,7 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
   await menu.getByRole('menuitemradio', { name: /Room/ }).click()
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
   await expect(trigger).toHaveAttribute('data-chat-room-start', 'room')
-  await expect(folded).toHaveCount(1)
+  await expect(empty).toHaveCount(1)
 
   // "Make this my default" saves Room as the person's own pick.
   await trigger.click()
@@ -331,7 +334,7 @@ test('a chat with 3 open tabs is offered a room once, and Undo turns it back', a
   }
 })
 
-test('a new room with nothing open stays full width, and splits when its first page opens', async ({
+test('a new room with nothing open shows its empty right side, and its first page fills it', async ({
   electronApp,
   orcaPage
 }) => {
@@ -358,17 +361,20 @@ test('a new room with nothing open stays full width, and splits when its first p
     await expect.poll(() => isRoom(orcaPage, `tab:${tabId}`)).toBe(true)
     const { left, right } = await roomPanes(orcaPage, worktreeId)
 
-    // No tabs yet: no split on screen, the chat takes the whole width.
-    await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(1)
-    expect(await bodyWidth(orcaPage, right)).toBe(0)
+    // No tabs yet: the room is split already, and its right side says "Nothing open yet".
+    const empty = orcaPage.locator('[data-chat-room-cover="empty"]')
+    await expect(empty).toHaveCount(1)
+    await expect(empty).toContainText('Nothing open yet')
+    await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(0)
     const full = await surfaceWidth(orcaPage, worktreeId)
-    await expect.poll(() => bodyWidth(orcaPage, left)).toBeGreaterThan(full - 8)
-    await expect(orcaPage.locator('.tab-group-split-resize-handle')).toHaveCount(0)
+    await expect.poll(() => bodyWidth(orcaPage, right)).toBeGreaterThan(full * 0.4)
+    await expect.poll(() => bodyWidth(orcaPage, left)).toBeLessThan(full * 0.5)
+    await orcaPage.screenshot({ path: '/tmp/forca-empty-room.png' })
 
     // The first page opens the room's right side, with the page in it.
     await openPage(electronApp, worktreeId, tabId, `${base}/one`)
     await expect.poll(() => rightStripTitles(orcaPage, worktreeId)).toEqual(['Page ONE'])
-    await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(0)
+    await expect(empty).toHaveCount(0)
     await expect.poll(() => bodyWidth(orcaPage, right)).toBeGreaterThan(full * 0.4)
     await expect.poll(() => bodyWidth(orcaPage, left)).toBeLessThan(full * 0.5)
   } finally {
@@ -423,9 +429,9 @@ test('a new room beside a terminal pane leaves that pane alone', async ({
     await expect.poll(() => isRoom(orcaPage, `tab:${tabId}`)).toBe(true)
     const { right } = await roomPanes(orcaPage, worktreeId)
 
-    // The room made its own side instead of taking the terminal's pane, and that side is folded.
+    // The room made its own side instead of taking the terminal's pane; that side starts empty.
     expect(right).not.toBe(own.pane)
-    await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(1)
+    await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
     await expect(ownStrip.locator('[data-testid="sortable-tab"]')).toHaveCount(1)
     await expect
       .poll(() =>
@@ -449,7 +455,7 @@ test('a new room beside a terminal pane leaves that pane alone', async ({
     // Its first page opens on the room's own right side; the terminal pane stays as it was.
     await openPage(electronApp, worktreeId, tabId, `${base}/first`)
     await expect.poll(() => rightStripTitles(orcaPage, worktreeId)).toEqual(['Page FIRST'])
-    await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(0)
+    await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(0)
     await expect.poll(() => bodyWidth(orcaPage, right)).toBeGreaterThan(100)
     await expect(ownStrip.locator('[data-testid="sortable-tab"]')).toHaveCount(1)
     expect(await bodyWidth(orcaPage, own.pane)).toBeGreaterThan(200)

@@ -1,7 +1,6 @@
 import { useAppStore } from '@/store/index'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
-import { resolveTerminalAgentTabShortcut } from '@/components/terminal/keyboard-shortcuts/terminal-agent-tab-shortcut'
-import { launchAgentTabShortcut } from '@/components/terminal/keyboard-shortcuts/agent-tab-shortcut-launch'
+import { openQuickChat } from '../chat-rooms/quick-chat/quick-chat-launch'
 import { stepSpace, type SpaceId } from './spaces-model'
 import { useSpaces } from './spaces-store'
 import { colorsForGreySpaces } from './space-colors'
@@ -42,7 +41,8 @@ export function switchToSpace(space: SpaceId): void {
 
 /**
  * Starts a chat with the default agent in a space: in the workspace in use when it is in that
- * space, else the one used last. The same launch as the New Agent shortcut.
+ * space, else the one used last. It opens the quick prompt over the chat on screen; nothing moves
+ * until the person sends (fleet/chat-rooms/quick-chat).
  */
 export function newChatInSpace(space: SpaceId): void {
   const state = useAppStore.getState()
@@ -57,12 +57,7 @@ export function newChatInSpace(space: SpaceId): void {
   if (state.activeWorktreeId !== target) {
     activateAndRevealWorkspace(target)
   }
-  const resolved = resolveTerminalAgentTabShortcut({
-    activeWorktreeId: target,
-    keybindings: useAppStore.getState().keybindings,
-    matchShortcut: (actionId) => actionId === 'tab.newAgent'
-  })
-  launchAgentTabShortcut(target, resolved, () => useAppStore.getState().activeWorktreeId === target)
+  openQuickChat(target)
 }
 
 /** ⌘1–9 seam: in spaces mode the digit picks a space in dock order. False outside spaces mode. */

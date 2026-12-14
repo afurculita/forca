@@ -166,12 +166,28 @@ keep their webviews.
    - It starts on your default, which you set in Settings. The default is Room (it was Chat until
      step 4 was checked). People who picked a default themselves keep their pick.
    - It can only be changed before the first message.
-   - Picking Room shows the room layout at once, with "Nothing open yet" on the right.
+   - Picking Room shows the room layout at once, with "Nothing open yet" on the right, and
+     "New page" and "New terminal". A room with no tabs never folds to a full-width chat
+     (changed 2026-12-14: it used to fold, and a new room looked like it covered the old one).
+     A plain chat with no tabs still folds.
 2. **Offer it later.** A chat that reaches 3 open tabs shows one quiet line above the prompt:
    "This chat opened 2 pages and a terminal. Keep them together in a room?"
    - The choices are "Make it a room" and "Keep as chat".
    - It asks once per chat. A setting turns it off.
    - "Make it a room" shows "Moved 3 tabs into this room · Undo" in the chat.
+
+3. **Quick prompt** (2026-12-14, ideas 1 + 2 of the new-room prototypes). ⌥⌘N, the sidebar's
+   Chats "+", "New Chat in Project" and the peek's New chat open a small prompt box over the
+   chat on screen. Nothing moves until you send.
+   - It has the Chat/Room switch, set to your default. Esc cancels.
+   - Enter opens the new chat with the text as its first message. Empty Enter opens an empty
+     chat, as before.
+   - ⌥Enter starts the chat in the background: it shows in the sidebar, and a toast offers Open.
+   - A new room closes the space tabs side pane, so nothing on screen belongs to another chat.
+   - When the old chat goes out of sight, a toast says "'Fix tab routing' is still in the
+     sidebar · Back", and the room's header shows "← Fix tab routing" until it is used or that
+     chat closes. ⌘[ was not used: terminals and bot items already have it.
+   - Code: `src/renderer/src/fleet/chat-rooms/quick-chat/`. E2e: `tests/e2e/fleet/quick-chat.spec.ts`.
 
 ### 5. Spaces (sidebar)
 

@@ -4,12 +4,13 @@ import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab
 import { useChatRooms } from './chat-room-store'
 import type { ChatRoomView } from './chat-room-model'
 import { useChatOpenTabIds } from './tab-owner-store'
-import { useChatRoomView, useFoldedChatSide } from './use-chat-room-view'
+import { useChatRoomView, useEmptyChatRoomSide, useFoldedChatSide } from './use-chat-room-view'
 import { ChatRoomAllTabs } from './ChatRoomAllTabs'
+import { ChatRoomEmptySide } from './ChatRoomEmptySide'
 
 /**
- * Overlay seam: the all-tabs view over a room's right pane (placed by its CSS anchor, like
- * upstream's browser overlays). While the room's side is folded, a zero-size stand-in carries the
+ * Overlay seam: the all-tabs view, or "Nothing open yet" for an empty room, over a room's right
+ * pane (placed by its CSS anchor, like upstream's browser overlays). While the room's side is folded, a zero-size stand-in carries the
  * right pane's anchor, so pages and terminals still in that pane draw nowhere instead of over the chat.
  */
 export function ChatRoomCoverLayer({
@@ -21,10 +22,53 @@ export function ChatRoomCoverLayer({
 }): React.JSX.Element | null {
   const view = useChatRoomView(worktreeId)
   const folded = useFoldedChatSide(worktreeId)
+  const empty = useEmptyChatRoomSide(worktreeId)
   if (folded) {
     return <FoldedSideAnchor groupId={folded.right} />
   }
+  if (isVisible && empty) {
+    // Over the right pane, so another chat's page still in that pane stays out of sight.
+    return (
+      <AnchoredCover groupId={empty.right} kind="empty">
+        <ChatRoomEmptySide worktreeId={worktreeId} />
+      </AnchoredCover>
+    )
+  }
   return isVisible && view ? <ChatRoomCover view={view} /> : null
+}
+
+/** A cover placed over a pane's body by its CSS anchor, like upstream's browser overlays. */
+function AnchoredCover({
+  groupId,
+  kind,
+  children
+}: {
+  groupId: string
+  kind: string
+  children: React.ReactNode
+}): React.JSX.Element {
+  const anchor = tabGroupBodyAnchorName(groupId)
+  const style = useMemo<React.CSSProperties>(
+    () => ({
+      position: 'absolute',
+      positionAnchor: anchor,
+      top: `anchor(${anchor} top)`,
+      left: `anchor(${anchor} left)`,
+      width: `anchor-size(${anchor} width)`,
+      height: `anchor-size(${anchor} height)`,
+      zIndex: 30
+    }),
+    [anchor]
+  )
+  return (
+    <div
+      data-chat-room-cover={kind}
+      className="flex flex-col overflow-hidden bg-background"
+      style={style}
+    >
+      {children}
+    </div>
+  )
 }
 
 function FoldedSideAnchor({ groupId }: { groupId: string }): React.JSX.Element {
@@ -49,29 +93,12 @@ function ChatRoomCover({ view }: { view: ChatRoomView }): React.JSX.Element | nu
         ?.activeTabId ?? null
   )
   const allTabs = useChatRooms((s) => s.allTabsFor === view.worktreeId)
-  const anchor = tabGroupBodyAnchorName(view.right)
-  const style = useMemo<React.CSSProperties>(
-    () => ({
-      position: 'absolute',
-      positionAnchor: anchor,
-      top: `anchor(${anchor} top)`,
-      left: `anchor(${anchor} left)`,
-      width: `anchor-size(${anchor} width)`,
-      height: `anchor-size(${anchor} height)`,
-      zIndex: 30
-    }),
-    [anchor]
-  )
   if (!allTabs || liveIds.length === 0) {
     return null
   }
   return (
-    <div
-      data-chat-room-cover="all-tabs"
-      className="flex flex-col overflow-hidden bg-background"
-      style={style}
-    >
+    <AnchoredCover groupId={view.right} kind="all-tabs">
       <ChatRoomAllTabs view={view} tabIds={liveIds} activeTabId={activeRight} />
-    </div>
+    </AnchoredCover>
   )
 }

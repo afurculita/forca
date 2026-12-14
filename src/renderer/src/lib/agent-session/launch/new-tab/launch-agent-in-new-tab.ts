@@ -130,6 +130,7 @@ function openAgentInNewTab(
       plan,
       worktreeId,
       ...(args.focusIntent ? { focusIntent: args.focusIntent } : {}),
+      ...(activate === false ? { activate: false as const } : {}),
       ...(groupId ? { groupId } : {}),
       ...(beforeSurfaceOpen ? { beforeSurfaceOpen } : {}),
       ...(args.opensChatBehind ? { activate: false as const } : {}),
