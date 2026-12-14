@@ -29659,7 +29659,8 @@
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
       "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
-      "chatRoomToggleTree": "Show or hide the room tab tree"
+      "chatRoomToggleTree": "Show or hide the room tab tree",
+      "fleetAgentPages": "Show the pages agents are driving"
     },
     "group": {
       "global": "Global",
@@ -35895,6 +35896,67 @@
       "needsYouPlain": "Needs you: the agent is waiting for an answer",
       "stopped": "Stopped. Open for the recap.",
       "toggle": "Show or hide what this chat did"
+    },
+    "agentDrive": {
+      "agent": "Agent",
+      "room": {
+        "moved": "{{name}} is using this page, so it moved next to the chat."
+      },
+      "pill": {
+        "needs": "{{name}} needs you in the chat",
+        "done": "{{name}} is done with this page",
+        "paused": "You're driving. {{name}} waits until you give it back.",
+        "working": "{{name}} is driving",
+        "take": "Take the wheel",
+        "giveBack": "Give it back",
+        "openChat": "Open the chat",
+        "backToChat": "Back to the chat"
+      },
+      "log": {
+        "aria": "What {{name}} did last"
+      },
+      "tab": {
+        "needs": "needs you",
+        "done": "done",
+        "paused": "you're driving",
+        "aria": "{{name}} is using {{title}}: {{line}}"
+      },
+      "overview": {
+        "justNow": "just now",
+        "minutesAgo": "{{count}} min ago",
+        "finished": "finished {{when}}",
+        "inRoom": "in {{room}}",
+        "titleNone": "No agent is driving a page right now",
+        "title": "{{count}} pages agents are driving",
+        "description": "Click a page to open it next to its chat.",
+        "empty": "When an agent uses the browser, its pages show up here."
+      },
+      "action": {
+        "click": "clicking",
+        "check": "ticking a box",
+        "select": "picking an option",
+        "type": "typing",
+        "keypress": "pressing a key",
+        "clear": "clearing a field",
+        "goto": "opening a page",
+        "back": "going back",
+        "forward": "going forward",
+        "reload": "reloading",
+        "read": "reading the page",
+        "find": "looking for something",
+        "checkPage": "checking the page",
+        "screenshot": "taking a screenshot",
+        "scroll": "scrolling",
+        "hover": "pointing at something",
+        "drag": "dragging",
+        "upload": "uploading a file",
+        "download": "downloading",
+        "wait": "waiting for the page",
+        "script": "running a script",
+        "dialog": "answering a pop-up",
+        "pdf": "saving a PDF",
+        "working": "working on the page"
+      }
     }
   }
 }

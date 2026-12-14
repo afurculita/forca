@@ -27,6 +27,7 @@ import {
 import { handleTerminalWorkspaceEditorShortcut } from './terminal-workspace-editor-shortcuts'
 import type { TerminalActivationController } from '../tab-lifecycle/use-terminal-activation-actions'
 import { toggleFleetChatRoomTree } from '@/fleet/chat-rooms/chat-room-actions'
+import { toggleAgentDriveOverview } from '@/fleet/agent-drive/AgentDriveOverview'
 
 export function handleTerminalWorkspaceKeyDown(
   event: KeyboardEvent,
@@ -227,6 +228,11 @@ export function handleTerminalWorkspaceKeyDown(
   }
   // Forca fork: open or close the tab tree of the chat room on screen.
   if (matchShortcut('chatRoom.toggleTree') && toggleFleetChatRoomTree()) {
+    event.preventDefault()
+    return
+  }
+  // Forca fork: every page agents drive.
+  if (matchShortcut('fleet.agentPages') && toggleAgentDriveOverview()) {
     event.preventDefault()
     return
   }

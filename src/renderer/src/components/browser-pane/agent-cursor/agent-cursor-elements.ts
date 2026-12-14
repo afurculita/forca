@@ -1,5 +1,6 @@
 import { AGENT_CURSOR_GLYPH_PATH } from './agent-cursor-glyph'
 import { CURSOR_REST_HEADING_DEG, type CursorPoint } from './agent-cursor-path'
+import { placeFleetAgentCursorName } from '@/fleet/agent-drive/agent-cursor-name'
 
 const PRESS_RING_MS = 450
 const HIDDEN_SCALE = 0.4
@@ -80,4 +81,6 @@ export function writeCursorFrame(
   cursor.style.transform = parts.join(' ')
   cursor.style.opacity = `${round3(frame.shown)}`
   cursor.style.filter = blur > 0.01 ? `blur(${round3(blur)}px)` : ''
+  // Forca fork: the agent's name tag follows the cursor without turning with it.
+  placeFleetAgentCursorName(cursor, frame.point, frame.shown)
 }

@@ -16,6 +16,7 @@ import {
   FLEET_CHAT_ROOM_CHANNELS,
   type FleetTabOwnerEvent
 } from '../../shared/fleet/chat-rooms/tab-owner-ids'
+import { FLEET_AGENT_WHEEL_CHANNELS } from '../../shared/fleet/browser-agent-wheel'
 import { FLEET_SPACE_SWIPE_CHANNELS } from '../../shared/fleet/spaces/space-swipe'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
@@ -44,6 +45,10 @@ export const fleetApi: FleetApi = {
       ipcRenderer.on(FLEET_CHAT_ROOM_CHANNELS.tabOwner, handler)
       return () => ipcRenderer.removeListener(FLEET_CHAT_ROOM_CHANNELS.tabOwner, handler)
     }
+  },
+  agentWheel: {
+    set: (browserPageId, held) =>
+      ipcRenderer.invoke(FLEET_AGENT_WHEEL_CHANNELS.set, browserPageId, held)
   },
   spaces: {
     onSwipe: (listener) => {

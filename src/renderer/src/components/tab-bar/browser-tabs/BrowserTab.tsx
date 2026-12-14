@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react'
+import { useFleetAgentDrive } from '@/fleet/agent-drive/use-agent-drive'
+import { FleetAgentDriveTabIcon, FleetAgentDriveTabLabel } from '@/fleet/agent-drive/AgentDriveTab'
 import { useSortable } from '@dnd-kit/sortable'
 import { Volume2, VolumeX } from 'lucide-react'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
@@ -34,7 +36,10 @@ import { useBrowserPagesHaveHeldPrompt } from '../../browser-pane/page-prompts/b
 import { useAppStore } from '@/store/index'
 
 const LazyBrowserTabContextMenu = lazyWithRetry(
-  () => import('./BrowserTabContextMenu').then((m) => ({ default: m.BrowserTabContextMenu })),
+  () =>
+    import('./BrowserTabContextMenu').then((m) => ({
+      default: m.BrowserTabContextMenu
+    })),
   { reloadKey: 'browser-tab-context-menu' }
 )
 
@@ -93,10 +98,14 @@ export default function BrowserTab({
   const tabPageIds =
     tab.pageIds && tab.pageIds.length > 0 ? tab.pageIds : [tab.activePageId ?? tab.id]
   const agentDriving = useBrowserAgentDrivesAnyPage(tabPageIds)
+  // Forca fork: who drives the page and what it is doing (fleet/plans/agent-driven-tabs.md).
+  const agentDrive = useFleetAgentDrive(tabPageIds)
   const controllerHost = useBrowserAgentControllerHost(tabPageIds)
   const hasPendingPrompt = useBrowserPagesHaveHeldPrompt(tabPageIds)
   const agentDrivingLabel = controllerHost
-    ? t('browserTab.controlledByHost', 'Controlled by {{host}}', { host: controllerHost })
+    ? t('browserTab.controlledByHost', 'Controlled by {{host}}', {
+        host: controllerHost
+      })
     : t('browserTab.agentDriving', 'An agent is using this page')
   const pendingPromptLabel = t('browserTab.pendingPrompt', 'Page is waiting for a response')
   const leadingIcon: TabLeadingIconSpec = {
@@ -143,9 +152,10 @@ export default function BrowserTab({
       data-tab-id={tab.id}
       data-active={isActive ? 'true' : 'false'}
       data-pinned={isPinned ? 'true' : 'false'}
+      data-fleet-agent-drive={agentDrive?.state}
       {...attributes}
       {...listeners}
-      className={`w-full group relative flex items-center h-pill px-2 text-xs cursor-pointer select-none ${getDropIndicatorClasses(dropIndicator ?? null)} ${getTabRootStateClasses(isActive)}`}
+      className={`w-full group relative flex items-center h-pill px-2 text-xs cursor-pointer select-none ${getDropIndicatorClasses(dropIndicator ?? null)} ${getTabRootStateClasses(isActive)}${agentDrive ? ' orca-agent-drive-tab' : ''}`}
       onKeyDown={onTabKeyDown}
       onPointerDown={(e) => {
         onTabPointerDown(
@@ -171,8 +181,21 @@ export default function BrowserTab({
       }}
     >
       {/* Keep browser identity distinct on inactive tabs too; muted icons look disabled. */}
-      <TabLeadingIcon spec={leadingIcon} isActive={isActive} />
-      <span className={`${TAB_LABEL_WIDTH_CLASSES} mr-1`}>{tabLabel}</span>
+      {agentDrive ? (
+        <>
+          <FleetAgentDriveTabIcon drive={agentDrive} />
+          <FleetAgentDriveTabLabel
+            drive={agentDrive}
+            title={tabLabel}
+            className={TAB_LABEL_WIDTH_CLASSES}
+          />
+        </>
+      ) : (
+        <>
+          <TabLeadingIcon spec={leadingIcon} isActive={isActive} />
+          <span className={`${TAB_LABEL_WIDTH_CLASSES} mr-1`}>{tabLabel}</span>
+        </>
+      )}
       {/* Forca fork: profile dot when this tab differs from its workspace. */}
       <ProfileTabDot tab={tab} />
       {hasPendingPrompt && (

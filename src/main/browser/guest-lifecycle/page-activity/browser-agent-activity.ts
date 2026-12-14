@@ -12,7 +12,8 @@ import {
 } from '../../../../shared/browser/automation/browser-agent-activity-contract'
 import {
   getActiveRpcAgentSessionId,
-  getActiveRpcCaller
+  getActiveRpcCaller,
+  getActiveRpcMethod
 } from '../../../runtime/rpc/callers/active-call'
 import {
   remoteCliBrowserScopeController,
@@ -323,7 +324,9 @@ export class BrowserAgentActivity {
         worktreeId: this.deps.worktreeForPage(browserPageId),
         active,
         ...(controller ? { controllerHostLabel: controller.hostLabel } : {}),
-        ...(agentSessionId ? { agentSessionId } : {})
+        ...(agentSessionId ? { agentSessionId } : {}),
+        // Forca fork: only a command names an action; the idle end does not.
+        ...(active && getActiveRpcMethod() ? { action: getActiveRpcMethod() } : {})
       }
       renderer.send(BROWSER_AGENT_ACTIVITY_CHANNEL, event)
     }

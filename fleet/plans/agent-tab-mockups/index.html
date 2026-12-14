@@ -1,0 +1,251 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Agent-driven tabs — prototypes</title>
+<style>
+@property --a { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717);font-family:var(--font-sans,system-ui,sans-serif);font-size:14px;line-height:1.45}
+#root{--ag:#e0895f;--agSoft:rgba(224,137,95,.18);--need:#f5c542;--done:#4ade80;--you:#94a3b8}
+#root[data-state=needs]{--ag:#f5c542;--agSoft:rgba(245,197,66,.2)}
+#root[data-state=done]{--ag:#4ade80;--agSoft:rgba(74,222,128,.16)}
+#root[data-state=paused]{--ag:#94a3b8;--agSoft:rgba(148,163,184,.16)}
+h2{font-size:16px;margin:28px 0 4px}
+p.sub{margin:0 0 10px;color:var(--muted-foreground,#666);max-width:760px}
+.bar{position:sticky;top:0;z-index:9;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 0;background:var(--background,#fff)}
+.bar button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--border,#ddd);background:var(--card,#fff);color:var(--card-foreground,#171717);cursor:pointer}
+.bar button.on{background:var(--primary,#171717);color:var(--primary-foreground,#fff);border-color:transparent}
+.bar span{color:var(--muted-foreground,#666);font-size:12px;margin-left:6px}
+/* state-dependent text */
+.st{display:none}
+#root[data-state=working] .w,#root[data-state=needs] .n,#root[data-state=done] .d,#root[data-state=paused] .p{display:inline}
+/* mock screen */
+.scr{background:#141416;color:#ddd;border-radius:var(--radius,10px);padding:16px;font-size:12px;overflow:hidden;position:relative}
+.strip{display:flex;gap:4px;align-items:center;background:#1c1c1f;padding:6px;border-radius:8px}
+.tab{height:28px;border-radius:7px;padding:0 10px;display:flex;align-items:center;gap:6px;background:#26262a;color:#aaa;white-space:nowrap;position:relative;min-width:0}
+.tab.act{background:#34343a;color:#eee}
+.fav{width:12px;height:12px;border-radius:3px;flex:none}
+.x{opacity:.4;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--muted,#f2f2f2);color:var(--muted-foreground,#555);margin-left:6px;vertical-align:2px}
+.tag.rec{background:#e0895f;color:#fff}
+.av{width:16px;height:16px;border-radius:50%;background:var(--ag);color:#141416;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;transition:background .3s}
+.before{opacity:.75}
+/* 1 ring */
+.ringwrap{padding:1.5px;border-radius:8.5px;background:conic-gradient(from var(--a),transparent 0 55%,var(--ag) 80%,transparent);animation:spin 1.6s linear infinite;box-shadow:0 0 14px -2px var(--ag)}
+#root[data-state=needs] .ringwrap{animation:spin .7s linear infinite}
+#root[data-state=done] .ringwrap,#root[data-state=paused] .ringwrap{animation:none;background:var(--ag);box-shadow:none}
+#root[data-state=paused] .ringwrap{background:repeating-linear-gradient(90deg,var(--ag) 0 4px,transparent 4px 8px)}
+@keyframes spin{to{--a:360deg}}
+/* 2 driver seat */
+.seat{background:var(--agSoft);color:#f1f1f1;box-shadow:inset 0 -2px 0 var(--ag);padding-right:8px}
+.ticker{display:inline-block;width:150px;height:16px;line-height:16px;overflow:hidden;color:#cfcfcf;vertical-align:middle}
+.ticker i{font-style:normal;display:inline-block;animation:tick .35s ease-out}
+@keyframes tick{from{transform:translateY(8px);opacity:0}}
+.wheel{position:absolute;left:18px;top:15px;font-size:9px;background:#141416;border-radius:50%;width:11px;height:11px;display:grid;place-items:center}
+/* 3 caution tape */
+.tape{background:repeating-linear-gradient(-45deg,var(--ag) 0 7px,#1d1d20 7px 14px);background-size:20px 20px;animation:march .8s linear infinite;color:#111;font-weight:700;letter-spacing:.04em;font-size:10.5px}
+.tape b{background:#141416;color:var(--ag);padding:2px 6px;border-radius:4px}
+#root[data-state=done] .tape,#root[data-state=paused] .tape{animation:none}
+@keyframes march{to{background-position:20px 0}}
+/* 4 cursor theatre */
+.theatre{width:190px;overflow:hidden;background:#26262a}
+.theatre .t{opacity:.35}
+.mini{position:absolute;width:9px;height:9px;animation:roam 4s ease-in-out infinite;left:0;top:0}
+.mini svg{display:block}
+.rip{position:absolute;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ag);opacity:0;animation:rip 4s infinite}
+@keyframes roam{0%{transform:translate(30px,6px)}22%{transform:translate(140px,14px)}25%{transform:translate(140px,14px)}50%{transform:translate(70px,8px)}53%{transform:translate(70px,8px)}78%{transform:translate(165px,5px)}100%{transform:translate(30px,6px)}}
+@keyframes rip{0%,21%{opacity:0;transform:translate(136px,10px) scale(.3)}24%{opacity:1}30%{opacity:0;transform:translate(136px,10px) scale(1.6)}100%{opacity:0}}
+#root[data-state=done] .mini,#root[data-state=paused] .mini,#root[data-state=done] .rip,#root[data-state=paused] .rip{animation-play-state:paused}
+/* 5 orca peek */
+.peekzone{padding-top:26px}
+.orca{position:absolute;left:34px;top:-21px;animation:bob 2.4s ease-in-out infinite;transform-origin:bottom}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-4deg)}}
+.bub{position:absolute;left:84px;top:-16px;width:6px;height:6px;border:1px solid #9cd;border-radius:50%;animation:bub 2.4s ease-in infinite;opacity:0}
+.bub.b2{left:90px;animation-delay:.8s;width:4px;height:4px}
+@keyframes bub{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.speech{position:absolute;left:100px;top:-24px;background:#fff;color:#111;font-size:10.5px;padding:2px 7px;border-radius:8px;white-space:nowrap}
+#root[data-state=done] .orca{animation:flip 1.2s ease-in-out infinite}
+@keyframes flip{50%{transform:translateY(-8px) rotate(12deg)}}
+#root[data-state=paused] .orca{animation:none;transform:translateY(10px);opacity:.6}
+/* 6 page frame */
+.page{position:relative;height:250px;background:#f5f5f4;border-radius:0 0 8px 8px;overflow:hidden;color:#222}
+.page .frame{position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--ag),inset 0 0 40px -6px var(--ag);pointer-events:none;border-radius:0 0 8px 8px;transition:box-shadow .3s}
+#root[data-state=needs] .page .frame{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 3px var(--ag),inset 0 0 70px -4px var(--ag)}}
+.fake{padding:44px 22px 0}
+.fake .hdr{height:16px;width:120px;background:#d6d3d1;border-radius:4px;margin-bottom:14px}
+.fake .row{display:flex;gap:10px;margin-bottom:10px}
+.fake .in{flex:1;height:30px;background:#fff;border:1px solid #d6d3d1;border-radius:6px;padding:6px 8px;font-size:12px;color:#555}
+.fake .btn{width:90px;height:30px;background:#2563eb;border-radius:6px;color:#fff;display:grid;place-items:center;font-size:12px}
+.fake .card{height:44px;background:#fff;border:1px solid #e7e5e4;border-radius:6px;margin-bottom:8px}
+.pill{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#141416;color:#eee;border-radius:999px;padding:5px 6px 5px 10px;display:flex;gap:8px;align-items:center;font-size:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);white-space:nowrap;z-index:3}
+.pill .k{background:#2c2c31;border-radius:999px;padding:2px 9px;color:#fff}
+.pill .k.hot{background:var(--ag);color:#141416;font-weight:600}
+.named{position:absolute;left:0;top:0;animation:drive 5s ease-in-out infinite;z-index:2}
+.named .nm{position:absolute;left:12px;top:13px;background:var(--ag);color:#141416;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px 8px 8px 8px;white-space:nowrap}
+@keyframes drive{0%{transform:translate(80px,170px)}30%,40%{transform:translate(170px,100px)}70%,80%{transform:translate(390px,100px)}100%{transform:translate(80px,170px)}}
+.click{position:absolute;left:390px;top:100px;width:18px;height:18px;margin:-6px;border-radius:50%;border:2px solid var(--ag);opacity:0;animation:click 5s infinite}
+@keyframes click{0%,74%{opacity:0;transform:scale(.3)}76%{opacity:1}86%{opacity:0;transform:scale(2)}100%{opacity:0}}
+#root:not([data-state=working]) .named,#root:not([data-state=working]) .click{animation-play-state:paused}
+.log{position:absolute;right:10px;bottom:10px;background:#141416ee;color:#ccc;border-radius:8px;padding:7px 10px;font-size:11px;width:190px}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log div:last-child{color:#fff}
+/* 7 mission control */
+.mc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.mcard{background:#1f1f23;border-radius:8px;padding:6px;position:relative;box-shadow:0 0 0 1.5px #333}
+.mcard.live{box-shadow:0 0 0 1.5px var(--ag),0 0 16px -4px var(--ag)}
+.thumb{height:70px;border-radius:5px;background:linear-gradient(#e7e5e4 0 14px,#fafaf9 14px);position:relative;overflow:hidden}
+.thumb::after{content:'';position:absolute;left:8px;right:30%;top:24px;height:6px;background:#d6d3d1;border-radius:3px;box-shadow:0 12px 0 #e7e5e4,0 24px 0 #e7e5e4}
+.mcard .meta{display:flex;gap:5px;align-items:center;margin-top:6px;font-size:11px;color:#bbb}
+.mcard .what{font-size:10.5px;color:#888;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 8 room */
+.room{display:grid;grid-template-columns:260px 1fr;gap:0;border-radius:8px;overflow:hidden;background:#1a1a1d}
+.chat{padding:12px;border-right:1px solid #2a2a2e;display:flex;flex-direction:column;gap:8px}
+.msg{background:#26262a;border-radius:8px;padding:7px 9px;color:#ddd}
+.msg.me{background:#2f3a52;align-self:flex-end;max-width:85%}
+.tool{display:flex;align-items:center;gap:7px;border:1px solid var(--ag);border-radius:8px;padding:6px 8px;background:var(--agSoft);color:#eee;cursor:pointer}
+.tool small{color:#aaa;margin-left:auto}
+.right{display:flex;flex-direction:column}
+.grp{display:flex;align-items:center;gap:6px;padding:6px;background:#1c1c1f}
+.grplabel{font-size:10.5px;font-weight:700;color:#141416;background:var(--ag);border-radius:5px;padding:2px 7px}
+.ghostrow{margin-top:12px}
+.ghost{border:1px dashed #555;background:transparent;color:#999;font-style:italic}
+.fly{animation:fly 3s ease-in-out infinite}
+@keyframes fly{0%,30%{transform:none;opacity:1}60%{transform:translate(120px,-30px) scale(.8);opacity:0}100%{opacity:0}}
+.note{font-size:12px;color:var(--muted-foreground,#666);margin-top:8px}
+table{border-collapse:collapse;font-size:13px;margin-top:6px}
+td,th{border-bottom:1px solid var(--border,#e5e5e5);padding:6px 10px 6px 0;text-align:left;vertical-align:top}
+</style></head><body>
+<div id="root" data-state="working">
+
+<div class="bar">
+  <b style="font-size:13px">Agent state:</b>
+  <button data-s="working" class="on">✳ Working</button>
+  <button data-s="needs">✋ Needs you</button>
+  <button data-s="done">✓ Done</button>
+  <button data-s="paused">⏸ You took over</button>
+  <span>Every design below reacts to this switch.</span>
+</div>
+
+<h2>Today <span class="tag">the problem</span></h2>
+<div class="scr before"><div class="strip">
+  <div class="tab"><span class="fav" style="background:#555"></span>Terminal</div>
+  <div class="tab act"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff" stroke="#000"><path d="M4 3l16 7-7 2-3 7z"/></svg><span>Alex…</span><span class="x">✕</span></div>
+  <div class="tab"><span class="fav" style="background:#3b82f6"></span>Docs</div>
+</div></div>
+<p class="note">A 12 px arrow on a faded icon. It doesn't say who is driving, what it is doing, or that it needs you.</p>
+
+<h2>1 · Ring of Fire</h2>
+<p class="sub">A light runs around the tab's edge while the agent works. It spins faster when the agent needs you. It goes solid green when done, and dashed grey when you take over. Quiet, but you see it from across the room.</p>
+<div class="scr"><div class="strip">
+  <div class="tab"><span class="fav" style="background:#555"></span>Terminal</div>
+  <div class="ringwrap"><div class="tab act" style="border-radius:7px"><span class="av">✳</span>Booking.com — Lisbon<span class="x">✕</span></div></div>
+  <div class="tab"><span class="fav" style="background:#3b82f6"></span>Docs</div>
+</div></div>
+
+<h2>2 · Driver's Seat <span class="tag rec">pick for the tab</span></h2>
+<p class="sub">The agent's face replaces the site icon, with a small wheel badge. The tab title becomes a live ticker of what it does right now. You read the tab and know the story.</p>
+<div class="scr"><div class="strip">
+  <div class="tab"><span class="fav" style="background:#555"></span>Terminal</div>
+  <div class="tab act seat"><span class="av">✳</span><span class="wheel">☸</span><b>Claude</b>
+    <span class="ticker"><span class="st w"><i id="tick">clicking "Search"</i></span><span class="st n">needs you: log in</span><span class="st d">done · 3 hotels found</span><span class="st p">paused · you're driving</span></span><span class="x">✕</span></div>
+  <div class="tab"><span class="fav" style="background:#3b82f6"></span>Docs</div>
+</div></div>
+
+<h2>3 · Caution Tape</h2>
+<p class="sub">Construction-site stripes march across the tab. Impossible to miss. Maybe too loud for every day, but great for "the agent is typing your credit card, don't touch".</p>
+<div class="scr"><div class="strip">
+  <div class="tab"><span class="fav" style="background:#555"></span>Terminal</div>
+  <div class="tab act tape"><b><span class="st w">HANDS OFF · AGENT AT WORK</span><span class="st n">YOUR TURN ✋</span><span class="st d">ALL CLEAR ✓</span><span class="st p">YOU'RE DRIVING</span></b></div>
+  <div class="tab"><span class="fav" style="background:#3b82f6"></span>Docs</div>
+</div></div>
+
+<h2>4 · Tiny Cursor Theatre</h2>
+<p class="sub">The tab becomes a tiny map of the page. A tiny cursor runs around inside it and clicks where the real cursor clicks. Watching it is weirdly calming.</p>
+<div class="scr"><div class="strip">
+  <div class="tab"><span class="fav" style="background:#555"></span>Terminal</div>
+  <div class="tab act theatre"><span class="fav t" style="background:#1e40af"></span><span class="t">Booking.com — Lisbon</span>
+    <span class="rip"></span>
+    <span class="mini"><svg width="9" height="9" viewBox="0 0 24 24"><path d="M4 3l16 7-7 2-3 7z" style="fill:var(--ag)" stroke="#000" stroke-width="2"/></svg></span></div>
+  <div class="tab"><span class="fav" style="background:#3b82f6"></span>Docs</div>
+</div></div>
+
+<h2>5 · Orca on Duty <span class="tag">the funny one</span></h2>
+<p class="sub">Forca's orca peeks over the tab while it works and blows a bubble at each click. It shouts when it needs you, does a little flip when done, and sinks when you take over.</p>
+<div class="scr peekzone"><div class="strip" style="overflow:visible">
+  <div class="tab"><span class="fav" style="background:#555"></span>Terminal</div>
+  <div class="tab act" style="overflow:visible">
+    <svg class="orca" width="54" height="26" viewBox="0 0 54 26"><path d="M4 22 Q6 8 26 8 Q44 8 50 20 Q52 24 46 24 L8 24 Q3 24 4 22Z" fill="#0b0b0c" stroke="#3a3a40"/><path d="M24 9 L28 0 L31 9Z" fill="#0b0b0c"/><ellipse cx="40" cy="14" rx="5" ry="2.4" fill="#fff"/><circle cx="42" cy="17" r="1.2" fill="#fff"/><path d="M14 22 Q26 18 42 22" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    <span class="bub"></span><span class="bub b2"></span>
+    <span class="speech"><span class="st w">on it 🫧</span><span class="st n">HELP. captcha. 🙏</span><span class="st d">ta-da! 🐋</span><span class="st p">ok ok, your wheel</span></span>
+    <span class="fav" style="background:#1e40af"></span>Booking.com — Lisbon<span class="x">✕</span></div>
+  <div class="tab"><span class="fav" style="background:#3b82f6"></span>Docs</div>
+</div></div>
+
+<h2>6 · Glow + Named Cursor + Take the Wheel <span class="tag rec">pick for the page</span></h2>
+<p class="sub">Inside the page: the edges glow in the agent's colour. The cursor wears a name tag, like a teammate in a shared doc. A pill at the top says what is happening, with one button to take over (Esc). A short log in the corner shows the last steps.</p>
+<div class="scr" style="padding:12px">
+  <div class="strip" style="border-radius:8px 8px 0 0"><div class="tab act seat"><span class="av">✳</span><b>Claude</b> · booking.com</div><div style="flex:1;margin-left:8px;height:24px;border-radius:6px;background:#26262a;color:#888;display:flex;align-items:center;padding-left:10px">booking.com/search?city=lisbon</div></div>
+  <div class="page">
+    <div class="pill"><span class="av">✳</span>
+      <span class="st w">Claude is driving · step 4 of ~9</span><span class="st n">Claude needs you · log in, then press Continue</span><span class="st d">Claude is done · found 3 hotels</span><span class="st p">You're driving · Claude is waiting</span>
+      <span class="k hot"><span class="st w">Take the wheel ⎋</span><span class="st n">Continue ↵</span><span class="st d">Back to chat →</span><span class="st p">Give it back</span></span></div>
+    <div class="fake"><div class="hdr"></div><div class="row"><div class="in">Lisbon, Portugal</div><div class="in">Mar 4 – Mar 8</div><div class="btn">Search</div></div><div class="card"></div><div class="card"></div></div>
+    <div class="named"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M4 3l16 7-7 2-3 7z" style="fill:var(--ag)" stroke="#141416" stroke-width="1.6"/></svg><span class="nm">Claude</span></div>
+    <span class="click"></span>
+    <div class="log"><div style="color:#888">✓ opened booking.com</div><div style="color:#888">✓ typed "Lisbon"</div><div style="color:#888">✓ picked Mar 4 – 8</div><div>→ clicking "Search"</div></div>
+    <div class="frame"></div>
+  </div>
+</div>
+
+<h2>7 · Mission Control <span class="tag">from Aside</span></h2>
+<p class="sub">Aside shows live views of every tab its agents are using, one click away. Ours: press ⌘⇧A (or click the agent count in the tab bar) to see every page any agent is driving, across all rooms. Click one to jump to its room.</p>
+<div class="scr">
+  <div style="display:flex;justify-content:space-between;color:#aaa"><b style="color:#eee">3 agents are driving pages</b><span>⌘⇧A</span></div>
+  <div class="mc">
+    <div class="mcard live"><div class="thumb"></div><div class="meta"><span class="av">✳</span>Trip room</div><div class="what"><span class="st w">clicking "Search"</span><span class="st n">✋ needs you: log in</span><span class="st d">✓ done</span><span class="st p">⏸ you're driving</span></div></div>
+    <div class="mcard live"><div class="thumb"></div><div class="meta"><span class="av" style="background:#10a37f">◎</span>Tax refund</div><div class="what">filling form 3 of 5</div></div>
+    <div class="mcard live"><div class="thumb"></div><div class="meta"><span class="av">✳</span>Fix login bug</div><div class="what">testing localhost:5173</div></div>
+    <div class="mcard"><div class="thumb" style="opacity:.5"></div><div class="meta" style="color:#777"><span class="av" style="background:#555">✳</span>Docs room</div><div class="what">finished 4 min ago</div></div>
+  </div>
+</div>
+
+<h2>8 · The room rule <span class="tag rec">behaviour</span></h2>
+<p class="sub">Any page an agent drives lives in that chat's room: chat on the left, page on the right. The chat shows a live card for the page. If the agent grabs a page you opened somewhere else, the page moves into the room and leaves a ghost tab behind.</p>
+<div class="scr" style="padding:12px">
+  <div class="room">
+    <div class="chat">
+      <div class="msg me">Find me a hotel in Lisbon, Mar 4–8, under €150</div>
+      <div class="msg">On it. I'll search Booking and compare a few.</div>
+      <div class="tool"><span class="av">✳</span><span><b>Driving booking.com</b><br><span class="st w" style="color:#bbb">clicking "Search"</span><span class="st n" style="color:#f5c542">needs you: log in</span><span class="st d" style="color:#bbb">done · 3 found</span><span class="st p" style="color:#bbb">paused</span></span><small>open →</small></div>
+      <div class="msg" style="opacity:.5">…</div>
+    </div>
+    <div class="right">
+      <div class="grp"><span class="grplabel">✳ Trip room</span><div class="tab act seat"><span class="av">✳</span>booking.com</div><div class="tab"><span class="fav" style="background:#f59e0b"></span>maps</div></div>
+      <div class="page" style="height:180px;border-radius:0"><div class="fake" style="padding-top:20px"><div class="hdr"></div><div class="row"><div class="in">Lisbon, Portugal</div><div class="btn">Search</div></div><div class="card"></div></div><div class="frame" style="border-radius:0"></div></div>
+    </div>
+  </div>
+  <div class="ghostrow strip">
+    <span style="color:#888;padding:0 6px">Your other tabs:</span>
+    <div class="tab"><span class="fav" style="background:#555"></span>Terminal</div>
+    <div class="tab ghost">↗ Claude took "Gmail" to Trip room</div>
+    <div class="tab fly"><span class="fav" style="background:#ea4335"></span>Gmail</div>
+  </div>
+</div>
+
+<h2>What each design is good at</h2>
+<table>
+<tr><th>Design</th><th>Seen from far</th><th>Says who + what</th><th>Calm enough for all day</th></tr>
+<tr><td>1 Ring of Fire</td><td>★★★</td><td>★</td><td>★★</td></tr>
+<tr><td>2 Driver's Seat</td><td>★★</td><td>★★★</td><td>★★★</td></tr>
+<tr><td>3 Caution Tape</td><td>★★★</td><td>★</td><td>★</td></tr>
+<tr><td>4 Cursor Theatre</td><td>★</td><td>★</td><td>★★★</td></tr>
+<tr><td>5 Orca on Duty</td><td>★★★</td><td>★★</td><td>★ (fun as an opt-in)</td></tr>
+<tr><td>6 Glow + Named Cursor</td><td>★★★ (page)</td><td>★★★</td><td>★★★</td></tr>
+</table>
+</div>
+<script>
+const root=document.getElementById('root');
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>{root.dataset.state=b.dataset.s;document.querySelectorAll('.bar button').forEach(x=>x.classList.toggle('on',x===b))});
+const acts=['typing "Lisbon"','picking dates','clicking "Search"','reading 41 results','sorting by price','opening Hotel Avenida'];let i=0;
+setInterval(()=>{const t=document.getElementById('tick');if(!t)return;i=(i+1)%acts.length;const n=document.createElement('i');n.id='tick';n.textContent=acts[i];t.replaceWith(n)},1600);
+</script>
+</body></html>

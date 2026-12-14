@@ -3,6 +3,7 @@ import { registerChatExportIpc } from './chat-export/chat-export-ipc'
 import { registerChatNamingIpc } from './chat-naming/chat-naming-ipc'
 import { installFleetPrintedUrlWindows } from './browser/printed-url-windows'
 import { registerBrowserProfileCookieIpc } from './browser/profile-cookie-ipc'
+import { registerAgentWheelIpc } from './browser/agent-wheel-hold'
 import { installFleetTabOwnerWindows } from './chat-rooms/tab-owner-windows'
 import { registerForcaIconIpc } from './icon/forca-icon-ipc'
 import { setFleetKeybindingsReloader } from './keybindings/fleet-keybindings-port'
@@ -44,6 +45,7 @@ export function installFleet(): void {
     registerChatNamingIpc()
     registerChatExportIpc()
     registerBrowserProfileCookieIpc()
+    registerAgentWheelIpc()
     installAgentSandboxDenials()
     for (const url of pendingLinks.splice(0)) {
       openLinkWindow(url)

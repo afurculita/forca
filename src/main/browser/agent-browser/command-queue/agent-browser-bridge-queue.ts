@@ -22,6 +22,7 @@ import {
   runOutsideRemoteCliBrowserScope
 } from '../../../runtime/desktop-browser-bridge/remote-cli-browser-scope'
 import { captureActiveRpcCall, getActiveRpcCaller } from '../../../runtime/rpc/callers/active-call'
+import { assertFleetAgentMayDrive } from '../../../fleet/browser/agent-wheel-hold'
 
 export abstract class AgentBrowserBridgeQueue extends AgentBrowserBridgeActionEffects {
   // Serialize tab switches behind commands targeting the current tab.
@@ -106,6 +107,8 @@ export abstract class AgentBrowserBridgeQueue extends AgentBrowserBridgeActionEf
       options.requireScopedTarget
     )
     this.assertElementTargets(pageId, options, Boolean(browserPageId))
+    // Forca fork: the person took the wheel of this page.
+    assertFleetAgentMayDrive(pageId)
     // Fail before queueing: the turn ahead may be a command waiting on this very dialog.
     assertNoJavaScriptDialog(webContentsId, pageId, assertNotRevoked)
     const sessionName = `${ORCA_TAB_SESSION_PREFIX}${pageId}`

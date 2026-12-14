@@ -292,7 +292,9 @@ export class RpcDispatcher {
               })
             ),
           request.orchestrationCompatibilityEvidence?.agentSessionId,
-          context.deviceSelf?.clientInstanceId()
+          context.deviceSelf?.clientInstanceId(),
+          // Forca fork: names the agent's browser action on its tab.
+          request.method
         )
       }
     )

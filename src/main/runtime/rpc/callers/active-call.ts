@@ -7,6 +7,8 @@ type ActiveRpcCall = {
   agentSessionId: string | undefined
   /** The desktop installation a paired device's socket declared, when it declared one. */
   clientInstanceId?: string
+  /** Forca fork: the RPC method, so the browser tab can say what the agent is doing. */
+  method?: string
 }
 
 // Lets code far below a handler tell an agent's CLI call from a person's relayed input.
@@ -16,7 +18,8 @@ export function runWithActiveRpcCaller<T>(
   caller: RpcCallerIdentity | undefined,
   run: () => T,
   claimedAgentSessionId?: string,
-  clientInstanceId?: string
+  clientInstanceId?: string,
+  method?: string
 ): T {
   // Only this host's CLI can name a chat here; as in the handoff card, other callers act for a person.
   const agentSessionId =
@@ -24,7 +27,12 @@ export function runWithActiveRpcCaller<T>(
       ? claimedAgentSessionId
       : undefined
   return activeCall.run(
-    { caller, agentSessionId, ...(clientInstanceId ? { clientInstanceId } : {}) },
+    {
+      caller,
+      agentSessionId,
+      ...(clientInstanceId ? { clientInstanceId } : {}),
+      ...(method ? { method } : {})
+    },
     run
   )
 }
@@ -41,6 +49,11 @@ export function getActiveRpcClientInstanceId(): string | undefined {
 /** The chat whose agent sent this call, as its CLI claims it: display attribution, never authority. */
 export function getActiveRpcAgentSessionId(): string | undefined {
   return activeCall.getStore()?.agentSessionId
+}
+
+/** Forca fork: the RPC method this code runs under, such as `browser.click`. */
+export function getActiveRpcMethod(): string | undefined {
+  return activeCall.getStore()?.method
 }
 
 /** Re-enters this call later, for work a queue runs from inside another caller's call. */

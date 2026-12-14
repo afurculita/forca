@@ -14,6 +14,8 @@ export type BrowserAgentActivityEvent = {
   controllerHostLabel?: string
   /** The chat whose agent sent the command; absent for older CLIs, remote hosts and terminal agents. */
   agentSessionId?: string
+  /** Forca fork: the RPC method of the command that marked the page, such as `browser.click`. */
+  action?: string
 }
 
 /** Where the agent is about to act, in the page's CSS px. */

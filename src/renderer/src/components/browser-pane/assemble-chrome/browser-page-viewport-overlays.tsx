@@ -1,4 +1,5 @@
 import { useTranslate } from '@/i18n/use-translate'
+import { AgentDrivePageOverlay } from '@/fleet/agent-drive/AgentDrivePageOverlay'
 import {
   useCallback,
   type Dispatch,
@@ -136,6 +137,8 @@ export function BrowserPageViewportOverlays({
         webviewRef={webviewRef}
       />
       <BrowserLinkStatusBubble browserPageId={browserTab.id} />
+      {/* Forca fork: who drives this page, with a button to take over. */}
+      <AgentDrivePageOverlay browserPageId={browserTab.id} containerRef={containerRef} />
       {showFailureOverlay && browserTab.loadError ? (
         <BrowserPageLoadFailure
           browserTab={browserTab}
