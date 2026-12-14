@@ -7,6 +7,7 @@ export type MemoryLayerPresetId =
   | 'supermemory'
   | 'graphiti'
   | 'gbrain'
+  | 'cognee'
   | 'basic-memory'
   | 'custom'
 
@@ -15,6 +16,7 @@ export const MEMORY_LAYER_PRESET_IDS: readonly MemoryLayerPresetId[] = [
   'supermemory',
   'graphiti',
   'gbrain',
+  'cognee',
   'basic-memory',
   'custom'
 ]
@@ -136,6 +138,22 @@ const GBRAIN: MemoryLayerPreset = {
   list: null
 }
 
+// Recall only. Its `remember` answers with no id, so a forgotten fact could never be deleted there,
+// and it needs its own model key. CHUNKS returns the stored text, not a model's written answer.
+const COGNEE: MemoryLayerPreset = {
+  id: 'cognee',
+  name: 'Cognee',
+  tagHint: 'datasets, comma-separated (empty: all)',
+  recall: (query, tag) => ({
+    tool: 'recall',
+    args: { query, search_type: 'CHUNKS', top_k: 5, ...withTag('datasets', tag) }
+  }),
+  add: null,
+  keepsOwnId: false,
+  remove: null,
+  list: null
+}
+
 const BASIC_MEMORY: MemoryLayerPreset = {
   id: 'basic-memory',
   name: 'Basic Memory',
@@ -171,6 +189,8 @@ export function memoryLayerPreset(
       return GRAPHITI
     case 'gbrain':
       return GBRAIN
+    case 'cognee':
+      return COGNEE
     case 'basic-memory':
       return BASIC_MEMORY
     case 'custom':
