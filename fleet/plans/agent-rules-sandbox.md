@@ -1,6 +1,6 @@
 # One set of rules and one sandbox for every agent
 
-Written 2026-12-14. Status: phase 1 (rules) is built on branch `feat/agent-rules`, waiting for a test in the app. Phase 2 steps 1 to 4 (macOS sandbox, off by default) are built on branch `feat/agent-sandbox`, waiting for a test in the app. Steps 5 to 7 are not started.
+Written 2026-12-14. Status: phase 1 (rules) and phase 2 steps 1 to 5 (macOS sandbox and its website filter, both off by default) are on main, waiting for a test in the app. Steps 6 and 7 are not started.
 
 ## Why
 
@@ -107,7 +107,7 @@ Bots and orchestration workers use these same chat seams, so they get the rules 
 - **Read:** the whole disk, except denied paths (default: `~/.ssh`, `~/.aws`, `~/.gnupg`, browser profiles, Forca's own credential stores).
 - **Write:** the worktree; its outside git folder (`gitdir` and `commondir`, so `git commit` works, unlike Codex); temp folders; the agent's config home (`CLAUDE_CONFIG_DIR` under `claude-profiles/<id>/home`, `CODEX_HOME` under `codex-accounts/<id>/home`, ACP private temp dirs); `chat-scratch` and `agent-session-attachments`; package caches (`~/.npm`, `~/.pnpm-store`, `~/.cache`, `~/Library/Caches`).
 - **Never write**, even inside the worktree: the protected file list above.
-- **Network:** only through Forca's proxy, which runs in the main process and checks each session's allowed domains. The default list has package registries, GitHub, and the agent's own API hosts. Tools that ignore the proxy are blocked, not leaked.
+- **Network:** only through Forca's proxy, which checks each session's allowed domains. The default list has package registries, GitHub, and the agent's own API hosts. Tools that ignore the proxy are blocked, not leaked. (Built in step 5; the proxy does not live only in the main process, see below.)
 
 ### Where the sandbox wraps processes
 
@@ -152,6 +152,21 @@ From the process-start map. Nothing in `src/` uses Seatbelt today.
 - "Run outside the sandbox once" is not per command: Forca can't run one command outside a sandbox that wraps the whole agent. It stops the chat's agent and lets its next start run without the sandbox, once. The start after that is sandboxed again.
 - Not covered: shared MCP servers, terminal denials in the UI, `ps` and other setuid tools (Seatbelt blocks them), commit signing through 1Password (`op-ssh-sign` talks to the 1Password app), git over SSH (`~/.ssh` can't be read).
 - Checked with real `sandbox-exec`: `FORCA_SANDBOX_E2E=1 pnpm test src/shared/fleet/agent-sandbox/seatbelt-sandbox-exec.test.ts`.
+
+### What was built in phase 2 step 5 (the website filter), and what changed from this plan
+
+- Code: `agent-network-sites.ts` and `agent-network-blocks.ts` in `src/shared/fleet/agent-sandbox/` (site lists, patterns, chat line), and in `src/main/fleet/agent-sandbox/`: `agent-network-proxy.ts`, `-proxy-core.ts` and `-socks.ts` (the proxy), `-address-guard.ts`, `-sessions.ts` (tokens), `-keeper.ts` (who serves the port, the decision) and `-blocks.ts` (chat lines). UI: `AgentNetworkSetting.tsx` in Settings and `AgentNetworkBlockRow.tsx` in the chat.
+- **Where the proxy lives (changed from "the main process").** Agents outlive the process that starts them: chat agents can run under the provider relay host or the terminal daemon, and the daemon can hand its terminals to a newer daemon. So every Forca process that starts agents (app, terminal daemon, relay) runs a small keeper. They share one port, saved in `~/.orca/fleet-agent-network/proxy.json`. One of them listens; if it exits, another takes the same port within about 2 seconds, so running agents keep their proxy address. Every copy reads the same files, so any copy answers for any session.
+- **The switch:** "Limit websites (beta)", under "Sandbox agents", off by default. It is saved in `~/.orca/fleet-agent-sandbox.json` (`limitNetwork`, `sites`, `projectSites` by repo id with the project's main folder), next to the sandbox switch.
+- **A session's list:** defaults (npm, yarn, Node, PyPI, crates.io, Go proxy and sum, RubyGems, GitHub with `*.githubusercontent.com` and `codeload.github.com`), the agent's own API and sign-in hosts (Anthropic for Claude, Google for Gemini, and so on; an agent Forca doesn't recognize gets the common model providers), the user's sites for all projects and for the session's project, and phase 1 `WebFetch(domain:x)` allow rules. `WebFetch(domain:x)` deny rules block, and a deny wins. Patterns follow Codex: `x.com`, `*.x.com` (subdomains), `**.x.com` (both); a bare `*` is refused.
+- **Tokens:** each sandboxed launch gets a random token, used as the proxy user name. Its chat, folder and agent are saved in `~/.orca/fleet-agent-network/sessions/`, which sandboxed agents can't read. No token, an unknown token or an unlisted site is refused (fail closed). If no port is known at launch, the agent gets a closed port, so no internet.
+- **The profile (changed):** outbound TCP may reach only localhost (any port), not only the proxy port: Forca's agent hooks and tool relay listen on 127.0.0.1, and agents test their own dev servers. Binding is allowed on any address (dev servers that listen on `::`). Unix sockets are allowed. Everything else, including UDP and QUIC, is blocked by Seatbelt.
+- **Variables:** `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` (SOCKS5 on the same port) and `NO_PROXY=localhost,127.0.0.1,::1`, also in lower case, plus `NODE_USE_ENV_PROXY=1` (Node 24+ fetch ignores proxy variables without it). They are set inside the sandbox with `env(1)`.
+- **Address check:** an allowed name that resolves to loopback, link-local (169.254.169.254), multicast, this Mac's own addresses or a cloud metadata address is refused, and the proxy dials the address it checked.
+- **Chat line:** "Sandbox blocked a connection to `example.com`" with "Allow this site". It adds the site to the chat's project list (all projects when the folder is not in a known project). New connections pass at once; the agent doesn't restart. A site blocked by a deny rule or by the address check gets a line without the button. Terminal agents' blocks are not shown (no chat).
+- **Codex:** not wrapped. Codex has its own network proxy and permission profiles (`[permissions.<name>.network]` with `domains` allow and deny, chosen by `default_permissions`). Forca could write its list there. Not built: it needs a profile per project in a shared Codex home.
+- **Not covered:** programs that ignore proxy variables (Java without flags, some native tools) are blocked, not filtered. A local program that forwards traffic (a local proxy or VPN helper) is reachable, because localhost is open. git over SSH stays blocked. If another program takes the port, Forca picks a new one for new agents; agents already running lose the internet until they restart. Agent detection for API hosts is by command name.
+- Checked with real `sandbox-exec` and the real internet: `FORCA_SANDBOX_E2E=1 npx vitest run --config config/vitest.config.ts src/main/fleet/agent-sandbox/agent-network-sandbox-exec.test.ts < /dev/null`. curl to the npm registry works; curl to example.com gets 403 `blocked-by-allowlist`; `curl --noproxy '*'` can't connect; Node fetch works to an allowed host and fails to a blocked one; `git ls-remote` and `npm view` work; SOCKS5 works; `127.0.0.1.nip.io` and `169.254.169.254.nip.io` are refused even when listed.
 
 ---
 
