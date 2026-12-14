@@ -19,6 +19,7 @@ import { NO_GROUP, parentRow, stepRow, treeRows, type TreeRow } from './space-na
 import { switchToSpace } from './space-actions'
 import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
 import { activeChatFilter, filterChats } from './space-chat-filter'
+import { NO_ACTIVITY, type SpaceActivity } from './space-activity'
 import { SpaceChatRow } from './SpaceRows'
 import { GroupRow, ProjectRow, WorkspaceRow } from './SpaceTreeRows'
 
@@ -32,12 +33,14 @@ const EMPTY: readonly SpaceWorkspace[] = []
 export function SpaceTree({
   spaces,
   rows,
+  activity,
   shownId,
   now,
   top
 }: {
   spaces: readonly SpaceInfo[]
   rows: SpaceRows
+  activity: ReadonlyMap<SpaceId, SpaceActivity>
   shownId: SpaceId | null
   now: number
   /** Shown above the tree while nothing is typed: favorites and Needs you. */
@@ -312,6 +315,7 @@ export function SpaceTree({
                 <ProjectRow
                   space={space}
                   chats={rows.get(row.id) ?? []}
+                  activity={activity.get(row.id) ?? NO_ACTIVITY}
                   today={current ? today : []}
                   current={current}
                   open={row.open}
