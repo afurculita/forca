@@ -21,7 +21,10 @@ const task: LocalTask = {
       createdAt: '2026-12-13T12:00:00.000Z'
     },
     { id: 'c2', author: 'Alex', body: 'Second', createdAt: '2026-12-13T13:00:00.000Z' }
-  ]
+  ],
+  goal: 'g-launch',
+  blocked: 'Waiting on "infra": ticket #4 --> soon',
+  waitsOn: ['forca-task:///local/repo%201/3', 'forca-task:///asana/99/1200']
 }
 
 describe('local task markdown', () => {
@@ -42,7 +45,18 @@ describe('local task markdown', () => {
       status: 'done',
       labels: ['docs', 'ux'],
       description: 'Body',
-      comments: []
+      comments: [],
+      goal: null,
+      blocked: null,
+      waitsOn: []
+    })
+    const handWritten = parseLocalTaskMarkdown(
+      '---\ntitle: Ship\nblocked: needs a key\nwaits_on: forca-task:///local/r/2\n---\n',
+      8
+    )
+    expect(handWritten).toMatchObject({
+      blocked: 'needs a key',
+      waitsOn: ['forca-task:///local/r/2']
     })
   })
 })

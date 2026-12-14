@@ -7,8 +7,10 @@ import type {
   TaskStatus,
   TrackerFields
 } from '../../../../../shared/fleet/trackers/tracker-types'
-import { CATEGORY_DOT } from './FleetTaskList'
+import { browserHasPlanning, CATEGORY_DOT } from './FleetTaskList'
 import type { FleetTaskBrowser } from './use-fleet-task-browser'
+import { FleetTaskBadges } from './FleetTaskBadges'
+import { useFleetGoals } from './use-fleet-goals'
 
 const OTHER: TaskStatus = { id: '__other__', label: 'Other', category: 'todo' }
 
@@ -53,6 +55,7 @@ export function FleetTaskBoard({
   const [moved, setMoved] = useState<Record<string, string>>({})
   const [dropTarget, setDropTarget] = useState<string | null>(null)
   const tasks = browser.tasks
+  const goals = useFleetGoals(browser.client, browserHasPlanning(browser))
   const columns = boardColumns(fields, tasks)
   const statusOf = (task: FleetTaskSummary): string =>
     moved[taskKey(task)] ?? task.status?.id ?? OTHER.id
@@ -110,6 +113,7 @@ export function FleetTaskBoard({
                 >
                   <p className="font-mono text-xs text-muted-foreground">{task.key}</p>
                   <p className="text-sm text-foreground">{task.title}</p>
+                  <FleetTaskBadges task={task} goals={goals} />
                   <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                     <span className="min-w-0 flex-1 truncate">
                       {[task.assignee?.name, task.due ? `due ${task.due}` : null]
