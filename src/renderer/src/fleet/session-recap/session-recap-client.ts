@@ -1,0 +1,34 @@
+// Forca fork: calls the `fleetSessionRecap.*` runtime methods on the chat's host (local or remote).
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type {
+  SessionRecapConfig,
+  SessionRecapFacts,
+  SessionRecapModel,
+  SessionRecapRecord,
+  SessionRecapSummarizeInput
+} from '../../../../shared/fleet/session-recap/session-recap-types'
+
+const QUICK = { timeoutMs: 15_000 }
+// A summary starts the Claude CLI; the host allows it 75 seconds.
+const AI = { timeoutMs: 90_000 }
+
+export function sessionRecapClient(target: RuntimeClientTarget) {
+  const call = <T>(method: string, params?: unknown, options = QUICK) =>
+    callRuntimeRpc<T>(target, `fleetSessionRecap.${method}`, params, options)
+  return {
+    get: (sessionId: string) => call<SessionRecapRecord>('get', { sessionId }),
+    saveFacts: (sessionId: string, facts: SessionRecapFacts) =>
+      call<SessionRecapRecord>('saveFacts', { sessionId, facts }),
+    summarize: (input: SessionRecapSummarizeInput) =>
+      call<SessionRecapRecord>('summarize', input, AI),
+    config: () => call<SessionRecapConfig>('config'),
+    setConfig: (model: SessionRecapModel) => call<SessionRecapConfig>('setConfig', { model })
+  }
+}
+
+export type SessionRecapClient = ReturnType<typeof sessionRecapClient>
+
+export function sessionRecapErrorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
