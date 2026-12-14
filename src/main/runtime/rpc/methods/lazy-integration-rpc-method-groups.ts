@@ -86,6 +86,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['fleetIcons.'],
     async () => (await import('./fleet/fleet-icons')).FLEET_ICONS_METHODS
   ),
+  // Forca fork: Haiku summaries on the chat's subagent cards.
+  prefixRpcMethodGroup(
+    ['fleetSubagentSummary.'],
+    async () => (await import('./fleet/fleet-subagent-summary')).FLEET_SUBAGENT_SUMMARY_METHODS
+  ),
   prefixRpcMethodGroup(
     ['computer.'],
     async () => (await import('./computer/computer')).COMPUTER_METHODS
