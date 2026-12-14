@@ -35699,7 +35699,9 @@
         "showFewer": "Show fewer",
         "showAll": "Show all tabs",
         "summary": "{{count}} tabs · {{open}} open",
-        "more": "+{{count}} more"
+        "more": "+{{count}} more",
+        "openLabel": "{{title}}, open",
+        "closedLabel": "{{title}}, closed"
       },
       "allTabs": {
         "title": "All tabs in this room",
@@ -35843,7 +35845,12 @@
         "sleepAfterDescription": "Pages in a project you left let go of their memory. Terminals keep running.",
         "searchSleep": "sleep",
         "searchMemory": "memory"
-      }
+      },
+      "dock": {
+        "waitingLabel_one": "{{name}}, {{count}} chat needs you",
+        "waitingLabel_other": "{{name}}, {{count}} chats need you"
+      },
+      "needsYouMore": "+{{count}} more"
     },
     "sessionRecap": {
       "working": "Working…",
