@@ -2,7 +2,8 @@ import { useAppStore } from '@/store/index'
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { AppState } from '@/store/types'
 import type { FleetTabOwnerEvent } from '../../../../shared/fleet/chat-rooms/tab-owner-ids'
-import { chatHasTabs, type ChatKey } from './tab-owner-model'
+import { isChatRoomOn } from './chat-room-model'
+import { chatHasTabs, ownerThroughTerminal, workspaceOwners, type ChatKey } from './tab-owner-model'
 import {
   canHaveChatOwner,
   chatKeyForTab,
@@ -108,7 +109,18 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
   const tryLink = (state: AppState): boolean => {
     const found = findBrowserPageTab(state, event.browserPageId)
     if (found) {
-      useChatTabOwners.getState().link(found.worktreeId, found.tab.id, chat, 'agent')
+      const owners = useChatTabOwners.getState()
+      const terminal = state.unifiedTabsByWorktree[found.worktreeId]?.find(
+        (tab) => chatKeyForTab(tab) === chat
+      )
+      const terminalIsChat =
+        terminal?.viewMode === 'chat' || isChatRoomOn(useChatRooms.getState(), chat)
+      const owner = ownerThroughTerminal(
+        workspaceOwners(owners.byWorkspace, found.worktreeId),
+        chat,
+        terminalIsChat
+      )
+      owners.link(found.worktreeId, found.tab.id, owner, 'agent')
     }
     return found !== null
   }
