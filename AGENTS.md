@@ -59,3 +59,8 @@ If changing code around `git`, `gh`, source-control, or review behavior read [`d
 - Other agents edit the main checkout at the same time. Commit only your own changes: check `git diff` right before `git add`, stage by path (never `git add -A` or `git add .`), and in shared files such as `fleet/SEAMS.md` stage only your own lines. Others may have staged files already, so commit with `git commit --only -- <your paths>`.
 - The shell is zsh, which does not split a plain variable into words: with `files="a b"`, `git add $files` gets one path named `a b`, and a multi-line list fails the same way. Pass lists with an array (`"${files[@]}"`) or `xargs`, and write commands out in full instead of keeping them in a variable.
 - Playwright e2e runs build the app themselves (`tests/e2e/global-setup.ts`). Don't run `electron-vite build --mode e2e` first; it is wasted work. To re-run specs when only test files changed, set `SKIP_BUILD=1` to reuse the last e2e build.
+
+# Forca fork: commits and upstream PRs
+
+- `gh` is aliased to a 1Password shell plugin, which fails in agent shells. Call `command gh` instead.
+- Commits are signed through 1Password. A commit can still come out unsigned with no error. After each commit, check `git cat-file -p HEAD | grep -c 'BEGIN SSH SIGNATURE'` prints 1. If not, re-make it with `git -c commit.gpgsign=false commit --amend --no-edit -S`. If signing fails, stop and tell the founder.
