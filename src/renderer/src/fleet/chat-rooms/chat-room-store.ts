@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { readLocalJson, writeLocalJson } from '../browser/new-tab/local-json'
+import { createSharedLocalJson } from '../shared-local-json/shared-local-json'
 import {
   clampRoomRatio,
   newChatRoomEntry,
@@ -23,19 +23,17 @@ type ChatRoomState = ChatRoomData & {
   setAllTabsFor: (worktreeId: string | null) => void
 }
 
-let saveTimer: ReturnType<typeof setTimeout> | null = null
+// One entry per room and per workspace's panes, so windows saving at once keep each other's.
+const saved = createSharedLocalJson({
+  key: STORAGE_KEY,
+  parse: parseChatRoomData,
+  split: (path) => path.length <= 1,
+  delayMs: 300
+})
 
 /** Forca fork: which chats are rooms, each room's width and last tab, kept in localStorage. */
 export const useChatRooms = create<ChatRoomState>((set, get) => {
-  const save = (): void => {
-    if (saveTimer === null) {
-      saveTimer = setTimeout(() => {
-        saveTimer = null
-        const { rooms, panes } = get()
-        writeLocalJson(STORAGE_KEY, { rooms, panes })
-      }, 300)
-    }
-  }
+  const save = saved.save
   const updateRoom = (chat: ChatKey, change: (entry: ChatRoomEntry) => ChatRoomEntry): void => {
     const current = get().rooms[chat] ?? { ...newChatRoomEntry(), on: false }
     const next = change(current)
@@ -52,7 +50,7 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
     save()
   }
   return {
-    ...parseChatRoomData(readLocalJson(STORAGE_KEY)),
+    ...saved.load(),
     allTabsFor: null,
     setOn: (chat, on) => updateRoom(chat, (entry) => ({ ...entry, on })),
     setRatio: (chat, ratio) =>
@@ -70,6 +68,14 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
     setAllTabsFor: (worktreeId) => set({ allTabsFor: worktreeId })
   }
 })
+
+saved.connect(
+  () => {
+    const { rooms, panes } = useChatRooms.getState()
+    return { rooms, panes }
+  },
+  (value) => useChatRooms.setState(value)
+)
 
 export function useIsChatRoom(chat: ChatKey | null): boolean {
   return useChatRooms((s) => chat !== null && s.rooms[chat]?.on === true)
