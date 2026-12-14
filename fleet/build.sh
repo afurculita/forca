@@ -101,6 +101,9 @@ if [ "$build_mac" = 1 ]; then
   else
     say "WARNING: no \"$sign_identity\" certificate; signing ad hoc. Run fleet/signing-setup.sh."
   fi
+  # Why not dist/: a Forca opened from dist/mac-arm64 locks its files and the build fails.
+  staging="$BUILDS_DIR/.staging"
+  /bin/rm -rf "$staging"
   say "building the Mac app (log: $LOG_DIR/build-mac-$version.log)…"
   {
     # The desktop build bundles the mobile web app, which has its own dependencies.
@@ -109,17 +112,18 @@ if [ "$build_mac" = 1 ]; then
       pnpm run build:native &&
       pnpm run ensure:electron-runtime &&
       env "${sign_env[@]}" ORCA_BUILD_COMMIT="$stack_commit" ORCA_LOCAL_BUILD_VERSION="$version" \
-        pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dir --arm64 --publish never
+        FLEET_BUILDER_OUTPUT="$staging" \
+        pnpm exec electron-builder --config fleet/electron-builder.fleet.cjs --mac dir --arm64 --publish never
   } >"$LOG_DIR/build-mac-$version.log" 2>&1 || {
     say "Mac build failed. Log: $LOG_DIR/build-mac-$version.log"
     exit 4
   }
-  app_path="$(find dist -maxdepth 2 -name 'Forca.app' -type d -newer "$out" | head -1)"
+  app_path="$(find "$staging" -maxdepth 2 -name 'Forca.app' -type d -newer "$out" | head -1)"
   if [ -z "$app_path" ]; then
-    say "the Mac build finished but no new dist/*/Forca.app was found"
+    say "the Mac build finished but no new Forca.app was found in $staging"
     exit 4
   fi
-  built_version="$(defaults read "$PWD/$app_path/Contents/Info.plist" CFBundleShortVersionString)"
+  built_version="$(defaults read "$app_path/Contents/Info.plist" CFBundleShortVersionString)"
   if [ "$built_version" != "$version" ]; then
     say "the Mac app says version $built_version, expected $version. Not keeping it."
     exit 4
