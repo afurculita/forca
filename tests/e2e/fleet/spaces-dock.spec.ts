@@ -324,4 +324,62 @@ test('spaces dock: the hover peek shows what a project is doing and jumps to a c
   await expect(quiet).toContainText('Nothing running here')
   await orcaPage.keyboard.press('Escape')
   await expect(quiet).toHaveCount(0)
+
+  // The status badge filters the sidebar to working chats across all of the project's
+  // workspaces: a second workspace gets a working chat too.
+  const status = orcaPage.locator(
+    `[data-forca-space-tree-project="${first}"] [data-forca-space-status-button]`
+  )
+  const otherWorkspace = orcaPage
+    .locator(`[data-forca-space-tree] [data-forca-space-workspace]`)
+    .filter({ hasText: 'e2e-secondary' })
+  await otherWorkspace.click()
+  await reportAgent(orcaPage, 'working', 'Write the invoice migration', {
+    toolName: 'Edit',
+    toolInput: 'db/migrations/0042_invoices.sql'
+  })
+  await expect(status).toHaveText('2 working')
+  await expect(status).toHaveAttribute('aria-pressed', 'false')
+  await status.click()
+  await expect(status).toHaveAttribute('aria-pressed', 'true')
+  const filtered = orcaPage.locator('[data-forca-space-filtered="working"] [data-forca-space-chat]')
+  await expect(filtered).toHaveCount(2)
+  await expect(orcaPage.locator('[data-forca-space-filtered="working"]').first()).toBeVisible()
+  const treeChats = orcaPage.locator('[data-forca-space-tree] [data-forca-space-chat]')
+  await expect(treeChats.filter({ hasText: 'Fix checkout tax rounding' })).toHaveCount(1)
+  await expect(treeChats.filter({ hasText: 'Write the invoice migration' })).toHaveCount(1)
+  await expect(treeChats.filter({ hasText: 'Approve the schema change' })).toHaveCount(0)
+  await orcaPage.mouse.move(600, 300)
+  await orcaPage
+    .locator('[data-sidebar-content-shell]')
+    .screenshot({ path: '/tmp/forca-badge-filter.png' })
+  // × Clear goes back to the usual tree: today's chats under the workspace in use only.
+  await orcaPage.locator('[data-forca-space-status-clear]').click()
+  await expect(status).toHaveAttribute('aria-pressed', 'false')
+  await expect(orcaPage.locator('[data-forca-space-filtered]')).toHaveCount(0)
+  await expect(treeChats.filter({ hasText: 'Write the invoice migration' })).toHaveCount(1)
+  await expect(treeChats.filter({ hasText: 'Fix checkout tax rounding' })).toHaveCount(0)
+  // Esc clears it too.
+  await status.click()
+  await expect(status).toHaveAttribute('aria-pressed', 'true')
+  await orcaPage.keyboard.press('Escape')
+  await expect(status).toHaveAttribute('aria-pressed', 'false')
+
+  // Switching project resets it.
+  await status.click()
+  await expect(status).toHaveAttribute('aria-pressed', 'true')
+  await square(orcaPage, ids.forca ?? '').click()
+  await expect.poll(() => shownSpace(orcaPage)).toBe(ids.forca)
+  expect(
+    await orcaPage.evaluate(() => window.__forcaSpaces?.store.getState().chatFilter ?? null)
+  ).toBeNull()
+  // Nothing to show: a one-line note with Clear.
+  await orcaPage.evaluate(
+    (space) => window.__forcaSpaces?.store.setState({ chatFilter: { space, kind: 'done' } }),
+    ids.forca ?? ''
+  )
+  const empty = orcaPage.locator('[data-forca-space-filter-empty]')
+  await expect(empty).toContainText('No finished chats today.')
+  await empty.getByRole('button', { name: 'Clear' }).click()
+  await expect(empty).toHaveCount(0)
 })
