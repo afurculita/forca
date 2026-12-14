@@ -4,6 +4,8 @@ export const SUBAGENT_SUMMARY_TITLE_CHARS = 300
 export const SUBAGENT_SUMMARY_MESSAGE_CHARS = 6000
 export const SUBAGENT_SUMMARY_TOOL_CHARS = 300
 const REPLY_CHARS = 280
+// The server bundle must stay ASCII: non-ASCII characters are written as escapes.
+const ELLIPSIS = '\u2026'
 
 export type SubagentSummaryRequest = {
   /** The subagent's id: one model call at a time per subagent. */
@@ -24,7 +26,7 @@ export function subagentSummaryMessageTail(message: string): string {
   const trimmed = message.trim()
   return trimmed.length <= SUBAGENT_SUMMARY_MESSAGE_CHARS
     ? trimmed
-    : `…${trimmed.slice(trimmed.length - SUBAGENT_SUMMARY_MESSAGE_CHARS + 1)}`
+    : `${ELLIPSIS}${trimmed.slice(trimmed.length - SUBAGENT_SUMMARY_MESSAGE_CHARS + 1)}`
 }
 
 export function buildSubagentSummaryPrompt(request: SubagentSummaryRequest): string {
@@ -54,10 +56,13 @@ export function parseSubagentSummaryReply(raw: string): SubagentSummary | null {
     .replace(/[*_`#>]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/^["'“]+|["'”]+$/g, '')
+    .replace(/^["'\u201c]+|["'\u201d]+$/g, '')
     .trim()
   if (!text) {
     return null
   }
-  return { text: text.length > REPLY_CHARS ? `${text.slice(0, REPLY_CHARS - 1).trimEnd()}…` : text }
+  return {
+    text:
+      text.length > REPLY_CHARS ? `${text.slice(0, REPLY_CHARS - 1).trimEnd()}${ELLIPSIS}` : text
+  }
 }
