@@ -1,10 +1,12 @@
 import { expect, type Locator, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
-import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { getActiveTabId, waitForSessionReady } from '../desktop/renderer-probes/store'
+import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import {
   activeRepo,
   bottomLeft,
   makeSecondProject,
+  reportAgent,
   shownSpace,
   turnSpacesOn
 } from './spaces-e2e-helpers'
@@ -245,4 +247,81 @@ test('spaces dock: drag to reorder, drop from the tree or sheet to pin, drag off
     )
   ).toBeVisible()
   await orcaPage.keyboard.press('Escape')
+})
+
+test('spaces dock: the hover peek shows what a project is doing and jumps to a chat', async ({
+  orcaPage
+}) => {
+  test.setTimeout(240_000)
+  await waitForSessionReady(orcaPage)
+  const first = await activeRepo(orcaPage)
+  // Three chats in the first project: one working on a step, one waiting, one finished.
+  await reportAgent(orcaPage, 'working', 'Fix checkout tax rounding', {
+    toolName: 'Bash',
+    toolInput: 'pnpm test checkout'
+  })
+  await createTerminalTabFromMenu(orcaPage)
+  const waitingTab = await getActiveTabId(orcaPage)
+  await reportAgent(orcaPage, 'waiting', 'Approve the schema change')
+  await createTerminalTabFromMenu(orcaPage)
+  await reportAgent(orcaPage, 'done', 'Rename invoice fields')
+  const ids = await seedProjects(orcaPage)
+  await turnSpacesOn(orcaPage)
+  await orcaPage.evaluate(
+    (docked) => window.__forcaSpaces?.store.setState({ docked }),
+    [first, ids.listio ?? '', ids.deqo ?? '', ids.vauly ?? '']
+  )
+  await orcaPage
+    .locator(`[data-forca-space-tree-project="${ids.forca}"] [data-forca-space-project-button]`)
+    .click()
+  await expect.poll(() => shownSpace(orcaPage)).toBe(ids.forca)
+  await reportAgent(orcaPage, 'working', 'Rebase on upstream', {
+    toolName: 'Read',
+    toolInput: 'fleet/SEAMS.md'
+  })
+
+  // Hover the first project's square from elsewhere: its overview card opens.
+  await orcaPage.mouse.move(600, 300)
+  await square(orcaPage, first).hover()
+  const peek = orcaPage.locator(`[data-forca-space-peek="${first}"]`)
+  await expect(peek).toBeVisible()
+  await expect(peek.locator('[data-forca-space-peek-summary]')).toHaveText(
+    '1 working · 1 needs you'
+  )
+  const working = peek.locator('[data-forca-space-peek-section="working"]')
+  await expect(working).toContainText('Fix checkout tax rounding')
+  await expect(working).toContainText('pnpm test checkout')
+  await expect(peek.locator('[data-forca-space-peek-section="waiting"]')).toContainText(
+    'Approve the schema change'
+  )
+  await expect(peek.locator('[data-forca-space-peek-section="finished"]')).toContainText(
+    'Rename invoice fields'
+  )
+  await expect(peek.locator('[data-forca-space-peek-section="workspaces"]')).toContainText('3 tabs')
+  await expect(peek.locator('[data-forca-space-peek-action]')).toHaveCount(2)
+  await peek.evaluate((element) =>
+    Promise.all(
+      (element.closest('[data-slot="hover-card-content"]') ?? element)
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+        .map((animation) => animation.finished)
+    )
+  )
+  await orcaPage.screenshot({ path: '/tmp/forca-dock-peek.png', clip: await bottomLeft(orcaPage) })
+
+  // A click on the waiting chat goes to that project and that chat.
+  await peek
+    .locator('[data-forca-space-peek-section="waiting"] [data-forca-space-peek-chat]')
+    .click()
+  await expect.poll(() => shownSpace(orcaPage)).toBe(first)
+  await expect.poll(() => getActiveTabId(orcaPage)).toBe(waitingTab)
+  await expect(peek).toHaveCount(0)
+
+  // Esc closes a peek; a project with nothing running says so.
+  await orcaPage.mouse.move(600, 300)
+  await square(orcaPage, ids.listio ?? '').hover()
+  const quiet = orcaPage.locator(`[data-forca-space-peek="${ids.listio}"]`)
+  await expect(quiet).toContainText('Nothing running here')
+  await orcaPage.keyboard.press('Escape')
+  await expect(quiet).toHaveCount(0)
 })

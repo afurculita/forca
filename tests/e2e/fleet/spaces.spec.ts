@@ -611,10 +611,12 @@ test('a room page in a space you left goes to sleep and comes back; a running te
     const before = count()
     await expect.poll(count, { timeout: 5_000 }).toBeGreaterThan(before + 2)
 
-    // The sleeping page shows a moon in the room's tree (seen in the peek of its space).
+    // The sleeping page shows as a moon on its workspace in the peek of its space.
     await orcaPage.mouse.move(600, 300)
     await orcaPage.locator(`[data-forca-space-dock-square="${first}"]`).hover()
-    await expect(orcaPage.locator('[data-chat-room-tree-asleep]')).toBeVisible()
+    await expect(
+      orcaPage.locator(`[data-forca-space-peek="${first}"] [data-forca-space-peek-asleep="1"]`)
+    ).toBeVisible()
     await orcaPage.screenshot({
       path: '/tmp/forca-step5-asleep.png',
       clip: await bottomLeft(orcaPage)

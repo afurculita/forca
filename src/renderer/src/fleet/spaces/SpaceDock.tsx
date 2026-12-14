@@ -8,8 +8,7 @@ import { useSpaces } from './spaces-store'
 import { dockedSpaces } from './spaces-model'
 import { countWaiting, hasWorking, useDock, type SpaceInfo, type SpaceRows } from './space-data'
 import { switchToSpace } from './space-actions'
-import { SpaceChatRow, SectionLabel } from './SpaceRows'
-import { OrcaNote } from '../mascot/OrcaMascot'
+import { SpacePeek } from './SpacePeek'
 import { SpaceSquare } from './SpaceIcon'
 import { SpaceMenu } from './SpaceMenu'
 import { useDockDrag, useDockPreview, useSpaceDraggable } from './SpaceDragContext'
@@ -33,38 +32,6 @@ export function WaitingBadge({
       {count}
     </span>
   ) : null
-}
-
-/** Hovering a square shows that space's chats without switching to it. */
-function SpacePeek({
-  space,
-  rows,
-  now
-}: {
-  space: SpaceInfo
-  rows: SpaceRows
-  now: number
-}): React.JSX.Element {
-  const t = useTranslate()
-  const chats = rows.get(space.id) ?? []
-  return (
-    <div data-forca-space-peek={space.id} className="min-w-0">
-      <div className="flex items-center gap-2 px-2 pt-1">
-        <SpaceSquare space={space} size="sm" />
-        <span className="min-w-0 truncate text-[13px] font-semibold">{space.name}</span>
-      </div>
-      {chats.length > 0 ? (
-        <>
-          <SectionLabel>{t('fleet.spaces.chats', 'Chats')}</SectionLabel>
-          {chats.slice(0, 6).map((row) => (
-            <SpaceChatRow key={row.paneKey} row={row} now={now} />
-          ))}
-        </>
-      ) : (
-        <OrcaNote pose="hello">{t('fleet.spaces.noChatsHere', 'No chats in this space')}</OrcaNote>
-      )}
-    </div>
-  )
 }
 
 let pointer: { x: number; y: number } | null = null
@@ -110,7 +77,6 @@ function DockSquare({
   on,
   docked,
   rows,
-  now,
   spaceIds,
   digitPrefix,
   placeholder
@@ -123,7 +89,6 @@ function DockSquare({
   on: boolean
   docked: boolean
   rows: SpaceRows
-  now: number
   spaceIds: readonly string[]
 }): React.JSX.Element {
   const t = useTranslate()
@@ -189,8 +154,8 @@ function DockSquare({
           </button>
         </HoverCardTrigger>
       </SpaceMenu>
-      <HoverCardContent side="top" align="start" variant="row-details">
-        <SpacePeek space={space} rows={rows} now={now} />
+      <HoverCardContent side="top" align="start" className="w-[340px] max-w-[360px] p-2">
+        <SpacePeek space={space} rows={rows} onDone={() => setPeek(false)} />
       </HoverCardContent>
     </HoverCard>
   )
@@ -200,13 +165,11 @@ function DockSquare({
 export function SpaceDock({
   spaces,
   rows,
-  shown,
-  now
+  shown
 }: {
   spaces: readonly SpaceInfo[]
   rows: SpaceRows
   shown: string | null
-  now: number
 }): React.JSX.Element {
   const t = useTranslate()
   const saved = useDock(rows)
@@ -238,7 +201,6 @@ export function SpaceDock({
               on={id === shown}
               docked={dockedIds.includes(id)}
               rows={rows}
-              now={now}
               spaceIds={spaceIds}
               digitPrefix={digitPrefix}
             />

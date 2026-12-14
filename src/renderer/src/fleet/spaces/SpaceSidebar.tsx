@@ -137,7 +137,7 @@ export function SpaceSidebar(): React.JSX.Element {
             }
           />
         </div>
-        <SpaceDock spaces={spaces} rows={rows} shown={shownId} now={now} />
+        <SpaceDock spaces={spaces} rows={rows} shown={shownId} />
       </SpaceDragContext>
     </div>
   )
