@@ -1,0 +1,45 @@
+/* Forca fork: the moving preview on the "One at a time" card. Three spaces slide past, like a swipe. */
+@keyframes forca-spaces-preview-slide {
+  0%,
+  26% {
+    transform: translateX(0);
+  }
+  33%,
+  59% {
+    transform: translateX(-100%);
+  }
+  66%,
+  92% {
+    transform: translateX(-200%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes forca-spaces-preview-dock {
+  0%,
+  26% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0.4;
+  }
+}
+
+[data-forca-spaces-preview-track] {
+  animation: forca-spaces-preview-slide 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+[data-forca-spaces-preview-dot] {
+  opacity: 0.4;
+  animation: forca-spaces-preview-dock 9s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-forca-spaces-preview-track],
+  [data-forca-spaces-preview-dot] {
+    animation: none;
+  }
+}

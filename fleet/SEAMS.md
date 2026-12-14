@@ -388,7 +388,7 @@ upstream renames them, links clicked in a chat stop getting an owner; update the
 
 Step 5 of `fleet/plans/spaces-rooms.md`. The code is in `src/renderer/src/fleet/spaces/`. Spaces mode and
 its options are kept in `localStorage` (`forca.spaces.v1`); it is off until turned on from the sidebar's
-"Workspace options" menu ("One project at a time"). A space is a project (`Repo`); its colour is
+"Workspace options" menu ("One project at a time"), Settings → Workspaces, or the onboarding step. A space is a project (`Repo`); its colour is
 `Repo.badgeColor`. Chats come from upstream's agent status projection (`projection.list(worktreeId)`), drawn
 with upstream's `CompactAgentRow`. Spaces start with the chat rooms (`registerFleetSpaces()` inside
 `registerFleetChatRoomOwners()`), so they need no seam of their own.
@@ -406,6 +406,27 @@ Sleeping tabs (`space-sleep.ts`) touch no upstream file. They call upstream's ow
 `browserGuestActivity` and `browserPageVetoesGuestEviction`. Main keeps the page's history with its
 `pageState` (scroll and form contents) and rebuilds the guest when the page is shown again. If upstream
 renames one of these, `pnpm tc:web` fails in `space-sleep.ts`.
+
+## Spaces and chat rooms: Settings and onboarding
+
+Step 6 of `fleet/plans/spaces-rooms.md`. Settings → Workspaces (`src/renderer/src/fleet/spaces/settings/`),
+the Chats & rooms group on the Chat UI page (`src/renderer/src/fleet/chat-rooms/settings/`), and the
+onboarding Workspaces step (`src/renderer/src/fleet/spaces/onboarding/`). The step shares step number 3
+with integrations, the way `agent_surface` shares 1 with `agent`, so saved step numbers and telemetry keep
+their meaning. Onboarding is version 5; a version-4 save keeps its step number.
+
+| Upstream file                                                                               | Our change                                                                                                                                                             | Resolve                                                                                                                     |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/settings/navigation/settings-navigation-interface-sections.ts` | `buildFleetWorkspacesSettingsSection(t),` after the Appearance section; `...getChatRoomsSettingsSearchEntries(t),` in the chat section's search entries; their imports | Re-add both lines where upstream lists those sections.                                                                      |
+| `src/renderer/src/components/settings/page/settings-lazy-section-groups.tsx`                | `'workspaces'` in `INTERFACE_SECONDARY_SECTIONS`; `<WorkspacesSettingsSection />` after `renderAppearanceSettingsSection`; its import                                  | Re-add all three; without the set entry the page lands in the Advanced group and never shows.                               |
+| `src/renderer/src/components/settings/chat/ChatSettingsSection.tsx`                         | `<ChatRoomsSetting forceVisible={…} />` after `<ChatBehaviorSetting>`, plus its import                                                                                 | Re-add it inside the mounted fragment.                                                                                      |
+| `src/renderer/src/components/onboarding/use-onboarding-flow-types.ts`                       | `'workspaces'` in `StepId`; `{ id: 'workspaces', stepNumber: 3, valueKind: 'theme' }` after `theme` in `STEPS`                                                         | Re-add it right after Look. If upstream renumbers steps, keep it sharing a number with the step after it.                   |
+| `src/renderer/src/components/onboarding/onboarding-step-copy.ts`                            | `workspaces:` entries in `stepCopy` and `stepTooltipLabels`, plus the import                                                                                           | Re-add both; `pnpm tc:web` fails without them.                                                                              |
+| `src/renderer/src/components/onboarding/OnboardingFlow.tsx`                                 | `{currentStep.id === 'workspaces' && <WorkspacesStep />}` before the integrations step, plus its import                                                                | Re-add it among the step bodies.                                                                                            |
+| `src/renderer/src/components/onboarding/use-onboarding-flow-persistence.ts`                 | In `usePersistCurrentStep`, `if (currentStepId === 'workspaces') { return commitFleetWorkspacesStep() }` first, plus its import                                        | Re-add it first in the `try`. It saves the sidebar style and no step progress.                                              |
+| `src/shared/onboarding/onboarding-defaults.ts`                                              | `ONBOARDING_FLOW_VERSION = 5` (upstream: 4)                                                                                                                            | If upstream bumps to 5 itself, take upstream's next number plus one and move our remap branches to the old upstream number. |
+| `src/renderer/src/components/onboarding/onboarding-flow-state.ts`                           | In `remapOpenOnboardingLastCompletedStep`, `if (flowVersion === 4) { return lastCompletedStep }` after the current-version check                                       | Re-add it after upstream's current-version check.                                                                           |
+| `src/main/persistence/applying-settings/onboarding-normalization.ts`                        | `if (raw.flowVersion === 4) { return lastCompletedStep }` first in `remapLegacyOnboardingLastCompletedStep`                                                            | Re-add it first. `src/main/fleet/onboarding/onboarding-v4-resume.test.ts` fails without it.                                 |
 
 ## Adding a new seam
 

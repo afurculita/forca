@@ -19,6 +19,9 @@ Decisions (user, 2026-12-13):
   Sleeping pages reuse upstream's Memory Saver path (it already drops a hidden page's webview and
   keeps its history and scroll), and keep upstream's protections, such as a page an agent drove in
   the last 30 minutes.
+- Step 6 built 2026-12-14: Settings → Workspaces, the Chats & rooms group on the Chat UI page, and
+  the onboarding Workspaces step (onboarding version 5). Spaces mode stays off for people who already
+  use Forca; new people pick in onboarding, where "One project at a time" is picked first.
 - Keep the name "Room", even though bot groups also have a room (2026-12-13). In code ours is
   a chat room (`ChatRoom…`), so the two never mix.
 

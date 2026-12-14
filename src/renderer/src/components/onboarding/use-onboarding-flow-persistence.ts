@@ -15,6 +15,8 @@ import type { AgentChatPermissionMode } from '#shared/agent-launch/permissions/a
 import { errorMessage } from '#shared/errors/error-message'
 import type { AgentSurface, StepId, StepNumber } from './use-onboarding-flow-types'
 import { agentSurfaceSettingsUpdate } from './onboarding-flow-state'
+// Forca fork: the Workspaces step.
+import { commitFleetWorkspacesStep } from '@/fleet/spaces/onboarding/workspaces-step'
 
 export async function persistStep(
   stepNumber: number,
@@ -201,6 +203,9 @@ export function usePersistCurrentStep({
       return { ok: false }
     }
     try {
+      if (currentStepId === 'workspaces') {
+        return commitFleetWorkspacesStep() // Forca fork: sidebar style; no step progress.
+      }
       if (currentStepId === 'agent_surface') {
         // Why: the Chat UI choice saves with the default agent, so leaving mid-step changes nothing.
         return { ok: true }

@@ -5,6 +5,8 @@ import { getSettingsPageDefinition } from '../navigation/settings-pages'
 import { PROJECT_SETTINGS_SECTION_ID } from '../navigation/settings-navigation-types'
 import { isBotsSettingsSection } from '../bots/bot-settings-section-ids'
 import type { SettingsRenderContext } from './settings-render-context'
+// Forca fork: Settings → Workspaces.
+import { WorkspacesSettingsSection } from '@/fleet/spaces/settings/WorkspacesSettingsSection'
 
 type SectionGroupProps = {
   context: SettingsRenderContext
@@ -59,6 +61,7 @@ const INTERFACE_PRIMARY_SECTIONS = new Set([
 
 const INTERFACE_SECONDARY_SECTIONS = new Set([
   'appearance',
+  'workspaces', // Forca fork
   'chat',
   'input',
   'notifications',
@@ -143,6 +146,8 @@ const LazyInterfaceSecondaryGroup = lazyWithPreload(() =>
       return (
         <>
           {m.renderAppearanceSettingsSection(context, t)}
+          {/* Forca fork: Settings → Workspaces. */}
+          <WorkspacesSettingsSection />
           {m.renderChatSettingsSection(context)}
           {m.renderInputSettingsSection(context, t)}
           {m.renderNotificationsSettingsSection(context, t)}

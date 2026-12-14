@@ -13,6 +13,9 @@ const SLEEP_AFTER_MS: Record<SleepAfter, number | null> = {
 }
 
 export const DAY_MS = 24 * 60 * 60_000
+
+/** How long a finished chat stays in Today: 1 hour, 1 day (default), 1 week. */
+export const FINISHED_AFTER_OPTIONS: readonly number[] = [60 * 60_000, DAY_MS, 7 * DAY_MS]
 /** With nothing saved, the dock holds this many spaces from the top of the list. */
 const DEFAULT_DOCK_SIZE = 5
 
@@ -28,6 +31,8 @@ export type SpacesSaved = {
   needsYou: boolean
   /** A finished chat leaves Today this long after it finished. */
   finishedAfterMs: number
+  /** A two-finger swipe over the sidebar changes space. */
+  swipeOn: boolean
 }
 
 export const DEFAULT_SPACES: SpacesSaved = {
@@ -36,7 +41,8 @@ export const DEFAULT_SPACES: SpacesSaved = {
   lastWorktree: {},
   sleepAfter: '30m',
   needsYou: true,
-  finishedAfterMs: DAY_MS
+  finishedAfterMs: DAY_MS,
+  swipeOn: true
 }
 
 export function sleepAfterMs(value: SleepAfter): number | null {
@@ -77,7 +83,8 @@ export function parseSpacesSaved(value: unknown): SpacesSaved {
     finishedAfterMs:
       typeof finished === 'number' && Number.isFinite(finished) && finished > 0
         ? finished
-        : DEFAULT_SPACES.finishedAfterMs
+        : DEFAULT_SPACES.finishedAfterMs,
+    swipeOn: value.swipeOn !== false
   }
 }
 
@@ -134,6 +141,24 @@ export function toggleDocked(
 ): SpaceId[] {
   const current = dockedSpaces(docked, spaces)
   return current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id]
+}
+
+/** Moves a docked space one place left (-1) or right (1) in the dock; the ends stay put. */
+export function moveDocked(
+  docked: readonly SpaceId[] | null,
+  spaces: readonly SpaceId[],
+  id: SpaceId,
+  direction: 1 | -1
+): SpaceId[] {
+  const order = dockedSpaces(docked, spaces)
+  const from = order.indexOf(id)
+  const to = from + direction
+  if (from === -1 || to < 0 || to >= order.length) {
+    return order
+  }
+  order[from] = order[to]
+  order[to] = id
+  return order
 }
 
 export type ChatState = 'working' | 'blocked' | 'waiting' | 'done' | 'idle' | 'unverifiable'

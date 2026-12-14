@@ -8,7 +8,6 @@ const STORAGE_KEY = 'forca.chatRooms.chipsStyle.v1'
 
 type ChatChipsStyleState = {
   style: ChatChipsStyle
-  /** For the Settings row a later step adds. */
   setStyle: (style: ChatChipsStyle) => void
 }
 
