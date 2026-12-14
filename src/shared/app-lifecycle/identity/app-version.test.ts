@@ -22,6 +22,11 @@ it('rejects empty dot-separated prerelease and build identifiers', () => {
 
 it('drops sentence-ending periods after prerelease and build versions in CLI output', () => {
   expect(parseCliVersion('GitHub Copilot CLI 1.0.109.')).toBe('1.0.109')
+  // OpenCode 2.5.1 colours its version.
+  expect(parseCliVersion('\u001b[0m2.5.1\u001b[0m\n')).toBe('2.5.1')
+  expect(
+    parseCliVersion('\u001b[1mopencode\u001b[0m \u001b[2mv\u001b[0m\u001b[1m2.5.1\u001b[0m\n')
+  ).toBe('2.5.1')
   expect(parseCliVersion('GitHub Copilot CLI 1.0.109-beta.1.')).toBe('1.0.109-beta.1')
   expect(parseCliVersion('GitHub Copilot CLI 1.0.109-beta.1. Run --help for usage.')).toBe(
     '1.0.109-beta.1'
