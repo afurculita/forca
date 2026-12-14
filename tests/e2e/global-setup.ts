@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 
 import path from 'node:path'
 import os from 'node:os'
 import { prepareDockerSshHostImage } from './remote/managed-ssh/host-lifecycle/docker-ssh-host-image'
+import { ensureE2eProviderExec } from './fleet/e2e-provider-exec' // Forca fork
 
 export const E2E_TEST_REPO_PATH_FILE_ENV = 'ORCA_E2E_TEST_REPO_PATH_FILE'
 const RUN_TEST_REPO_PATH_FILE =
@@ -53,6 +54,7 @@ export default function globalSetup(): void {
       // Allow healthy Windows renderer builds to outlast 120s before specs start.
       timeout: ELECTRON_E2E_BUILD_TIMEOUT_MS
     })
+    ensureE2eProviderExec(root) // Forca fork: chat agents need the provider-exec helper.
     console.error('[e2e] Build complete.')
   }
   if (process.env.SKIP_BUILD && existsSync(outCli)) {
