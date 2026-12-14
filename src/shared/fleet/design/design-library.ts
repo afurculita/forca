@@ -1,6 +1,6 @@
 // The Designs list on the Artifacts page: every design folder across this window's workspaces.
 import type { DirEntry } from '../../file-listing/directory-entry'
-import { isDesignFolderName, type DesignManifest } from './design-artifact'
+import { isDesignFolderName, type DesignKind, type DesignManifest } from './design-artifact'
 
 export type DesignListing = {
   /** Worktree id or folder-workspace key, as the editor uses it. */
@@ -28,4 +28,21 @@ export function sortDesignListings(listings: readonly DesignListing[]): DesignLi
     const byTime = designUpdatedAt(b.manifest).localeCompare(designUpdatedAt(a.manifest))
     return byTime !== 0 ? byTime : a.manifest.title.localeCompare(b.manifest.title)
   })
+}
+
+/** Designs whose title, workspace or folder name holds the query, of one kind when given. */
+export function filterDesignListings(
+  listings: readonly DesignListing[],
+  query: string,
+  kind: DesignKind | null
+): DesignListing[] {
+  const needle = query.trim().toLowerCase()
+  return listings.filter(
+    (listing) =>
+      (kind === null || listing.manifest.kind === kind) &&
+      (needle === '' ||
+        [listing.manifest.title, listing.workspaceName, listing.slug].some((text) =>
+          text.toLowerCase().includes(needle)
+        ))
+  )
 }

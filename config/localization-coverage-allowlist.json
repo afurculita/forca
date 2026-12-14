@@ -1,6 +1,15 @@
 [
   {
-    "filePath": "src/renderer/src/fleet/design/library/DesignLibraryBand.tsx"
+    "filePath": "src/renderer/src/fleet/design/library/DesignCards.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/design/library/NewDesignTiles.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/design/library/FleetArtifactsTabBar.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/design/library/FleetArtifactsHome.tsx"
   },
   {
     "filePath": "src/renderer/src/fleet/design/design-custom-editor.ts"
