@@ -101,6 +101,10 @@ export async function enter(
     })
   }, options.theme)
   await rail(page, destination).click()
+  // Forca fork: Artifacts opens on Forca's designs; upstream's page is the Shared tab.
+  if (destination === 'artifacts') {
+    await page.locator('[data-fleet-artifacts-tabs]').getByText('Shared', { exact: true }).click()
+  }
   const chrome = bands(page)
   await expect(chrome.header.getByRole('heading', { name: title, exact: true })).toBeVisible()
   await expect(chrome.header).toHaveCSS('height', '52px')
