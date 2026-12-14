@@ -14,6 +14,11 @@ import { NativeChatSubagentSheetPromptSlot } from './NativeChatSubagentSheetLaye
 import { nativeChatWorkerApprovalParty } from '../worker-approvals/NativeChatWorkerApprovals'
 // Forca fork: full-width subagent cards with Haiku summaries.
 import { useForcaSubagentCards } from '@/fleet/subagent-cards/ForcaSubagentCards'
+// Forca fork: full-width background command cards with live output.
+import {
+  useForcaCommandCards,
+  commandCardsCoverDock
+} from '@/fleet/command-cards/ForcaCommandCards'
 
 /** A structured chat's agents strip and its subagent sheet, which share the strip's one Stop. */
 export function useStructuredNativeChatSubagents({
@@ -80,8 +85,23 @@ export function useStructuredNativeChatSubagents({
       />
     )
   })
+  const commandCards = useForcaCommandCards({
+    sessionId,
+    target,
+    backgroundTasks: background,
+    isVisible,
+    stopSlot: (taskId) => (
+      <NativeChatStructuredSubagentStop
+        agentId={taskId}
+        paneKey={paneKey}
+        backgroundTasks={controller.backgroundTasks}
+        stop={stop}
+      />
+    )
+  })
+  // Forca fork: the chip hides while the cards show everything it would list.
   const chip =
-    isVisible && !cards.shown ? (
+    isVisible && !commandCardsCoverDock(background, cards.shown, commandCards.shown) ? (
       <NativeChatStructuredDock
         part="chip"
         hasWork={hasWork}
@@ -135,6 +155,7 @@ export function useStructuredNativeChatSubagents({
     dock: (
       <>
         {cards.node}
+        {commandCards.node}
         {approvals}
       </>
     )

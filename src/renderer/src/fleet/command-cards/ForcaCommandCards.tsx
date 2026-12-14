@@ -1,0 +1,335 @@
+// Forca fork: one full-width card per background command above the message box, like the subagent
+// cards. Each card shows its state, a live timer and its latest output line, and opens to the exact
+// command and the end of its output, read live from the chat's host.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ChevronDown, X } from 'lucide-react'
+import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
+import { useNow } from '@/lib/window-activity/use-now'
+import { WorkerDockGlyph } from '@/components/native-chat/tools/tasks/dock/WorkerDockGlyph'
+import { openWorkerDockCommandDetail } from '@/components/native-chat/tools/tasks/dock/worker-dock-command-detail'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { StructuredSessionBackgroundTasksView } from '../../../../shared/agent-session/view/structured-session-background-tasks-view'
+import type { AgentSessionCommandDetailTuple } from '../../../../shared/agent-session/background-tasks/agent-session-command-details'
+import { lastCommandOutputLine } from '../../../../shared/fleet/command-output/command-output-text'
+import {
+  commandCardElapsed,
+  commandCardIsLive,
+  commandCardsFrom,
+  mergeCommandCards,
+  type CommandCardEntry,
+  type CommandCardState
+} from './command-cards-model'
+import { useCommandOutput } from './use-command-output'
+
+export { commandCardsCoverDock } from './command-cards-model'
+
+type CommandCardsProps = {
+  sessionId: string
+  target: RuntimeClientTarget
+  backgroundTasks: StructuredSessionBackgroundTasksView
+  isVisible: boolean
+  /** The chat's own Stop for one task, drawn on its card while it runs. */
+  stopSlot?: (taskId: string) => React.ReactNode
+  /** For fixtures: cards drawn open. */
+  openIds?: ReadonlySet<string>
+}
+
+const PRUNE_MS = 60_000
+
+/** The cards, and whether any show. */
+export function useForcaCommandCards(props: CommandCardsProps): {
+  shown: boolean
+  node: React.ReactNode
+} {
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(() => new Set())
+  const kept = useRef<CommandCardEntry[]>([])
+  const current = useMemo(() => commandCardsFrom(props.backgroundTasks), [props.backgroundTasks])
+  // The shared clock: ended cards leave after a while even when nothing else changes.
+  const now = useNow(PRUNE_MS, props.isVisible)
+  const entries = useMemo(
+    () => mergeCommandCards(kept.current, current, dismissed, now),
+    [current, dismissed, now]
+  )
+  useLayoutEffect(() => {
+    kept.current = entries
+  }, [entries])
+  if (!props.isVisible || entries.length === 0) {
+    return { shown: false, node: null }
+  }
+  return {
+    shown: true,
+    node: (
+      <div
+        data-forca-command-cards=""
+        className="mx-auto w-full max-w-[calc(var(--chat-content-max-width)+var(--spacing)*6)] shrink-0 px-3 pt-2 sm:max-w-[calc(var(--chat-content-max-width)+var(--spacing)*8)] sm:px-4"
+      >
+        <ul className="scrollbar-sleek flex max-h-[45vh] flex-col gap-1.5 overflow-y-auto">
+          {entries.map((entry) => (
+            <CommandCard
+              key={entry.id}
+              entry={entry}
+              sessionId={props.sessionId}
+              target={props.target}
+              visible={props.isVisible}
+              defaultOpen={props.openIds?.has(entry.id) ?? false}
+              stop={props.stopSlot}
+              onDismiss={() => setDismissed((previous) => new Set(previous).add(entry.id))}
+            />
+          ))}
+        </ul>
+      </div>
+    )
+  }
+}
+
+/** The cards on their own (fixtures and tests). */
+export function ForcaCommandCards(props: CommandCardsProps) {
+  return <>{useForcaCommandCards(props).node}</>
+}
+
+function CommandCard(props: {
+  entry: CommandCardEntry
+  sessionId: string
+  target: RuntimeClientTarget
+  visible: boolean
+  defaultOpen: boolean
+  stop?: (taskId: string) => React.ReactNode
+  onDismiss: () => void
+}) {
+  const t = useTranslate()
+  const { entry } = props
+  const [open, setOpen] = useState(props.defaultOpen)
+  const live = commandCardIsLive(entry)
+  const output = useCommandOutput({
+    target: props.target,
+    taskId: entry.taskId,
+    live,
+    visible: props.visible,
+    open
+  })
+  const lastLine = output.text ? lastCommandOutputLine(output.text) : null
+  const bodyId = `forca-command-card-${entry.id}`
+  return (
+    <li
+      data-forca-command-card={entry.state}
+      className="rounded-lg border border-border bg-chat-canvas bg-[linear-gradient(var(--chat-composer-surface),var(--chat-composer-surface))] text-foreground"
+    >
+      <div className="flex items-start gap-2 px-3 py-2">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen((value) => !value)}
+          className="flex min-w-0 flex-1 items-start gap-2 text-left"
+        >
+          <StateDot state={entry.state} />
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="flex min-w-0 items-baseline gap-1.5 text-[13px]">
+              <span className="min-w-0 truncate font-medium">{entry.label}</span>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {stateWord(t, entry.state)}
+                <Elapsed entry={entry} counting={live && props.visible} />
+              </span>
+            </span>
+            {(lastLine ?? entry.message) ? (
+              <span className="truncate font-mono text-[11px] text-muted-foreground">
+                {lastLine ?? entry.message}
+              </span>
+            ) : null}
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform',
+              open && 'rotate-180'
+            )}
+          />
+        </button>
+        {live ? (
+          entry.taskId ? (
+            <span className="shrink-0">{props.stop?.(entry.taskId)}</span>
+          ) : null
+        ) : (
+          <button
+            type="button"
+            onClick={props.onDismiss}
+            aria-label={t('fleet.commandCards.dismiss', 'Hide this card')}
+            className="mt-0.5 rounded text-muted-foreground hover:text-foreground"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        )}
+      </div>
+      {open ? (
+        <div id={bodyId} className="flex flex-col gap-2 border-t border-border px-3 py-2 text-xs">
+          <ExactCommand
+            sessionId={props.sessionId}
+            target={props.target}
+            detail={entry.detail}
+            label={t('fleet.commandCards.command', 'Command')}
+          />
+          <Section
+            label={
+              live
+                ? t('fleet.commandCards.liveOutput', 'Live output')
+                : t('fleet.commandCards.output', 'Output')
+            }
+          >
+            <OutputBlock
+              text={output.text}
+              empty={
+                output.missing
+                  ? t(
+                      'fleet.commandCards.noOutputFile',
+                      'This agent does not share live output for background commands.'
+                    )
+                  : t('fleet.commandCards.noOutput', 'No output yet.')
+              }
+            />
+          </Section>
+          {entry.message && !live ? (
+            <Section label={t('fleet.commandCards.result', 'Result')}>
+              <p className="whitespace-pre-wrap break-words text-[12px]">{entry.message}</p>
+            </Section>
+          ) : null}
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+/** Leaf, so the 1s clock re-renders only the digits. */
+function Elapsed({ entry, counting }: { entry: CommandCardEntry; counting: boolean }) {
+  const now = useNow(1_000, counting)
+  const text = commandCardElapsed(entry, now)
+  return text ? <>{` · ${text}`}</> : null
+}
+
+/** The end of the output, kept scrolled to its newest line unless the reader scrolled up. */
+function OutputBlock({ text, empty }: { text: string | null; empty: string }) {
+  const box = useRef<HTMLPreElement>(null)
+  const pinned = useRef(true)
+  useLayoutEffect(() => {
+    const element = box.current
+    if (element && pinned.current) {
+      element.scrollTop = element.scrollHeight
+    }
+  }, [text])
+  if (!text) {
+    return <p className="text-muted-foreground">{empty}</p>
+  }
+  return (
+    <pre
+      ref={box}
+      onScroll={(event) => {
+        const element = event.currentTarget
+        pinned.current = element.scrollHeight - element.scrollTop - element.clientHeight < 8
+      }}
+      className="scrollbar-sleek max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-chat-code-border bg-chat-code-surface px-2 py-1.5 font-mono text-[11px] leading-relaxed text-chat-foreground [overflow-wrap:anywhere]"
+    >
+      {text}
+    </pre>
+  )
+}
+
+/** The exact command, asked of the host once when the card opens; nothing when it cannot say. */
+function ExactCommand(props: {
+  sessionId: string
+  target: RuntimeClientTarget
+  detail: AgentSessionCommandDetailTuple | null
+  label: string
+}) {
+  const [text, setText] = useState<string | null>(null)
+  const { sessionId, target, detail } = props
+  useEffect(() => {
+    if (!detail) {
+      return
+    }
+    const opened = openWorkerDockCommandDetail({ sessionId, target, tuple: detail })
+    if (!opened) {
+      return
+    }
+    let cancelled = false
+    void opened
+      .read()
+      .then((value) => {
+        if (!cancelled && value !== null) {
+          setText(value)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+      opened.close()
+    }
+  }, [sessionId, target, detail])
+  if (!text) {
+    return null
+  }
+  return (
+    <Section label={props.label}>
+      <code className="scrollbar-sleek block max-h-24 overflow-auto whitespace-pre-wrap break-all font-mono text-[11px]">
+        <span aria-hidden="true" className="select-none text-muted-foreground">
+          ${' '}
+        </span>
+        {text}
+      </code>
+    </Section>
+  )
+}
+
+function Section(props: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        {props.label}
+      </span>
+      {props.children}
+    </div>
+  )
+}
+
+function StateDot({ state }: { state: CommandCardState }) {
+  if (state === 'running') {
+    // The chip's own running-command glyph.
+    return (
+      <span className="mt-[3px] inline-flex shrink-0">
+        <WorkerDockGlyph glyph="running" chip terminal />
+      </span>
+    )
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="mt-[5px] inline-flex size-3 shrink-0 items-center justify-center"
+    >
+      <span
+        className={cn(
+          'block size-2 rounded-full',
+          state === 'waiting' && 'bg-status-warning',
+          state === 'done' && 'bg-status-success',
+          (state === 'failed' || state === 'stopped') && 'bg-destructive',
+          state === 'ended' && 'border-[1.5px] border-muted-foreground'
+        )}
+      />
+    </span>
+  )
+}
+
+function stateWord(t: ReturnType<typeof useTranslate>, state: CommandCardState): string {
+  switch (state) {
+    case 'running':
+      return t('fleet.commandCards.running', 'Running')
+    case 'waiting':
+      return t('fleet.commandCards.waiting', 'Waiting')
+    case 'done':
+      return t('fleet.commandCards.done', 'Done')
+    case 'failed':
+      return t('fleet.commandCards.failed', 'Failed')
+    case 'stopped':
+      return t('fleet.commandCards.stopped', 'Stopped')
+    case 'ended':
+      return t('fleet.commandCards.ended', 'Ended')
+  }
+}
