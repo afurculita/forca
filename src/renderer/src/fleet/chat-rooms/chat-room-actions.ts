@@ -52,13 +52,21 @@ function moveTabsToGroup(
   moves: readonly { tabId: string; groupId: string }[],
   done: () => void
 ): void {
-  for (const move of moves) {
-    dropTabLikeDrag(worktreeId, { kind: 'move', tabId: move.tabId, groupId: move.groupId })
+  const [move, ...rest] = moves
+  if (!move) {
+    done()
+    return
   }
+  // One at a time: moves sent together all land after the same last tab, so they come out reversed.
+  dropTabLikeDrag(worktreeId, { kind: 'move', tabId: move.tabId, groupId: move.groupId })
+  // Wait for the group's order too: the next move is placed after its last tab.
   whenTabsLand(
     (state) =>
-      moves.every((move) => findTab(state, worktreeId, move.tabId)?.groupId === move.groupId),
-    done
+      findTab(state, worktreeId, move.tabId)?.groupId === move.groupId &&
+      (state.groupsByWorktree[worktreeId] ?? []).some(
+        (group) => group.id === move.groupId && group.tabOrder.includes(move.tabId)
+      ),
+    () => moveTabsToGroup(worktreeId, rest, done)
   )
 }
 
@@ -144,14 +152,19 @@ export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
 export function setChatRoomMode(chat: ChatKey, on: boolean): void {
   const rooms = useChatRooms.getState()
   rooms.setOn(chat, on)
-  if (!on) {
-    rooms.setAllTabsFor(null)
-    return
-  }
   const found = findOwnTab(
     useAppStore.getState().unifiedTabsByWorktree,
     (tab) => chatKeyForTab(tab) === chat
   )
+  if (!on) {
+    rooms.setAllTabsFor(null)
+    const right = found ? rooms.panes[found.worktreeId]?.right : undefined
+    if (found && right) {
+      // An empty right side goes; closeEmptyGroup keeps a pane that still has tabs and tells main.
+      useAppStore.getState().closeEmptyGroup(found.worktreeId, right)
+    }
+    return
+  }
   if (found) {
     arrangeChatRoom(found.worktreeId, found.tab.id)
   }
