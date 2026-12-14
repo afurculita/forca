@@ -42,7 +42,9 @@ Rules that keep syncing cheap:
    and their unfinished work sits next to yours. Right before `git add`, run `git diff` on
    each file and check that every change in it is yours. Stage by path, never with
    `git add -A` or `git add .`. In a file someone else also changed (often `fleet/SEAMS.md`),
-   stage only your own lines with `git add -p`. After the commit, check `git show --stat HEAD`.
+   stage only your own lines with `git add -p`. Another agent may already have staged its own
+   files, so commit with `git -c commit.gpgsign=false commit --only -- <your paths>`, which leaves theirs staged. After
+   the commit, check `git show --stat HEAD`.
 
 ## Updates are off in fork builds
 
