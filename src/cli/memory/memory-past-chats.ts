@@ -7,10 +7,11 @@ import { createCliSessionSearch } from '../session-search/search'
 export async function pastChatsText(client: RuntimeClient, query: string): Promise<string> {
   const { search } = createCliSessionSearch(client)
   try {
-    const response = await search.searchSessions({ query, limit: 5 })
+    const request = { query, limit: 5 }
+    const response = await search.searchSessions(request)
     return response.kind === 'malformed-cursor'
       ? 'The conversation search could not read its page.'
-      : formatSessionSearchResponse(response)
+      : formatSessionSearchResponse(response, { request })
   } catch (error) {
     return error instanceof Error ? error.message : String(error)
   }
