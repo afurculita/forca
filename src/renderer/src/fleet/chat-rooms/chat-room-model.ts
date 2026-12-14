@@ -311,8 +311,8 @@ export function canAdoptRoomPane(
 
 /**
  * Whether a room may keep its chat in the pane the chat sits in: only when that pane holds nothing
- * but the room's own things (the chat, its tabs, which move right) and other room chats. Anything
- * else is the person's, so the chat gets its own pane.
+ * but the room's own things (the chat, its tabs, which move right) and other chats. Anything else
+ * is the person's, so the chat gets its own pane.
  */
 export function canTakeChatPane(
   paneTabIds: readonly string[],
