@@ -11,12 +11,17 @@ import {
 } from '../../../../shared/fleet/session-recap/session-recap-facts'
 import { buildSessionRecapEvents } from '../../../../shared/fleet/session-recap/session-recap-events'
 import type {
+  SessionRecapConfig,
   SessionRecapFacts,
   SessionRecapModel,
   SessionRecapSummary
 } from '../../../../shared/fleet/session-recap/session-recap-types'
-import { sessionRecapClient, sessionRecapErrorText } from './session-recap-client'
-import { useSessionRecapModel } from './session-recap-model'
+import {
+  sessionRecapClient,
+  sessionRecapErrorText,
+  type SessionRecapClient
+} from './session-recap-client'
+import { useSessionRecapConfig } from './session-recap-model'
 
 const SAVE_DELAY_MS = 3_000
 const NO_SUBAGENTS = new Map()
@@ -38,6 +43,9 @@ export type SessionRecapView = {
   error: string | null
   model: SessionRecapModel | null
   setModel: (model: SessionRecapModel) => void
+  config: SessionRecapConfig | null
+  updateConfig: (change: Partial<SessionRecapConfig>) => void
+  client: SessionRecapClient
   /** Writes a summary of what is new since the last one; with nothing new, nothing happens. */
   refresh: (force?: boolean) => void
 }
@@ -45,7 +53,12 @@ export type SessionRecapView = {
 export function useSessionRecap(source: SessionRecapSource): SessionRecapView {
   const { target, sessionId, messages, roster, working, now, partial } = source
   const client = useMemo(() => sessionRecapClient(target), [target])
-  const [model, setModel] = useSessionRecapModel(client)
+  const [config, updateConfig] = useSessionRecapConfig(client)
+  const model = config?.model ?? null
+  const setModel = useCallback(
+    (next: SessionRecapModel) => updateConfig({ model: next }),
+    [updateConfig]
+  )
   const [summary, setSummary] = useState<SessionRecapSummary | null>(null)
   const [writing, setWriting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -130,5 +143,16 @@ export function useSessionRecap(source: SessionRecapSource): SessionRecapView {
     wasWorking.current = working
   }, [refresh, working])
 
-  return { facts, summary, writing, error, model, setModel, refresh }
+  return {
+    facts,
+    summary,
+    writing,
+    error,
+    model,
+    setModel,
+    config,
+    updateConfig,
+    client,
+    refresh
+  }
 }

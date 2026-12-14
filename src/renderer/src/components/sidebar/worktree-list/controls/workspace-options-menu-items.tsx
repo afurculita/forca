@@ -50,6 +50,7 @@ import {
 import { saveWorktreeCardStyle } from '../../workspace-card/template/save-worktree-card-style'
 import { useWorktreeCardStyleLabels } from '../../workspace-card/template/use-worktree-card-style-labels'
 import { FleetSpacesMenuItem } from '@/fleet/spaces/FleetSpacesMenuItem'
+import { FleetSessionsOverviewMenuItem } from '@/fleet/session-recap/FleetSessionsOverviewMenuItem'
 
 const getAppStoreState = (): ReturnType<typeof useAppStore.getState> => useAppStore.getState()
 const clearProjectFilter = (): void => getAppStoreState().setFilterRepoIds([])
@@ -260,7 +261,8 @@ export function WorkspaceOptionsMenuItems({
 
   return (
     <>
-      {/* Forca fork: spaces mode on or off */}
+      {/* Forca fork: spaces mode on or off, and all chats at a glance */}
+      <FleetSessionsOverviewMenuItem />
       <FleetSpacesMenuItem />
       {showClearProjectFilter && (
         <>

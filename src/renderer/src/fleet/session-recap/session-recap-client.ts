@@ -2,9 +2,10 @@
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
+  SessionRecapCatchUp,
+  SessionRecapCatchUpInput,
   SessionRecapConfig,
   SessionRecapFacts,
-  SessionRecapModel,
   SessionRecapRecord,
   SessionRecapSummarizeInput
 } from '../../../../shared/fleet/session-recap/session-recap-types'
@@ -22,8 +23,10 @@ export function sessionRecapClient(target: RuntimeClientTarget) {
       call<SessionRecapRecord>('saveFacts', { sessionId, facts }),
     summarize: (input: SessionRecapSummarizeInput) =>
       call<SessionRecapRecord>('summarize', input, AI),
+    catchUp: (input: SessionRecapCatchUpInput) => call<SessionRecapCatchUp>('catchUp', input, AI),
     config: () => call<SessionRecapConfig>('config'),
-    setConfig: (model: SessionRecapModel) => call<SessionRecapConfig>('setConfig', { model })
+    setConfig: (change: Partial<SessionRecapConfig>) =>
+      call<SessionRecapConfig>('setConfig', change)
   }
 }
 

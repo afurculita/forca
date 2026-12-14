@@ -21,6 +21,9 @@ import {
   SessionRecapStateDot
 } from './SessionRecapParts'
 import { SessionRecapDetails } from './SessionRecapDetails'
+import { SessionRecapPanel, type SessionRecapPanelTab } from './SessionRecapPanel'
+import { SessionRecapAwayCard } from './SessionRecapAwayCard'
+import { useSessionRecapAway } from './use-session-recap-away'
 import type { SessionRecapFooterProps } from './SessionRecapFooter'
 
 const OPEN_KEY = 'forca.sessionRecap.open'
@@ -54,6 +57,8 @@ export type SessionRecapStripProps = SessionRecapSource & {
   /** The agent is waiting on the user: a question, a permission or a form. */
   waitingOnUser: boolean
   title: string
+  /** The pane is on screen; time away counts from when it last was. */
+  visible: boolean
 }
 
 /** Shown once the chat has messages; nothing before the first one. */
@@ -66,6 +71,17 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
   const { facts, summary } = recap
   const root = useNativeChatFileOpen()?.worktreePath ?? null
   const [open, setOpen] = useState(readOpen)
+  const [panel, setPanel] = useState<{ open: boolean; tab: SessionRecapPanelTab }>({
+    open: false,
+    tab: 'summary'
+  })
+  const away = useSessionRecapAway({
+    sessionId: props.sessionId,
+    messages: props.messages,
+    visible: props.visible,
+    config: recap.config,
+    client: recap.client
+  })
   const toggle = (): void => {
     const next = !open
     setOpen(next)
@@ -83,15 +99,42 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
     () => sessionRecapMarkdown(props.title, facts, summary, root),
     [facts, props.title, root, summary]
   )
+  const footer: SessionRecapFooterProps = {
+    ...recap,
+    markdown,
+    onOpenPanel: () => setPanel({ open: true, tab: 'summary' })
+  }
   return (
-    <SessionRecapStripView
-      facts={facts}
-      summary={summary}
-      waitingOnUser={props.waitingOnUser}
-      open={open}
-      onToggle={toggle}
-      footer={{ ...recap, markdown }}
-    />
+    <>
+      <SessionRecapStripView
+        facts={facts}
+        summary={summary}
+        waitingOnUser={props.waitingOnUser}
+        open={open}
+        onToggle={toggle}
+        footer={footer}
+      />
+      {away && recap.config ? (
+        <SessionRecapAwayCard
+          away={away}
+          awayMinutes={recap.config.awayMinutes}
+          setAwayMinutes={(awayMinutes) => recap.updateConfig({ awayMinutes })}
+          onShowChanges={() => setPanel({ open: true, tab: 'files' })}
+        />
+      ) : null}
+      {panel.open ? (
+        <SessionRecapPanel
+          open
+          onOpenChange={(next) => setPanel((current) => ({ ...current, open: next }))}
+          initialTab={panel.tab}
+          title={props.title}
+          facts={facts}
+          summary={summary}
+          messages={props.messages}
+          footer={footer}
+        />
+      ) : null}
+    </>
   )
 }
 

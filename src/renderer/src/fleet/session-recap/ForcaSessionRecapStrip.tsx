@@ -38,7 +38,7 @@ export function ForcaSessionRecapStrip({
   asking
 }: {
   controller: SessionRecapController
-  pane: { target: RuntimeClientTarget; sessionId: string }
+  pane: { target: RuntimeClientTarget; sessionId: string; isVisible: boolean }
   asking: boolean
 }): React.JSX.Element | null {
   return (
@@ -51,6 +51,7 @@ export function ForcaSessionRecapStrip({
       now={controller.turnActivity?.text ?? null}
       partial={controller.hasOlder === true}
       waitingOnUser={asking}
+      visible={pane.isVisible}
       title={recapTitle(controller.messages)}
     />
   )
