@@ -35852,7 +35852,9 @@
         "waitingLabel_one": "{{name}}, {{count}} chat needs you",
         "waitingLabel_other": "{{name}}, {{count}} chats need you"
       },
-      "needsYouMore": "+{{count}} more"
+      "needsYouMore": "+{{count}} more",
+      "workingCount": "{{count}} working",
+      "doneCount": "{{count}} done"
     },
     "sessionRecap": {
       "working": "Working…",

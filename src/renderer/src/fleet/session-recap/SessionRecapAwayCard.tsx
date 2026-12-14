@@ -63,17 +63,25 @@ export function SessionRecapAwayCard({
         </Button>
       </div>
       {away.catchUp ? (
-        <>
-          <div className="mt-1 font-semibold leading-snug">{away.catchUp.headline}</div>
+        <div className="mt-1 flex items-start gap-2.5">
           {away.catchUp.done.length ? (
-            <div className="mt-1.5">
-              <SessionRecapDoneList items={away.catchUp.done} />
-            </div>
+            <OrcaMascot pose="done" size={40} className="mt-0.5" />
           ) : null}
-        </>
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold leading-snug">{away.catchUp.headline}</div>
+            {away.catchUp.done.length ? (
+              <div className="mt-1.5">
+                <SessionRecapDoneList items={away.catchUp.done} />
+              </div>
+            ) : null}
+          </div>
+        </div>
       ) : away.writing ? (
-        <div className="mt-1 text-muted-foreground">
-          {t('fleet.sessionRecap.awayWriting', 'Writing a catch-up…')}
+        <div className="mt-1 flex items-center gap-2 text-muted-foreground">
+          <OrcaMascot pose="working" size={28} />
+          <span className="min-w-0">
+            {t('fleet.sessionRecap.awayWriting', 'Writing a catch-up…')}
+          </span>
         </div>
       ) : away.error ? (
         <div className="mt-1 flex items-center gap-2 text-destructive">
