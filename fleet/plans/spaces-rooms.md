@@ -14,6 +14,11 @@ Decisions (user, 2026-12-13):
   Room. People who picked a default keep their pick.
 - When you leave a space, its rooms' tabs go to sleep after a while (2026-12-13). See
   "Sleeping tabs" below.
+- Step 5 built 2026-12-14. Spaces mode is off by default until step 6 adds the onboarding and
+  settings choice; "One project at a time" in the sidebar's Workspace options menu turns it on.
+  Sleeping pages reuse upstream's Memory Saver path (it already drops a hidden page's webview and
+  keeps its history and scroll), and keep upstream's protections, such as a page an agent drove in
+  the last 30 minutes.
 - Keep the name "Room", even though bot groups also have a room (2026-12-13). In code ours is
   a chat room (`ChatRoom…`), so the two never mix.
 

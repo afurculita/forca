@@ -7,6 +7,7 @@ import {
   trackAppHistorySwipeAvailability,
   trackHistorySwipe
 } from '../../browser/guest-lifecycle/input/history-swipe-tracking'
+import { installFleetSpaceSwipe } from '../../fleet/spaces/space-swipe'
 
 // Returns the hovered local guest's id, 'skip' over a remote frame or an unattached guest, else null.
 const HOVERED_PAGE_PROBE = `(() => {
@@ -26,11 +27,12 @@ export function installMainWindowSwipeNavigation(mainWindow: BrowserWindow): voi
   }
   const host = mainWindow.webContents
   const cleanupAvailability = trackAppHistorySwipeAvailability(host)
+  const spaceSwipe = installFleetSpaceSwipe(host) // Forca fork: a swipe over the spaces sidebar changes space
   const cleanupSwipe = trackHistorySwipe({
     contents: host,
     isSuppressed: () => false,
-    canNavigate: (direction) => canAppHistorySwipe(host, direction),
-    onUpdate: (update) => routeHistorySwipe(host, update)
+    canNavigate: (direction) => spaceSwipe.canNavigate(() => canAppHistorySwipe(host, direction)), // Forca fork
+    onUpdate: (update) => spaceSwipe.route(update, () => routeHistorySwipe(host, update)) // Forca fork
   })
   mainWindow.once('closed', () => {
     cleanupSwipe()
