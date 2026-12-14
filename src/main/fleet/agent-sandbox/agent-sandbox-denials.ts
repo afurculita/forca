@@ -12,6 +12,7 @@ import {
 } from '../../../shared/fleet/agent-sandbox/seatbelt-denials'
 import { writeInChat } from '../../bots/bot-chat-status-line'
 import { loadAgentSandboxSettings } from './agent-sandbox-store'
+import { installAgentNetworkBlocks } from './agent-network-blocks'
 
 const CHECK_MS = 5_000
 // A tool often retries the same path; one line per path and chat per minute is enough.
@@ -96,6 +97,7 @@ export function installAgentSandboxDenials(): void {
   if (process.platform !== 'darwin') {
     return
   }
+  installAgentNetworkBlocks()
   const check = (): void => {
     void loadAgentSandboxSettings()
       .then(({ enabled }) => {
