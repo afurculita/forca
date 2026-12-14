@@ -12,6 +12,7 @@ import { SERVE_PAIRING_HANDLER_GROUPS } from '../server/serve-pairing-handler-gr
 import { PLUGIN_HANDLER_GROUPS } from '../plugins/plugin-handler-groups'
 import { HOST_HANDLER_GROUPS } from '../hosts/host-handler-groups'
 import { WORKTREE_HANDLER_GROUPS } from '../workspaces/worktree-handler-groups'
+import { FLEET_HANDLER_GROUPS } from '../fleet/fleet-handler-groups'
 
 export type HandlerGroup = {
   name: string
@@ -22,6 +23,7 @@ export type HandlerGroup = {
 
 export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   JIRA_HANDLER_GROUP,
+  ...FLEET_HANDLER_GROUPS,
   LINEAR_HANDLER_GROUP,
   FLEET_TASKS_HANDLER_GROUP,
   REFERENCE_HANDLER_GROUP,

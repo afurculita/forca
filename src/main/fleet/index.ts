@@ -3,6 +3,8 @@ import { registerChatNamingIpc } from './chat-naming/chat-naming-ipc'
 import { installFleetPrintedUrlWindows } from './browser/printed-url-windows'
 import { registerBrowserProfileCookieIpc } from './browser/profile-cookie-ipc'
 import { registerForcaIconIpc } from './icon/forca-icon-ipc'
+import { setFleetKeybindingsReloader } from './keybindings/fleet-keybindings-port'
+import { reloadFleetKeybindings } from './keybindings/fleet-keybindings-reload'
 import { askOnceToBecomeDefaultBrowser } from './link/default-browser'
 import { registerLinkWindowIpc } from './link/link-ipc'
 import { isWebUrl, openLinkWindow } from './link/link-window'
@@ -16,6 +18,8 @@ import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denial
 export function installFleet(): void {
   // MCP servers started with npx work on a computer with no Node of its own.
   configureNodeToolchain(app.getPath('userData'))
+  // `orca keybindings reload` reaches the shortcuts through this, so the runtime never loads Electron.
+  setFleetKeybindingsReloader(reloadFleetKeybindings)
   // Links that arrive while the app starts wait for it to be ready.
   const pendingLinks: string[] = []
   // Upstream's own listener ignores http(s), so this one claims them.

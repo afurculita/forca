@@ -52,6 +52,20 @@ release, so `src/main/fleet/fleet-updater.ts` turns the updater off for any buil
 version contains `-fleet.`. Only `fleet/build.sh` stamps that version. **Never install a
 build made with plain `pnpm build:mac`**: it has no mark and updates itself back to official.
 
+## CLI commands the fork adds
+
+Agents change settings, MCP servers and shortcuts without editing files or restarting:
+
+| Command                                                     | What it does                                                                                                             |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `orca settings get [key]`                                   | Lists the host's settings, or shows one. `--json` for scripts.                                                           |
+| `orca settings set <key> <value>`                           | Changes one setting at once. The value is JSON when it parses, else text. An unknown key fails with the closest matches. |
+| `orca mcp add <name> [--env K=V]... -- <command> [args...]` | Adds a command MCP server for every workspace. `--url <url> [--header "Name: value"]` adds an HTTP one.                  |
+| `orca mcp remove <name or id>`                              | Removes an MCP server.                                                                                                   |
+| `orca keybindings reload`                                   | Re-reads `~/.orca/keybindings.json`, like Settings > Shortcuts > Reload, and lists problems in the file.                 |
+
+Code: `src/cli/fleet/`, `src/main/fleet/keybindings/`, `src/main/runtime/rpc/methods/fleet/fleet-keybindings.ts`.
+
 ## Scripts
 
 | Script                                              | What it does                                                                                                                                                                                                                                                                                                                                                                                                                               |
