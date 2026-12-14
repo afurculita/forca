@@ -48,8 +48,8 @@ export const CLAUDE_PERMISSION_RULES_READ_METHOD = defineMethod({
   handler: async (params, context): Promise<ClaudePermissionRulesRead> => {
     const path = await resolvePath(params, context, false)
     return {
-      file: path === null ? null : readClaudePermissionRulesFile(path),
-      managed: readClaudeManagedPermissionRules()
+      file: path === null ? null : await readClaudePermissionRulesFile(path),
+      managed: await readClaudeManagedPermissionRules()
     }
   }
 })
