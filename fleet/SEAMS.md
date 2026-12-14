@@ -562,6 +562,22 @@ session recap's "Summary failed" line.
 | `src/main/runtime/rpc/callers/teammate-method-classes.json`                                                                                                                                | `fleetIcons.aiPick` under `refused`, before `fleetKeybindings.reload`                                                                            | Re-add the entry.                                 |
 | Generated: `src/shared/rpc-contract/rpc-params-catalog.generated.ts`, `src/renderer/src/i18n/locales/en.json` (`fleet.spaces.icons.*`, `fleet.spaces.settings.lettersOnly`/`allHaveIcons`) | Made by `pnpm run generate:rpc-params-catalog` and `pnpm run sync:localization-catalog`                                                          | Take upstream's file and run both commands again. |
 
+## Subagent cards: a Haiku line per subagent
+
+Each subagent gets a full-width card above the message box with a one-line summary Claude Haiku
+writes; it opens to the full latest message and a button to the transcript. While cards show, the
+"N running" chip is hidden. Code: `src/renderer/src/fleet/subagent-cards/`,
+`src/shared/fleet/subagent-summary/`, `src/main/fleet/subagent-summary/`,
+`src/shared/rpc-contract/fleet/fleet-subagent-summary-params.ts` and
+`src/main/runtime/rpc/methods/fleet/fleet-subagent-summary.ts`.
+
+| Upstream file                                                                                  | Our change                                                                                                                                             | On conflict                                                                                   |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/native-chat/subagents/use-structured-native-chat-subagents.tsx`   | imports `useForcaSubagentCards`; calls it after `party`; the chip shows only when `!cards.shown`; `dock` becomes `<>{cards.node}{approvals}</>`        | Keep upstream's hook, then re-add the call, the chip condition and the fragment.              |
+| `src/main/runtime/rpc/methods/rpc-method-registry.ts`, `lazy-integration-rpc-method-groups.ts` | `FLEET_SUBAGENT_SUMMARY_METHODS` imported and spread after `FLEET_ICONS_METHODS`; a lazy group for `fleetSubagentSummary.` after the `fleetIcons.` one | Re-add the import, the spread and the group, then run `pnpm run generate:rpc-params-catalog`. |
+| `src/main/runtime/rpc/callers/teammate-method-classes.json`                                    | `fleetSubagentSummary.summarize` under `refused`, after `fleetIcons.aiPick`                                                                            | Re-add the entry.                                                                             |
+| Generated: `src/shared/rpc-contract/rpc-params-catalog.generated.ts`                           | Made by `pnpm run generate:rpc-params-catalog`                                                                                                         | Regenerate.                                                                                   |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends

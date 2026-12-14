@@ -619,6 +619,7 @@ import {
   FleetSessionRecapIdParams,
   FleetSessionRecapSummarizeParams
 } from './fleet/fleet-session-recap-params'
+import { FleetSubagentSummarizeParams } from './fleet/fleet-subagent-summary-params'
 import {
   FleetTrackerAdapterParams,
   FleetTrackerAddCommentParams,
@@ -2103,6 +2104,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetSessionRecap.saveFacts': FleetSessionRecapFactsParams,
   'fleetSessionRecap.setConfig': FleetSessionRecapConfigParams,
   'fleetSessionRecap.summarize': FleetSessionRecapSummarizeParams,
+  'fleetSubagentSummary.summarize': FleetSubagentSummarizeParams,
   'fleetTrackers.addComment': FleetTrackerAddCommentParams,
   'fleetTrackers.archivedWorkspaces': FleetTrackerWorkspaceIdsParams,
   'fleetTrackers.asanaConnect': FleetTrackerAsanaConnectParams,
