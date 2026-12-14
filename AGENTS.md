@@ -61,6 +61,18 @@ If changing code around `git`, `gh`, source-control, or review behavior read [`d
 - Playwright e2e runs build the app themselves (`tests/e2e/global-setup.ts`). Don't run `electron-vite build --mode e2e` first; it is wasted work. To re-run specs when only test files changed, set `SKIP_BUILD=1` to reuse the last e2e build.
 - When an e2e test fails and the cause isn't clear (for example, an agent "couldn't start"), re-run it with `ORCA_E2E_FORWARD_APP_LOGS=1`. That prints the app's own logs, which usually show the real error. Try this before bisecting.
 
+# Forca fork: tracking plans as tasks
+
+Long work splits into plans, phases and side work. Track it as Local tasks in the project, so the founder sees on the Tasks page what is done, what is left and what forked (plan: [`fleet/plans/work-tracking.md`](./fleet/plans/work-tracking.md)). Use `orca fleet-tasks` (`--help` on each command).
+
+- **A plan with phases** gets a goal named after the plan (`goals create`, description `Plan: fleet/plans/<file>.md`). Each phase is a task in it: title `<Plan> phase <n>: <name>`, label `phase`, `--waits-on` the phase before it. The plan's status table names the goal instead of copying statuses.
+- **Starting and finishing a phase:** set its task to In progress, then Done when it is committed. Put the commit's subject and hash in the task body or a comment.
+- **Side work** found along the way (a bug, a follow-up, something left for later): a task in the same goal, labels `follow-up` and `from:<KEY>` naming the task it came from.
+- **A question for the founder:** a task titled `Decide: …`, labels `decision` and `from:<KEY>`, with the options and your recommendation. Ask in chat as well. When answered, comment the answer and mark it Done.
+- **Anything not tested** (no account, no real service, only a unit test): a task titled `Verify: …`, labels `verify` and `from:<KEY>`.
+- **Commits** for a tracked task end their body with a `Task: <KEY>` line, above the co-author line.
+- **Reports** to the founder end with the goal's state in one line, e.g. "Task trackers: 5 of 5 phases done, 1 decision and 4 checks open".
+
 # Forca fork: commits and upstream PRs
 
 - `gh` is aliased to a 1Password shell plugin, which fails in agent shells. Call `command gh` instead.
