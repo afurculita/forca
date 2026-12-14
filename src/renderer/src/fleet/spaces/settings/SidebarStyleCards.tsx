@@ -170,7 +170,7 @@ export function SidebarStyleCards({
         label={t('fleet.spaces.settings.oneAtATime', 'One project at a time')}
         description={t(
           'fleet.spaces.settings.oneAtATimeDescription',
-          'The sidebar shows one project. Swipe or click the dock to move to the next.'
+          'The sidebar shows one project as a space. Swipe or click the dock to move to the next space.'
         )}
         preview={<SpacesPreview tall={tall} />}
         selected={value === 'spaces'}
