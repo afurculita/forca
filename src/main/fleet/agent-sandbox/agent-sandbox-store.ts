@@ -79,6 +79,7 @@ let cached: {
 let loading: Promise<AgentSandboxSettings> | null = null
 let queue: Promise<unknown> = Promise.resolve()
 let watcher: FSWatcher | null = null
+const listeners = new Set<(settings: AgentSandboxSettings) => void>()
 
 export function normalizeAgentSandboxSettings(
   raw: unknown,
@@ -126,8 +127,23 @@ async function refresh(): Promise<AgentSandboxSettings> {
       console.warn('[agent-sandbox] could not read the sandbox settings', error)
     }
   }
+  const changed = cached !== null && cached.settings !== settings
   cached = { stamp, checkedAt: Date.now(), settings }
+  if (changed) {
+    for (const listener of listeners) {
+      listener(settings)
+    }
+  }
   return settings
+}
+
+/** Calls `listener` each time the saved settings change (the file watch or a save here). */
+export function onAgentSandboxSettingsChange(
+  listener: (settings: AgentSandboxSettings) => void
+): () => void {
+  listeners.add(listener)
+  void loadAgentSandboxSettings().catch(() => undefined)
+  return () => listeners.delete(listener)
 }
 
 function watchSettings(): void {

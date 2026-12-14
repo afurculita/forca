@@ -1,8 +1,8 @@
 // Forca fork: show macOS sandbox denials in the chat whose agent hit them
 // (fleet/plans/agent-rules-sandbox.md, phase 2). One `log stream` for the app, running only while
 // the sandbox is on; each profile tags its denials with its chat's id.
-import { spawn, type ChildProcess } from 'node:child_process'
 import { homedir } from 'node:os'
+import { spawnProcess } from '@orca/process-host'
 import {
   AGENT_SANDBOX_DENIAL_ID_PREFIX,
   AGENT_SANDBOX_DENIAL_PRESENTATION,
@@ -11,16 +11,21 @@ import {
   seatbeltDenialText
 } from '../../../shared/fleet/agent-sandbox/seatbelt-denials'
 import { writeInChat } from '../../bots/bot-chat-status-line'
-import { loadAgentSandboxSettings } from './agent-sandbox-store'
+import { loadAgentSandboxSettings, onAgentSandboxSettingsChange } from './agent-sandbox-store'
 import { installAgentNetworkBlocks } from './agent-network-blocks'
 
-const CHECK_MS = 5_000
+/** A `log stream` that ends on its own is restarted after this, doubling each quick failure. */
+const RESTART_MS = 5_000
+const RESTART_MAX_MS = 5 * 60_000
 // A tool often retries the same path; one line per path and chat per minute is enough.
 const REPEAT_MS = 60_000
 // A runaway loop shouldn't fill the chat: at most this many lines per chat per minute.
 const MAX_PER_MINUTE = 5
 
-let stream: ChildProcess | null = null
+let stream: ReturnType<typeof spawnProcess> | null = null
+let wantStream = false
+let restartTimer: ReturnType<typeof setTimeout> | null = null
+let restartMs = RESTART_MS
 const shown = new Map<string, number>()
 const perChat = new Map<string, number[]>()
 
@@ -63,11 +68,12 @@ function onLine(line: string, home: string): void {
 
 function start(): void {
   const home = homedir()
-  const child = spawn(
-    '/usr/bin/log',
-    ['stream', '--style', 'ndjson', '--predicate', SEATBELT_DENIAL_PREDICATE],
-    { stdio: ['ignore', 'pipe', 'ignore'] }
-  )
+  const startedAt = Date.now()
+  const child = spawnProcess({
+    program: '/usr/bin/log',
+    args: ['stream', '--style', 'ndjson', '--predicate', SEATBELT_DENIAL_PREDICATE],
+    stdio: ['ignore', 'pipe', 'ignore']
+  })
   stream = child
   let buffer = ''
   child.stdout?.setEncoding('utf8')
@@ -79,17 +85,49 @@ function start(): void {
       onLine(line, home)
     }
   })
+  child.stdout?.on('error', () => undefined)
   child.on('error', (error) => console.warn('[agent-sandbox] log stream failed', error))
-  child.on('exit', () => {
-    if (stream === child) {
-      stream = null
+  child.on('close', () => {
+    if (stream !== child) {
+      return
     }
+    stream = null
+    // Ended on its own while the sandbox is on: start it again, waiting longer each quick failure.
+    restartMs = Date.now() - startedAt > RESTART_MAX_MS ? RESTART_MS : restartMs
+    scheduleRestart()
   })
 }
 
+function scheduleRestart(): void {
+  if (!wantStream || restartTimer) {
+    return
+  }
+  restartTimer = setTimeout(() => {
+    restartTimer = null
+    follow(wantStream)
+  }, restartMs)
+  restartTimer.unref()
+  restartMs = Math.min(restartMs * 2, RESTART_MAX_MS)
+}
+
 function stop(): void {
-  stream?.kill()
+  const child = stream
   stream = null
+  child?.kill()
+}
+
+function follow(enabled: boolean): void {
+  wantStream = enabled
+  if (!enabled) {
+    if (restartTimer) {
+      clearTimeout(restartTimer)
+      restartTimer = null
+    }
+    restartMs = RESTART_MS
+    stop()
+  } else if (!stream) {
+    start()
+  }
 }
 
 /** Follows the switch: the watch runs only while the sandbox is on. macOS only. */
@@ -98,18 +136,9 @@ export function installAgentSandboxDenials(): void {
     return
   }
   installAgentNetworkBlocks()
-  const check = (): void => {
-    void loadAgentSandboxSettings()
-      .then(({ enabled }) => {
-        if (!enabled) {
-          stop()
-        } else if (!stream) {
-          start()
-        }
-      })
-      .catch(() => undefined)
-  }
-  check()
-  setInterval(check, CHECK_MS).unref()
+  onAgentSandboxSettingsChange(({ enabled }) => follow(enabled))
+  void loadAgentSandboxSettings()
+    .then(({ enabled }) => follow(enabled))
+    .catch(() => undefined)
   process.once('exit', stop)
 }
