@@ -59,6 +59,7 @@ If changing code around `git`, `gh`, source-control, or review behavior read [`d
 - Other agents edit the main checkout at the same time. Commit only your own changes: check `git diff` right before `git add`, stage by path (never `git add -A` or `git add .`), and in shared files such as `fleet/SEAMS.md` stage only your own lines. Others may have staged files already, so commit with `git commit --only -- <your paths>`.
 - The shell is zsh, which does not split a plain variable into words: with `files="a b"`, `git add $files` gets one path named `a b`, and a multi-line list fails the same way. Pass lists with an array (`"${files[@]}"`) or `xargs`, and write commands out in full instead of keeping them in a variable.
 - Playwright e2e runs build the app themselves (`tests/e2e/global-setup.ts`). Don't run `electron-vite build --mode e2e` first; it is wasted work. To re-run specs when only test files changed, set `SKIP_BUILD=1` to reuse the last e2e build.
+- When an e2e test fails and the cause isn't clear (for example, an agent "couldn't start"), re-run it with `ORCA_E2E_FORWARD_APP_LOGS=1`. That prints the app's own logs, which usually show the real error. Try this before bisecting.
 
 # Forca fork: commits and upstream PRs
 
