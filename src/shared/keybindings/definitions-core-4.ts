@@ -56,6 +56,15 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'chat', 'find', 'search'],
     defaultBindings: platformBindings(['Mod+F'])
   },
+  // Forca fork: Re-title with AI for the active chat tab.
+  {
+    id: 'chat.retitle',
+    title: 'Re-title chat with AI',
+    group: 'Chat',
+    scope: 'tabs',
+    searchKeywords: ['shortcut', 'chat', 'title', 'rename', 'retitle', 'ai', 'name'],
+    defaultBindings: platformBindings(['Mod+Alt+Shift+R'])
+  },
   {
     id: 'terminal.toggleNativeChat',
     title: 'Switch between Chat UI and terminal',

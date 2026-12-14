@@ -1,4 +1,6 @@
 import type { AppState } from '@/store/types'
+// Forca fork: the chat.retitle shortcut entry, re-exported so app-command-handlers stays under its line limit.
+export { chatRetitleCommand } from '../../fleet/chat-naming/retitle-command'
 
 export function resolveActiveTabRenameTarget(
   activeWorktreeId: string | null,
