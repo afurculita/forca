@@ -14,6 +14,7 @@ import {
 } from '../../../../../shared/fleet/trackers/tracker-types'
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 import { FleetTaskComments } from './FleetTaskComments'
+import { FleetTaskCommits } from './FleetTaskCommits'
 import { FleetTaskFieldsRow } from './FleetTaskFieldsRow'
 import { FleetTaskPlanningRow } from './FleetTaskPlanning'
 import { FleetTaskWorkPanel } from '../work/FleetTaskWorkPanel'
@@ -235,6 +236,15 @@ export function FleetTaskDetail({
               )}
             </div>
           )}
+          {taskRef.adapter === 'local' ? (
+            <FleetTaskCommits
+              client={client}
+              task={task}
+              canMarkDone={editable}
+              busy={busy}
+              onMarkDone={() => void save({ statusId: 'done' })}
+            />
+          ) : null}
           {can('comments') ? (
             <FleetTaskComments client={client} taskRef={taskRef} canAdd={can('addComment')} />
           ) : null}

@@ -1,4 +1,5 @@
 // Forca fork: plain-text output for `orca fleet-tasks ...`.
+import type { TaskCommits } from '../../shared/fleet/trackers/task-commits'
 import {
   fleetTaskUri,
   type FleetTask,
@@ -101,4 +102,19 @@ export function formatFleetComments(comments: TaskComment[]): string {
   return comments
     .map((comment) => `${comment.author} (${comment.createdAt}):\n${comment.bodyMarkdown.trim()}`)
     .join('\n\n')
+}
+
+export function formatFleetTaskCommits(found: TaskCommits): string {
+  if (found.note) {
+    return found.note
+  }
+  if (!found.commits.length) {
+    return 'No commits name this task. Add a `Task: <KEY>` line to the commit message.'
+  }
+  return found.commits
+    .map((c) => {
+      const where = c.branch ? `\t(only on ${c.branch})` : ''
+      return `${c.shortHash}\t${c.date.slice(0, 10)}\t${c.subject}${where}`
+    })
+    .join('\n')
 }

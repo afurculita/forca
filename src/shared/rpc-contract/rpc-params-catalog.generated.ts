@@ -2016,6 +2016,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTrackers.asanaDisconnect': null,
   'fleetTrackers.chatWork': FleetTrackerChatWorkParams,
   'fleetTrackers.comments': FleetTrackerTaskRefParams,
+  'fleetTrackers.commits': FleetTrackerTaskRefParams,
   'fleetTrackers.config': null,
   'fleetTrackers.create': FleetTrackerCreateParams,
   'fleetTrackers.fields': FleetTrackerSourceParams,

@@ -108,6 +108,19 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     notes: [TASK_NOTE]
   },
   {
+    path: ['fleet-tasks', 'commits'],
+    summary: "List a Local task's commits: those whose message has a `Task: <KEY>` line",
+    usage: 'orca fleet-tasks commits <task> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source'],
+    positionalArgs: ['task'],
+    examples: ['orca fleet-tasks commits LOCAL-12'],
+    notes: [
+      TASK_NOTE,
+      'Commits are found by message, so a rebase keeps them. Put `Task: LOCAL-12` (several keys may share the line) in the body.',
+      'Commits on the checked-out branch come first; ones only on other branches name their branch.'
+    ]
+  },
+  {
     path: ['fleet-tasks', 'summarize'],
     summary: 'Write a short AI summary of a task and its comments',
     usage: 'orca fleet-tasks summarize <task> [--json]',
