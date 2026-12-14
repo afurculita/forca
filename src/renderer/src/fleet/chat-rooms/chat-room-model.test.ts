@@ -10,6 +10,7 @@ import {
   canTakeChatPane,
   chatRoomRightPane,
   chatRoomView,
+  chatSideTabIds,
   chatSideView,
   clampRoomRatio,
   foldRoomSplit,
@@ -91,6 +92,31 @@ describe('chatSideView', () => {
     expect(chatSideView(plain, data, W)).toMatchObject({ chat: 'tab:chatB', room: false })
     expect(chatSideView({ ...plain, unifiedTabsByWorktree: { [W]: tabs } }, data, W)).toBeNull()
     expect(chatSideView(state, data, W)).toMatchObject({ chat: 'tab:chatA', room: true })
+  })
+})
+
+describe('chatSideTabIds', () => {
+  it('shows the chat’s own tabs and tabs with no living owner, never another open chat’s', () => {
+    const at = 1
+    const links = {
+      a1: { chat: 'tab:chatA', by: 'agent', at },
+      b1: { chat: 'tab:chatB', by: 'agent', at },
+      gone1: { chat: 'session:deleted', by: 'agent', at }
+    } as const
+    const order = ['a1', 'b1', 'gone1', 'loose']
+    expect(chatSideTabIds({ order, tabs, links, chat: 'tab:chatA' })).toEqual([
+      'a1',
+      'gone1',
+      'loose'
+    ])
+    expect(chatSideTabIds({ order, tabs, links, chat: 'tab:chatB' })).toEqual([
+      'b1',
+      'gone1',
+      'loose'
+    ])
+    // Chat B's tab closed: its pages belong to no living chat, so A's side shows them too.
+    const withoutB = tabs.filter((entry) => entry.id !== 'chatB')
+    expect(chatSideTabIds({ order, tabs: withoutB, links, chat: 'tab:chatA' })).toEqual(order)
   })
 })
 

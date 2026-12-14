@@ -10,6 +10,7 @@ import {
   DEFAULT_ROOM_RATIO,
   canAdoptRoomPane,
   canTakeChatPane,
+  chatSideTabIds,
   chatRoomView,
   chatSideView,
   clampRoomRatio,
@@ -111,8 +112,15 @@ export function showChatRoomSide(worktreeId: string): void {
   const ids = roomTabIds(worktreeId, view.chat, view.right).filter((id) =>
     right?.tabOrder.includes(id)
   )
+  // With none of its own, a tab with no living owner (shown on every side) comes up.
+  const shown = chatSideTabIds({
+    order: right?.tabOrder ?? [],
+    tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
+    links: workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId).links,
+    chat: view.chat
+  })
   const last = useChatRooms.getState().rooms[view.chat]?.lastTabId
-  const target = last && ids.includes(last) ? last : (ids.at(-1) ?? null)
+  const target = last && ids.includes(last) ? last : (ids.at(-1) ?? shown.at(-1) ?? null)
   if (target && right?.activeTabId !== target) {
     useAppStore.getState().activateTab(target, { worktreeId, recordFocus: false })
   }
