@@ -9,12 +9,15 @@ import type { SettingsNavSection } from '@/components/settings/navigation/settin
 export const WORKSPACES_SETTINGS_SECTION_ID = 'workspaces'
 
 export const getWorkspacesSettingsTitle = (t: Translate = translate): string =>
-  t('fleet.spaces.settings.title', 'Workspaces')
+  t('fleet.spaces.settings.title', 'Spaces')
 
 export const getWorkspacesSettingsDescription = (t: Translate = translate): string =>
-  t('fleet.spaces.settings.description', 'How your projects show in the sidebar.')
+  t(
+    'fleet.spaces.settings.description',
+    'How your projects show in the sidebar: one space at a time, or all in one list.'
+  )
 
-/** Forca fork: one search entry per row of Settings → Workspaces. */
+/** Forca fork: one search entry per row of Settings → Spaces. */
 export const getWorkspacesSettingsEntriesByKey = createLocalizedCatalog(
   () =>
     ({
@@ -49,7 +52,7 @@ export const getWorkspacesSettingsEntriesByKey = createLocalizedCatalog(
         title: translate('fleet.spaces.settings.swipe', 'Swipe over the sidebar'),
         description: translate(
           'fleet.spaces.settings.swipeDescription',
-          'Two fingers over the sidebar move to the next project. Over the page, the swipe still goes back.'
+          'Two fingers over the sidebar move to the next space. Over the page, the swipe still goes back.'
         ),
         keywords: [...translateSearchKeyword('fleet.spaces.settings.searchGesture', 'gesture')]
       },
@@ -58,7 +61,7 @@ export const getWorkspacesSettingsEntriesByKey = createLocalizedCatalog(
         title: translate('fleet.spaces.settings.needsYou', 'Show chats that need you'),
         description: translate(
           'fleet.spaces.settings.needsYouDescription',
-          'A small "Needs you" list for chats waiting in other projects.'
+          'A small "Needs you" list for chats waiting in other spaces.'
         ),
         keywords: [...translateSearchKeyword('fleet.spaces.settings.searchWaiting', 'waiting')]
       },
@@ -73,10 +76,13 @@ export const getWorkspacesSettingsEntriesByKey = createLocalizedCatalog(
       },
       sleepAfter: {
         targetSectionId: 'workspaces-sleep-after',
-        title: translate('fleet.spaces.settings.sleepAfter', 'Put tabs to sleep after leaving'),
+        title: translate(
+          'fleet.spaces.settings.sleepAfter',
+          'Put tabs to sleep after leaving a space'
+        ),
         description: translate(
           'fleet.spaces.settings.sleepAfterDescription',
-          'Pages in a project you left let go of their memory. Terminals keep running.'
+          'Pages in a space you left let go of their memory. Terminals keep running.'
         ),
         keywords: [
           ...translateSearchKeyword('fleet.spaces.settings.searchSleep', 'sleep'),
@@ -93,7 +99,7 @@ export function getWorkspacesSettingsSearchEntries(t?: Translate): SettingsSearc
   ]
 }
 
-/** The Settings nav row for the Workspaces page. */
+/** The Settings nav row for the Spaces page. */
 export function buildFleetWorkspacesSettingsSection(t: Translate = translate): SettingsNavSection {
   return {
     id: WORKSPACES_SETTINGS_SECTION_ID,
