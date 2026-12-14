@@ -87,6 +87,8 @@ export type TaskPlanning = {
   /** The reason, when someone marked the task blocked by hand. */
   blockedReason: string | null
   waitsOn: WaitsOnTask[]
+  /** The task this one came from: side work found while doing it (fleet/plans/work-tracking.md). */
+  cameFrom: WaitsOnTask | null
   /** Marked blocked, or waiting on a task that is not known to be done. */
   blocked: boolean
 }
@@ -122,6 +124,8 @@ export type TaskPatch = {
   /** A reason marks the task blocked; null or blank clears it. */
   blockedReason?: string | null
   waitsOn?: FleetTaskRef[]
+  /** The task this one came from; null clears it. */
+  cameFrom?: FleetTaskRef | null
 }
 
 export type NewTask = TaskPatch & { sourceId: string; title: string }

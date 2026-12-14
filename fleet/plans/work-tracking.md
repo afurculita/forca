@@ -1,6 +1,6 @@
 # Plan: track plans, phases and side work as tasks
 
-Status: A built on 2026-12-14. B, C and D planned.
+Status: A and B built on 2026-12-14. C and D planned.
 
 ## What the user asked for
 
@@ -61,3 +61,17 @@ to verify. The Overview's goal cards show the same numbers in short form.
   from the chat, with `from:<KEY>` labels.
 - Keys LOCAL-1 to LOCAL-23 in `forca`. This plan is the goal "Work tracking"; phase A is LOCAL-20.
 - Commit hashes in task bodies are the ones on `main` on 2026-12-14, after the rebase.
+
+## Phase B notes
+
+- "Came from" is a real field on Local tasks (`from` in the JSON and Markdown stores,
+  `planning.cameFrom` in the task, `--from <task|none>` in the CLI). A task cannot come from itself.
+- Kinds stay labels (`phase`, `follow-up`, `decision`, `verify`); a Kind picker on the task page
+  edits the label. A decision wins when a task has several.
+- Open decisions sit under Needs you on the overview and on goal and project pages.
+- Goal and project pages show a "Left:" line and a Tree view (tasks nested under where they came
+  from; folding shows "n open below"). Goal cards name open decisions and things to verify.
+- Every `orca fleet-tasks` command takes a Local key like `LOCAL-12` as well as a link. The key is
+  looked up in the task's own project, `--source`, or the project the command runs in.
+- Phase A's `from:LOCAL-n` labels move into the field once the installed app has phase B; until
+  then an older app silently drops `--from`.

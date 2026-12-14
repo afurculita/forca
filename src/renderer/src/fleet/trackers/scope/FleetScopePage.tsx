@@ -25,6 +25,8 @@ import { OverviewSectionList } from '../overview/OverviewSectionList'
 import { ProgressBar } from '../overview/ProgressCard'
 import { useTaskWork } from '../overview/use-task-work'
 import { GoalEditor } from './GoalEditor'
+import { WorkTree } from './WorkTree'
+import { workLeft, workLeftText } from '../../../../../shared/fleet/trackers/work-kinds'
 import { useFleetScope } from './use-fleet-scope'
 
 const EMPTY: FleetTaskSummary[] = []
@@ -122,7 +124,7 @@ export function FleetScopePage({
         <span className="text-xs text-muted-foreground">{isProject ? 'Project' : 'Goal'}</span>
         {loading ? <LoaderCircle className="size-4 animate-spin text-muted-foreground" /> : null}
         <span className="flex-1" />
-        <FleetViewToggle view={view} onChange={setView} />
+        <FleetViewToggle view={view} onChange={setView} tree />
         {isProject ? (
           <Button size="sm" onClick={() => setCreating(true)}>
             <Plus />
@@ -145,6 +147,12 @@ export function FleetScopePage({
           {progress.done} of {progress.total} done
           {goal?.targetDate ? ` · target ${goal.targetDate}` : ''}
         </p>
+        {tasks.length ? (
+          <p className="text-sm text-foreground" aria-label="Work left">
+            <span className="text-muted-foreground">Left: </span>
+            {workLeftText(workLeft(tasks))}
+          </p>
+        ) : null}
         <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Tasks by status">
           {statusCounts(tasks).map((entry) => (
             <li
@@ -176,6 +184,13 @@ export function FleetScopePage({
             onOpen={(task) => onOpen(task.ref)}
           />
         </div>
+      ) : null}
+      {view === 'tree' ? (
+        <WorkTree
+          tasks={tasks}
+          emptyText={listData.emptyText}
+          onOpen={(task) => onOpen(task.ref)}
+        />
       ) : null}
       {view === 'list' ? (
         <FleetTaskList data={listData} onOpen={(task) => onOpen(task.ref)} onStart={onStart} />

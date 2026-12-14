@@ -22,8 +22,19 @@ import { useFleetOverview } from './use-fleet-overview'
 import { useTaskWork } from './use-task-work'
 import { OverviewSectionList } from './OverviewSectionList'
 import { ProgressCard } from './ProgressCard'
+import { workLeft, type WorkLeft } from '../../../../../shared/fleet/trackers/work-kinds'
 
 const EMPTY: FleetTaskSummary[] = []
+
+/** "1 decision · target 2027-01-31": what needs the user first, then the date. */
+function goalCardExtra(target: string | null, left: WorkLeft): string | undefined {
+  const parts = [
+    left.decision ? `${left.decision} decision${left.decision === 1 ? '' : 's'}` : null,
+    left.verify ? `${left.verify} to verify` : null,
+    target ? `target ${target}` : null
+  ].filter((part): part is string => part !== null)
+  return parts.length ? parts.join(' · ') : undefined
+}
 
 function matches(task: FleetTaskSummary, filter: OverviewFilter): boolean {
   return (
@@ -48,6 +59,7 @@ export function FleetTaskOverview({
   const goals = overview?.goals ?? []
   const projects = overview?.projects ?? []
   const openGoals = goals.filter((goal) => !goal.done)
+  const goalTasks = (goalId: string) => tasks.filter((task) => task.planning?.goalId === goalId)
   const projectLabel = new Map(projects.map((p) => [p.id, p.label]))
   // Asana and Custom tasks have no goal or project here, so a filter hides them.
   const filtered = filter.goalId || filter.projectId
@@ -127,7 +139,7 @@ export function FleetTaskOverview({
               name={goal.name}
               dotClass={goalDot(goal)}
               progress={overview?.progress.goals[goal.id]}
-              extra={goal.targetDate ? `target ${goal.targetDate}` : undefined}
+              extra={goalCardExtra(goal.targetDate, workLeft(goalTasks(goal.id)))}
               onClick={() => onOpenScope({ kind: 'goal', id: goal.id })}
             />
           ))}

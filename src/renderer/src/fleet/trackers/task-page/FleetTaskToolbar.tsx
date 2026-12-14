@@ -1,4 +1,4 @@
-import { Kanban, LayoutDashboard, List, Plus, RefreshCw } from 'lucide-react'
+import { Kanban, LayoutDashboard, List, ListTree, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -18,7 +18,7 @@ import {
 import type { CategoryFilter } from './fleet-task-filters'
 import type { FleetTaskBrowser } from './use-fleet-task-browser'
 
-export type FleetTaskView = 'overview' | 'list' | 'board'
+export type FleetTaskView = 'overview' | 'list' | 'board' | 'tree'
 
 const CATEGORIES: { id: CategoryFilter; label: string }[] = [
   { id: 'open', label: 'Open' },
@@ -126,10 +126,13 @@ export function FleetTaskToolbar({
 /** Overview, list or board; the Tasks page and each goal and project page use it. */
 export function FleetViewToggle({
   view,
-  onChange
+  onChange,
+  tree = false
 }: {
   view: FleetTaskView
   onChange: (view: FleetTaskView) => void
+  /** Goal and project pages also offer the tree of where work came from. */
+  tree?: boolean
 }): React.JSX.Element {
   return (
     <div className="flex rounded-md border border-border p-0.5" role="group" aria-label="View">
@@ -160,6 +163,17 @@ export function FleetViewToggle({
       >
         <Kanban />
       </Button>
+      {tree ? (
+        <Button
+          variant={view === 'tree' ? 'secondary' : 'ghost'}
+          size="xs"
+          aria-label="Tree view"
+          aria-pressed={view === 'tree'}
+          onClick={() => onChange('tree')}
+        >
+          <ListTree />
+        </Button>
+      ) : null}
     </div>
   )
 }

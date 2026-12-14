@@ -1,4 +1,5 @@
-// Forca fork: goals, blocked and waits-on for `orca fleet-tasks` (fleet/plans/task-projects.md).
+// Forca fork: goals, blocked, waits-on and came-from for `orca fleet-tasks`
+// (fleet/plans/task-projects.md, fleet/plans/work-tracking.md).
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import {
   getOptionalStringFlag,
@@ -15,7 +16,7 @@ import {
   type FleetGoalInput,
   type GoalColor
 } from '../../shared/fleet/trackers/goal-types'
-import { refFromFleetTaskUri } from '../../shared/fleet/trackers/fleet-task-status-match'
+import { resolveTaskArg } from './fleet-task-arg'
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 const isNone = (value: string) => same(value, 'none') || !value.trim()
@@ -43,8 +44,14 @@ async function findGoal(context: HandlerContext, value: string): Promise<FleetGo
   )
 }
 
-/** The goal, blocked and waits-on parts of a task change, from the command's flags. */
-export async function planningPatchFromFlags(context: HandlerContext): Promise<TaskPatch> {
+/**
+ * The goal, blocked, waits-on and came-from parts of a task change, from the command's flags.
+ * Keys like LOCAL-12 resolve in the task's own project.
+ */
+export async function planningPatchFromFlags(
+  context: HandlerContext,
+  sourceId: string
+): Promise<TaskPatch> {
   const patch: TaskPatch = {}
   const goal = getOptionalStringFlagAllowingEmpty(context.flags, 'goal')
   if (goal !== undefined) {
@@ -58,16 +65,11 @@ export async function planningPatchFromFlags(context: HandlerContext): Promise<T
   if (waits.length) {
     patch.waitsOn = waits.some(isNone)
       ? []
-      : waits.map((link) => {
-          const ref = refFromFleetTaskUri(link.trim())
-          if (!ref) {
-            throw new RuntimeClientError(
-              'invalid_argument',
-              `--waits-on takes forca-task:/// links, not "${link}".`
-            )
-          }
-          return ref
-        })
+      : await Promise.all(waits.map((link) => resolveTaskArg(context, link, 'waits-on', sourceId)))
+  }
+  const from = getOptionalStringFlagAllowingEmpty(context.flags, 'from')
+  if (from !== undefined) {
+    patch.cameFrom = isNone(from) ? null : await resolveTaskArg(context, from, 'from', sourceId)
   }
   return patch
 }
