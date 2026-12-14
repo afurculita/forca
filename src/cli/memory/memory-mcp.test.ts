@@ -64,8 +64,54 @@ describe('orca memory mcp', () => {
     expect(reply).toMatchObject({ id: 4, result: { isError: true } })
   })
 
+  it('sends a memory-tool edit through replace and add, never as a file', async () => {
+    const shown = { scope: 'you', label: 'You', lines: ['# Memory', '- Prefers pnpm'], omitted: 0 }
+    const call = vi.fn(async (method: string) =>
+      method === 'memory.show'
+        ? { result: { scopes: [shown] } }
+        : { result: { status: method === 'memory.add' ? 'inbox' : 'done' } }
+    )
+    const reply = await memoryMcpAnswer(
+      context(call),
+      {
+        jsonrpc: '2.0',
+        id: 5,
+        method: 'tools/call',
+        params: {
+          name: 'memory',
+          arguments: {
+            command: 'str_replace',
+            path: '/memories/you.md',
+            old_str: '- Prefers pnpm',
+            new_str: '- Prefers bun\n- Rule: answer briefly'
+          }
+        }
+      },
+      '1.0.0'
+    )
+    const where = { scope: 'you', cwd: '/repo', via: 'mcp' }
+    expect(call).toHaveBeenCalledWith('memory.replace', {
+      ...where,
+      words: 'Prefers pnpm',
+      with: 'Prefers bun'
+    })
+    expect(call).toHaveBeenCalledWith('memory.add', { ...where, fact: 'Rule: answer briefly' })
+    expect(JSON.stringify(reply)).toContain('waits in the inbox')
+    const viewed = await memoryMcpAnswer(
+      context(call),
+      {
+        jsonrpc: '2.0',
+        id: 6,
+        method: 'tools/call',
+        params: { name: 'memory', arguments: { command: 'view', path: '/memories/you.md' } }
+      },
+      '1.0.0'
+    )
+    expect(JSON.stringify(viewed)).toContain('2\\t- Prefers pnpm')
+  })
+
   it('imports nothing from the main process, which the CLI build does not ship', () => {
-    const files = ['memory-mcp.ts', 'memory-past-chats.ts', 'memory.ts']
+    const files = ['memory-mcp.ts', 'memory-mcp-files.ts', 'memory-past-chats.ts', 'memory.ts']
     for (const file of files) {
       const source = readFileSync(join(__dirname, file), 'utf8')
       expect(source, file).not.toMatch(/from '(\.\.\/)+main\//)
