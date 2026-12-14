@@ -169,6 +169,8 @@ export function createAgentNetworkProxy(deps: AgentNetworkProxyDeps): Server {
   http.on('clientError', (_error, socket) => socket.destroy())
   return createServer((socket) => {
     socket.on('error', () => socket.destroy())
+    // No timeout on the first byte: other Forca processes hold an idle connection here to learn
+    // the moment this process exits (agent-network-keeper.ts).
     socket.once('readable', () => {
       const first: Buffer | null = socket.read(1)
       if (!first) {
