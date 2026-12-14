@@ -35924,6 +35924,22 @@
         "settings": "Project Settings",
         "showIn": "Show in {{name}}",
         "copyPath": "Copy Path"
+      },
+      "peek": {
+        "working": "{{count}} working",
+        "needsYou": "{{count}} needs you",
+        "workspaces_one": "{{count}} workspace",
+        "workspaces_other": "{{count}} workspaces",
+        "quiet": "Nothing running here. Start a chat?",
+        "workingNow": "Working now",
+        "workspacesLabel": "Workspaces",
+        "tabs_one": "{{count}} tab",
+        "tabs_other": "{{count}} tabs",
+        "finished": "Recently finished",
+        "newChat": "New chat",
+        "open": "Open",
+        "asleep_one": "{{count}} page asleep",
+        "asleep_other": "{{count}} pages asleep"
       }
     },
     "sessionRecap": {

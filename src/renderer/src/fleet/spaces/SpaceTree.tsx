@@ -4,7 +4,7 @@ import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
-import type { SpaceWorkspace } from './space-workspaces'
+import { workspaceOrder, type SpaceWorkspace } from './space-workspaces'
 import type { SpaceId } from './spaces-model'
 import { useSpaces } from './spaces-store'
 import {
@@ -18,7 +18,7 @@ import {
 import { NO_GROUP, parentRow, stepRow, treeRows, type TreeRow } from './space-nav-model'
 import { switchToSpace } from './space-actions'
 import { SpaceChatRow } from './SpaceRows'
-import { GroupRow, ProjectRow, WorkspaceRow, workspaceOrder } from './SpaceTreeRows'
+import { GroupRow, ProjectRow, WorkspaceRow } from './SpaceTreeRows'
 
 const EMPTY: readonly SpaceWorkspace[] = []
 
