@@ -35766,6 +35766,20 @@
         "files": "{{count}} files",
         "moved": "Moved {{count}} tabs into this room"
       }
+    },
+    "spaces": {
+      "oneAtATime": "One project at a time",
+      "chats": "Chats",
+      "noChatsHere": "No chats in this space",
+      "removeFromDock": "Remove from dock",
+      "keepInDock": "Keep in dock",
+      "all": "All",
+      "allSpaces": "All spaces",
+      "needsYou": "Needs you",
+      "pinned": "Pinned",
+      "today": "Today",
+      "noChats": "No chats today",
+      "workspaces": "Workspaces"
     }
   }
 }

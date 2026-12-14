@@ -55,6 +55,7 @@ import {
   selectDetectedWorktreesByRepo,
   selectFolderWorkspaces
 } from '@/store/workspaces/catalog/workspace-record-fields'
+import { withFleetSpaces } from '@/fleet/spaces/with-fleet-spaces'
 
 type WorktreeListProps = {
   scrollOffsetRef: React.MutableRefObject<number>
@@ -410,4 +411,4 @@ const WorktreeList = React.memo(function WorktreeList({
   )
 })
 
-export default WorktreeList
+export default withFleetSpaces(WorktreeList) // Forca fork: spaces mode shows one project at a time

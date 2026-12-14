@@ -383,6 +383,21 @@ pane), `.native-chat-pane-shell` inside `[data-terminal-tab-id]` (a chat over a 
 `[data-radix-popper-content-wrapper]` (a link's "Open in..." menu), all in `tab-owner-resolve.ts`. If
 upstream renames them, links clicked in a chat stop getting an owner; update the selectors there.
 
+## Spaces: one project at a time in the sidebar
+
+Step 5 of `fleet/plans/spaces-rooms.md`. The code is in `src/renderer/src/fleet/spaces/`. Spaces mode and
+its options are kept in `localStorage` (`forca.spaces.v1`); it is off until turned on from the sidebar's
+"Workspace options" menu ("One project at a time"). A space is a project (`Repo`); its colour is
+`Repo.badgeColor`. Chats come from upstream's agent status projection (`projection.list(worktreeId)`), drawn
+with upstream's `CompactAgentRow`. Spaces start with the chat rooms (`registerFleetSpaces()` inside
+`registerFleetChatRoomOwners()`), so they need no seam of their own.
+
+| Upstream file                                                                                 | Our change                                                                                                          | If it conflicts                                                                                                     |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/sidebar/worktree-list/listing/WorktreeList.tsx`                  | `export default withFleetSpaces(WorktreeList)`, plus its import                                                     | Wrap whatever upstream exports again. In spaces mode it draws `SpaceSidebar`; otherwise upstream's list, unchanged. |
+| `src/renderer/src/components/sidebar/worktree-list/controls/workspace-options-menu-items.tsx` | `<FleetSpacesMenuItem />` first in the menu's fragment, plus its import                                             | Re-add it at the top of the workspace options menu. It turns spaces mode on or off.                                 |
+| `src/renderer/src/hooks/app-commands/workspace-shortcut-ipc-bridge.ts`                        | In `onJumpToWorktreeIndex`, `if (jumpToFleetSpace(index)) { return }` after the `activeView` check, plus its import | Re-add it before upstream picks a sidebar row. In spaces mode ⌘1–9 pick a space in dock order.                      |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends

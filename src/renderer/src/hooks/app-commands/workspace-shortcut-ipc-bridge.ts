@@ -18,6 +18,7 @@ import { canNavigateWorktreeHistory } from '../../app-shell/chrome/titlebar-work
 import { registerUnmountedWorkspaceCycleShortcutListener } from './unmounted-workspace-cycle-shortcut'
 import { moveActiveTabToNewWindow } from '@/lib/workspace/ownership/move-active-tab-to-new-window'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
+import { jumpToFleetSpace } from '@/fleet/spaces/space-actions'
 
 export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void {
   unsubs.push(registerUnmountedWorkspaceCycleShortcutListener())
@@ -90,6 +91,10 @@ export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void
         return
       }
       if (store.activeView !== 'terminal') {
+        return
+      }
+      // Forca fork: in spaces mode ⌘1–9 pick a space in dock order.
+      if (jumpToFleetSpace(index)) {
         return
       }
       const visibleTargets = getVisibleWorktreeShortcutTargets()
