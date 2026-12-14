@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { FleetWorkSection } from '../trackers/sidebar/FleetWorkSection'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useTranslate } from '@/i18n/use-translate'
 import { CompactAgentRow } from '../session-recap/CompactAgentRowWithRecap'
@@ -138,6 +139,7 @@ export function SpaceSidebar(): React.JSX.Element {
                   {needsYouOn ? (
                     <NeedsYou rows={rows} shown={shownId} spaces={spaces} now={now} />
                   ) : null}
+                  <FleetWorkSection />
                 </>
               }
             />

@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest'
+import type { FleetGoal } from './goal-types'
+import type { FleetTaskSummary, TaskStatus } from './tracker-types'
+import { sidebarWork } from './sidebar-work'
+
+const todo: TaskStatus = { id: 'todo', label: 'To do', category: 'todo' }
+const doing: TaskStatus = { id: 'doing', label: 'In progress', category: 'doing' }
+const done: TaskStatus = { id: 'done', label: 'Done', category: 'done' }
+
+function task(
+  id: string,
+  status: TaskStatus,
+  extra: { labels?: string[]; goal?: string; chats?: string[]; updated?: string } = {}
+): FleetTaskSummary {
+  return {
+    ref: { adapter: 'local', sourceId: 'p1', id },
+    key: `LOCAL-${id}`,
+    title: `Task ${id}`,
+    status,
+    assignee: null,
+    labels: extra.labels ?? [],
+    priority: null,
+    due: null,
+    url: null,
+    createdAt: `2026-12-0${id}T00:00:00Z`,
+    updatedAt: extra.updated ?? `2026-12-0${id}T00:00:00Z`,
+    planning: {
+      goalId: extra.goal ?? null,
+      blockedReason: null,
+      waitsOn: [],
+      cameFrom: null,
+      chats: extra.chats ?? [],
+      blocked: false
+    }
+  }
+}
+
+function goal(id: string, done = false): FleetGoal {
+  return {
+    id,
+    name: id,
+    description: '',
+    color: null,
+    targetDate: null,
+    done,
+    createdAt: '',
+    updatedAt: ''
+  }
+}
+
+describe('sidebar work', () => {
+  const tasks = [
+    task('1', done, { labels: ['phase'], goal: 'plan', chats: ['c1'] }),
+    task('2', doing, { labels: ['phase'], goal: 'plan', chats: ['c1'], updated: '2026-12-09' }),
+    task('3', todo, { labels: ['phase'], goal: 'plan' }),
+    task('4', todo, { labels: ['verify'], goal: 'plan' }),
+    task('5', todo, { labels: ['decision'], goal: 'plan' }),
+    task('6', todo, { goal: 'old' }),
+    task('7', done, { goal: 'finished' })
+  ]
+  const work = sidebarWork(tasks, [goal('plan'), goal('old', true), goal('finished')], {
+    chatIds: new Set(['c1']),
+    linked: new Set(['forca-task:///local/p1/3'])
+  })
+
+  it('lists open tasks this workspace or its chats work on, in progress first', () => {
+    expect(work.now.map((n) => [n.task.ref.id, n.via])).toEqual([
+      ['2', 'chat'],
+      ['3', 'workspace']
+    ])
+  })
+
+  it('puts decisions before things to verify under Needs you', () => {
+    expect(work.needsYou.map((t) => t.ref.id)).toEqual(['5', '4'])
+  })
+
+  it('splits open goals from done ones and lists each goal phases in order', () => {
+    expect(work.goals.map((g) => g.goal.id)).toEqual(['plan'])
+    expect(work.doneGoals.map((g) => g.goal.id).sort()).toEqual(['finished', 'old'])
+    const plan = work.goals[0]
+    expect(plan.phases.map((t) => t.ref.id)).toEqual(['1', '2', '3'])
+    expect(plan.progress).toEqual({ done: 1, total: 5 })
+    expect(plan.line).toBe('1 of 3 phases · 1 decision · 1 to verify')
+  })
+
+  it('gives each chat the task it is busiest on', () => {
+    expect(work.chatTask.get('c1')?.ref.id).toBe('2')
+  })
+})
