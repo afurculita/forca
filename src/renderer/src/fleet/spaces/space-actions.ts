@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { stepSpace, type SpaceId } from './spaces-model'
 import { useSpaces } from './spaces-store'
@@ -67,7 +68,8 @@ export function followActiveWorkspace(): () => void {
   sync(useAppStore.getState().activeWorktreeId)
   return useAppStore.subscribe((state, previous) => {
     const catalogArrived =
-      useSpaces.getState().current === null && state.worktreesByRepo !== previous.worktreesByRepo
+      useSpaces.getState().current === null &&
+      selectWorktreesByRepo(state) !== selectWorktreesByRepo(previous)
     if (state.activeWorktreeId !== previous.activeWorktreeId || catalogArrived) {
       sync(state.activeWorktreeId)
     }
