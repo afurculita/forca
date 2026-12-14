@@ -4,8 +4,11 @@ import type { AppState } from '@/store/types'
 import { useShallow } from '@/store/shallow'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
-import type { Worktree } from '../../../../shared/worktree/types'
+import {
+  selectFolderWorkspaces,
+  selectWorktreesByRepo
+} from '@/store/workspaces/catalog/workspace-record-fields'
+import { buildSpaceCatalog, type SpaceCatalog, type SpaceWorkspace } from './space-workspaces'
 import { dockOrder, isWaitingForYou, showsInToday, type SpaceId } from './spaces-model'
 import { useSpaces } from './spaces-store'
 
@@ -13,30 +16,46 @@ export type SpaceInfo = { id: SpaceId; name: string; color: string }
 
 export type SpaceRows = ReadonlyMap<SpaceId, readonly DashboardAgentRow[]>
 
-const EMPTY_WORKTREES: readonly Worktree[] = []
+const EMPTY_WORKSPACES: readonly SpaceWorkspace[] = []
+// Grey for a folder group, which has no colour of its own until the person picks one.
+const FOLDER_GROUP_COLOR = '#737373'
 
-/** The project's workspaces that are not archived. */
-export function spaceWorktrees(state: AppState, space: SpaceId): readonly Worktree[] {
-  const worktrees = selectWorktreesByRepo(state)[space] ?? EMPTY_WORKTREES
-  return worktrees.filter((worktree) => !worktree.isArchived)
+let cached: { key: readonly unknown[]; catalog: SpaceCatalog } | null = null
+
+/** Every space's workspaces: git worktrees by project, folder workspaces by their project. */
+export function spaceCatalog(state: AppState): SpaceCatalog {
+  const key = [
+    state.repos,
+    state.projectGroups,
+    selectWorktreesByRepo(state),
+    selectFolderWorkspaces(state)
+  ]
+  if (cached && cached.key.every((value, index) => value === key[index])) {
+    return cached.catalog
+  }
+  const catalog = buildSpaceCatalog({
+    repos: state.repos,
+    projectGroups: state.projectGroups,
+    worktreesByRepo: selectWorktreesByRepo(state),
+    folderWorkspaces: selectFolderWorkspaces(state)
+  })
+  cached = { key, catalog }
+  return catalog
 }
 
-/** The space a workspace belongs to: its project. */
+/** The space's workspaces that are not archived. */
+export function spaceWorktrees(state: AppState, space: SpaceId): readonly SpaceWorkspace[] {
+  return spaceCatalog(state).bySpace.get(space) ?? EMPTY_WORKSPACES
+}
+
+/** The space a workspace belongs to: its project (or its folder group). */
 export function spaceOfWorktree(state: AppState, worktreeId: string | null): SpaceId | null {
-  if (!worktreeId) {
-    return null
-  }
-  for (const [space, worktrees] of Object.entries(selectWorktreesByRepo(state))) {
-    if (worktrees.some((worktree) => worktree.id === worktreeId)) {
-      return space
-    }
-  }
-  return null
+  return worktreeId ? (spaceCatalog(state).spaceOf.get(worktreeId) ?? null) : null
 }
 
-/** Every space, in the order the projects are listed. */
+/** Every space, in the order the projects are listed, then folder groups. */
 export function spaceIds(state: AppState): SpaceId[] {
-  return state.repos.map((repo) => repo.id)
+  return [...state.repos.map((repo) => repo.id), ...spaceCatalog(state).folderGroups]
 }
 
 /** The space on screen: the one picked, else the active workspace's project, else the first. */
@@ -50,18 +69,18 @@ export function shownSpace(state: AppState, picked: SpaceId | null): SpaceId | n
 
 /** The chats (top-level agent rows, no subagents) of every space. */
 export function spaceRows(state: AppState): Map<SpaceId, DashboardAgentRow[]> {
-  return readSpaceRows(state.agentStatusByPaneKey.projection, selectWorktreesByRepo(state))
+  return readSpaceRows(state.agentStatusByPaneKey.projection, spaceCatalog(state))
 }
 
 function readSpaceRows(
   projection: AppState['agentStatusByPaneKey']['projection'],
-  worktreesByRepo: AppState['worktreesByRepo']
+  catalog: SpaceCatalog
 ): Map<SpaceId, DashboardAgentRow[]> {
   const rows = new Map<SpaceId, DashboardAgentRow[]>()
-  for (const [space, worktrees] of Object.entries(worktreesByRepo)) {
-    const chats = worktrees.flatMap((worktree) =>
+  for (const [space, workspaces] of catalog.bySpace) {
+    const chats = workspaces.flatMap((workspace) =>
       projection
-        .list(worktree.id)
+        .list(workspace.id)
         .filter((row) => row.rowSource !== 'subagent' && (row.lineage?.depth ?? 0) === 0)
     )
     rows.set(space, chats)
@@ -108,7 +127,7 @@ export function todayRows(
 /** Every space's chats; follows agent status changes. */
 export function useSpaceRows(): SpaceRows {
   const projection = useAppStore((state) => state.agentStatusByPaneKey.projection)
-  const worktreesByRepo = useAppStore((state) => selectWorktreesByRepo(state))
+  const catalog = useAppStore(spaceCatalog)
   const subscribe = useCallback(
     (listener: () => void) => projection.subscribeChanges(() => listener()),
     [projection]
@@ -116,16 +135,31 @@ export function useSpaceRows(): SpaceRows {
   const cursor = useSyncExternalStore(subscribe, () => projection.changeCursor())
   // The cursor moves when any agent's status changes; the projection itself stays the same object.
   return useMemo(
-    () => (cursor >= 0 ? readSpaceRows(projection, worktreesByRepo) : new Map()),
-    [projection, worktreesByRepo, cursor]
+    () => (cursor >= 0 ? readSpaceRows(projection, catalog) : new Map()),
+    [projection, catalog, cursor]
   )
 }
 
 export function useSpaceList(): SpaceInfo[] {
   const repos = useAppStore((state) => state.repos)
+  const groups = useAppStore((state) => state.projectGroups)
+  const folderGroups = useAppStore((state) => spaceCatalog(state).folderGroups)
   return useMemo(
-    () => repos.map((repo) => ({ id: repo.id, name: repo.displayName, color: repo.badgeColor })),
-    [repos]
+    () => [
+      ...repos.map((repo) => ({ id: repo.id, name: repo.displayName, color: repo.badgeColor })),
+      ...folderGroups.flatMap((id) => {
+        const group = groups.find((entry) => entry.id === id)
+        return group ? [{ id, name: group.name, color: group.color ?? FOLDER_GROUP_COLOR }] : []
+      })
+    ],
+    [folderGroups, groups, repos]
+  )
+}
+
+/** The workspaces of the space on screen, archived ones left out. */
+export function useSpaceWorkspaces(space: SpaceId | null): readonly SpaceWorkspace[] {
+  return useAppStore((state) =>
+    space ? (spaceCatalog(state).bySpace.get(space) ?? EMPTY_WORKSPACES) : EMPTY_WORKSPACES
   )
 }
 
