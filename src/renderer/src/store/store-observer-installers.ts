@@ -7,6 +7,7 @@ import { installAgentTurnRecentActivity } from './slices/worktrees/session/agent
 import { installCustomAgentRegistryObserver } from './slices/settings/custom-agent-registry-observer'
 // Forca fork: fleet tasks follow their workspaces' work (fleet/plans/task-projects.md).
 import { installFleetAutoStatus } from '@/fleet/trackers/work/fleet-auto-status-observer'
+import { installFleetShowTrackersOnce } from '@/fleet/trackers/settings/fleet-show-trackers-once'
 
 export type StoreObserverHost = {
   getState: () => AppState
@@ -23,5 +24,6 @@ export const STORE_OBSERVER_INSTALLERS: readonly StoreObserverInstaller[] = [
   installDiffCommentFailureOwnerRetirement,
   installAgentTurnRecentActivity,
   installCustomAgentRegistryObserver,
-  installFleetAutoStatus
+  installFleetAutoStatus,
+  installFleetShowTrackersOnce
 ]
