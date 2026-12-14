@@ -69,6 +69,11 @@ export function ChatTabChip({
       <button
         type="button"
         title={hint}
+        aria-label={
+          chip.open
+            ? t('fleet.chatRooms.chips.openLabel', '{{title}}, open', { title: chip.title })
+            : t('fleet.chatRooms.chips.closedLabel', '{{title}}, closed', { title: chip.title })
+        }
         disabled={disabled}
         onClick={() => onOpen(chip)}
         className={cn(
