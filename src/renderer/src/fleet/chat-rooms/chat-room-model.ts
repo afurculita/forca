@@ -4,7 +4,7 @@ import type {
   TabGroup,
   TabGroupLayoutNode
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { ChatKey } from './tab-owner-model'
+import type { ChatKey, TabOwnerLink } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 
 /** How much of the width the chat takes in a room, as a share of the split. */
@@ -318,12 +318,23 @@ export function canTakeChatPane(
   return paneTabIds.every(isRoomsOwn)
 }
 
-/** Whether the right pane holds any of the chat's own tabs; with none, the side folds away. */
-export function sideHasOwnTab(
-  rightGroup: Pick<TabGroup, 'tabOrder'> | undefined,
-  ownedIds: readonly string[]
-): boolean {
-  return (rightGroup?.tabOrder ?? []).some((id) => ownedIds.includes(id))
+/**
+ * The right-pane tabs a chat's side shows: its own, and every tab with no living owner (no link,
+ * or a chat no longer open in the workspace, such as a deleted one). Those belong to no chat, so
+ * every chat's side shows them rather than none.
+ */
+export function chatSideTabIds(input: {
+  order: readonly string[]
+  tabs: readonly Pick<Tab, 'id' | 'entityId' | 'contentType'>[]
+  links: Readonly<Record<string, TabOwnerLink>>
+  chat: ChatKey
+}): string[] {
+  const { order, tabs, links, chat } = input
+  const living = new Set(tabs.map((tab) => chatKeyForTab(tab)))
+  return order.filter((id) => {
+    const owner = links[id]?.chat
+    return owner === undefined || owner === chat || !living.has(owner)
+  })
 }
 
 /** The layout as drawn while a room's side is folded: its split shows the chat pane alone. */
