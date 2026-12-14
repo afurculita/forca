@@ -50,6 +50,20 @@ export function jumpToFleetSpace(index: number): boolean {
   return true
 }
 
+/** ⇧⌘P: focus the spaces tree's filter box, or open the All spaces sheet when the sidebar is hidden. */
+export function goToFleetSpace(): boolean {
+  const spaces = useSpaces.getState()
+  if (!spaces.on) {
+    return false
+  }
+  if (spaces.finderShown && useAppStore.getState().sidebarOpen) {
+    spaces.focusFinder()
+  } else {
+    spaces.setSheetOpen(true)
+  }
+  return true
+}
+
 /** The swipe over the sidebar: the next (1) or previous (-1) space in the dock. */
 export function stepFleetSpace(direction: 1 | -1): void {
   const state = useAppStore.getState()
