@@ -186,7 +186,13 @@ function AllSpaces({
           {t('fleet.spaces.all', 'All')}
         </button>
       </PopoverTrigger>
-      <PopoverContent side="top" align="end" className="w-72" data-forca-space-all>
+      <PopoverContent
+        side="top"
+        align="end"
+        collisionPadding={8}
+        className="w-72"
+        data-forca-space-all
+      >
         <div className="px-1 pb-2 text-xs font-semibold">
           {t('fleet.spaces.allSpaces', 'All spaces')}
         </div>
