@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { translate } from '@/i18n/i18n'
-import { useSpaces } from '../spaces-store'
+import { setSpacesOn } from '../space-actions'
 import type { SidebarStyle } from '../settings/SidebarStyleCards'
 
 /** Forca fork: the onboarding Workspaces step's card, applied on Continue. */
@@ -15,7 +15,7 @@ export const useWorkspacesStepPick = create<{
 
 /** Continue on the Workspaces step: turn spaces mode on or off. It saves no step progress. */
 export function commitFleetWorkspacesStep(): { ok: true } {
-  useSpaces.getState().setOn(useWorkspacesStepPick.getState().pick === 'spaces')
+  setSpacesOn(useWorkspacesStepPick.getState().pick === 'spaces')
   return { ok: true }
 }
 
