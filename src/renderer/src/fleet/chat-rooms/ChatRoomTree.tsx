@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Moon } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -15,6 +15,7 @@ import { useChatRoomView } from './use-chat-room-view'
 import { useRoomSectionLabels } from './use-room-section-labels'
 import { KIND_ICONS } from './ChatTabChip'
 import { ROOM_FOCUS_RING } from './ChatRoomTitleBar'
+import { useTabAsleep } from '../spaces/use-tab-asleep'
 
 const ROW = cn(
   'flex h-6 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -141,6 +142,7 @@ function TreeRow({
 }): React.JSX.Element {
   const t = useTranslate()
   const running = useTabRunning(tab)
+  const asleep = useTabAsleep(tab)
   const Icon = KIND_ICONS[tab.contentType]
   return (
     <button
@@ -151,7 +153,14 @@ function TreeRow({
       className={cn(ROW, 'ps-3', selected && 'bg-accent text-foreground')}
     >
       <Icon aria-hidden className="size-3.5 shrink-0" />
-      <span className="min-w-0 flex-1 truncate">{title}</span>
+      <span className={cn('min-w-0 flex-1 truncate', asleep && 'opacity-60')}>{title}</span>
+      {asleep ? (
+        <Moon
+          data-chat-room-tree-asleep
+          aria-label={t('fleet.spaces.asleep', 'Asleep')}
+          className="size-3 shrink-0 opacity-60"
+        />
+      ) : null}
       {running ? (
         <span
           aria-label={t('fleet.chatRooms.running', 'Still running')}
