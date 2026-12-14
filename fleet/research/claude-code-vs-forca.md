@@ -2,6 +2,8 @@
 
 Written 2026-12-13.
 
+Tracked in Tasks (project `forca`): the goal **Claude Code ideas**, LOCAL-183 to LOCAL-219, label `claude-code`. Built items 1, 2, 3 and 7 are Done tasks (LOCAL-183 to LOCAL-186), with the two upstream PRs (LOCAL-187, LOCAL-188), real-app checks (LOCAL-189 to LOCAL-192) and follow-ups. Open gaps carry `tier-1` to `tier-3`. Four gaps a Codex task already covered got the `claude-code` label instead: LOCAL-139, 145, 149 and 158.
+
 Compared:
 
 - Claude Code as of 2026-12-13. Sources: the docs at code.claude.com, and changelog versions 2.1.333 to 2.1.346. Older changelog entries were only read where a doc page cites them.
