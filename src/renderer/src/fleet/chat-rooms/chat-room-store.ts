@@ -3,24 +3,32 @@ import { createSharedLocalJson } from '../shared-local-json/shared-local-json'
 import {
   clampRoomRatio,
   newChatRoomEntry,
-  parseChatRoomData,
   type ChatRoomData,
   type ChatRoomEntry,
   type ChatRoomPanes
 } from './chat-room-model'
 import type { ChatKey } from './tab-owner-model'
+import { isBlankRoomEntry, parseChatRoomData, pruneChatRooms } from './chat-room-saved'
 
 const STORAGE_KEY = 'forca.chatRooms.rooms.v1'
 
 type ChatRoomState = ChatRoomData & {
   /** Window only: the workspace whose room shows the all-tabs view. */
   allTabsFor: string | null
+  /** Window only: chats the person turned into a room or a chat, saved entry or not. */
+  decided: Partial<Record<ChatKey, true>>
   setOn: (chat: ChatKey, on: boolean) => void
   setRatio: (chat: ChatKey, ratio: number) => void
   setLastTab: (chat: ChatKey, tabId: string) => void
   setTreeOpen: (chat: ChatKey, open: boolean) => void
   setPanes: (worktreeId: string, panes: ChatRoomPanes) => void
   setAllTabsFor: (worktreeId: string | null) => void
+  /** The chat was deleted, or its terminal closed: its entry goes. */
+  forget: (chat: ChatKey) => void
+  prune: (
+    tabsOf: (worktreeId: string) => readonly { id: string }[] | undefined,
+    workspaceOfTab: (tabId: string) => string | null
+  ) => void
 }
 
 // One entry per room and per workspace's panes, so windows saving at once keep each other's.
@@ -35,24 +43,38 @@ const saved = createSharedLocalJson({
 export const useChatRooms = create<ChatRoomState>((set, get) => {
   const save = saved.save
   const updateRoom = (chat: ChatKey, change: (entry: ChatRoomEntry) => ChatRoomEntry): void => {
-    const current = get().rooms[chat] ?? { ...newChatRoomEntry(), on: false }
+    const saved = get().rooms[chat]
+    const current = saved ?? { ...newChatRoomEntry(), on: false }
     const next = change(current)
+    const blank = isBlankRoomEntry(next)
     if (
       next.on === current.on &&
       next.ratio === current.ratio &&
       next.lastTabId === current.lastTabId &&
       next.treeOpen === current.treeOpen &&
-      get().rooms[chat]
+      (saved ? !blank : blank)
     ) {
       return
     }
-    set({ rooms: { ...get().rooms, [chat]: next } })
+    const rooms = { ...get().rooms }
+    if (blank) {
+      delete rooms[chat]
+    } else {
+      rooms[chat] = next
+    }
+    set({ rooms })
     save()
   }
   return {
     ...saved.load(),
     allTabsFor: null,
-    setOn: (chat, on) => updateRoom(chat, (entry) => ({ ...entry, on })),
+    decided: {},
+    setOn: (chat, on) => {
+      if (!get().decided[chat]) {
+        set({ decided: { ...get().decided, [chat]: true } })
+      }
+      updateRoom(chat, (entry) => ({ ...entry, on }))
+    },
     setRatio: (chat, ratio) =>
       updateRoom(chat, (entry) => ({ ...entry, ratio: clampRoomRatio(ratio) })),
     setLastTab: (chat, tabId) => updateRoom(chat, (entry) => ({ ...entry, lastTabId: tabId })),
@@ -65,7 +87,23 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
       set({ panes: { ...get().panes, [worktreeId]: panes } })
       save()
     },
-    setAllTabsFor: (worktreeId) => set({ allTabsFor: worktreeId })
+    setAllTabsFor: (worktreeId) => set({ allTabsFor: worktreeId }),
+    forget: (chat) => {
+      if (!get().rooms[chat]) {
+        return
+      }
+      const rooms = { ...get().rooms }
+      delete rooms[chat]
+      set({ rooms })
+      save()
+    },
+    prune: (tabsOf, workspaceOfTab) => {
+      const rooms = pruneChatRooms(get().rooms, tabsOf, workspaceOfTab)
+      if (rooms !== get().rooms) {
+        set({ rooms })
+        save()
+      }
+    }
   }
 })
 

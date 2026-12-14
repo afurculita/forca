@@ -11,6 +11,7 @@ import {
   type ChatSideView
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
+import { findOwnTab } from './workspace-tabs'
 import { chatClosedTabs, chatOpenTabIds, workspaceOwners } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
@@ -146,12 +147,39 @@ function onDoubleClick(event: MouseEvent): void {
   }
 }
 
+/** Drops saved rooms of terminal chats that are gone, once this window's tabs are loaded. */
+function pruneRooms(state: AppState): void {
+  const tabs = state.unifiedTabsByWorktree
+  useChatRooms.getState().prune(
+    (worktreeId) => tabs[worktreeId],
+    (tabId) => findOwnTab(tabs, (tab) => tab.id === tabId)?.worktreeId ?? null
+  )
+}
+
+function onTabsLoaded(state: AppState, previous: AppState): void {
+  const ready = state.workspaceSessionReady && !previous.workspaceSessionReady
+  // A workspace loaded later (another host, another window's hand-over) is checked then.
+  const grew =
+    state.workspaceSessionReady &&
+    state.unifiedTabsByWorktree !== previous.unifiedTabsByWorktree &&
+    Object.keys(state.unifiedTabsByWorktree).length >
+      Object.keys(previous.unifiedTabsByWorktree).length
+  if (ready || grew) {
+    pruneRooms(state)
+  }
+}
+
 /** Forca fork: keeps rooms laid out and swaps their sides. Started with the owner watcher. */
 export function registerFleetChatRooms(): () => void {
   const stop = useAppStore.subscribe(onStateChanged)
+  const stopPrune = useAppStore.subscribe(onTabsLoaded)
+  if (useAppStore.getState().workspaceSessionReady) {
+    pruneRooms(useAppStore.getState())
+  }
   document.addEventListener('dblclick', onDoubleClick)
   return () => {
     stop()
+    stopPrune()
     document.removeEventListener('dblclick', onDoubleClick)
   }
 }
