@@ -43,7 +43,7 @@ export function NativeChatStructuredPaneMenuItems({
         {t('components.native-chat.splitDown', 'Split Down')}
         <DropdownMenuShortcut>{splitShortcutLabels?.down}</DropdownMenuShortcut>
       </DropdownMenuItem>
-      {/* Forca fork: "Open as a room" or "Turn back into a chat". */}
+      {/* Forca fork: "Make it a room" or "Make it a chat". */}
       <ChatRoomMenuItem tabId={pane.tabId} />
       {providerSessionId || resolveOrcaSessionId ? (
         <>

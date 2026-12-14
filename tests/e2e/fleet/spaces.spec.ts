@@ -7,6 +7,7 @@ import { promisify } from 'node:util'
 import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { makeChatRoom } from './chat-room-hook'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { waitForActivePanePtyId } from '../terminal/input/terminal'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
@@ -347,7 +348,7 @@ test('a room page in a space you left goes to sleep and comes back; a running te
       { env: { ...env, ORCA_USER_DATA_PATH: userDataPath, ORCA_TAB_ID: tabId } }
     )
     await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
-    await orcaPage.locator('[data-chat-room-open]:visible').click()
+    await makeChatRoom(orcaPage, `tab:${tabId}`)
     await expect(orcaPage.locator(`[data-chat-room-title-bar="tab:${tabId}"]`)).toBeVisible()
     // You open a long page while the room is on screen, so it is the room's too.
     await orcaPage.evaluate(
