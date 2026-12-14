@@ -10,7 +10,8 @@ Decisions (user, 2026-12-13):
 - The line between the chat and the right side can be dragged.
 - A space is one project (2026-12-13).
 - New chats start as Chat until rooms are built and checked (end of step 4). Then the default
-  becomes Room (2026-12-13).
+  becomes Room (2026-12-13). Done 2026-12-14: step 4 was checked and the built-in default is now
+  Room. People who picked a default keep their pick.
 - When you leave a space, its rooms' tabs go to sleep after a while (2026-12-13). See
   "Sleeping tabs" below.
 - Keep the name "Room", even though bot groups also have a room (2026-12-13). In code ours is
@@ -142,8 +143,8 @@ keep their webviews.
 ### 4. Starting a chat: Chat or Room
 
 1. **A switch in the prompt box**, next to the model picker: "Chat ▾" or "Room ▾".
-   - It starts on your default, which you set in Settings. The default is Chat until step 4 is
-     done and checked, then Room. People who picked a default themselves keep their pick.
+   - It starts on your default, which you set in Settings. The default is Room (it was Chat until
+     step 4 was checked). People who picked a default themselves keep their pick.
    - It can only be changed before the first message.
    - Picking Room shows the room layout at once, with "Nothing open yet" on the right.
 2. **Offer it later.** A chat that reaches 3 open tabs shows one quiet line above the prompt:

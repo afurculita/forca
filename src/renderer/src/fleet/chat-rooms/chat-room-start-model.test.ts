@@ -74,9 +74,9 @@ describe('the room offer', () => {
 
 describe('the default for new chats', () => {
   it('is the built-in one until the person picks', () => {
-    expect(BUILT_IN_RUN_DEFAULT).toBe('chat')
-    expect(effectiveRunDefault(null)).toBe('chat')
-    expect(effectiveRunDefault(null, 'room')).toBe('room')
+    expect(BUILT_IN_RUN_DEFAULT).toBe('room')
+    expect(effectiveRunDefault(null)).toBe('room')
+    expect(effectiveRunDefault(null, 'chat')).toBe('chat')
   })
 
   it('keeps a pick when the built-in default changes', () => {
