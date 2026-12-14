@@ -13,6 +13,7 @@ import { MIN_SPLIT_RATIO } from '../pane-resize/pane-split-drag-ratio'
 import { appStoreActions } from '@/store/actions'
 import { fleetChatRoomSplitRatio } from '@/fleet/chat-rooms/chat-room-actions'
 import { useChatRoomShownLayout } from '@/fleet/chat-rooms/use-chat-room-view'
+import { useChatRoomDivider } from '@/fleet/chat-rooms/use-chat-room-divider'
 
 // A tab floor, both scroll buttons, + and pane actions.
 const STRIP_FLOOR_WIDTH = 160
@@ -45,6 +46,8 @@ function SplitNode({
   hoveredTabInsertion: HoveredTabInsertion | null
 }): React.JSX.Element {
   const recordFeatureInteraction = appStoreActions.recordFeatureInteraction
+  // Forca fork: a chat room's divider gets a tooltip and the room's 25–70% range.
+  const chatRoomDivider = useChatRoomDivider(worktreeId, nodePath)
 
   if (node.type === 'leaf') {
     const edges = edgesByGroupId.get(node.groupId) ?? ALL_OUTER_EDGES
@@ -112,6 +115,7 @@ function SplitNode({
         avoidTabRows={isHorizontal && isWorktreeActive}
         secondPaneMinWidth={secondPaneMinWidth}
         layoutKey={node.second}
+        fleetChatRoom={chatRoomDivider}
         onResizeStart={() => recordFeatureInteraction('terminal-panes')}
         onRatioChange={(nextRatio) =>
           // Forca fork: a chat room's split keeps the chat at 25–70% and saves its width.

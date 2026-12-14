@@ -73,7 +73,6 @@ function TreeButton({ view, withName }: { view: ChatRoomView; withName: boolean 
             size="icon-xs"
             data-chat-room-tree-button={view.chat}
             aria-label={label}
-            aria-keyshortcuts={shortcut ?? undefined}
             aria-pressed={treeOpen}
             onClick={(event) => {
               event.stopPropagation()
