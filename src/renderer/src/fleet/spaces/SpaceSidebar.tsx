@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Pin, FolderGit2 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
@@ -27,10 +29,10 @@ import { openChat, SectionLabel, SpaceChatRow } from './SpaceRows'
 /** A minute clock for the rows' ages and for when finished chats leave Today. */
 function useMinuteClock(): number {
   const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 60_000)
-    return () => clearInterval(timer)
-  }, [])
+  useEffect(
+    () => installWindowVisibilityInterval({ run: () => setNow(Date.now()), intervalMs: 60_000 }),
+    []
+  )
   return now
 }
 
@@ -127,7 +129,7 @@ export function SpaceSidebar(): React.JSX.Element {
   const needsYouOn = useSpaces((state) => state.needsYou)
   const swipe = useSpaces((state) => state.swipe)
   const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
-  const worktreesByRepo = useAppStore((state) => state.worktreesByRepo)
+  const worktreesByRepo = useAppStore((state) => selectWorktreesByRepo(state))
   const shown = spaces.find((space) => space.id === shownId) ?? null
   const worktrees = useMemo(
     () => (shownId ? (worktreesByRepo[shownId] ?? []) : []).filter((entry) => !entry.isArchived),
