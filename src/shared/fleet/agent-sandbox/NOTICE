@@ -14,13 +14,25 @@ https://github.com/openai/codex (commit 31cc1e2)
   the profile, the XPC deny, the F_MAKECOMPRESSED / F_TRANSFEREXTENTS fcntl deny, the TIOCSTI
   deny, and the unlink deny on protected folders so a rename can't move them away.
 - codex-rs/protocol/src/permissions.rs: reading a worktree's `.git` file to find its gitdir.
+- codex-rs/network-proxy/src/policy.rs: site patterns (`*.x` subdomains only, `**.x` the domain
+  and its subdomains, no bare `*`) (agent-network-sites.ts).
+- codex-rs/network-proxy/src/responses.rs: a refused request answers 403 with
+  `x-proxy-error: blocked-by-allowlist` (src/main/fleet/agent-sandbox/agent-network-proxy-core.ts).
 
 Anthropic sandbox-runtime
 Copyright Anthropic, PBC
 https://github.com/anthropics/sandbox-runtime (commit 0bbebed)
 - src/sandbox/sandbox-utils.ts: the always-protected files and folders.
 - src/sandbox/macos-sandbox-utils.ts: the Mach service list, the device file rules, and the
-  message tag on denials that `log stream` filters on.
+  message tag on denials that `log stream` filters on; with the website filter on, the network
+  rules (bind anywhere, outbound only to localhost, Unix sockets) (seatbelt-profile.ts).
+- src/sandbox/http-proxy.ts and socks-proxy.ts: a filtering HTTP CONNECT and SOCKS5 proxy on
+  localhost (src/main/fleet/agent-sandbox/agent-network-proxy.ts, agent-network-socks.ts).
+- src/sandbox/resolved-address-guard.ts: an allowed name that resolves to loopback, link-local,
+  multicast, this host's own addresses or a cloud metadata address is refused, and the address
+  that passed is the one dialed (src/main/fleet/agent-sandbox/agent-network-address-guard.ts).
 
 Changes: rewritten in TypeScript for one profile per agent session; reads the whole disk except
-denied paths, and writes only to the worktree, its git folders and the agent's own folders.
+denied paths, and writes only to the worktree, its git folders and the agent's own folders. The
+proxy is one port for HTTP and SOCKS5, shared by every Forca process on the Mac, and each
+session names itself with a secret token as the proxy user name.

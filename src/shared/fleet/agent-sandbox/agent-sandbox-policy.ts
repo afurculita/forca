@@ -2,8 +2,8 @@
 // Pure: the caller passes the paths it knows; the worktree and its git folders are found at launch.
 import { posix } from 'node:path'
 
-/** Network rules; only `open` exists until the domain proxy (phase 2, step 5) lands. */
-export type AgentSandboxNetwork = { kind: 'open' }
+/** Network rules: `open`, or only through Forca's website filter (phase 2, step 5). */
+export type AgentSandboxNetwork = { kind: 'open' } | { kind: 'proxy' }
 
 export type AgentSandboxPolicy = {
   /** Ends every denial message, so `log stream` finds this session's denials. */
@@ -30,6 +30,8 @@ export type AgentSandboxInputs = {
   env: Readonly<Record<string, string | undefined>>
   /** The chat this agent serves, for its denials; null for a terminal. */
   sessionId: string | null
+  /** "Limit websites": the agent reaches the internet only through Forca's proxy. */
+  limitNetwork?: boolean
 }
 
 // Agents keep their own state here; each must stay writable or the agent breaks.
@@ -85,6 +87,8 @@ const DENIED_HOME_READS = [
   '.aws',
   '.gnupg',
   '.orca/bot-tool-credentials',
+  // The website filter's session tokens: one agent must not borrow another's list.
+  '.orca/fleet-agent-network',
   'Library/Cookies',
   'Library/Safari',
   'Library/Application Support/Google/Chrome',
@@ -199,6 +203,6 @@ export function agentSandboxPolicy(inputs: AgentSandboxInputs): AgentSandboxPoli
       ...DENIED_HOME_READS.map((dir) => posix.join(home, dir)),
       ...(userData ? DENIED_USER_DATA_READS.map((name) => posix.join(userData, name)) : [])
     ]),
-    network: { kind: 'open' }
+    network: inputs.limitNetwork ? { kind: 'proxy' } : { kind: 'open' }
   }
 }

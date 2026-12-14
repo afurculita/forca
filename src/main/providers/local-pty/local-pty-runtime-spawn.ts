@@ -89,7 +89,7 @@ async function spawnWithRustHost(
   if (!primaryError) {
     try {
       const wrapped = await wrapShellSpawnForMacosTccAttributionAsync(shellPath, shellArgs, env)
-      const sandboxed = sandboxTerminalLaunch(wrapped, params.launchAgent, env)
+      const sandboxed = sandboxTerminalLaunch(wrapped, params.launchAgent, env, cwd)
       const proc = await launchOne(
         sandboxed.file,
         sandboxed.args,
@@ -155,7 +155,7 @@ async function spawnWithRustHost(
           fallbackReady?.args ?? ['-l'],
           env
         )
-        const sandboxed = sandboxTerminalLaunch(wrapped, params.launchAgent, env)
+        const sandboxed = sandboxTerminalLaunch(wrapped, params.launchAgent, env, cwd)
         const proc = await launchOne(sandboxed.file, sandboxed.args, cwd)
         return {
           process: proc,

@@ -43,10 +43,23 @@ function rule(head: string, tag: string | null, filters: string[]): string {
   return filters.length === 0 ? '' : `(${head}${message}\n${filters.join('\n')})`
 }
 
+// Ported from sandbox-runtime (see NOTICE). Outbound TCP may only reach this Mac: Forca's proxy
+// and local servers (Forca's agent hooks and tool relay listen on 127.0.0.1). Binding stays open
+// so dev servers that listen on `::` start; Unix sockets stay open for local tools.
+const PROXY_NETWORK_POLICY = `; Network: the internet only through Forca's website filter.
+(allow network-bind (local ip "*:*"))
+(allow network-inbound (local ip "*:*"))
+(allow network-outbound (remote ip "localhost:*"))
+(allow system-socket (socket-domain AF_UNIX))
+(allow network-bind (local unix-socket (path-regex #"^/")))
+(allow network-outbound (remote unix-socket (path-regex #"^/")))`
+
 function networkPolicy(policy: AgentSandboxPolicy): string {
   switch (policy.network.kind) {
     case 'open':
-      return '; Network: open until the domain proxy lands.\n(allow network*)'
+      return '; Network: open; "Limit websites" is off.\n(allow network*)'
+    case 'proxy':
+      return PROXY_NETWORK_POLICY
   }
 }
 
