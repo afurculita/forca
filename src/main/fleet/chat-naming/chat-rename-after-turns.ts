@@ -248,7 +248,7 @@ export function createChatRenameAfterTurns(deps: RenameDeps): StatusObserver {
       chatNamingFor(record, deps.getConfig ?? getChatNamingConfig).renameAfterTurns &&
       record.conversationName !== undefined &&
       record.conversationNameSource !== 'user' &&
-      deps.isBotHome?.(record.location.workspaceId) !== true &&
+      deps.isBotHomeChat?.(record) !== true &&
       deps.isWorkerChat?.(record) !== true &&
       !(!record.providerContextBoundary && deps.workerTaskTitle(record)) &&
       // Same opt-in as the first generated name: a chosen naming agent, model or Antigravity.
