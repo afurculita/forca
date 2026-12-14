@@ -13,6 +13,7 @@ import { ResizeHandle } from '../pane-resize/PaneSplitResizeHandle'
 import { MIN_SPLIT_RATIO } from '../pane-resize/pane-split-drag-ratio'
 import { appStoreActions } from '@/store/actions'
 import { fleetChatRoomSplitRatio } from '@/fleet/chat-rooms/chat-room-actions'
+import { useChatRoomShownLayout } from '@/fleet/chat-rooms/use-chat-room-view'
 
 // A tab floor, both scroll buttons, + and pane actions.
 const STRIP_FLOOR_WIDTH = 160
@@ -153,7 +154,7 @@ function SplitNode({
 
 /** Host this chrome-free tree in a sized flex container or panes collapse; the host owns drag scope and outer seams. */
 export function TabGroupSplitNodeTree({
-  layout,
+  layout: givenLayout,
   worktreeId,
   focusedGroupId,
   isWorktreeActive,
@@ -173,6 +174,8 @@ export function TabGroupSplitNodeTree({
   /** Off for scratch workspaces (the floating panel) whose markdown is not a review surface. */
   markdownAnnotationsEnabled?: boolean
 }): React.JSX.Element {
+  // Forca fork: a chat room with nothing of its own open draws as its chat pane alone.
+  const layout = useChatRoomShownLayout(worktreeId, givenLayout)
   const hasSplitGroups = layout.type === 'split'
   const edgesByGroupId = resolveTabGroupEdgesById(layout)
   return (
