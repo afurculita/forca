@@ -26,8 +26,10 @@ import { useChatOfTab, useChatTabRef } from './use-chat-tab-ref'
 // How long a new chat's prompt box shows no message before the default mode applies.
 const DEFAULT_SETTLE_MS = 800
 // The composer's own column, so the line lines up with the prompt box below it.
+// The chat dock lets clicks through to the transcript scrolling behind it, so each line opts back
+// in and hides the messages under it, as upstream's own dock rows do.
 const LINE =
-  'mx-auto flex w-full max-w-(--chat-content-max-width) flex-wrap items-center gap-x-2 gap-y-1 px-2 pb-1.5 text-xs text-muted-foreground'
+  'pointer-events-auto mx-auto flex w-full max-w-(--chat-content-max-width) flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-chat-canvas px-2 pb-1.5 text-xs text-muted-foreground'
 
 /**
  * Prompt-box seam, above the message box. Notes when the chat has its first message (the Chat/Room
