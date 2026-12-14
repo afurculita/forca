@@ -138,7 +138,8 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   'journal-sql-worker-entry': 2850 * 1024,
   'journal-sql-reader-entry': 2600 * 1024,
   // Own node-cli-profile-startup chunk keeps unrelated CLI startup code out (~2,170 KiB closure).
-  'orca-profiles/profile-index-store': 2400 * 1024
+  // Forca fork: +100 KiB, since the agent sandbox and rules ride on the provider launch it reaches.
+  'orca-profiles/profile-index-store': 2500 * 1024
 }
 
 const PACKED_WORKER_CLOSURE_BUDGETS: Readonly<Record<string, number>> = {
