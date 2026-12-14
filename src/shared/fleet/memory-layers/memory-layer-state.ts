@@ -12,7 +12,7 @@ const ConnectionSchema = lazyZodSchema(() =>
     /** The MCP server's id in Settings → MCP Servers, and its name when connected. */
     serverId: z.string(),
     serverName: z.string(),
-    preset: z.enum(['mem0', 'supermemory', 'graphiti', 'basic-memory', 'custom']),
+    preset: z.enum(['mem0', 'supermemory', 'graphiti', 'gbrain', 'basic-memory', 'custom']),
     tag: z.string().nullable(),
     custom: z.object({ searchTool: z.string(), queryArg: z.string() }).optional(),
     recall: z.boolean(),
