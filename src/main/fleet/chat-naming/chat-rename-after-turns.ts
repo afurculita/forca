@@ -10,6 +10,7 @@ import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-w
 import type { ChatNamingConfig } from '../../../shared/fleet/chat-naming/chat-naming-style'
 import { getChatNamingConfig } from './chat-naming-config-store'
 import { chatNamingFor, styledNamingDeps } from './chat-naming-styled-deps'
+import { readLatestAgentReplies } from './chat-retitle-replies'
 
 /** The user message that starts the rename: the 3rd one. */
 export const RENAME_AT_USER_MESSAGE = 3
@@ -17,6 +18,10 @@ const REPLY_CHARS = 300
 /** Room for the conversation in a re-title; upstream cuts the naming input at 4000 characters,
  *  and the title style needs space after it. */
 const RETITLE_CHARS = 3000
+/** Room for the user's messages when full agent replies come along; the replies get the rest. */
+const RETITLE_USER_CHARS = 1000
+/** Longest single agent reply in a re-title. */
+const RETITLE_REPLY_CHARS = 1200
 
 type RenameDeps = StructuredChatNamingDeps & {
   readOutline?: (sessionId: string) => Promise<AgentSessionConversationOutline | null>
@@ -41,29 +46,81 @@ export function conversationSoFar(outline: AgentSessionConversationOutline): str
   return describeTurns(outline.entries)
 }
 
+const RETITLE_HEADER = [
+  'Name this chat from the whole conversation below, not only the first message.',
+  'If a user message is only a command or a link (like "/ticket https://…"), name the chat after the work the agent describes, not after the command.'
+]
+
+const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max)}…` : text)
+
 function describeTurns(entries: readonly OutlineEntry[]): string {
   const turns = entries.map((entry) => {
     const reply = entry.reply?.trim()
     return [
       `User: ${entry.preview.trim()}`,
-      ...(reply
-        ? [`Agent: ${reply.length > REPLY_CHARS ? `${reply.slice(0, REPLY_CHARS)}…` : reply}`]
-        : [])
+      ...(reply ? [`Agent: ${clip(reply, REPLY_CHARS)}`] : [])
     ].join('\n')
   })
-  return [
-    'This chat has gone on for a few messages. Name it from the whole conversation below, not only the first message.',
-    ...turns
-  ].join('\n\n')
+  return [...RETITLE_HEADER, ...turns].join('\n\n')
 }
 
-/** A re-title's input: the first message, then the latest turns that fit. Empty below two turns. */
+/** The user's messages (first, then the latest that fit) and the agent's latest replies in full,
+ *  newest kept first; the newest reply always comes along, cut to fit. */
+function describeWithReplies(
+  entries: readonly OutlineEntry[],
+  replies: readonly string[],
+  limit: number
+): string {
+  const [first, ...rest] = entries
+  const userLines = first ? [`User: ${first.preview.trim()}`] : []
+  let used = userLines.join('\n').length
+  const latest: string[] = []
+  for (let index = rest.length - 1; index >= 0; index -= 1) {
+    const line = `User: ${rest[index].preview.trim()}`
+    if (used + line.length + 1 > RETITLE_USER_CHARS) {
+      break
+    }
+    latest.unshift(line)
+    used += line.length + 1
+  }
+  const head = [
+    ...RETITLE_HEADER,
+    [...userLines, ...latest].join('\n'),
+    "The agent's latest replies, oldest first:"
+  ].join('\n\n')
+  let room = limit - head.length
+  const kept: string[] = []
+  for (let index = replies.length - 1; index >= 0; index -= 1) {
+    const line = `Agent: ${clip(replies[index], RETITLE_REPLY_CHARS)}`
+    if (line.length + 2 > room) {
+      if (kept.length === 0 && room > 100) {
+        kept.unshift(clip(line, room - 3))
+      }
+      break
+    }
+    kept.unshift(line)
+    room -= line.length + 2
+  }
+  return [head, ...kept].join('\n\n')
+}
+
+/** A re-title's input: the first message, then the latest turns that fit. Empty when the agent
+ *  has not answered yet, so the first message alone is used. A chat with one typed message
+ *  (a `/ticket <link>` run, say) still counts: the agent's reply holds what the work is about.
+ *  With `replies` (the agent's latest replies in full) those replace the outline's short ones. */
 export function conversationForRetitle(
   outline: AgentSessionConversationOutline,
-  limit = RETITLE_CHARS
+  limit = RETITLE_CHARS,
+  replies: readonly string[] = []
 ): string {
   const [first, ...rest] = outline.entries
-  if (!first || rest.length === 0) {
+  if (!first) {
+    return ''
+  }
+  if (replies.length > 0) {
+    return describeWithReplies(outline.entries, replies, limit)
+  }
+  if (rest.length === 0 && !first.reply?.trim()) {
     return ''
   }
   const latest: OutlineEntry[] = []
@@ -82,13 +139,26 @@ export function withConversationRetitle(
   deps: StructuredChatNamingDeps,
   readOutline: (
     sessionId: string
-  ) => Promise<AgentSessionConversationOutline | null> = readHostOutline
+  ) => Promise<AgentSessionConversationOutline | null> = readHostOutline,
+  readReplies: (sessionId: string) => Promise<string[] | null> = readLatestAgentReplies
 ): StructuredChatNamingDeps {
   return {
     ...deps,
     readJournalFirstPrompt: async (sessionId) => {
-      const outline = await readOutline(sessionId).catch(() => null)
-      const conversation = outline ? conversationForRetitle(outline) : ''
+      const [outline, replies] = await Promise.all([
+        readOutline(sessionId).catch(() => null),
+        readReplies(sessionId).catch((error: unknown) => {
+          deps.logger.warn('Chat re-title could not read full replies', {
+            scope: 'conversation-name',
+            sessionId,
+            error
+          })
+          return null
+        })
+      ])
+      const conversation = outline
+        ? conversationForRetitle(outline, RETITLE_CHARS, replies ?? [])
+        : ''
       return conversation || deps.readJournalFirstPrompt(sessionId)
     }
   }
