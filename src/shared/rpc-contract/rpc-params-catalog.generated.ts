@@ -1941,6 +1941,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.writeBase64Chunk': FileWriteBase64Chunk,
   'files.writeIfUnchanged': FileWriteIfUnchanged,
   'files.writeTerminalArtifact': TerminalArtifactFileWrite,
+  'fleetKeybindings.reload': null,
   'fleetTrackers.addComment': FleetTrackerAddCommentParams,
   'fleetTrackers.asanaConnect': FleetTrackerAsanaConnectParams,
   'fleetTrackers.asanaDisconnect': null,
