@@ -30047,7 +30047,8 @@
       "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
       "chatRoomToggleTree": "Show or hide the room tab tree",
       "fleetAgentPages": "Show the pages agents are driving",
-      "fleetGoToSpace": "Go to project or workspace"
+      "fleetGoToSpace": "Go to project or workspace",
+      "fleetQuickChat": "New chat (quick prompt)"
     },
     "group": {
       "global": "Global",
@@ -36305,6 +36306,10 @@
         "chipsStyle": "List the chat's tabs at the end",
         "chipsStyleDescription": "In a chat, the tabs it opened show under the last message.",
         "searchChips": "chips"
+      },
+      "empty": {
+        "title": "Nothing open yet",
+        "body": "Pages, terminals and files this chat opens show up here."
       }
     },
     "spaces": {
@@ -36665,6 +36670,16 @@
       "failed": "Failed",
       "stopped": "Stopped",
       "unverifiable": "Unknown"
+    },
+    "quickChat": {
+      "backTo": "Back to {{title}}",
+      "title": "New chat",
+      "placeholder": "What should the new chat work on?",
+      "keys": "⏎ open · ⌥⏎ start in background · ⇧⏎ new line · esc cancel",
+      "startedInBackground": "Started a new chat in the background",
+      "open": "Open",
+      "leftBehind": "\"{{title}}\" is still in the sidebar",
+      "back": "Back"
     }
   },
   "projectSetup": {

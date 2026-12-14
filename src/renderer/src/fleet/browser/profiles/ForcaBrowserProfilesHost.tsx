@@ -4,6 +4,7 @@ import { WorkspaceSwitchDialog } from './WorkspaceSwitchDialog'
 import { useNewProfileRequests } from './new-profile-request'
 import { AgentDriveOverview } from '../../agent-drive/AgentDriveOverview'
 import { SpacesSheet } from '../../spaces/SpacesSheet'
+import { QuickChatPrompt } from '../../chat-rooms/quick-chat/QuickChatPrompt'
 
 /** Dialogs the profile picker and banner open, the agent pages overview and the All spaces sheet; they outlive the menu that asked for them. */
 export function ForcaBrowserProfilesHost(): React.JSX.Element {
@@ -17,6 +18,8 @@ export function ForcaBrowserProfilesHost(): React.JSX.Element {
       <AgentDriveOverview />
       {/* "All spaces": every project as a card (the dock's All, ⇧⌘P without the sidebar). */}
       <SpacesSheet />
+      {/* The quick prompt for a new chat (⌥⌘N, the sidebar's "+"). */}
+      <QuickChatPrompt />
       {importProfileId ? (
         // Upstream's import flow, pointed at the profile just made.
         <BrowserDataImportDialog
