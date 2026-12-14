@@ -562,6 +562,9 @@ import {
   TerminalArtifactFileWrite
 } from './filesystem/files-terminal-artifact-params'
 import {
+  AgentNetworkAllowSite,
+  AgentNetworkLimitSet,
+  AgentNetworkSiteChange,
   AgentRulesChange,
   AgentRulesTarget,
   AgentSandboxPass,
@@ -1427,12 +1430,16 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentHooks.getClaudeSideloadPolicy': null,
   'agentHooks.prepareCodexForWslPane': PrepareCodexForWslPaneParams,
   'agentHooks.status': null,
+  'agentRules.allowSite': AgentNetworkAllowSite,
   'agentRules.change': AgentRulesChange,
+  'agentRules.changeSite': AgentNetworkSiteChange,
   'agentRules.importClaude': AgentRulesTarget,
   'agentRules.read': AgentRulesTarget,
   'agentRules.sandbox': AgentSandboxRead,
   'agentRules.sandboxPass': AgentSandboxPass,
+  'agentRules.setNetworkLimit': AgentNetworkLimitSet,
   'agentRules.setSandbox': AgentSandboxSet,
+  'agentRules.sites': AgentRulesTarget,
   'agentSession.accountUsage': OptionsParams,
   'agentSession.acknowledgeAttention': AcknowledgeAttentionParams,
   'agentSession.agents': AgentsParams,

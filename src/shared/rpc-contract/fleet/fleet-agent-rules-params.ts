@@ -39,3 +39,30 @@ export const AgentSandboxSet = lazyZodSchema(() => z.object({ enabled: z.boolean
 export const AgentSandboxPass = lazyZodSchema(() =>
   z.object({ sessionId: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/) }).strict()
 )
+
+/** Forca fork: "Limit websites" for sandboxed agents on this host (phase 2, step 5). */
+export const AgentNetworkLimitSet = lazyZodSchema(() =>
+  z.object({ limitNetwork: z.boolean() }).strict()
+)
+
+/** One website added to or removed from all projects' list or one project's. */
+export const AgentNetworkSiteChange = lazyZodSchema(() =>
+  z
+    .object({
+      ...target(),
+      action: z.enum(['add', 'remove']),
+      site: z.string().min(1).max(300)
+    })
+    .strict()
+    .refine(needsRepo, { message: 'A project scope needs a repo' })
+)
+
+/** "Allow this site" from a chat's blocked-site line. */
+export const AgentNetworkAllowSite = lazyZodSchema(() =>
+  z
+    .object({
+      sessionId: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/),
+      host: z.string().regex(/^[a-z0-9.:-]{1,253}$/)
+    })
+    .strict()
+)

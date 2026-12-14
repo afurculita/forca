@@ -144,7 +144,9 @@ export function AgentRulesSection({
           </p>
         )}
       </SearchableSetting>
-      {hostScope.available ? <AgentSandboxSetting environmentId={hostEnvironmentId} /> : null}
+      {hostScope.available ? (
+        <AgentSandboxSetting environmentId={hostEnvironmentId} sitesSource={source} />
+      ) : null}
     </SettingsGroup>
   )
 }

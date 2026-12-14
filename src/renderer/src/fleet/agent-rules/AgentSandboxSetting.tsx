@@ -7,16 +7,26 @@ import { SearchableSetting } from '@/components/settings/section-layout/Searchab
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
+import { AgentNetworkSetting } from './AgentNetworkSetting'
+import type { AgentRulesSource } from './use-agent-rules'
 
-type SandboxState = { enabled: boolean; supported: boolean }
+type SandboxState = {
+  enabled: boolean
+  supported: boolean
+  limitNetwork: boolean
+  defaultSites: string[]
+}
 
 const TIMEOUT_MS = 15_000
 
 export function AgentSandboxSetting({
-  environmentId
+  environmentId,
+  sitesSource
 }: {
   /** The host the agents run on: a server's environment id, or null for this app. */
   environmentId: string | null
+  /** Whose website list "Limit websites" edits: the section's project choice. */
+  sitesSource: AgentRulesSource | null
 }): React.JSX.Element | null {
   const t = useTranslate()
   const [state, setState] = useState<SandboxState | null>(null)
@@ -42,13 +52,13 @@ export function AgentSandboxSetting({
     'fleet.agentSandbox.description',
     'Chat and terminal agents can write only to their worktree, its git folder, temp folders and their own settings, and can’t read ~/.ssh, ~/.aws or browser data. Codex keeps its own sandbox. Applies to agents started after you change it.'
   )
-  const change = (enabled: boolean): void => {
+  const save = (method: string, params: Record<string, boolean>): void => {
     setSaving(true)
     setError(null)
     void callRuntimeRpc<SandboxState>(
       runtimeTargetForOwnerEnvironment(environmentId),
-      'agentRules.setSandbox',
-      { enabled },
+      method,
+      params,
       { timeoutMs: TIMEOUT_MS }
     )
       .then(setState)
@@ -63,22 +73,29 @@ export function AgentSandboxSetting({
       .finally(() => setSaving(false))
   }
   return (
-    <SearchableSetting
-      title={title}
-      description={description}
-      className="flex items-start justify-between gap-4 py-3"
-    >
-      <div className="min-w-0 shrink space-y-0.5">
-        <Label>{title}</Label>
-        <p className="text-xs text-muted-foreground">{description}</p>
-        {error ? <p className="text-xs text-destructive">{error}</p> : null}
+    <SearchableSetting title={title} description={description} className="space-y-3 py-3">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 shrink space-y-0.5">
+          <Label>{title}</Label>
+          <p className="text-xs text-muted-foreground">{description}</p>
+          {error ? <p className="text-xs text-destructive">{error}</p> : null}
+        </div>
+        <Switch
+          checked={state.enabled}
+          disabled={saving}
+          aria-label={title}
+          onCheckedChange={(enabled) => save('agentRules.setSandbox', { enabled })}
+        />
       </div>
-      <Switch
-        checked={state.enabled}
-        disabled={saving}
-        aria-label={title}
-        onCheckedChange={change}
-      />
+      {state.enabled ? (
+        <AgentNetworkSetting
+          limitNetwork={state.limitNetwork}
+          defaultSites={state.defaultSites}
+          saving={saving}
+          onChange={(limitNetwork) => save('agentRules.setNetworkLimit', { limitNetwork })}
+          sitesSource={sitesSource}
+        />
+      ) : null}
     </SearchableSetting>
   )
 }
