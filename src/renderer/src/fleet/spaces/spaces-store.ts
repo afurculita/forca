@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { readLocalJson, writeLocalJson } from '../browser/new-tab/local-json'
 import {
+  moveDocked,
   parseSpacesSaved,
   toggleDocked,
   type SleepAfter,
@@ -22,6 +23,9 @@ type SpacesState = SpacesSaved & {
   setSwipe: (swipe: { direction: 1 | -1; progress: number } | null) => void
   setOn: (on: boolean) => void
   toggleDocked: (spaces: readonly SpaceId[], id: SpaceId) => void
+  moveDocked: (spaces: readonly SpaceId[], id: SpaceId, direction: 1 | -1) => void
+  setFinishedAfterMs: (ms: number) => void
+  setSwipeOn: (on: boolean) => void
   setSleepAfter: (value: SleepAfter) => void
   setNeedsYou: (on: boolean) => void
   /** The space on screen changed: note when the old one was left and the new one's workspace. */
@@ -31,8 +35,8 @@ type SpacesState = SpacesSaved & {
 }
 
 function saved(state: SpacesState): SpacesSaved {
-  const { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs } = state
-  return { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs }
+  const { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn } = state
+  return { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn }
 }
 
 /** Forca fork: spaces mode and its options, kept in localStorage. */
@@ -50,6 +54,10 @@ export const useSpaces = create<SpacesState>((set, get) => {
     setSwipe: (swipe) => set({ swipe }),
     setOn: (on) => update({ on }),
     toggleDocked: (spaces, id) => update({ docked: toggleDocked(get().docked, spaces, id) }),
+    moveDocked: (spaces, id, direction) =>
+      update({ docked: moveDocked(get().docked, spaces, id, direction) }),
+    setFinishedAfterMs: (finishedAfterMs) => update({ finishedAfterMs }),
+    setSwipeOn: (swipeOn) => update({ swipeOn }),
     setSleepAfter: (sleepAfter) => update({ sleepAfter }),
     setNeedsYou: (needsYou) => update({ needsYou }),
     enter: (space, worktreeId, now) => {

@@ -16,6 +16,9 @@ import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
 import { BarChart3, Bell, Keyboard, MessageSquare, Palette, TextCursorInput } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
+// Forca fork: Settings → Workspaces, and the Chats & rooms rows on the Chat UI page.
+import { buildFleetWorkspacesSettingsSection } from '@/fleet/spaces/settings/workspaces-settings-search'
+import { getChatRoomsSettingsSearchEntries } from '@/fleet/chat-rooms/settings/chat-rooms-settings-search'
 
 export function buildInterfaceSettingsSections(
   {
@@ -58,6 +61,7 @@ export function buildInterfaceSettingsSections(
       ],
       group: 'interface'
     },
+    buildFleetWorkspacesSettingsSection(t), // Forca fork: spaces mode and its options.
     {
       id: 'chat',
       title: t('settings.appearance.chat.title', 'Chat UI'),
@@ -68,6 +72,7 @@ export function buildInterfaceSettingsSections(
         getChatPermissionSearchEntry(typedChatPermissions),
         ...getChatAppearanceSearchEntries(t),
         ...getChatTurnActivitySearchEntries(t),
+        ...getChatRoomsSettingsSearchEntries(t), // Forca fork: Chats & rooms.
         ...getChatBehaviorSearchEntries(t).filter(
           (entry) => hostQueuesMessages || entry.targetSectionId !== 'chat-queue-follow-ups'
         ),

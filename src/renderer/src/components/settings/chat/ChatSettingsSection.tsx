@@ -12,6 +12,8 @@ import type { SourceControlAiSettingsPatch } from '../../../../../shared/source-
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getChatAppearanceSearchEntries } from '../appearance/chat/chat-appearance-search'
 import { ChatTurnActivitySetting } from './ChatTurnActivitySetting'
+// Forca fork: Chats & rooms.
+import { ChatRoomsSetting } from '@/fleet/chat-rooms/settings/ChatRoomsSetting'
 import { getChatTurnActivityTitle } from './chat-turn-activity-search'
 import { getChatBehaviorTitle } from './chat-behavior-search'
 import { AgentDefaultSurfaceSection } from '../agents/surfaces/AgentDefaultSurfaceSection'
@@ -121,6 +123,8 @@ export function ChatSettingsSection({
             hostScope={hostScope}
             forceVisible={showAllBehavior}
           />
+          {/* Forca fork: Chats & rooms. */}
+          <ChatRoomsSetting forceVisible={matchesSettingsSearch(query, [{ title }])} />
           {showDesktopOnlySettings ? (
             <ChatNamingSetting
               key={chatPromptDiscardSignal}

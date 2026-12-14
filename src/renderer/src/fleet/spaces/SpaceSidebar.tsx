@@ -127,6 +127,7 @@ export function SpaceSidebar(): React.JSX.Element {
   const now = useMinuteClock()
   const finishedAfterMs = useSpaces((state) => state.finishedAfterMs)
   const needsYouOn = useSpaces((state) => state.needsYou)
+  const swipeOn = useSpaces((state) => state.swipeOn)
   const swipe = useSpaces((state) => state.swipe)
   const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
   const worktreesByRepo = useAppStore((state) => selectWorktreesByRepo(state))
@@ -145,7 +146,7 @@ export function SpaceSidebar(): React.JSX.Element {
 
   return (
     <div
-      {...{ [FLEET_SPACE_SWIPE_ATTR]: '' }}
+      {...(swipeOn ? { [FLEET_SPACE_SWIPE_ATTR]: '' } : {})}
       data-forca-space-sidebar={shownId ?? ''}
       className="relative flex min-h-0 flex-1 flex-col"
     >
