@@ -6,9 +6,11 @@ import type {
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import {
   DEFAULT_ROOM_RATIO,
+  canAdoptRoomPane,
   chatRoomRightPane,
   chatRoomView,
   clampRoomRatio,
+  foldRoomSplit,
   matchesTabSearch,
   newChatRoomEntry,
   parseChatRoomData,
@@ -112,6 +114,19 @@ describe('split helpers', () => {
   it('finds the pane to the right of a group', () => {
     expect(rightNeighbourLeaf(layout, 'L')).toBe('R')
     expect(rightNeighbourLeaf(layout, 'top')).toBeNull()
+  })
+
+  it('draws a folded room split as its chat pane alone and leaves other splits as they are', () => {
+    const folded = foldRoomSplit(layout, { left: 'L', right: 'R' })
+    expect(folded).toEqual({ ...layout, second: { type: 'leaf', groupId: 'L' } })
+    expect(foldRoomSplit(layout, { left: 'top', right: 'R' })).toBe(layout)
+  })
+
+  it('takes over a neighbour pane only when it is empty or holds only the room tabs', () => {
+    expect(canAdoptRoomPane([], false, [])).toBe(true)
+    expect(canAdoptRoomPane(['a1'], false, ['a1', 'a2'])).toBe(true)
+    expect(canAdoptRoomPane(['a1', 'dev-server'], false, ['a1'])).toBe(false)
+    expect(canAdoptRoomPane([], true, [])).toBe(false)
   })
 
   it('keeps the chat between 25% and 70%', () => {

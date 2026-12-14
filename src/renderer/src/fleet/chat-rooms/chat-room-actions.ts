@@ -5,8 +5,10 @@ import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-a
 import { setGroupRatioThroughLayoutOwner } from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
 import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/terminal-active-workspace-creation'
 import { translate } from '@/i18n/i18n'
+import { paneAllowedKinds, paneTabKindOf, paneTakesKind } from '../pane-tab-kinds/pane-tab-kinds'
 import {
   DEFAULT_ROOM_RATIO,
+  canAdoptRoomPane,
   chatRoomView,
   clampRoomRatio,
   rightNeighbourLeaf,
@@ -123,9 +125,17 @@ export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
   let panes = livePanes(state, worktreeId)
   if (!panes) {
     const neighbour = rightNeighbourLeaf(state.layoutByWorktree[worktreeId], chatTab.groupId)
+    const neighbourTabs =
+      state.groupsByWorktree[worktreeId]?.find((group) => group.id === neighbour)?.tabOrder ?? []
+    const owned = chatOpenTabIds(
+      workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId),
+      chat
+    )
+    // The person's own pane stays theirs; the room splits instead (an empty side stays folded).
     const right =
-      neighbour ??
-      state.createEmptySplitGroup(worktreeId, chatTab.groupId, 'right', { activate: false })
+      neighbour && canAdoptRoomPane(neighbourTabs, paneAllowedKinds(neighbour) !== null, owned)
+        ? neighbour
+        : state.createEmptySplitGroup(worktreeId, chatTab.groupId, 'right', { activate: false })
     if (!right) {
       return
     }
@@ -133,10 +143,19 @@ export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
   }
   useChatRooms.getState().setPanes(worktreeId, panes)
   const { left, right } = panes
+  const groups = useAppStore.getState().groupsByWorktree[worktreeId] ?? []
   const moves = [
     ...(chatTab.groupId === left ? [] : [{ tabId: chatTabId, groupId: left }]),
     ...roomTabIds(worktreeId, chat, right)
-      .filter((id) => findTab(useAppStore.getState(), worktreeId, id)?.groupId !== right)
+      .filter((id) => {
+        const tab = findTab(useAppStore.getState(), worktreeId, id)
+        // A kind the right pane refuses stays where it is instead of waiting on a move main refuses.
+        return (
+          tab !== undefined &&
+          tab.groupId !== right &&
+          paneTakesKind(groups, right, paneTabKindOf(tab.contentType, tab.viewMode))
+        )
+      })
       .map((tabId) => ({ tabId, groupId: right }))
   ]
   moveTabsToGroup(worktreeId, moves, () => {

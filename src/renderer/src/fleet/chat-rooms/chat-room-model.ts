@@ -214,6 +214,43 @@ export function rightNeighbourLeaf(
   return rightNeighbourLeaf(layout.first, groupId) ?? rightNeighbourLeaf(layout.second, groupId)
 }
 
+/**
+ * Whether a room may use the pane to its right as its side: only a pane that takes every tab kind
+ * and holds nothing but the room's own tabs. Anything else is the person's, and the room splits.
+ */
+export function canAdoptRoomPane(
+  paneTabIds: readonly string[],
+  limitedKinds: boolean,
+  roomTabIds: readonly string[]
+): boolean {
+  const own = new Set(roomTabIds)
+  return !limitedKinds && paneTabIds.every((id) => own.has(id))
+}
+
+/** Whether the right pane holds any of the chat's own tabs; with none, the side folds away. */
+export function sideHasOwnTab(
+  rightGroup: Pick<TabGroup, 'tabOrder'> | undefined,
+  ownedIds: readonly string[]
+): boolean {
+  return (rightGroup?.tabOrder ?? []).some((id) => ownedIds.includes(id))
+}
+
+/** The layout as drawn while a room's side is folded: its split shows the chat pane alone. */
+export function foldRoomSplit(
+  layout: TabGroupLayoutNode,
+  panes: ChatRoomPanes
+): TabGroupLayoutNode {
+  if (layout.type === 'leaf') {
+    return layout
+  }
+  if (isRoomSplit(layout, panes)) {
+    return layout.first
+  }
+  const first = foldRoomSplit(layout.first, panes)
+  const second = foldRoomSplit(layout.second, panes)
+  return first === layout.first && second === layout.second ? layout : { ...layout, first, second }
+}
+
 /** Whether a tab title matches the all-tabs search, ignoring case. */
 export function matchesTabSearch(title: string, query: string): boolean {
   const needle = query.trim().toLowerCase()
