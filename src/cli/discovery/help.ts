@@ -12,6 +12,7 @@ import { formatCommandScopedFlagHelp } from './command-scoped-flag-help'
 import { BROWSER_GROUP_HELP_TEXT } from './browser-group-help-text'
 import { FLAG_HELP_TEXT } from './flag-help-text'
 import { formatRootHelp } from './root-help'
+import { fleetFlagHelp, withFleetRootHelp } from '../fleet/fleet-command-specs'
 
 export function printHelp(specs: CommandSpec[], commandPath: string[] = []): void {
   console.log(formatHelp(specs, commandPath))
@@ -33,7 +34,7 @@ function formatHelp(specs: CommandSpec[], commandPath: string[]): string {
     return `Unknown command: ${commandPath.join(' ')}${recovery ? `\n${recovery}` : ''}`
   }
 
-  return withInvokedCliCommand(formatRootHelp(specs))
+  return withInvokedCliCommand(withFleetRootHelp(formatRootHelp(specs)))
 }
 
 export function formatCommandHelp(spec: CommandSpec): string {
@@ -115,6 +116,7 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
   return (
     formatCommandScopedFlagHelp(command, flag) ??
     formatCommandGroupFlagHelp(command, flag) ??
+    fleetFlagHelp(command, flag) ??
     formatFlagHelp(flag)
   )
 }

@@ -106,6 +106,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS = [
     ['agentRules.'],
     async () => (await import('./fleet/fleet-agent-rules')).FLEET_AGENT_RULES_METHODS
   ),
+  // Forca fork: `orca keybindings reload`.
+  prefixRpcMethodGroup(
+    ['fleetKeybindings.'],
+    async () => (await import('./fleet/fleet-keybindings')).FLEET_KEYBINDING_METHODS
+  ),
   prefixRpcMethodGroup(
     ['computer.'],
     async () => (await import('./computer/computer')).COMPUTER_METHODS

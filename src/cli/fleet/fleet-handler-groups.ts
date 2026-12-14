@@ -1,0 +1,21 @@
+// Forca fork: handlers for the commands in fleet-command-specs.ts, loaded only when one runs.
+import type { HandlerGroup } from '../dispatch/handler-group-manifest'
+
+export const FLEET_HANDLER_GROUPS: readonly HandlerGroup[] = [
+  {
+    name: 'fleet-settings',
+    keys: ['settings get', 'settings set'],
+    load: async () => (await import('./settings/settings-commands.js')).FLEET_SETTINGS_HANDLERS
+  },
+  {
+    name: 'fleet-mcp',
+    keys: ['mcp add', 'mcp remove'],
+    load: async () => (await import('./mcp/mcp-add-remove.js')).FLEET_MCP_HANDLERS
+  },
+  {
+    name: 'fleet-keybindings',
+    keys: ['keybindings reload'],
+    load: async () =>
+      (await import('./keybindings/keybindings-reload.js')).FLEET_KEYBINDINGS_HANDLERS
+  }
+]
