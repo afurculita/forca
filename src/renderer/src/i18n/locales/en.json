@@ -35906,6 +35906,11 @@
         "cost": "The AI pick runs on Claude Haiku, about a tenth of a cent per project.",
         "skip": "Skip for now",
         "apply": "Apply {{count}} icons"
+      },
+      "drag": {
+        "unpin": "Unpin from dock",
+        "pinHere": "Pin here",
+        "dropOnDock": "Drop on the dock to pin"
       }
     },
     "sessionRecap": {
