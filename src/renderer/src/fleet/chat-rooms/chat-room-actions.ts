@@ -14,7 +14,6 @@ import {
   chatRoomView,
   chatSideView,
   clampRoomRatio,
-  isChatRoomOn,
   rightNeighbourLeaf,
   roomSplitPath,
   roomTabsInStripOrder,
@@ -135,8 +134,8 @@ export function showChatRoomSide(worktreeId: string): void {
 
 /**
  * The two panes for a workspace's first room. The chat keeps its pane when that pane holds only
- * the room's own tabs and room chats; else the person's tabs stay there and the chat gets a new
- * pane beside them.
+ * the room's own tabs and other chats (room or not), so a new room sits in the chat list instead
+ * of a new split; else the person's other tabs stay there and the chat gets a new pane beside them.
  */
 function newRoomPanes(
   state: AppState,
@@ -146,18 +145,17 @@ function newRoomPanes(
   chat: ChatKey
 ): ChatRoomPanes | null {
   const groups = state.groupsByWorktree[worktreeId] ?? []
-  const rooms = useChatRooms.getState()
   const owned = chatOpenTabIds(
     workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId),
     chat
   )
   const isRoomsOwn = (tabId: string): boolean => {
+    if (tabId === chatTabId || owned.includes(tabId)) {
+      return true
+    }
+    // Any chat may share the left room pane: it is the chat list, and a room is one chat in it.
     const tab = findTab(state, worktreeId, tabId)
-    return (
-      tabId === chatTabId ||
-      owned.includes(tabId) ||
-      isChatRoomOn(rooms, tab ? chatKeyForTab(tab) : null)
-    )
+    return tab !== undefined && paneTabKindOf(tab.contentType, tab.viewMode) === 'chat'
   }
   const chatPane = groups.find((group) => group.id === chatGroupId)?.tabOrder ?? []
   if (!canTakeChatPane(chatPane, isRoomsOwn)) {
