@@ -235,7 +235,17 @@ test('turning spaces on gives each grey project its own colour', async ({ orcaPa
       /^rgb\((0, 0, 0|255, 255, 255)\)$/
     )
   }
-  await orcaPage.locator('[data-forca-space-dock]').screenshot({ path: '/tmp/forca-fix2-dock.png' })
+  // Every square is drawn at full colour; only the current one has a ring.
+  for (const id of [first, second, third]) {
+    await expect(orcaPage.locator(`[data-forca-space-dock-square="${id}"]`)).toHaveCSS(
+      'opacity',
+      '1'
+    )
+  }
+  await expect(orcaPage.locator('[data-forca-space-dock-square][aria-current="true"]')).toHaveCount(
+    1
+  )
+  await orcaPage.locator('[data-forca-space-dock]').screenshot({ path: '/tmp/forca-fix3-dock.png' })
 })
 
 test('a folder workspace has a space: its folder group, listed and followed like a project', async ({
