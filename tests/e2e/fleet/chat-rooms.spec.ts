@@ -442,6 +442,12 @@ test('the right side shows only the chat on the left: after a close, and for a p
     await show(chatB)
     await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page B1')
     await expect(strip).not.toContainText('Page A1')
+
+    // Chat B's tab closes: its page has no living owner now, so it shows on chat A's side.
+    await show(chatA)
+    await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), chatB.tabId)
+    await expect(strip).toContainText('Page B1')
+    await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(0)
   } finally {
     server.close()
   }

@@ -5,13 +5,14 @@ import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab
 import {
   foldRoomSplit,
   leftPaneChat,
-  sideHasOwnTab,
+  chatSideTabIds,
   type ChatRoomView,
   type ChatSideView
 } from './chat-room-model'
-import { isChatKey } from './tab-owner-model'
 import { useChatRooms } from './chat-room-store'
-import { useChatOpenTabIds } from './tab-owner-store'
+import { useShallow } from '@/store/shallow'
+import { isChatKey, workspaceOwners } from './tab-owner-model'
+import { useChatTabOwners } from './tab-owner-store'
 
 /** The room on screen in a workspace, or null. Re-renders only when the answer changes. */
 export function useChatRoomView(worktreeId: string): ChatRoomView | null {
@@ -50,8 +51,31 @@ export function useChatSideView(worktreeId: string): ChatSideView | null {
 }
 
 /**
- * Strip seam: the right room pane's strip shows only the own tabs of the chat on the left, room or
- * plain chat. Other chats' tabs stay in the pane (so pages keep their webviews) but are left out.
+ * The right-pane tabs the side of the chat on the left shows: its own, and those with no living
+ * owner (see chatSideTabIds). Empty with no chat on the left.
+ */
+export function useChatSideTabIds(worktreeId: string, view: ChatSideView | null): string[] {
+  const links = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).links)
+  return useAppStore(
+    useShallow((state) =>
+      view
+        ? chatSideTabIds({
+            order:
+              state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
+                ?.tabOrder ?? [],
+            tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
+            links,
+            chat: view.chat
+          })
+        : []
+    )
+  )
+}
+
+/**
+ * Strip seam: the right room pane's strip shows only the tabs of the chat on the left, room or
+ * plain chat, plus tabs with no living owner. Other chats' tabs stay in the pane (so pages keep
+ * their webviews) but are left out.
  */
 export function useChatRoomStripTabs(
   worktreeId: string,
@@ -60,12 +84,12 @@ export function useChatRoomStripTabs(
 ): TabGroupWorktreeSnapshot {
   const view = useChatSideView(worktreeId)
   const isRight = view?.right === groupId
-  const owned = useChatOpenTabIds(worktreeId, isRight && view ? view.chat : null)
+  const shown = useChatSideTabIds(worktreeId, isRight ? view : null)
   return useMemo(() => {
     if (!isRight) {
       return state
     }
-    const keep = new Set(owned)
+    const keep = new Set(shown)
     return {
       ...state,
       groupTabs: state.groupTabs.filter((tab) => keep.has(tab.id)),
@@ -75,27 +99,19 @@ export function useChatRoomStripTabs(
           : group
       )
     }
-  }, [groupId, isRight, owned, state])
+  }, [groupId, isRight, shown, state])
 }
 
-/** The chat on the left whose side is folded: the right pane holds none of its own tabs. Else null. */
+/** The chat on the left whose side is folded: the right pane shows nothing for it. Else null. */
 export function useFoldedChatSide(worktreeId: string): ChatSideView | null {
   const view = useChatSideView(worktreeId)
-  const owned = useChatOpenTabIds(worktreeId, view?.chat ?? null)
-  const hasOwnTab = useAppStore((state) =>
-    view
-      ? sideHasOwnTab(
-          state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right),
-          owned
-        )
-      : true
-  )
-  return view && !hasOwnTab ? view : null
+  const shownCount = useChatSideTabIds(worktreeId, view).length
+  return view && shownCount === 0 ? view : null
 }
 
 /**
- * Layout seam for TabGroupSplitNodeTree: while the chat on the left (room or plain chat) has none
- * of its own tabs on the right, the split is drawn as the chat pane alone, at full width. The right
+ * Layout seam for TabGroupSplitNodeTree: while the chat on the left (room or plain chat) has nothing
+ * to show on the right, the split is drawn as the chat pane alone, at full width. The right
  * pane stays in main's layout (other chats' tabs keep their pages) and comes back with the chat's
  * first tab there.
  */
