@@ -27,6 +27,8 @@ export type SessionRecapFooterProps = {
   error: string | null
   refresh: (force?: boolean) => void
   markdown: () => string
+  /** Opens the full recap panel; absent inside the panel itself. */
+  onOpenPanel?: () => void
 }
 
 export function SessionRecapFooter(props: SessionRecapFooterProps): React.JSX.Element {
@@ -81,6 +83,11 @@ export function SessionRecapFooter(props: SessionRecapFooterProps): React.JSX.El
           {props.summary
             ? t('fleet.sessionRecap.refresh', 'Refresh')
             : t('fleet.sessionRecap.write', 'Write summary')}
+        </Button>
+      ) : null}
+      {props.onOpenPanel ? (
+        <Button variant="link" size="inlineText" onClick={props.onOpenPanel}>
+          {t('fleet.sessionRecap.openPanel', 'Open full recap')}
         </Button>
       ) : null}
       <Button variant="link" size="inlineText" onClick={copy}>

@@ -8,6 +8,8 @@ import { BrowserWebAuthnAccountDialog } from './components/browser-pane/page-pro
 import { BrowserExtensionInstallDialog } from './components/browser-pane/page-prompts/browser-extension-install-dialog'
 // Forca fork: browser profile dialogs (switch confirm, new profile).
 import { ForcaBrowserProfilesHost } from './fleet/browser/profiles/ForcaBrowserProfilesHost'
+// Forca fork: "All chats at a glance" (session recap E).
+import { ForcaSessionsOverviewHost } from './fleet/session-recap/FleetSessionsOverviewMenuItem'
 import { BrowserPagePrompts } from './components/browser-pane/page-prompts/browser-page-prompts'
 import { LinkRoutingPreferenceDialogProvider } from './components/link-actions/link-routing-preference-dialog'
 import { SkillFreshnessNudge } from './components/skills/freshness/SkillFreshnessNudge'
@@ -176,6 +178,7 @@ function App(): React.JSX.Element {
                 {desktop && <BrowserExtensionInstallDialog />}
                 {/* Forca fork: browser profile dialogs. */}
                 {desktop && <ForcaBrowserProfilesHost />}
+                <ForcaSessionsOverviewHost />
               </LinkRoutingPreferenceDialogProvider>
             </ConfirmationDialogProvider>
             <PlainSshTerminalPanels />

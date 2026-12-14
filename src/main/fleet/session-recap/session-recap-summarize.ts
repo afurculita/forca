@@ -1,11 +1,15 @@
-// Forca fork: writes a chat's recap summary with Claude and the model the user picked (Haiku by
-// default), then saves it next to the facts it describes.
+// Forca fork: writes a chat's recap summary, or a "while you were away" catch-up, with Claude and
+// the model the user picked (Haiku by default). Summaries are saved next to their facts.
 import os from 'node:os'
 import {
+  buildSessionRecapCatchUpPrompt,
   buildSessionRecapPrompt,
   parseSessionRecapAnswer
 } from '../../../shared/fleet/session-recap/session-recap-prompt'
 import type {
+  SessionRecapCatchUp,
+  SessionRecapCatchUpInput,
+  SessionRecapModel,
   SessionRecapRecord,
   SessionRecapSummarizeInput
 } from '../../../shared/fleet/session-recap/session-recap-types'
@@ -30,11 +34,13 @@ const cwd = os.homedir()
 
 export class SessionRecapUserError extends Error {}
 
-export async function summarizeSession(
+/** One answer from the recap model, or a user-facing error. */
+async function askRecapModel(
   host: SessionRecapHost,
-  input: SessionRecapSummarizeInput,
+  lane: string,
+  prompt: string,
   signal?: AbortSignal
-): Promise<SessionRecapRecord> {
+): Promise<{ raw: string; agent: string; model: SessionRecapModel }> {
   const { model } = await readSessionRecapConfig()
   if (model === 'off') {
     throw new SessionRecapUserError('Recap summaries are off.')
@@ -43,15 +49,14 @@ export async function summarizeSession(
   if (!localEnv.ok) {
     throw new SessionRecapUserError(localEnv.error)
   }
-  const lane = `fleet-session-recap:${input.sessionId}`
-  // A newer summary of the same chat replaces one still running.
+  // A newer request in the same lane replaces one still running.
   cancelLocalGeneration(OPERATION, cwd, lane)
   const cancel = (): void => cancelLocalGeneration(OPERATION, cwd, lane)
   signal?.addEventListener('abort', cancel, { once: true })
   try {
     const result = await runGenerationRequest({
       params: { agentId: AGENT, model },
-      prompt: buildSessionRecapPrompt(input),
+      prompt,
       target: { kind: 'local', cwd, laneId: lane, ...(localEnv.env ? { env: localEnv.env } : {}) },
       operation: OPERATION,
       spawnAgent: spawnSourceControlAgent,
@@ -60,17 +65,42 @@ export async function summarizeSession(
     if (!result.success) {
       throw new SessionRecapUserError(result.error)
     }
-    const answer = parseSessionRecapAnswer(result.rawOutput)
-    if (!answer) {
-      throw new SessionRecapUserError(`${result.agentLabel ?? 'The agent'} gave no usable recap.`)
-    }
-    return await saveSessionRecapSummary(input.sessionId, input.facts, {
-      ...answer,
-      model,
-      at: Date.now(),
-      cursor: input.cursor
-    })
+    return { raw: result.rawOutput, agent: result.agentLabel ?? 'The agent', model }
   } finally {
     signal?.removeEventListener('abort', cancel)
   }
+}
+
+export async function summarizeSession(
+  host: SessionRecapHost,
+  input: SessionRecapSummarizeInput,
+  signal?: AbortSignal
+): Promise<SessionRecapRecord> {
+  const lane = `fleet-session-recap:${input.sessionId}`
+  const answer = await askRecapModel(host, lane, buildSessionRecapPrompt(input), signal)
+  const parsed = parseSessionRecapAnswer(answer.raw)
+  if (!parsed) {
+    throw new SessionRecapUserError(`${answer.agent} gave no usable recap.`)
+  }
+  return saveSessionRecapSummary(input.sessionId, input.facts, {
+    ...parsed,
+    model: answer.model,
+    at: Date.now(),
+    cursor: input.cursor
+  })
+}
+
+/** Not saved: it describes one absence, and the next return asks again. */
+export async function catchUpSession(
+  host: SessionRecapHost,
+  input: SessionRecapCatchUpInput,
+  signal?: AbortSignal
+): Promise<SessionRecapCatchUp> {
+  const lane = `fleet-session-recap-away:${input.sessionId}`
+  const answer = await askRecapModel(host, lane, buildSessionRecapCatchUpPrompt(input), signal)
+  const parsed = parseSessionRecapAnswer(answer.raw)
+  if (!parsed) {
+    throw new SessionRecapUserError(`${answer.agent} gave no usable catch-up.`)
+  }
+  return { headline: parsed.headline, done: parsed.done }
 }

@@ -24,6 +24,8 @@ export type SessionRecapAgent = {
   state: SessionRecapAgentState
   /** The newest thing it said; once settled, its result. Cut short. */
   last?: string
+  /** The subagent that started it; absent when the chat's own agent did. */
+  parent?: string
 }
 
 export type SessionRecapFacts = {
@@ -62,9 +64,22 @@ export type SessionRecapRecord = {
 export const SESSION_RECAP_MODELS = ['haiku', 'sonnet', 'opus', 'off'] as const
 export type SessionRecapModel = (typeof SESSION_RECAP_MODELS)[number]
 
-export type SessionRecapConfig = { model: SessionRecapModel }
+/** Minutes away before the "while you were away" card shows; 0 turns it off. */
+export const SESSION_RECAP_AWAY_MINUTES = [0, 5, 15, 30] as const
+export type SessionRecapAwayMinutes = (typeof SESSION_RECAP_AWAY_MINUTES)[number]
 
-export const DEFAULT_SESSION_RECAP_CONFIG: SessionRecapConfig = { model: 'haiku' }
+export type SessionRecapConfig = { model: SessionRecapModel; awayMinutes: SessionRecapAwayMinutes }
+
+export const DEFAULT_SESSION_RECAP_CONFIG: SessionRecapConfig = { model: 'haiku', awayMinutes: 5 }
+
+/** A short "since you left" summary. Never saved: it is about one person's absence. */
+export type SessionRecapCatchUp = { headline: string; done: string[] }
+
+export type SessionRecapCatchUpInput = {
+  sessionId: string
+  events: string
+  facts: SessionRecapFacts
+}
 
 /** What the renderer sends to write a summary: the new events and the summary they extend. */
 export type SessionRecapSummarizeInput = {
@@ -73,6 +88,10 @@ export type SessionRecapSummarizeInput = {
   cursor: string | null
   facts: SessionRecapFacts
   previous?: SessionRecapSummary
+}
+
+export function isSessionRecapAwayMinutes(value: unknown): value is SessionRecapAwayMinutes {
+  return SESSION_RECAP_AWAY_MINUTES.some((minutes) => minutes === value)
 }
 
 export function isSessionRecapModel(value: unknown): value is SessionRecapModel {

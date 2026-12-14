@@ -20,10 +20,11 @@ import {
   SessionRecapNeedsYou
 } from './SessionRecapParts'
 import { SessionRecapFooter, type SessionRecapFooterProps } from './SessionRecapFooter'
+import { useSessionRecapStateWords } from './session-recap-state-words'
 
 const FILE_LIMIT = 30
 
-function FileRow({
+export function SessionRecapFileRow({
   file,
   facts,
   root
@@ -63,13 +64,7 @@ function FileRow({
 
 function AgentList({ facts }: { facts: SessionRecapFacts }): React.JSX.Element {
   const t = useTranslate()
-  const state = {
-    working: t('fleet.sessionRecap.stateWorking', 'running'),
-    idle: t('fleet.sessionRecap.stateIdle', 'waiting'),
-    done: t('fleet.sessionRecap.stateDone', 'done'),
-    failed: t('fleet.sessionRecap.stateFailed', 'failed'),
-    stopped: t('fleet.sessionRecap.stateStopped', 'stopped')
-  }
+  const state = useSessionRecapStateWords()
   return (
     <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
       <li className="flex items-center gap-1.5 text-[12px]">
@@ -153,7 +148,7 @@ export function SessionRecapDetails({
         {facts.files.length ? (
           <ul className="m-0 flex list-none flex-col p-0">
             {facts.files.slice(0, FILE_LIMIT).map((file) => (
-              <FileRow key={file.path} file={file} facts={facts} root={root} />
+              <SessionRecapFileRow key={file.path} file={file} facts={facts} root={root} />
             ))}
             {facts.files.length > FILE_LIMIT ? (
               <li className="px-1 text-[12px] text-muted-foreground">
