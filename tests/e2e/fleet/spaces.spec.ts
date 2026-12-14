@@ -8,12 +8,18 @@ import { expect, type ElectronApplication, type Page } from '@stablyai/playwrigh
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { makeChatRoom } from './chat-room-hook'
+import {
+  activeRepo,
+  bottomLeft,
+  makeSecondProject,
+  reportAgent,
+  shownSpace,
+  turnSpacesOn
+} from './spaces-e2e-helpers'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { waitForActivePanePtyId } from '../terminal/input/terminal'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { execInTerminal } from '../terminal/layout/terminal-pane-operations'
-import { attachGitRepo } from '../golden-journeys/multi-window/multi-window-golden-steps'
-import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 import {
   claudeTranscriptLines,
   enableNativeChatSetting,
@@ -25,102 +31,6 @@ import {
 // the dock and ⌘ number switch spaces, and a room's page in a space you left goes to sleep.
 
 const run = promisify(execFile)
-
-type SpacesHook = {
-  store: {
-    getState: () => { setOn: (on: boolean) => void; current: string | null }
-    setState: (state: { docked: string[] | null }) => void
-  }
-  sleepNow: (now: number) => Promise<string[]>
-  swipe: (update: { kind: 'commit'; direction: 'back' | 'forward' }) => void
-}
-
-declare global {
-  // oxlint-disable-next-line typescript-eslint/consistent-type-definitions -- declaration merging requires interface
-  interface Window {
-    __forcaSpaces?: SpacesHook
-  }
-}
-
-async function makeSecondProject(page: Page, name: string): Promise<string> {
-  const repoPath = path.join(mkdtempSync(path.join(tmpdir(), 'forca-space-')), name)
-  mkdirSync(repoPath)
-  writeFileSync(path.join(repoPath, 'README.md'), `# ${name}\n`)
-  const git = (...args: string[]) => run('git', args, { cwd: repoPath })
-  await git('init', '-q', '-b', 'main')
-  await git('add', '.')
-  await git(
-    '-c',
-    'user.name=e2e',
-    '-c',
-    'user.email=e2e@example.com',
-    '-c',
-    'commit.gpgsign=false',
-    'commit',
-    '-qm',
-    'init'
-  )
-  const { repoId } = await attachGitRepo(page, repoPath, 1)
-  return repoId
-}
-
-function shownSpace(page: Page): Promise<string | null> {
-  return page.locator('[data-forca-space-sidebar]').getAttribute('data-forca-space-sidebar')
-}
-
-function activeRepo(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const state = window.__store?.getState()
-    const active = state?.activeWorktreeId
-    for (const [repoId, worktrees] of Object.entries(state?.worktreesByRepo ?? {})) {
-      if (worktrees.some((worktree) => worktree.id === active)) {
-        return repoId
-      }
-    }
-    return ''
-  })
-}
-
-/** Marks the active terminal as an agent in `state`, the way agent hooks report it. */
-async function reportAgent(
-  page: Page,
-  state: 'working' | 'waiting',
-  prompt: string
-): Promise<void> {
-  const { paneKey, worktreeId } = await waitForActivePaneHookDescriptor(page)
-  await page.evaluate(
-    ({ paneKey, worktreeId, state, prompt }) => {
-      window.__store
-        ?.getState()
-        .setAgentStatus(paneKey, { state, agentType: 'claude', prompt }, prompt, undefined, {
-          worktreeId
-        })
-    },
-    { paneKey, worktreeId, state, prompt }
-  )
-}
-
-/** The corner around the dock, where its peek and "All" open. */
-async function bottomLeft(
-  page: Page
-): Promise<{ x: number; y: number; width: number; height: number }> {
-  const dock = await page.locator('[data-forca-space-dock]').boundingBox()
-  const bottom = dock ? dock.y + dock.height : 800
-  const height = Math.min(520, bottom)
-  return { x: 0, y: bottom - height, width: 560, height }
-}
-
-async function turnSpacesOn(page: Page): Promise<void> {
-  // Upstream's setup-script card sits over the bottom of the sidebar, where the dock is.
-  await dismissSetupScriptPrompts(page)
-  await page
-    .getByRole('button', { name: /^Workspace options/ })
-    .first()
-    .click()
-  await page.locator('[data-forca-spaces-toggle]').click()
-  await page.keyboard.press('Escape')
-  await expect(page.locator('[data-forca-space-sidebar]')).toBeVisible()
-}
 
 test('spaces: one project at a time, switched from the dock, ⌘ number and a sidebar swipe', async ({
   electronApp,
@@ -350,7 +260,7 @@ const SEED: { group: string; projects: [string, SeedIcon | null][] }[] = [
 ]
 
 function treeProject(page: Page, id: string) {
-  return page.locator(`[data-forca-space-tree-project="${id}"] button`)
+  return page.locator(`[data-forca-space-tree-project="${id}"] [data-forca-space-project-button]`)
 }
 
 test('spaces navigation: a tree by project group, a filter, keys, a short dock and the All sheet', async ({

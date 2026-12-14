@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { LayoutGrid, Pin, PinOff } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -17,6 +17,7 @@ import { switchToSpace } from './space-actions'
 import { SpaceChatRow, SectionLabel } from './SpaceRows'
 import { OrcaNote } from '../mascot/OrcaMascot'
 import { SpaceSquare } from './SpaceIcon'
+import { useDockDrag, useDockPreview, useSpaceDraggable } from './SpaceDragContext'
 
 export function WaitingBadge({
   count,
@@ -79,10 +80,13 @@ function DockSquare({
   rows,
   now,
   spaceIds,
-  digitPrefix
+  digitPrefix,
+  placeholder
 }: {
   space: SpaceInfo
   digitPrefix: string
+  /** Where the dragged project would land: drawn faint, in its new slot. */
+  placeholder: boolean
   index: number
   on: boolean
   docked: boolean
@@ -93,15 +97,32 @@ function DockSquare({
   const t = useTranslate()
   const waiting = countWaiting(rows.get(space.id))
   const working = hasWorking(rows.get(space.id))
-  const key = index < 9 && digitPrefix ? `${digitPrefix}${index + 1}` : ''
+  const key = index >= 0 && index < 9 && digitPrefix ? `${digitPrefix}${index + 1}` : ''
+  const draggable = useSpaceDraggable(space, 'dock')
+  const dragging = useDockDrag((state) => state.drag !== null)
+  const [peek, setPeek] = useState(false)
+  // A hover during a drag must not open the peek once the drag ends.
+  useEffect(() => {
+    if (dragging) {
+      setPeek(false)
+    }
+  }, [dragging])
   return (
-    <HoverCard openDelay={450} closeDelay={80}>
+    <HoverCard
+      openDelay={450}
+      closeDelay={80}
+      open={peek && !dragging}
+      onOpenChange={(next) => setPeek(next && !useDockDrag.getState().drag)}
+    >
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <HoverCardTrigger asChild>
             <button
+              ref={draggable.ref}
+              {...draggable.listeners}
               type="button"
               data-forca-space-dock-square={space.id}
+              data-placeholder={placeholder ? 'true' : undefined}
               aria-label={
                 waiting > 0
                   ? t('fleet.spaces.dock.waitingLabel', '{{name}}, {{count}} chats need you', {
@@ -116,8 +137,10 @@ function DockSquare({
               onClick={() => switchToSpace(space.id)}
               className={cn(
                 // Every square keeps its full colour; the ring alone marks the current space.
-                'relative shrink-0 rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                on && 'ring-2 ring-foreground ring-offset-2 ring-offset-worktree-sidebar'
+                'relative shrink-0 touch-none rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                on && 'ring-2 ring-foreground ring-offset-2 ring-offset-worktree-sidebar',
+                placeholder &&
+                  'opacity-35 outline-1 outline-offset-2 outline-foreground/50 outline-dashed'
               )}
             >
               <SpaceSquare space={space} />
@@ -174,7 +197,8 @@ export function SpaceDock({
   now: number
 }): React.JSX.Element {
   const t = useTranslate()
-  const order = useDock(rows)
+  const saved = useDock(rows)
+  const preview = useDockPreview(saved)
   const savedDock = useSpaces((state) => state.docked)
   const spaceIds = spaces.map((space) => space.id)
   const dockedIds = dockedSpaces(savedDock, spaceIds)
@@ -184,16 +208,21 @@ export function SpaceDock({
   return (
     <div
       data-forca-space-dock
-      className="flex shrink-0 items-center gap-2 border-t border-sidebar-border px-2.5 pt-2.5 pb-2.5"
+      data-drop={preview.incoming ? 'true' : undefined}
+      className={cn(
+        'flex shrink-0 items-center gap-2 border-t border-sidebar-border px-2.5 pt-2.5 pb-2.5 transition-colors',
+        preview.incoming && 'bg-accent/60'
+      )}
     >
       <div className="flex min-w-0 items-center gap-2 overflow-x-auto py-2 ps-0.5 pe-2 scrollbar-none">
-        {order.map((id, index) => {
+        {preview.order.map((id) => {
           const space = spaces.find((entry) => entry.id === id)
           return space ? (
             <DockSquare
               key={id}
               space={space}
-              index={index}
+              index={saved.indexOf(id)}
+              placeholder={id === preview.dragged}
               on={id === shown}
               docked={dockedIds.includes(id)}
               rows={rows}

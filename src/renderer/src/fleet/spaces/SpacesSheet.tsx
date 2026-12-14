@@ -31,6 +31,7 @@ import { SpaceSquare } from './SpaceIcon'
 import { PinMenuItem, WaitingBadge } from './SpaceDock'
 import { OrcaNote } from '../mascot/OrcaMascot'
 import { FindIconsButton } from './icons'
+import { SpaceDragContext, useDockDrag, useSpaceDraggable } from './SpaceDragContext'
 
 const RECENT_LIMIT = 4
 
@@ -104,6 +105,7 @@ function SpaceCard({
     count: workspaces,
     defaultValue_one: '{{count}} workspace'
   })
+  const draggable = useSpaceDraggable(space, 'sheet')
   const last = status?.lastActivityAt ?? 0
   const quiet = last > 0 ? `${counts} · ${formatUiRelativeTime(last - now)}` : counts
   const sub =
@@ -117,6 +119,8 @@ function SpaceCard({
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <button
+            ref={draggable.ref}
+            {...draggable.listeners}
             type="button"
             tabIndex={-1}
             data-forca-space-sheet-card={space.id}
@@ -358,6 +362,8 @@ function SheetBody(): React.JSX.Element {
 export function SpacesSheet(): React.JSX.Element | null {
   const on = useSpaces((state) => state.on)
   const open = useSpaces((state) => state.sheetOpen)
+  // While a card is dragged to the dock, the sheet fades so the dock behind it shows.
+  const dragging = useDockDrag((state) => state.drag?.from === 'sheet')
   if (!on) {
     return null
   }
@@ -369,9 +375,16 @@ export function SpacesSheet(): React.JSX.Element | null {
           showCloseButton={false}
           aria-describedby={undefined}
           data-forca-space-sheet
-          className="flex h-[min(640px,calc(100vh-4rem))] w-[min(1000px,calc(100vw-4rem))] max-w-none flex-col overflow-hidden sm:max-w-none"
+          data-dragging={dragging ? 'true' : undefined}
+          overlayClassName={cn('transition-opacity', dragging && 'opacity-0')}
+          className={cn(
+            'flex h-[min(640px,calc(100vh-4rem))] w-[min(1000px,calc(100vw-4rem))] max-w-none flex-col overflow-hidden transition-opacity sm:max-w-none',
+            dragging && 'opacity-20'
+          )}
         >
-          <SheetBody />
+          <SpaceDragContext>
+            <SheetBody />
+          </SpaceDragContext>
         </DialogContent>
       ) : null}
     </Dialog>

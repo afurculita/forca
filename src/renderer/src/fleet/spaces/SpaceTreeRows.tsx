@@ -14,6 +14,7 @@ import { countWaiting, hasWorking, type SpaceInfo } from './space-data'
 import { SpaceSquare } from './SpaceIcon'
 import { PinMenuItem, WaitingBadge } from './SpaceDock'
 import { OrcaStatusBadge } from '../mascot/OrcaStatusBadge'
+import { useSpaceDraggable } from './SpaceDragContext'
 
 /** Pinned workspaces first, then the most recently used. */
 export function workspaceOrder(list: readonly SpaceWorkspace[]): SpaceWorkspace[] {
@@ -89,12 +90,16 @@ export function ProjectRow({
   onClick: () => void
 }): React.JSX.Element {
   const waiting = countWaiting(chats)
+  const draggable = useSpaceDraggable(space, 'tree')
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <button
+          ref={draggable.ref}
+          {...draggable.listeners}
           type="button"
           tabIndex={-1}
+          data-forca-space-project-button
           aria-expanded={open}
           aria-current={current ? 'true' : undefined}
           onClick={onClick}

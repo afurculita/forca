@@ -18,6 +18,7 @@ import { SpaceSquare } from './SpaceIcon'
 import { SpaceFavorites } from './SpaceFavorites'
 import { openChat, SectionLabel } from './SpaceRows'
 import { SpaceTree } from './SpaceTree'
+import { SpaceDragContext } from './SpaceDragContext'
 
 /** A minute clock for the rows' ages and for when finished chats leave Today. */
 function useMinuteClock(): number {
@@ -112,30 +113,32 @@ export function SpaceSidebar(): React.JSX.Element {
           }}
         />
       ) : null}
-      <div
-        className="relative flex min-h-0 flex-1 flex-col"
-        style={
-          slide
-            ? { transform: `translateX(${slide}px)`, opacity: 1 - Math.abs(slide) / 80 }
-            : undefined
-        }
-      >
-        <SpaceTree
-          spaces={spaces}
-          rows={rows}
-          shownId={shownId}
-          now={now}
-          top={
-            <>
-              <SpaceFavorites />
-              {needsYouOn ? (
-                <NeedsYou rows={rows} shown={shownId} spaces={spaces} now={now} />
-              ) : null}
-            </>
+      <SpaceDragContext>
+        <div
+          className="relative flex min-h-0 flex-1 flex-col"
+          style={
+            slide
+              ? { transform: `translateX(${slide}px)`, opacity: 1 - Math.abs(slide) / 80 }
+              : undefined
           }
-        />
-      </div>
-      <SpaceDock spaces={spaces} rows={rows} shown={shownId} now={now} />
+        >
+          <SpaceTree
+            spaces={spaces}
+            rows={rows}
+            shownId={shownId}
+            now={now}
+            top={
+              <>
+                <SpaceFavorites />
+                {needsYouOn ? (
+                  <NeedsYou rows={rows} shown={shownId} spaces={spaces} now={now} />
+                ) : null}
+              </>
+            }
+          />
+        </div>
+        <SpaceDock spaces={spaces} rows={rows} shown={shownId} now={now} />
+      </SpaceDragContext>
     </div>
   )
 }
