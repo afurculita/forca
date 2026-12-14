@@ -28,6 +28,8 @@ import { agentMemory, agentMemoryScopes } from '../../../agent-memory/agent-memo
 import type { AgentMemoryScope } from '../../../agent-memory/agent-memory-scopes'
 import { isPerson, requirePerson } from './agent-memory-person'
 import { AGENT_MEMORY_SYNC_METHODS } from './agent-memory-sync-methods'
+import { FLEET_MEMORY_LAYER_METHODS } from './fleet/fleet-memory-layers'
+import { recallMemoryLayers } from '../../../fleet/memory-layers/memory-layers'
 import { agentMemorySyncStatus } from '../../../agent-memory/agent-memory-sync-runtime'
 import {
   AGENT_MEMORY_REFLECT_METHODS,
@@ -214,7 +216,12 @@ export const AGENT_MEMORY_METHODS = [
     params: MemorySearch,
     handler: async (params, context) => {
       const { scopes } = await resolve(params, context)
-      return { hits: await agentMemory().search(scopes, params.query) }
+      // Forca fork: connected layers answer beside the memory, each within two seconds.
+      const [hits, layers] = await Promise.all([
+        agentMemory().search(scopes, params.query),
+        recallMemoryLayers(params.query)
+      ])
+      return { hits, layers }
     }
   }),
   defineMethod({
@@ -296,5 +303,6 @@ export const AGENT_MEMORY_METHODS = [
     }
   }),
   ...AGENT_MEMORY_REFLECT_METHODS,
-  ...AGENT_MEMORY_SYNC_METHODS
+  ...AGENT_MEMORY_SYNC_METHODS,
+  ...FLEET_MEMORY_LAYER_METHODS
 ]

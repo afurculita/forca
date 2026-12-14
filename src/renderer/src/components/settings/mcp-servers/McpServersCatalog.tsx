@@ -49,6 +49,9 @@ export function mcpCategoryName(category: McpServerCatalogCategory, t: Translate
       return t('bots.apps.category.monitoring', 'Monitoring')
     case 'docs':
       return t('bots.apps.category.docs', 'Docs and projects')
+    case 'memory':
+      // Forca fork: memory layers.
+      return t('bots.apps.category.memory', 'Memory')
     case 'more':
       return t('bots.apps.chip.more', 'More')
   }

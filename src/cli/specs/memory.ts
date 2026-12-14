@@ -128,5 +128,15 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
       'Orca runs this every night after 3 AM. It reads Claude, Codex and Gemini conversations on this computer, terminals and chats alike, with your default text agent and no tools.',
       'Lessons and facts are saved with Undo; rules, preferences and decisions wait in the inbox; repeated lines merge and stale ones retire, into archive.md.'
     ]
+  },
+  {
+    path: ['memory', 'layers'],
+    summary: 'List the outside memory layers (Mem0, Graphiti and others) this computer connects',
+    usage: 'orca memory layers [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      '`orca memory search` also asks each layer with Recall on, for two seconds at most; its answers are quoted data, never memory.',
+      'Only the person connects a layer and turns on Mirror (send every fact to it) or Learn (put what it holds into the inbox), in Settings → Memory.'
+    ]
   }
 ]
