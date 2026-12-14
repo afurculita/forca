@@ -139,10 +139,9 @@ function DockSquare({
               title={key ? `${space.name}  ${key}` : space.name}
               onClick={() => switchToSpace(space.id)}
               className={cn(
-                'relative shrink-0 rounded-[7px] transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                on
-                  ? 'opacity-100 ring-2 ring-foreground/80 ring-offset-2 ring-offset-worktree-sidebar'
-                  : 'opacity-55 hover:opacity-90'
+                // Every square keeps its full colour; the ring alone marks the current space.
+                'relative shrink-0 rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                on && 'ring-2 ring-foreground ring-offset-2 ring-offset-worktree-sidebar'
               )}
             >
               <SpaceSquare space={space} />
