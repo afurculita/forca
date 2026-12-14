@@ -3536,6 +3536,34 @@
         "copyFailed": "Could not copy.",
         "hint": "Other apps, like Claude Desktop, can use this memory too: add `orca memory mcp` as an MCP server. Their saves pass the same checks.",
         "copy": "Copy setup"
+      },
+      "layers": {
+        "checkFailed": "{{name}} didn't start: {{error}}",
+        "checkMissing": "{{name}} lacks: {{tools}}",
+        "checkOk": "{{name}} works.",
+        "check": "Check",
+        "learned": "New facts in the inbox: {{count}}",
+        "learnNow": "Learn now",
+        "remove": "Remove",
+        "recall": "Recall",
+        "mirror": "Mirror",
+        "learnDaily": "Learn each day",
+        "scopes": "Which facts Mirror sends",
+        "scopesYou": "Mirror only You",
+        "scopesAll": "Mirror You and every project",
+        "mirroredAt": "Facts mirrored: {{count}}, last on {{when}}.",
+        "mirrored": "Facts mirrored: {{count}}.",
+        "notMirrored": "Nothing is sent to it.",
+        "lastLearned": "Last learned {{when}}.",
+        "lastError": "Last error: {{error}}",
+        "noServers": "To connect a layer, first add its MCP server in Settings → MCP Servers. Mem0 and Supermemory are in its Memory list.",
+        "server": "MCP server",
+        "kind": "Kind of layer",
+        "searchTool": "Search tool name",
+        "queryArg": "Words argument",
+        "connect": "Connect",
+        "title": "Connected memory layers",
+        "intro": "Orca's memory stays the source of truth. A layer can answer searches (Recall), get every fact Orca saves (Mirror), or put what it holds into the inbox (Learn). Nothing leaves this computer until you turn Mirror on."
       }
     },
     "pages": {
@@ -33554,7 +33582,8 @@
         "docs": "Docs and projects",
         "mail": "Mail and meetings",
         "sales": "Sales and support",
-        "design": "Design"
+        "design": "Design",
+        "memory": "Memory"
       },
       "line": {
         "github": "Mentions and events on issues and PRs",
@@ -33582,7 +33611,9 @@
         "intercom": "Search conversations, contacts and articles",
         "discord": "Channels, threads, and direct messages",
         "telegram": "Groups, topics, and direct messages",
-        "lark": "Groups, threads, and direct messages"
+        "lark": "Groups, threads, and direct messages",
+        "mem0": "Long-term memory for your agents",
+        "supermemory": "Memory shared with claude.ai and other apps"
       },
       "mcp": {
         "adding": "Adding {{app}}…",

@@ -279,7 +279,8 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'memory import',
       'memory reflect',
       'memory sync',
-      'memory mcp'
+      'memory mcp',
+      'memory layers'
     ],
     load: async () => (await import('../memory/memory.js')).MEMORY_HANDLERS
   },

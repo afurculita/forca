@@ -6,6 +6,7 @@ import { reflectGenerator } from './agent-memory-reflect-generate'
 import { createReflectSchedule, type ReflectSchedule } from './agent-memory-reflect-schedule'
 import { agentMemory, agentMemoryEnabled } from './agent-memory-runtime'
 import { agentMemoryReflectsHere, startAgentMemorySync } from './agent-memory-sync-runtime'
+import { startMemoryLayers } from '../fleet/memory-layers/memory-layers-runtime'
 
 let schedule: ReflectSchedule | null = null
 
@@ -36,5 +37,7 @@ export function startAgentMemoryReflect(
   schedule.start()
   // The git sync of the same folder starts with it; it waits until the person sets a remote.
   startAgentMemorySync(() => agentMemoryEnabled(store))
+  // Forca fork: connected memory layers mirror after changes and learn once a day.
+  startMemoryLayers(() => agentMemoryEnabled(store))
   return schedule
 }

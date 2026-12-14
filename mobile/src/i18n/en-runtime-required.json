@@ -370,6 +370,7 @@
         "gitlab": "Read and update issues and merge requests",
         "granola": "Search meeting notes and transcripts",
         "intercom": "Search conversations, contacts and articles",
+        "mem0": "Long-term memory for your agents",
         "neon": "Run SQL and manage Postgres branches",
         "netlify": "Deploy sites and check their builds",
         "notion": "Search, read and edit pages",
@@ -377,6 +378,7 @@
         "sentry": "Look into errors and the events behind them",
         "stripe": "Look up payments, customers and subscriptions",
         "supabase": "Query databases and manage projects",
+        "supermemory": "Memory shared with claude.ai and other apps",
         "todoist": "Add, sort and complete tasks",
         "vercel": "Check deployments and read their logs",
         "zapier": "Run actions in the apps you set up in Zapier"

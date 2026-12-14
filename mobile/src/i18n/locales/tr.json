@@ -9451,7 +9451,9 @@
         "todoist": "Görev ekle, sırala ve tamamla",
         "zapier": "Zapier'da kurduğun uygulamalarda eylem çalıştır",
         "granola": "Toplantı notlarında ve dökümlerinde ara",
-        "intercom": "Konuşmalarda, kişilerde ve makalelerde ara"
+        "intercom": "Konuşmalarda, kişilerde ve makalelerde ara",
+        "mem0": "Ajanlarınız için uzun süreli bellek",
+        "supermemory": "claude.ai ve diğer uygulamalarla paylaşılan bellek"
       },
       "composioLine": {
         "outlook": "Posta, takvim ve kişiler",
@@ -9928,7 +9930,8 @@
       "chat": "Sohbet",
       "monitoring": "İzleme",
       "docs": "Belgeler ve projeler",
-      "more": "Diğer"
+      "more": "Diğer",
+      "memory": "Bellek"
     },
     "searchApps": "Uygulamalarda ara",
     "filterActive": "Filtre, {{filter}}",

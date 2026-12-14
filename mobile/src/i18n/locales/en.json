@@ -8569,7 +8569,9 @@
         "todoist": "Add, sort and complete tasks",
         "zapier": "Run actions in the apps you set up in Zapier",
         "granola": "Search meeting notes and transcripts",
-        "intercom": "Search conversations, contacts and articles"
+        "intercom": "Search conversations, contacts and articles",
+        "mem0": "Long-term memory for your agents",
+        "supermemory": "Memory shared with claude.ai and other apps"
       },
       "webhooks": {
         "line": "Events from any tool or script"
@@ -9948,7 +9950,8 @@
       "chat": "Chat",
       "monitoring": "Monitoring",
       "docs": "Docs and projects",
-      "more": "More"
+      "more": "More",
+      "memory": "Memory"
     },
     "searchApps": "Search apps",
     "filterActive": "Filter, {{filter}}",
