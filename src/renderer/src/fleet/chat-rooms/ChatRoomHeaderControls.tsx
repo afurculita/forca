@@ -1,0 +1,188 @@
+import { ListTree, MessageSquare, MoreHorizontal } from 'lucide-react'
+import { useAppStore } from '@/store/index'
+import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
+import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useWorktreeAgentRow } from '@/components/sidebar/workspace-card/activity/useWorktreeAgentRows'
+import { useAgentRowConversationName } from '@/components/dashboard/rows/use-agent-row-conversation-name'
+import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presentation/agent-row-primary-text'
+import { liveTabTitle } from './chat-chips-model'
+import { setChatRoomMode } from './chat-room-actions'
+import type { ChatRoomView } from './chat-room-model'
+import { useChatRooms } from './chat-room-store'
+import { tabAgentPaneKey } from './chat-room-status'
+import { useChatRoomView } from './use-chat-room-view'
+
+export const ROOM_FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
+
+/** The room on screen in the workspace, when this tab is its chat. */
+function useHeaderRoom(worktreeId: string, tabId: string): ChatRoomView | null {
+  const view = useChatRoomView(worktreeId)
+  return view?.chatTabId === tabId ? view : null
+}
+
+type HeaderProps = { worktreeId: string; tabId: string }
+
+/** A label with its shortcut, when one is bound, for a tooltip. */
+function TipText({ label, shortcut }: { label: string; shortcut: string | null }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {label}
+      {shortcut ? <span className="opacity-70">{shortcut}</span> : null}
+    </span>
+  )
+}
+
+/**
+ * Chat header seam: in a room, the tree button leads the chat's own header (a native chat's, or the
+ * pane title of a chat drawn over a terminal). `withName` adds the chat's name, for a header that
+ * has none of its own. Null outside a room.
+ */
+export function ChatRoomTreeButton({
+  worktreeId,
+  tabId,
+  withName = false
+}: HeaderProps & { withName?: boolean }): React.JSX.Element | null {
+  const view = useHeaderRoom(worktreeId, tabId)
+  return view ? <TreeButton view={view} withName={withName} /> : null
+}
+
+function TreeButton({ view, withName }: { view: ChatRoomView; withName: boolean }) {
+  const t = useTranslate()
+  const treeOpen = useChatRooms((s) => s.rooms[view.chat]?.treeOpen !== false)
+  const shortcut = useOptionalShortcutLabel('chatRoom.toggleTree')
+  const label = treeOpen
+    ? t('fleet.chatRooms.room.hideTree', 'Hide the tab tree')
+    : t('fleet.chatRooms.room.showTree', 'Show the tab tree')
+  return (
+    <span className="flex min-w-0 shrink-0 items-center gap-1.5">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            variant="pane-title"
+            size="icon-xs"
+            data-chat-room-tree-button={view.chat}
+            aria-label={label}
+            aria-keyshortcuts={shortcut ?? undefined}
+            aria-pressed={treeOpen}
+            onClick={(event) => {
+              event.stopPropagation()
+              useChatRooms.getState().setTreeOpen(view.chat, !treeOpen)
+            }}
+            className={cn(treeOpen && 'bg-accent text-foreground')}
+          >
+            <ListTree aria-hidden className="size-3" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={4}>
+          <TipText label={label} shortcut={shortcut} />
+        </TooltipContent>
+      </Tooltip>
+      {withName ? <ChatRoomName view={view} /> : null}
+    </span>
+  )
+}
+
+/** Chat header seam: the room's ⋯ menu ("Make it a chat"). Null outside a room. */
+export function ChatRoomHeaderMenu({ worktreeId, tabId }: HeaderProps): React.JSX.Element | null {
+  const t = useTranslate()
+  const view = useHeaderRoom(worktreeId, tabId)
+  if (!view) {
+    return null
+  }
+  const label = t('fleet.chatRooms.room.menu', 'Room actions')
+  return (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="pane-title"
+              size="icon-xs"
+              data-chat-room-menu={view.chat}
+              aria-label={label}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <MoreHorizontal aria-hidden className="size-3" />
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={4}>
+          {label}
+        </TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
+        <DropdownMenuItem onSelect={() => setChatRoomMode(view.chat, false)}>
+          <MessageSquare />
+          {t('fleet.chatRooms.makeChat', 'Make it a chat')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** The chat's name as its sidebar row shows it; the tab label only without a row. */
+function ChatRoomName({ view }: { view: ChatRoomView }): React.JSX.Element {
+  const chatTab = useAppStore(
+    (state) =>
+      state.unifiedTabsByWorktree[view.worktreeId]?.find((tab) => tab.id === view.chatTabId) ?? null
+  )
+  const paneKey = useAppStore((state) =>
+    chatTab ? tabAgentPaneKey(state.agentStatusByPaneKey, chatTab) : null
+  )
+  const fallback = chatTab ? liveTabTitle(chatTab, undefined) : ''
+  const row = useWorktreeAgentRow(paneKey ?? '')
+  return (
+    <span className="min-w-0 truncate text-xs font-medium text-foreground">
+      {row ? <ChatRowName row={row} fallback={fallback} /> : fallback}
+    </span>
+  )
+}
+
+function ChatRowName({ row, fallback }: { row: DashboardAgentRow; fallback: string }) {
+  const name = useAgentRowConversationName(row)
+  return <>{name || getAgentRowPrimaryText(row.entry) || fallback}</>
+}
+
+type StripProps = {
+  worktreeId: string
+  groupId: string
+  isTopEdge: boolean
+  reserveCollapsedSidebarHeaderSpace: boolean
+}
+
+/**
+ * Strip seam for TabGroupPanel: a room's left pane has no tab strip, because the chat never changes
+ * there; its own header carries the room's controls. Only where the collapsed sidebar's window
+ * controls sit over the pane does an empty row stay, so they cover nothing. Null for other panes.
+ */
+export function useChatRoomStripCover(props: StripProps): React.ReactNode {
+  const view = useChatRoomView(props.worktreeId)
+  const sidebarOpen = useAppStore((state) => state.sidebarOpen)
+  if (view?.left !== props.groupId) {
+    return null
+  }
+  const underWindowControls =
+    props.isTopEdge && props.reserveCollapsedSidebarHeaderSpace && !sidebarOpen
+  return underWindowControls ? (
+    <div
+      data-chat-room-left-pane=""
+      className="h-(--app-header-height) shrink-0"
+      // Upstream marks window-drag areas this way.
+      data-terminal-focus-release-surface="true"
+    />
+  ) : (
+    <div data-chat-room-left-pane="" hidden />
+  )
+}

@@ -248,10 +248,7 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
 
   // "Make it a chat" with nothing open on the right closes that empty side too.
   await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(3)
-  await orcaPage
-    .locator(`[data-chat-room-title-bar="${chat}"]`)
-    .getByRole('button', { name: 'Room actions' })
-    .click()
+  await orcaPage.locator(`[data-chat-room-menu="${chat}"]`).click()
   await orcaPage.getByRole('menuitem', { name: 'Make it a chat' }).click()
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
   await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)

@@ -101,8 +101,10 @@ the tree, in Arc spaces").
 ### 2. Rooms
 
 1. **Layout.** A room shows two panes:
-   - **Left:** the chat, with a slim title bar: tree button, chat name, status dot. The left pane
-     has no tab strip, because the chat never changes there.
+   - **Left:** the chat. The left pane has no tab strip, because the chat never changes there.
+     The chat's own header holds the room's controls: the tree button first, and the room's ⋯
+     menu with the header's other buttons (changed 2026-12-14: one header row, not a room bar
+     above the chat's header).
    - **Right:** this chat's other tabs.
    - Picking another chat in the sidebar swaps both sides together.
 2. **Right side, strip.** The strip shows only this room's tabs, with full names.
@@ -116,7 +118,7 @@ the tree, in Arc spaces").
    - **Esc** closes it.
 4. **Tree.** The same tabs, grouped, unfold under the chat's row in the sidebar.
    - It is open by default.
-   - Three things open or close it: the tree button on the chat's title bar, the arrow on the
+   - Three things open or close it: the tree button in the chat's header, the arrow on the
      chat row, and a shortcut (see "Shortcuts").
    - Clicking a tab in the tree or in the strip selects it in both places.
 5. **Divider.** You can drag the line between the two sides.

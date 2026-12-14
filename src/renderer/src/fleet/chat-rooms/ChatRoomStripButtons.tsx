@@ -4,7 +4,7 @@ import { cn } from '@/lib/class-names'
 import { useChatRooms } from './chat-room-store'
 import { useChatOpenTabIds } from './tab-owner-store'
 import { useChatRoomView } from './use-chat-room-view'
-import { ROOM_FOCUS_RING } from './ChatRoomTitleBar'
+import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 
 /**
  * Strip-actions seam: in a room's right pane, a grid button with the tab count opens the all-tabs

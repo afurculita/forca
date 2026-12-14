@@ -38,7 +38,7 @@ import { useIsQuickCommandEditorOpen } from '../tab-bar/quick-commands/quick-com
 import { captureWorkspaceEmptiedReaction } from '../../lib/workspace/tabs/close/workspace-emptied-reaction'
 import { isFocusKeepingPress } from '@/lib/overlay-interaction/focus-keeping-press'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
-import { useChatRoomTitleBar } from '@/fleet/chat-rooms/ChatRoomTitleBar'
+import { useChatRoomStripCover } from '@/fleet/chat-rooms/ChatRoomHeaderControls'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
@@ -187,8 +187,8 @@ export default function TabGroupPanel({
   )
   // With no known host, never offer Resume against an arbitrary copy.
   const bot = hostId || bots.length === 1 ? findBotByWorkspace(bots, worktreeId, hostId) : null
-  // Forca fork: a chat room's left pane shows a slim title bar in place of its tab strip.
-  const chatRoomBar = useChatRoomTitleBar({
+  // Forca fork: a chat room's left pane has no tab strip; the chat's own header holds the room's controls.
+  const chatRoomBar = useChatRoomStripCover({
     worktreeId,
     groupId,
     isTopEdge,
