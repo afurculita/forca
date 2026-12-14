@@ -4,7 +4,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { useSpaces } from './spaces-store'
 import {
@@ -28,7 +27,8 @@ import {
 } from './space-nav-model'
 import { switchToSpace } from './space-actions'
 import { SpaceSquare } from './SpaceIcon'
-import { PinMenuItem, WaitingBadge } from './SpaceDock'
+import { WaitingBadge } from './SpaceDock'
+import { SpaceMenu, SpaceMenuDialogs } from './SpaceMenu'
 import { OrcaNote } from '../mascot/OrcaMascot'
 import { FindIconsButton } from './icons'
 import { SpaceDragContext, useDockDrag, useSpaceDraggable } from './SpaceDragContext'
@@ -116,43 +116,36 @@ function SpaceCard({
         : quiet
   return (
     <div className="group/card relative min-w-0">
-      <ContextMenu>
-        <ContextMenuTrigger asChild>
-          <button
-            ref={draggable.ref}
-            {...draggable.listeners}
-            type="button"
-            tabIndex={-1}
-            data-forca-space-sheet-card={space.id}
-            data-card-key={cardKey}
-            data-selected={selected ? 'true' : undefined}
-            aria-current={current ? 'true' : undefined}
-            onClick={onOpen}
-            onMouseMove={onHover}
-            className={cn(
-              'flex h-[60px] w-full min-w-0 items-center gap-3 rounded-[10px] border border-border/60 bg-foreground/[0.03] py-2 ps-2.5 pe-3 text-left transition-colors outline-none',
-              'hover:border-foreground/20 hover:bg-foreground/[0.06]',
-              current && 'border-foreground/25',
-              selected && 'border-ring bg-accent/70 hover:border-ring hover:bg-accent/70'
-            )}
-          >
-            <SpaceSquare space={space} size="lg" />
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-[13px] font-semibold text-foreground">
-                {space.name}
-              </span>
-              <span className="truncate text-[11.5px] text-muted-foreground">{sub}</span>
-            </span>
-            <span className="flex shrink-0 items-center gap-1.5 self-end pb-0.5">
-              {working ? <AgentStateDot state="working" size="sm" /> : null}
-              <WaitingBadge count={waiting} inline />
-            </span>
-          </button>
-        </ContextMenuTrigger>
-        <ContextMenuContent>
-          <PinMenuItem spaceIds={spaceIds} id={space.id} pinned={pinned} />
-        </ContextMenuContent>
-      </ContextMenu>
+      <SpaceMenu space={space} spaceIds={spaceIds}>
+        <button
+          ref={draggable.ref}
+          {...draggable.listeners}
+          type="button"
+          tabIndex={-1}
+          data-forca-space-sheet-card={space.id}
+          data-card-key={cardKey}
+          data-selected={selected ? 'true' : undefined}
+          aria-current={current ? 'true' : undefined}
+          onClick={onOpen}
+          onMouseMove={onHover}
+          className={cn(
+            'flex h-[60px] w-full min-w-0 items-center gap-3 rounded-[10px] border border-border/60 bg-foreground/[0.03] py-2 ps-2.5 pe-3 text-left transition-colors outline-none',
+            'hover:border-foreground/20 hover:bg-foreground/[0.06]',
+            current && 'border-foreground/25',
+            selected && 'border-ring bg-accent/70 hover:border-ring hover:bg-accent/70'
+          )}
+        >
+          <SpaceSquare space={space} size="lg" />
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate text-[13px] font-semibold text-foreground">{space.name}</span>
+            <span className="truncate text-[11.5px] text-muted-foreground">{sub}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1.5 self-end pb-0.5">
+            {working ? <AgentStateDot state="working" size="sm" /> : null}
+            <WaitingBadge count={waiting} inline />
+          </span>
+        </button>
+      </SpaceMenu>
       <button
         type="button"
         tabIndex={-1}
@@ -368,25 +361,28 @@ export function SpacesSheet(): React.JSX.Element | null {
     return null
   }
   return (
-    <Dialog open={open} onOpenChange={(next) => useSpaces.getState().setSheetOpen(next)}>
-      {open ? (
-        <DialogContent
-          size="flush"
-          showCloseButton={false}
-          aria-describedby={undefined}
-          data-forca-space-sheet
-          data-dragging={dragging ? 'true' : undefined}
-          overlayClassName={cn('transition-opacity', dragging && 'opacity-0')}
-          className={cn(
-            'flex h-[min(640px,calc(100vh-4rem))] w-[min(1000px,calc(100vw-4rem))] max-w-none flex-col overflow-hidden transition-opacity sm:max-w-none',
-            dragging && 'opacity-20'
-          )}
-        >
-          <SpaceDragContext>
-            <SheetBody />
-          </SpaceDragContext>
-        </DialogContent>
-      ) : null}
-    </Dialog>
+    <>
+      <SpaceMenuDialogs />
+      <Dialog open={open} onOpenChange={(next) => useSpaces.getState().setSheetOpen(next)}>
+        {open ? (
+          <DialogContent
+            size="flush"
+            showCloseButton={false}
+            aria-describedby={undefined}
+            data-forca-space-sheet
+            data-dragging={dragging ? 'true' : undefined}
+            overlayClassName={cn('transition-opacity', dragging && 'opacity-0')}
+            className={cn(
+              'flex h-[min(640px,calc(100vh-4rem))] w-[min(1000px,calc(100vw-4rem))] max-w-none flex-col overflow-hidden transition-opacity sm:max-w-none',
+              dragging && 'opacity-20'
+            )}
+          >
+            <SpaceDragContext>
+              <SheetBody />
+            </SpaceDragContext>
+          </DialogContent>
+        ) : null}
+      </Dialog>
+    </>
   )
 }

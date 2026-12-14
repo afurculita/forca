@@ -1,14 +1,8 @@
-import React, { useEffect, useState } from 'react'
-import { LayoutGrid, Pin, PinOff } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { LayoutGrid } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger
-} from '@/components/ui/context-menu'
 import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import { useSpaces } from './spaces-store'
 import { dockedSpaces } from './spaces-model'
@@ -17,6 +11,7 @@ import { switchToSpace } from './space-actions'
 import { SpaceChatRow, SectionLabel } from './SpaceRows'
 import { OrcaNote } from '../mascot/OrcaMascot'
 import { SpaceSquare } from './SpaceIcon'
+import { SpaceMenu } from './SpaceMenu'
 import { useDockDrag, useDockPreview, useSpaceDraggable } from './SpaceDragContext'
 
 export function WaitingBadge({
@@ -72,6 +67,43 @@ function SpacePeek({
   )
 }
 
+let pointer: { x: number; y: number } | null = null
+let following = false
+
+/** Where the pointer last was, for the peek's check below. Installed once, kept for the window. */
+function followPointer(): void {
+  if (following) {
+    return
+  }
+  following = true
+  const note = (event: MouseEvent): void => {
+    pointer = { x: event.clientX, y: event.clientY }
+  }
+  window.addEventListener('pointermove', note, { capture: true, passive: true })
+  window.addEventListener('mousemove', note, { capture: true, passive: true })
+}
+
+/**
+ * A peek opens only for a square under the pointer or with keyboard focus. After a drag the
+ * squares move under a still pointer, and a hover timer could otherwise open a peek nobody asked for.
+ */
+function pointerOrKeyboardOn(element: HTMLElement | null): boolean {
+  if (!element) {
+    return false
+  }
+  if (element.matches(':focus-visible')) {
+    return true
+  }
+  const box = element.getBoundingClientRect()
+  return Boolean(
+    pointer &&
+    pointer.x >= box.left &&
+    pointer.x <= box.right &&
+    pointer.y >= box.top &&
+    pointer.y <= box.bottom
+  )
+}
+
 function DockSquare({
   space,
   index,
@@ -101,7 +133,9 @@ function DockSquare({
   const draggable = useSpaceDraggable(space, 'dock')
   const dragging = useDockDrag((state) => state.drag !== null)
   const [peek, setPeek] = useState(false)
-  // A hover during a drag must not open the peek once the drag ends.
+  const buttonRef = useRef<HTMLButtonElement | null>(null)
+  useEffect(followPointer, [])
+  // A drag closes the peek; it opens again only on a new hover.
   useEffect(() => {
     if (dragging) {
       setPeek(false)
@@ -112,75 +146,53 @@ function DockSquare({
       openDelay={450}
       closeDelay={80}
       open={peek && !dragging}
-      onOpenChange={(next) => setPeek(next && !useDockDrag.getState().drag)}
+      onOpenChange={(next) =>
+        setPeek(next && !useDockDrag.getState().drag && pointerOrKeyboardOn(buttonRef.current))
+      }
     >
-      <ContextMenu>
-        <ContextMenuTrigger asChild>
-          <HoverCardTrigger asChild>
-            <button
-              ref={draggable.ref}
-              {...draggable.listeners}
-              type="button"
-              data-forca-space-dock-square={space.id}
-              data-placeholder={placeholder ? 'true' : undefined}
-              aria-label={
-                waiting > 0
-                  ? t('fleet.spaces.dock.waitingLabel', '{{name}}, {{count}} chats need you', {
-                      name: space.name,
-                      count: waiting,
-                      defaultValue_one: '{{name}}, {{count}} chat needs you'
-                    })
-                  : space.name
-              }
-              aria-current={on ? 'true' : undefined}
-              title={key ? `${space.name}  ${key}` : space.name}
-              onClick={() => switchToSpace(space.id)}
-              className={cn(
-                // Every square keeps its full colour; the ring alone marks the current space.
-                'relative shrink-0 touch-none rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                on && 'ring-2 ring-foreground ring-offset-2 ring-offset-worktree-sidebar',
-                placeholder &&
-                  'opacity-35 outline-1 outline-offset-2 outline-foreground/50 outline-dashed'
-              )}
-            >
-              <SpaceSquare space={space} />
-              <WaitingBadge count={waiting} />
-              {working && !docked ? (
-                <span className="absolute -bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-agent-working" />
-              ) : null}
-            </button>
-          </HoverCardTrigger>
-        </ContextMenuTrigger>
-        <ContextMenuContent>
-          <PinMenuItem spaceIds={spaceIds} id={space.id} pinned={docked} />
-        </ContextMenuContent>
-      </ContextMenu>
+      <SpaceMenu space={space} spaceIds={spaceIds} className="shrink-0">
+        <HoverCardTrigger asChild>
+          <button
+            ref={(node) => {
+              draggable.ref(node)
+              buttonRef.current = node
+            }}
+            {...draggable.listeners}
+            type="button"
+            data-forca-space-dock-square={space.id}
+            data-placeholder={placeholder ? 'true' : undefined}
+            aria-label={
+              waiting > 0
+                ? t('fleet.spaces.dock.waitingLabel', '{{name}}, {{count}} chats need you', {
+                    name: space.name,
+                    count: waiting,
+                    defaultValue_one: '{{name}}, {{count}} chat needs you'
+                  })
+                : space.name
+            }
+            aria-current={on ? 'true' : undefined}
+            title={key ? `${space.name}  ${key}` : space.name}
+            onClick={() => switchToSpace(space.id)}
+            className={cn(
+              // Every square keeps its full colour; the ring alone marks the current space.
+              'relative shrink-0 touch-none rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              on && 'ring-2 ring-foreground ring-offset-2 ring-offset-worktree-sidebar',
+              placeholder &&
+                'opacity-35 outline-1 outline-offset-2 outline-foreground/50 outline-dashed'
+            )}
+          >
+            <SpaceSquare space={space} />
+            <WaitingBadge count={waiting} />
+            {working && !docked ? (
+              <span className="absolute -bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-agent-working" />
+            ) : null}
+          </button>
+        </HoverCardTrigger>
+      </SpaceMenu>
       <HoverCardContent side="top" align="start" variant="row-details">
         <SpacePeek space={space} rows={rows} now={now} />
       </HoverCardContent>
     </HoverCard>
-  )
-}
-
-/** Pin a space to the dock or unpin it, for right-click menus. */
-export function PinMenuItem({
-  spaceIds,
-  id,
-  pinned
-}: {
-  spaceIds: readonly string[]
-  id: string
-  pinned: boolean
-}): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <ContextMenuItem
-      data-forca-space-pin={id}
-      onSelect={() => useSpaces.getState().toggleDocked(spaceIds, id)}
-    >
-      {pinned ? <PinOff /> : <Pin />}
-      {pinned ? t('fleet.spaces.unpin', 'Unpin from dock') : t('fleet.spaces.pin', 'Pin to dock')}
-    </ContextMenuItem>
   )
 }
 

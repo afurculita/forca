@@ -204,10 +204,16 @@ function Progress({ done, total }: { done: number; total: number }): React.JSX.E
   )
 }
 
-function FinderBody({ onClose }: { onClose: () => void }): React.JSX.Element {
+function FinderBody({
+  onClose,
+  projectId
+}: {
+  onClose: () => void
+  projectId?: string
+}): React.JSX.Element {
   const t = useTranslate()
   const [includeWithIcons, setIncludeWithIcons] = useState(false)
-  const finder = useIconFinder(includeWithIcons)
+  const finder = useIconFinder(includeWithIcons, projectId)
   const [applying, setApplying] = useState(false)
   const count = finder.chosen.length
   const apply = async (): Promise<void> => {
@@ -237,14 +243,16 @@ function FinderBody({ onClose }: { onClose: () => void }): React.JSX.Element {
       </DialogHeader>
       <div className="flex items-center justify-between gap-3">
         <Progress done={finder.done} total={finder.rows.length} />
-        <label className="flex shrink-0 items-center gap-2 text-xs">
-          <Switch
-            checked={includeWithIcons}
-            onCheckedChange={setIncludeWithIcons}
-            data-forca-icon-include
-          />
-          {t('fleet.spaces.icons.includeWithIcons', 'Include projects that have an icon')}
-        </label>
+        {projectId ? null : (
+          <label className="flex shrink-0 items-center gap-2 text-xs">
+            <Switch
+              checked={includeWithIcons}
+              onCheckedChange={setIncludeWithIcons}
+              data-forca-icon-include
+            />
+            {t('fleet.spaces.icons.includeWithIcons', 'Include projects that have an icon')}
+          </label>
+        )}
       </div>
       <div className="scrollbar-sleek -mx-6 max-h-[55vh] overflow-y-auto px-6" data-forca-icon-rows>
         {finder.rows.length === 0 ? (
@@ -288,15 +296,18 @@ function FinderBody({ onClose }: { onClose: () => void }): React.JSX.Element {
 /** Forca fork: the "Find icons" review. Mounted only while open, so closing ends the run. */
 export function FindIconsDialog({
   open,
-  onOpenChange
+  onOpenChange,
+  projectId
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Just this project, from its right-click menu (Change Icon…). */
+  projectId?: string
 }): React.JSX.Element {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl" data-forca-find-icons>
-        {open ? <FinderBody onClose={() => onOpenChange(false)} /> : null}
+        {open ? <FinderBody onClose={() => onOpenChange(false)} projectId={projectId} /> : null}
       </DialogContent>
     </Dialog>
   )

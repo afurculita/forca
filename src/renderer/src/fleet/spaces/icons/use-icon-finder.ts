@@ -45,7 +45,7 @@ export type IconFinder = {
 }
 
 /** Mount it only while the review is open: unmounting stops starting new projects. */
-export function useIconFinder(includeWithIcons: boolean): IconFinder {
+export function useIconFinder(includeWithIcons: boolean, only?: string): IconFinder {
   const repos = useAppStore((state) => state.repos)
   const [findings, setFindings] = useState<ReadonlyMap<string, ProjectIconFindings>>(new Map())
   const [looking, setLooking] = useState<ReadonlySet<string>>(new Set())
@@ -58,7 +58,9 @@ export function useIconFinder(includeWithIcons: boolean): IconFinder {
   const [targets, setTargets] = useState<Repo[]>([])
   useEffect(() => {
     const run = ++runRef.current
-    const list = projectsToScan(useAppStore.getState().repos, includeWithIcons)
+    const list = projectsToScan(useAppStore.getState().repos, includeWithIcons || !!only).filter(
+      (repo) => !only || repo.id === only
+    )
     setTargets(list)
     setFindings(new Map(cacheRef.current))
     const current = (): boolean => runRef.current === run
@@ -86,7 +88,7 @@ export function useIconFinder(includeWithIcons: boolean): IconFinder {
     return () => {
       runRef.current += 1
     }
-  }, [includeWithIcons])
+  }, [includeWithIcons, only])
 
   const rows = useMemo(
     () =>
