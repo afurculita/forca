@@ -1,5 +1,8 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskCommits.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/trackers/scope/WorkTree.tsx"
   },
   {

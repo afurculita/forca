@@ -73,12 +73,12 @@ If changing code around `git`, `gh`, source-control, or review behavior read [`d
 Long work splits into plans, phases and side work. Track it as Local tasks in the project, so the founder sees on the Tasks page what is done, what is left and what forked (plan: [`fleet/plans/work-tracking.md`](./fleet/plans/work-tracking.md)). Use `orca fleet-tasks` (`--help` on each command); a task can be given by its key, like `LOCAL-12`, when the command runs inside the project's folder or gets `--source <projectId>`.
 
 - **A plan with phases** gets a goal named after the plan (`goals create`, description `Plan: fleet/plans/<file>.md`). Each phase is a task in it: title `<Plan> phase <n>: <name>`, label `phase`, `--waits-on` the phase before it. The plan's status table names the goal instead of copying statuses.
-- **Starting and finishing a phase:** set its task to In progress, then Done when it is committed. Put the commit's subject and hash in the task body or a comment.
+- **Starting and finishing a phase:** set its task to In progress, then Done when it is committed. The commit's `Task:` line links it; `orca fleet-tasks commits <KEY>` checks the link, so there is no need to copy hashes.
 - **Side work** found along the way (a bug, a follow-up, something left for later): a task in the same goal, label `follow-up` and `--from <KEY>` naming the task it came from.
 - **A question for the founder:** a task titled `Decide: …`, label `decision`, `--from <KEY>`, with the options and your recommendation. Ask in chat as well. When answered, comment the answer and mark it Done.
 - **Anything not tested** (no account, no real service, only a unit test): a task titled `Verify: …`, label `verify`, `--from <KEY>`. Open decisions show under Needs you on the Tasks overview.
 - **Run `create` and `update` from the chat doing the work.** The task then remembers the chat (from `ORCA_AGENT_SESSION_ID`), and the chat's recap strip shows the goal's progress. A chat that picks up someone else's plan links itself by updating a task, such as setting a phase In progress.
-- **Commits** for a tracked task end their body with a `Task: <KEY>` line, above the co-author line.
+- **Commits** for a tracked task end their body with a `Task: <KEY>` line (several keys may share it: `Task: LOCAL-3, LOCAL-4`), above the co-author line. The task page lists these commits, found by message, so rebases keep the link.
 - **Reports** to the founder end with the goal's state in one line, e.g. "Task trackers: 5 of 5 phases done, 1 decision and 4 checks open".
 
 # Forca fork: commits and upstream PRs

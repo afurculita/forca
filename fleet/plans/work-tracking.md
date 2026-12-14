@@ -1,6 +1,6 @@
 # Plan: track plans, phases and side work as tasks
 
-Status: A, B and C built on 2026-12-14. D planned.
+Status: all four phases (A to D) built on 2026-12-14.
 
 ## What the user asked for
 
@@ -90,3 +90,16 @@ to verify. The Overview's goal cards show the same numbers in short form.
   a task changes in this window. No upstream file changed (the recap is fork code).
 - Limits: a shared tool process (one Codex server for several chats) has no single chat id, so its
   tasks link no chat. A chat on another host opens the goal on this window's Tasks page.
+
+## Phase D notes
+
+- `fleetTrackers.commits` (CLI `orca fleet-tasks commits <KEY>`) runs `git log` in the project's
+  folder for messages with a `Task:` line naming the key, the last 100 on the checked-out branch
+  and then those only on other local branches (named by branch). Keys are matched exactly, so
+  `LOCAL-22` never matches `LOCAL-220`.
+- Links survive rebases because they live in messages. A branch still holding a pre-rebase copy
+  is hidden when a commit on the checked-out branch has the same subject and author date.
+- The Local task page has a Commits section: short hash (click copies the full one), subject,
+  branch badge when not merged, author and date. An open task with a commit on the checked-out
+  branch gets a Mark done button.
+- Projects reached over SSH show a note instead of a list.

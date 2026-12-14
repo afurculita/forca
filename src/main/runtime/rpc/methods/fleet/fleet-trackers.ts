@@ -35,6 +35,8 @@ import { canUseRepoStore } from '../../../../fleet/trackers/local/local-adapter'
 import { TrackerUserError, type TrackerAdapter } from '../../../../fleet/trackers/tracker-adapter'
 import type { TaskPatch } from '../../../../../shared/fleet/trackers/tracker-types'
 import { listGoals, removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
+import { localTaskCommits } from '../../../../fleet/trackers/local/local-task-commits'
+import type { TaskCommits } from '../../../../../shared/fleet/trackers/task-commits'
 import {
   fleetChatWork,
   fleetOverview,
@@ -229,6 +231,19 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: FleetTrackerGoalIdParams,
     handler: async ({ id }) => removeGoal(id)
+  }),
+  defineMethod({
+    // A Local task's commits, by their `Task: <KEY>` lines (fleet/plans/work-tracking.md, phase D).
+    name: 'fleetTrackers.commits',
+    ...notShared('workspace'),
+    params: FleetTrackerTaskRefParams,
+    handler: async ({ ref }, context): Promise<TaskCommits> => {
+      const repo = context.runtime.listRepos().find((candidate) => candidate.id === ref.sourceId)
+      if (ref.adapter !== 'local' || !repo) {
+        return { head: null, commits: [], note: 'Only Local tasks list their commits.' }
+      }
+      return localTaskCommits(repo, `LOCAL-${ref.id}`)
+    }
   }),
   defineMethod({
     name: 'fleetTrackers.comments',
