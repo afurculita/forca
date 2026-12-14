@@ -6,10 +6,10 @@ import { isChatKey, type ChatKey } from './tab-owner-model'
 export type ChatRunMode = 'chat' | 'room'
 
 /**
- * The default for people who never picked one. Chat until rooms were built and checked (end of
- * step 4 in fleet/plans/spaces-rooms.md); then Room.
+ * The default for people who never picked one. It was Chat until rooms were built and checked
+ * (end of step 4 in fleet/plans/spaces-rooms.md); now it is Room. A pick is kept either way.
  */
-export const BUILT_IN_RUN_DEFAULT: ChatRunMode = 'chat'
+export const BUILT_IN_RUN_DEFAULT: ChatRunMode = 'room'
 
 /** The saved default: the mode, and whether the person picked it (a pick survives a new built-in). */
 export type ChatRunDefault = { mode: ChatRunMode; picked: boolean }
