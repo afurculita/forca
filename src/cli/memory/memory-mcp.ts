@@ -11,6 +11,7 @@ import {
   type JSONRPCMessage
 } from '@modelcontextprotocol/sdk/types.js'
 import type { HandlerContext } from '../dispatch/dispatch'
+import { MEMORY_FILES_TOOL, memoryFilesAnswer } from './memory-mcp-files'
 import { pastChatsText } from './memory-past-chats'
 
 const INSTRUCTIONS = [
@@ -67,7 +68,8 @@ const TOOLS = [
     description:
       'Forget the one saved line the words name. It stays in the archive as a past fact.',
     inputSchema: { type: 'object', properties: { words: { type: 'string' } }, required: ['words'] }
-  }
+  },
+  MEMORY_FILES_TOOL
 ]
 
 const METHODS: Record<string, string> = {
@@ -88,6 +90,20 @@ async function callTool(
   name: string,
   args: Record<string, unknown>
 ): Promise<{ content: { type: 'text'; text: string }[]; isError?: true }> {
+  if (name === MEMORY_FILES_TOOL.name) {
+    try {
+      const answer = await memoryFilesAnswer(ctx, args)
+      return {
+        content: [{ type: 'text', text: answer.text }],
+        ...(answer.isError ? { isError: true as const } : {})
+      }
+    } catch (error) {
+      return {
+        content: [{ type: 'text', text: error instanceof Error ? error.message : String(error) }],
+        isError: true
+      }
+    }
+  }
   const method = METHODS[name]
   if (!method) {
     return { content: [{ type: 'text', text: `There is no tool called ${name}.` }], isError: true }
