@@ -198,13 +198,14 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
     await expect(menu).toBeVisible()
     await menu.getByRole('menuitemradio', { name }).click()
   }
-  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)
+  // The first terminal shares the chat's pane, so the room took a pane of its own beside it.
+  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(3)
   await pick(/Chat/)
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
   await expect(trigger).toHaveAttribute('data-chat-room-start', 'chat')
   await expect(folded).toHaveCount(0)
-  // Back to Chat, the room's empty right side closes.
-  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(1)
+  // Back to Chat, the room's empty right side closes; the chat keeps its own pane.
+  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)
 
   await trigger.click()
   await expect(menu).toBeVisible()
@@ -246,14 +247,14 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
   expect(await isRoom(orcaPage, chat)).toBe(true)
 
   // "Make it a chat" with nothing open on the right closes that empty side too.
-  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)
+  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(3)
   await orcaPage
     .locator(`[data-chat-room-title-bar="${chat}"]`)
     .getByRole('button', { name: 'Room actions' })
     .click()
   await orcaPage.getByRole('menuitem', { name: 'Make it a chat' }).click()
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
-  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(1)
+  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)
 })
 
 test('a chat with 3 open tabs is offered a room once, and Undo turns it back', async ({
@@ -340,8 +341,20 @@ test('a new room with nothing open stays full width, and splits when its first p
   await waitForSessionReady(orcaPage)
   const { server, base } = await servePages()
   try {
-    await waitForActivePaneHookDescriptor(orcaPage)
+    const first = await waitForActivePaneHookDescriptor(orcaPage)
     await createTerminalTabFromMenu(orcaPage)
+    // The chat-to-be is alone in its pane, so the room keeps that pane (a terminal beside it
+    // would keep the pane and give the room its own).
+    await orcaPage.evaluate(({ worktreeId, paneKey }) => {
+      const state = window.__store?.getState()
+      const terminalId = paneKey.split(':')[0]
+      const tab = state?.unifiedTabsByWorktree[worktreeId]?.find(
+        (entry) => entry.contentType === 'terminal' && entry.entityId === terminalId
+      )
+      if (tab) {
+        state?.closeUnifiedTab(tab.id)
+      }
+    }, first)
     await enableNativeChatSetting(orcaPage)
     await showActivePaneAsNativeChat(orcaPage, 'claude', 'Claude')
     const { tabId, worktreeId } = await activeTerminal(orcaPage)
