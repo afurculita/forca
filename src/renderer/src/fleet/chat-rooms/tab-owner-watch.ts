@@ -96,6 +96,9 @@ function onTabsChanged(state: AppState, previous: AppState): void {
       if (chat && chatHasTabs(useChatTabOwners.getState().byWorkspace, worktreeId, chat)) {
         owners.forgetChat(chat)
       }
+      if (chat) {
+        useChatRooms.getState().forget(chat)
+      }
     }
   }
 }
@@ -159,4 +162,5 @@ export function registerFleetChatRoomOwners(): () => void {
 /** Hook for upstream's chat delete: the chat's tabs stay open and lose their owner. */
 export function forgetFleetChatRoomOwner(sessionId: string): void {
   useChatTabOwners.getState().forgetChat(`session:${sessionId}`)
+  useChatRooms.getState().forget(`session:${sessionId}`)
 }
