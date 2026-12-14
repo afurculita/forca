@@ -1,7 +1,10 @@
 // Forca fork: what Create on the first-bot screen sends to bots.create.
 import type { BotAgent } from '../../../../shared/bot-types'
+import { mascotAvatar } from '../../../../shared/bot-avatar'
 import type { BotCreateParams } from '../../../../shared/rpc-contract/bots-params'
 import type { FirstBotDraft } from './first-bot-starters'
+import { i18n } from '@/i18n/i18n'
+import { firstBotTemplateId } from '../../../../shared/fleet/first-bot/first-bot-kickoff'
 
 export const FREE_KEY = 'free'
 export type BrainKey = BotAgent | typeof FREE_KEY
@@ -19,7 +22,10 @@ export function firstBotCreateParams(
     agent: brain === FREE_KEY ? 'opencode' : brain,
     ...(brain === FREE_KEY && status?.model ? { launch: { model: status.model } } : {}),
     ...(purpose ? { seed: { purpose } } : {}),
-    ...(draft.mascot ? { avatar: draft.mascot } : {}),
-    ...(draft.color ? { avatarColor: draft.color } : {})
+    // A mascot is stored as `mascot:<id>`; a bare id would read as an emoji.
+    ...(draft.mascot ? { avatar: mascotAvatar(draft.mascot) } : {}),
+    ...(draft.color ? { avatarColor: draft.color } : {}),
+    // Marks the bot so its first turn greets with three first tasks, in the app's language.
+    fromTemplate: { id: firstBotTemplateId(i18n.resolvedLanguage ?? i18n.language), skills: [] }
   }
 }

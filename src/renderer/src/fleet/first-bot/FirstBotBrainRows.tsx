@@ -14,6 +14,7 @@ import { formatBytes } from '../../../../shared/text/format-bytes'
 import type { ManagedRuntimeInstallState } from '../../../../shared/agent-launch/installation/managed-runtime-install'
 import type { FirstBotAgentRow } from './first-bot-brains'
 import { useFreeOpenCodeModel } from './use-free-opencode-model'
+import { agentRowView, freeRowView, type FirstBotInstall } from './first-bot-row-state'
 
 /** What a row tells the screen. */
 export type FirstBotBrainStatus = {
@@ -29,16 +30,7 @@ export type FirstBotBrainStatus = {
 const LOCAL = { kind: 'local' } as const
 const WORKING_PHASES = new Set(['downloading', 'extracting', 'verifying'])
 
-type Install = {
-  /** Forca can download this agent here. */
-  offered: boolean
-  installed: boolean
-  working: boolean
-  failed: boolean
-  progress: number | null
-  sizeLabel: string | null
-  start: () => void
-}
+type Install = FirstBotInstall & { start: () => void }
 
 function readInstall(observation: ManagedRuntimeInstallObservation): Install {
   const state: ManagedRuntimeInstallState | null =
@@ -53,6 +45,7 @@ function readInstall(observation: ManagedRuntimeInstallObservation): Install {
     installed: state?.source != null,
     working,
     failed: operation?.phase === 'failed',
+    error: operation?.phase === 'failed' ? (operation.error ?? null) : null,
     progress:
       working && operation && operation.totalBytes
         ? Math.min(100, Math.round((operation.downloadedBytes / operation.totalBytes) * 100))
@@ -124,27 +117,6 @@ function RowShell({
   )
 }
 
-function installNote(install: Install, label: string): { note: string; tone: 'muted' | 'error' } {
-  if (install.failed) {
-    return { note: `The download failed. Pick it again to retry.`, tone: 'error' }
-  }
-  if (install.working) {
-    return {
-      note:
-        install.progress === null
-          ? `Forca is getting ${label} ready…`
-          : `Downloading ${label}… ${install.progress}%`,
-      tone: 'muted'
-    }
-  }
-  return {
-    note: install.sizeLabel
-      ? `Forca downloads it for you · ${install.sizeLabel}`
-      : 'Forca downloads it for you',
-    tone: 'muted'
-  }
-}
-
 /** An agent the user has, or one Forca can download. Hidden when it is neither. */
 export function FirstBotAgentBrainRow({
   row,
@@ -159,9 +131,7 @@ export function FirstBotAgentBrainRow({
 }): JSX.Element | null {
   const install = readInstall(useManagedRuntimeInstall(LOCAL, row.agent, !row.ready))
   const label = getAgentLabel(row.agent)
-  const visible = row.ready || install.offered || install.installed
-  const creatable = row.ready || install.installed || install.working
-  const blockedReason = creatable ? undefined : `Pick ${label} to start its download.`
+  const { visible, creatable, blockedReason, note, tone } = agentRowView(row.ready, install, label)
   useEffect(() => {
     onStatus({ visible, creatable, ...(blockedReason ? { blockedReason } : {}) })
   }, [visible, creatable, blockedReason, onStatus])
@@ -174,9 +144,6 @@ export function FirstBotAgentBrainRow({
       install.start()
     }
   }
-  const { note, tone } = row.ready
-    ? { note: 'Ready on this computer', tone: 'muted' as const }
-    : installNote(install, label)
   return (
     <RowShell
       selected={selected}
@@ -212,23 +179,19 @@ export function FirstBotFreeBrainRow({
   const install = readInstall(useManagedRuntimeInstall(LOCAL, 'opencode', true))
   const installed = openCode?.ready === true || install.installed
   const free = useFreeOpenCodeModel(installed)
-  const visible = free.state !== 'none' && (installed || install.offered)
-  const model = free.state === 'found' ? free.model : undefined
-  const blockedReason = model
-    ? undefined
-    : installed
-      ? 'Finding a free model…'
-      : install.working
-        ? 'OpenCode is still downloading.'
-        : 'Pick the free option to start its download.'
+  const { visible, creatable, model, blockedReason, note, tone } = freeRowView(
+    openCode?.ready === true,
+    install,
+    free
+  )
   useEffect(() => {
     onStatus({
       visible,
-      creatable: model !== undefined,
+      creatable,
       ...(model ? { model } : {}),
       ...(blockedReason ? { blockedReason } : {})
     })
-  }, [visible, model, blockedReason, onStatus])
+  }, [visible, creatable, model, blockedReason, onStatus])
   if (!visible) {
     return null
   }
@@ -238,14 +201,6 @@ export function FirstBotFreeBrainRow({
       install.start()
     }
   }
-  const { note, tone } = !installed
-    ? installNote(install, 'OpenCode')
-    : free.state === 'found'
-      ? {
-          note: `Runs on ${free.model.replace(/^opencode\//, '')} through OpenCode`,
-          tone: 'muted' as const
-        }
-      : { note: 'Finding a free model…', tone: 'muted' as const }
   return (
     <RowShell
       selected={selected}
