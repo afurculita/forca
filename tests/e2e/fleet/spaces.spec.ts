@@ -209,6 +209,35 @@ test('spaces: one project at a time, switched from the dock, ⌘ number and a si
   await expect.poll(() => shownSpace(orcaPage)).toBe(first)
 })
 
+test('turning spaces on gives each grey project its own colour', async ({ orcaPage }) => {
+  await waitForSessionReady(orcaPage)
+  const first = await activeRepo(orcaPage)
+  const second = await makeSecondProject(orcaPage, 'billing')
+  const third = await makeSecondProject(orcaPage, 'website')
+  const colors = (): Promise<string[]> =>
+    orcaPage.evaluate(
+      (ids) =>
+        ids.map(
+          (id) => window.__store?.getState().repos.find((repo) => repo.id === id)?.badgeColor ?? ''
+        ),
+      [first, second, third]
+    )
+  // New projects start grey.
+  expect(new Set(await colors())).toEqual(new Set(['#737373']))
+
+  await turnSpacesOn(orcaPage)
+  await expect.poll(async () => new Set(await colors()).size).toBe(3)
+  expect(await colors()).not.toContain('#737373')
+  // The letter on each square is black or white, whichever reads better on its colour.
+  for (const id of [first, second, third]) {
+    await expect(orcaPage.locator(`[data-forca-space-dock-square="${id}"] span`).first()).toHaveCSS(
+      'color',
+      /^rgb\((0, 0, 0|255, 255, 255)\)$/
+    )
+  }
+  await orcaPage.locator('[data-forca-space-dock]').screenshot({ path: '/tmp/forca-fix2-dock.png' })
+})
+
 test('a folder workspace has a space: its folder group, listed and followed like a project', async ({
   orcaPage
 }) => {

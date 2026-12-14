@@ -16,6 +16,7 @@ import { dockedSpaces } from './spaces-model'
 import { countWaiting, hasWorking, useDock, type SpaceInfo, type SpaceRows } from './space-data'
 import { switchToSpace } from './space-actions'
 import { SpaceChatRow, SectionLabel } from './SpaceRows'
+import { readableTextOn } from './space-colors'
 
 const SQUARE_SIZE = {
   xs: 'size-4 rounded text-[8.5px]',
@@ -38,11 +39,11 @@ export function SpaceSquare({
     <span
       aria-hidden
       className={cn(
-        'grid shrink-0 place-items-center font-bold text-black/80 uppercase',
+        'grid shrink-0 place-items-center font-bold uppercase',
         SQUARE_SIZE[size],
         className
       )}
-      style={{ background: space.color }}
+      style={{ background: space.color, color: readableTextOn(space.color) }}
     >
       {space.name.trim().charAt(0) || '·'}
     </span>

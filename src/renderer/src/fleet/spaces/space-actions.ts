@@ -2,6 +2,7 @@ import { useAppStore } from '@/store/index'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { stepSpace, type SpaceId } from './spaces-model'
 import { useSpaces } from './spaces-store'
+import { colorsForGreySpaces } from './space-colors'
 import {
   currentDock,
   shownSpace,
@@ -76,6 +77,52 @@ export function followActiveWorkspace(): () => void {
       useSpaces.getState().current === null && spaceCatalog(state) !== spaceCatalog(previous)
     if (state.activeWorktreeId !== previous.activeWorktreeId || catalogArrived) {
       sync(state.activeWorktreeId)
+    }
+  })
+}
+
+/** Projects still on the default grey get distinct palette colours, as the colour picker sets them. */
+export function colorGreySpaces(only?: ReadonlySet<string>): void {
+  const state = useAppStore.getState()
+  for (const [id, badgeColor] of colorsForGreySpaces(state.repos, only)) {
+    void state.updateRepo(id, { badgeColor })
+  }
+}
+
+/** Spaces mode on or off, from settings, the sidebar menu or onboarding. On colours grey projects. */
+export function setSpacesOn(on: boolean): void {
+  const wasOn = useSpaces.getState().on
+  useSpaces.getState().setOn(on)
+  if (on && !wasOn) {
+    colorGreySpaces()
+  }
+}
+
+/** A project added while spaces mode is on gets its own colour too. */
+export function colorNewProjects(): () => void {
+  let known: Set<string> | null = null
+  const check = (state: ReturnType<typeof useAppStore.getState>): void => {
+    if (!state.workspaceSessionReady) {
+      return
+    }
+    if (!known) {
+      known = new Set(state.repos.map((repo) => repo.id))
+      return
+    }
+    const seen = known
+    const added = state.repos.filter((repo) => !seen.has(repo.id)).map((repo) => repo.id)
+    added.forEach((id) => seen.add(id))
+    if (added.length > 0 && useSpaces.getState().on) {
+      colorGreySpaces(new Set(added))
+    }
+  }
+  check(useAppStore.getState())
+  return useAppStore.subscribe((state, previous) => {
+    if (
+      state.repos !== previous.repos ||
+      state.workspaceSessionReady !== previous.workspaceSessionReady
+    ) {
+      check(state)
     }
   })
 }
