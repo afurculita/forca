@@ -89,6 +89,8 @@ export type KeybindingActionId =
   | 'chat.find'
   | 'chat.increaseEffort'
   | 'chat.decreaseEffort'
+  // Forca fork: a new AI title for the active chat.
+  | 'chat.retitle'
   | 'browser.back'
   | 'browser.forward'
   | 'browser.reload'

@@ -30978,6 +30978,7 @@
       "terminalEqualizePaneSizes": "Equalize panes",
       "terminalExpandPane": "Expand / collapse pane",
       "chatFind": "Find in chat",
+      "chatRetitle": "Re-title chat with AI",
       "chatIncreaseEffort": "Increase reasoning effort",
       "chatDecreaseEffort": "Decrease reasoning effort",
       "terminalToggleNativeChat": "Switch between Chat UI and terminal",

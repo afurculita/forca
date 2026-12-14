@@ -69,6 +69,9 @@
     "filePath": "src/renderer/src/fleet/chat-naming/RetitleWithAiMenuItem.tsx"
   },
   {
+    "filePath": "src/renderer/src/fleet/chat-naming/retitle-chat.ts"
+  },
+  {
     "filePath": "src/renderer/src/fleet/edit-resend/ForcaEditResend.tsx"
   },
   {

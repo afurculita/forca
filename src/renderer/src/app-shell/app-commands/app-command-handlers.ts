@@ -28,7 +28,7 @@ import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime
 import type { usePluginCommands } from '@/store/plugins/catalog/plugin-contribution-catalog'
 import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
 import { openPluginsFromShortcut } from '@/components/app-rail/open-plugins-shortcut'
-import { resolveActiveTabRenameTarget } from '@/lib/app-commands/active-tab-rename-target'
+import { chatRetitleCommand, resolveActiveTabRenameTarget } from '@/lib/app-commands/active-tab-rename-target'
 import { createPluginsSettingsShortcutHandler } from '@/lib/app-commands/plugin-settings-shortcut-handler'
 import type { KeybindingActionId, KeybindingContext } from '../../../../shared/keybindings/types'
 import { shortcutPlatform } from '@/app-shell/chrome/app-window-chrome'
@@ -215,6 +215,7 @@ export function createAppCommandHandlers(
         return claim('tab.rename', () => requestTerminalTabRename(tabId))
       }
     ],
+    chatRetitleCommand(workspaceChromeActive && !floatingWorkspaceFocused, activeWorktreeId, claim),
     [
       'workspace.rename',
       () => {
