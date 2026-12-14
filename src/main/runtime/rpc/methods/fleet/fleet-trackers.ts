@@ -33,6 +33,7 @@ import { canUseRepoStore } from '../../../../fleet/trackers/local/local-adapter'
 import { TrackerUserError, type TrackerAdapter } from '../../../../fleet/trackers/tracker-adapter'
 import type { TaskPatch } from '../../../../../shared/fleet/trackers/tracker-types'
 import { listGoals, removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
+import { fleetOverview } from '../../../../fleet/trackers/overview/fleet-overview'
 import { summarizeFleetTask } from '../../../../fleet/trackers/summary/fleet-task-summary'
 
 const ACCESS_REFUSAL =
@@ -182,6 +183,12 @@ export const FLEET_TRACKER_METHODS = [
       const store = context.runtime.requireStore()
       return ids.filter((id) => store.getWorktreeMeta(id)?.isArchived === true)
     }
+  }),
+  defineMethod({
+    name: 'fleetTrackers.overview',
+    ...notShared('workspace'),
+    params: null,
+    handler: async (_params, context) => fleetOverview(repos(context))
   }),
   defineMethod({
     name: 'fleetTrackers.goals',

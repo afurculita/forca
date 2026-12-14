@@ -1019,6 +1019,7 @@
     "fleetTrackers.fields",
     "fleetTrackers.get",
     "fleetTrackers.goals",
+    "fleetTrackers.overview",
     "fleetTrackers.removeCustom",
     "fleetTrackers.removeGoal",
     "fleetTrackers.saveCustom",

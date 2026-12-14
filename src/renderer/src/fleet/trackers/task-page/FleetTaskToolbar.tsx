@@ -1,4 +1,4 @@
-import { Kanban, List, Plus, RefreshCw } from 'lucide-react'
+import { Kanban, LayoutDashboard, List, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -18,7 +18,7 @@ import {
 import type { CategoryFilter } from './fleet-task-filters'
 import type { FleetTaskBrowser } from './use-fleet-task-browser'
 
-export type FleetTaskView = 'list' | 'board'
+export type FleetTaskView = 'overview' | 'list' | 'board'
 
 const CATEGORIES: { id: CategoryFilter; label: string }[] = [
   { id: 'open', label: 'Open' },
@@ -83,30 +83,45 @@ export function FleetTaskToolbar({
           ))}
         </SelectContent>
       </Select>
-      <Input
-        value={filters.text}
-        onChange={(event) => browser.setFilters({ text: event.target.value })}
-        placeholder="Search tasks"
-        className="h-8 min-w-40 flex-1"
-        aria-label="Search tasks"
-      />
-      <div className="flex rounded-md border border-border p-0.5" role="group">
-        {CATEGORIES.map((entry) => (
-          <Button
-            key={entry.id}
-            variant={filters.category === entry.id ? 'secondary' : 'ghost'}
-            size="xs"
-            aria-pressed={filters.category === entry.id}
-            onClick={() => browser.setFilters({ category: entry.id })}
-          >
-            {entry.label}
+      {view === 'overview' ? (
+        <span className="flex-1" />
+      ) : (
+        <>
+          <Input
+            value={filters.text}
+            onChange={(event) => browser.setFilters({ text: event.target.value })}
+            placeholder="Search tasks"
+            className="h-8 min-w-40 flex-1"
+            aria-label="Search tasks"
+          />
+          <div className="flex rounded-md border border-border p-0.5" role="group">
+            {CATEGORIES.map((entry) => (
+              <Button
+                key={entry.id}
+                variant={filters.category === entry.id ? 'secondary' : 'ghost'}
+                size="xs"
+                aria-pressed={filters.category === entry.id}
+                onClick={() => browser.setFilters({ category: entry.id })}
+              >
+                {entry.label}
+              </Button>
+            ))}
+          </div>
+          <Button variant="ghost" size="sm" aria-label="Refresh" onClick={browser.reload}>
+            <RefreshCw className={cn('size-3.5', browser.loading && 'animate-spin')} />
           </Button>
-        ))}
-      </div>
-      <Button variant="ghost" size="sm" aria-label="Refresh" onClick={browser.reload}>
-        <RefreshCw className={cn('size-3.5', browser.loading && 'animate-spin')} />
-      </Button>
+        </>
+      )}
       <div className="flex rounded-md border border-border p-0.5" role="group" aria-label="View">
+        <Button
+          variant={view === 'overview' ? 'secondary' : 'ghost'}
+          size="xs"
+          aria-label="Overview"
+          aria-pressed={view === 'overview'}
+          onClick={() => onViewChange('overview')}
+        >
+          <LayoutDashboard />
+        </Button>
         <Button
           variant={view === 'list' ? 'secondary' : 'ghost'}
           size="xs"

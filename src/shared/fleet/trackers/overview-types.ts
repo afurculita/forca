@@ -1,0 +1,17 @@
+// Forca fork: what the Tasks overview reads in one call (fleet/plans/task-projects.md, phase 3).
+import type { FleetTaskSummary } from './tracker-types'
+import type { FleetGoal } from './goal-types'
+
+export type Progress = { done: number; total: number }
+
+export type FleetOverview = {
+  /** Every open Local task in every project, plus those done in the last 7 days. */
+  tasks: FleetTaskSummary[]
+  goals: FleetGoal[]
+  /** Local projects (Orca repos) that hold tasks, by id. */
+  projects: { id: string; label: string }[]
+  /** Done of total over all tasks, old done ones too, by goal id and by project id. */
+  progress: { goals: Record<string, Progress>; projects: Record<string, Progress> }
+}
+
+export const RECENT_DONE_DAYS = 7
