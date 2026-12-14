@@ -9002,7 +9002,9 @@
         "todoist": "Adicione, organize e conclua tarefas",
         "zapier": "Execute ações nos apps que você configurou no Zapier",
         "granola": "Pesquise notas e transcrições de reuniões",
-        "intercom": "Pesquise conversas, contatos e artigos"
+        "intercom": "Pesquise conversas, contatos e artigos",
+        "mem0": "Memória de longo prazo para seus agentes",
+        "supermemory": "Memória compartilhada com o claude.ai e outros apps"
       },
       "composioLine": {
         "outlook": "E-mail, agenda e contatos",
@@ -9855,7 +9857,8 @@
       "chat": "Chat",
       "monitoring": "Monitoramento",
       "docs": "Documentos e projetos",
-      "more": "Mais"
+      "more": "Mais",
+      "memory": "Memória"
     },
     "searchApps": "Buscar apps",
     "filterActive": "Filtro, {{filter}}",

@@ -8805,7 +8805,9 @@
         "todoist": "タスクを追加、整理、完了",
         "zapier": "Zapier で設定したアプリでアクションを実行",
         "granola": "会議メモと文字起こしを検索",
-        "intercom": "会話、連絡先、記事を検索"
+        "intercom": "会話、連絡先、記事を検索",
+        "mem0": "Agent のための長期メモリ",
+        "supermemory": "claude.ai や他のアプリと共有するメモリ"
       },
       "composioLine": {
         "outlook": "メール、カレンダー、連絡先",
@@ -9653,7 +9655,8 @@
       "chat": "チャット",
       "monitoring": "監視",
       "docs": "ドキュメントとプロジェクト",
-      "more": "その他"
+      "more": "その他",
+      "memory": "メモリ"
     },
     "searchApps": "アプリを検索",
     "filterActive": "フィルター、{{filter}}",

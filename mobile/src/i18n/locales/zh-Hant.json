@@ -8989,7 +8989,9 @@
         "todoist": "新增、排序和完成任務",
         "zapier": "在你於 Zapier 設定的應用程式中執行動作",
         "granola": "搜尋會議筆記和逐字稿",
-        "intercom": "搜尋對話、聯絡人和文章"
+        "intercom": "搜尋對話、聯絡人和文章",
+        "mem0": "為你的代理提供長期記憶",
+        "supermemory": "與 claude.ai 及其他 App 共用的記憶"
       },
       "composioLine": {
         "outlook": "郵件、行事曆和聯絡人",
@@ -9653,7 +9655,8 @@
       "chat": "聊天",
       "monitoring": "監控",
       "docs": "文件與專案",
-      "more": "更多"
+      "more": "更多",
+      "memory": "記憶"
     },
     "searchApps": "搜尋應用程式",
     "filterActive": "篩選，{{filter}}",
