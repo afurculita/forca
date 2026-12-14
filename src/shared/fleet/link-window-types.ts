@@ -3,6 +3,7 @@ import type { ForcaBrowserProfilesApi } from './browser-profiles'
 import type { ForcaIconApi } from './forca-icon'
 import type { FleetBrowserApi } from './browser-agent-links'
 import type { FleetChatRoomsApi } from './chat-rooms/tab-owner-ids'
+import type { FleetSpacesApi } from './spaces/space-swipe'
 
 /** A workspace the link window can send a page to, in sidebar tree order. */
 export type FleetLinkWorkspace = {
@@ -58,6 +59,7 @@ export type FleetApi = {
   browser: FleetBrowserApi
   browserProfiles: ForcaBrowserProfilesApi
   chatRooms: FleetChatRoomsApi
+  spaces: FleetSpacesApi
 }
 
 export const FLEET_LINK_CHANNELS = {

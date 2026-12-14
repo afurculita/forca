@@ -4,6 +4,7 @@ import {
   HISTORY_SWIPE_WHEEL_CHANNEL,
   type HistorySwipeWheel
 } from '../../shared/history-swipe/history-swipe-gesture'
+import { noteFleetSpaceSwipe } from '../fleet/space-swipe-wheel'
 
 type HistorySwipeIpc = {
   on: (channel: string, listener: (payload: unknown) => void) => void
@@ -278,6 +279,7 @@ export function installHistorySwipeWheel(ipc: HistorySwipeIpc): void {
         event.stopImmediatePropagation()
       } else {
         lastPath = event.composedPath()
+        noteFleetSpaceSwipe(gestureId, lastPath) // Forca fork: a swipe over the spaces sidebar changes space
         blocked =
           nonSwipeWheel ||
           isHistorySwipeIgnored(lastPath) ||
