@@ -1,0 +1,67 @@
+/* R-3 source-assisted replicas. All dimensions are approximate, from memory;
+   no native screenshot verification. See CALIBRATION.md for every assumption. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.3 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; color: #1f1f1f; }
+button { font: inherit; color: inherit; border: 0; background: transparent; padding: 0; cursor: default; }
+button:disabled { opacity: .38; }
+.win { display: grid; width: 100vw; height: 100vh; background: #fff; }
+.bar { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.spacer { flex: 1; }
+.ib { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; flex: none; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.dn-traffic { display: inline-flex; gap: 8px; margin: 0 14px 0 6px; flex: none; }
+.dn-traffic button { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 .5px #0002; }
+.dn-traffic button:nth-child(2) { background: #febc2e; }
+.dn-traffic button:nth-child(3) { background: #28c840; }
+.dn-fav { display: inline-grid; place-items: center; width: 16px; height: 16px; flex: none; color: #6d6d6d; }
+.tab { display: flex; align-items: center; gap: 8px; min-width: 0; height: 34px; padding: 0 8px; border-radius: 8px; }
+.tab .t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tab .ib { width: 24px; height: 24px; }
+.tab .ib svg { width: 14px; height: 14px; }
+.addr { display: flex; align-items: center; gap: 6px; min-width: 0; height: 34px; padding: 0 6px; border-radius: 17px; }
+.addr input { flex: 1; width: 0; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; font: inherit; color: #1f1f1f; }
+.toolbar { padding: 0 8px; border-bottom: 1px solid #e3e3e3; }
+.toolbar > .addr { flex: 1; margin: 0 6px; }
+.new-tab { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px; text-align: left; color: #555; flex: none; }
+main { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+[data-site] { height: 100%; padding: 40px 64px; background: #fff; font: 16px/1.6 Georgia, serif; color: #222; }
+[data-site] h1 { font: 700 30px/1.2 -apple-system, sans-serif; margin: 0 0 12px; }
+.chrome { grid-template-rows: 41px 46px 1fr; }
+.chrome-tabs { background: #dfe3e7; padding: 6px 8px 0 10px; align-items: end; }
+.chrome-tabs .dn-traffic { align-self: center; }
+.chrome-tabs [role=tablist] { flex: none; width: 240px; }
+.chrome-tabs .tab { background: #fff; border-radius: 8px 8px 0 0; }
+.chrome-tabs > .ib { align-self: center; }
+.chrome .addr { background: #eef1f4; }
+.safari { grid-template-rows: 52px 1fr; }
+.safari .toolbar { background: #f6f6f6; padding: 0 10px; }
+.safari .sidebar-controls { gap: 0; }
+.safari .sidebar-controls .ib:last-child { width: 16px; }
+.safari .sidebar-controls .ib:last-child svg { width: 10px; }
+.safari-search { flex: 1; min-width: 0; display: flex; justify-content: center; margin: 0 12px; }
+.safari .addr { width: min(100%, 680px); background: #fff; border: 1px solid #d6d6d6; border-radius: 9px; }
+.safari .addr input { text-align: center; }
+.safari .addr .ib { width: 24px; height: 24px; }
+.arc { grid-template-columns: 260px 1fr; background: #e9e3f1; }
+.arc-sidebar { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px; }
+.arc-top { height: 28px; }
+.arc-top .dn-traffic { margin: 0 6px; }
+.arc-top .navigation { gap: 0; }
+.arc-top .ib { width: 26px; height: 26px; }
+.arc .addr { background: #ffffff60; border-radius: 10px; padding-left: 10px; }
+.arc-space { margin-top: 18px; gap: 0; font-weight: 600; }
+.arc-space .ib { width: 20px; }
+.arc-space svg { width: 12px; }
+.arc .tab { background: #ffffffb3; }
+.arc-footer { justify-content: space-between; }
+.arc main { margin: 8px 8px 8px 0; border-radius: 10px; box-shadow: 0 1px 3px #0002; }
+.edge { grid-template-rows: 32px 46px 1fr; grid-template-columns: 240px 1fr; background: #f3f3f3; }
+.edge-titlebar { position: relative; grid-column: 1/-1; padding: 0 10px; }
+.edge-titlebar .window-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 12px; }
+.edge .toolbar { grid-column: 1/-1; background: #f7f7f7; }
+.edge .addr { background: #fff; border: 1px solid #e1e1e1; border-radius: 6px; }
+.edge-sidebar { display: flex; flex-direction: column; gap: 4px; padding: 4px 8px 8px; border-right: 1px solid #e5e5e5; }
+.edge-pane-header { height: 32px; }
+.edge .tab { background: #fff; border-radius: 6px; }
+.edge .copilot { width: 32px; height: 32px; }
+.edge .copilot svg { width: 24px; height: 24px; }

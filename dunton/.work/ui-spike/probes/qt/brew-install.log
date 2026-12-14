@@ -1,0 +1,287 @@
+==> Downloading bottle manifests
+✔︎ Bottle Manifest qt (6.12.0)
+==> Would install 1 formula:
+qt 6.12.0
+==> Would install 46 dependencies for qt:
+assimp              6.0.5
+dbus                1.16.2_1
+double-conversion   3.4.0
+md4c                0.6.0
+qtbase              6.12.0_2
+qtsvg               6.12.0_1
+qtdeclarative       6.12.0_1
+qtshadertools       6.12.0_1
+qt3d                6.12.0_1
+qt5compat           6.12.0_2
+qtcanvaspainter     6.12.0_1
+qtcharts            6.12.0_1
+qtconnectivity      6.12.0_1
+qtdatavis3d         6.12.0_1
+qtquicktimeline     6.12.0_1
+qtquick3d           6.12.0_1
+qtgraphs            6.12.0_1
+protobuf            36.2
+qtgrpc              6.12.0_1
+qtwebsockets        6.12.0_1
+qthttpserver        6.12.0_1
+qtimageformats      6.12.0
+qtlanguageserver    6.12.0
+qtserialport        6.12.0_1
+qtpositioning       6.12.0_1
+qtlocation          6.12.0_1
+qtlottie            6.12.0_1
+qtmultimedia        6.12.0_1
+qtnetworkauth       6.12.0_1
+qtquick3dphysics    6.12.0_1
+qtquickeffectmaker  6.12.0
+qtremoteobjects     6.12.0_1
+qtscxml             6.12.0_1
+qtsensors           6.12.0_1
+qtserialbus         6.12.0_1
+qtspeech            6.12.0_1
+qttasktree          6.12.0_1
+gumbo-parser        0.14.1
+litehtml            0.10_1
+qttools             6.12.0_1
+qttranslations      6.12.0
+hunspell            1.7.6
+qtvirtualkeyboard   6.12.0_1
+qtwebchannel        6.12.0_1
+qtwebengine         6.11.2_1
+qtwebview           6.12.0_1
+==> Fetching downloads for: qt
+✔︎ Bottle qt (6.12.0)
+✔︎ Bottle Manifest assimp (6.0.5)
+✔︎ Bottle assimp (6.0.5)
+✔︎ Bottle Manifest dbus (1.16.2_1)
+✔︎ Bottle dbus (1.16.2_1)
+✔︎ Bottle Manifest double-conversion (3.4.0)
+✔︎ Bottle double-conversion (3.4.0)
+✔︎ Bottle Manifest md4c (0.6.0)
+✔︎ Bottle md4c (0.6.0)
+✔︎ Bottle Manifest qtbase (6.12.0_2)
+✔︎ Bottle qtbase (6.12.0_2)
+✔︎ Bottle Manifest qtsvg (6.12.0_1)
+✔︎ Bottle qtsvg (6.12.0_1)
+✔︎ Bottle Manifest qtdeclarative (6.12.0_1)
+✔︎ Bottle qtdeclarative (6.12.0_1)
+✔︎ Bottle Manifest qtshadertools (6.12.0_1)
+✔︎ Bottle qtshadertools (6.12.0_1)
+✔︎ Bottle Manifest qt3d (6.12.0_1)
+✔︎ Bottle qt3d (6.12.0_1)
+✔︎ Bottle Manifest qt5compat (6.12.0_2)
+✔︎ Bottle qt5compat (6.12.0_2)
+✔︎ Bottle Manifest qtcanvaspainter (6.12.0_1)
+✔︎ Bottle qtcanvaspainter (6.12.0_1)
+✔︎ Bottle Manifest qtcharts (6.12.0_1)
+✔︎ Bottle qtcharts (6.12.0_1)
+✔︎ Bottle Manifest qtconnectivity (6.12.0_1)
+✔︎ Bottle qtconnectivity (6.12.0_1)
+✔︎ Bottle Manifest qtdatavis3d (6.12.0_1)
+✔︎ Bottle qtdatavis3d (6.12.0_1)
+✔︎ Bottle Manifest qtquicktimeline (6.12.0_1)
+✔︎ Bottle qtquicktimeline (6.12.0_1)
+✔︎ Bottle Manifest qtquick3d (6.12.0_1)
+✔︎ Bottle qtquick3d (6.12.0_1)
+✔︎ Bottle Manifest qtgraphs (6.12.0_1)
+✔︎ Bottle qtgraphs (6.12.0_1)
+✔︎ Bottle Manifest protobuf (36.2)
+✔︎ Bottle protobuf (36.2)
+✔︎ Bottle Manifest qtgrpc (6.12.0_1)
+✔︎ Bottle qtgrpc (6.12.0_1)
+✔︎ Bottle Manifest qtwebsockets (6.12.0_1)
+✔︎ Bottle qtwebsockets (6.12.0_1)
+✔︎ Bottle Manifest qthttpserver (6.12.0_1)
+✔︎ Bottle qthttpserver (6.12.0_1)
+✔︎ Bottle Manifest qtimageformats (6.12.0)
+✔︎ Bottle qtimageformats (6.12.0)
+✔︎ Bottle Manifest qtlanguageserver (6.12.0)
+✔︎ Bottle qtlanguageserver (6.12.0)
+✔︎ Bottle Manifest qtserialport (6.12.0_1)
+✔︎ Bottle qtserialport (6.12.0_1)
+✔︎ Bottle Manifest qtpositioning (6.12.0_1)
+✔︎ Bottle qtpositioning (6.12.0_1)
+✔︎ Bottle Manifest qtlocation (6.12.0_1)
+✔︎ Bottle qtlocation (6.12.0_1)
+✔︎ Bottle Manifest qtlottie (6.12.0_1)
+✔︎ Bottle qtlottie (6.12.0_1)
+✔︎ Bottle Manifest qtmultimedia (6.12.0_1)
+✔︎ Bottle qtmultimedia (6.12.0_1)
+✔︎ Bottle Manifest qtnetworkauth (6.12.0_1)
+✔︎ Bottle qtnetworkauth (6.12.0_1)
+✔︎ Bottle Manifest qtquick3dphysics (6.12.0_1)
+✔︎ Bottle qtquick3dphysics (6.12.0_1)
+✔︎ Bottle Manifest qtquickeffectmaker (6.12.0)
+✔︎ Bottle qtquickeffectmaker (6.12.0)
+✔︎ Bottle Manifest qtremoteobjects (6.12.0_1)
+✔︎ Bottle qtremoteobjects (6.12.0_1)
+✔︎ Bottle Manifest qtscxml (6.12.0_1)
+✔︎ Bottle qtscxml (6.12.0_1)
+✔︎ Bottle Manifest qtsensors (6.12.0_1)
+✔︎ Bottle qtsensors (6.12.0_1)
+✔︎ Bottle Manifest qtserialbus (6.12.0_1)
+✔︎ Bottle qtserialbus (6.12.0_1)
+✔︎ Bottle Manifest qtspeech (6.12.0_1)
+✔︎ Bottle qtspeech (6.12.0_1)
+✔︎ Bottle Manifest qttasktree (6.12.0_1)
+✔︎ Bottle qttasktree (6.12.0_1)
+✔︎ Bottle Manifest gumbo-parser (0.14.1)
+✔︎ Bottle Manifest litehtml (0.10_1)
+✔︎ Bottle Manifest qttools (6.12.0_1)
+✔︎ Bottle Manifest qttranslations (6.12.0)
+✔︎ Bottle Manifest hunspell (1.7.6)
+✔︎ Bottle Manifest qtvirtualkeyboard (6.12.0_1)
+✔︎ Bottle Manifest qtwebchannel (6.12.0_1)
+✔︎ Bottle Manifest qtwebengine (6.11.2_1)
+✔︎ Bottle gumbo-parser (0.14.1)
+✔︎ Bottle litehtml (0.10_1)
+✔︎ Bottle Manifest qtwebview (6.12.0_1)
+✔︎ Bottle hunspell (1.7.6)
+✔︎ Bottle qttranslations (6.12.0)
+✔︎ Bottle qttools (6.12.0_1)
+✔︎ Bottle qtvirtualkeyboard (6.12.0_1)
+✔︎ Bottle qtwebchannel (6.12.0_1)
+✔︎ Bottle qtwebview (6.12.0_1)
+✔︎ Bottle qtwebengine (6.11.2_1)
+==> Installing dependencies for qt: assimp, dbus, double-conversion, md4c, qtbase, qtsvg, qtdeclarative, qtshadertools, qt3d, qt5compat, qtcanvaspainter, qtcharts, qtconnectivity, qtdatavis3d, qtquicktimeline, qtquick3d, qtgraphs, protobuf, qtgrpc, qtwebsockets, qthttpserver, qtimageformats, qtlanguageserver, qtserialport, qtpositioning, qtlocation, qtlottie, qtmultimedia, qtnetworkauth, qtquick3dphysics, qtquickeffectmaker, qtremoteobjects, qtscxml, qtsensors, qtserialbus, qtspeech, qttasktree, gumbo-parser, litehtml, qttools, qttranslations, hunspell, qtvirtualkeyboard, qtwebchannel, qtwebengine and qtwebview
+==> Installing qt dependency: assimp (6.0.5)
+==> Pouring assimp--6.0.5.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/assimp/6.0.5: 104 files, 11.1MB
+==> Installing qt dependency: dbus (1.16.2_1)
+==> Pouring dbus--1.16.2_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/dbus/1.16.2_1: 79 files, 2MB
+==> Installing qt dependency: double-conversion (3.4.0)
+==> Pouring double-conversion--3.4.0.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/double-conversion/3.4.0: 29 files, 258KB
+==> Installing qt dependency: md4c (0.6.0)
+==> Pouring md4c--0.6.0.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/md4c/0.6.0: 20 files, 307.5KB
+==> Installing qt dependency: qtbase (6.12.0_2)
+==> Pouring qtbase--6.12.0_2.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtbase/6.12.0_2: 5,965 files, 62.3MB
+==> Installing qt dependency: qtsvg (6.12.0_1)
+==> Pouring qtsvg--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtsvg/6.12.0_1: 132 files, 1.2MB
+==> Installing qt dependency: qtdeclarative (6.12.0_1)
+==> Pouring qtdeclarative--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtdeclarative/6.12.0_1: 6,203 files, 161MB
+==> Installing qt dependency: qtshadertools (6.12.0_1)
+==> Pouring qtshadertools--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtshadertools/6.12.0_1: 63 files, 6MB
+==> Installing qt dependency: qt3d (6.12.0_1)
+==> Pouring qt3d--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qt3d/6.12.0_1: 2,219 files, 18.2MB
+==> Installing qt dependency: qt5compat (6.12.0_2)
+==> Pouring qt5compat--6.12.0_2.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qt5compat/6.12.0_2: 177 files, 3.5MB
+==> Installing qt dependency: qtcanvaspainter (6.12.0_1)
+==> Pouring qtcanvaspainter--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtcanvaspainter/6.12.0_1: 210 files, 2.1MB
+==> Installing qt dependency: qtcharts (6.12.0_1)
+==> Pouring qtcharts--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtcharts/6.12.0_1: 530 files, 4.9MB
+==> Installing qt dependency: qtconnectivity (6.12.0_1)
+==> Pouring qtconnectivity--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtconnectivity/6.12.0_1: 276 files, 1.8MB
+==> Installing qt dependency: qtdatavis3d (6.12.0_1)
+==> Pouring qtdatavis3d--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtdatavis3d/6.12.0_1: 348 files, 3.6MB
+==> Installing qt dependency: qtquicktimeline (6.12.0_1)
+==> Pouring qtquicktimeline--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtquicktimeline/6.12.0_1: 116 files, 713.8KB
+==> Installing qt dependency: qtquick3d (6.12.0_1)
+==> Pouring qtquick3d--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtquick3d/6.12.0_1: 1,415 files, 31.8MB
+==> Installing qt dependency: qtgraphs (6.12.0_1)
+==> Pouring qtgraphs--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtgraphs/6.12.0_1: 472 files, 5.8MB
+==> Installing qt dependency: protobuf (36.2)
+==> Pouring protobuf--36.2.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/protobuf/36.2: 387 files, 17.9MB
+==> Installing qt dependency: qtgrpc (6.12.0_1)
+==> Pouring qtgrpc--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtgrpc/6.12.0_1: 560 files, 7.1MB
+==> Installing qt dependency: qtwebsockets (6.12.0_1)
+==> Pouring qtwebsockets--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtwebsockets/6.12.0_1: 94 files, 634.8KB
+==> Installing qt dependency: qthttpserver (6.12.0_1)
+==> Pouring qthttpserver--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qthttpserver/6.12.0_1: 101 files, 547.1KB
+==> Installing qt dependency: qtimageformats (6.12.0)
+==> Pouring qtimageformats--6.12.0.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtimageformats/6.12.0: 63 files, 779.3KB
+==> Installing qt dependency: qtlanguageserver (6.12.0)
+==> Pouring qtlanguageserver--6.12.0.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtlanguageserver/6.12.0: 61 files, 6.4MB
+==> Installing qt dependency: qtserialport (6.12.0_1)
+==> Pouring qtserialport--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtserialport/6.12.0_1: 59 files, 354.9KB
+==> Installing qt dependency: qtpositioning (6.12.0_1)
+==> Pouring qtpositioning--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtpositioning/6.12.0_1: 228 files, 2.5MB
+==> Installing qt dependency: qtlocation (6.12.0_1)
+==> Pouring qtlocation--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtlocation/6.12.0_1: 316 files, 3.9MB
+==> Installing qt dependency: qtlottie (6.12.0_1)
+==> Pouring qtlottie--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtlottie/6.12.0_1: 191 files, 1.7MB
+==> Installing qt dependency: qtmultimedia (6.12.0_1)
+==> Pouring qtmultimedia--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtmultimedia/6.12.0_1: 593 files, 7.1MB
+==> Installing qt dependency: qtnetworkauth (6.12.0_1)
+==> Pouring qtnetworkauth--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtnetworkauth/6.12.0_1: 97 files, 624.3KB
+==> Installing qt dependency: qtquick3dphysics (6.12.0_1)
+==> Pouring qtquick3dphysics--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtquick3dphysics/6.12.0_1: 230 files, 15MB
+==> Installing qt dependency: qtquickeffectmaker (6.12.0)
+==> Pouring qtquickeffectmaker--6.12.0.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtquickeffectmaker/6.12.0: 115 files, 5.3MB
+==> Installing qt dependency: qtremoteobjects (6.12.0_1)
+==> Pouring qtremoteobjects--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtremoteobjects/6.12.0_1: 215 files, 2.4MB
+==> Installing qt dependency: qtscxml (6.12.0_1)
+==> Pouring qtscxml--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtscxml/6.12.0_1: 343 files, 3MB
+==> Installing qt dependency: qtsensors (6.12.0_1)
+==> Pouring qtsensors--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtsensors/6.12.0_1: 298 files, 1.5MB
+==> Installing qt dependency: qtserialbus (6.12.0_1)
+==> Pouring qtserialbus--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtserialbus/6.12.0_1: 200 files, 1.4MB
+==> Installing qt dependency: qtspeech (6.12.0_1)
+==> Pouring qtspeech--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtspeech/6.12.0_1: 94 files, 825.2KB
+==> Installing qt dependency: qttasktree (6.12.0_1)
+==> Pouring qttasktree--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qttasktree/6.12.0_1: 95 files, 627.8KB
+==> Installing qt dependency: gumbo-parser (0.14.1)
+==> Pouring gumbo-parser--0.14.1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/gumbo-parser/0.14.1: 11 files, 789.5KB
+==> Installing qt dependency: litehtml (0.10_1)
+==> Pouring litehtml--0.10_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/litehtml/0.10_1: 79 files, 1.6MB
+==> Installing qt dependency: qttools (6.12.0_1)
+==> Pouring qttools--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qttools/6.12.0_1: 663 files, 22.1MB
+==> Installing qt dependency: qttranslations (6.12.0)
+==> Pouring qttranslations--6.12.0.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qttranslations/6.12.0: 319 files, 16.7MB
+==> Installing qt dependency: hunspell (1.7.6)
+==> Pouring hunspell--1.7.6.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/hunspell/1.7.6: 121 files, 2.6MB
+==> Installing qt dependency: qtvirtualkeyboard (6.12.0_1)
+==> Pouring qtvirtualkeyboard--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtvirtualkeyboard/6.12.0_1: 431 files, 8.2MB
+==> Installing qt dependency: qtwebchannel (6.12.0_1)
+==> Pouring qtwebchannel--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtwebchannel/6.12.0_1: 116 files, 727.9KB
+==> Installing qt dependency: qtwebengine (6.11.2_1)
+==> Pouring qtwebengine--6.11.2_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtwebengine/6.11.2_1: 691 files, 397MB
+==> Installing qt dependency: qtwebview (6.12.0_1)
+==> Pouring qtwebview--6.12.0_1.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/qtwebview/6.12.0_1: 135 files, 860.7KB
+==> Installing qt
+==> Pouring qt--6.12.0.arm64_golden_gate.bottle.1.tar.gz
+🍺  /opt/homebrew/Cellar/qt/6.12.0: 273 files, 204.5KB

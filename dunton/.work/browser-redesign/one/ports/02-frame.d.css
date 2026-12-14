@@ -1,0 +1,19 @@
+/* 02 · D Identity in the address. The plate joins the address as its first segment: who you are is the prefix
+   of anything you type. */
+.dn-window[data-frame-look='02-d'] .fr-address { height: 34px; padding-left: 0; overflow: hidden; }
+.dn-window[data-frame-look='02-d'] .fr-address > .dk-plate { align-self: stretch; flex: none; max-width: 62%; margin: 0; padding: 0 10px 0 8px; gap: 7px;
+  border-radius: calc(var(--dn-r-control) - 1px) 0 0 calc(var(--dn-r-control) - 1px);
+  background: color-mix(in srgb, var(--dn-profile) 16%, var(--card)); box-shadow: inset -1px 0 0 color-mix(in srgb, var(--dn-profile) 34%, var(--border)); }
+.dn-window[data-frame-look='02-d'][data-tint='off'] .fr-address > .dk-plate { background: var(--muted); box-shadow: inset -1px 0 0 var(--border); }
+.dn-window[data-frame-look='02-d'][data-layout='onerow'] .fr-onerow-tabs .fr-address { min-width: 400px; }
+.dn-window[data-frame-look='02-d'][data-layout='onerow'] .fr-address > .dk-plate { max-width: none; }
+.dn-window[data-frame-look='02-d'] .fr-address > .dk-plate .dk-plate-space { display: inline; font: 600 14px/1 var(--dn-font-display); letter-spacing: -0.005em; }
+.dn-window[data-frame-look='02-d'] .fr-address > .dk-plate .dk-plate-sep { display: inline; font-size: 0; }
+.dn-window[data-frame-look='02-d'] .fr-address > .dk-plate .dk-plate-sep::before { content: '›'; font-size: 14px; }
+.dn-window[data-frame-look='02-d'] .fr-address .dk-siteinfo { margin-left: 2px; }
+/* Sidebar: the column is narrow, so identity is the address box's first line and the URL its second. */
+.dn-window[data-frame-look='02-d'][data-layout='sidebar'] .fr-address { flex-wrap: wrap; height: auto; padding: 0 10px 0 0; row-gap: 0; }
+.dn-window[data-frame-look='02-d'][data-layout='sidebar'] .fr-address > .dk-plate { flex: 1 0 100%; max-width: none; height: 30px; padding-left: 9px;
+  border-radius: calc(var(--dn-r-control) - 1px) calc(var(--dn-r-control) - 1px) 0 0; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--dn-profile) 34%, var(--border)); }
+.dn-window[data-frame-look='02-d'][data-layout='sidebar'] .fr-address .dk-siteinfo { margin-left: 4px; }
+.dn-window[data-frame-look='02-d'][data-layout='sidebar'] .fr-address input { height: 30px; }

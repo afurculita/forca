@@ -1,0 +1,17 @@
+Dunton.paths('04-browsing', 'g', {
+  'site.blocking': [{ id: 'broken-page', state: 'site-controls', layout: 'any', primaryMoment: true,
+    doing: 'This site does not work', surface: 'overlay', entry: 'Blocking on this site in the affected site row',
+    path: [{ click: 'role=button[name="Blocking on this site: On"]' }, { click: 'role=button[name="Blocking on this site: Off"]' }],
+    keys: [{ tabTo: 'role=button[name="Blocking on this site: On"]' }, 'Enter', { tabTo: 'role=button[name="Blocking on this site: Off"]' }, 'Enter'],
+    expect: { value: false, scope: 'site', site: 'figma.com' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
+  'site.permissions': [{ id: 'microphone-needed', state: 'site-controls', layout: 'any', primaryMoment: true,
+    doing: 'Let it use the microphone', surface: 'overlay', entry: 'Microphone for this site beside the origin',
+    path: [{ click: 'role=button[name="Microphone for this site: Ask"]' }, { click: 'role=button[name="Microphone for this site: Allow"]' }],
+    keys: [{ tabTo: 'role=button[name="Microphone for this site: Ask"]' }, 'Enter', { tabTo: 'role=button[name="Microphone for this site: Allow"]' }, 'Enter'],
+    expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
+  'site.popups': [{ id: 'blocked-popup', state: 'popup-settings', layout: 'any', primaryMoment: true,
+    doing: 'A pop-up was blocked', surface: 'overlay', entry: 'Pop-ups on this site after the blocked pop-up',
+    path: [{ click: 'role=button[name="Pop-ups on this site: Allow"]' }],
+    keys: [{ tabTo: 'role=button[name="Pop-ups on this site: Allow"]' }, 'Enter'],
+    expect: { value: 'allow', scope: 'site', site: 'figma.com' }, undo: [{ click: 'role=button[name="Undo"]' }] }],
+});

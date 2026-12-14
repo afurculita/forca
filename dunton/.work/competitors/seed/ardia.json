@@ -1,0 +1,1014 @@
+{
+ "competitor": "ardia",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "0.2.39",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://github.com/mantrakp04/ardia/blob/main/README.md",
+   "title": "Ardia README (local clone inspiration/ardia, 0.2.42)",
+   "kind": "repo"
+  },
+  {
+   "id": "s2",
+   "url": "https://github.com/mantrakp04/ardia/blob/main/docs/dia-feature-parity.md",
+   "title": "Ardia docs/dia-feature-parity.md (307 rows, 2026-09-26)",
+   "kind": "repo"
+  },
+  {
+   "id": "s3",
+   "url": "https://ardia.dev/release-notes",
+   "title": "Ardia release notes (referenced, not fetched)",
+   "kind": "release-notes"
+  }
+ ],
+ "features": [
+  {
+   "name": "Vertical sidebar tabs",
+   "category": "tabs-and-windows",
+   "summary": "Tabs in an Arc-style sidebar; address bar can live in the sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Launch; confirm sidebar list; Cmd+Shift+S toggles layout."
+  },
+  {
+   "name": "Top tab strip layout",
+   "category": "tabs-and-windows",
+   "summary": "Alternative top tab strip layout.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Auto-hide sidebar / Focus Mode",
+   "category": "ui-and-accessibility",
+   "summary": "Cmd+S hides tabs; sidebar peeks on edge hover.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Press Cmd+S; sidebar hides."
+  },
+  {
+   "name": "Pinned tabs / Top Apps",
+   "category": "tabs-and-windows",
+   "summary": "Pinned tile grid and Arc-style pinned rows with base URL and Back to Pinned URL.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Tab groups on drop",
+   "category": "tabs-and-windows",
+   "summary": "Drop a tab on a tab to form a named group; nested groups; single-tab auto-ungroup.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Split view up to 3 panes",
+   "category": "tabs-and-windows",
+   "summary": "Side by side or stacked panes, drag tab onto page.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Drag a tab onto the page; observe panes."
+  },
+  {
+   "name": "Clean Up Tabs",
+   "category": "tabs-and-windows",
+   "summary": "Option+Cmd+K sweeps untouched tabs into Recently Cleaned.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Tab search and switcher",
+   "category": "tabs-and-windows",
+   "summary": "Cmd+Shift+A search; Ctrl+Tab MRU switcher.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Multi-select tabs",
+   "category": "tabs-and-windows",
+   "summary": "Cmd/Shift-click with bulk actions; copy URLs as Markdown.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Rename tab and custom icon",
+   "category": "tabs-and-windows",
+   "summary": "Inline rename and emoji/icon picker.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Reopen closed tabs and windows",
+   "category": "tabs-and-windows",
+   "summary": "Reopen last tab/window and recently closed groups.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Merge All Windows / move tab between windows",
+   "category": "tabs-and-windows",
+   "summary": "Window management commands.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Little Ardia",
+   "category": "tabs-and-windows",
+   "summary": "Option+Cmd+N opens a small one-page window without sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Peek link preview",
+   "category": "tabs-and-windows",
+   "summary": "Preview a link in an overlay and open as tab.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Tab sleeping / battery saver",
+   "category": "tabs-and-windows",
+   "summary": "Background tabs past latest five freeze and sleep after about 20-30 minutes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Warn before quit with many tabs",
+   "category": "tabs-and-windows",
+   "summary": "Quit guard for many tabs and active downloads.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Profiles",
+   "category": "spaces-and-profiles",
+   "summary": "Separate logins, history, extensions, colour per profile; swipe sidebar to switch.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Create profile in Settings; open window; confirm separate cookies."
+  },
+  {
+   "name": "Profile switch shortcuts",
+   "category": "spaces-and-profiles",
+   "summary": "Ctrl+1-9 and swipe to switch; dock menu per-profile windows.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Spaces",
+   "category": "spaces-and-profiles",
+   "summary": "Spaces with colour and rename (partial).",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Share data between profiles",
+   "category": "spaces-and-profiles",
+   "summary": "Optional shared data across profiles.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Command bar",
+   "category": "navigation-and-search",
+   "summary": "Cmd+L finds tabs, history, bookmarks, calculates and has doc.new-style shortcuts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Press Cmd+L, type '2+2'; see 4."
+  },
+  {
+   "name": "!bangs in command bar",
+   "category": "navigation-and-search",
+   "summary": "DuckDuckGo-style bangs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Site search and search engine choice",
+   "category": "navigation-and-search",
+   "summary": "Tab-to-search, default engine choice (Google, Bing, DDG, etc.).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "History suggestions and inline autocomplete",
+   "category": "navigation-and-search",
+   "summary": "Frecency history, open-tab and bookmark suggestions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Host-only URL bar",
+   "category": "navigation-and-search",
+   "summary": "URL bar shows host with full URL on hover.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Find in page and Find & Replace",
+   "category": "navigation-and-search",
+   "summary": "Cmd+F and replace in editable fields.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Clean link copy",
+   "category": "sharing-and-collaboration",
+   "summary": "Copy link strips trackers; Copy URL as Markdown; text-fragment super copy.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Translate (on-device)",
+   "category": "reading-and-capture",
+   "summary": "Translate pages using Apple's Translation framework on macOS 26.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Selected-text popover",
+   "category": "reading-and-capture",
+   "summary": "Search popover for selected text.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Page zoom",
+   "category": "ui-and-accessibility",
+   "summary": "Cmd +/-/0 zoom.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Share sheet and Handoff",
+   "category": "sharing-and-collaboration",
+   "summary": "File > Share, Handoff browsing activity, print and Save as PDF.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Bookmarks",
+   "category": "notes-and-library",
+   "summary": "Bookmark bar, manager, bookmark all tabs, folders.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "History page and menu",
+   "category": "notes-and-library",
+   "summary": "Cmd+Y history, clear data.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Downloads panel",
+   "category": "notes-and-library",
+   "summary": "Progress, pause/resume, magnet animation, Tidy.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Library",
+   "category": "notes-and-library",
+   "summary": "Library of files and chats (Dia parity).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Built-in uBlock Origin",
+   "category": "privacy-and-blocking",
+   "summary": "Full uBlock Origin built in with cookie banners and regional lists.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Load ad test page; check blocked."
+  },
+  {
+   "name": "Google pings compiled out",
+   "category": "privacy-and-blocking",
+   "summary": "De-Googled Chromium; crash reports opt-in and redacted.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Incognito window",
+   "category": "privacy-and-blocking",
+   "summary": "Cmd+Shift+N private window.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Insecure-site warning and cert info",
+   "category": "privacy-and-blocking",
+   "summary": "Warnings and connection info.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Passwords and autofill",
+   "category": "privacy-and-blocking",
+   "summary": "Chrome password manager with save prompt, cards, addresses, strong password suggestion.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Touch ID passkeys",
+   "category": "privacy-and-blocking",
+   "summary": "WebAuthn passkeys with Touch ID; iCloud Keychain passkeys await Apple entitlement.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Password manager apps",
+   "category": "integrations",
+   "summary": "Native messaging for 1Password, Bitwarden, KeePass.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chrome Web Store extensions",
+   "category": "developer-and-extensions",
+   "summary": "MV3 extensions with 'Add to Ardia', chrome.tabs, side panel, per-profile.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "DevTools",
+   "category": "developer-and-extensions",
+   "summary": "Docked DevTools with device mode; Task Manager.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "AppleScript and Raycast",
+   "category": "automation",
+   "summary": "AppleScript dictionary for windows/tabs/profiles; Raycast extension.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "osascript -e 'tell application \"Ardia\" to count windows'."
+  },
+  {
+   "name": "Ardia CLI",
+   "category": "automation",
+   "summary": "apps/cli command-line tool (docs/cli.md).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Picture-in-Picture",
+   "category": "media-and-drm",
+   "summary": "PiP with auto-PiP on tab switch, document PiP, throw to corner, stash.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Mini player for media tabs",
+   "category": "media-and-drm",
+   "summary": "Pinned media tab mini player with skip controls.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Cast",
+   "category": "media-and-drm",
+   "summary": "Google Cast.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "H.264 and AAC codecs",
+   "category": "media-and-drm",
+   "summary": "Proprietary codecs included.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "DRM via WebKit fallback",
+   "category": "media-and-drm",
+   "summary": "Netflix-class streaming sites open in WebKit; Widevine in Chromium blocked on Google.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Permissions (camera, mic, location, notifications, Bluetooth)",
+   "category": "privacy-and-blocking",
+   "summary": "Standard site permission prompts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "E2E encrypted sync via iCloud Drive",
+   "category": "sync-and-portability",
+   "summary": "24-word phrase, sealed files in your own iCloud folder, no server.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Import from other browsers",
+   "category": "sync-and-portability",
+   "summary": "Chrome, Safari, Firefox, Arc (spaces, pinned tabs, themes), Dia and more.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Synced devices' tabs",
+   "category": "sync-and-portability",
+   "summary": "Tabs from other devices in overflow menu.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Gradient profile themes",
+   "category": "ui-and-accessibility",
+   "summary": "Up to three colours with grain and blur per profile.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "New Tab Page effects",
+   "category": "ui-and-accessibility",
+   "summary": "Metal-shader NTP with profile-colour theme.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Liquid Glass pinned tiles",
+   "category": "ui-and-accessibility",
+   "summary": "Pinned tiles and onboarding with Liquid Glass.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Light/Dark/Auto appearance",
+   "category": "ui-and-accessibility",
+   "summary": "System appearance control and app icons.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Keyboard shortcut remapping",
+   "category": "ui-and-accessibility",
+   "summary": "Remap any action.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Settings window",
+   "category": "ui-and-accessibility",
+   "summary": "Everyday settings up front, advanced behind toggle.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Swipe navigation",
+   "category": "ui-and-accessibility",
+   "summary": "Two-finger back/forward swipe.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Notifications",
+   "category": "platform-and-distribution",
+   "summary": "Web notifications support.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Default browser and launch at login",
+   "category": "platform-and-distribution",
+   "summary": "Default http/https handler, launch at login.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Auto-updates (Sparkle)",
+   "category": "platform-and-distribution",
+   "summary": "Quiet updates with changelog, nightly channel.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Homebrew and DMG",
+   "category": "platform-and-distribution",
+   "summary": "brew install mantrakp04/tap/ardia; Apple Silicon macOS 14+.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Enterprise MDM",
+   "category": "platform-and-distribution",
+   "summary": "Managed-browser policies.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Open source (GPLv3)",
+   "category": "platform-and-distribution",
+   "summary": "GPL-3.0 engine patches, Apache-2.0 source.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "AI chat and agent (deferred)",
+   "category": "ai-chat",
+   "summary": "Dia-style Chat, skills, apps and agent are deferred on purpose; 59 rows.",
+   "status": "announced",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

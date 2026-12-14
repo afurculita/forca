@@ -1,0 +1,10 @@
+38a39,43
+>             "Bundle ID" = "com.apple.inputmethod.Kotoeri.RomajiTyping";
+>             "Input Mode" = "com.apple.inputmethod.Japanese";
+>             InputSourceKind = "Input Mode";
+>         },
+>                 {
+44c49
+<     AppleInputSourceUpdateTime = "2026-11-12 08:40:40 +0000";
+---
+>     AppleInputSourceUpdateTime = "2026-11-12 09:33:50 +0000";

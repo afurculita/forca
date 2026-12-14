@@ -1,0 +1,85 @@
+{
+  "label": "own Helium 0.21.1.1 release (official, ThinLTO, PGO), about:blank, window visible",
+  "app": "/Users/afurculita/chromium-build/helium-macos/build/src/out/Release/Helium.app",
+  "url": "about:blank",
+  "flags": [],
+  "settle_s": 60,
+  "window_s": 300.2,
+  "process_count": 9,
+  "roles": {
+    "browser": 1,
+    "crashpad": 2,
+    "gpu-process": 1,
+    "utility:NetworkService": 1,
+    "utility:StorageService": 1,
+    "renderer": 3
+  },
+  "rss_total_mb": 864.1,
+  "cpu_pct_of_one_core": 0.213,
+  "processes": [
+    {
+      "pid": 68111,
+      "role": "browser",
+      "rss_mb": 239.3,
+      "cpu_pct_of_core": 0.11,
+      "new_during_window": false
+    },
+    {
+      "pid": 68113,
+      "role": "crashpad",
+      "rss_mb": 8.7,
+      "cpu_pct_of_core": 0.0,
+      "new_during_window": false
+    },
+    {
+      "pid": 68115,
+      "role": "crashpad",
+      "rss_mb": 7.4,
+      "cpu_pct_of_core": 0.0,
+      "new_during_window": false
+    },
+    {
+      "pid": 68118,
+      "role": "gpu-process",
+      "rss_mb": 106.1,
+      "cpu_pct_of_core": 0.037,
+      "new_during_window": false
+    },
+    {
+      "pid": 68119,
+      "role": "utility:NetworkService",
+      "rss_mb": 63.3,
+      "cpu_pct_of_core": 0.027,
+      "new_during_window": false
+    },
+    {
+      "pid": 68120,
+      "role": "utility:StorageService",
+      "rss_mb": 38.7,
+      "cpu_pct_of_core": 0.003,
+      "new_during_window": false
+    },
+    {
+      "pid": 68124,
+      "role": "renderer",
+      "rss_mb": 85.3,
+      "cpu_pct_of_core": 0.003,
+      "new_during_window": false
+    },
+    {
+      "pid": 68126,
+      "role": "renderer",
+      "rss_mb": 67.0,
+      "cpu_pct_of_core": 0.017,
+      "new_during_window": false
+    },
+    {
+      "pid": 68127,
+      "role": "renderer",
+      "rss_mb": 248.3,
+      "cpu_pct_of_core": 0.017,
+      "new_during_window": false
+    }
+  ],
+  "note": "RSS double-counts shared pages; compare like with like only."
+}

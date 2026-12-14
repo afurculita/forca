@@ -1,0 +1,205 @@
+{
+  "schema": "dunton-browser-owned-assets/v1",
+  "source": {
+    "path": "docs/design-system/assets/brand/mark-dunton.svg",
+    "sha256": "10b90030b8e26c34400b58c8babdff4b92078520fbd308575d71432cb9268052"
+  },
+  "generator": {
+    "repository": "packaging",
+    "path": "resources/generate_icons.sh"
+  },
+  "pngDimensions": {
+    "resources/assets/legacy.png": [1024, 1024],
+    "resources/assets/legacy_crop.png": [512, 512],
+    "resources/branding/app_icon/file.png": [512, 512],
+    "resources/branding/app_icon/raw.png": [1024, 1024],
+    "resources/branding/product_logo.png": [140, 32],
+    "resources/branding/product_logo_200.png": [280, 64],
+    "resources/branding/product_logo_22_mono.png": [22, 22],
+    "resources/branding/product_logo_white.png": [140, 32],
+    "resources/branding/product_logo_white_200.png": [280, 64],
+    "resources/favicons/favicon_bookmarks_16.png": [16, 16],
+    "resources/favicons/favicon_bookmarks_32.png": [32, 32],
+    "resources/favicons/favicon_conflicts_16.png": [16, 16],
+    "resources/favicons/favicon_conflicts_32.png": [32, 32],
+    "resources/favicons/favicon_downloads_16.png": [16, 16],
+    "resources/favicons/favicon_downloads_32.png": [32, 32],
+    "resources/favicons/favicon_flags_16.png": [16, 16],
+    "resources/favicons/favicon_flags_32.png": [32, 32],
+    "resources/favicons/favicon_flags_48.png": [48, 48],
+    "resources/favicons/favicon_history_16.png": [16, 16],
+    "resources/favicons/favicon_history_32.png": [32, 32],
+    "resources/favicons/favicon_history_48.png": [48, 48],
+    "resources/favicons/favicon_management_16.png": [16, 16],
+    "resources/favicons/favicon_management_32.png": [32, 32],
+    "resources/favicons/favicon_ntp_16.png": [16, 16],
+    "resources/favicons/favicon_ntp_32.png": [32, 32],
+    "resources/favicons/favicon_plugins_16.png": [16, 16],
+    "resources/favicons/favicon_plugins_32.png": [32, 32],
+    "resources/favicons/favicon_settings_16.png": [16, 16],
+    "resources/favicons/favicon_settings_32.png": [32, 32]
+  },
+  "replacements": [
+    {
+      "repository": "packaging",
+      "path": "resources/assets/app.icns",
+      "generated": "resources/assets/app.icns",
+      "generatedAt": "build"
+    },
+    {
+      "repository": "packaging",
+      "path": "resources/assets/legacy.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "packaging",
+      "path": "resources/assets/legacy_crop.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/branding/app_icon/file.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/branding/app_icon/raw.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/branding/product_logo.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/branding/product_logo_200.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/branding/product_logo_22_mono.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/branding/product_logo_white.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/branding/product_logo_white_200.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_bookmarks_16.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_bookmarks_32.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_conflicts_16.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_conflicts_32.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_downloads_16.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_downloads_32.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_flags_16.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_flags_32.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_flags_48.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_history_16.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_history_32.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_history_48.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_management_16.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_management_32.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_ntp_16.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_ntp_32.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_plugins_16.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_plugins_32.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_settings_16.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "core",
+      "path": "resources/favicons/favicon_settings_32.png",
+      "generated": "mark.png"
+    },
+    {
+      "repository": "packaging",
+      "path": "resources/assets/AppIcon.icon/Assets/logo.svg",
+      "generated": "mark.svg"
+    },
+    {
+      "repository": "core",
+      "path": "resources/branding/product_logo.svg",
+      "generated": "mark.svg"
+    }
+  ]
+}

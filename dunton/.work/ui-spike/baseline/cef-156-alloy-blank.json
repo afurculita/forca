@@ -1,0 +1,66 @@
+{
+  "label": "CEF 156 cefsimple alloy native, about:blank",
+  "app": "/Users/afurculita/chromium-build/cef-std/cef_binary_156.0.26+g8ea0c73+chromium-156.0.8078.88_macosarm64/build/tests/cefsimple/Release/cefsimple.app",
+  "url": "about:blank",
+  "flags": [
+    "--use-native",
+    "--use-alloy-style"
+  ],
+  "settle_s": 60,
+  "window_s": 300.4,
+  "process_count": 6,
+  "roles": {
+    "browser": 1,
+    "gpu-process": 1,
+    "utility:NetworkService": 1,
+    "utility:StorageService": 1,
+    "renderer": 2
+  },
+  "rss_total_mb": 448.6,
+  "cpu_pct_of_one_core": 0.856,
+  "processes": [
+    {
+      "pid": 60092,
+      "role": "browser",
+      "rss_mb": 132.9,
+      "cpu_pct_of_core": 0.722,
+      "new_during_window": false
+    },
+    {
+      "pid": 60108,
+      "role": "gpu-process",
+      "rss_mb": 67.2,
+      "cpu_pct_of_core": 0.007,
+      "new_during_window": false
+    },
+    {
+      "pid": 60109,
+      "role": "utility:NetworkService",
+      "rss_mb": 61.1,
+      "cpu_pct_of_core": 0.117,
+      "new_during_window": false
+    },
+    {
+      "pid": 60115,
+      "role": "utility:StorageService",
+      "rss_mb": 49.6,
+      "cpu_pct_of_core": 0.0,
+      "new_during_window": false
+    },
+    {
+      "pid": 60118,
+      "role": "renderer",
+      "rss_mb": 62.5,
+      "cpu_pct_of_core": 0.0,
+      "new_during_window": false
+    },
+    {
+      "pid": 60119,
+      "role": "renderer",
+      "rss_mb": 75.3,
+      "cpu_pct_of_core": 0.01,
+      "new_during_window": false
+    }
+  ],
+  "note": "RSS double-counts shared pages; compare like with like only."
+}

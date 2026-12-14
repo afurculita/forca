@@ -1,0 +1,6 @@
+[data-view='17d-run-review'][data-variant='g'] .pg-run > .pg-actions:first-child { margin:0 0 12px; }
+[data-view='17d-run-review'][data-variant='g'] .pg-list .pg-meta { display:block; margin-top:4px; }
+[data-view='17d-run-review'][data-variant='g'] [data-output] { margin:16px 0; line-height:1.6; }
+[data-view='17d-run-review'][data-variant='g'] [data-output] .dn-content-region { max-width:100%; }
+[data-view='17d-run-review'][data-variant='g'][data-surface='dialog'] .pg { max-width:440px; padding:24px; }
+[data-view='17d-run-review'][data-variant='g'] .pg-list label { min-height:36px; cursor:pointer; }

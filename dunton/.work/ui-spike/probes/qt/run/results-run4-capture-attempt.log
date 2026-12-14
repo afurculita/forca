@@ -1,0 +1,48 @@
+START pid=47928 Qt runtime=6.12.0 compiled=6.12.0 macOS=Version 27.2 (Build 26B123)
+SCREEN main=1728x1117 points scale=2
+Graphics API=6 render loop frames counted via QQuickWindow::frameSwapped
+ACTIVATE
+GEOM initial: qtWindow=1000x700 webView(in window, bottom-left origin)=(260,0 740x700) webView.window==mainNSWindow=1 pageWin=740x700
+WINDOWS initial: visible NSWindows=1 [QNSWindow#10943(80,337 1000x732) level=0 childOfMain=0]
+VIEWTREE contentView=QNSView layer=QContainerLayer subviews(back-to-front)=[WKWebView] web.superview=QNSView web.superview==contentView=1
+HOLD /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/01-hosting.png 80,80,1000,700
+JS page size: scrollHeight=9132 innerHeight=700 
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/01-hosting.png rect=80,80,1000,700 exists=1
+ANALYZE green(page banner) 01-hosting.png: img=2000x1400 scale=2 sidebarSide=0 pageSide=0
+GEOM after resize to 1100x720: qtWindow=1100x720 webView(in window, bottom-left origin)=(260,0 840x720) webView.window==mainNSWindow=1 pageWin=840x720
+HOLD /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/02-resized-scrolled.png 80,80,1100,720
+JS scroll: scrollTop=2000 
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/02-resized-scrolled.png rect=80,80,1100,720 exists=0
+ANALYZE green(page banner, scrolled away): image missing
+JS scroll back: scrollTop=0 
+WINDOWS Popup.Item open: visible NSWindows=1 [QNSWindow#10943(80,317 1100x752) level=0 childOfMain=0]
+ZORDER Popup.Item open (front-to-back, own windows, main=10943, onscreen windows listed=32): z#16 win=10943 layer=0 bounds=(80,48 1100x752)
+HITTEST Popup.Item over sidebar at (200,200): QNSView inWebView=0
+HITTEST Popup.Item over page at (400,200): WKWebView inWebView=1
+HOLD /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/03-popup-item.png 80,80,1100,720
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/03-popup-item.png rect=80,80,1100,720 exists=0
+ANALYZE magenta(Popup.Item): image missing
+WINDOWS Popup.Window open: visible NSWindows=2 [QNSWindow#10943(80,317 1100x752) level=0 childOfMain=0, QNSPanel#10950(240,697 320x220) level=101 childOfMain=0]
+ZORDER Popup.Window open (front-to-back, own windows, main=10943, onscreen windows listed=33): z#11 win=10950 layer=101 bounds=(240,200 320x220) ; z#17 win=10943 layer=0 bounds=(80,48 1100x752)
+HITTEST Popup.Window over page (main window hitTest) at (400,200): WKWebView inWebView=1
+HOLD /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/04b-popup-window-region.png 80,80,1100,720
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/04b-popup-window-region.png rect=80,80,1100,720 exists=0
+ANALYZE yellow(Popup.Window) screen region: image missing
+ANALYZE green(page banner) screen region sanity: image missing
+WINDOWS Popup.Window after main window move: visible NSWindows=2 [QNSWindow#10943(230,237 1100x752) level=0 childOfMain=0, QNSPanel#10950(240,697 320x220) level=101 childOfMain=0]
+ZORDER Popup.Window after main window move (front-to-back, own windows, main=10943, onscreen windows listed=33): z#11 win=10950 layer=101 bounds=(240,200 320x220) ; z#17 win=10943 layer=0 bounds=(230,128 1100x752)
+HOLD /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/04c-popup-window-after-move.png 230,160,1100,720
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/04c-popup-window-after-move.png rect=230,160,1100,720 exists=0
+ANALYZE yellow(Popup.Window) after move: image missing
+WINDOWS floater shown: visible NSWindows=2 [QNSWindow#10943(230,237 1100x752) level=0 childOfMain=0, QNSPanel#10951(390,617 320x220) level=3 childOfMain=0]
+ZORDER floater shown (front-to-back, own windows, main=10943, onscreen windows listed=29): z#7 win=10950 layer=101 bounds=(240,200 320x220) ; z#13 win=10943 layer=0 bounds=(230,128 1100x752)
+FLOAT offset from main = (160,120)
+HOLD /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/05a-floater-region.png 230,160,1100,720
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/05a-floater-region.png rect=230,160,1100,720 exists=0
+ANALYZE blue(floater) screen region: image missing
+WINDOWS floater after main window move: visible NSWindows=2 [QNSWindow#10943(80,317 1100x752) level=0 childOfMain=0, QNSPanel#10951(240,697 320x220) level=3 childOfMain=0]
+ZORDER floater after main window move (front-to-back, own windows, main=10943, onscreen windows listed=33): z#11 win=10950 layer=101 bounds=(240,200 320x220) ; z#17 win=10943 layer=0 bounds=(80,48 1100x752)
+FLOAT offset after move = (160,120)
+HOLD /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/05b-floater-after-move.png 80,80,1100,720
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/05b-floater-after-move.png rect=80,80,1100,720 exists=0
+ANALYZE blue(floater) after move: image missing

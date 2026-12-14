@@ -1,0 +1,97 @@
+#!/Users/afurculita/.bun/bin/bun
+// Dunton Phase-1 spike native-messaging host.
+// Protocol: 4-byte little-endian length prefix + JSON, both directions (Chrome native messaging).
+// Spike-only code — logs to host.log next to this script so the browser leg is diagnosable from a terminal.
+const { execFile } = require("node:child_process");
+const { appendFileSync } = require("node:fs");
+const { join, dirname } = require("node:path");
+
+const LOG = join(dirname(Bun.main), "..", "host.log");
+function log(entry) {
+  try {
+    appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), pid: process.pid, ...entry }) + "\n");
+  } catch {}
+}
+
+function send(msg) {
+  const buf = Buffer.from(JSON.stringify(msg));
+  const len = Buffer.alloc(4);
+  len.writeUInt32LE(buf.length, 0);
+  process.stdout.write(Buffer.concat([len, buf]));
+}
+
+// Which process launched us? Arc vs Chrome vs terminal — the core spike question.
+function parentInfo(cb) {
+  execFile("/bin/ps", ["-o", "comm=", "-p", String(process.ppid)], (err, out) =>
+    cb(err ? `ps failed: ${err}` : out.trim()),
+  );
+}
+
+// Fixed absolute paths + fixed args, per architecture §4: never interpolated, never shell.
+const CLIS = {
+  codex: { path: "/Users/afurculita/.nvm/versions/node/v22.13.1/bin/codex", args: ["--version"] },
+  claude: { path: "/Users/afurculita/.local/bin/claude", args: ["--version"] },
+};
+
+// Browser-launched hosts inherit a bare PATH (/usr/bin:/bin:...) — codex's `#!/usr/bin/env node`
+// shebang needs node's dir. The companion always spawns CLIs with this explicit, fixed PATH.
+const SPAWN_ENV = {
+  ...process.env,
+  PATH: `/Users/afurculita/.nvm/versions/node/v22.13.1/bin:/Users/afurculita/.bun/bin:/Users/afurculita/.local/bin:${process.env.PATH || "/usr/bin:/bin"}`,
+};
+
+function probe(name, cb) {
+  const { path, args } = CLIS[name];
+  execFile(path, args, { timeout: 20000, env: SPAWN_ENV }, (err, stdout) =>
+    cb({ name, ok: !err, version: (stdout || "").trim() || undefined, error: err ? String(err) : undefined }),
+  );
+}
+
+function handle(msg) {
+  log({ recv: msg });
+  if (msg.type === "ping") {
+    parentInfo((parent) => {
+      const reply = {
+        ok: true,
+        type: "pong",
+        pid: process.pid,
+        ppid: process.ppid,
+        parent,
+        bun: Bun.version,
+        // Browser-launched processes get a minimal env; record it for the CLI-invocation story.
+        env_path: process.env.PATH || "(empty)",
+      };
+      log({ sent: reply });
+      send(reply);
+    });
+  } else if (msg.type === "cli_probe") {
+    probe("codex", (codex) =>
+      probe("claude", (claude) => {
+        const reply = { ok: codex.ok && claude.ok, type: "cli_probe_result", codex, claude };
+        log({ sent: reply });
+        send(reply);
+      }),
+    );
+  } else {
+    send({ ok: false, error: `unknown message type: ${String(msg.type)}` });
+  }
+}
+
+let pending = Buffer.alloc(0);
+process.stdin.on("data", (chunk) => {
+  pending = Buffer.concat([pending, chunk]);
+  while (pending.length >= 4) {
+    const len = pending.readUInt32LE(0);
+    if (pending.length < 4 + len) break;
+    const raw = pending.subarray(4, 4 + len).toString();
+    pending = pending.subarray(4 + len);
+    try {
+      handle(JSON.parse(raw));
+    } catch {
+      send({ ok: false, error: "malformed JSON frame" });
+    }
+  }
+});
+process.stdin.on("end", () => process.exit(0));
+
+log({ start: true, ppid: process.ppid, argv: process.argv.slice(2) });

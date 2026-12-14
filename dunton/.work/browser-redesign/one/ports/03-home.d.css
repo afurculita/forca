@@ -1,0 +1,111 @@
+/* 03 Home · D Snapshot, on the internal-page template (core/pages.css styles the grid, title row and sections).
+   Only Home's own pieces here. One hue: the pink primary. Spacing 8 / 16 / 24; no rules. */
+[data-view='03-home'][data-variant='d'] .hm-snap { margin: 24px 0 0; }
+/* What the Project holds: one row per space (name, Profile · tabs, the first tab titles), then what it keeps. */
+[data-view='03-home'][data-variant='d'] .hm-holds ul { margin: 0; padding: 0; list-style: none; }
+[data-view='03-home'][data-variant='d'] .hm-space { display: flex; align-items: center; gap: 16px; padding: 8px 0; }
+[data-view='03-home'][data-variant='d'] .hm-space-main { flex: 1; min-width: 0; }
+[data-view='03-home'][data-variant='d'] .hm-space p { margin: 0; }
+[data-view='03-home'][data-variant='d'] .hm-meta, [data-view='03-home'][data-variant='d'] .hm-tabs { color: var(--muted-foreground); font-size: 13px; }
+[data-view='03-home'][data-variant='d'] .hm-tabs { margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-view='03-home'][data-variant='d'] .hm-kept { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 8px 0 0; }
+[data-view='03-home'][data-variant='d'] .hm-pic { position: relative; }
+[data-view='03-home'][data-variant='d'] .hm-shot { position: relative; height: clamp(180px, 34vh, 320px); overflow: hidden; border-radius: var(--dn-r-card); background: var(--muted); box-shadow: var(--shadow-md); }
+[data-view='03-home'][data-variant='d'] .hm-shot-page { position: absolute; inset: 0 auto auto 0; width: 200%; height: 200%; transform: scale(0.5); transform-origin: 0 0; pointer-events: none; }
+[data-view='03-home'][data-variant='d'] .hm-shot-off { display: grid; place-items: center; padding: 16px; box-shadow: none; color: var(--muted-foreground); text-align: center; }
+/* The picture's own menu: Pictures of your pages (Kept on this Mac · Off). It sits on the picture, not beside Resume. */
+[data-view='03-home'][data-variant='d'] .hm-pic-more { position: absolute; top: 8px; right: 8px; background: var(--background); box-shadow: var(--shadow-sm); }
+[data-view='03-home'][data-variant='d'] .hm-snap figcaption { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+[data-view='03-home'][data-variant='d'] .hm-actions { display: inline-flex; align-items: center; gap: 8px; }
+[data-view='03-home'][data-variant='d'] .hm-since { margin: 16px 0 0; }
+[data-view='03-home'][data-variant='d'] .hm-when { margin-right: 8px; color: var(--muted-foreground); }
+[data-view='03-home'][data-variant='d'] .hm-label { margin: 24px 0 0; color: var(--muted-foreground); }
+[data-view='03-home'][data-variant='d'] .hm-others ul { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+[data-view='03-home'][data-variant='d'] .hm-others li button { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 500 13px/1 var(--dn-font-ui); cursor: pointer; }
+[data-view='03-home'][data-variant='d'] .hm-others li button:hover { background: var(--secondary); }
+[data-view='03-home'][data-variant='d'] .hm-others li button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[data-view='03-home'][data-variant='d'] .hm-others em { font-style: normal; font-weight: 400; color: var(--muted-foreground); }
+[data-view='03-home'][data-variant='d'] .hm-empty p, [data-view='03-home'][data-variant='d'] .hm-problem p { max-width: 64ch; margin: 0 0 16px; }
+[data-view='03-home'][data-variant='d'] .dn-page-section h2 { display: flex; align-items: center; gap: 8px; }
+/* The new-tab line sticks to the visible bottom, so it stays above the fold at 1024 × 640. */
+[data-view='03-home'][data-variant='d'] .hm-foot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 24px 0 0; padding: 8px 0 16px; background: var(--background); color: var(--muted-foreground); font-size: 13px; }
+[data-view='03-home'][data-variant='d'] .dk-menu { position: absolute; }
+[data-view='03-home'][data-variant='d'] h1[tabindex='-1']:focus { outline: none; }
+/* The Project page (UX build 8 · B8-3): Knowledge is the big part, the parts sit beside it. Wider than the template's
+   760 px column so both fit; one column under 900 px. No boxes around the parts and no lines between rows: spacing
+   groups them. The Instructions take the chrome's own pink ground, the one tinted block on the page. */
+[data-view='03-home'][data-variant='d'] .pp { grid-template-columns: minmax(0, 1fr) minmax(0, 1120px) minmax(0, 1fr); }
+[data-view='03-home'][data-variant='d'] .pp-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 40px; align-items: start; }
+[data-view='03-home'][data-variant='d'] .pp-cols:not([data-part='none']) { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); }
+[data-view='03-home'][data-variant='d'] .pp-meta { color: var(--muted-foreground); font-size: 13px; }
+[data-view='03-home'][data-variant='d'] .pp-know h3, [data-view='03-home'][data-variant='d'] .pp-side h3, [data-view='03-home'][data-variant='d'] .pp-side h4, [data-view='03-home'][data-variant='d'] .pp-mk h3 { margin: 0; font: 600 13px/1.4 var(--dn-font-ui); }
+[data-view='03-home'][data-variant='d'] .pp-know ul, [data-view='03-home'][data-variant='d'] .pp-side ul, [data-view='03-home'][data-variant='d'] .pp-mk ul { margin: 0; padding: 0; list-style: none; }
+[data-view='03-home'][data-variant='d'] .pp-ins { margin: 8px 0 16px; padding: 12px 16px; border-radius: var(--dn-r-card); background: var(--dn-zone-chrome-ground); }
+[data-view='03-home'][data-variant='d'] .pp-ins-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+[data-view='03-home'][data-variant='d'] .pp-ins li { padding: 2px 0; }
+[data-view='03-home'][data-variant='d'] .pp-prop { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-top: 8px; color: var(--muted-foreground); }
+[data-view='03-home'][data-variant='d'] .pp-prop p { margin: 0; }
+[data-view='03-home'][data-variant='d'] .pp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+[data-view='03-home'][data-variant='d'] .pp-sub-h { margin-top: 16px !important; }
+[data-view='03-home'][data-variant='d'] .pp-kept li { padding: 6px 0; }
+[data-view='03-home'][data-variant='d'] .pp-kind { color: var(--muted-foreground); }
+[data-view='03-home'][data-variant='d'] .pp-all, [data-view='03-home'][data-variant='d'] .pp-empty { margin: 8px 0 0; }
+[data-view='03-home'][data-variant='d'] .pp-empty { color: var(--muted-foreground); }
+/* The side at rest: rows open their part in place. Files and Chats are quieter: they go elsewhere. */
+[data-view='03-home'][data-variant='d'] .pp-side { display: grid; align-content: start; gap: 4px; margin-top: 24px; min-width: 0; }
+[data-view='03-home'][data-variant='d'] .pp-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); text-align: left; font: inherit; cursor: pointer; }
+[data-view='03-home'][data-variant='d'] .pp-row:hover { background: var(--secondary); }
+[data-view='03-home'][data-variant='d'] .pp-row:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+[data-view='03-home'][data-variant='d'] .pp-row > .dk-icon { flex: none; color: var(--muted-foreground); }
+[data-view='03-home'][data-variant='d'] .pp-row-t { display: grid; flex: 1; min-width: 0; }
+[data-view='03-home'][data-variant='d'] .pp-row-t b { font-weight: 500; }
+[data-view='03-home'][data-variant='d'] .pp-minor .pp-row-t b { font-weight: 400; color: var(--muted-foreground); }
+[data-view='03-home'][data-variant='d'] .pp-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0 0; }
+/* A part open in place: All parts, its name, then its cards. Cards are soft grounds, never boxes in a box. */
+[data-view='03-home'][data-variant='d'] .pp-panel { gap: 12px; }
+[data-view='03-home'][data-variant='d'] .pp-back { justify-self: start; display: inline-flex; align-items: center; gap: 4px; }
+[data-view='03-home'][data-variant='d'] .pp-panel > h2 { margin: 0; font: 600 18px/1.3 var(--dn-font-ui); }
+[data-view='03-home'][data-variant='d'] .pp-panel > h2:focus, [data-view='03-home'][data-variant='d'] .pp-mk h2:focus, [data-view='03-home'][data-variant='d'] .pp-offer h3:focus { outline: none; }
+[data-view='03-home'][data-variant='d'] .pp-lead { margin: -8px 0 0; }
+[data-view='03-home'][data-variant='d'] .pp-card { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--dn-r-card); background: var(--secondary); }
+[data-view='03-home'][data-variant='d'] .pp-card :is(h3, h4) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+[data-view='03-home'][data-variant='d'] .pp-card p { margin: 0; }
+[data-view='03-home'][data-variant='d'] .pp-tag { flex: none; font-weight: 400; }
+[data-view='03-home'][data-variant='d'] .pp-steps { margin: 4px 0; padding-left: 20px; font-size: 13px; }
+[data-view='03-home'][data-variant='d'] .pp-rules li, [data-view='03-home'][data-variant='d'] .pp-changed li { padding: 2px 0; font-size: 13px; }
+[data-view='03-home'][data-variant='d'] .pp-group { margin-top: 8px !important; color: var(--muted-foreground); }
+[data-view='03-home'][data-variant='d'] .pp-runs { display: grid; gap: 8px; }
+[data-view='03-home'][data-variant='d'] .pp-receipt { display: grid; gap: 2px; margin: 6px 0 0; font-size: 13px; }
+[data-view='03-home'][data-variant='d'] .pp-receipt div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
+[data-view='03-home'][data-variant='d'] .pp-receipt dt { color: var(--muted-foreground); }
+[data-view='03-home'][data-variant='d'] .pp-receipt dd { margin: 0; }
+[data-view='03-home'][data-variant='d'] .pp-make { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 8px 0 0; }
+[data-view='03-home'][data-variant='d'] .pp-offer { display: grid; gap: 4px; padding: 4px 0; }
+[data-view='03-home'][data-variant='d'] .pp-offer p { margin: 0; }
+[data-view='03-home'][data-variant='d'] .pp-when { margin-right: 8px; }
+/* Make: one column, as wide as the page. Native checkboxes and radios; the preview table scrolls sideways when narrow. */
+[data-view='03-home'][data-variant='d'] .pp-mk { display: grid; gap: 16px; max-width: 880px; }
+[data-view='03-home'][data-variant='d'] .pp-mk > h2 { margin: 0; font: 600 20px/1.25 var(--dn-font-display); }
+[data-view='03-home'][data-variant='d'] .pp-mk p { margin: 0; }
+[data-view='03-home'][data-variant='d'] .pp-crumb { margin-bottom: -8px !important; }
+[data-view='03-home'][data-variant='d'] .pp-set { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+[data-view='03-home'][data-variant='d'] .pp-set legend { margin-bottom: 8px; padding: 0; font: 600 13px/1.4 var(--dn-font-ui); }
+[data-view='03-home'][data-variant='d'] .pp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-view='03-home'][data-variant='d'] .pp-chip, [data-view='03-home'][data-variant='d'] .pp-opt { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px 0 8px; border-radius: var(--dn-r-pill); background: var(--secondary); font-size: 13px; cursor: pointer; }
+[data-view='03-home'][data-variant='d'] .pp-fixed { color: var(--muted-foreground); cursor: default; }
+[data-view='03-home'][data-variant='d'] .pp-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-view='03-home'][data-variant='d'] .pp-chip input, [data-view='03-home'][data-variant='d'] .pp-opt input { margin: 0; accent-color: var(--primary); }
+[data-view='03-home'][data-variant='d'] .pp-prev-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+[data-view='03-home'][data-variant='d'] .pp-prev-head h3 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 15px !important; }
+[data-view='03-home'][data-variant='d'] .pp-table-wrap { overflow-x: auto; border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-md); }
+[data-view='03-home'][data-variant='d'] .pp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+[data-view='03-home'][data-variant='d'] .pp-table :is(th, td) { padding: 8px 12px; text-align: left; vertical-align: top; }
+[data-view='03-home'][data-variant='d'] .pp-table th { color: var(--muted-foreground); font-weight: 500; white-space: nowrap; }
+[data-view='03-home'][data-variant='d'] .pp-table tbody tr:nth-child(odd) { background: var(--secondary); }
+[data-view='03-home'][data-variant='d'] .pp-src { font-family: var(--dn-font-mono); font-size: 12px; }
+[data-view='03-home'][data-variant='d'] .pp-dim { color: var(--muted-foreground); }
+[data-view='03-home'][data-variant='d'] .pp-before ul { display: grid; gap: 2px; margin-top: 4px !important; }
+[data-view='03-home'][data-variant='d'] .pp-added { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 12px 16px; border-radius: var(--dn-r-card); background: var(--secondary); }
+@container dn-slot (max-width: 900px) {
+  [data-view='03-home'][data-variant='d'] .pp-cols, [data-view='03-home'][data-variant='d'] .pp-cols:not([data-part='none']) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}

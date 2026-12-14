@@ -1,0 +1,205 @@
+{
+ "competitor": "opera-neon",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "not installed",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://www.opera.com/features",
+   "title": "Opera features",
+   "kind": "docs"
+  },
+  {
+   "id": "s2",
+   "url": "https://www.operaneon.com/",
+   "title": "Opera Neon",
+   "kind": "docs"
+  },
+  {
+   "id": "s3",
+   "url": "https://operaneon.com/news/opera-ships-the-opera-neon-ai-agentic-browser",
+   "title": "Opera Neon ships (2025-09-30)",
+   "kind": "blog"
+  },
+  {
+   "id": "s4",
+   "url": "https://blogs.opera.com/news/?p=4994",
+   "title": "opera-browser-cli and Neon MCP connector",
+   "kind": "blog"
+  },
+  {
+   "id": "s5",
+   "url": "https://operaneon.com/news/your-ai-agents-can-use-opera-neon-free-of-charge",
+   "title": "Neon free for AI agents (2026-08-12)",
+   "kind": "blog"
+  },
+  {
+   "id": "s6",
+   "url": "https://9to5mac.com/2026/01/15/opera-one-r3-rolls-out-color-coded-tab-islands-dedicated-soundscapes/",
+   "title": "Opera One R3 (9to5mac)",
+   "kind": "press"
+  },
+  {
+   "id": "s7",
+   "url": "https://9to5mac.com/2026/03/31/opera-neon-doubles-down-on-agentic-browsing-with-mcp-support/",
+   "title": "Neon MCP Connector (9to5mac)",
+   "kind": "press"
+  },
+  {
+   "id": "s8",
+   "url": "https://www.tomsguide.com/ai/move-over-openai-operas-ai-browser-operator-takes-agentic-ai-to-the-next-level",
+   "title": "Browser Operator (Tom's Guide)",
+   "kind": "press"
+  }
+ ],
+ "features": [
+  {
+   "name": "Neon: Tasks",
+   "category": "notes-and-library",
+   "summary": "Workspaces grouping sites, docs, chats, searches; AI scoped to the Task.",
+   "status": "ga",
+   "plan": "Neon (paid)",
+   "sinceVersion": null,
+   "sinceDate": "2025-09",
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "Create Task in Neon."
+  },
+  {
+   "name": "Neon Chat",
+   "category": "ai-chat",
+   "summary": "Chat agent that works within a Task.",
+   "status": "ga",
+   "plan": "Neon (paid)",
+   "sinceVersion": null,
+   "sinceDate": "2025-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Neon Do",
+   "category": "ai-agent",
+   "summary": "Agent opens/closes/acts across tabs in your logged-in session; pause or take over.",
+   "status": "plan-gated",
+   "plan": "Neon Standard",
+   "sinceVersion": null,
+   "sinceDate": "2025-09",
+   "sources": [
+    "s3",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Run Do command in Neon."
+  },
+  {
+   "name": "Neon Make",
+   "category": "ai-agent",
+   "summary": "Generates websites, games, videos, reports with source files; shareable URL.",
+   "status": "plan-gated",
+   "plan": "Neon Standard",
+   "sinceVersion": null,
+   "sinceDate": "2025-09",
+   "sources": [
+    "s3",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Neon Research (deep research)",
+   "category": "ai-chat",
+   "summary": "Deep research with sources.",
+   "status": "plan-gated",
+   "plan": "Neon Standard",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Neon Cards",
+   "category": "automation",
+   "summary": "Reusable prompt add-ons; community Cards store.",
+   "status": "plan-gated",
+   "plan": "Neon Standard",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3",
+    "s7"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Neon Skills and automation",
+   "category": "automation",
+   "summary": "Skills/automation in paid tier.",
+   "status": "plan-gated",
+   "plan": "Neon Standard",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Neon MCP Connector",
+   "category": "developer-and-extensions",
+   "summary": "Lets Claude, ChatGPT, n8n etc. drive live Neon session; free for agents on Free plan with Opera account.",
+   "status": "ga",
+   "plan": "free (agents); Neon for built-in AI",
+   "sinceVersion": null,
+   "sinceDate": "2026-03",
+   "sources": [
+    "s4",
+    "s5",
+    "s7"
+   ],
+   "needsLogin": true,
+   "probeHint": "Connect MCP client; list tools."
+  },
+  {
+   "name": "opera-browser-cli",
+   "category": "developer-and-extensions",
+   "summary": "Open-source 38-command CLI wrapping opera-devtools; includes Do, Make, Research.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "npm i -g opera-browser-cli; opera-browser-cli open."
+  },
+  {
+   "name": "Neon price and platforms",
+   "category": "platform-and-distribution",
+   "summary": "$19.90/month; Windows and macOS.",
+   "status": "plan-gated",
+   "plan": "Neon $19.90/mo",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set up this space</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/38a230dca76787804ca1b5f3dd2797b0">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Serif:wght@400&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="dn" style="height: 1420px">
+<div class="win">
+<div class="strip">
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="tab on"><span class="fav"></span><span>{{tabTitle}}</span></div>
+</div>
+<div class="bar">
+<button class="ib" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"></path></svg></button>
+<button class="ib" aria-label="Forward"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg></button>
+<button class="ib" aria-label="Reload"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"></path></svg></button>
+<button class="space open" aria-expanded="true" aria-label="{{spaceAria}}">
+<sc-if value="{{knowledge}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"></path></svg></sc-if>
+<sc-if value="{{secured}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.8 13 4v4c0 3-2.2 5.2-5 6.2C5.2 13.2 3 11 3 8V4z"></path></svg></sc-if>
+<b>{{spaceName}}</b><span class="sep">·</span><span>{{profileName}}</span></button>
+<div class="addr">
+<button class="site" aria-label="Site settings"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"></rect><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"></path></svg></button>
+<span><span class="host">{{host}}</span></span>
+</div>
+</div>
+<div class="content"><div class="page"></div></div>
+<div class="menu" style="top: 94px; left: 128px; width: 400px; padding: 0" role="dialog" aria-label="Set up this space">
+<div style="padding: 12px 16px 4px">
+<p style="font-weight: 600">Set up this space</p>
+<p class="meta">Only this space changes. Other spaces keep their own.</p>
+</div>
+<p class="meta" style="padding: 8px 16px 0">Start from a kit</p>
+<div role="radiogroup" aria-label="Kit" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 16px 10px">
+<sc-for list="{{presets}}" as="p" hint-placeholder-count="6">
+<button role="radio" aria-checked="{{p.checked}}" class="{{p.cls}}" onClick="{{p.pick}}">{{p.label}}</button>
+</sc-for>
+</div>
+
+<div class="srow" style="padding: 8px 16px">
+<div class="t"><b>Knowledge</b><small>This work’s memory: what you find, note and decide, searchable.</small></div>
+<button class="{{knowledgeCls}}" role="switch" aria-checked="{{knowledgeChecked}}" aria-label="Knowledge" onClick="{{toggleKnowledge}}"></button>
+</div>
+<sc-if value="{{knowledge}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{memTools}}" as="t" hint-placeholder-count="5">
+<div class="srow" style="padding: 7px 16px 7px 32px">
+<div class="t"><b>{{t.label}}</b><small>{{t.desc}}</small></div>
+<button class="{{t.cls}}" role="switch" aria-checked="{{t.checked}}" aria-label="{{t.label}}" onClick="{{t.toggle}}"></button>
+</div>
+</sc-for>
+</sc-if>
+
+<p class="meta" style="padding: 10px 16px 4px; border-top: 1px solid #33291F1A">On every page, when it helps</p>
+<sc-for list="{{pageTools}}" as="t" hint-placeholder-count="4">
+<div class="srow" style="padding: 7px 16px">
+<div class="t"><b>{{t.label}}</b><small>{{t.desc}}</small></div>
+<button class="{{t.cls}}" role="switch" aria-checked="{{t.checked}}" aria-label="{{t.label}}" onClick="{{t.toggle}}"></button>
+</div>
+</sc-for>
+
+<p class="meta" style="padding: 10px 16px 4px; border-top: 1px solid #33291F1A">Security</p>
+<sc-for list="{{secTools}}" as="t" hint-placeholder-count="4">
+<div class="srow" style="padding: 7px 16px">
+<div class="t"><b>{{t.label}}</b><small>{{t.desc}}</small></div>
+<button class="{{t.cls}}" role="switch" aria-checked="{{t.checked}}" aria-label="{{t.label}}" onClick="{{t.toggle}}"></button>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 14px; border-top: 1px solid #33291F1A">
+<span class="meta">{{presetNote}}</span>
+<a class="btn" href="SavePreset.dc.html" style="height: 32px; font-size: 13px">Save as a kit…</a>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"profileAnswers":{"editor":"boolean","default":true},"profileAgentRuns":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":1420}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { t: { knowledge: false, files: false, tasks: false, thread: false, sweep: false, workshop: false, code: false, instructions: false, connectors: false, scheduled: false, reader: true, glance: true, split: true, dev: false, ownProfile: false, onlySites: false, aiOff: false, lock: false } };
+  }
+  renderVals() {
+    const answers = this.props.profileAnswers ?? true;
+    const acts = this.props.profileAgentRuns ?? false;
+    const t = this.state.t;
+    const base = { knowledge: false, files: false, tasks: false, thread: false, sweep: false, workshop: false, code: false, instructions: false, connectors: false, scheduled: false, reader: true, glance: true, split: true, dev: false, ownProfile: false, onlySites: false, aiOff: false, lock: false };
+    const PRESETS = {
+      browse: { ...base },
+      research: { ...base, knowledge: true, instructions: true, files: true, thread: true, sweep: true },
+      build: { ...base, knowledge: true, instructions: true, files: true, connectors: true, tasks: true, thread: true, workshop: true, code: true, dev: true },
+      banking: { ...base, reader: false, glance: false, split: false, ownProfile: true, onlySites: true, aiOff: true, lock: true },
+      client: { ...base, knowledge: true, instructions: true, files: true, connectors: true, tasks: true, thread: true, lock: true }
+    };
+    const same = p => Object.keys(p).every(k => p[k] === t[k]);
+    const current = Object.keys(PRESETS).find(k => same(PRESETS[k])) || 'custom';
+    const set = next => this.setState({ t: next });
+    const flip = k => () => {
+      const next = { ...t, [k]: !t[k] };
+      if (k === 'knowledge' && !next.knowledge) ['files', 'tasks', 'thread', 'sweep', 'workshop', 'code', 'instructions', 'connectors', 'scheduled'].forEach(x => { next[x] = false; });
+      if (k === 'aiOff' && next.aiOff) { next.thread = false; next.sweep = false; next.scheduled = false; }
+      set(next);
+    };
+    const row = (k, label, desc) => ({ label, desc, cls: t[k] ? 'sw on' : 'sw', checked: t[k] ? 'true' : 'false', toggle: flip(k) });
+    const aiShown = answers && !t.aiOff;
+    const actsShown = acts && !t.aiOff;
+    const memTools = [
+      row('instructions', 'Instructions', 'How answers and helpers should work here.'),
+      row('files', 'Files', 'A folder on this Mac, open in any app.'),
+      row('connectors', 'Connectors', 'GitHub, Notion, Linear, mail, Slack.'),
+      row('tasks', 'Tasks', 'What is done and what is next.'),
+      aiShown ? row('thread', 'Thread', 'Answers from this work’s memory only.') : null,
+      aiShown ? row('sweep', 'Sweep', 'A cited summary across what you kept.') : null,
+      row('workshop', 'Workshop', 'Small apps, like a tracker.'),
+      row('code', 'Code environments', 'Repositories and coding runs.'),
+      actsShown ? row('scheduled', 'Scheduled', 'Runs that start on a schedule.') : null
+    ].filter(Boolean);
+    const pageTools = [
+      row('reader', 'Reader view', '“Read with Dunton” on articles.'),
+      row('glance', 'Link previews', 'Open a link without leaving the page.'),
+      row('split', 'Split view', 'Two pages side by side.'),
+      row('dev', 'Developer tools', 'For local sites you are building.')
+    ];
+    const secTools = [
+      row('ownProfile', 'Its own Profile', 'Separate logins, cookies, passwords and extensions.'),
+      row('onlySites', 'Only these sites', 'Links to other sites open in General.'),
+      answers ? row('aiOff', 'No answers here', 'Nothing in this space asks a model.') : null,
+      row('lock', 'Lock when away', 'Touch ID to reopen after 5 idle minutes.')
+    ].filter(Boolean);
+    const names = [['browse', 'Browse'], ['research', 'Research'], ['build', 'Build'], ['banking', 'Banking'], ['client', 'Client work · your kit'], ['custom', 'Custom']];
+    const presets = names.map(([id, label]) => ({
+      label, checked: id === current ? 'true' : 'false',
+      cls: id === current ? 'chip on-chip' : 'chip',
+      pick: () => { if (PRESETS[id]) set({ ...PRESETS[id] }); }
+    }));
+    const banking = t.ownProfile;
+    return {
+      presets, memTools, pageTools, secTools,
+      knowledge: t.knowledge, secured: t.ownProfile || t.lock,
+      knowledgeCls: t.knowledge ? 'sw on' : 'sw', knowledgeChecked: t.knowledge ? 'true' : 'false',
+      toggleKnowledge: flip('knowledge'),
+      spaceName: banking ? 'Bank' : (t.knowledge ? 'Lighthouse lenses' : 'Lenses'),
+      profileName: banking ? 'Banking' : 'Personal',
+      spaceAria: 'Space setup open',
+      tabTitle: banking ? 'Accounts — Northwind Bank' : 'Fresnel lens — how lighthouses reach the horizon',
+      host: banking ? 'online.northwindbank.example' : 'lighthouse-heritage.org/fresnel-lens',
+      presetNote: current === 'custom' ? 'Changed from a kit.' : 'A kit sets the switches. Change any one.'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+/* 17 Project workbench · D Letter. The letter in one column, no card boxes, one hue (the primary button and links). */
+[data-view='17-workbench'][data-variant='d'] .ow-d { height: 100%; overflow: auto; }
+[data-view='17-workbench'][data-variant='d'] .ow-col { display: grid; gap: 18px; max-width: 640px; margin: 0 auto; padding: 40px 40px 48px; }
+[data-view='17-workbench'][data-variant='d'] .ow-lead { font: 400 19px/1.45 var(--dn-font-display); max-width: 34em; }
+[data-view='17-workbench'][data-variant='d'] .ow-lead .dk-link { font: 400 14px/1 var(--dn-font-ui); margin-left: 4px; }
+[data-view='17-workbench'][data-variant='d'] .ow-steps { display: grid; gap: 0; }
+[data-view='17-workbench'][data-variant='d'] .ow-steps > li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+[data-view='17-workbench'][data-variant='d'] .ow-steps > li:last-child { border-bottom: 1px solid var(--border); }
+[data-view='17-workbench'][data-variant='d'] .ow-steps > li > .ow-status { grid-column: 1 / -1; }
+[data-view='17-workbench'][data-variant='d'] .ow-n { font: 600 15px/1 var(--dn-font-display); color: var(--muted-foreground); }
+[data-view='17-workbench'][data-variant='d'] .ow-what { display: grid; gap: 2px; min-width: 0; }
+[data-view='17-workbench'][data-variant='d'] .ow-what b { font-weight: 600; }
+[data-view='17-workbench'][data-variant='d'] .ow-do { display: inline-flex; align-items: center; gap: 8px; }
+[data-view='17-workbench'][data-variant='d'] .ow-know { color: var(--muted-foreground); }
+[data-view='17-workbench'][data-variant='d'] .ow-return { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 4px; color: var(--muted-foreground); font-size: 13px; }
+[data-view='17-workbench'][data-variant='d'] .ow-return > span[data-heft] { max-width: 18em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); }
+[data-view='17-workbench'][data-variant='d'] .ow-return .dk-link { margin-left: 8px; }
+@container dn-slot (max-width: 640px) {
+  [data-view='17-workbench'][data-variant='d'] .ow-col { padding: 24px 20px 32px; }
+  [data-view='17-workbench'][data-variant='d'] .ow-steps > li { grid-template-columns: 22px 1fr; }
+  [data-view='17-workbench'][data-variant='d'] .ow-do { grid-column: 2; }
+}
+[data-view='17-workbench'][data-variant='d'] .ow-steps > li:only-child .ow-n { visibility: hidden; }

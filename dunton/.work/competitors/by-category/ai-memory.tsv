@@ -1,0 +1,15 @@
+competitor	name	status	summary
+aside	Persistent memory	ga	Learns which sites to use and builds memory from browsing so you do not repeat context.
+aside	Memory search	ga	Semantic search over memory.
+aside	Memory files viewable/editable	ga	Memory is plain Markdown you can read and edit.
+aside	Layered memory (L1, semantic, episodic) with Dreaming	ga	Background pass promotes facts into people/companies/sites pages.
+brave	Leo memory and customization	ga	User-set preferences and memories Leo recalls across chats; manage memories menu; searchable; memory tool in chat.
+browseros	Skills (built-in and user-created)	beta	12 built-in skills and user-creatable skills in v0.43.0; removed in v0.46.0. In neo, saved tasks become callable skills (extension 0.2.51.0).
+browseros	Long-term local memory and SOUL.md	deprecated	Core facts, 30-day notes and a personality file stored locally; removed in v0.46.0 along with Skills.
+chrome	Personal Intelligence	announced	Opt-in personalization from apps.
+dia	Memory	ga	Learns your preferences over time; can be toggled off.
+dia	Memory cross-device sync	ga	Memory syncs across devices.
+edge	Journeys	ga	Groups browsing history into topic cards with summaries and next steps; off by default.
+edge	Copilot Memory / long-term memory	ga	Copilot references past chats and history with consent; editable and deletable.
+fellou	Agentic memory	ga	Uses browser history, chat history, page context and a personal knowledge base.
+firefox	Smart Window natural-language history search	beta	Search history in plain language with visual previews.

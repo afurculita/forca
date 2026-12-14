@@ -1,0 +1,16 @@
+AXWebArea title="probe page" FOCUSED focusable actions=[AXShowMenu,AXScrollToVisible] frame=120,176,1100,716
+  AXWebArea title="probe page" FOCUSED focusable actions=[AXShowMenu,AXScrollToVisible] frame=120,176,1100,716
+    AXGroup actions=[AXShowMenu,AXScrollToVisible] frame=120,176,1100,69
+      AXStaticText value="Page input: " actions=[AXShowMenu,AXScrollToVisible] frame=138,200,107,23
+      AXTextField ph="type here (page)" dom="box" focusable actions=[AXPress,AXShowMenu,AXScrollToVisible] frame=245,190,444,41
+    AXGroup dom="status" actions=[AXShowMenu,AXScrollToVisible] frame=120,245,1100,41
+      AXStaticText value="value="" keys=0 focused=no docFocus=false" actions=[AXShowMenu,AXScrollToVisible] frame=138,255,445,21
+    AXGroup/AXEmptyGroup actions=[AXShowMenu,AXScrollToVisible] frame=138,296,1064,60
+      AXGroup/AXEmptyGroup actions=[AXShowMenu,AXScrollToVisible] frame=833,301,50,50
+    AXGroup dom="target" actions=[AXShowMenu,AXScrollToVisible] frame=138,366,1064,266
+      AXStaticText value="PAGE click target — page clicks:" actions=[AXShowMenu,AXScrollToVisible] frame=473,484,379,30
+      AXGroup dom="clicks" actions=[AXShowMenu,AXScrollToVisible] frame=851,483,16,32
+        AXStaticText value="0" actions=[AXShowMenu,AXScrollToVisible] frame=851,483,16,32
+  parent: AXScrollArea focusable frame=120,176,1100,716 [children: 1]
+  parent: AXWindow/AXStandardWindow actions=[AXRaise] frame=120,80,1100,812 [children: 5]
+  parent: AXApplication title="GPUIProbe" [children: 2]

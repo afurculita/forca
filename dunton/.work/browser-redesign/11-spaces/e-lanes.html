@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Spaces · E · Lanes</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* E · Lanes — each Profile is a lane; its spaces sit side by side in it. You swipe (⌃← ⌃→ or two fingers)
+   between the spaces of one Profile, and the swipe stops at the lane's end: the gesture itself says a Profile is
+   a boundary. ⌘⇧M (or a pinch) zooms out to every lane at once, where spaces are live thumbnails you manage by
+   direct manipulation: drag a View between spaces, drag to reorder, type to rename. Safari-style compact bar on
+   Profile-tinted glass. */
+.win { position: fixed; inset: 0; background: var(--background); overflow: hidden; }
+
+/* ---- compact bar on tinted glass ---- */
+.bar {
+  position: absolute; z-index: 10; inset: 0 0 auto 0; height: 50px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 14px;
+  background: color-mix(in oklab, var(--pt) 11%, var(--dn-glass-panel));
+  backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.3); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.3);
+  border-bottom: 1px solid var(--dn-glass-edge); box-shadow: 0 1px 0 var(--pt-hair);
+}
+@supports not (backdrop-filter: blur(1px)) { .bar { background: color-mix(in oklab, var(--pt) 11%, var(--card)); } }
+.bar .dn-traffic { margin-right: 4px; }
+.who { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px 0 6px; border-radius: var(--dn-r-control); border: 1px solid var(--pt-hair); flex: none; min-width: 0; max-width: 340px; cursor: pointer; }
+.who:hover { filter: brightness(0.985); }
+.who .pn { font: 650 13px/1 var(--dn-font-ui); white-space: nowrap; }
+.who .sl { color: var(--muted-foreground); }
+.who .sn { font: 600 14.5px/1 var(--dn-font-display); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dots { display: inline-flex; align-items: center; gap: 2px; margin-left: 2px; }
+.dots button { width: 16px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; }
+.dots button i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--pt-ink); transition: transform var(--duration-default) var(--ease-needle); }
+.dots button[aria-current='true'] i { background: var(--pt-ink); transform: scale(1.25); }
+.dots button.drop i { transform: scale(1.8); box-shadow: inset 0 0 0 2px var(--ring); }
+.ctabs { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.ctab { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border-radius: var(--dn-r-control); flex: 0 1 150px; min-width: 34px; font: 500 12.5px/1 var(--dn-font-ui); color: var(--foreground); cursor: default; user-select: none; }
+.ctab .tt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.ctab:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.ctab[aria-selected='true'] { flex: 1 1 380px; background: color-mix(in oklab, var(--background) 72%, transparent); border: 1px solid var(--border); }
+.ctab[aria-selected='true'] .host { color: var(--foreground); }
+.ctab[aria-selected='true'] .path { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ctab .ob-i { color: var(--muted-foreground); }
+.ibtn { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); flex: none; }
+.ibtn:hover { background: color-mix(in oklab, var(--foreground) 7%, transparent); }
+
+/* ---- the page and the swipe ---- */
+.stage { position: absolute; inset: 50px 0 0 0; overflow: hidden; }
+.pg { position: absolute; inset: 0; transition: transform var(--dn-duration-morph) var(--ease-needle); }
+.pg.from-r { animation: from-r var(--dn-duration-morph) var(--ease-needle); }
+.pg.from-l { animation: from-l var(--dn-duration-morph) var(--ease-needle); }
+@keyframes from-r { from { transform: translateX(48px); opacity: 0.3; } }
+@keyframes from-l { from { transform: translateX(-48px); opacity: 0.3; } }
+.stage[data-wall] .pg { transform: translateX(-312px); box-shadow: 12px 0 32px hsl(35 27% 12% / 0.18); }
+.wall { position: absolute; top: 0; right: 0; bottom: 0; width: 312px; padding: 28px 26px; display: flex; flex-direction: column; gap: 12px; }
+.wall[hidden] { display: none; }
+.wall h3 { margin: 4px 0 0; font: 650 24px/1.15 var(--dn-font-display); letter-spacing: -0.02em; }
+.wall p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.wall .others { display: grid; gap: 6px; margin-top: 4px; }
+.wall .others button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: var(--dn-r-control); border: 1px solid var(--pt-hair); background: var(--card); text-align: left; font: 600 13px/1.2 var(--dn-font-ui); }
+.wall .others small { font: 400 11.5px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.edge-hint { position: absolute; z-index: 11; left: 50%; top: 58px; transform: translateX(-50%); padding: 6px 12px; border-radius: var(--dn-r-pill); background: var(--foreground); color: var(--background); font: 500 12.5px/1 var(--dn-font-ui); animation: ob-rise var(--duration-slow) var(--ease-needle); }
+
+/* ---- overview: every lane at once ---- */
+.ov { position: absolute; inset: 0; z-index: 20; display: grid; grid-template-rows: 58px minmax(0, 1fr) auto; background-color: var(--background); background-image: linear-gradient(var(--dn-contour-ink) 1px, transparent 1px), linear-gradient(90deg, var(--dn-contour-ink) 1px, transparent 1px); background-size: 120px 84px; animation: ov-in var(--dn-duration-morph) var(--ease-needle); --tw: 236px; --sc: 0.1844; --lh: 252px; }
+.ov[hidden] { display: none; }
+@keyframes ov-in { from { transform: scale(1.04); opacity: 0; } }
+.ov-top { display: flex; align-items: center; gap: 12px; padding: 0 16px 0 18px; background: var(--dn-glass-panel); backdrop-filter: blur(var(--dn-glass-blur)); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); border-bottom: 1px solid var(--dn-glass-edge); min-width: 0; }
+.ov-top h2 { margin: 0; font: 650 22px/1 var(--dn-font-display); letter-spacing: -0.02em; }
+.ov-top .count { font: 400 12px/1 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; }
+.ov-search { display: flex; align-items: center; gap: 8px; height: 32px; width: 260px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border); background: var(--card); margin-left: 8px; }
+.ov-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: 400 13px/1 var(--dn-font-ui); }
+.ov-search .ob-i { color: var(--muted-foreground); }
+.ov-top .sp { flex: 1; }
+.lanes { overflow: auto; padding: 14px 16px; display: grid; gap: 12px; align-content: start; }
+.lane { display: grid; grid-template-columns: var(--lh) minmax(0, 1fr); border-radius: var(--dn-r-shell); border: 1px solid var(--pt-hair); min-width: 0; }
+.lh { padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lh-id { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; align-items: center; }
+.lh-id .ob-mk { grid-row: span 2; }
+.lh-id h3 { margin: 0; font: 650 20px/1.1 var(--dn-font-display); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lh-id .acct { font: 400 11.5px/1.2 var(--dn-font-mono); color: var(--muted-foreground); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.holds { display: grid; gap: 5px; font-size: 12.5px; }
+.holds div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.holds .ob-i { color: var(--pt-ink); }
+.holds .lk { display: inline-flex; align-items: center; gap: 3px; color: var(--muted-foreground); font-size: 12px; margin-left: auto; }
+.pol { display: flex; align-items: center; gap: 6px; font: 500 12px/1.3 var(--dn-font-ui); }
+.pol .ob-i { color: var(--pt-ink); }
+.lh-acts { display: flex; gap: 4px; margin-top: auto; }
+.lh-acts .ob-btn { height: 28px; padding: 0 8px; gap: 5px; font-size: 12.5px; background: color-mix(in oklab, var(--card) 85%, transparent); }
+.track { display: flex; gap: 14px; padding: 14px 14px 14px 2px; overflow-x: auto; min-width: 0; align-items: flex-start; }
+.thumb { position: relative; flex: none; width: var(--tw); border-radius: var(--dn-r-card); outline: none; transition: width var(--duration-slow) var(--ease-needle), transform var(--duration-default) var(--ease-needle); }
+.thumb:focus-visible .th-win, .thumb[data-sel] .th-win { box-shadow: 0 0 0 2px var(--ring), var(--shadow-md); }
+.th-win { position: relative; border-radius: var(--dn-r-card); overflow: hidden; background: var(--card); border: 1px solid var(--border-strong); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform var(--duration-default) var(--ease-needle), box-shadow var(--duration-default); }
+.thumb:hover .th-win { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.th-bar { display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 5px; background: color-mix(in oklab, var(--pt) 10%, var(--card)); border-bottom: 1px solid var(--border); }
+.chip { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 5px; cursor: grab; }
+.chip:hover { background: color-mix(in oklab, var(--foreground) 9%, transparent); }
+.chip.lifted { opacity: 0.35; }
+.th-page { position: relative; height: calc(var(--tw) * 0.56); overflow: hidden; background: #fff; }
+.th-page .inner { position: absolute; left: 0; top: 0; width: 1280px; height: 760px; transform: scale(var(--sc)); transform-origin: 0 0; pointer-events: none; }
+.th-cap { display: flex; align-items: center; gap: 6px; margin-top: 8px; min-width: 0; }
+.th-cap b { font: 600 15px/1.2 var(--dn-font-display); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.th-bar .here { margin-left: auto; flex: none; font: 600 10.5px/1 var(--dn-font-ui); padding: 3px 6px; border-radius: 5px; background: var(--accent); color: var(--dn-zone-chrome-ink); border: 1px solid var(--dn-zone-chrome-hair); }
+.th-cap .more { margin-left: auto; width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--muted-foreground); flex: none; }
+.th-cap .more:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); }
+.th-cap input { font: 600 15px/1.2 var(--dn-font-display); width: 100%; padding: 2px 6px; border: 1px solid var(--ring); border-radius: 6px; background: var(--card); outline: none; }
+.th-meta { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; color: var(--muted-foreground); min-width: 0; }
+.th-meta span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.th-meta .ob-mono { flex: none; }
+.thumb.dragging { opacity: 0.4; }
+.thumb.drop-before::before { content: ''; position: absolute; left: -9px; top: 0; height: calc(var(--tw) * 0.56 + 26px); width: 3px; border-radius: 2px; background: var(--ring); }
+.ov[data-carrying] .thumb:not(.src) .th-win { outline: 1.5px dashed var(--border-strong); outline-offset: 3px; }
+.th-drop { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 12px; background: color-mix(in oklab, var(--popover) 94%, transparent); font-size: 12px; line-height: 1.4; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--ring); }
+.th-drop b { font: 600 13px/1.25 var(--dn-font-ui); display: flex; align-items: center; gap: 6px; }
+.th-drop .ob-i { color: var(--ring); }
+.ghost-chip { position: absolute; z-index: 30; display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px 0 7px; border-radius: var(--dn-r-control); background: var(--popover); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg); font: 500 12.5px/1 var(--dn-font-ui); transform: rotate(-2deg); pointer-events: none; }
+.thumb.ghost .th-win { display: grid; place-items: center; height: calc(var(--tw) * 0.56 + 26px); background: color-mix(in oklab, var(--card) 45%, transparent); border: 1.5px dashed var(--pt-hair); box-shadow: none; color: var(--foreground); font: 500 13px/1.3 var(--dn-font-ui); text-align: center; padding: 10px; }
+.thumb.ghost .th-win span { display: grid; justify-items: center; gap: 6px; }
+.thumb.ghost .th-win .ob-kbd { margin-top: 2px; }
+.thumb.wide { width: 330px; }
+.card-form { border-radius: var(--dn-r-card); background: var(--card); border: 1px solid var(--border-strong); box-shadow: var(--shadow-md); padding: 12px; animation: ob-in var(--duration-default) var(--ease-needle); }
+.card-form h4 { margin: 0 0 4px; font: 650 15px/1.25 var(--dn-font-display); letter-spacing: -0.01em; }
+.card-form p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.45; }
+.card-form label { display: block; font: 500 11.5px/1 var(--dn-font-ui); color: var(--muted-foreground); margin: 8px 0 4px; }
+.card-form input[type=text], .card-form select { width: 100%; height: 30px; padding: 0 9px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--background); font: 400 13px/1 var(--dn-font-ui); outline: none; }
+.card-form input[type=text]:focus { border-color: var(--ring); }
+.card-form .acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.card-form .acts .ob-btn { height: 28px; font-size: 12.5px; padding: 0 10px; }
+.inherit { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 8px; border-radius: var(--dn-r-inner); font-size: 12px; line-height: 1.4; border: 1px solid var(--pt-hair); }
+.keep { display: flex; gap: 7px; align-items: flex-start; padding: 7px 9px; border-radius: var(--dn-r-inner); background: var(--secondary); font-size: 12px; line-height: 1.4; }
+.keep .ob-i { margin-top: 1px; color: var(--success); }
+.vlist { display: grid; gap: 3px; margin: 6px 0; padding: 0; list-style: none; }
+.vlist li { display: flex; align-items: center; gap: 7px; font-size: 12px; min-width: 0; }
+.vlist li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lane.broken { background-image: none; background-color: color-mix(in oklab, var(--muted) 70%, var(--card)); border-style: dashed; }
+.lane.broken .ob-mk { filter: saturate(0.2); }
+.lane.broken .lh h3 { color: var(--muted-foreground); }
+.bk { display: grid; gap: 6px; font-size: 12.5px; line-height: 1.45; }
+.bk b { display: flex; align-items: center; gap: 6px; color: var(--destructive); font: 600 13px/1.3 var(--dn-font-ui); }
+.waiting { width: var(--tw); flex: none; }
+.waiting .th-win { height: calc(var(--tw) * 0.56 + 26px); display: grid; place-items: center; background: transparent; border-style: dashed; box-shadow: none; color: var(--muted-foreground); font-size: 12px; cursor: default; }
+.waiting b { color: var(--muted-foreground); }
+.addlane { display: grid; grid-template-columns: var(--lh) minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px; border-radius: var(--dn-r-shell); border: 1.5px dashed var(--border-strong); color: var(--muted-foreground); font-size: 13px; }
+.addlane .ob-btn { justify-self: start; }
+.ov-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 18px 10px; font-size: 12px; color: var(--muted-foreground); border-top: 1px solid var(--border); background: var(--dn-glass-panel); }
+.ov-hint .lead { color: var(--foreground); font-weight: 500; margin-right: 6px; }
+.ov-hint span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* popovers inside the overview */
+.pop { position: absolute; z-index: 40; width: 340px; padding: 14px; animation: ob-in var(--duration-default) var(--ease-needle); }
+.pop h4 { margin: 0 0 6px; font: 650 15px/1.25 var(--dn-font-display); letter-spacing: -0.01em; }
+.pop p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.45; }
+.pop .acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.pop .route { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; font: 500 12px/1 var(--dn-font-ui); }
+.pop .route .rc { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px 0 3px; border-radius: 6px; border: 1px solid var(--pt-hair); }
+.plist { display: grid; gap: 2px; margin: 6px 0; }
+.plist button { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: center; text-align: left; padding: 6px 8px; border-radius: var(--dn-r-inner); border: 1px solid transparent; background: transparent; }
+.plist button[aria-pressed='true'] { background: var(--accent); border-color: var(--dn-zone-chrome-hair); }
+.plist .pn { font: 500 13px/1.25 var(--dn-font-ui); display: block; }
+.plist .ps { font: 400 11.5px/1.3 var(--dn-font-ui); color: var(--muted-foreground); }
+.plist .ob-i { color: var(--muted-foreground); }
+.textlink { border: 0; background: none; padding: 0; color: var(--dn-zone-chrome-ink); font: 500 12.5px/1.4 var(--dn-font-ui); text-decoration: underline; text-underline-offset: 2px; }
+.pf-panel { width: 380px; padding: 0; }
+.pf-panel header { padding: 14px 16px; border-bottom: 1px solid var(--pt-hair); border-radius: var(--dn-r-card) var(--dn-r-card) 0 0; display: flex; gap: 12px; align-items: center; }
+.pf-panel header h4 { margin: 0; font-size: 18px; }
+.pf-panel section { padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.pf-panel h5 { margin: 0 0 6px; font: 500 11.5px/1 var(--dn-font-ui); color: var(--muted-foreground); display: flex; justify-content: space-between; }
+.pf-panel .li { display: flex; align-items: center; gap: 9px; min-height: 28px; font-size: 13px; }
+.pf-panel .li small { margin-left: auto; font: 400 11.5px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.pf-panel footer { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; }
+
+@media (max-width: 1100px) {
+  .ov { --tw: 188px; --sc: 0.1469; --lh: 204px; }
+  .ov-search { width: 180px; }
+  .lh { padding: 12px; gap: 8px; }
+  .lh-id h3 { font-size: 17px; }
+  .holds { font-size: 12px; }
+  .lh-acts .ob-btn:nth-child(2) { display: none; }
+  .ctab { flex-basis: 40px; }
+  .ctab:not([aria-selected='true']) .tt { display: none; }
+  .who { max-width: 280px; }
+  .ov-hint .keys { display: none; }
+  .thumb.wide { width: 290px; }
+}
+</style>
+</head>
+<body>
+<div class="win" id="app"></div>
+<div class="sr-only" aria-live="polite" id="live"></div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const O = window.Opus, { $, $$, esc, P, J, icon, kbd, mark, favs } = O;
+  const app = $('#app');
+  const say = t => { $('#live').textContent = t; };
+  let st;
+  const base = () => ({ sid: 'studio-halden', ov: false, wall: false, dir: null, sel: null, mode: null, target: null, broken: null, one: false, carry: null, over: null, confirm: null, pf: null, q: '', linkSel: null, create: null });
+  const pidOf = sid => O.S(sid).profile;
+  const lanesShown = () => (st.one ? [O.D.profiles[0]] : O.D.profiles);
+
+  // ---------- browse ----------
+  function bar() {
+    const s = O.S(st.sid), p = P(s.profile), sib = O.spacesOf(p.id), vs = O.viewsOf(s.id);
+    const tabs = vs.map((v, i) => {
+      if (i === 0) { const host = O.hostOf(v.url); return `<div class="ctab" role="tab" aria-selected="true" data-i="0" title="${esc(v.title)}">${icon('lock', 12)}<span class="host">${esc(host)}</span><span class="path">${esc(v.url.slice(host.length))}</span></div>`; }
+      return `<div class="ctab" role="tab" aria-selected="false" data-i="${i}" draggable="true" title="${esc(v.title)}">${Proto.fav(v.site)}<span class="tt">${esc(v.title)}</span></div>`;
+    }).join('') || `<div class="ctab" role="tab" aria-selected="true">${icon('search', 13)}<span class="path">Search or enter address</span></div>`;
+    return `<header class="bar" data-pf="${p.id}">
+      <span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="who ob-livery" data-pf="${p.id}" role="button" tabindex="0" title="All spaces ⌘⇧M" aria-label="${esc(s.name)}, in ${esc(p.name)}. Space ${sib.indexOf(s) + 1} of ${sib.length}. Show all spaces">
+        ${mark(p.id, 22)}<span class="pn">${esc(p.name)}</span><span class="sl">/</span><span class="sn">${esc(s.name)}</span>
+        <span class="dots" role="group" aria-label="Spaces in ${esc(p.name)}">${sib.map(x => `<button type="button" data-go="${x.id}" aria-current="${x.id === s.id}" title="${esc(x.name)} · ⌃${x.id === s.id ? '' : (sib.indexOf(x) > sib.indexOf(s) ? '→' : '←')}" aria-label="${esc(x.name)}"><i></i></button>`).join('')}</span>
+      </div>
+      <div class="ctabs" role="tablist" aria-label="Views">${tabs}</div>
+      <button class="ibtn" type="button" data-act="overview" title="All spaces ⌘⇧M" aria-label="All spaces">${icon('grid', 17)}</button>
+      <button class="ibtn" type="button" aria-label="New tab">${icon('plus', 17)}</button>
+    </header>`;
+  }
+  function wall() {
+    const p = P(pidOf(st.sid)), others = O.D.profiles.filter(x => x.id !== p.id);
+    return `<aside class="wall ob-livery" data-pf="${p.id}" ${st.wall ? '' : 'hidden'} aria-label="End of ${esc(p.name)}">
+      ${mark(p.id, 40)}
+      <h3>End of ${esc(p.name)}</h3>
+      <p>Swiping moves between ${esc(p.name)}'s ${O.spacesOf(p.id).length} spaces. They all use its sign-ins.</p>
+      <p>${others.map(o => esc(o.name)).join(' and ')} have their own sign-ins, so a swipe never crosses into them.</p>
+      <div class="others">${others.map(o => `<button type="button" data-act="overview" data-pf="${o.id}">${mark(o.id, 22)}<span>${esc(o.name)}</span><small>${O.spacesOf(o.id).length} space${O.spacesOf(o.id).length === 1 ? '' : 's'}</small></button>`).join('')}</div>
+      <div style="margin-top:auto"><button class="ob-btn" type="button" data-act="overview">${icon('grid', 14)} All spaces ${kbd('⌘⇧M')}</button></div>
+    </aside>`;
+  }
+
+  // ---------- overview ----------
+  function thumb(sp) {
+    const vs = O.viewsOf(sp.id), j = sp.project ? J(sp.project) : null, here = sp.id === st.sid;
+    if (st.mode === 'retire' && st.target === sp.id) return retireCard(sp);
+    if (st.mode === 'create-done' && st.target === sp.id) {}
+    const dropHint = st.over === sp.id && st.carry ? dropOverlay(sp) : '';
+    const renaming = st.mode === 'rename' && st.target === sp.id;
+    return `<article class="thumb${st.carry?.from === sp.id ? ' src' : ''}" role="listitem" tabindex="-1" data-sid="${sp.id}" draggable="${!renaming}" ${st.sel === sp.id ? 'data-sel' : ''} aria-label="${esc(sp.name)}, in ${esc(P(sp.profile).name)}, ${vs.length} Views${here ? ', this Window' : ''}">
+      <div class="th-win">
+        <div class="th-bar">${vs.map((v, i) => `<span class="chip${st.carry?.from === sp.id && st.carry.i === i ? ' lifted' : ''}" draggable="true" data-chip="${i}" title="${esc(v.title)} · drag to another space">${Proto.fav(v.site)}</span>`).join('')}${here ? '<span class="here">This Window</span>' : ''}</div>
+        <div class="th-page"><div class="inner">${O.page(sp.id)}</div></div>
+        ${dropHint}
+      </div>
+      <div class="th-cap">${renaming ? `<input type="text" value="${esc(sp.name)}" aria-label="Space name">` : `<b>${esc(sp.name)}</b>`}${renaming ? '' : `<button class="more" type="button" tabindex="-1" aria-label="Actions for ${esc(sp.name)}">${icon('more', 15)}</button>`}</div>
+      <div class="th-meta">${renaming ? `${kbd('↵')} save ${kbd('esc')} cancel` : `<span class="ob-mono">${vs.length} View${vs.length === 1 ? '' : 's'}</span>${j ? `· ${icon('project', 10)}<span>${esc(j.name)}</span>` : ''}`}</div>
+    </article>`;
+  }
+  function dropOverlay(sp) {
+    const v = O.viewsOf(st.carry.from)[st.carry.i], same = sp.profile === pidOf(st.carry.from), p = P(sp.profile), host = O.hostOf(v.url);
+    if (sp.id === st.carry.from) return '';
+    if (same) return `<div class="th-drop"><b>${icon('check', 14)} Move here</b><span>Same Profile, same sign-ins.</span></div>`;
+    const inP = O.signedIn(p.id, v.site);
+    return `<div class="th-drop"><b>${icon('alert', 14)} Another Profile</b><span>${inP ? `${esc(p.name)} has its own ${esc(host)} sign-in.` : `${esc(p.name)} isn't signed in to ${esc(host)}. It opens signed out.`}</span><span class="ob-muted">You'll confirm on drop.</span></div>`;
+  }
+  function retireCard(sp) {
+    const vs = O.viewsOf(sp.id), p = P(sp.profile), j = sp.project ? J(sp.project) : null;
+    return `<article class="thumb wide" data-sid="${sp.id}" role="listitem"><div class="card-form" role="alertdialog" aria-label="Retire ${esc(sp.name)}">
+      <h4>Retire “${esc(sp.name)}”?</h4>
+      <p>Its Window and ${vs.length} Views close:</p>
+      <ul class="vlist">${vs.map(v => `<li>${Proto.fav(v.site)}<span>${esc(v.title)}</span></li>`).join('')}</ul>
+      <div class="keep">${icon('check', 13)}<span>Nothing leaves ${esc(p.name)}: pages stay in its history, sign-ins stay.${j ? ` ${esc(j.name)} keeps its ${j.counts.sources} sources and ${j.counts.decisions} decisions.` : ''}</span></div>
+      <div class="acts"><button class="ob-btn ghost" type="button" data-act="cancel">Keep ${kbd('esc')}</button><button class="ob-btn danger" type="button" data-act="retire">Retire space</button></div>
+    </div></article>`;
+  }
+  function createCard(pid) {
+    const c = st.create, h = O.HOLDS[pid];
+    return `<article class="thumb wide" role="listitem"><div class="card-form" role="group" aria-label="New space in ${esc(P(pid).name)}">
+      <h4>New space in ${esc(P(pid).name)}</h4>
+      <label for="cname">Name</label><input id="cname" type="text" value="${esc(c.name)}" placeholder="For example: Q4 pricing page" autocomplete="off">
+      <label for="cproj">Project (optional)</label><select id="cproj"><option value="">None, general browsing</option>${O.D.projects.map(j => `<option value="${j.id}" ${c.proj === j.id ? 'selected' : ''}>${esc(j.name)}</option>`).join('')}</select>
+      <div class="inherit ob-livery" data-pf="${pid}">${favs(h.signins)}<span>${esc(O.inheritLine(pid))}</span></div>
+      <div class="acts"><button class="ob-btn ghost" type="button" data-act="cancel">Cancel</button><button class="ob-btn primary" type="button" data-act="create">Create and open ${kbd('↵')}</button></div>
+    </div></article>`;
+  }
+  function laneHead(p) {
+    const h = O.HOLDS[p.id];
+    if (st.broken === p.id) return `<div class="lh"><div class="lh-id">${mark(p.id, 40)}<h3>${esc(p.name)}</h3><span class="acct">${esc(p.account)}</span></div>
+      <div class="bk" role="alert"><b>${icon('alert', 14)} Can't open right now</b><span>Dunton can't read ${esc(p.name)}'s data folder on this Mac. Nothing in it was deleted, and the other Profiles are fine.</span></div>
+      <div class="lh-acts"><button class="ob-btn" type="button" data-act="retry">Try again</button><button class="ob-btn ghost" type="button">${icon('folder', 13)} Show folder</button></div></div>`;
+    return `<div class="lh">
+      <div class="lh-id">${mark(p.id, 40)}<h3>${esc(p.name)}</h3><span class="acct">${esc(p.account)}</span></div>
+      ${p.managed ? `<div class="pol">${icon('shield', 14)} Managed by Halden Bank IT</div>` : ''}
+      <div class="holds">
+        <div>${icon('key', 14)}<span class="ob-mono">${h.signins.length}</span> sign-ins ${favs(h.signins.slice(0, 4))}</div>
+        <div>${icon('ext', 14)}<span class="ob-mono">${h.extensions.length}</span> extension${h.extensions.length === 1 ? '' : 's'} ${h.locked ? `<span class="lk">${icon('lock', 12)} locked</span>` : ''}</div>
+      </div>
+      <div class="lh-acts"><button class="ob-btn" type="button" data-pfpanel="${p.id}">${icon('key', 13)} Sign-ins</button><button class="ob-btn" type="button" data-pfpanel="${p.id}" ${h.locked ? 'disabled title="Set by Halden Bank IT"' : ''}>${icon(h.locked ? 'lock' : 'ext', 13)} Extensions</button><button class="ob-btn" type="button" data-pfpanel="${p.id}" aria-label="${esc(p.name)} Profile settings">${icon('more', 14)}</button></div>
+    </div>`;
+  }
+  function lanes() {
+    const q = st.q.trim().toLowerCase();
+    let html = '';
+    lanesShown().forEach(p => {
+      let list = O.spacesOf(p.id);
+      if (q) list = list.filter(s => [s.name, p.name, s.project ? J(s.project).name : ''].join(' ').toLowerCase().includes(q));
+      if (q && !list.length) return;
+      const broken = st.broken === p.id;
+      const track = broken
+        ? list.map(s => `<div class="waiting"><div class="th-win">Waiting for ${esc(p.name)}</div><div class="th-cap"><b>${esc(s.name)}</b></div></div>`).join('')
+        : list.map(thumb).join('') + (st.mode === 'create' && st.create.pf === p.id ? createCard(p.id) : q ? '' : `<article class="thumb ghost" role="listitem" tabindex="-1" data-new="${p.id}" ${st.sel === 'new:' + p.id ? 'data-sel' : ''}><div class="th-win"><span>${icon('plus', 20)}New space in ${esc(p.name)}<small class="ob-muted">Uses its sign-ins as they are</small>${p.id === pidOf(st.sid) ? kbd('N') : ''}</span></div></article>`);
+      html += `<section class="lane ${broken ? 'broken' : 'ob-livery'}" data-pf="${p.id}" aria-label="${esc(p.name)} Profile, ${list.length} spaces">${laneHead(p)}<div class="track" role="list" data-lane="${p.id}">${track}</div></section>`;
+    });
+    if (st.one) html += `<div class="addlane"><button class="ob-btn" type="button" data-act="add-profile">${icon('userplus', 14)} Add a Profile</button><span>For separate sign-ins, like a client's accounts or a second Google account. Spaces in Studio never need one.</span></div>`;
+    if (!html) html = `<p class="ob-muted" style="padding:20px">No space matches “${esc(st.q)}”.</p>`;
+    return html;
+  }
+  function overview() {
+    const n = lanesShown().length, ns = lanesShown().reduce((a, p) => a + O.spacesOf(p.id).length, 0);
+    return `<div class="ov" ${st.ov ? '' : 'hidden'} ${st.carry ? 'data-carrying' : ''} role="dialog" aria-label="All spaces">
+      <div class="ov-top">
+        <h2>Spaces</h2><span class="count">${st.one ? '' : `${n} Profiles · `}${ns} spaces</span>
+        ${st.one ? '' : `<label class="ov-search">${icon('search', 14)}<input type="text" placeholder="Find a space" value="${esc(st.q)}" aria-label="Find a space"></label>`}
+        <span class="sp"></span>
+        ${st.one ? '' : `<button class="ob-btn ghost" type="button" data-act="add-profile">${icon('userplus', 14)} Add a Profile</button>`}
+        <button class="ob-btn" type="button" data-act="close">Done ${kbd('esc')}</button>
+      </div>
+      <div class="lanes">${lanes()}</div>
+      <div class="ov-hint"><span class="lead">Drag a View onto another space to move it. Spaces stay in their Profile.</span><span class="keys">${kbd('←→↑↓')} pick</span><span class="keys">${kbd('↵')} open</span><span class="keys">${kbd('R')} rename</span><span class="keys">${kbd('⌥←→')} order</span><span class="keys">${kbd('M')} move a View</span><span class="keys">${kbd('L')} link</span><span class="keys">${kbd('⌫')} retire</span></div>
+      ${st.confirm ? confirmPop() : ''}
+      ${st.mode === 'link' ? linkPop() : ''}
+      ${st.pf ? profilePanel(st.pf) : ''}
+      ${st.carry && st.carry.ghost ? `<div class="ghost-chip" style="left:${st.carry.ghost.x}px;top:${st.carry.ghost.y}px">${Proto.fav(O.viewsOf(st.carry.from)[st.carry.i].site)}${esc(O.viewsOf(st.carry.from)[st.carry.i].title)}</div>` : ''}
+    </div>`;
+  }
+  // Popovers open beside the thumbnail they act on, never off-window.
+  function anchorOf(sid, w = 340, h = 300) {
+    const el = $(`.thumb[data-sid="${sid}"]`); if (!el) return 'left:40%;top:30%';
+    const r = el.getBoundingClientRect();
+    let left = r.right + 10; if (left + w > innerWidth - 12) left = r.left - w - 10;
+    const top = Math.max(64, Math.min(r.top - 8, innerHeight - h - 12));
+    return `left:${Math.max(12, left)}px;top:${top}px`;
+  }
+  function confirmPop() {
+    const { from, i, to } = st.confirm, v = O.viewsOf(from)[i], tsp = O.S(to), tp = P(tsp.profile), fp = P(pidOf(from)), host = O.hostOf(v.url), inP = O.signedIn(tp.id, v.site);
+    return `<div class="pop ob-pop" role="alertdialog" aria-label="Move to another Profile" style="${st.confirm.pos}">
+      <h4>Move “${esc(v.title)}” to ${esc(tsp.name)}?</h4>
+      <div class="route"><span class="rc ob-livery" data-pf="${fp.id}">${mark(fp.id, 16)}${esc(fp.name)}</span>${icon('right', 13)}<span class="rc ob-livery" data-pf="${tp.id}">${mark(tp.id, 16)}${esc(tp.name)}</span></div>
+      <p>${esc(tsp.name)} is in ${esc(tp.name)}, a different Profile. ${inP ? `It uses ${esc(tp.name)}'s own ${esc(host)} sign-in.` : `${esc(tp.name)} isn't signed in to ${esc(host)}, so the page opens signed out.`}</p>
+      <p class="ob-muted">${esc(fp.name)} keeps its sign-in. Nothing is copied.</p>
+      <div class="acts"><button class="ob-btn ghost" type="button" data-act="cancel">Keep it in ${esc(O.S(from).name)}</button><button class="ob-btn primary" type="button" data-act="do-move">Move ${kbd('↵')}</button></div>
+    </div>`;
+  }
+  function linkPop() {
+    const sp = O.S(st.target), p = P(sp.profile), pick = st.linkSel;
+    return `<div class="pop ob-pop" role="dialog" aria-label="Link ${esc(sp.name)} to a Project" style="${anchorOf(sp.id, 340, 490)}">
+      <h4>Link “${esc(sp.name)}” to a Project</h4>
+      <p>The Project can then open pages here, with ${esc(p.name)}'s sign-ins. Linking moves nothing.</p>
+      <div class="plist" role="listbox">${O.D.projects.map(j => { const m = O.S(j.defaultSpace); return `<button type="button" role="option" data-proj="${j.id}" aria-pressed="${pick === j.id}">${icon('project', 12)}<span><span class="pn">${esc(j.name)}</span><span class="ps">Opens in ${esc(m.name)} · ${esc(P(m.profile).name)}</span></span></button>`; }).join('')}</div>
+      ${pick ? `<p class="ob-muted">${esc(J(pick).name)} keeps ${esc(O.S(J(pick).defaultSpace).name)} as its main space and adds ${esc(sp.name)}. <button class="textlink" type="button">Project routes…</button></p>` : ''}
+      <div class="acts"><button class="ob-btn ghost" type="button" data-act="cancel">Cancel</button><button class="ob-btn primary" type="button" data-act="link" ${pick ? '' : 'disabled'}>Link ${kbd('↵')}</button></div>
+    </div>`;
+  }
+  function profilePanel(pid) {
+    const p = P(pid), h = O.HOLDS[pid], n = O.spacesOf(pid).length;
+    const lane = $(`.lane[data-pf="${pid}"]`), r = lane ? lane.getBoundingClientRect() : { left: 20, top: 80 };
+    const top = Math.max(64, Math.min(r.top, innerHeight - 520));
+    return `<div class="pop ob-pop pf-panel" role="dialog" aria-label="${esc(p.name)} Profile" style="left:${Math.min(r.left + 236, innerWidth - 392)}px;top:${top}px">
+      <header class="ob-livery" data-pf="${pid}">${mark(pid, 34)}<div><h4>${esc(p.name)}</h4><span class="ob-mono ob-muted" style="font-size:11.5px">${esc(p.account)}</span></div></header>
+      <section><h5><span>Sign-ins</span><span class="ob-mono">${h.signins.length}</span></h5>${h.signins.map(k => `<div class="li">${Proto.fav(k)}${esc(O.siteName(k))}<small>${esc(p.account.split('@')[0])}</small></div>`).join('')}</section>
+      <section><h5><span>Extensions</span><span>${h.locked ? `${icon('lock', 11)} set by Halden Bank IT` : `<span class="ob-mono">${h.extensions.length}</span>`}</span></h5>${h.extensions.map(x => `<div class="li"><span class="ob-ext">${esc(x[0])}</span>${esc(x)}${h.locked ? `<small>locked</small>` : ''}</div>`).join('')}</section>
+      <section><p style="margin:0">${n === 1 ? 'Its 1 space uses' : `All ${n} ${esc(p.name)} spaces use`} these, plus its history, cookies and passwords. No other Profile can see them.</p></section>
+      <footer><button class="ob-btn" type="button">${icon('sliders', 13)} ${esc(p.name)} settings</button>${p.managed ? `<span class="ob-muted" style="font-size:12px;align-self:center">Only Halden Bank IT can remove it.</span>` : `<button class="ob-btn ghost danger" type="button">Remove Profile…</button>`}</footer>
+    </div>`;
+  }
+
+  // ---------- render ----------
+  function render() {
+    const s = O.S(st.sid);
+    app.dataset.pf = s.profile;
+    app.innerHTML = `${bar()}<div class="stage" ${st.wall ? 'data-wall' : ''}><div class="pg ${st.dir ? 'from-' + st.dir : ''}">${O.page(s.id)}</div>${wall()}</div>${overview()}`;
+    st.dir = null;
+    // Panels that anchor to rendered thumbs need a second pass.
+    if (st.ov && (st.pf || st.mode === 'link' || st.confirm?.needsPos)) {
+      if (st.confirm?.needsPos) { st.confirm.pos = anchorOf(st.confirm.to, 340, 280); st.confirm.needsPos = false; }
+      $('.ov').outerHTML = overview();
+    }
+    wire();
+    const inp = $('.th-cap input'); if (inp) { inp.focus(); inp.select(); }
+    const cn = $('#cname'); if (cn) { cn.focus(); cn.setSelectionRange(cn.value.length, cn.value.length); }
+    const sel = st.sel && $(st.sel.startsWith('new:') ? `[data-new="${st.sel.slice(4)}"]` : `.thumb[data-sid="${st.sel}"]`);
+    if (sel && st.ov && !inp && !cn) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  // ---------- behaviour ----------
+  function swipe(dir) {
+    const s = O.S(st.sid), sib = O.spacesOf(s.profile), i = sib.indexOf(s), j = i + dir;
+    if (j < 0 || j >= sib.length) {
+      st.wall = dir > 0; render();
+      if (dir < 0) { const h = document.createElement('div'); h.className = 'edge-hint'; h.textContent = `${s.name} is ${P(s.profile).name}'s first space`; app.append(h); setTimeout(() => h.remove(), 1600); }
+      else { clearTimeout(st.wallT); st.wallT = setTimeout(() => { st.wall = false; render(); }, 3200); }
+      say(`End of ${P(s.profile).name}. Other Profiles have their own sign-ins.`);
+      return;
+    }
+    st.wall = false; st.sid = sib[j].id; st.dir = dir > 0 ? 'r' : 'l'; render(); say(`${sib[j].name}, in ${P(s.profile).name}`);
+  }
+  function go(sid) { if (st.broken === pidOf(sid)) return; st.sid = sid; st.ov = false; st.mode = null; st.pf = null; st.wall = false; st.q = ''; render(); say(`${O.S(sid).name}, in ${P(pidOf(sid)).name}`); }
+  function openOv(pf) { st.ov = true; st.wall = false; st.sel = st.sel ?? st.sid; render(); if (pf) $(`.lane[data-pf="${pf}"]`)?.scrollIntoView({ block: 'nearest' }); }
+  function closeOv() { st.ov = false; st.mode = null; st.pf = null; st.carry = null; st.confirm = null; st.q = ''; render(); }
+  function grid() { return $$('.lane').map(l => $$('.thumb[data-sid], .thumb[data-new]', l).map(t => t.dataset.sid ?? 'new:' + t.dataset.new)); }
+  function moveSel(dx, dy) {
+    const g = grid(); let r = g.findIndex(row => row.includes(st.sel)); if (r < 0) { st.sel = g[0][0]; return render(); }
+    let c = g[r].indexOf(st.sel);
+    if (dy) { r = Math.max(0, Math.min(g.length - 1, r + dy)); c = Math.min(c, g[r].length - 1); } else c = Math.max(0, Math.min(g[r].length - 1, c + dx));
+    st.sel = g[r][c];
+    if (st.carry) st.over = st.sel.startsWith('new:') ? null : st.sel;
+    render();
+  }
+  function reorder(sid, dir) {
+    const arr = O.spaces, s = O.S(sid), same = arr.filter(x => x.profile === s.profile), i = same.indexOf(s), j = i + dir;
+    if (j < 0 || j >= same.length) return;
+    const a = arr.indexOf(same[i]), b = arr.indexOf(same[j]); [arr[a], arr[b]] = [arr[b], arr[a]]; render(); say(`${s.name} moved ${dir < 0 ? 'left' : 'right'}`);
+  }
+  function placeBefore(sid, before) {
+    const arr = O.spaces, s = O.S(sid), b = O.S(before); if (!s || !b || s === b || s.profile !== b.profile) return;
+    arr.splice(arr.indexOf(s), 1); arr.splice(arr.indexOf(b), 0, s); render();
+  }
+  function doMove(from, i, to) {
+    const v = O.views[from][i]; O.views[from].splice(i, 1); (O.views[to] ??= []).push(v);
+    const cross = pidOf(from) !== pidOf(to);
+    st.carry = null; st.over = null; st.confirm = null; render();
+    O.toast(`Moved “${esc(v.title)}” to ${esc(O.S(to).name)}${cross ? ` · now under ${esc(P(pidOf(to)).name)}` : ' · same sign-ins'}`, () => { O.views[to].splice(O.views[to].indexOf(v), 1); O.views[from].splice(i, 0, v); render(); });
+  }
+  function drop(from, i, to) {
+    if (from === to) { st.carry = null; st.over = null; return render(); }
+    if (pidOf(from) === pidOf(to)) return doMove(from, i, to);
+    st.carry = null; st.over = null; st.confirm = { from, i, to, needsPos: true }; render(); $('.pop [data-act="do-move"]')?.focus();
+  }
+  function retire(sid) {
+    const sp = O.S(sid), idx = O.spaces.indexOf(sp), saved = O.views[sid];
+    O.spaces.splice(idx, 1); delete O.views[sid];
+    if (st.sid === sid) st.sid = O.spacesOf(sp.profile)[0]?.id ?? O.spaces[0].id;
+    st.mode = null; st.sel = O.spacesOf(sp.profile)[0]?.id ?? st.sid; render();
+    O.toast(`Retired ${esc(sp.name)} · ${saved.length} Views closed · nothing left ${esc(P(sp.profile).name)}`, () => { O.spaces.splice(idx, 0, sp); O.views[sid] = saved; render(); });
+  }
+  function create() {
+    const c = st.create, name = ($('#cname')?.value ?? c.name).trim() || 'Untitled space', id = 'new-' + Date.now();
+    O.spaces.push({ id, name, profile: c.pf, project: $('#cproj')?.value || null }); O.views[id] = [];
+    st.mode = null; st.create = null; go(id);
+    O.toast(`${esc(name)} is ready · ${esc(P(c.pf).name)}'s sign-ins work here`);
+  }
+  function startCreate(pf) { st.mode = 'create'; st.create = { pf, name: '', proj: '' }; render(); }
+  function act(a, el) {
+    if (a === 'overview') return openOv(el?.dataset.pf);
+    if (a === 'close') return closeOv();
+    if (a === 'cancel') { st.mode = null; st.confirm = null; st.pf = null; return render(); }
+    if (a === 'create') return create();
+    if (a === 'retire') return retire(st.target);
+    if (a === 'do-move') return doMove(st.confirm.from, st.confirm.i, st.confirm.to);
+    if (a === 'link') { const s = O.S(st.target); s.project = st.linkSel; st.mode = null; render(); return O.toast(`${esc(s.name)} is linked to ${esc(J(st.linkSel).name)}`); }
+    if (a === 'retry') { st.broken = null; render(); return O.toast('Personal opened · its 2 spaces are back'); }
+    if (a === 'add-profile') return O.toast('Add a Profile opens page 12 · Create a Profile');
+  }
+  function wire() {
+    $('.who').onclick = e => { const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go); openOv(); };
+    $$('[data-act]').forEach(b => (b.onclick = () => act(b.dataset.act, b)));
+    // Two-finger horizontal swipe on the page.
+    const stage = $('.stage'); let acc = 0, lock = false;
+    stage.onwheel = e => { if (Math.abs(e.deltaX) < Math.abs(e.deltaY) || lock) return; acc += e.deltaX; if (Math.abs(acc) > 90) { lock = true; swipe(acc > 0 ? 1 : -1); acc = 0; setTimeout(() => (lock = false), 500); } };
+    // Drag a tab onto a dot: move that View to the neighbouring space.
+    $$('.ctab[draggable]').forEach(t => { t.ondragstart = e => { st.dragTab = +t.dataset.i; e.dataTransfer.setData('text/plain', 'v'); }; t.ondragend = () => (st.dragTab = null); });
+    $$('.dots button').forEach(d => {
+      d.ondragover = e => { if (st.dragTab != null && d.dataset.go !== st.sid) { e.preventDefault(); d.classList.add('drop'); } };
+      d.ondragleave = () => d.classList.remove('drop');
+      d.ondrop = e => { e.preventDefault(); doMove(st.sid, st.dragTab, d.dataset.go); };
+    });
+    const ov = $('.ov'); if (!ov || !st.ov) return;
+    const s = $('.ov-search input', ov); if (s) s.oninput = () => { st.q = s.value; render(); const n = $('.ov-search input'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+    $$('.thumb[data-sid]', ov).forEach(t => {
+      const sid = t.dataset.sid;
+      t.onclick = e => { if (e.target.closest('input, .card-form, .chip')) return; if (e.target.closest('.more')) { st.sel = sid; st.mode = 'retire'; st.target = sid; return render(); } go(sid); };
+      t.ondblclick = e => { if (e.target.closest('.th-cap b')) { e.stopPropagation(); st.mode = 'rename'; st.target = sid; render(); } };
+      t.ondragstart = e => {
+        const c = e.target.closest('.chip');
+        if (c) { st.carry = { from: sid, i: +c.dataset.chip }; } else st.dragThumb = sid;
+        e.dataTransfer.setData('text/plain', sid); e.dataTransfer.effectAllowed = 'move';
+        requestAnimationFrame(() => { ov.toggleAttribute('data-carrying', !!st.carry); t.classList.toggle('dragging', !st.carry); });
+      };
+      t.ondragend = () => { st.dragThumb = null; if (st.carry && !st.confirm) { st.carry = null; st.over = null; render(); } };
+      t.ondragover = e => {
+        if (st.dragThumb && O.S(st.dragThumb).profile === O.S(sid).profile) { e.preventDefault(); t.classList.add('drop-before'); }
+        else if (st.carry) { e.preventDefault(); if (st.over !== sid) { st.over = sid; const win = $('.th-win', t); $('.th-drop', ov)?.remove(); win.insertAdjacentHTML('beforeend', dropOverlay(O.S(sid))); } }
+      };
+      t.ondragleave = e => { if (!t.contains(e.relatedTarget)) { t.classList.remove('drop-before'); if (st.over === sid) { st.over = null; $('.th-drop', t)?.remove(); } } };
+      t.ondrop = e => { e.preventDefault(); if (st.dragThumb) placeBefore(st.dragThumb, sid); else if (st.carry) drop(st.carry.from, st.carry.i, sid); };
+      const inp = $('.th-cap input', t);
+      if (inp) inp.onkeydown = e => { if (e.key === 'Enter') { const sp = O.S(sid); sp.name = inp.value.trim() || sp.name; st.mode = null; render(); say(`Renamed to ${sp.name}`); } if (e.key === 'Escape') { e.stopPropagation(); st.mode = null; render(); } };
+    });
+    $$('.thumb[data-new]', ov).forEach(t => (t.onclick = () => startCreate(t.dataset.new)));
+    $$('[data-pfpanel]', ov).forEach(b => (b.onclick = () => { st.pf = st.pf === b.dataset.pfpanel ? null : b.dataset.pfpanel; render(); }));
+    $$('[data-proj]', ov).forEach(b => (b.onclick = () => { st.linkSel = b.dataset.proj; render(); }));
+    const cn = $('#cname'); if (cn) cn.oninput = () => (st.create.name = cn.value);
+  }
+
+  document.addEventListener('keydown', e => {
+    const k = e.key, inField = e.target.matches('input, select');
+    if (e.metaKey && e.shiftKey && k.toLowerCase() === 'm') { e.preventDefault(); return st.ov ? closeOv() : openOv(); }
+    if (!st.ov) {
+      if (e.ctrlKey && (k === 'ArrowRight' || k === 'ArrowLeft')) { e.preventDefault(); return swipe(k === 'ArrowRight' ? 1 : -1); }
+      if (k === 'Escape' && st.wall) { st.wall = false; return render(); }
+      return;
+    }
+    if (k === 'Escape') {
+      e.preventDefault();
+      if (st.carry) { st.carry = null; st.over = null; return render(); }
+      if (st.confirm || st.mode || st.pf) { st.confirm = null; st.mode = null; st.pf = null; return render(); }
+      return closeOv();
+    }
+    if (st.confirm && k === 'Enter') { e.preventDefault(); return act('do-move'); }
+    if (st.mode === 'create' && k === 'Enter' && !e.target.matches('select')) { e.preventDefault(); return create(); }
+    if (st.mode === 'retire' && k === 'Enter') { e.preventDefault(); return retire(st.target); }
+    if (st.mode === 'link') {
+      const ids = O.D.projects.map(j => j.id);
+      if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); const i = ids.indexOf(st.linkSel); st.linkSel = ids[(i + (k === 'ArrowDown' ? 1 : ids.length - 1)) % ids.length]; return render(); }
+      if (k === 'Enter' && st.linkSel) { e.preventDefault(); return act('link'); }
+      return;
+    }
+    if (st.mode || (inField && !k.startsWith('Arrow'))) return;
+    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (arrows[k]) {
+      e.preventDefault();
+      if (e.altKey && (k === 'ArrowLeft' || k === 'ArrowRight') && st.sel && !st.sel.startsWith('new:')) return reorder(st.sel, k === 'ArrowRight' ? 1 : -1);
+      return moveSel(...arrows[k]);
+    }
+    if (k === 'Enter' && st.sel) {
+      e.preventDefault();
+      if (st.carry) return st.over ? drop(st.carry.from, st.carry.i, st.over) : undefined;
+      return st.sel.startsWith('new:') ? startCreate(st.sel.slice(4)) : go(st.sel);
+    }
+    const cur = st.sel && !st.sel.startsWith('new:') ? st.sel : null;
+    if (k.toLowerCase() === 'n') { e.preventDefault(); return startCreate(cur ? pidOf(cur) : st.sel?.slice(4) ?? pidOf(st.sid)); }
+    if (!cur) return;
+    if (k.toLowerCase() === 'r') { e.preventDefault(); st.mode = 'rename'; st.target = cur; return render(); }
+    if (k.toLowerCase() === 'l') { e.preventDefault(); st.mode = 'link'; st.target = cur; st.linkSel = O.S(cur).project; return render(); }
+    if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); st.mode = 'retire'; st.target = cur; return render(); }
+    if (k.toLowerCase() === 'p') { e.preventDefault(); st.pf = pidOf(cur); return render(); }
+    // Keyboard twin of dragging a View: M lifts the focused space's first non-active View, arrows carry it, ↵ drops.
+    if (k.toLowerCase() === 'm' && O.viewsOf(cur).length) { e.preventDefault(); st.carry = { from: cur, i: Math.min(1, O.viewsOf(cur).length - 1) }; say(`Carrying ${O.viewsOf(cur)[st.carry.i].title}. Arrows pick a space, Enter drops.`); return render(); }
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!st.ov || e.target.closest('.pop, [data-pfpanel], .proto-bar, .ob-toast, .more, .thumb')) return;
+    if (st.pf || st.mode === 'link') { st.pf = null; if (st.mode === 'link') st.mode = null; render(); }
+  });
+
+  // ---------- states ----------
+  const STATES = [
+    { id: 'browse', label: 'Browsing · lane dots' },
+    { id: 'overview', label: 'All spaces · three lanes' },
+    { id: 'wall', label: 'Swipe stops at the Profile' },
+    { id: 'move-view', label: 'Drag a View to another Profile' },
+    { id: 'create', label: 'New space in a lane' },
+    { id: 'retire', label: 'Retire a space' },
+    { id: 'unavailable', label: 'Profile unavailable' },
+    { id: 'greyscale', label: 'Greyscale check' },
+    { id: 'profile', label: 'Profile panel · Halden locks' },
+    { id: 'rename', label: 'Rename in place' },
+    { id: 'link', label: 'Link a space to a Project' },
+    { id: 'one-profile', label: 'Only one Profile' },
+  ];
+  function enter(id) {
+    O.reset(); O.hideToast(); O.grey(id === 'greyscale');
+    st = base();
+    if (id !== 'browse' && id !== 'wall') { st.ov = true; st.sel = st.sid; }
+    if (id === 'wall') { st.sid = 'studio-runtime'; st.wall = true; }
+    if (id === 'create') { st.mode = 'create'; st.create = { pf: 'studio', name: 'Q4 pricing page', proj: 'pricing' }; }
+    if (id === 'retire') { st.mode = 'retire'; st.target = st.sel = 'studio-runtime'; }
+    if (id === 'unavailable') st.broken = 'personal';
+    if (id === 'profile') st.pf = 'halden';
+    if (id === 'rename') { st.mode = 'rename'; st.target = st.sel = 'studio-runtime'; }
+    if (id === 'link') { st.mode = 'link'; st.target = st.sel = 'halden-sso'; st.linkSel = 'halden'; }
+    if (id === 'one-profile') st.one = true;
+    render();
+    if (id === 'link' || id === 'profile') render();
+    if (id === 'move-view') {
+      st.carry = { from: 'studio-halden', i: 1 }; st.over = 'personal-lisbon'; st.sel = 'personal-lisbon';
+      render();
+      const t = $('.thumb[data-sid="personal-lisbon"] .th-win').getBoundingClientRect();
+      st.carry.ghost = { x: t.right - 34, y: t.top - 18 };
+      render();
+    }
+  }
+  Proto.states(STATES, enter);
+})();
+</script>
+</body>
+</html>

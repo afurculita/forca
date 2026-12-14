@@ -1,0 +1,367 @@
+{"at":"2026-10-30T15:30Z","key":"12-create-profile/d","state":"offered-at-the-sign-in-moment","reviewer":"fable-fresh","score":2,"delete":"the count in 'All 4 Studio spaces'; nothing else"}
+{"at":"2026-10-30T15:30Z","key":"12-create-profile/d","state":"create","reviewer":"fable-fresh","score":4,"delete":"Group select; 'General its first space, in its own window' line; hexagon icon"}
+{"at":"2026-10-30T15:30Z","key":"40-space-binding/a","state":"one-space","reviewer":"fable-fresh","score":2,"delete":"'Each space is a window of its own' paragraph; '(i) Profiles' crumb; row dots menu"}
+{"at":"2026-10-30T15:30Z","key":"40-space-binding/a","state":"no-space","reviewer":"fable-fresh","score":3,"delete":"'enter on a Profile makes the space / esc' footer; 'The space will be called' line; 'No space yet' sub-line"}
+{"at":"2026-10-30T15:30Z","key":"40-space-binding/d","state":"one-space","reviewer":"fable-fresh","score":2,"delete":"row dots menu"}
+{"at":"2026-10-30T15:30Z","key":"40-space-binding/d","state":"several-spaces","reviewer":"fable-fresh","score":2,"delete":"'Both share sign-ins' line (repeats subtitle); row dots menus; 'extensions locked'"}
+{"at":"2026-10-30T15:30Z","key":"41-profile-groups/d","state":"few-profiles","reviewer":"fable-fresh","score":2,"delete":"'These 4 share sign-ins' line; Studio dots menu"}
+{"at":"2026-10-30T15:30Z","key":"41-profile-groups/d","state":"many-profiles","reviewer":"fable-fresh","score":3,"delete":"'/' key hint in Find a Profile; second pink icon (Northwind Freight); group counts"}
+{"at":"2026-10-30T15:30Z","key":"41-profile-groups/a","state":"few","reviewer":"fable-fresh","score":2,"delete":"'Hidden spaces' link; 'or Sign-in' in 'New Profile or Sign-in'; trailing 'this window'"}
+{"at":"2026-10-30T15:30Z","key":"41-profile-groups/a","state":"resume","reviewer":"fable-fresh","score":4,"delete":"vertical letter column 'The space I used last / Same as default'; '(i) Profiles' crumb; two-line segment labels"}
+{"at":"2026-10-30T15:30Z","key":"43-isolation/d","state":"scoped-list","reviewer":"fable-fresh","score":2,"delete":"'Studio' dropdown beside the header; 'Everything here is Studio's only' line"}
+{"at":"2026-10-30T15:30Z","key":"43-isolation/d","state":"clear-data","reviewer":"fable-fresh","score":4,"delete":"'Saved site data / Faster loading / Offline apps' glossary block; inner '< Studio' back; 'Studio' dropdown"}
+{"at":"2026-10-30T15:30Z","key":"43-isolation/a","state":"scoped","reviewer":"fable-fresh","score":4,"delete":"Browser frame row; Colour row; Protect row"}
+{"at":"2026-10-30T15:30Z","key":"43-isolation/a","state":"clear","reviewer":"fable-fresh","score":4,"delete":"'Keep' (make it Cancel); History checkbox (duplicates History row); Browser frame + Colour rows"}
+{"at":"2026-10-30T15:32Z","key":"12-create-profile/g","state":"quiet","reviewer":"fable","score":2,"delete":"nothing"}
+{"at":"2026-10-30T15:32Z","key":"12-create-profile/g","state":"offered","reviewer":"fable","score":2,"delete":"reword 'Create a Profile or Sign-in'; nothing else"}
+{"at":"2026-10-30T15:32Z","key":"12-create-profile/d","state":"offered-at-the-sign-in-moment","reviewer":"fable","score":2,"delete":"the clause 'All 4 Studio spaces would share it'"}
+{"at":"2026-10-30T15:32Z","key":"12-create-profile/d","state":"create","reviewer":"fable","score":4,"delete":"Group select; line 'General its first space, in its own window'; hexagon icon by Name"}
+{"at":"2026-10-30T15:32Z","key":"40-space-binding/d","state":"one-space","reviewer":"fable","score":2,"delete":"row-level '···'"}
+{"at":"2026-10-30T15:32Z","key":"40-space-binding/d","state":"several-spaces","reviewer":"fable","score":3,"delete":"footnote 'Both share sign-ins, passwords, extensions and history.'; row-level '···'"}
+{"at":"2026-10-30T15:32Z","key":"41-profile-groups/d","state":"few-profiles","reviewer":"fable","score":2,"delete":"footnote 'These 4 share sign-ins, passwords, extensions and history.'; '···'"}
+{"at":"2026-10-30T15:32Z","key":"41-profile-groups/d","state":"many-profiles","reviewer":"fable","score":3,"delete":"'Pinned' label; 'No group · 2' as a heading; the '/' hint in 'Find a Profile'"}
+{"at":"2026-10-30T15:32Z","key":"43-isolation/d","state":"scoped-list","reviewer":"fable","score":3,"delete":"'Studio' dropdown (Studio is named three times); line 'Everything here is Studio's only. All its spaces share it.'; 'Reopen last session'"}
+{"at":"2026-10-30T15:32Z","key":"43-isolation/d","state":"clear-data","reviewer":"fable","score":4,"delete":"three glossary lines (Saved site data / Faster loading / Offline apps); '1.2 GB in all'; footnote 'Personal and Halden (client) are not touched.'"}
+{"at":"2026-10-30T15:32Z","key":"12-create-profile/g","state":"quiet","reviewer":"opus","score":2,"delete":"the dot after Studio in the space control"}
+{"at":"2026-10-30T15:32Z","key":"12-create-profile/g","state":"offered","reviewer":"opus","score":2,"delete":"or Sign-in in Create a Profile or Sign-in; the oversized title Sign in with which Profile?"}
+{"at":"2026-10-30T15:32Z","key":"40-space-binding/a","state":"one-space","reviewer":"opus","score":2,"delete":"Each space is a window of its own sentence; 1 window"}
+{"at":"2026-10-30T15:32Z","key":"40-space-binding/a","state":"no-space","reviewer":"opus","score":3,"delete":"A Project browses in a space of its own window sentence; enter and esc hint line; The space will be called line"}
+{"at":"2026-10-30T15:32Z","key":"41-profile-groups/a","state":"few","reviewer":"opus","score":2,"delete":"this window; Hidden spaces…"}
+{"at":"2026-10-30T15:32Z","key":"41-profile-groups/a","state":"resume","reviewer":"opus","score":5,"delete":"The space I used last · Same as default letter column; Same as default"}
+{"at":"2026-10-30T15:32Z","key":"43-isolation/a","state":"scoped","reviewer":"opus","score":4,"delete":"Reopening row; More; second half of the Sign-ins sentence"}
+{"at":"2026-10-30T15:32Z","key":"43-isolation/a","state":"clear","reviewer":"opus","score":4,"delete":"History tick box; Keep; Reopening row"}
+{"at":"2026-10-30T15:37Z","key":"00-first-run/a","state":"shape","reviewer":"fable-fresh","score":2,"delete":"Now tag; fixture tab noise"}
+{"at":"2026-10-30T15:37Z","key":"00-first-run/a","state":"frame","reviewer":"fable-fresh","score":2,"delete":"nothing; orphan fourth card"}
+{"at":"2026-10-30T15:37Z","key":"01-default-browser/d","state":"not-offered","reviewer":"fable-fresh","score":1,"delete":"nothing"}
+{"at":"2026-10-30T15:37Z","key":"01-default-browser/d","state":"offered","reviewer":"fable-fresh","score":2,"delete":"Same as default; in General · Studio"}
+{"at":"2026-10-30T15:37Z","key":"08-shape/d","state":"settings-off","reviewer":"fable-fresh","score":3,"delete":"Not chosen yet; space before period in For Studio ."}
+{"at":"2026-10-30T15:37Z","key":"08-shape/d","state":"settings-mixed","reviewer":"fable-fresh","score":4,"delete":"Provider conversations switch; 3 of 4 on counters; Studio only"}
+{"at":"2026-10-30T15:37Z","key":"42-profile-import/a","state":"select","reviewer":"fable-fresh","score":2,"delete":"Nothing else.; space before period in Studio ."}
+{"at":"2026-10-30T15:37Z","key":"42-profile-import/a","state":"results","reviewer":"fable-fresh","score":2,"delete":"nothing"}
+{"at":"2026-10-30T15:37Z","key":"42-profile-import/d","state":"from","reviewer":"fable-fresh","score":3,"delete":"Dunton can read ... sentence; Settings › Profiles"}
+{"at":"2026-10-30T15:37Z","key":"42-profile-import/d","state":"what","reviewer":"fable-fresh","score":4,"delete":"Settings › Profiles; Add… buttons; Everyday label"}
+{"at":"2026-10-30T15:37Z","key":"06-threads/d","state":"open-active","reviewer":"fable","score":2,"delete":""}
+{"at":"2026-10-30T15:37Z","key":"06-threads/d","state":"thread-in-the-project-rail","reviewer":"fable","score":3,"delete":"coloured provider dots; Connected group; All 40 Threads"}
+{"at":"2026-10-30T15:37Z","key":"16-knowledge/d","state":"browse-and-search","reviewer":"fable","score":3,"delete":"per-row icons; Looks the same as one kept 24 Oct; Waiting for you · 4"}
+{"at":"2026-10-30T15:37Z","key":"16-knowledge/d","state":"keep-source-selection-note","reviewer":"fable","score":2,"delete":"What's kept (fold into From)"}
+{"at":"2026-10-30T15:37Z","key":"18-domains/d","state":"available-organization-team-domains","reviewer":"fable","score":4,"delete":"In: All available; Withdrawn by Design team row; Design team · version 3 sub-line"}
+{"at":"2026-10-30T15:37Z","key":"18-domains/d","state":"shared-result","reviewer":"fable","score":3,"delete":"Used in: Not pinned here; Now: Available. Internal… sentence; More"}
+{"at":"2026-10-30T15:37Z","key":"19-provider-binding/d","state":"bound-imported","reviewer":"fable","score":3,"delete":"coloured provider dots; Connected group; Added 3 Threads toast"}
+{"at":"2026-10-30T15:37Z","key":"19-provider-binding/d","state":"preview-and-consent","reviewer":"fable","score":4,"delete":"3 of 3; two Link only dropdowns; How it updates"}
+{"at":"2026-10-30T15:38Z","key":"06-threads/d","state":"open-active","reviewer":"fable-fresh","score":2,"delete":"Studio · chip before the address"}
+{"at":"2026-10-30T15:38Z","key":"06-threads/d","state":"thread-in-the-project-rail","reviewer":"fable-fresh","score":3,"delete":"red/green C and G badges on rows; Connected section; All 40 Threads row"}
+{"at":"2026-10-30T15:38Z","key":"06-threads/a","state":"rail","reviewer":"fable-fresh","score":3,"delete":"links only / replying… grey suffixes; pink Ask about Halden onboarding redesign… link; Home"}
+{"at":"2026-10-30T15:38Z","key":"06-threads/a","state":"open","reviewer":"fable-fresh","score":3,"delete":"Ask about… link; links only suffixes; Home / Knowledge nav (duplicates the Project button)"}
+{"at":"2026-10-30T15:38Z","key":"16-knowledge/d","state":"browse-and-search","reviewer":"fable-fresh","score":3,"delete":"row glyph icons; Looks the same as one kept 24 Oct sub-line; Keep this page chip"}
+{"at":"2026-10-30T15:38Z","key":"16-knowledge/d","state":"keep-source-selection-note","reviewer":"fable-fresh","score":2,"delete":"From onfido.com/document-verification · now (already in the address bar)"}
+{"at":"2026-10-30T15:38Z","key":"16-knowledge/a","state":"browse","reviewer":"fable-fresh","score":4,"delete":"grey status words (disagree, remembered 2 Oct, open since 21 Oct); Sources section; truncated Mark … as out of date row"}
+{"at":"2026-10-30T15:38Z","key":"16-knowledge/a","state":"browse","reviewer":"fable-fresh","score":4,"delete":"same state as quiet: grey status words; Sources section; truncated row"}
+{"at":"2026-10-30T15:38Z","key":"18-domains/d","state":"available-organization-team-domains","reviewer":"fable-fresh","score":3,"delete":"In: All available row; Withdrawn by Design team row; Keep this page chip"}
+{"at":"2026-10-30T15:38Z","key":"18-domains/d","state":"shared-result","reviewer":"fable-fresh","score":4,"delete":"Belongs to row; Used in: Not pinned here; More ⌄"}
+{"at":"2026-10-30T15:38Z","key":"18-domains/a","state":"available","reviewer":"fable-fresh","score":3,"delete":"disagree suffix; withdrawn by Design team row"}
+{"at":"2026-10-30T15:38Z","key":"18-domains/a","state":"result","reviewer":"fable-fresh","score":3,"delete":"Suggest a correction (to a menu); Keep a copy in this Project (or explain vs Pin); repeated v4, 20 Oct in the expansion"}
+{"at":"2026-10-30T15:38Z","key":"19-provider-binding/a","state":"bound","reviewer":"fable-fresh","score":4,"delete":"Connected to … status line; Used by line; open as a Thread suffixes"}
+{"at":"2026-10-30T15:38Z","key":"19-provider-binding/a","state":"consent","reviewer":"fable-fresh","score":3,"delete":"first explainer paragraph; Put it radio (default to this Project); second separator"}
+{"at":"2026-10-30T15:38Z","key":"19-provider-binding/d","state":"bound-imported","reviewer":"fable-fresh","score":3,"delete":"C/G badge colours; Connected section; All 43 Threads row"}
+{"at":"2026-10-30T15:38Z","key":"19-provider-binding/d","state":"preview-and-consent","reviewer":"fable-fresh","score":4,"delete":"3 of 3 counter; Instructions / Files Link only dropdowns; How it updates row"}
+{"at":"2026-10-30T15:39Z","key":"20-routeplan/a","state":"inherited","reviewer":"fable-fresh","score":2,"delete":"none"}
+{"at":"2026-10-30T15:39Z","key":"20-routeplan/a","state":"rule","reviewer":"fable-fresh","score":3,"delete":"from General · Personal; from 3 Oct; Change… (ellipsis label)"}
+{"at":"2026-10-30T15:39Z","key":"20-routeplan/d","state":"inherited","reviewer":"fable-fresh","score":2,"delete":"none"}
+{"at":"2026-10-30T15:39Z","key":"20-routeplan/d","state":"rule","reviewer":"fable-fresh","score":3,"delete":"second Profile word; You were in … line; bubble sitting over the page heading"}
+{"at":"2026-10-30T15:39Z","key":"21-route-conflict/a","state":"closed","reviewer":"fable-fresh","score":2,"delete":"none"}
+{"at":"2026-10-30T15:39Z","key":"21-route-conflict/a","state":"cross","reviewer":"fable-fresh","score":3,"delete":"Always for figma.com… button; the link asked for it"}
+{"at":"2026-10-30T15:39Z","key":"21-route-conflict/d","state":"explicit","reviewer":"fable-fresh","score":3,"delete":"Profile word twice; Halden onboarding redesign keeps this page here"}
+{"at":"2026-10-30T15:39Z","key":"21-route-conflict/d","state":"cross-profile","reviewer":"fable-fresh","score":3,"delete":"Profile word twice; 2026 on one date only"}
+{"at":"2026-10-30T15:39Z","key":"22-external-link/d","state":"default","reviewer":"fable-fresh","score":3,"delete":"pink outline on the From Calendar line; no rule for calendar.google.com"}
+{"at":"2026-10-30T15:39Z","key":"22-external-link/d","state":"cue","reviewer":"fable-fresh","score":4,"delete":"Dunton doesn't guess from the page.; Open once in…; pink outline"}
+{"at":"2026-10-30T15:39Z","key":"23-route-announce/a","state":"expired","reviewer":"fable-fresh","score":2,"delete":"none"}
+{"at":"2026-10-30T15:39Z","key":"23-route-announce/a","state":"cross","reviewer":"fable-fresh","score":3,"delete":"from General · Personal; from 3 Oct; Change… (ellipsis label)"}
+{"at":"2026-10-30T15:39Z","key":"23-route-announce/d","state":"cross","reviewer":"fable-fresh","score":3,"delete":"second Profile word; You were in … line; bubble sitting over the page heading"}
+{"at":"2026-10-30T15:39Z","key":"23-route-announce/d","state":"paused","reviewer":"fable-fresh","score":2,"delete":"none"}
+{"at":"2026-10-30T15:39Z","key":"24-route-rules/a","state":"empty","reviewer":"fable-fresh","score":3,"delete":"Same as default; Every rule is a sentence you can pause or delete."}
+{"at":"2026-10-30T15:39Z","key":"24-route-rules/a","state":"list","reviewer":"fable-fresh","score":3,"delete":"opens here on every row; never used yet"}
+{"at":"2026-10-30T15:41Z","key":"00-first-run/g","state":"first-paint","reviewer":"fable","score":2,"delete":"Search-with-Google suggestion dropdown on first paint; Personal's window came forward toast"}
+{"at":"2026-10-30T15:41Z","key":"00-first-run/g","state":"frame","reviewer":"fable","score":3,"delete":"Keep this frame; Browser default eyebrow; Tab strip · Everywhere caption"}
+{"at":"2026-10-30T15:41Z","key":"01-default-browser/g","state":"not-yet-offered","reviewer":"fable","score":2,"delete":""}
+{"at":"2026-10-30T15:41Z","key":"01-default-browser/g","state":"offered","reviewer":"fable","score":2,"delete":""}
+{"at":"2026-10-30T15:41Z","key":"01-default-browser/d","state":"not-offered","reviewer":"fable","score":2,"delete":""}
+{"at":"2026-10-30T15:41Z","key":"01-default-browser/d","state":"offered","reviewer":"fable","score":3,"delete":"Same as default · Where links open; in General · Studio; second sentence of the paragraph"}
+{"at":"2026-10-30T15:41Z","key":"08-shape/g","state":"minimal","reviewer":"fable","score":1,"delete":""}
+{"at":"2026-10-30T15:41Z","key":"08-shape/g","state":"profile-off","reviewer":"fable","score":3,"delete":"View refused requests; Same as Studio (x2); Show features (x2)"}
+{"at":"2026-10-30T15:41Z","key":"08-shape/d","state":"settings-off","reviewer":"fable","score":3,"delete":"Not chosen yet; Every Studio window changes at once; What Acts includes (4)"}
+{"at":"2026-10-30T15:41Z","key":"08-shape/d","state":"settings-mixed","reviewer":"fable","score":4,"delete":"3 of 4 on / 4 of 4 on counters; Studio only caption; sub-item sentences under Threads, Reading help, Sweep, Provider conversations"}
+{"at":"2026-10-30T15:41Z","key":"42-profile-import/d","state":"from","reviewer":"fable","score":3,"delete":"Settings › Profiles; Dunton can read Chrome, Safari, Arc, Firefox, Edge and Brave; Cancel"}
+{"at":"2026-10-30T15:41Z","key":"42-profile-import/d","state":"what","reviewer":"fable","score":4,"delete":"Settings › Profiles; Everyday heading; lock icons on Private rows"}
+{"at":"2026-10-30T15:41Z","key":"20-routeplan/a","state":"inherited","reviewer":"opus","score":2,"delete":"trailing dot after Studio"}
+{"at":"2026-10-30T15:41Z","key":"20-routeplan/a","state":"rule","reviewer":"opus","score":3,"delete":"from General · Personal, Change… second word"}
+{"at":"2026-10-30T15:41Z","key":"21-route-conflict/a","state":"closed","reviewer":"opus","score":2,"delete":"trailing dot after Studio"}
+{"at":"2026-10-30T15:41Z","key":"21-route-conflict/a","state":"cross","reviewer":"opus","score":3,"delete":"the link asked for it, repeated Open in, truncated address line"}
+{"at":"2026-10-30T15:41Z","key":"22-external-link/g","state":"rest","reviewer":"opus","score":4,"delete":"Slack stand-in page, cream band under the page, Studio Profile"}
+{"at":"2026-10-30T15:41Z","key":"22-external-link/g","state":"first-week","reviewer":"opus","score":4,"delete":"Keep using General, address line, External links sentence"}
+{"at":"2026-10-30T15:41Z","key":"23-route-announce/a","state":"expired","reviewer":"opus","score":2,"delete":"trailing dot after Studio"}
+{"at":"2026-10-30T15:41Z","key":"23-route-announce/a","state":"cross","reviewer":"opus","score":3,"delete":"from General · Personal"}
+{"at":"2026-10-30T15:41Z","key":"24-route-rules/g","state":"no-rules","reviewer":"opus","score":2,"delete":"nothing"}
+{"at":"2026-10-30T15:41Z","key":"24-route-rules/g","state":"list","reviewer":"opus","score":3,"delete":"Active on every row, Profile in every heading"}
+{"at":"2026-10-30T15:41Z","key":"24-route-rules/a","state":"empty","reviewer":"opus","score":3,"delete":"Every rule is a sentence you can pause or delete, Same as default"}
+{"at":"2026-10-30T15:41Z","key":"24-route-rules/a","state":"list","reviewer":"opus","score":4,"delete":"opens here on every row, 3 sites counts, Same as default"}
+{"at":"2026-10-30T15:42Z","key":"20-routeplan/d","state":"inherited","reviewer":"fable","score":2,"delete":"nothing"}
+{"at":"2026-10-30T15:42Z","key":"20-routeplan/d","state":"rule","reviewer":"fable","score":3,"delete":"You were in Halden onboarding · Studio Profile; Hide this note (x); bold Profile name repeated from the space chip"}
+{"at":"2026-10-30T15:42Z","key":"21-route-conflict/d","state":"explicit","reviewer":"fable","score":3,"delete":"Halden onboarding redesign keeps this page here; figma.com/design/k2Pq/Onboarding-v3?node-id=140 line; shorten Always use the space I pick for figma.com"}
+{"at":"2026-10-30T15:42Z","key":"21-route-conflict/d","state":"cross-profile","reviewer":"fable","score":3,"delete":"Your rule from 21 Oct 2026 / Your rule from 12 Oct dates; docs.google.com/spreadsheets/d/1Qx… line; shorten the Always use checkbox"}
+{"at":"2026-10-30T15:42Z","key":"22-external-link/g","state":"rest","reviewer":"fable","score":4,"delete":"Slack page header behind the Glance; figma.com/…node-id=92 line; the word Glance in Close Glance"}
+{"at":"2026-10-30T15:42Z","key":"22-external-link/g","state":"first-week","reviewer":"fable","score":4,"delete":"Keep using General; External links open in General until you choose a space for this site; URL line"}
+{"at":"2026-10-30T15:42Z","key":"22-external-link/d","state":"default","reviewer":"fable","score":3,"delete":"pink outline on the From Calendar row; no rule for calendar.google.com; Google Calendar heading repeated above the card"}
+{"at":"2026-10-30T15:42Z","key":"22-external-link/d","state":"cue","reviewer":"fable","score":4,"delete":"Dunton doesn't guess from the page.; Keep using General; pink outline"}
+{"at":"2026-10-30T15:42Z","key":"23-route-announce/d","state":"cross","reviewer":"fable","score":3,"delete":"You were in Halden onboarding · Studio Profile; Hide this note (x); bold Profile name repeated from the space chip"}
+{"at":"2026-10-30T15:42Z","key":"23-route-announce/d","state":"paused","reviewer":"fable","score":2,"delete":"Hide this note (x)"}
+{"at":"2026-10-30T15:42Z","key":"24-route-rules/g","state":"no-rules","reviewer":"fable","score":2,"delete":"No saved rules. (the sentence under it says it); rename Links from other apps"}
+{"at":"2026-10-30T15:42Z","key":"24-route-rules/g","state":"list","reviewer":"fable","score":2,"delete":"Active labels (mark only Paused and Ask each time); empty Halden SSO · Halden (client) Profile group"}
+{"at":"2026-10-30T15:44Z","key":"06-threads/a","state":"rail","reviewer":"opus","score":3,"delete":"Earlier…; links only tag; the pink two-line Ask link as styled"}
+{"at":"2026-10-30T15:44Z","key":"06-threads/a","state":"open","reviewer":"opus","score":3,"delete":"header title repeat of the tab; Earlier…; links only tag"}
+{"at":"2026-10-30T15:44Z","key":"16-knowledge/a","state":"browse","reviewer":"opus","score":4,"delete":"Sources group; same as a finding from 24 Oct; bare word disagree"}
+{"at":"2026-10-30T15:44Z","key":"18-domains/a","state":"available","reviewer":"opus","score":2,"delete":"All pill; bare word disagree"}
+{"at":"2026-10-30T15:44Z","key":"18-domains/a","state":"result","reviewer":"opus","score":3,"delete":"Team guide, Design team, version 4 line; Suggest a correction (move to menu); Now: label"}
+{"at":"2026-10-30T15:44Z","key":"19-provider-binding/a","state":"bound","reviewer":"opus","score":4,"delete":"Connected to… status sentence; Connected ChatGPT Project line; Used by line"}
+{"at":"2026-10-30T15:44Z","key":"19-provider-binding/a","state":"consent","reviewer":"opus","score":3,"delete":"Dunton will not read ChatGPT’s cookies sentence; Put it label; first paragraph's last sentence"}
+{"at":"2026-10-30T15:48Z","key":"04-browsing/d","state":"navigation","reviewer":"fable-fresh","score":2,"delete":""}
+{"at":"2026-10-30T15:48Z","key":"04-browsing/d","state":"permission","reviewer":"fable-fresh","score":2,"delete":"Microphone · Ask · Same as default; Other Profiles will ask again"}
+{"at":"2026-10-30T15:48Z","key":"05-extensions/a","state":"list","reviewer":"fable-fresh","score":3,"delete":"Extensions on figma.com: When I click the extension · Same as default; per-row ···; Built in · cannot be removed x3 (say it once)"}
+{"at":"2026-10-30T15:48Z","key":"05-extensions/d","state":"list","reviewer":"fable-fresh","score":4,"delete":"A space can't have its own. Personal and Halden have theirs.; per-row descriptions; Built into Dunton descriptions"}
+{"at":"2026-10-30T15:48Z","key":"05-extensions/d","state":"install","reviewer":"fable-fresh","score":2,"delete":"Personal and Halden won't get it."}
+{"at":"2026-10-30T15:48Z","key":"60-history/a","state":"rest","reviewer":"fable-fresh","score":4,"delete":"per-row ···; repeated Not in a space headers; ··· next to title"}
+{"at":"2026-10-30T15:48Z","key":"60-history/d","state":"attributed","reviewer":"fable-fresh","score":3,"delete":"Shared by its 4 spaces. Personal and Halden keep their own.; Glance group heading; (captured as a finding)"}
+{"at":"2026-10-30T15:48Z","key":"60-history/d","state":"space-filter","reviewer":"fable-fresh","score":2,"delete":"This shows where you opened each page. Studio's other spaces share this one history.; (captured as a finding)"}
+{"at":"2026-10-30T15:48Z","key":"61-downloads/a","state":"rest","reviewer":"fable-fresh","score":3,"delete":"Where downloads are saved: Downloads · Same as default; Today and earlier; per-row ···"}
+{"at":"2026-10-30T15:48Z","key":"61-downloads/d","state":"complete","reviewer":"fable-fresh","score":3,"delete":"Same as default; Shared by its 4 spaces. Personal and Halden keep their own.; Today · General as a separate group"}
+{"at":"2026-10-30T15:48Z","key":"61-downloads/d","state":"progress","reviewer":"fable-fresh","score":2,"delete":""}
+{"at":"2026-10-30T15:48Z","key":"62-library/a","state":"browse","reviewer":"fable-fresh","score":4,"delete":"per-row ···; Also in Halden Keep one; Note row inline"}
+{"at":"2026-10-30T15:48Z","key":"62-library/a","state":"save","reviewer":"fable-fresh","score":3,"delete":"saved to your profile; Read later; Remove"}
+{"at":"2026-10-30T15:48Z","key":"62-library/d","state":"placement","reviewer":"fable-fresh","score":3,"delete":"The same in all 4 Studio spaces.; Tidy up: 2 links don't open · 1 saved twice; Collection: 2 pages"}
+{"at":"2026-10-30T15:48Z","key":"62-library/d","state":"save","reviewer":"fable-fresh","score":2,"delete":"More ▾"}
+{"at":"2026-10-30T15:48Z","key":"63-bangs/d","state":"typed","reviewer":"fable-fresh","score":3,"delete":"Pin !w (it already says pinned by you); opens here, in Halden onboarding; one of the two Google rows"}
+{"at":"2026-10-30T15:48Z","key":"63-bangs/a","state":"typed","reviewer":"fable-fresh","score":2,"delete":"· built in; · Same as default; Search normally (same as Search with Google)"}
+{"at":"2026-10-30T15:48Z","key":"70-lens/d","state":"rendered","reviewer":"fable-fresh","score":3,"delete":"Closes when you leave the page. Nothing is kept unless you keep it.; Rearranged by Dunton; · in Halden onboarding · Studio"}
+{"at":"2026-10-30T15:48Z","key":"00-first-run/g","state":"first-paint","reviewer":"opus","score":2,"delete":"Same as default"}
+{"at":"2026-10-30T15:48Z","key":"00-first-run/g","state":"frame","reviewer":"opus","score":3,"delete":"Keep this frame; Browser default; Tab strip · Everywhere"}
+{"at":"2026-10-30T15:48Z","key":"00-first-run/a","state":"shape","reviewer":"opus","score":2,"delete":"Now"}
+{"at":"2026-10-30T15:48Z","key":"00-first-run/a","state":"frame","reviewer":"opus","score":3,"delete":"One row tile icon (same as Tab strip); Sidebar only tile icon (same as Vertical tabs)"}
+{"at":"2026-10-30T15:48Z","key":"01-default-browser/g","state":"not-yet-offered","reviewer":"opus","score":2,"delete":"nothing"}
+{"at":"2026-10-30T15:48Z","key":"01-default-browser/g","state":"offered","reviewer":"opus","score":2,"delete":"nothing"}
+{"at":"2026-10-30T15:48Z","key":"08-shape/g","state":"minimal","reviewer":"opus","score":1,"delete":"nothing"}
+{"at":"2026-10-30T15:48Z","key":"08-shape/g","state":"profile-off","reviewer":"opus","score":4,"delete":"Same as Studio (twice); View refused requests; Just a browser · Studio only"}
+{"at":"2026-10-30T15:48Z","key":"42-profile-import/a","state":"select","reviewer":"opus","score":3,"delete":"Writes 412 bookmarks and 6,300 history pages into Studio. Nothing else."}
+{"at":"2026-10-30T15:48Z","key":"30-window-glance/a","state":"opened","reviewer":"fable-fresh","score":2,"delete":"'General · Personal' bare text; Keep chevron"}
+{"at":"2026-10-30T15:48Z","key":"42-profile-import/a","state":"results","reviewer":"opus","score":3,"delete":"Not chosen rows (Signed-in sessions, Extensions)"}
+{"at":"2026-10-30T15:48Z","key":"30-window-glance/a","state":"route","reviewer":"fable-fresh","score":3,"delete":"second note line 'Links from other apps open in: General of the Profile I used last'; '— links from Slack have no rule yet' tail"}
+{"at":"2026-10-30T15:48Z","key":"30-window-glance/d","state":"opened","reviewer":"fable-fresh","score":2,"delete":"pink fill on 'Open as tab'; 'More ways to open' chevron"}
+{"at":"2026-10-30T15:48Z","key":"30-window-glance/d","state":"route-explained-when-needed","reviewer":"fable-fresh","score":3,"delete":"pink fill on 'Open as tab'; shorten the note sentence"}
+{"at":"2026-10-30T15:48Z","key":"31-inline-glance/a","state":"open","reviewer":"fable-fresh","score":2,"delete":"'Halden onboarding · Studio' text (repeats address bar, reversed); Keep chevron"}
+{"at":"2026-10-30T15:48Z","key":"31-inline-glance/d","state":"glance-open","reviewer":"fable-fresh","score":3,"delete":"'More ways to open' chevron; pink fill on 'Open as tab'"}
+{"at":"2026-10-30T15:48Z","key":"31-inline-glance/d","state":"interactive-glance","reviewer":"fable-fresh","score":4,"delete":"banner 'Open as tab' (duplicate of strap); 'Esc keeps open' hint; second pink while banner is up"}
+{"at":"2026-10-30T15:48Z","key":"32-glance-promotion/a","state":"clean","reviewer":"fable-fresh","score":2,"delete":"'General · Personal' bare text; Keep chevron"}
+{"at":"2026-10-30T15:48Z","key":"32-glance-promotion/a","state":"state-loss","reviewer":"fable-fresh","score":3,"delete":"'(loses them)' suffix; 'Keep glancing' wording"}
+{"at":"2026-10-30T15:48Z","key":"30-window-glance/d","state":"opened","reviewer":"fable","score":2,"delete":"nothing; make 'Personal · General' look like a control"}
+{"at":"2026-10-30T15:48Z","key":"32-glance-promotion/d","state":"promotion-declined","reviewer":"fable-fresh","score":2,"delete":"pink fill on 'Open as tab'; 'More ways to open' chevron"}
+{"at":"2026-10-30T15:48Z","key":"30-window-glance/d","state":"route-explained-when-needed","reviewer":"fable","score":3,"delete":"shorten the 'No rule for links from Slack…' sentence; second 'Personal · General' in the note"}
+{"at":"2026-10-30T15:48Z","key":"32-glance-promotion/d","state":"state-loss-warning","reviewer":"fable-fresh","score":3,"delete":"'Esc keeps open' hint; strap 'Open as tab' stays pink under the warning; 'Keep glancing' wording"}
+{"at":"2026-10-30T15:48Z","key":"31-inline-glance/d","state":"glance-open","reviewer":"fable","score":2,"delete":"nothing"}
+{"at":"2026-10-30T15:48Z","key":"33-glance-close/a","state":"untouched","reviewer":"fable-fresh","score":2,"delete":"'General · Personal' bare text; Keep chevron"}
+{"at":"2026-10-30T15:48Z","key":"31-inline-glance/d","state":"interactive-glance","reviewer":"fable","score":3,"delete":"second 'Open as tab' in the note; 'Esc keeps open'"}
+{"at":"2026-10-30T15:48Z","key":"33-glance-close/a","state":"typed","reviewer":"fable-fresh","score":3,"delete":"'Cancel' (rename Keep open); 'Keep as a tab' duplicates strap 'Keep'"}
+{"at":"2026-10-30T15:48Z","key":"32-glance-promotion/d","state":"promotion-declined","reviewer":"fable","score":2,"delete":"nothing"}
+{"at":"2026-10-30T15:48Z","key":"33-glance-close/d","state":"untouched-close","reviewer":"fable-fresh","score":1,"delete":""}
+{"at":"2026-10-30T15:48Z","key":"32-glance-promotion/d","state":"state-loss-warning","reviewer":"fable","score":3,"delete":"'Esc keeps open'; shorten the two-line sentence"}
+{"at":"2026-10-30T15:48Z","key":"33-glance-close/d","state":"typed-input-present","reviewer":"fable-fresh","score":4,"delete":"banner 'Open as tab' (duplicate); 'Esc keeps open' hint; ring on 'Open as tab' (ring 'Keep open')"}
+{"at":"2026-10-30T15:48Z","key":"33-glance-close/d","state":"untouched-close","reviewer":"fable","score":1,"delete":"nothing"}
+{"at":"2026-10-30T15:48Z","key":"34-glance-archive/a","state":"empty","reviewer":"fable-fresh","score":2,"delete":"sentences 2-3 of the empty text; floating popover with no visible anchor"}
+{"at":"2026-10-30T15:48Z","key":"33-glance-close/d","state":"typed-input-present","reviewer":"fable","score":3,"delete":"second 'Open as tab' in the note; 'Esc keeps open'"}
+{"at":"2026-10-30T15:48Z","key":"34-glance-archive/a","state":"populated","reviewer":"fable-fresh","score":3,"delete":"'· signed out' suffix (wraps); per-row Remove ✕ until hover; 'Kept for 7 days' to a footer"}
+{"at":"2026-10-30T15:48Z","key":"34-glance-archive/g","state":"empty","reviewer":"fable","score":2,"delete":"'Same as default · Halden onboarding — Studio Profile'; 'Close' button"}
+{"at":"2026-10-30T15:48Z","key":"35-glance-overflow/a","state":"under-cap","reviewer":"fable-fresh","score":2,"delete":"'General · Personal' bare text; Keep chevron"}
+{"at":"2026-10-30T15:48Z","key":"34-glance-archive/g","state":"populated","reviewer":"fable","score":3,"delete":"'Close' button; 'Same as default…' line; 'Reopening paused' (say why)"}
+{"at":"2026-10-30T15:48Z","key":"35-glance-overflow/a","state":"evicted","reviewer":"fable-fresh","score":4,"delete":"fanned stack of window edges; 'Keep more Glances ▾' menu inside the notice; 'your oldest untouched Glance' clause"}
+{"at":"2026-10-30T15:48Z","key":"35-glance-overflow/d","state":"under-the-cap","reviewer":"fable","score":2,"delete":"nothing"}
+{"at":"2026-10-30T15:48Z","key":"35-glance-overflow/d","state":"under-the-cap","reviewer":"fable-fresh","score":2,"delete":"pink fill on 'Open as tab'; 'More ways to open' chevron"}
+{"at":"2026-10-30T15:48Z","key":"35-glance-overflow/d","state":"overflow-safe-eviction","reviewer":"fable","score":3,"delete":"stacked card edges behind the Glance; 'where nothing was in progress'"}
+{"at":"2026-10-30T15:48Z","key":"35-glance-overflow/d","state":"overflow-safe-eviction","reviewer":"fable-fresh","score":3,"delete":"fanned stack of window edges; pink fill on 'Open as tab'"}
+{"at":"2026-10-30T15:50Z","key":"30-window-glance/a","state":"opened","reviewer":"opus","score":3,"delete":"Article sheet behind the Glance; General · Personal"}
+{"at":"2026-10-30T15:50Z","key":"30-window-glance/a","state":"route","reviewer":"opus","score":4,"delete":"Links from other apps open in: General of the Profile I used last; Opened in General on Personal"}
+{"at":"2026-10-30T15:50Z","key":"31-inline-glance/a","state":"open","reviewer":"opus","score":2,"delete":"Keep options chevron"}
+{"at":"2026-10-30T15:50Z","key":"32-glance-promotion/a","state":"clean","reviewer":"opus","score":2,"delete":"Keep options chevron"}
+{"at":"2026-10-30T15:50Z","key":"32-glance-promotion/a","state":"state-loss","reviewer":"opus","score":3,"delete":"Keep (top right, duplicate while the strap asks); (loses them)"}
+{"at":"2026-10-30T15:50Z","key":"33-glance-close/a","state":"untouched","reviewer":"opus","score":3,"delete":"Article sheet behind the Glance"}
+{"at":"2026-10-30T15:50Z","key":"33-glance-close/a","state":"typed","reviewer":"opus","score":4,"delete":"Keep (duplicate of Keep as a tab); Close (duplicate of Close anyway); Cancel"}
+{"at":"2026-10-30T15:50Z","key":"34-glance-archive/g","state":"empty","reviewer":"opus","score":2,"delete":"Same as default · Halden onboarding — Studio Profile; Close"}
+{"at":"2026-10-30T15:50Z","key":"34-glance-archive/g","state":"populated","reviewer":"opus","score":3,"delete":"— Studio Profile on every row; Same as default · Halden onboarding — Studio Profile; Close"}
+{"at":"2026-10-30T15:50Z","key":"34-glance-archive/a","state":"empty","reviewer":"opus","score":2,"delete":"so closing is never final"}
+{"at":"2026-10-30T15:50Z","key":"34-glance-archive/a","state":"populated","reviewer":"opus","score":3,"delete":"signed out wrap; first-row ring"}
+{"at":"2026-10-30T15:50Z","key":"35-glance-overflow/a","state":"under-cap","reviewer":"opus","score":3,"delete":"Article sheet behind the Glance"}
+{"at":"2026-10-30T15:50Z","key":"35-glance-overflow/a","state":"evicted","reviewer":"opus","score":4,"delete":"fan of sheets behind; your oldest untouched Glance; 3 in the Keep more Glances menu"}
+{"at":"2026-10-30T15:51Z","key":"13-activation/d","state":"restore","reviewer":"fable","score":2,"delete":"nothing"}
+{"at":"2026-10-30T15:51Z","key":"13-activation/d","state":"first-use","reviewer":"fable","score":3,"delete":"Open in a General space instead; email addresses under each Profile"}
+{"at":"2026-10-30T15:51Z","key":"17d-run-review/d","state":"composer","reviewer":"fable","score":2,"delete":"label the unlabeled … button"}
+{"at":"2026-10-30T15:51Z","key":"17d-run-review/d","state":"grant","reviewer":"fable","score":2,"delete":"Local worker,; merge the two Change links"}
+{"at":"2026-10-30T15:51Z","key":"17e-health/d","state":"healthy","reviewer":"fable","score":2,"delete":"Project service ready; Your browsing: History; checked 15:18"}
+{"at":"2026-10-30T15:51Z","key":"17e-health/d","state":"receipts","reviewer":"fable","score":2,"delete":"Project service ready; Your browsing: History; Everything is saved while Pending"}
+{"at":"2026-10-30T15:51Z","key":"25-export-sync/d","state":"choose","reviewer":"fable","score":3,"delete":"footer Editing the Project's files…Use Project files; empty Which part?/Where? headings; Keep in step with another Dunton"}
+{"at":"2026-10-30T15:51Z","key":"25-export-sync/d","state":"preview","reviewer":"fable","score":4,"delete":"From Project version 212, frozen 15:20; Deletes in Notion: none; Changes shape row"}
+{"at":"2026-10-30T15:51Z","key":"26-vault/d","state":"browse","reviewer":"fable","score":2,"delete":".dunton/ row; Open project folder; Location Notes combobox"}
+{"at":"2026-10-30T15:51Z","key":"26-vault/d","state":"preview","reviewer":"fable","score":3,"delete":"Looking at a file doesn't add it to anything.; 2 KB · version 14; .dunton/ row"}
+{"at":"2026-10-30T15:52Z","key":"04-browsing/g","state":"rest","reviewer":"opus","score":2,"delete":"dangling dot after Studio"}
+{"at":"2026-10-30T15:52Z","key":"04-browsing/g","state":"site-controls","reviewer":"opus","score":2,"delete":"Same as default (both rows)"}
+{"at":"2026-10-30T15:52Z","key":"05-extensions/a","state":"list","reviewer":"opus","score":3,"delete":"Built in · cannot be removed (x3); Used in every Studio space line"}
+{"at":"2026-10-30T15:52Z","key":"60-history/a","state":"rest","reviewer":"opus","score":3,"delete":"repeated In ... / Not in a space headings; row Options dots"}
+{"at":"2026-10-30T15:52Z","key":"61-downloads/a","state":"rest","reviewer":"opus","score":3,"delete":"Today and earlier; Options on the running download"}
+{"at":"2026-10-30T15:52Z","key":"62-library/a","state":"browse","reviewer":"opus","score":4,"delete":"Keep one; Not reachable since 12 Oct + Remove inside the list; second Halden heading"}
+{"at":"2026-10-30T15:52Z","key":"62-library/a","state":"save","reviewer":"opus","score":4,"delete":"saved to your profile; Read later; Add a note"}
+{"at":"2026-10-30T15:52Z","key":"63-bangs/a","state":"typed","reviewer":"opus","score":3,"delete":"built in; Pin; Same as default"}
+{"at":"2026-10-30T15:52Z","key":"70-lens/g","state":"quiet","reviewer":"opus","score":2,"delete":"nothing to delete; tab title Native Lens Views is wrong"}
+{"at":"2026-10-30T15:52Z","key":"70-lens/g","state":"rendered","reviewer":"opus","score":3,"delete":"Open beside original; ring on Return to original; en.wikipedia.org label"}
+{"at":"2026-10-30T15:53Z","key":"13-activation/d","state":"restore","reviewer":"fable-fresh","score":2,"delete":"trailing dot after Studio in the space button"}
+{"at":"2026-10-30T15:53Z","key":"13-activation/d","state":"first-use","reviewer":"fable-fresh","score":3,"delete":"Its sign-ins and history come with it; Managed by Halden Bank IT; Open in a General space instead (fold into the list)"}
+{"at":"2026-10-30T15:53Z","key":"13-activation/a","state":"restore","reviewer":"fable-fresh","score":2,"delete":"trailing dot after Studio in the space button"}
+{"at":"2026-10-30T15:53Z","key":"13-activation/a","state":"first-use","reviewer":"fable-fresh","score":2,"delete":""}
+{"at":"2026-10-30T15:53Z","key":"17d-run-review/a","state":"composer","reviewer":"fable-fresh","score":3,"delete":"Ask about Halden onboarding redesign; This run sees: (repeats Gets); Run: prefix"}
+{"at":"2026-10-30T15:53Z","key":"17d-run-review/a","state":"result","reviewer":"fable-fresh","score":4,"delete":"This run saw: line; Proposal: line in the body (shown again below); Checked: sentence (mark the unbacked line inline)"}
+{"at":"2026-10-30T15:53Z","key":"17d-run-review/d","state":"composer","reviewer":"fable-fresh","score":3,"delete":"empty step 3 Start; This run sees: (repeats step 2); Run options"}
+{"at":"2026-10-30T15:53Z","key":"17d-run-review/d","state":"grant","reviewer":"fable-fresh","score":3,"delete":"Uses: Local worker, on this Mac; Can't: save to the Project without you · use your tabs (rewrite); What it gets 2 items (name them)"}
+{"at":"2026-10-30T15:53Z","key":"17e-health/d","state":"healthy","reviewer":"fable-fresh","score":3,"delete":"Project service ready; Your browsing isn't here (keep only Your browsing: History); You left Halden onboarding row"}
+{"at":"2026-10-30T15:53Z","key":"17e-health/d","state":"receipts","reviewer":"fable-fresh","score":3,"delete":"Everything is saved (contradicts the Pending row); Project service ready; waiting for the Project service to confirm"}
+{"at":"2026-10-30T15:53Z","key":"17e-health/a","state":"quiet","reviewer":"fable-fresh","score":3,"delete":"Dunton 1.4; Show: everything; Record: prefix"}
+{"at":"2026-10-30T15:53Z","key":"17e-health/a","state":"activity","reviewer":"fable-fresh","score":3,"delete":"Dunton 1.4; Show: everything; waiting for Dunton to confirm"}
+{"at":"2026-10-30T15:53Z","key":"25-export-sync/d","state":"choose","reviewer":"fable-fresh","score":4,"delete":"Editing the Project's files in your own editor isn't sharing. Use Project files; empty steps 2 Which part? and 3 Where?; Keep in step with another Dunton"}
+{"at":"2026-10-30T15:53Z","key":"25-export-sync/d","state":"preview","reviewer":"fable-fresh","score":4,"delete":"From Project version 212, frozen 15:20; Deletes in Notion none (already in the headline); Hidden 2 email addresses (fold into Changes shape)"}
+{"at":"2026-10-30T15:53Z","key":"25-export-sync/a","state":"choose","reviewer":"fable-fresh","score":2,"delete":"the lone period after where; Send: prefix"}
+{"at":"2026-10-30T15:53Z","key":"25-export-sync/a","state":"export","reviewer":"fable-fresh","score":3,"delete":"When: once, now (once is already in the sentence); with files dropdown (fold into which part); Changed on the way (rename)"}
+{"at":"2026-10-30T15:53Z","key":"26-vault/a","state":"watching","reviewer":"fable-fresh","score":3,"delete":"Watching · everything matches what Dunton knows · last change 2 h ago; More (…); Nothing leaves this Mac (second sentence)"}
+{"at":"2026-10-30T15:53Z","key":"26-vault/a","state":"review","reviewer":"fable-fresh","score":3,"delete":"Watching · everything matches what Dunton knows (now false); Open in VS Code; New note"}
+{"at":"2026-10-30T15:53Z","key":"26-vault/d","state":"browse","reviewer":"fable-fresh","score":3,"delete":"Location label; .dunton/ Dunton's own · not editable elsewhere row; Halden/ prefix on every row"}
+{"at":"2026-10-30T15:53Z","key":"26-vault/d","state":"preview","reviewer":"fable-fresh","score":3,"delete":"Looking at a file doesn't add it to anything; version 14; the 4 rows that do not contain pricing"}
+{"at":"2026-10-30T15:53Z","key":"50-run-context/d","state":"disposable","reviewer":"fable","score":3,"delete":"Opened 15:02 · browsing now · closes when the Run ends (shorten); Runs: On · Same as Studio line"}
+{"at":"2026-10-30T15:53Z","key":"50-run-context/d","state":"restricted","reviewer":"fable","score":4,"delete":"second End access (panel); Signed in as Studio only in these 2 tabs paragraph; Local worker"}
+{"at":"2026-10-30T15:53Z","key":"51-lease-grant/d","state":"requested","reviewer":"fable","score":3,"delete":"Halden onboarding redesign · Local worker; ends at 15:35 (dup of duration)"}
+{"at":"2026-10-30T15:53Z","key":"51-lease-grant/d","state":"narrowed","reviewer":"fable","score":3,"delete":"Halden onboarding redesign · Local worker; ends at 15:20"}
+{"at":"2026-10-30T15:53Z","key":"52-lease-audit/d","state":"no-leases","reviewer":"fable","score":3,"delete":"Kept on this Mac only; Show older (4) while nothing is active"}
+{"at":"2026-10-30T15:54Z","key":"52-lease-audit/d","state":"action-log","reviewer":"fable","score":4,"delete":"Earlier list under a live log; It sent 1 form, downloaded 1 file and uploaded 1 file summary; second End access"}
+{"at":"2026-10-30T15:54Z","key":"53-brokered-actions/d","state":"navigate","reviewer":"fable","score":4,"delete":"second End access; Local worker; summary sentence above the list"}
+{"at":"2026-10-30T15:54Z","key":"53-brokered-actions/d","state":"submit","reviewer":"fable","score":4,"delete":"End access in the countdown bar (keep only Don't send); Don't send is in the bar above the page hint; Local worker"}
+{"at":"2026-10-30T15:54Z","key":"50-run-context/a","state":"disposable","reviewer":"opus","score":3,"delete":"toolbar chip Run: Summarize Tokio issue #6431; Open the Run menu item"}
+{"at":"2026-10-30T15:54Z","key":"50-run-context/a","state":"restricted","reviewer":"opus","score":4,"delete":"one of the two bars; End access or Stop this Run; until 15:35 or 15 min left"}
+{"at":"2026-10-30T15:54Z","key":"51-lease-grant/a","state":"requested","reviewer":"opus","score":3,"delete":"started by you; Project Halden onboarding redesign line"}
+{"at":"2026-10-30T15:54Z","key":"52-lease-audit/a","state":"none","reviewer":"opus","score":2,"delete":"Runs ask you each time (said twice)"}
+{"at":"2026-10-30T15:54Z","key":"52-lease-audit/a","state":"active","reviewer":"opus","score":3,"delete":"one End access; until 15:35 or 15 min left"}
+{"at":"2026-10-30T15:54Z","key":"53-brokered-actions/a","state":"navigate","reviewer":"opus","score":4,"delete":"panel End access; panel line 1 tab in Studio ...; Opened rows that repeat the tab strip"}
+{"at":"2026-10-30T15:54Z","key":"53-brokered-actions/a","state":"submit","reviewer":"opus","score":4,"delete":"panel End access; panel line 1 tab in Studio ...; banner's Read pages, fill forms and send them"}
+{"at":"2026-10-30T15:54Z","key":"13-activation/a","state":"restore","reviewer":"opus","score":2,"delete":"dangling dot after Studio"}
+{"at":"2026-10-30T15:54Z","key":"13-activation/a","state":"first-use","reviewer":"opus","score":3,"delete":"Q1 hiring has no space yet band"}
+{"at":"2026-10-30T15:54Z","key":"17d-run-review/a","state":"composer","reviewer":"opus","score":3,"delete":"Ask about Halden onboarding redesign; Gets"}
+{"at":"2026-10-30T15:54Z","key":"17d-run-review/a","state":"result","reviewer":"opus","score":4,"delete":"Proposal line repeated; took 6 min; This run saw line"}
+{"at":"2026-10-30T15:54Z","key":"17e-health/a","state":"quiet","reviewer":"opus","score":2,"delete":"Dunton 1.4"}
+{"at":"2026-10-30T15:54Z","key":"17e-health/a","state":"activity","reviewer":"opus","score":3,"delete":"Dunton 1.4; Show: everything"}
+{"at":"2026-10-30T15:54Z","key":"25-export-sync/a","state":"choose","reviewer":"opus","score":2,"delete":"Nothing leaves Dunton until you press the button that names it"}
+{"at":"2026-10-30T15:54Z","key":"25-export-sync/a","state":"export","reviewer":"opus","score":3,"delete":"Where row; stray dot after with files; Cancel before main button"}
+{"at":"2026-10-30T15:54Z","key":"26-vault/a","state":"watching","reviewer":"opus","score":3,"delete":"This is the Project's own folder line; Show in Finder and Open in VS Code"}
+{"at":"2026-10-30T15:54Z","key":"26-vault/a","state":"review","reviewer":"opus","score":4,"delete":"everything matches what Dunton knows; intro line; Take the new one before compare"}
+{"at":"2026-10-30T15:54Z","key":"04-browsing/g","state":"rest","reviewer":"fable","score":2,"delete":"Studio · space pill; unlabelled project icon"}
+{"at":"2026-10-30T15:54Z","key":"04-browsing/g","state":"site-controls","reviewer":"fable","score":3,"delete":"Same as default x2; Close"}
+{"at":"2026-10-30T15:54Z","key":"04-browsing/d","state":"navigation","reviewer":"fable","score":2,"delete":"Studio · space pill; unlabelled project icon"}
+{"at":"2026-10-30T15:54Z","key":"04-browsing/d","state":"permission","reviewer":"fable","score":3,"delete":"Microphone · Ask · Same as default; Other Profiles will ask again"}
+{"at":"2026-10-30T15:54Z","key":"05-extensions/d","state":"list","reviewer":"fable","score":3,"delete":"Built into Dunton section; A space can't have its own…; Brought from Chrome."}
+{"at":"2026-10-30T15:54Z","key":"05-extensions/d","state":"install","reviewer":"fable","score":3,"delete":"the six space names sentence; Personal's window came forward"}
+{"at":"2026-10-30T15:54Z","key":"60-history/d","state":"attributed","reviewer":"fable","score":4,"delete":"No space recorded; Shared by its 4 spaces…; per-space sub-headings"}
+{"at":"2026-10-30T15:54Z","key":"60-history/d","state":"space-filter","reviewer":"fable","score":3,"delete":"This shows where you opened each page…; (captured as a finding); Clear history… at the foot"}
+{"at":"2026-10-30T15:54Z","key":"61-downloads/d","state":"complete","reviewer":"fable","score":3,"delete":"Same as default; Shared by its 4 spaces…; saved to Downloads inside the heading"}
+{"at":"2026-10-30T15:54Z","key":"61-downloads/d","state":"progress","reviewer":"fable","score":2,"delete":"Studio · prefix; ⇧⌘J hint"}
+{"at":"2026-10-30T15:54Z","key":"62-library/d","state":"placement","reviewer":"fable","score":3,"delete":"The same in all 4 Studio spaces.; Tidy up… line; 2 pages counter"}
+{"at":"2026-10-30T15:54Z","key":"62-library/d","state":"save","reviewer":"fable","score":2,"delete":"saved to your Studio profile; More"}
+{"at":"2026-10-30T15:54Z","key":"63-bangs/d","state":"typed","reviewer":"fable","score":4,"delete":"Pin !w; Turn off !w; pinned by you"}
+{"at":"2026-10-30T15:54Z","key":"70-lens/d","state":"rendered","reviewer":"fable","score":3,"delete":"Closes when you leave the page…; Rearranged by Dunton; in Halden onboarding · Studio"}
+{"at":"2026-10-30T15:54Z","key":"70-lens/g","state":"quiet","reviewer":"fable","score":2,"delete":"Studio · pill; project icon"}
+{"at":"2026-10-30T15:54Z","key":"70-lens/g","state":"rendered","reviewer":"fable","score":2,"delete":"Capture; Open beside original"}
+{"at":"2026-10-30T15:54Z","key":"50-run-context/a","state":"disposable","reviewer":"fable-fresh","score":3,"delete":"toolbar button 'Run: Summarize Tokio issue #6431' (repeats the banner); 'Run' chip left of the empty address box; 'Back to my tabs esc' (the tab strip already does this)"}
+{"at":"2026-10-30T15:54Z","key":"50-run-context/a","state":"restricted","reviewer":"fable-fresh","score":4,"delete":"one of the two stacked banners (merge the lease strip and the Run banner); 'Back to my tabs esc' (contradicts 'in your tab Pricing · Persona'); the second time ('15 min left' vs 'until 15:35')"}
+{"at":"2026-10-30T15:54Z","key":"50-run-context/d","state":"disposable","reviewer":"fable-fresh","score":3,"delete":"footer 'Runs: On · Same as Studio · Turn off Runs'; the thumbnail picture (duplicate of 'Look closer'); 'Opened 15:02'"}
+{"at":"2026-10-30T15:54Z","key":"50-run-context/d","state":"restricted","reviewer":"fable-fresh","score":4,"delete":"the strip's 'End access' (panel has one too); 'Halden onboarding redesign · Local worker · you allowed it at 15:05'; footer 'Runs: On · Same as Studio'"}
+{"at":"2026-10-30T15:54Z","key":"51-lease-grant/a","state":"requested","reviewer":"fable-fresh","score":3,"delete":"'started by you'; one of the two times ('for 30 minutes' and 'until 15:35'); 'Run r-412' id in the title"}
+{"at":"2026-10-30T15:54Z","key":"51-lease-grant/d","state":"requested","reviewer":"fable-fresh","score":3,"delete":"'Local worker'; the second 'in' line (fold the space into the tab line); 'Halden onboarding redesign' (already in the toolbar)"}
+{"at":"2026-10-30T15:54Z","key":"51-lease-grant/d","state":"narrowed","reviewer":"fable-fresh","score":3,"delete":"'Local worker'; the second 'in' line; 'Halden onboarding redesign'"}
+{"at":"2026-10-30T15:54Z","key":"52-lease-audit/a","state":"none","reviewer":"fable-fresh","score":2,"delete":"'Runs menu' (···); the repeated 'Runs ask you each time' (in Now and in the footer)"}
+{"at":"2026-10-30T15:54Z","key":"52-lease-audit/a","state":"active","reviewer":"fable-fresh","score":3,"delete":"the strip's 'End access' while this page is open (page has one); 'Run r-412' ids; 'Runs menu'"}
+{"at":"2026-10-30T15:54Z","key":"52-lease-audit/d","state":"no-leases","reviewer":"fable-fresh","score":3,"delete":"footer 'Runs: On · Same as Studio · Turn off Runs'; 'Kept on this Mac only.'; 'Run r-409'/'r-407' ids"}
+{"at":"2026-10-30T15:54Z","key":"52-lease-audit/d","state":"action-log","reviewer":"fable-fresh","score":4,"delete":"the strip's 'End access' (panel has one); 'Halden onboarding redesign · Local worker · you allowed it at 15:05'; footer 'Runs: On · Same as Studio'"}
+{"at":"2026-10-30T15:54Z","key":"53-brokered-actions/a","state":"navigate","reviewer":"fable-fresh","score":3,"delete":"the panel's lease sentence '1 tab in Studio · Halden onboarding · Read pages, fill forms and send them · until 15:35' (repeats the strip); one of the two 'End access'; 'Run r-412'"}
+{"at":"2026-10-30T15:54Z","key":"53-brokered-actions/a","state":"submit","reviewer":"fable-fresh","score":3,"delete":"the panel's lease sentence (repeats the strip); one of the two 'End access'; 'Run r-412'"}
+{"at":"2026-10-30T15:54Z","key":"53-brokered-actions/d","state":"navigate","reviewer":"fable-fresh","score":4,"delete":"the strip's 'End access' (panel has one); 'Halden onboarding redesign · Local worker · you allowed it at 15:05'; footer 'Runs: On · Same as Studio'"}
+{"at":"2026-10-30T15:54Z","key":"53-brokered-actions/d","state":"submit","reviewer":"fable-fresh","score":4,"delete":"panel line 'About to send … Don't send is in the bar above the page' (prose pointing at another control); the strip's 'End access' next to 'Don't send'; footer 'Runs: On · Same as Studio'"}
+{"at":"2026-10-30T15:56Z","key":"03-home/a","state":"reentry","reviewer":"fable-fresh","score":3,"delete":"Watching tag; ⌘N hint; … menu on the project line"}
+{"at":"2026-10-30T15:56Z","key":"03-home/d","state":"reentry","reviewer":"fable-fresh","score":2,"delete":"Pictures ▾; Watching tag; Since you left 13:20 → 15:20 range"}
+{"at":"2026-10-30T15:56Z","key":"07-command/d","state":"rest","reviewer":"fable-fresh","score":2,"delete":""}
+{"at":"2026-10-30T15:56Z","key":"07-command/d","state":"find","reviewer":"fable-fresh","score":2,"delete":"on this Mac; Open ↵ hint; finding/proposal/source kind labels"}
+{"at":"2026-10-30T15:56Z","key":"07-command/a","state":"rest","reviewer":"fable-fresh","score":2,"delete":""}
+{"at":"2026-10-30T15:56Z","key":"07-command/a","state":"find","reviewer":"fable-fresh","score":3,"delete":"Search with Google · Change footer; ⌥ keycap after Find; second Halden onboarding redesign header"}
+{"at":"2026-10-30T15:56Z","key":"10-switcher/d","state":"quiet","reviewer":"fable-fresh","score":2,"delete":""}
+{"at":"2026-10-30T15:56Z","key":"10-switcher/d","state":"open","reviewer":"fable-fresh","score":3,"delete":"Its own Window comes forward sentence; ! badges; All windows footer"}
+{"at":"2026-10-30T15:56Z","key":"10-switcher/e","state":"quiet","reviewer":"fable-fresh","score":2,"delete":""}
+{"at":"2026-10-30T15:56Z","key":"10-switcher/e","state":"open","reviewer":"fable-fresh","score":3,"delete":"Its own Window comes forward sentence; ! badges; Last opened 25 min ago"}
+{"at":"2026-10-30T15:56Z","key":"11-spaces/a","state":"spaces","reviewer":"fable-fresh","score":3,"delete":"⌘⇧M hint; General · 4 Views subtitle under General; this window label"}
+{"at":"2026-10-30T15:56Z","key":"11-spaces/a","state":"manage","reviewer":"fable-fresh","score":3,"delete":"drag handles that are the only sign of manage mode; General · 4 Views subtitle; Done esc keycap"}
+{"at":"2026-10-30T15:56Z","key":"11-spaces/b","state":"closed","reviewer":"fable-fresh","score":2,"delete":""}
+{"at":"2026-10-30T15:56Z","key":"11-spaces/b","state":"sheet","reviewer":"fable-fresh","score":3,"delete":"All share Studio's sign-ins, extensions and history; 6 sign-ins · 4 extensions counts; … menu"}
+{"at":"2026-10-30T15:56Z","key":"14-restore/d","state":"launch","reviewer":"fable-fresh","score":2,"delete":"Next time ▾"}
+{"at":"2026-10-30T15:56Z","key":"14-restore/d","state":"ws","reviewer":"fable-fresh","score":4,"delete":"Browser: blocked by policy / Runtime: allowed row; Nothing is written to the Project. Nothing signs in.; Opens signed out in Studio"}
+{"at":"2026-10-30T15:56Z","key":"14-restore/c","state":"launch","reviewer":"fable-fresh","score":4,"delete":"When Dunton opens: Reopen my windows · Not chosen yet; key legend footer; Not kept paragraph"}
+{"at":"2026-10-30T15:56Z","key":"14-restore/c","state":"partial","reviewer":"fable-fresh","score":4,"delete":"When Dunton opens line; key legend footer; form text not kept / sign-in needed notes inside the list"}
+{"at":"2026-10-30T15:56Z","key":"15-splits/d","state":"split","reviewer":"fable-fresh","score":2,"delete":""}
+{"at":"2026-10-30T15:56Z","key":"15-splits/d","state":"make","reviewer":"fable-fresh","score":3,"delete":"its own Window suffixes; second group of other-window pages; needs a title instead"}
+{"at":"2026-10-30T15:56Z","key":"15-splits/f","state":"columns","reviewer":"fable-fresh","score":3,"delete":"column header strips (repeat the tab titles); × on header"}
+{"at":"2026-10-30T15:56Z","key":"15-splits/f","state":"make","reviewer":"fable-fresh","score":4,"delete":"Opens beside, in a column of its own text; pink placeholder column; × on placeholder"}
+{"at":"2026-10-30T15:56Z","key":"17-workbench/e","state":"rest","reviewer":"fable-fresh","score":2,"delete":"⌘J keycap"}
+{"at":"2026-10-30T15:56Z","key":"17-workbench/e","state":"open","reviewer":"fable-fresh","score":3,"delete":"Known tab; Find in Halden onboarding redesign input; half-window drawer height for one item"}
+{"at":"2026-10-30T15:56Z","key":"17-workbench/d","state":"letter","reviewer":"fable-fresh","score":3,"delete":"second Evidence link; This Project knows 6 things from 23 sources; Keep it in the Project ⌥S row"}
+{"at":"2026-10-30T15:56Z","key":"17-workbench/d","state":"review","reviewer":"fable-fresh","score":3,"delete":"Finding · its source says so; [S2] tag; Halden onboarding redesign chip in the toolbar"}
+{"at":"2026-10-30T16:00Z","key":"03-home/d","state":"reentry","reviewer":"fable","score":2,"delete":"Pictures menu; Watching tag; All Projects link"}
+{"at":"2026-10-30T16:00Z","key":"07-command/d","state":"rest","reviewer":"fable","score":2,"delete":"trailing dot after Studio"}
+{"at":"2026-10-30T16:00Z","key":"07-command/d","state":"find","reviewer":"fable","score":3,"delete":"captured 22 Oct; waiting for your review; kind words source/finding/proposal"}
+{"at":"2026-10-30T16:00Z","key":"10-switcher/d","state":"quiet","reviewer":"fable","score":2,"delete":""}
+{"at":"2026-10-30T16:00Z","key":"10-switcher/d","state":"open","reviewer":"fable","score":4,"delete":"footer sentence Its own Window comes forward; ! badges; All windows"}
+{"at":"2026-10-30T16:00Z","key":"10-switcher/e","state":"quiet","reviewer":"fable","score":2,"delete":""}
+{"at":"2026-10-30T16:00Z","key":"10-switcher/e","state":"open","reviewer":"fable","score":3,"delete":"footer sentence Its own Window comes forward; ! badges; Last opened 25 min ago"}
+{"at":"2026-10-30T16:00Z","key":"14-restore/d","state":"launch","reviewer":"fable","score":2,"delete":"check icon; in 3 windows"}
+{"at":"2026-10-30T16:00Z","key":"14-restore/d","state":"ws","reviewer":"fable","score":4,"delete":"Browser: blocked by policy / Runtime: allowed; Nothing is written to the Project. Nothing signs in.; Opens signed out in Studio"}
+{"at":"2026-10-30T16:00Z","key":"15-splits/d","state":"split","reviewer":"fable","score":2,"delete":"bottom page-name labels; pink focus frame"}
+{"at":"2026-10-30T16:00Z","key":"15-splits/d","state":"make","reviewer":"fable","score":3,"delete":"the three its own Window rows; 1,450/month detail"}
+{"at":"2026-10-30T16:00Z","key":"15-splits/f","state":"columns","reviewer":"fable","score":3,"delete":"column header strips (titles repeat the tab); per-column close; Menu for column"}
+{"at":"2026-10-30T16:00Z","key":"15-splits/f","state":"make","reviewer":"fable","score":4,"delete":"Pick a page button (list already open); dashed pink placeholder column; its own Window rows"}
+{"at":"2026-10-30T16:00Z","key":"17-workbench/e","state":"rest","reviewer":"fable","score":2,"delete":"Cmd-J hint"}
+{"at":"2026-10-30T16:00Z","key":"17-workbench/e","state":"open","reviewer":"fable","score":3,"delete":"Known tab; Needs a decision kicker; Andrei P. asked at 14:58"}
+{"at":"2026-10-30T16:00Z","key":"17-workbench/d","state":"letter","reviewer":"fable","score":3,"delete":"second Evidence; This Project knows 6 things from 23 sources; Cmd-Shift-S"}
+{"at":"2026-10-30T16:00Z","key":"17-workbench/d","state":"review","reviewer":"fable","score":3,"delete":"Finding - its source says so; [S2]; read 13:44"}
+{"at":"2026-10-30T16:01Z","key":"03-home/a","state":"reentry","reviewer":"opus","score":3,"delete":"Other Projects by need; the Halden onboarding · Studio breadcrumb; ⌥⌘N hint"}
+{"at":"2026-10-30T16:01Z","key":"07-command/a","state":"rest","reviewer":"opus","score":2,"delete":"nothing"}
+{"at":"2026-10-30T16:01Z","key":"07-command/a","state":"find","reviewer":"opus","score":3,"delete":"⌥↓ hint; finding/source tags; this Project only line"}
+{"at":"2026-10-30T16:01Z","key":"11-spaces/a","state":"spaces","reviewer":"opus","score":3,"delete":"General · repeated subtitle; Manage ⌘⇧M hint; managed tag"}
+{"at":"2026-10-30T16:01Z","key":"11-spaces/a","state":"manage","reviewer":"opus","score":4,"delete":"drag handles; Add a Profile or Sign-in; subtitles"}
+{"at":"2026-10-30T16:01Z","key":"11-spaces/b","state":"closed","reviewer":"opus","score":2,"delete":"nothing"}
+{"at":"2026-10-30T16:01Z","key":"11-spaces/b","state":"sheet","reviewer":"opus","score":3,"delete":"sign-ins and extensions counts; this window sublabels; Add a Profile or Sign-in"}
+{"at":"2026-10-30T16:01Z","key":"14-restore/c","state":"launch","reviewer":"opus","score":4,"delete":"keyboard legend; Mon 26 Oct meta line; Not chosen yet"}
+{"at":"2026-10-30T16:01Z","key":"14-restore/c","state":"partial","reviewer":"opus","score":4,"delete":"keyboard legend; window numbers 1 2 3; Only this window"}
+{"at":"2026-10-30T21:53Z","key":"50-run-context/a","state":"restricted","reviewer":"opus-fresh","score":3,"delete":"hatch on the address bar and the dashed page border (banner + tab already say it); the duplicate tab 'Compare Persona and Onfido pricing' heading inside the region"}
+{"at":"2026-10-30T21:53Z","key":"19-provider-binding/a","state":"bound","reviewer":"opus-fresh","score":3,"delete":"'Connected ChatGPT Project' line (repeats the title); '18 conversations' said three times, keep one; the ··· next to an already-open source"}
+{"at":"2026-10-30T21:53Z","key":"50-run-context/a","state":"restricted","reviewer":"opus","score":3,"delete":"hatch on the address bar and on the tab (banner + page border already say it; at 960 the tab shows only 'Run ...' and loses the page name); the word 'Run' before the run name in the banner"}
+{"at":"2026-10-30T21:53Z","key":"19-provider-binding/a","state":"bound","reviewer":"opus","score":2,"delete":"'Connected ChatGPT Project' line (repeats the row title); '18 conversations, checked today' beside the row (the 'Now:' line says it again)"}
+{"at":"2026-10-30T21:57Z","key":"08-shape/d","state":"settings-mixed","reviewer":"fable-fresh","score":3,"delete":"'Choose a provider in Settings' link (I am already in settings); the grey one-line descriptions under Threads, Reading help, Sweep"}
+{"at":"2026-10-30T21:57Z","key":"43-isolation/d","state":"clear-data","reviewer":"fable-fresh","score":2,"delete":"'Studio' dropdown in the card header (repeats the breadcrumb); 'Signed in to Google Workspace ...' line"}
+{"at":"2026-10-30T21:57Z","key":"14-restore/d","state":"ws","reviewer":"fable-fresh","score":3,"delete":"'A Working Set is the pages you saved to this Project, opened together.'; 'Working Set' tag; 'Opens signed out in Studio' row note"}
+{"at":"2026-10-30T21:57Z","key":"22-external-link/d","state":"cue","reviewer":"fable-fresh","score":3,"delete":"'no rule for calendar.google.com'; 'Always use the space I pick for calendar.google.com' checkbox (repeats Change); 'Hide this tip'"}
+{"at":"2026-10-30T21:57Z","key":"53-brokered-actions/d","state":"navigate","reviewer":"fable-fresh","score":4,"delete":"'Halden onboarding redesign · you allowed it at 15:05'; 'Runs: On · From Studio' + 'Turn off Runs' footer (repeats End access); hatching on the Pricing tab"}
+{"at":"2026-10-30T21:57Z","key":"53-brokered-actions/d","state":"submit","reviewer":"fable-fresh","score":4,"delete":"second 'Don't send' in the panel (banner has one); 'Runs: On · From Studio' + 'Turn off Runs' footer; 'you allowed it at 15:05' line"}
+{"at":"2026-10-30T21:58Z","key":"08-shape/d","state":"settings-mixed","reviewer":"fable","score":3,"delete":"'What Answers includes (4)' toggle link (just show the rows); 'Provider conversations' row that only links to Settings; 'Turning this off stops all three' line"}
+{"at":"2026-10-30T21:58Z","key":"43-isolation/d","state":"clear-data","reviewer":"fable","score":2,"delete":"'Studio' dropdown top right (repeats the header); 'Studio ›' breadcrumb link"}
+{"at":"2026-10-30T21:58Z","key":"14-restore/d","state":"ws","reviewer":"fable","score":2,"delete":"'A Working Set is the pages you saved…' explainer line; grey 'Working Set' tag beside the title"}
+{"at":"2026-10-30T21:58Z","key":"22-external-link/d","state":"cue","reviewer":"fable","score":4,"delete":"'Always use the space I pick…' checkbox and 'Open in another space…' button (both repeat 'Change'); 'no rule for calendar.google.com'"}
+{"at":"2026-10-30T21:58Z","key":"53-brokered-actions/d","state":"navigate","reviewer":"fable","score":4,"delete":"panel repeat of the banner 'Can read pages, fill forms and send them…'; 'Halden onboarding redesign · you allowed it at 15:05'; 'Runs: On · From Studio' footer"}
+{"at":"2026-10-30T21:58Z","key":"53-brokered-actions/d","state":"submit","reviewer":"fable","score":3,"delete":"one of the two 'Don't send' buttons (banner or panel); panel repeat of the banner permission sentence; 'Runs: On · From Studio' footer"}
+{"at":"2026-10-31T07:18Z","key":"53-brokered-actions/d","state":"navigate","reviewer":"fable","score":4,"delete":"Striped 'Run has acc…' tab highlight (banner already says it); 'What it did' rows Opened/Filled/Sent (keep latest only); 'Show file' link"}
+{"at":"2026-10-31T07:18Z","key":"53-brokered-actions/d","state":"submit","reviewer":"fable","score":3,"delete":"'End access' button inside the panel (banner owns the action); 'Opened Pricing · Persona 15:05' row"}
+{"at":"2026-10-31T07:19Z","key":"53-brokered-actions/d","state":"navigate","reviewer":"fable-fresh","score":3,"delete":"tab badge 'Run has access' (banner already says it); sub-lines 'you said yes' / 'Not one of the tabs you allowed. The Run was told'; 'Show file' button in the log"}
+{"at":"2026-10-31T07:19Z","key":"53-brokered-actions/d","state":"submit","reviewer":"fable-fresh","score":3,"delete":"panel row 'About to send the form on Pricing · Persona in 10 seconds' (banner says it); panel 'End access' while banner offers 'Don't send' (two cancels compete)"}

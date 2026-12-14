@@ -1,0 +1,33 @@
+competitor	name	status	summary
+ardia	Translate (on-device)	ga	Translate pages using Apple's Translation framework on macOS 26.
+ardia	Selected-text popover	ga	Search popover for selected text.
+aside	Lasso region select	ga	Select a page region to send to the agent.
+brave	Speedreader	ga	Strips clutter for focused reading; top-level toggle.
+brave	Wayback Machine integration	ga	Offers archived copy on 404 pages.
+chrome	Image transformation (Nano Banana)	ga	Edit page images by prompt.
+comet	Summarize button	ga	Condense long content.
+crest	MHTML and web archive saving	ga	Save Chromium pages as MHTML, WebKit as web archives.
+crest	On-device translation (WebKit)	ga	Detect language and translate whole pages, optionally automatic.
+crest	On-device translation (Chromium)	ga	Same translation toolbar for Chromium pages.
+crest	Reader and page tools	ga	Reader on WebKit pages, find, zoom 25-500%, Markdown link copy, print, PDF export.
+dia	Decks	ga	Turn context into slide decks.
+edge	Reading mode / Immersive Reader	ga	Removes distractions; read aloud.
+edge	PDF Reader (Adobe-powered)	ga	Read, annotate and summarize PDFs.
+fellou	Multimodal output (reports, charts, PPT, Excel, code)	ga	Generates reports with charts, images, SVG, music, slides, spreadsheets and HTML/CSS/JS.
+fellou	@Web structured extraction and file drag-drop analysis	ga	Extract structured data from pages and analyze dropped local files.
+firefox	Link Previews	ga	Preview a link with on-device AI summary.
+firefox	Full-page Translations	ga	On-device translation, iframes, language identification.
+firefox	PDF editor	ga	Sign, reorder, copy, delete, merge pages; add images; comments sidebar.
+genspark	Video analysis and summaries	ga	Summarizes pages and analyzes videos.
+helium	Screenshot feature	ga	Built-in screenshot enabled.
+helium	Native translation option	ga	Translate option in the context menu.
+helium	Declutter pages	ga	Removes most clutter and noise from web pages.
+opera	Snapshot	ga	Capture, edit and share page screenshots.
+opera	Personal News	ga	News feed on start page.
+safari	Translate webpage	ga	Whole-page translation plus Live Text and Visual Look Up.
+safari	Live Text and Visual Look Up	ga	Copy/translate text in images and paused video; identify landmarks and lift subjects.
+vivaldi	Reader View	ga	Distraction-free article view.
+vivaldi	Feed Reader	ga	RSS reader.
+vivaldi	Capture	ga	Screenshot full page or area.
+zen	Zen PDF viewer with merge	ga	Merge multiple PDFs, including by dragging into the PDF sidebar.
+zen	Translations	ga	On-device full-page translation including iframes.

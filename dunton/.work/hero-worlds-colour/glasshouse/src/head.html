@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton — Glasshouse</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.">
+<!--
+  Glasshouse: a Victorian glasshouse where Projects grow in labelled beds.
+  Medium: leaded stained glass and a painted interior (brick floor, potting benches, terracotta, ferns).
+  The one control is the sun (07:00 to 19:00). Light from each pane crosses the floor and keeps its lead lines.
+  Built from parts in ./glasshouse/src by ./glasshouse/build.cjs. Do not hand-edit this file.
+
+  Drop-in stills: each scene first tries art/glasshouse-<slot>.jpg and shows it instead of the code art.
+    a           hero at 07:00, the end window and the brick floor, 2400x1500 (keep the top-left third quiet whitewash)
+    b           hero at 19:00, same view, long amber light, 2400x1500 (the sun crossfades a into b)
+    a-portrait  hero at 07:00 for phones, 1200x2600 (top 45% quiet whitewash)
+    b-portrait  hero at 19:00 for phones, 1200x2600
+    c           the real thing: the House bench under the clerestory, 2400x1950 (centre left clear for the window)
+    e           No. 01, seed trays in labelled beds, 1600x1200 (right 45% quiet)
+    f           No. 02, the House bed in leaf, 1600x1200 (left 65% quiet)
+    g           No. 03, buds and Steward's cuttings, 1600x1200 (left 62% quiet)
+    h           No. 04, the seed drawer, 1600x1200 (centre 74% quiet)
+    i           the delight: the misted garden door, 2400x840
+    j           questions vignette: a small lancet in bud, 800x1000
+    d           closing: full bloom at 19:00, 2400x1350 (top-left quiet)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+<script>
+/* Listen before the iframe can load: the real browser posts its height as soon as it renders. */
+addEventListener('message', function(e){
+  var f = document.getElementById('real');
+  if (!f || e.source !== f.contentWindow || !e.data || e.data.type !== 'dunton-real-browser:height') return;
+  var h = Number(e.data.height);
+  if (h > 0 && h < 4000) { f.style.height = Math.ceil(h) + 'px'; if (window.__placeSheet) window.__placeSheet(); }
+});
+</script>
+</head>

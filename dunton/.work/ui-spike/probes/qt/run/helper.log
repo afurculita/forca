@@ -1,0 +1,6 @@
+activate rc 0
+captured 01-hosting.png rc 0 exists True
+captured 02-resized-scrolled.png rc 0 exists True
+captured 03-popup-item.png rc 0 exists True
+captured 04b-popup-window-region.png rc 0 exists True
+captured 04c-popup-window-after-move.png rc 0 exists True

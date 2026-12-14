@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · 02 frame · A quiet spine</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<style>
+  /* ── A · Quiet spine ─────────────────────────────────────────────────────────
+     One opaque sidebar. Masthead = the provenance stack as three stacked facts
+     (Profile ▸ space ▸ page), then Kept, the tide line, Now, and a utility foot.
+     The page sits in a shallow bezel to the right. No resting text field. */
+  :root { --sb: 284px; --mast-pad: 14px; }
+  @media (max-width: 1080px) { :root { --sb: 236px; --mast-pad: 12px; } }
+
+  .win svg, .pal svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .win { display: grid; grid-template-columns: var(--sb) minmax(0, 1fr); height: 100vh; width: 100vw; overflow: hidden; }
+
+  /* Spine */
+  .spine { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--card);
+    border-right: 1px solid var(--border);
+    background-image: repeating-linear-gradient(0deg, var(--dn-contour-ink) 0 1px, transparent 1px 36px); }
+  .mast { padding: 12px var(--mast-pad) 6px; display: flex; flex-direction: column; gap: 6px; }
+  .mast-top { display: flex; align-items: center; justify-content: space-between; height: 20px; }
+  .kbd { font: 500 10.5px/1 var(--dn-font-mono); color: var(--muted-foreground); border: 1px solid var(--border-strong); border-radius: 4px; padding: 3px 5px; background: transparent; }
+  .mast-top .kbd { cursor: pointer; }
+  .mast-top .kbd:hover { color: var(--foreground); border-color: var(--foreground); }
+
+  /* Fact 1 · Profile */
+  .profile { display: inline-flex; align-items: center; gap: 7px; height: 24px; margin: 4px -6px 0; padding: 0 6px; border: 0; border-radius: var(--dn-r-inner); background: transparent; max-width: 100%; text-align: left; }
+  .profile:hover { background: var(--muted); }
+  .mark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; font: 700 10.5px/1 var(--dn-font-ui); color: var(--dn-on-accent); flex: none; }
+  .profile .pname { font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+  .profile .pacct { font: 400 11.5px/1 var(--dn-font-mono); color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .profile .pacct::before { content: '·'; margin-right: 6px; }
+  .profile .plabel { font-size: 11px; color: var(--muted-foreground); }
+
+  /* Fact 2 · space */
+  .space { display: flex; align-items: baseline; gap: 6px; margin: 0 -6px; padding: 2px 6px; border: 0; background: transparent; border-radius: var(--dn-r-control); text-align: left; max-width: 100%; }
+  .space:hover { background: var(--muted); }
+  .space h1 { margin: 0; font: 500 21px/1.15 var(--dn-font-display); letter-spacing: -0.01em; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  @media (max-width: 1080px) { .space h1 { font-size: 18px; } }
+  .space .chev { color: var(--muted-foreground); flex: none; width: 12px; height: 12px; }
+  .space-sub { font-size: 11.5px; color: var(--muted-foreground); margin: -2px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .space-sub b { font-weight: 500; color: var(--dn-text-subtle); }
+
+  /* Fact 3 · page: back / forward / reload + the origin (summons ⌘L) */
+  .navrow { display: flex; align-items: center; gap: 2px; margin: 2px -6px 0; }
+  .ib { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--dn-r-inner); background: transparent; color: var(--foreground); flex: none; }
+  .ib:hover { background: var(--muted); }
+  .ib:active { transform: translateY(1px); }
+  .ib[disabled] { color: var(--muted-foreground); opacity: .5; cursor: default; }
+  .ib svg, .origin svg, .tide svg, .v svg.tg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .origin { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--dn-r-inner); background: transparent; text-align: left; color: var(--foreground); }
+  .origin:hover { background: var(--muted); border-color: var(--border); }
+  .origin svg { width: 12px; height: 12px; color: var(--muted-foreground); flex: none; }
+  .origin .host { font: 500 12.5px/1 var(--dn-font-mono); white-space: nowrap; }
+  .origin .path { font: 400 12.5px/1 var(--dn-font-mono); color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .origin.risk .host { color: var(--destructive); }
+  .origin.thread .host { font-family: var(--dn-font-ui); font-weight: 500; }
+
+  /* Plates: lease · route · runtime (masthead cards; zone colour by ground + ink, never bars) */
+  .plate { margin: 6px 0 2px; padding: 9px 10px 8px; border-radius: var(--dn-r-card); font-size: 12px; line-height: 1.4; }
+  .plate .ph { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 12.5px; }
+  .plate .ph svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .plate p { margin: 3px 0 0; }
+  .plate .pa { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; align-items: center; }
+  .btn { height: 26px; padding: 0 10px; border-radius: var(--dn-r-inner); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font-weight: 500; font-size: 12px; white-space: nowrap; }
+  .btn:hover { background: var(--muted); }
+  .btn:active { transform: translateY(1px); }
+  .btn.pri { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+  .btn.pri:hover { filter: brightness(1.08); }
+  .btn .kbd { margin-left: 6px; padding: 1px 4px; font-size: 10px; border-color: currentColor; opacity: .7; color: inherit; }
+  .plate.lease { background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); }
+  .plate.lease .btn { color: var(--dn-zone-status-ink); border-color: var(--dn-zone-status-hair); background: transparent; }
+  .plate.lease .num { font-family: var(--dn-font-mono); font-variant-numeric: tabular-nums; }
+  .plate.route { background: var(--dn-zone-chrome-ground); color: var(--dn-zone-chrome-ink); }
+  .plate.route .btn { color: var(--dn-zone-chrome-ink); border-color: var(--dn-zone-chrome-hair); background: transparent; }
+  .plate.down { background: var(--dn-zone-review-ground); color: var(--dn-zone-review-ink); margin: 0 0 8px; }
+  .plate.down .btn { color: var(--dn-zone-review-ink); border-color: var(--dn-zone-review-hair); background: transparent; }
+
+  /* A plain line closing the masthead */
+  .mast-edge { height: 1px; margin: 6px var(--mast-pad) 5px; flex: none; }
+
+  /* Zones */
+  .zones { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 8px 8px; scrollbar-width: thin; }
+  .zh { display: flex; align-items: center; justify-content: space-between; padding: 8px 6px 4px; font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); letter-spacing: .02em; }
+  .zh .n { font-variant-numeric: tabular-nums; }
+  .vl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+  .v { position: relative; display: flex; align-items: center; gap: 8px; min-height: var(--dn-control-h); padding: 0 6px 0 8px; border-radius: var(--dn-r-control); border: 1px solid transparent; color: var(--foreground); cursor: default; user-select: none; }
+  .v:hover { background: var(--muted); }
+  .v.on { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+  .v .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .v .x { display: none; width: 22px; height: 22px; border: 0; border-radius: 5px; background: transparent; color: var(--muted-foreground); place-items: center; flex: none; font-size: 14px; line-height: 1; }
+  .v:hover .x, .v.on .x { display: grid; }
+  .v .x:hover { background: var(--border); color: var(--foreground); }
+  .v .pin { width: 11px; height: 11px; color: var(--muted-foreground); flex: none; }
+  .v .pin svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .v.sunk { opacity: .62; }
+  .v .k { font: 500 10.5px/1 var(--dn-font-mono); color: var(--muted-foreground); flex: none; }
+  /* Thread rows: thread glyph + the person's title; continuation dot leads; provider badge trails, monochrome */
+  .v.thread .tg { width: 16px; height: 16px; color: var(--foreground); flex: none; }
+  .v.thread .dot { width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; color: var(--muted-foreground); }
+  .v.thread .dot.live { background: currentColor; color: var(--dn-signal-delta); }
+  .v.thread .dot.await { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .v.thread .prov { font: 500 10px/1 var(--dn-font-mono); color: var(--muted-foreground); border: 1px solid var(--border-strong); border-radius: 4px; padding: 2px 4px; flex: none; }
+
+  /* Project row = the way into the workbench */
+  .proj { display: flex; flex-direction: column; gap: 1px; padding: 7px 8px 8px; margin: 2px 0 2px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); color: var(--foreground); text-align: left; width: 100%; cursor: pointer; }
+  .proj:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+  .proj:active { transform: translateY(1px); }
+  .proj .pr1 { display: flex; align-items: center; gap: 7px; }
+  .proj .pr1 svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .proj .pr1 .pt { flex: 1; min-width: 0; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proj .pr1 .kbd { flex: none; }
+  .proj .pr2 { font-size: 12px; color: var(--muted-foreground); padding-left: 21px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proj .pr2 b { font-weight: 600; color: var(--dn-zone-review-ink); }
+  .proj.paused { opacity: .7; }
+  .proj.paused .pr2 b { color: var(--muted-foreground); }
+
+  /* Tide line between Kept and Now */
+  .tide { display: flex; align-items: center; gap: 8px; margin: 10px 6px 4px; font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+  .tide::before, .tide::after { content: ''; flex: 1; height: 1px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 2px, transparent 2px 6px); }
+  .tide span { white-space: nowrap; }
+  .sink { margin-top: 6px; }
+  .sink summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px; font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); border-radius: var(--dn-r-inner); cursor: pointer; }
+  .sink summary::-webkit-details-marker { display: none; }
+  .sink summary:hover { background: var(--muted); }
+  .sink summary .n { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .newv { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; margin: 2px 0 0; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); width: 100%; text-align: left; font-size: 13px; }
+  .newv:hover { background: var(--muted); color: var(--foreground); }
+  .newv .kbd { margin-left: auto; }
+  .nop { margin: 6px 6px 0; padding: 8px 10px; border: 1px dashed var(--border-strong); border-radius: var(--dn-r-card); color: var(--muted-foreground); font-size: 12px; line-height: 1.45; }
+  .nop b { color: var(--foreground); font-weight: 500; }
+  .nop button { display: block; margin-top: 4px; border: 0; background: none; padding: 0; color: var(--dn-accent-text); font-weight: 500; font-size: 12px; }
+
+  /* Foot */
+  .foot { flex: none; padding: 8px 10px 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+  .util { display: flex; align-items: center; gap: 2px; }
+  .util .ib { width: 30px; height: 28px; color: var(--muted-foreground); position: relative; }
+  .util .ib:hover { color: var(--foreground); }
+  .util .ib .cnt { position: absolute; right: 2px; top: 2px; font: 600 9px/1 var(--dn-font-mono); color: var(--foreground); background: var(--muted); border-radius: 4px; padding: 1px 3px; }
+  .health { align-self: flex-start; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 0; background: transparent; border-radius: var(--dn-r-inner); font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+  .health:hover { background: var(--muted); }
+  .health i { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+  .health.bad { color: var(--warning); }
+  .health.bad i { background: var(--warning); }
+
+  /* Spaces popover (inside the window; hidden when closed) */
+  .pop { position: absolute; z-index: 30; left: 10px; top: 86px; width: calc(var(--sb) - 20px); max-width: 320px; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--dn-r-card); box-shadow: var(--shadow-md); padding: 6px; }
+  .pop[hidden] { display: none; }
+  .pop .pg { padding: 8px 8px 3px; font: 500 10.5px/1 var(--dn-font-mono); color: var(--muted-foreground); display: flex; gap: 6px; align-items: center; }
+  .pop .pg .mark { width: 14px; height: 14px; font-size: 8.5px; border-radius: 4px; }
+  .pop .ps { display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 8px 0 28px; border: 0; background: transparent; border-radius: var(--dn-r-inner); text-align: left; font-size: 13px; color: inherit; }
+  .pop .ps:hover { background: var(--muted); }
+  .pop .ps.on { background: var(--dn-accent-dim); }
+  .pop .ps .sub { margin-left: auto; font: 400 11px/1 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; }
+  .pop .ps .sub.win::before { content: '↗ '; }
+
+  /* Page bezel */
+  .stage { position: relative; min-width: 0; min-height: 0; padding: 6px 6px 6px 0; display: flex; flex-direction: column; }
+  .page { position: relative; flex: 1; min-height: 0; border-radius: var(--dn-r-card); overflow: hidden; background: #fff; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+  .page > * { height: 100%; }
+  .risk-bar { display: none; align-items: center; gap: 10px; margin: 0 0 6px; padding: 9px 12px 9px 14px; border-radius: var(--dn-r-card); background: var(--destructive); color: var(--destructive-foreground); font-size: 12.5px; line-height: 1.35; }
+  body[data-risk] .risk-bar { display: flex; }
+  .risk-bar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .risk-bar .rb { flex: 1; min-width: 0; }
+  .risk-bar b { font-weight: 600; }
+  .risk-bar .btn { border-color: hsl(0 0% 100% / .5); color: inherit; background: transparent; }
+  .risk-bar .btn.pri { background: var(--destructive-foreground); color: var(--destructive); }
+
+  /* Generic stand-in page (kit has five real sites; the frame must hold any site) */
+  .gp { height: 100%; width: 100%; overflow: auto; background: #fff; color: #1f2328; font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .gp nav { display: flex; align-items: center; gap: 20px; padding: 14px 32px; border-bottom: 1px solid #e8e8ee; font-size: 13px; color: #555a6b; }
+  .gp nav b { font-size: 16px; color: #111; }
+  .gp .w { max-width: 860px; margin: 0 auto; padding: 36px 32px; }
+  .gp h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+  .gp .m { color: #6b7080; font-size: 13px; margin-bottom: 22px; }
+  .gp .b { height: 12px; border-radius: 6px; background: #eef0f4; margin: 10px 0; }
+  .gp .b.s { width: 72%; } .gp .b.m2 { width: 88%; } .gp .b.l { width: 96%; }
+  .gp .img { height: 180px; border-radius: 10px; background: #f1f3f7; margin: 18px 0; }
+
+  /* Thread view (Dunton renders it; opaque content surface) */
+  .tv { height: 100%; width: 100%; overflow: auto; background: var(--background); color: var(--foreground); }
+  .tv .tw { max-width: 720px; margin: 0 auto; padding: 32px 28px 40px; }
+  .tv h1 { font: 500 24px/1.2 var(--dn-font-display); margin: 0 0 4px; }
+  .tv .tm { font: 400 12px/1.4 var(--dn-font-mono); color: var(--muted-foreground); margin-bottom: 20px; }
+  .tv .msg { padding: 12px 14px; border-radius: var(--dn-r-card); margin: 10px 0; font-size: 13.5px; line-height: 1.55; }
+  .tv .msg.me { background: var(--card); border: 1px solid var(--border); }
+  .tv .msg.them { background: transparent; padding-left: 0; }
+  .tv .msg small { display: block; font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); margin-bottom: 6px; }
+  .tv .msg ul { margin: 6px 0 0; padding-left: 18px; }
+  .tv .cite { font-family: var(--dn-font-mono); font-size: 11.5px; color: var(--dn-accent-text); }
+  .tv .comp { margin-top: 18px; display: flex; gap: 8px; align-items: center; height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--dn-r-card); background: var(--card); color: var(--muted-foreground); font-size: 13px; }
+  .tv .comp .kbd { margin-left: auto; }
+  .tv .note { font-size: 11.5px; color: var(--muted-foreground); margin-top: 8px; }
+
+  /* Palette (summoned; centered; no resting field anywhere) */
+  .veil { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-start; justify-content: center; padding-top: 11vh; background: hsl(30 24% 16% / .22); }
+  .veil[data-open] { display: flex; }
+  .pal { width: min(640px, calc(100vw - 48px)); background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--dn-r-shell); box-shadow: var(--shadow-lg); overflow: hidden; transform-origin: 50% 0; animation: pal-in var(--dn-duration-morph) var(--ease-needle); }
+  @keyframes pal-in { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: none; } }
+  .pal-modes { display: flex; gap: 2px; padding: 8px 8px 0; }
+  .pal-modes button { height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--dn-r-inner); background: transparent; color: var(--muted-foreground); font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .pal-modes button[aria-pressed="true"] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); color: var(--foreground); }
+  .pal-modes .where { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted-foreground); padding-right: 6px; }
+  .pal-modes .where .mark { width: 14px; height: 14px; font-size: 8.5px; border-radius: 4px; }
+  .pal-in { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 16px; }
+  .pal-in svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; color: var(--muted-foreground); flex: none; }
+  .pal-in input { flex: 1; min-width: 0; height: 40px; border: 0; background: transparent; outline: 0; font: 400 17px/1 var(--dn-font-ui); color: var(--foreground); }
+  .pal-in input::placeholder { color: var(--muted-foreground); }
+  .pal-scope { display: flex; align-items: center; gap: 8px; padding: 6px 16px 8px; font-size: 12px; color: var(--muted-foreground); border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .pal-scope b { color: var(--foreground); font-weight: 600; }
+  .pal-scope .verbs { margin-left: auto; display: inline-flex; gap: 4px; }
+  .pal-scope .verbs span { font: 500 11px/1 var(--dn-font-mono); padding: 4px 7px; border-radius: 4px; border: 1px solid var(--border-strong); }
+  .pal-scope .verbs span.on { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); color: var(--foreground); }
+  .pal-list { list-style: none; margin: 0; padding: 6px; border-top: 1px solid var(--border); max-height: 46vh; overflow: auto; }
+  .pal-list li { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 10px; border-radius: var(--dn-r-control); font-size: 13.5px; cursor: default; }
+  .pal-list li .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pal-list li .t small { display: block; font: 400 11.5px/1.3 var(--dn-font-mono); color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; }
+  .pal-list li .k { font: 500 10.5px/1 var(--dn-font-mono); color: var(--muted-foreground); flex: none; }
+  .pal-list li.sel { background: var(--dn-accent-dim); }
+  .pal-list li svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; color: var(--muted-foreground); flex: none; }
+  .pal-list li.ask { border-top: 1px solid var(--border); border-radius: 0 0 var(--dn-r-control) var(--dn-r-control); margin-top: 4px; padding-top: 10px; }
+  .pal-list li.ask .t small { font-family: var(--dn-font-ui); }
+  .pal-list .kind { font: 500 10px/1 var(--dn-font-mono); color: var(--muted-foreground); border: 1px solid var(--border-strong); border-radius: 4px; padding: 2px 4px; flex: none; }
+  .pal-foot { display: flex; gap: 14px; padding: 8px 16px 10px; border-top: 1px solid var(--border); font: 400 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+  .pal-foot span b { font-weight: 500; color: var(--foreground); }
+
+  /* Workbench: bounded central canvas over the page, obvious way back */
+  .wb-veil { position: absolute; inset: 0; z-index: 40; display: none; align-items: stretch; justify-content: center; padding: 18px 22px; background: hsl(30 24% 16% / .18); border-radius: var(--dn-r-card); }
+  .wb-veil[data-open] { display: flex; }
+  .wb { width: min(880px, 100%); background: var(--background); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--dn-r-shell); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden; animation: pal-in var(--dn-duration-morph) var(--ease-needle); }
+  .wb-h { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--card); }
+  .wb-h .wt { flex: 1; min-width: 0; }
+  .wb-h .wt h2 { margin: 0; font: 500 20px/1.2 var(--dn-font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wb-h .wt small { display: block; font: 400 11.5px/1.4 var(--dn-font-mono); color: var(--muted-foreground); }
+  .wb-b { padding: 18px; overflow: auto; display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  .wb-card { padding: 14px 16px; border-radius: var(--dn-r-card); background: var(--card); border: 1px solid var(--border); }
+  .wb-card h3 { margin: 0 0 6px; font: 600 13px/1.3 var(--dn-font-ui); }
+  .wb-card h3 .z { color: var(--dn-zone-review-ink); }
+  .wb-card p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; }
+  .wb-card .pa { display: flex; gap: 8px; flex-wrap: wrap; }
+  .wb-k { list-style: none; margin: 0; padding: 0; }
+  .wb-k li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.4; }
+  .wb-k li:first-child { border-top: 0; }
+  .wb-k li .kind { font: 500 10px/1 var(--dn-font-mono); color: var(--muted-foreground); border: 1px solid var(--border-strong); border-radius: 4px; padding: 2px 4px; flex: none; margin-top: 2px; }
+  .wb-k li small { display: block; font: 400 11.5px/1.4 var(--dn-font-mono); color: var(--muted-foreground); }
+  .wb-f { padding: 10px 18px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--muted-foreground); display: flex; gap: 16px; flex-wrap: wrap; }
+  .wb-f .dn-num { color: var(--foreground); }
+  @media (max-width: 1080px) { .wb-b { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="win" id="win">
+  <aside class="spine" aria-label="Sidebar">
+    <header class="mast" id="mast"></header>
+    <div class="mast-edge" aria-hidden="true"></div>
+    <nav class="zones" id="zones" aria-label="Views"></nav>
+    <footer class="foot" id="foot"></footer>
+    <div class="pop" id="pop" hidden role="menu" aria-label="Switch space"></div>
+  </aside>
+  <section class="stage">
+    <div class="risk-bar" id="riskbar" role="alert"></div>
+    <div class="page" id="page"></div>
+    <div class="wb-veil" id="wbveil"></div>
+  </section>
+</div>
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-label="Command palette"><div class="pal" id="pal"></div></div>
+
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script>
+(() => {
+  const I = {
+    back: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+    fwd: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+    reload: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    unlock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+    chev: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+    pin: '<svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M8 3h8l-1 7 3 3H6l3-3z"/></svg>',
+    thread: '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+    proj: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>',
+    lib: '<svg viewBox="0 0 24 24"><path d="M4 5h5v15H4zM10 5h5v15h-5zM16 6l4-1 1 15-4 1z"/></svg>',
+    hist: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+    ext: '<svg viewBox="0 0 24 24"><path d="M9 4h6v3a2 2 0 0 0 4 0v3h-3a2 2 0 0 0 0 4h3v3a2 2 0 0 1-2 2H9v-3a2 2 0 0 0-4 0v3H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h3V4z"/></svg>',
+    gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.5 2 1.5A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.5-2-1.5A7 7 0 0 0 19 12z"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>',
+    globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    run: '<svg viewBox="0 0 24 24"><path d="M6 4l12 8-12 8z"/></svg>',
+    warn: '<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 18v.5"/></svg>',
+    swap: '<svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+    find: '<svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 13h6M9 16h4"/></svg>',
+    note: '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+  };
+  const DN = window.DN;
+  const bySpace = Object.fromEntries(DN.spaces.map(s => [s.id, s]));
+  const byProfile = Object.fromEntries(DN.profiles.map(p => [p.id, p]));
+  const byProject = Object.fromEntries(DN.projects.map(p => [p.id, p]));
+  const KIND = { persona: 'persona-pricing', figma: 'figma-flows', github: 'github-issue', idealista: 'idealista-listing', gmail: 'gmail-inbox' };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  const S = { space: 'studio-halden', active: 1, views: [], overflow: false, lease: false, runtime: 'ok', route: false, risk: false, pal: null, q: '', sel: 0, wb: false, hist: 2 };
+
+  function loadViews() {
+    S.views = DN.views[S.space].map(v => ({ ...v }));
+    if (S.overflow) {
+      const extra = [
+        { site: 'github', title: 'tessellate/halden-app · Add passkey step-up flow, review comments round 2 #418', url: 'github.com/tessellate/halden-app/pull/418' },
+        { site: 'confluence', title: 'Mobile onboarding · compliance notes · liveness on new devices', url: 'halden.atlassian.net/wiki/spaces/MOB/pages/88' },
+        { site: 'onfido', title: 'Onfido pricing 2026 · monthly plans', url: 'onfido.com/pricing' },
+        { site: 'sheets', title: 'Vendor comparison matrix · Persona vs Onfido vs Veriff vs Sumsub (working copy)', url: 'docs.google.com/spreadsheets/d/1Vx…' },
+        { site: 'youtube', title: 'How Monzo redesigned onboarding · talk, 42 min', url: 'youtube.com/watch?v=hT2…' },
+        { site: 'linear', title: 'HAL-219 Consent screen copy', url: 'linear.app/tessellate/issue/HAL-219' },
+        { site: 'drive', title: 'Halden brand voice guide.pdf', url: 'drive.google.com/file/d/1Bv…/view' },
+        { site: 'slack', title: '#halden-squad · Tessellate', url: 'app.slack.com/client/T02/C05' },
+        { site: 'calendar', title: 'Halden weekly · Thu 29 Oct 10:00', url: 'calendar.google.com/calendar/u/0/r/week' },
+        { site: 'blog', title: 'What EU KYC rules actually require in 2026', url: 'brr.engineering/posts/eu-kyc-2026' },
+      ];
+      S.views.push(...extra.map(v => ({ ...v, sunk: true })));
+    }
+  }
+
+  const profile = () => byProfile[bySpace[S.space].profile];
+  const project = () => byProject[bySpace[S.space].project] ?? null;
+  const active = () => S.views[S.active] ?? S.views[0];
+
+  function markHtml(p, cls = 'mark') { return `<span class="${cls}" style="background:var(--${p.tint})" aria-hidden="true">${p.mark}</span>`; }
+
+  function renderMast() {
+    const sp = bySpace[S.space], p = profile(), v = active(), pr = project();
+    const [host, ...rest] = (v.kind === 'thread' ? ['Thread · ' + v.title] : v.url.split('/'));
+    const path = rest.length ? '/' + rest.join('/') : '';
+    const originHost = S.risk && v.kind !== 'thread' ? 'http://' + host : host;
+    let plates = '';
+    if (S.lease) {
+      const run = DN.runs[0];
+      plates += `<div class="plate lease" role="status"><div class="ph">${I.run}<span>Run ${run.id} is browsing as ${esc(p.name)}</span><span class="num" style="margin-left:auto;white-space:nowrap">4:12 left</span></div>
+        <p>“${esc(run.title)}” holds this Profile on withpersona.com and onfido.com only. Ends 15:36.</p>
+        <div class="pa"><button class="btn" data-act="revoke">Revoke now<span class="kbd">⌘⇧R</span></button><button class="btn" data-act="lease-detail">What it did</button></div></div>`;
+    }
+    if (S.route) {
+      plates += `<div class="plate route" role="status"><div class="ph">${I.swap}<span>Opened in a Halden (client) window</span></div>
+        <p>halden.atlassian.net is bound to the <b>Halden (client)</b> Profile, space <b>Halden SSO</b>. Nothing changed here in Studio.</p>
+        <div class="pa"><button class="btn" data-act="undo-route">Undo · open here instead</button><button class="btn" data-act="keep-route">Keep</button></div></div>`;
+    }
+    document.getElementById('mast').innerHTML = `
+      <div class="mast-top"><span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span><button class="kbd" data-act="pal" data-mode="go" title="Open the command palette">⌘K</button></div>
+      <button class="profile" data-act="profiles" title="${esc(p.name)} Profile · ${esc(p.account)}${p.managed ? ' · ' + esc(p.policy) : ''}">${markHtml(p)}<span class="pname">${esc(p.name)}</span><span class="plabel">Profile</span><span class="pacct">${esc(p.account)}</span></button>
+      <button class="space" data-act="spaces" aria-haspopup="menu" aria-expanded="${document.getElementById('pop').hidden ? 'false' : 'true'}"><h1>${esc(sp.name)}</h1><span class="chev">${I.chev}</span></button>
+      <div class="space-sub">${pr ? `space · Project <b>${esc(pr.name)}</b>` : `space · no Project · ordinary browsing on <b>${esc(p.name)}</b>`}</div>
+      <div class="navrow">
+        <button class="ib" data-act="back" title="Back ⌘[" ${S.hist > 0 ? '' : 'disabled'}>${I.back}</button>
+        <button class="ib" data-act="fwd" title="Forward ⌘]" ${S.hist < 2 ? '' : 'disabled'}>${I.fwd}</button>
+        <button class="ib" data-act="reload" title="Reload ⌘R">${I.reload}</button>
+        <button class="origin ${S.risk ? 'risk' : ''} ${v.kind === 'thread' ? 'thread' : ''}" data-act="pal" data-mode="go" title="Edit address · ⌘L">${S.risk ? I.unlock : I.lock}<span class="host">${esc(originHost)}</span><span class="path">${esc(path)}</span></button>
+      </div>
+      ${plates}`;
+  }
+
+  function viewRow(v, i) {
+    if (v.kind === 'thread') {
+      return `<li class="v thread ${i === S.active ? 'on' : ''}" data-i="${i}" role="tab" aria-selected="${i === S.active}" title="Thread · ${esc(v.title)} · Claude · 18 messages"><span class="tg">${I.thread}</span><span class="dot ${i === S.active ? 'live' : 'await'}" title="${i === S.active ? 'open now' : 'reply waiting'}"></span><span class="t">${esc(v.title)}</span><span class="prov">Claude</span><button class="x" data-close="${i}" title="Close this View; the Thread stays in the Project">×</button></li>`;
+    }
+    return `<li class="v ${i === S.active ? 'on' : ''} ${v.sunk ? 'sunk' : ''}" data-i="${i}" role="tab" aria-selected="${i === S.active}" title="${esc(v.title)} · ${esc(v.url)}">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.pinned ? `<span class="pin">${I.pin}</span>` : ''}${i < 9 ? `<span class="k">⌘${i + 1}</span>` : ''}<button class="x" data-close="${i}" title="Close View">×</button></li>`;
+  }
+
+  function renderZones() {
+    const pr = project();
+    const pinned = [], threads = [], now = [], sunk = [];
+    S.views.forEach((v, i) => { if (v.kind === 'thread') threads.push(i); else if (v.pinned) pinned.push(i); else if (v.sunk) sunk.push(i); else now.push(i); });
+    let html = '';
+    if (pr) {
+      const down = S.runtime !== 'ok';
+      html += `<button class="proj ${down ? 'paused' : ''}" data-act="wb" title="Open the Project workbench · ⌘J"><span class="pr1">${I.proj}<span class="pt">${esc(pr.name)}</span><span class="kbd">⌘J</span></span><span class="pr2">${down ? 'Paused · Runtime unavailable' : `<b>Decision</b> · ${esc(pr.why)}`}</span></button>`;
+      html += `<div class="zh"><span>kept</span><span class="n">${pinned.length + threads.length}</span></div><ul class="vl" role="tablist">${pinned.map(i => viewRow(S.views[i], i)).join('')}${threads.map(i => viewRow(S.views[i], i)).join('')}</ul>`;
+      html += `<div class="tide"><span>now · ${now.length + sunk.length} open</span></div>`;
+    } else {
+      html += `<div class="nop"><b>No Project here.</b> Ordinary browsing on the ${esc(profile().name)} Profile. Nothing is captured.<button data-act="pal" data-mode="new">Start a Project from these Views → ⌘T · “/project new”</button></div>`;
+      html += `<div class="zh"><span>${pinned.length ? 'pinned' : ''}</span><span class="n">${pinned.length || ''}</span></div><ul class="vl" role="tablist">${pinned.map(i => viewRow(S.views[i], i)).join('')}</ul>`;
+      html += `<div class="zh"><span>open</span><span class="n">${now.length}</span></div>`;
+    }
+    html += `<ul class="vl" role="tablist">${now.map(i => viewRow(S.views[i], i)).join('')}</ul>`;
+    html += `<button class="newv" data-act="pal" data-mode="new">${I.plus}<span>New View</span><span class="kbd">⌘T</span></button>`;
+    if (sunk.length) html += `<details class="sink" open><summary>${I.chev}<span>earlier today</span><span class="n">${sunk.length}</span></summary><ul class="vl">${sunk.map(i => viewRow(S.views[i], i)).join('')}</ul></details>`;
+    document.getElementById('zones').innerHTML = html;
+  }
+
+  function renderFoot() {
+    const down = S.runtime !== 'ok';
+    let html = '';
+    if (down) html += `<div class="plate down" role="status"><div class="ph">${I.warn}<span>Runtime unavailable since 15:12</span></div><p>Browsing works as usual. Project Knowledge, Threads and Runs are paused; nothing was lost.</p><div class="pa"><button class="btn" data-act="retry">Retry</button><button class="btn" data-act="rt-detail">Details</button></div></div>`;
+    html += `<div class="util">
+      <button class="ib" title="Downloads · 3" data-act="downloads">${I.down}<span class="cnt">3</span></button>
+      <button class="ib" title="Library" data-act="library">${I.lib}</button>
+      <button class="ib" title="History" data-act="history">${I.hist}</button>
+      <button class="ib" title="Extensions" data-act="extensions">${I.ext}</button>
+      <button class="ib" title="Settings" data-act="settings">${I.gear}</button>
+    </div>`;
+    html = `<button class="health ${down ? 'bad' : ''}" data-act="rt-detail" title="Browser core and the Runtime check separately"><i></i>${down ? 'browser ok · runtime unavailable' : 'browser ok · runtime ok'}</button>` + html;
+    document.getElementById('foot').innerHTML = html;
+  }
+
+  function genericPage(v) {
+    const s = DN.sites[v.site];
+    return `<div class="gp"><nav><b>${esc(s.name)}</b><span>Home</span><span>Product</span><span>Docs</span><span>Account</span></nav><div class="w"><h1>${esc(v.title)}</h1><div class="m">${esc(v.url)}</div><div class="b l"></div><div class="b m2"></div><div class="b s"></div><div class="img"></div><div class="b l"></div><div class="b m2"></div><div class="b s"></div><p style="color:#6b7080;font-size:12px;margin-top:28px">Stand-in for the ${esc(s.name)} page. The kit draws five real sites; the frame must hold any site the same way.</p></div></div>`;
+  }
+  function threadPage(v) {
+    const t = DN.threads[0];
+    return `<div class="tv"><div class="tw"><h1>${esc(t.title)}</h1><div class="tm">Thread · Claude · ${t.messages} messages · last ${t.last} · Project ${esc(byProject[t.project].name)} · provider account separate from the Studio Profile</div>
+      <div class="msg me"><small>Ilinca · 13:05</small>Compare Persona and Onfido for Halden. Use only the sources I added to the Project.</div>
+      <div class="msg them"><small>Claude · 13:06</small>Both pass the EU residency check. The differences that matter for Halden:<ul><li>Persona charges $1.50 per verification above 500 a month <span class="cite">[S2]</span></li><li>Onfido's 2026 pricing page now lists monthly plans; the 12-month minimum finding from 22 Oct looks out of date <span class="cite">[S3]</span></li><li>Only Persona documents a liveness check on every new device, which Halden compliance wants <span class="cite">[S4]</span></li></ul></div>
+      <div class="msg me"><small>Ilinca · 13:09</small>Draft the decision note for Persona. I will review before it is saved.</div>
+      <div class="comp">Reply in this Thread<span class="kbd">↵</span></div><div class="note">Replies go to this Thread's provider account. Nothing from the Studio Profile or other pages is sent.</div></div></div>`;
+  }
+  function renderPage() {
+    const v = active();
+    const el = document.getElementById('page');
+    el.innerHTML = v.kind === 'thread' ? threadPage(v) : KIND[v.site] ? Sites.render(KIND[v.site]) : genericPage(v);
+    document.getElementById('riskbar').innerHTML = S.risk ? `${I.warn}<div class="rb"><b>Not encrypted:</b> ${esc(v.url.split('/')[0])} is loading over http. You are on <b>${esc(profile().name)}</b> · ${esc(bySpace[S.space].name)}. Do not type passwords or card numbers here.</div><button class="btn pri" data-act="back">Go back</button><button class="btn" data-act="ack-risk">I understand</button>` : '';
+    if (S.risk) document.body.dataset.risk = ''; else delete document.body.dataset.risk;
+  }
+
+  function renderPop() {
+    const pop = document.getElementById('pop');
+    const cur = profile();
+    pop.innerHTML = DN.profiles.map(p => `<div class="pg">${markHtml(p)}<span>${esc(p.name)} Profile${p.id !== cur.id ? ' · opens a new Window' : ''}</span></div>` +
+      DN.spaces.filter(s => s.profile === p.id).map(s => `<button class="ps ${s.id === S.space ? 'on' : ''}" role="menuitem" data-space="${s.id}">${esc(s.name)}<span class="sub ${p.id !== cur.id ? 'win' : ''}">${s.project ? esc(byProject[s.project].name) : 'no Project'}</span></button>`).join('')).join('');
+  }
+
+  function renderWb() {
+    const veil = document.getElementById('wbveil');
+    const pr = project();
+    if (!S.wb || !pr) { veil.removeAttribute('data-open'); veil.innerHTML = ''; return; }
+    const run = DN.runs[0];
+    veil.setAttribute('data-open', '');
+    veil.innerHTML = `<div class="wb" role="dialog" aria-label="Project workbench"><div class="wb-h">${I.proj}<div class="wt"><h2>${esc(pr.name)}</h2><small>Project · in space ${esc(bySpace[S.space].name)} on the ${esc(profile().name)} Profile · last activity ${pr.last}</small></div><button class="btn" data-act="wb-close">Back to page<span class="kbd">esc</span></button></div>
+      <div class="wb-b">
+        <div><div class="wb-card"><h3><span class="z">Decision waiting</span> · ${esc(pr.why)}</h3><p>Run ${run.id} finished in ${run.took}: ${run.detail}. Review them before anything is written to the Project.</p><div class="pa"><button class="btn pri">Review 3 findings</button><button class="btn">Open Thread “KYC vendor comparison”</button></div></div>
+          <div class="wb-card" style="margin-top:12px"><h3>Recent knowledge</h3><ul class="wb-k">${DN.knowledge.slice(0, 4).map(k => `<li><span class="kind">${k.kind}</span><span>${esc(k.title)}<small>${esc(k.meta)}</small></span></li>`).join('')}</ul></div></div>
+        <div><div class="wb-card"><h3>In this Project</h3><ul class="wb-k"><li><span class="dn-num">${pr.counts.sources}</span> sources</li><li><span class="dn-num">${pr.counts.decisions}</span> decisions</li><li><span class="dn-num">${pr.counts.threads}</span> Threads</li><li><span class="dn-num">${pr.counts.views}</span> Views open in this space</li></ul></div>
+          <div class="wb-card" style="margin-top:12px"><h3>Find in this Project</h3><p style="color:var(--muted-foreground)">⌘K opens Knowledge mode: Find reads locally, Change shows a preview, Ask hands off to a Thread or Run you approve.</p><div class="pa"><button class="btn" data-act="pal" data-mode="know">Open Knowledge mode<span class="kbd">⌘K</span></button></div></div></div>
+      </div>
+      <div class="wb-f"><span>Opening this read nothing from the page and sent nothing anywhere.</span><span>Browser core ok · Runtime ok</span></div></div>`;
+  }
+
+  function palItems() {
+    const q = S.q.trim().toLowerCase();
+    const pr = project();
+    if (S.pal === 'know') {
+      if (!pr) return [{ kind: 'info', html: `<span class="t">No Project in this space<small>Knowledge mode needs a Project. Switch space or start one.</small></span>` }];
+      if (S.runtime !== 'ok') return [{ kind: 'info', html: `<span class="t">Runtime unavailable<small>Find, Change and Ask are paused. Browsing works.</small></span>` }];
+      const hits = DN.knowledge.filter(k => !q || (k.title + k.meta).toLowerCase().includes(q)).slice(0, 5);
+      const items = hits.map(k => ({ kind: 'know', html: `<span class="kind">${k.kind}</span><span class="t">${esc(k.title)}<small>${esc(k.meta)}</small></span><span class="k">find</span>` }));
+      if (q) items.push({ kind: 'change', html: `${I.note}<span class="t">Save as a note: “${esc(S.q)}”<small>Change · shows a preview first, then you confirm the write</small></span><span class="k">⇧↵</span>` });
+      items.push({ kind: 'ask', cls: 'ask', html: `${I.thread}<span class="t">Ask about ${q ? '“' + esc(S.q) + '”' : 'this'} in a Thread or Run<small>You pick the sources first. Then Dunton asks for a grant. Nothing is sent before that.</small></span><span class="k">⌘↵</span>` });
+      return items;
+    }
+    const items = [];
+    const views = S.views.map((v, i) => ({ v, i })).filter(({ v }) => !q || (v.title + v.url).toLowerCase().includes(q)).slice(0, 5);
+    if (q && /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(q)) items.push({ kind: 'url', html: `${I.globe}<span class="t">Open ${esc(S.q)}<small>in ${esc(bySpace[S.space].name)} · ${esc(profile().name)} Profile</small></span><span class="k">↵</span>` });
+    views.forEach(({ v, i }) => items.push({ kind: 'view', i, html: `${v.kind === 'thread' ? I.thread : Proto.fav(v.site)}<span class="t">${esc(v.title)}<small>${v.kind === 'thread' ? 'Thread · Claude · open' : esc(v.url)}</small></span><span class="k">${i === S.active ? 'current' : 'switch'}</span>` }));
+    if (q) items.push({ kind: 'search', html: `${I.search}<span class="t">Search the web for “${esc(S.q)}”<small>opens a new View here</small></span><span class="k">↵</span>` });
+    if (!q) items.push({ kind: 'know-hint', html: `${I.find}<span class="t">Find in ${pr ? esc(pr.name) : 'a Project'}<small>switch to Knowledge mode</small></span><span class="k">⌘K</span>` });
+    return items;
+  }
+  function renderPal() {
+    const veil = document.getElementById('veil');
+    if (!S.pal) { veil.removeAttribute('data-open'); return; }
+    const pr = project(), p = profile(), items = palItems();
+    S.sel = Math.min(S.sel, Math.max(0, items.length - 1));
+    const ph = S.pal === 'know' ? `Find in ${pr ? pr.name : 'this Project'}…` : S.pal === 'new' ? 'Type an address, a search, or a Dunton verb like /project' : 'Type an address or search';
+    document.getElementById('pal').innerHTML = `
+      <div class="pal-modes" role="tablist">
+        <button role="tab" aria-pressed="${S.pal === 'go'}" data-mode="go">Go<span class="kbd">⌘L</span></button>
+        <button role="tab" aria-pressed="${S.pal === 'new'}" data-mode="new">New View<span class="kbd">⌘T</span></button>
+        <button role="tab" aria-pressed="${S.pal === 'know'}" data-mode="know">Knowledge<span class="kbd">⌘K</span></button>
+        <span class="where">${markHtml(p)}${esc(p.name)} · ${esc(bySpace[S.space].name)}</span>
+      </div>
+      <div class="pal-in">${S.pal === 'know' ? I.find : I.search}<input id="palin" type="text" autocomplete="off" spellcheck="false" placeholder="${esc(ph)}" value="${esc(S.q)}" aria-label="Command"></div>
+      ${S.pal === 'know' && pr ? `<div class="pal-scope"><span>Project <b>${esc(pr.name)}</b> · ${pr.counts.sources} sources · ${pr.counts.decisions} decisions</span><span class="verbs"><span class="on">find</span><span>change</span><span>ask</span></span></div>` : ''}
+      <ul class="pal-list" role="listbox">${items.map((it, i) => `<li class="${i === S.sel ? 'sel' : ''} ${it.cls ?? ''}" data-idx="${i}" role="option" aria-selected="${i === S.sel}">${it.html}</li>`).join('')}</ul>
+      <div class="pal-foot"><span><b>↑↓</b> move</span><span><b>↵</b> open</span><span><b>esc</b> close</span>${S.pal === 'know' ? '<span>typing never calls a model or reads this page</span>' : '<span>no history or page content is read</span>'}</div>`;
+    veil.setAttribute('data-open', '');
+    const inp = document.getElementById('palin');
+    inp.focus();
+    if (S.pal === 'go' && S.q && !S._typed) inp.select();
+  }
+
+  function render() { renderMast(); renderZones(); renderFoot(); renderPage(); renderPop(); renderWb(); renderPal(); }
+
+  function openPal(mode) {
+    S.pal = mode; S.sel = 0; S._typed = false;
+    S.q = mode === 'go' && active().kind !== 'thread' ? active().url : '';
+    renderPal();
+  }
+  function closePal() { S.pal = null; S.q = ''; renderPal(); }
+  function activate(i) { if (S.views[i]) { S.active = i; S.hist = Math.min(2, S.hist + 1); render(); } }
+  function closeView(i) {
+    S.views.splice(i, 1);
+    if (S.active >= S.views.length) S.active = S.views.length - 1;
+    else if (i < S.active) S.active -= 1;
+    render();
+  }
+
+  document.addEventListener('click', e => {
+    const spaceBtn = e.target.closest('[data-space]');
+    if (spaceBtn) {
+      const sp = bySpace[spaceBtn.dataset.space];
+      document.getElementById('pop').hidden = true;
+      if (sp.profile === profile().id) { S.space = sp.id; S.active = 0; S.route = false; loadViews(); render(); }
+      return;
+    }
+    const row = e.target.closest('.v[data-i]');
+    const closeBtn = e.target.closest('[data-close]');
+    if (closeBtn) { closeView(+closeBtn.dataset.close); return; }
+    if (row) { activate(+row.dataset.i); return; }
+    const opt = e.target.closest('.pal-list li[data-idx]');
+    if (opt) { S.sel = +opt.dataset.idx; commitPal(); return; }
+    const mode = e.target.closest('.pal-modes [data-mode]');
+    if (mode && S.pal) { openPal(mode.dataset.mode); return; }
+    const act = e.target.closest('[data-act]');
+    if (act) { doAct(act.dataset.act, act); return; }
+    if (e.target === document.getElementById('veil')) closePal();
+    if (!e.target.closest('#pop') && !e.target.closest('[data-act="spaces"]')) document.getElementById('pop').hidden = true;
+  });
+
+  function doAct(a, el) {
+    const pop = document.getElementById('pop');
+    switch (a) {
+      case 'pal': openPal(el.dataset.mode ?? 'go'); break;
+      case 'spaces': pop.hidden = !pop.hidden; el.setAttribute('aria-expanded', String(!pop.hidden)); break;
+      case 'back': if (S.hist > 0) { S.hist -= 1; S.risk = false; render(); } break;
+      case 'fwd': if (S.hist < 2) { S.hist += 1; render(); } break;
+      case 'reload': renderPage(); break;
+      case 'wb': if (project() && S.runtime === 'ok') { S.wb = true; renderWb(); } break;
+      case 'wb-close': S.wb = false; renderWb(); break;
+      case 'revoke': S.lease = false; render(); break;
+      case 'undo-route': case 'keep-route': S.route = false; render(); break;
+      case 'ack-risk': S.risk = false; render(); break;
+      case 'retry': S.runtime = 'ok'; render(); break;
+      default: break;
+    }
+  }
+  function commitPal() {
+    const it = palItems()[S.sel];
+    if (!it) return closePal();
+    if (it.kind === 'view') { closePal(); activate(it.i); return; }
+    if (it.kind === 'know-hint') { openPal('know'); return; }
+    if (it.kind === 'url' || it.kind === 'search') {
+      const host = S.q.trim().split('/')[0];
+      S.views.push({ site: 'blog', title: it.kind === 'url' ? host : `${S.q.trim()} · search`, url: it.kind === 'url' ? S.q.trim() : `search?q=${encodeURIComponent(S.q.trim())}` });
+      closePal(); activate(S.views.length - 1); return;
+    }
+    closePal();
+  }
+
+  document.addEventListener('keydown', e => {
+    const meta = e.metaKey || e.ctrlKey;
+    if (S.pal) {
+      if (e.key === 'Escape') { e.preventDefault(); closePal(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); S.sel += 1; renderPal(); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); S.sel = Math.max(0, S.sel - 1); renderPal(); return; }
+      if (e.key === 'Enter') { e.preventDefault(); commitPal(); return; }
+      if (meta && e.key.toLowerCase() === 'k') { e.preventDefault(); openPal('know'); return; }
+      if (meta && e.key.toLowerCase() === 'l') { e.preventDefault(); openPal('go'); return; }
+      if (meta && e.key.toLowerCase() === 't') { e.preventDefault(); openPal('new'); return; }
+      return;
+    }
+    if (e.key === 'Escape') { if (S.wb) { S.wb = false; renderWb(); } document.getElementById('pop').hidden = true; return; }
+    if (meta && e.key.toLowerCase() === 'k') { e.preventDefault(); openPal('know'); return; }
+    if (meta && e.key.toLowerCase() === 'l') { e.preventDefault(); openPal('go'); return; }
+    if (meta && e.key.toLowerCase() === 't') { e.preventDefault(); openPal('new'); return; }
+    if (meta && e.key.toLowerCase() === 'j') { e.preventDefault(); doAct('wb'); return; }
+    if (meta && e.key === '[') { e.preventDefault(); doAct('back'); return; }
+    if (meta && e.key === ']') { e.preventDefault(); doAct('fwd'); return; }
+    if (meta && e.key.toLowerCase() === 'r' && e.shiftKey && S.lease) { e.preventDefault(); doAct('revoke'); return; }
+    if (meta && /^[1-9]$/.test(e.key)) { e.preventDefault(); activate(+e.key - 1); return; }
+    if (meta && e.key.toLowerCase() === 'w') { e.preventDefault(); closeView(S.active); return; }
+    if (!meta && !e.altKey && e.key.length === 1 && !/^(input|textarea)$/i.test(e.target.tagName)) { openPal('new'); S.q = e.key; S._typed = true; renderPal(); e.preventDefault(); }
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'palin') { S.q = e.target.value; S.sel = 0; S._typed = true; const inp = e.target; renderPal(); const n = document.getElementById('palin'); n.setSelectionRange(inp.selectionStart, inp.selectionEnd); } });
+
+  function apply(id) {
+    Object.assign(S, { space: 'studio-halden', active: 1, overflow: false, lease: false, runtime: 'ok', route: false, risk: false, pal: null, q: '', wb: false, hist: 2 });
+    document.getElementById('pop').hidden = true;
+    if (id === 'general') { S.space = 'studio-general'; S.active = 2; }
+    if (id === 'overflow') S.overflow = true;
+    if (id === 'lease') S.lease = true;
+    if (id === 'runtime-down') S.runtime = 'down';
+    if (id === 'route') S.route = true;
+    if (id === 'risk') S.risk = true;
+    if (id === 'thread') S.active = 5;
+    loadViews();
+    render();
+    if (id === 'palette') openPal('know');
+    if (id === 'workbench') { S.wb = true; renderWb(); }
+  }
+
+  Proto.states([
+    { id: 'default', label: 'Default · Halden onboarding' },
+    { id: 'palette', label: 'Palette summoned · Knowledge' },
+    { id: 'lease', label: 'Lease active · Run r-412' },
+    { id: 'runtime-down', label: 'Runtime unavailable' },
+    { id: 'overflow', label: 'Many Views overflow' },
+    { id: 'general', label: 'General space · no Project' },
+    { id: 'workbench', label: 'Workbench open' },
+    { id: 'route', label: 'Route announced · undo' },
+    { id: 'risk', label: 'Loud on risk · http' },
+    { id: 'thread', label: 'Thread View active' },
+  ], apply);
+})();
+</script>
+</body>
+</html>

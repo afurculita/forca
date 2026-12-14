@@ -1,0 +1,11 @@
+{
+  "label": "component build, about:blank, window kept visible",
+  "app": "/Users/afurculita/chromium-build/helium-macos/build/src/out/Default/Helium.app",
+  "url": "about:blank",
+  "flags": [],
+  "settle_s": 30,
+  "window_s": 60,
+  "traced_s": 96.4,
+  "counts_in_window": {},
+  "note": "traced_s must exceed settle_s + window_s, or the window was cut short."
+}

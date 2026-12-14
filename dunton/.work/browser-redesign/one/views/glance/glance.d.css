@@ -1,0 +1,90 @@
+/* Glance · Opus (d): one bar. Views 30–35. The bar and a question share the Glance's own surface; no rule, no second box.
+   The route bubble is the kit popover, under the Profile · space chip. */
+:is([data-view="30-window-glance"], [data-view="31-inline-glance"], [data-view="32-glance-promotion"], [data-view="33-glance-close"], [data-view="34-glance-archive"], [data-view="35-glance-overflow"])[data-variant="d"] {
+  font: 400 14px/1.35 var(--dn-font-ui);
+  color: var(--foreground);
+
+  & .g-win, & .g-sheet, & .g-split {
+    position: absolute; display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    background: var(--card); color: var(--card-foreground); border-radius: 14px; box-shadow: var(--shadow-lg); outline: none;
+  }
+  & .g-win { top: 12px; bottom: 12px; animation: g-in 160ms ease-out; }
+  & .g-split { border-radius: 0; box-shadow: none; border-left: 1px solid var(--border); }
+  & .g-win.g-lift { animation: g-lift 260ms ease-out; }
+  & .g-win.g-paused .g-page { opacity: 0.4; pointer-events: none; }
+  & .g-sheet { animation: g-grow 200ms ease-out; }
+
+  /* the kit bar (DuntonKit.glanceHead) plus one chevron for the other ways to open */
+  & .dk-glance-head { flex: none; padding: 6px 6px 6px 14px; }
+  & .dk-glance-head .dk-btn[data-act="promote"] { margin-left: auto; font-weight: 500; }
+  & .g-more { flex: none; margin-left: -6px; }
+  & .g-win.g-inactive .dk-glance-head { opacity: 0.6; }
+  /* a question under the bar: the kit note, on the Glance's own surface */
+  & .g-note { flex: none; padding: 0 8px 8px; }
+  & .g-note .dk-note { align-items: flex-start; padding: 10px 12px; }
+  & .g-note .dk-note-text { flex: 1 1 100%; font-weight: 500; }
+  & .g-note .dk-note-acts { margin-left: auto; }
+  /* the route bubble under the Profile · space chip: a kit popover with its own arrow */
+  & .g-bubble { position: absolute; z-index: 2; }
+  & .g-bubble .dk-popover { padding: 12px 14px; }
+  & .g-bubble .dk-popover .dk-btn-pair { margin-top: 8px; }
+  & .g-bubble::before { content: ''; position: absolute; top: -6px; left: var(--ax, 20px); width: 10px; height: 10px; border-left: 1px solid var(--border); border-top: 1px solid var(--border); background: var(--popover); transform: rotate(45deg); }
+  & .g-page { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  & .g-page > * { min-height: 100%; }
+  & .g-here { position: absolute; height: 2px; background: var(--dn-accent); pointer-events: none; }
+  & .g-pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; padding: 0 8px 0 12px; font-weight: 500; }
+
+  & .g-radios { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1 1 100%; }
+  & .g-radios-head { margin-right: 6px; font-size: 13px; }
+  & .g-radio { height: 32px; min-width: 44px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 500 13px/1 var(--dn-font-ui); }
+  & .g-radio:hover { background: var(--muted); }
+  & .g-radio[aria-checked="true"] { border-color: var(--foreground); }
+  & .g-src { color: var(--muted-foreground); font-size: 12px; margin-left: 6px; }
+
+  /* 34: the Closed Glances panel */
+  & .g-arch { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  & .g-arch-head { flex: none; padding: 14px 16px 8px; }
+  & .g-arch-head h2 { margin: 0 0 4px; font: 600 16px/1.3 var(--dn-font-ui); }
+  & .g-keep { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 13px; color: var(--muted-foreground); }
+  & .g-keep .dk-btn { margin-left: auto; height: 28px; }
+  & .g-arch-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 8px 16px; }
+  & .g-empty { padding: 8px 8px 0; font-size: 14px; }
+  & .g-empty p { margin: 0 0 8px; }
+  & .g-lead { font-weight: 600; }
+  & .g-group { margin: 12px 8px 4px; font: 500 12px/1.2 var(--dn-font-ui); color: var(--muted-foreground); }
+  & .g-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  & .g-list > .g-open { grid-column: 1; }
+  & .g-list > .g-row-acts, & .g-list > span:empty { grid-column: 2; }
+  & .g-list > .g-off-why { grid-column: 1 / -1; }
+  & .g-open { display: flex; gap: 8px; align-items: flex-start; min-width: 0; padding: 6px 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: inherit; text-align: left; font: inherit; }
+  & .g-open:hover, & .g-open:focus-visible { background: var(--muted); }
+  & .g-open .dn-fav { margin-top: 2px; flex: none; }
+  & .g-row-text { display: flex; flex-direction: column; min-width: 0; }
+  & .g-row-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  & .g-row-meta { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; }
+  & .g-row-meta .dk-plate { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
+  & .g-open.g-off { color: var(--muted-foreground); }
+  & .g-off-why { margin: 0 8px 6px 34px; font-size: 13px; color: var(--muted-foreground); }
+  & .g-row-acts { display: inline-flex; gap: 2px; margin-top: 6px; visibility: hidden; }
+  & .g-open:hover + .g-row-acts, & .g-row-acts:hover, & .g-open:focus-visible + .g-row-acts { visibility: visible; }
+  & .g-row-acts .dk-btn { height: 28px; }
+  & .g-set { display: flex; flex-direction: column; gap: 14px; padding: 4px 8px; }
+  & .g-set-acts { display: flex; gap: 8px; }
+  & .g-del { padding: 20px 22px; max-width: 460px; }
+  & .g-del h2 { margin: 0 0 8px; font: 600 16px/1.3 var(--dn-font-ui); }
+  & .g-del p { margin: 0 0 6px; }
+  & .g-del-list { margin: 0 0 14px; padding-left: 18px; }
+  & .g-acts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  & .g-del .g-acts { justify-content: flex-end; width: 100%; }
+}
+
+@container dn-slot (max-width: 640px) {
+  [data-variant="d"] :is(.g-arch-head, .g-arch-body) { padding-left: 10px; padding-right: 10px; }
+}
+
+@keyframes g-in { from { opacity: 0; transform: translateX(16px); } }
+@keyframes g-grow { from { opacity: 0; transform: scale(0.96); transform-origin: left center; } }
+@keyframes g-lift { 50% { transform: scale(1.02); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-variant="d"] :is(.g-win, .g-sheet) { animation: none; }
+}

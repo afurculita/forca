@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>probe page</title>
+<style>
+  body { margin: 0; font: 20px -apple-system, sans-serif; background: #fdf6e3; color: #222; }
+  .row { padding: 14px 18px; }
+  input { font-size: 22px; padding: 6px 10px; width: 420px; }
+  #status { font: 18px ui-monospace, monospace; background: #222; color: #9f9; padding: 10px 18px; }
+  #clicks { font-size: 28px; font-weight: 700; color: #b00; }
+  .track { position: relative; height: 60px; margin: 10px 18px; background: #eee; overflow: hidden; }
+  .ball { position: absolute; top: 5px; width: 50px; height: 50px; border-radius: 25px; background: #268bd2;
+          animation: move 2s linear infinite alternate; }
+  @keyframes move { from { left: 0 } to { left: calc(100% - 50px) } }
+  #target { margin: 10px 18px; height: 260px; background: repeating-linear-gradient(45deg,#ffd,#ffd 20px,#ffe8a0 20px,#ffe8a0 40px);
+            border: 3px dashed #c90; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+</style></head>
+<body>
+  <div class="row">Page input: <input id="box" placeholder="type here (page)"></div>
+  <div id="status">value="" keys=0 focused=no</div>
+  <div class="track"><div class="ball"></div></div>
+  <div id="target">PAGE click target &mdash; page clicks: <span id="clicks">0</span></div>
+<script>
+  const box = document.getElementById('box'), st = document.getElementById('status');
+  let keys = 0, clicks = 0;
+  function show() { st.textContent = `value="${box.value}" keys=${keys} focused=${document.activeElement===box?'yes':'no'} docFocus=${document.hasFocus()}`; }
+  box.addEventListener('keydown', e => { keys++; console.log(`keydown key=${e.key} value_before="${box.value}"`); setTimeout(show); });
+  box.addEventListener('focus', () => { console.log('input focus'); show(); });
+  box.addEventListener('blur', () => { console.log('input blur'); show(); });
+  window.addEventListener('blur', () => { console.log('window blur'); show(); });
+  window.addEventListener('focus', () => { console.log('window focus'); show(); });
+  document.addEventListener('mousedown', e => {
+    clicks++; document.getElementById('clicks').textContent = clicks;
+    console.log(`mousedown x=${e.clientX} y=${e.clientY} target=${e.target.id||e.target.tagName} clicks=${clicks}`);
+  });
+  show();
+</script>
+</body></html>

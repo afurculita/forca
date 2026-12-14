@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:export-manifest",
+  "title": "DPPS export manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "export_id",
+    "project_id",
+    "mode",
+    "created_at",
+    "included_paths",
+    "excluded_paths",
+    "hashes",
+    "required_roots",
+    "redactions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "export_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "thin",
+        "standard",
+        "archive"
+      ]
+    },
+    "created_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "included_paths": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+      },
+      "uniqueItems": true
+    },
+    "excluded_paths": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+      },
+      "uniqueItems": true
+    },
+    "hashes": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+      },
+      "additionalProperties": {
+        "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/hash"
+      }
+    },
+    "required_roots": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/slug"
+      },
+      "uniqueItems": true
+    },
+    "redactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "reason"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "path",
+              "entity",
+              "content",
+              "identity",
+              "transcript",
+              "secret"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 8192
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "encryption": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "key_hint": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "metadata": {
+          "type": "object"
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

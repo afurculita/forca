@@ -1,0 +1,64 @@
+START pid=84635 Qt runtime=6.12.0 compiled=6.12.0 macOS=Version 27.2 (Build 26B123)
+Graphics API=6 render loop frames counted via QQuickWindow::frameSwapped
+GEOM initial: qtWindow=1000x700 webView(in window, bottom-left origin)=(260,0 740x700) webView.window==mainNSWindow=1 pageWin=740x700
+WINDOWS initial: visible NSWindows=1 [QNSWindow#10532(120,297 1000x732)]
+VIEWTREE contentView=QNSView layer=QContainerLayer subviews(back-to-front)=[WKWebView] web.superview=QNSView web.superview==contentView=1
+SHOT -l /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/01-hosting.png rc=1 exists=0
+ANALYZE green(page banner): image missing
+JS page size: scrollHeight=9132 innerHeight=700 
+GEOM after resize to 1200x800: qtWindow=1200x800 webView(in window, bottom-left origin)=(260,0 940x800) webView.window==mainNSWindow=1 pageWin=940x800
+SHOT -l /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/02-resized-scrolled.png rc=1 exists=0
+ANALYZE green(page banner, scrolled away): image missing
+JS scroll: scrollTop=2000 
+JS scroll back: scrollTop=0 
+WINDOWS Popup.Item open: visible NSWindows=1 [QNSWindow#10532(120,197 1200x832)]
+ZORDER Popup.Item open (front-to-back, own windows, main=10532): 
+HITTEST Popup.Item over sidebar at (200,200): QNSView inWebView=0
+HITTEST Popup.Item over page at (400,200): WKWebView inWebView=1
+SHOT -l /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/03-popup-item.png rc=1 exists=0
+ANALYZE magenta(Popup.Item): image missing
+WINDOWS Popup.Window open: visible NSWindows=2 [QNSWindow#10532(120,197 1200x832), QNSPanel#10539(280,657 320x220)]
+ZORDER Popup.Window open (front-to-back, own windows, main=10532): 
+HITTEST Popup.Window over page (main window hitTest) at (400,200): WKWebView inWebView=1
+SHOT -l /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/04a-popup-window-mainonly.png rc=1 exists=0
+ANALYZE yellow(Popup.Window) main window only: image missing
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/04b-popup-window-region.png rect=120,120,1200,800 rc=1 exists=0
+ANALYZE yellow(Popup.Window) screen region: image missing
+ANALYZE green(page banner) screen region sanity: image missing
+WINDOWS Popup.Window after main window move: visible NSWindows=2 [QNSWindow#10532(270,117 1200x832), QNSPanel#10539(280,657 320x220)]
+ZORDER Popup.Window after main window move (front-to-back, own windows, main=10532): 
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/04c-popup-window-after-move.png rect=270,200,1200,800 rc=1 exists=0
+ANALYZE yellow(Popup.Window) after move: image missing
+WINDOWS floater shown: visible NSWindows=2 [QNSWindow#10532(270,117 1200x832), QNSPanel#10541(430,577 320x220)]
+ZORDER floater shown (front-to-back, own windows, main=10532): 
+FLOAT offset from main = (160,120)
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/05a-floater-region.png rect=270,200,1200,800 rc=1 exists=0
+ANALYZE blue(floater) screen region: image missing
+WINDOWS floater after main window move: visible NSWindows=2 [QNSWindow#10532(120,197 1200x832), QNSPanel#10541(280,657 320x220)]
+ZORDER floater after main window move (front-to-back, own windows, main=10532): 
+FLOAT offset after move = (160,120)
+SHOT -R /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/05b-floater-after-move.png rect=120,120,1200,800 rc=1 exists=0
+ANALYZE blue(floater) after move: image missing
+SHOT -l /Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/run/shots/05c-floater-mainonly.png rc=1 exists=0
+ANALYZE blue(floater) main window only: image missing
+FOCUS F0 start | AppKit firstResponder=QNSView inWebView=0 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=0 field.text="" | page activeElement=BODY hasFocus=false in.value=""
+FOCUS F1 click page input, type 'ab' (expect page=ab) | AppKit firstResponder=QNSView inWebView=0 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=0 field.text="" | page activeElement=BODY hasFocus=false in.value=""
+FOCUS F2 click QML field, type 'cd' (expect field=cd, page still ab) | AppKit firstResponder=QNSView inWebView=0 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=1 field.text="cd" | page activeElement=BODY hasFocus=false in.value=""
+FOCUS F3 click page input again, type 'e' (expect page=abe) | AppKit firstResponder=QNSView inWebView=0 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=1 field.text="cde" | page activeElement=BODY hasFocus=false in.value=""
+FOCUS F4 programmatic field.forceActiveFocus() while page focused | AppKit firstResponder=QNSView inWebView=0 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=1 field.text="cde" | page activeElement=BODY hasFocus=false in.value=""
+FOCUS F5 after typing 'x' (where did it go?) | AppKit firstResponder=QNSView inWebView=0 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=1 field.text="cdex" | page activeElement=BODY hasFocus=false in.value=""
+JS page focus(): focused 
+FOCUS F6 programmatic makeFirstResponder(web)+focus(), type 'f' | AppKit firstResponder=WKWebView inWebView=1 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=1 field.text="cdex" | page activeElement=in hasFocus=false in.value="f"
+FOCUS F7 click field, press Tab, type 't' (does Tab leave Qt?) | AppKit firstResponder=WKWebView inWebView=1 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=0 field.text="cdex" | page activeElement=in hasFocus=false in.value="ft"
+JS blur: blurred 
+IDLE A nothing focused start: frames=25 cpuSelf=0.856s ps.time=0:00.86
+FOCUS I-A nothing focused | AppKit firstResponder=QNSView inWebView=0 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=0 field.text="cdex" | page activeElement=BODY hasFocus=false in.value="ft"
+IDLE A nothing focused end (60 s): qtFramesSwapped=2 cpuSelfDelta=0.172s (0.287%% of one core) ps.time 0:00.86 -> 0:01.03 rssKB=150224 physFootprintMB=77.6
+IDLE B QML field focused (caret) start: frames=32 cpuSelf=1.095s ps.time=0:01.10
+FOCUS I-B QML field focused | AppKit firstResponder=QNSView inWebView=0 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=1 field.text="cdex" | page activeElement=BODY hasFocus=false in.value="ft"
+IDLE B QML field focused (caret) end (60 s): qtFramesSwapped=112 cpuSelfDelta=0.254s (0.424%% of one core) ps.time 0:01.10 -> 0:01.35 rssKB=150416 physFootprintMB=81.7
+JS page focus(): focused 
+IDLE C page input focused (WebKit caret) start: frames=144 cpuSelf=1.364s ps.time=0:01.37
+FOCUS I-C page input focused | AppKit firstResponder=WKWebView inWebView=1 windowKey=0 appActive=0 | Qt focusWindow=null field.activeFocus=1 field.text="cdex" | page activeElement=in hasFocus=false in.value="ft"
+IDLE C page input focused (WebKit caret) end (60 s): qtFramesSwapped=45 cpuSelfDelta=0.311s (0.518%% of one core) ps.time 0:01.37 -> 0:01.68 rssKB=150592 physFootprintMB=85.3
+DONE

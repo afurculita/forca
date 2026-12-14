@@ -1,0 +1,238 @@
+{
+ "byWidth": {
+  "960": {
+   "territory": {
+    "onerow": 0.074,
+    "strip": 0.126,
+    "sidebar": 0.271,
+    "vtabs": 0.336
+   },
+   "heft": {
+    "onerow": 3.6,
+    "strip": 5.9,
+    "sidebar": 4.9,
+    "vtabs": 11.7
+   }
+  },
+  "1440": {
+   "territory": {
+    "onerow": 0.058,
+    "strip": 0.098,
+    "sidebar": 0.181,
+    "vtabs": 0.241
+   },
+   "heft": {
+    "onerow": 3.6,
+    "strip": 5.9,
+    "sidebar": 4.9,
+    "vtabs": 11.7
+   }
+  }
+ },
+ "measured": {
+  "onerow@1440": {
+   "heft": 3.6,
+   "raw": {
+    "territory": 0.058,
+    "controls": 9.6,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 3.6,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "violations": []
+  },
+  "strip@1440": {
+   "heft": 5.9,
+   "raw": {
+    "territory": 0.098,
+    "controls": 10.6,
+    "words": 0.5,
+    "choices": 1,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 5.9,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "violations": []
+  },
+  "sidebar@1440": {
+   "heft": 4.9,
+   "raw": {
+    "territory": 0.181,
+    "controls": 10.2,
+    "words": 3,
+    "choices": 1,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 4.9,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "violations": []
+  },
+  "vtabs@1440": {
+   "heft": 11.7,
+   "raw": {
+    "territory": 0.241,
+    "controls": 13.2,
+    "words": 3,
+    "choices": 1,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 11.7,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "violations": [
+    {
+     "rule": "text at 12 px (body and labels need 13; tag metadata data-text=\"meta\")",
+     "at": "html > body > div.win"
+    }
+   ]
+  },
+  "onerow@960": {
+   "heft": 3.6,
+   "raw": {
+    "territory": 0.074,
+    "controls": 9.6,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 3.6,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "violations": []
+  },
+  "strip@960": {
+   "heft": 5.9,
+   "raw": {
+    "territory": 0.126,
+    "controls": 10.6,
+    "words": 0.5,
+    "choices": 1,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 5.9,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "violations": []
+  },
+  "sidebar@960": {
+   "heft": 4.9,
+   "raw": {
+    "territory": 0.271,
+    "controls": 10.2,
+    "words": 3,
+    "choices": 1,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 4.9,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "violations": []
+  },
+  "vtabs@960": {
+   "heft": 11.7,
+   "raw": {
+    "territory": 0.336,
+    "controls": 13.2,
+    "words": 3,
+    "choices": 1,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "parts": {
+    "territory": 0,
+    "controls": 11.7,
+    "words": 0,
+    "choices": 0,
+    "hues": 0,
+    "small": 0,
+    "nesting": 0,
+    "signals": 0
+   },
+   "violations": [
+    {
+     "rule": "text at 12 px (body and labels need 13; tag metadata data-text=\"meta\")",
+     "at": "html > body > div.win"
+    }
+   ]
+  }
+ },
+ "at": "2026-10-30T14:26Z",
+ "heftVersion": 3
+}

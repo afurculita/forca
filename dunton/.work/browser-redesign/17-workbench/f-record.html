@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · F · Record</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* F · Record. Hybrid frame: a toolbar with the address on top, vertical tabs on the left (Edge-style).
+   ⌘J turns the tab column into a Stage of live View thumbnails and the content area into the Project's Record:
+   one timeline with a "since you left" label, a waiting box like a pull request's merge box, and review shaped
+   like a pull request's changes. Glass on the toolbar and the column. */
+.f-glass { background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.4); backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.4); }
+.f-bar { height: 46px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 14px; flex: none; min-width: 0; border-bottom: 1px solid var(--dn-glass-edge); position: relative; z-index: 6; }
+.f-bar .dn-traffic { margin-right: 12px; }
+.f-addr { flex: 1 1 auto; min-width: 140px; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 12px; border-radius: var(--dn-r-control); background: var(--muted); color: var(--muted-foreground); font: 400 13px/1 var(--dn-font-ui); margin: 0 4px; }
+.f-addr .u { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-addr .u b { font-weight: 500; color: var(--foreground); }
+.f-addr.proj { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); color: var(--foreground); }
+.f-keep { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border: 0; border-radius: var(--dn-r-inner); background: transparent; color: var(--foreground); font: 500 12.5px/1 var(--dn-font-ui); flex: none; }
+.f-keep:hover { background: var(--card); }
+.f-keep[aria-pressed='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.f-keep[disabled] { opacity: 0.4; }
+.f-projbtn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); font: 500 13px/1 var(--dn-font-ui); flex: none; }
+.f-projbtn:hover { background: var(--muted); }
+.f-projbtn[aria-pressed='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.f-projbtn .n { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--dn-accent-dim); color: var(--dn-accent-text); font: 600 12px/1 var(--dn-font-mono); }
+
+.f-main { flex: 1; min-height: 0; display: flex; }
+.f-col { width: 244px; flex: none; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--dn-glass-edge); }
+.f-colhead { display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; flex: none; min-width: 0; }
+.f-colhead .nm { min-width: 0; display: grid; gap: 2px; }
+.f-colhead b { font: 500 13px/1.2 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f-colhead small { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+.f-views { flex: 1; min-height: 0; overflow: auto; padding: 4px 8px 12px; display: grid; gap: 2px; align-content: start; }
+.f-vt { display: flex; align-items: center; gap: 9px; width: 100%; height: 34px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 400 13px/1 var(--dn-font-ui); text-align: left; }
+.f-vt .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-vt:hover { background: color-mix(in srgb, var(--muted) 80%, transparent); }
+.f-vt.on { background: var(--card); border-color: var(--border-strong); box-shadow: var(--shadow-sm); font-weight: 500; }
+.f-vt .thr { color: var(--muted-foreground); }
+.f-vt.pin { margin-bottom: 6px; }
+.f-coltail { flex: none; padding: 10px 12px 12px; border-top: 1px solid var(--dn-glass-edge); display: grid; gap: 8px; }
+
+/* Stage: the same Views as live thumbnails while the Record is open. */
+.f-thumb { display: grid; gap: 6px; width: 100%; padding: 6px; border: 1px solid transparent; border-radius: var(--dn-r-card); background: transparent; text-align: left; position: relative; animation: f-in var(--dn-duration-morph, 440ms) var(--ease-needle) both; }
+@keyframes f-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.f-thumb:hover { background: color-mix(in srgb, var(--muted) 80%, transparent); }
+.f-thumb .shot { position: relative; height: 112px; border-radius: var(--dn-r-inner); overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-sm); }
+.f-thumb .shot > div { position: absolute; left: 0; top: 0; width: 1200px; height: 660px; transform: scale(0.17); transform-origin: 0 0; pointer-events: none; }
+.f-thumb .cap { display: flex; align-items: center; gap: 7px; min-width: 0; font: 500 12px/1.2 var(--dn-font-ui); }
+.f-thumb .cap .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-thumb .here { margin-left: auto; font: 400 11px/1 var(--dn-font-mono); color: var(--dn-accent-text); white-space: nowrap; }
+.f-thumb[aria-checked='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.f-thumb .box { position: absolute; z-index: 1; left: 12px; top: 12px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--card); box-shadow: var(--shadow-sm); color: var(--muted-foreground); }
+.f-thumb[aria-checked='true'] .box { color: var(--dn-accent-text); }
+.f-thumb[aria-disabled='true'] { opacity: 0.6; }
+
+.f-content { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: var(--background); }
+.f-pagebody { position: absolute; inset: 0; overflow: hidden; background: #fff; }
+.f-rec { position: absolute; inset: 0; background: var(--background); display: flex; flex-direction: column; min-height: 0; }
+.f-rhead { flex: none; padding: 26px 40px 0; }
+.f-rhead-in { max-width: 820px; margin: 0 auto; }
+.f-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.f-h1 { display: flex; align-items: center; gap: 10px; margin: 0; font: 500 28px/1.15 var(--dn-font-display); letter-spacing: -0.015em; outline: none; }
+.f-where { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 6px 0 0; font-size: 13px; color: var(--muted-foreground); }
+.f-where b { font-weight: 500; color: var(--foreground); }
+.f-ret { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); font: 500 12.5px/1 var(--dn-font-ui); max-width: 300px; flex: 0 1 auto; min-width: 0; }
+.f-ret .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-ret:hover { background: var(--muted); }
+.f-tabs { display: flex; align-items: center; gap: 4px; margin-top: 18px; border-bottom: 1px solid var(--border); }
+.f-tab { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; margin-bottom: -1px; border: 1px solid transparent; border-radius: var(--dn-r-control) var(--dn-r-control) 0 0; background: transparent; color: var(--muted-foreground); font: 500 13.5px/1 var(--dn-font-ui); }
+.f-tab:hover { color: var(--foreground); }
+.f-tab .n { font: 500 12px/1 var(--dn-font-mono); padding: 3px 6px; border-radius: 9px; background: var(--muted); color: var(--muted-foreground); }
+.f-tab[aria-selected='true'] { background: var(--card); border-color: var(--border); border-bottom-color: var(--card); color: var(--foreground); }
+.f-tab[aria-selected='true'] .n { background: var(--dn-accent-dim); color: var(--dn-accent-text); }
+.f-checks { margin-left: auto; position: relative; }
+.f-checks > button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 0; border-radius: var(--dn-r-inner); background: transparent; color: var(--muted-foreground); font: 400 12px/1 var(--dn-font-mono); }
+.f-checks > button .o-i { color: var(--success); }
+.f-checks.bad > button .o-i { color: var(--destructive); }
+.f-checks .pop { display: none; position: absolute; right: 0; top: 32px; z-index: 5; width: 300px; padding: 12px 14px; border-radius: var(--dn-r-card); background: var(--popover); border: 1px solid var(--border-strong); box-shadow: var(--shadow-md); }
+.f-checks:hover .pop, .f-checks > button:focus-visible + .pop { display: block; }
+.f-rbody { position: relative; flex: 1; min-height: 0; }
+.f-scroll { position: absolute; inset: 0; overflow: auto; padding: 22px 40px 28px; }
+.f-in { max-width: 820px; margin: 0 auto; }
+.f-rfoot { flex: none; padding: 12px 40px 16px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--background) 92%, transparent); }
+.f-rfoot .o-comp { max-width: 820px; margin: 0 auto; }
+
+/* Timeline */
+.f-ent { position: relative; display: grid; grid-template-columns: 52px 28px minmax(0, 1fr); gap: 0 14px; padding: 9px 0; }
+.f-ent::before { content: ''; position: absolute; left: 79px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.f-ent .tm { padding-top: 6px; text-align: right; font: 500 12px/1.2 var(--dn-font-mono); color: var(--muted-foreground); }
+.f-ent .g { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--background); box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--muted-foreground); }
+.f-ent.big .g { background: var(--card); color: var(--foreground); }
+.f-ent.fail .g { background: var(--dn-zone-receipt-ground); box-shadow: inset 0 0 0 1px var(--dn-zone-receipt-hair); color: var(--dn-zone-receipt-ink); }
+.f-ent.stat .g { background: var(--dn-zone-status-ground); box-shadow: inset 0 0 0 1px var(--dn-zone-status-hair); color: var(--dn-zone-status-ink); }
+.f-ent h3 { margin: 4px 0 2px; font: 400 14px/1.4 var(--dn-font-ui); }
+.f-ent h3 .k { color: var(--muted-foreground); }
+.f-ent.big h3 { margin-top: 1px; font: 500 21px/1.3 var(--dn-font-display); letter-spacing: -0.01em; }
+.f-ent p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
+.f-ent .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.f-ent .rcpt { margin-top: 12px; max-width: 560px; }
+.f-ent .how { margin: 8px 0 0; font: 400 12px/1.55 var(--dn-font-mono); color: var(--muted-foreground); }
+.f-ent.big { padding: 12px 0 16px; }
+.f-earlier { display: grid; grid-template-columns: 52px 28px 1fr; gap: 0 14px; align-items: center; padding: 4px 0 8px; }
+.f-earlier .g { display: grid; place-items: center; width: 28px; height: 28px; color: var(--dn-text-subtle); }
+/* "Since you left" and "Now": plain labels in the timeline. */
+.f-datum { margin: 10px 0 8px; padding-left: 94px; font: 500 12.5px/1 var(--dn-font-ui); color: var(--dn-accent-text); white-space: nowrap; }
+.f-datum.now { color: var(--foreground); }
+/* The waiting box: the one framed thing on the Record. */
+.f-wait { margin: 10px 0 0 94px; border-radius: var(--dn-r-card); border: 1px solid var(--border-strong); background: var(--card); box-shadow: var(--shadow-sm); }
+.f-wait h4 { margin: 0; padding: 12px 18px 0; font: 500 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.f-wrow { display: grid; grid-template-columns: 22px 1fr auto; gap: 4px 12px; align-items: center; padding: 14px 18px; }
+.f-wrow + .f-wrow { border-top: 1px solid var(--border); }
+.f-wrow .o-i { color: var(--muted-foreground); }
+.f-wrow b { font: 500 17px/1.35 var(--dn-font-display); }
+.f-wrow small { grid-column: 2; font-size: 13px; color: var(--muted-foreground); }
+.f-wrow .acts { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 8px; }
+.f-wopts { grid-column: 2 / -1; display: grid; gap: 8px; margin-top: 10px; }
+.f-wopt { display: grid; grid-template-columns: auto auto 1fr auto; gap: 4px 10px; align-items: center; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: var(--dn-r-control); background: var(--background); text-align: left; font: inherit; color: inherit; }
+.f-wopt:hover { border-color: var(--dn-accent-hair); }
+.f-wopt[aria-checked='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.f-wopt .radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--border-strong); }
+.f-wopt[aria-checked='true'] .radio { border: 5px solid var(--dn-accent-text); }
+.f-wopt b { font: 500 17px/1 var(--dn-font-display); }
+.f-wopt .facts { grid-column: 3 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted-foreground); }
+.f-wopt .facts span { display: inline-flex; gap: 6px; align-items: baseline; }
+.f-run { margin: 14px 0 0 94px; font-size: 14px; color: var(--muted-foreground); }
+
+/* Changes (pull-request-shaped review) */
+.f-prhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.f-prhead h2 { margin: 0; font: 500 21px/1.3 var(--dn-font-display); outline: none; }
+.f-prhead p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted-foreground); }
+.f-sub { display: flex; gap: 4px; margin: 0 0 12px; }
+.f-chg { border-radius: var(--dn-r-card); border: 1px solid var(--border-strong); background: var(--card); overflow: hidden; box-shadow: var(--shadow-sm); }
+.f-row { display: grid; grid-template-columns: 24px 62px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--border); cursor: default; }
+.f-row:first-child { border-top: 0; }
+.f-row.open { background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.f-row:focus-visible { outline-offset: -2px; }
+.f-gut { font: 600 16px/1 var(--dn-font-mono); text-align: center; }
+.f-gut.add { color: var(--dn-zone-tray-ink); }
+.f-gut.mod { color: var(--dn-zone-review-ink); }
+.f-kind { font: 500 11.5px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.f-row .tx { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; font-size: 14.5px; line-height: 1.4; }
+.f-row .detail { grid-column: 3 / -1; display: grid; gap: 10px; padding: 8px 0 4px; }
+.f-row .detail p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.f-src { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted-foreground); }
+.f-segc { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--dn-r-control); overflow: hidden; flex: none; }
+.f-segc button { height: 28px; padding: 0 10px; border: 0; background: var(--card); font: 500 12.5px/1 var(--dn-font-ui); color: var(--foreground); display: inline-flex; align-items: center; gap: 5px; }
+.f-segc button + button { box-shadow: -1px 0 0 var(--border-strong); }
+.f-segc button:hover { background: var(--muted); }
+.f-segc button[aria-pressed='true'] { background: var(--dn-accent-dim); color: var(--foreground); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.f-known { font-size: 12.5px; color: var(--muted-foreground); white-space: nowrap; display: inline-flex; gap: 5px; align-items: center; }
+.f-diff { display: grid; gap: 4px; font: 400 13.5px/1.5 var(--dn-font-ui); }
+.f-diff div { display: grid; grid-template-columns: 18px 1fr; gap: 8px; padding: 6px 10px; border-radius: var(--dn-r-inner); }
+.f-diff .del { background: var(--dn-zone-receipt-ground); }
+.f-diff .ins { background: var(--dn-zone-tray-ground); }
+.f-diff .del i, .f-diff .ins i { font: 600 13px/1.5 var(--dn-font-mono); font-style: normal; }
+.f-diff .del i { color: var(--dn-zone-receipt-ink); }
+.f-diff .ins i { color: var(--dn-zone-tray-ink); }
+.f-edit { width: 100%; min-height: 60px; padding: 8px 10px; border-radius: var(--dn-r-control); border: 1px solid var(--dn-accent-hair); background: var(--background); font: 400 13.5px/1.5 var(--dn-font-ui); resize: vertical; }
+.f-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; font-size: 14px; color: var(--muted-foreground); }
+.f-sum b { color: var(--foreground); font-weight: 500; }
+.f-keys { margin-top: 10px; font: 400 12px/1.6 var(--dn-font-mono); color: var(--dn-text-subtle); }
+.f-keys kbd { margin-right: 3px; }
+.f-srow { display: grid; grid-template-columns: 36px auto 1fr auto; gap: 10px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--border); font-size: 14px; }
+.f-srow:first-child { border-top: 0; }
+.f-srow small { font: 400 12px var(--dn-font-mono); color: var(--muted-foreground); }
+.f-rcpt { padding: 16px 18px; font: 400 12.5px/1.8 var(--dn-font-mono); color: var(--muted-foreground); }
+.f-rcpt b { color: var(--foreground); font-weight: 500; }
+
+/* Knowledge and Threads */
+.f-kgroup { margin: 0 0 18px; }
+.f-kgroup h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 500 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.f-krow { display: grid; grid-template-columns: 20px 1fr auto; gap: 2px 12px; align-items: center; padding: 10px 8px; border-bottom: 1px solid var(--border); border-radius: var(--dn-r-inner); }
+.f-krow:hover, .f-krow:focus-visible { background: var(--muted); }
+.f-krow .o-i { color: var(--muted-foreground); }
+.f-krow .ti { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+.f-krow .how { display: none; grid-column: 2 / -1; font: 400 12px/1.5 var(--dn-font-mono); color: var(--muted-foreground); }
+.f-krow:hover .how, .f-krow:focus-visible .how { display: block; }
+.f-krow.prop .ti > span:first-child { font-style: italic; }
+.f-old { text-decoration: line-through; color: var(--muted-foreground); }
+.f-thr { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 14px; align-items: center; padding: 14px 8px; border-bottom: 1px solid var(--border); }
+.f-thr .dn-fav { width: 24px; height: 24px; border-radius: 6px; font-size: 12px; grid-row: span 2; }
+.f-thr b { font: 500 18px/1.3 var(--dn-font-display); }
+.f-thr small { grid-column: 2; font-size: 13px; color: var(--muted-foreground); }
+.f-thr .o-btn { grid-column: 3; grid-row: 1 / span 2; }
+
+/* Keep panel: beside the Stage, over the page. */
+.f-keepp { position: absolute; z-index: 8; left: 0; top: 0; bottom: 0; width: 400px; max-width: 100%; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 18px; background: var(--popover); border-right: 1px solid var(--border-strong); box-shadow: var(--shadow-lg); overflow: auto; animation: f-slide var(--dn-duration-morph, 440ms) var(--ease-needle) both; }
+@keyframes f-slide { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+.f-keepp h2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font: 400 25px/1.2 var(--dn-font-display); letter-spacing: -0.01em; outline: none; }
+.f-keepp p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.f-chosen { display: grid; gap: 6px; }
+.f-chosen div { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; align-items: center; padding: 8px 10px; border-radius: var(--dn-r-control); background: var(--muted); }
+.f-chosen b { font-weight: 500; font-size: 13.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-chosen .dn-fav { grid-column: 1; grid-row: 1 / span 2; }
+.f-chosen span:not(.dn-fav) { grid-column: 2; font: 400 12px var(--dn-font-mono); color: var(--muted-foreground); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-kept { display: grid; grid-template-columns: 70px 1fr; gap: 4px 10px; margin: 0; font-size: 13px; }
+.f-kept dt { color: var(--muted-foreground); }
+.f-kept dd { margin: 0; }
+.f-keepp .o-btn { justify-content: space-between; }
+.f-keepp .spacer { flex: 1; }
+
+@media (max-width: 1100px) {
+  .f-col { width: 212px; }
+  .f-thumb .shot { height: 96px; }
+  .f-thumb .shot > div { transform: scale(0.15); }
+  .f-rhead, .f-scroll, .f-rfoot { padding-left: 24px; padding-right: 24px; }
+  .f-wait, .f-run { margin-left: 0; }
+  .f-ent { grid-template-columns: 44px 28px minmax(0, 1fr); gap: 0 10px; }
+  .f-ent::before { left: 67px; }
+  .f-datum { padding-left: 82px; }
+  .f-earlier { grid-template-columns: 44px 28px 1fr; gap: 0 10px; }
+  .f-projbtn .nm, .f-ret .t { display: none; }
+  .f-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .f-kind { display: none; }
+  .f-row .detail { grid-column: 2 / -1; }
+  .f-tab .lbl2 { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="o-win">
+  <div class="f-bar f-glass" id="bar"></div>
+  <div class="f-main">
+    <nav class="f-col f-glass" id="col" aria-label="Views"></nav>
+    <div class="f-content" id="content">
+      <div class="f-pagebody" id="pageBody"></div>
+      <section class="f-rec o-contour" id="rec" aria-label="Project Record" hidden>
+        <div class="f-rhead" id="rhead"></div>
+        <div class="f-rbody"><div class="f-scroll" id="rscroll"></div></div>
+        <div class="f-rfoot" id="rfoot"></div>
+      </section>
+      <aside class="f-keepp" id="keepp" hidden></aside>
+    </div>
+  </div>
+</div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+const { DN, P, esc, icon, pmark, profMark, idChip, fav, KINDS, kindOf, SOURCES, REVIEW, STATE_WORD, STATE_ICON, reviewSummary, reviewReceipt, DECIDE, decideReceipt, statusCard, verdicts, receipt, page, say, keys, composer } = O;
+const $ = s => document.querySelector(s);
+const S = {};
+function reset() {
+  Object.assign(S, { space: 'studio-halden', active: 0, rec: true, tab: 'record', sub: 'changes', earlier: false, rv: O.freshReview(), rfocus: 1, editing: false, deciding: false, pick: null, keep: null, sel: new Set([0]), health: null, reviewed: false, decided: null, entries: [], saving: false, pageKey: '', howOn: false });
+}
+const views = () => DN.views[S.space];
+const sp = () => O.spaceOf(S.space);
+const hasProject = () => !!sp().project;
+const srcOf = id => SOURCES.find(s => s.id === id);
+const cite = id => id ? `<span class="o-cite">[${id}]</span>` : '';
+const needCount = () => (S.reviewed ? 0 : 1) + (S.decided ? 0 : 1);
+
+function render() { renderBar(); renderCol(); renderContent(); }
+
+function renderBar() {
+  const v = views()[S.active], proj = hasProject();
+  const [host, ...rest] = v.url.split('/');
+  const recOn = S.rec && proj;
+  $('#bar').innerHTML = `<span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+    <button class="o-iconbtn" aria-label="Hide sidebar">${icon('sidebar', 17)}</button>
+    <button class="o-iconbtn" aria-label="Back">${icon('chevL', 18)}</button><button class="o-iconbtn" aria-label="Forward" disabled>${icon('chevR', 18)}</button><button class="o-iconbtn" aria-label="Reload">${icon('reload', 15)}</button>
+    <div class="f-addr ${S.rec ? 'proj' : ''}">${S.rec ? `${proj ? pmark(14) : icon('home', 14)}<span class="u"><b>${proj ? esc(P.name) : 'No Project in this space'}</b> · ${proj ? 'Project Record' : 'General'}</span>` : `${icon('lock', 13)}<span class="u"><b>${esc(host)}</b>${rest.length ? '/' + esc(rest.join('/')) : ''}</span>`}
+      <button class="f-keep" data-act="keep" aria-pressed="${!!S.keep}" ${proj ? '' : 'disabled'} title="${proj ? `Keep Views in ${esc(P.name)} · ⌘⇧S` : 'Keep needs a Project in this space'}">${icon('keep', 15)}<span>Keep</span></button></div>
+    <button class="f-projbtn" data-act="rec" aria-pressed="${S.rec}" title="${proj ? 'Project Record' : 'No Project here'} · ⌘J">${pmark(16)}<span class="nm">${proj ? 'Record' : 'No Project'}</span>${proj && needCount() ? `<span class="n" aria-label="${needCount()} need you">${needCount()}</span>` : ''}<kbd>⌘J</kbd></button>
+    <button class="o-iconbtn" aria-label="Downloads">${icon('download', 16)}</button>
+    <button class="o-iconbtn" aria-label="More">${icon('more', 16)}</button>`;
+}
+
+function renderCol() {
+  const pr = O.profileOf(sp().profile);
+  const stage = S.rec || !!S.keep;
+  const picking = !!S.keep && S.keep !== 'saved';
+  const head = `<div class="f-colhead">${profMark(pr.id, 22)}<span class="nm"><b>${esc(sp().name)}</b><small>space on Profile ${esc(pr.name)}</small></span></div>`;
+  let list;
+  if (!stage) list = views().map((v, i) => `<button class="f-vt ${i === S.active ? 'on' : ''} ${v.pinned ? 'pin' : ''}" data-view="${i}" title="${esc(v.title)}">${fav(v.site)}<span class="t">${esc(v.title)}</span>${v.kind === 'thread' ? `<span class="thr" title="Thread">${icon('thread', 13)}</span>` : ''}</button>`).join('');
+  else list = views().map((v, i) => {
+    const th = v.kind === 'thread', on = S.sel.has(i);
+    return `<button class="f-thumb" data-view="${i}" ${picking ? `role="checkbox" aria-checked="${on && !th}" ${th ? 'aria-disabled="true"' : ''}` : ''} title="${esc(v.title)}">${picking ? `<span class="box">${icon(th ? 'thread' : on ? 'boxCheck' : 'box', 16)}</span>` : ''}<span class="shot"><div>${page(v)}</div></span><span class="cap">${fav(v.site)}<span class="t">${esc(v.title)}</span>${i === S.active && !picking ? '<span class="here">you were here</span>' : ''}${th && picking ? '<span class="here" style="color:var(--muted-foreground)">Thread · kept</span>' : ''}</span></button>`;
+  }).join('');
+  const tail = stage
+    ? `<div class="f-coltail"><span class="o-muted" style="font-size:12px">${picking ? 'Click thumbnails to choose. Choosing is not keeping.' : 'Your Views, live. Click one to go back.'}</span></div>`
+    : '';
+  $('#col').innerHTML = `${head}<div class="f-views">${list}</div>${tail}`;
+}
+
+function renderContent() {
+  const v = views()[S.active];
+  const key = S.space + ':' + S.active;
+  if (S.pageKey !== key) { $('#pageBody').innerHTML = page(v); S.pageKey = key; }
+  $('#rec').hidden = !S.rec;
+  $('#pageBody').inert = S.rec;
+  renderKeep();
+  if (!S.rec) return;
+  if (!hasProject()) { $('#rhead').innerHTML = ''; $('#rfoot').hidden = true; $('#rscroll').innerHTML = noProject(); return; }
+  $('#rfoot').hidden = S.tab !== 'record' || S.deciding;
+  renderHead();
+  $('#rscroll').innerHTML = S.tab === 'changes' ? changes() : S.tab === 'know' ? know() : S.tab === 'threads' ? threadsTab() : record();
+  if (!$('#rfoot').hidden) $('#rfoot').innerHTML = composer({ health: S.health });
+}
+function renderHead() {
+  const v = views()[S.active], bad = S.health === 'runtime';
+  const chg = S.reviewed || S.health === 'runfail' ? 0 : reviewSummary(S.rv).open;
+  const tabs = [['record', 'Record', null], ['changes', 'Changes', S.health === 'runfail' ? 0 : S.reviewed ? 0 : 4], ['know', 'Knowledge', 7], ['threads', 'Threads', 2]];
+  $('#rhead').innerHTML = `<div class="f-rhead-in"><div class="f-top"><div><h1 class="f-h1" id="recFocus" tabindex="-1">${pmark(26)}${esc(P.name)}</h1>
+      <p class="f-where">Project · in space <b>Halden onboarding</b> · on Profile ${profMark('studio', 16)}<b>Studio</b></p></div>
+      <button class="f-ret" data-act="rec" title="Back to ${esc(v.title)} · ⌘J or Esc">${icon('arrowL', 14)}${fav(v.site)}<span class="t">${esc(v.title)}</span><kbd>Esc</kbd></button></div>
+    <div class="f-tabs" role="tablist">${tabs.map(([id, l, n]) => `<button class="f-tab" role="tab" aria-selected="${S.tab === id}" data-tabsel="${id}">${l}${n !== null ? `<span class="n">${n}</span>` : ''}</button>`).join('')}
+      <div class="f-checks ${bad ? 'bad' : ''}"><button aria-describedby="fcheck">${icon(bad ? 'x' : 'check', 14)}${bad ? 'Runtime down · 15:16' : 'Checked 15:19'}</button><div class="pop" id="fcheck" role="tooltip">${verdicts(bad ? 'runtime' : 'ok')}</div></div></div></div>`;
+}
+
+/* ---------- Record: a timeline ---------- */
+const EARLIER = [
+  ['2 Oct', 'memory', 'Memory set', 'Halden brand voice: plain words, no exclamation marks'],
+  ['12 Oct', 'decision', 'Decision accepted', 'Use passkeys for step-up authentication · from Thread “Auth options”'],
+  ['20 Oct', 'note', 'Note kept', 'Halden compliance wants a liveness check on every new device · MOB-88'],
+  ['21 Oct', 'question', 'Question opened', "Does Halden's KYC policy allow a vendor outside the EU?"],
+  ['21 Oct', 'decision', 'Decision opened', 'Pick a document-check vendor: Persona or Onfido'],
+  ['22 Oct', 'finding', 'Finding kept', 'Onfido requires a 12-month minimum contract · onfido-pricing-2026.pdf'],
+  ['24 Oct', 'finding', 'Finding kept', 'Persona charges $1.50 per verification above 500 a month · Pricing · Persona'],
+];
+function ent({ tm, g, cls = '', title, body = '', acts = '', extra = '' }) {
+  return `<div class="f-ent ${cls}"><span class="tm">${tm}</span><span class="g">${icon(g, 15)}</span><div>${title}${body ? `<p>${body}</p>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}${extra}</div></div>`;
+}
+function record() {
+  const h = S.health, paused = h === 'runtime';
+  let out = '';
+  out += S.earlier
+    ? EARLIER.map(([d, k, w, t]) => ent({ tm: d, g: k, title: `<h3><span class="k">${w} ·</span> ${esc(t)}</h3>` })).join('') + `<div class="f-earlier"><span></span><span></span><button class="o-link" data-act="earlier" style="justify-self:start;font-size:13px">Hide earlier entries</button></div>`
+    : `<div class="f-earlier"><span></span><span class="g">${icon('clock', 15)}</span><span style="font-size:13px;color:var(--muted-foreground)">7 earlier entries, 2 Oct to 24 Oct · <button class="o-link" data-act="earlier">Show</button></span></div>`;
+  out += `<div class="f-datum">Since you left · 13:20</div>`;
+  if (h === 'provider') out += ent({ tm: '15:02', g: 'thread', cls: 'stat', title: '<h3><b>Claude stopped answering</b> <span class="k">· 503 from claude.ai</span></h3>', body: 'Thread “KYC vendor comparison” is kept in this Project: 18 messages, readable any time. Sending to it waits until Claude is back. ChatGPT Threads still work.', acts: '<button class="o-btn sm" data-act="h-readthread">Read the Thread</button><button class="o-btn quiet sm" data-act="h-recheck">Check again</button>' });
+  if (h === 'runfail') out += ent({ tm: '15:12', g: 'alert', cls: 'big fail', title: '<h3>Run r-412 stopped at source 3 of 4</h3>', body: 'onfido-pricing-2026.pdf was moved after the grant, so the Run could not open it. Sources 1 and 2 were read. Nothing was written to Project Knowledge.', acts: '<button class="o-btn primary" data-act="h-runlog">See what it read</button><button class="o-btn" data-act="h-rerun">Set up again</button>', extra: S.howOn ? '<p class="how">Run r-412 · stopped 15:12 · 2 of 4 sources · receipt rcpt-9a41 verified by the Runtime</p>' : '' });
+  else out += ent({ tm: '15:12', g: 'run', cls: 'big', title: '<h3>Run r-412 finished</h3>', body: `Compare Persona and Onfido pricing · 3 findings and 1 proposed change, from 4 sources · took 6 min`, acts: S.reviewed ? '<span class="o-tag ok">' + icon('check', 11) + 'reviewed 15:21</span>' : `<button class="o-btn primary" data-act="changes" ${paused ? 'disabled' : ''}>Review 4 changes <kbd>R</kbd></button><button class="o-link" data-act="how" style="font-size:13px">How we know</button>`, extra: S.howOn ? '<p class="how">Run r-412 · finished 15:12 · 4 sources · receipt rcpt-9a41 verified by the Runtime at 15:19 · attention: result ready</p>' : '' });
+  out += S.entries.join('');
+  if (paused) out += ent({ tm: '15:16', g: 'pulse', cls: 'stat', title: '<h3><b>The Runtime stopped answering</b></h3>', extra: `<div style="margin-top:10px">${statusCard('runtime', verdicts('runtime'))}</div>` });
+  out += `<div class="f-datum now">Now · 15:20</div>`;
+  const waits = [];
+  if (!S.decided) waits.push(`<div class="f-wrow">${icon('decision', 18)}<b>Pick a document-check vendor: Persona or Onfido</b><small>Open since 21 Oct.${S.reviewed ? ' Your review is saved, so its facts are current.' : ' Review r-412 first: it changes a fact this uses.'}</small>
+      <span class="acts">${S.deciding ? `<button class="o-btn quiet sm" data-act="decide-cancel">Cancel <kbd>Esc</kbd></button>` : `<button class="o-btn ${S.reviewed ? 'primary' : ''}" data-act="decide" ${paused ? 'disabled' : ''}>Decide <kbd>D</kbd></button>`}</span>
+      ${S.deciding ? decideBox() : ''}</div>`);
+  waits.push(`<div class="f-wrow">${icon('question', 18)}<b>${esc(DECIDE.open)}</b><small>Open since 21 Oct · no answer in the Project yet</small><span class="acts"><button class="o-btn quiet" data-act="open-thread" data-thread="KYC vendor comparison">Ask in a Thread</button></span></div>`);
+  out += `<div class="f-wait" role="region" aria-label="Waiting on you"><h4>Waiting on you</h4>${waits.join('')}</div>`;
+  out += `<p class="f-run">${icon('run', 15).replace('o-i', 'o-i" style="display:inline;vertical-align:-3px;margin-right:6px')}Nothing is running in this Project. Runs start from the Run workspace, after you give a grant.</p>`;
+  return `<div class="f-in">${out}</div>`;
+}
+function decideBox() {
+  const accepted = S.reviewed && ['accept', 'edit'].includes(S.rv.p1);
+  return `<div class="f-wopts" role="radiogroup" aria-label="Vendor">${DECIDE.options.map(o => `<button class="f-wopt" role="radio" aria-checked="${S.pick === o.id}" data-pick="${o.id}"><span class="radio"></span>${fav(o.site)}<b>${o.id}</b><kbd>${o.key}</kbd><span class="facts">${o.facts.map(([t, c, st, w]) => { const old = accepted && w === 'proposed out of date'; return `<span><span class="${old ? 'f-old' : ''}">${esc(t)}</span>${cite(c)}<span class="o-tag ${st === 'ok' ? 'ok' : old ? 'plain' : 'unv'}">${st === 'ok' ? icon('check', 11) : '?'} ${old ? 'out of date' : esc(w)}</span></span>`; }).join('')}</span></button>`).join('')}
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button class="o-btn primary" data-act="record-decision" ${S.pick && !S.saving ? '' : 'disabled'}>${S.saving ? 'Saving…' : S.pick ? `Record ${S.pick} as the decision` : 'Pick one'} <kbd>↵</kbd></button></div></div>`;
+}
+
+/* ---------- Changes: pull-request-shaped review ---------- */
+function changes() {
+  if (S.health === 'runtime') return `<div class="f-in">${statusCard('runtime', verdicts('runtime'))}<p class="o-muted" style="margin-top:14px">The 4 changes from Run r-412 are safe. Review waits until the Runtime is back.</p></div>`;
+  if (S.health === 'runfail') return `<div class="f-in"><div class="f-prhead"><div><h2 id="tabFocus" tabindex="-1">Run r-412 · no changes</h2><p>It stopped at source 3 of 4, so there is nothing to review. Nothing was written to Project Knowledge.</p></div></div>${sourcesList(true)}</div>`;
+  if (S.reviewed) return `<div class="f-in"><div class="f-prhead"><div><h2 id="tabFocus" tabindex="-1">Run r-412 · reviewed</h2><p>Saved at 15:21 · rcpt-9a57. See the Record for the receipt.</p></div></div></div>`;
+  const s = reviewSummary(S.rv);
+  const sub = `<div class="f-sub" role="tablist">${[['changes', 'Changes 4'], ['sources', 'Sources 4'], ['receipt', 'Receipt']].map(([id, l]) => `<button class="o-toggle" aria-pressed="${S.sub === id}" data-sub="${id}">${l}</button>`).join('')}</div>`;
+  const head = `<div class="f-prhead"><div><h2 id="tabFocus" tabindex="-1">Run r-412 · Compare Persona and Onfido pricing</h2><p>Finished 15:12 · 4 sources · 6 min. Nothing changes in the Project until you submit.</p></div>
+    <button class="o-btn primary" data-act="submit" ${s.writes && !S.saving ? '' : 'disabled'}>${S.saving ? 'Saving…' : 'Submit review'} <kbd>⌘↵</kbd></button></div>`;
+  let body;
+  if (S.sub === 'sources') body = sourcesList(false);
+  else if (S.sub === 'receipt') body = `<div class="f-chg"><div class="f-rcpt"><b>rcpt-9a41</b> · Run r-412 · verified by the Runtime 15:19<br>grant · read 4 sources · no browsing outside them · no writes<br>S1 withpersona.com/pricing · 15:07<br>S2 onfido.com/pricing · 15:09<br>S3 onfido-pricing-2026.pdf · 15:10<br>S4 Halden KYC requirements v2.pdf · 15:11<br>output · 3 findings · 1 proposed change · finished 15:12</div></div>`;
+  else body = `<div class="f-chg" role="list">${REVIEW.map((it, i) => row(it, i)).join('')}</div>
+    <div class="f-sum"><span>${s.parts.length ? `<b>You will ${esc(s.parts.join(', '))}.</b>` : '<b>Nothing chosen yet.</b>'} ${s.open ? `${s.open} still open; they stay waiting.` : 'All looked at.'}</span></div>
+    <p class="f-keys"><kbd>↑</kbd><kbd>↓</kbd>move · <kbd>K</kbd>keep · <kbd>S</kbd>skip · <kbd>A</kbd>accept · <kbd>E</kbd>edit · <kbd>R</kbd>reject · <kbd>⌘↵</kbd>submit</p>`;
+  return `<div class="f-in">${head}${sub}${body}</div>`;
+}
+function sourcesList(failed) {
+  return `<div class="f-chg">${SOURCES.map((x, i) => {
+    const st = failed ? (i < 2 ? ['ok', 'read ' + x.read] : i === 2 ? ['bad', 'could not open: moved'] : ['plain', 'not reached']) : ['ok', 'read ' + x.read];
+    return `<div class="f-srow"><span class="o-cite">[${x.id}]</span>${fav(x.site)}<span>${esc(x.title)}<br><small>${esc(x.url)}</small></span><span class="o-tag ${st[0]}">${st[0] === 'ok' ? icon('check', 11) : st[0] === 'bad' ? icon('x', 11) : ''}${esc(st[1])}</span></div>`;
+  }).join('')}</div>`;
+}
+function tagFor(it) {
+  if (it.type === 'proposal') return '';
+  return it.st === 'ok' ? `<span class="o-tag ok">${icon('check', 11)}supported</span>` : '<span class="o-tag unv">? unverified</span>';
+}
+function row(it, i) {
+  const v = S.rv[it.id], open = i === S.rfocus, src = srcOf(it.c);
+  const prop = it.type === 'proposal';
+  let ctrl;
+  if (it.known) ctrl = `<span class="f-known">${icon('check', 13)}Already known</span>`;
+  else if (!prop) ctrl = `<span class="f-segc" role="group" aria-label="Keep or skip"><button data-rv="keep" data-i="${i}" aria-pressed="${v === 'keep'}">${icon('check', 13)}Keep</button><button data-rv="skip" data-i="${i}" aria-pressed="${v === 'skip'}">Skip</button></span>`;
+  else ctrl = `<span class="f-segc" role="group" aria-label="Accept, edit or reject"><button data-rv="accept" data-i="${i}" aria-pressed="${v === 'accept'}">Accept</button><button data-rv="edit" data-i="${i}" aria-pressed="${v === 'edit'}">Edit</button><button data-rv="reject" data-i="${i}" aria-pressed="${v === 'reject'}">Reject</button></span>`;
+  const srcLine = `<div class="f-src">${fav(src.site)}<span>${esc(src.title)}</span><span class="o-mono">${esc(src.url)}</span><span>· read ${src.read}</span><button class="o-link" data-act="open-src" data-src="${src.id}">Open as a View</button></div>`;
+  let detail = '';
+  if (open) detail = prop
+    ? `<div class="detail"><div class="f-diff"><div class="del"><i>−</i><span>${esc(it.target)} ${cite(it.targetCite)} <span class="o-subtle">· current finding</span></span></div><div class="ins"><i>+</i><span>${esc(S.rv.p1 === 'edit' ? 'Out of date since 27 Oct: onfido.com/pricing now lists monthly plans with no minimum term.' : it.after)}</span></div></div><p>Why: ${esc(it.reason)} ${cite(it.c)} ${esc(it.effect)}</p>${srcLine}
+        ${S.editing ? `<textarea class="f-edit" id="editBox" aria-label="Your wording">Out of date since 27 Oct: onfido.com/pricing now lists monthly plans with no minimum term.</textarea><div style="display:flex;gap:8px"><button class="o-btn primary sm" data-act="r-editsave">Accept with my words <kbd>⌘↵</kbd></button><button class="o-btn sm" data-act="r-editcancel">Cancel <kbd>Esc</kbd></button></div>` : ''}</div>`
+    : `<div class="detail"><blockquote class="o-quote">${esc(it.q)}${cite(it.c)}</blockquote>${srcLine}${it.why ? `<p class="o-muted">${esc(it.why)}</p>` : ''}${it.known ? `<p class="o-muted">${esc(it.known)}</p>` : ''}</div>`;
+  return `<div class="f-row ${open ? 'open' : ''}" role="listitem" tabindex="0" data-ri="${i}"><span class="f-gut ${prop ? 'mod' : 'add'}" aria-label="${prop ? 'change' : 'add'}">${prop ? '~' : '+'}</span><span class="f-kind">${prop ? 'change' : 'finding'}</span>
+    <span class="tx">${prop ? `Mark <b style="font-weight:500">“${esc(it.target)}”</b> out of date` : esc(it.t)} ${tagFor(it)}</span>${ctrl}${detail}</div>`;
+}
+
+/* ---------- Knowledge by kind, Threads ---------- */
+function knowledgeList() {
+  let list = DN.knowledge.map(k => ({ ...k }));
+  if (S.reviewed) {
+    list = list.filter(k => k.kind !== 'proposal');
+    if (['accept', 'edit'].includes(S.rv.p1)) list.forEach(k => { if (k.title.startsWith('Onfido requires')) k.old = true; });
+    REVIEW.filter(r => r.type === 'finding' && S.rv[r.id] === 'keep').forEach(r => list.unshift({ kind: 'finding', title: r.t, meta: `From Run r-412 · kept 15:21 · [${r.c}]`, fresh: true }));
+  }
+  if (S.decided) list.unshift({ kind: 'decision', title: `Use ${S.decided} for document checks`, meta: 'Recorded 15:21 · rcpt-9a56', fresh: true });
+  return list;
+}
+function know() {
+  const list = knowledgeList();
+  return `<div class="f-in"><div class="f-prhead"><div><h2 id="tabFocus" tabindex="-1">What we know</h2><p>23 sources and 7 decisions in all${S.health === 'runtime' ? ', as confirmed at 15:14' : ''}. The most recent records, by kind. A proposal is not knowledge until you accept it.</p></div></div>
+    ${KINDS.map(k => { const rows = list.filter(x => x.kind === k.id); if (!rows.length) return ''; return `<section class="f-kgroup"><h3>${icon(k.id, 14)}${k.id === 'proposal' ? 'Proposals · not knowledge yet' : k.many}<span class="o-mono">${rows.length}</span></h3>${rows.map(x => `<div class="f-krow ${x.kind === 'proposal' ? 'prop' : ''}" tabindex="0">${icon(x.kind, 15)}<span class="ti"><span class="${x.old ? 'f-old' : ''}">${esc(x.title)}</span>${x.kind === 'proposal' ? '<button class="o-tag unv" data-act="changes">review in Changes</button>' : ''}${x.old ? '<span class="o-tag plain">out of date</span>' : ''}${x.fresh ? '<span class="o-tag ok">new · 15:21</span>' : ''}</span><span></span><span class="how">How we know · ${esc(x.meta)}</span></div>`).join('')}</section>`; }).join('')}</div>`;
+}
+function threadsTab() {
+  return `<div class="f-in"><div class="f-prhead"><div><h2 id="tabFocus" tabindex="-1">Threads in this Project</h2><p>Conversations kept in the Project. Opening one opens a View on its provider, in this space.</p></div><button class="o-btn" data-act="new-thread">${icon('plus', 15)}New Thread</button></div>
+    ${S.health === 'provider' ? `<div style="margin-bottom:12px">${statusCard('provider')}</div>` : ''}
+    ${O.threads.map(t => `<div class="f-thr">${fav(t.provider)}<b>${esc(t.title)}</b><small>${esc(DN.sites[t.provider].name)} · ${t.messages} messages · last ${esc(t.last)}${S.health === 'provider' && t.provider === 'claude' ? ' · readable, sending waits' : ''}</small><button class="o-btn" data-act="open-thread" data-thread="${esc(t.title)}">Open as a View</button></div>`).join('')}</div>`;
+}
+function noProject() {
+  return `<div class="f-in" style="padding-top:40px"><h1 class="f-h1" id="recFocus" tabindex="-1">${icon('home', 24)}No Project in this space</h1>
+    <p class="f-where">Space <b>General</b> · on Profile ${profMark('studio', 16)}<b>Studio</b></p>
+    <p style="margin:28px 0 18px;font:350 30px/1.2 var(--dn-font-display);letter-spacing:-0.015em;max-width:640px">Browsing works as usual. <span class="o-muted">Dunton does not guess a Project from your tabs, sites or history.</span></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="o-btn primary big" data-act="home">${icon('home', 16)}Open Project Home <kbd>⌘⇧H</kbd></button><button class="o-btn big" data-act="rec">Back to ${esc(views()[S.active].title)} <kbd>Esc</kbd></button></div>
+    <p class="o-muted" style="margin-top:18px;font-size:13.5px">Keep is off here: there is no Project to keep pages in.</p></div>`;
+}
+
+/* ---------- Keep: choose on the Stage, confirm in the panel ---------- */
+function renderKeep() {
+  const p = $('#keepp');
+  if (!S.keep) { p.hidden = true; return; }
+  p.hidden = false;
+  if (S.keep === 'saved') {
+    const lines = [`${S.sel.size} source${S.sel.size === 1 ? '' : 's'} · ${[...S.sel].map(i => views()[i].title).join(' · ')}`, `to ${P.name} · 15:21`];
+    p.innerHTML = `${receipt({ word: 'saved', lines, tail: 'rcpt-9a52 · Browser core ✓ · Runtime ✓ · added to the Record', acts: '<button class="o-btn sm" data-act="see-record">See it in the Record</button><button class="o-btn quiet sm" data-act="keep-close">Done <kbd>Esc</kbd></button>' })}`;
+    return;
+  }
+  const down = S.health === 'runtime', n = S.sel.size;
+  p.innerHTML = `<h2 id="keepFocus" tabindex="-1">Keep in ${pmark(20)}${esc(P.name)}</h2>
+    <p>${n === 1 ? 'This View is chosen.' : `${n} Views are chosen.`} Add or remove Views on the left. Only the chosen Views are read, once, when you press Keep.</p>
+    <div class="f-chosen">${[...S.sel].map(i => { const x = views()[i]; return `<div>${fav(x.site)}<b>${esc(x.title)}</b><span>${esc(x.url)}</span></div>`; }).join('') || '<p class="o-muted">None chosen.</p>'}</div>
+    <dl class="f-kept"><dt>Kept</dt><dd>Address, title and the page text as it is now.</dd><dt>Not kept</dt><dd>Sign-ins, cookies and anything typed into forms.</dd></dl>
+    ${verdicts(down ? 'runtime' : n > 1 ? 'captureMany' : 'capture')}
+    ${down ? '<p>Nothing can be saved until the Runtime is back. Your pages stay open.</p>' : ''}
+    <button class="o-btn primary big" data-act="do-keep" ${down || !n || S.keep === 'saving' ? 'disabled' : ''}><span>${S.keep === 'saving' ? 'Saving…' : `Keep ${n} View${n === 1 ? '' : 's'}`}</span><kbd>↵</kbd></button>
+    <button class="o-btn quiet" data-act="keep-close"><span>Cancel</span><kbd>Esc</kbd></button>`;
+}
+
+/* ---------- Actions ---------- */
+function focusSoon(sel) { setTimeout(() => (document.querySelector(sel) || $('#recFocus'))?.focus({ preventScroll: true }), 40); }
+function setRec(open) { S.rec = open; S.keep = null; render(); if (open) focusSoon('#recFocus'); }
+function openKeep() {
+  if (!hasProject()) { say('Keep needs a Project. This space has none.'); return; }
+  S.rec = false; S.keep = 'pick'; S.sel = new Set([S.active]); render(); focusSoon('#keepFocus');
+}
+function nextOpen(from) { for (let k = 1; k <= REVIEW.length; k++) { const j = (from + k) % REVIEW.length; if (!S.rv[REVIEW[j].id]) return j; } return from; }
+function rAct(i, verb) {
+  const it = REVIEW[i]; if (!it || it.known) return;
+  if (it.type === 'finding' && !['keep', 'skip'].includes(verb)) return;
+  if (it.type === 'proposal' && !['accept', 'edit', 'reject'].includes(verb)) return;
+  if (verb === 'edit' && !S.editing) { S.rfocus = i; S.editing = true; render(); $('#editBox')?.focus(); return; }
+  S.rv[it.id] = S.rv[it.id] === verb && verb !== 'edit' ? null : verb; S.editing = false;
+  say(S.rv[it.id] ? `${STATE_WORD[verb]}. Not saved yet.` : 'Cleared.');
+  if (S.rv[it.id]) S.rfocus = nextOpen(i);
+  render(); document.querySelector(`[data-ri="${S.rfocus}"]`)?.focus();
+}
+function act(a, el) {
+  switch (a) {
+    case 'rec': setRec(!S.rec); break;
+    case 'earlier': S.earlier = !S.earlier; render(); break;
+    case 'how': S.howOn = !S.howOn; render(); break;
+    case 'changes': S.rec = true; S.tab = 'changes'; S.sub = 'changes'; S.rfocus = nextOpen(0); render(); focusSoon('#tabFocus'); break;
+    case 'decide': S.tab = 'record'; S.deciding = true; render(); document.querySelector('.f-wopt')?.focus(); break;
+    case 'decide-cancel': S.deciding = false; S.pick = null; render(); break;
+    case 'record-decision': if (!S.pick || S.saving) return; S.saving = true; render(); setTimeout(() => { S.saving = false; S.decided = S.pick; S.deciding = false; const r = decideReceipt(S.pick); S.entries.push(ent({ tm: '15:21', g: 'decision', cls: 'big', title: `<h3>You decided: ${esc(S.pick)}</h3>`, body: 'Document-check vendor for Halden onboarding.', extra: `<div class="rcpt">${receipt(r)}</div>` })); render(); say(`Recorded ${S.pick} as the document-check vendor. Receipt rcpt-9a56.`); }, 700); break;
+    case 'submit': { const s = reviewSummary(S.rv); if (!s.writes || S.saving) return; S.saving = true; render(); setTimeout(() => { S.saving = false; S.reviewed = true; const r = reviewReceipt(S.rv); S.entries.push(ent({ tm: '15:21', g: 'check', cls: 'big', title: '<h3>You reviewed Run r-412</h3>', body: esc(s.parts.join(' · ')), extra: `<div class="rcpt">${receipt(r)}</div>` })); S.tab = 'record'; render(); say('Saved your review of Run r-412. Receipt rcpt-9a57 is in the Record.'); }, 700); break; }
+    case 'r-editsave': rAct(3, 'edit'); break;
+    case 'r-editcancel': S.editing = false; render(); break;
+    case 'home': say('Opens Project Home (03): pick or make a Project. Nothing is guessed.'); break;
+    case 'new-thread': say('Opens a new Thread in this Project. You pick the provider; nothing is sent yet.'); break;
+    case 'open-thread': say(`Opened Thread “${el?.dataset.thread}” as a View in this space. Nothing was sent.`); break;
+    case 'open-src': say(`Opens ${srcOf(el.dataset.src).url} as a new View in this space.`); break;
+    case 'keep': S.keep ? (S.keep = null, render()) : openKeep(); break;
+    case 'keep-close': S.keep = null; render(); break;
+    case 'do-keep': if (!S.sel.size) return; S.keep = 'saving'; render(); setTimeout(() => { S.keep = 'saved'; S.entries.push(ent({ tm: '15:21', g: 'keep', cls: 'big', title: `<h3>You kept ${S.sel.size} View${S.sel.size === 1 ? '' : 's'}</h3>`, body: esc([...S.sel].map(i => views()[i].title).join(' · ')) + ' · rcpt-9a52' })); render(); say(`Saved: ${S.sel.size} source${S.sel.size === 1 ? '' : 's'} to ${P.name}. Receipt rcpt-9a52.`); }, 700); break;
+    case 'see-record': S.keep = null; S.rec = true; S.tab = 'record'; render(); break;
+  }
+}
+document.addEventListener('click', e => {
+  const view = e.target.closest('[data-view]');
+  if (view) {
+    const i = +view.dataset.view;
+    if (S.keep && S.keep !== 'saved') { if (views()[i].kind === 'thread') { say('Threads are already kept in the Project.'); return; } S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i); renderCol(); renderKeep(); return; }
+    S.active = i; S.rec = false; S.keep = null; render(); return;
+  }
+  const t = e.target.closest('[data-tabsel]');
+  if (t) { S.tab = t.dataset.tabsel; if (S.tab === 'changes') S.rfocus = nextOpen(0); render(); return; }
+  const sub = e.target.closest('[data-sub]');
+  if (sub) { S.sub = sub.dataset.sub; render(); return; }
+  const rv = e.target.closest('[data-rv]');
+  if (rv) { rAct(+rv.dataset.i, rv.dataset.rv); return; }
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { S.pick = pick.dataset.pick; render(); document.querySelector(`[data-pick="${S.pick}"]`)?.focus(); return; }
+  const a = e.target.closest('[data-act]');
+  if (a && !a.disabled && !a.dataset.act.startsWith('h-')) { act(a.dataset.act, a); return; }
+  const r = e.target.closest('[data-ri]');
+  if (r && +r.dataset.ri !== S.rfocus) { S.rfocus = +r.dataset.ri; S.editing = false; render(); }
+});
+document.addEventListener('o:knowledge', () => { S.tab = 'know'; render(); });
+
+keys((e, typing) => {
+  const k = e.key, lower = k.toLowerCase();
+  if (e.metaKey && lower === 'j') { e.preventDefault(); setRec(!S.rec); return; }
+  if (e.metaKey && e.shiftKey && lower === 's') { e.preventDefault(); openKeep(); return; }
+  if (e.metaKey && e.shiftKey && lower === 'h') { e.preventDefault(); act('home'); return; }
+  if (e.metaKey && k === 'Enter') { if (S.editing) { e.preventDefault(); act('r-editsave'); } else if (S.rec && S.tab === 'changes') { e.preventDefault(); act('submit'); } return; }
+  if (k === 'Escape') {
+    if (S.editing) { S.editing = false; render(); return; }
+    if (S.keep) { S.keep = null; render(); return; }
+    if (S.deciding) { act('decide-cancel'); return; }
+    if (S.rec && S.tab !== 'record') { S.tab = 'record'; render(); return; }
+    if (S.rec) { setRec(false); return; }
+    return;
+  }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (S.keep && S.keep !== 'saved') { if (k === 'Enter') { e.preventDefault(); act('do-keep'); } return; }
+  if (!S.rec || !hasProject()) return;
+  if (S.tab === 'changes' && S.sub === 'changes' && !S.reviewed && S.health !== 'runtime' && S.health !== 'runfail') {
+    if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); S.rfocus = Math.max(0, Math.min(REVIEW.length - 1, S.rfocus + (k === 'ArrowDown' ? 1 : -1))); S.editing = false; render(); document.querySelector(`[data-ri="${S.rfocus}"]`)?.focus(); return; }
+    const map = { k: 'keep', s: 'skip', a: 'accept', e: 'edit', r: 'reject' };
+    if (map[lower]) { e.preventDefault(); rAct(S.rfocus, map[lower]); }
+    return;
+  }
+  if (S.deciding) {
+    if (k === '1' || k === '2') { S.pick = DECIDE.options[+k - 1].id; render(); }
+    else if (k === '3') { act('decide-cancel'); say('Kept open. Nothing was recorded.'); }
+    else if (k === 'Enter') { e.preventDefault(); act('record-decision'); }
+    return;
+  }
+  if (k === '/') { e.preventDefault(); document.querySelector('[data-comp-in]')?.focus(); return; }
+  if (lower === 'r' && !S.reviewed && S.health !== 'runtime' && S.health !== 'runfail') act('changes');
+  else if (lower === 'd' && !S.decided && S.health !== 'runtime') act('decide');
+  else if (lower === 'k') { S.tab = 'know'; render(); }
+  else if (lower === 'i') act('how');
+  else if (k === '1' || k === '2' || k === '3' || k === '4') { S.tab = ['record', 'changes', 'know', 'threads'][+k - 1]; render(); }
+});
+
+function preset(id) {
+  if (id === 'review') { S.tab = 'changes'; }
+  if (id === 'decide') { S.deciding = true; S.pick = 'Persona'; }
+  if (id === 'knowledge') S.tab = 'know';
+  if (id === 'capture') { S.rec = false; S.keep = 'pick'; S.sel = new Set([0, 1, 2]); }
+  if (id === 'saved') { S.rec = false; S.keep = 'saved'; S.sel = new Set([0]); }
+  if (id === 'runtime-down') S.health = 'runtime';
+  if (id === 'run-failed') S.health = 'runfail';
+  if (id === 'provider-down') S.health = 'provider';
+  if (id === 'no-project') { S.space = 'studio-general'; S.active = 0; }
+}
+reset(); render();
+Proto.states([
+  { id: 'default', label: 'Record (Project open)' },
+  { id: 'review', label: 'Changes: review Run r-412' },
+  { id: 'decide', label: 'Decide in the waiting box' },
+  { id: 'knowledge', label: 'Knowledge by kind' },
+  { id: 'capture', label: 'Keep: choose on the Stage' },
+  { id: 'saved', label: 'Kept · receipt' },
+  { id: 'runtime-down', label: 'Runtime unavailable' },
+  { id: 'run-failed', label: 'Run failed' },
+  { id: 'provider-down', label: 'Provider unavailable' },
+  { id: 'no-project', label: 'No Project in this space' },
+], id => { reset(); preset(id); render(); });
+</script>
+</body>
+</html>

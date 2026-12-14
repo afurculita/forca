@@ -1,0 +1,24 @@
+<!-- @dsCard group="Spacing" viewport="700x230" name="Density — Comfortable vs Compact" subtitle="One attribute re-tunes control heights, row padding and zone gaps. Targets never drop below 28px." -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../styles.css"><style>
+body{padding:16px;display:flex;gap:12px}
+.col{flex:1;background:var(--surface-panel);border:1px solid var(--hair);border-radius:var(--r-card);padding:var(--panel-pad);display:flex;flex-direction:column;gap:var(--row-gap)}
+.cap{font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px}
+.srow{display:flex;align-items:center;gap:10px;padding:var(--row-pad-y) 8px;border-radius:var(--r-card)}
+.srow:hover{background:var(--hair)}
+.fav{width:26px;height:26px;border-radius:var(--r-inner);background:var(--surface-sunken);border:1px solid var(--hair);flex:none}
+.tt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tt b{font:var(--text-label);color:var(--text-1);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt span{font:400 11px/1.2 var(--font-mono);color:var(--text-3)}
+.btn{align-self:flex-start;display:inline-flex;align-items:center;height:var(--control-h);padding:0 14px;border-radius:var(--r-control);background:var(--surface-raised);border:1px solid var(--hair-strong);font:var(--text-label);color:var(--text-1)}
+</style></head><body>
+<div class="col"><span class="cap">comfortable · default</span>
+<div class="srow"><span class="fav"></span><span class="tt"><b>Wear layer guide</b><span>flooringsupply.com · 48 KB</span></span></div>
+<div class="srow"><span class="fav"></span><span class="tt"><b>Rigid core vs engineered oak</b><span>oakandplank.com · 61 KB</span></span></div>
+<span class="btn">Edit tray</span>
+</div>
+<div class="col" data-density="compact"><span class="cap">compact</span>
+<div class="srow"><span class="fav"></span><span class="tt"><b>Wear layer guide</b><span>flooringsupply.com · 48 KB</span></span></div>
+<div class="srow"><span class="fav"></span><span class="tt"><b>Rigid core vs engineered oak</b><span>oakandplank.com · 61 KB</span></span></div>
+<span class="btn">Edit tray</span>
+</div>
+</body></html>

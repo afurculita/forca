@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:project",
+  "title": "DPPS Project manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "name",
+    "mode",
+    "lifecycle",
+    "objective",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "slug": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/slug"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "area",
+        "project",
+        "scratch"
+      ]
+    },
+    "lifecycle": {
+      "type": "string",
+      "enum": [
+        "inbox",
+        "active",
+        "waiting",
+        "review",
+        "done",
+        "archived"
+      ]
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "definition_of_done": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "uniqueItems": true
+    },
+    "constitution_path": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+    },
+    "default_root_alias": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/slug"
+    },
+    "sensitivity": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/sensitivity"
+    },
+    "default_egress_policy": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/egress_policy"
+    },
+    "created_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "updated_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "revision": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/revision"
+    },
+    "archived_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

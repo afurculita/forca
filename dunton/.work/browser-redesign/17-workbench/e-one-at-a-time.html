@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · E · One at a time</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* E · One at a time. Safari-style compact frame (one row: the active tab is the address field). The Project is a
+   drawer docked under the page: at rest one plain sentence; ⌘J raises it over the lower half of the page and it
+   answers one question at a time. Review is triage: one card, one decision, next. Glass on chrome only. */
+.e-glass { background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.4); backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.4); }
+.e-bar { height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 14px; flex: none; min-width: 0; position: relative; z-index: 6; border-bottom: 1px solid var(--dn-glass-edge); }
+.e-bar .dn-traffic { margin-right: 10px; }
+.e-idc { flex: 0 1 auto; margin: 0 4px; }
+.e-idc .sp { max-width: 150px; }
+.e-tabs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 3px; }
+.e-tab { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border-radius: var(--dn-r-control); border: 0; background: transparent; color: var(--muted-foreground); font: 500 12.5px/1 var(--dn-font-ui); flex: 0 1 160px; min-width: 36px; }
+.e-tab .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.e-tab:hover { background: var(--muted); color: var(--foreground); }
+.e-tab.on { flex: 3 1 480px; min-width: 230px; gap: 8px; padding: 0 4px 0 10px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-sm); color: var(--foreground); cursor: text; }
+.e-tab.on .url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.e-tab.on .url b { font-weight: 500; color: var(--foreground); }
+.e-tab .thr { display: inline-flex; color: var(--muted-foreground); }
+.e-keep { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border: 0; border-radius: var(--dn-r-inner); background: transparent; color: var(--foreground); font: 500 12.5px/1 var(--dn-font-ui); flex: none; }
+.e-keep:hover { background: var(--muted); }
+.e-keep[aria-pressed='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.e-keep[disabled] { opacity: 0.4; }
+
+.e-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--background); }
+.e-pagebody { position: absolute; inset: 0 0 46px 0; overflow: hidden; background: #fff; }
+
+.e-drawer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--dn-glass-edge); transition: height var(--dn-duration-morph, 440ms) var(--ease-needle), border-radius 300ms ease, box-shadow 300ms ease; }
+.e-drawer[data-mode='rest'] { height: 46px; }
+.e-drawer[data-mode='open'] { height: max(380px, 54%); }
+.e-drawer[data-mode='full'] { height: calc(100% - 52px); }
+.e-drawer[data-mode='cap'], .e-drawer[data-mode='fit'] { height: auto; max-height: calc(100% - 52px); }
+.e-drawer:not([data-mode='rest']) { border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px hsl(30 24% 16% / 0.18); border: 1px solid var(--dn-glass-edge); border-bottom: 0; }
+.e-grip { display: none; width: 38px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 6px auto 0; flex: none; }
+.e-drawer:not([data-mode='rest']) .e-grip { display: block; }
+
+.e-head { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 12px 0 16px; flex: none; min-width: 0; }
+.e-drawer:not([data-mode='rest']) .e-head { min-height: 52px; padding-bottom: 4px; }
+.e-who { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 6px; margin-left: -6px; border: 0; border-radius: var(--dn-r-control); background: transparent; text-align: left; flex: 0 1 auto; }
+.e-who:hover { background: color-mix(in srgb, var(--muted) 70%, transparent); }
+.e-who .nm { display: block; font: 500 15px/1.2 var(--dn-font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-drawer:not([data-mode='rest']) .e-who .nm { font-size: 19px; }
+.e-who .sub { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+.e-who .txt { min-width: 0; }
+.e-sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--foreground); }
+.e-sum .o-subtle { margin-left: 2px; }
+.e-sum.bad { color: var(--destructive); }
+.e-count { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--dn-accent-dim); color: var(--dn-accent-text); font: 600 12px/1 var(--dn-font-mono); flex: none; }
+.e-restacts { display: flex; align-items: center; gap: 8px; flex: none; font-size: 12.5px; color: var(--muted-foreground); }
+.e-segs { display: flex; gap: 3px; margin-left: auto; flex: none; }
+.e-seg { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid transparent; background: transparent; color: var(--muted-foreground); font: 500 13px/1 var(--dn-font-ui); }
+.e-seg:hover { color: var(--foreground); background: color-mix(in srgb, var(--muted) 70%, transparent); }
+.e-seg .n { font: 500 12px/1 var(--dn-font-mono); color: var(--dn-text-subtle); }
+.e-seg[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); color: var(--foreground); }
+.e-seg[aria-selected='true'] .n { color: var(--dn-accent-text); }
+.e-crumb { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-foreground); flex: none; }
+.e-crumb b { color: var(--foreground); font-weight: 500; }
+
+.e-body { position: relative; flex: 1; min-height: 0; margin: 0 8px; border-radius: var(--dn-r-card); background: var(--card); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.e-drawer[data-mode='cap'] .e-body, .e-drawer[data-mode='fit'] .e-body { flex: none; }
+.e-scroll { position: absolute; inset: 0; overflow: auto; padding: 26px 34px 30px; }
+.e-drawer[data-mode='cap'] .e-scroll, .e-drawer[data-mode='fit'] .e-scroll { position: static; max-height: calc(100vh - 190px); }
+.e-scroll.center { display: flex; flex-direction: column; }
+.e-scroll.center > .e-mid { margin: auto 0; }
+.e-foot { flex: none; padding: 10px 12px 12px 16px; }
+
+/* Needs you: one item, big. */
+.e-need { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 48px; max-width: 1120px; margin: 0 auto; }
+.e-step { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 500 12px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.e-one h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font: 400 36px/1.1 var(--dn-font-display); letter-spacing: -0.02em; outline: none; }
+.e-one h2 .o-i { color: var(--dn-zone-receipt-ink); }
+.e-one > p { margin: 0 0 20px; max-width: 640px; font-size: 16px; line-height: 1.5; color: var(--muted-foreground); }
+.e-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.e-how { margin: 14px 0 0; font: 400 12px/1.55 var(--dn-font-mono); color: var(--muted-foreground); }
+.e-next { align-self: start; padding-top: 24px; display: grid; gap: 6px; font-size: 13px; color: var(--muted-foreground); }
+.e-next button { display: grid; gap: 4px; padding: 10px 12px; margin: 0 -12px; border: 0; border-radius: var(--dn-r-control); background: transparent; text-align: left; font: 500 15px/1.35 var(--dn-font-display); color: var(--foreground); }
+.e-next button:hover { background: var(--muted); }
+.e-next button small { font: 400 12.5px/1.4 var(--dn-font-ui); color: var(--muted-foreground); }
+.e-notice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 1120px; margin: -8px auto 18px; padding: 8px 12px; border-radius: var(--dn-r-control); background: var(--dn-zone-status-ground); border: 1px solid var(--dn-zone-status-hair); font-size: 13px; }
+.e-notice .o-i { color: var(--dn-zone-status-ink); }
+.e-done { max-width: 1120px; margin: 0 auto; }
+
+/* Other questions */
+.e-h { margin: 0 0 6px; font: 400 28px/1.15 var(--dn-font-display); letter-spacing: -0.015em; outline: none; }
+.e-lede { margin: 0 0 18px; font-size: 15px; line-height: 1.5; color: var(--muted-foreground); max-width: 700px; }
+.e-wrap { max-width: 1120px; margin: 0 auto; }
+.e-ev { display: grid; grid-template-columns: 56px 22px 1fr auto; gap: 12px; align-items: center; padding: 14px 6px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.e-ev .o-mono { color: var(--muted-foreground); font-size: 12.5px; }
+.e-ev b { font: 500 17px/1.3 var(--dn-font-display); }
+.e-ev small { display: block; font-size: 13px; color: var(--muted-foreground); }
+.e-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.o-toggle { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: transparent; font: 500 13px/1 var(--dn-font-ui); color: var(--foreground); }
+.o-toggle:hover { background: var(--muted); }
+.o-toggle .n { font: 500 12px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.e-krow { display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: center; padding: 11px 6px; border-bottom: 1px solid var(--border); border-radius: var(--dn-r-inner); }
+.e-krow:hover, .e-krow:focus-visible { background: var(--muted); }
+.e-krow .o-i { color: var(--muted-foreground); }
+.e-krow .ti { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+.e-krow .kd { font-size: 12.5px; color: var(--muted-foreground); white-space: nowrap; }
+.e-krow .how { display: none; grid-column: 2 / -1; font: 400 12px/1.5 var(--dn-font-mono); color: var(--muted-foreground); }
+.e-krow:hover .how, .e-krow:focus-visible .how { display: block; }
+.e-krow.prop .ti > span:first-child { font-style: italic; }
+.e-old { text-decoration: line-through; color: var(--muted-foreground); }
+.e-thr { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: center; padding: 16px 6px; border-bottom: 1px solid var(--border); }
+.e-thr .dn-fav { width: 24px; height: 24px; border-radius: 6px; font-size: 12px; grid-row: span 2; }
+.e-thr b { font: 500 18px/1.3 var(--dn-font-display); }
+.e-thr small { grid-column: 2; font-size: 13px; color: var(--muted-foreground); }
+.e-thr .o-btn { grid-column: 3; grid-row: 1 / span 2; }
+
+/* Review: triage. Queue left, one card centre. */
+.e-rev { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 36px; max-width: 1180px; margin: 0 auto; }
+.e-queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; align-content: start; }
+.e-queue h3 { margin: 0 0 8px; font: 500 13px/1.3 var(--dn-font-ui); color: var(--muted-foreground); }
+.e-q { display: grid; grid-template-columns: 22px 1fr; gap: 3px 10px; align-items: start; width: 100%; padding: 10px 10px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: transparent; text-align: left; font: 400 13px/1.4 var(--dn-font-ui); color: var(--foreground); }
+.e-q:hover { background: var(--muted); }
+.e-q[aria-current='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.e-q .g { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border-strong); font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.e-q .g.done { border-color: transparent; background: var(--muted); color: var(--foreground); }
+.e-q .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.e-q small { grid-column: 2; color: var(--muted-foreground); font-size: 12px; }
+.e-card { display: grid; gap: 14px; align-content: start; min-width: 0; animation: e-in var(--duration-slow, 300ms) var(--ease-needle) both; }
+@keyframes e-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.e-card .kick { display: flex; align-items: center; gap: 8px; font: 500 12px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.e-card h2 { margin: 0; font: 400 30px/1.15 var(--dn-font-display); letter-spacing: -0.015em; outline: none; }
+.e-card p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.e-src { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted-foreground); }
+.e-diff { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--dn-r-inner); background: var(--dn-zone-review-ground); border: 1px solid var(--dn-zone-review-hair); font-size: 15px; }
+.e-diff > div { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: baseline; }
+.e-diff .lbl { font: 500 11.5px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.e-diff s { color: var(--muted-foreground); }
+.e-edit { width: 100%; min-height: 64px; padding: 10px 12px; border-radius: var(--dn-r-control); border: 1px solid var(--dn-accent-hair); background: var(--background); font: 400 14px/1.5 var(--dn-font-ui); resize: vertical; }
+.e-keys { font: 400 12px/1.6 var(--dn-font-mono); color: var(--dn-text-subtle); }
+.e-keys kbd { margin-right: 3px; }
+.e-revfoot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 14px; color: var(--muted-foreground); }
+.e-revfoot b { color: var(--foreground); font-weight: 500; }
+.e-meter { display: inline-flex; gap: 4px; vertical-align: middle; margin-right: 8px; }
+.e-meter i { width: 18px; height: 6px; border-radius: 3px; background: var(--border-strong); }
+.e-meter i.on { background: var(--dn-accent); }
+
+/* Decide */
+.e-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 6px 0 14px; }
+.e-opt { display: grid; gap: 12px; align-content: start; padding: 18px 20px; border-radius: var(--dn-r-card); border: 1px solid var(--border-strong); background: var(--background); text-align: left; font: inherit; color: inherit; }
+.e-opt:hover { border-color: var(--dn-accent-hair); }
+.e-opt[aria-checked='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); box-shadow: 0 0 0 1px var(--dn-accent-hair); }
+.e-opt h3 { display: flex; align-items: center; gap: 10px; margin: 0; font: 450 28px/1 var(--dn-font-display); }
+.e-opt h3 kbd { margin-left: auto; }
+.e-opt ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.e-opt li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; font-size: 14.5px; }
+.e-openq { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--muted-foreground); }
+.e-openq b { color: var(--foreground); font-weight: 500; }
+
+/* Keep (capture) */
+.e-cap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 40px; max-width: 1120px; margin: 0 auto; }
+.e-cap h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; font: 400 28px/1.15 var(--dn-font-display); letter-spacing: -0.015em; outline: none; }
+.e-target { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 12px 14px; border-radius: var(--dn-r-control); background: var(--muted); }
+.e-target b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.e-target > .dn-fav { grid-column: 1; grid-row: 1 / span 2; }
+.e-target span:not(.dn-fav) { grid-column: 2; font: 400 12px var(--dn-font-mono); color: var(--muted-foreground); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.e-kept { display: grid; grid-template-columns: 72px 1fr; gap: 4px 12px; margin: 14px 0 0; font-size: 13.5px; }
+.e-kept dt { color: var(--muted-foreground); }
+.e-kept dd { margin: 0; }
+.e-capside { display: grid; gap: 14px; align-content: start; padding-top: 6px; }
+.e-capside .o-btn { justify-content: space-between; }
+.e-pick { display: grid; gap: 2px; }
+.e-pickrow { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: transparent; text-align: left; font: 400 13.5px/1.3 var(--dn-font-ui); color: var(--foreground); }
+.e-pickrow:hover:not([disabled]) { background: var(--muted); }
+.e-pickrow[aria-checked='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); }
+.e-pickrow[aria-checked='true'] > .o-i:first-child { color: var(--dn-accent-text); }
+.e-pickrow[disabled] { opacity: 0.6; cursor: not-allowed; }
+.e-pickrow .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.e-pickrow small { font: 400 12px var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .e-need { grid-template-columns: 1fr; }
+  .e-next { display: none; }
+  .e-one h2 { font-size: 30px; }
+  .e-rev { grid-template-columns: 230px minmax(0, 1fr); gap: 24px; }
+  .e-cap { grid-template-columns: 1fr; gap: 16px; }
+  .e-scroll { padding: 20px 22px 24px; }
+  .e-seg .lbl-long { display: none; }
+  .e-who .sub { display: none; }
+}
+@media (max-width: 1000px) {
+  .e-idc .sp { max-width: 90px; }
+  .e-tab:not(.on) .t { display: none; }
+  .e-tab:not(.on) { flex: 0 0 36px; justify-content: center; padding: 0; }
+  .e-sum .o-subtle { display: none; }
+  .e-segs .n { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="o-win">
+  <div class="e-bar e-glass" id="bar"></div>
+  <div class="e-stage" id="stage">
+    <div class="e-pagebody" id="pageBody"></div>
+    <section class="e-drawer e-glass" id="drawer" aria-label="Project" data-mode="open">
+      <div class="e-grip" aria-hidden="true"></div>
+      <div class="e-head" id="dhead"></div>
+      <div class="e-body o-contour" id="dbody"><div class="e-scroll" id="dscroll"></div></div>
+      <div class="e-foot" id="dfoot"></div>
+    </section>
+  </div>
+</div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+const { DN, P, esc, icon, pmark, profMark, idChip, fav, KINDS, kindOf, SOURCES, REVIEW, STATE_WORD, STATE_ICON, reviewSummary, reviewReceipt, DECIDE, decideReceipt, statusCard, verdicts, receipt, page, say, keys, composer } = O;
+const $ = s => document.querySelector(s);
+const S = {};
+function reset() {
+  Object.assign(S, { space: 'studio-halden', active: 0, mode: 'open', seg: 'need', ni: 0, sub: null, rv: O.freshReview(), rfocus: 1, editing: false, pick: null, kind: 'all', cap: null, sel: new Set([0]), health: null, reviewed: false, decided: null, receipt: null, saving: false, how: false, pageKey: '' });
+}
+const views = () => DN.views[S.space];
+const sp = () => O.spaceOf(S.space);
+const hasProject = () => !!sp().project;
+const srcOf = id => SOURCES.find(s => s.id === id);
+const cite = id => id ? `<span class="o-cite">[${id}]</span>` : '';
+function needs() {
+  const out = [];
+  if (S.health === 'runtime') out.push('status');
+  if (!S.reviewed) out.push(S.health === 'runfail' ? 'runfail' : 'review');
+  if (!S.decided) out.push('decide');
+  return out;
+}
+const needCount = () => needs().filter(n => n !== 'status').length;
+
+function render() { renderBar(); renderStage(); }
+
+function renderBar() {
+  const v = views()[S.active], proj = hasProject();
+  const [host, ...rest] = v.url.split('/');
+  $('#bar').innerHTML = `<span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+    <button class="o-iconbtn" aria-label="Show sidebar">${icon('sidebar', 17)}</button>
+    <button class="o-iconbtn" aria-label="Back">${icon('chevL', 18)}</button><button class="o-iconbtn" aria-label="Forward" disabled>${icon('chevR', 18)}</button>
+    ${idChip(S.space, 'e-idc')}
+    <div class="e-tabs" role="tablist" aria-label="Views in ${esc(sp().name)}">${views().map((x, i) => i === S.active
+      ? `<div class="e-tab on" role="tab" aria-selected="true" title="${esc(x.title)}">${fav(x.site)}<span class="url">${icon('lock', 12)}</span><span class="url"><b>${esc(host)}</b>${rest.length ? '/' + esc(rest.join('/')) : ''}</span>
+          <button class="e-keep" data-act="capture" aria-pressed="${!!S.cap}" ${proj ? '' : 'disabled'} title="${proj ? `Keep this page in ${esc(P.name)} · ⌘⇧S` : 'Keep needs a Project in this space'}">${icon('keep', 15)}<span>Keep</span></button>
+          <button class="o-iconbtn" aria-label="Reload">${icon('reload', 15)}</button></div>`
+      : `<button class="e-tab" role="tab" aria-selected="false" data-tab="${i}" title="${esc(x.title)}${x.kind === 'thread' ? ' · Thread' : ''}">${fav(x.site)}${x.kind === 'thread' ? `<span class="thr">${icon('thread', 12)}</span>` : ''}<span class="t">${esc(x.title)}</span></button>`).join('')}</div>
+    <button class="o-iconbtn" aria-label="New tab">${icon('plus', 17)}</button>
+    <button class="o-iconbtn" aria-label="More">${icon('more', 17)}</button>`;
+}
+
+function renderStage() {
+  const key = S.space + ':' + S.active;
+  if (S.pageKey !== key) { $('#pageBody').innerHTML = page(views()[S.active]); S.pageKey = key; }
+  const d = $('#drawer');
+  d.dataset.mode = S.mode;
+  $('#pageBody').inert = S.mode === 'full';
+  renderHead();
+  const rest = S.mode === 'rest';
+  $('#dbody').hidden = rest;
+  $('#dfoot').hidden = rest || !hasProject() || S.mode === 'cap' || !!S.sub;
+  if (rest) return;
+  $('#dscroll').classList.toggle('center', S.mode === 'open' && !S.sub && S.seg === 'need');
+  $('#dscroll').innerHTML = !hasProject() ? noProject() : S.mode === 'cap' ? capture() : S.sub === 'review' ? review() : S.sub === 'decide' ? decide() : segBody();
+  if (!$('#dfoot').hidden) $('#dfoot').innerHTML = composer({ health: S.health });
+}
+
+function summary() {
+  if (!hasProject()) return 'No Project in this space · browsing works as usual';
+  const h = S.health;
+  if (h === 'runtime') return 'The Runtime is not answering · browsing still works';
+  const parts = [];
+  if (!S.reviewed) parts.push(h === 'runfail' ? 'Run r-412 stopped at source 3 of 4' : 'Run r-412 finished with 3 findings');
+  if (!S.decided) parts.push('1 decision waiting');
+  if (h === 'provider') parts.push('Claude is not answering');
+  return parts.length ? `Since 13:20: ${parts.join(' · ')}` : 'Nothing needs you · nothing is running';
+}
+function renderHead() {
+  const proj = hasProject(), rest = S.mode === 'rest', n = needCount();
+  const who = `<button class="e-who" data-act="toggle" aria-expanded="${!rest}" title="${rest ? 'Open' : 'Close'} the Project · ⌘J">${proj ? pmark(rest ? 17 : 22) : icon('home', 18)}<span class="txt"><span class="nm" ${rest ? '' : 'id="dFocus" tabindex="-1"'}>${proj ? esc(P.name) : 'No Project here'}</span>${rest ? '' : `<span class="sub">${proj ? 'Project · in' : 'Space'} ${esc(sp().name)} · on ${profMark('studio', 14)} Studio</span>`}</span></button>`;
+  if (rest) {
+    $('#dhead').innerHTML = `${who}<span class="e-sum ${S.health === 'runtime' ? 'bad' : ''}">${S.health === 'runtime' ? icon('x', 14) + ' ' : ''}${esc(summary())}</span>
+      <span class="e-restacts">${proj ? (n ? `<span class="e-count" aria-label="${n} need you">${n}</span><span>need you</span>` : '') : '<button class="o-btn sm" data-act="home">Project Home <kbd>⌘⇧H</kbd></button>'}<kbd>⌘J</kbd></span>`;
+    return;
+  }
+  let right;
+  if (!proj) right = '';
+  else if (S.mode === 'cap') right = `<span class="e-crumb">${S.cap === 'choose' ? 'Choose Views' : 'Keep this page'} <kbd>Esc</kbd></span>`;
+  else if (S.sub) right = `<span class="e-crumb"><button class="o-link" data-act="back">Needs you</button>›<b>${S.sub === 'review' ? 'Review Run r-412' : 'Decide'}</b><kbd>Esc</kbd></span>`;
+  else {
+    const kn = 7;
+    const segs = [['need', 'Needs you', n], ['changed', 'Changed', S.reviewed ? 2 : 1], ['know', 'Known', kn], ['threads', 'Threads', 2], ['running', 'Running', 0]];
+    right = `<nav class="e-segs" role="tablist" aria-label="Questions">${segs.map(([id, l, c], i) => `<button class="e-seg" role="tab" aria-selected="${S.seg === id}" data-seg="${id}" title="${l} · ${i + 1}">${l}<span class="n">${c}</span></button>`).join('')}</nav>`;
+  }
+  $('#dhead').innerHTML = `${who}${right}<button class="o-iconbtn" data-act="${S.mode === 'full' ? 'shrink' : 'grow'}" aria-label="${S.mode === 'full' ? 'Smaller' : 'Taller'}" title="${S.mode === 'full' ? 'Smaller' : 'Taller'}">${icon(S.mode === 'full' ? 'chevD' : 'chevU', 17)}</button><button class="o-iconbtn" data-act="close" aria-label="Back to the page" title="Back to the page · Esc">${icon('x', 16)}</button>`;
+}
+
+/* ---------- Needs you: one at a time ---------- */
+function card(kind, i, total) {
+  const paused = S.health === 'runtime';
+  const step = `<div class="e-step">${total > 1 ? `${i + 1} of ${total}` : '1 thing'} <button class="o-iconbtn" data-act="prev" aria-label="Previous" ${i ? '' : 'disabled'}>${icon('chevL', 15)}</button><button class="o-iconbtn" data-act="nextcard" aria-label="Next" ${i < total - 1 ? '' : 'disabled'}>${icon('chevR', 15)}</button></div>`;
+  const how = h => `<p class="e-how" ${S.how ? '' : 'hidden'}>How we know · ${esc(h)}</p>`;
+  if (kind === 'status') return `<div class="e-one">${step}${statusCard('runtime', verdicts('runtime'))}</div>`;
+  if (kind === 'runfail') return `<div class="e-one">${step}<h2 id="cardFocus" tabindex="-1">${icon('alert', 26)}Run r-412 stopped at source 3 of 4</h2><p>onfido-pricing-2026.pdf was moved after the grant, so the Run could not open it. Sources 1 and 2 were read. Nothing was written to Project Knowledge.</p>
+      <div class="e-acts"><button class="o-btn primary big" data-act="h-runlog">See what it read <kbd>↵</kbd></button><button class="o-btn big" data-act="h-rerun">Set up again</button><button class="o-link" data-act="how">How we know</button></div>${how('Run r-412 · stopped 15:12 · 2 of 4 sources read · receipt rcpt-9a41 verified by the Runtime')}</div>`;
+  if (kind === 'review') return `<div class="e-one">${step}<h2 id="cardFocus" tabindex="-1">Review what Run r-412 found</h2><p>${paused ? 'Paused until the Runtime is back. The result is safe.' : '3 findings and 1 proposed change, from 4 sources. It finished at 15:12, after you left. Nothing changes until you save.'}</p>
+      <div class="e-acts"><button class="o-btn primary big" data-act="review" ${paused ? 'disabled' : ''}>Start review <kbd>↵</kbd></button>${i < total - 1 ? `<button class="o-btn big" data-act="nextcard">Later <kbd>→</kbd></button>` : ''}<button class="o-link" data-act="how">How we know</button></div>${how('Run r-412 · finished 15:12 · took 6 min · 4 sources · receipt rcpt-9a41 verified by the Runtime at 15:19')}</div>`;
+  return `<div class="e-one">${step}<h2 id="cardFocus" tabindex="-1">Decide: Persona or Onfido</h2><p>${paused ? 'Paused until the Runtime is back.' : `Open since 21 Oct. ${S.reviewed ? 'Your review is saved, so the facts it uses are current.' : 'Best after the review: it changes a fact this decision uses.'}`}</p>
+      <div class="e-acts"><button class="o-btn ${i === 0 ? 'primary' : ''} big" data-act="decide" ${paused ? 'disabled' : ''}>Decide <kbd>↵</kbd></button><button class="o-btn quiet big" data-act="open-thread" data-thread="KYC vendor comparison">Open the Thread</button><button class="o-link" data-act="how">How we know</button></div>${how('Decision opened 21 Oct in Thread “KYC vendor comparison” · evidence: 2 findings, 1 open question · verified 15:19')}</div>`;
+}
+function segBody() {
+  if (S.seg === 'need') {
+    const list = needs();
+    const notice = S.health === 'provider' ? `<div class="e-notice">${icon('thread', 15)}<b>Claude is not answering</b><span>since 15:02. “KYC vendor comparison” is safe here: 18 messages, readable.</span><button class="o-link" data-act="h-readthread">Read it</button></div>` : '';
+    if (!list.length) return `<div class="e-done">${S.receipt ? receipt(S.receipt) : ''}<h2 class="e-h" id="cardFocus" tabindex="-1" style="margin-top:18px">Nothing needs you.</h2><p class="e-lede">The next Run result, or anything you keep, will show up here first.</p></div>`;
+    S.ni = Math.min(S.ni, list.length - 1);
+    const nxt = list[S.ni + 1];
+    const nextTitle = { review: ['Review what Run r-412 found', '3 findings · 1 proposed change'], decide: ['Decide: Persona or Onfido', 'Open since 21 Oct'], runfail: ['Run r-412 stopped', 'See what it read'] };
+    return `<div class="e-mid">${notice}${S.receipt ? `<div class="e-done" style="margin-bottom:22px">${receipt(S.receipt)}</div>` : ''}<div class="e-need">${card(list[S.ni], S.ni, list.length)}
+      <aside class="e-next">${nxt && nextTitle[nxt] ? `<span>Next</span><button data-act="nextcard">${nextTitle[nxt][0]}<small>${nextTitle[nxt][1]}</small></button>` : `<span>After this</span><span style="font-size:14px;color:var(--foreground)">Nothing else needs you.</span>`}</aside></div></div>`;
+  }
+  if (S.seg === 'changed') {
+    return `<div class="e-wrap"><h2 class="e-h" id="cardFocus" tabindex="-1">Since you left at 13:20</h2><p class="e-lede">${S.health === 'runfail' ? 'One thing happened, and it did not finish.' : 'One thing happened.'} Nothing else changed: no new sources, no new Thread messages, no new Views.</p>
+      ${S.reviewed ? `<div class="e-ev"><span class="o-mono">15:21</span>${icon('check', 18)}<span><b>You reviewed Run r-412</b><small>${esc(reviewSummary(S.rv).parts.join(' · '))} · rcpt-9a57</small></span><span></span></div>` : ''}
+      <div class="e-ev"><span class="o-mono">15:12</span>${icon(S.health === 'runfail' ? 'alert' : 'run', 18)}<span><b>Run r-412 ${S.health === 'runfail' ? 'stopped at source 3 of 4' : 'finished'}</b><small>Compare Persona and Onfido pricing · ${S.health === 'runfail' ? '2 of 4 sources read' : '3 findings and 1 proposed change · 4 sources · 6 min'}</small></span>${S.reviewed ? '' : `<button class="o-btn sm" data-act="${S.health === 'runfail' ? 'h-runlog' : 'review'}">${S.health === 'runfail' ? 'See what it read' : 'Review'}</button>`}</div>
+      <p class="e-lede" style="margin-top:16px">Last night's Working Set is open: 6 Views from Mon 23:48. <button class="o-link" data-act="restore">Choose what to reopen</button></p></div>`;
+  }
+  if (S.seg === 'know') {
+    const list = knowledgeList(), count = id => list.filter(k => k.kind === id).length;
+    const shown = list.filter(k => S.kind === 'all' || k.kind === S.kind);
+    return `<div class="e-wrap"><h2 class="e-h" id="cardFocus" tabindex="-1">What we know</h2><p class="e-lede">23 sources and 7 decisions in all${S.health === 'runtime' ? ', as confirmed at 15:14' : ''}. The ${list.length} most recent records. A proposal is not knowledge until you accept it.</p>
+      <div class="e-kinds" role="tablist" aria-label="Kind"><button class="o-toggle" aria-pressed="${S.kind === 'all'}" data-kind="all">All <span class="n">${list.length}</span></button>${KINDS.filter(k => count(k.id)).map(k => `<button class="o-toggle" aria-pressed="${S.kind === k.id}" data-kind="${k.id}">${k.many} <span class="n">${count(k.id)}</span></button>`).join('')}</div>
+      ${shown.map(k => `<div class="e-krow ${k.kind === 'proposal' ? 'prop' : ''}" tabindex="0">${icon(k.kind, 16)}<span class="ti"><span class="${k.old ? 'e-old' : ''}">${esc(k.title)}</span>${k.kind === 'proposal' ? '<button class="o-tag unv" data-act="review">waiting for your review</button>' : ''}${k.old ? '<span class="o-tag plain">out of date</span>' : ''}${k.fresh ? '<span class="o-tag ok">new · 15:21</span>' : ''}</span><span class="kd">${kindOf(k.kind).one}</span><span class="how">How we know · ${esc(k.meta)}</span></div>`).join('')}</div>`;
+  }
+  if (S.seg === 'threads') {
+    return `<div class="e-wrap"><h2 class="e-h" id="cardFocus" tabindex="-1">Threads in this Project</h2><p class="e-lede">Conversations kept in the Project. Opening one opens a View on its provider, in this space.</p>
+      ${S.health === 'provider' ? `<div style="margin:0 0 14px">${statusCard('provider')}</div>` : ''}
+      ${O.threads.map(t => `<div class="e-thr">${fav(t.provider)}<b>${esc(t.title)}</b><small>${esc(DN.sites[t.provider].name)} · ${t.messages} messages · last ${esc(t.last)}${S.health === 'provider' && t.provider === 'claude' ? ' · readable, sending waits' : ''}</small><button class="o-btn" data-act="open-thread" data-thread="${esc(t.title)}">Open as a View</button></div>`).join('')}</div>`;
+  }
+  return `<div class="e-wrap"><h2 class="e-h" id="cardFocus" tabindex="-1">Nothing is running.</h2><p class="e-lede">No Run holds a grant in this Project (checked ${S.health === 'runtime' ? '15:14' : '15:19'}). A Run starts only from the Run workspace, after you pick its sources and give a grant.</p>
+    <button class="o-btn" data-act="runspace" ${S.health === 'runtime' ? 'disabled' : ''}>${icon('run', 15)}Open the Run workspace</button></div>`;
+}
+function knowledgeList() {
+  let list = DN.knowledge.map(k => ({ ...k }));
+  if (S.reviewed) {
+    list = list.filter(k => k.kind !== 'proposal');
+    if (['accept', 'edit'].includes(S.rv.p1)) list.forEach(k => { if (k.title.startsWith('Onfido requires')) k.old = true; });
+    REVIEW.filter(r => r.type === 'finding' && S.rv[r.id] === 'keep').forEach(r => list.unshift({ kind: 'finding', title: r.t, meta: `From Run r-412 · kept 15:21 · [${r.c}]`, fresh: true }));
+  }
+  return list;
+}
+function noProject() {
+  return `<div class="e-wrap"><h2 class="e-h" id="cardFocus" tabindex="-1">No Project in this space</h2><p class="e-lede">Space General on Profile Studio. Browsing works as usual. Dunton does not guess a Project from your tabs, sites or history, and Keep stays off here.</p>
+    <button class="o-btn primary big" data-act="home">${icon('home', 16)}Open Project Home <kbd>⌘⇧H</kbd></button></div>`;
+}
+
+/* ---------- Review: triage ---------- */
+function tagFor(it) {
+  if (it.type === 'proposal') return '<span class="o-tag plain">proposal</span>';
+  return it.st === 'ok' ? `<span class="o-tag ok">${icon('check', 11)}supported</span>` : '<span class="o-tag unv">? unverified</span>';
+}
+function review() {
+  const s = reviewSummary(S.rv);
+  const queue = `<ol class="e-queue"><h3>Run r-412 · ${s.total - s.open} of ${s.total} looked at</h3>${REVIEW.map((it, i) => {
+    const v = S.rv[it.id];
+    return `<li><button class="e-q" data-ri="${i}" aria-current="${i === S.rfocus && !S.receipt}"><span class="g ${v ? 'done' : ''}">${v ? icon(STATE_ICON[v], 12) : i + 1}</span><span class="t">${esc(it.type === 'proposal' ? 'Mark “Onfido 12-month minimum” out of date' : it.t)}</span><small>${v ? STATE_WORD[v] : it.type === 'proposal' ? 'Proposed change' : it.st === 'ok' ? 'Supported finding' : 'Unverified finding'}</small></button></li>`;
+  }).join('')}</ol>`;
+  let main;
+  if (S.receipt) main = `<div class="e-card">${receipt({ ...S.receipt, acts: `<button class="o-btn primary sm" data-act="decide">Decide now <kbd>D</kbd></button><button class="o-btn sm" data-act="back">Back <kbd>Esc</kbd></button>` })}</div>`;
+  else if (!s.open && S.rfocus === -1) main = finishCard(s);
+  else {
+    const it = REVIEW[S.rfocus], src = srcOf(it.c), v = S.rv[it.id];
+    const kick = `<div class="kick">${it.type === 'proposal' ? 'Proposed change' : `Finding ${S.rfocus + 1} of 3`} · from Run r-412 ${tagFor(it)}${v ? ` · ${STATE_WORD[v]}` : ''}</div>`;
+    const srcLine = `<div class="e-src">${fav(src.site)}<span>${esc(src.title)}</span><span class="o-mono">${esc(src.url)}</span><span>· read ${src.read}</span><button class="o-link" data-act="open-src" data-src="${src.id}">Open as a View <kbd>O</kbd></button></div>`;
+    let body;
+    if (it.type === 'finding') {
+      body = `<h2 id="cardFocus" tabindex="-1">${esc(it.t)}</h2><blockquote class="o-quote">${esc(it.q)}${cite(it.c)}</blockquote>${srcLine}${it.why ? `<p class="o-muted">${esc(it.why)}</p>` : ''}
+        ${it.known ? `<p class="o-muted">${esc(it.known)}</p><div class="e-acts"><button class="o-btn primary big" data-act="r-next">Next <kbd>↓</kbd></button></div>`
+          : `<div class="e-acts"><button class="o-btn primary big" data-act="r-keep">${it.st === 'unv' ? 'Keep as unverified' : 'Keep as finding'} <kbd>K</kbd></button><button class="o-btn big" data-act="r-skip">Skip <kbd>S</kbd></button></div>`}`;
+    } else {
+      body = `<h2 id="cardFocus" tabindex="-1">Mark a finding out of date</h2>
+        <div class="e-diff"><div><span class="lbl">now</span><span><s>${esc(it.target)}</s> ${cite(it.targetCite)}</span></div><div><span class="lbl">after</span><span>${esc(it.after)}</span></div></div>
+        <p>Why: ${esc(it.reason)} ${cite(it.c)} ${esc(it.effect)}</p>${srcLine}
+        ${S.editing ? `<textarea class="e-edit" id="editBox" aria-label="Your wording for the change">Out of date since 27 Oct: onfido.com/pricing now lists monthly plans with no minimum term.</textarea><div class="e-acts"><button class="o-btn primary big" data-act="r-editsave">Accept with my words <kbd>⌘↵</kbd></button><button class="o-btn big" data-act="r-editcancel">Cancel <kbd>Esc</kbd></button></div>`
+          : `<div class="e-acts"><button class="o-btn primary big" data-act="r-accept">Accept <kbd>A</kbd></button><button class="o-btn big" data-act="r-edit">Edit <kbd>E</kbd></button><button class="o-btn big" data-act="r-reject">Reject <kbd>R</kbd></button></div>`}`;
+    }
+    main = `<div class="e-card" data-card="${S.rfocus}">${kick}${body}<p class="e-keys"><kbd>↑</kbd><kbd>↓</kbd>move · <kbd>K</kbd>keep · <kbd>S</kbd>skip · <kbd>A</kbd>accept · <kbd>E</kbd>edit · <kbd>R</kbd>reject · <kbd>⌘↵</kbd>save</p></div>`;
+  }
+  const foot = S.receipt ? '' : `<div class="e-revfoot"><span><span class="e-meter" aria-hidden="true">${REVIEW.map(it => `<i class="${S.rv[it.id] ? 'on' : ''}"></i>`).join('')}</span>${s.parts.length ? 'You will ' + esc(s.parts.join(', ')) + '.' : 'Nothing to save yet.'}${s.open ? ` <b>${s.open} still open</b> stay waiting.` : ''}</span>
+    <button class="o-btn primary" data-act="save-review" ${s.writes && !S.saving ? '' : 'disabled'}>${S.saving ? 'Saving…' : `Save to ${esc(P.name)}`} <kbd>⌘↵</kbd></button></div>`;
+  return `<div class="e-rev">${queue}<div>${main}${foot}</div></div>`;
+}
+function finishCard(s) {
+  return `<div class="e-card"><div class="kick">All 4 looked at</div><h2 id="cardFocus" tabindex="-1">Ready to save</h2><p>You will ${esc(s.parts.join(', '))}. The Runtime writes it and prints a receipt.</p></div>`;
+}
+
+/* ---------- Decide ---------- */
+function decide() {
+  if (S.receipt && S.decided) return `<div class="e-wrap" style="max-width:640px">${receipt({ ...S.receipt, acts: '<button class="o-btn sm" data-act="back">Back <kbd>Esc</kbd></button>' })}</div>`;
+  const accepted = S.reviewed && ['accept', 'edit'].includes(S.rv.p1);
+  return `<div class="e-wrap"><h2 class="e-h" id="cardFocus" tabindex="-1">Persona or Onfido?</h2><p class="e-lede">Pick the document-check vendor for Halden's onboarding. It becomes a Decision in the Project; the old choice stays in the record if you change it.${S.reviewed ? '' : ' <b style="color:var(--dn-zone-review-ink);font-weight:500">Run r-412 is not reviewed yet, so one Onfido fact may be out of date.</b>'}</p>
+    <div class="e-opts" role="radiogroup" aria-label="Vendor">${DECIDE.options.map(o => `<button class="e-opt" role="radio" aria-checked="${S.pick === o.id}" data-pick="${o.id}"><h3>${fav(o.site)}${o.id}<kbd>${o.key}</kbd></h3><ul>${o.facts.map(([t, c, st, w]) => { const old = accepted && w === 'proposed out of date'; return `<li><span class="${old ? 'e-old' : ''}">${esc(t)}</span>${cite(c)}<span class="o-tag ${st === 'ok' ? 'ok' : old ? 'plain' : 'unv'}">${st === 'ok' ? icon('check', 11) : '?'} ${old ? 'out of date' : esc(w)}</span></li>`; }).join('')}</ul></button>`).join('')}</div>
+    <div class="e-revfoot" style="border:0;margin:0;padding:0"><span class="e-openq">${icon('question', 16)}Still open: <b>${esc(DECIDE.open)}</b></span>
+    <span class="e-acts"><button class="o-btn quiet" data-pick="Not yet">Not yet <kbd>3</kbd></button><button class="o-btn primary big" data-act="record" ${S.pick && !S.saving ? '' : 'disabled'}>${S.saving ? 'Saving…' : S.pick ? `Record ${S.pick}` : 'Pick one'} <kbd>↵</kbd></button></span></div></div>`;
+}
+
+/* ---------- Keep (capture) ---------- */
+function capture() {
+  const v = views()[S.active];
+  if (S.cap === 'saved' || S.cap === 'saved-many') {
+    const lines = S.cap === 'saved' ? [`1 source · ${v.title}`] : [`${S.sel.size} sources · ${[...S.sel].map(i => views()[i].title).join(' · ')}`];
+    return `<div class="e-wrap" style="max-width:680px">${receipt({ word: 'saved', lines: [...lines, `to ${P.name} · 15:21`], tail: 'rcpt-9a52 · Browser core ✓ · Runtime ✓', acts: '<button class="o-btn sm" data-act="open-know">Open in Knowledge</button><button class="o-btn quiet sm" data-act="close">Done <kbd>Esc</kbd></button>' })}</div>`;
+  }
+  const down = S.health === 'runtime';
+  if (S.cap === 'choose') {
+    const n = S.sel.size;
+    return `<div class="e-cap"><div><h2 id="cardFocus" tabindex="-1">Choose the Views to keep</h2><div class="e-pick" role="group" aria-label="Views in ${esc(sp().name)}">${views().map((x, i) => { const th = x.kind === 'thread', on = S.sel.has(i); return `<button class="e-pickrow" role="checkbox" aria-checked="${on}" data-sel="${i}" ${th ? 'disabled' : ''}>${icon(th ? 'thread' : on ? 'boxCheck' : 'box', 17)}${fav(x.site)}<span class="t">${esc(x.title)}</span><small>${th ? 'Thread · already in the Project' : esc(x.url.split('/')[0])}</small></button>`; }).join('')}</div></div>
+      <div class="e-capside"><p style="margin:0;font-size:14px">Choosing is not keeping. <b>${n} chosen.</b> Only these are read, once, when you press Keep.</p>${verdicts('captureMany')}<button class="o-btn primary big" data-act="keep-many" ${n && S.cap !== 'saving' ? '' : 'disabled'}><span>Keep ${n} View${n === 1 ? '' : 's'} in this Project</span><kbd>↵</kbd></button><button class="o-btn quiet" data-act="cap-back"><span>Back to this page only</span><kbd>Esc</kbd></button></div></div>`;
+  }
+  return `<div class="e-cap"><div><h2 id="cardFocus" tabindex="-1">Keep this page in ${pmark(22)}${esc(P.name)}</h2>
+      <div class="e-target">${fav(v.site)}<b>${esc(v.title)}</b><span>${esc(v.url)}</span></div>
+      <dl class="e-kept"><dt>Kept</dt><dd>Address, title and the page text as it is now.</dd><dt>Not kept</dt><dd>Sign-ins, cookies and anything typed into forms.</dd></dl></div>
+    <div class="e-capside">${verdicts(down ? 'runtime' : 'capture')}${down ? '<p style="margin:0;font-size:13.5px">Nothing can be saved until the Runtime is back. The page stays open.</p>' : ''}
+      <button class="o-btn primary big" data-act="do-keep" ${down || S.cap === 'saving' ? 'disabled' : ''}><span>${S.cap === 'saving' ? 'Saving…' : `Keep in ${esc(P.name)}`}</span><kbd>↵</kbd></button>
+      <button class="o-btn quiet" data-act="choose" ${down ? 'disabled' : ''}><span>Choose exact Views instead…</span><kbd>V</kbd></button></div></div>`;
+}
+
+/* ---------- Actions ---------- */
+function focusSoon(sel = '#cardFocus') { setTimeout(() => (document.querySelector(sel) || $('#dFocus'))?.focus({ preventScroll: true }), 40); }
+function setMode(m) { S.mode = m; if (m !== 'cap') S.cap = null; render(); if (m !== 'rest') focusSoon(); }
+function openCapture() {
+  if (!hasProject()) { say('Keep needs a Project. This space has none.'); return; }
+  S.sub = null; S.receipt = null; S.cap = 'confirm'; S.mode = 'cap'; render(); focusSoon('#drawer .o-btn.primary');
+}
+function nextOpen(from) { for (let k = 1; k <= REVIEW.length; k++) { const j = (from + k) % REVIEW.length; if (!S.rv[REVIEW[j].id]) return j; } return -1; }
+function rAct(verb) {
+  const it = REVIEW[S.rfocus]; if (!it || S.receipt || it.known) return;
+  if (it.type === 'finding' && !['keep', 'skip'].includes(verb)) return;
+  if (it.type === 'proposal' && !['accept', 'edit', 'reject'].includes(verb)) return;
+  S.rv[it.id] = verb; S.editing = false;
+  say(`${STATE_WORD[verb]}. Not saved yet.`);
+  S.rfocus = nextOpen(S.rfocus); render(); focusSoon();
+}
+function act(a, el) {
+  switch (a) {
+    case 'toggle': setMode(S.mode === 'rest' ? 'open' : 'rest'); break;
+    case 'close': S.sub = null; S.receipt = null; setMode('rest'); break;
+    case 'grow': setMode('full'); break;
+    case 'shrink': setMode(S.sub ? 'fit' : 'open'); break;
+    case 'back': S.sub = null; S.receipt = null; S.editing = false; S.mode = 'open'; render(); focusSoon(); break;
+    case 'prev': S.ni = Math.max(0, S.ni - 1); render(); focusSoon(); break;
+    case 'nextcard': S.ni = Math.min(needs().length - 1, S.ni + 1); render(); focusSoon(); break;
+    case 'how': S.how = !S.how; render(); break;
+    case 'review': S.sub = 'review'; S.seg = 'need'; S.receipt = null; S.mode = 'fit'; S.rfocus = nextOpen(0); render(); focusSoon(); break;
+    case 'decide': S.sub = 'decide'; S.seg = 'need'; S.receipt = null; S.mode = 'fit'; render(); focusSoon(); break;
+    case 'home': say('Opens Project Home (03): pick or make a Project. Nothing is guessed.'); break;
+    case 'restore': say('Opens Working Set restore (14): you choose which Views to reopen.'); break;
+    case 'runspace': say('Opens the Run workspace (17d). Nothing runs until you pick sources and give a grant.'); break;
+    case 'open-thread': say(`Opened Thread “${el?.dataset.thread}” as a View in this space. Nothing was sent.`); break;
+    case 'open-src': say(`Opens ${srcOf(el.dataset.src).url} as a new View in this space.`); break;
+    case 'open-know': S.cap = null; S.mode = 'open'; S.seg = 'know'; render(); break;
+    case 'capture': S.mode === 'cap' ? setMode('rest') : openCapture(); break;
+    case 'do-keep': S.cap = 'saving'; render(); setTimeout(() => { S.cap = 'saved'; render(); say(`Saved: 1 source, ${views()[S.active].title}, to ${P.name}. Receipt rcpt-9a52.`); }, 700); break;
+    case 'choose': S.cap = 'choose'; S.sel = new Set([S.active]); render(); focusSoon(); break;
+    case 'cap-back': S.cap = 'confirm'; render(); break;
+    case 'keep-many': if (!S.sel.size) return; S.cap = 'saving'; setTimeout(() => { S.cap = 'saved-many'; render(); say(`Saved: ${S.sel.size} sources to ${P.name}.`); }, 700); render(); break;
+    case 'r-keep': rAct('keep'); break;
+    case 'r-skip': rAct('skip'); break;
+    case 'r-accept': rAct('accept'); break;
+    case 'r-reject': rAct('reject'); break;
+    case 'r-edit': S.editing = true; render(); $('#editBox')?.focus(); break;
+    case 'r-editsave': rAct('edit'); break;
+    case 'r-editcancel': S.editing = false; render(); break;
+    case 'r-next': S.rfocus = nextOpen(S.rfocus); render(); focusSoon(); break;
+    case 'save-review': { const s = reviewSummary(S.rv); if (!s.writes || S.saving) return; S.saving = true; render(); setTimeout(() => { S.saving = false; S.receipt = reviewReceipt(S.rv); S.reviewed = true; render(); say('Saved your review of Run r-412. Receipt rcpt-9a57.'); }, 700); break; }
+    case 'record': if (!S.pick || S.saving) return; S.saving = true; render(); setTimeout(() => { S.saving = false; S.decided = S.pick; S.receipt = decideReceipt(S.pick); render(); say(`Recorded ${S.pick} as the document-check vendor. Receipt rcpt-9a56.`); }, 700); break;
+  }
+}
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { S.active = +tab.dataset.tab; render(); return; }
+  const seg = e.target.closest('[data-seg]');
+  if (seg) { S.seg = seg.dataset.seg; S.receipt = null; render(); return; }
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { if (pick.dataset.pick === 'Not yet') { S.pick = null; say('Kept open. Nothing was recorded.'); } else S.pick = pick.dataset.pick; render(); return; }
+  const sel = e.target.closest('[data-sel]');
+  if (sel && !sel.disabled) { const i = +sel.dataset.sel; S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i); render(); return; }
+  const kind = e.target.closest('[data-kind]');
+  if (kind) { S.kind = kind.dataset.kind; render(); return; }
+  const ri = e.target.closest('[data-ri]');
+  if (ri && !S.receipt) { S.rfocus = +ri.dataset.ri; S.editing = false; render(); return; }
+  const a = e.target.closest('[data-act]');
+  if (a && !a.disabled && !a.dataset.act.startsWith('h-')) act(a.dataset.act, a);
+});
+document.addEventListener('o:knowledge', e => { S.kind = e.detail; S.sub = null; S.seg = 'know'; S.mode = 'open'; render(); });
+
+keys((e, typing) => {
+  const k = e.key, lower = k.toLowerCase();
+  if (e.metaKey && lower === 'j') { e.preventDefault(); act('toggle'); return; }
+  if (e.metaKey && e.shiftKey && lower === 's') { e.preventDefault(); openCapture(); return; }
+  if (e.metaKey && e.shiftKey && lower === 'h') { e.preventDefault(); act('home'); return; }
+  if (e.metaKey && k === 'Enter') { if (S.editing) { e.preventDefault(); act('r-editsave'); } else if (S.sub === 'review') { e.preventDefault(); act('save-review'); } return; }
+  if (k === 'Escape') {
+    if (S.editing) { S.editing = false; render(); return; }
+    if (S.mode === 'cap' && S.cap === 'choose') { act('cap-back'); return; }
+    if (S.sub) { act('back'); return; }
+    if (S.mode !== 'rest') { act('close'); return; }
+    return;
+  }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || S.mode === 'rest' || !hasProject()) return;
+  if (S.mode === 'cap') { if (k === 'Enter') { e.preventDefault(); act(S.cap === 'choose' ? 'keep-many' : 'do-keep'); } else if (lower === 'v' && S.cap === 'confirm') act('choose'); return; }
+  if (S.sub === 'review') {
+    if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); const cur = S.rfocus < 0 ? 0 : S.rfocus; S.rfocus = Math.max(0, Math.min(REVIEW.length - 1, cur + (k === 'ArrowDown' ? 1 : -1))); S.editing = false; render(); return; }
+    const map = { k: 'r-keep', s: 'r-skip', a: 'r-accept', r: 'r-reject', e: 'r-edit' };
+    if (map[lower]) { e.preventDefault(); act(map[lower]); }
+    else if (lower === 'o' && S.rfocus >= 0) say(`Opens ${srcOf(REVIEW[S.rfocus].c).url} as a new View in this space.`);
+    else if (lower === 'd' && S.receipt) act('decide');
+    return;
+  }
+  if (S.sub === 'decide') {
+    if (k === '1' || k === '2') { S.pick = DECIDE.options[+k - 1].id; render(); }
+    else if (k === '3') { S.pick = null; say('Kept open. Nothing was recorded.'); render(); }
+    else if (k === 'Enter') { e.preventDefault(); act('record'); }
+    return;
+  }
+  if (k === '/') { e.preventDefault(); document.querySelector('[data-comp-in]')?.focus(); return; }
+  const segs = ['need', 'changed', 'know', 'threads', 'running'];
+  if (/^[1-5]$/.test(k)) { S.seg = segs[+k - 1]; render(); focusSoon(); return; }
+  if (S.seg === 'need') {
+    if (k === 'ArrowRight') { act('nextcard'); return; }
+    if (k === 'ArrowLeft') { act('prev'); return; }
+    if (k === 'Enter') { const kind = needs()[S.ni]; e.preventDefault(); if (kind === 'review') act('review'); else if (kind === 'decide') act('decide'); else if (kind === 'runfail') say(O.HEALTH && 'Opens Run r-412 in the Run workspace (17d): the 2 sources it read and its receipts.'); return; }
+  }
+  if (lower === 'r' && !S.reviewed && S.health !== 'runtime') act('review');
+  else if (lower === 'd' && !S.decided && S.health !== 'runtime') act('decide');
+  else if (lower === 'k') { S.seg = 'know'; render(); }
+  else if (lower === 'i') act('how');
+});
+
+function preset(id) {
+  if (id === 'review') { S.sub = 'review'; S.mode = 'fit'; }
+  if (id === 'decide') { S.sub = 'decide'; S.mode = 'fit'; }
+  if (id === 'knowledge') S.seg = 'know';
+  if (id === 'capture') { S.mode = 'cap'; S.cap = 'confirm'; }
+  if (id === 'saved') { S.mode = 'cap'; S.cap = 'saved'; }
+  if (id === 'runtime-down') S.health = 'runtime';
+  if (id === 'run-failed') S.health = 'runfail';
+  if (id === 'provider-down') S.health = 'provider';
+  if (id === 'no-project') { S.space = 'studio-general'; S.active = 0; S.mode = 'rest'; }
+}
+reset(); render();
+Proto.states([
+  { id: 'default', label: 'Needs you (drawer open)' },
+  { id: 'review', label: 'Review Run r-412 (triage)' },
+  { id: 'decide', label: 'Decide Persona or Onfido' },
+  { id: 'knowledge', label: 'What we know' },
+  { id: 'capture', label: 'Keep this page' },
+  { id: 'saved', label: 'Kept · receipt' },
+  { id: 'runtime-down', label: 'Runtime unavailable' },
+  { id: 'run-failed', label: 'Run failed' },
+  { id: 'provider-down', label: 'Provider unavailable' },
+  { id: 'no-project', label: 'No Project (drawer at rest)' },
+], id => { reset(); preset(id); render(); });
+</script>
+</body>
+</html>

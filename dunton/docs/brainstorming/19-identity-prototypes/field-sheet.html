@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Field Sheet</title>
+<script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#FFF7EC; --card:#FFFDF6; --ink:#33291F; --muted:#6B5B49;
+  --rule:#E9DCC8; --rule-2:#D3C0A4;
+  --graphite:#8C8276; --graphite-t:#5E564D;
+  --magenta:#E4599B; --magenta-t:#B23374;
+  --teal:#3ECFB2; --teal-t:#0E6B5B;
+  --sun:#FFC945; --sun-t:#7A5800;
+  --coral:#FF6B4A; --coral-t:#B13A1E;
+  --violet:#8B5CF6; --violet-t:#6B3FD4;
+  --contour:#C2A386; --contour-idx:#8F6E50; --grid:#EADFCD;
+  --blend:multiply; --shadow:0 1px 0 rgba(51,41,31,.06),0 10px 30px -18px rgba(51,41,31,.35);
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .12 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --ground:#1C1712; --card:#251F18; --ink:#F2E8D8; --muted:#C2B29C;
+  --rule:#3A3128; --rule-2:#54483A;
+  --graphite:#8E8478; --graphite-t:#BDB3A7;
+  --magenta-t:#F48DBE; --teal-t:#6FE3CB; --sun-t:#FFD46B; --coral-t:#FF9A80; --violet-t:#B9A0FF;
+  --contour:#5F4E3E; --contour-idx:#9A8068; --grid:#2E2720;
+  --blend:screen; --shadow:0 1px 0 rgba(0,0,0,.3),0 12px 30px -16px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground) var(--noise);color:var(--ink);font:400 16px/1.55 var(--sans);overflow-x:hidden}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+@media (max-width:640px){.wrap{padding:0 16px}}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.05;margin:0}
+p{margin:0}
+.mono{font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a{color:inherit}
+:is(a,button,input,[tabindex]):focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.btn{font:500 14px/1 var(--sans);padding:11px 15px;border-radius:6px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:40px}
+.btn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.btn.ink{background:var(--ink);color:var(--card)}
+.btn.ink:hover{background:color-mix(in srgb,var(--ink) 86%,var(--magenta))}
+.btn.pencil{border-style:dashed;border-color:var(--graphite);color:var(--graphite-t)}
+.btn.sm{font-size:13px;padding:7px 10px;min-height:32px}
+kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;border-radius:3px;padding:2px 4px;opacity:.8}
+.stm{width:14px;height:14px;vertical-align:-2px;flex:none}
+
+/* prototype bands */
+.band{font:500 12px/1 var(--mono);letter-spacing:.04em;color:var(--muted);border-bottom:1px dashed var(--rule-2);padding:10px 0}
+.part{margin:0;padding:22px 0 18px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule-2);background:var(--card)}
+.part .wrap{display:flex;gap:14px;align-items:baseline;font:600 13px/1 var(--mono);letter-spacing:.06em}
+.part b{background:var(--ink);color:var(--card);padding:5px 8px;border-radius:3px}
+
+/* nav */
+.nav{display:flex;align-items:center;gap:20px;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 24px/1 var(--display);letter-spacing:-.03em;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.nav nav{display:flex;gap:18px;margin-left:auto;font-size:14px;flex-wrap:wrap}
+.nav nav a{text-decoration:none;color:var(--muted)}
+.nav nav a:hover{color:var(--ink);text-decoration:underline}
+@media (max-width:760px){.nav nav{display:none}.nav .theme{margin-left:auto}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center;padding-top:26px;padding-bottom:72px}
+@media (max-width:1000px){.hero{grid-template-columns:minmax(0,1fr);gap:32px}}
+.eyebrow{font:500 13px/1.3 var(--mono);color:var(--muted);margin-bottom:18px;display:flex;gap:10px;align-items:center}
+.eyebrow::before{content:"";width:22px;border-top:1.5px solid var(--ink)}
+.hero h1{font-size:clamp(44px,6.4vw,84px);font-weight:700;margin-bottom:22px}
+.hero h1 em{font-style:normal;color:var(--muted);font-weight:500}
+.lede{font-size:18px;max-width:34em;color:var(--ink)}
+.lede + .lede{margin-top:12px;color:var(--muted);font-size:16px}
+.cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.toy{background:var(--card);border:1px solid var(--rule-2);border-radius:8px;padding:18px;box-shadow:var(--shadow)}
+.toy label{display:block;font:600 13px/1 var(--mono);letter-spacing:.04em;margin-bottom:8px}
+.toy-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toy input{flex:1 1 220px;min-width:0;font:600 22px/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);padding:6px 2px;border-radius:0}
+.toy input:focus-visible{outline:none;border-bottom-color:var(--magenta)}
+.toy-hint{font:400 12px/1.3 var(--mono);color:var(--muted)}
+.sheet{margin:0}
+.frame{position:relative;border:1.5px solid var(--ink);padding:6px;background:var(--card)}
+.frame svg{display:block;width:100%;height:auto}
+#terrain .bg{fill:var(--card)} #terrain .gl{stroke:var(--grid);stroke-width:1}
+#terrain .ct{fill:none;stroke:var(--contour);stroke-width:.9;stroke-linecap:round}
+#terrain .ct.idx{stroke:var(--contour-idx);stroke-width:1.5}
+#terrain .lbl{font:500 11px var(--mono);fill:var(--muted)} #terrain .tk{stroke:var(--ink);stroke-width:1}
+#terrain .trig{fill:none;stroke:var(--ink);stroke-width:1.4} #terrain .spot{font:600 12px var(--mono);fill:var(--ink)}
+#terrain .tb{fill:var(--card);stroke:var(--ink);stroke-width:1} #terrain .tbt{font:500 11px var(--mono);fill:var(--ink)}
+.overprint{position:absolute;left:24px;top:18px;color:var(--magenta);mix-blend-mode:var(--blend);transform:rotate(-3deg);pointer-events:none;max-width:70%}
+.overprint small{display:block;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.overprint b{display:block;font:700 clamp(20px,3vw,32px)/1 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
+.overprint.go{animation:stampin .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stampin{from{opacity:0;transform:rotate(-3deg) scale(1.25) translate(6px,-4px)}}
+figcaption{font:500 13px/1.4 var(--mono);margin-top:10px;overflow-wrap:anywhere}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted);align-items:center}
+.chips button{font:500 12px/1 var(--mono);border:1px dashed var(--rule-2);background:none;color:var(--ink);padding:7px 9px;border-radius:4px;cursor:pointer}
+
+/* sections */
+.sec{padding-top:80px;padding-bottom:80px;border-top:1px solid var(--rule-2);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:start}
+@media (max-width:900px){.sec{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:56px;padding-bottom:56px}}
+.sec-n{font:500 13px/1 var(--mono);color:var(--muted);margin-bottom:16px}
+.sec h2{font-size:clamp(32px,4.2vw,50px);font-weight:700;margin-bottom:18px}
+.sec p.body{font-size:17px;max-width:32em}
+.sec p.body + p.body{margin-top:12px}
+.facts{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px;font-size:15px}
+.facts li{display:flex;gap:10px}
+.facts li::before{content:"—";color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--rule-2);border-radius:8px;padding:18px;box-shadow:var(--shadow);position:relative;min-width:0}
+.panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;font:500 12px/1.3 var(--mono);color:var(--muted)}
+.switch{display:inline-flex;align-items:center;gap:10px;font:500 13px/1.2 var(--sans);color:var(--ink);cursor:pointer}
+.switch input{appearance:none;width:38px;height:22px;border-radius:11px;border:1.5px solid var(--ink);background:var(--card);position:relative;margin:0;cursor:pointer;flex:none}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;border:1.5px dashed var(--ink);transition:transform .2s}
+.switch input:checked{background:color-mix(in srgb,var(--graphite) 25%,var(--card))}
+.switch input:checked::after{transform:translateX(16px);background:var(--ink);border-style:solid}
+.note{font:500 12.5px/1.4 var(--mono);color:var(--muted);margin-top:12px;min-height:1.4em}
+
+/* items: the grammar of marks */
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+[data-colour] :is([data-state],[data-zone],[data-actor]){--c:var(--rule-2);--ct:var(--muted)}
+[data-colour=state] [data-state=new]{--c:var(--magenta);--ct:var(--magenta-t)}
+[data-colour=state] [data-state=proposed]{--c:var(--graphite);--ct:var(--graphite-t)}
+[data-colour=state] [data-state=committed]{--c:var(--ink);--ct:var(--ink)}
+[data-colour=state] [data-state=written]{--c:var(--coral);--ct:var(--coral-t)}
+[data-colour=state] [data-state=running]{--c:var(--violet);--ct:var(--violet-t)}
+[data-colour=where] [data-zone=tray]{--c:var(--teal);--ct:var(--teal-t)}
+[data-colour=where] [data-zone=review]{--c:var(--sun);--ct:var(--sun-t)}
+[data-colour=where] [data-zone=receipt]{--c:var(--coral);--ct:var(--coral-t)}
+[data-colour=where] [data-zone=status]{--c:var(--violet);--ct:var(--violet-t)}
+[data-colour=where] [data-zone=chrome]{--c:var(--magenta);--ct:var(--magenta-t)}
+[data-colour=who] [data-actor=you]{--c:var(--ink);--ct:var(--ink)}
+[data-colour=who] [data-actor=steward]{--c:var(--violet);--ct:var(--violet-t)}
+[data-colour=who] [data-actor=source]{--c:var(--teal);--ct:var(--teal-t)}
+[data-colour=who] [data-actor=other]{--c:var(--coral);--ct:var(--coral-t)}
+.item{position:relative;display:grid;gap:6px;padding:10px 10px 10px 16px;border:1px solid var(--rule);border-radius:6px;background:var(--card);min-width:0;transition:border-color .6s,background-color .6s}
+.item::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--c);transition:background .6s}
+.it-text{font-size:14px;line-height:1.35;font-weight:500;overflow-wrap:anywhere;transition:color .9s,background-size .9s}
+.item[data-state=proposed]{border:1px dashed var(--graphite);background:transparent}
+.item[data-state=proposed]::before{background:repeating-linear-gradient(to bottom,var(--c) 0 5px,transparent 5px 9px)}
+.item[data-state=proposed] .it-text{font-style:italic;font-weight:400;color:var(--graphite-t)}
+.it-text{text-decoration:underline transparent;text-decoration-thickness:.5em;text-underline-offset:-.32em;text-decoration-skip-ink:none;transition:color .9s,text-decoration-color .9s}
+.item[data-state=new] .it-text{color:var(--magenta-t);text-decoration-color:color-mix(in srgb,var(--magenta) 28%,transparent)}
+.item[data-state=written]{border-style:solid;border-color:var(--rule-2);background:linear-gradient(var(--card),var(--card)) padding-box,repeating-linear-gradient(90deg,var(--rule-2) 0 4px,transparent 4px 7px) border-box}
+.item[data-state=running] .chain{height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--c) 0 9px,transparent 9px 15px);background-size:30px 3px;animation:chain 1.4s linear infinite}
+@keyframes chain{to{background-position:30px 0}}
+.item:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.item[data-fresh]{box-shadow:0 0 0 2px var(--magenta),3px 3px 0 1px color-mix(in srgb,var(--magenta) 35%,transparent)}
+.fresh{font:600 11px/1 var(--mono);color:var(--magenta-t);letter-spacing:.04em}
+.sugg{display:flex;align-items:center;gap:6px;font:500 11.5px/1 var(--mono);color:var(--graphite-t)}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font:500 11px/1.2 var(--mono);padding:2px 6px;border:1px solid var(--rule-2);border-radius:3px;color:var(--muted);white-space:nowrap;transition:all .6s}
+[data-colour=state] .t-state,[data-colour=where] .t-zone,[data-colour=who] .t-actor{border-color:var(--c);color:var(--ct);background:color-mix(in srgb,var(--c) 16%,var(--card));font-weight:600}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button{font:500 12.5px/1 var(--sans);padding:7px 10px;border-radius:5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.b-ink{background:var(--ink);color:var(--card);border:1.5px solid var(--ink)}
+.b-erase{background:transparent;color:var(--graphite-t);border:1.5px dashed var(--graphite)}
+.item.inked-now .it-text{animation:inkin .7s ease-out}
+@keyframes inkin{from{color:var(--graphite-t)}}
+.item.erasing{animation:erase .45s ease-in forwards}
+@keyframes erase{to{opacity:0;filter:blur(3px);transform:translateX(14px)}}
+.hide-pencil [data-state=proposed]{display:none}
+
+/* away */
+.away .item{padding-top:8px;padding-bottom:8px}
+.away .it-text{font-size:13.5px}
+.op-sum{position:absolute;left:8%;right:6%;top:42%;transform:rotate(-4deg);color:var(--magenta-t);font:700 clamp(17px,2.3vw,24px)/1.15 var(--display);letter-spacing:-.01em;border:2.5px solid var(--magenta);border-radius:6px;padding:10px 14px;pointer-events:none;opacity:0;text-align:center;background:color-mix(in srgb,var(--card) 93%,transparent);box-shadow:4px 3px 0 color-mix(in srgb,var(--magenta) 30%,transparent)}
+.away.printed .op-sum{opacity:1;animation:press .7s cubic-bezier(.2,.9,.3,1) both}
+.away.printed .op{box-shadow:0 0 0 2px var(--magenta),4px 3px 0 1px color-mix(in srgb,var(--magenta) 35%,transparent)}
+.away.printed.read .op-sum{opacity:.0;transition:opacity 1.2s}
+.away.printed.read .op{box-shadow:0 0 0 1px var(--rule-2);transition:box-shadow 1.2s}
+@keyframes press{from{clip-path:inset(0 100% 0 0);transform:rotate(-4deg) translate(5px,-3px)}to{clip-path:inset(0 0 0 0)}}
+
+/* vault */
+.vault{display:grid;perspective:1600px}
+.face{grid-area:1/1;backface-visibility:hidden;transition:transform .8s cubic-bezier(.3,.1,.2,1);transform-style:preserve-3d}
+.face.back{transform:rotateY(180deg)}
+.vault.open .face.front{transform:rotateY(-180deg)}
+.vault.open .face.back{transform:rotateY(0)}
+.files{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px}
+@media (max-width:640px){.files{grid-template-columns:minmax(0,1fr)}}
+.tree{list-style:none;margin:0;padding:0;font:500 12.5px/1.3 var(--mono)}
+.tree li{padding-left:calc(var(--d,0)*14px)}
+.tree button{font:inherit;color:var(--ink);background:none;border:0;padding:5px 6px;border-radius:4px;cursor:pointer;text-align:left;width:100%;overflow-wrap:anywhere}
+.tree button[aria-current=true]{background:color-mix(in srgb,var(--ink) 9%,transparent);font-weight:600}
+.tree .dir{color:var(--muted);padding:5px 6px;display:block}
+pre.md{margin:0;font:400 12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ground);border:1px solid var(--rule);border-radius:6px;padding:12px;min-height:250px;color:var(--ink)}
+.path{font:500 12px/1.3 var(--mono);color:var(--muted);margin-bottom:8px;overflow-wrap:anywhere}
+
+/* receipts */
+.receipt{background:var(--card);padding:28px 26px;-webkit-mask:radial-gradient(6px at 50% 0,#0000 97%,#000) top/16px 51% repeat-x,radial-gradient(6px at 50% 100%,#0000 97%,#000) bottom/16px 51% repeat-x;mask:radial-gradient(6px at 50% 0,#0000 97%,#000) top/16px 51% repeat-x,radial-gradient(6px at 50% 100%,#0000 97%,#000) bottom/16px 51% repeat-x;position:relative}
+.receipt-w{filter:drop-shadow(0 8px 14px rgba(51,41,31,.18));max-width:480px;width:100%}
+.receipt h3{font:600 13px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
+.rrows{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;font:400 13.5px/1.4 var(--mono)}
+.rrows dt{color:var(--muted)} .rrows dd{margin:0;overflow-wrap:anywhere}
+.tear{border:0;border-top:1.5px dashed var(--rule-2);margin:18px -26px}
+.stamp{display:inline-block;font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--coral-t);border:2px solid currentColor;padding:7px 10px;border-radius:4px;transform:rotate(-7deg);box-shadow:inset 0 0 0 2px var(--card),inset 0 0 0 3.5px currentColor;mix-blend-mode:var(--blend)}
+.dl-stamp{position:absolute;right:22px;top:24px}
+
+footer{border-top:2px solid var(--ink);padding-top:36px;padding-bottom:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px;font-size:14px;color:var(--muted)}
+footer b{color:var(--ink);font:700 20px/1 var(--display);display:block;margin-bottom:8px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+
+/* ========== browser mock ========== */
+.mock-sec{padding:40px 0 90px}
+.mock-intro{max-width:46em;margin-bottom:22px;color:var(--muted)}
+.mock-intro h2{color:var(--ink);font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
+.real-browser{display:block;width:100%;height:800px;border:0}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .item[data-state=running] .chain{background:repeating-linear-gradient(90deg,var(--c) 0 9px,transparent 9px 15px)}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="stm" viewBox="0 0 20 20"><path d="M10 2.6 17.6 16.2H2.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="11.4" r="1.8" fill="currentColor"/><path d="M2 18.6h16" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/></symbol>
+</svg>
+
+<div class="band"><div class="wrap">Dunton · identity prototype 19 · <b>The Field Sheet</b> · colour means State by default</div></div>
+<div class="part"><div class="wrap"><b>Part 1</b> The site</div></div>
+
+<header class="nav wrap">
+  <a class="logo" href="#top" aria-label="Dunton home"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 21c3-6 6-9 10-9s6 3 9 2M8 24c3-3 6-5 9-5s5 2 7 1M11 13c1.5-2 3-3 5-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="16" cy="12" r="1.6" fill="#E4599B"/></svg>Dunton</a>
+  <nav aria-label="Site"><a href="#pencil">Pencil &amp; ink</a><a href="#away">Away 23 days</a><a href="#vault">The vault</a><a href="#download">Download</a><a href="#browser">The browser</a></nav>
+  <button class="btn sm theme" id="themeBtn" aria-pressed="false"><span>Dark sheet</span></button>
+</header>
+
+<main id="top">
+<section class="hero wrap">
+  <div>
+    <p class="eyebrow">A browser for Projects that last days to months</p>
+    <h1>A tab is not the work.</h1>
+    <p class="lede">A tab is one temporary view into the work. Dunton keeps a sheet for each Project — a kitchen floor, an interview, an SDK you are weighing — and you mark it up over weeks.</p>
+    <p class="lede">Steward, the agent that lives in Dunton, writes in pencil. You write in ink. Every write leaves a receipt.</p>
+    <div class="cta"><a class="btn ink" href="#download">Download for macOS</a><a class="btn" href="#browser">See a sheet in use</a></div>
+  </div>
+  <div class="toy">
+    <label for="pname">Name a Project</label>
+    <div class="toy-in"><input id="pname" value="Kitchen Flooring" maxlength="40" autocomplete="off" spellcheck="false"><span class="toy-hint">Same name, same terrain.</span></div>
+    <figure class="sheet">
+      <div class="frame"><svg id="terrain" viewBox="0 0 640 400" role="img" aria-labelledby="tcap"></svg><div class="overprint" id="op" aria-hidden="true"><small>New Project</small><b id="opname">Kitchen Flooring</b></div></div>
+      <figcaption id="tcap">Kitchen Flooring · 0 sources · terrain #0000</figcaption>
+    </figure>
+    <div class="chips">Try <button type="button">House</button><button type="button">Acme prep</button><button type="button">SDK evaluation</button></div>
+  </div>
+</section>
+
+<section class="sec wrap" id="pencil">
+  <div>
+    <p class="sec-n">01 · Pencil &amp; ink</p>
+    <h2>Pencil is a suggestion. Ink is yours.</h2>
+    <p class="body">Steward reads what you collect and proposes the next step. It only writes in pencil: a dashed hairline, the word Suggested, and its mark <svg class="stm" aria-label="Steward's mark" role="img"><use href="#stm"/></svg>.</p>
+    <p class="body">Nothing is filed, sent or saved until you ink it.</p>
+    <ul class="facts"><li>Enter inks it. Delete erases it.</li><li>Turn the pencil layer off and the sheet shows only what you decided.</li><li>An erased suggestion stays erased for that Project.</li></ul>
+  </div>
+  <div class="panel" data-colour="state" id="pdemo">
+    <div class="panel-top"><span>House ▸ Kitchen Flooring · review</span><label class="switch"><input type="checkbox" id="pencilSw" checked> Steward's pencil layer</label></div>
+    <ul class="list" id="plist"></ul>
+    <p class="note" id="pnote" aria-live="polite">2 suggestions in pencil.</p>
+    <button class="btn sm pencil" id="preset" type="button">Put the pencil back</button>
+  </div>
+</section>
+
+<section class="sec wrap" id="away">
+  <div>
+    <p class="sec-n">02 · Away 23 days</p>
+    <h2>Away 23 days. Caught up in ten seconds.</h2>
+    <p class="body">Projects last months, so you will leave them. When you come back, Dunton prints what changed in magenta, right over the sheet you left.</p>
+    <p class="body">Read it, and the magenta fades to ink. No feed to scroll, no badge count to clear.</p>
+    <div class="cta"><button class="btn ink" id="awayPrint" type="button">Come back to House</button><button class="btn" id="awayRead" type="button">Read it</button></div>
+  </div>
+  <div class="panel away" data-colour="state" id="awayPanel">
+    <div class="panel-top"><span>House · sheet as you left it, 30 Sep</span><span>Personal</span></div>
+    <ul class="list" id="alist"></ul>
+    <div class="op-sum" aria-hidden="true">Welcome back to House · away 23 days · 3 changes · 1 blocker · 2 suggestions waiting</div>
+    <p class="sr" id="anote" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="sec wrap" id="vault">
+  <div>
+    <p class="sec-n">03 · Open the vault</p>
+    <h2>The sheet is a folder of plain files.</h2>
+    <p class="body">Every Project is markdown on your disk, in <span class="mono">~/Dunton</span>. Open it in any editor. Back it up with anything. Delete Dunton and keep every word.</p>
+    <div class="cta"><button class="btn ink" id="vaultBtn" type="button" aria-pressed="false">Open the vault</button></div>
+  </div>
+  <div class="vault" id="vaultCard">
+    <div class="face front panel" data-colour="state">
+      <div class="panel-top"><span>House ▸ Kitchen Flooring</span><span>7 marks · 1 receipt</span></div>
+      <ul class="list" id="vlist"></ul>
+    </div>
+    <div class="face back panel" inert aria-hidden="true">
+      <div class="panel-top"><span>~/Dunton/Personal/House</span><span>3 of 19 files shown</span></div>
+      <div class="files">
+        <ul class="tree" id="tree"></ul>
+        <div><p class="path" id="mdpath"></p><pre class="md" id="mdview"></pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="download">
+  <div>
+    <p class="sec-n">04 · Download</p>
+    <h2>Take a sheet.</h2>
+    <p class="body">Dunton for macOS, Apple silicon. The Chrome extension carries the same sheets into the browser you already use.</p>
+    <div class="cta"><a class="btn ink" href="#download">Download Dunton 0.9.3</a><a class="btn" href="#download">Add to Chrome</a></div>
+  </div>
+  <div class="receipt-w">
+    <div class="receipt">
+      <span class="stamp dl-stamp">Notarized</span>
+      <h3>Receipt · download</h3>
+      <dl class="rrows">
+        <dt>file</dt><dd>Dunton-0.9.3-arm64.dmg</dd>
+        <dt>version</dt><dd>0.9.3 · 21 Oct 2026</dd>
+        <dt>size</dt><dd>148.2 MB</dd>
+        <dt>needs</dt><dd>macOS 14 or later</dd>
+        <dt>notarized</dt><dd>yes · Apple, 21 Oct 2026</dd>
+      </dl>
+      <hr class="tear">
+      <dl class="rrows"><dt>sha256</dt><dd id="sha">3b8f0c1e9a7d52f4c6e0b18a9d73e25f40c1b6a8e7d9f2034a5b6c7d8e9f0a12</dd></dl>
+      <p style="margin-top:14px"><button class="btn sm" id="copySha" type="button">Copy sha256</button> <span class="note" id="shaNote" aria-live="polite"></span></p>
+      <hr class="tear">
+      <dl class="rrows"><dt>extension</dt><dd>Chrome · 412 KB · 0.9.3</dd></dl>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div><b>Dunton</b>A browser for work that lasts longer than a tab. Your sheets are plain markdown files you own.</div>
+  <div><b>Steward's mark</b><span style="display:flex;gap:8px;align-items:flex-start"><svg class="stm" style="width:20px;height:20px;color:var(--ink)" aria-hidden="true"><use href="#stm"/></svg>Steward has no face and no voice. It signs its pencil with a survey mark, and only you can ink it.</span></div>
+  <div><b>Sheets</b><ul><li><a href="#vault">File format</a></li><li><a href="#download">Changelog</a></li><li><a href="#browser">The browser</a></li></ul></div>
+</footer>
+
+<div class="part" id="browser"><div class="wrap"><b>Part 2</b> The browser</div></div>
+
+<section class="mock-sec">
+<div class="wrap">
+  <div class="mock-intro"><h2>House, on a Tuesday.</h2><p>The real thing. Same House Project, in Dunton's own design. Tab to a suggestion and press Enter to ink it.</p></div>
+  <iframe class="real-browser" src="real-browser.html" title="Dunton Browser, interactive demo" loading="lazy"></iframe>
+</div>
+</section>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- theme ---------- */
+const themeBtn = $('#themeBtn');
+const rb = $('iframe.real-browser');
+function rbTheme(){ rb.src = 'real-browser.html?theme=' + document.documentElement.dataset.theme; }
+function syncTheme(){ const d = document.documentElement.dataset.theme === 'dark'; themeBtn.setAttribute('aria-pressed', d); themeBtn.firstElementChild.textContent = d ? 'Light sheet' : 'Dark sheet'; rbTheme(); }
+themeBtn.addEventListener('click', () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; syncTheme(); });
+syncTheme();
+
+/* ---------- terrain: seeded noise + marching squares ---------- */
+function fnv(s){ let h = 0x811c9dc5; for (const ch of s){ h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193); } return h >>> 0; }
+function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const smooth = t => t * t * (3 - 2 * t);
+function field(seed, W, H){
+  const r = mulberry(seed), asp = (H - 1) / (W - 1);
+  const octaves = [[2.5,1],[5,.42],[10,.17],[20,.06]].map(([g,a]) => { const gx = Math.ceil(g) + 2, gy = Math.ceil(g * asp) + 2; return { g, a, gx, v: Float32Array.from({length: gx * gy}, r) }; });
+  const hills = Array.from({length: 3}, () => ({ x: .15 + r() * .7, y: (.15 + r() * .7) * asp, s: .09 + r() * .15, h: (.4 + r() * .8) * (r() < .3 ? -1 : 1) }));
+  const f = []; let mn = Infinity, mx = -Infinity;
+  for (let j = 0; j < H; j++){
+    const row = new Float32Array(W);
+    for (let i = 0; i < W; i++){
+      const x = i / (W - 1), y = j / (W - 1); let z = 0;
+      for (const o of octaves){
+        const fx = x * o.g, fy = y * o.g, ix = Math.floor(fx), iy = Math.floor(fy), tx = smooth(fx - ix), ty = smooth(fy - iy);
+        const v = (a, b) => o.v[(iy + b) * o.gx + ix + a];
+        z += o.a * (v(0,0) * (1 - tx) * (1 - ty) + v(1,0) * tx * (1 - ty) + v(0,1) * (1 - tx) * ty + v(1,1) * tx * ty);
+      }
+      for (const h of hills){ const dx = x - h.x, dy = y - h.y; z += h.h * Math.exp(-(dx * dx + dy * dy) / (2 * h.s * h.s)); }
+      row[i] = z; if (z < mn) mn = z; if (z > mx) mx = z;
+    }
+    f.push(row);
+  }
+  for (const row of f) for (let i = 0; i < W; i++) row[i] = (row[i] - mn) / (mx - mn);
+  return f;
+}
+function contours(f, W, H, levels, sx, sy){
+  return levels.map(L => {
+    let d = '';
+    const P = p => (p[0] * sx).toFixed(1) + ' ' + (p[1] * sy).toFixed(1);
+    for (let j = 0; j < H - 1; j++) for (let i = 0; i < W - 1; i++){
+      const a = f[j][i], b = f[j][i+1], c = f[j+1][i+1], e = f[j+1][i];
+      const A = a > L, B = b > L, C = c > L, E = e > L;
+      if (A === B && B === C && C === E) continue;
+      const p = {};
+      if (A !== B) p.t = [i + (L - a) / (b - a), j];
+      if (B !== C) p.r = [i + 1, j + (L - b) / (c - b)];
+      if (E !== C) p.b = [i + (L - e) / (c - e), j + 1];
+      if (A !== E) p.l = [i, j + (L - a) / (e - a)];
+      const k = Object.keys(p);
+      const segs = k.length === 2 ? [[p[k[0]], p[k[1]]]] : (((a + b + c + e) / 4 > L) === A ? [[p.t, p.r], [p.b, p.l]] : [[p.l, p.t], [p.r, p.b]]);
+      for (const [m, n] of segs) d += 'M' + P(m) + 'L' + P(n);
+    }
+    return d;
+  });
+}
+function miniTerrain(name){
+  const W = 22, H = 15, f = field(fnv(name.toLowerCase()), W, H);
+  return `<svg viewBox="0 0 42 28" aria-hidden="true">${contours(f, W, H, [.2,.35,.5,.65,.8], 2, 2).map(d => `<path d="${d}"/>`).join('')}</svg>`;
+}
+
+const svg = $('#terrain'); let raf = 0;
+function drawTerrain(raw){
+  const name = raw.trim().replace(/\s+/g, ' ') || 'Untitled Project';
+  const h = fnv(name.toLowerCase()), hex = (h >>> 16).toString(16).padStart(4, '0');
+  const W = 81, H = 51, VW = 640, VH = 400, sx = VW / (W - 1), sy = VH / (H - 1);
+  const f = field(h, W, H), N = 13;
+  const levels = Array.from({length: N}, (_, k) => (k + 1) / (N + 1));
+  const paths = contours(f, W, H, levels, sx, sy);
+  let best = [0, 0, -1];
+  for (let j = 2; j < H - 2; j++) for (let i = 2; i < W - 2; i++) if (f[j][i] > best[2]) best = [i * sx, j * sy, f[j][i]];
+  const [cx, cy] = best, elev = Math.round(40 + best[2] * 220);
+  let g = '';
+  for (let x = 80; x < VW; x += 80) g += `<line class="gl" x1="${x}" y1="0" x2="${x}" y2="${VH}"/>`;
+  for (let y = 80; y < VH; y += 80) g += `<line class="gl" x1="0" y1="${y}" x2="${VW}" y2="${y}"/>`;
+  let ticks = '';
+  for (let k = 0; k < 8; k++) ticks += `<line class="tk" x1="${k*80+40}" y1="0" x2="${k*80+40}" y2="6"/><text class="lbl" x="${k*80+44}" y="16">${'ABCDEFGH'[k]}</text>`;
+  for (let k = 0; k < 5; k++) ticks += `<line class="tk" x1="0" y1="${k*80+40}" x2="6" y2="${k*80+40}"/><text class="lbl" x="9" y="${k*80+44}">${k+1}</text>`;
+  const lx = Math.min(cx + 10, VW - 70), short = name.length > 24 ? name.slice(0, 23) + '…' : name;
+  svg.innerHTML = `<defs><clipPath id="rv"><circle id="rvc" cx="${cx}" cy="${cy}" r="${RM ? 900 : 0}"/></clipPath></defs>
+    <rect class="bg" width="${VW}" height="${VH}"/>${g}
+    <g clip-path="url(#rv)">${paths.map((d, k) => `<path class="ct${(k + 1) % 4 === 0 ? ' idx' : ''}" d="${d}"/>`).join('')}
+      <path class="trig" d="M${cx} ${cy-8}L${cx+7} ${cy+5}H${cx-7}Z"/><circle cx="${cx}" cy="${cy}" r="1.6" fill="currentColor" style="fill:var(--ink)"/>
+      <text class="spot" x="${lx}" y="${cy + 4}">${elev}</text></g>
+    ${ticks}
+    <g aria-hidden="true"><rect class="tb" x="410" y="344" width="220" height="46"/><text class="tbt" x="420" y="362">SHEET 1 · ${esc(short.toUpperCase())}</text><text class="tbt" x="420" y="380">terrain #${hex} · 0 sources</text></g>`;
+  $('#tcap').textContent = `${name} · 0 sources · terrain #${hex}`;
+  $('#opname').textContent = name;
+  const op = $('#op'); op.classList.remove('go'); void op.offsetWidth; if (!RM) op.classList.add('go');
+  if (!RM){
+    cancelAnimationFrame(raf); const c = svg.querySelector('#rvc'), t0 = performance.now(), dur = 1100;
+    const step = t => { const k = Math.min(1, (t - t0) / dur); c.setAttribute('r', Math.max(0, (1 - Math.pow(1 - Math.max(0, k), 3)) * 900).toFixed(1)); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  }
+}
+const pin = $('#pname'); let deb = 0;
+pin.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => drawTerrain(pin.value), 160); });
+document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => { pin.value = b.textContent; drawTerrain(pin.value); }));
+drawTerrain(pin.value);
+
+/* ---------- shared row grammar ---------- */
+const ST = {new:['●','New'], proposed:['✎','Suggested'], committed:['■','Inked'], written:['▣','Written'], running:['↻','Running']};
+const ZN = {tray:['▭','Tray'], review:['◇','Review'], receipt:['≡','Receipt'], status:['◷','Status'], chrome:['▔','Chrome']};
+const AC = {you:['●','You'], steward:['△','Steward'], source:['↗','Source'], other:['◌','Other Profile']};
+const tag = (cls, [g, w]) => `<span class="tag ${cls}">${g} ${w}</span>`;
+function row(it, o = {}){
+  const p = it.state === 'proposed';
+  return `<li class="item" ${o.focus ? 'tabindex="0"' : ''} id="${o.prefix || 'row'}-${it.id}" data-id="${it.id}" data-state="${it.state}" data-zone="${it.zone}" data-actor="${it.actor}" ${it.fresh && o.fresh !== false ? 'data-fresh' : ''} ${p && o.buttons ? 'aria-keyshortcuts="Enter Delete"' : ''}>
+    <span class="it-text">${esc(it.text)}</span>
+    ${p ? `<span class="sugg"><svg class="stm" aria-hidden="true"><use href="#stm"/></svg>Suggested · Steward</span>` : ''}
+    ${it.fresh && o.fresh !== false ? '<span class="fresh">◉ since you left</span>' : ''}
+    ${it.state === 'running' ? '<span class="chain" aria-hidden="true"></span>' : ''}
+    <span class="tags">${tag('t-state', ST[it.state])}${tag('t-zone', ZN[it.zone])}${tag('t-actor', AC[it.actor])}</span>
+    ${p && o.buttons ? `<span class="acts"><button type="button" class="b-ink" data-act="accept">Ink it <kbd>↵</kbd></button><button type="button" class="b-erase" data-act="reject">Erase <kbd>⌫</kbd></button></span>` : ''}
+  </li>`;
+}
+const INIT = [
+  {id:'i1', text:'Oak vs vinyl durability · flooringguide.com', state:'committed', zone:'tray', actor:'you'},
+  {id:'i2', text:'Quote: oak plank, 11% lower · seen 4 Oct', state:'new', zone:'tray', actor:'source', fresh:true},
+  {id:'i3', text:'File 4 Saturday captures → House ▸ Quotes', state:'proposed', zone:'review', actor:'steward', inked:'Filed 4 Saturday captures → House ▸ Quotes', done:'Filed 4 captures → House ▸ Quotes', erased:'Erased: file 4 Saturday captures'},
+  {id:'i4', text:'Draft: email to contractor about subfloor', state:'proposed', zone:'review', actor:'steward', inked:'Draft: email to contractor about subfloor', done:'Kept draft → House ▸ Drafts · email to contractor', erased:'Erased: draft email to contractor'},
+  {id:'i5', text:'Receipt 0142 · 12 sources saved to Kitchen Flooring', state:'written', zone:'receipt', actor:'you', fresh:true},
+  {id:'i6', text:'Run 14 · comparing 2 quotes · live', state:'running', zone:'status', actor:'steward', fresh:true},
+  {id:'i7', text:'Next: compare the two finalist quotes', state:'committed', zone:'tray', actor:'you'}
+];
+const clone = () => INIT.map(x => ({...x}));
+
+/* ---------- 01 pencil & ink demo ---------- */
+const plist = $('#plist'), pdemo = $('#pdemo'), pnote = $('#pnote');
+function pReset(){ plist.innerHTML = [INIT[0], INIT[2], INIT[3]].map(it => row({...it, fresh:false}, {buttons:true, prefix:'p'})).join(''); pCount(); }
+function pCount(){
+  const n = plist.querySelectorAll('[data-state=proposed]').length, off = !$('#pencilSw').checked;
+  pnote.textContent = off ? `Pencil layer off · ${n} suggestion${n === 1 ? '' : 's'} hidden, none lost.` : (n ? `${n} suggestion${n === 1 ? '' : 's'} in pencil.` : 'Nothing in pencil. The sheet is all ink.');
+}
+plist.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const li = b.closest('.item'), it = INIT.find(x => x.id === li.dataset.id);
+  if (b.dataset.act === 'accept'){
+    li.dataset.state = 'committed'; li.querySelector('.t-state').textContent = '■ Inked';
+    li.querySelector('.it-text').textContent = it.inked; li.querySelector('.sugg').remove(); li.querySelector('.acts').remove();
+    li.classList.add('inked-now'); pCount(); pnote.textContent = `Inked. Receipt printed: ${it.done}.`;
+  } else {
+    li.classList.add('erasing'); setTimeout(() => { li.remove(); pCount(); pnote.textContent = `${it.erased}. Steward won't suggest it again for House.`; }, RM ? 0 : 450);
+  }
+});
+$('#pencilSw').addEventListener('change', e => { pdemo.classList.toggle('hide-pencil', !e.target.checked); pCount(); });
+$('#preset').addEventListener('click', pReset);
+pReset();
+
+/* ---------- 02 away ---------- */
+const awayPanel = $('#awayPanel');
+$('#alist').innerHTML = clone().map(it => row({...it, fresh:false}, {prefix:'a'}).replace('class="item"', `class="item${it.fresh ? ' op' : ''}"`)).join('');
+function awayPrint(){ awayPanel.classList.remove('printed', 'read'); void awayPanel.offsetWidth; awayPanel.classList.add('printed'); $('#anote').textContent = 'Welcome back to House · away 23 days · 3 changes · 1 blocker · 2 suggestions waiting'; }
+$('#awayPrint').addEventListener('click', awayPrint);
+$('#awayRead').addEventListener('click', () => { if (!awayPanel.classList.contains('printed')) awayPrint(); awayPanel.classList.add('read'); $('#anote').textContent = 'Read. The magenta has faded to ink.'; });
+if ('IntersectionObserver' in window){
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ awayPrint(); io.disconnect(); } }, {threshold: .5});
+  io.observe(awayPanel);
+}
+
+/* ---------- 03 vault ---------- */
+$('#vlist').innerHTML = clone().filter(x => x.zone !== 'status').map(it => row({...it, fresh:false}, {prefix:'v'})).join('');
+const FILES = {
+  'sheet.md': `---\nproject: House\nprofile: Personal\nopened: 2026-08-12\nlast_seen: 2026-09-30\n---\n\n# Kitchen Flooring\n\n## Tray\n- [x] Oak vs vinyl durability — flooringguide.com\n- [ ] Quote: oak plank, 11% lower — seen 4 Oct\n\nNext: compare the two finalist quotes\n\n## Pencil (Steward, not yet yours)\n- ? File 4 Saturday captures → House ▸ Quotes\n- ? Draft: email to contractor about subfloor`,
+  'quotes/oak-plank-4-oct.md': `---\nsource: email · Parchet Nord\nseen: 2026-10-04\nkind: quote\n---\n\n# Oak plank, 14 mm engineered\n\n- Area: 18.5 m²\n- Supply + fit: 11% lower than quote 1\n- Subfloor check: not included\n\n> Valid until 15 Nov.`,
+  'receipts/0142.md': `receipt: 0142\nwritten: 2026-09-30 18:41\nby: you\naction: save 12 sources → Kitchen Flooring\nfiles:\n  - sources/flooringguide-oak-vs-vinyl.md\n  - sources/…11 more\nsha256: 9c41e0…b27a\nundo: dunton undo 0142`
+};
+const tree = $('#tree');
+function showFile(p){
+  $('#mdview').textContent = FILES[p]; $('#mdpath').textContent = '~/Dunton/Personal/House/' + p;
+  tree.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.f === p));
+}
+tree.innerHTML = `<li><button type="button" data-f="sheet.md">sheet.md</button></li><li><span class="dir">quotes/</span></li><li style="--d:1"><button type="button" data-f="quotes/oak-plank-4-oct.md">oak-plank-4-oct.md</button></li><li><span class="dir">receipts/</span></li><li style="--d:1"><button type="button" data-f="receipts/0142.md">0142.md</button></li><li><span class="dir">sources/ · 12 files</span></li>`;
+tree.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showFile(b.dataset.f); });
+showFile('sheet.md');
+const vaultBtn = $('#vaultBtn'), vaultCard = $('#vaultCard');
+vaultBtn.addEventListener('click', () => {
+  const open = !vaultCard.classList.contains('open');
+  vaultCard.classList.toggle('open', open); vaultBtn.setAttribute('aria-pressed', open);
+  vaultBtn.textContent = open ? 'Back to the sheet' : 'Open the vault';
+  const [front, back] = vaultCard.children;
+  front.inert = open; front.setAttribute('aria-hidden', open); back.inert = !open; back.setAttribute('aria-hidden', !open);
+});
+
+/* ---------- download ---------- */
+$('#copySha').addEventListener('click', async () => {
+  const t = $('#sha').textContent;
+  try { await navigator.clipboard.writeText(t); $('#shaNote').textContent = 'Copied.'; }
+  catch { const r = document.createRange(); r.selectNodeContents($('#sha')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('#shaNote').textContent = 'Selected. Press ⌘C.'; }
+});
+
+/* ---------- Part 2: the real browser ---------- */
+window.addEventListener('message', e => { if (e.data && e.data.type === 'dunton-real-browser:height' && e.source === rb.contentWindow) rb.style.height = e.data.height + 'px'; });
+})();
+</script>
+</body>
+</html>

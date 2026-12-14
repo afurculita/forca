@@ -1,0 +1,9 @@
+/* One stable dated list; details replace the list. */
+[data-view='17e-health'][data-variant='g'] .pg-health-list > li { padding:4px 0; }
+[data-view='17e-health'][data-variant='g'] .pg-health-list button { display:grid; grid-template-columns:72px minmax(0,1fr); gap:4px 12px; border:0; padding:10px 0; }
+[data-view='17e-health'][data-variant='g'] .pg-health-list button > span:last-child { grid-column:2; font-weight:400; }
+[data-view='17e-health'][data-variant='g'] .pg-health-list button:focus-visible { outline-offset:0; }
+@container dn-slot (max-width:480px) {
+  [data-view='17e-health'][data-variant='g'] .pg-health-list button { grid-template-columns:1fr; }
+  [data-view='17e-health'][data-variant='g'] .pg-health-list button > span:last-child { grid-column:1; }
+}

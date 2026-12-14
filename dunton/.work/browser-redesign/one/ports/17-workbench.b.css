@@ -1,0 +1,19 @@
+/* 17 Workbench · B Desk View. A page-slot desk: head with a named way back, two columns, one column under 760 px. */
+[data-view='17-workbench'][data-variant='b'] { height: 100%; overflow: auto; }
+[data-view='17-workbench'][data-variant='b'] .fw-b { max-width: 1040px; margin: 0 auto; padding: 28px 32px 40px; }
+[data-view='17-workbench'][data-variant='b'] .fw-b-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+[data-view='17-workbench'][data-variant='b'] .fw-b-top .fw-head { flex: 1; min-width: 0; }
+[data-view='17-workbench'][data-variant='b'] .fw-b-top .fw-head h1 { font-size: 26px; }
+[data-view='17-workbench'][data-variant='b'] .fw-b-back { flex: none; gap: 6px; }
+[data-view='17-workbench'][data-variant='b'] .fw-b-back > span { max-width: 24ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-view='17-workbench'][data-variant='b'] .fw-b-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px 48px; padding-top: 4px; }
+[data-view='17-workbench'][data-variant='b'] .fw-b-one { grid-template-columns: minmax(0, 560px); }
+[data-view='17-workbench'][data-variant='b'] .fw-b-side .fw-threads, [data-view='17-workbench'][data-variant='b'] .fw-b-side .fw-composer { margin-top: 14px; }
+[data-view='17-workbench'][data-variant='b'] .fw-b-panel { padding-top: 14px; }
+[data-view='17-workbench'][data-variant='b'] .fw-back { display: flex; align-items: center; gap: 8px; }
+[data-view='17-workbench'][data-variant='b'] .fw-back [data-text='meta'] { color: var(--muted-foreground); font-size: 12px; }
+@container dn-slot (max-width: 760px) {
+  [data-view='17-workbench'][data-variant='b'] .fw-b { padding: 20px 20px 32px; }
+  [data-view='17-workbench'][data-variant='b'] .fw-b-cols { grid-template-columns: minmax(0, 1fr); }
+  [data-view='17-workbench'][data-variant='b'] .fw-b-top { flex-wrap: wrap; }
+}
