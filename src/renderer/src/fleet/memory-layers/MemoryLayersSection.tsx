@@ -65,7 +65,9 @@ function LayerRow({
     <div className="flex flex-col gap-1.5 rounded-md border border-border px-3 py-2 text-xs">
       <div className="flex items-center justify-between gap-2">
         <span className="font-medium text-foreground">
-          {layer.serverName} · {layer.presetName}
+          {layer.serverName === layer.presetName
+            ? layer.serverName
+            : `${layer.serverName} · ${layer.presetName}`}
         </span>
         <div className="flex gap-1.5">
           <Button
@@ -141,18 +143,22 @@ function LayerRow({
           disabled={busy}
           onChange={(recall) => run(() => memoryLayersRpc.update(layer.id, { recall }))}
         />
-        <Toggle
-          label={t('settings.memory.layers.mirror', 'Mirror')}
-          checked={layer.mirror}
-          disabled={busy || !layer.canMirror}
-          onChange={(mirror) => run(() => memoryLayersRpc.update(layer.id, { mirror }))}
-        />
-        <Toggle
-          label={t('settings.memory.layers.learnDaily', 'Learn each day')}
-          checked={layer.learn}
-          disabled={busy || !layer.canLearn}
-          onChange={(learn) => run(() => memoryLayersRpc.update(layer.id, { learn }))}
-        />
+        {layer.canMirror ? (
+          <Toggle
+            label={t('settings.memory.layers.mirror', 'Mirror')}
+            checked={layer.mirror}
+            disabled={busy}
+            onChange={(mirror) => run(() => memoryLayersRpc.update(layer.id, { mirror }))}
+          />
+        ) : null}
+        {layer.canLearn ? (
+          <Toggle
+            label={t('settings.memory.layers.learnDaily', 'Learn each day')}
+            checked={layer.learn}
+            disabled={busy}
+            onChange={(learn) => run(() => memoryLayersRpc.update(layer.id, { learn }))}
+          />
+        ) : null}
         {layer.canMirror ? (
           <Select
             value={layer.scopes}

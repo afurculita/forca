@@ -40,8 +40,15 @@ describe('memory layer answers', () => {
       { id: 's1', text: 'Uses Fly' },
       { id: 's2', text: 'Uses Neon' }
     ])
-    expect(memoryLayerItems(text('3 memories found\n- one\n- one'))).toEqual([
-      { id: null, text: '3 memories found' },
+    const cognee =
+      '2 memories found (2 from orca)\n\n[orca] Uses Fly\nrefs: data_id=1\n\n[orca] Uses Neon'
+    expect(memoryLayerItems(text(cognee))).toEqual([
+      { id: null, text: 'Uses Fly' },
+      { id: null, text: 'Uses Neon' }
+    ])
+    expect(memoryLayerPresetTools(memoryLayerPreset('cognee'))).toEqual(['recall'])
+    expect(memoryLayerItems(text('Notes\n- one\n- one'))).toEqual([
+      { id: null, text: 'Notes' },
       { id: null, text: 'one' }
     ])
   })
