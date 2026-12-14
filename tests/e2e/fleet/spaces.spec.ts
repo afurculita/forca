@@ -499,6 +499,8 @@ test('spaces navigation: a tree by project group, a filter, keys, a short dock a
   await orcaPage.locator('[data-forca-space-all-button]').click()
   const sheet = orcaPage.locator('[data-forca-space-sheet]')
   await expect(sheet).toBeVisible()
+  // Find icons sits in the sheet's header.
+  await expect(sheet.locator('[data-forca-space-sheet-actions] button')).toHaveCount(1)
   // The working dots spin forever; wait only for the sheet's opening animation.
   await sheet.evaluate((element) =>
     Promise.all(
