@@ -10,6 +10,7 @@ import { useIsChatRoom } from './chat-room-store'
 import type { ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { ROOM_FOCUS_RING } from './ChatRoomTitleBar'
+import { findOwnTab } from './workspace-tabs'
 
 function OpenAsRoomButton({ chat }: { chat: ChatKey }): React.JSX.Element {
   const t = useTranslate()
@@ -43,13 +44,8 @@ export function ChatRoomMenuItem({ tabId }: { tabId?: string }): React.JSX.Eleme
   const viewTab = useContext(NativeChatViewTabContext)
   const id = tabId ?? viewTab?.tabId
   const chat = useAppStore((state) => {
-    for (const tabs of Object.values(state.unifiedTabsByWorktree)) {
-      const tab = tabs.find((entry) => entry.id === id)
-      if (tab) {
-        return chatKeyForTab(tab)
-      }
-    }
-    return null
+    const found = findOwnTab(state.unifiedTabsByWorktree, (entry) => entry.id === id)
+    return found ? chatKeyForTab(found.tab) : null
   })
   const isRoom = useIsChatRoom(chat)
   if (!chat) {

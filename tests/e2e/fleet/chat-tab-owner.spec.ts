@@ -88,14 +88,16 @@ test('a tab an agent opens belongs to its chat and leaves a record when closed',
     })
     expect(created.stdout).toContain('browserPageId')
 
-    let tabId = null as string | null
+    const found: { tabId: string | null } = { tabId: null }
     await expect
       .poll(async () => {
-        tabId = await browserTabIdForUrl(orcaPage, worktreeId ?? '', url)
+        const tabId = await browserTabIdForUrl(orcaPage, worktreeId ?? '', url)
+        found.tabId = tabId
         return tabId ? (await readOwners(orcaPage))[worktreeId ?? '']?.links[tabId] : undefined
       })
       .toEqual({ chat: `session:${SESSION_ID}`, by: 'agent', at: expect.any(Number) })
 
+    const { tabId } = found
     await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id ?? ''), tabId)
     await expect
       .poll(async () => (await readOwners(orcaPage))[worktreeId ?? '']?.closed)
