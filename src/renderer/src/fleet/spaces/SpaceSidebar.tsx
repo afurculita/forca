@@ -74,6 +74,9 @@ function WorkspaceRow({
   )
 }
 
+// Needs you lists this many chats, then "+N more".
+const NEEDS_YOU_LIMIT = 4
+
 /** Chats in other spaces that wait for you; a click goes to that space and chat. */
 function NeedsYou({
   rows,
@@ -100,7 +103,7 @@ function NeedsYou({
   return (
     <div data-forca-space-needs-you className="px-1.5">
       <SectionLabel>{t('fleet.spaces.needsYou', 'Needs you')}</SectionLabel>
-      {waiting.slice(0, 4).map(({ row, space }) => (
+      {waiting.slice(0, NEEDS_YOU_LIMIT).map(({ row, space }) => (
         <div key={row.paneKey} className="flex min-w-0 items-center gap-1 ps-1">
           <SpaceSquare space={space} size="xs" />
           <div className="min-w-0 flex-1">
@@ -116,6 +119,13 @@ function NeedsYou({
           </div>
         </div>
       ))}
+      {waiting.length > NEEDS_YOU_LIMIT ? (
+        <div className="px-2 py-0.5 text-xs text-muted-foreground">
+          {t('fleet.spaces.needsYouMore', '+{{count}} more', {
+            count: waiting.length - NEEDS_YOU_LIMIT
+          })}
+        </div>
+      ) : null}
     </div>
   )
 }
