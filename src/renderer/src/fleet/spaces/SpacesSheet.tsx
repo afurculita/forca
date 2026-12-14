@@ -4,7 +4,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { useSpaces } from './spaces-store'
 import {
   usePinnedSpaces,
@@ -27,7 +26,9 @@ import {
 } from './space-nav-model'
 import { switchToSpace } from './space-actions'
 import { SpaceSquare } from './SpaceIcon'
-import { WaitingBadge } from './SpaceDock'
+import { ActivityBadges, activityLabel } from './SpaceBadges'
+import { NO_ACTIVITY, type SpaceActivity } from './space-activity'
+import { useSpaceActivity } from './space-tasks'
 import { SpaceMenu, SpaceMenuDialogs } from './SpaceMenu'
 import { OrcaNote } from '../mascot/OrcaMascot'
 import { FindIconsButton } from './icons'
@@ -74,6 +75,7 @@ function nextCard(
 function SpaceCard({
   space,
   status,
+  activity,
   workspaces,
   pinned,
   current,
@@ -87,6 +89,7 @@ function SpaceCard({
 }: {
   space: SpaceInfo
   status: SpaceStatus | undefined
+  activity: SpaceActivity
   workspaces: number
   pinned: boolean
   current: boolean
@@ -123,6 +126,7 @@ function SpaceCard({
           type="button"
           tabIndex={-1}
           data-forca-space-sheet-card={space.id}
+          aria-label={activityLabel(t, space.name, activity)}
           data-card-key={cardKey}
           data-selected={selected ? 'true' : undefined}
           aria-current={current ? 'true' : undefined}
@@ -135,14 +139,13 @@ function SpaceCard({
             selected && 'border-ring bg-accent/70 hover:border-ring hover:bg-accent/70'
           )}
         >
-          <SpaceSquare space={space} size="lg" />
+          <span className="relative shrink-0">
+            <SpaceSquare space={space} size="lg" />
+            <ActivityBadges activity={activity} className="ring-popover" />
+          </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-[13px] font-semibold text-foreground">{space.name}</span>
             <span className="truncate text-[11.5px] text-muted-foreground">{sub}</span>
-          </span>
-          <span className="flex shrink-0 items-center gap-1.5 self-end pb-0.5">
-            {working ? <AgentStateDot state="working" size="sm" /> : null}
-            <WaitingBadge count={waiting} inline />
           </span>
         </button>
       </SpaceMenu>
@@ -171,6 +174,7 @@ function SheetBody(): React.JSX.Element {
   const spaces = useSpaceList()
   const rows = useSpaceRows()
   const status = useSpaceStatus(rows)
+  const activity = useSpaceActivity(rows)
   const catalog = useSpaceCatalog()
   const sections = useSpaceSections(t('fleet.spaces.noGroup', 'Not in a group'))
   const pinnedIds = usePinnedSpaces()
@@ -331,6 +335,7 @@ function SheetBody(): React.JSX.Element {
                     cardKey={cardKey}
                     space={space}
                     status={status.get(space.id)}
+                    activity={activity.get(space.id) ?? NO_ACTIVITY}
                     workspaces={catalog.bySpace.get(space.id)?.length ?? 0}
                     pinned={pinned.has(space.id)}
                     current={space.id === shown}

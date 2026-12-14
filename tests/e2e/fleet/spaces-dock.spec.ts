@@ -1,4 +1,11 @@
-import { expect, type Locator, type Page } from '@stablyai/playwright-test'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import {
+  expect,
+  type ElectronApplication,
+  type Locator,
+  type Page
+} from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { getActiveTabId, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
@@ -40,6 +47,21 @@ async function seedProjects(page: Page): Promise<Record<string, string>> {
     PROJECTS.map(([name, icon]) => [ids[name] ?? '', icon] as const)
   )
   return ids
+}
+
+/** Local tasks for a project, where the app keeps them (the test's own home folder). */
+async function seedLocalTasks(
+  electronApp: ElectronApplication,
+  repoId: string,
+  tasks: { id: number; title: string; status: string }[]
+): Promise<void> {
+  const home = await electronApp.evaluate(({ app }) => app.getPath('home'))
+  const dir = path.join(home, '.orca', 'fleet-trackers', 'local')
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(
+    path.join(dir, `${Buffer.from(repoId).toString('base64url')}.json`),
+    JSON.stringify({ tasks })
+  )
 }
 
 function dockOrder(page: Page): Promise<(string | null)[]> {
@@ -250,6 +272,7 @@ test('spaces dock: drag to reorder, drop from the tree or sheet to pin, drag off
 })
 
 test('spaces dock: the hover peek shows what a project is doing and jumps to a chat', async ({
+  electronApp,
   orcaPage
 }) => {
   test.setTimeout(240_000)
@@ -266,6 +289,12 @@ test('spaces dock: the hover peek shows what a project is doing and jumps to a c
   await createTerminalTabFromMenu(orcaPage)
   await reportAgent(orcaPage, 'done', 'Rename invoice fields')
   const ids = await seedProjects(orcaPage)
+  // Two of the project's Local tasks are in progress, one is not.
+  await seedLocalTasks(electronApp, first, [
+    { id: 1, title: 'Ship invoice export', status: 'doing' },
+    { id: 2, title: 'Tax rounding audit', status: 'review' },
+    { id: 3, title: 'Plan Q1 pricing', status: 'todo' }
+  ])
   await turnSpacesOn(orcaPage)
   await orcaPage.evaluate(
     (docked) => window.__forcaSpaces?.store.setState({ docked }),
@@ -280,14 +309,35 @@ test('spaces dock: the hover peek shows what a project is doing and jumps to a c
     toolInput: 'fleet/SEAMS.md'
   })
 
+  // Every project icon carries the same badges: waiting (orange), working (blue), tasks (grey).
+  for (const icon of [
+    square(orcaPage, first),
+    orcaPage.locator(`[data-forca-space-tree-project="${first}"]`)
+  ]) {
+    await expect(icon.locator('[data-forca-space-waiting="1"]')).toBeVisible()
+    await expect(icon.locator('[data-forca-space-working="1"]')).toBeVisible()
+    await expect(icon.locator('[data-forca-space-tasks="2"]')).toBeVisible()
+  }
+  await expect(square(orcaPage, first)).toHaveAttribute(
+    'aria-label',
+    /: 1 agent working, 1 needs you, 2 tasks in progress$/
+  )
+  await expect(
+    square(orcaPage, ids.forca ?? '').locator('[data-forca-space-working="1"]')
+  ).toBeVisible()
+
   // Hover the first project's square from elsewhere: its overview card opens.
   await orcaPage.mouse.move(600, 300)
   await square(orcaPage, first).hover()
   const peek = orcaPage.locator(`[data-forca-space-peek="${first}"]`)
   await expect(peek).toBeVisible()
   await expect(peek.locator('[data-forca-space-peek-summary]')).toHaveText(
-    '1 working · 1 needs you'
+    '1 working · 1 needs you · 2 tasks'
   )
+  await expect(peek.locator('[data-forca-space-peek-section="tasks"]')).toContainText(
+    'Ship invoice export'
+  )
+  await expect(peek.locator('[data-forca-space-peek-task]')).toHaveCount(2)
   const working = peek.locator('[data-forca-space-peek-section="working"]')
   await expect(working).toContainText('Fix checkout tax rounding')
   await expect(working).toContainText('pnpm test checkout')
@@ -382,4 +432,31 @@ test('spaces dock: the hover peek shows what a project is doing and jumps to a c
   await expect(empty).toContainText('No finished chats today.')
   await empty.getByRole('button', { name: 'Clear' }).click()
   await expect(empty).toHaveCount(0)
+
+  // A busy project the dock does not show (scrolled out of a full dock) raises the All badge,
+  // and sits in the sheet's Recent & busy row.
+  await orcaPage.evaluate(
+    (docked) => window.__forcaSpaces?.store.setState({ docked }),
+    [first, ids.listio, ids.deqo, ids.vauly, ids.lab, ids.ideas, ids.storyjamas].map(
+      (id) => id ?? ''
+    )
+  )
+  await expect.poll(() => dockOrder(orcaPage)).toContain(ids.forca)
+  const allButton = orcaPage.locator('[data-forca-space-all-button]')
+  await expect(allButton.locator('[data-forca-space-all-working="1"]')).toBeVisible()
+  await expect(allButton).toHaveAttribute(
+    'title',
+    '1 agent working in projects not shown in the dock'
+  )
+  await orcaPage.mouse.move(600, 300)
+  await orcaPage
+    .locator('[data-forca-space-dock]')
+    .screenshot({ path: '/tmp/forca-dock-badges.png' })
+  await allButton.click()
+  await expect(
+    orcaPage.locator(
+      `[data-forca-space-sheet-section="recent"] [data-forca-space-sheet-card="${ids.forca}"]`
+    )
+  ).toBeVisible()
+  await orcaPage.keyboard.press('Escape')
 })

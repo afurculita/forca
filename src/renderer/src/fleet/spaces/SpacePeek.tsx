@@ -19,11 +19,13 @@ import { workspaceOrder } from './space-workspaces'
 import { newChatInSpace, switchToSpace } from './space-actions'
 import { openChat } from './SpaceRows'
 import { useSpaces } from './spaces-store'
+import { useSpaceTasks } from './space-tasks'
 import { SpaceSquare } from './SpaceIcon'
 
 // Each list shows this many, then "+N more".
 const LIST_LIMIT = 4
 const WORKSPACE_LIMIT = 5
+const TASK_LIMIT = 3
 
 type Chat = PeekChat & { row: DashboardAgentRow }
 
@@ -111,6 +113,7 @@ export function SpacePeek({
   const tabsByWorkspace = useAppStore((state) => state.unifiedTabsByWorktree)
   const pagesByTab = useAppStore((state) => state.browserPagesByWorkspace)
   const asleep = useSpaces((state) => state.asleep)
+  const tasks = useSpaceTasks().get(space.id) ?? []
   const peek = useMemo(
     () =>
       buildSpacePeek<Chat>({
@@ -144,6 +147,12 @@ export function SpacePeek({
       : null,
     peek.waiting.length > 0
       ? t('fleet.spaces.peek.needsYou', '{{count}} needs you', { count: peek.waiting.length })
+      : null,
+    tasks.length > 0
+      ? t('fleet.spaces.peek.tasksCount', '{{count}} tasks', {
+          count: tasks.length,
+          defaultValue_one: '{{count}} task'
+        })
       : null
   ].filter(Boolean)
   const summary =
@@ -153,7 +162,8 @@ export function SpacePeek({
           count: workspaces.length,
           defaultValue_one: '{{count}} workspace'
         })
-  const quiet = peek.working.length + peek.waiting.length + peek.finished.length === 0
+  const quiet =
+    peek.working.length + peek.waiting.length + peek.finished.length + tasks.length === 0
   const section = (name: string, label: string, chats: readonly Chat[]): React.JSX.Element | null =>
     chats.length > 0 ? (
       <div data-forca-space-peek-section={name}>
@@ -183,6 +193,31 @@ export function SpacePeek({
         ) : null}
         {section('working', t('fleet.spaces.peek.workingNow', 'Working now'), peek.working)}
         {section('waiting', t('fleet.spaces.needsYou', 'Needs you'), peek.waiting)}
+        {tasks.length > 0 ? (
+          <div data-forca-space-peek-section="tasks">
+            <PeekLabel>
+              {t('fleet.spaces.peek.tasks', 'Tasks in progress · {{count}}', {
+                count: tasks.length
+              })}
+            </PeekLabel>
+            {tasks.slice(0, TASK_LIMIT).map((task) => (
+              <div
+                key={`${task.ref.adapter}:${task.ref.sourceId}:${task.ref.id}`}
+                data-forca-space-peek-task={task.key}
+                className="flex h-6 min-w-0 items-center gap-2 px-1.5"
+              >
+                <span aria-hidden className="size-2 shrink-0 rounded-full bg-muted-foreground" />
+                <span className="shrink-0 text-[10.5px] text-muted-foreground tabular-nums">
+                  {task.key}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[12px] text-foreground/90">
+                  {task.title}
+                </span>
+              </div>
+            ))}
+            <More count={tasks.length - TASK_LIMIT} />
+          </div>
+        ) : null}
         {peek.workspaces.length > 0 ? (
           <div data-forca-space-peek-section="workspaces">
             <PeekLabel>{t('fleet.spaces.peek.workspacesLabel', 'Workspaces')}</PeekLabel>

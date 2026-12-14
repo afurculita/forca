@@ -19,6 +19,7 @@ import { SpaceFavorites } from './SpaceFavorites'
 import { openChat, SectionLabel } from './SpaceRows'
 import { SpaceTree } from './SpaceTree'
 import { SpaceDragContext } from './SpaceDragContext'
+import { useSpaceActivity, useSpaceTaskLoader } from './space-tasks'
 
 /** A minute clock for the rows' ages and for when finished chats leave Today. */
 function useMinuteClock(): number {
@@ -92,6 +93,8 @@ export function SpaceSidebar(): React.JSX.Element {
   const shownId = useShownSpace()
   const rows = useSpaceRows()
   const now = useMinuteClock()
+  useSpaceTaskLoader()
+  const activity = useSpaceActivity(rows)
   const needsYouOn = useSpaces((state) => state.needsYou)
   const swipeOn = useSpaces((state) => state.swipeOn)
   const swipe = useSpaces((state) => state.swipe)
@@ -125,6 +128,7 @@ export function SpaceSidebar(): React.JSX.Element {
           <SpaceTree
             spaces={spaces}
             rows={rows}
+            activity={activity}
             shownId={shownId}
             now={now}
             top={
@@ -137,7 +141,7 @@ export function SpaceSidebar(): React.JSX.Element {
             }
           />
         </div>
-        <SpaceDock spaces={spaces} rows={rows} shown={shownId} />
+        <SpaceDock spaces={spaces} rows={rows} shown={shownId} activity={activity} />
       </SpaceDragContext>
     </div>
   )
