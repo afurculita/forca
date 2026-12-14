@@ -35,6 +35,8 @@ import {
 } from './agent-browser-queued-command'
 import type { AgentPageActionEffects } from './agent-page-action-effects'
 import type { AgentPageQueues } from './agent-page-queues'
+// Forca fork: the person can take the wheel from an agent.
+import { assertFleetAgentMayDrive } from '../../../fleet/browser/agent-wheel-hold'
 
 type AgentPageCommandsHost = {
   browserManager: Pick<BrowserManager, 'control' | 'getGuestWebContentsId' | 'paintHolds'>
@@ -97,6 +99,8 @@ export class AgentPageCommands {
       options.requireScopedTarget
     )
     this.host.refPages.assertElementTargets(pageId, options, Boolean(browserPageId))
+    // Forca fork: the person took the wheel of this page.
+    assertFleetAgentMayDrive(pageId)
     // Fail before queueing: the turn ahead may be a command waiting on this very dialog.
     assertNoJavaScriptDialog(webContentsId, pageId, assertNotRevoked)
     const sessionName = `${ORCA_TAB_SESSION_PREFIX}${pageId}`

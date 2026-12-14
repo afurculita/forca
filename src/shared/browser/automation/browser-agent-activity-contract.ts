@@ -16,6 +16,8 @@ export type BrowserAgentActivityEvent = {
   agentSessionId?: string
   /** Host-scoped activity identifier for this active window; absent when inactive or from older hosts. */
   activityId?: string
+  /** Forca fork: the RPC method of the command that marked the page, such as `browser.click`. */
+  action?: string
 }
 
 /** Where the agent is about to act, in the page's CSS px. */
