@@ -15,3 +15,14 @@ export type FleetOverview = {
 }
 
 export const RECENT_DONE_DAYS = 7
+
+/** A goal's or a project's page (phase 4). */
+export type FleetScopeRef = { kind: 'goal' | 'project'; id: string }
+
+export type FleetScope = {
+  /** Every Local task in the goal or project, done ones too. */
+  tasks: FleetTaskSummary[]
+  goals: FleetGoal[]
+  /** Local projects (Orca repos) that hold tasks, by id. */
+  projects: { id: string; label: string }[]
+}

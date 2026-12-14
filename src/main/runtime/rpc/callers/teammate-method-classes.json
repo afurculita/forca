@@ -1025,6 +1025,7 @@
     "fleetTrackers.removeGoal",
     "fleetTrackers.saveCustom",
     "fleetTrackers.saveGoal",
+    "fleetTrackers.scope",
     "fleetTrackers.search",
     "fleetTrackers.setLocalStore",
     "fleetTrackers.sources",

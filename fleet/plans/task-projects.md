@@ -134,12 +134,12 @@ works while the right sidebar can show.
 
 ## Status
 
-| Phase | Status  |
-| ----- | ------- |
-| 1     | done    |
-| 2     | done    |
-| 3     | done    |
-| 4     | planned |
+| Phase | Status |
+| ----- | ------ |
+| 1     | done   |
+| 2     | done   |
+| 3     | done   |
+| 4     | done   |
 
 ### Phase 1 notes
 
@@ -175,4 +175,16 @@ works while the right sidebar can show.
 - The Tasks page is one of the views where Orca ignores the "keep these PRs fresh" list, so the
   overview queues a PR refresh (GitHub) for its workspaces on open and every 2 minutes. It reloads
   every minute and after any automatic move.
+- No upstream seams.
+
+### Phase 4 notes
+
+- Goal and project cards on the overview open their pages. A done goal, or the only project, is
+  reached through the filter and its "Goal page" or "Project page" button.
+- A page shows progress over all its tasks (old done ones too), counts by status, and its own
+  Overview, List and Board. The new `fleetTrackers.scope` method returns the page's tasks.
+- A goal page edits the goal in place: rename, color, target date, mark done or reopen, description,
+  delete. Deleting clears the goal from its tasks first, so none show "Unknown goal".
+- A project page has New task. A goal page has none, because a task needs a project first.
+- A task opened from a page comes back to that page.
 - No upstream seams.
