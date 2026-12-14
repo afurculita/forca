@@ -20,6 +20,7 @@ import {
 } from '../../../../shared/fleet/memory-layers/memory-layer-presets'
 import type { MemoryLayerView } from '../../../../shared/fleet/memory-layers/memory-layer-state'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { GbrainSetupCard } from './GbrainSetupCard'
 import { memoryLayersRpc, type MemoryLayersList } from './memory-layers-rpc'
 
 const errorText = (error: unknown): string =>
@@ -371,6 +372,9 @@ export function MemoryLayersSection(): React.JSX.Element {
       {list?.layers.map((layer) => (
         <LayerRow key={layer.id} layer={layer} busy={busy} run={run} />
       ))}
+      {list && !list.layers.some((layer) => layer.preset === 'gbrain') ? (
+        <GbrainSetupCard busy={busy} run={run} />
+      ) : null}
       {list ? <ConnectForm servers={list.servers} busy={busy} run={run} /> : null}
     </section>
   )

@@ -35,5 +35,8 @@ export const memoryLayersRpc = {
     call<{ ok: boolean; missing: string[]; error: string | null }>('check', { id }, 120_000),
   learn: (id: string) =>
     call<{ queued: number; skipped: number; failed: string[] }>('learn', { id }, 300_000),
-  mirror: () => call<{ added: number; removed: number; failed: string[] }>('mirror', {}, 600_000)
+  mirror: () => call<{ added: number; removed: number; failed: string[] }>('mirror', {}, 600_000),
+  // Installing Bun and GBrain the first time takes minutes.
+  setupGbrain: () =>
+    call<MemoryLayersList & { done: string[]; serverName: string }>('setup-gbrain', {}, 20 * 60_000)
 }

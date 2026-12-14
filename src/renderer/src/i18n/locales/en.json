@@ -3563,7 +3563,15 @@
         "queryArg": "Words argument",
         "connect": "Connect",
         "title": "Connected memory layers",
-        "intro": "Orca's memory stays the source of truth. A layer can answer searches (Recall), get every fact Orca saves (Mirror), or put what it holds into the inbox (Learn). Nothing leaves this computer until you turn Mirror on."
+        "intro": "Orca's memory stays the source of truth. A layer can answer searches (Recall), get every fact Orca saves (Mirror), or put what it holds into the inbox (Learn). Nothing leaves this computer until you turn Mirror on.",
+        "gbrain": {
+          "title": "GBrain: a private brain on this computer",
+          "intro": "One click installs GBrain (and Bun, if needed), creates the brain and connects it. Searches also look in GBrain, and your own facts are copied there. Nothing leaves this computer.",
+          "working": "Setting up GBrain. The first time takes a few minutes.",
+          "ready": "GBrain is set up and connected.",
+          "setUp": "Set up GBrain",
+          "settingUp": "Setting up…"
+        }
       }
     },
     "pages": {
