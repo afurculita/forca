@@ -184,7 +184,7 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     // With one tab, the chip row has no "Make it a room" (it shows from 2).
     await expect(orcaPage.locator('[data-chat-room-open]:visible')).toHaveCount(0)
     await makeChatRoom(orcaPage, chatA.key)
-    const barA = orcaPage.locator(`[data-chat-room-title-bar="${chatA.key}"]`)
+    const barA = orcaPage.locator(`[data-chat-room-tree-button="${chatA.key}"]`)
     await expect(barA).toBeVisible()
     // Chat B shared chat A's pane, so A got a pane of its own; B's pane stays as it was.
     const { left, right } = await roomPanes(orcaPage, worktreeId)
@@ -210,9 +210,13 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     await orcaPage.getByRole('button', { name: /^Expand All/ }).click()
     await expect(orcaPage.locator(`[data-chat-room-tree="${chatA.key}"]`)).toBeVisible()
     await orcaPage.screenshot({ path: '/tmp/forca-step3-room.png' })
-    // The bar names the chat the way its sidebar row does, not by its tab label.
-    await expect(barA.locator('span.font-medium')).not.toHaveText(/^(Terminal \d+)?$/)
-    await orcaPage.screenshot({ path: '/tmp/forca-fix2-room-bar.png' })
+    // One header: the tree button and the room's ⋯ sit in the chat's own header, and the left
+    // pane has no tab strip.
+    const header = orcaPage.locator('.pane-title-bar').filter({ has: barA })
+    await expect(header).toHaveCount(1)
+    await expect(header.locator(`[data-chat-room-menu="${chatA.key}"]`)).toBeVisible()
+    await expect(orcaPage.locator(`[data-tab-group-strip-id="${left}"]`)).toHaveCount(0)
+    await orcaPage.screenshot({ path: '/tmp/forca-fix3-room-header.png' })
 
     // ⌃Tab steps through the room's right side only.
     const before = await activeRightTitle(orcaPage, worktreeId, right)
@@ -226,8 +230,8 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     await expect(allTabs).toBeVisible()
     await expect(allTabs.locator('[data-chat-room-card]')).toHaveCount(2)
     await orcaPage.screenshot({ path: '/tmp/forca-step3-alltabs.png' })
-    // Esc pressed outside the view (here in the room bar) is not the view's.
-    await barA.getByRole('button', { name: 'Room actions' }).focus()
+    // Esc pressed outside the view (here on the room's tree button) is not the view's.
+    await barA.focus()
     await orcaPage.keyboard.press('Escape')
     await expect(allTabs).toBeVisible()
     // Arrow keys move between cards; Enter in the search box opens the top match.
@@ -253,7 +257,7 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     // Room B: chat B made a room. Both sides swap; the width is B's own.
     await show(chatB)
     await makeChatRoom(orcaPage, chatB.key)
-    const barB = orcaPage.locator(`[data-chat-room-title-bar="${chatB.key}"]`)
+    const barB = orcaPage.locator(`[data-chat-room-tree-button="${chatB.key}"]`)
     await expect(barB).toBeVisible()
     await expect(strip).toContainText('Page B1')
     await expect(strip).not.toContainText('Page A1')
@@ -392,10 +396,10 @@ test('the right side shows only the chat on the left: after a close, and for a p
     await show(chatA)
     // Two open tabs: the chip row offers "Make it a room".
     await orcaPage.locator('[data-chat-room-open]:visible').click()
-    await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatA.key}"]`)).toBeVisible()
+    await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatA.key}"]`)).toBeVisible()
     await show(chatB)
     await makeChatRoom(orcaPage, chatB.key)
-    await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatB.key}"]`)).toBeVisible()
+    await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatB.key}"]`)).toBeVisible()
     const { left, right } = await roomPanes(orcaPage, worktreeId)
     const strip = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
 
@@ -413,12 +417,14 @@ test('the right side shows only the chat on the left: after a close, and for a p
     await expect(strip).not.toContainText('Page B1')
 
     // Made a chat again, A still sees only its own page on the right.
-    await orcaPage
-      .locator(`[data-chat-room-title-bar="${chatA.key}"]`)
-      .getByRole('button', { name: 'Room actions' })
-      .click()
+    // Like the header's other actions, the room's ⋯ shows while the chat's pane has focus.
+    await orcaPage.evaluate(({ id, left }) => window.__store?.getState().focusGroup(id, left), {
+      id: worktreeId,
+      left
+    })
+    await orcaPage.locator(`[data-chat-room-menu="${chatA.key}"]`).click()
     await orcaPage.getByRole('menuitem', { name: 'Make it a chat' }).click()
-    await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatA.key}"]`)).toHaveCount(0)
+    await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatA.key}"]`)).toHaveCount(0)
     await expect(strip).toContainText('Page A1')
     await expect(strip).not.toContainText('Page B1')
     await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page A1')

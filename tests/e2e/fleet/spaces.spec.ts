@@ -392,7 +392,7 @@ test('a room page in a space you left goes to sleep and comes back; a running te
     )
     await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
     await makeChatRoom(orcaPage, `tab:${tabId}`)
-    await expect(orcaPage.locator(`[data-chat-room-title-bar="tab:${tabId}"]`)).toBeVisible()
+    await expect(orcaPage.locator(`[data-chat-room-tree-button="tab:${tabId}"]`)).toBeVisible()
     // You open a long page while the room is on screen, so it is the room's too.
     await orcaPage.evaluate(
       ({ worktreeId, url }) => {
@@ -471,7 +471,7 @@ test('a room page in a space you left goes to sleep and comes back; a running te
     // Coming back shows the room at once; the page loads again at the same URL and scroll.
     await orcaPage.locator(`[data-forca-space-dock-square="${first}"]`).click()
     await expect.poll(() => shownSpace(orcaPage)).toBe(first)
-    await expect(orcaPage.locator(`[data-chat-room-title-bar="tab:${tabId}"]`)).toBeVisible()
+    await expect(orcaPage.locator(`[data-chat-room-tree-button="tab:${tabId}"]`)).toBeVisible()
     await expect
       .poll(async () => (await guests(electronApp))['/long'], { timeout: 15_000 })
       .toBe(900)
