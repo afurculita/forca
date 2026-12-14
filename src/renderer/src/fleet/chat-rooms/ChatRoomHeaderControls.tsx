@@ -21,6 +21,7 @@ import type { ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { tabAgentPaneKey } from './chat-room-status'
 import { useChatRoomView } from './use-chat-room-view'
+import { ChatRoomBackChip } from './quick-chat/ChatRoomBackChip'
 
 export const ROOM_FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
@@ -89,6 +90,7 @@ function TreeButton({ view, withName }: { view: ChatRoomView; withName: boolean 
         </TooltipContent>
       </Tooltip>
       {withName ? <ChatRoomName view={view} /> : null}
+      <ChatRoomBackChip view={view} />
     </span>
   )
 }

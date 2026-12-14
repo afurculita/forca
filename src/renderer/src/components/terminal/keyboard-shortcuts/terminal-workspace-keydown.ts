@@ -26,9 +26,7 @@ import {
 } from './agent-tab-shortcut-launch'
 import { handleTerminalWorkspaceEditorShortcut } from './terminal-workspace-editor-shortcuts'
 import type { TerminalActivationController } from '../tab-lifecycle/use-terminal-activation-actions'
-import { toggleFleetChatRoomTree } from '@/fleet/chat-rooms/chat-room-actions'
-import { toggleAgentDriveOverview } from '@/fleet/agent-drive/AgentDriveOverview'
-import { goToFleetSpace } from '@/fleet/spaces/space-actions'
+import { handleFleetWorkspaceShortcut } from '@/fleet/fleet-workspace-shortcuts'
 
 export function handleTerminalWorkspaceKeyDown(
   event: KeyboardEvent,
@@ -227,18 +225,8 @@ export function handleTerminalWorkspaceKeyDown(
     event.stopImmediatePropagation()
     return !event.repeat && !(modalCoversWorkspace ??= isModalBackdropShown())
   }
-  // Forca fork: open or close the tab tree of the chat room on screen.
-  if (matchShortcut('chatRoom.toggleTree') && toggleFleetChatRoomTree()) {
-    event.preventDefault()
-    return
-  }
-  // Forca fork: every page agents drive.
-  if (matchShortcut('fleet.agentPages') && toggleAgentDriveOverview()) {
-    event.preventDefault()
-    return
-  }
-  // Forca fork: the spaces tree's filter box, or the All spaces sheet.
-  if (matchShortcut('fleet.goToSpace') && goToFleetSpace()) {
+  // Forca fork: room tree, agent pages, go to space, quick prompt for a new chat.
+  if (handleFleetWorkspaceShortcut(matchShortcut)) {
     event.preventDefault()
     return
   }

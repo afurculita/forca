@@ -167,7 +167,7 @@ function newRoomPanes(
   }
   const neighbour = rightNeighbourLeaf(state.layoutByWorktree[worktreeId], chatGroupId)
   const neighbourTabs = groups.find((group) => group.id === neighbour)?.tabOrder ?? []
-  // The person's own pane stays theirs; the room splits instead (an empty side stays folded).
+  // The person's own pane stays theirs; the room splits instead (an empty side says so).
   const right =
     neighbour && canAdoptRoomPane(neighbourTabs, paneAllowedKinds(neighbour) !== null, owned)
       ? neighbour

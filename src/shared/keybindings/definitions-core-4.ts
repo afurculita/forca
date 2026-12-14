@@ -291,5 +291,15 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'space', 'project', 'workspace', 'go to', 'switch'],
     defaultBindings: platformBindings(['Mod+Shift+P']),
     allowInTerminal: true
+  },
+  {
+    // Forca fork: the quick prompt for a new chat (fleet/plans/spaces-rooms.md). ⌘N is workspace.create.
+    id: 'fleet.quickChat',
+    title: 'New chat (quick prompt)',
+    group: 'Tab Navigation',
+    scope: 'tabs',
+    searchKeywords: ['shortcut', 'chat', 'room', 'new', 'prompt', 'agent', 'background'],
+    defaultBindings: platformBindings(['Mod+Alt+N']),
+    allowInTerminal: true
   }
 ]
