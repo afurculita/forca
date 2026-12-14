@@ -80,7 +80,7 @@ export async function spawnNativeDaemonPty(args: {
     }
     // Connect/launch the terminal host before wrapping so Linux terminal scopes bind to its slice.
     const preparedRustHost = await prepareUnifiedPtyHost(args.signal)
-    const sandboxed = sandboxTerminalLaunch(tcc, args.launchAgent, args.env)
+    const sandboxed = sandboxTerminalLaunch(tcc, args.launchAgent, args.env, cwd)
     const wrapped = wrapPtySpawnInTerminalScope(sandboxed.file, sandboxed.args, args.env)
     args.signal?.throwIfAborted()
     args.assertCreateAllowed?.()

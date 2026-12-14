@@ -6,6 +6,7 @@ import type { SeatbeltProfile } from './seatbelt-profile'
 
 export const SANDBOX_EXEC_PATH = '/usr/bin/sandbox-exec'
 const SH_PATH = '/bin/sh'
+const ENV_PATH = '/usr/bin/env'
 /** Set inside the sandbox, so Forca never wraps an agent twice (Seatbelt can't nest). */
 export const AGENT_SANDBOX_ENV = 'FORCA_SANDBOXED'
 
@@ -43,12 +44,16 @@ exec ${SANDBOX_EXEC_PATH} -p "$p" "-DWORKTREE_ROOT=$root" "-DGIT_DIR=$gd" "-DGIT
 
 export type SandboxedLaunch = { file: string; args: string[] }
 
-/** `file args` run inside the profile, from the same working folder. */
+/** `file args` run inside the profile, from the same working folder, with `env` added. */
 export function seatbeltLaunch(
   profile: SeatbeltProfile,
   file: string,
-  args: readonly string[]
+  args: readonly string[],
+  env: readonly (readonly [string, string])[] = []
 ): SandboxedLaunch {
+  // env(1) sets the variables inside the sandbox, so even a login shell's program gets them.
+  const program =
+    env.length > 0 ? [ENV_PATH, ...env.map(([key, value]) => `${key}=${value}`), file] : [file]
   return {
     file: SH_PATH,
     args: [
@@ -58,7 +63,7 @@ export function seatbeltLaunch(
       profile.text,
       ...profile.params.map(([key, value]) => `-D${key}=${value}`),
       '--',
-      file,
+      ...program,
       ...args
     ]
   }
