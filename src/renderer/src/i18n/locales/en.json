@@ -35978,8 +35978,7 @@
         "wait": "waiting for the page",
         "script": "running a script",
         "dialog": "answering a pop-up",
-        "pdf": "saving a PDF",
-        "working": "working on the page"
+        "pdf": "saving a PDF"
       }
     }
   }

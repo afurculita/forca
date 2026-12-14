@@ -43,16 +43,10 @@ const ACTION_LABELS: Record<string, () => string> = {
   'browser.pdf': () => translate('fleet.agentDrive.action.pdf', 'saving a PDF')
 }
 
-/** What the agent is doing, in a few plain words; null for commands with no clear verb. */
+/**
+ * What the agent is doing, in a few plain words. Null for commands with no clear verb (opening or
+ * listing tabs, settings), so the tab keeps showing the page's own title.
+ */
 export function agentActionLabel(method: string | undefined): string | null {
-  if (!method) {
-    return null
-  }
-  const label = ACTION_LABELS[method]
-  if (label) {
-    return label()
-  }
-  return method.startsWith('browser.')
-    ? translate('fleet.agentDrive.action.working', 'working on the page')
-    : null
+  return (method ? ACTION_LABELS[method]?.() : undefined) ?? null
 }
