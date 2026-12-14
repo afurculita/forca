@@ -100,6 +100,37 @@ changes="$latest_dir/CHANGES.txt"
 # (made by hand) still gets asked about after 30 minutes.
 if [ ! -f "$changes" ] && [ -z "$(find "$latest_dir/BUILD.txt" -mmin +30)" ]; then exit 0; fi
 
+# A build made by hand has no CHANGES.txt. Then list the commit titles between the
+# installed build and this one, so the panel never says "no change list".
+if [ ! -f "$changes" ]; then
+  commit_of() { echo "$1" | sed -n 's/.*-fleet\.[0-9]*\.\([0-9a-f]*\)$/\1/p'; }
+  old_commit="$(commit_of "$installed")"
+  new_commit="$(commit_of "$latest")"
+  if [ -n "$old_commit" ] && [ -n "$new_commit" ] \
+    && git -C "$REPO" cat-file -e "$old_commit^{commit}" 2>/dev/null \
+    && git -C "$REPO" cat-file -e "$new_commit^{commit}" 2>/dev/null; then
+    changes="$STATE_DIR/changes-$latest.txt"
+    # --cherry-pick drops commits a rebase only moved, so only new work shows.
+    git -C "$REPO" log --no-merges --cherry-pick --right-only --format='%s' \
+      "$old_commit...$new_commit" 2>>"$LOG" | awk '
+        {
+          if (!match($0, /^[a-z]+(\([^)]*\))?!?: /)) next
+          type = $0; sub(/[(!:].*/, "", type)
+          body = substr($0, RLENGTH + 1)
+          body = toupper(substr(body, 1, 1)) substr(body, 2)
+          if (type == "feat") group = "New"
+          else if (type == "fix") group = "Fixed"
+          else if (type == "perf" || type == "refactor" || type == "style") group = "Better"
+          else next
+          if (count[group]++ < 60) items[group] = items[group] "- " body "\n"
+        }
+        END {
+          split("New Better Fixed", order, " ")
+          for (i = 1; i <= 3; i++) if (items[order[i]] != "") printf "# %s\n%s", order[i], items[order[i]]
+        }' >"$changes"
+  fi
+fi
+
 built_at="$(stamp "$latest")"
 built="$(date -r "$built_at" '+%b %-d at %H:%M')"
 [ "$(date -r "$built_at" +%F)" = "$(date +%F)" ] && built="today at $(date -r "$built_at" +%H:%M)"
