@@ -12,7 +12,11 @@ import {
 import { liveTabTitle } from './chat-chips-model'
 import { setChatRoomMode } from './chat-room-actions'
 import { useChatRooms } from './chat-room-store'
-import { useTabAgentState } from './chat-room-status'
+import { tabAgentPaneKey, useTabAgentState } from './chat-room-status'
+import { useWorktreeAgentRow } from '@/components/sidebar/workspace-card/activity/useWorktreeAgentRows'
+import { useAgentRowConversationName } from '@/components/dashboard/rows/use-agent-row-conversation-name'
+import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presentation/agent-row-primary-text'
 import type { ChatRoomView } from './chat-room-model'
 import { useChatRoomView } from './use-chat-room-view'
 
@@ -52,7 +56,10 @@ function ChatRoomTitleBar({
   const sidebarOpen = useAppStore((state) => state.sidebarOpen)
   const treeOpen = useChatRooms((s) => s.rooms[view.chat]?.treeOpen !== false)
   const agentState = useTabAgentState(chatTab)
-  const title = chatTab ? liveTabTitle(chatTab, undefined) : ''
+  const tabTitle = chatTab ? liveTabTitle(chatTab, undefined) : ''
+  const paneKey = useAppStore((state) =>
+    chatTab ? tabAgentPaneKey(state.agentStatusByPaneKey, chatTab) : null
+  )
   const treeLabel = treeOpen
     ? t('fleet.chatRooms.room.hideTree', 'Hide the tab tree')
     : t('fleet.chatRooms.room.showTree', 'Show the tab tree')
@@ -80,7 +87,9 @@ function ChatRoomTitleBar({
         <ListTree aria-hidden className="size-3.5" />
       </button>
       <MessageSquare aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-      <span className="min-w-0 truncate font-medium text-foreground">{title}</span>
+      <span className="min-w-0 truncate font-medium text-foreground">
+        <ChatRoomName paneKey={paneKey} fallback={tabTitle} />
+      </span>
       <AgentStateDot state={agentState ?? 'idle'} size="sm" />
       <span className="flex-1" />
       <DropdownMenu>
@@ -102,4 +111,27 @@ function ChatRoomTitleBar({
       </DropdownMenu>
     </div>
   )
+}
+
+/** The chat's name as its sidebar row shows it; the tab label ("Terminal 1") only without a row. */
+function ChatRoomName({
+  paneKey,
+  fallback
+}: {
+  paneKey: string | null
+  fallback: string
+}): React.JSX.Element {
+  const row = useWorktreeAgentRow(paneKey ?? '')
+  return row ? <ChatRowName row={row} fallback={fallback} /> : <>{fallback}</>
+}
+
+function ChatRowName({
+  row,
+  fallback
+}: {
+  row: DashboardAgentRow
+  fallback: string
+}): React.JSX.Element {
+  const name = useAgentRowConversationName(row)
+  return <>{name || getAgentRowPrimaryText(row.entry) || fallback}</>
 }

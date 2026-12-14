@@ -188,6 +188,9 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     await orcaPage.getByRole('button', { name: /^Expand All/ }).click()
     await expect(orcaPage.locator(`[data-chat-room-tree="${chatA.key}"]`)).toBeVisible()
     await orcaPage.screenshot({ path: '/tmp/forca-step3-room.png' })
+    // The bar names the chat the way its sidebar row does, not by its tab label.
+    await expect(barA.locator('span.font-medium')).not.toHaveText(/^(Terminal \d+)?$/)
+    await orcaPage.screenshot({ path: '/tmp/forca-fix2-room-bar.png' })
 
     // ⌃Tab steps through the room's right side only.
     const before = await activeRightTitle(orcaPage, worktreeId, right)
