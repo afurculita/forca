@@ -180,10 +180,10 @@ keep their webviews.
    project's `Repo.badgeColor`. Changing it in Settings or onboarding changes that badge too, so
    there is one colour per project and not two.
 3. **Dock** at the bottom of the sidebar:
-   - It holds a square for each space you put in the dock, then the spaces with a running agent.
-     Those leave the dock when they go quiet.
+   - It holds a square for each space you pin to the dock, then the busy spaces (an agent
+     working or a chat waiting for you). Those leave the dock when they go quiet.
    - An orange number counts the chats waiting for you.
-   - "All" opens a grid of every space.
+   - "All N" opens the All spaces sheet (see "Navigating many spaces").
    - Hovering a square shows a peek of that space's chats without switching.
 4. **Switching.** Three ways:
    - Swipe with two fingers over the sidebar. Over the rest of the window, the swipe still goes
@@ -207,6 +207,54 @@ keep their webviews.
 8. **Finished chats.** A finished chat leaves Today after 1 day; this can be changed in Settings. Search
    still finds it.
 9. **"All in one list"** keeps today's sidebar, unchanged.
+
+### Navigating many spaces
+
+With about 40 projects, one project at a time was not enough: the "All" popover was a grid of 40
+letter squares, and the project groups did not show. Mockup:
+[`spaces-rooms-mockups/navigation.html`](spaces-rooms-mockups/navigation.html), tabs A and B.
+
+**A. A tree in the sidebar.** The spaces sidebar lists every project, grouped as in the normal
+sidebar.
+
+- Groups are the user's own project groups (`Repo.projectGroupId`), in their order (`tabOrder`, then
+  `projectGroupOrder`). A nested group shows as "Parent / Child". "Not in a group" comes last, and
+  has no header when there are no groups at all.
+- A group folds with a click. Folded groups are saved (`foldedGroups` in `forca.spaces.v1`).
+- Each project is one row: its icon, its name, a pin when it is pinned to the dock, a working dot,
+  and the orange count of chats waiting for you. Right-click pins or unpins it.
+- The project on screen is open. It lists its workspaces (pinned first, then the most recently
+  used), and today's chats sit under the workspace in use. Chat rows keep their right-click menu and
+  room tree.
+- "Needs you" (chats waiting in other projects) and Favorites stay at the top.
+- A filter box on top: "Go to project or workspace…". Typing narrows the tree to matching projects
+  and workspaces, in every group, folded or not.
+- Keys: ↑ ↓ move, → opens a project or unfolds a group, ← folds, Enter goes, Esc clears.
+  `⇧⌘P` (`fleet.goToSpace`) focuses the filter from anywhere in the workspace view. When the
+  sidebar is hidden it opens the All spaces sheet instead.
+- A click on a project switches to it; a click on a workspace opens it.
+
+**Icons.** Every square, row and card shows the project's own icon (`Repo.repoIcon`: image,
+emoji, icon or letters, set in Settings › Project identity). A project without one shows its first
+letter on `Repo.badgeColor`, as a small lit tile. The colour pickers in Settings › Spaces keep the
+plain letter so the colour shows.
+
+**The dock** holds only the pinned projects, then the busy ones (an agent working or a chat
+waiting), then "All N". Pins are the existing dock state (`docked`; the first five until you change
+it). ⌘1–9 and the swipe follow the dock.
+
+**B. The All spaces sheet.** "All N" opens a sheet over the window.
+
+- Header: a search box, the chips All, Busy, Needs you and Pinned with their counts, and an empty
+  slot on the right for actions such as Find icons (`fleet/spaces/icons/`, built separately).
+- "Recent & busy": up to four projects that wait for you, are working, or were used last.
+- Then each project group as a labelled grid of cards: icon, name, workspace count and last
+  activity, a working dot and the waiting count. A pin on hover (and right-click) pins the project.
+- Keys: the arrows move between cards, Enter opens, Esc closes, typing searches.
+
+Code: `space-nav-model.ts` (grouping, filtering, the tree's rows, the dock order and the sheet's
+filters, with tests), `SpaceTree.tsx`, `SpaceTreeRows.tsx`, `SpacesSheet.tsx` (mounted in
+`ForcaBrowserProfilesHost`) and `SpaceIcon.tsx`, all in `src/renderer/src/fleet/spaces/`.
 
 ### 6. Onboarding
 
@@ -245,6 +293,7 @@ Each one must be checked against `src/shared/keybindings/definitions-core-1..4.t
 | Next / previous tab in a room | `⌃Tab` / `⌃⇧Tab`       | existing keys, kept inside the room                            |
 | All-tabs view                 | none yet               | `⌥⌘A` is taken; the grid button in the room's strip opens it   |
 | Open or close the room's tree | `⌥⇧⌘T`                 | new (`chatRoom.toggleTree`); `⌥⌘T` is upstream's new agent tab |
+| Go to project or workspace    | `⇧⌘P`                  | new (`fleet.goToSpace`); `⌘P` is upstream's Go to File         |
 | New room                      | `⇧` + the new-chat key | new                                                            |
 
 The mockup uses these keys too.

@@ -1,0 +1,159 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Spaces navigation</title>
+<style>
+:root{--bg:#1c1716;--side:#221c1b;--card:#2a2321;--line:#3a3230;--fg:#ece6e3;--mut:#9a8f8b;--acc:#e8783a;--ring:#f2a66d}
+*{box-sizing:border-box}body{margin:0;background:#141010;color:var(--fg);font:13px/1.4 -apple-system,system-ui,sans-serif}
+nav.tabs{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#141010;z-index:5;flex-wrap:wrap}
+nav.tabs button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}
+nav.tabs button.on{border-color:var(--acc);color:#fff}
+.note{color:var(--mut);padding:8px 16px 0;max-width:900px}
+.stage{display:flex;gap:16px;padding:16px;align-items:flex-start;flex-wrap:wrap}
+.win{display:flex;height:620px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.side{width:300px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.main{width:420px;padding:18px;color:var(--mut)}
+.ico{width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;font-size:13px;flex:none}
+.ico.lg{width:40px;height:40px;border-radius:10px;font-size:22px}
+.ico.md{width:28px;height:28px;border-radius:8px;font-size:16px}
+.search{margin:10px;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--mut)}
+.search input{all:unset;flex:1;color:var(--fg)}
+.kbd{font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--mut)}
+.sec{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:10px 12px 4px;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.sec .n{margin-left:auto;text-transform:none;letter-spacing:0}
+.row{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:7px;margin:0 6px;cursor:pointer;white-space:nowrap}
+.row:hover{background:#2f2725}.row.cur{background:#3a2a24;box-shadow:inset 0 0 0 1px #6b3e28}
+.row .nm{overflow:hidden;text-overflow:ellipsis}
+.row .meta{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--mut);font-size:11px}
+.dot{width:7px;height:7px;border-radius:50%}
+.badge{background:var(--acc);color:#fff;border-radius:9px;font-size:10px;padding:0 5px;font-weight:600}
+.sub{padding-left:38px;color:var(--mut)}
+.chev{width:10px;color:var(--mut);display:inline-block;transition:transform .15s}
+.collapsed .chev{transform:rotate(-90deg)}
+.collapsed + .kids{display:none}
+.scroll{overflow:auto;flex:1;padding-bottom:8px}
+.dock{border-top:1px solid var(--line);padding:8px 10px;display:flex;gap:6px;align-items:center}
+.dock .ico{cursor:pointer}.dock .cur{box-shadow:0 0 0 2px var(--side),0 0 0 4px var(--ring)}
+.dock .all{margin-left:auto;color:var(--mut);font-size:11px;display:flex;gap:4px;align-items:center}
+.hdr{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--line);background:linear-gradient(#4a2620,transparent)}
+.crumb{color:var(--mut)}.crumb b{color:var(--fg)}
+.pop{position:absolute;width:330px;background:#2a2321;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px #000a}
+.sheet{width:980px;height:620px;border:1px solid var(--line);border-radius:12px;background:#1f1a19;display:flex;flex-direction:column;overflow:hidden}
+.sheet .top{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sheet .top .search{margin:0;flex:1}
+.chip{border:1px solid var(--line);border-radius:14px;padding:3px 9px;color:var(--mut);cursor:pointer}.chip.on{color:#fff;border-color:var(--acc)}
+.grp{padding:10px 16px 0}.grp h4{margin:6px 0 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);display:flex;gap:8px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.card:hover{border-color:#6b5650}
+.card .t{display:flex;flex-direction:column;min-width:0}.card .t b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .t span{color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .st{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.recent{display:flex;gap:8px;padding:12px 16px 0}
+.recent .card{flex:1}
+table.sug{border-collapse:collapse;width:960px}
+.sug td,.sug th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:middle}
+.sug th{color:var(--mut);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.opt{display:inline-flex;flex-direction:column;align-items:center;gap:3px;margin-right:10px;cursor:pointer;color:var(--mut);font-size:10px}
+.opt .ico{outline:1px solid var(--line)}.opt.pick .ico{outline:2px solid var(--acc)}.opt.pick{color:#fff}
+.why{color:var(--mut);font-size:11px;max-width:300px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:7px;padding:7px 12px;font:inherit;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.hide{display:none!important}
+</style></head><body>
+<nav class="tabs">
+  <button data-v="a" class="on">A · Tree in the sidebar ★</button>
+  <button data-v="b">B · "All spaces" sheet</button>
+  <button data-v="c">C · Breadcrumb switcher</button>
+  <button data-v="d">D · Icon suggestions</button>
+</nav>
+
+<!-- A -->
+<section id="v-a">
+<p class="note"><b>A · Tree in the sidebar (my pick).</b> One sidebar view for everything: <i>group › project › workspace</i>. Type to filter. Groups fold. The project you're in opens to show its workspaces and today's chats; the others stay one line each, with a working dot and an orange count for chats waiting on you. The dock keeps only pinned and busy projects, so it stays short. Uses the project groups and project icons Forca already has.</p>
+<div class="stage"><div class="win"><div class="side">
+  <div class="search">⌕ <input placeholder="Go to project or workspace…"> <span class="kbd">⌘P</span></div>
+  <div class="scroll" id="tree"></div>
+  <div class="dock" id="dockA"></div>
+</div><div class="main">The chat or room for the workspace you picked shows here.<br><br><b style="color:var(--fg)">Keys</b><br>⌘P  go to any project or workspace<br>⌘1–9  the dock<br>↑ ↓  move in the tree · → open · ← fold · ⏎ go</div></div></div>
+</section>
+
+<!-- B -->
+<section id="v-b" class="hide">
+<p class="note"><b>B · "All spaces" as a full sheet.</b> Replaces today's popover of 40 letter squares. Opens over the window (from the dock's "All", or ⌘P). Recent and busy projects on top, then each group as a labelled row of cards with the real icon, the project's last activity and its status. Filter chips: All · Busy · Needs you · Pinned. Good for picking among many; it is the "see them all" view, and A stays the everyday navigation.</p>
+<div class="stage"><div class="sheet">
+  <div class="top"><div class="search">⌕ <input placeholder="Find a project…"> <span class="kbd">esc</span></div>
+  <span class="chip on">All 40</span><span class="chip">Busy 3</span><span class="chip">Needs you 2</span><span class="chip">Pinned 4</span></div>
+  <div class="recent" id="recentB"></div>
+  <div class="scroll" id="gridB"></div>
+</div></div>
+</section>
+
+<!-- C -->
+<section id="v-c" class="hide">
+<p class="note"><b>C · Breadcrumb switcher.</b> The sidebar stays as it is today (one project). Its header becomes a breadcrumb: <i>Products › listio ▾</i>. Clicking a part opens a small tree for that level. Smallest change, but the full picture is always one click away instead of on screen.</p>
+<div class="stage" style="position:relative"><div class="win"><div class="side">
+  <div class="hdr"><span class="ico md" style="background:#e5484d">🧾</span><span class="crumb">Products › <b>listio</b> ▾</span><span class="meta" style="margin-left:auto;color:var(--mut);font-size:11px">2 done</span></div>
+  <div class="sec">Pinned</div><div class="row">📌 <span class="nm">Deqo</span></div>
+  <div class="sec">Today</div>
+  <div class="row"><span class="dot" style="background:#4cc38a"></span><span class="nm">Vlad mai zice… Everything Deqo can build</span><span class="meta">57m</span></div>
+  <div class="row"><span class="dot" style="background:#4cc38a"></span><span class="nm">Hey my really cracked engineering friend…</span><span class="meta">1h</span></div>
+</div><div class="main"></div></div>
+<div class="pop" style="left:40px;top:62px"><div class="search">⌕ <input placeholder="Projects in Products…"></div><div id="popC" style="padding-bottom:8px"></div></div>
+</div>
+</section>
+
+<!-- D -->
+<section id="v-d" class="hide">
+<p class="note"><b>D · Icon suggestions.</b> "Find icons" (in Settings › Spaces, and in the sheet) sends a small agent through each project that has no icon. It looks, in this order, for a real logo in the repo (<code>logo.svg</code>, <code>public/favicon</code>, app icons), the website's favicon (from <code>package.json</code> homepage or the README), the GitHub owner avatar, then picks an icon or emoji that fits what the README says. You review and apply in one go; nothing changes until you press Apply.</p>
+<div class="stage" style="flex-direction:column">
+<table class="sug"><thead><tr><th>Project</th><th>Suggestions (first is picked)</th><th>Why</th></tr></thead><tbody id="sugD"></tbody></table>
+<div style="display:flex;gap:8px"><button class="btn">Apply 7 icons</button><button class="btn ghost">Skip for now</button><span class="why" style="align-self:center">Runs on Haiku, about 1 cent for 40 projects. Projects you already gave an icon are left alone.</span></div>
+</div>
+</section>
+
+<script>
+const C=['#e5484d','#f76b15','#ffc53d','#30a46c','#12a594','#8e4ec6','#e93d82'];
+const P={listio:['🧾',0],deqo:['🧩',3],vauly:['🔐',5],'tender-saas':['📑',4],typeroom:['⌨️',1],manuscribed:['✍️',6],modle:['🧱',2],pidpadpod:['🎙️',2],
+arki:['🏛️',2],'arki-internal':['🗂️',5],archipelagam:['🏝️',4],
+tolstoyco:['📚',3],tolstoyorg:['🌐',4],
+fleet:['🛰️',6],forca:['🐋',4],orca:['🐳',1],lab:['🧪',0],workspace:['🧰',1],forkworks:['🍴',4],'calculator-sh':['🧮',4],dadstools:['🔧',6],
+healthos:['🩺',4],'running-health':['🏃',3],
+personal:['👤',0],ideas:['💡',2],learning:['🎓',3],'casa-rediu':['🏡',5],deliciulmihaelei:['🍰',6],storyjamas:['🌙',0],
+impressive:['✨',3],canibrandit:['🏷️',1],everseek:['🔎',2],foreman:['👷',0],ekuation:['➗',3],avocabo:['🥑',5],evervest:['📈',3],morethannext:['⏭️',5],brandnewname:['🔤',2],products:['📦',1]};
+const G=[['Products',['listio','deqo','vauly','tender-saas','typeroom','manuscribed','modle','pidpadpod']],
+['Arki',['arki','arki-internal','archipelagam']],['Tolstoy',['tolstoyco','tolstoyorg']],
+['Tools & Forca',['fleet','forca','orca','lab','workspace','forkworks','calculator-sh','dadstools']],
+['Health',['healthos','running-health']],['Personal',['personal','ideas','learning','casa-rediu','deliciulmihaelei','storyjamas']],
+['Not in a group',['impressive','canibrandit','everseek','foreman','ekuation','avocabo','evervest','morethannext','brandnewname','products']]];
+const busy={listio:'done',fleet:'work',forca:'work',arki:'work'}, wait={arki:1,healthos:1}, pinned=['listio','forca','arki','pidpadpod'];
+const ico=(n,cls='')=>`<span class="ico ${cls}" style="background:${C[P[n][1]]}">${P[n][0]}</span>`;
+const st=n=>`${busy[n]==='work'?'<span class="dot" style="background:#3b82f6"></span>':busy[n]==='done'?'<span class="dot" style="background:#4cc38a"></span>':''}${wait[n]?`<span class="badge">${wait[n]}</span>`:''}`;
+// A
+function tree(q=''){let h='';for(const[g,ps]of G){const m=ps.filter(p=>p.includes(q));if(!m.length)continue;
+ h+=`<div class="sec" onclick="this.classList.toggle('collapsed')"><span class="chev">▾</span>${g}<span class="n">${m.length}</span></div><div class="kids">`;
+ for(const p of m){h+=`<div class="row ${p==='listio'?'cur':''}">${ico(p)}<span class="nm">${p}</span><span class="meta">${st(p)}</span></div>`;
+  if(p==='listio'&&!q)h+=`<div class="row sub">⑂ main <span class="meta">2 chats</span></div><div class="row sub">⑂ deqo-api <span class="meta">📌</span></div><div class="row sub" style="padding-left:52px">✓ Vlad mai zice… <span class="meta">57m</span></div>`;}
+ h+='</div>';}document.getElementById('tree').innerHTML=h;}
+tree();document.querySelector('#v-a input').oninput=e=>tree(e.target.value.toLowerCase());
+document.getElementById('dockA').innerHTML=['listio','forca','arki','pidpadpod','fleet'].map((p,i)=>`<span title="${p}" class="${i===0?'cur':''}">${ico(p,'md')}</span>`).join('')+'<span class="all">▦ All 40</span>';
+// B
+const card=(p,sub)=>`<div class="card">${ico(p,'lg')}<div class="t"><b>${p}</b><span>${sub}</span></div><div class="st">${st(p)}</div></div>`;
+document.getElementById('recentB').innerHTML=['listio','forca','arki','fleet'].map(p=>card(p,busy[p]==='work'?'Agent working · now':busy[p]==='done'?'2 chats done · 57m':'1 waiting on you')).join('');
+function gridB(q=''){let h='';for(const[g,ps]of G){const m=ps.filter(p=>p.includes(q));if(!m.length)continue;
+ h+=`<div class="grp"><h4>${g}<span>${m.length}</span></h4><div class="cards">${m.map(p=>card(p,(p.length%3?3:1)+' workspaces · '+(p.length%5+1)+'d ago')).join('')}</div></div>`;}
+ document.getElementById('gridB').innerHTML=h;}
+gridB();document.querySelector('#v-b input').oninput=e=>gridB(e.target.value.toLowerCase());
+// C
+document.getElementById('popC').innerHTML=G[0][1].map(p=>`<div class="row ${p==='listio'?'cur':''}">${ico(p)}<span class="nm">${p}</span><span class="meta">${st(p)}</span></div>`).join('')+`<div class="sec">Other groups</div>`+G.slice(1,4).map(([g,ps])=>`<div class="row"><span class="chev">›</span>${g}<span class="meta">${ps.length}</span></div>`).join('');
+// D
+const S=[['listio',['🧾','<svg width=18 height=18 viewBox="0 0 24 24"><path fill="#fff" d="M4 5h16v3H4zm0 5h10v3H4zm0 5h16v3H4z"/></svg>','📋','L'],'Found <code>public/logo.svg</code> in the repo.'],
+['pidpadpod',['🎙️','🎧','📻','P'],'README: "a podcast pad for recording and editing".'],
+['healthos',['🩺','❤️','🧬','H'],'Favicon from healthos.app (package.json homepage).'],
+['forca',['🐋','🐳','⚓','F'],'App icon in <code>resources/build/icon.png</code>.'],
+['tender-saas',['📑','🏛️','📝','T'],'README: "public tender monitoring for SMEs".'],
+['avocabo',['🥑','⚖️','📜','A'],'GitHub owner avatar (avocabo).'],
+['storyjamas',['🌙','📖','🧸','S'],'README: "bedtime stories generator".']];
+document.getElementById('sugD').innerHTML=S.map(([p,o,w])=>`<tr><td>${ico(p,'md')} &nbsp;${p}</td><td>${o.map((x,i)=>`<span class="opt ${i?'':'pick'}" onclick="[...this.parentNode.children].forEach(c=>c.classList.remove('pick'));this.classList.add('pick')"><span class="ico md" style="background:${C[P[p][1]]}">${x}</span>${['logo','alt','alt','letter'][i]}</span>`).join('')}</td><td class="why">${w}</td></tr>`).join('');
+// tabs
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['a','b','c','d'].forEach(v=>document.getElementById('v-'+v).classList.toggle('hide',v!==b.dataset.v));});
+</script></body></html>
