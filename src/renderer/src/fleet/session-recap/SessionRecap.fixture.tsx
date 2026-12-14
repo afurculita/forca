@@ -100,6 +100,45 @@ export const noSummaryYet = defineFixture({
 
 export const narrow = defineFixture({ width: 420, render: () => strip({}) })
 
+// A long session: 50 files, many outside the chat's folder, and 9 subagents.
+const busyFacts: SessionRecapFacts = {
+  ...facts,
+  files: Array.from({ length: 50 }, (_, i) => ({
+    path:
+      i % 2
+        ? `/Users/someone/Developer/forca-cli-gaps/src/cli/fleet/fleet-command-${i}.ts`
+        : `src/main/fleet/dev-keep-terminals-${i}.ts`,
+    added: 10 + i,
+    removed: i % 3,
+    deleted: false,
+    agents: [i % 3 ? 'main' : 't1']
+  })),
+  agents: Array.from({ length: 9 }, (_, i) => ({
+    id: i === 4 ? 't1' : `a${i}`,
+    name: i % 2 ? 'Explore' : 'general-purpose',
+    job: `Research step ${i + 1}: find how the PTY daemon keeps terminals across restarts`,
+    state: i === 4 ? ('working' as const) : ('done' as const),
+    last: 'I traced this through the source and did not run the app.'
+  }))
+}
+
+export const openBusy = defineFixture({
+  width: 1200,
+  render: () => (
+    <div className="flex h-[700px] flex-col">
+      {strip({
+        facts: busyFacts,
+        summary: {
+          ...summary,
+          done: [...summary.done, ...summary.done.map((item) => `${item} (again)`)]
+        },
+        onShowAll: () => {}
+      })}
+      <div className="flex-1 p-4 text-[12px] text-muted-foreground">Chat messages go here.</div>
+    </div>
+  )
+})
+
 export const peek = defineFixture({
   width: 340,
   render: () => (
