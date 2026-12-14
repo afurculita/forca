@@ -38,7 +38,9 @@ export function sessionRecapMarkdown(
   title: string,
   facts: SessionRecapFacts,
   summary: SessionRecapSummary | null,
-  root: string | null
+  root: string | null,
+  /** Goals the chat worked on (fleet/plans/work-tracking.md, phase C). */
+  work: readonly { name: string; line: string }[] = []
 ): string {
   const lines = [`## ${title}`, '']
   if (summary) {
@@ -52,6 +54,9 @@ export function sessionRecapMarkdown(
     if (summary.now) {
       lines.push(`**Now:** ${summary.now}`, '')
     }
+  }
+  if (work.length) {
+    lines.push('**Work**', ...work.map((goal) => `- ${goal.name}: ${goal.line}`), '')
   }
   lines.push(`**Files changed** (${facts.files.length}, +${facts.added} −${facts.removed})`)
   lines.push(

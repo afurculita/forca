@@ -56,7 +56,8 @@ function planningLines(task: FleetTaskSummary, goals: FleetGoal[]): string[] {
           `Came from: ${planning.cameFrom.key ?? planning.cameFrom.ref.id} ${planning.cameFrom.title ?? ''}`.trimEnd()
         ]
       : []),
-    ...(planning.blocked && !planning.blockedReason ? ['Blocked: waiting on other tasks'] : [])
+    ...(planning.blocked && !planning.blockedReason ? ['Blocked: waiting on other tasks'] : []),
+    ...(planning.chats?.length ? [`Chats: ${planning.chats.join(', ')}`] : [])
   ]
 }
 

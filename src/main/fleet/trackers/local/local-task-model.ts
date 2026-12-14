@@ -28,6 +28,20 @@ export type LocalTask = {
   waitsOn: string[]
   /** forca-task:/// link of the task this one came from (fleet/plans/work-tracking.md). */
   from: string | null
+  /** Orca chat session ids that made or changed the task, latest first. */
+  chats: string[]
+}
+
+/** A task keeps its latest chats only. */
+export const MAX_TASK_CHATS = 10
+
+/** Chat ids as stored: strings, no repeats, the latest few. */
+export function chatIds(value: unknown): string[] {
+  const list = Array.isArray(value) ? value : []
+  return [...new Set(list.filter((v): v is string => typeof v === 'string' && !!v))].slice(
+    0,
+    MAX_TASK_CHATS
+  )
 }
 
 export const DEFAULT_LOCAL_STATUSES: TaskStatus[] = [
@@ -73,6 +87,7 @@ export function normalizeLocalTask(value: unknown): LocalTask | null {
     blocked: text(raw.blocked),
     waitsOn: taskLinks(raw.waitsOn),
     from: text(raw.from),
+    chats: chatIds(raw.chats),
     comments: comments.flatMap((entry) => {
       const c = jsonRecord(entry)
       const id = text(c?.id)

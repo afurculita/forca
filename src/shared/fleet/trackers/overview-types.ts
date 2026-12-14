@@ -26,3 +26,15 @@ export type FleetScope = {
   /** Local projects (Orca repos) that hold tasks, by id. */
   projects: { id: string; label: string }[]
 }
+
+/** A goal a chat worked on, for the chat's recap (fleet/plans/work-tracking.md, phase C). */
+export type ChatGoalWork = {
+  goal: FleetGoal
+  /** Done of total over every task in the goal. */
+  progress: Progress
+  /** "2 of 4 phases · 1 follow-up · 1 decision". */
+  line: string
+}
+
+/** Goals whose tasks the chat made or changed, the most recently touched first. */
+export type ChatWork = { goals: ChatGoalWork[] }

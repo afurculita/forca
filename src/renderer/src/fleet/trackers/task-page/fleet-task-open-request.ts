@@ -1,21 +1,36 @@
-// Forca fork: lets Cmd-J open one task on the fleet Tasks page, whether or not the page is open yet.
+// Forca fork: lets Cmd-J open one task, or a chat's recap open a goal's page, on the fleet Tasks
+// page, whether or not the page is open yet.
 import type { FleetTaskRef } from '../../../../../shared/fleet/trackers/tracker-types'
+import type { FleetScopeRef } from '../../../../../shared/fleet/trackers/overview-types'
 
-let pending: FleetTaskRef | null = null
+export type FleetTaskOpenRequest =
+  | { kind: 'task'; ref: FleetTaskRef }
+  | { kind: 'scope'; scope: FleetScopeRef }
+
+let pending: FleetTaskOpenRequest | null = null
 const listeners = new Set<() => void>()
 
-export function requestFleetTaskOpen(ref: FleetTaskRef): void {
-  pending = ref
+function request(next: FleetTaskOpenRequest): void {
+  pending = next
   for (const listener of listeners) {
     listener()
   }
 }
 
-/** The task waiting to open, once; later calls return null. */
-export function takeFleetTaskOpenRequest(): FleetTaskRef | null {
-  const ref = pending
+export function requestFleetTaskOpen(ref: FleetTaskRef): void {
+  request({ kind: 'task', ref })
+}
+
+/** A goal's or project's page (fleet/plans/work-tracking.md, phase C). */
+export function requestFleetScopeOpen(scope: FleetScopeRef): void {
+  request({ kind: 'scope', scope })
+}
+
+/** The request waiting to open, once; later calls return null. */
+export function takeFleetTaskOpenRequest(): FleetTaskOpenRequest | null {
+  const next = pending
   pending = null
-  return ref
+  return next
 }
 
 export function onFleetTaskOpenRequest(listener: () => void): () => void {

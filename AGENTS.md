@@ -77,6 +77,7 @@ Long work splits into plans, phases and side work. Track it as Local tasks in th
 - **Side work** found along the way (a bug, a follow-up, something left for later): a task in the same goal, label `follow-up` and `--from <KEY>` naming the task it came from.
 - **A question for the founder:** a task titled `Decide: …`, label `decision`, `--from <KEY>`, with the options and your recommendation. Ask in chat as well. When answered, comment the answer and mark it Done.
 - **Anything not tested** (no account, no real service, only a unit test): a task titled `Verify: …`, label `verify`, `--from <KEY>`. Open decisions show under Needs you on the Tasks overview.
+- **Run `create` and `update` from the chat doing the work.** The task then remembers the chat (from `ORCA_AGENT_SESSION_ID`), and the chat's recap strip shows the goal's progress. A chat that picks up someone else's plan links itself by updating a task, such as setting a phase In progress.
 - **Commits** for a tracked task end their body with a `Task: <KEY>` line, above the co-author line.
 - **Reports** to the founder end with the goal's state in one line, e.g. "Task trackers: 5 of 5 phases done, 1 decision and 4 checks open".
 
