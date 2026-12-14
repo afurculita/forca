@@ -8,6 +8,7 @@ import {
   type SpaceId,
   type SpacesSaved
 } from './spaces-model'
+import { dropOnDock, unpinFromDock } from './dock-drag-model'
 
 const STORAGE_KEY = 'forca.spaces.v1'
 
@@ -34,6 +35,14 @@ type SpacesState = SpacesSaved & {
   setOn: (on: boolean) => void
   toggleDocked: (spaces: readonly SpaceId[], id: SpaceId) => void
   moveDocked: (spaces: readonly SpaceId[], id: SpaceId, direction: 1 | -1) => void
+  /** A project dropped on the dock: pinned at `index` of the dock as shown (`dock`). */
+  dropOnDock: (
+    spaces: readonly SpaceId[],
+    dock: readonly SpaceId[],
+    id: SpaceId,
+    index: number
+  ) => void
+  unpinFromDock: (spaces: readonly SpaceId[], id: SpaceId) => void
   setFinishedAfterMs: (ms: number) => void
   setSwipeOn: (on: boolean) => void
   setSleepAfter: (value: SleepAfter) => void
@@ -88,6 +97,9 @@ export const useSpaces = create<SpacesState>((set, get) => {
     toggleDocked: (spaces, id) => update({ docked: toggleDocked(get().docked, spaces, id) }),
     moveDocked: (spaces, id, direction) =>
       update({ docked: moveDocked(get().docked, spaces, id, direction) }),
+    dropOnDock: (spaces, dock, id, index) =>
+      update({ docked: dropOnDock({ docked: get().docked, spaces, dock, id, index }) }),
+    unpinFromDock: (spaces, id) => update({ docked: unpinFromDock(get().docked, spaces, id) }),
     setFinishedAfterMs: (finishedAfterMs) => update({ finishedAfterMs }),
     setSwipeOn: (swipeOn) => update({ swipeOn }),
     setSleepAfter: (sleepAfter) => update({ sleepAfter }),
