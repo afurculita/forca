@@ -1,7 +1,12 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { arrangeChatRoom, resetChatRoomSplit, showChatRoomSide } from './chat-room-actions'
+import {
+  applyRoomRatio,
+  arrangeChatRoom,
+  resetChatRoomSplit,
+  showChatRoomSide
+} from './chat-room-actions'
 import {
   chatRoomView,
   chatSideView,
@@ -99,7 +104,8 @@ function onStateChanged(state: AppState, previous: AppState): void {
     state.groupsByWorktree === previous.groupsByWorktree &&
     state.activeGroupIdByWorktree === previous.activeGroupIdByWorktree &&
     state.activeWorktreeId === previous.activeWorktreeId &&
-    state.unifiedTabsByWorktree === previous.unifiedTabsByWorktree
+    state.unifiedTabsByWorktree === previous.unifiedTabsByWorktree &&
+    state.layoutByWorktree === previous.layoutByWorktree
   ) {
     return
   }
@@ -116,6 +122,10 @@ function onStateChanged(state: AppState, previous: AppState): void {
       continue
     }
     keepOwnSide(state, previous, view)
+    if (view.room && state.layoutByWorktree[worktreeId] !== previous.layoutByWorktree[worktreeId]) {
+      // A pane closing elsewhere reshapes the split tree; the room keeps its own width.
+      queueMicrotask(() => applyRoomRatio(worktreeId, view.chat, view))
+    }
   }
   const pending = roomChatNeedingLayout(state)
   if (pending) {

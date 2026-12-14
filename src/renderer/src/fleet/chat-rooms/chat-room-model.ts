@@ -306,6 +306,18 @@ export function canAdoptRoomPane(
   return !limitedKinds && paneTabIds.every((id) => own.has(id))
 }
 
+/**
+ * Whether a room may keep its chat in the pane the chat sits in: only when that pane holds nothing
+ * but the room's own things (the chat, its tabs, which move right) and other room chats. Anything
+ * else is the person's, so the chat gets its own pane.
+ */
+export function canTakeChatPane(
+  paneTabIds: readonly string[],
+  isRoomsOwn: (tabId: string) => boolean
+): boolean {
+  return paneTabIds.every(isRoomsOwn)
+}
+
 /** Whether the right pane holds any of the chat's own tabs; with none, the side folds away. */
 export function sideHasOwnTab(
   rightGroup: Pick<TabGroup, 'tabOrder'> | undefined,
