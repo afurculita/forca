@@ -14,7 +14,6 @@ import {
   foldRoomSplit,
   matchesTabSearch,
   newChatRoomEntry,
-  parseChatRoomData,
   pickOwnSideTab,
   rightNeighbourLeaf,
   roomSplitPath,
@@ -23,6 +22,7 @@ import {
   stepTabId,
   type ChatRoomData
 } from './chat-room-model'
+import { parseChatRoomData, pruneChatRooms } from './chat-room-saved'
 
 const W = 'wt-1'
 
@@ -219,5 +219,41 @@ describe('parseChatRoomData', () => {
       panes: { [W]: { left: 'L', right: 'R' } }
     })
     expect(parseChatRoomData(undefined)).toEqual({ rooms: {}, panes: {} })
+  })
+
+  it('forgets a terminal chat once its workspace is loaded without it, and keeps the rest', () => {
+    const entry = { ...newChatRoomEntry() }
+    const rooms = {
+      'tab:gone': { ...entry, worktreeId: 'wt' },
+      'tab:open': { ...entry, worktreeId: 'wt' },
+      'tab:elsewhere': { ...entry, worktreeId: 'other-window' },
+      'tab:new': entry,
+      'session:s1': entry
+    } as const
+    const tabs: Record<string, { id: string }[]> = { wt: [{ id: 'open' }, { id: 'new' }] }
+
+    const pruned = pruneChatRooms(
+      rooms,
+      (worktreeId) => tabs[worktreeId],
+      (tabId) => (tabs.wt?.some((tab) => tab.id === tabId) ? 'wt' : null)
+    )
+
+    expect(Object.keys(pruned).sort()).toEqual([
+      'session:s1',
+      'tab:elsewhere',
+      'tab:new',
+      'tab:open'
+    ])
+    // A terminal chat seen for the first time learns its workspace.
+    expect(pruned['tab:new']?.worktreeId).toBe('wt')
+    expect(parseChatRoomData(JSON.parse(JSON.stringify({ rooms: pruned }))).rooms).toEqual(pruned)
+    // Nothing left to change: the same object back.
+    expect(
+      pruneChatRooms(
+        pruned,
+        (id) => tabs[id],
+        () => null
+      )
+    ).toBe(pruned)
   })
 })
