@@ -23,11 +23,13 @@ import {
 } from '../../shared/fleet/trackers/tracker-types'
 import {
   formatFleetComments,
+  formatFleetTaskCommits,
   formatFleetSources,
   formatFleetTask,
   formatFleetTaskPage,
   formatFleetTrackers
 } from './fleet-tasks-format'
+import type { TaskCommits } from '../../shared/fleet/trackers/task-commits'
 import { ORCA_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { FLEET_GOAL_HANDLERS, goalsOf, planningPatchFromFlags } from './fleet-tasks-goals'
 import { resolveTaskArg } from './fleet-task-arg'
@@ -225,6 +227,12 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
       bodyMarkdown
     })
     printResult(response, context.json, (comment) => `Added comment ${comment.id}`)
+  },
+  'fleet-tasks commits': async (context) => {
+    const response = await context.client.call<TaskCommits>('fleetTrackers.commits', {
+      ref: await taskRef(context)
+    })
+    printResult(response, context.json, formatFleetTaskCommits)
   },
   'fleet-tasks summarize': async (context) => {
     const response = await context.client.call<{ summary: string; agentLabel?: string }>(

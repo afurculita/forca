@@ -17,6 +17,7 @@ import type {
   TrackerStatus,
   FleetTaskRef
 } from '../../../../shared/fleet/trackers/tracker-types'
+import type { TaskCommits } from '../../../../shared/fleet/trackers/task-commits'
 import type { FleetGoal, FleetGoalInput } from '../../../../shared/fleet/trackers/goal-types'
 import type {
   ChatWork,
@@ -55,6 +56,7 @@ export function fleetTrackersClient(target: RuntimeClientTarget) {
     create: (adapter: TrackerAdapterId, task: NewTask) =>
       call<FleetTask>('create', { adapter, task }),
     comments: (ref: FleetTaskRef) => call<TaskComment[]>('comments', { ref }),
+    commits: (ref: FleetTaskRef) => call<TaskCommits>('commits', { ref }),
     addComment: (ref: FleetTaskRef, bodyMarkdown: string) =>
       call<TaskComment>('addComment', { ref, bodyMarkdown }),
     fields: (adapter: TrackerAdapterId, sourceId: string) =>
