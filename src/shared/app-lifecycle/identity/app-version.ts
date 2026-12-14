@@ -1,3 +1,5 @@
+import { stripAnsiEscapeSequences } from '../../terminal/protocol/escape/ansi-escape-sequences'
+
 type ParsedVersion = {
   core: [string, string, string]
   prerelease: string[]
@@ -25,7 +27,8 @@ export function isValidAppVersion(value: string): boolean {
 /** Extracts the first valid semver (with prerelease/build) from CLI `--version` output. */
 export function parseCliVersion(output: string | null | undefined): string | null {
   // A sentence may end on the version ("GitHub Copilot CLI 1.0.109."); a fourth part may not.
-  const version = output?.match(
+  // Colour codes go first: in `\x1b[0m2.5.1` the `m` would read as a word the version is part of.
+  const version = (output == null ? output : stripAnsiEscapeSequences(output))?.match(
     /(?<![\w.-])v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)(?![\w+-]|\.\w)/
   )?.[1]
   return version && isValidAppVersion(version) ? version : null

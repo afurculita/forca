@@ -110,3 +110,49 @@ Both get a `// Forca fork:` comment and a row in `fleet/SEAMS.md`.
 - Not yet proven: a full bot chat through Forca's ACP launch while signed out. The phase 1 e2e
   test covers it.
 - Use `--standalone` in any check: without it, OpenCode 2 starts a background service.
+
+## End-to-end check and phase 3 (2026-12-14)
+
+**The real app, run with Playwright on a fresh, isolated profile:** onboarding ran through its
+steps, then "Meet your first bot" opened.
+
+- The rows listed four installed agents (Claude, Codex, Copilot and Qwen Code), then four Forca
+  can download (Grok, OMP, OpenCode 2 and Kimi), then the free row.
+- Picking Claude and Trip Planner, then pressing Create, made the bot and opened its page.
+- Claude wasn't signed in there, because the test home folder is empty. The bot page showed
+  "Start Claude Code: Claude isn't signed in" with **Sign in** and **Try again**. So the
+  sign-in strip already follows Create, on the bot's own page.
+- Forca can't know whether an agent is signed in before it launches. Rows now say "Installed on
+  this computer", not "Ready".
+
+**Bugs found and fixed in first-bot:**
+
+- The app's tips tour ("New agents start here") was drawn over the screen. The screen now holds
+  tours back while it is open (`setContextualToursBlockingSurfaceVisible`), and it sits on
+  onboarding's layer (`z-[100]`).
+- A starter's mascot was sent as a bare id (`G1`), so the bot showed the letters "G1". It is
+  now sent as `mascot:G1`.
+
+**Phase 3 done:**
+
+- Each blocked Create says why in one line, including a failed download ("Codex didn't
+  download. Pick it again to try again.").
+- A failed row shows the host's error in red, and picking it again retries the download.
+- The row rules live in `first-bot-row-state.ts`, with tests.
+
+**Free path: fixed and passed (2026-12-14).**
+
+- The bug: Forca's own OpenCode install failed its check after unpacking. OpenCode 2.5.1 prints
+  `--version` with colour codes (`\x1B[1mopencode\x1B[0m \x1B[2mv\x1B[0m\x1B[1m2.5.1…`), and
+  `parseCliVersion` would not take a version right after the `m` of a colour code. This broke the
+  managed OpenCode install for every user.
+- The fix: `parseCliVersion` (`src/shared/app-lifecycle/identity/app-version.ts`) strips colour
+  codes first, with tests that use the real output. It is worth an upstream PR.
+- The e2e test then passed with the free row, in 7.8 minutes on a fresh profile with no keys:
+  - The download, unpack and check took about 21 s.
+  - The row read "Runs on big-pickle through OpenCode".
+  - The free bot replied while signed out.
+- The phase 2 welcome worked:
+  - A one-line hello, and one line on what it helps with.
+  - Three first tasks, which came as a question card with a "Type your answer" box. OpenCode has a
+    question tool; the kickoff falls back to a numbered list only for agents that don't.

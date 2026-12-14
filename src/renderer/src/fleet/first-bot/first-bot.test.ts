@@ -111,7 +111,7 @@ describe('firstBotCreateParams', () => {
       agent: 'opencode',
       launch: { model: 'opencode/big-pickle' },
       seed: { purpose: FIRST_BOT_STARTERS[1].purpose },
-      avatar: FIRST_BOT_STARTERS[1].mascot,
+      avatar: `mascot:${FIRST_BOT_STARTERS[1].mascot}`,
       avatarColor: FIRST_BOT_STARTERS[1].color
     })
   })
@@ -119,7 +119,8 @@ describe('firstBotCreateParams', () => {
   it('sends only a name and agent for an untouched draft on a ready agent', () => {
     expect(firstBotCreateParams('claude', undefined, EMPTY_FIRST_BOT_DRAFT)).toEqual({
       name: EMPTY_FIRST_BOT_DRAFT.name,
-      agent: 'claude'
+      agent: 'claude',
+      fromTemplate: { id: expect.stringMatching(/^forca-first-bot/), skills: [] }
     })
   })
 })

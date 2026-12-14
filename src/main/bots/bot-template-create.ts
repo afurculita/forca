@@ -12,6 +12,7 @@ import {
   type BotPackageApplyDeps
 } from './bot-package-apply'
 import { BOT_TEMPLATE_SKILL_TEXT } from './bot-template-skill-text'
+import { isFirstBotTemplateId } from '../../shared/fleet/first-bot/first-bot-kickoff'
 
 export type BotTemplateCreateParams = BotCreateParams & {
   fromTemplate: NonNullable<BotCreateParams['fromTemplate']>
@@ -65,7 +66,10 @@ export function botTemplateCreation(
   const { fromTemplate, ...params } = input
   const template = botTemplate(fromTemplate.id)
   if (!template) {
-    return { params, finish: async (bot) => bot }
+    // Forca fork: the first-bot screen's id is kept, so its first turn (and Try again) is the welcome.
+    return isFirstBotTemplateId(fromTemplate.id)
+      ? { params, origin: { templateId: fromTemplate.id }, finish: async (bot) => bot }
+      : { params, finish: async (bot) => bot }
   }
   const agent = params.agent ?? 'claude'
   return {
